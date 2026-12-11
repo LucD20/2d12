@@ -12,7 +12,7 @@ import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
 import { bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die
-import { modifierList, resolveModifiers, applyEffects, applyCondition, originInfo, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
+import { saveTurnAround, modifierList, resolveModifiers, applyEffects, applyCondition, originInfo, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
 import { parseAttrs, needsOrigin } from "./condrules.mjs";   // v0.0.314 (pack AU): Bleed's Attributes
 import { dealDamageEx } from "./damage.mjs";
 import { postDamageCard } from "./dmgcard.mjs";
@@ -1336,6 +1336,8 @@ export function saveActionCfg(actor, item, version, src) {
     fx: Object.fromEntries([1, 2, 3].map(n => [`t${n}`, [...(version.fx?.all ?? []), ...(version.fx?.[`t${n}`] ?? [])].filter(x => x?.uuid && (x.mode ?? "auto") === "auto").map(x => x.uuid)])), after: String(version.after ?? "").trim() };
 }
 
+/** v0.0.747: the Save Action a Save card's row turns the saver's rules around against: its traits and its user. */
+const saveUse = cfg => { let user = null; try { const d = cfg?.actorUuid ? fromUuidSync(cfg.actorUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { /* none */ } return { actionTraits: cfg?.actionTraits ?? [], user }; };
 /** v0.0.419: the token ids that give no Cover against the area: its creatures (the targets) and the creature using the Action. */
 const areaIds = (targets, actorUuid = "") => {
   const ids = (targets ?? []).map(t => String(t.uuid ?? "").split(".").pop()).filter(Boolean);
@@ -1343,15 +1345,19 @@ const areaIds = (targets, actorUuid = "") => {
   return ids;
 };
 /**
- * The banes and boons a creature takes on a Save Action's Save: Vulnerable N gives N banes; Cover from the area's center gives Field Boons (Low 1,
- * Medium 2), and High cover makes the Save Favored (v0.0.301, PACK BB; book Ch. 1, Saves).
+ * The banes and boons a creature takes on a Save Action's Save: its "rolls against them" rules turned around (v0.0.747, decision 5b: Vulnerable N
+ * gives N Banes, Prone a Field Bane against a [Melee] Save Action and a Field Boon against a [Ranged] one; effects.mjs saveTurnAround); Cover from
+ * the area's center gives Field Boons (Low 1, Medium 2), and High cover makes the Save Favored (v0.0.301, PACK BB; book Ch. 1, Saves).
+ * use: { actionTraits (the Save Action's), user (the creature that uses it) }.
  */
-export function saveRowMods(tokenDoc, point, exclude = []) {   // exported in v0.0.745 for the freeze (t501), unchanged
+export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
   const out = { boon: 0, bane: 0, favored: false, why: [], mods: [] };
   const a = tokenDoc?.actor;
-  let v = 0;
-  for (const e of a?.effects ?? []) if (!e.disabled && e.statuses?.has?.("vulnerable")) v = Math.max(v, Math.max(1, Math.trunc(Number(e.getFlag?.("twod12", "value"))) || 1));
-  if (v) { out.bane += v; out.why.push(`Vulnerable ${v}`); out.mods.push({ id: "syn:save:vul", name: `Vulnerable ${v}`, boons: 0, banes: v, match: true }); }
+  for (const m of saveTurnAround(a, use.user ?? null, use.actionTraits ?? [])) {
+    out.boon += m.boons; out.bane += m.banes; if (m.favored) out.favored = true; if (m.doomed) out.doomed = true;
+    const bits = [m.boons ? `${m.boons} ${m.bb ? `${m.bb[0].toUpperCase()}${m.bb.slice(1)} ` : ""}Boon${m.boons === 1 ? "" : "s"}` : "", m.banes ? `${m.banes} ${m.bb ? `${m.bb[0].toUpperCase()}${m.bb.slice(1)} ` : ""}Bane${m.banes === 1 ? "" : "s"}` : "", m.favored ? "Favored" : "", m.doomed ? "Doomed" : ""].filter(Boolean);
+    out.why.push(m.bb || m.favored || m.doomed ? `${m.name} (${bits.join(", ")})` : m.name); out.mods.push(m);
+  }
   try {
     if (point && tokenDoc?.object && canvas?.grid) {
       // v0.0.419 (book, Chapter 3, Cover against an area): the creatures inside the area (the Save's creatures) never give Cover against it
@@ -1369,8 +1375,8 @@ export async function postSaveFor(cfg, targets, { point = null, source = "", not
   const rows = [];
   for (const t of targets) {
     const doc = await fromUuid(t.uuid).catch(() => null);
-    const m = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid));
-    rows.push({ uuid: t.uuid, name: t.name, result: null, boon: m.boon, bane: m.bane, favored: m.favored, why: m.why.join(", "), mods: m.mods });
+    const m = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid), saveUse(cfg));
+    rows.push({ uuid: t.uuid, name: t.name, result: null, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join(", "), mods: m.mods });
   }
   const head = `<div class="twod12 chat"><b>${esc(source || cfg.source || "Save")}</b>: ${note ? `${note} ` : ""}${rows.length ? `${rows.map(r => esc(r.name)).join(", ")} roll${rows.length === 1 ? "s" : ""} a DC ${cfg.dc} ${esc(TWOD12.attributes[cfg.attr] ?? cfg.attr)} Save.` : "no creature is in the area."}</div>`;
   if (!rows.length) { const { sysLine } = await import("./sysmsg.mjs"); return ChatMessage.create({ content: sysLine("fa-shield-halved", head.replace(/^<div class="twod12 chat">|<\/div>$/g, "")) }); }   // v0.0.415: a sysLine
@@ -1414,7 +1420,7 @@ export async function saveTierOutcomes(cfg) {
 export async function ccSaveOnCard(msg, cfg, targets, { model, point = null, chain = null }) {
   targets = [].concat(targets);   // v0.0.286: one creature or several, a row each
   const rows = [];
-  for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, why: mods.why.join(", "), mods: mods.mods }); }
+  for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid), saveUse(cfg)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, doomed: mods.doomed, why: mods.why.join(", "), mods: mods.mods }); }
   const st = { cfg, color: "", cc: true, rows, tierDmg: await prerollTiers(cfg, rows), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
   const m = { ...model, kind: "save", saveName: `${TWOD12.attributes[cfg.attr] ?? cfg.attr} Save`, dc: cfg.dc, tiers: await saveTierOutcomes(cfg), creatures: rows.map(r => ({ uuid: r.uuid, name: r.name, result: null, damageDone: false, hasDamage: false })) };
   m.tline = { ...m.tline, names: rows.map(r => r.name), retargetKind: "retargetSave" };
@@ -1558,7 +1564,7 @@ export function saveStartMods(actor, cfg = {}, row = {}, fromSet = null) {
   return { traits, fx: modifierList(actor, traits, [], fromSet), extra: saveExtraMods(cfg, row) };
 }
 /** v0.0.650: a target's row for the dialog (saveRowMods, kept private as before). */
-export const saveRowFor = (tokenDoc, point, exclude = []) => saveRowMods(tokenDoc, point, exclude);
+export const saveRowFor = (tokenDoc, point, exclude = [], use = {}) => saveRowMods(tokenDoc, point, exclude, use);
 export { areaIds as saveAreaIds };
 
 /** v0.0.736: a Save card's Save is held for the "you would make a Save" Interrupts (moment.mjs saveMoment: Unbound Mind); the Action's user is the source. */

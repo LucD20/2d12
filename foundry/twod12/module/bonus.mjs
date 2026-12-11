@@ -1,10 +1,11 @@
 // Effects that add to the next matching action: Bonus Damage settings and "expires after an action with trait X is used".
 
 import { hoverOf, deleteEffects } from "./util.mjs";
-import { onceKey, onceBlocked, isMarked } from "./automation.mjs";
-import { rulesOfKind, effectEnds, shortName, flagOf } from "./rulequery.mjs";
+import { onceKey, onceBlocked } from "./automation.mjs";
+import { rulesOfKind, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testPart, hostFacts } from "./rulequery.mjs";
+import { compileEndsAction } from "./fxrules.mjs";
+import { testWhen } from "./facts.mjs";   // v0.0.747 (the Effect redesign, stage 3): the readers on the compiled terms
 
-const filterMatches = (f, traits) => (f?.all ?? []).every(t => traits.has(t)) && (!(f?.any?.length) || f.any.some(t => traits.has(t))) && !(f?.not ?? []).some(t => traits.has(t));
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
 /**
@@ -15,10 +16,12 @@ const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).r
  */
 export function collectBonuses(actor, traits, tier, opts = {}) {
   const out = [];
+  let facts = null;   // v0.0.747: the roll's facts for this target, built once (its filter and its vs on the compiled terms)
   for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: opts.target })) {
     if (r.dir !== "by" || !r.dmg?.on) continue;
-    if (!filterMatches(r.filter, traits)) continue;
-    if (r.vs === "marked" && !isMarked(actor, opts.target ?? null)) continue;
+    facts ??= forTarget(rollFacts(actor, traits), opts.target ?? null);
+    if (testPart(r, "filter", facts, e).answer !== "holds") continue;
+    if (r.vs === "marked" && testPart(r, "vs", facts, e).answer !== "holds") continue;
     let once = r.uses === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
     if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else continue; }
@@ -38,11 +41,11 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
   // v0.0.343 (Open Season): the target's effects that add damage to Rolls made against it ("[Strike] Actions your allies make against them deal an
   // extra [V] 1d6 Pi"); "anyone but the origin": not the creature that put it there
   const t = opts.target ?? null;
-  for (const { rule: r, effect: e, origin } of t ? rulesOfKind(t, "act", { target: actor }) : []) {
+  let fAg = null;
+  for (const { rule: r, effect: e } of t ? rulesOfKind(t, "act", { target: actor }) : []) {
     if (r.dir !== "against" || !r.dmg?.on) continue;
-    if (!filterMatches(r.filter, traits)) continue;
-    if (r.vs === "notorigin" && origin && origin === (actor?.uuid ?? "")) continue;
-    if (r.vs === "origin" && origin !== (actor?.uuid ?? "")) continue;
+    fAg ??= againstFacts(t, actor, traits);
+    if (testPart(r, ["filter", "vs"], fAg, e).answer !== "holds") continue;   // vs: made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
     for (const d of r.dmg.list ?? []) {
       if (!tierList(d.tiers).includes(tier)) continue;
       const dmg = modDamage(d.dice || "", opts.mod);
@@ -71,14 +74,16 @@ export function againstOk(m, traits, tier, origin, by) {
 export function bonusesNotNow(actor, traits, { label = k => k, name = "this Action" } = {}) {
   const out = [];
   const tl = k => (k === "__twohanded" ? "Two-handed weapon" : k === "__light" ? "Light weapon" : label(k));
+  let facts = null;
   for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act")) {
     if (r.dir !== "by" || !r.dmg?.on) continue;
-    const f = r.filter ?? { all: [], any: [], not: [] };
-    const miss = (f.all ?? []).filter(t => !traits.has(t)), anyMiss = f.any?.length && !f.any.some(t => traits.has(t)), bad = (f.not ?? []).filter(t => traits.has(t));
+    facts ??= rollFacts(actor, traits);
+    const f = r.filter ?? { all: [], any: [], not: [] }, off = testPart(r, "filter", facts, e).answer !== "holds";   // v0.0.747: the compiled filter; its words as before (stage 4)
+    const miss = off ? (f.all ?? []).filter(t => !traits.has(t)) : [], anyMiss = off && f.any?.length && !f.any.some(t => traits.has(t)), bad = off ? (f.not ?? []).filter(t => traits.has(t)) : [];
     const once = r.uses === "round" ? onceKey(e, "b", i) : "";
     for (const d of r.dmg.list ?? []) {
       const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.sub || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
-      if (miss.length || anyMiss || bad.length) {
+      if (off) {
         const why = miss.includes("__twohanded") ? "it needs a Two-handed weapon" : miss.includes("__light") ? "it needs a Light weapon"
           : miss.length ? `${name} is not ${miss.filter(t => !String(t).startsWith("__")).map(t => `a ${tl(t)}`).join(" or ") || "the right kind of Action"}`
             : anyMiss ? `${name} is not ${f.any.map(t => `a ${tl(t)}`).join(" or ")}` : `${name} is a ${bad.map(tl).join(", ")}`;
@@ -148,10 +153,12 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
  */
 export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false } = {}) {
   const arm = [];
+  let facts = null;   // v0.0.747: the use's facts, built once; each Ends on its compiled terms (actionEndHolds)
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
     const act = effectEnds(e).action;
     if (!act?.on) return false;
-    if (!actionEndMatches(act, traits, { rolled, targetUuids, use })) return false;
+    facts ??= rollFacts(actor, traits, { targets: targetUuids });
+    if (!actionEndHolds(act, facts, { rolled, use }, e)) return false;
     if (act.after) { if (!act.armed) arm.push(e); return false; }
     return true;
   }).map(e => e.id);   // v0.0.458: "__roll", the next roll of any kind (an Action's roll, a Save, a Check: rolled)
@@ -167,6 +174,20 @@ export function actionEndMatches(act, traits, { rolled = false, targetUuids = nu
   if (rolled && (all.includes("__roll") || any.includes("__roll"))) return true;
   const has = t => (t === "__roll" ? rolled : traits.has(t));
   return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
+}
+/**
+ * v0.0.747 (the Effect redesign, stage 3): actionEndMatches on the compiled terms (fxrules.mjs compileEndsAction): "use" (no filter: an Action's
+ * use), "roll" (its next roll of any kind), "leave" (an event of its own: hooks.mjs), or the filter's terms; the creature it is aimed at is
+ * `action:targets:aim`. facts: the use's (rulequery.mjs rollFacts, with its targets); e: the Effect (its own facts).
+ */
+export function actionEndHolds(act, facts, { rolled = false, use = false } = {}, e = null) {
+  const c = compileEndsAction(act);
+  if (c.kind === "use") return !!use;
+  if (c.kind === "leave") return false;
+  if (c.kind === "roll" && !rolled) return false;
+  if (!c.when.length) return true;
+  const f = e ? hostFacts(facts, e, act.targetUuid ? { targetUuid: act.targetUuid } : null) : facts.with({ aim: act.targetUuid ? { uuid: act.targetUuid } : null });
+  return testWhen(c.when, act.targetUuid ? f.with({ aim: { uuid: act.targetUuid } }) : f).answer === "holds";
 }
 /** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */
 export async function endArmed(actor) {

@@ -40,6 +40,30 @@ Rev: 4
 Do: Load the world on v0.0.746 and open the console (F12); open **Kaela**'s roll dialog for a Strike at the **Goblin Sneak** while she has Take Aim.
 Expect: No error in the console; the dialog's chips are as on v0.0.745 (Take Aim's Boon counts). Nothing reads the new engine yet.
 
+### fx-save-prone · v0.0.747 · Prone gives a Field Boon on a Save against a Ranged Save Action
+Do: Make **Tobin** Prone; **Kaela** uses Blood Bloom on him. Look at the Save card's row for Tobin and at his Save in the roll dialog.
+Expect: Tobin's Save has 1 Field Boon from Prone ("Prone (1 Field Boon)"); no Bane. Before v0.0.747 Prone gave nothing on a Save.
+
+### fx-save-vulnerable · v0.0.747 · Vulnerable's Banes on a Save come from its rule
+Do: Give **Tobin** Vulnerable 2; **Kaela** uses Blood Bloom on him.
+Expect: Tobin's Save has 2 Banes from Vulnerable 2, as before; with Vulnerable 1 and Vulnerable 3 on him, only the 3 counts.
+
+### fx-two-targets · v0.0.747 · A rule aimed at one creature goes on that target's line only
+Do: **Tobin** uses Feint on the **Goblin Sneak** (Tier 2: Feint (Boon)), then opens a Strike's roll dialog at the Goblin Sneak and the **Orc Warrior** together; then at the Orc Warrior alone. Then a **Goblin Sneak** that Hid at Tier 3 is the target of **Sylwen**'s Quick Shots with another creature.
+Expect: Feint's Boon shows once, named "(Goblin Sneak)", on the Goblin's line; at the Orc alone it shows greyed (n/a) with "only against" and its creature. Hide (Tier 3)'s Bane shows on the Goblin Sneak's line only, once.
+
+### fx-cornered-chip · v0.0.747 · Cornered's Boon is on its Shove; other rolls show it n/a
+Do: Make an **Orc Warrior** Bloodied; open its Shove's roll dialog, then a Strike's.
+Expect: The Shove has Cornered's 1 Boon (one chip, not two); the Strike shows Cornered greyed with "only their Shove".
+
+### fx-block-mode · v0.0.747 · A drag under Daunted and a blocked Action still work
+Do: Give **Tobin** Daunted and drag a creature (or try the Action Daunted stops); then give him a Staggered that blocks an Action trait and try that Action.
+Expect: Each is blocked or allowed as on v0.0.746, with the same message; no console error.
+
+### fx-use-time · v0.0.747 · A use takes no longer
+Do: **Kaela** uses a Strike at three targets while she has several Effects (Take Aim, a Fireblood stack) and they have Conditions.
+Expect: The roll dialog opens as fast as before (no visible pause); its chips are as on v0.0.746 but for the n/a ones.
+
 ### gate-words · v0.0.740 · Shifting Aim opens after a move, from the facts
 Do: In a combat, on her turn, **Sylwen (level 1)** opens a ranged Strike's roll dialog before moving; then moves one square and opens it again; then makes the Strike and opens another ranged Strike's dialog.
 Expect: Before moving and after the Strike, no Shifting Aim chip. After moving, the 1 Field Boon chip as before, once (not twice); her sheet's Actions tab may now show a green Shifting Aim chip on her ranged Strikes while it applies. No console error.

@@ -42,13 +42,13 @@ ok   the typed fields are tested first, then when
 --- 4. factsOf and rulesOfKind (the moveState flag)
 facts: action:basic:weaponAttack action:trait:ranged action:trait:strike self:cond:prone self:core:lowPosture self:effect:grounded self:effect:hold ground self:effect:low self:effect:pounce self:effect:shifting aim self:sees:origin self:state:strained target:cond:prone target:state:bloodied | esc: 1
 old keys: {"escalation":1,"seesOrigin":true,"selfStrained":true,"targetBloodied":true,"movedSinceStrike":false,"stayedThisTurn":false,"statuses":["prone"],"effectNames":["Shifting Aim","Hold Ground","Pounce","Low","Grounded"]}
-no combat: Grounded | vs a Prone Goblin Sneak: Pounce, Grounded | vs an Ogre Chieftain: Grounded
-its turn, no move yet: Hold Ground, Grounded
-after moving: Shifting Aim, Grounded
-after a Strike since: Grounded
-moved on an earlier turn: Hold Ground, Grounded
-asked as before (movedSinceStrike: true): Shifting Aim, Hold Ground, Grounded
-a reason: Shifting Aim: you haven't moved since your last Strike this turn | Pounce: the target doesn't have Prone
+no combat: none | vs a Prone Goblin Sneak: Pounce | vs an Ogre Chieftain: none
+its turn, no move yet: Hold Ground
+after moving: Shifting Aim
+after a Strike since: none
+moved on an earlier turn: Hold Ground
+asked as before (movedSinceStrike: true): Shifting Aim, Hold Ground
+a reason: Shifting Aim: you haven't moved since your last Strike this turn | Pounce: the target doesn't have Prone | Grounded: it can't be read: the dictionary has no fact for "self:core:lowPosture"
 --- 5. the editor: one row a `when` term (Who · has / doesn't have · Condition), another shape as its words
 row 0: who=target has=yes cond=prone
 row 1: who=self has=no cond=half-blinded

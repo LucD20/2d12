@@ -74,6 +74,8 @@ const actor = {
     mkAE("e2", "Hold Ground", [{ kind: "act", dir: "by", bb: { on: true, boons: 1 }, gate: { turnMove: "stayedThisTurn" } }]),
     mkAE("e3", "Pounce", [{ kind: "act", dir: "by", bb: { on: true, boons: 1 }, gate: { when: ["target:cond:prone"] } }]),
     mkAE("e4", "Low", [{ kind: "core", behavior: "lowPosture" }]),
+    // v0.0.747 (the redesign, stage 3): self:core:* isn't in the fact dictionary, so Grounded's gate can't be read and its rule is off, with the
+    // reason (final-spec 2.6, 4.6 row 10: a term that can't be read closes its rule)
     mkAE("e5", "Grounded", [{ kind: "act", dir: "by", bb: { on: true, boons: 1 }, gate: { when: ["self:core:lowPosture", { not: "self:cond:dazed" }] } }])
   ],
   items: [], itemTypes: {}

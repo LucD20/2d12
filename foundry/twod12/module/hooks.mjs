@@ -1,7 +1,7 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries canonical rules via rulequery.mjs (modact, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
-import { effectEnds, effectRules, rulesOfKind, turnNowKey } from "./rulequery.mjs";
-import { filterMatches, lineState } from "./fxrules.mjs";
+import { effectEnds, effectRules, rulesOfKind, turnNowKey, rollFacts, testPart } from "./rulequery.mjs";
+import { lineState } from "./fxrules.mjs";
 export { lineState };   // v0.0.614: the card line a Basic Action line rule writes into (its gate's Target state)
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
@@ -52,10 +52,11 @@ export async function strikeHookChipsFor(actor, traits) {
   const now = turnNowKey(globalThis.game?.combat);
   const movedNow = !!(now && movedThisTurn(actor?.getFlag?.(F, "moveState"), now));
   const out = [];
+  let f = null;
   for (const { rule: r, effect: e } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow })) {
     if (r.dir !== "by" || !r.bb?.on || !(r.bb.boons > 0)) continue;
     if (r.gate.turnMove !== "movedSinceStrike") continue;
-    if (!filterMatches(r.filter, traits)) continue;
+    if (testPart(r, "filter", f ??= rollFacts(actor, traits), e).answer !== "holds") continue;   // v0.0.747: the compiled filter
     out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why: "you have left your square since your last Strike this turn" });
   }
   return out;
@@ -70,7 +71,7 @@ export function stateBoonChips(actor, item) {
   const traits = item?.system?.traits;
   const WORD = { bloodied: "Bloodied", strained: "Strained" };
   return rulesOfKind(actor, "act")
-    .filter(({ rule: r }) => r.dir === "by" && r.bb?.on && r.bb.boons > 0 && r.filter?.basic === key && filterMatches(r.filter, traits, key))
+    .filter(({ rule: r }) => r.dir === "by" && r.bb?.on && r.bb.boons > 0 && r.filter?.basic === key && testPart(r, "filter", rollFacts(actor, traits ?? [], { basicKey: key })).answer === "holds")
     .map(({ rule: r, effect: e }) => ({
       name: e.name,
       boons: Math.max(1, Math.trunc(Number(r.bb.boons)) || 1),

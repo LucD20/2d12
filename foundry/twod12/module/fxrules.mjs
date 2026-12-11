@@ -9,7 +9,7 @@ import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
-import { toSlug, slugOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): compileWhen writes the dictionary's facts
+import { toSlug, slugOf, FactSet, testWhen, causeOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): compileWhen writes the dictionary's facts
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -508,7 +508,8 @@ export function compileWhen(rIn, { asLine = false } = {}) {
   if (r.kind === "act") {
     if (r.from?.length) out.from = [orOf(r.from.map(k => `source:trait:${toSlug("trait", k)}`))];
     if (r.attrs?.length) out.attrs = [orOf(r.attrs.map(k => `roll:attribute:${toSlug("attribute", k)}`))];
-    if (r.vs === "origin") out.vs = ["target:is:origin"];   // decision 6: tested on each target (Hide (Tier 3))
+    if (r.dir === "against" && (r.vs === "origin" || r.vs === "notorigin")) out.vs = r.vs === "origin" ? ["user:is:origin"] : [{ not: "user:is:origin" }];   // rolls against them made by its origin (or not)
+    else if (r.vs === "origin") out.vs = ["target:is:origin"];   // decision 6: tested on each target (Hide (Tier 3))
     else if (r.vs === "notorigin") out.vs = [{ not: "action:targets:origin" }];
     else if (r.vs === "marked") out.vs = ["target:mark:marked"];
     else if (r.vs === "target") out.vs = ["target:is:aim"];
@@ -913,8 +914,9 @@ export function normInside(x0) {
  * doesn't name: a row that asks for one is off. Pure.
  */
 export function insideFor(insideIn, context = null) {
-  const x = normInside(insideIn), facts = { has: new Set(contextFacts(context)), num: new Map() };
-  const off = row => { if (row?.when?.length && !row.when.every(t => predTest(t, facts))) row.on = false; };
+  // v0.0.747 (the Effect redesign, stage 3): a row's compiled `when` over the Z point's facts (cause: what placed it); a row is on only when it holds
+  const x = normInside(insideIn), facts = new FactSet("Z", { cause: causeOf(context), target: null, origin: null, aim: null }, { fills: ["cause", "target", "origin", "aim"] });
+  const off = row => { if (row?.when?.length && testWhen(compileRowWhen(row), facts).answer !== "holds") row.on = false; };
   for (const k of ["carry", "carry2", "heal", "ht", "diff", "guard"]) off(x[k]);
   for (const c of x.carries) off(c);
   return x;

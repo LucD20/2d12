@@ -11,8 +11,10 @@
 // v0.0.616 (Lucas, 2026-12-03: "After using Stoke, there is no indication that it is currently active" → "Stoked Effect pill"): the release readied
 // is an Effect on the creature, the one the releasing Action's Version gives (Stoke: "Stoked", its `fx.all`; card data, no name in the code); the
 // turn it was readied in is the Effect's own appliedRound / appliedTurn. It replaces the actor flag flags.twod12.blood (v0.0.604 to v0.0.615).
-import { rulesOfKind, flagOf } from "./rulequery.mjs";
-import { filterMatches, filterText } from "./fxrules.mjs";
+import { rulesOfKind, flagOf, useFacts, testPart } from "./rulequery.mjs";
+import { filterText } from "./fxrules.mjs";
+/** v0.0.747 (the Effect redesign, stage 3): does the stacks' rule answer this Action (its compiled filter over the use's facts)? */
+const answers = (actor, sr, item) => testPart(sr.rule, "filter", useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "" }), sr.effect).answer === "holds";
 
 /** The key of a turn ("" outside a combat that has started). */
 export const turnKeyOf = (combat, round = combat?.round, turn = combat?.turn) => (combat?.started && combat?.id ? `${combat.id}:${round}:${turn ?? 0}` : "");
@@ -96,7 +98,7 @@ export function bloodPreview(actor, item, combat = globalThis.game?.combat) {
   const sr = stackRule(actor);
   if (!sr || !combat?.started || item?.system?.bloodRelease) return { release: 0, heat: 0 };
   const st = stokedState(actor, combat);
-  return { ...bloodUse(valueOf(stackEffect(actor, sr)), { stoked: st.stoked ?? "", turnKey: turnKeyOf(combat), matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) }), name: st.name ?? "" };
+  return { ...bloodUse(valueOf(stackEffect(actor, sr)), { stoked: st.stoked ?? "", turnKey: turnKeyOf(combat), matches: answers(actor, sr, item) }), name: st.name ?? "" };
 }
 async function line(actor, text) {
   try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-fire", text, "fxm") }); } catch (e) { console.warn("twod12 | blood line", e); }
@@ -118,7 +120,7 @@ export async function bloodOnUse(actor, item, ap = 0, combat = globalThis.game?.
     await line(actor, `<b>${esc(item.name)}</b>: the next ${esc(what)} of <b>${esc(actor.name)}</b> this turn deals <b>${n}d8!</b> more (${n} ${esc(name)} stack${n === 1 ? "" : "s"}). Unused by the end of the turn, 1 stack is lost.`);
     return null;
   }
-  const r = bloodUse(n, { stoked: st.stoked ?? "", turnKey: tk, matches: filterMatches(sr.rule.filter, new Set(item?.system?.traits ?? [])) });
+  const r = bloodUse(n, { stoked: st.stoked ?? "", turnKey: tk, matches: answers(actor, sr, item) });
   if (r.release) {   // the stacks go into this Action: the Effect ends, the release is spent
     try { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [fx.id, st.fx?.id].filter(Boolean)); } catch (e) { console.warn("twod12 | blood release", e); }
   }

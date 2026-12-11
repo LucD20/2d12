@@ -45,5 +45,5 @@ ok   Quickened: ap turnStart
 --- 3. the ratchet: status checks of a Condition that has rules
 ok   no status check of a ruled Condition outside the list
 ok   every listed one still exists (drop it from the list when it goes)
-remaining status checks of ruled Conditions: 12 in 11 places (11 allowed)
+remaining status checks of ruled Conditions: 11 in 10 places (10 allowed)
 all ok

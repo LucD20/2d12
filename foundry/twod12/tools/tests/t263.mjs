@@ -17,7 +17,7 @@ console.log("Foundry has no reduction to ask about (v0.0.527):", !J.includes("ju
 
 console.log("--- (2) Cover against an area");
 console.log("Chapter 3:", book("rules-src/03-movement.md").includes("### Cover against an area"), "| every area's creatures give none:", src("module/template.mjs").includes("  placed.noCover = [origin?.id, ...tokensIn(placed.cells).map(t => t.id)].filter(Boolean);"),
-  "| the Save card's Cover too:", src("module/inline.mjs").includes("saveRowMods(doc, point, areaIds(targets, cfg.actorUuid))"));
+  "| the Save card's Cover too:", src("module/inline.mjs").includes("saveRowMods(doc, point, areaIds(targets, cfg.actorUuid), saveUse(cfg))"));
 
 console.log("--- (3) A Special about the roll above the Attack line");
 const L = await import(new URL("../../../../book/cards/load.mjs", import.meta.url).href);

@@ -1,5 +1,5 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf } from "./rulequery.mjs";
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, testPart } from "./rulequery.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
 // No Foundry globals required: tests load it directly.
 
@@ -49,11 +49,11 @@ export function reactionsOffVs(actor, targetUuid) {
  * blocked by one of its traits, its Basic Action or its Frequency (Staggered (Round): a Round Reaction too), unless the rule excepts it.
  */
 export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "" } = {}) {
+  // v0.0.747 (the Effect redesign, stage 3): the rule's compiled block (a trait, a Basic Action or a Frequency, less its exceptions) over the use's facts
+  let f = null;
   for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
-    const b = r.blockActions;
-    if (!b?.on) continue;
-    const hit = (b.traits?.length && b.traits.some(t => traits.has?.(t))) || (b.basic?.length && b.basic.includes(basicKey)) || (b.freqs?.length && b.freqs.includes(freq));
-    if (hit && !((b.exceptBasic ?? []).includes(basicKey) || (b.exceptBasic ?? []).includes(name))) return fx;
+    if (!r.blockActions?.on) continue;
+    if (testPart(r, "block", f ??= useFacts(actor, traits, { basicKey, name, freq }), fx).answer === "holds") return fx;
   }
   return null;
 }
@@ -82,6 +82,14 @@ export const attrsToSaveAttr = attrs => {
   return [...s][0] ?? "bodyinstinct";
 };
 
+/**
+ * v0.0.747 (final-spec 4.6 row 11): is this Lingering's turn-end damage on now? Its `moment` rule is read with its test (rulesOfKind: the gate, the
+ * Effect on); a Lingering written only as a flag (no rule) is on. None ships a test today, so nothing changes.
+ */
+export function bleedLive(actor, e) {
+  const has = effectRules(e).some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage" && String(r.dmg ?? "").trim());
+  return !has || rulesOfKind(actor, "moment").some(x => (x.effect === e || (!!e?.id && x.effect?.id === e.id)) && x.rule.trigger === "turnEnd" && x.rule.do === "damage");
+}
 /** The Lingering (turn-end damage moment) of an applied effect, read directly from its canonical `moment` rule + `ends.save`. */
 export function bleedOf(e) {
   const over = flagOf(e, "bleed") ?? null;

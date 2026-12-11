@@ -5,12 +5,13 @@
 //   Only against my marked target: the creature an Action with "Marks the target" marked (Mark Quarry). The mark is the actor flag twod12.quarry.
 //   Ignore a Bane: a Bane rule that matching Actions don't take (one range Bane less; the Engaged Banes).
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
-import { matches } from "./effects.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
 import { normGate, grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules } from "./rulequery.mjs";
+import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules, rollFacts, hostFacts } from "./rulequery.mjs";
+import { filterTerms } from "./fxrules.mjs";
+import { testWhen } from "./facts.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
@@ -94,14 +95,17 @@ const ignMatchesRule = (ign, rule) => {
   if (rule === "daunted") return !!ign.daunted || (ign.ignoreCond ?? []).includes("daunted");
   return (ign.ignoreCond ?? []).includes(rule);
 };
-const predOf = r => ({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [] });
+/** v0.0.747 (the Effect redesign, stage 3): a rule's compiled filter (no Basic Action: today's ignore and Cover never read one) over the roll's facts. */
+const ignFilterHolds = (r, e, facts) => testWhen(filterTerms({ ...r.filter, basic: "" }), hostFacts(facts, e, r)).answer === "holds";
 
 /** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). */
 export function ignoredBy(actor, rule, traits) {
   const out = [], seen = new Set();
   out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
+  let facts = null;
   for (const { rule: r, effect: e } of rulesOfKind(actor, "act")) {
-    if (r.dir !== "by" || !ignMatchesRule(r.ign, rule) || !matches(predOf(r), traits)) continue;
+    if (r.dir !== "by" || !ignMatchesRule(r.ign, rule)) continue;
+    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
     if (rule === "rangeBane" && r.ign.range === "all") out.all = true;
   }
@@ -111,11 +115,12 @@ export function ignoredBy(actor, rule, traits) {
 /** v0.0.266 (Lucas, Aim): the names of what lets the creature's matching Actions ignore this cover level ("low", "medium", "high"). */
 export function coverIgnored(actor, level, traits, grantEffectId = null) {
   const out = [], seen = new Set();
+  let facts = null;
   for (const { rule: r, effect: e } of rulesOfKind(actor, "act")) {
     if (r.dir !== "by" || !r.ign?.on || !r.ign[level]) continue;
     // v0.0.270 (Lucas, Aim): an effect that grants a use keeps its other settings for that use: on another roll they don't count
     if ((flagOf(e, "grants") ?? []).some(g => g.left > 0) && e.id !== grantEffectId) continue;
-    if (!matches(predOf(r), traits)) continue;
+    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }
   return out;
@@ -267,10 +272,11 @@ export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
  * is already at its most; outside an encounter such a rule waits (there is no turn). released: a release went into this Action (blood.mjs): a rule
  * with "not when a release went into it" doesn't answer, and its once-a-turn isn't spent. Returns [{ name, value }] for what changed.
  */
-export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat } = {}) {
+export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null } = {}) {
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
-  const hits = afterActionRules(actor, { traits: item.system?.traits ?? [], ap, basicKey }).filter(x => x.rule.do === "grantEffect" && x.rule.fx);   // the "Grant Effect" is what this trigger runs
+  // v0.0.747 (final-spec 4.6 row 12): the use's traits (the weapon's mode too) when the caller has them, else the item's
+  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released }).filter(x => x.rule.do === "grantEffect" && x.rule.fx);   // the "Grant Effect" is what this trigger runs
   if (!hits.length) return [];
   const now = turnNow(combat), out = [];
   let once = null;

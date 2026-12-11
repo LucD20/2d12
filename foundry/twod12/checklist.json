@@ -25,6 +25,54 @@
      "rev": 1
     },
     {
+     "id": "fx-save-prone",
+     "v": "v0.0.747",
+     "title": "Prone gives a Field Boon on a Save against a Ranged Save Action",
+     "do": "Make **Tobin** Prone; **Kaela** uses Blood Bloom on him. Look at the Save card's row for Tobin and at his Save in the roll dialog.",
+     "expect": "Tobin's Save has 1 Field Boon from Prone (\"Prone (1 Field Boon)\"); no Bane. Before v0.0.747 Prone gave nothing on a Save.",
+     "rev": 1
+    },
+    {
+     "id": "fx-save-vulnerable",
+     "v": "v0.0.747",
+     "title": "Vulnerable's Banes on a Save come from its rule",
+     "do": "Give **Tobin** Vulnerable 2; **Kaela** uses Blood Bloom on him.",
+     "expect": "Tobin's Save has 2 Banes from Vulnerable 2, as before; with Vulnerable 1 and Vulnerable 3 on him, only the 3 counts.",
+     "rev": 1
+    },
+    {
+     "id": "fx-two-targets",
+     "v": "v0.0.747",
+     "title": "A rule aimed at one creature goes on that target's line only",
+     "do": "**Tobin** uses Feint on the **Goblin Sneak** (Tier 2: Feint (Boon)), then opens a Strike's roll dialog at the Goblin Sneak and the **Orc Warrior** together; then at the Orc Warrior alone. Then a **Goblin Sneak** that Hid at Tier 3 is the target of **Sylwen**'s Quick Shots with another creature.",
+     "expect": "Feint's Boon shows once, named \"(Goblin Sneak)\", on the Goblin's line; at the Orc alone it shows greyed (n/a) with \"only against\" and its creature. Hide (Tier 3)'s Bane shows on the Goblin Sneak's line only, once.",
+     "rev": 1
+    },
+    {
+     "id": "fx-cornered-chip",
+     "v": "v0.0.747",
+     "title": "Cornered's Boon is on its Shove; other rolls show it n/a",
+     "do": "Make an **Orc Warrior** Bloodied; open its Shove's roll dialog, then a Strike's.",
+     "expect": "The Shove has Cornered's 1 Boon (one chip, not two); the Strike shows Cornered greyed with \"only their Shove\".",
+     "rev": 1
+    },
+    {
+     "id": "fx-block-mode",
+     "v": "v0.0.747",
+     "title": "A drag under Daunted and a blocked Action still work",
+     "do": "Give **Tobin** Daunted and drag a creature (or try the Action Daunted stops); then give him a Staggered that blocks an Action trait and try that Action.",
+     "expect": "Each is blocked or allowed as on v0.0.746, with the same message; no console error.",
+     "rev": 1
+    },
+    {
+     "id": "fx-use-time",
+     "v": "v0.0.747",
+     "title": "A use takes no longer",
+     "do": "**Kaela** uses a Strike at three targets while she has several Effects (Take Aim, a Fireblood stack) and they have Conditions.",
+     "expect": "The roll dialog opens as fast as before (no visible pause); its chips are as on v0.0.746 but for the n/a ones.",
+     "rev": 1
+    },
+    {
      "id": "gate-words",
      "v": "v0.0.740",
      "title": "Shifting Aim opens after a move, from the facts",

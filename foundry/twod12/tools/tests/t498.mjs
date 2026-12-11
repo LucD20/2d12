@@ -107,7 +107,6 @@ const ALLOW = {
   "moment.mjs:grabbed": "the plan's Leave list",
   "pcsheet.mjs:slowed": "the sheet's Slowed row merges valued Slowed effects (the plan's Leave list)",
   "hud.mjs:grabbed": "the Break Free line's lead word when no rule names it (a label, no behaviour)",
-  "inline.mjs:vulnerable": "Vulnerable's Banes on a Save from a placed area (synthetic, by value)",
   "move.mjs:daunted": "an Action that ignores Daunted skips Daunted's own moveDir",
   "senses.mjs:blinded": "the GM's senses diagnostic prints the status"
 };

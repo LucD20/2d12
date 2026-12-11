@@ -1,0 +1,36 @@
+--- 1. the Save turn-around (decision 5b; book, Chapter 1)
+  Prone, a [Melee] Save Action: 0 Boon 1 Bane (field)
+ok   Prone, a [Melee] Save Action: 0 Boon 1 Bane (field)
+  Prone, a [Ranged] Save Action: 1 Boon 0 Bane (field)
+ok   Prone, a [Ranged] Save Action: 1 Boon 0 Bane (field)
+  Prone, a Save Action neither Melee nor Ranged: 0 Boon 0 Bane
+ok   Prone, a Save Action neither Melee nor Ranged: 0 Boon 0 Bane
+ok   Vulnerable 1: 1 Banes on the Save
+ok   Vulnerable 2: 2 Banes on the Save
+ok   Vulnerable 3: 3 Banes on the Save
+ok   two Vulnerables: the highest only (3 Banes)
+ok   Favored against them: the Save is Doomed
+ok   Doomed against them: the Save is Favored
+ok   a rule on the saver's own rolls is not turned around
+  the Save card's row, Prone against a [Melee] Save Action: bane 1, why "Prone (1 Field Bane)"
+ok   the Save card's row reads it (saveRowMods)
+--- 2. each target tested alone (rows 2 and 8)
+  Feint (Boon) aimed at the Goblin, targets Goblin + Ogre: Feint (Boon) (Goblin Sneak)
+ok   two targets: one entry, for the Goblin, no n/a
+  the same, the Ogre alone: Feint (Boon) [n/a: only against the creature it is aimed at]
+ok   another target: an n/a entry with its reason
+--- 3. a block and afterAction see the use's traits (row 12)
+ok   a block of [Melee]: a Strike whose weapon's mode is Melee is blocked
+ok   a block of [Melee]: the same Strike's item traits alone are not
+ok   afterAction [Ranged], 2 AP: a ranged use for 2 AP
+ok   afterAction [Ranged], 2 AP: for 1 AP, not
+ok   afterAction [Ranged], 2 AP: the item's traits alone, not
+--- 4. Lingering's turn-end damage, read with its test (row 11)
+ok   a Lingering with no test: on
+ok   a Lingering whose test fails: off
+ok   a Lingering whose test holds: on
+--- 5. a rule naming an Action (row 8: Cornered)
+  Cornered, the Bloodied Orc Warrior: on its Shove 1 Boon; on a Strike 1 Boon [n/a: only their Shove]
+ok   on its Shove: its Boon, no n/a
+ok   on a Strike: an n/a entry with its reason
+all ok

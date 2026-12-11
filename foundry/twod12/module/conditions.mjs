@@ -6,7 +6,7 @@
 //   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { setSeenGate } from "./escalation.mjs";
-import { dazeSplit, bleedOf, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
+import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf } from "./rulequery.mjs";
 import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
@@ -86,7 +86,7 @@ export function halveComps(comps) {
 }
 /** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
-  const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf"))).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
+  const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf")) && bleedLive(actor, e)).map(e => [e, bleedOf(e)]).filter(([, b]) => b);
   if (!list.length) return;
   const { parseParts, rollParts } = await import("./inline.mjs");
   const tok = tokenOf(actor);

@@ -1,14 +1,15 @@
 import { allEffects } from "./passives.mjs";
-import { seesOrigin, isSpent, effectOff } from "./escalation.mjs";
+import { effectOff } from "./escalation.mjs";
+import { rollFacts, againstFacts, forTarget, testPart } from "./rulequery.mjs";   // v0.0.747 (the Effect redesign, stage 3): the readers on the compiled terms
 import { numberOf, rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
-import { onceKey, onceBlocked, isMarked, ignoredBy } from "./automation.mjs";
+import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
-import { originOk, attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
+import { attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
 import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -52,7 +53,7 @@ export function notesFor(actor, attrKey) {
   const out = [];
   for (const { rule, effect } of rulesOfKind(actor, "act")) {
     if (!rule.note?.on || !(rule.note.title || rule.note.text)) continue;
-    const attrs = [...new Set([...(rule.attrs ?? []), ...(rule.filter?.all ?? []), ...(rule.filter?.any ?? [])])];
+    const attrs = [...new Set([...(rule.attrs ?? []), ...(rule.filter?.all ?? []), ...(rule.filter?.any ?? [])])];   // a note names its Attributes (no roll in hand)
     if (attrs.includes(attrKey)) out.push({ name: shortName(effect.name), title: rule.note.title || shortName(effect.name), text: rule.note.text });
   }
   return out;
@@ -65,7 +66,9 @@ export const matches = (m, traits, from = null) => (m.all ?? []).every(t => trai
   && (!(m.from?.length) || (!!from && m.from.some(t => from.has(t))))   // "from": traits of the Action that caused a Save
   && attrsOk(m, traits);   // v0.0.314 (pack AU): only rolls with one of its Attributes (a Save of some Attributes)
 
-const ruleMatches = (r, traits, from = null) => matches({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], from: r.from ?? [], attrs: r.attrs ?? [] }, traits, from);
+/** v0.0.747: does a rule's roll part (its filter, the Action a Save comes from, its Attributes: compileWhen) hold for this roll's facts? */
+const ROLL_PART = ["filter", "from", "attrs"];
+export const rollPartHolds = (r, e, facts) => testPart(r, ROLL_PART, facts, e).answer === "holds";
 
 // __action marks every Action and stays hidden; the roll kinds a player can pick (Check, Save, Attribute Action) are shown by name.
 const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds || String(t).startsWith("__skill:"));
@@ -87,10 +90,12 @@ const predText = m0 => { const m = { ...m0, all: vis(m0.all), any: vis(m0.any), 
 export function damageSteps(actor, traits, target = null) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
+  let facts = null;
   for (const { rule, effect } of rulesOfKind(actor, "act", { target })) {
     if (rule.dir !== "by" || !rule.emp?.on) continue;
-    if (!ruleMatches(rule, traits)) continue;
-    if (rule.vs === "marked" && !isMarked(actor, target)) continue;
+    facts ??= forTarget(rollFacts(actor, traits), target);
+    if (!rollPartHolds(rule, effect, facts)) continue;
+    if (rule.vs === "marked" && testPart(rule, "vs", facts, effect).answer !== "holds") continue;
     if (rule.emp.emp > 0) {
       const sp = rule.uses === "next" && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
       out.empowered.push({ name: shortName(effect.name), n: 1, inc: false, ...sp });
@@ -156,6 +161,32 @@ const vulnerableOf = e => {
   const m = String(e.name ?? "").match(/^Vulnerable\s+(\d+)/i);
   return m ? Number(m[1]) : 0;
 };
+/**
+ * v0.0.747 (final-spec decision 5b, 4.6 row 7; book, Chapter 1): a saver's "rolls against them" rules at a Save Action, turned around. Each rule
+ * that holds for the Save Action used against it (its traits, its user) gives the saver's Save the other side: a Boon becomes a Bane of the same
+ * name and number, a Bane a Boon, Favored Doomed and Doomed Favored. Vulnerable counts its highest only, as on a roll. Returns modifierList entries.
+ */
+export function saveTurnAround(saver, user, actionTraits = []) {
+  if (!saver) return [];
+  const traits = new Set([...(actionTraits ?? [])].filter(t => !String(t).startsWith("__")));
+  const f = againstFacts(saver, user ?? null, traits);
+  const vul = Math.max(0, ...[...(saver.effects ?? [])].filter(e => !e.disabled && !effectOff(saver, e)).map(vulnerableOf));
+  const out = [];
+  let vulSeen = "";
+  for (const { rule: r, effect: e, index: i } of rulesOfKind(saver, "act", { target: user ?? null })) {
+    if (r.dir !== "against" || !r.bb?.on || !(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+    const vo = vulnerableOf(e);
+    if (vo && (vo < vul || (vulSeen && vulSeen !== e.id))) continue;
+    if (vo) vulSeen = e.id;
+    if (!rollPartHolds(r, e, f)) continue;
+    if ((r.vs === "origin" || r.vs === "notorigin") && testPart(r, "vs", f, e).answer !== "holds") continue;
+    const k = kOf(r.bb.byValue, e);
+    out.push({ id: `turn|${e.id}:${i}`, name: shortName(e.name), boons: (Number(r.bb.banes) || 0) * k, banes: (Number(r.bb.boons) || 0) * k,
+      ...(r.bb.doomed ? { favored: true } : {}), ...(r.bb.favored ? { doomed: true } : {}), bb: bbOf(r, e), match: true, turned: true,
+      text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
+  }
+  return out;
+}
 const condNamesOf = e => {
   const s = new Set([...(e?.statuses ?? [])].map(x => String(x).toLowerCase()));
   const bn = shortName(flagOf(e, "baseName") ?? e?.name ?? "").trim().toLowerCase().replace(/\s+\d+\s*$/, "").replace(/\s*\(.*\)\s*$/, "");
@@ -181,12 +212,17 @@ const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect"
 // (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
 export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
   const out = [];
+  // v0.0.747 (the Effect redesign, stage 3): the roll's facts, built once (rulequery.mjs rollFacts); each rule's roll part, its vs and the target
+  // tested on them (compileWhen). Hide (Tier 3)'s Bane goes on the line of the target that is its origin (decision 6); a rule that names an Action
+  // (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip with its reason (4.6 row 8).
+  const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
+  const fBy = rollFacts(actor, traits, { from, targets: tUuids }), fNoFrom = rollFacts(actor, traits, { targets: tUuids });
   for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m), where: "on you" });
   // Collect all conditions ignored for this roll via canonical `act.ign.ignoreCond`
   const ignoredConds = new Set();
   if (ignoredBy(actor, "daunted", traits).length > 0) ignoredConds.add("daunted");
   for (const { rule } of rulesOfKind(actor, "act")) {
-    if (rule.dir === "by" && rule.ign?.on && rule.ign.ignoreCond?.length && ruleMatches(rule, traits)) {
+    if (rule.dir === "by" && rule.ign?.on && rule.ign.ignoreCond?.length && rollPartHolds(rule, null, fNoFrom)) {
       for (const c of rule.ign.ignoreCond) ignoredConds.add(String(c).toLowerCase());
     }
   }
@@ -194,14 +230,16 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   const dropped = [];
   for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfKind(actor, "act", { target: target0, withInactive: withDropped })) {
     if (r.dir !== "by" || !r.bb?.on) continue;
-    if (r.gate?.turnMove || r.filter?.basic) continue;
+    if (r.gate?.turnMove) continue;   // Shifting Aim: hooks.mjs strikeHookChipsFor (v0.0.747: a rule naming a Basic Action, Cornered, is read here)
     if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
     const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };
     if (inactive) { drop(why); continue; }
     if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) { drop(`one of your rules ignores ${shortName(e.name)} for this Action`); continue; }
     const once = r.uses === "round" ? onceKey(e, "m", i) : "";
     if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
-    if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", targetActors.map(t => t?.uuid))) { drop(r.vs === "origin" ? "it only counts against the creature it came from" : "it doesn't count against the creature it came from"); continue; }
+    const vsOrigin = r.vs === "origin" ? targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds") : null;
+    if (r.vs === "origin" && !vsOrigin.length) { drop(e.origin ? "it only counts against the creature it came from" : "it names its origin and has none"); continue; }
+    if (r.vs === "notorigin" && testPart(r, "vs", fBy, e).answer !== "holds") { drop(e.origin ? "it doesn't count against the creature it came from" : "it names its origin and has none"); continue; }
     const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
     const base = {
       name: shortName(e.name),
@@ -210,24 +248,30 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       ...(r.bb.favored ? { favored: true } : {}),
       ...(r.bb.doomed ? { doomed: true } : {}),
       bb: bbOf(r, e),
-      match: ruleMatches(r, traits, from),
+      match: rollPartHolds(r, e, fBy),
       predicate: predText(predM) + onceText(r) + bbText(r, e),
       text: ruleText(r, e), where: "on you", lasts: lastsOf(e),
       ...(once ? { once, onceActor: actor.uuid } : {}),
       ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
     };
+    const named = r.filter?.basic ? testPart(r, "filter", fBy, e) : null;
+    if (named && named.answer !== "holds") base.naWhy = `only ${named.miss?.words ?? "on its Action"}`;
     if (r.vs === "target" && r.targetUuid) {
-      for (const t of targetActors) if (t?.uuid === r.targetUuid) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
+      const hit = targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds");
+      for (const t of hit) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
+      if (!hit.length) out.push({ ...base, id: `${e.id}:${i}`, match: false, naWhy: `only against ${aimName(r.targetUuid)}` });   // 4.6 row 8
       continue;
     }
+    if (vsOrigin) { for (const t of vsOrigin) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` }); continue; }   // decision 6
     if (r.vs !== "marked") { out.push({ id: `${e.id}:${i}`, ...base }); continue; }
-    for (const t of targetActors) if (isMarked(actor, t)) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
+    for (const t of targetActors) if (t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds") out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
   }
   for (const { r, e, i, naWhy } of dropped) out.push({ id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(r.bb.boons) || 0) * kOf(r.bb.byValue, e), banes: (Number(r.bb.banes) || 0) * kOf(r.bb.byValue, e),
     ...(r.bb.favored ? { favored: true } : {}), ...(r.bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), match: false, naWhy, dropped: true,
     predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
+    const fAg = againstFacts(t, actor, traits);
     const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
     let vulSeen = false;
     const vulIds = new Set();
@@ -248,7 +292,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       }
       const once = r.uses === "round" ? onceKey(e, "m", i) : "";
       if (once && onceBlocked(t, once)) continue;
-      if ((r.vs === "origin" || r.vs === "notorigin") && !originOk(r, e.origin ?? "", [actor?.uuid])) continue;
+      if ((r.vs === "origin" || r.vs === "notorigin") && testPart(r, "vs", fAg, e).answer !== "holds") continue;
       const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
       out.push({
         ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
@@ -259,7 +303,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
         ...(r.bb.favored ? { favored: true } : {}),
         ...(r.bb.doomed ? { doomed: true } : {}),
         bb: bbOf(r, e),
-        match: ruleMatches(r, traits),
+        match: rollPartHolds(r, e, fAg),
         predicate: `Against ${t.name}: ${predText(predM)}${onceText(r)}${bbText(r, e)}`,
         text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e),
         ...(once ? { once, onceActor: t.uuid } : {})
@@ -269,6 +313,8 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   return out;
 }
 
+/** The name of the creature an Effect is aimed at (its uuid), for an n/a chip's reason; "the creature it is aimed at" when it can't be read. */
+const aimName = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? "the creature it is aimed at"; } catch { return "the creature it is aimed at"; } };
 /** v0.0.186: the "once per round" modifiers that were in this roll (selected in the dialog) are used: remembered on the creature that has them. */
 export async function useOnceModifiers(actor, traits, targetActors = [], from = null, selected = []) {
   const ids = new Set((Array.isArray(selected) ? selected : [selected]).filter(Boolean).map(String));

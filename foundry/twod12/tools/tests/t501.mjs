@@ -157,8 +157,20 @@ console.log(`shipped: ${K.ruleHosts().length} hosts with ${K.ruleHosts().reduce(
 if (freeze) { fs.writeFileSync(FROZEN, JSON.stringify({ table, answers: packed }) + "\n"); console.log("frozen", count); process.exit(0); }
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 
-// Every intended difference, with its reason: fn -> (key, ctx, old, now) => true when the difference is meant. None yet (stage 1 changes no reader).
-const MEANT = {};
+// Every intended difference, with its reason: fn -> (key, ctx, old, now) => the reason (truthy) when the difference is meant (final-spec 4.6).
+// v0.0.747 (stage 3, the readers move): the named exceptions only; each reason is printed once below.
+const NAMES_AN_ACTION = /^(npcs:Cornered|book:stage0\/bestiary\.json:Cornered|synth:act-basic-shove(-strike)?)$/;
+const NAMES_A_CREATURE = /^(effects:(Boss Punch|Feint|Needling Word) \(Boon\)|effects:Heckle \(Doomed\)|synth:act-vs-target)$/;
+const NO_ACTION = /^(save-|shake-off|check-|initiative)/;
+const MEANT = {
+  modifierList: (k, c, old, now) => (NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered) shows an n/a chip on the other rolls, and its own chip on that Action (no longer hooks.mjs stateBoonChips)"
+    : NAMES_A_CREATURE.test(k) && /only against/.test(now ?? "") ? "4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason"
+      : /^(effects:Hide \(Tier 3\)|synth:act-vs-origin)$/.test(k) ? "4.6 row 2 (decision 6): Hide (Tier 3)'s Bane goes on the hider's line only, one entry for that target"
+        : /^(conditions:Provoked|synth:act-vs-notorigin)$/.test(k) && NO_ACTION.test(c) ? "2.6: a Save or a Check has no Action, so \"whose targets include its origin\" is unknown there (in play they have no targets)" : ""),
+  saveRowMods: (k, c, old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "{}"); return a.boon === b.boon && a.bane === b.bane && a.favored === b.favored && a.why.join() === b.why.join() ? "4.6 row 7 (decision 5b): the Save's row reads the saver's \"rolls against them\" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's" : ""; },
+  insideFor: (k, c) => (k === "synth:row-not-ap1" && /^(none|fire-t1)$/.test(c) ? "2.6 (4.6 row 10): a row that asks \"not for 1 AP\" of a context with no AP is unknown, so off (it was on)" : "")
+};
+const meantSeen = new Set();
 console.log("--- parity with v0.0.744's readers (frozen)");
 for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(packed)])]) {
   const F = frozen.answers[fn], N = packed[fn];
@@ -169,11 +181,16 @@ for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(pac
     F.ctx.forEach((c, i) => {
       const old = fo[i] === undefined || fo[i] === "" || fo[i] === "-1" ? undefined : frozen.table[Number(fo[i])];
       const j = N.ctx.indexOf(c), nv = j < 0 || no[j] === undefined || no[j] === "" || no[j] === "-1" ? undefined : table[Number(no[j])];
-      if (old !== nv && !MEANT[fn]?.(k, c, old, nv)) diffs.push([k, c, old, nv]);
+      const why = old !== nv && MEANT[fn]?.(k, c, old, nv);
+      if (why) meantSeen.add(`${fn}: ${why}`);
+      else if (old !== nv) diffs.push([k, c, old, nv]);
     });
     N.ctx.forEach((c, j) => { if (!F.ctx.includes(c) && no[j] !== "-1" && no[j] !== undefined) diffs.push([k, c, undefined, table[Number(no[j])]]); });
   }
+  if (process.argv.includes("--diffs")) for (const d of diffs) console.log("DIFF", fn, JSON.stringify(d).slice(0, 1500));
   check(`${fn}: ${Object.keys(F.keys).length} keys x ${F.ctx.length} contexts answer as frozen`, !diffs.length, diffs.slice(0, 3));
 }
+console.log("--- the named exceptions met (final-spec 4.6)");
+for (const w of [...meantSeen].sort()) console.log(`  ${w}`);
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exit(1);

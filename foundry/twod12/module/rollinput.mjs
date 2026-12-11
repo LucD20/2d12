@@ -114,8 +114,7 @@ export async function rollDialogInput(c) {
   else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: `Deal ${nl ? "Lethal" : "Nonlethal"} damage instead: every creature gains 1 Boon on its Save (Ch. 4)` }); }
   // v0.0.411 (pack F3): Shifting Aim's Field Boon, Blade and Bow's Boon (hooks.mjs: what the creature did this turn)
   try { const { strikeHookChipsFor } = await import("./hooks.mjs"); for (const [k, h] of (await strikeHookChipsFor(actor, c.useTraits)).entries()) chips.push({ id: `syn:hook:${k}`, fx: `syn:hook:${k}`, scope: "shared", row: "boons", kind: "boon", n: h.boons, bb: h.field ? "field" : "", label: h.name, start: "on", tip: `${h.name}: ${h.why}` }); } catch (e) { console.warn("twod12 | hook chips", e); }
-  // the Bestiary's rebuild (2026-11-25): a Boon on this Action while the creature is in a state (Cornered: Shove while Bloodied; hooks.mjs stateBoon)
-  try { const { stateBoonChips } = await import("./hooks.mjs"); for (const [k, h] of stateBoonChips(actor, item).entries()) chips.push({ id: `syn:shook:${k}`, fx: `syn:shook:${k}`, scope: "shared", row: "boons", kind: "boon", n: h.boons, bb: "", label: h.name, start: "on", tip: `${h.name}: ${h.why}` }); } catch (e) { console.warn("twod12 | state Boon chips", e); }
+  // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
   // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
   // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
   // v0.0.541 (Lucas, playtest 12: "Prevent adding the extra die on smite/quick shots if you dont have enough actions"): an extra die that costs 1 AP is
@@ -164,7 +163,7 @@ export async function rollDialogInput(c) {
       for (const { uuid, tk } of toks) {
         const doc = tk?.document ?? tk, ta = doc?.actor;
         if (!ta) continue;
-        const row = I.saveRowFor(doc, point, ex), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set(c.useTraits));
+        const row = I.saveRowFor(doc, point, ex, { actionTraits: [...(it.traits ?? [])], user: actor }), m = I.saveStartMods(ta, { attr, traits: [] }, row, new Set(c.useTraits));
         saveTargets[uuid] = { attr: TWOD12.attributes[attr] ?? attr, mod: Number(ta.system?.attributes?.[attr]) || 0,
           mods: [...m.fx, ...m.extra].filter(x => x.match !== false && (x.boons || x.banes || x.favored || x.doomed)).map(x => ({ id: x.id, name: x.name, boons: Number(x.boons) || 0, banes: Number(x.banes) || 0, favored: !!x.favored, doomed: !!x.doomed, bb: x.bb ?? "", match: x.match !== false, why: x.naWhy || x.predicate || "", text: x.text ?? "" })) };
       }

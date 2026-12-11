@@ -47,7 +47,7 @@ for (const r of rules) { if (F.hasGate(F.normRule(r).gate)) gated++; for (const 
 console.log("rules:", rules.length > 50, "| with a gate:", gated > 0, "| differences:", diff);
 
 console.log("--- the opt-in options");
-console.log("rulesOfKind withInactive, off by default:", /if \(opts\.withInactive\) \{[\s\S]*?inactive: true, why/.test(src("module/rulequery.mjs")) && /\} else if \(!ruleActive\(rule, \{ \.\.\.factsFor\(g\), seesOrigin: sees \}\)\) return;/.test(src("module/rulequery.mjs")));
+console.log("rulesOfKind withInactive, off by default:", /if \(!opts\.withInactive\) return;[\s\S]*?inactive: true, why/.test(src("module/rulequery.mjs")));
 console.log("modifierList withDropped, off by default:", src("module/effects.mjs").includes("export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {})"));
 const callers = ["module/actions.mjs", "module/inline.mjs", "module/cardview.mjs", "module/rollinput.mjs"].map(f => `${f.split("/")[1]}:${(src(f).match(/withDropped: true/g) ?? []).length}`);
 console.log("only the roll dialog and the Check window ask (v0.0.653: actions.mjs askRoll for the Check window):", callers.join(" "));

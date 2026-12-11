@@ -414,3 +414,12 @@ export function testWhen(when, facts, { classes = null } = {}) {
 }
 /** Does the whole `when` hold? */
 export const holds = (when, facts, o) => testWhen(when, facts, o).answer === H;
+/** An applied Effect's context (effects.mjs createEffect) as the `cause` subject; null when nothing gave it (a passive). */
+export function causeOf(context) {
+  const c = context && typeof context === "object" ? context : null;
+  if (!c) return null;
+  const tier = Math.trunc(Number(c.tier)), ap = c.ap === null || c.ap === undefined || c.ap === "" ? NaN : Math.trunc(Number(c.ap));
+  const traits = (c.traits instanceof Set ? [...c.traits] : Array.isArray(c.traits) ? c.traits : []).filter(Boolean).map(t => toSlug("trait", String(t).toLowerCase()));
+  if (!(tier > 0) && !Number.isFinite(ap) && !traits.length) return null;
+  return { tier: tier > 0 ? tier : null, ap: Number.isFinite(ap) ? ap : null, traits: new Set(traits) };
+}

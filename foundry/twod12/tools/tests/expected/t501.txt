@@ -1,6 +1,6 @@
 --- answers
 --- lists
-corpus: 157 hosts and shapes, 191 rules, 39 endings, 10 row sets, 21 Reactions | 26 roll contexts | 54645 answers, 532 distinct
+corpus: 157 hosts and shapes, 191 rules, 39 endings, 10 row sets, 21 Reactions | 26 roll contexts | 54645 answers, 542 distinct
 shipped: 56 hosts with 83 rules; 39 ending parts on 28 hosts; 8 rows on 5 Zones
 --- parity with v0.0.744's readers (frozen)
 ok   gateWhyNot: 191 keys x 17 contexts answer as frozen
@@ -27,4 +27,11 @@ ok   bonusesNotNow: 9 keys x 26 contexts answer as frozen
 ok   basicLineRules: 19 keys x 6 contexts answer as frozen
 ok   effectiveAp: 19 keys x 12 contexts answer as frozen
 ok   reactionFields: 21 keys x 1 contexts answer as frozen
+--- the named exceptions met (final-spec 4.6)
+  insideFor: 2.6 (4.6 row 10): a row that asks "not for 1 AP" of a context with no AP is unknown, so off (it was on)
+  modifierList: 2.6: a Save or a Check has no Action, so "whose targets include its origin" is unknown there (in play they have no targets)
+  modifierList: 4.6 row 2 (decision 6): Hide (Tier 3)'s Bane goes on the hider's line only, one entry for that target
+  modifierList: 4.6 row 8 (decision 8b): a rule that names an Action (Cornered) shows an n/a chip on the other rolls, and its own chip on that Action (no longer hooks.mjs stateBoonChips)
+  modifierList: 4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason
+  saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
 all ok

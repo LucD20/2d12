@@ -64,8 +64,8 @@ for (const { key, r } of RULES) {
   // resistApplies: the bearer's own Actions (user:is:self) and their traits
   if (r.kind === "value" && r.stat === "resist") for (const [sk, s] of K.RESIST_SRCS)
     compare("resistApplies", key, sk, FR.resistApplies(r, s), H(c.own, RQ.damageFacts(kaela, s ? { originUuid: s.own ? kaela.uuid : "Actor.ogre", traits: s.traits } : null)));
-  // originOk: vs origin / not origin over the targets (origin: per target, decision 6; any target holding it is the old "among them")
-  if ((r.kind === "act" || r.kind === "limit") && (r.vs === "origin" || r.vs === "notorigin" || !r.vs || r.vs === "any")) for (const o of ["", "Actor.ogre"]) for (const [tk, names] of [["none", []], ["goblin", ["goblin"]], ["origin-ogre", ["ogre"]], ["goblin+ogre", ["goblin", "ogre"]], ["bloodied-orc", ["orc"]]]) {
+  // originOk: vs origin / not origin over the targets (a "by" rule; an "against" rule's is user:is:origin, through collectBonuses in t501) (origin: per target, decision 6; any target holding it is the old "among them")
+  if ((r.kind === "act" || r.kind === "limit") && r.dir !== "against" && (r.vs === "origin" || r.vs === "notorigin" || !r.vs || r.vs === "any")) for (const o of ["", "Actor.ogre"]) for (const [tk, names] of [["none", []], ["goblin", ["goblin"]], ["origin-ogre", ["ogre"]], ["goblin+ogre", ["goblin", "ogre"]], ["bloodied-orc", ["orc"]]]) {
     const ts = names.map(n => BY[n]), base = RQ.hostFacts(RQ.rollFacts(kaela, new Set(["__action", "strike"]), { targets: ts.map(t => t.uuid) }), fx(o), r);
     const now = r.vs === "origin" ? ts.some(t => H(c.vs, RQ.forTarget(base, t))) : H(c.vs, base);
     compare("originOk", key, `${o || "no-origin"}|${tk}`, CR.originOk(r, o, ts.map(t => t.uuid)), now);

@@ -533,6 +533,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
 }
 
 /** Ask for AP / DC / boons / banes, roll the check and post the action card (damage is rolled from a button). */
+const linkedWeaponId = item => item?.getFlag?.("twod12", "weaponId") ?? item?.flags?.twod12?.weaponId ?? "";
 export async function useAction(actor, item, opts = {}) {
   // A Weapon Technique stays locked until 3 Mastery with its weapon (mastery.mjs).
   const lock = techniqueLock(actor, item);
@@ -666,7 +667,9 @@ export async function useAction(actor, item, opts = {}) {
   for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
     if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
   }
-  { const fx = blockingEffect(actor, { traits: it.traits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
+  // v0.0.747 (final-spec 4.6 row 12): a block sees the use's traits, the weapon's mode too (its linked or first held weapon, as the card shows it)
+  const blockTraits = (() => { if (!it.traits.has("weapon")) return it.traits; const w = (linkedWeaponId(item) && actor.items.get(linkedWeaponId(item))) || heldFirst(weaponsFor(actor, item)).find(x => x.system?.wielded) || null; const u = w ? weaponUse(w, it.traits, s.reach ?? 1, null) : null; return u?.mode ? new Set([...it.traits, u.mode]) : it.traits; })();
+  { const fx = blockingEffect(actor, { traits: blockTraits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
     if (fx && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return; }
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
@@ -1289,8 +1292,7 @@ export async function useAction(actor, item, opts = {}) {
   // the same hook data the dialog drew them from (rollinput.mjs)
   let hookMods = [];
   try { const { strikeHookChipsFor } = await import("./hooks.mjs"); hookMods = (await strikeHookChipsFor(actor, useTraits)).map((h, k) => ({ id: `syn:hook:${k}`, name: h.name, boons: h.boons, banes: 0, bb: h.field ? "field" : "" })); } catch (e) { console.warn("twod12 | hook Boons", e); }
-  // the Bestiary's rebuild (2026-11-25): the state Boons the dialog drew (hooks.mjs stateBoon: Cornered), read from the same hook data
-  try { const { stateBoonChips } = await import("./hooks.mjs"); hookMods.push(...stateBoonChips(actor, item).map((h, k) => ({ id: `syn:shook:${k}`, name: h.name, boons: h.boons, banes: 0, bb: "" }))); } catch (e) { console.warn("twod12 | state Boons", e); }
+  // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon (a rule naming a Basic Action) is effects.mjs modifierList's, no longer stateBoonChips'
   const fxm = resolveModifiers(actor, data.fx, [...extraMods, ...hookMods]);
   const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
   // v0.0.292 (brief section 7): the Boons and Banes added by hand are named "Situational" on the chat card's breakdown
@@ -1586,7 +1588,7 @@ export async function useAction(actor, item, opts = {}) {
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
-  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0 }); } catch (e) { console.warn("twod12 | after an Action", e); }
+  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits }); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
