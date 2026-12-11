@@ -1,0 +1,33 @@
+/* The tidy-up's own rules (mockup). In the build they belong in styles/items-dialogs.css; they use the Effect tab's own --fr-* variables,
+   which system.css and theme.css already set for light and dark. */
+
+/* 3. the rule list sizes to its content; the pane keeps its own frame */
+.fx-tidy .fr-tab .fr-md { border: 0; border-radius: 0; overflow: visible; min-height: 0; align-items: start; }
+.fx-tidy .fr-tab .fr-lst { border: 1px solid var(--fr-line); border-right-width: 0; border-radius: 4px 0 0 4px; position: sticky; top: 0; }
+.fx-tidy .fr-tab .fr-lst .fr-adds { margin-top: 0; }
+.fx-tidy .fr-tab .fr-pane { border: 1px solid var(--fr-line); border-radius: 0 4px 4px 4px; min-height: 100%; box-sizing: border-box; }
+
+/* 2. what is off: one line of add buttons closing the list of what is on */
+.fx-tidy .fr-tab .fx-add { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 5px 8px 6px; border: 1px solid var(--fr-line); border-top-width: 0; border-radius: 0 0 4px 4px; background: var(--fr-par2); }
+.fx-tidy .fr-tab .fx-add:first-child, .fx-tidy .fr-tab .fr-addsh + .fx-add { border-top-width: 1px; border-radius: 4px; }
+.fx-tidy .fr-tab .fx-add > .fx-addl { font-size: 12px; color: var(--fr-mut); margin-right: 2px; }
+.fx-tidy .fr-tab .fx-add .fr-addd { margin-top: 0; }
+.fx-tidy .fr-tab .fr-part:has(+ .fx-add) { border-radius: 0; }
+.fx-tidy .fr-tab .fr-addsh + .fr-part:has(+ .fx-add), .fx-tidy .fr-tab .fr-endlist > .fr-part:first-child:has(+ .fx-add) { border-radius: 4px 4px 0 0; }
+/* the filter: the empty clauses on one line */
+.fx-tidy .fr-tab .fr-clause.fx-more > div { gap: 4px 6px; }
+.fx-tidy .fr-tab .fr-clause.fx-more .fr-addd { margin-top: 0; }
+.fx-tidy .fr-tab .fr-clause.fx-more > span { padding-top: 2px; }
+
+/* 1. a set term reads as a chip; a click opens its three controls in its place */
+.fx-tidy .fr-tab .fr-chip.fx-term { cursor: pointer; padding: 1px 4px 1px 8px; font-size: 12.5px; margin: 0; }
+.fx-tidy .fr-tab .fx-terms { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.fx-tidy .fr-tab .fx-terms .fr-addd { margin-top: 0; }
+.fx-tidy .fr-tab .fx-edit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.fx-tidy .fr-tab .fx-edit .fx-x { border: 0; background: none; color: var(--fr-mut); width: 20px; height: 20px; min-height: 0; padding: 0; font-size: 13px; line-height: 1; cursor: pointer; }
+
+/* variant B of the add line: one button, the list under it */
+.fx-tidy .fr-tab .fx-menu { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--fr-fline); border-radius: 3px; background: var(--fr-field); margin-top: 2px; }
+.fx-tidy .fr-tab .fx-menu button { border: 0; border-radius: 0; background: none; text-align: left; padding: 4px 9px; min-height: 0; font-size: 12.5px; line-height: 1.25; color: var(--fr-ink); cursor: pointer; width: auto; }
+.fx-tidy .fr-tab .fx-menu button:nth-child(n+3) { border-top: 1px dotted var(--fr-line); }
+.fx-tidy .fr-tab .fx-menu button:nth-child(even) { border-left: 1px dotted var(--fr-line); }
