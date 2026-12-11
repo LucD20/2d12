@@ -311,7 +311,7 @@ async function apply(msg, button, factor) {
   else ui.notifications.info("This card deals 0 damage.");
   try { await msg.setFlag("twod12", "collapsed", true); } catch (e) { /* not the author */ }
   const auto = (f.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, targets.map(t => t.uuid), { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (auto.length) await applyEffects(auto, targets.map(t => t.uuid), cardOrigin(f, oneTier(targets)));
   // v0.0.246 (cards 1): the Version's "After the damage" chips, one after the other (Smite 3 AP: who gains the Guard, then the Pushes)
   if (f.after) await runAfterDamage(f, targets);
 }
@@ -324,17 +324,23 @@ async function runAfterDamage(f, targets) {
   await runAfter(f.after, { actor: actor?.documentName === "Actor" ? actor : (actor?.actor ?? null), targets: (targets ?? []).map(t => ({ uuid: t.uuid, name: t.name, tier: t.tier, crit: !!t.crit })), attrVal: Number.isFinite(f.originMod) ? f.originMod : null, areaPoint: f.areaPoint ?? null });
 }
 
+/** v0.0.742 (the Effects engine, Stage 6): the origin a damage card's effects are applied with, and their context (the card's Action, the Tier, its
+ *  AP and traits when the card kept them). oneTier: the Tier all the creatures got, else 0; tierOf: one creature's (a row, else a target). */
+const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
+  ctx: { action: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
+const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
+const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */
 export async function applyDownEffects(f, actor, targetUuid) {
   const uuids = (f?.fx ?? []).filter(x => x.mode === "down").map(x => x.uuid);
   if (!uuids.length || !actor?.system?.atZero) return;
-  await applyEffects(uuids, [targetUuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  await applyEffects(uuids, [targetUuid], cardOrigin(f, tierOf(f, targetUuid)));
 }
 const isConditional = x => x.mode === "conditional" || x.mode === "down";   // v0.0.266: a "when Down" effect is on the Effects button too
 async function applyConditional(msg) {
   const f = msg.getFlag("twod12", "dmgCard");
   const uuids = (f?.fx ?? []).filter(isConditional).map(x => x.uuid);
-  if (uuids.length) await applyEffects(uuids, (f.targets ?? []).map(t => t.uuid), { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (uuids.length) await applyEffects(uuids, (f.targets ?? []).map(t => t.uuid), cardOrigin(f, oneTier(f.targets)));
 }
 
 async function toggleBlock(msg, button) {
@@ -370,7 +376,7 @@ async function applyRow(f, row, factor, selNl) {
     await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);   // "When you deal Holy damage to a Profane creature..." (triggers.mjs)
   }
   const auto = (row.fx ?? []).filter(x => x.mode === "auto").map(x => x.uuid);
-  if (auto.length) await applyEffects(auto, [row.uuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (auto.length) await applyEffects(auto, [row.uuid], cardOrigin(f, row.tier));
   const parts = [[a.B.l, "Vigor"], [a.B.n, "Vigor Nonlethal"], [a.M.l, "Resolve"], [a.M.n, "Resolve Nonlethal"]].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(", ");
   const mult = factor === 0.5 ? " (half)" : factor === 2 ? " (double)" : "";
   if (taken || a.reduced) return { dealt, text: `${guardBefore(before, taken, a.reduced)}<b>${esc(parts) || "no damage"}</b>${mult}${guardAfter(taken, a.guardLeft, a.reduced, a.reduceLeft)}` };   // v0.0.182; v0.0.255: the reduction too
@@ -412,7 +418,7 @@ async function multiBlock(msg, button) {
 async function multiFx(msg, button) {
   const f = msg.getFlag("twod12", "dmgMulti"), r = f?.rows?.[Number(button.dataset.row)];
   const uuids = (r?.fx ?? []).filter(isConditional).map(x => x.uuid);
-  if (uuids.length) await applyEffects(uuids, [r.uuid], { ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}) });
+  if (uuids.length) await applyEffects(uuids, [r.uuid], cardOrigin(f, r.tier));
 }
 
 // v0.0.272 (pack RX): while a damage card's damage waits for a Reactions message, its buttons do nothing (no second click lands it twice)

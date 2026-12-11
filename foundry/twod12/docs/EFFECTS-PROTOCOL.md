@@ -57,6 +57,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 - `hasCond` / `lacksCond`
 - `when` (v0.0.740): a list of terms, all must hold: a fact (`"target:cond:prone"`), `{ not }`, `{ any: [] }`, `{ all: [] }`, `{ gte | lte | eq: ["esc", 2] }` (`fxrules.mjs predTest`). The editor writes Who · has / doesn't have · Condition rows; other shapes are written in content and show as their words (`FACT_WORDS`).
 - **Facts (v0.0.740):** a gate reads only the bearer's facts, `rulequery.mjs factsOf(actor, opts)` → `{ has: Set, num: Map }`: `self:state:*`, `self:cond:<status id>`, `self:effect:<name>`, `self:core:<behavior>`, `self:sees:origin`, `self:turn:movedSinceStrike`, `self:turn:stayed` (the moveState flag), `target:state:*`, `target:cond:*`, `action:trait:*` / `action:basic:*` (opts.traits / basic), num `esc`. A new gate test is a new fact there plus its words in `FACT_WORDS`.
+- **Context (v0.0.742):** an applied Effect stores what gave it, `flags.twod12.context` = `{ origin, action, tier, ap, traits }` (`effects.mjs contextFrom`, from the sender's `origin.ctx`; read with `rulequery.mjs contextOf`). Its own rules' `when` may name `context:tier:N`, `context:ap:N`, `context:trait:x`; a formula reads `@context.tier` / `@context.ap` (`numberOf` defaults to the Effect's context); `rulesOfKind` entries carry `context`.
 
 **Why a gate is closed (v0.0.649):** `gateWhyNot(rule, ctx)` returns the first failing test as words ("your Escalation is 1 (it works at 2 or more)", "you don't see Ogre Chieftain now"), or `""`; `ruleActive` is `!gateWhyNot(...)`, so a new gate option is written once, in `gateTerms` (v0.0.740: the typed fields compiled to tests over facts, then the `when` terms), with its words. Two opt-in options carry the reasons to the roll dialog only: `rulequery.mjs rulesOfKind(actor, kind, { withInactive: true })` (the dropped entries come back with `inactive: true, why`) and `effects.mjs modifierList(..., { withDropped: true })` (also once-used, ignored Conditions and origin mismatches, with `match: false, naWhy`). Every other caller keeps the list of active rules. Since v0.0.652 (Lucas: "allow manually toggling on/off") the dialog lets the player switch such a line on by hand (the chip's `force`); its id is then sent in `fx` and `resolveModifiers` counts it, as it counts any id it is given.
 
@@ -73,6 +74,7 @@ Every rule on every host already supports `ruleActive(rule, ctx)` with:
 ### 5. Spatial Zones (`system.zone` on Effect items + `areafx.mjs` / `zone.mjs`)
 - Shares the exact same `inside` structure as `aura` (`carries[]`, `heal`, `ht`, `diff`, `guard`) plus `shape`, `size`, `outline`, `fill`, and `ends` (a Zone's own: `time` in rounds or EoE, `originState`, `someone`, and **`recast`**: its origin placing it again ends the earlier one).
 - A placed Zone keeps the placing Action's traits (`flags.twod12.zone.srcTraits`): its Hazardous Terrain damage carries them and its origin, so a `resist` rule limited to the bearer's own Actions (`own`) answers it.
+- A placed Zone also keeps the placing Action's context (`flags.twod12.zone.ctx`: action, AP, traits; v0.0.742): the Effects it gives store it.
 
 ### 6. Compendium Conditions & Effects (`tools/content.mjs`)
 - Check whether an existing Condition or Effect already exists and can simply be referenced via `@Apply[...]` or a `grant` rule.
@@ -118,6 +120,7 @@ Execute these steps **in order** so no layer is missed or left half-wired:
    - Keep the acyclic DAG intact (`config.mjs` → `fxrules.mjs` → `passives.mjs` → `rulequery.mjs` → runtime readers).
    - Expose or update pure query helpers (`rulesOfKind`, `hasCore`, `effectPolarity`, `effectWhat`, `factsOf`, `enforceExclusivity`).
 3. **Runtime Reader(s) (`module/*.mjs`):**
+   - **A new sender of Effects passes its context (v0.0.742):** `applyEffects` / `createEffect` with `origin.ctx = { action, tier, ap, traits }` (the Tier this creature got; t499 lists the senders).
    - Wire the consumer module(s) through `rulequery.mjs` only (never read `item.system.rules` raw without `itemRules`/`effectRules` + `ruleActive`).
    - If the rule affects `AppliedEffect` editing (e.g. riders, token light, duration), wire live sync in `module/fxsync.mjs` + `module/fxapplied.mjs`.
    - If the rule affects HUD polarity or Situational buttons, wire it through capability/ends queries in `module/hud.mjs`.

@@ -468,7 +468,9 @@ export async function startTemplate(cfg, ctx = {}) {
     const flags = { twod12: { template: true, ...(placed.line ? { line: placed.line } : {}) } };   // a Line keeps { origin, target, value, side }: lineCellsFromFlag rebuilds it
     // v0.0.604: the placing Action's traits (Unburnt: its origin immune to its own [Fire, Spell] area) and its name (a recast ends the earlier one)
     const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], srcName: srcItem?.name ?? cfg.source ?? "",
+    // v0.0.742 (the Effects engine, Stage 6): the placing Action's context, for the Effects the Zone gives (effects.mjs contextFrom; no Tier)
+    const zctx = { action: srcItem?.name ?? cfg.source ?? "", ap: ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null, traits: [...(srcItem?.system?.traits ?? [])] };
+    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], ctx: zctx, srcName: srcItem?.name ?? cfg.source ?? "",
       ...(ctx?.actUuid && !cfg.auto ? { waitCard: true } : {}) };   // v0.0.613: an area placed by itself later (a Trail) comes after its card   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
@@ -480,7 +482,7 @@ export async function startTemplate(cfg, ctx = {}) {
         cells: placed.cells.map(key),
         originUuid: origin?.actor?.uuid ?? "",
         originDisposition: Number(origin?.document?.disposition ?? 1),
-        srcTraits: [...(srcItem?.system?.traits ?? [])],
+        srcTraits: [...(srcItem?.system?.traits ?? [])], ctx: zctx,
         rows: { ht: { on: true, who: "all", self: true, entering: pats.has("entering"), turn: pats.has("turn"), movement: pats.has("movement"), list: [], note: data.httext ?? "", appearHandled: !!cfg.htSave } }
       };
     }

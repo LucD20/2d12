@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over canonical 10-kind `rules[]`,
 // `ends`, and `lifecycle`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { KINDS, normRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies } from "./fxrules.mjs";
+import { KINDS, normRule, normEnds, normLifecycle, normGate, hasGate, ruleActive, gateWhyNot, hoverCardText, plainText, afterActionMatches, resistApplies, contextFacts } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -18,14 +18,17 @@ export const effectValue = e => Math.max(1, Math.trunc(Number(flagOf(e, "value")
 export function effectOriginActor(e) {
   try { const d = e?.origin ? globalThis.fromUuidSync?.(e.origin) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { return null; }
 }
+/** v0.0.742 (the Effects engine, Stage 6): what gave an applied Effect (effects.mjs createEffect): { origin, action, tier, ap, traits }; {} for a passive. */
+export const contextOf = e => { const c = flagOf(e, "context"); return c && typeof c === "object" ? c : {}; };
 /**
  * v0.0.739 (the Effects engine, Stage 3): the number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names);
- * origin: the creature that gave it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); context: @context.k.
+ * origin: the creature that gave it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); context: @context.k
+ * (default: the effect's context, v0.0.742).
  * Rounded toward 0; `fallback` when the formula can't be read.
  */
-export function numberOf(formula, { actor = null, effect = null, origin, value, context = {}, round = "trunc", fallback = 0 } = {}) {
+export function numberOf(formula, { actor = null, effect = null, origin, value, context, round = "trunc", fallback = 0 } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), context, has: name => hasNamed(actor, name) };
+  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), context: context ?? contextOf(effect), has: name => hasNamed(actor, name) };
   const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
   return r.ok ? r.value : fallback;
 }
@@ -113,6 +116,7 @@ export function factsOf(actor, opts = {}) {
   for (const n of names) has.push(`self:effect:${n.toLowerCase()}`);
   for (const t of list(opts.traits)) has.push(`action:trait:${t}`);
   if (opts.basic) has.push(`action:basic:${opts.basic}`);
+  has.push(...contextFacts(opts.context));   // v0.0.742: one applied Effect's context, when the caller tests that Effect's rules
   const core = () => activeEntries(actor).flatMap(e => effectRules(e).filter(r => r.kind === "core" && r.behavior).map(r => `self:core:${r.behavior}`));
   const f = { has: new Facts(has, core), num: new Map([["esc", escalationOf(actor) ?? 0]]), targetAsLine: !!opts.targetAsLine };
   const on = k => () => f.has.has(k);
@@ -140,14 +144,17 @@ export function activeEntries(actor, opts = {}) {
 /**
  * Query every active canonical rule of `kind` across `actor`'s applied effects and item passives.
  * Evaluates each rule's shared `gate` (minEsc, seesOrigin, self/target state, turnMove, hasCond/lacksCond) and spent state.
- * Returns [{ rule, effect, source, value, origin, isBase, index }].
+ * Returns [{ rule, effect, source, value, origin, isBase, index, context }] (context: contextOf(effect), v0.0.742).
  */
 /** A rule's origin's name for the words ("you don't see Ogre Chieftain now"); "" when it can't be read (no Foundry, a deleted creature). */
 const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
 export function rulesOfKind(actor, kind, opts = {}) {
   const out = [], baseCtx = factsOf(actor, opts);
   for (const e of activeEntries(actor, opts)) {
-    const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e);
+    const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e), context = contextOf(e);
+    // v0.0.742 (the Effects engine, Stage 6): a rule's `when` may name its own Effect's context (context:tier:3); those facts join the bearer's
+    let cf = null;
+    const factsFor = g => { if (!g.when.length) return baseCtx; if (!cf) { const extra = contextFacts(context); cf = extra.length ? { ...baseCtx, has: new Set([...baseCtx.has, ...extra]) } : baseCtx; } return cf; };
     rs.forEach((rule, index) => {
       if (rule.kind !== kind) return;
       if (opts.baseOnly && (hasGate(rule.gate) || !base)) return;
@@ -157,10 +164,10 @@ export function rulesOfKind(actor, kind, opts = {}) {
       // v0.0.649 (the roll dialog, option D, step 5): opt-in, the rules the gate drops come back marked, with the reason (the roll dialog's
       // "Doesn't apply: ..."); every other caller gets today's list
       if (opts.withInactive) {
-        const why = gateWhyNot(rule, { ...baseCtx, seesOrigin: sees, originName: sees ? "" : originNameOf(g.origin || e.origin) });
-        if (why) { out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: false, index, inactive: true, why }); return; }
-      } else if (!ruleActive(rule, { ...baseCtx, seesOrigin: sees })) return;
-      out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: base && !hasGate(g), index });
+        const why = gateWhyNot(rule, { ...factsFor(g), seesOrigin: sees, originName: sees ? "" : originNameOf(g.origin || e.origin) });
+        if (why) { out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: false, index, inactive: true, why, context }); return; }
+      } else if (!ruleActive(rule, { ...factsFor(g), seesOrigin: sees })) return;
+      out.push({ rule, effect: e, source: e, value: val, origin: g.origin || e.origin || "", isBase: base && !hasGate(g), index, context });
     });
   }
   return out;

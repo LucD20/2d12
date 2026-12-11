@@ -1715,7 +1715,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) });
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), ctx: { action: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -1847,12 +1847,13 @@ export async function useAction(actor, item, opts = {}) {
     const ridesOn = t => (version[`t${t}`] ?? []).some(i => i.useW || i.useD || i.dice || i.useAt);
     const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
-    const how = { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
+    const how0 = { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
+    const how = t => ({ ...how0, ctx: { action: item.name, tier: t, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context, the Tier each creature got
     if (mres) {
-      for (const r of mres) { const u = autoFor(r.chk.tier, r.bonuses); if (u.length && r.chk.tier >= 1) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how); }
+      for (const r of mres) { const u = autoFor(r.chk.tier, r.bonuses); if (u.length && r.chk.tier >= 1) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier)); }
     } else if (tier >= 1) {
       const u = autoFor(tier, bonuses);
-      if (u.length) await applyEffects(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how);
+      if (u.length) await applyEffects(u, isSelf ? [actor.uuid] : targets.map(t => t.uuid), how(tier));
     }
     // v0.0.421 (the audit: Trip's Prone, Thwart Cut's Tier 1 Pressed, Trick Shots' Pin and Startle never applied): a condition written in a Tier
     // that deals no damage applies now, to each creature that got that Tier (a damaging Tier's conditions wait for its damage to land: ccdamage.mjs)
@@ -1893,7 +1894,7 @@ export async function useAction(actor, item, opts = {}) {
       }
       if (!chips.length || !uuids.length) return;
       const { applyConditionChip } = await import("./inline.mjs");
-      for (const chip of chips) { try { await applyConditionChip(chip, { targets: uuids.map(u => ({ uuid: u, crit: !!crit })), actor, message: cmsg }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
+      for (const chip of chips) { try { await applyConditionChip(chip, { targets: uuids.map(u => ({ uuid: u, crit: !!crit })), actor, message: cmsg, tier: t }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     };
     if (mres) { for (const r of mres) await giveConds(r.chk.tier, [isSelf ? actor.uuid : r.uuid], r.chk.crit); }
     else await giveConds(tier, isSelf ? [actor.uuid] : targets.map(t => t.uuid), chk?.crit);
@@ -1988,7 +1989,7 @@ export async function useAction(actor, item, opts = {}) {
       const fxUuid = version?.fx?.all?.[0]?.uuid ?? "";
       const fxItem = fxUuid ? await fromUuid(fxUuid).catch(() => null) : null;
       if (fxItem) {
-        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
+        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name, ctx: { action: item.name, ap: version.ap, traits: [...useTraits] } }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
       } else {
         ui.notifications.warn(`Raise Shield's Effect item (${fxUuid || "none"}) was not found. Click Update Basic Actions on the sheet.`);
       }
@@ -2333,14 +2334,14 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         }
       }
       const chosenNames = chosen.length ? [...new Set((f.results?.flatMap?.(r => r.held ?? []) ?? f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
-      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });
+      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });
     }
   } else {
     const d = await rollFor(f.tier, withChosen(oneR, chosen), f.targets ?? [], "", !!f.crit);
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), ignoresGuard: !!f.ignoresGuard, traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: chosenNames });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card

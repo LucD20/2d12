@@ -368,6 +368,18 @@ export function applyBleedOverride(rules, ends, b) {
 /** v0.0.424 (Lucas, Chapter 8): does the effect the creature has count as "the same one again" (its duration and value kept)? Always, but for a
  *  condition with a source given by a different creature: then the new one replaces it. Pure. */
 export const sameSourceKeeps = (sys, have, originUuid) => !needsOrigin(sys) || String(have?.origin ?? "") === String(originUuid ?? "");
+/**
+ * v0.0.742 (the Effects engine, Stage 6): an applied Effect's context, from what its sender passed: origin.ctx = { action, tier, ap, traits } (the
+ * Action that gave it, the Tier it got on this creature, the Version's AP, its traits); the action falls back to srcName and the traits to the
+ * origin's. Stored full on the applied Effect (flags.twod12.context); its rules read it (rulequery.mjs contextOf). Pure.
+ */
+export function contextFrom(origin) {
+  const iter = x => !!x && typeof x !== "string" && typeof x[Symbol.iterator] === "function";
+  const c = origin?.ctx ?? {}, n = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
+  const tier = n(c.tier);
+  return { origin: String(origin?.actorUuid ?? ""), action: srcNameOf(c.action ?? origin?.srcName), tier: tier > 0 ? Math.min(3, tier) : 0, ap: n(c.ap),
+    traits: [...new Set([...(iter(c.traits) ? c.traits : iter(origin?.traits) ? origin.traits : [])].map(String).filter(Boolean))] };
+}
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
   let rules = itemRules(s, "effect");
@@ -459,6 +471,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
       rules, ends, lifecycle, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
       lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
+      context: contextFrom(origin),   // v0.0.742 (the Effects engine, Stage 6): what gave it, for its rules (context:* facts, @context.k)
       ...(origin?.traits?.length ? { srcTraits: [...origin.traits] } : {}),
       ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it   // v0.0.612: the traits of the Action that gave it (ccdamage.mjs; a Lingering's own damage reads them)
       ...(isImmob ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})
@@ -887,6 +900,11 @@ export const endsLine = sentence => { const t = String(sentence ?? "").replace(/
 /** Pure (v0.0.631, Lucas, playtest 25: "Hindered says 'lasts until removed' even when it has a turn limit"): the Ends line of an Effect applied
  *  with a duration (a condition's "(EoT)", "(2 rounds)") whose own item has no end: "" for none. */
 export const durEndsLine = d => (d?.type === "eot" ? "At the end of the turn (EoT)" : d?.type === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.type === "fading" ? "Fading" : d?.type === "encounter" ? "At the end of the encounter" : "");
+/** v0.0.742: the dock card's "From" Action: its name (srcName, else the context's), with the Tier it got when the context has one ("Feint, Tier 3"). */
+export function actOf(e) {
+  const c = e?.getFlag?.(F, "context") ?? e?.flags?.[F]?.context ?? {}, nm = e?.getFlag?.(F, "srcName") ?? e?.flags?.[F]?.srcName ?? c.action ?? "";
+  return nm && Number(c.tier) > 0 ? `${nm}, Tier ${Number(c.tier)}` : nm;
+}
 function dockTipOf(e, actor) {
   const counter = isExhaustedFx(e) && actor?.type === "character", valued = isValued(e);
   const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
@@ -900,7 +918,7 @@ function dockTipOf(e, actor) {
   // v0.0.635 (the checklist on v0.0.634, hindered-ends-line: "on the tooltip is still there"): the text's own "Lasts ..." sentence goes; the Ends line says it
   const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
   return dockTipHtml({ name, left, text, guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
-    ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: e.getFlag(F, "srcName") ?? "", withName: parent?.name ?? "",
+    ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: actOf(e), withName: parent?.name ?? "",
     controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
 let tipEl = null;

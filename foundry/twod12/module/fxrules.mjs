@@ -192,9 +192,22 @@ const TARGET_CLAUSE = { bloodied: "against a Bloodied target", strained: "agains
 /* ------------------------------------------------------------------ facts and one predicate (v0.0.740, the engine: Stage 4) */
 // A gate is tested against the bearer's facts: { has: Set<string>, num: Map<string, number> } (rulequery.mjs factsOf). The facts:
 // self:state:bloodied|strained, self:cond:<status id>, self:effect:<name, lowercase>, self:core:<behavior>, self:sees:origin, self:turn:movedSinceStrike,
-// self:turn:stayed, target:state:bloodied|strained, target:cond:<status id>, action:trait:<key>, action:basic:<key>; num: esc.
+// self:turn:stayed, target:state:bloodied|strained, target:cond:<status id>, action:trait:<key>, action:basic:<key>, and the rule's own Effect's
+// context (v0.0.742: context:tier:<n>, context:ap:<n>, context:trait:<key>; contextFacts); num: esc.
 // A term (gate.when holds a list of them, all must hold): a fact, { not: term }, { any: [terms] }, { all: [terms] }, { gte|lte|eq: [num fact, n] }.
 export const FACT_SEES = "self:sees:origin";
+/**
+ * v0.0.742 (the Effects engine, Stage 6): an applied Effect's context (flags.twod12.context, effects.mjs createEffect: the Action, its Tier and AP
+ * and traits that gave it) as facts its own rules' `when` can name: context:tier:<n> (1 to 3), context:ap:<n>, context:trait:<key>. Pure.
+ */
+export function contextFacts(c) {
+  if (!c || typeof c !== "object") return [];
+  const out = [], tier = Math.trunc(Number(c.tier)), ap = c.ap === null || c.ap === undefined || c.ap === "" ? NaN : Math.trunc(Number(c.ap));
+  if (tier > 0) out.push(`context:tier:${tier}`);
+  if (Number.isFinite(ap)) out.push(`context:ap:${ap}`);
+  for (const t of Array.isArray(c.traits) ? c.traits : []) if (t) out.push(`context:trait:${String(t).toLowerCase()}`);
+  return out;
+}
 const NUM_OPS = ["gte", "lte", "eq"];
 /** A gate term as stored, or null when it can't be read (a fact is "a:b" or "a:b:c"; a status id or an effect name is lowercase). */
 export function normTerm(t) {
@@ -260,10 +273,13 @@ export const FACT_WORDS = {
   "target:state": W(x => `the target isn't ${x}`, x => `the target is ${x}`, x => `vs ${x}`, x => `vs not ${x}`, x => `against a ${x} target`, x => `against a target that isn't ${x}`),
   "target:cond": W(x => `the target doesn't have ${x}`, x => `the target has ${x}`, x => `target has ${x}`, x => `target not ${x}`, x => `against a target with ${x}`, x => `against a target without ${x}`),
   "action:trait": W(x => `it works only with a [${x}] Action`, x => `it doesn't work with a [${x}] Action`, x => `[${x}] only`, x => `not [${x}]`, x => `on a [${x}] Action`, x => `on an Action that isn't [${x}]`),
+  "context:tier": W(x => `it works only from a Tier ${x}`, x => `it doesn't work from a Tier ${x}`, x => `Tier ${x}`, x => `not Tier ${x}`, x => `when its Action got a Tier ${x}`, x => `when its Action didn't get a Tier ${x}`),
+  "context:ap": W(x => `it works only from the ${x} AP Version`, x => `it doesn't work from the ${x} AP Version`, x => `${x} AP`, x => `not ${x} AP`, x => `when its Action was used for ${x} AP`, x => `when its Action wasn't used for ${x} AP`),
+  "context:trait": W(x => `it works only from a [${x}] Action`, x => `it doesn't work from a [${x}] Action`, x => `from [${x}]`, x => `not from [${x}]`, x => `when a [${x}] Action gave it`, x => `when an Action that isn't [${x}] gave it`),
   "action:basic": W(x => `it works only with ${x}`, x => `it doesn't work with ${x}`, x => `${x} only`, x => `not ${x}`, x => `on ${x}`, x => `on any Action but ${x}`)
 };
 const NUM_WORDS = { esc: "Escalation" };
-const factName = (pre, x) => (pre === "self:turn" || pre === "self:sees" ? x : pre.endsWith(":cond") ? condLabel(x) : pre === "self:core" ? (CORE_BEHAVIORS[x]?.label ?? x) : pre === "action:trait" ? (T().traits?.[x] ?? cap(x))
+const factName = (pre, x) => (pre === "self:turn" || pre === "self:sees" ? x : pre.endsWith(":cond") ? condLabel(x) : pre === "self:core" ? (CORE_BEHAVIORS[x]?.label ?? x) : pre === "action:trait" || pre === "context:trait" ? (T().traits?.[x] ?? cap(x))
   : pre === "action:basic" ? basicLabel(x) : pre === "self:effect" ? x.split(" ").map(cap).join(" ") : cap(x));
 /** The words of one term: mode "why" (it fails; facts given), "sum" or "clause". */
 export function termWords(term, mode = "why", facts = null) {

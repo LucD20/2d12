@@ -131,7 +131,7 @@ export async function refreshZones() {
       for (const [k, w] of mine) {
         if (have.some(e => e.getFlag(F, "zoneFrom") === k)) continue;
         let item = null; try { item = await fromUuid(w.rule.fxUuid); } catch (e) { item = null; }
-        if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, originInfo(w.zone.originUuid || actor.uuid), null, { zoneFrom: k }); }
+        if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.ctx ? { ctx: w.zone.ctx } : {}) }, null, { zoneFrom: k }); }   // v0.0.742: the placing Action's context
       }
     }
   } catch (e) { console.warn("twod12 | zones", e); }

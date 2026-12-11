@@ -78,6 +78,14 @@ Expect: The Orc regains 2 AP (4 - 2) and its Slowed ends after it has cost; Avel
 Do: Give a **Goblin Sneak** Prone and try Evade; give the **Ogre Chieftain** Immobilized and drag it in a combat; give **Sylwen (level 1)** Leaning at a wall corner and target the Goblin.
 Expect: The Goblin can't Evade ("is Prone and can't Evade"); the Ogre can't be dragged ("is Immobilized and can't move: Break Free first"), and Break Free shows in its Situational tab; Sylwen's cover is counted from her corner. Same as v0.0.740.
 
+### context-tier · v0.0.742 · An applied Effect keeps the Action and Tier that gave it
+Do: In a combat, **Tobin (level 1)** targets an **Orc Warrior** and uses Feint until he gets a Tier 3; hover the Feint (Boon) in his Effect dock; then he Strikes the Orc.
+Expect: The dock card's From line reads "Yourself · Feint, Tier 3"; its value is 2 and his Strike against the Orc has 2 Boons, as before v0.0.742. No console error.
+
+### context-damage · v0.0.742 · Effects from a damage card and a Zone keep their Action
+Do: An **Orc Warrior** hits **Durgan (level 1)** with Brutal Swing for a Tier that knocks him Prone; then **Kaela (level 1)** places Burning Ground on an **Orc Warrior**; hover each Effect in the dock.
+Expect: Durgan's Prone works as before; each Effect's From line names its Action (with the Tier when the card had one). No console error.
+
 ## Movement
 
 ## Reactions and Judge

@@ -176,7 +176,7 @@ async function htHitMany(area, docs, pattern) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [] });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [], ap: area.zone?.ctx?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");
@@ -185,7 +185,7 @@ async function htHitMany(area, docs, pattern) {
   if (ht.gives?.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
     try {
       const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx);
-      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "" });
+      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "", ...(area.zone?.ctx ? { ctx: area.zone.ctx } : {}) });
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   return hit;
