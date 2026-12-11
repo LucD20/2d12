@@ -166,7 +166,7 @@
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
-| [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card's Quickened lasts that one turn. |
+| [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card that gives it always says how long it lasts. |
 | [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, increase your Armor Defense by its Shield value for 1 round (ends early if you stop wielding it). |
 | [[Rally Points\|**Rally Point**]] | Removes damage equal to a third of your Health Pool (rounded up). Steel Yourself can't be used while Down or Unconscious. |
 | [[Weapon Range\|**Range**]] | How far a weapon reaches, melee weapons included: normal / far (1 Bane) / maximum (2 Banes). |

@@ -86,6 +86,14 @@
      "rev": 1
     },
     {
+     "id": "quickened-text",
+     "v": "v0.0.743",
+     "title": "Quickened's text has no one-turn default",
+     "do": "In a combat, give **Aveline (level 1)** Quickened 1 from the token HUD and open the Condition's card from her token.",
+     "expect": "Its text ends with \"A card that makes you Quickened always says how long it lasts.\" and no longer says a card's Quickened lasts one turn.",
+     "rev": 1
+    },
+    {
      "id": "slowed-quickened",
      "v": "v0.0.741",
      "title": "Slowed and Quickened are read from their AP rules",

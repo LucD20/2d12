@@ -101,7 +101,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 
 ### Quickened
 
-Quickened always has a value, such as **Quickened 2**. **When your turn starts**, you gain that many AP, and your maximum AP is higher by the value while you are Quickened: if you start your turn with 4 AP and Quickened 2, you have 6. You don't gain AP when you become Quickened, only when your next turn starts. A card's Quickened with no other duration (Aid's "Quickened 1 on its next turn") lasts that one turn and ends at its end. The extra AP you don't spend are lost with the others when you regain AP ([[Unspent AP]]).
+Quickened always has a value, such as **Quickened 2**. **When your turn starts**, you gain that many AP, and your maximum AP is higher by the value while you are Quickened: if you start your turn with 4 AP and Quickened 2, you have 6. You don't gain AP when you become Quickened, only when your next turn starts. A card that makes you Quickened always says how long it lasts. The extra AP you don't spend are lost with the others when you regain AP ([[Unspent AP]]).
 
 ### Riled
 

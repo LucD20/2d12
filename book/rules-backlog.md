@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE EFFECTS ENGINE (Lucas, 2026-12-11)
+
+- [x] **(the book, Chapter 8 and the glossary; Foundry v0.0.743: the Quickened Condition's text)** **"Quickened will always have a duration, so this rule isn't right."** The default "a card's Quickened with no other duration lasts that one turn" is removed: a card that makes you Quickened always says how long it lasts.
+
 ## THE CHECKLIST ON v0.0.727: TARGET YOU, TUMBLE, STONE BLOOD (Lucas, 2026-12-10)
 
 - [x] **(the book & Foundry v0.0.728; Lucas: "Apply the target: you, book and foundry.")** **Target: You** (Chapter 1, the card's parts): every Action names its Target, **You** meaning only you; "a card with no Target affects only you" is gone. Only a Feature or Passive and an Action that only changes the ground have none. Added to every self card (Advance, Tumble, Sneak, Evade, Stand, the Archer's Sidestep, Weave, Keep Low, Kindle; Courage: "You and your allies in the Aura"); Break Free and Cinder Stride lose "Distance: Self".

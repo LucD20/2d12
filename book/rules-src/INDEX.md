@@ -11,7 +11,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.0 | 68 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.8 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 41.9 | 272 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.4 | 82 |
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |

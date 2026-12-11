@@ -70,6 +70,10 @@ Expect: Durgan's heal window offers twice his Rally Point heal (rp*2), as before
 Do: In a combat, give the **Grave Wisp** Blinded from the token HUD and drag it a few squares in bright light; then give **Durgan (level 1)** Squeezing and drag him; then make a Check for Durgan.
 Expect: Every square costs the Wisp double (as Darkness); Durgan's squares cost double too, and his Check is Doomed with "Squeezing" named as the reason, as before v0.0.741.
 
+### quickened-text · v0.0.743 · Quickened's text has no one-turn default
+Do: In a combat, give **Aveline (level 1)** Quickened 1 from the token HUD and open the Condition's card from her token.
+Expect: Its text ends with "A card that makes you Quickened always says how long it lasts." and no longer says a card's Quickened lasts one turn.
+
 ### slowed-quickened · v0.0.741 · Slowed and Quickened are read from their AP rules
 Do: In a combat, give an **Orc Warrior** Slowed 2 and **Aveline (level 1)** Quickened 1 from the token HUD; end the Orc's turn, then start Aveline's.
 Expect: The Orc regains 2 AP (4 - 2) and its Slowed ends after it has cost; Aveline starts her turn with 5 AP. Same as v0.0.740.
