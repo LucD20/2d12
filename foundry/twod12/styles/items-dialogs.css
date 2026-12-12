@@ -877,6 +877,14 @@
 .twod12-type .fr-tab button.fl-b.on { background: var(--ui-ink); color: var(--ui-bg); border-color: var(--ui-ink); }
 .twod12-type .fr-tab button.fl-b.prim { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
 .twod12-type .fr-tab button.fl-b.quiet { border-color: transparent; color: var(--ui-mute); }
+/* v0.0.756 (Lucas, checklist v0.0.755 fx5-applied-edit: "clicking on buttons make the text black and hard to read"): Foundry's own button
+   :focus / :active / :hover colors no longer reach the editor's buttons; each keeps its ink in every state, a gold ring for the keyboard */
+.twod12-type .fr-tab button.fl-b:is(:hover, :focus, :focus-visible, :active) { color: var(--ui-ink); box-shadow: none; outline: none; text-shadow: none; }
+.twod12-type .fr-tab button.fl-b:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .fr-tab button.fl-b.on:is(:hover, :focus, :focus-visible, :active) { background: var(--ui-ink); color: var(--ui-bg); border-color: var(--ui-ink); }
+.twod12-type .fr-tab button.fl-b.prim:is(:hover, :focus, :focus-visible, :active) { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .fr-tab button.fl-b.quiet:is(:hover, :focus, :focus-visible, :active) { color: var(--ui-mute); }
+.twod12-type .fr-tab :is(.fr-seg, .fr-step) button:not(.on):is(:focus, :focus-visible, :active), .twod12-type .fr-tab button.fr-addd:is(:focus, :focus-visible, :active) { color: var(--ui-ink); box-shadow: none; text-shadow: none; }
 .twod12-type .fr-tab .fl-issue { margin: 8px 0 0; padding-left: 8px; border-left: 2px solid var(--ui-bane); color: var(--ui-bane); font-size: 13.5px; }
 .twod12-type .fr-tab .fl-issue.warn { border-left-color: var(--ui-warn-border); color: var(--ui-warn-ink); }
 .twod12-type .fr-tab .fl-foot-b { display: flex; align-items: center; gap: 8px; padding-top: 8px; }

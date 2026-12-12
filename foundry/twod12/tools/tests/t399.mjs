@@ -39,7 +39,7 @@ const lim = (name, when) => ({ rule: { ruleType: "limits", blocksActions: true, 
 console.log("Prone (Move blocked, Crawl and Stand not):", JSON.stringify(MV.advanceBlockedBy([lim("Prone", ["action:trait:move", { not: { or: ["action:name:crawl", "action:name:stand"] } }])])),
   "| the Advance excepted:", JSON.stringify(MV.advanceBlockedBy([lim("Hobbled", ["action:trait:move", { not: "action:name:advance" }])])),
   "| the Advance itself:", JSON.stringify(MV.advanceBlockedBy([lim("Pinned (2)", ["action:name:advance"])])), "| off:", JSON.stringify(MV.advanceBlockedBy([{ rule: { ruleType: "limits", when: ["action:trait:move"] }, effect: { name: "X" } }])), "| none:", JSON.stringify(MV.advanceBlockedBy([])));
-console.log("wired in preMoveToken:", src("module/move.mjs").includes("const blockedBy = advanceBlockedBy(rulesOfType(doc.actor, \"limits\"), doc.actor);"), "| C8: the push's save is the Check card:", /rollCheck\(\{ actor: origin\.actor/.test(src("module/move.mjs")));
+console.log("wired in preMoveToken:", src("module/move.mjs").includes("const blockedBy = dragBlockedBy(rulesOfType(doc.actor, \"limits\"), doc.actor, { inFight, crawlLeft });"), "| C8: the push's save is the Check card:", /rollCheck\(\{ actor: origin\.actor/.test(src("module/move.mjs")));
 
 console.log("--- C12: a docked question keeps its own key (hud.mjs askKeyOf)");
 const H = await import(ROOTURL + "module/hud.mjs");

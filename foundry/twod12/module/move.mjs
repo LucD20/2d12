@@ -1664,13 +1664,25 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
  * v0.0.616. Pure: the name of the Effect whose limit rule blocks the Advance ([Move] Actions, or the Advance itself, and not excepted), or "".
  * list: rulesOfType(actor, "limits") ([{ rule, effect }]). v0.0.750 (stage 5): a `blocksActions` rule whose `when` holds for a use of the Advance.
  */
-export function advanceBlockedBy(list, actor = null) {
+export function advanceBlockedBy(list, actor = null, use = { basicKey: "advance", name: "Advance" }) {
   let f = null;
   for (const { rule: r, effect: fx } of list ?? []) {
     if (!r?.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, new Set(["move"]), { basicKey: "advance", name: "Advance" }), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
+    if (ruleHolds(r, f ??= useFacts(actor, new Set(["move"]), use), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
   }
   return "";
+}
+/**
+ * v0.0.756 (Lucas, checklist v0.0.755 fx5-behavior: "kaela can move out of her turn while prone [...] It should stop BUT out of combat, it
+ * shouldnt stop"; fx-save-vulnerable: "I gave Prone after advancing, it didnt stop my next movement"). Pure: the Effect that refuses a drag, or "".
+ * Out of a started combat holding the token: never. In it, on its turn or not: the limit rules read now; squares left from an Advance, an Evade or
+ * a Reaction don't count, only a Crawl's (its squares tested as a use of the Crawl, so a rule that blocks the Crawl too still refuses).
+ */
+export function dragBlockedBy(list, actor = null, { inFight = false, crawlLeft = false } = {}) {
+  if (!inFight) return "";
+  const blockedBy = advanceBlockedBy(list, actor);
+  if (!blockedBy || !crawlLeft) return blockedBy;
+  return advanceBlockedBy(list, actor, { basicKey: "crawl", name: "Crawl" });
 }
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 async function checkImmobilizedPush(origin, t, mode, f, state) {
@@ -2392,12 +2404,16 @@ export function registerMovement() {
       // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
       // move (a Crawl's, an Evade's, an Advance's) starts an Advance; a creature whose limit rules block the Advance (Prone: only Crawl and Stand)
       // can't start one by dragging. Its Crawl's squares still move it.
+      // v0.0.756: read live, in a started combat holding the token, on its turn or not (squares left from before it went Prone don't count; a
+      // Crawl's do); out of combat it never refuses (dragBlockedBy)
       const c = currentCombatantFor(doc);
-      if (!c) return;
-      const blockedBy = advanceBlockedBy(rulesOfType(doc.actor, "limits"), doc.actor);
-      if (blockedBy && !(num(c.getFlag?.(F, "freeMove")) + num(c.getFlag?.(F, "evadeMove")) + num(c.getFlag?.(F, "moveLeft")) > 0)) {
-        warn(`${doc.name} can't Advance (${blockedBy}): use Crawl first. (Alt-drag moves it as Forced Movement.)`); return false;
+      const inFight = !!game.combat?.started && !!game.combat.combatants?.some?.(x => x.tokenId === doc.id);
+      const crawlLeft = !!c && c.getFlag?.(F, "ignoreTerrain") === "dt" && num(c.getFlag?.(F, "freeMove")) > 0;
+      const blockedBy = dragBlockedBy(rulesOfType(doc.actor, "limits"), doc.actor, { inFight, crawlLeft });
+      if (blockedBy) {
+        warn(`${doc.name} can't move (${blockedBy}). (Alt-drag moves it as Forced Movement.)`); return false;
       }
+      if (!c) return;
       // Cut Through (the flag true): through creatures, and terrain costs nothing extra; v0.0.528 ("dt", a Crawl): Difficult Terrain costs nothing
       // extra, and creatures are in the way as for any movement
       const it = c.getFlag(F, "ignoreTerrain"), ignoring = !!it, cutThrough = ignoring && it !== "dt";

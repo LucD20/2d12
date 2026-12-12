@@ -65,6 +65,7 @@
 
   --ui-boon: #9ebee8;
   --ui-bane: #e0968f;
+  --ui-ap-struck: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);   /* v0.0.756: an AP square Slowed took (the combat strip and the sheet) */
 
   /* Unified Tiers — Warm Ochre (T1) -> Forest Green (T2) -> Slate Blue (T3) -> Antique Gold (Crit) */
   --ui-t1-bg: #9a5d1c;
@@ -208,6 +209,7 @@
 
   --ui-boon: #244775;
   --ui-bane: #852b25;
+  --ui-ap-struck: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);   /* v0.0.756: an AP square Slowed took (the combat strip and the sheet) */
 
   /* Unified Tiers — Light (Warm Ochre -> Forest Green -> Slate Blue -> Gold) */
   --ui-t1-bg: #9e5c14;

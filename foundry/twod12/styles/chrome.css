@@ -520,7 +520,7 @@
 #twod12-carousel .tp-marks .hm-ap i.x {
   border-style: dashed;
   border-color: var(--ui-bane);
-  background: linear-gradient(135deg, transparent 45%, var(--ui-bane) 45% 55%, transparent 55%);
+  background: var(--ui-ap-struck);
 }
 #twod12-carousel .tp:not(.act) .tp-marks .hm-ap i { width: 7px; height: 7px; }
 #twod12-carousel .tp-marks.dense .hm-ap i { width: 6px; height: 6px; }

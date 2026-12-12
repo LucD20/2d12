@@ -451,6 +451,10 @@ function rollers() {
   return [{ actor: a, token: a.getActiveTokens()[0] ?? null }];
 }
 
+/** v0.0.756: pure: a Tier's damages named, not rolled yet (total null): the Save card's Damage button rolls them (saveDamage). */
+export const unrolledComps = (list, nonlethalAll) => (list ?? []).map(p => ({ pool: p.pool || "B", sub: p.sub, nl: nonlethalAll ? true : p.nl, kind: "D", formula: p.formula, total: null, dice: [] }));
+/** v0.0.756: pure: are a group's damages still to roll (a Save card's, named by unrolledComps)? */
+export const needsRoll = comps => (comps ?? []).some(c => !Number.isFinite(Number(c?.total)) || c?.total === null);
 export async function rollParts(list, nonlethalAll) {
   const comps = [], rolls = [];
   for (const p of list) {
@@ -467,7 +471,7 @@ export async function rollParts(list, nonlethalAll) {
  * Several Targets (v0.0.160): a Save card rolls each Tier's damage when it appears, once, and every creature that lands on a Tier takes that
  * Tier's roll. The dice are shown together. Returns { t1: comps, t2: comps, t3: comps } (a Tier with no damage is left out).
  */
-async function prerollTiers(cfg, targets = []) {
+async function prerollTiers(cfg, targets = [], { roll = true } = {}) {
   const out = {}, all = [];
   let empFirst = null;
   // v0.0.407 (book, Chapter 8): the Save Action's user Empowered: its first damage on each of its turns adds 1d6! (once a turn; Enfeebled is gone)
@@ -481,17 +485,24 @@ async function prerollTiers(cfg, targets = []) {
   for (let n = 1; n <= 3; n++) {
     const parts = parseParts(cfg.tiers?.[`t${n}`]);
     if (!parts.damage.length) continue;
+    // v0.0.756 (Lucas, checklist v0.0.755 dsn-effects-wait: "It rolled the damage as soon as I clicked on it; it didnt wait for me to click on
+    // damage"): the Save card on the Action's card rolls nothing now; its damages are only named, for Empowered's choice (saveDamage rolls them)
+    if (!roll) { (empFirst ??= []).push(...unrolledComps(parts.damage, cfg.nonlethal)); continue; }
     const { comps, rolls } = await rollParts(parts.damage, cfg.nonlethal);
     if (comps.length) { out[`t${n}`] = comps; (empFirst ??= []).push(...comps); }   // v0.0.525 (B2-061): every damage the Action deals, to choose from
     all.push(...rolls);
   }
   // v0.0.426 (the audit; book, Chapter 8, Empowered: one creature takes it): one die, kept apart; saveDamage gives it to one creature
-  if (empUser && empFirst) { const ec = await empoweredComponent(await chooseEmpowered(empFirst), all); if (ec) out.emp = ec; }
+  if (empUser && empFirst) {
+    const kind = await chooseEmpowered(empFirst);
+    if (roll) { const ec = await empoweredComponent(kind, all); if (ec) out.emp = ec; }
+    else if (kind) out.empKind = { pool: kind.pool || "B", sub: kind.sub ?? "" };   // v0.0.756: its die is rolled with the damage (saveDamage)
+  }
   if (all.length) { try { await showDice(all); } catch (e) { /* no dice to show */ } }
-  if (empUser && out.emp) await markEmpoweredUsed(empUser);
+  if (empUser && (out.emp || out.empKind)) await markEmpoweredUsed(empUser);
   // v0.0.467 (Lucas, 2026-11-20: "For save Actions, you decide the Empowered die before the enemies roll their Saves"; book, Chapter 8): the
   // creature that takes the die is chosen now, on the map bar (one creature: that one); if it then takes no damage, the die is lost
-  if (out.emp) {
+  if (out.emp || out.empKind) {
     const list = (targets ?? []).filter(t => t?.uuid);
     let pickUuid = list[0]?.uuid ?? "";
     if (list.length > 1 && typeof document !== "undefined") {
@@ -1490,7 +1501,7 @@ async function ccSaveParts(cfg, targets, { model, point = null, chain = null }) 
   const rows = [], ex = areaIds(targets, cfg.actorUuid);
   for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, ex, saveUse(cfg)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, doomed: mods.doomed, why: mods.why.join(", "), mods: mods.mods }); }
   // v0.0.748: the area's center and the creatures that give no Cover are kept, so each Save reads its row again when it is rolled (liveRow)
-  const st = { cfg, color: "", cc: true, rows, point: point ? { x: point.x, y: point.y } : null, ex, tierDmg: await prerollTiers(cfg, rows), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
+  const st = { cfg, color: "", cc: true, rows, point: point ? { x: point.x, y: point.y } : null, ex, tierDmg: await prerollTiers(cfg, rows, { roll: false }), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
   const m = { ...model, kind: "save", saveName: `${TWOD12.attributes[cfg.attr] ?? cfg.attr} Save`, dc: cfg.dc, tiers: await saveTierOutcomes(cfg), creatures: rows.map(r => ({ uuid: r.uuid, name: r.name, result: null, damageDone: false, hasDamage: false })) };
   m.tline = { ...m.tline, names: rows.map(r => r.name), retargetKind: "retargetSave" };
   return { content: CC.cardContent(m), m, st };
@@ -1520,6 +1531,18 @@ export async function saveDamage(msg) {
   const groups = tiers.map(t => { const parts = parseParts(cfg.tiers[`t${t}`]), first = ready.find(x => x.r.result.tier === t).r.result;
     return { tier: t, crit: false, comps: (st.tierDmg?.[`t${t}`] ?? first.ccComps ?? []).map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), fx: [...parts.uuids, ...(cfg.fx?.[`t${t}`] ?? [])].map(u => ({ uuid: u, mode: "auto", rider: true })), riders: m?.tiers?.[t]?.riders ?? [], conds: tierConditionChips(cfg.tiers[`t${t}`]) }; });
   let actor = null; try { actor = cfg.actorUuid ? await fromUuid(cfg.actorUuid) : null; } catch (e) { actor = null; }
+  // v0.0.756 (Lucas: the damage "didnt wait for me to click on damage"): a Tier's damage is rolled here, once (Several Targets: the next creature
+  // on that Tier takes the same), and Empowered's die with it; the dice show on the card (postCcDamage's rolls)
+  const dmgRolls = [], rolledNow = {};
+  for (const g of groups) {
+    if (!needsRoll(g.comps)) continue;
+    const { comps, rolls } = await rollParts(g.comps.map(c => ({ formula: c.formula, pool: c.pool, sub: c.sub, nl: c.nl })), cfg.nonlethal);
+    dmgRolls.push(...rolls);
+    g.comps = comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" }));
+    rolledNow[`t${g.tier}`] = g.comps;
+  }
+  st.tierDmg = { ...(st.tierDmg ?? {}), ...rolledNow };
+  if (st.tierDmg.empKind && !st.tierDmg.emp && !st.empDone) { const ec = await empoweredComponent(st.tierDmg.empKind, dmgRolls); if (ec) st.tierDmg.emp = ec; }
   const gOf = ready.map(({ r }) => tiers.indexOf(r.result.tier));
   // v0.0.428 (the audit: Word of Radiance's d8s against a Profane creature never rolled on its Save card): a creature that is Profane for the user
   // (Judged by it, or the Tag) gets its own roll of its Tier, d6s as d8s, on a line of its own
@@ -1561,11 +1584,12 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true });
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls });
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;
   if (st.empDone) stNow.empDone = true;
+  stNow.tierDmg = { ...(stNow.tierDmg ?? {}), ...rolledNow, ...(st.tierDmg?.emp ? { emp: st.tierDmg.emp } : {}) };   // v0.0.756: kept for the Tier's next creature
   for (const { i } of ready) if (stNow.rows?.[i]) stNow.rows[i].damageDone = true;
   await writeSaveCard(liveMsg, stNow);
 }
@@ -1685,7 +1709,7 @@ export async function saveRollAll(msg) {
     try { const { logSave } = await import("./enclog.mjs"); const fa = msg.getFlag?.("twod12", "action"); logSave(actor, { label: `${TWOD12.attributes[key]} Save`, total: chk.total, dc: cfg.dc, tier: chk.tier, action: (() => { try { const a0 = fa?.actorUuid ? fromUuidSync(fa.actorUuid) : null; return (a0?.actor ?? a0)?.items?.get?.(fa.itemId)?.name ?? ""; } catch (e) { return ""; } })() }); } catch (e) { /* ok */ }
     const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
     const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
-    const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
+    const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : st.cc ? { comps: unrolledComps(parts.damage, cfg.nonlethal), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);   // v0.0.756: cc: its Damage button rolls it
     allRolls.push(...chk.rolls, ...rolls);
     if (st.cc) {
       chk.dcLabel = "DC";
@@ -1694,7 +1718,7 @@ export async function saveRollAll(msg) {
       if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
         try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { /* ok */ }
       }
-      const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared ? null : comps };
+      const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
       if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
       else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
     }
@@ -1754,7 +1778,7 @@ async function saveRollInner(msg, idx) {
   const parts = parseParts(cfg.tiers[`t${chk.tier}`]);
   // Several Targets: the damage of a Tier is rolled once, by the first creature on that Tier, and every other creature on it takes the same.
   const shared = st.tierDmg?.[`t${chk.tier}`] ?? null;
-  const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
+  const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : st.cc ? { comps: unrolledComps(parts.damage, cfg.nonlethal), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);   // v0.0.756: cc: its Damage button rolls it
   const saveAnim = buildRollAnim(chk, { title: `${TWOD12.attributes[key]} Save`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc, actorUuid: actor?.uuid ?? "" });
   await showDice([...chk.rolls, ...rolls]);
   // v0.0.748 (Lucas: "Effects are being placed before Dice so Nice animations finish"): the Tier's Effects wait for the roll's animation too
@@ -1767,7 +1791,7 @@ async function saveRollInner(msg, idx) {
     if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
       try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { console.warn("twod12 | a Tier's condition", e); }
     }
-    const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared ? null : comps };
+    const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
     if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
     else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
     return;

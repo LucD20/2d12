@@ -37,6 +37,9 @@ console.log("groups:", M.waitingGroups(rows).map(g => g.map(r => r.i).join("+"))
 M.answerGroup(rows, 1, "use");
 console.log("Use one option: its group is answered:", rows.map(r => `${r.i}:${r.state}`).join(" "), "| the other option can't be used now:", M.answerGroup(rows, 0, "use") === false, "| its color:", rows[1].color);
 rows = mk(); M.answerGroup(rows, 0, "pass");
+// v0.0.756 (Lucas: passing Steel Rebound passed Stone Blood too): Pass answers that option alone; the group header's Pass is "passAll"
+console.log("Pass on one option passes it alone:", rows.map(r => r.state).join(","), "| groups left:", M.waitingGroups(rows).length);
+rows = mk(); M.answerGroup(rows, 0, "passAll");
 console.log("Pass on the group passes both:", rows.map(r => r.state).join(","), "| groups left:", M.waitingGroups(rows).length);
 
 console.log("--- the live card");
@@ -48,7 +51,7 @@ let h = M.rxCardHtml(live(r3));
 console.log("header: Reactions, the clock, Skip all others:", h.includes('<span class="rx-ttl">Reactions</span>'), h.match(/rx-left">([^<]*)/)?.[1], h.includes('data-twod12="rxSkip"'));
 console.log("one kind tag on the section:", h.includes('Can react <span class="rx-tag">INTERRUPT</span>'), "| none on the rows:", (h.match(/rx-tag/g) ?? []).length === 1);
 console.log("the Archer's row:", txt(h.match(/<div class="rx-dl"[\s\S]*?<\/div>/)?.[0]), "| no build in parentheses:", !/\(\w+\)/.test(txt(h)));
-console.log("the Paladin's group:", txt(h.match(/<div class="rx-grp"[\s\S]*?<\/div><\/div>/)?.[0]), "| options:", (h.match(/class="rx-ch"/g) ?? []).length, "| a single Pass for it:", (h.match(/rx-grp[\s\S]*?data-twod12="rxPass"/g) ?? []).length === 1);
+console.log("the Paladin's group:", txt(h.match(/<div class="rx-grp"[\s\S]*?<\/div><\/div>/)?.[0]), "| options:", (h.match(/class="rx-ch"/g) ?? []).length, "| a single Pass for it:", (h.match(/rx-grp[\s\S]*?data-twod12="rxPassAll"/g) ?? []).length === 1);
 console.log("the stack: only the base slab:", (h.match(/class="rx-it[ "]/g) ?? []).length, "|", txt(h.match(/<div class="rx-it rx-base"[\s\S]*?<\/div>/)?.[0]));
 r3[0].state = "use"; r3[0].order = 1; r3[0].color = M.colorFor(0);
 h = M.rxCardHtml(live(r3));

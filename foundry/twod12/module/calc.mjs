@@ -35,6 +35,11 @@ export const BB_LIMIT = 2;
 export const BB_NAMES = { field: "Field", pressure: "Pressure", support: "Support" };
 export const bbKey = v => { const k = String(v ?? "").trim().toLowerCase(); return Object.hasOwn(BB_NAMES, k) ? k : ""; };
 /**
+ * v0.0.756 (Lucas, checklist v0.0.755 fx-save-vulnerable: "Still says 'Vulnerabe 2 2'"): a valued condition's name without its number when that
+ * number is the count shown beside it ("Vulnerable 2" with ▼2 is "Vulnerable"). Pure; another number stays ("Vulnerable 2" counted 1).
+ */
+export const nameLessCount = (name, n) => { const s = String(name ?? ""), k = Math.trunc(Number(n)) || 0; return k > 0 ? s.replace(new RegExp(` ${k}$`), "") : s; };
+/**
  * Boons and Banes of several sources, each { boons, banes, bb } (bb: "field" | "pressure" | "support" | ""): the limit of 2 applied to each name and
  * each side, then the totals. { boons, banes, rawBoons, rawBanes, groups: { field: { boons, banes, keptBoons, keptBanes } } }. Pure.
  */

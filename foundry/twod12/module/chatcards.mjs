@@ -6,7 +6,7 @@
 import { esc, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine } from "./dicemerge.mjs";
-import { bbKey, bbResolve, BB_LIMIT, BB_NAMES } from "./calc.mjs";
+import { bbKey, bbResolve, BB_LIMIT, BB_NAMES, nameLessCount } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ small pieces */
 /** The subtypes' names and the card's ink for them (brief section 3; the others keep the system's ink). */
@@ -113,7 +113,7 @@ export function boonBaneLines(r) {
     let kept = 0;
     for (const s of r.sources ?? []) for (let i = 0; i < (Number(s[key]) || 0); i++) {
       const k = bbKey(s.bb), over = !!k && (used[k] = (used[k] ?? 0) + 1) > BB_LIMIT;
-      raw.push({ kind, val: over || r.five ? 0 : sign, name: String(s.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""), bb: k ? BB_NAMES[k] : "", over, count: 1 });
+      raw.push({ kind, val: over || r.five ? 0 : sign, name: nameLessCount(String(s.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""), s[key]), bb: k ? BB_NAMES[k] : "", over, count: 1 });   // v0.0.756
       if (!over) kept++;
     }
     if (!r.five) for (let i = kept; i < (faces ?? []).length; i++) raw.push({ kind, val: sign, name: "", bb: "", over: false, count: 1 });
@@ -165,7 +165,7 @@ export function rollSumModel(r, { save = false, hide = false } = {}) {
   // the entries, in the order of the sources: a name's limit a side (calc.mjs BB_LIMIT), Favored / Doomed counting 5 once
   const used = { boon: {}, bane: {} }, seen = { boon: false, bane: false }, entries = [];
   for (const s of r.sources ?? []) {
-    const name = bbName(s.name), k = bbKey(s.bb);
+    const name = nameLessCount(bbName(s.name), Number(s.boons) || Number(s.banes)), k = bbKey(s.bb);   // v0.0.756: "−2 Vulnerable", not "Vulnerable 2"
     // v0.0.536 (book, Chapter 1): Favored / Doomed are not Boons or Banes: an entry that counts 0 (it decides the dice)
     if (s.fav || s.doom) { const side = s.fav ? "boon" : "bane"; entries.push({ side, name, n: 0, counted: 0, kind: "", special: s.fav ? "Favored" : "Doomed", again: seen[side] }); seen[side] = true; continue; }
     for (const [side, n] of [["boon", Math.max(0, Number(s.boons) || 0)], ["bane", Math.max(0, Number(s.banes) || 0)]]) {

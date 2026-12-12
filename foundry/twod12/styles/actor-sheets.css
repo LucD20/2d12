@@ -412,13 +412,21 @@
   gap: 7px;
   padding: 0 2px;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip:not(.slowed) {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip {
   width: 10px;
   height: 10px;
   border-radius: 0;
   transform: rotate(45deg);
   background: var(--ui-pip-empty-bg);
   border: 1.5px solid var(--ui-pip-empty-border);
+}
+/* v0.0.756 (Lucas, checklist v0.0.755 formula-numbers: "the Slowed pips on the sheet look bad, it should look like the one in the combat strip"):
+   a square Slowed took is the strip's struck square (chrome.css .hm-ap i.x): the same size as the others, dashed, struck through */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip.slowed {
+  border-style: dashed;
+  border-color: var(--ui-bane);
+  background: var(--ui-ap-struck);
+  cursor: default;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip.on {
   background: var(--ui-ap);

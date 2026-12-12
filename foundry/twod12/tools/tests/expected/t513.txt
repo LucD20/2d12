@@ -1,0 +1,33 @@
+--- folk-gold: Pass on Steel Rebound leaves Stone Blood waiting (moment.mjs answerGroup)
+Pass: that offer alone: true
+then Stone Blood can still be used: true
+Use: his other offer is passed (once per triggering Action), Tobin's waits: true
+the group header's Pass: both of his: true
+--- fx5-behavior: Prone refuses a drag in combat, on its turn or not, and never out of combat (move.mjs dragBlockedBy)
+out of combat: never: true
+in combat, no squares (off its turn, or squares left from an Advance): Prone: true
+a Crawl's squares: allowed: true
+a rule that blocks the Crawl too: still refused: true
+no limit: free: true
+wired: preMoveToken reads it before its turn's combatant: true
+--- fx-save-vulnerable: one number (calc.mjs nameLessCount; rolldlg theirSave; chatcards)
+Vulnerable 2 counted 2 is Vulnerable: true
+Vulnerable 1 counted 1 is Vulnerable: true
+another number stays: true
+Kaela's dialog, Their Saves: "Vulnerable" ▼2: true
+the card's written sum: "−2 Vulnerable": true
+the dialog's own line strips it too: true
+--- fx5-applied-edit: "+ Add an ending" opens its menu (item-sheet.mjs passes the menu's name, not true)
+the sheet passes add as it is: true
+with add "@ends" the listing shows "It ends…": true
+the editor's buttons keep their ink on focus and when pressed: true
+--- dsn-effects-wait: the Save card's damage waits for its Damage button (inline.mjs)
+a Tier's damage named, not rolled: true
+a rolled one needs nothing: true
+the Action's Save card rolls nothing when posted: true
+the Save roll keeps it unrolled on that card: true
+the Damage button rolls it, once a Tier, its dice on the card: true
+--- formula-numbers: the sheet's Slowed square is the combat strip's
+one struck look, a token used by both: true
+the sheet's square has no × and is sized as the others: true
+all pass

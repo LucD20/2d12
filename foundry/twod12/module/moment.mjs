@@ -189,7 +189,11 @@ const kindTag = k => `<span class="rx-tag">${k === "interrupt" ? "INTERRUPT" : "
 const pill = (cls, html) => `<span class="rx-out ${cls}">${html}</span>`;
 const faceOfRow = r => ({ name: r.name, img: r.img, ini: r.ini, disp: r.disp });
 
-/** Pure: Use on one option answers the creature's whole group (its other options are passed); Pass passes the group. false when it can't be. */
+/**
+ * Pure: Use on one option answers the creature's whole group (its other options are passed: once per triggering Action); Pass passes that
+ * option alone (v0.0.756, Lucas: "when I clicked to pass Steel Rebound, it also automatically passed Stone blood"); "passAll" passes the group
+ * (the old chat card's "Pick one" header). false when it can't be.
+ */
 export function answerGroup(rows, i, choice) {
   const r = rows[i];
   if (!r || r.state !== "wait") return false;
@@ -198,7 +202,8 @@ export function answerGroup(rows, i, choice) {
     r.state = "use";   // v0.0.638: the turn order places it (stackorder.mjs)
     r.color = colorFor(rows.filter(x => x.state === "use").length - 1);
     for (const m of mates) if (m !== r) m.state = "pass";
-  } else for (const m of mates) m.state = "pass";
+  } else if (choice === "passAll") for (const m of mates) m.state = "pass";
+  else r.state = "pass";
   return true;
 }
 /** Pure: the GM dragged the slabs: ids are the used rows from the top (resolves first) down. false when the list isn't the stack or puts a Trigger ahead of an Interrupt. */
@@ -263,7 +268,7 @@ function liveHtml(st) {
     const r = g[0], tg = one ? "" : ` ${kindTag(r.kind)}`;
     if (g.length === 1) return `<div class="rx-dl" data-rx-hover="${r.i}" data-actor="${esc(r.actorUuid)}">${faceHtml(faceOfRow(r))}<span class="rx-nm"><a class="rx-open" data-twod12="rxOpen" data-row="${r.i}">${esc(r.itemName)}</a> ${esc(r.ap)}R <span class="rx-tg">→ ${esc(r.targetName)}</span>${tg}</span>${ctl(r, `<button type="button" class="rx-ib rx-use" data-twod12="rxUse" data-row="${r.i}" aria-label="Use">${ICON.check()}</button><button type="button" class="rx-ib rx-pass" data-twod12="rxPass" data-row="${r.i}" aria-label="Pass">${ICON.x()}</button>`)}</div>`;
     const same = g.every(x => x.targetName === r.targetName);
-    return `<div class="rx-grp" data-actor="${esc(r.actorUuid)}"><div class="rx-gh">${faceHtml(faceOfRow(r))}<span class="rx-nm"><span class="rx-own"><b>Pick one</b></span><span class="rx-oth"><b>${esc(r.name)}</b> <span class="rx-tg">· ${g.length} options</span></span>${same ? ` <span class="rx-tg">→ ${esc(r.targetName)}</span>` : ""}${tg}</span>${ctl(r, `<button type="button" class="rx-ib rx-pass" data-twod12="rxPass" data-row="${r.i}" aria-label="Pass">${ICON.x()}</button>`)}</div><div class="rx-chs" data-answerer="${esc(r.answerer)}">${g.map(x => `<button type="button" class="rx-ch" data-twod12="rxUse" data-row="${x.i}" data-rx-hover="${x.i}">${esc(x.itemName)} ${esc(x.ap)}R</button>`).join("")}</div></div>`;
+    return `<div class="rx-grp" data-actor="${esc(r.actorUuid)}"><div class="rx-gh">${faceHtml(faceOfRow(r))}<span class="rx-nm"><span class="rx-own"><b>Pick one</b></span><span class="rx-oth"><b>${esc(r.name)}</b> <span class="rx-tg">· ${g.length} options</span></span>${same ? ` <span class="rx-tg">→ ${esc(r.targetName)}</span>` : ""}${tg}</span>${ctl(r, `<button type="button" class="rx-ib rx-pass" data-twod12="rxPassAll" data-row="${r.i}" aria-label="Pass">${ICON.x()}</button>`)}</div><div class="rx-chs" data-answerer="${esc(r.answerer)}">${g.map(x => `<button type="button" class="rx-ch" data-twod12="rxUse" data-row="${x.i}" data-rx-hover="${x.i}">${esc(x.itemName)} ${esc(x.ap)}R</button>`).join("")}</div></div>`;
   }).join("");
   const stack = stackOrder(st.rows), ready = st.ready && !st.resolving;
   const slabs = stack.map((r, k) => {
@@ -1068,7 +1073,7 @@ export async function rxClick(msg, b, ev = null) {
   if (k === "rxOpen") return openRowItem(st.rows[row]);
   if (k === "rxBack") return moveBack(msg, st, !!(ev ?? globalThis.event)?.shiftKey);
   if (st.done) return;
-  const choice = { rxCancel: "cancel", rxUse: "use", rxPass: "pass", rxSkip: "skipAll", rxUp: "up", rxDown: "down", rxPause: "pause", rxResolve: "resolve" }[k];
+  const choice = { rxCancel: "cancel", rxUse: "use", rxPass: "pass", rxPassAll: "passAll", rxSkip: "skipAll", rxUp: "up", rxDown: "down", rxPause: "pause", rxResolve: "resolve" }[k];
   if (!choice) return;
   await send(st, choice, row);
   if (b.tagName === "BUTTON") b.disabled = true;

@@ -16,7 +16,7 @@
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
-import { tierProbs, bbCount, bbResolve, bbKey, saveTurned, BB_NAMES, BB_LIMIT } from "./calc.mjs";
+import { tierProbs, bbCount, bbResolve, bbKey, saveTurned, BB_NAMES, BB_LIMIT, nameLessCount } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ chips */
 /** v0.0.478 (Lucas's checklist, attribute-dc: the dialog read "Body +2 vs Body"; book, Chapter 1, Attribute DCs): an Attribute is rolled against
@@ -562,7 +562,7 @@ export function theirSave(inp, st, uuid) {
     if (m.doomed && !m.boons && !m.banes) doom = true;
     if (m.boons || m.banes) src.push({ boons: m.boons, banes: m.banes, bb: m.bb });
     const amt = m.boons ? [`▲${m.boons}`, "up"] : m.banes ? [`▼${m.banes}`, "down"] : m.favored ? ["Favored", "up"] : ["Doomed", "down"];
-    lines.push({ id: `sv:${uuid}:${m.id}`, state: "fixed", amount: amt[0], cls: amt[1], name: m.name, where: `on ${name}`, lasts: "", text: m.text || m.why || "" });
+    lines.push({ id: `sv:${uuid}:${m.id}`, state: "fixed", amount: amt[0], cls: amt[1], name: nameLessCount(m.name, m.boons || m.banes), where: `on ${name}`, lasts: "", text: m.text || m.why || "" });   // v0.0.756: "Vulnerable ▼2"
   }
   const n = bbCount(src), r = bbResolve(n.boons, n.banes, fav, doom);
   const sum = [`${T.attr} ${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, n.boons || n.banes ? `${plural(n.boons, "Boon")} − ${plural(n.banes, "Bane")}` : "", r.cancel ? "Favored and Doomed cancel" : r.state === "favored" ? "Favored" : r.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
@@ -607,8 +607,8 @@ export function lineOf(c, st, less = {}, save = false) {
   let [amount, cls] = (AMOUNT[c.kind] ?? (() => ["", ""]))(c);
   if (c.special === "reload") [amount, cls] = ["Favored, +1[D]", "up"];
   if (c.special === "nl") [amount, cls] = save ? ["▲1 each Save", "up"] : ["▼1", "down"];
-  const name = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "")
-    .replace((c.kind === "boon" || c.kind === "bane") && c.n > 0 ? new RegExp(` ${c.n}$`) : /$^/, "");   // v0.0.748 (Lucas: "It shows 'Vulnerable 2 2'"): a valued condition's number is the amount (▼2), not repeated in its name
+  const name0 = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
+  const name = c.kind === "boon" || c.kind === "bane" ? nameLessCount(name0, c.n) : name0;   // v0.0.748 (Lucas: "It shows 'Vulnerable 2 2'"): a valued condition's number is the amount (▼2), not repeated in its name
   const forced = on && c.start === "na", why = String(c.why || "not this time").replace(/[.]$/, "");
   const l = less[c.id], text = na ? `Doesn't apply: ${why}.${c.force ? " Click to count it anyway." : ""}` : [forced ? `On by hand (on its own it doesn't apply: ${why}).` : "", String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
   return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text, force: !!c.force && c.start === "na" };

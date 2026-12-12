@@ -6,6 +6,15 @@ Current version: **v0.0.736**. Tests: `node tools/tests/run.mjs` (478 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
+- [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.
+- [x] **(v0.0.756: `move.mjs dragBlockedBy`)** Prone let a token be dragged off its turn and after a mid-turn Prone (the Advance's squares left); out of combat it never refuses now.
+- [x] **(v0.0.756: `calc.mjs nameLessCount` in Their Saves, the dialog's lines and the card's sum)** "Vulnerable 2 2" on a Save.
+- [x] **(v0.0.756: `item-sheet.mjs` passed `add` as true, so every named menu was shut; the editor's button states in `items-dialogs.css`)** "+ Add an ending" did nothing; clicked buttons turned black.
+- [x] **(v0.0.756: `inline.mjs` the Action's Save card names its damage, `saveDamage` rolls it, once a Tier)** A Save Action's damage was rolled when used, not on Damage.
+- [x] **(v0.0.756: `--ui-ap-struck`, the strip's struck square on the sheet)** The sheet's Slowed pips looked unlike the combat strip's.
+- [ ] **Rooted Line on Durgan too (rooted-line):** Lucas: "it is applying to Durgan as well". The card (Target: You and each ally within your Reach; Effect: each target's Steadiness +2) and the book's example (Drak's Steadiness 3, Lana's 2) give it to the user; nothing changed. Lucas decides: keep, or the target is only the creature that would be moved (book first).
+
 ## THE CHECKLIST ON v0.0.747 (Lucas, 2026-12-12; 23 passed, 12 failed, 1 open; plus six notes; built in v0.0.748, not tried in Foundry)
 - [x] **(v0.0.748: Trigger "A [Melee, Strike] Action damages you", moment `selfDamage` with `momentTraits`, as Stone Blood)** Steel Rebound and Catch the Blade kept the old trigger; "After the Strike resolves" left every Reaction (Slip Aside too).
 - [x] **(v0.0.748: moment `wouldStrike`, held with the would-use moment before the roll)** Shield Wall: "A creature uses a [Strike] Action against the target while your shield is raised".
@@ -17,7 +26,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.748: `rollanim.mjs whenRevealed` waits for Dice So Nice; a Save's Effects wait for its animation; a Save Action's card is posted in the Save card's look at once)** Effects placed before the dice finished; the old Save card while waiting (the Action's card was first posted as the old block, then redrawn).
 - [x] **(v0.0.748: `steadyOffer`, the card's extra button)** Steady Draw chosen after the roll, as Dirty Fighting.
 - [x] **(v0.0.748: selectable text and "Copy Do")** The checklist bar's text couldn't be copied.
-- [ ] **Rooted Line not offered on a Shove (rooted-line, Rev 3):** not found in the code; v0.0.748 prints `[twod12 wouldForcedMove]` (what was offered, blocked, and every Reaction watching with its combat, Within and distance). Lucas's console line decides the fix.
+- [x] **(Lucas on v0.0.755: "Works": it is offered) Rooted Line not offered on a Shove (rooted-line, Rev 3):** not found in the code; v0.0.748 prints `[twod12 wouldForcedMove]` (what was offered, blocked, and every Reaction watching with its combat, Within and distance). Lucas's console line decides the fix.
 
 ## THE EFFECTS AUDIT (2026-12-10 to 12-11; Fable audit, the pf2e study, step 1 built in v0.0.734, not tried in Foundry)
 
