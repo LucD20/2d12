@@ -8,7 +8,7 @@ import { TWOD12 } from "./config.mjs";
 import { perFrame, logOnlyChange, deleteEffects } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { sameLevel } from "./levels.mjs";
-import { rulesOfKind, flagOf, numberOf } from "./rulequery.mjs";
+import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
 const F = "twod12";
 
@@ -37,22 +37,23 @@ export function auraPlan(sources, tokens, dist, side) {
 export function sourcesOf(tokens) {
   const out = [];
   for (const t of tokens) {
-    for (const { rule: r, effect: e, index: i, context } of rulesOfKind(t.actor, "aura")) {
+    for (const { rule: r, effect: e, index: i, cause } of rulesOfType(t.actor, "aura")) {
       if (flagOf(e, "auraFrom")) continue;
       let o = null; try { o = e.origin ? fromUuidSync(e.origin) : null; } catch (err) { o = null; }
       const oa = o?.documentName === "Actor" ? o : o?.actor ?? t.actor;
       const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: oa, fallback: 1 }));
-      const rows = insideFor(r.inside, context);   // v0.0.744: a row's `when` against its Effect's context
-      const carries = (rows.carries?.length ? rows.carries : [rows.carry, rows.carry2]).filter(c => c?.on && c.fx);
-      const base = { size, formula: String(r.size || "1"), show: r.show !== false, outline: r.outline || "", fill: r.fill || "", rows };
+      const rows = insideFor(r.inside, cause);   // v0.0.744: a row's `when` against its Effect's cause
+      const carries = rows.filter(c => c.row === "givesEffect" && c.effect?.uuid);
+      const base = { size, formula: String(r.size || "1"), show: r.drawn !== false, outline: r.outlineColor || "", fill: r.fillColor || "", rows };
+      const WHO = { everyone: "all", allies: "allies", enemies: "enemies" };   // the runtime's sides (TWOD12.auraColors)
       if (carries.length) {
         carries.forEach((c, ci) => {
           const key = ci === 0 ? `${t.actor.uuid}|${e.id}|${i}` : `${t.actor.uuid}|${e.id}|${i}|${ci}`;
-          out.push({ key, token: t, aura: { ...base, who: c.who || "allies", self: !!c.self, fxUuid: c.fx || "" } });
+          out.push({ key, token: t, aura: { ...base, who: WHO[c.affects] ?? "allies", self: !!c.alsoOrigin, fxUuid: c.effect.uuid } });
         });
       } else {
-        const who = rows.guard?.on ? rows.guard.who : rows.heal?.on ? rows.heal.who : rows.ht?.on ? rows.ht.who : rows.diff?.on ? rows.diff.who : "allies";
-        out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura: { ...base, who: who || "allies", self: false, fxUuid: "" } });
+        const first = ["gainsGuard", "heals", "hazardousTerrain", "difficultTerrain"].map(k => rows.find(x => x.row === k)).find(Boolean);
+        out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura: { ...base, who: WHO[first?.affects] ?? "allies", self: false, fxUuid: "" } });
       }
     }
   }

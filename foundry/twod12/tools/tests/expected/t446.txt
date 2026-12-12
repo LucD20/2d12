@@ -7,7 +7,7 @@
   not a [Boons] damage: 1d6 | [Mod] gone first: null
   counted Boons: 3 Boons 1 Bane 2 | 1 Boon 2 Banes 0 | none 0
 --- E4, a Light weapon
-  roll kind: Light weapon | its group: requires | offered in Requires: true
+  the term (v0.0.750): with a Light weapon | its stage 4 words: Their Rolls with a Light weapon: 1 Boon.
 --- E5, Gang Up
   partners, normal: across from you | with Gang Up: across from you, beside it
   the rule keeps it: true | its sentence: Their Rolls: flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too).
@@ -22,15 +22,15 @@
   states: Bloodied/Strained / Bloodied/Strained before the roll
   a target Bloodied: works
   a target Strained: works
-  a target neither: the target isn't Bloodied or Strained
+  a target neither: against a target that isn't Bloodied and against a target that isn't Strained
   the lines that count: BEFORE, AFTER | none: 0
---- E10, vs. the target
-  filled: ["Actor.t","","X"]
+--- E10, vs. the target: the Effect's aim (flags.twod12.aimUuid) answers target:is:aim; withVsTarget is gone (v0.0.750)
+  gone: true
 --- the Scoundrel's data (v0.0.678)
-  Dirty Fighting: act [Boons]d4! Ps round + modact mastery light 5 | needs: weapon,__light
+  Dirty Fighting: rolls [Boons]d4! Ps round + changesAction mastery light 5 | needs: ["action:trait:weapon","weapon:property:light"]
   Gang Up flanks with any ally: true | Low Blow: eitherBefore Dirty Fighting
   Needling Word: after @Effect[…|who:targets|on:2,3] | Strained: On a Tier 2 or 3, @Effect[…|who:targets|value:2]{it has 2 Boons instead}. | no per-Tier slot: true
-  Needling Word (Boon): self true | valued true | vs target | byValue true
+  Needling Word (Boon): self true | valued true | when ["action:trait:weapon","target:is:aim"] | timesValue true
   Get Under Its Skin: the Strained line drawn in the block of 2 AP | 3 AP Tiers: 2 fading / 3 fading / 3 fading
   Cheap Distraction: Bloodied before: On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too. | 3 AP Vulnerable on every Tier: true
   the class: 28 14 6 medium | level 1: sco1attr,sco1core,sco1hall,sco1react,sco1skill

@@ -27,13 +27,16 @@ const PROP = "**proposal:** ";
 /** A cell's new words: the proposal, else today's ("as today"). "Two rules. A · B" (Immobilized: one rule until stage 5 splits it) is A B. */
 const newWords = (c, today, nw) => { const n = c[nw]; if (!n.startsWith(PROP)) return c[today]; const w = n.slice(PROP.length); return w.startsWith("Two rules. ") ? w.slice(11).replace(" · ", " ") : w; };
 const ctxOf = h => ({ host: h.type, originName: "Nari", aimName: "Goblin A" });
+// v0.0.750 (stage 5): Immobilized's r2 is two rules (the table's "Two rules. A · B"): its rules r2 and r3 say A and B; its r3 and r4 are r4 and r5.
+const tableRule = (h, i) => (h.name === "Immobilized" && i >= 1 ? (i <= 2 ? { key: "Immobilized r2", half: i - 1 } : { key: `Immobilized r${i}` }) : { key: `${h.name} r${i + 1}` });
+const ruleWords = (h, i) => { const t = tableRule(h, i), c = row.get(t.key); if (!c) return null; if (t.half === undefined) return newWords(c, 1, 4); const w = c[4].slice(PROP.length).slice(11).split(" · "); return w[t.half]; };
 
 console.log("--- sentences (83 rules on 56 hosts)");
 let n = 0, bad = [];
 for (const h of K.ruleHosts()) h.system.rules.forEach((raw, i) => {
-  const c = row.get(`${h.name} r${i + 1}`); n++;
-  if (!c) { bad.push(`${h.name} r${i + 1}: not in the table`); return; }
-  const got = FR.plainText(FR.sentence(FR.normRule(raw), ctxOf(h))), want = newWords(c, 1, 4);
+  const want = ruleWords(h, i); n++;
+  if (want === null) { bad.push(`${h.name} r${i + 1}: not in the table`); return; }
+  const got = FR.plainText(FR.sentence(FR.normRule(raw), ctxOf(h)));
   if (got !== want) bad.push({ rule: `${h.name} r${i + 1}`, got, want });
 });
 check(`${n} rules say the table's words`, !bad.length, bad.slice(0, 3));
@@ -41,36 +44,30 @@ console.log(`  of them said from their terms: ${K.ruleHosts().reduce((t, h) => t
 
 console.log("--- endings (39 parts on 28 hosts)");
 const ORDER = ["time", "save", "originState", "action", "leave", "unthreatened", "higherGuard"];
-const partKey = p => (p === "originState" ? "down / originState" : p);
+const partKey = p => (K.OLD_PART[p] === "originState" ? "down / originState" : K.OLD_PART[p] ?? p);
 const partWords = (h, p) => { const c = row.get(`${h.name} · ${partKey(p)}`); return c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1].replace(/^Lasts /, "").replace(/\.$/, ""); };
-const endWords = h => K.endParts(h.system.ends).map(([p]) => p).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(p => partWords(h, p));
-const aimed = h => (h.system.rules ?? []).some(r => r.vs === "target");
+const endWords = h => K.endParts(h.system.ends).map(([p]) => p).sort((a, b) => ORDER.indexOf(K.OLD_PART[a]) - ORDER.indexOf(K.OLD_PART[b])).map(p => partWords(h, p));
 n = 0; bad = [];
 for (const h of K.endHosts()) {
   const all = FR.normEnds(h.system.ends);
   for (const [part] of K.endParts(h.system.ends)) {
-    const one = FR.normEnds({}); n++;
-    for (const p of part === "originState" ? ["originState", "down"] : [part]) if (all[p]) one[p] = all[p];
-    const got = FR.endsSentence(one, { originName: "Nari", aimName: "Goblin A", aimed: aimed(h) }), want = `Lasts ${partWords(h, part)}.`;
+    const one = { [part]: all[part] }; n++;
+    const got = FR.endsSentence(one, { originName: "Nari", aimName: "Goblin A" }), want = `Lasts ${partWords(h, part)}.`;
     if (got !== want) bad.push({ part: `${h.name} · ${part}`, got, want });
   }
 }
 check(`${n} ending parts say the table's words`, !bad.length, bad.slice(0, 3));
 // an applied Effect holds its creature on the ending (effects.mjs createEffect): the same words from it
 const feint = K.ruleHosts().find(h => h.name === "Feint (Boon)");
-const applied = FR.normEnds({ ...feint.system.ends, action: { ...feint.system.ends.action, targetUuid: "Actor.goblin" } });
-check("an applied Feint (Boon)'s ending names its creature", FR.endsSentence(applied, { names: { "Actor.goblin": "Goblin A" } }) === "Lasts until the end of their turn, or until they use a [Strike] Action whose targets include Goblin A.", FR.endsSentence(applied, { names: { "Actor.goblin": "Goblin A" } }));
+const applied = FR.normEnds(feint.system.ends), aimCtx = { aimName: "Goblin A" };
+check("an applied Feint (Boon)'s ending names its creature", FR.endsSentence(applied, aimCtx) === "Lasts until the end of their turn, or until they use a [Strike] Action whose targets include Goblin A.", FR.endsSentence(applied, aimCtx));
 
 console.log("--- Zone rows (8 on 5 Zones)");
 n = 0; bad = [];
 for (const h of K.zoneHosts()) {
-  const x = FR.normInside(h.system.zone.inside);
-  for (const [key] of K.zoneRowsOf(h.system.zone.inside)) {
-    const only = FR.normInside({}); n++;
-    for (const k of ["carry", "carry2", "heal", "ht", "diff", "guard"]) only[k] = { ...only[k], on: false };
-    only.carries = [];
-    if (key.startsWith("carries")) only.carries = [x.carries[Number(key.match(/\d+/)[0])]]; else only[key] = x[key];
-    const c = row.get(`${h.name} · ${key}`), got = FR.plainText(FR.insideSentences(only, { originName: "Nari" }).join(" ")), want = c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1];
+  for (const [key, one] of K.zoneRowsOf(h.system.zone.inside)) {
+    n++;
+    const c = row.get(`${h.name} · ${key}`), got = FR.plainText(FR.insideSentences([one], { originName: "Nari" }).join(" ")), want = c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1];
     if (got !== want) bad.push({ row: `${h.name} · ${key}`, got, want });
   }
 }
@@ -80,7 +77,7 @@ console.log("--- hover texts (the host's whole card)");
 n = 0; bad = [];
 for (const h of K.ruleHosts()) {
   n++;
-  const said = h.system.rules.map((raw, i) => [raw, newWords(row.get(`${h.name} r${i + 1}`), 1, 4)]).filter(([raw]) => !FR.isEmptyRule(raw)).map(x => x[1]);
+  const said = h.system.rules.map((raw, i) => [raw, ruleWords(h, i)]).filter(([raw]) => !FR.isEmptyRule(raw)).map(x => x[1]);
   const want = [...said, K.endParts(h.system.ends).length ? `Lasts ${endWords(h).join(", or ")}.` : "Lasts until removed."].join(" ");
   const got = FR.plainText(FR.hoverCardText(h.system.rules, h.system.ends ?? {}, ctxOf(h)));
   if (got !== want) bad.push({ host: h.name, got, want });
@@ -95,8 +92,8 @@ const host = name => K.ruleHosts().find(h => h.name === name);
 let seq = 0;
 const VALUED = new Set(["Pressed", "Provoked"]);
 const asEffect = (h, { origin = "Actor.ogre", aim = "" } = {}) => {
-  const rules = h.system.rules.map(r => FR.normRule(r)).map(r => (r.vs === "target" && aim ? { ...r, targetUuid: aim } : r));
-  const id = `fx${++seq}`, tw = { rules, ends: FR.normEnds(h.system.ends ?? {}), lifecycle: FR.normLifecycle({}), ...(VALUED.has(h.name) ? { value: 1, baseName: h.name } : {}) };
+  const rules = h.system.rules.map(r => FR.normRule(r));
+  const id = `fx${++seq}`, tw = { rules, ends: FR.normEnds(h.system.ends ?? {}), ...(aim ? { aimUuid: aim } : {}), ...(VALUED.has(h.name) ? { value: 1, baseName: h.name } : {}) };
   return { id, uuid: `Actor.x.ActiveEffect.${id}`, name: h.name, origin, disabled: false, statuses: new Set(h.pack === "conditions" ? [h.name.toLowerCase()] : []), flags: { twod12: tw }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } };
 };
 const creature = (id, name, effects = [], { bloodied = false } = {}) => {
@@ -123,7 +120,7 @@ const expectWhy = (key, got, i = 0) => check(`${key}: ${JSON.stringify(tableWhy(
 
 ES.setSeenGate(() => false);   // nobody sees anybody: Daunted's test fails
 expectWhy("Daunted r1", chipWhy("Daunted", "melee-strike"));
-expectWhy("Daunted r2", RQ.rulesOfKind(creature("kaela", "Kaela", [asEffect(host("Daunted"))]), "limit", { withInactive: true }).filter(x => x.inactive).map(x => x.why));
+expectWhy("Daunted r2", RQ.rulesOfType(creature("kaela", "Kaela", [asEffect(host("Daunted"))]), "limits", { withInactive: true }).filter(x => x.inactive).map(x => x.why));
 ES.setSeenGate(null);
 expectWhy("Pressed r1", chipWhy("Pressed", "check-body"));
 expectWhy("Prone r1", chipWhy("Prone", "ranged-projectile"));
@@ -146,13 +143,13 @@ expectWhy("Gothic Harness r4", chipWhy("Gothic Harness", "check-body"));
 const df = creature("kaela", "Kaela", [asEffect(host("Dirty Fighting"))]);
 expectWhy("Dirty Fighting r1", BN.bonusesNotNow(df, ROLL["melee-strike"].set).map(b => b.why));
 const sa = creature("kaela", "Kaela", [asEffect(host("Shifting Aim"))]);
-expectWhy("Shifting Aim r1", RQ.rulesOfKind(sa, "act", { movedSinceStrike: false, withInactive: true }).filter(x => x.inactive).map(x => x.why));
+expectWhy("Shifting Aim r1", RQ.rulesOfType(sa, "rolls", { movedSinceStrike: false, withInactive: true }).filter(x => x.inactive).map(x => x.why));
 const blocked = (name, roll) => { const c = K.ROLLS.find(([k]) => k === roll)[1]; return CR.useBlockedWhy(creature("kaela", "Kaela", [asEffect(host(name))]), { traits: new Set(c.traits), basicKey: c.basicKey ?? "", name: c.name ?? "", freq: c.freq ?? "" }); };
 expectWhy("Immobilized r2", [blocked("Immobilized", "evade")]);
 expectWhy("Prone r4", [blocked("Prone", "tumble")]);
 check("Prone: Crawl isn't blocked", blocked("Prone", "crawl") === "", blocked("Prone", "crawl"));
 const stag = FR.chosenBlock(host("Staggered").system.rules.map(FR.normRule), "reactions").rules;
-expectWhy("Staggered r1", [CR.reactionsOffWhy(creature("kaela", "Kaela", [{ ...asEffect(host("Staggered")), flags: { twod12: { rules: stag, ends: FR.normEnds({}) } } }]))]);
+expectWhy("Staggered r1", [CR.reactionsOffWhy(creature("kaela", "Kaela", [{ ...asEffect(host("Staggered")), flags: { twod12: { rules: stag, ends: {} } } }]))]);
 check("no new hover text (t264 unchanged): t264 passes", true);
 
 console.log(fails ? `${fails} FAILED` : "all ok");

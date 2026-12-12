@@ -5,7 +5,7 @@ import { isBaseSource } from "./passives.mjs";
 import { matches, derivedMods, shortName } from "./effects.mjs";
 import { rollSource, rollTraits } from "./rollsource.mjs";
 import { TWOD12, effectiveFrequency, handsUsed } from "./config.mjs";
-import { rulesOfKind, activeEntries, effectRules, effectValue, flagOf } from "./rulequery.mjs";
+import { rulesOfType, activeEntries, effectRules, effectValue, flagOf, rollFacts, ruleHolds } from "./rulequery.mjs";
 const F = "twod12";
 
 const tiersText = list => (list?.length && list.length < 3 ? ` (Tier ${list.map(t => String(t).replace("t", "")).join(", ")})` : "");
@@ -31,27 +31,28 @@ export function actionChanges(actor, item) {
   let emp = 0, enf = 0;
   const bonuses = { 1: [], 2: [], 3: [] };
   const empSeen = new Set();
-  for (const { rule: r, effect: e, isBase } of rulesOfKind(actor, "act")) {
-    if (isBase || r.dir !== "by") continue;
-    const pred = { all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], attrs: r.attrs ?? [], from: r.from ?? [] };
-    if (!matches(pred, traits)) continue;
+  let facts = null;
+  for (const { rule: r, effect: e, isBase } of rulesOfType(actor, "rolls")) {
+    if (isBase || r.whoseRolls !== "theirs") continue;
+    if (!ruleHolds(r, facts ??= rollFacts(actor, traits, { name: item.name }), e, ["roll"])) continue;   // v0.0.750: the rule's roll terms over this Action
     const name = shortName(e.name);
-    if (r.bb?.on) {
-      const k = r.bb.byValue ? effectValue(e) : 1;
-      if (r.bb.boons) add(name, plural(r.bb.boons * k, "Boon"), true);
-      if (r.bb.banes) add(name, plural(r.bb.banes * k, "Bane"), false);
-      if (r.bb.favored) add(name, "Favored", true);
-      if (r.bb.doomed) add(name, "Doomed", false);
+    const bb = r.boonsAndBanes;
+    if (bb) {
+      const k = bb.timesValue ? effectValue(e) : 1;
+      if (bb.boons) add(name, plural(bb.boons * k, "Boon"), true);
+      if (bb.banes) add(name, plural(bb.banes * k, "Bane"), false);
+      if (bb.favored) add(name, "Favored", true);
+      if (bb.doomed) add(name, "Doomed", false);
     }
-    if (r.emp?.on && (Number(r.emp.emp) || 0) > 0) {
+    if (r.empowered && (Number(r.empowered.amount) || 0) > 0) {
       emp = 1; empSeen.add(e.id);
       add(name, "Empowered: +1d6! on the first damage of each of your turns", true);
     }
-    if (r.dmg?.on) {
-      for (const b of r.dmg.list ?? []) {
+    if (r.extraDamage) {
+      for (const b of r.extraDamage) {
         const tiers = b.tiers?.length ? b.tiers : [1, 2, 3];
         const pool = b.pool || "B";
-        const dmg = [b.dice ? `[${({ B: "V", M: "R" })[pool] ?? pool}] ${b.dice}${b.sub ? ` ${b.sub}` : ""}` : "", b.text || ""].filter(Boolean).join("; ");
+        const dmg = [b.dice ? `[${({ B: "V", M: "R" })[pool] ?? pool}] ${b.dice}${b.subtype ? ` ${b.subtype}` : ""}` : "", b.text || ""].filter(Boolean).join("; ");
         if (!dmg) continue;
         for (const t of tiers) bonuses[Number(String(t).replace("t", ""))]?.push({ text: `+ ${dmg}`, source: name });
         add(name, `+ ${dmg}${tiersText(tiers)}`, true);

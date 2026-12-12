@@ -23,6 +23,10 @@ differ):
 
 ## Characters and sheets
 
+### fx5-new-world · v0.0.750 · A new world: every rule reads in its new names
+Do: Make a new world (v0.0.750 breaks old ones) and import **Kaela (level 1)**, **Aveline (level 1)**, **Tobin (level 1)** and the **Goblin Sneak**; open each one's Features and armor, Details tab. Start a combat with all four.
+Expect: Every rule shows its sentence (Unburnt: "Immune to Fire damage" from her own fire spells; Gambeson: Resist 2 Bludgeoning); the conditions of a rule are a read-only sentence. Kaela starts the encounter with Fireblood's Effect. No console error at load or at the combat's start.
+
 ### folk-gold · v0.0.748 · Stone Blood, Steel Rebound and Catch the Blade are offered on a melee Strike's damage
 Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** (Stone Blood; Gothic Harness worn: Steel Rebound) with its Hamstringing Axe (melee Strike) that damages him; then its Barbed Javelin (ranged) damages him. Repeat the axe on **Tobin (level 1)** (Brigandine worn: Catch the Blade).
 Expect: The axe's damage offers Durgan Stone Blood and Steel Rebound, Tobin Catch the Blade, each reading "A [Melee, Strike] Action damages you"; their Effects no longer say "After the Strike resolves". Used, Steel Rebound's Push 1 and Winded 1 and Catch the Blade's Pressed 1 go on the Orc. The Javelin offers none of them.
@@ -35,6 +39,10 @@ Rev: 5
 ## Starting a combat
 
 ## The roll dialog
+
+### fx5-behavior · v0.0.750 · The named changes of the breaking version
+Do: Give **Kaela (level 1)** Prone and try her Advance; cast one of her fire spells on herself in an area (Unburnt). Open Armor of Faith (Paladin) and Blade and Bow (Archer) in the compendium. On **Tobin (level 1)**, open his Basic Attack at the **Goblin Sneak**.
+Expect: Advance is refused with "Kaela can't use Advance. Prone: they can't use [Move] Actions or Evade."; Unburnt keeps her from her own fire. Armor of Faith and Blade and Bow say "Not automated yet" (done by hand). Tobin's chips read as in v0.0.749 (Gang Up, Dirty Fighting). No console error.
 
 ### fx-words-roll · v0.0.749 · The roll dialog's reasons in the new words
 Do: Give **Sylwen (level 1)** Prone (token HUD) and open her Basic Attack with a bow at the **Goblin Sneak**; then open her Shove while Prone. Give the **Ogre Chieftain** Pressed 1 and open its Check. Give **Tobin (level 1)** Feint (Boon) aimed at the Goblin Sneak (his Feint on it), then open his Basic Attack at the **Orc Warrior**.
@@ -60,6 +68,10 @@ Expect: Release drops the Dirk at once (no click on the card's chip; with two th
 Rev: 1
 
 ## Conditions and their Tiers
+
+### fx5-applied-edit · v0.0.750 · An applied Effect edited in play
+Do: Give **Tobin (level 1)** Vulnerable 2 for 2 rounds (token HUD). Open the Effect from his dock, change its value to 3 and its duration to the end of his turn, close. Then open it again and add an ending (a Body Save, Shake Off), close; hover it in the dock.
+Expect: The dock shows Vulnerable 3 and "until the end of their turn"; after the second edit the hover card reads "Lasts until the end of their turn, or until a Body Save (DC 13) with Shake Off (1 AP) ends it", and Shake Off appears in his Situational tab. No console error.
 
 ### fx-words-hover · v0.0.749 · Sentences and hover cards in the new words
 Do: Give **Kaela (level 1)** Daunted from the **Ogre Chieftain**, Immobilized and Feint (Boon) aimed at the **Goblin Sneak** (Tobin's Feint); hover each in the effects dock and open each Effect's sheet (Details). Then try Kaela's Evade, and her Advance.
@@ -103,11 +115,19 @@ Rev: 1
 
 ## Areas, light and Cover
 
+### fx5-zone-light · v0.0.750 · A placed Zone and a token's light follow their edits
+Do: **Kaela (level 1)** places Burning Ground near the **Goblin Sneak**; as GM double-click the placed area, change its Hazardous Terrain or add a Difficult Terrain row, save. Then **Aveline (level 1)** uses Smite (her token gains Smite's light); open the applied light Effect from her dock, change its Bright light from 1 to 3, save.
+Expect: The placed area takes the new rows at once (its squares, origin and rounds stay), and the Goblin moving in feels them. Aveline's token light grows to 3 squares of Bright light when saved, and goes out when the Effect ends. No console error.
+
 ## Ending an encounter and resting
 
 ## The Encounter Log
 
 ## Windows
+
+### fx5-save-item · v0.0.750 · Saving a rule on an item, on an actor's item and on a world Effect
+Do: On **Kaela (level 1)**, open her Gambeson, Details tab, change its Resist from 2 to 3 and close; reopen it. Then drag the Effect **Vulnerable** from the Conditions compendium into the world's Items, open it, change a number of its rule, close and reopen. Then on **Tobin (level 1)** open Dirty Fighting and delete its rule's extra damage, close and reopen.
+Expect: Each change is kept after reopening, and a deleted part stays deleted (it doesn't come back with its old value). Kaela's sheet shows Resist 3 Bludgeoning. No console error on any save.
 
 ### checklist-copy · v0.0.748 · The checklist bar's text can be copied
 Do: As GM, with **Durgan (level 1)** in the world, open the Test checklist bar; select some of a test's Do text with the mouse and copy it; press the bar's "Copy Do".

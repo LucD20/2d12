@@ -60,13 +60,13 @@ console.log("the snapshot is not a Combat flag:", !src("module/combat.mjs").incl
 
 console.log("--- D33: the passives cache");
 const P = await import(ROOTURL + "module/passives.mjs");
-const ONE_BOON = { kind: "act", filter: { all: ["strike"] }, uses: "round", bb: { on: true, boons: 1 } };   // the cleanup audit (2026-11-26): was the default Elite ladder's first setting (P.ELITE_LADDER[0], removed)
+const ONE_BOON = { ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] };   // the cleanup audit (2026-11-26): was the default Elite ladder's first setting (P.ELITE_LADDER[0], removed)
 const rules = [ONE_BOON];
 const feat = { id: "f1", uuid: "Item.f1", name: "Keen Eye", type: "feature", system: { rules, description: "", hover: "" }, getFlag: () => "" };
 const owner = { itemTypes: { feature: [feat], talent: [], action: [] } };
 const a1 = P.passiveSources(owner), a2 = P.passiveSources(owner);
 console.log("the same sources while the item is unchanged:", a1[0] === a2[0], "|", a1.length, "source");
-feat.system = { ...feat.system, rules: [...rules, { ...ONE_BOON, gate: { minEsc: 2 } }] };
+feat.system = { ...feat.system, rules: [...rules, { ...ONE_BOON, when: [{ atLeast: ["self:escalation", 2] }] }] };
 const a3 = P.passiveSources(owner);
 console.log("an updated item (a new rules array) is read again:", a3[0] !== a1[0], "|", a3.length, "sources");
 feat.name = "Keener Eye"; console.log("a renamed item too:", P.passiveSources(owner)[0].name);

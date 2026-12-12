@@ -4,7 +4,7 @@
 //   An Attribute DC (an Action with a Vs. entry, which replaces Armor and Ward): 11 + the Attribute (the core rework A7, 2026-11-21; v0.0.307: 12 +).
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
 // Defense bonuses (Features and effects) don't add up: for each Defense, the highest bonus and the highest penalty count.
-import { rulesOfKind, shortName, numberOf } from "./rulequery.mjs";
+import { rulesOfType, shortName, numberOf, againstFacts, ruleHolds, hasTerms } from "./rulequery.mjs";
 import { TWOD12 } from "./config.mjs";
 /** The actor an effect came from (its origin), or null. */
 
@@ -24,20 +24,22 @@ export function actionTags(item) {
 
 /**
  * The Defense bonus a creature has for one Defense ("armor", "ward" or an Attribute key) against an Action with these tags.
- * Sources: canonical `value` (`stat === "defense"`) rules (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
+ * Sources: `stats` rules of stat defense (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
  * Named bonuses follow Stacking rules: different names add, same name keeps highest, unnamed beats named only if higher; increases always add.
  * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red.
  */
 export function defenseBonus(actor, kind, tags, opts = {}) {
   const found = [];
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
+  let f = null;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense") continue;
-    if (r.which !== kind && r.which !== "all") continue;
-    if (r.tags?.length && !r.tags.every(t => tags?.has?.(t))) continue;
-    const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
-    const bonus = numberOf(r.val, { actor, effect: e }) * mult;
+    if (r.defense !== kind && r.defense !== "every") continue;
+    // v0.0.750 (stage 5): the roll's and its user's terms, over the roll against this creature (opts.user: who rolls, when known)
+    if (hasTerms(r, ["roll", "target"]) && !ruleHolds(r, f ??= againstFacts(actor, opts.user ?? null, tags ?? new Set()), e, ["roll", "target"])) continue;
+    const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
+    const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
     if (!bonus) continue;
-    found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.mode === "inc", bb: r.mode === "bonus" ? (r.name || "") : "" });
+    found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.countsAs === "increase", bb: r.countsAs === "bonus" ? (r.named || "") : "" });
   }
   const pos = found.filter(x => x.bonus > 0 && !x.inc), named = new Map();
   for (const x of pos.filter(p => p.bb)) if (!named.has(x.bb) || named.get(x.bb).bonus < x.bonus) named.set(x.bb, x);
@@ -51,15 +53,15 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
 
 
 /**
- * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus canonical `value` (`which === "steadiness"`) rules.
+ * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness).
  * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
   const base = Math.max(0, Number(actor?.system?.steadiness) || 0), found = [];
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "defense" || r.which !== "steadiness") continue;
-    const mult = r.byValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
-    const bonus = numberOf(r.val, { actor, effect: e }) * mult;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
+    if (r.stat !== "defense" || r.defense !== "steadiness") continue;
+    const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
+    const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
     if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus });
   }
   const best = found.filter(x => x.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0], worst = found.filter(x => x.bonus < 0).sort((a, b) => a.bonus - b.bonus)[0];

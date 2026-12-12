@@ -31,9 +31,7 @@ export function seesOrigin(actor, e) {
 /** v0.0.323: a rule "Next one only" that was used: spent (the effect keeps the ids). */
 export const isSpent = (e, m) => !!(m?.spend && m.ruleId && (e?.getFlag?.(F, "spent") ?? e?.flags?.[F]?.spent ?? []).includes(m.ruleId));
 export function effectOff(actor, e) {
-  if (e?.disabled) return true;
-  const min = Number(e?.getFlag?.(F, "minEscalation") ?? e?.flags?.[F]?.minEscalation) || 0;
-  return min > 0 && (escalationOf(actor) ?? 0) < min;
+  return !!e?.disabled;   // v0.0.750 (stage 5): a passive's Escalation is a term of its rules' `when` (passives.mjs), tested with the rule
 }
 
 /** Can this creature use an Action that needs this Escalation now? { ok, why }. Nothing is spent: the level is a requirement. */

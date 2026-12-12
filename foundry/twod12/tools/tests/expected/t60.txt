@@ -1,4 +1,4 @@
-OA: Opportunity Attack Talent Effect You punish those who move near you. Grants Opportunity Attack 1R Modifies Weapon Technique (out of your turn) Critical: You disrupt the triggering Action before it happens.
+OA: Opportunity Attack Talent Effect You punish those who move near you. Grants Opportunity Attack 1R Modifies Reaping Sweep (out of your turn) Critical: You disrupt the triggering Action before it happens.
    the Feature card (no card color): true | its title: true
 Lesser Blessing: Lesser Blessing Talent Power &middot; Divine Effect Pick one blessing related to a god you follow. Choose 1 Rimebrand (Cold) 1 AP
 Divine Connection: Divine Connection Talent Passive Your bond with your god. Talent slots 2

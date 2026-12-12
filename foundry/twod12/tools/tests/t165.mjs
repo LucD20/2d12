@@ -34,9 +34,9 @@ function creature(name, features = [], { owner = "p1", escalation = 0 } = {}) {
 const mq = docs.find(d => d.name === "Mark Quarry" && d.type === "action").system.rules;   // v0.0.360: on the Action
 
 console.log("--- its rules post messages");
-const msgs = RQ.itemRules({ rules: mq }).filter(r => r.msg?.on).map(r => ({ kind: r.kind, when: r.trigger ?? r.when, to: r.msg.to, text: r.msg.text, action: r.msg.action, ap: r.msg.ap, reaction: !!r.msg.asReaction }));
+const msgs = RQ.itemRules({ rules: mq }).filter(r => r.message).map(r => ({ ruleType: r.ruleType, moment: r.moment, to: r.message.to, text: r.message.text, action: r.action?.name, actionAs: r.actionAs }));
 console.log(JSON.stringify(msgs));
-console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ kind: "grant", when: "enc", amode: "uses", msg: { on: true } }]]]), "encounter").length);
+console.log("an empty one (no text, no Action) produces no message:", AU.messagesFor(creature("Test", [["Empty", [{ ruleType: "grants", effect: {}, moment: "encounterStart", message: { to: "ownersAndGm", text: "" } }]]]), "encounter").length);
 
 console.log("--- Marked Quarry: the start of an encounter (the old reminder, now from its rules)");
 const lana = creature("Lana", [["Marked Quarry", mq]]), orc = creature("Orc", [], { owner: "none" });
@@ -60,7 +60,7 @@ for (const p of posted) console.log(`  whisper ${JSON.stringify(p.whisper)} | ${
 
 console.log("--- an item made from scratch: a turn-start message to everyone, Escalation 2+, no Action");
 posted.length = 0;
-const own = creature("Kai", [["War Cry", [{ kind: "grant", when: "turn", amode: "uses", msg: { on: true, to: "all", text: "{name} roars. Allies near {name} take heart." }, gate: { minEsc: 2 } }]]], { escalation: 1 });
+const own = creature("Kai", [["War Cry", [{ ruleType: "grants", effect: {}, moment: "turnStart", message: { to: "everyone", text: "{name} roars. Allies near {name} take heart." }, when: [{ atLeast: ["self:escalation", 2] }] }]]], { escalation: 1 });
 console.log("Escalation 1:", await AU.postMessages(own, "turn"), "| Escalation 2:", (own.system.escalation = 2, await AU.postMessages(own, "turn")), "| at the start of an encounter:", await AU.postMessages(own, "encounter"));
 console.log(`  whisper ${JSON.stringify(posted[0]?.whisper)} | ${posted[0]?.content}`);
 console.log("HTML in the text is escaped:", AU.messageHtml({ name: "Kai" }, { text: "<script>x</script>", action: "", ap: 0 }));
@@ -70,5 +70,5 @@ console.log("turn start wired (after the Effect each turn, not on a thaw):", cb.
 
 console.log("--- the editor's sentences");
 const S = x => RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
-for (const x of mq.filter(x => x.msg?.on)) console.log(S(x));
-console.log(S({ kind: "grant", when: "turn", amode: "uses", msg: { on: true, to: "all", text: "roars" } }), "|", S({ kind: "grant", when: "turn", amode: "uses", msg: { on: true } }));
+for (const x of mq.filter(x => x.message)) console.log(S(x));
+console.log(S({ ruleType: "grants", effect: {}, moment: "turnStart", message: { to: "everyone", text: "roars" } }), "|", S({ ruleType: "grants", effect: {}, moment: "turnStart", message: { to: "ownersAndGm", text: "" } }));

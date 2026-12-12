@@ -1,5 +1,5 @@
 --- its rules post messages
-[{"kind":"grant","when":"enc","to":"owners","text":"choose a creature to mark. Target it and use your marking Action:","reaction":false},{"kind":"grant","when":"markDown","to":"owners","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","reaction":false}]
+[{"ruleType":"grants","moment":"encounterStart","to":"ownersAndGm","text":"choose a creature to mark. Target it and use your marking Action:","action":"Mark Quarry","actionAs":"uses"},{"ruleType":"grants","moment":"markedGoesDown","to":"ownersAndGm","text":"your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:","action":"Mark Quarry","actionAs":"uses"}]
 an empty one (no text, no Action) produces no message: 0
 --- Marked Quarry: the start of an encounter (the old reminder, now from its rules)
 the old mark ended: true | messages: 1

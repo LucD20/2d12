@@ -7,7 +7,7 @@ const T = (...t) => new Set(t);
 const turn = { current: "c1" };
 globalThis.game = { settings: { get: () => true }, combat: { started: true, get combatant() { return { id: turn.current }; }, combatants: [{ id: "c1", actor: null, tokenId: "t1", actorId: "A" }, { id: "c2", tokenId: "t2", actorId: "B" }] } };
 const actors = {}; const mk = (id, cid, mods) => { const a = { id, type: "character", isToken: false, itemTypes: { talent: [{ name: "Opportunity Attack", type: "talent", system: { rules: mods } }] } }; game.combat.combatants.find(c => c.id === cid).actor = a; return a; };
-const mods = [{ kind: "modact", mode: "actionText", spec: "category:Weapon Technique", whenUse: "outOfTurn", critical: "You disrupt the triggering Action before it happens.", effects: "" }];
+const mods = [{ ruleType: "changesAction", what: "actionText", criticalText: "You disrupt the triggering Action before it happens.", when: ["action:name:reaping-sweep", { not: "self:own-turn" }] }];
 const fighter = mk("A", "c1", mods), other = mk("B", "c2", []);
 const act = ac => import(ROOTURL + "module/actions.mjs");
 const A = await act();

@@ -280,7 +280,7 @@ export function registerMarkHooks() {
       // v0.0.243 (pack R): the class hook "the creature it marked goes Down" (Thrill of the Kill): once an encounter, +1 Escalation.
       try {
         const { escHooksOf } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
-        for (const h of escHooksOf(marker)) if (h.when === "markDown" && game.combat?.started) await raiseEscalation(marker, "hook", { label: `${h.source} (${q.name} goes Down)` });
+        for (const h of escHooksOf(marker)) if (h.when === "markedGoesDown" && game.combat?.started) await raiseEscalation(marker, "hook", { label: `${h.source} (${q.name} goes Down)` });
       } catch (e) { console.warn("twod12 | Escalation hook (mark)", e); }
     }
   });
@@ -301,7 +301,7 @@ export function registerMarkHooks() {
         // v0.0.426 (the audit): an enemy of the one who damaged it (an ally hit by a Volley that later goes Down doesn't count)
         const wa = who.documentName === "Actor" ? who : who.actor, dw = Number(wa?.getActiveTokens?.()[0]?.document?.disposition ?? wa?.prototypeToken?.disposition), da = Number(a.getActiveTokens?.()[0]?.document?.disposition ?? a.prototypeToken?.disposition);
         if (Number.isFinite(dw) && Number.isFinite(da) && !(dw * da < 0)) continue;
-        for (const x of escHooksOf(who)) if (x.when === "damagedDown") await raiseEscalation(who, "hook", { label: `${x.source} (${a.name} goes Down)` });
+        for (const x of escHooksOf(who)) if (x.when === "damagedEnemyGoesDown") await raiseEscalation(who, "hook", { label: `${x.source} (${a.name} goes Down)` });
       }
     } catch (e) { console.warn("twod12 | Escalation hook (damaged)", e); }
   });

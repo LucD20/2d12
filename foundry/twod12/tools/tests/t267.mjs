@@ -19,7 +19,7 @@ console.log("Chapter 8:", book("rules-src/08-conditions.md").includes("**A condi
   "| Chapter 2 points to it:", book("rules-src/02-turns.md").includes("A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]])."));
 
 console.log("--- sameSourceKeeps (pure)");
-const fright = { rules: [{ kind: "act", bb: { on: true, banes: 1 }, gate: { sees: true } }] }, slowed = { rules: [] };
+const fright = { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["self:sees:origin"] }] }, slowed = { rules: [] };
 console.log("Daunted of the Ogre, then of the Ogre again: kept (the longer duration):", E.sameSourceKeeps(fright, { origin: "Actor.ogre" }, "Actor.ogre"));
 console.log("Daunted of the Ogre, then of the Paladin: replaced:", !E.sameSourceKeeps(fright, { origin: "Actor.ogre" }, "Actor.paladin"));
 console.log("a condition with no source (Slowed) from two creatures: kept as one (Stacking):", E.sameSourceKeeps(slowed, { origin: "Actor.ogre" }, "Actor.paladin"));
@@ -30,11 +30,11 @@ const FRIGHT = { expireOn: [], conditions: [], linked: "", ...C.docs.find(d => d
 console.log("the compendium's Daunted has a source:", !!FRIGHT && E.sameSourceKeeps(FRIGHT, { origin: "A" }, "A") && !E.sameSourceKeeps(FRIGHT, { origin: "A" }, "B"));
 const run = async (originUuid, rounds) => {
   const made = [], deleted = [];
-  const old = { id: "e1", origin: "Actor.ogre", getFlag: (_s, k) => ({ effectUuid: "Item.fright", duration: { type: "rounds", rounds: 3 }, remaining: 3 })[k], name: "Daunted (Ogre)", statuses: new Set(["daunted"]) };
+  const old = { id: "e1", origin: "Actor.ogre", getFlag: (_s, k) => ({ effectUuid: "Item.fright", duration: { until: "rounds", rounds: 3 }, remaining: 3 })[k], name: "Daunted (Ogre)", statuses: new Set(["daunted"]) };
   const actor = { uuid: "Actor.hero", effects: [old], items: [], system: {},
     deleteEmbeddedDocuments: async (_t, ids) => { deleted.push(...ids); }, createEmbeddedDocuments: async (_t, data) => { made.push(...data); return []; } };
   const item = { uuid: "Item.fright", name: "Daunted", img: "", system: FRIGHT, toObject() { return { system: JSON.parse(JSON.stringify(this.system)) }; } };
-  await E.createEffect(actor, item, { actorUuid: originUuid }, { duration: { type: "rounds", rounds } });
+  await E.createEffect(actor, item, { actorUuid: originUuid }, { duration: { until: "rounds", rounds } });
   return { rounds: made[0]?.flags?.twod12?.duration?.rounds, origin: made[0]?.origin, deleted: deleted.join(",") };
 };
 const a = await run("Actor.paladin", 1), b = await run("Actor.ogre", 1);

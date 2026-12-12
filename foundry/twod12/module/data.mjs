@@ -630,17 +630,19 @@ export class TalentData extends foundry.abstract.TypeDataModel {
 
 export class EffectData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
+    // v0.0.750 (the Effect redesign, stage 5): the fields' new names (final-spec 2.2); old worlds don't read
     return {
       description: new HTMLField(),
-      hover: str(),   // short text shown on the chip of this effect in a roll (empty: autoHover / description)
+      hoverText: str(),   // short text shown on the chip of this effect in a roll (empty: autoHover / description)
       isCondition: bool(),
-      valued: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
-      valueMax: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
-      selfApplied: bool(),
-      originFromUser: bool(),   // v0.0.737: an Effect that always needs its origin (condrules.mjs needsOrigin); was read but not in the schema
+      hasValue: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
+      maxValue: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
+      appliedToUser: bool(),
+      userIsOrigin: bool(),   // an Effect that always needs its origin (condrules.mjs needsOrigin)
+      keepsAfterEncounter: bool(),   // it doesn't end with the encounter (rulequery.mjs endsWithEncounter)
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),
-      ...rulesFields(), ends: new ObjectField(), lifecycle: new ObjectField(),
-      where: choice({ creature: "On a creature", map: "On the map (a Zone)" }, "creature"), zone: new ObjectField()
+      ...rulesFields(), ends: new ObjectField(), ifAppliedAgain: new ObjectField(),
+      where: choice({ onCreature: "On a creature", onMap: "On the map (a Zone)" }, "onCreature"), zone: new ObjectField()
     };
   }
 }

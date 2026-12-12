@@ -12,7 +12,7 @@ import { TWOD12 } from "./config.mjs";
 import { forgetRestored } from "./effects.mjs";
 import { unset, deleteEffects } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { payReaction } from "./sheetmodel.mjs";
-import { rulesOfKind, effectRules, numberOf } from "./rulequery.mjs";
+import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
@@ -22,25 +22,25 @@ const warn = m => ui.notifications.warn(m);
 export const AP_PER_TURN = TWOD12.apPerTurn, REACTION_AP = TWOD12.reactionAp;
 function apRuleAmount(actor, r, val) {
   const n = numberOf(r.amount, { actor, origin: actor, value: val });
-  return r.byValue ? n * val : n;
+  return r.timesValue ? n * val : n;
 }
-/** Slowed: highest negative `ap` (`regain`) penalty across active effects/passives, plus any additive Slowed. v0.0.725: Imperiled no longer adds Slowed 1. */
+/** Slowed: the highest `actionPoints` (regainsLess) amount times its value across active effects/passives, plus the others added. v0.0.725: Imperiled no longer adds Slowed 1. */
 export function slowedOf(actor, combatant = null) {
   let maxNeg = 0, extra = 0;
-  const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "regain");
+  const apRules = rulesOfType(actor, "actionPoints").filter(x => x.rule.how === "regainsLess");
   for (const { rule, value } of apRules) {
     const amt = apRuleAmount(actor, rule, value);
-    if (amt < 0) {
-      if (rule.byValue) maxNeg = Math.max(maxNeg, -amt);
-      else extra += -amt;
+    if (amt > 0) {
+      if (rule.timesValue) maxNeg = Math.max(maxNeg, amt);
+      else extra += amt;
     }
   }
   return maxNeg + extra;
 }
-/** Quickened: highest positive `ap` (`turnStart`) bonus across active effects/passives. */
+/** Quickened: the highest `actionPoints` (moreAtTurnStart) amount across active effects/passives. */
 export function quickenedOf(actor) {
   let best = 0;
-  const apRules = rulesOfKind(actor, "ap").filter(x => x.rule.mode === "turnStart");
+  const apRules = rulesOfType(actor, "actionPoints").filter(x => x.rule.how === "moreAtTurnStart");
   for (const { rule, value } of apRules) {
     const amt = apRuleAmount(actor, rule, value);
     if (amt > 0) best = Math.max(best, amt);
@@ -391,7 +391,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   // v0.0.736 (Never the Same Way Twice): its turn ending is the end of its last Action: the Effects that lasted through it end (bonus.mjs endArmed)
   if (a?.isOwner) { try { const { endArmed } = await import("./bonus.mjs"); await endArmed(a); } catch (e) { console.warn("twod12 | end an armed Effect", e); } }
   if (slowed && a?.isOwner) {
-    const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && effectRules(e).some(r => r.kind === "ap" && r.mode === "regain" && r.endAfterSpend)).map(e => e.id);
+    const cardSlowed = [...(a.effects ?? [])].filter(e => e.getFlag?.(F, "rider") !== "down" && effectRules(e).some(r => r.ruleType === "actionPoints" && r.how === "regainsLess" && r.endsAtTurnEnd)).map(e => e.id);
     if (cardSlowed.length) await deleteEffects(a, cardSlowed);
   }
   return true;

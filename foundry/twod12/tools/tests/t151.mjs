@@ -52,7 +52,7 @@ const code = ["module/actions.mjs", "module/mark.mjs", "module/rally.mjs", "modu
 console.log("no hasFeature(name) left:", !/hasFeature\(/.test(code), "| paladin.mjs gone:", !fs.existsSync(ROOT + "module/paladin.mjs"), "| Mark Quarry marks by its box:", docs.find(d => d.name === "Mark Quarry").system.marksTarget === true);
 
 console.log("--- once per round (the engine; no compendium card uses it on its own bonus now)");
-const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ rules: [{ kind: "act", filter: { all: ["projectile"] }, uses: "round", dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } }] })[k] };
+const onceFx = { id: "fxonce", name: "Test Focus", disabled: false, statuses: new Set(), flags: {}, getFlag: (s, k) => ({ rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:projectile"] }] })[k] };
 const arc = creature("Lana", [], { escalation: 2 }); arc.effects = [onceFx];
 game.combat = { started: true, round: 2, turn: 1, turns: [{ actor: {} }, { actor: arc }] };
 const kf = B.collectBonuses(arc, shot, 2)[0];
@@ -63,15 +63,15 @@ game.combat = null;
 
 console.log("--- v0.0.187: Killer's Focus and Radiant Zeal give an Effect at the start of each turn, used up by the Action");
 const effectDoc = name => docs.find(d => d.name === name && d.type === "effect");
-globalThis.fromUuid = async u => { const d = docs.find(x => x.type === "effect" && uuidOf("effects", x.name) === u); return d ? { uuid: u, name: d.name, img: d.img, type: "effect", system: { duration: { type: "", rounds: 1 }, conditions: [], linked: "", minEscalation: 0, expireOn: [], expireAll: false, ...d.system, expireOn: new Set(d.system.expireOn ?? []) }, toObject: () => ({ system: d.system }) } : null; };
+globalThis.fromUuid = async u => { const d = docs.find(x => x.type === "effect" && uuidOf("effects", x.name) === u); return d ? { uuid: u, name: d.name, img: d.img, type: "effect", system: { duration: { rounds: 1 }, conditions: [], linked: "", minEscalation: 0, expireOn: [], expireAll: false, ...d.system, expireOn: new Set(d.system.expireOn ?? []) }, toObject: () => ({ system: d.system }) } : null; };
 const live = a => {   // applied effects that behave like Foundry's (created, read, deleted)
   a.effects = [];
   a.createEmbeddedDocuments = async (k, list) => list.map(d => { const fx = { id: `ae${++nid}`, name: d.name, disabled: false, statuses: new Set(d.statuses ?? []), flags: d.flags, getFlag: (s, key) => d.flags?.[F]?.[key] }; a.effects.push(fx); return fx; });
   a.deleteEmbeddedDocuments = async (k, ids) => { a.effects = a.effects.filter(e => !ids.includes(e.id)); };
   return a;
 };
-console.log("the Features:", ["Killer's Focus", "Radiant Zeal"].map(n => `${n}: ${(card(n)?.system.rules ?? []).map(x => `${x.kind} when ${x.when} Escalation ${x.gate?.minEsc}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
-console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; const exp = d.ends?.action?.filter?.all ?? d.expireOn ?? []; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${d.minEscalation ?? 0}`; }).join(" ; "));
+console.log("the Features:", ["Killer's Focus", "Radiant Zeal"].map(n => `${n}: ${(card(n)?.system.rules ?? []).map(x => `${x.ruleType} at ${x.moment} Escalation ${(x.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1]}`).join(", ")} | Escalation Passive ${card(n)?.system.escalationPassive}`).join(" ; "));
+console.log("the Effects:", ["Killer's Focus", "Radiant Zeal"].map(n => { const d = effectDoc(n).system; const exp = (d.ends?.theyUseAction?.when ?? []).map(t => String(t).replace(/^action:trait:/, "")), esc = (d.rules ?? []).flatMap(r => r.when ?? []).find(t => t?.atLeast?.[0] === "self:escalation")?.atLeast[1] ?? 0; return `${n}: ends after ${exp.join(" + ")}, works at Escalation ${esc}`; }).join(" ; "));
 const kfa = live(creature("Lonny", ["Killer's Focus"], { escalation: 1 }));
 console.log("its turn at Escalation 1:", await AU.applyTurnStartEffects(kfa), "Effect(s)", kfa.effects.map(e => e.name));
 kfa.system.escalation = 2;
@@ -111,9 +111,9 @@ console.log("Font of Mercy, Escalation 1:", JSON.stringify(await AU.rallyBonusFo
 
 console.log("--- the editor's sentences");
 const S = x => RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; ");
-console.log(S({ kind: "act", filter: { all: ["projectile", "strike"] }, vs: "marked", uses: "round", dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } }));
-console.log(S({ kind: "act", dir: "against", filter: { all: ["strike"] }, uses: "round", bb: { on: true, banes: 1 } }));
-console.log(S({ kind: "act", filter: { all: ["projectile"] }, ign: { on: true, engagedTarget: true } }));
-console.log(S({ kind: "value", stat: "rally", rally: "power + 2", rallyRange: 5 }));
+console.log(S({ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:projectile", "action:trait:strike", "target:mark:marked"] }));
+console.log(S({ ruleType: "rolls", whoseRolls: "againstThem", oncePer: "round", boonsAndBanes: { banes: 1 }, when: ["action:trait:strike"] }));
+console.log(S({ ruleType: "rolls", whoseRolls: "theirs", ignores: { engagedTargetBane: true }, when: ["action:trait:projectile"] }));
+console.log(S({ ruleType: "stats", stat: "rally", amount: "power + 2", alliesWithin: 5 }));
 const fxs = src("module/fxsheet.mjs"), ihbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("editor: once", fxs.includes('["round", "Once a round"]'), "| marked", fxs.includes('["marked", "the marked one"]'), "| ignore", fxs.includes('part("ign",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));
+console.log("editor: once", fxs.includes('["round", "Once a round"]'), "| the when, read (v0.0.750: \"against the marked one\" is a term of it)", fxs.includes("whenText("), "| ignore", fxs.includes('part("ignores",'), "| rally", fxs.includes('["rally", "Rally Points"]'), "| Action: Marks the target", ihbs.includes('tog("system.marksTarget"'));

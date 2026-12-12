@@ -24,7 +24,7 @@ const FS = ["power", "ranged", "strike", "fire", "spell", "evocation"];
 
 // Kaela as the system sees her: her Features carry their rules; the compendium's Fireblood Effect answers their uuid
 const fbFeature = doc("feature", "Fireblood"), ubFeature = doc("feature", "Unburnt"), fbEffect = doc("effect", "Fireblood");
-const fbUuid = fbFeature.system.rules.find(r => r.trigger === "afterAction").fx;
+const fbUuid = fbFeature.system.rules.find(r => r.ruleType === "atMoment" && r.moment === "afterAction").effect.uuid;
 const fbItem = { uuid: fbUuid, name: fbEffect.name, img: fbEffect.img, type: "effect", system: fbEffect.system };
 globalThis.fromUuid = async u => (u === fbUuid ? fbItem : null);
 const mkActor = (name, feats) => {
@@ -50,10 +50,10 @@ const stacks = () => B.bloodStacks(kaela), names = () => kaela.effects.map(e => 
 const turn = (round, t = 0) => { fight.round = round; fight.turn = t; };
 
 console.log("--- Fireblood (the book: 1 at the start, +1 once a turn on a [Fire, Spell] Action of 2 AP or more, at most 3)");
-console.log("no Effect yet:", stacks(), "| the stacks rule:", B.stackRule(kaela)?.rule.trigger, "from", B.stackRule(kaela)?.effect.name, "| a creature without the Feature:", B.stackRule(mkActor("Durgan", [])));
+console.log("no Effect yet:", stacks(), "| the stacks rule:", B.stackRule(kaela)?.rule.moment, "from", B.stackRule(kaela)?.effect.name, "| a creature without the Feature:", B.stackRule(mkActor("Durgan", [])));
 await AU.applyEncounterStartEffects(kaela);
 const fx0 = B.stackEffect(kaela);
-console.log("start of an encounter:", names(), "| value", stacks(), "| its origin is Kaela:", fx0.origin === kaela.uuid, "| ends:", JSON.stringify({ time: RQ.effectEnds(fx0).time.mode, originDown: RQ.effectEnds(fx0).originState.on && RQ.effectEnds(fx0).originState.states.includes("down") }), "| ends with the encounter:", RQ.endsWithEncounter(fx0));
+console.log("start of an encounter:", names(), "| value", stacks(), "| its origin is Kaela:", fx0.origin === kaela.uuid, "| ends:", JSON.stringify({ time: RQ.effectEnds(fx0).duration?.until ?? null, originDown: !!RQ.effectEnds(fx0).originBecomes?.includes("down") }), "| ends with the encounter:", RQ.endsWithEncounter(fx0));
 let u = await use(spell("Heartfire", 2), 2);
 console.log("Heartfire (2 AP) in round 1: heat", u.heat, "| gained", u.gained, "| now", stacks(), `(${names()})`);
 u = await use(spell("Blood Bloom", 2), 2);
@@ -120,17 +120,17 @@ console.log("--- the class, its cards, Kaela");
 const cls = doc("class", "Sorcerer: Fire Bloodline").system;
 console.log("class: Health", cls.healthHigh, "/", cls.healthLow, "| Rally", cls.rallyMod, "| Speed", cls.speedMod, "| armor", cls.armorTraining, "| level 1:", cls.levels[0].sections.map(s => `${s.title}${s.pick > 1 ? ` (${s.pick})` : ""}`).join(", "));
 const FXR = await import(ROOTURL + "module/fxrules.mjs");
-const brief = r => Object.fromEntries(["kind", "trigger", "do", "filter", "minAp", "oncePerTurn", "valMode", "val", "valMax", "notOnRelease", "stat", "rw", "rwSub", "own"].filter(k => r[k] !== undefined).map(k => [k, r[k]]));
+const brief = r => Object.fromEntries(["ruleType", "moment", "when", "does", "effectValue", "oncePer", "stat", "amount", "subtype", "countsAs"].filter(k => r[k] !== undefined).map(k => [k, r[k]]));
 console.log("Fireblood's rules:", JSON.stringify(fbFeature.system.rules.map(brief)), "| no hooks left:", fbFeature.system.hooks === undefined && ubFeature.system.hooks === undefined);
 console.log("Fireblood says:", FXR.plainText(FXR.hoverCardText(fbFeature.system.rules, {}, { host: "feature", names: { [fbUuid]: "Fireblood" } })).replace(/\s*Lasts until removed\.$/, ""));
 console.log("Unburnt's rule:", JSON.stringify(ubFeature.system.rules.map(brief)), "| says:", FXR.plainText(FXR.sentence(ubFeature.system.rules[0])));
-console.log("the Fireblood Effect: valued", fbEffect.system.valued, "| rules", fbEffect.system.rules.length, "| folder", fbEffect.folder ?? fbEffect._folder ?? "", "| hover:", fbEffect.system.autoHover);
+console.log("the Fireblood Effect: valued", fbEffect.system.hasValue, "| rules", fbEffect.system.rules.length, "| folder", fbEffect.folder ?? fbEffect._folder ?? "", "| hover:", fbEffect.system.autoHover);
 const act = n => doc("action", n).system;
 console.log("Stoke: bloodRelease", act("Stoke").bloodRelease, act("Stoke").frequency, act("Stoke").versions[0].ap, "AP", [...act("Stoke").traits].join(","));
 console.log("Heartfire:", act("Heartfire").ranks, "| dice rule", act("Heartfire").versions[0].diceRule, "| Overcast after:", JSON.stringify(act("Heartfire").linesAfter), "| lines:", act("Heartfire").lines.map(l => l.label).join(","));
 console.log("Blood Bloom:", act("Blood Bloom").ranks, [...act("Blood Bloom").traits].join(","), "| Fire Bolt:", act("Fire Bolt").ranks, act("Fire Bolt").frequency, "| Burning Ground:", JSON.stringify(act("Burning Ground").areaCfg));
 const bg = doc("effect", "Burning Ground").system;
-console.log("Burning Ground's Zone: ht", JSON.stringify(bg.zone.inside.ht.list), bg.zone.inside.ht.who, "| ends:", bg.ends.time.rounds, "rounds, recast", bg.ends.recast.on);
+console.log("Burning Ground's Zone: ht", JSON.stringify(bg.zone.inside), "| ends:", bg.ends.duration?.rounds, "rounds, places again", !!bg.ends.originPlacesAgain);
 const FX = FXR;
 console.log("its Ends sentence:", FX.zoneEndsSentence(bg.ends, { originName: "Kaela" }));
 const pregen = C.pcs.find(p => p.name.startsWith("Kaela"));

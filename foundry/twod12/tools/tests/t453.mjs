@@ -42,24 +42,24 @@ function makeActor(uuid, name) {
 const tob = makeActor("Actor.tob", "Tobin"), orcA = makeActor("Actor.orcA", "Orc A"), orcB = makeActor("Actor.orcB", "Orc B"), dur = makeActor("Actor.dur", "Durgan");
 const map = new Map([tob, orcA, orcB, dur].map(a => [a.uuid, a]));
 globalThis.fromUuidSync = u => map.get(u) ?? null;
-const vsOf = a => a.effects.map(e => `${FX.vsTargetOf(e.getFlag("twod12", "rules"))}=${e.getFlag("twod12", "value")}`).join(", ");
+const vsOf = a => a.effects.map(e => `${e.getFlag("twod12", "aimUuid")}=${e.getFlag("twod12", "value")}`).join(", ");
 
 console.log("--- A1: a vs.-the-target Effect is kept per target");
 const feint = item("feint-boon");
-await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { vsTarget: orcA.uuid, value: 2 });
-await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { vsTarget: orcB.uuid, value: 1 });
+await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { aim: orcA.uuid, value: 2 });
+await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { aim: orcB.uuid, value: 1 });
 console.log("  Feint T3 on A, then T2 on B:", vsOf(tob));
 const boonsVs = t => FX.resolveModifiers(tob, FX.modifierList(tob, new Set(["strike"]), [t]).filter(m => m.match).map(m => m.id)).sources.reduce((n, s) => n + (s.boons || 0), 0);
 console.log("  a Strike vs A has", boonsVs(orcA), "Boons | vs B", boonsVs(orcB));
-await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { vsTarget: orcA.uuid, value: 1 });
+await FX.createEffect(tob, feint, { actorUuid: tob.uuid }, { aim: orcA.uuid, value: 1 });
 console.log("  T2 on A again keeps the higher:", vsOf(tob));
 const heckle = item("heckle-doomed");
-await FX.createEffect(orcA, heckle, { actorUuid: tob.uuid }, { vsTarget: dur.uuid });
-await FX.createEffect(orcA, heckle, { actorUuid: "Actor.other" }, { vsTarget: tob.uuid });
-console.log("  two Hecklers on one creature, two targets:", orcA.effects.length, "Effects:", orcA.effects.map(e => FX.vsTargetOf(e.getFlag("twod12", "rules"))).join(", "));
+await FX.createEffect(orcA, heckle, { actorUuid: tob.uuid }, { aim: dur.uuid });
+await FX.createEffect(orcA, heckle, { actorUuid: "Actor.other" }, { aim: tob.uuid });
+console.log("  two Hecklers on one creature, two targets:", orcA.effects.length, "Effects:", orcA.effects.map(e => e.getFlag("twod12", "aimUuid")).join(", "));
 
-console.log("--- A2: Gang Up flanks only with its Ignore part on");
-const gang = on => ({ uuid: `Item.gang${on}`, name: "Gang Up", type: "effect", system: { rules: [{ kind: "act", dir: "by", ign: { on, flankAny: true } }], rulesOn: true } });
+console.log("--- A2: Gang Up flanks only with its flanksWithAnyAlly part");
+const gang = on => ({ uuid: `Item.gang${on}`, name: "Gang Up", type: "effect", system: { rules: [{ ruleType: "rolls", whoseRolls: "theirs", ...(on ? { flanksWithAnyAlly: true } : {}) }] } });
 const g1 = makeActor("Actor.g1", "G1"), g0 = makeActor("Actor.g0", "G0");
 await FX.createEffect(g1, gang(true), { actorUuid: g1.uuid }, null); await FX.createEffect(g0, gang(false), { actorUuid: g0.uuid }, null);
 console.log("  on:", FL.flanksWithAny(g1), "| off:", FL.flanksWithAny(g0), "| no rule:", FL.flanksWithAny(dur));
@@ -70,17 +70,17 @@ const crit = BASIC_ACTIONS.feint.versions[0].critical;
 console.log("  the row's Effect chips:", I.tierEffectChips(crit).length, "| its conditions:", I.tierConditionChips(crit).length);
 const nr = item("feinted-critical");
 await FX.createEffect(orcB, nr, { actorUuid: tob.uuid }, null);
-console.log("  Feinted (Critical): no Reactions vs Tobin", CR.reactionsOffVs(orcB, tob.uuid), "| vs Durgan", CR.reactionsOffVs(orcB, dur.uuid), "| ends", nr.system.ends.time.mode);
+console.log("  Feinted (Critical): no Reactions vs Tobin", CR.reactionsOffVs(orcB, tob.uuid), "| vs Durgan", CR.reactionsOffVs(orcB, dur.uuid), "| ends", nr.system.ends.duration?.until);
 console.log("  no code builds it:", !fs.readFileSync(new URL("module/effects.mjs", ROOTURL), "utf8").includes("applyFeintNoReactions") && !fs.readFileSync(new URL("module/damage.mjs", ROOTURL), "utf8").includes("applyFeintNoRx"));
 
 console.log("--- A4: a second use reads its rule's target state");
 const st = { b: { bloodied: true }, s: { strained: true }, n: {} };
 for (const g of ["eitherBefore", "bloodiedBefore", "strainedBefore", ""]) console.log(`  ${g || "(none)"}: Bloodied`, AU.stateMet(g, st.b), "| Strained", AU.stateMet(g, st.s), "| neither", AU.stateMet(g, st.n));
 const lb = JSON.parse(fs.readFileSync(new URL("../../book/cards/stage0/scoundrel.json", ROOTURL), "utf8"));
-const find = o => (o && typeof o === "object") ? (Array.isArray(o) ? o.map(find).find(Boolean) : (o.againOf ? o : Object.values(o).map(find).find(Boolean))) : null;
+const find = o => (o && typeof o === "object") ? (Array.isArray(o) ? o.map(find).find(Boolean) : (o.secondUseOf ? o : Object.values(o).map(find).find(Boolean))) : null;
 const { lineState } = await import(ROOTURL + "module/hooks.mjs");
 console.log("  Low Blow's rule asks:", lineState(find(lb)));
 
 console.log("--- C1: the editor's Chosen switch");
 const fs2 = fs.readFileSync(new URL("module/fxsheet.mjs", ROOTURL), "utf8");
-console.log("  a switch for chosen:", fs2.includes('tog("chosen", r.chosen,'), "| Staggered's item has it:", JSON.parse(fs.readFileSync(new URL("packs/_source/conditions/staggered.effect.json", ROOTURL), "utf8")).system.rules.some(r => r.kind === "limit" && r.chosen));
+console.log("  a switch for chosen:", fs2.includes('has("chosenWhenApplied", r.chosenWhenApplied,'), "| Staggered's item has it:", JSON.parse(fs.readFileSync(new URL("packs/_source/conditions/staggered.effect.json", ROOTURL), "utf8")).system.rules.some(r => r.ruleType === "limits" && r.chosenWhenApplied));

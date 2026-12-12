@@ -467,7 +467,7 @@ export async function collectReactions(ev) {
         const e = item.getFlag?.("twod12", "inlineOf") ? actor.effects?.get?.(item.getFlag("twod12", "inlineOf")) : null;
         if (!e) return 0;
         const { effectRules } = await import("./rulequery.mjs");
-        const ar = effectRules(e).find(r => r.kind === "aura");
+        const ar = effectRules(e).find(r => r.ruleType === "aura");
         if (!ar) return 0;
         const n = Number(ar.size);
         if (Number.isFinite(n) && n > 0) return Math.trunc(n);

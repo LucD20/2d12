@@ -42,7 +42,7 @@ export class AppliedEffectSheet extends TwoD12ItemSheet {
     const fx = this.fx, d = fx.getFlag(F, "duration") ?? {}, left = Number(fx.getFlag(F, "remaining")) || 0;
     const exh = isExhaustedFx(fx) && fx.parent?.type === "character";
     const gl = Math.max(0, Math.trunc(Number(fx.getFlag(F, "guardLeft")) || 0));
-    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isGuard: gl > 0, guardLeft: gl, isRounds: d.type === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
+    ctx.applied = { actor: fx.parent?.name ?? "?", exhausted: exh, valued: exh || isValued(fx), value: exh ? Number(fx.parent.system.exhausted) || 0 : Number(fx.getFlag(F, "value")) || 1, isGuard: gl > 0, guardLeft: gl, isRounds: d.until === "rounds", left, leftWord: left === 1 ? "round" : "rounds" };
     // v0.0.315 (Lucas: "all effects need to be editable / seen"): its origin, by name and token, and a button to change it (Frightened of whom...)
     ctx.applied.origin = originView(fx.origin);
     ctx.applied.needsOrigin = needsOrigin(this.document.system) || !!fx.origin;

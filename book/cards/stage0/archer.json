@@ -18,28 +18,23 @@
     "img": "icons/svg/target.svg",
     "rules": [
      {
-      "kind": "act",
-      "dir": "by",
-      "filter": {
-       "all": [
-        "ranged",
-        "strike"
-       ]
-      },
-      "bb": {
-       "on": true,
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
        "boons": 1,
-       "name": "field"
+       "named": "field"
       },
-      "gate": {
-       "turnMove": "movedSinceStrike"
-      }
+      "when": [
+       "action:trait:ranged",
+       "action:trait:strike",
+       "self:moved-since-strike"
+      ]
      },
      {
-      "kind": "modact",
-      "mode": "mastery",
-      "mprop": "projectile",
-      "mval": 5
+      "ruleType": "changesAction",
+      "what": "startingMastery",
+      "masteryProperty": "projectile",
+      "masteryValue": 5
      }
     ],
     "automationNote": "the Field Boon in the roll dialog when you have left your square during the turn in progress (yours or another creature's, for a Reaction's shot) since your last [Strike] Action: tracked from your token's moves. With it, the Archer's Starting Mastery: 5 with one Projectile weapon (the Mastery tab's choice; book, Mastery).",
@@ -127,22 +122,21 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "basicLine",
-      "targetBasic": "basicWeaponAttack",
-      "gate": {
-       "targetState": "strainedBefore"
-      },
-      "extraD": 1,
-      "extraDTier": 3,
+      "ruleType": "changesAction",
+      "what": "basicActionLine",
+      "cardLine": "strainedBefore",
+      "line": "Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).",
+      "extraDice": 1,
+      "extraDiceTier": 3,
       "spendAp": 1,
-      "spendPer": "encounter",
-      "spendDice": "2dE",
+      "spendForDice": "2dE",
       "spendTiers": [
        2,
        3
       ],
-      "lineText": "Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype)."
+      "when": [
+       "action:name:basic-attack"
+      ]
      }
     ],
     "automationNote": "on your Basic Attack's Tier 3 against a target already Strained when you roll, its damage rolls 1[D] more; the roll dialog's chip \"1 AP: 2dE more on a Tier 2 or 3\" (off until ticked, once an encounter): on a Tier 2 or 3 it spends 1 AP and adds your Escalation die twice to the damage (d4 at Escalation 1 and 2 ... d12 at 6); on a Tier 1 nothing is spent."
@@ -628,14 +622,24 @@
     "img": "icons/svg/eye.svg",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "apCost",
-      "targetBasic": "leaning",
-      "fromAp": 1,
+      "ruleType": "changesAction",
+      "what": "apCost",
       "toAp": 0,
-      "gate": {
-       "minEsc": 2
-      }
+      "when": [
+       "action:name:lean",
+       {
+        "equals": [
+         "action:ap",
+         1
+        ]
+       },
+       {
+        "atLeast": [
+         "self:escalation",
+         2
+        ]
+       }
+      ]
      }
     ],
     "automationNote": "Lean costs 0 AP while your Escalation is 2 or more.",
@@ -657,27 +661,8 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "rules": [
-     {
-      "kind": "act",
-      "dir": "by",
-      "filter": {
-       "all": [
-        "strike"
-       ]
-      },
-      "bb": {
-       "on": true,
-       "boons": 1
-      },
-      "gate": {
-       "minEsc": 2,
-       "turnMove": "alternatedStrike"
-      }
-     }
-    ],
-    "automationNote": "the Boon in the roll dialog, once on each of your turns, on a [Melee, Strike] after a [Ranged, Strike] (or the reverse) this turn, while your Escalation is 2 or more.",
-    "automation": "gold"
+    "automationNote": "Not automated yet: add the Boon by hand, once on each of your turns, on a [Melee, Strike] Action after a [Ranged, Strike] one this turn (or the reverse), while your Escalation is 2 or more. Its rule waits for a fact the engine doesn't have (the last Strike's traits).",
+    "automation": "bronze"
    }
   },
   {
@@ -696,10 +681,9 @@
     "img": "icons/svg/blood.svg",
     "rules": [
      {
-      "kind": "moment",
-      "trigger": "damagedDown",
-      "do": "escalation",
-      "range": 0
+      "ruleType": "atMoment",
+      "moment": "damagedEnemyGoesDown",
+      "does": "raisesEscalation"
      }
     ],
     "automationNote": "",
@@ -880,12 +864,17 @@
     "img": "icons/svg/wing.svg",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "evadeMore",
+      "ruleType": "changesAction",
+      "what": "evadeSquares",
       "squares": 1,
-      "gate": {
-       "minEsc": 6
-      }
+      "when": [
+       {
+        "atLeast": [
+         "self:escalation",
+         6
+        ]
+       }
+      ]
      }
     ],
     "automationNote": "each Evade button moves you 1 more square while your Escalation is 6; entering Difficult Terrain with an Evade by hand.",

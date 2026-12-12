@@ -18,7 +18,7 @@ Armor: AD (Goblin): 11 + 3 (Heavy) + 2 Shield of Faith − 2 Cracked = 14
 Ward:  WD (Goblin): 11 + 0 (Ward value) + 2 Shield of Faith − 2 Cracked = 11
 Vs. Body: Body DC (Goblin): 11 + 2 (Body) + 2 Shield of Faith − 2 Cracked = 13
 +1 Armor and +1 Defense: 1 (not 2)
-a Feature's tag still counts (+1 vs Push): 1 0
+a Feature's tag still counts (+1 against a Profane roller): 1 0
 --- Armor Training
 heavy with light training: untrained (Actions against it Favored, its Rolls Doomed) | Vs. Body is not affected: true
 medium with medium training: trained | Vs. Body is not affected: true

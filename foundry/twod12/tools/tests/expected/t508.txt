@@ -1,0 +1,13 @@
+--- a limit: blocksActions is read when an Action is chosen, passesThroughCreatures all the time
+both, with an Action term: points ["blocksActions@U1","passesThroughCreatures@S"] | ["split this rule: \"action:trait:move\" can't be read all the time (the sheet's numbers, limits, senses)"]
+split: blocksActions alone: points ["blocksActions@U1"] | []
+split: passesThroughCreatures alone: points ["passesThroughCreatures@S"] | []
+both, with a standing term only: points ["blocksActions@U1","passesThroughCreatures@S"] | []
+--- a roll rule: boonsAndBanes when the roll is built (R1), extraDamage when it is resolved (R2)
+both, with a Tier term: points ["boonsAndBanes@R1","extraDamage@R2"] | ["split this rule: \"action:tier\" can't be read when a roll is built"]
+both, with a trait term: points ["boonsAndBanes@R1","extraDamage@R2"] | []
+--- a stat: the sheet's number never counts a roll term; a Defense against one roll does
+speed with a roll term: points ["stats@S"] | ["split this rule: \"action:trait:strike\" can't be read all the time (the sheet's numbers, limits, senses)"]
+a Defense with a roller term: points ["stats@R1"] | []
+--- itemIssues names the rule that needs splitting
+["rule 1: split this rule: \"action:trait:move\" can't be read all the time (the sheet's numbers, limits, senses)"]

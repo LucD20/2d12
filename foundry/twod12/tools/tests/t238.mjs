@@ -31,7 +31,7 @@ console.log("labels never on each other:", JSON.stringify([FO.freeSpot(placed, 1
 // 3. The area tooltip
 const ZT = await import(ROOTURL + "module/zonetip.mjs");
 const names = { a: { name: "Covering Fire (1 Bane)" }, b: { name: "Covering Fire (+1 Defense)" } };
-console.log("Covering Fire:", ZT.zoneTipLines({ name: "Covering Fire", rules: [{ who: "enemies", fxUuid: "a" }, { who: "allies", fxUuid: "b" }], ends: { time: { on: true, mode: "rounds", rounds: 3 } } }, u => names[u]).join(" / "));
+console.log("Covering Fire:", ZT.zoneTipLines({ name: "Covering Fire", inside: [{ row: "givesEffect", affects: "enemies", effect: { uuid: "a" } }, { row: "givesEffect", affects: "allies", effect: { uuid: "b" } }], ends: { duration: { until: "rounds", rounds: 3 } } }, u => names[u]).join(" / "));
 
 // 4. The granted uses' bar
 const fu = src("module/freeuse.mjs");

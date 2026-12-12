@@ -1,7 +1,7 @@
 // v0.0.604 (magic's playtest kit; the book, Sorcerer: Fire Bloodline, a trial): a bloodline's stacks (Fireblood), released by an Action (Stoke).
 // v0.0.612 (Sorcerer S31, on the Effects line's rules[] model; docs/EFFECTS-PROTOCOL.md): the stacks are a valued Effect on the creature
 // ("Fireblood 2"), given at the start of an encounter (a `moment` rule, "encStart") and raised by a `moment` rule with the trigger "afterAction"
-// (its Action filter, its least AP, once a turn, +1, at most 3, not when a release went into the Action: fxrules.mjs afterActionMatches and
+// (its Action filter, its least AP, once a turn, +1, at most 3, not when a release went into the Action: its rule's `when` (rulequery.mjs ruleHolds) and
 // grantedValue, automation.mjs applyAfterActionMoments). The Effect's own Ends end them: the encounter, and its origin (the creature itself) going Down.
 // This module keeps what the two Action fields do, reading that Effect:
 //   system.bloodRelease (Stoke): its use readies the release; the creature's next Action that the stacks' rule answers (its filter) this turn takes
@@ -11,10 +11,12 @@
 // v0.0.616 (Lucas, 2026-12-03: "After using Stoke, there is no indication that it is currently active" → "Stoked Effect pill"): the release readied
 // is an Effect on the creature, the one the releasing Action's Version gives (Stoke: "Stoked", its `fx.all`; card data, no name in the code); the
 // turn it was readied in is the Effect's own appliedRound / appliedTurn. It replaces the actor flag flags.twod12.blood (v0.0.604 to v0.0.615).
-import { rulesOfKind, flagOf, useFacts, testPart } from "./rulequery.mjs";
-import { filterText } from "./fxrules.mjs";
-/** v0.0.747 (the Effect redesign, stage 3): does the stacks' rule answer this Action (its compiled filter over the use's facts)? */
-const answers = (actor, sr, item) => testPart(sr.rule, "filter", useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "" }), sr.effect).answer === "holds";
+import { rulesOfType, flagOf, useFacts, ruleHolds } from "./rulequery.mjs";
+import { slugLabel } from "./facts.mjs";
+/** v0.0.750: does the stacks' rule answer this Action (the Action terms of its `when`; its AP and release terms are the gain's own)? */
+const answers = (actor, sr, item) => ruleHolds({ ...sr.rule, when: (sr.rule.when ?? []).filter(t => typeof t === "string" && t.startsWith("action:")) }, useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "" }), sr.effect, ["roll"]);
+/** v0.0.750: "[Fire, Spell] Action": the traits a rule's `when` names. */
+const traitsWords = r => { const t = (r?.when ?? []).filter(x => typeof x === "string" && x.startsWith("action:trait:")).map(x => slugLabel("trait", x.slice(13))); return t.length ? `[${t.join(", ")}] Action` : "Action"; };
 
 /** The key of a turn ("" outside a combat that has started). */
 export const turnKeyOf = (combat, round = combat?.round, turn = combat?.turn) => (combat?.started && combat?.id ? `${combat.id}:${round}:${turn ?? 0}` : "");
@@ -59,12 +61,12 @@ export function bloodTiers(pv, version) {
 /* ------------------------------------------------------------------ the actor */
 /** The creature's stacks rule: its active `moment` rule "after it uses an Action" that raises a valued Effect ({ rule, effect: its source } or null). */
 export function stackRule(actor) {
-  try { return rulesOfKind(actor, "moment").find(x => x.rule.trigger === "afterAction" && x.rule.do === "grantEffect" && x.rule.valMode === "increase" && x.rule.fx) ?? null; } catch (e) { return null; }
+  try { return rulesOfType(actor, "atMoment").find(x => x.rule.moment === "afterAction" && x.rule.does === "givesEffect" && x.rule.effectValue?.how === "raiseBy" && x.rule.effect?.uuid) ?? null; } catch (e) { return null; }
 }
 /** The Effect on the creature that holds the stacks (null: none). */
 export function stackEffect(actor, sr = stackRule(actor)) {
   if (!sr) return null;
-  return [...(actor?.effects ?? [])].find(e => !e.disabled && flagOf(e, "effectUuid") === sr.rule.fx) ?? null;
+  return [...(actor?.effects ?? [])].find(e => !e.disabled && flagOf(e, "effectUuid") === sr.rule.effect.uuid) ?? null;
 }
 const valueOf = fx => (fx ? Math.max(0, Math.trunc(Number(flagOf(fx, "value"))) || 0) : 0);
 /** v0.0.616: the Effects a releasing Action of the creature gives (its Versions' `fx.all`): Map(effect uuid -> the Action's name). */
@@ -113,10 +115,10 @@ export async function bloodOnUse(actor, item, ap = 0, combat = globalThis.game?.
   if (!sr || !combat?.started) return null;
   const { esc } = await import("./util.mjs");
   const tk = turnKeyOf(combat), fx = stackEffect(actor, sr), n = valueOf(fx), st = stokedState(actor, combat);
-  const name = (fx ? flagOf(fx, "baseName") : "") || sr.rule.fxName || sr.effect?.name || "Stacks";
+  const name = (fx ? flagOf(fx, "baseName") : "") || sr.rule.effect?.name || sr.effect?.name || "Stacks";
   if (item?.system?.bloodRelease) {
     if (!(n > 0)) { ui.notifications?.warn?.(`${actor.name} has no ${name} stack to release.`); return null; }   // its Effect, if given, is taken off (createActiveEffect below)
-    const what = filterText(sr.rule.filter).replace(/ Actions\b/, " Action") || "Action";
+    const what = traitsWords(sr.rule);
     await line(actor, `<b>${esc(item.name)}</b>: the next ${esc(what)} of <b>${esc(actor.name)}</b> this turn deals <b>${n}d8!</b> more (${n} ${esc(name)} stack${n === 1 ? "" : "s"}). Unused by the end of the turn, 1 stack is lost.`);
     return null;
   }
@@ -149,7 +151,7 @@ export function registerBloodHooks() {
       const r = bloodTurnEnd(valueOf(fx), st.stoked, turnKeyOf(combat, prior.round, prior.turn));
       { const { deleteEffects } = await import("./util.mjs"); await deleteEffects(actor, [st.fx.id]); }   // the Stoked Effect ends (a release readied in an earlier turn too)
       if (!r.lost || !fx) return;
-      const name = flagOf(fx, "baseName") || sr?.rule.fxName || "Stacks";
+      const name = flagOf(fx, "baseName") || sr?.rule.effect?.name || "Stacks";
       const { bumpValued } = await import("./effects.mjs");
       await bumpValued(fx, -1);
       const { esc } = await import("./util.mjs");

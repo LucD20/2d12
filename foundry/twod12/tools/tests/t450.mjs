@@ -27,10 +27,10 @@ console.log("  wiring: damage passes the state before", has(dm, "stateBefore", "
   "| the Reaction reads it", has(mo, "def.became", "becameState(ev.before, ev.state, S)"), "| the source is the owner's ally", has(mo, "def.sourceSide", "sideOk(def.sourceSide"));
 console.log("  sides: an ally's source", M.sideOk("ally", 1, 1, false), "| an enemy's", M.sideOk("ally", 1, -1, false), "| the subject an enemy", M.sideOk("enemy", 1, -1, false));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
-console.log("  the card:", to.moment, to.momentTarget, "threat", to.momentThreat, "| its 1 Boon:", to.rules[0].filter.all.join(), to.rules[0].bb.boons, "| automation", to.automation);
+console.log("  the card:", to.moment, to.momentTarget, "threat", to.momentThreat, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);
 console.log("--- Feint (Boon), an Effect item");
 const fb = JSON.parse(src("packs/_source/effects/feint-boon.effect.json")).system;
-console.log("  self", fb.selfApplied, "| valued", fb.valued, "| vs", fb.rules[0].vs, "| byValue", fb.rules[0].bb.byValue, "| needs", fb.rules[0].filter.all.join(), "| ends", fb.ends.time.mode, fb.ends.action.filter.all.join());
+console.log("  self", fb.appliedToUser, "| valued", fb.hasValue, "| when", JSON.stringify(fb.rules[0].when), "| timesValue", fb.rules[0].boonsAndBanes.timesValue, "| ends", fb.ends.duration?.until, JSON.stringify(fb.ends.theyUseAction));
 const I = await import(ROOTURL + "module/inline.mjs"), { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const v = BASIC_ACTIONS.feint.versions[0];
 console.log("  its Tiers carry it:", I.tierEffectChips(v.x2).length, I.tierEffectChips(v.x3)[0]?.includes("value:2"), "| none on a Tier 1:", I.tierEffectChips(v.x1).length, "| a chip after a movement waits:", I.tierEffectChips("@Move[pushed|distance:1] then @Effect[X]").length);

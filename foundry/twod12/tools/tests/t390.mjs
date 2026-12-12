@@ -16,7 +16,7 @@ console.log("Goblin Shriek:", JSON.stringify(MO.linkedUseTag(item("The goblin us
 console.log("runHere uses it at once:", src("module/moment.mjs").includes("const tag = linkedUseTag(item);"));
 console.log("--- B7: EoT matched by the combatant");
 const EF = await import(ROOTURL + "module/effects.mjs");
-const eot = { duration: { type: "eot" }, slotInit: 12 };
+const eot = { duration: { until: "endOfTurn" }, slotInit: 12 };
 console.log("Sylwen's Half-Blinded, the wisp's turn ends at her initiative:", EF.durationStep(eot, { id: "wisp", initiative: 12, shared: false }, { round: 1, turn: 1 }, { combatantId: "syl" }),
   "| her own turn:", EF.durationStep(eot, { id: "syl", initiative: 12, shared: true }, { round: 1, turn: 2 }, { combatantId: "syl" }),
   "| her turn frozen (swapped away):", EF.durationStep(eot, { id: "syl", initiative: 12, frozen: true }, { round: 1, turn: 2 }, { combatantId: "syl" }),

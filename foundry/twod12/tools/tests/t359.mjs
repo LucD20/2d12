@@ -16,12 +16,12 @@ const FS = await import(ROOTURL + "module/fxsheet.mjs");
 const FX = await import(ROOTURL + "module/effects.mjs");
 
 console.log("--- 1. fxrules.mjs: value.stat = guard & ends.higherGuard");
-const gRule = R.normRule({ kind: "value", stat: "guard", val: "2 + @origin.pow" });
-const gEnds = R.normEnds({ time: { on: true, mode: "rounds", rounds: 1 }, higherGuard: { on: true } });
-console.log("guard stat:", gRule.stat, "| val:", gRule.val, "| empty:", R.isEmptyRule(gRule), "| blank empty:", R.isEmptyRule({ kind: "value", stat: "guard", val: "" }));
+const gRule = R.normRule({ ruleType: "stats", stat: "guard", amount: "2 + @origin.pow" });
+const gEnds = R.normEnds({ duration: { until: "rounds", rounds: 1 }, theyGainHigherGuard: true });
+console.log("guard stat:", gRule.stat, "| amount:", gRule.amount, "| empty:", R.isEmptyRule(gRule), "| blank empty:", R.isEmptyRule({ ruleType: "stats", stat: "guard", amount: "" }));
 console.log("sentence:", R.plainText(R.sentence(gRule)));
 console.log("label:", R.ruleLabel(gRule));
-console.log("ends summary:", R.endsSummaries(gEnds).higherGuard, "| endsSentence:", R.endsSentence(gEnds));
+console.log("ends summary:", R.endsSummaries(gEnds).theyGainHigherGuard, "| endsSentence:", R.endsSentence(gEnds));
 
 console.log("--- 2. fxsheet.mjs: Guard stat & higherGuard Ends render cleanly");
 const html = FS.fxTabHtml({ host: "effect", rules: [gRule], ends: gEnds, sel: 0, hover: "", desc: "", autoHover: true, rulesOn: true, help: false });
@@ -76,12 +76,12 @@ globalThis.fromUuidSync = u => (u === pyra.uuid ? pyra : null);
 const cmItem = {
   uuid: "Item.cm", name: "Cinder Mantle", img: "icons/svg/fire.svg", type: "effect",
   system: {
-    rulesOn: true, valued: false, isCondition: false, selfApplied: true, where: "creature",
+    hasValue: false, isCondition: false, appliedToUser: true, where: "onCreature",
     rules: [
-      R.normRule({ kind: "value", stat: "guard", val: "2 + @origin.pow" }),
-      R.normRule({ kind: "value", stat: "resist", rw: "resist", rwVal: "2 + @origin.pow", rwSub: "Fi" })
+      R.normRule({ ruleType: "stats", stat: "guard", amount: "2 + @origin.pow" }),
+      R.normRule({ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: "2 + @origin.pow" })
     ],
-    ends: gEnds, lifecycle: R.normLifecycle({})
+    ends: gEnds, ifAppliedAgain: R.normIfAppliedAgain({})
   }
 };
 const cmFx = await FX.createEffect(pyra, cmItem, { actorUuid: pyra.uuid });
@@ -109,15 +109,15 @@ console.log("hud.mjs reads guardLeft:", src("module/hud.mjs").includes('e.getFla
 
 console.log("--- 6. endsWithEncounter (v0.0.611): EoT, rounds, Fading, EoE, Guard, Lingering end; keepAfterCombat / untimed / Wound / Exhausted stay");
 const fxOf = (flags = {}, extra = {}) => ({ flags: { twod12: flags }, statuses: new Set(extra.statuses ?? []), getFlag: (ns, k) => flags[k] });
-console.log("EoT:", RQ.endsWithEncounter(fxOf({ duration: { type: "eot" } })),
-  "| rounds:", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds", rounds: 2 } })),
-  "| Fading:", RQ.endsWithEncounter(fxOf({ duration: { type: "fading", rounds: 2 } })),
-  "| EoE:", RQ.endsWithEncounter(fxOf({ duration: { type: "encounter" } })),
+console.log("EoT:", RQ.endsWithEncounter(fxOf({ duration: { until: "endOfTurn" } })),
+  "| rounds:", RQ.endsWithEncounter(fxOf({ duration: { until: "rounds", rounds: 2 } })),
+  "| Fading:", RQ.endsWithEncounter(fxOf({ duration: { until: "fading", rounds: 2 } })),
+  "| EoE:", RQ.endsWithEncounter(fxOf({ duration: { until: "endOfEncounter" } })),
   "| Guard:", RQ.endsWithEncounter(fxOf({ guardLeft: 4 })),
-  "| Lingering:", RQ.endsWithEncounter(fxOf({ rules: [R.normRule({ kind: "moment", trigger: "turnEnd", do: "damage", dmg: "1d6" })] })));
-console.log("keepAfterCombat (on 2 rounds):", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds", rounds: 2 }, ends: R.normEnds({ keepAfterCombat: true }) })),
-  "| untimed (hours/Rest):", RQ.endsWithEncounter(fxOf({ duration: { type: "" }, ends: R.normEnds({}) })),
-  "| Wound:", RQ.endsWithEncounter(fxOf({ wound: true, duration: { type: "rounds" } })),
-  "| Exhausted:", RQ.endsWithEncounter(fxOf({ duration: { type: "rounds" } }, { statuses: ["exhausted"] })));
+  "| Lingering:", RQ.endsWithEncounter(fxOf({ rules: [R.normRule({ ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" })] })));
+console.log("keepAfterCombat (on 2 rounds):", RQ.endsWithEncounter(fxOf({ duration: { until: "rounds", rounds: 2 }, ends: R.normEnds({}), keepsAfterEncounter: true })),
+  "| untimed (hours/Rest):", RQ.endsWithEncounter(fxOf({ duration: { until: "" }, ends: R.normEnds({}) })),
+  "| Wound:", RQ.endsWithEncounter(fxOf({ wound: true, duration: { until: "rounds" } })),
+  "| Exhausted:", RQ.endsWithEncounter(fxOf({ duration: { until: "rounds" } }, { statuses: ["exhausted"] })));
 console.log("fxsheet renders keepAfterCombat:", html.includes("Doesn't end at the end of the encounter"),
   "| escalation.mjs uses endsWithEncounter:", src("module/escalation.mjs").includes("filter(e => endsWithEncounter(e) || noDuration(e))"));

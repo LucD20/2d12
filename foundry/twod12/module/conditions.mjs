@@ -1,6 +1,6 @@
 // Pack 2 (v0.0.606, Effects Unification): condition & moment runtime hooks reading canonical `rules[]` and `ends` via `rulequery.mjs`.
 //   - Sight gate for `gate.sees` (Daunted, etc.)
-//   - Immediate AP loss (`ap` rule with `mode === "loseNow"`) + `dazeRest` at turn-end regain
+//   - Immediate AP loss (`actionPoints` rule with `how === "losesNow"`) + `dazeRest` at turn-end regain
 //   - Turn-end Lingering damage (`moment` `turnEnd`/`damage`), plus turn-start Heal & Guard (`moment` `turnStart`/`heal`|`guard`)
 //   - End-of-turn Save cards (`ends.save.when === "eot"`)
 //   - Origin-state expiry (`ends.originState`: Down, Bloodied, Strained)
@@ -42,16 +42,16 @@ async function seesOriginFn() {
   };
 }
 
-/** `ap` rule with `mode === "loseNow"` (Dazed N): loses AP immediately, remainder carries to next regain; with nothing left to take, it ends. */
+/** `actionPoints` rule with `how === "losesNow"` (Dazed N): loses AP immediately, remainder carries to next regain; with nothing left to take, it ends. */
 async function dazeOnApply(effect) {
   const actor = effect.parent;
   if (!actor || effect.disabled) return;
-  const apRule = effectRules(effect).find(r => r.kind === "ap" && r.mode === "loseNow");
+  const apRule = effectRules(effect).find(r => r.ruleType === "actionPoints" && r.how === "losesNow");
   if (!apRule) return;
   const C = await import("./combat.mjs");
   const c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;
   const amt = Math.max(1, numberOf(apRule.amount, { actor, effect, origin: originActor(effect) ?? actor, fallback: 1 }));
-  const v = apRule.byValue ? amt * valueOf(effect) : amt;
+  const v = apRule.timesValue ? amt * valueOf(effect) : amt;
   const name = esc(c?.name ?? actor.name);
   if (!c) {
     await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}, out of combat: no AP to lose. It ends.`) });
@@ -59,8 +59,8 @@ async function dazeOnApply(effect) {
   }
   const { now, rest } = dazeSplit(C.getAP(c), v);
   if (now) await C.setAP(c, C.getAP(c) - now, `${effect.name}`, { kind: "lose" });   // v0.0.595: AP lost, not a Reaction (the X Turn tracker)
-  await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}: loses <b>${now} AP</b> now${rest && apRule.carryToRegain ? `, and ${rest} from the AP it regains at the end of its turn` : ""}.`) });
-  if (rest && apRule.carryToRegain) await effect.setFlag(F, "dazeRest", rest);
+  await ChatMessage.create({ content: sysLine("fa-star-half-stroke", `<b>${name}</b> is ${esc(effect.name)}: loses <b>${now} AP</b> now${rest && apRule.restFromNextRegain ? `, and ${rest} from the AP it regains at the end of its turn` : ""}.`) });
+  if (rest && apRule.restFromNextRegain) await effect.setFlag(F, "dazeRest", rest);
   else await effect.delete();
 }
 
@@ -99,30 +99,29 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } =
     if (half) halveComps(comps);
     const note = half ? `<i class="fa-solid fa-droplet-slash" aria-hidden="true"></i> Halved (Shake Off, Tier 2): it ends now.` : "";   // v0.0.613 (playtest 24, M2: Lucas, remove "Ends with Shake Off ... Save, DC 13.")
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "srcTraits") ?? [], logAt });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
+    await postCcDamage({ actor: originActor(e), title: bleedText(b), groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", note, noNl: true, traits: e.getFlag?.("twod12", "cause")?.traits ?? [], logAt });   // v0.0.612: the traits of the Action that gave it (Unburnt: your own [Fire, Spell] Lingering)
     if (half) await e.delete();
   }
 }
 
 /**
- * Ends: "A Save" rolled at the end of their turn (`ends.save.when === "eot"`): posts a Save card with an "It ends" button.
+ * Ends: "A Save" rolled at the end of their turn (`ends.save.rolled === "endOfTurn"`): posts a Save card with an "It ends" button.
  */
 export async function saveEndAtTurnEnd(actor) {
-  const ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", bodyinstinct: "the better of Body / Instinct", mindappeal: "the better of Mind / Appeal" };
+  const ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", betterOfBodyInstinct: "the better of Body / Instinct", betterOfMindAppeal: "the better of Mind / Appeal" };
   for (const e of fxList(actor).filter(x => !x.disabled)) {
     const s = effectEnds(e).save;
-    if (!s?.on || s.when !== "eot") continue;
-    let dc = 13;
-    if (s.dc === "set") dc = Number(s.dcValue) || 13;
-    else if (s.dc === "origin") { const o = originActor(e); const os = o?.system ?? {}; dc = 11 + Math.max(Number(os.powerMod ?? os.magicMod) || 0, Number(os.weaponMod) || 0, Number(os.signatureMod) || 0); }
-    const t2 = s.t2 === "ends" || s.t2 === "eot" ? "Tier 2: it ends." : s.t2 === "halfEnd" ? "Tier 2: halved and ends this turn." : "Tier 2: nothing.";
-    const lead = `${esc(ATTR[s.attr] ?? "Body")} Save, DC ${dc}`;
+    if (!s || s.rolled !== "endOfTurn") continue;
+    let dc = Number(s.dc) || 13;
+    if (s.dc === "origin") { const o = originActor(e); const os = o?.system ?? {}; dc = 11 + Math.max(Number(os.powerMod ?? os.magicMod) || 0, Number(os.weaponMod) || 0, Number(os.signatureMod) || 0); }
+    const t2 = s.onTier2 === "ends" ? "Tier 2: it ends." : s.onTier2 === "halvedAndEnds" ? "Tier 2: halved and ends this turn." : "Tier 2: nothing.";
+    const lead = `${esc(ATTR[s.attribute] ?? "Body")} Save, DC ${dc}`;
     const text = `Roll it: Tier 3 ends <b>${esc(e.name)}</b>. ${t2} Tier 1: nothing. <button type="button" data-twod12="fxEnd" data-fx="${esc(e.uuid)}">It ends</button>`;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysCard({ title: `${esc(e.name)}: a Save to end it`, lead: `${esc(actor.name)}: ${lead}`, text }) });
   }
 }
 
-/** Effects with `ends.originState` matching `state` ("down" | "bloodied" | "strained"): end when their origin enters that state. */
+/** Effects with `ends.originBecomes` matching `state` ("down" | "bloodied" | "strained"): end when their origin enters that state. */
 const ENDING = new Set();
 export const endingNow = (ids, held = ENDING) => { const fresh = ids.filter(id => !held.has(id)); fresh.forEach(id => held.add(id)); return fresh; };
 export async function endHeldBy(origin, state = "down") {
@@ -135,8 +134,7 @@ export async function endHeldBy(origin, state = "down") {
   for (const a of actors) {
     const ids = endingNow(fxList(a).filter(e => {
       if (e.origin !== origin.uuid) return false;
-      const os = effectEnds(e).originState;
-      return os.on && os.states.includes(st);
+      return (effectEnds(e).originBecomes ?? []).includes(st);
     }).map(e => e.id));
     if (!ids.length) continue;
     const names = ids.map(id => a.effects.get(id)?.name).filter(Boolean).join(", ");
@@ -153,7 +151,7 @@ export function registerConditionRules() {
   Hooks.on("createActiveEffect", async effect => {
     if (!game.user.isActiveGM) return;
     try {
-      if (effectRules(effect).some(r => r.kind === "ap" && r.mode === "loseNow")) await dazeOnApply(effect);
+      if (effectRules(effect).some(r => r.ruleType === "actionPoints" && r.how === "losesNow")) await dazeOnApply(effect);
       if (effect.statuses?.has?.("unconscious") || effect.statuses?.has?.("dead")) await endHeldBy(effect.parent, "down");
     } catch (e) { console.warn("twod12 | conditions", e); }
   });
@@ -161,8 +159,8 @@ export function registerConditionRules() {
   Hooks.on("deleteActiveEffect", async (effect, options) => {
     if (!game.user.isActiveGM || options?.twod12Cascade) return;
     const pid = effect.getFlag?.(F, "linkedTo"), parent = pid ? effect.parent?.effects?.get?.(pid) : null;
-    const isHolder = parent && (effectRules(parent).some(r => r.kind === "core" && r.behavior === "heldInReach") || effectEnds(parent).originState.on);
-    const isImmob = effectRules(effect).some(r => r.kind === "core" && r.behavior === "forcedMoveLock");
+    const isHolder = parent && (effectRules(parent).some(r => r.ruleType === "coreBehavior" && r.behavior === "heldInReach") || !!effectEnds(parent).originBecomes);
+    const isImmob = effectRules(effect).some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock");
     if (isHolder && isImmob) {
       if (!effect.parent?.effects?.has?.(pid)) return;
       try {
@@ -212,13 +210,13 @@ const DUR_WORDS = { eot: "until EoT", encounter: "until EoE", fading: "Fading", 
 /** Pure: what a condition item lets the window choose: { valued, chosen, own (its own end's words, "until it Stands"), dur (its default) }. */
 export function condChoices(sys = {}) {
   const rules = itemRules(sys, "effect"), ends = itemEnds(sys);
-  const chosen = rules.some(r => r.kind === "limit" && r.chosen);
-  const offer = rules.find(r => r.kind === "grant" && r.itemType === "action" && r.amode === "offers")?.itemName ?? "";
+  const chosen = rules.some(r => r.ruleType === "limits" && r.chosenWhenApplied);
+  const offer = rules.find(r => r.ruleType === "grants" && r.action && r.actionAs === "offer")?.action?.name ?? "";
   const verb = offer ? offer.replace(/^(\w+)/, w => (/[sxz]$|sh$|ch$/.test(w) ? `${w}es` : `${w}s`)) : "";
   // no timed end of its own: its own end is offered first and is the default (Prone "until it Stands", Grabbed or Daunted "until removed")
-  const own = ends.time?.on ? "" : (verb ? `until it ${verb}` : "until removed");
-  const dur = ends.time?.on ? (ends.time.mode === "rounds" ? "rounds" : ends.time.mode || "eot") : "own";
-  return { valued: !!sys.valued, chosen, own, dur, rounds: Math.max(1, Number(ends.time?.rounds) || 1) };
+  const own = ends.duration ? "" : (verb ? `until it ${verb}` : "until removed");
+  const dur = ends.duration ? ({ endOfTurn: "eot", endOfEncounter: "encounter" }[ends.duration.until] ?? ends.duration.until) : "own";
+  return { valued: !!sys.hasValue, chosen, own, dur, rounds: Math.max(1, Number(ends.duration?.rounds) || 1) };
 }
 /** Pure: the book's shorthand for the footer ("Vulnerable 1 (EoT)", "Staggered (Round) (2 rounds)", "Prone"). */
 export function condShort(name, st, ch) {
@@ -268,11 +266,11 @@ export function overOf(st, ch) {
   const over = {};
   if (ch.valued) over.value = st.value;
   if (ch.chosen) over.x = st.x;
-  if (st.dur === "eot") over.duration = { type: "eot", rounds: 1 };
-  else if (st.dur === "encounter") over.duration = { type: "encounter", rounds: 1 };
-  else if (st.dur === "fading") over.duration = { type: "fading", rounds: st.value };
-  else if (st.dur === "rounds") over.duration = { type: "rounds", rounds: st.rounds };
-  else if (st.dur === "own") over.duration = { type: "", rounds: 1 };
+  if (st.dur === "eot") over.duration = { until: "endOfTurn", rounds: 1 };
+  else if (st.dur === "encounter") over.duration = { until: "endOfEncounter", rounds: 1 };
+  else if (st.dur === "fading") over.duration = { until: "fading", rounds: st.value };
+  else if (st.dur === "rounds") over.duration = { until: "rounds", rounds: st.rounds };
+  else if (st.dur === "own") over.duration = { until: "", rounds: 1 };
   return over;
 }
 
@@ -308,8 +306,8 @@ export function bleedModel(st, name = "") {
   };
 }
 async function bleedWindow(item, actor) {
-  const mom = itemRules(item.system, "effect").find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage") ?? {};
-  const st = { dmg: String(mom.dmg ?? "1"), pool: mom.pool ?? "", sub: mom.sub ?? "", attrs: ["body", "instinct"], dc: 13 };
+  const mom = itemRules(item.system, "effect").find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage") ?? {};
+  const st = { dmg: String(mom.dice ?? "1"), pool: mom.pool ?? "", sub: mom.subtype ?? "", attrs: ["body", "instinct"], dc: 13 };
   if (!globalThis.foundry?.applications?.api?.ApplicationV2) return st;
   const { pickWith } = await import("./pickwindow.mjs");
   return pickWith({

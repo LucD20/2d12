@@ -6,6 +6,7 @@ import { weaponTierText } from "./explode.mjs";   // v0.0.407: "3 + 1d4!" (the b
 import { esc } from "./roll.mjs";
 import { tierProbs, critProb } from "./calc.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
+import { slugLabel } from "./facts.mjs";
 const enrich = async (txt, doc = null) => highlightText(await foundry.applications.ux.TextEditor.implementation.enrichHTML(txt ?? "", doc ? { relativeTo: doc } : {}));
 /** Weapon damage for a tier as dice text ("1d8!", "2d6!+1"). Every weapon die explodes (Chapter 15). */
 export function weaponText(weapon, tier, n = 1) {
@@ -122,12 +123,14 @@ export async function buildWeaponCard(item) {
 }
 
 /** Features, Talents and anything else with a description: what is shown in the chat when its icon is clicked. */
-/** The "Modifies ..." blocks of a Talent or of an Action that is a Talent (canonical `modact: actionText` rules). */
+/** The "Modifies ..." blocks of a Talent or of an Action that is a Talent (`changesAction` rules of what actionText; v0.0.750: the Action is its
+ *  `when`'s action:name term, "out of your turn" its {not: self:own-turn}). */
+const actionNameOf = r => (r.when ?? []).find(t => typeof t === "string" && t.startsWith("action:name:"))?.slice(12) ?? "";
 export const modifierBlocks = s => {
-  const list = itemRules(s).filter(r => r?.kind === "modact" && r.mode === "actionText" && r.spec).map(r => ({ spec: r.spec, when: r.whenUse, critical: r.critical, effects: r.effects }));
+  const list = itemRules(s).filter(r => r?.ruleType === "changesAction" && r.what === "actionText" && actionNameOf(r)).map(r => ({ spec: slugLabel("", actionNameOf(r)), out: (r.when ?? []).some(t => t?.not === "self:own-turn"), critical: r.criticalText, effects: r.effectsText }));
   return list.map(m => {
-    const what = m.spec.replace(/^category:/i, "").replace(/^trait:/i, "trait ");
-    return `<div class="iblock"><div class="eh">Modifies ${esc(what)}${m.when === "outOfTurn" ? " (out of your turn)" : ""}</div><div class="et">${m.critical ? `<b>Critical:</b> ${esc(m.critical)} ` : ""}${m.effects ? esc(m.effects) : ""}</div></div>`;
+    const what = m.spec;
+    return `<div class="iblock"><div class="eh">Modifies ${esc(what)}${m.out ? " (out of your turn)" : ""}</div><div class="et">${m.critical ? `<b>Critical:</b> ${esc(m.critical)} ` : ""}${m.effects ? esc(m.effects) : ""}</div></div>`;
   });
 };
 

@@ -25,7 +25,7 @@ import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a k
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { rulesOfKind, effectRules, effectEnds, hasCore } from "./rulequery.mjs";
+import { rulesOfType, effectRules, effectEnds, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
 import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip, pathFlipHtml, setPathFlip, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
 import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
@@ -44,11 +44,11 @@ function readMoveLimits(doc) {
   const actor = doc?.actor, out = [];
   if (!actor) return out;
   const ignDaunted = ignoredBy(actor, "daunted", new Set()).length > 0;
-  for (const { rule: r, effect: e, origin: o } of rulesOfKind(actor, "limit")) {
-    if (!r.moveDir) continue;
+  for (const { rule: r, effect: e, origin: o } of rulesOfType(actor, "limits")) {
+    if (!r.movement) continue;
     if (ignDaunted && (e.statuses?.has?.("daunted") || /^daunted\b/i.test(String(e.name ?? "")))) continue;
     const tok = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
-    if (tok && tok.document?.id !== doc.id) out.push({ dir: r.moveDir, how: r.moveHow === "difficult" ? "difficult" : "cant", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), token: tok });
+    if (tok && tok.document?.id !== doc.id) out.push({ dir: r.movement.direction, how: r.movement.is === "difficultTerrain" ? "difficult" : "cant", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), token: tok });
   }
   return out;
 }
@@ -317,7 +317,7 @@ export function heldMoveOutcome({ rolls = false, total = null, save = false, sav
  */
 export function heldDc(actor) {
   const read = e => e.getFlag?.(F, "actionDc") ?? e.flags?.[F]?.actionDc ?? e.getFlag?.(F, "immobileDc") ?? e.flags?.[F]?.immobileDc;
-  const dcs = (actor?.effects ?? []).filter(e => !e.disabled && effectRules(e).some(r => r.kind === "core" && r.behavior === "forcedMoveLock")).map(e => Number(read(e))).filter(Number.isFinite);
+  const dcs = (actor?.effects ?? []).filter(e => !e.disabled && effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock")).map(e => Number(read(e))).filter(Number.isFinite);
   return dcs.length ? Math.max(...dcs) : TWOD12.baseDC;
 }
 /**
@@ -511,8 +511,8 @@ function hardStep(doc, to, step, cost, from = null) {
     const at = shift(c0);
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
     const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
-    const ignoreDt = rulesOfKind(doc.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
-    const allDiff = !ignoreDt && (rulesOfKind(doc.actor, "limit").some(x => x.rule.allTerrainDifficult));
+    const ignoreDt = rulesOfType(doc.actor, "limits").some(x => x.rule.ignoresDifficultTerrain);
+    const allDiff = !ignoreDt && (rulesOfType(doc.actor, "limits").some(x => x.rule.allTerrainDifficult));
     let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
@@ -666,8 +666,8 @@ export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconsci
  * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
  * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
  */
-export const canPassCreatures = actor => { try { return rulesOfKind(actor, "limit").some(x => x.rule.passCreatures); } catch (e) { return false; } };
-export const ignoresCreatureDt = actor => { try { return rulesOfKind(actor, "limit").some(x => x.rule.noCreatureDt); } catch (e) { return false; } };
+export const canPassCreatures = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.passesThroughCreatures); } catch (e) { return false; } };
+export const ignoresCreatureDt = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.creaturesNotDifficultTerrain); } catch (e) { return false; } };
 export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
 const unwillingTo = (t, doc) => (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0);   // v0.0.582: the same test wayKind makes
 export const wayKind = (t, doc) => creatureWay({ passCreatures: canPassCreatures(doc?.actor), noCreatureDt: ignoresCreatureDt(doc?.actor), unwilling: (t?.document?.disposition ?? 0) !== (doc?.disposition ?? 0), down: downTok(t), dead: deadTok(t), bloodied: !!t?.actor?.system?.bloodied });   // v0.0.535: a Bloodied creature's space
@@ -777,7 +777,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const inCombat = !!c && !!combat?.started;
   if (!inCombat && !movesOutsideCombat()) return refuse(`${token?.name ?? actor?.name ?? "That creature"} is not in a combat that has started, so its free movement can't be tracked. (The GM can allow it outside combat in the system settings.)`);
   if (!inCombat && !token) return refuse("Select a token to show where it can move.");
-  if (hasCore(actor, "forcedMoveLock") || rulesOfKind(actor, "limit").some(x => x.rule.blockDrag)) return refuse(`${actor.name} is Immobilized and can't move.`);
+  if (hasCore(actor, "forcedMoveLock") || rulesOfType(actor, "limits").some(x => x.rule.cantWillinglyMove)) return refuse(`${actor.name} is Immobilized and can't move.`);
   if (kind === "evade" && hasCore(actor, "lowPosture")) return refuse(`${actor.name} is Prone and can't Evade.`);
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
@@ -1662,14 +1662,13 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
 
 /**
  * v0.0.616. Pure: the name of the Effect whose limit rule blocks the Advance ([Move] Actions, or the Advance itself, and not excepted), or "".
- * list: rulesOfKind(actor, "limit") ([{ rule, effect }]).
+ * list: rulesOfType(actor, "limits") ([{ rule, effect }]). v0.0.750 (stage 5): a `blocksActions` rule whose `when` holds for a use of the Advance.
  */
-export function advanceBlockedBy(list) {
+export function advanceBlockedBy(list, actor = null) {
+  let f = null;
   for (const { rule: r, effect: fx } of list ?? []) {
-    const b = r?.blockActions;
-    if (!b?.on) continue;
-    const hit = (b.traits ?? []).includes("move") || (b.basic ?? []).includes("advance");
-    if (hit && !(b.exceptBasic ?? []).includes("advance")) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
+    if (!r?.blocksActions) continue;
+    if (ruleHolds(r, f ??= useFacts(actor, new Set(["move"]), { basicKey: "advance", name: "Advance" }), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
   }
   return "";
 }
@@ -2077,7 +2076,7 @@ async function checkUnthreatenedEffects(overrides = null, removedIds = null) {
     const a = t.actor;
     if (!a) continue;
     for (const e of [...(a.effects ?? [])]) {
-      if (e.disabled || !effectEnds(e).unthreatened.on) continue;
+      if (e.disabled || !effectEnds(e).originStopsThreatening) continue;
       const origUuid = String(e.origin ?? "");
       if (!origUuid) continue;
       const ot = byActor.get(origUuid) ?? toks.find(x => x.document?.uuid === origUuid) ?? null;
@@ -2109,7 +2108,7 @@ const clearDragRange = () => { if (!dragRangeId) return; dragRangeId = ""; clear
 /** Pure (v0.0.496): how many squares a token can move on a drag right now (for the live drag movement-limit preview). */
 export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   if (!c || !combat?.started) return { squares: 0, par: 0, kind: "walk" };
-  if (hasCore(c.actor, "forcedMoveLock") || rulesOfKind(c.actor, "limit").some(x => x.rule.blockDrag)) return { squares: 0, par: 0, kind: "walk" };
+  if (hasCore(c.actor, "forcedMoveLock") || rulesOfType(c.actor, "limits").some(x => x.rule.cantWillinglyMove)) return { squares: 0, par: 0, kind: "walk" };
   const ev = num(c.getFlag?.(F, "evadeMove"));
   const par = num(c.getFlag?.(F, "diagPar")) % 2;   // v0.0.532: the diagonals' count of the turn, for every movement
   if (ev > 0) return { squares: ev, par, kind: "evade" };
@@ -2387,7 +2386,7 @@ export function registerMovement() {
       // the core rework I2 (Lucas, 2026-11-21: "some, not all"; playtest 7: the Immobilized Ogre Advanced): an Immobilized creature can't move by
       // itself, so its token isn't dragged during a combat, on its turn or not (v0.0.478: v0.0.477 checked only on its turn); Forced Movement and
       // the GM's Alt-drag still move it; Break Free first
-      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfKind(doc.actor, "limit").some(x => x.rule.blockDrag)) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
+      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfType(doc.actor, "limits").some(x => x.rule.cantWillinglyMove)) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
         warn(`${doc.name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`); return false;
       }
       // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
@@ -2395,7 +2394,7 @@ export function registerMovement() {
       // can't start one by dragging. Its Crawl's squares still move it.
       const c = currentCombatantFor(doc);
       if (!c) return;
-      const blockedBy = advanceBlockedBy(rulesOfKind(doc.actor, "limit"));
+      const blockedBy = advanceBlockedBy(rulesOfType(doc.actor, "limits"), doc.actor);
       if (blockedBy && !(num(c.getFlag?.(F, "freeMove")) + num(c.getFlag?.(F, "evadeMove")) + num(c.getFlag?.(F, "moveLeft")) > 0)) {
         warn(`${doc.name} can't Advance (${blockedBy}): use Crawl first. (Alt-drag moves it as Forced Movement.)`); return false;
       }
@@ -2418,7 +2417,7 @@ export function registerMovement() {
       for (const l of readMoveLimits(doc)) {   // v0.0.361: read fresh (the cache is for the drag's measuring)
         if (l.how === "difficult") continue;   // v0.0.345: Difficult Terrain instead (hardStep)
         const op = { x: l.token.document.x, y: l.token.document.y };
-        if (moveLimitBreaks(l.dir, measureSquares(origin, op), measureSquares(to, op))) { warn(`${l.name}: ${doc.name} can't willingly move ${l.dir === "away" ? "away from" : "closer to"} ${l.token.name}.`); return false; }
+        if (moveLimitBreaks(l.dir, measureSquares(origin, op), measureSquares(to, op))) { warn(`${l.name}: ${doc.name} can't willingly move ${l.dir === "awayFromOrigin" ? "away from" : "closer to"} ${l.token.name}.`); return false; }
       }
       // noFarther: an Evade/move that must end no farther from its target
       const nf = c.getFlag(F, "noFarther");
@@ -2670,8 +2669,8 @@ export function moveRulesFor(tok, c, o) {
   const cantLimits = limits.filter(l => l.how !== "difficult");
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-  const ignoreDt = ignoring || rulesOfKind(tok.actor, "limit").some(x => x.rule.ignoreDifficultTerrain);
-  const allDiff = !ignoreDt && (rulesOfKind(tok.actor, "limit").some(x => x.rule.allTerrainDifficult));
+  const ignoreDt = ignoring || rulesOfType(tok.actor, "limits").some(x => x.rule.ignoresDifficultTerrain);
+  const allDiff = !ignoreDt && (rulesOfType(tok.actor, "limits").some(x => x.rule.allTerrainDifficult));
   const difficult = cell => {
     if (ignoreDt) return false;
     if (allDiff) return true;

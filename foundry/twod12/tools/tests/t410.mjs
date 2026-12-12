@@ -10,12 +10,12 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } 
 globalThis.Hooks = { on() {}, once() {} };
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const ok = (c, m) => { if (!c) throw new Error(m); };
-const m = R.normRule({ kind: "moment", trigger: "markDown", do: "message", msg: { to: "owners", text: "Mark fell!", action: "Judge", ap: 0, asReaction: true } });
-console.log("a message keeps:", JSON.stringify(m.msg), "|", R.plainText(R.sentence(m, { originName: "Aveline" })));
-ok(!("action" in m.msg) && !("asReaction" in m.msg), "message");
+const m = R.normRule({ ruleType: "atMoment", moment: "markedGoesDown", does: "postsMessage", message: { to: "ownersAndGm", text: "Mark fell!" } });
+console.log("a message keeps:", JSON.stringify(m.message), "|", R.plainText(R.sentence(m, { originName: "Aveline" })));
+ok(!("action" in m.message) && !("asReaction" in m.message), "message");
 const ed = src("module/fxsheet.mjs");
 console.log("editor: no Action button:", !ed.includes('"Action button"') && !ed.includes('"Prompt as a Reaction"'));
 console.log("the old message's Action conversion is gone (the Effects cleanup):", !src("module/rulequery.mjs").includes("x.msgAction"));
 console.log("the start card names no kind:", !src("module/startstack.mjs").includes("markKind"), "| postMessages asks only grants:", src("module/automation.mjs").includes("if (item && m.ask) {"));
 const p = src("docs/EFFECTS-PROTOCOL.md");
-console.log("EFFECTS-PROTOCOL section 7:", p.includes("### 7. The Situational tab: an offer, a question or a Reaction"), "| offers in the grant row:", p.includes("`has`/`uses`/**`offers`**"));
+console.log("EFFECTS-PROTOCOL section 7:", p.includes("### 7. The Situational tab: an offer, a question or a Reaction"), "| offers in the grant row:", p.includes("`known`/`uses`/**`offer`**"));

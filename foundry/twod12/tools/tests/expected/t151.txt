@@ -1,7 +1,7 @@
 --- the cards carry rules (no code tests their names)
-Font of Mercy   Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares.
-Radiant Zeal    At the start of each of its turns, it gains an Effect.
-Killer's Focus  At the start of each of its turns, it gains an Effect.
+Font of Mercy   Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares, while their Escalation is 1 or more.
+Radiant Zeal    At the start of each of its turns, it gains an Effect, while their Escalation is 1 or more.
+Killer's Focus  At the start of each of its turns, it gains an Effect, while their Escalation is 1 or more.
 Long Draw       Their [Projectile] Actions ignore one range Bane.
 Steady Nerves   Their [Ranged] Actions ignore the Engaged Bane.
 Sharpshooter    Their [Projectile] Actions ignore the Bane for a target Engaged with someone else. | Choose one weapon with the property Projectile: it starts at 3 Mastery.
@@ -12,7 +12,7 @@ no hasFeature(name) left: true | paladin.mjs gone: true | Mark Quarry marks by i
 first: Test Focus +1d6 Pi [B] (once)
 used this turn-cycle: none | next round, before its turn: none | at its turn: Test Focus +1d6 Pi [B] (once)
 --- v0.0.187: Killer's Focus and Radiant Zeal give an Effect at the start of each turn, used up by the Action
-the Features: Killer's Focus: grant when turn Escalation 1 | Escalation Passive true ; Radiant Zeal: grant when turn Escalation 1 | Escalation Passive true
+the Features: Killer's Focus: grants at turnStart Escalation 1 | Escalation Passive true ; Radiant Zeal: grants at turnStart Escalation 1 | Escalation Passive true
 the Effects: Killer's Focus: ends after projectile + strike + weapon, works at Escalation 2 ; Radiant Zeal: ends after strike, works at Escalation 1
 its turn at Escalation 1: 1 Effect(s) [ "Killer's Focus" ]
 at Escalation 2: 1 | again next turn (replaced, not stacked): 1 [ "Killer's Focus" ] | from Escalation (ends with the encounter): true
@@ -39,4 +39,4 @@ Their [Projectile, Strike] Actions against the creature they marked: +1d6 [V] Pi
 Rolls against them with [Strike] Actions: 1 Bane (on their Save against a [Strike, Save] Action: 1 Boon), once a round.
 Their [Projectile] Actions ignore the Bane for a target Engaged with someone else.
 Each Rally Point heals power + 2 more, for this creature and its allies within 5 squares.
-editor: once true | marked true | ignore true | rally true | Action: Marks the target true
+editor: once true | the when, read (v0.0.750: "against the marked one" is a term of it) true | ignore true | rally true | Action: Marks the target true

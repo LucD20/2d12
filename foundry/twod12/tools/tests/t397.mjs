@@ -11,7 +11,7 @@ const { onRows } = await import(ROOTURL + "module/turndock.mjs");
 const { condWord } = await import(ROOTURL + "module/condline.mjs");
 
 console.log("dock rows:", JSON.stringify(onRows([
-  { name: "Cinder Mantle", flags: { guardLeft: 4, duration: { type: "rounds", rounds: 1 }, remaining: 1 } },
+  { name: "Cinder Mantle", flags: { guardLeft: 4, duration: { until: "rounds", rounds: 1 }, remaining: 1 } },
   { name: "Lay On Hands", flags: { guardLeft: 8 } },
   { name: "Vulnerable 1", flags: { value: 1 } },
   { name: "Slowed", flags: { value: 2 } },

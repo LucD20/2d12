@@ -36,7 +36,7 @@ const judge = { uuid: "J" }, cb = (round, turn) => ({ started: true, id: "c", ro
 const at = roundKey(cb(1, 2));   // used on turn 2 of round 1 (after the judge's own turn)
 console.log("Judge used after its own turn:", at, "| still that round:", usedThisCycle(cb(1, 2), judge, at), "| round 2 before its turn (same turn-cycle):", usedThisCycle(cb(2, 0), judge, at), "| its next turn:", usedThisCycle(cb(2, 1), judge, at), "| an old key (round only):", usedThisCycle(cb(1, 2), judge, "c:1"));
 const sm = await import(ROOTURL + "module/speedmods.mjs");
-const eff = mods => { const rules = mods.map(m => ({ kind: "value", stat: "speed", val: m.formula, mode: m.mode === "override" ? "set" : "inc" })); return { getFlag: (s, k) => (k === "rules" ? rules : undefined), flags: {} }; };
+const eff = mods => { const rules = mods.map(m => ({ ruleType: "stats", stat: "speed", amount: m.formula, countsAs: m.mode === "override" ? "setTo" : "increase" })); return { getFlag: (s, k) => (k === "rules" ? rules : undefined), flags: {} }; };
 console.log("Speed 6, Hindered and -2: the lower of 4 and 3 =", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }, { mode: "add", formula: "-2" }])] }, 6),
   "| Exhausted 2 and Hindered on 6:", sm.applySpeedMods({ effects: [eff([{ mode: "override", formula: "floor(speed/2)" }])] }, 6, { minus: 2 }));
 const A = src("module/actions.mjs");

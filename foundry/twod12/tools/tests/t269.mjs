@@ -32,19 +32,19 @@ console.log("Trick Shots' Pin carries it:", card("Trick Shots").system.versions[
 console.log("--- Lingering, Shake Off, Empowered");
 const { endsWithEncounter } = await import(ROOTURL + "module/automation.mjs");
 const fx = (flags, statuses) => ({ statuses: new Set(statuses), getFlag: (_s, k) => flags[k] });
-console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["bleed"])), "| an encounter one", endsWithEncounter(fx({ ends: { time: { on: true, mode: "encounter" } } }, [])),
-  "| not: Dying", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["dying"])), "| not: a Save ends it", endsWithEncounter(fx({ effectUuid: "x", ends: { save: { on: true } } }, ["frightened"])), "| not: 2 rounds", endsWithEncounter(fx({ effectUuid: "x", ends: { time: { on: true, mode: "rounds", rounds: 2 } } }, ["prone"])));
+console.log("ends with the encounter: a Lingering with no duration", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["bleed"])), "| an encounter one", endsWithEncounter(fx({ ends: { duration: { until: "endOfEncounter" } } }, [])),
+  "| not: Dying", endsWithEncounter(fx({ effectUuid: "x", ends: {} }, ["dying"])), "| not: a Save ends it", endsWithEncounter(fx({ effectUuid: "x", ends: { save: { attribute: "body", dc: 13, rolled: "endOfTurn", onTier2: "ends" } } }, ["frightened"])), "| not: 2 rounds", endsWithEncounter(fx({ effectUuid: "x", ends: { duration: { until: "rounds", rounds: 2 } } }, ["prone"])));
 console.log("Lingering keeps the higher average:", src("module/effects.mjs").includes("if (next !== null && now >= next) return;"));
 console.log("Shake Off on another player's creature goes through the GM:", src("module/inline.mjs").includes('game.socket.emit("system.twod12", { type: "shakeOff"') && src("module/damage.mjs").includes('data?.type === "shakeOff"'));
 const A = src("module/actions.mjs"), I = src("module/inline.mjs");
 console.log("Empowered: one die for one creature (attack, Save):", A.includes("if (empOn && (!again || hadEmp) && !empLater && !empUsed)") && A.includes("groups.splice(at, 0, { ...g0, comps: [...g0.comps, ec] })") && I.includes("if (st.tierDmg?.emp && !st.empDone)"));
 
 console.log("--- the Archer");
-console.log("Shifting Aim's / Blade and Bow's Boons are rolled:", src("module/rollinput.mjs").includes("fx: `syn:hook:${k}`") && A.includes("resolveModifiers(actor, data.fx, [...extraMods, ...hookMods])"));
+console.log("Shifting Aim's Boons are rolled (v0.0.750: its rule's own chip, modifierList; Blade and Bow is by hand):", !src("module/rollinput.mjs").includes("syn:hook:") && A.includes("resolveModifiers(actor, data.fx, extraMods)") && src("module/effects.mjs").includes("export function modifierList("));
 console.log("a retarget keeps the hands' Banes, the At-will Bane and the hooks:", A.includes('"syn:hand", "syn:atwill", "syn:onehand"].includes(id) || id.startsWith("syn:hook:")'));
 console.log("the weapon settled before the dialog (a Shot from a bow):", A.includes('const fit = it.traits.has("projectile") ? candidates.filter(w => hasProp(w, "projectile"))'));
 console.log("dead One More Arrow hook retired:", !A.includes("takeMoreW("));
-console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.shiftExcludeOrigin && by)"));
+console.log("perceiveShift excludes origin when shiftExcludeOrigin is set:", src("module/senses.mjs").includes("if (r.exceptOrigin && by)"));
 console.log("Thrill of the Kill: the author noted before the damage, enemies only:", src("module/damage.mjs").indexOf("noteHurtBy(actor, by)") < src("module/damage.mjs").indexOf("if (Object.keys(upd).length) await writeDamage(actor, upd);") && src("module/mark.mjs").includes("!(dw * da < 0)"));
 console.log("Volley's Burst within the weapon's range:", card("Volley").system.areaCfg?.withinRange);
 

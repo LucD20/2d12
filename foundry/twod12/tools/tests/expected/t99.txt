@@ -7,8 +7,8 @@ no trigger, no line: false
 --- the Fear trait
 in the trait list: Fear | sorted among the others: Appeal, Archer, Area, Arms, Body, Divine, Evocation | help: No rules of its own: other features refer to it.
 --- the fields and the sheets
-reaction kind (data): true | Tags (data): true | Empowered and Enfeebled as numbers (canonical act rule): true
-reaction kind select (item sheet): true | Empowered and Enfeebled inputs: true | no old checkbox: true
+reaction kind (data): true | Tags (data): true | Empowered as a number (a rolls rule's part; Enfeebled is gone): true
+reaction kind select (item sheet): true | the Empowered input: true | no old checkbox: true
 Tags input (NPC sheet): false
 --- the compendium
 Opportunity Attack: interrupt | An enemy adjacent to you would leave a square during a Move Action or uses the Stand Action. | reaction: true

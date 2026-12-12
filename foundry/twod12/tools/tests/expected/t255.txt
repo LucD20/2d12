@@ -29,7 +29,7 @@ the squares a Reaction could come back to (range 3, from 0): [2,1,0] | closer, b
   You @Move[advance|distance:5|line:target]{Advance up to 5 squares in a straight line toward the target}.
   You @Move[advance|distance:speed]{Advance}.
 --- Half-Blinded, the Zone's Guard
-the Guard row: {"on":true,"who":"allies","self":true,"formula":"@origin.pow"} | active: true | its sentence: Its squares are Difficult Terrain for enemies. Allies inside, and the Paladin, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
+the Guard row: {"row":"gainsGuard","affects":"allies","alsoOrigin":true,"amount":"@origin.pow"} | active: true | its sentence: Its squares are Difficult Terrain for enemies. Allies inside, and the Paladin, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
 --- the wiring
 an Art asks its Mode in the pick window: true
 Smite's dice at the roll, the chip and its Reaction AP: false

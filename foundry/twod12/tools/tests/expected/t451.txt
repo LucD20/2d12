@@ -10,5 +10,5 @@
 --- the cards
   Heckle: interrupt wouldUse within 5 | of round,encounter | hears true | on subject | automation gold
   its chain: @Effect[…|who:targets|vs:held] @Condition[riled|value:1|rounds:1]
-  Heckle (Doomed): doomed true | vs target | any Action: true | ends eot __roll | self false
+  Heckle (Doomed): doomed true | when ["target:is:aim"] | ends endOfTurn {"when":["action:targets:aim"]} | self false
   Feint's Tier 3 carries its value: 2

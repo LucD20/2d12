@@ -1,25 +1,8 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, testPart, shortName } from "./rulequery.mjs";
+import { rulesOfType, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, ruleHolds, shortName } from "./rulequery.mjs";
 import { blockWhy } from "./fxrules.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
 // No Foundry globals required: tests load it directly.
-
-/**
- * Does a Boons and Banes modifier with "vsOrigin" count against these targets? "not": targets that don't include the origin; "only": the origin
- * among them. v0.0.532 (Lucas, playtest 11: "When an ability targets multiple people and the taunted source is included, it shouldnt apply"; book,
- * Chapter 8, Taunted: "An Action whose targets include that creature takes no Bane from Taunted"): "not" was "one target other than the origin".
- */
-export function originOk(m, originUuid, targetUuids = []) {
-  const v = m?.vsOrigin || (m?.vs === "origin" ? "only" : m?.vs === "notorigin" ? "not" : "");
-  if (!v) return true;
-  const list = (targetUuids ?? []).filter(Boolean);
-  if (!list.length) return false;   // no target (a Check, a Save): Provoked's Banes are on Actions against a creature
-  if (!originUuid) return v === "not";
-  return v === "not" ? !list.includes(originUuid) : list.includes(originUuid);
-}
-
-/** Does a roll with these traits match a modifier's Attributes (none listed: every roll)? A Save or Check carries its Attribute as a trait. */
-export const attrsOk = (m, traits) => !(m?.attrs?.length) || m.attrs.some(a => traits?.has?.(a));
 
 /** Dazed N: how many AP are lost now (at most what the creature has) and how many from the AP it regains next. */
 export function dazeSplit(have, value) {
@@ -28,21 +11,23 @@ export function dazeSplit(have, value) {
   return { now, rest: v - now };
 }
 
-/** Can this creature use Reactions? true while an active `limit` rule sets `noReactions: "all"`. */
+/** Does a `limits` rule block every Reaction (blocksActions, its `when` naming action:reaction)? */
+const blocksReactions = r => !!r.blocksActions && (r.when ?? []).includes("action:reaction");
+/** Can this creature use Reactions? true while an active `limits` rule blocks every Reaction. */
 export function reactionsOff(actor) {
-  return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "all");
+  return rulesOfType(actor, "limits").some(x => blocksReactions(x.rule));
 }
 /** v0.0.749 (stage 4, the words table): why this creature can't use a Reaction ("Staggered: they can't use a Reaction"), or "". */
 export function reactionsOffWhy(actor) {
-  const x = rulesOfKind(actor, "limit").find(y => y.rule.noReactions === "all");
+  const x = rulesOfType(actor, "limits").find(y => blocksReactions(y.rule));
   return x ? blockWhy(x.rule, shortName(x.effect?.name ?? ""), { reaction: true }) : "";
 }
 /** v0.0.749 (stage 4): why this use is blocked ("Immobilized: they can't use [Move] Actions or Evade"), or "". A use: as blockingEffect's. */
 export function useBlockedWhy(actor, use = {}) {
   let f = null;
-  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
-    if (!r.blockActions?.on) continue;
-    if (testPart(r, "block", f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "" }), fx).answer === "holds") return blockWhy(r, shortName(fx.name));
+  for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
+    if (!r.blocksActions) continue;
+    if (ruleHolds(r, f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "" }), fx, ["roll", "target"])) return blockWhy(r, shortName(fx.name));
   }
   return "";
 }
@@ -51,12 +36,12 @@ export function useBlockedWhy(actor, use = {}) {
  *  only its movement (`move`). */
 export function quietBy(actor, move = false) {
   if (!actor) return null;
-  return rulesOfKind(actor, "limit").find(x => x.rule.noActionReactions || (move && x.rule.noMoveReactions))?.effect ?? null;
+  return rulesOfType(actor, "limits").find(x => x.rule.actionsTriggerNoReactions || (move && x.rule.movementTriggersNoReactions))?.effect ?? null;
 }
 /** v0.0.498 (Pass 3, Feint Critical): is this creature blocked from using Reactions against `targetUuid` (until EoT)? */
 export function reactionsOffVs(actor, targetUuid) {
   if (!targetUuid) return false;
-  return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "vsOrigin" && x.origin === targetUuid);
+  return rulesOfType(actor, "limits").some(x => x.rule.cantReactToOrigin && x.origin === targetUuid);
 }
 
 /**
@@ -66,9 +51,9 @@ export function reactionsOffVs(actor, targetUuid) {
 export function blockingEffect(actor, { traits = new Set(), basicKey = "", name = "", freq = "" } = {}) {
   // v0.0.747 (the Effect redesign, stage 3): the rule's compiled block (a trait, a Basic Action or a Frequency, less its exceptions) over the use's facts
   let f = null;
-  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
-    if (!r.blockActions?.on) continue;
-    if (testPart(r, "block", f ??= useFacts(actor, traits, { basicKey, name, freq }), fx).answer === "holds") return fx;
+  for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
+    if (!r.blocksActions) continue;
+    if (ruleHolds(r, f ??= useFacts(actor, traits, { basicKey, name, freq }), fx, ["roll", "target"])) return fx;
   }
   return null;
 }
@@ -89,36 +74,37 @@ export function bleedText(b) {
 /** Pure (v0.0.597): a Lingering without its word, for a line already titled Lingering (the HUD's Situational tab): "[V] 1d6 Ho (Bo/In)". */
 export const lingeringTag = b => bleedText(b).replace(/^Lingering\s+/, "");
 
-const saveAttrToList = attr => (attr === "bodyinstinct" ? ["body", "instinct"] : attr === "mindappeal" ? ["mind", "appeal"] : attr ? [attr] : ["body", "instinct"]);
+const saveAttrToList = attr => (attr === "betterOfBodyInstinct" ? ["body", "instinct"] : attr === "betterOfMindAppeal" ? ["mind", "appeal"] : attr ? [attr] : ["body", "instinct"]);
 export const attrsToSaveAttr = attrs => {
   const s = new Set(attrs ?? []);
-  if (s.has("mind") && s.has("appeal")) return "mindappeal";
-  if (s.has("body") && s.has("instinct")) return "bodyinstinct";
-  return [...s][0] ?? "bodyinstinct";
+  if (s.has("mind") && s.has("appeal")) return "betterOfMindAppeal";
+  if (s.has("body") && s.has("instinct")) return "betterOfBodyInstinct";
+  return [...s][0] ?? "betterOfBodyInstinct";
 };
+const isBleedRule = r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage";
 
 /**
- * v0.0.747 (final-spec 4.6 row 11): is this Lingering's turn-end damage on now? Its `moment` rule is read with its test (rulesOfKind: the gate, the
+ * v0.0.747 (final-spec 4.6 row 11): is this Lingering's turn-end damage on now? Its `atMoment` rule is read with its test (rulesOfType: its `when`, the
  * Effect on); a Lingering written only as a flag (no rule) is on. None ships a test today, so nothing changes.
  */
 export function bleedLive(actor, e) {
-  const has = effectRules(e).some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage" && String(r.dmg ?? "").trim());
-  return !has || rulesOfKind(actor, "moment").some(x => (x.effect === e || (!!e?.id && x.effect?.id === e.id)) && x.rule.trigger === "turnEnd" && x.rule.do === "damage");
+  const has = effectRules(e).some(r => isBleedRule(r) && String(r.dice ?? "").trim());
+  return !has || rulesOfType(actor, "atMoment").some(x => (x.effect === e || (!!e?.id && x.effect?.id === e.id)) && isBleedRule(x.rule));
 }
 /** The Lingering (turn-end damage moment) of an applied effect, read directly from its canonical `moment` rule + `ends.save`. */
 export function bleedOf(e) {
   const over = flagOf(e, "bleed") ?? null;
   const rs = effectRules(e);
-  const mom = rs.find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage" && String(r.dmg ?? "").trim());
+  const mom = rs.find(r => isBleedRule(r) && String(r.dice ?? "").trim());
   if (!mom && !over) return null;
   const ends = effectEnds(e);
   const sv = ends.save;
   const base = {
-    dmg: String(mom?.dmg ?? "1").trim(),
+    dmg: String(mom?.dice ?? "1").trim(),
     pool: mom?.pool || "",
-    sub: mom?.sub || "",
-    attrs: sv?.on ? saveAttrToList(sv.attr) : ["body", "instinct"],
-    dc: sv?.on && sv.dc === "set" ? (Number(sv.dcValue) || 13) : 13
+    sub: mom?.subtype || "",
+    attrs: sv ? saveAttrToList(sv.attribute) : ["body", "instinct"],
+    dc: sv && typeof sv.dc === "number" ? (Number(sv.dc) || 13) : 13
   };
   for (const [k, v] of Object.entries(over ?? {})) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && !v.length)) base[k] = v;
   return base;
@@ -135,14 +121,14 @@ export function parseAttrs(s) {
 
 /** Does an Effect item need an origin to work (Daunted, Provoked, Grabbed, etc.)? Read directly from canonical rules & ends. */
 export function needsOrigin(sys) {
-  if (sys?.originFromUser) return true;
+  if (sys?.userIsOrigin) return true;
   const rs = itemRules(sys, "effect"), en = itemEnds(sys);
-  if (en.originState.on || en.unthreatened.on) return true;
-  return rs.some(r => r.gate?.sees || (r.kind === "act" && ["origin", "notorigin"].includes(r.vs)) || (r.kind === "limit" && (!!r.moveDir || r.noReactions === "vsOrigin")) || (r.kind === "core" && r.behavior === "heldInReach"));
+  if (en.originBecomes?.length || en.originStopsThreatening) return true;
+  return rs.some(r => JSON.stringify(r.when ?? []).includes("origin") || (r.ruleType === "limits" && (!!r.movement || r.cantReactToOrigin)) || (r.ruleType === "coreBehavior" && r.behavior === "heldInReach"));
 }
 
 /** Does an Effect item have a Lingering (turn-end damage) moment rule (the HUD asks its damage)? */
-export const hasBleed = sys => itemRules(sys, "effect").some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage");
+export const hasBleed = sys => itemRules(sys, "effect").some(isBleedRule);
 
 /** v0.0.315: an effect's origin as the Details tab shows it: the creature's name and its token's id (an unlinked token's actor names its token). */
 export function originView(uuid) {

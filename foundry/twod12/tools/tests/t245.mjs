@@ -15,9 +15,9 @@ const T = await import(ROOTURL + "module/ticker.mjs");
 const D = await import(ROOTURL + "module/turndock.mjs");
 
 console.log("--- the rounds left");
-console.log([{ duration: { type: "rounds", rounds: 2 } }, { duration: { type: "rounds", rounds: 2 }, remaining: 1 }, { duration: { type: "eot" } }, {}].map(D.roundsLeft).map(x => x || "(until removed)").join(" | "));
+console.log([{ duration: { until: "rounds", rounds: 2 } }, { duration: { until: "rounds", rounds: 2 }, remaining: 1 }, { duration: { until: "endOfTurn" } }, {}].map(D.roundsLeft).map(x => x || "(until removed)").join(" | "));
 console.log("--- On Kaela: every Effect, then her Guard (no unused AP's Guard any more)");
-const on = D.onRows([{ name: "Frightened", flags: { duration: { type: "rounds", rounds: 2 } } }, { name: "Hunter's Focus", flags: {} }, { name: "Off", disabled: true, flags: {} }], { apGuard: 8, guard: 3 });
+const on = D.onRows([{ name: "Frightened", flags: { duration: { until: "rounds", rounds: 2 } } }, { name: "Hunter's Focus", flags: {} }, { name: "Off", disabled: true, flags: {} }], { apGuard: 8, guard: 3 });
 console.log(on.map(r => `${r.name}${r.badge ? ` [${r.badge}]` : ""}`).join(" | "));
 
 // The README's scenario: Kaela regained 4 at the end of her round 1 turn, used Overwatch (1R) in Orc Warrior's turn: her turn starts with 3.
@@ -68,7 +68,7 @@ console.log("kept for this turn:", JSON.stringify(D.endLines(kept, "2:k", [kept.
 
 console.log("--- reading a combat");
 const flags = o => ({ getFlag: (s, k) => o[k] });
-const kaela = { id: "k", name: "Kaela", ...flags({ turnLog: [regain, ow1, start, mark, adv], ap: 1, moveLeft: 3.5, freeMove: 0, evadeMove: 0, apMax: 9 }), actor: { effects: [{ name: "Frightened", flags: { twod12: { duration: { type: "rounds", rounds: 2 } } } }], system: { apGuard: 8, apPerTurn: 4 } } };
+const kaela = { id: "k", name: "Kaela", ...flags({ turnLog: [regain, ow1, start, mark, adv], ap: 1, moveLeft: 3.5, freeMove: 0, evadeMove: 0, apMax: 9 }), actor: { effects: [{ name: "Frightened", flags: { twod12: { duration: { until: "rounds", rounds: 2 } } } }], system: { apGuard: 8, apPerTurn: 4 } } };
 const orc = { id: "o", name: "Orc Warrior", ...flags({ turnLog: [rebuke, { ...rebuke, n: "Old Rebuke", at: "1:1" }] }), actor: { effects: [], system: {} } };
 globalThis.game = { user: { isGM: true } };
 const mm = D.modelFor({ round: 2, turn: 1, combatants: [kaela, orc] }, kaela, { ticks: [] });

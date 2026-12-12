@@ -24,10 +24,11 @@ const coll = list => Object.assign(list, { get: id => list.find(e => e.id === id
 const fx = (id, name, flags, extra = {}) => ({ id, name, disabled: false, statuses: new Set(), flags: { [F]: flags }, getFlag: (s, k) => (s === F ? flags[k] : undefined), ...extra });
 
 console.log("--- the setting: what it becomes as canonical rules (rulequery.mjs)");
-const rw = (kind, rwSub, rwVal = 1) => ({ kind: "value", stat: "resist", rw: kind, rwSub, rwVal }), fm = freqWhich => ({ kind: "value", stat: "uses", freqWhich });
+const STAT = { resist: "resistance", weak: "weakness", immune: "immunity" }, KIND = { resistance: "resist", weakness: "weak", immunity: "immune" };
+const rw = (kind, rwSub, rwVal = 1) => ({ ruleType: "stats", stat: STAT[kind], subtype: rwSub, ...(kind === "immune" ? {} : { amount: rwVal }) }), fm = freqWhich => ({ ruleType: "stats", stat: "frequencyUses", frequency: freqWhich });
 const rs = itemRules({ rules: [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co", 0), rw("resist", "", 5), rw("resist", "Ac", 0), fm("encounter")] });
-const dmgs = rs.filter(r => r.kind === "value" && r.stat === "resist" && r.rwSub && (r.rw === "immune" || Number(r.rwVal) > 0)).map(r => ({ kind: r.rw, sub: r.rwSub, n: r.rw === "immune" ? 0 : Number(r.rwVal) }));
-const freqs = rs.filter(r => r.kind === "value" && r.stat === "uses").map(r => r.freqWhich);
+const dmgs = rs.filter(r => r.ruleType === "stats" && KIND[r.stat] && r.subtype && (r.stat === "immunity" || Number(r.amount) > 0)).map(r => ({ kind: KIND[r.stat], sub: r.subtype, n: r.stat === "immunity" ? 0 : Number(r.amount) }));
+const freqs = rs.filter(r => r.ruleType === "stats" && r.stat === "frequencyUses").map(r => r.frequency);
 console.log("dmgMods", JSON.stringify(dmgs), "| freqMore", JSON.stringify(freqs), "(no subtype or a 0 Resist: nothing)");
 for (const x of [rw("resist", "Fi", 3), rw("weak", "Ho", 2), rw("immune", "Co"), fm("round"), fm("encounter")])
   console.log(itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
@@ -39,7 +40,7 @@ console.log("a lower one doesn't replace a higher one:", JSON.stringify(CC.merge
 
 console.log("--- dmgModsOf: the line, an applied effect, a Talent, an effect that is off");
 const talent = { id: "T1", name: "Fire Ward", uuid: "Item.T1", system: { rules: [rw("resist", "Fi", 4)], description: "" }, getFlag: () => undefined };
-const escTalent = { id: "T2", name: "Late Ward", uuid: "Item.T2", system: { rules: [{ ...rw("immune", "Co"), gate: { minEsc: 3 } }], description: "" }, getFlag: () => undefined };
+const escTalent = { id: "T2", name: "Late Ward", uuid: "Item.T2", system: { rules: [{ ...rw("immune", "Co"), when: [{ atLeast: ["self:escalation", 3] }] }], description: "" }, getFlag: () => undefined };
 const kai = { name: "Kai", uuid: "Actor.Kai", type: "character", system: { dmgMods: "Resist 1 Fire", escalation: 1 }, statuses: new Set(),
   effects: coll([fx("e1", "Blessing", { rules: [rw("resist", "Ho", 2)] }), fx("e2", "Old curse", { rules: [rw("weak", "Ho", 3)] }, { disabled: true })]),
   itemTypes: { feature: [], talent: [talent, escTalent], weapon: [] }, items: [] };
@@ -86,10 +87,10 @@ console.log("Escalation 6, an Encounter Special:", await runUses(6, item("Roar",
 game.combat = null;
 
 console.log("--- resolveModifiers: a Feature's passive Boon, and one only against the marked creature (both were left out before v0.0.320)");
-const st = { kind: "act", bb: { on: true, boons: 1 } };
-const feat = { id: "F1", name: "Steady Hand", uuid: "Item.F1", system: { rules: [st, { ...st, vs: "marked", bb: { on: true, boons: 2 } }], description: "" }, getFlag: () => undefined };
+const st = { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } };
+const feat = { id: "F1", name: "Steady Hand", uuid: "Item.F1", system: { rules: [st, { ...st, boonsAndBanes: { boons: 2 }, when: ["target:mark:marked"] }], description: "" }, getFlag: () => undefined };
 const tgt = { name: "Gob", uuid: "Actor.Gob", type: "npc", effects: coll([]), statuses: new Set(), system: {}, itemTypes: { weapon: [] }, getActiveTokens: () => [{ document: { uuid: "Scene.s.Token.g" } }] };
-const lia = { name: "Lia", uuid: "Actor.Lia", type: "character", effects: coll([fx("m1", "Vow", { rules: [{ kind: "act", vs: "marked", bb: { on: true, boons: 1 } }] })]), statuses: new Set(), system: {}, itemTypes: { weapon: [], feature: [feat], talent: [] }, items: [], getFlag: (s, k) => (k === "quarry" ? { uuid: "Scene.s.Token.g" } : undefined) };
+const lia = { name: "Lia", uuid: "Actor.Lia", type: "character", effects: coll([fx("m1", "Vow", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:mark:marked"] }] })]), statuses: new Set(), system: {}, itemTypes: { weapon: [], feature: [feat], talent: [] }, items: [], getFlag: (s, k) => (k === "quarry" ? { uuid: "Scene.s.Token.g" } : undefined) };
 globalThis.fromUuidSync = u => (u === "Actor.Gob" ? tgt : null);
 const list = E.modifierList(lia, new Set(["melee"]), [tgt]);
 console.log(list.map(m => `${m.id}: ${m.boons}`).join(" | "));

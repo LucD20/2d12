@@ -51,7 +51,7 @@ console.log("--- 1. saveRollAll resolves fxList + extraMods via x.match");
 {
   const inSrc = src("module/inline.mjs");
   console.log("no x.applies:", !inSrc.includes("x.applies"), "| uses [...fxList, ...extraMods].filter(x => x.match):", inSrc.includes("[...fxList, ...extraMods].filter(x => x.match)"));
-  const sickFx = mkFx("s1", "Sickened 2", { value: 2, baseName: "Sickened", rules: [{ kind: "act", filter: { all: ["__save"], any: ["body", "instinct"] }, bb: { on: true, banes: 1, byValue: true } }] });
+  const sickFx = mkFx("s1", "Sickened 2", { value: 2, baseName: "Sickened", rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: ["roll:save", { or: ["roll:attribute:body", "roll:attribute:instinct"] }] }] });
   const a = mkActor("Orc", [sickFx]);
   const extra = IN.saveExtraMods({}, { bane: 2, why: "Vulnerable 2" });
   const fxList = FX.modifierList(a, new Set(["body", "__save"]));
@@ -65,8 +65,8 @@ console.log("--- 2. Disabled Empowered and disabled Vulnerable ignored");
   const empOn = mkFx("e2", "Empowered", {}, { disabled: false, statuses: ["empowered"] });
   console.log("Empowered disabled/active:", FX.damageSteps(mkActor("A", [empOff]), new Set(["strike"])).empowered.length, FX.damageSteps(mkActor("B", [empOn]), new Set(["strike"])).empowered.length);
 
-  const vul3Off = mkFx("v3", "Vulnerable 3", { value: 3, baseName: "Vulnerable", rules: [{ kind: "act", dir: "against", bb: { on: true, boons: 1, byValue: true } }] }, { disabled: true, statuses: ["vulnerable"] });
-  const vul1On = mkFx("v1", "Vulnerable 1", { value: 1, baseName: "Vulnerable", rules: [{ kind: "act", dir: "against", bb: { on: true, boons: 1, byValue: true } }] }, { disabled: false, statuses: ["vulnerable"] });
+  const vul3Off = mkFx("v3", "Vulnerable 3", { value: 3, baseName: "Vulnerable", rules: [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, timesValue: true } }] }, { disabled: true, statuses: ["vulnerable"] });
+  const vul1On = mkFx("v1", "Vulnerable 1", { value: 1, baseName: "Vulnerable", rules: [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, timesValue: true } }] }, { disabled: false, statuses: ["vulnerable"] });
   const target = mkActor("T", [vul3Off, vul1On]);
   const atk = mkActor("Atk");
   const list = FX.modifierList(atk, new Set(["strike"]), [target]);
@@ -78,8 +78,8 @@ console.log("--- 3. useOnceModifiers marks both oncePerRound and spend in one pa
   const bothFx = mkFx("b1", "Test Buff", {
     spent: [],
     rules: [
-      { id: "r0", kind: "act", dir: "by", uses: "round", filter: { all: ["strike"], any: [], not: [] }, bb: { on: true, boons: 1, banes: 0 } },
-      { id: "r1", kind: "act", dir: "by", uses: "next", filter: { all: ["strike"], any: [], not: [] }, bb: { on: true, boons: 1, banes: 0 } }
+      { id: "r0", ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] },
+      { id: "r1", ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }
     ]
   });
   const a = mkActor("A", [bothFx]);
@@ -105,7 +105,7 @@ console.log("--- 5. sightgate blocks blinded & BLIND (v0.0.717 C4: unconscious s
   const tok = (id, statuses) => ({ id, actor: { statuses: new Set(statuses), system: { senses: {} } }, document: { x: 0, y: 0, width: 1, height: 1 } });
   const tgt = tok("t", []);
   console.log("canSeeByRules blinded/unconscious/BLIND:", SG.canSeeByRules(tok("o1", ["blinded"]), tgt), SG.canSeeByRules(tok("o2", ["unconscious"]), tgt), SG.canSeeByRules(tok("o3", ["blind"]), tgt));
-  const fxEoE = mkFx("x1", "Crack the Ground", { duration: { type: "encounter", rounds: 1 } });
-  const fxFad = mkFx("x2", "Vulnerable 2", { duration: { type: "fading", rounds: 2 }, value: 2 });
+  const fxEoE = mkFx("x1", "Crack the Ground", { duration: { until: "endOfEncounter", rounds: 1 } });
+  const fxFad = mkFx("x2", "Vulnerable 2", { duration: { until: "fading", rounds: 2 }, value: 2 });
   console.log("durationText EoE/Fading:", SC.durationText(fxEoE), "|", SC.durationText(fxFad));
 }

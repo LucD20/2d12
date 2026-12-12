@@ -1,18 +1,17 @@
 rules checked: true | items: true | items whose rules have no id (they keep none): Brigandine, Buff Coat, Gambeson, Gothic Harness
 every rule reads back the same: true 
-no rule is kept whole: true 
+every stored rule is already sparse: true 
 every Ends reads back the same: true 
-every Lifecycle reads back the same: true 
-rules, Ends and Lifecycle bytes: about 85k -> 24k (28%)
+every ifAppliedAgain reads back the same: true 
+rules, Ends and ifAppliedAgain bytes: about 25k -> 25k (100%)
 --- the shapes
-Prone's first rule: {"filter":{"any":["melee"]},"bb":{"on":true,"banes":1,"name":"field"},"id":"r1","kind":"act"}
-a gated rule: {"bb":{"on":true,"boons":1},"id":"g","kind":"act","gate":{"minEsc":2,"sees":true}}
-no top-level minEsc / sees / origin: true
-an origin alone keeps the gate: {"origin":"r1"}
-an empty rule is its id and kind: {"id":"e","kind":"value"}
-Ends eot: {"time":{"on":true,"mode":"eot"}} | none: {}
-Lifecycle default: {} | a group: {"exclusiveGroup":"stance"}
+Prone's first rule: {"id":"r1","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"banes":1,"named":"field"},"when":["action:trait:melee"]}
+a gated rule: {"id":"g","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boons":1},"when":[{"atLeast":["self:escalation",2]},"self:sees:origin"]}
+no gate: true
+an empty rule is its id and kind: {"id":"e","ruleType":"stats","stat":"defense","defense":"every","amount":1,"countsAs":"bonus"}
+Ends eot: {"duration":{"until":"endOfTurn"}} | none: {}
+ifAppliedAgain default: {} | a group: {"exclusiveGroup":"stance"} | its max 1 dropped: {"exclusiveGroup":"stance"}
 a Zone's Ends stay whole: true
 --- the editor's save (fxsheet.mjs saveUpdate)
-rules saved sparse: [{"bb":{"on":true,"banes":1},"id":"s1","kind":"act"}]
-Ends and the hover still whole: true | Their Rolls: 1 Bane. Lasts until the end of their turn.
+rules saved sparse: [{"id":"s1","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"banes":1}}]
+Ends saved whole (ForcedReplacement where Foundry has it): true | Their Rolls: 1 Bane. Lasts until the end of their turn.

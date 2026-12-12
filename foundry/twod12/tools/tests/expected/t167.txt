@@ -1,6 +1,6 @@
 --- the compendium
-Sharpshooter  [{"mprop":"projectile","mval":3}]
-Bow Mastery   [{"mprop":"projectile","mval":3}]
+Sharpshooter  [{"masteryProperty":"projectile","masteryValue":3}]
+Bow Mastery   [{"masteryProperty":"projectile","masteryValue":3}]
 Lana (Sharpshooter): [{"itemId":"sh","from":"Sharpshooter","trait":"projectile","traitName":"Projectile","value":3,"chosen":""}]
 an NPC with it: none (Mastery is for characters): 0 | a character without one: 0
 --- choosing the weapon
@@ -15,4 +15,4 @@ an unknown item: nothing asked: true
 --- the editor's sentences
 Choose one weapon with the property Projectile: it starts at 3 Mastery.
 Choose one weapon with the property Thrown: it starts at 2 Mastery.
-twod12 | a rule of unknown kind "undefined" does nothing
+twod12 | a rule of unknown type "undefined" does nothing

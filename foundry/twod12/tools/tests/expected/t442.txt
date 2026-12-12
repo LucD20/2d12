@@ -1,13 +1,13 @@
 --- E1: a limit rule blocks a Frequency
-normalized freqs (unknown and repeated dropped): ["round"]
+stored: the Frequency is a term of its when: {"ruleType":"limits","blocksActions":true,"when":["action:frequency:round"],"id":"x"}
 sentence: They can't use Round Actions.
 a Round Action: Staggered (Round) | a Round Reaction (Take the Opening): Staggered (Round) | an At-will Action: free | an Encounter Action: free
 Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]) | a [Weapon] Action: free
 its polarity: debuff
 the readers: on use true | the Reactions prompt true
-the editor offers Frequencies: true
+the editor says its When (read-only, stage 6 edits it): true
 --- E2: a value rule changes Attributes
-normalized: attribute ["mind","appeal"] -1 true | another stat keeps no attrs: false
+normalized: attributes ["mind","appeal"] -1 true | another stat keeps no attributes: false
 sentence: Mind and Appeal are 1 lower (times its value), for everything they set.
 Winded's: Body and Instinct are 1 lower (times its value), for everything they set.
 its changes: [["Riled 2",["mind","appeal"],-2],["Winded 1",["body","instinct"],-1]]

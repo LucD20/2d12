@@ -13,7 +13,7 @@ Lingering keeps the higher average: true
 Shake Off on another player's creature goes through the GM: true
 Empowered: one die for one creature (attack, Save): true
 --- the Archer
-Shifting Aim's / Blade and Bow's Boons are rolled: true
+Shifting Aim's Boons are rolled (v0.0.750: its rule's own chip, modifierList; Blade and Bow is by hand): true
 a retarget keeps the hands' Banes, the At-will Bane and the hooks: true
 the weapon settled before the dialog (a Shot from a bow): true
 dead One More Arrow hook retired: true

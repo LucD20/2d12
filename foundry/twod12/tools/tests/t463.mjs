@@ -31,7 +31,7 @@ const dwarf = {
   effects: [],
   items: [{
     id: "st1", type: "feature", name: "Stone-Sense",
-    system: { rules: [{ kind: "sense", grant: { name: "Lesser Tremorsense", range: 4, gives: "obscured", needs: "ground" } }] }
+    system: { rules: [{ ruleType: "senses", givesSense: { name: "Lesser Tremorsense", range: 4, perceivesAs: "obscured", needs: "ground" } }] }
   }]
 };
 const senses = actorOtherSenses(dwarf);
@@ -44,7 +44,7 @@ const scoundrel = {
   effects: [],
   items: [{
     id: "sw1", type: "feature", name: "Swing and a Miss",
-    system: { rules: [{ kind: "moment", trigger: "enemyStrikeMiss", do: "escalation", once: "encounter" }] }
+    system: { rules: [{ ruleType: "atMoment", moment: "enemyMissesStrike", does: "raisesEscalation", oncePer: "encounter" }] }
   }],
   getFlag: (_ns, k) => (k === "onceUsed" ? {} : null)
 };

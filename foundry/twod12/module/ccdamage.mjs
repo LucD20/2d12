@@ -15,11 +15,13 @@ const F = "twod12", SOCKET = "system.twod12";
 
 const actorOf = uuid => { try { const d = fromUuidSync(uuid); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
 const guardOf = a => (Number(a?.system?.guard) || 0) + (Number(a?.system?.reduceNext) || 0);
+const RW_KIND = { immunity: "immune", resistance: "resist", weakness: "weak" };   // v0.0.750: a `stats` rule's stat, the line's kind
 function resistLineOf(a, r, e) {
-  if (r.rw === "immune") return { kind: "immune", sub: r.rwSub, n: 0 };
-  if (typeof r.rwVal === "number" || /^\s*\d+\s*$/.test(String(r.rwVal ?? ""))) return { kind: r.rw, sub: r.rwSub, n: Math.trunc(Number(r.rwVal)) || 0 };
+  const kind = RW_KIND[r.stat];
+  if (kind === "immune") return { kind, sub: r.subtype, n: 0 };
+  if (typeof r.amount === "number" || /^\s*\d+\s*$/.test(String(r.amount ?? ""))) return { kind, sub: r.subtype, n: Math.trunc(Number(r.amount)) || 0 };
   let o = null; try { const d = e.origin ? fromUuidSync(e.origin) : null; o = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { o = null; }
-  return { kind: r.rw, sub: r.rwSub, n: numberOf(r.rwVal, { actor: a, effect: e, origin: o ?? a }) };
+  return { kind, sub: r.subtype, n: numberOf(r.amount, { actor: a, effect: e, origin: o ?? a }) };
 }
 /**
  * v0.0.320 (pack AU part 2): the creature's Resist / Weak / Immune: its own line (system.dmgMods, the Builder's chips) and canonical `value` (`resist`)
@@ -55,7 +57,7 @@ export function creatureDamageLines(a, src = null) {
     if (item) { const ty = ["weapon", "armor", "gear", "folk"].includes(item.type) ? "item" : item.type === "talent" ? "talent" : "feature"; sources.push({ name: item.name, type: ty, uuid: item.uuid ?? "", lines }); continue; }
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
-    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.type === "rounds" && left > 0 ? left : d.type === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.type === "eot" ? "eot" : null, lines });
+    sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.until === "rounds" && left > 0 ? left : d.until === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.until === "endOfTurn" ? "eot" : null, lines });
   }
   return damageLinesFrom(sources, names);
 }
@@ -258,7 +260,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   const landed = CC.riderLands(a.B + a.M);
   const firstTime = !r.applied?.ridersDone;
   const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
-    ctx: { action: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
+    cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const E = await import("./effects.mjs");
   const rawPre = comps.reduce((sum, c) => sum + Math.ceil((Number(c.total) || 0) * factor), 0);
   let dmgLogId = "";
@@ -298,7 +300,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     if (landed && (g.conds ?? []).length) {
       const { applyConditionChip } = await import("./inline.mjs");
       let user = null; try { const d = s.originUuid ? await fromUuid(s.originUuid) : null; user = d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { user = null; }
-      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, context: origin.ctx }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
+      for (const chip of g.conds) { try { await applyConditionChip(chip, { targets: [{ uuid: r.uuid, name: r.name, crit: !!r.crit }], actor: user, attrVal: Number.isFinite(s.originMod) ? s.originMod : null, cause: origin.cause }); } catch (e) { console.warn("twod12 | a Tier's condition", chip, e); } }
     }
     // v0.0.440 (Lucas, checklist: Seizing Cut "didn't slide automatically"): the Tier's forced movement, then the conditions written after it
     if (landed && g.move) {

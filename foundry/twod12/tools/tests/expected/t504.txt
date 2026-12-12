@@ -1,14 +1,29 @@
---- parity: the old matcher = the new test (189 rules, 39 endings, 10 row sets)
-ok   gateWhyNot: 3213 pairs answer as the old matcher
-ok   originOk: 840 pairs answer as the old matcher
-ok   filterMatches: 2652 pairs answer as the old matcher
-ok   matches: 2106 pairs answer as the old matcher
-ok   resistApplies: 50 pairs answer as the old matcher
-ok   afterActionMatches: 1170 pairs answer as the old matcher
-ok   actionEndMatches: 5568 pairs answer as the old matcher
-ok   blockingEffect: 208 pairs answer as the old matcher
-ok   insideFor: 78 pairs answer as the old matcher
---- the named exceptions met
+--- parity: the frozen matcher (v0.0.744) = the new test
+ok   filterMatches: 2652 pairs answer as frozen
+ok   matches: 2106 pairs answer as frozen
+ok   afterActionMatches: 1170 pairs answer as frozen
+ok   resistApplies: 50 pairs answer as frozen
+ok   originOk: 1000 pairs answer as frozen
+ok   gateWhyNot: 3247 pairs answer as frozen
+ok   actionEndMatches: 5568 pairs answer as frozen
+ok   insideFor: 60 pairs answer as frozen
+--- the named exceptions met (final-spec 4.6)
+  actionEndMatches: 2.5: "their next roll that isn't a Strike" honors its not (the old `__roll` won over it)
+  actionEndMatches: 2.5: a Save is always rolled: theyRoll needs the roll (the corpus pairs a Save with 'not rolled', which never happens)
+  actionEndMatches: 2.5: a Save or a Check targets no one: "your next roll against the one it is aimed at" is an Action's roll (the corpus gave them targets)
+  actionEndMatches: 4.6 row 3 (decision 6): an aimed ending ends only on a use against its creature (action:targets:aim; in play the applied Effect holds it)
+  filterMatches: 2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)
+  filterMatches: 2.2: the attribute is a term of the `when` now (the old filterMatches left `attrs` to a later step)
+  filterMatches: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  gateWhyNot: 2.3: a Basic Action line's card line is its rule's cardLine, not a test (the line is chosen by the target's state on the card)
+  gateWhyNot: 4.6 row 10: a term that can't be read closes its rule (it was dropped and the rule on)
+  gateWhyNot: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  gateWhyNot: decision 6: a target's state is tested once per target (the old gate left it open when the card drew it as a line)
+  insideFor: 2.6 (4.6 row 10): a number that isn't there (no AP, no cause) makes the comparison unknown, so its not is too
+  matches: 2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)
+  matches: 4.6 row 8 (decision 8b): a rule that names an Action (Cornered's Shove) is tested on every roll's list: the other rolls don't hold it
+  matches: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
   originOk: 4.6 row 1 (decision 8): a rule that names its origin and has none is off
-  gateWhyNot: 4.6 row 10: a term that can't be read closes its rule (today it is dropped and the rule is on)
+  originOk: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  originOk: decision 6: against the bearer, each one who rolls is asked alone (the old list asked whether any of them was the origin)
 all ok

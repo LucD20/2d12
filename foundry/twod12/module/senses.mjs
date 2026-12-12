@@ -1,7 +1,7 @@
 import { tokenLight, seenLight, tokenDistance, LIGHT_NAMES } from "./light.mjs";
 import { registerSightGate, registerSightRefresh } from "./sightgate.mjs";
 import { modeList, withMode } from "./modes.mjs";
-import { rulesOfKind, shortName, effectRules } from "./rulequery.mjs";
+import { rulesOfType, shortName, effectRules } from "./rulequery.mjs";
 import { meetsNeed, needMode } from "./senseneeds.mjs";
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
@@ -220,7 +220,7 @@ export function unsensingFx(observerActor, targetActor) {
   for (const e of targetActor?.effects ?? []) if (!e.disabled && e.statuses?.has?.("unsensed")) out.push(`${targetActor.id}.${e.id}`);
   for (const e of observerActor?.effects ?? []) {
     if (e.disabled) continue;
-    const blinds = BLIND_IDS().some(s => e.statuses?.has?.(s)) || effectRules(e).some(r => r?.kind === "sense" && r.sight === "none");
+    const blinds = BLIND_IDS().some(s => e.statuses?.has?.(s)) || effectRules(e).some(r => r?.ruleType === "senses" && r.sight === "cantSee");
     if (blinds) out.push(`${observerActor.id}.${e.id}`);
   }
   return out;
@@ -268,8 +268,8 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   const os = o?.system?.senses ?? {};
   if (o?.statuses?.has?.("unconscious")) return { level: "unsensed", why: "Unconscious: every creature is Unsensed to you", name: CAP.unsensed };   // the Unconscious rule
   const options = [];
-  const oSense = rulesOfKind(o, "sense");
-  const blind = oSense.some(x => x.rule.sight === "none") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
+  const oSense = rulesOfType(o, "senses");
+  const blind = oSense.some(x => x.rule.sight === "cantSee") || !!o?.statuses?.has?.(CONFIG.specialStatusEffects?.BLIND ?? "blind");   // v0.0.316: the system's Blinded
   const halfBlindRule = oSense.find(x => x.rule.sight === "obscured");
   const halfBlind = !!halfBlindRule;
   if (loe && !blind && target) {
@@ -289,12 +289,12 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   // General sense rule: perception shift on the target (e.g. -1 = perceived one step better, +1 = one step worse), filtered by observer side & optional excludeOrigin
   if (t && observer?.document && target?.document) {
     const sameSide = Number(observer.document.disposition) === Number(target.document.disposition);
-    for (const { rule: r, effect: fx, origin: by } of rulesOfKind(t, "sense")) {
-      const sh = Math.trunc(Number(r.perceiveShift) || 0);
+    for (const { rule: r, effect: fx, origin: by } of rulesOfType(t, "senses")) {
+      const sh = Math.trunc(Number(r.perceivedShift) || 0);
       if (!sh) continue;
-      const who = r.shiftWho || "enemies";
+      const who = r.perceivedBy || "enemies";
       if ((who === "enemies" && sameSide) || (who === "allies" && !sameSide)) continue;
-      if (r.shiftExcludeOrigin && by) {
+      if (r.exceptOrigin && by) {
         let caller = null; try { caller = globalThis.fromUuidSync?.(by) ?? null; } catch (e) { caller = null; }
         const callerActor = caller?.documentName === "Actor" ? caller : caller?.actor ?? null;
         if (callerActor) {
@@ -323,10 +323,10 @@ export const needContext = (observer, target, targetActor = target?.actor) => ({
   sameGround: () => onSameGround(groundOf(observer), groundOf(target)),
   thickWall: () => thickWallBetween(observer, target)
 });
-/** Pure: combine an actor's explicit Senses list with any canonical `{ kind: "sense", grant }` rules from active effects/passives. */
+/** Pure: combine an actor's explicit Senses list with the senses its active `senses` rules give (givesSense), in the list's shape. */
 export function actorOtherSenses(actor) {
   const base = Array.isArray(actor?.system?.senses?.list) ? actor.system.senses.list : [];
-  const granted = rulesOfKind(actor, "sense").map(x => x.rule?.grant).filter(g => g?.name && g?.gives);
+  const granted = rulesOfType(actor, "senses").map(x => x.rule?.givesSense).filter(g => g?.name && g?.perceivesAs).map(g => ({ name: g.name, range: g.range, gives: g.perceivesAs, needs: g.needs ?? "none", note: g.note ?? "" }));
   return granted.length ? [...base, ...granted] : base;
 }
 

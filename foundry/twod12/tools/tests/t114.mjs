@@ -26,12 +26,12 @@ const actor = (effects = [], feats = [], sys = {}) => ({ type: "character", item
   system: { attributes: { body: 2, mind: 1, appeal: 1, instinct: 0 }, weaponAttribute: "body", weaponMod: 2, escalation: 0, ...sys } });
 
 console.log("--- what changes Smite right now (only temporary effects, Escalation passives and the creature's state)");
-const surge = fx("Divine Surge", { rules: [{ kind: "act", filter: { all: ["__name:smite"] }, dmg: { on: true, list: [{ dice: "1d8", pool: "M", sub: "Ho", tiers: [2, 3] }] } }] });
+const surge = fx("Divine Surge", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d8", pool: "M", subtype: "Ho", tiers: [2, 3] }], when: ["action:name:smite"] }] });
 const weak = fx("Enfeebled 1", {}, { statuses: T("enfeebled"), getFlag: (s, k) => ({ value: 1 })[k], flags: { twod12: { value: 1 } } });
-const bless = fx("Bless", { rules: [{ kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }] });
-const notMine = fx("Aim", { rules: [{ kind: "act", filter: { all: ["ranged"] }, bb: { on: true, boons: 2 } }] });
-const always = feature("Weapon Focus", [{ kind: "act", filter: { all: ["weapon"] }, bb: { on: true, boons: 1 } }]);
-const vigil = feature("Hallowed Stance", [{ kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 }, gate: { minEsc: 2 } }]);
+const bless = fx("Bless", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }] });
+const notMine = fx("Aim", { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 2 }, when: ["action:trait:ranged"] }] });
+const always = feature("Weapon Focus", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:weapon"] }]);
+const vigil = feature("Hallowed Stance", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike", { atLeast: ["self:escalation", 2] }] }]);
 for (const [label, a] of [["nothing", actor()], ["Divine Surge, Enfeebled 1, Bless, Aim", actor([surge, weak, bless, notMine])], ["always-on passive", actor([], [always])], ["Escalation passive at 2", actor([], [vigil], { escalation: 2 })], ["Escalation passive at 1", actor([], [vigil], { escalation: 1 })], ["Bloodied", actor([], [], { bloodied: true })]]) {
   const ch = R.actionChanges(a, smite);
   console.log(label.padEnd(38), JSON.stringify(ch.chips.map(c => `${c.text} ${c.cls} (${c.why})`)), "| net", ch.net, "| bonus T1/T2/T3:", [1, 2, 3].map(n => ch.bonuses[n].length).join("/"));

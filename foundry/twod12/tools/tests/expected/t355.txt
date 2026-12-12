@@ -1,48 +1,49 @@
---- 1. Canonical 10-kind taxonomy & 4 menu groups
-groups: Rolls & Combat (act,value,ap) | Triggers & Grants (moment,grant,modact) | Limits & Senses (limit,sense) | World & Core (aura,core)
-canonical count: 10 | all non-legacy: true
+--- 1. The ten types & 4 menu groups
+groups: Rolls & Combat (rolls,stats,actionPoints) | Triggers & Grants (atMoment,grants,changesAction) | Limits & Senses (limits,senses) | World & Core (aura,coreBehavior)
+canonical count: 10 | all typed: true
 core behaviors: heldInReach, forcedMoveLock, lowPosture, cornerPeek, exhaustedSleep
---- 2. Shared 'When it works' gate & ruleActive()
-hasGate: true | default hasGate: false | summary: Esc 2+ · while Bloodied · vs Strained · moved since Strike · has Hindered · not Prone
-all pass: true | low esc: false | not bloodied: false | target not strained: false | no move: false | missing cond: false | forbidden cond: false
-sees gate: true false
-stayed: true
---- 4. Sentences & labels across all 10 canonical kinds
-[act] Favored, ignore the Daunted condition and the Frightened condition => Their Basic Attack ([Strike]): Favored and ignore the Daunted condition and the Frightened condition, while they're Bloodied.
-[value] Increase Steadiness by 2 against Giant creatures => Increase Steadiness by 2 against Giant creatures.
-[value] Decrease every Speed by 1 (times its value) (minimum 1) => Decrease every Speed by 1 (times its value) (minimum 1).
-[value] Own Round Actions twice per turn-cycle => Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
-[ap] Turn start +1 AP × value => Starts each turn with +1 AP (times its value) (changes Max AP).
-[ap] Regain -1 AP × value => Regains -1 AP (times its value) at the end of its turn (changes Max AP); ends after it spends AP.
-[ap] Lose value in AP now => Loses its value in AP immediately (any remainder reduces its next turn's AP); then it ends.
-[moment] Turn end: 1d6 Fire => At the end of each of its turns: takes 1d6 [V] Fire damage.
-[moment] Turn start: Guard @origin.pow => At the start of each of its turns: gains Guard equal to the origin's Power Modifier.
-[moment] Ally Bloodied/Down: Escalation +1 => When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1.
-[moment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
-[moment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
-[grant] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
-[modact] Basic Attack (Strained) => Their Basic Attack, on its Strained line: +1 die.
-[modact] Mark (0 AP) => Mark costs 0 AP instead of 1 AP.
-[modact] Evade +2 squares => Evade moves +2 squares.
-[modact] Modify trait:strike => Modifies trait:strike (out of turn): Critical: Push 1.
-[limit] No Reactions vs origin, Can't move, Closer: Difficult Terrain, No consumables => They can't use Reactions triggered by Aveline, while they see Aveline. They can't willingly move, while they see Aveline. Moving closer to Aveline is Difficult Terrain for them, while they see Aveline. They can't use consumables, while they see Aveline.
-[limit] Blocks Actions, Pass through creatures => They can't use [Move] Actions, except Stand. They can move through other creatures' spaces without Collision.
-[sense] Sight Obscured, Perceived +1 step, Light 2 / 4 => All creatures are at least Obscured to its sight; Enemies (except Aveline) perceive it 1 step better; Sheds Bright light in a 2 Emanation and Dim light 4 squares further.
+--- 2. A rule's `when` (the gate's replacement)
+all pass: holds | low esc: fails | not bloodied: fails | missing cond: fails | forbidden cond: fails
+in words: while their Escalation is 2 or more, while they're Bloodied, while they're Hindered, while they aren't Prone
+--- 4. Sentences & labels across the ten types
+[rolls] Favored, ignore the Daunted condition and the Frightened condition => Their Weapon Attack ([Strike]): Favored and ignore the Daunted condition and the Frightened condition, while they're Bloodied.
+[stats] Increase Steadiness by 2, against a Giant creature => Increase Steadiness by 2, against a Giant creature.
+[stats] Decrease every Speed by 1 (times its value) (minimum 1) => Decrease every Speed by 1 (times its value) (minimum 1).
+[stats] Own Round Actions twice per turn-cycle => Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
+[actionPoints] Turn start +1 AP × value => Starts each turn with +1 AP (times its value) (changes Max AP).
+[actionPoints] Regain -1 AP × value => Regains -1 AP (times its value) at the end of its turn (changes Max AP); ends after it spends AP.
+[actionPoints] Lose value in AP now => Loses its value in AP immediately (any remainder reduces its next turn's AP); then it ends.
+[atMoment] Turn end: 1d6 Fire => At the end of each of its turns: takes 1d6 [V] Fire damage.
+[atMoment] Ally Bloodied/Down: Escalation +1 => When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1.
+[atMoment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
+[atMoment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
+[grants] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
+[changesAction] Weapon Attack (Strained) => Their Weapon Attack, on its Strained line: +1 die.
+[changesAction] Mark (0 AP) => Mark costs 0 AP.
+[changesAction] Evade +2 squares => Evade moves +2 squares.
+[changesAction] Modify Action => Modifies matching Actions: Critical: Push 1, outside their own turn.
+[limits] No Reactions vs origin, Can't move, Closer: Difficult Terrain, No consumables => They can't use Reactions triggered by Aveline, while they see Aveline. They can't willingly move, while they see Aveline. Moving closer to Aveline is Difficult Terrain for them, while they see Aveline. They can't use consumables, while they see Aveline.
+[limits] Blocks Actions => They can't use [Move] Actions, except Stand.
+[limits] Pass through creatures => Can move through other creatures' spaces without Collision.
+[senses] Sight Obscured, Perceived +1 step, Light 2 / 4 => All creatures are at least Obscured to its sight; Enemies (except Aveline) perceive it 1 step better; Sheds Bright light in a 2 Emanation and Dim light 4 squares further.
 [aura] Aura 2: Blessed + Consecrated + Hindered + guard @origin.pow => Aura 2: Allies inside, and this creature, gain Blessed. Enemies inside gain Consecrated. Creatures inside gain Hindered. Allies inside, and this creature, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
-[core] Forced-Move DC Contest (Immobilized) => Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.
-isEmptyRule (empty limit/sense/moment): true true true
---- 5. Unified Ends & Lifecycle
+[coreBehavior] Forced-Move DC Contest (Immobilized) => Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.
+isEmptyRule (empty limits/senses/atMoment givesEffect): true true true
+split this rule: split this rule: "action:trait:move" can't be read all the time (the sheet's numbers, limits, senses)
+issues of the samples: none
+--- 5. Ends & ifAppliedAgain
 endsSentence: Lasts Fading (its value falls by 1 each round, ending at 0), or until a Save with the better of Body / Instinct (DC 13) with Shake Off (1 AP) ends it, or until Aveline goes Down or becomes Bloodied, or until they leave their square, or until Aveline no longer threatens them.
-endsSummaries: {"time":"Fading","save":"Body / Instinct, DC 13, Shake Off","down":"Aveline (Down / Bloodied)","action":"off","leave":"leaves square","unthreatened":"not threatened by Aveline"}
-lifecycle: {"stacking":"perSubtype","exclusiveGroup":"grab","exclusiveMax":1,"sustainAp":0} | summary: Separate per damage subtype · Max 1 in "grab" | default: Default
---- 6. Repeatable carries[] & Guard on Aura and Zone
-carries count: 3 | idempotent: true
-guard summary: Allies · @origin.pow a turn | carries summary: Allies · Blessed ; Enemies · Consecrated ; Everyone · Hindered
---- 7. Details tab rendering (10 kinds, 8 hosts, Aura & Zone parity, lifecycle, data.mjs)
-all 10 kinds render pane: true
+endsSummaries: {"duration":"Fading","save":"Body / Instinct, DC 13, Shake Off","originBecomes":"Aveline (Down / Bloodied)","theyUseAction":"off","theyRoll":"off","theyLeaveSquare":"leaves square","originStopsThreatening":"not threatened by Aveline"}
+ifAppliedAgain: {"stacking":"onePerSubtype","exclusiveGroup":"grab"} | summary: Separate per damage subtype · Max 1 in "grab" | default: Default
+--- 6. An area's rows (Aura & Zone)
+rows: 4 | idempotent: true
+summaries: Allies · Blessed | Enemies · Consecrated | Everyone · Hindered | Allies · @origin.pow a turn
+--- 7. Details tab rendering (10 types, 8 hosts, Aura & Zone parity, ifAppliedAgain, data.mjs)
+all 10 types render pane: true
 all 8 hosts render: true
 weapon/armor/gear/folk hints: true true true true
-Guard & repeatable Carries on BOTH Aura & Zone: true true
-Effect tab has Stacking & Exclusivity (sustain hidden at 0): true | shown when > 0: true
-saveUpdate writes lifecycle: {"stacking":"perSubtype","exclusiveGroup":"grab","exclusiveMax":1,"sustainAp":0}
-data.mjs has rulesFields on Folk/Weapon/Armor/Gear & lifecycle on Effect: true
+Guard & repeated rows on BOTH Aura & Zone: true true
+Effect tab has If it's applied again: true
+saveUpdate writes ifAppliedAgain and Ends: {"stacking":"onePerSubtype","exclusiveGroup":"grab"} {"duration":{"until":"fading"},"save":{"attribute":"betterOfBodyInstinct","dc":13,"rolled":"withShakeOff","onTier2":"halvedAndEnds"},"originBecomes":["down","bloodied"],"theyLeaveSquare":true,"originStopsThreatening":true}
+saveUpdate rules are sparse: [{"ruleType":"coreBehavior","behavior":"heldInReach"}]
+data.mjs has rulesFields on Folk/Weapon/Armor/Gear & ifAppliedAgain on Effect: true

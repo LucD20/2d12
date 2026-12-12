@@ -26,7 +26,7 @@ unknown: ["Dirty Trick"]
 5 at most 3: 3 | 2 at most 3: 2 | no cap: 7 | the field: true | the editor row: true
 Fireblood at most: 3
 --- C20: the Stoked Effect
-Stoked: true | ends: "encounter" | Stoke's Version gives it: ["Stoked"]
+Stoked: true | ends: "endOfEncounter" | Stoke's Version gives it: ["Stoked"]
 readied in round 2, turn 1: {"stoked":"c:2:1","name":"Stoke"} | none: true | no actor flag left: true
 --- C21 / C22: the Turn button shows its state; walls near an edge (cover.mjs cornerInset)
 the Turn button's two looks: true

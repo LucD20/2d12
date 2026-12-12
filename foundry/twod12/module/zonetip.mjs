@@ -4,7 +4,7 @@
 import { zoneRows, evalFormula, refValues } from "./fxrules.mjs";
 import { highlightText, TWOD12 } from "./config.mjs";
 const F = "twod12";
-const WHO = { allies: "Allies", enemies: "Enemies", all: "Everyone" };
+const WHO = { allies: "Allies", enemies: "Enemies", everyone: "Everyone" };
 const strip = s => String(s ?? "").replace(/<[^>]+>/g, "").trim();
 
 /** Pure: an Effect's short words: the part of its name in brackets ("Covering Fire (1 Bane)" -> "1 Bane"), else its summary, else its name. */
@@ -21,21 +21,16 @@ const sumOf = t => (/^[\d\s+\-]+$/.test(t) ? String(t.replace(/\s+/g, "").split(
 export const worked = (formula, origin) => { const f = String(formula ?? "").trim(); if (!origin || !/@/.test(f)) return f.replace(/@origin\.(pow|wpn|sig)/gi, (m, k) => ({ pow: "your Power Modifier", wpn: "your Arms Modifier", sig: "your Signature Modifier" })[k.toLowerCase()]); const r = evalFormula(f, { origin }, { dice: true }); return r.ok ? sumOf(String(r.value)) : f; };
 export function zoneTipLines(z, nameOf = () => null, origin = null) {
   const lines = [];
-  for (const r of z?.rules ?? []) {
-    if (r.fxUuid) { const n = nameOf(r.fxUuid); lines.push(`${WHO[r.who] ?? "Inside"}: ${shortWords(n?.name ?? "an Effect", n?.summary)}`); }
-    if (String(r.heal ?? "").trim()) lines.push(`${WHO[r.who] ?? "Inside"}: heal ${r.heal} at the start of their turns`);
+  for (const row of zoneRows(z)) {   // v0.0.750 (stage 5): the rows in their order (fxrules.mjs normRow)
+    const who = WHO[row.affects] ?? "Inside";
+    if (row.row === "givesEffect" && row.effect?.uuid) { const n = nameOf(row.effect.uuid); lines.push(`${who}: ${shortWords(n?.name ?? (z.names?.[row.effect.uuid] || row.effect.name || "an Effect"), n?.summary)}`); }
+    else if (row.row === "heals") lines.push(`${who}: heal ${worked(row.amount, origin)} at the start of their turns`);
+    else if (row.row === "hazardousTerrain") lines.push(`${who}: Hazardous Terrain, ${(row.damage ?? []).map(d => `${worked(d.dice, origin)}${d.subtype ? ` ${TWOD12.subtypes?.[d.subtype] ?? d.subtype}` : ""}`).join(" + ") || "damage"}`);
+    else if (row.row === "difficultTerrain") lines.push(`${who}: Difficult Terrain`);
+    else if (row.row === "gainsGuard") lines.push(`${who}${row.alsoOrigin ? " and you" : ""}: Guard ${origin ? worked(row.amount, origin) : `equal to ${worked(row.amount, null)}`} at the start of their turns`);
   }
-  if (z?.rows) {
-    const rows = zoneRows(z);
-    for (const c of [rows.carry, rows.carry2]) if (c?.on && c.fx && !(z.rules ?? []).some(r => r.fxUuid === c.fx)) { const n = nameOf(c.fx); lines.push(`${WHO[c.who] ?? "Inside"}: ${shortWords(n?.name ?? (z.names?.[c.fx] || "an Effect"), n?.summary)}`); }   // v0.0.351: both Carries rows
-    if (rows.heal?.on && !(z.rules ?? []).some(r => String(r.heal ?? "").trim())) lines.push(`${WHO[rows.heal.who] ?? "Inside"}: heal ${worked(rows.heal.formula, origin)} at the start of their turns`);
-    if (rows.ht?.on) lines.push(`${WHO[rows.ht.who] ?? "Everyone"}: Hazardous Terrain, ${(rows.ht.list ?? []).map(d => `${worked(d.dice, origin)}${d.sub ? ` ${TWOD12.subtypes?.[d.sub] ?? d.sub}` : ""}`).join(" + ") || "damage"}`);   // v0.0.467: who first, as every line
-    if (rows.diff?.on) lines.push(`${WHO[rows.diff.who] ?? "Everyone"}: Difficult Terrain`);
-    // v0.0.463 (Lucas, checklist v0.0.462, area-hover: Consecrated Ground showed only the enemies' Difficult Terrain): the Guard row too
-    if (rows.guard?.on) lines.push(`${WHO[rows.guard.who] ?? "Inside"}${rows.guard.self ? " and you" : ""}: Guard ${origin ? worked(rows.guard.formula, origin) : `equal to ${worked(rows.guard.formula, null)}`} at the start of their turns`);
-  }
-  const t = z?.ends?.time;
-  if (t?.on) lines.push(t.mode === "encounter" ? "EoE" : `${Number(z.remaining ?? t.rounds) || t.rounds} round${(Number(z.remaining ?? t.rounds) || t.rounds) === 1 ? "" : "s"}`);
+  const t = z?.ends?.duration;
+  if (t) { const n = Number(z.remaining ?? t.rounds) || t.rounds || 1; lines.push(t.until === "endOfEncounter" ? "EoE" : `${n} round${n === 1 ? "" : "s"}`); }
   return lines;
 }
 /** Pure (v0.0.467, Lucas: "It should say in sections ... Enemies: Difficult Terrain; Allies/Origin: Guard (origin included)"): the lines grouped by
@@ -83,7 +78,7 @@ function show(ev) {
     return rem !== undefined && rem !== null ? { ...z, remaining: rem } : z;
   }).filter(z => z && (z.cells ?? []).some(c => `${c.i},${c.j}` === k || c === k));
   if (!zones.length) return hide();
-  const nameOf = u => { try { const d = fromUuidSync(u); if (!d) return null; return { name: d.name, summary: d.system?.autoHover ?? d.system?.hover ?? "" }; } catch (e) { return null; } };
+  const nameOf = u => { try { const d = fromUuidSync(u); if (!d) return null; return { name: d.name, summary: d.system?.autoHover ?? d.system?.hoverText ?? "" }; } catch (e) { return null; } };
   if (!el) { el = document.createElement("div"); el.className = "twod12 twod12-zonetip"; document.body.append(el); }
   // v0.0.352 (Lucas: "Enemies red and Allies blue; and the colors of the stats, as elsewhere"): the side in its color, the rest through the
   // system's highlighting (Attributes, Boons and Banes, traits); v0.0.467: each area under its name, its lines in sections by who they affect

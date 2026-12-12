@@ -2,7 +2,7 @@
 // v0.0.739 (the Effects engine, Stage 3): one formula resolver (module/formula.mjs). Every old evaluator is now a wrapper of resolve: evalFormula
 // (fxrules), evalSpeed (speedmods), evalStat (automation), evalExpr (refs) and the per-creature Rally heal (inline.mjs). Parity: t496-frozen.json
 // holds what the five old evaluators gave (frozen before the code changed); each row must give the same, except the rows listed as widened
-// (formulas the old readers refused that now read). Then @value, @self, @context, has( ), numberOf, and no `Function(` left in module/ but calc.mjs.
+// (formulas the old readers refused that now read). Then @value, @self, @cause, has( ), numberOf, and no `Function(` left in module/ but calc.mjs.
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };
@@ -57,12 +57,12 @@ const R = (f, scope, o) => JSON.stringify(FM.resolve(f, scope, o));
 const me = FM.valuesOf(actorFull);
 console.log("@value:", R("@value * 2", { value: 3 }), R("@value", {}));
 console.log("@self:", R("@self.pow + @self.speed", { self: me }), "| bare names read @self:", R("floor(speed/2) + pow", { self: me }), "| no self:", R("speed", {}));
-console.log("@context:", R("@context.tier + 1", { context: { tier: 3 } }), "| missing, zero:", R("@context.ap", { context: {} }), "| missing, fail:", R("@context.ap", { context: {} }, { missing: "fail" }));
+console.log("@cause:", R("@cause.tier + 1", { cause: { tier: 3 } }), "| missing, zero:", R("@cause.ap", { cause: {} }), "| missing, fail:", R("@cause.ap", { cause: {} }, { missing: "fail" }));
 console.log("has( ):", R("2*has(Battering Charge) + has(Nothing)", { has: n => RF.hasNamed(actorFull, n) }), "| no creature:", R("has(X)", {}));
 console.log("aliases:", ["pow", "power", "wpn", "weapon", "sig", "signature"].map(k => `${k}=${me[k]}`).join(" "));
 console.log("rounding:", ["none", "ceil", "trunc", "round"].map(r => `${r} ${FM.resolve("7/2", {}, { round: r }).value}/${FM.resolve("-7/2", {}, { round: r }).value}`).join(", "), "| min 0:", FM.resolve("-3", {}, { min: 0 }).value);
 console.log("errors:", ["@origin.zzz", "@foo.pow", "1d6", "2 +", "floor(1,2)", "a$b", "1/0"].map(f => `${f}: ${FM.resolve(f, { origin: me }).error}`).join(" | "));
-console.log("words:", FX.formulaWords("@value * 2 + @self.pow + @context.tier + @origin.speed"));
+console.log("words:", FX.formulaWords("@value * 2 + @self.pow + @cause.tier + @origin.speed"));
 
 console.log("--- numberOf (rulequery): the bearer, the origin, the value");
 const giver = { name: "Giver", documentName: "Actor", system: { powerMod: 5, attributes: {} }, items: [], effects: [] };
@@ -71,7 +71,7 @@ const fx = { name: "Mantle", origin: "Actor.giver", flags: { twod12: { value: 2 
 console.log("origin from the effect:", RQ.numberOf("2 + @origin.pow", { actor: actorFull, effect: fx }), "| given origin:", RQ.numberOf("2 + @origin.pow", { actor: actorFull, effect: fx, origin: actorFull }),
   "| @value from the effect:", RQ.numberOf("@value * 3", { actor: actorFull, effect: fx }), "| given:", RQ.numberOf("@value", { actor: actorFull, value: 4 }),
   "| target:", RQ.numberOf("@target.body + @self.mind", { actor: actorFull }), "| trunc:", RQ.numberOf("7/2", { actor: actorFull }), "| fallback:", RQ.numberOf("1d6", { actor: actorFull, fallback: 1 }),
-  "| context:", RQ.numberOf("@context.tier", { actor: actorFull, context: { tier: 3 } }));
+  "| cause:", RQ.numberOf("@cause.tier", { actor: actorFull, cause: { tier: 3 } }));
 
 console.log("--- no Function( left");
 const left = fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs") && f !== "calc.mjs").filter(f => /(?<![\w.])Function\(/.test(fs.readFileSync(ROOT + "module/" + f, "utf8")));

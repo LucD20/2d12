@@ -31,15 +31,15 @@ console.log("actions.mjs passes them to the dialog and the card:", (src("module/
 console.log("--- C4 / C5: a Version's area size reaches the roll; a zone with a time ends with the combat");
 console.log("rollinput keeps areaSize:", src("module/rollinput.mjs").includes("areaSize: Number(v.areaSize) || 0"));
 const AF = await import(ROOTURL + "module/areafx.mjs");
-console.log("zone 2 rounds:", AF.zoneEndsWithEncounter({ ends: { time: { on: true, rounds: 2 } } }), "| untimed:", AF.zoneEndsWithEncounter({ ends: { time: { on: false } } }), "| none:", AF.zoneEndsWithEncounter(null));
+console.log("zone 2 rounds:", AF.zoneEndsWithEncounter({ ends: { duration: { until: "rounds", rounds: 2 } } }), "| untimed:", AF.zoneEndsWithEncounter({ ends: {} }), "| none:", AF.zoneEndsWithEncounter(null));
 
 console.log("--- C7: Prone blocks a drag that starts an Advance (move.mjs advanceBlockedBy)");
 const MV = await import(ROOTURL + "module/move.mjs");
-const lim = (name, b) => ({ rule: { kind: "limit", blockActions: { on: true, ...b } }, effect: { name } });
-console.log("Prone (Move blocked, Crawl and Stand not):", JSON.stringify(MV.advanceBlockedBy([lim("Prone", { traits: ["move"], exceptBasic: ["crawl", "stand"] })])),
-  "| the Advance excepted:", JSON.stringify(MV.advanceBlockedBy([lim("Hobbled", { traits: ["move"], exceptBasic: ["advance"] })])),
-  "| the Advance itself:", JSON.stringify(MV.advanceBlockedBy([lim("Pinned (2)", { basic: ["advance"] })])), "| off:", JSON.stringify(MV.advanceBlockedBy([{ rule: { blockActions: { on: false, traits: ["move"] } }, effect: { name: "X" } }])), "| none:", JSON.stringify(MV.advanceBlockedBy([])));
-console.log("wired in preMoveToken:", src("module/move.mjs").includes("const blockedBy = advanceBlockedBy(rulesOfKind(doc.actor, \"limit\"));"), "| C8: the push's save is the Check card:", /rollCheck\(\{ actor: origin\.actor/.test(src("module/move.mjs")));
+const lim = (name, when) => ({ rule: { ruleType: "limits", blocksActions: true, when }, effect: { name } });
+console.log("Prone (Move blocked, Crawl and Stand not):", JSON.stringify(MV.advanceBlockedBy([lim("Prone", ["action:trait:move", { not: { or: ["action:name:crawl", "action:name:stand"] } }])])),
+  "| the Advance excepted:", JSON.stringify(MV.advanceBlockedBy([lim("Hobbled", ["action:trait:move", { not: "action:name:advance" }])])),
+  "| the Advance itself:", JSON.stringify(MV.advanceBlockedBy([lim("Pinned (2)", ["action:name:advance"])])), "| off:", JSON.stringify(MV.advanceBlockedBy([{ rule: { ruleType: "limits", when: ["action:trait:move"] }, effect: { name: "X" } }])), "| none:", JSON.stringify(MV.advanceBlockedBy([])));
+console.log("wired in preMoveToken:", src("module/move.mjs").includes("const blockedBy = advanceBlockedBy(rulesOfType(doc.actor, \"limits\"), doc.actor);"), "| C8: the push's save is the Check card:", /rollCheck\(\{ actor: origin\.actor/.test(src("module/move.mjs")));
 
 console.log("--- C12: a docked question keeps its own key (hud.mjs askKeyOf)");
 const H = await import(ROOTURL + "module/hud.mjs");
@@ -65,15 +65,15 @@ console.log("unknown:", JSON.stringify(RC.checklistNames(md, ["Aveline (Human Pa
 
 console.log("--- C19: an Effect's At most (fxrules.mjs capValue)");
 const R = await import(ROOTURL + "module/fxrules.mjs");
-console.log("5 at most 3:", R.capValue(5, 3), "| 2 at most 3:", R.capValue(2, 3), "| no cap:", R.capValue(7, 0), "| the field:", src("module/data.mjs").includes("valueMax: int(0, 0)"), "| the editor row:", src("module/fxsheet.mjs").includes('step("@valueMax"'));
+console.log("5 at most 3:", R.capValue(5, 3), "| 2 at most 3:", R.capValue(2, 3), "| no cap:", R.capValue(7, 0), "| the field:", src("module/data.mjs").includes("maxValue: int(0, 0)"), "| the editor row:", src("module/fxsheet.mjs").includes('step("@maxValue"'));
 const C = await import(ROOTURL + "tools/content.mjs");
 const doc = (t, n) => C.docs.find(d => d.type === t && d.name === n);
 globalThis.game.settings = { get: (ns, k) => (k === "wallTolerance" ? tol : false) };   // content.mjs sets its own game
-console.log("Fireblood at most:", doc("effect", "Fireblood").system.valueMax);
+console.log("Fireblood at most:", doc("effect", "Fireblood").system.maxValue);
 
 console.log("--- C20: the Stoked Effect");
 const st = doc("effect", "Stoked"), stoke = doc("action", "Stoke");
-console.log("Stoked:", !!st, "| ends:", JSON.stringify(st?.system?.ends?.time?.mode), "| Stoke's Version gives it:", JSON.stringify(stoke.system.versions[0].fx?.all?.map(x => (x.uuid === C.uuidOf("effects", "Stoked") ? "Stoked" : x.uuid))));
+console.log("Stoked:", !!st, "| ends:", JSON.stringify(st?.system?.ends?.duration?.until), "| Stoke's Version gives it:", JSON.stringify(stoke.system.versions[0].fx?.all?.map(x => (x.uuid === C.uuidOf("effects", "Stoked") ? "Stoked" : x.uuid))));
 const kaela = { effects: [{ disabled: false, flags: { twod12: { effectUuid: "U", appliedRound: 2, appliedTurn: 1 } } }], items: [{ type: "action", name: "Stoke", system: { bloodRelease: true, versions: [{ fx: { all: [{ uuid: "U" }] } }] } }] };
 console.log("readied in round 2, turn 1:", JSON.stringify((({ stoked, name }) => ({ stoked, name }))(B.stokedState(kaela, { started: true, id: "c", round: 2, turn: 1 }))), "| none:", B.stokedState({ effects: [], items: [] }).stoked === "", "| no actor flag left:", !src("module/blood.mjs").includes('getFlag(F, "blood")') && !src("module/blood.mjs").includes('"blood")'));
 

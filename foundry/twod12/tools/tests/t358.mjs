@@ -27,16 +27,16 @@ console.log("strict 2-block Conditions/Effects layout (no Active Passives):", fx
 console.log("unified -/+ on all valued conditions:", fxTab.includes('data-action="bumpConditionValue" data-delta="-1"') && fxTab.includes('data-action="bumpConditionValue" data-delta="1"') && ash.includes("bumpConditionValue: CharacterSheet.bumpConditionValue") && ash.includes("if (isValued(e)) return bumpValued(e, delta);"));
 console.log("conditions.sort runs after effects loop:", ash.indexOf("for (const e of a.effects)") < ash.indexOf("conditions.sort((x, y) =>") && ash.includes("const condOrder = new Map("));
 console.log("pcsheet rule-driven tone & effectWhat fallback:", pcs.includes("effectPolarity(e)") && pcs.includes("effectWhat(e)") && fxTab.includes('class="ps-eic {{tone}}"'));
-const mkDur = (name, type, rounds = 1) => ({ name, getFlag: (s, k) => k === "duration" ? { type, rounds } : k === "remaining" ? rounds : undefined });
-console.log("durationText pills: EoE", SC.durationText(mkDur("Bless", "encounter")), "| Fading", SC.durationText(mkDur("Vulnerable 2", "fading", 2)), "| EoT", SC.durationText(mkDur("Prone", "eot")));
+const mkDur = (name, until, rounds = 1) => ({ name, getFlag: (s, k) => k === "duration" ? { until, rounds } : k === "remaining" ? rounds : undefined });
+console.log("durationText pills: EoE", SC.durationText(mkDur("Bless", "endOfEncounter")), "| Fading", SC.durationText(mkDur("Vulnerable 2", "fading", 2)), "| EoT", SC.durationText(mkDur("Prone", "endOfTurn")));
 
 console.log("--- 2. HUD rule-driven polarity & capability-driven Situational buttons");
 const mkFx = (name, rules, ends = {}) => ({ id: name, name, disabled: false, statuses: new Set(), flags: { twod12: { rules, ends } }, getFlag: (s, k) => ({ rules, ends })[k] });
 console.log("rule-driven polarity (homebrew names):",
-  RQ.effectPolarity(mkFx("Sun Spark", [{ kind: "act", dir: "by", bb: { on: true, boons: 1, banes: 0 } }])),
-  RQ.effectPolarity(mkFx("Hexed Mist", [{ kind: "act", dir: "by", bb: { on: true, boons: 0, banes: 1 } }])),
-  RQ.effectPolarity(mkFx("Aegis Rune", [{ kind: "value", stat: "resist", rw: "resist", rwSub: "Fi", rwVal: 3 }])),
-  RQ.effectPolarity(mkFx("Tar Boots", [{ kind: "value", stat: "speed", mode: "inc", val: "-2" }])));
+  RQ.effectPolarity(mkFx("Sun Spark", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }])),
+  RQ.effectPolarity(mkFx("Hexed Mist", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }])),
+  RQ.effectPolarity(mkFx("Aegis Rune", [{ ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 3 }])),
+  RQ.effectPolarity(mkFx("Tar Boots", [{ ruleType: "stats", stat: "speed", amount: -2, countsAs: "increase" }])));
 const hud = src("module/hud.mjs");
 console.log("hud.mjs uses rulePolarity:", hud.includes("const byRules = rulePolarity(e);") && !hud.includes('e.getFlag?.(F, "mods")'));
 console.log("hud.mjs capability-driven Situational:",
@@ -50,32 +50,32 @@ const parentFx = {
   flags: {
     twod12: {
       rules: [
-        { id: "r1", kind: "grant", itemType: "effect", when: "lasts", item: "Compendium.c.Item.vuln", itemName: "Vulnerable", valued: true, val: 1, valMode: "set" },
-        { id: "r2", kind: "sense", light: { on: true, bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }
+        { id: "r1", ruleType: "grants", effect: { uuid: "Compendium.c.Item.vuln", name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
+        { id: "r2", ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 } }
       ],
-      ends: { time: { on: true, mode: "encounter", rounds: 1 } },
-      duration: { type: "encounter", rounds: 1 },
+      ends: { duration: { until: "endOfEncounter" } },
+      duration: { until: "endOfEncounter", rounds: 1 },
       source: {
         rules: [
-          { id: "r1", kind: "grant", itemType: "effect", when: "lasts", item: "Compendium.c.Item.vuln", itemName: "Vulnerable", valued: true, val: 1, valMode: "set" },
-          { id: "r2", kind: "sense", light: { on: true, bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }
+          { id: "r1", ruleType: "grants", effect: { uuid: "Compendium.c.Item.vuln", name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
+          { id: "r2", ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.5 } }
         ],
-        ends: { time: { on: true, mode: "encounter", rounds: 1 } }
+        ends: { duration: { until: "endOfEncounter" } }
       }
     }
   },
   getFlag(s, k) { return this.flags.twod12[k]; }
 };
 const editedSys = {
-  description: "", valued: false,
+  description: "", hasValue: false,
   rules: [
-    { id: "r1", kind: "grant", itemType: "effect", when: "lasts", item: "Compendium.c.Item.vuln", itemName: "Vulnerable", valued: true, val: 3, valMode: "set" },
-    { id: "r2", kind: "sense", light: { on: true, bright: 4, dim: 3, color: "#ffd27a", alpha: 0.5, anim: "", aspeed: 5, aint: 5 } }
+    { id: "r1", ruleType: "grants", effect: { uuid: "Compendium.c.Item.vuln", name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 3 } },
+    { id: "r2", ruleType: "senses", light: { bright: 4, dim: 3, color: "#ffd27a", alpha: 0.5 } }
   ],
-  ends: { time: { on: true, mode: "encounter", rounds: 1 } }
+  ends: { duration: { until: "endOfEncounter" } }
 };
 const res1 = FS.appliedUpdate(parentFx, editedSys, editedSys, "Radiant Grip", "x.svg");
-console.log("appliedUpdate detects child value update (1 -> 3):", JSON.stringify(res1.updated.map(u => [u.uuid, u.value])), "| lightChanged:", res1.lightChanged, "bright:", res1.light?.bright, "| preserves encounter:", res1.duration.type);
+console.log("appliedUpdate detects child value update (1 -> 3):", JSON.stringify(res1.updated.map(u => [u.uuid, u.value])), "| lightChanged:", res1.lightChanged, "bright:", res1.light?.bright, "| preserves encounter:", res1.duration.until);
 
 const removedLightSys = { ...editedSys, rules: [editedSys.rules[0]] };
 const res2 = FS.appliedUpdate(parentFx, removedLightSys, removedLightSys, "Radiant Grip", "x.svg");

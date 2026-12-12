@@ -21,9 +21,9 @@ for (const n of ["Double Shot", "Rolling Shot", "Marksman's Shot", "Pinning Shot
 const tiers = n => get(n).system.versions.map(v => v.noTiers ? `${v.ap}AP: ${v.effects.replace(/<[^>]+>/g, "").slice(0, 120)}${v.fx.all.length ? ` [${v.fx.all.length} effect]` : ""}` : `${v.ap}AP: ` + [1, 2, 3].map(k => v["t" + k].map(i => (i.useW ? "1[W]" : "") + (i.dice ? `${i.dice}${i.subtype ? " " + i.subtype : ""}` : "")).join("+") + (v["x" + k] ? ` "${v["x" + k].replace(/<[^>]+>/g, "")}"` : "")).join(" / ")).join(" || ");
 for (const n of ["Double Shot", "Rolling Shot", "Marksman's Shot"]) console.log("  " + n + " -> " + tiers(n));
 const rsSys = get("Rolling Shot (+2d6 Pi)").system;
-const rs = (rsSys.rules ?? []).find(r => r.kind === "act" && r.dmg?.on);
-const rsD = rs.dmg.list[0];
-console.log("Rolling Shot 3 AP's extra:", rs.kind, rsD.dice, rsD.pool, rsD.sub, rsD.tiers.join(","), "| ends after:", (rsSys.ends?.action?.filter?.all ?? []).join(","));
+const rs = (rsSys.rules ?? []).find(r => r.ruleType === "rolls" && r.extraDamage);
+const rsD = rs.extraDamage[0];
+console.log("Rolling Shot 3 AP's extra:", rs.ruleType, rsD.dice, rsD.pool, rsD.subtype, rsD.tiers.join(","), "| ends after:", JSON.stringify(rsSys.ends?.theyUseAction?.when ?? []));
 const strip = h => String(h).replace(/<[^>]+>/g, "");
 console.log("Sharpshooter:", strip(get("Sharpshooter").system.description), "| no Actions:", !(get("Sharpshooter").system.actions ?? []).length);
 console.log("Marked Quarry (the Mark Quarry Action's rules since v0.0.360):", strip(get("Mark Quarry").system.description));

@@ -27,11 +27,11 @@ console.log("mark.mjs opens it:", src("module/mark.mjs").includes("markedDownMom
 console.log("a reaction use spends the Reaction Point:", src("module/actions.mjs").includes("reaction: !!(it.reaction || opts.asReaction)"));
 
 const au = src("module/automation.mjs"), ss = src("module/startstack.mjs");
-console.log("a grant of an Action at a moment asks:", au.includes('if (r.itemType === "action" && r.itemName && r.amode !== "offers") { out.push({'), "| at the start of the turn too:", au.includes('if (when === "markDown" || when === "turn") {'));
+console.log("a grant of an Action at a moment asks:", au.includes('if (r.action?.name && r.actionAs !== "offer") { out.push({'), "| at the start of the turn too:", au.includes('if (when === "markDown" || when === "turn") {'));
 console.log("the start stack per the book: every Action a row:", !ss.includes("askedAtStart"), "| Resolve asks in the tab:", ss.includes('askMarkAtStart(actor, item, { when: "start"'));
 
 const pal = JSON.parse(fs.readFileSync(ROOT + "../../book/cards/stage0/paladin.json", "utf8")).cards.find(c => c.name === "Judge").foundry;
-console.log("Judge:", JSON.stringify({ reactionUse: pal.reactionUse, moment: pal.moment, momentTarget: pal.momentTarget, rules: pal.rules.map(r => `${r.kind}:${r.when}:${r.itemName}:${r.ap}`) }));
-ok(pal.reactionUse && pal.moment === "markedDown" && pal.rules.every(r => r.kind === "grant"), "Judge");
+console.log("Judge:", JSON.stringify({ reactionUse: pal.reactionUse, moment: pal.moment, momentTarget: pal.momentTarget, rules: pal.rules.map(r => `${r.ruleType}:${r.moment ?? ""}:${r.action?.name ?? ""}:${r.apCost ?? 0}`) }));
+ok(pal.reactionUse && pal.moment === "markedDown" && pal.rules.every(r => r.ruleType === "grants"), "Judge");
 const sheet = src("module/actionsheet.mjs");
 console.log("editor: the part:", sheet.includes('"Its cheapest Version as a Reaction"'), "| Used on, pick:", sheet.includes('["pick", "A creature you pick"]'));

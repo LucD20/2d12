@@ -15,7 +15,7 @@ console.log(E.dockTipHtml({ name: "Vulnerable 2", left: "2 rounds left", text: "
 console.log(E.dockTipHtml({ name: "Grabbed", text: "You are Immobilized.", from: "Orc Warrior", act: "Bear Hug", withName: "Bear Hug" }));
 console.log(E.dockTipHtml({ name: "Mantle", guard: "4 of 6 left", ends: "Until removed", from: "Yourself" }));
 const R = await import(ROOTURL + "module/fxrules.mjs");
-console.log("ends:", E.endsLine(R.endsSentence({ time: { on: true, mode: "rounds", rounds: 2 }, save: { on: true, attr: "body", dc: "13", when: "shakeOff" } })), "| none:", JSON.stringify(E.endsLine("Lasts until removed.")));
+console.log("ends:", E.endsLine(R.endsSentence({ duration: { until: "rounds", rounds: 2 }, save: { attribute: "body", dc: 13, rolled: "withShakeOff" } })), "| none:", JSON.stringify(E.endsLine("Lasts until removed.")));
 console.log("the Action's name:", E.srcNameOf("Smite: Critical"), "|", E.srcNameOf("Burning Ground [HT: Turn]"), "|", JSON.stringify(E.srcNameOf(null)));
 console.log("kept on the Effect:", src("module/effects.mjs").includes("srcName: srcNameOf(origin.srcName)"), "| given by the Action, the damage cards and the areas:", src("module/actions.mjs").includes("srcName: item.name") && src("module/ccdamage.mjs").includes('srcName: s.name ?? ""') && src("module/damage.mjs").includes('srcName: f.name ?? ""') && src("module/areafx.mjs").includes('srcName: area.name ?? ""'));
 console.log("the dock shows it on hover:", src("module/effects.mjs").includes('panel.addEventListener("pointerover"'), "| its look:", src("styles/overlays.css").includes(".twod12-fxtip .ft-ln"));

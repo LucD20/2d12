@@ -27,7 +27,7 @@ const docOf = n => docs.find(d => d.name === n && (d.type === "feature" || d.sys
 const rulesOf = n => docOf(n).system.rules ?? [];
 
 console.log("--- the compendium");
-for (const n of ["Sharpshooter", "Bow Mastery"]) console.log(n.padEnd(13), JSON.stringify(RQ.itemRules(docOf(n).system).filter(r => r.kind === "modact" && r.mode === "mastery").map(r => ({ mprop: r.mprop, mval: r.mval }))));
+for (const n of ["Sharpshooter", "Bow Mastery"]) console.log(n.padEnd(13), JSON.stringify(RQ.itemRules(docOf(n).system).filter(r => r.ruleType === "changesAction" && r.what === "startingMastery").map(r => ({ masteryProperty: r.masteryProperty, masteryValue: r.masteryValue }))));
 const lana = character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter")), feat("mq", "Marked Quarry", rulesOf("Mark Quarry"))]);
 console.log("Lana (Sharpshooter):", JSON.stringify(M.startMasteryOf(lana)));
 console.log("an NPC with it: none (Mastery is for characters):", M.startMasteryOf(character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter"))], { type: "npc" })).length, "| a character without one:", M.startMasteryOf(character([])).length);
@@ -42,7 +42,7 @@ await M.chooseStartMastery(lana, "sh", { picker: PICK });
 console.log("chosen again with 5 Mastery: it stays 5:", M.masteryOf(lana).crossbow.value);
 
 console.log("--- made from scratch: a Talent \"Javelin Thrower\" (a Thrown weapon at 2 Mastery), next to Sharpshooter");
-const kai = character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter")), feat("jt", "Javelin Thrower", [{ kind: "modact", mode: "mastery", mprop: "thrown", mval: 2 }])]);
+const kai = character([feat("sh", "Sharpshooter", rulesOf("Sharpshooter")), feat("jt", "Javelin Thrower", [{ ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }])]);
 pick = "javelin";
 await M.chooseStartMastery(kai, "jt", { picker: PICK });
 console.log("only Thrown weapons offered:", shown.at(-1));
@@ -55,4 +55,4 @@ await M.chooseStartMastery(character([feat("x", "Odd", [{ type: "mastery", mstTr
 console.log("an unknown item: nothing asked:", shown.length === before);
 
 console.log("--- the editor's sentences");
-for (const x of [rulesOf("Sharpshooter").find(x => x.mode === "mastery"), { kind: "modact", mode: "mastery", mprop: "thrown", mval: 2 }]) console.log(RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));
+for (const x of [rulesOf("Sharpshooter").find(x => x.what === "startingMastery"), { ruleType: "changesAction", what: "startingMastery", masteryProperty: "thrown", masteryValue: 2 }]) console.log(RQ.itemRules({ rules: [x] }).map(r => FX.plainText(FX.sentence(r))).join(" ; "));

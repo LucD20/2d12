@@ -27,11 +27,11 @@ refused, a PC with a bow: Sylwen can't Charge without a Melee weapon in hand (a 
 refused, an NPC: Archer can't Charge: none of its Basic attacks is Melee (a Charge's Basic Attack is made in melee). | allowed: ""
 refused before its AP: true | the granted use takes the stop's weapon: true | kept on chargeUse: true
 --- 3. Taunted and several targets
-the goblin only: Bane true
-the ogre (the taunter) only: Bane false
-the ogre and the goblin: Bane false
-two goblins: Bane true
-no target: Bane false
+the goblin only: Bane holds
+the ogre (the taunter) only: Bane fails
+the ogre and the goblin: Bane fails
+two goblins: Bane holds
+no target: Bane unknown
 --- 4. Grabbed: Vulnerable 1 while held
 its riders: [["Vulnerable",1]] | linked: Immobilized | ends with its holder: true
 its text says it: true

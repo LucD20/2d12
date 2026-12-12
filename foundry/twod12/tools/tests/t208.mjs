@@ -8,7 +8,7 @@ globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class
 globalThis.Hooks = { on() {} }; globalThis.game = { settings: { get: () => true }, user: { id: "u1" } };
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const Z = await import(ROOTURL + "module/zone.mjs");
-const zone = { name: "Consecrated Ground", originDisposition: 1, cells: ["3,3", "3,4", "4,3", "4,4"], rules: [{ who: "enemies", fxUuid: "Item.bane", heal: "" }] };
+const zone = { name: "Consecrated Ground", originDisposition: 1, cells: ["3,3", "3,4", "4,3", "4,4"], inside: [{ row: "givesEffect", affects: "enemies", effect: { uuid: "Item.bane" } }] };
 const at = (i, j) => [{ i, j }];
 const before = Z.zonePlan([{ id: "r1", zone }], [{ id: "orc", disposition: -1, cells: at(3, 3) }]), after = Z.zonePlan([{ id: "r1", zone }], [{ id: "orc", disposition: -1, cells: at(8, 8) }]);
 console.log("in, then out:", [...(before.get("orc") ?? new Map()).keys()].join(","), "|", (after.get("orc") ?? new Map()).size);

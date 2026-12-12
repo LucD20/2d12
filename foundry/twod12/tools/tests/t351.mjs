@@ -17,22 +17,22 @@ console.log("--- 1. Fading counts down on the rounds clock (Chapter 2)");
 // Kaela (initiative 15) Demoralizes the Orc Warrior (initiative 12) in round 2, on her turn (turn 0): the clock is Kaela's slot.
 const kae = { id: "k", initiative: 15, tokenId: "tk", actorUuid: "Actor.k" }, orc = { id: "o", initiative: 12, tokenId: "to", actorUuid: "Scene.s.Token.to.Actor.o" };
 const me = { uuid: orc.actorUuid, tokenId: "to", combatantId: "o" };
-const v2 = { duration: { type: "fading", rounds: 2 }, remaining: 2, value: 2, slotInit: 12, anchorSlot: 15, anchorCombatantId: "k", appliedRound: 2, appliedTurn: 0 };
+const v2 = { duration: { until: "fading", rounds: 2 }, remaining: 2, value: 2, slotInit: 12, anchorSlot: 15, anchorCombatantId: "k", appliedRound: 2, appliedTurn: 0 };
 console.log("Vulnerable 2 (Fading): the end of Kaela's turn it was applied in:", FX.durationStep(v2, kae, { round: 2, turn: 0 }, me), "| the orc's turn:", FX.durationStep(v2, orc, { round: 2, turn: 1 }, me));
 const s1 = FX.durationStep(v2, kae, { round: 3, turn: 0 }, me), left1 = FX.leftAfterTick(v2), u1 = FX.tickUpdate(v2, left1, 3, "Vulnerable");
 console.log("the end of Kaela's turn, round 3:", s1, "| left:", left1, "| the write:", JSON.stringify(u1));
 const v1 = { ...v2, value: u1["flags.twod12.value"], remaining: u1["flags.twod12.remaining"], lastTick: 3 };
 console.log("the same round again:", FX.durationStep(v1, kae, { round: 3, turn: 0 }, me), "| round 4, Kaela's turn:", FX.durationStep(v1, kae, { round: 4, turn: 0 }, me));
 console.log("its value is the clock (raised by hand to 3):", FX.durationStep({ ...v1, value: 3 }, kae, { round: 4, turn: 0 }, me), FX.leftAfterTick({ ...v1, value: 3 }));
-console.log("a 2-round Vulnerable 1 keeps its value:", JSON.stringify(FX.tickUpdate({ duration: { type: "rounds", rounds: 2 } }, 1, 3, "Vulnerable")));
-console.log("its words: durationText:", FX.durationText({ type: "fading", rounds: 2 }), "| the X Turn tracker's badge:", (await import(ROOTURL + "module/turndock.mjs")).roundsLeft({ duration: { type: "fading", rounds: 2 }, remaining: 2 }));
+console.log("a 2-round Vulnerable 1 keeps its value:", JSON.stringify(FX.tickUpdate({ duration: { until: "rounds", rounds: 2 } }, 1, 3, "Vulnerable")));
+console.log("its words: durationText:", FX.durationText({ until: "fading", rounds: 2 }), "| the X Turn tracker's badge:", (await import(ROOTURL + "module/turndock.mjs")).roundsLeft({ duration: { until: "fading", rounds: 2 }, remaining: 2 }));
 const TD = await import(ROOTURL + "module/turndock.mjs");
 const body = TD.bodyHtml(TD.dockModel({ who: "Kaela", round: 3, ticks: [{ name: "Vulnerable 2", on: "Orc Warrior", step: "tick", rem: 1, fading: true }, { name: "Taunted", on: "Orc Warrior", step: "tick", rem: 1 }], ap: 4 }));
 console.log("At the end of this turn:", body.includes("At the end of this turn"), "| Fading 2 → 1:", body.includes("Fading 2 → 1"), "| a round's tick unchanged:", body.includes("2 → 1 rd"));
 const ended = TD.bodyHtml(TD.dockModel({ who: "Kaela", round: 3, ticks: [{ name: "Vulnerable 2", on: "Orc Warrior", step: "tick", rem: 1, fading: true }], ap: 4 }), { done: true });
 console.log("When the turn ended: now 1:", ended.includes("now 1"));
 const sc = await import(ROOTURL + "module/sheet-common.mjs");
-console.log("the sheet's and the HUD's chip:", sc.durationText({ name: "Vulnerable 2", getFlag: (s, k) => ({ duration: { type: "fading", rounds: 2 }, remaining: 2 })[k] }));
+console.log("the sheet's and the HUD's chip:", sc.durationText({ name: "Vulnerable 2", getFlag: (s, k) => ({ duration: { until: "fading", rounds: 2 }, remaining: 2 })[k] }));
 
 console.log("--- 2. The same condition again: the higher value stays, with its own duration");
 const show = (label, now, olds) => console.log(`${label}:`, JSON.stringify(FX.stackValued(now, olds)));
@@ -43,7 +43,7 @@ show("Vulnerable 2 (Fading) again on a Fading at 1", { type: "fading", value: 2,
 show("without Fading, the old rule (the higher value and the longer duration)", { type: "rounds", value: 1, rounds: 1 }, [{ type: "rounds", value: 2, remaining: 3 }]);
 show("from another source (Daunted's kind): not the same one", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2, keeps: false }]);
 const ef = src("module/effects.mjs");
-console.log("createEffect uses it:", ef.includes("const st = stackValued({ type: d.type, value, rounds: d.rounds }"), "| leaves the creature's one:", ef.includes("if (st.skip) return;"), "| Fading without a value is 1 round:", ef.includes('if (d.type === "fading" && !s.valued) Object.assign(d, { type: "rounds", rounds: 1 });'));
+console.log("createEffect uses it:", ef.includes("const st = stackValued({ type: d.until, value, rounds: d.rounds }"), "| leaves the creature's one:", ef.includes("if (st.skip) return;"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
 
 console.log("--- 3. The card text and the button");
 const gen = await import(ROOTURL + "module/gen.mjs");
@@ -52,7 +52,7 @@ const IN = await import(ROOTURL + "module/inline.mjs");
 const c = IN.parseInline("Condition", "vulnerable|value:2|fading");
 console.log("@Condition[vulnerable|value:2|fading]:", c.cond, c.value, c.dur, "| rounds:fading too:", IN.parseInline("Condition", "vulnerable|value:2|rounds:fading").dur);
 const inl = src("module/inline.mjs");
-console.log("the button reads (Fading):", inl.includes('cfg.dur === "fading" ? " (Fading)"'), "| applies { type: fading, rounds: its value }:", inl.includes('cfg.dur === "fading" ? { type: "fading", rounds: cfg.value ?? 1 }'));
+console.log("the button reads (Fading):", inl.includes('cfg.dur === "fading" ? " (Fading)"'), "| applies { type: fading, rounds: its value }:", inl.includes('cfg.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 }'));
 
 console.log("--- 4. Demoralize");
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");

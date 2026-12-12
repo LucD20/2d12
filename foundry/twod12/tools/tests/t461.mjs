@@ -32,7 +32,7 @@ const halved = afterResist([{ pool: "B", sub: "Fi", total: 10 }], { resist: { Fi
 assert.deepEqual(halved, { B: 3, M: 0 });
 
 // 3. v0.0.725: Imperiled no longer adds Slowed 1 (it ends when its creature leaves the Deadly Hazard): only the Slowed 1 itself counts
-const impActor = { statuses: new Set(["imperiled"]), effects: [{ disabled: false, statuses: new Set(["slowed"]), flags: { twod12: { value: 1, rules: [{ kind: "ap", mode: "regain", amount: "-1", byValue: true }] } }, getFlag: (_ns, k) => (k === "value" ? 1 : undefined) }] };
+const impActor = { statuses: new Set(["imperiled"]), effects: [{ disabled: false, statuses: new Set(["slowed"]), flags: { twod12: { value: 1, rules: [{ ruleType: "actionPoints", how: "regainsLess", amount: 1, timesValue: true }] } }, getFlag: (_ns, k) => (k === "value" ? 1 : undefined) }] };
 const impComb = { id: "c1", combat: { round: 2 }, getFlag: () => undefined };
 assert.equal(slowedOf(impActor, impComb), 1);
 

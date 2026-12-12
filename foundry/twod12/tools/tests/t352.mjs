@@ -63,25 +63,25 @@ console.log("--- 3. Fading picked on an Effect item");
 const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
 const R = await import(ROOTURL + "module/fxrules.mjs");
 console.log("a duration type of the Effect's data:", TWOD12.durationTypes.fading);
-const ends = R.normEnds({ time: { on: true, mode: "fading", rounds: 3 } });
-console.log("Ends keeps it:", ends.time.mode, "| the summary:", R.endsSummaries(ends).time, "| the sentence:", R.endsSentence(ends));
+const ends = R.normEnds({ duration: { until: "fading" } });
+console.log("Ends keeps it:", ends.duration.until, "| the summary:", R.endsSummaries(ends).duration, "| the sentence:", R.endsSentence(ends));
 console.log("a Zone's Ends reads it as Rounds:", R.zoneEndsSentence(ends));
 const FS = await import(ROOTURL + "module/fxsheet.mjs");
-const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends: { time: { on: true, mode: "fading", rounds: 1 } }, adv: { isCondition: true, valued: h } });
+const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends: { duration: { until: "fading" } }, adv: { isCondition: true, hasValue: h } });
 const tv = tab(true), tn = tab(false);
-console.log("the Lasts choice (EoT, Rounds, Fading, EoE):", [...tv.matchAll(/data-f="ends\.time\.mode" data-v="(\w+)" class="(on)?"/g)].map(m => `${m[1]}${m[2] ? " (on)" : ""}`).join(", "),
-  "| no Rounds stepper with Fading:", !tv.includes('data-fr-in="ends.time.rounds"'));
+console.log("the Lasts choice (EoT, Rounds, Fading, EoE):", [...tv.matchAll(/data-f="ends\.duration\.until" data-v="(\w+)" class="(on)?"/g)].map(m => `${m[1]}${m[2] ? " (on)" : ""}`).join(", "),
+  "| no Rounds stepper with Fading:", !tv.includes('data-f="ends.duration.rounds"'));
 console.log("its help, valued:", txt(tv.match(/Fading \(Chapter 2\)[^<]*/)?.[0]), "| without a value:", txt(tn.match(/Fading \(Chapter 2\)[^<]*/)?.[0]));
-console.log("the Details line:", R.endsSummaries(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })).time, "|", R.endsSentence(R.normEnds({ time: { on: true, mode: "fading", rounds: 1 } })));
+console.log("the Details line:", R.endsSummaries(R.normEnds({ duration: { until: "fading" } })).duration, "|", R.endsSentence(R.normEnds({ duration: { until: "fading" } })));
 const { appliedUpdate } = await import(ROOTURL + "module/fxsync.mjs");
 const fxOf = (flags, value) => ({ flags: { twod12: flags }, getFlag: (s, k) => (k === "value" ? value : flags[k]), name: "Shaken" });
-const sysOf = (valued, type = "fading") => ({ valued, ends: { time: { on: true, mode: type, rounds: 1 } }, rules: [] });
+const sysOf = (hasValue, until = "fading") => ({ hasValue, ends: { duration: { until } }, rules: [] });
 let u = null;
-try { u = appliedUpdate(fxOf({ duration: { type: "rounds", rounds: 2 }, remaining: 2 }, 3), sysOf(true), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
+try { u = appliedUpdate(fxOf({ duration: { until: "rounds", rounds: 2 }, remaining: 2 }, 3), sysOf(true), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
 console.log("an applied Effect edited to Fading (value 3): its duration and rounds left:", JSON.stringify(u?.duration ?? u), u?.update?.["flags.twod12.remaining"]);
-try { u = appliedUpdate(fxOf({ duration: { type: "rounds", rounds: 2 }, remaining: 2 }), sysOf(false), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
+try { u = appliedUpdate(fxOf({ duration: { until: "rounds", rounds: 2 }, remaining: 2 }), sysOf(false), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
 console.log("without a value: 1 round:", JSON.stringify(u?.duration ?? u));
 const fx = src("module/effects.mjs");
-console.log("createEffect: a picked Fading without a value is 1 round (v0.0.601):", fx.includes('if (d.type === "fading" && !s.valued) Object.assign(d, { type: "rounds", rounds: 1 });'));
+console.log("createEffect: a picked Fading without a value is 1 round (v0.0.601):", fx.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
 console.log("its countdown: the value the rounds left, -1 at each count:", FX_check());
-function FX_check() { return /export const leftAfterTick = fl => \(fl\?\.duration\?\.type === "fading"/.test(fx) && /if \(fl\?\.duration\?\.type === "fading"\) \{ u\[`flags\.\$\{F\}\.value`\] = rem;/.test(fx); }
+function FX_check() { return /export const leftAfterTick = fl => \(fl\?\.duration\?\.until === "fading"/.test(fx) && /if \(fl\?\.duration\?\.until === "fading"\) \{ u\[`flags\.\$\{F\}\.value`\] = rem;/.test(fx); }

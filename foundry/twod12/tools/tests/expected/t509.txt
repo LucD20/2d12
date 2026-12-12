@@ -1,0 +1,3 @@
+shipped whens read: true | with two terms or more: true
+every one in the sentence's order: true
+the check is not blind: [self:bloodied, action:trait:strike] is out of order: true | a compound by its first fact: true

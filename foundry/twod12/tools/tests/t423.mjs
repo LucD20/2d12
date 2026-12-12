@@ -9,42 +9,30 @@ const RD = await import(ROOTURL + "module/rolldlg.mjs");
 const C = await import(ROOTURL + "tools/content.mjs");
 const fs = await import("node:fs");
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
-// the old ruleActive (v0.0.648), frozen
-function oldActive(ruleIn, ctx = {}) {
-  const r = ruleIn?.gate ? ruleIn : F.normRule(ruleIn), g = F.normGate(r.gate, r);
-  if (g.minEsc > 0 && (Number(ctx.escalation) || 0) < g.minEsc) return false;
-  if (g.sees && ctx.seesOrigin === false) return false;
-  if (g.selfState === "bloodied" && !ctx.selfBloodied) return false;
-  if (g.selfState === "strained" && !ctx.selfStrained) return false;
-  if (!ctx.targetAsLine && /^bloodied/.test(g.targetState) && !ctx.targetBloodied) return false;
-  if (!ctx.targetAsLine && /^strained/.test(g.targetState) && !ctx.targetStrained) return false;
-  if (!ctx.targetAsLine && /^either/.test(g.targetState) && !ctx.targetBloodied && !ctx.targetStrained) return false;   // v0.0.678 (E9): either state
-  if (g.turnMove === "movedSinceStrike" && !ctx.movedSinceStrike) return false;
-  if (g.turnMove === "stayedThisTurn" && !ctx.stayedThisTurn) return false;
-  const hasC = nm => { const k = nm.toLowerCase(); if (ctx.statuses?.has?.(k)) return true; for (const n of ctx.effectNames ?? []) if (String(n).toLowerCase().startsWith(k)) return true; return false; };
-  if (g.hasCond && !hasC(g.hasCond)) return false;
-  if (g.lacksCond && hasC(g.lacksCond)) return false;
-  return true;
-}
-console.log("--- each gate option, closed, in words");
+// v0.0.750 (the Effect redesign, stage 5): the gate is gone; a rule's `when` is tested over a point's facts (facts.mjs testWhen) and its first
+// missing term says why (fxrules.mjs whyNotWords). The frozen copy of the old ruleActive went with the gate.
+const FA = await import(ROOTURL + "module/facts.mjs");
+console.log("--- each term, missing, in words");
+const self = o => ({ uuid: "Actor.me", bloodied: false, strained: false, escalation: 1, movedSinceStrike: false, leftSquare: true, condition: k => (o.conds ?? []).includes(k) ? true : 0, effect: () => 0, ...o });
 const cases = [
-  [{ minEsc: 2 }, { escalation: 1 }], [{ sees: true }, { seesOrigin: false, originName: "Ogre Chieftain" }], [{ selfState: "bloodied" }, {}], [{ selfState: "strained" }, {}],
-  [{ targetState: "bloodied" }, {}], [{ targetState: "strainedBefore" }, {}], [{ turnMove: "movedSinceStrike" }, {}], [{ turnMove: "stayedThisTurn" }, {}],
-  [{ hasCond: "Hidden" }, {}], [{ lacksCond: "Prone" }, { statuses: new Set(["prone"]) }]
+  [{ atLeast: ["self:escalation", 2] }, {}], ["self:bloodied", {}], ["self:strained", {}], ["target:bloodied", {}], ["target:strained", {}],
+  ["self:moved-since-strike", {}], [{ not: "self:left-square" }, {}], ["self:condition:hidden", {}], [{ not: "self:condition:prone" }, { conds: ["prone"] }]
 ];
-for (const [gate, ctx] of cases) { const r = { kind: "act", gate }; console.log(`  ${JSON.stringify(gate)}: "${F.gateWhyNot(r, ctx)}" | active: ${F.ruleActive(r, ctx)}`); }
-console.log("open gates say nothing:", F.gateWhyNot({ kind: "act", gate: { minEsc: 2 } }, { escalation: 3 }) === "" && F.gateWhyNot({ kind: "act" }, {}) === "", "| a Basic line's Target state is not a test:", F.gateWhyNot({ kind: "act", gate: { targetState: "strained" } }, { targetAsLine: true }) === "");
+for (const [term, o] of cases) {
+  const facts = new FA.FactSet("R2", { self: self(o), target: self({ uuid: "Actor.orc" }) }, { fills: ["self", "target"] });
+  const r = { ruleType: "rolls", whoseRolls: "theirs", when: [term] }, t = FA.testWhen(r.when, facts);
+  console.log(`  ${JSON.stringify(term)}: "${t.miss ? F.whyNotWords(r, t.miss, { originName: "Ogre Chieftain" }) : ""}" | ${t.answer}`);
+}
+const open = new FA.FactSet("R1", { self: self({ escalation: 3 }) }, { fills: ["self"] });
+console.log("a term that holds says nothing:", FA.testWhen([{ atLeast: ["self:escalation", 2] }], open).answer, "| no `when`:", FA.testWhen([], open).answer);
 
-console.log("--- ruleActive equals the old one on every rule of the compendium");
+console.log("--- every shipped rule's `when` reads (no invalid term)");
 const rules = [];
 const take = d => { for (const r of d?.system?.rules ?? []) rules.push(r); for (const e of d?.effects ?? []) for (const r of e?.system?.rules ?? []) rules.push(r); };
 for (const d of C.docs) take(d);
 for (const a of C.actors ?? []) for (const it of a.items ?? []) take(it);
-const ctxs = [{}, { escalation: 6, seesOrigin: true, selfBloodied: true, selfStrained: true, targetBloodied: true, targetStrained: true, movedSinceStrike: true, stayedThisTurn: true, statuses: new Set(["prone", "hidden"]), effectNames: ["Judged"] },
-  { escalation: 1, seesOrigin: false }, { targetAsLine: true }, { escalation: 3, statuses: new Set(["prone"]) }];
-let diff = 0, gated = 0;
-for (const r of rules) { if (F.hasGate(F.normRule(r).gate)) gated++; for (const ctx of ctxs) if (F.ruleActive(r, ctx) !== oldActive(r, ctx) || F.ruleActive(r, ctx) !== !F.gateWhyNot(r, ctx)) diff++; }
-console.log("rules:", rules.length > 50, "| with a gate:", gated > 0, "| differences:", diff);
+const bad = rules.filter(r => (r.when ?? []).length && FA.testWhen(r.when, new FA.FactSet("S", {}, { fills: [] })).answer === "invalid");
+console.log("rules:", rules.length > 50, "| with a when:", rules.some(r => (r.when ?? []).length), "| invalid:", bad.length);
 
 console.log("--- the opt-in options");
 console.log("rulesOfKind withInactive, off by default:", /if \(!opts\.withInactive\) return;[\s\S]*?inactive: true, why/.test(src("module/rulequery.mjs")));

@@ -1,5 +1,5 @@
 // v0.0.745 (the Effect redesign, stage 1: the freeze; foundry/mockups/fx-redesign/final-spec.md section 6): the parity corpus shared by t501 (the
-// frozen answers, lists and words), t502 (the frozen timing) and tools/words-table.mjs. Every shipped rule, ending, Zone row and Reaction field
+// frozen answers, lists and words), t502 (the frozen timing) (tools/words-table.mjs, which wrote the table, was deleted in v0.0.750). Every shipped rule, ending, Zone row and Reaction field
 // (packs/_source; build the packs first), the rules written in book/cards (4.7), synthetic shapes (facts/engine-map.md section 4) and the contexts
 // of engine-map section 4. Keys are names, never indexes, so a reordered corpus still compares. Call stubs() before importing a module.
 import fs from "node:fs";
@@ -40,20 +40,21 @@ export function shippedHosts() {
   }
   return [...out.values()];
 }
-const hasEnds = s => Object.values(s?.ends ?? {}).some(v => v && typeof v === "object" ? v.on : !!v);
+const partOn = v => v !== undefined && v !== null && v !== false && !(Array.isArray(v) && !v.length);
+const hasEnds = s => Object.values(s?.ends ?? {}).some(partOn);
 export const ruleHosts = () => shippedHosts().filter(h => Array.isArray(h.system.rules) && h.system.rules.length);
 export const endHosts = () => shippedHosts().filter(h => hasEnds(h.system));
-export const zoneHosts = () => shippedHosts().filter(h => h.system.zone?.inside);
+export const zoneHosts = () => shippedHosts().filter(h => Array.isArray(h.system.zone?.inside) && h.system.zone.inside.length);
 export const reactionHosts = () => shippedHosts().filter(h => h.type === "action" && h.system.moment);
-/** An ending's parts that are on (39 on 28 hosts): [[part, value]]; `down` and `originState` are one part (the origin goes Down). */
-export const endParts = ends => Object.entries(ends ?? {}).filter(([k, v]) => (v && typeof v === "object" ? v.on : !!v) && !(k === "down" && ends.originState?.on));
-/** A Zone's rows (8 on 5 Zones): [[row key, row]]; carries[] counted once each (carry / carry2 are its synced copies). */
+/** An ending's parts that are on (v0.0.750: the new part names: duration, save, originBecomes, theyUseAction, theyRoll, theyLeaveSquare, ...): [[part, value]]. */
+export const endParts = ends => Object.entries(ends ?? {}).filter(([, v]) => partOn(v));
+/** The words table's (and t501-frozen's) name of an ending part (the old Ends' keys). */
+export const OLD_PART = { duration: "time", save: "save", originBecomes: "originState", theyUseAction: "action", theyRoll: "action", theyLeaveSquare: "leave", originStopsThreatening: "unthreatened", theyGainHigherGuard: "higherGuard", someoneEndsIt: "someone", originPlacesAgain: "recast" };
+const ROW_KEY = { heals: "heal", hazardousTerrain: "ht", difficultTerrain: "diff", gainsGuard: "guard" };
+/** A Zone's rows (8 on 5 Zones): [[row key, row]], keyed as the words table has them (carries[i] for the Effects it gives, heal, ht, diff, guard). */
 export function zoneRowsOf(inside) {
-  const x = inside ?? {}, out = [];
-  const carries = Array.isArray(x.carries) && x.carries.length ? x.carries : [x.carry, x.carry2].filter(Boolean);
-  carries.forEach((c, i) => { if (c?.on) out.push([`carries[${i}]`, c]); });
-  for (const k of ["heal", "ht", "diff", "guard"]) if (x[k]?.on) out.push([k, x[k]]);
-  return out;
+  let c = 0;
+  return (Array.isArray(inside) ? inside : []).map(r => [r.row === "givesEffect" ? `carries[${c++}]` : ROW_KEY[r.row] ?? r.row, r]);
 }
 /** The Reaction's moment fields, as the readers see them (moment.mjs collectReactions). */
 export const momentFields = s => Object.fromEntries(Object.entries(s ?? {}).filter(([k, v]) => k.startsWith("moment") && v !== "" && v !== null && !(Array.isArray(v) && !v.length) && v !== false && v !== 0));
@@ -70,93 +71,96 @@ export function bookRules() {
   return out;
 }
 
-/** Synthetic rule shapes (engine-map section 4): each filter key alone and in pairs, empty, the markers, from, attrs, basic, minAp, own, the block lists, vs, gates. */
+/** Synthetic shapes (engine-map section 4), in the new shapes (v0.0.750: final-spec 2.1-2.10; written once from the old ones by the stage 5 key map; the keys are the old ones, so t501-frozen.json still compares). */
 export const SYNTH_RULES = [
-  ["act-empty", { kind: "act", bb: { on: true, boons: 1 } }],
-  ["act-all-strike", { kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-all-ranged-strike", { kind: "act", filter: { all: ["ranged", "strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-any-melee-ranged", { kind: "act", filter: { any: ["melee", "ranged"] }, bb: { on: true, banes: 1 } }],
-  ["act-not-spell", { kind: "act", filter: { not: ["spell"] }, bb: { on: true, boons: 1 } }],
-  ["act-all-any-not", { kind: "act", filter: { all: ["strike"], any: ["melee"], not: ["spell"] }, bb: { on: true, boons: 2 } }],
-  ["act-roll", { kind: "act", filter: { all: ["__roll"] }, bb: { on: true, boons: 1 } }],
-  ["act-save", { kind: "act", filter: { all: ["__save"] }, bb: { on: true, favored: true } }],
-  ["act-save-from-magical", { kind: "act", filter: { all: ["__save"] }, from: ["magical"], bb: { on: true, favored: true } }],
-  ["act-from-fire-spell", { kind: "act", from: ["fire", "spell"], bb: { on: true, boons: 1 } }],
-  ["act-check", { kind: "act", filter: { all: ["__check"] }, bb: { on: true, boons: 1 } }],
-  ["act-attrs-body", { kind: "act", attrs: ["body"], bb: { on: true, banes: 1 } }],
-  ["act-attrs-mind-appeal", { kind: "act", attrs: ["mind", "appeal"], bb: { on: true, banes: 1 } }],
-  ["act-name-shove", { kind: "act", filter: { any: ["__name:shove"] }, bb: { on: true, boons: 1 } }],
-  ["act-basic-shove", { kind: "act", filter: { basic: "shove" }, bb: { on: true, boons: 1 } }],
-  ["act-basic-shove-strike", { kind: "act", filter: { basic: "shove", all: ["strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-skill-stealth", { kind: "act", filter: { any: ["__skill:stealth"] }, bb: { on: true, banes: 1 } }],
-  ["act-light", { kind: "act", filter: { all: ["weapon", "__light"] }, dmg: { on: true, list: [{ dice: "1d4", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } }],
-  ["act-twohanded-t3", { kind: "act", filter: { all: ["melee", "__twohanded"] }, dmg: { on: true, list: [{ dice: "2", pool: "B", tiers: [3] }] } }],
-  ["act-dmg-round", { kind: "act", filter: { all: ["strike"] }, uses: "round", dmg: { on: true, list: [{ dice: "[Boons]d4!", pool: "M", sub: "Ps", tiers: [1, 2, 3] }] } }],
-  ["act-against-melee", { kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1, name: "field" } }],
-  ["act-against-dmg", { kind: "act", dir: "against", filter: { all: ["strike"] }, dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } }],
-  ["act-against-notorigin-dmg", { kind: "act", dir: "against", vs: "notorigin", dmg: { on: true, list: [{ dice: "1d6", pool: "B", tiers: [2, 3] }] } }],
-  ["act-vs-origin", { kind: "act", vs: "origin", bb: { on: true, banes: 1 } }],
-  ["act-vs-notorigin", { kind: "act", vs: "notorigin", bb: { on: true, banes: 1, byValue: true } }],
-  ["act-vs-marked", { kind: "act", vs: "marked", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-vs-target", { kind: "act", vs: "target", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-next", { kind: "act", id: "nx", uses: "next", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }],
-  ["act-ign-range", { kind: "act", filter: { all: ["projectile"] }, ign: { on: true, range: "one" } }],
-  ["act-ign-engaged", { kind: "act", filter: { all: ["ranged"] }, ign: { on: true, engaged: true, coverHigher: true } }],
-  ["act-ign-daunted", { kind: "act", ign: { on: true, daunted: true } }],
-  ["act-emp", { kind: "act", filter: { all: ["spell"] }, emp: { on: true, emp: 1 } }],
-  ["act-note-body", { kind: "act", filter: { all: ["body"] }, note: { on: true, title: "Note", text: "a note" } }],
-  ["gate-minesc2", { kind: "act", bb: { on: true, boons: 1 }, gate: { minEsc: 2 } }],
-  ["gate-sees", { kind: "act", bb: { on: true, banes: 1 }, gate: { sees: true } }],
-  ["gate-self-bloodied", { kind: "act", bb: { on: true, boons: 1 }, gate: { selfState: "bloodied" } }],
-  ["gate-target-strained", { kind: "act", bb: { on: true, boons: 1 }, gate: { targetState: "strained" } }],
-  ["gate-moved", { kind: "act", filter: { all: ["ranged", "strike"] }, bb: { on: true, boons: 1 }, gate: { turnMove: "movedSinceStrike" } }],
-  ["gate-stayed", { kind: "act", bb: { on: true, boons: 1 }, gate: { turnMove: "stayedThisTurn" } }],
-  ["gate-hascond-prone", { kind: "act", bb: { on: true, boons: 1 }, gate: { hasCond: "Prone" } }],
-  ["gate-lackscond-prone", { kind: "act", bb: { on: true, boons: 1 }, gate: { lacksCond: "Prone" } }],
-  ["gate-when-target-prone", { kind: "act", bb: { on: true, boons: 1 }, gate: { when: ["target:cond:prone"] } }],
-  ["gate-when-esc", { kind: "act", bb: { on: true, boons: 1 }, gate: { when: [{ gte: ["esc", 2] }] } }],
-  ["gate-when-bad", { kind: "act", bb: { on: true, boons: 1 }, gate: { when: ["bad term", "Prone"] } }],
-  ...[0, 1, 2, 3, 4].map(n => [`moment-minap${n}`, { kind: "moment", trigger: "afterAction", do: "grantEffect", fx: "Compendium.twod12.effects.Item.x", fxName: "X", filter: { all: ["fire"] }, minAp: n }]),
-  ["moment-basic-shove", { kind: "moment", trigger: "afterAction", do: "grantEffect", fx: "x", fxName: "X", filter: { basic: "shove" } }],
-  ["moment-nofilter", { kind: "moment", trigger: "afterAction", do: "grantEffect", fx: "x", fxName: "X" }],
-  ["resist-own", { kind: "value", stat: "resist", rw: "immune", rwSub: "Fi", own: { on: true, traits: [] } }],
-  ["resist-own-fire", { kind: "value", stat: "resist", rw: "resist", rwSub: "Fi", rwVal: 3, own: { on: true, traits: ["fire"] } }],
-  ["resist-plain", { kind: "value", stat: "resist", rwSub: "Sl", rwVal: 2 }],
-  ["block-traits-move", { kind: "limit", blockActions: { on: true, traits: ["move"] } }],
-  ["block-basic", { kind: "limit", blockActions: { on: true, basic: ["safeMovement", "shove"] } }],
-  ["block-freq-round", { kind: "limit", blockActions: { on: true, freqs: ["round"] } }],
-  ["block-except-key", { kind: "limit", blockActions: { on: true, traits: ["move"], exceptBasic: ["crawl"] } }],
-  ["block-except-name", { kind: "limit", blockActions: { on: true, traits: ["move"], exceptBasic: ["Break Free"] } }],
-  ["block-empty", { kind: "limit", blockActions: { on: true } }],
-  ["apcost-basic", { kind: "modact", mode: "apCost", targetBasic: "leaning", fromAp: 1, toAp: 0 }],
-  ["apcost-mark", { kind: "modact", mode: "apCost", markKind: "judge", fromAp: 1, toAp: 0, gate: { minEsc: 2 } }],
-  ["line-any", { kind: "modact", mode: "basicLine", lineText: "a line", gate: { targetState: "either" } }],
-  ["line-shove", { kind: "modact", mode: "basicLine", targetBasic: "shove", lineText: "a line" }],
-  ["grant-offers", { kind: "grant", itemType: "action", itemName: "Stand", item: "C.actions.Stand", amode: "offers" }],
-  ["grant-offers-gated", { kind: "grant", itemType: "action", itemName: "Crawl", amode: "offers", gate: { selfState: "bloodied" } }]
+  ["act-empty", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }],
+  ["act-all-strike", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }],
+  ["act-all-ranged-strike", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:ranged", "action:trait:strike"] }],
+  ["act-any-melee-ranged", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["action:trait:melee", "action:trait:ranged"] }] }],
+  ["act-not-spell", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ not: "action:trait:spell" }] }],
+  ["act-all-any-not", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 2 }, when: ["action:trait:strike", "action:trait:melee", { not: "action:trait:spell" }] }],
+  ["act-roll", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }],   // any roll: no term
+  ["act-save", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { favored: true }, when: ["roll:save"] }],
+  ["act-save-from-magical", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { favored: true }, when: ["roll:save", "source:trait:magical"] }],
+  ["act-from-fire-spell", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ or: ["source:trait:fire", "source:trait:spell"] }] }],
+  ["act-check", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["roll:check"] }],
+  ["act-attrs-body", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:attribute:body"] }],
+  ["act-attrs-mind-appeal", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:attribute:mind", "roll:attribute:appeal"] }] }],
+  ["act-name-shove", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:shove"] }],
+  ["act-basic-shove", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:shove"] }],
+  ["act-basic-shove-strike", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:shove", "action:trait:strike"] }],
+  ["act-skill-stealth", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:skill:stealth"] }],
+  ["act-light", { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "1d4", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:weapon", "weapon:property:light"] }],
+  ["act-twohanded-t3", { ruleType: "rolls", whoseRolls: "theirs", extraDamage: [{ dice: "2", pool: "B", tiers: [3] }], when: ["action:trait:melee", "weapon:property:two-handed"] }],
+  ["act-dmg-round", { ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", extraDamage: [{ dice: "[Boons]d4!", pool: "M", subtype: "Ps", tiers: [1, 2, 3] }], when: ["action:trait:strike"] }],
+  ["act-against-melee", { ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, named: "field" }, when: ["action:trait:melee"] }],
+  ["act-against-dmg", { ruleType: "rolls", whoseRolls: "againstThem", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:strike"] }],
+  ["act-against-notorigin-dmg", { ruleType: "rolls", whoseRolls: "againstThem", extraDamage: [{ dice: "1d6", pool: "B", tiers: [2, 3] }], when: [{ not: "user:is:origin" }] }],
+  ["act-vs-origin", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["target:is:origin"] }],
+  ["act-vs-notorigin", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, timesValue: true }, when: [{ not: "action:targets:origin" }] }],
+  ["act-vs-marked", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike", "target:mark:marked"] }],
+  ["act-vs-target", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:strike", "target:is:aim"] }],
+  ["act-next", { id: "nx", ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 }, when: ["action:trait:strike"] }],
+  ["act-ign-range", { ruleType: "rolls", whoseRolls: "theirs", ignores: { rangeBanes: "one" }, when: ["action:trait:projectile"] }],
+  ["act-ign-engaged", { ruleType: "rolls", whoseRolls: "theirs", ignores: { engagedBane: true }, raisesOwnCover: true, when: ["action:trait:ranged"] }],
+  ["act-ign-daunted", { ruleType: "rolls", whoseRolls: "theirs", ignores: { conditions: ["daunted"] } }],
+  ["act-emp", { ruleType: "rolls", whoseRolls: "theirs", empowered: { amount: 1 }, when: ["action:trait:spell"] }],
+  ["act-note-body", { ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Note", text: "a note" }, when: ["roll:attribute:body"] }],
+  ["gate-minesc2", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ atLeast: ["self:escalation", 2] }] }],
+  ["gate-sees", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["self:sees:origin"] }],
+  ["gate-self-bloodied", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["self:bloodied"] }],
+  ["gate-target-strained", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:strained"] }],
+  ["gate-moved", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:ranged", "action:trait:strike", "self:moved-since-strike"] }],
+  ["gate-stayed", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ not: "self:left-square" }] }],
+  ["gate-hascond-prone", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["self:effect:prone"] }],
+  ["gate-lackscond-prone", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ not: "self:effect:prone" }] }],
+  ["gate-when-target-prone", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:condition:prone"] }],
+  ["gate-when-esc", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ atLeast: ["self:escalation", 2] }] }],
+  ["gate-when-bad", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ invalid: "bad term", why: "\"bad term\" can't be read" }, { invalid: "Prone", why: "\"Prone\" can't be read" }] }],
+  ["moment-minap0", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire"] }],
+  ["moment-minap1", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 1] }] }],
+  ["moment-minap2", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 2] }] }],
+  ["moment-minap3", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 3] }] }],
+  ["moment-minap4", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 4] }] }],
+  ["moment-basic-shove", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "x", name: "X" }, when: ["action:name:shove"] }],
+  ["moment-nofilter", { ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "x", name: "X" } }],
+  ["resist-own", { ruleType: "stats", stat: "immunity", subtype: "Fi", when: ["user:is:self"] }],
+  ["resist-own-fire", { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 3, when: ["source:trait:fire", "user:is:self"] }],
+  ["resist-plain", { ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 2 }],
+  ["block-traits-move", { ruleType: "limits", blocksActions: true, when: ["action:trait:move"] }],
+  ["block-basic", { ruleType: "limits", blocksActions: true, when: [{ or: ["action:name:evade", "action:name:shove"] }] }],
+  ["block-freq-round", { ruleType: "limits", blocksActions: true, when: ["action:frequency:round"] }],
+  ["block-except-key", { ruleType: "limits", blocksActions: true, when: ["action:trait:move", { not: "action:name:crawl" }] }],
+  ["block-except-name", { ruleType: "limits", blocksActions: true, when: ["action:trait:move", { not: "action:name:break-free" }] }],
+  ["block-empty", null],   // an empty block was nothing: no rule
+  ["apcost-basic", { ruleType: "changesAction", what: "apCost", toAp: 0, when: ["action:name:lean", { equals: ["action:ap", 1] }] }],
+  ["apcost-mark", { ruleType: "changesAction", what: "apCost", toAp: 0, when: ["action:name:judge", { equals: ["action:ap", 1] }, { atLeast: ["self:escalation", 2] }] }],
+  ["line-any", { ruleType: "changesAction", what: "basicActionLine", cardLine: "either", line: "a line", when: ["action:name:basic-attack"] }],
+  ["line-shove", { ruleType: "changesAction", what: "basicActionLine", line: "a line", when: ["action:name:shove"] }],
+  ["grant-offers", { ruleType: "grants", action: { uuid: "C.actions.Stand", name: "Stand" }, actionAs: "offer" }],
+  ["grant-offers-gated", { ruleType: "grants", action: { name: "Crawl" }, actionAs: "offer", when: ["self:bloodied"] }]
 ];
-/** Synthetic endings: the action part's shapes (empty, a filter, __roll, __save, __leave, after, a target). */
 export const SYNTH_ENDS = [
-  ["end-action-empty", { action: { on: true } }],
-  ["end-action-strike", { action: { on: true, filter: { all: ["strike"] } } }],
-  ["end-action-any", { action: { on: true, filter: { any: ["melee", "spell"] } } }],
-  ["end-action-not", { action: { on: true, filter: { not: ["move"] } } }],
-  ["end-action-roll", { action: { on: true, filter: { all: ["__roll"] } } }],
-  ["end-action-roll-not", { action: { on: true, filter: { all: ["__roll"], not: ["strike"] } } }],
-  ["end-action-save", { action: { on: true, filter: { all: ["__save"] } } }],
-  ["end-action-leave", { action: { on: true, filter: { all: ["__leave"] } } }],
-  ["end-action-after", { action: { on: true, after: true } }],
-  ["end-action-target", { action: { on: true, filter: { all: ["strike"] }, targetUuid: "Actor.goblin" } }],
-  ["end-mixed", { time: { on: true, mode: "rounds", rounds: 3 }, save: { on: true, attr: "mind", dc: "origin", when: "shakeOff", t2: "ends" }, originState: { on: true, states: ["down", "bloodied"] }, unthreatened: { on: true } }]
+  ["end-action-empty", { theyUseAction: true }],
+  ["end-action-strike", { theyUseAction: { when: ["action:trait:strike"] } }],
+  ["end-action-any", { theyUseAction: { when: [{ or: ["action:trait:melee", "action:trait:spell"] }] } }],
+  ["end-action-not", { theyUseAction: { when: [{ not: "action:trait:move" }] } }],
+  ["end-action-roll", { theyRoll: true }],
+  ["end-action-roll-not", { theyRoll: { when: [{ not: "action:trait:strike" }] } }],
+  ["end-action-save", { theyRoll: { when: ["roll:save"] } }],
+  ["end-action-leave", { theyLeaveSquare: true }],
+  ["end-action-after", { theyUseAction: { lastsThroughIt: true } }],
+  ["end-action-target", { theyUseAction: { when: ["action:trait:strike", "action:targets:aim"] } }],
+  ["end-mixed", { duration: { until: "rounds", rounds: 3 }, save: { attribute: "mind", dc: "origin", rolled: "withShakeOff", onTier2: "ends" }, originBecomes: ["down", "bloodied"], originStopsThreatening: true }]
 ];
-/** Synthetic rows: a row `when` for each context fact (engine-map section 4). */
 export const SYNTH_ROWS = [
-  ["row-ap3", { diff: { on: true, who: "all", when: ["context:ap:3"] } }],
-  ["row-tier3", { guard: { on: true, who: "allies", formula: "2", when: ["context:tier:3"] } }],
-  ["row-trait-fire", { carries: [{ on: true, who: "enemies", fx: "x", fxName: "X", when: ["context:trait:fire"] }] }],
-  ["row-not-ap1", { ht: { on: true, who: "all", list: [{ dice: "1", pool: "B" }], when: [{ not: "context:ap:1" }] } }],
-  ["row-none", { diff: { on: true, who: "enemies" } }]
+  ["row-ap3", [{ row: "difficultTerrain", affects: "everyone", when: [{ equals: ["cause:ap", 3] }] }]],
+  ["row-tier3", [{ row: "gainsGuard", affects: "allies", amount: 2, when: [{ equals: ["cause:tier", 3] }] }]],
+  ["row-trait-fire", [{ row: "givesEffect", affects: "enemies", effect: { uuid: "x", name: "X" }, when: ["cause:trait:fire"] }]],
+  ["row-not-ap1", [{ row: "hazardousTerrain", affects: "everyone", patterns: ["entering", "turn"], damage: [{ dice: "1", pool: "B" }], when: [{ not: { equals: ["cause:ap", 1] } }] }]],
+  ["row-none", [{ row: "difficultTerrain", affects: "enemies" }]]
 ];
+
 
 /** The roll contexts (engine-map section 4): traits as the readers get them (rollsource.mjs rollTraits and the Save / Check builders). */
 export const ROLLS = [

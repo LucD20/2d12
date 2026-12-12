@@ -56,7 +56,7 @@ const feintItem = { ...FEINT_FX, uuid: `Compendium.twod12.effects.Item.${FEINT_F
 // v0.0.686 (the audit, B1): Feint's Critical an Effect item too, "Feinted (Critical)" on the target, its origin the feinter
 const NORX = JSON.parse((await import("node:fs")).readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));
 const applyFeintCrit = (t, feinter) => FX.createEffect(t, { ...NORX, uuid: `Compendium.twod12.effects.Item.${NORX._id}` }, { actorUuid: feinter.uuid }, null);
-const applyFeint = (a, t, tier) => FX.createEffect(a, feintItem, { actorUuid: a.uuid }, { vsTarget: t.uuid, value: tier >= 3 ? 2 : 1 });
+const applyFeint = (a, t, tier) => FX.createEffect(a, feintItem, { actorUuid: a.uuid }, { aim: t.uuid, value: tier >= 3 ? 2 : 1 });
 
 let effSeq = 0;
 function makeActor(uuid, name, items = []) {

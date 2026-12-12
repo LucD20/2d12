@@ -30,5 +30,5 @@ Escalation 4, Charge (a Basic Action): free -> faded (Used: available again at t
 Escalation 4, an Encounter Special: free -> faded (Used this encounter)
 Escalation 6, an Encounter Special: free -> faded (Used this encounter) -> faded (Used this encounter)
 --- resolveModifiers: a Feature's passive Boon, and one only against the marked creature (both were left out before v0.0.320)
-Actor.Gob|m1:0: 1 | passive-F1-0:0: 1 | Actor.Gob|passive-F1-0:1: 2
+Actor.Gob|m1:0: 1 | passive-F1:0: 1 | Actor.Gob|passive-F1:1: 2
 Boons on the roll: 4 from Vow 1, Steady Hand 1, Steady Hand 2

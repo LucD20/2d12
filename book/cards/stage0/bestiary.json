@@ -200,19 +200,15 @@
     "automationNote": "the roll dialog adds the Boon to the orc's Shove while it is Bloodied (editable in the Feature's Details tab).",
     "rules": [
      {
-      "kind": "act",
-      "dir": "by",
-      "filter": {
-       "all": [],
-       "basic": "shove"
-      },
-      "bb": {
-       "on": true,
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
        "boons": 1
       },
-      "gate": {
-       "selfState": "bloodied"
-      }
+      "when": [
+       "action:name:shove",
+       "self:bloodied"
+      ]
      }
     ]
    }
@@ -400,9 +396,9 @@
     "img": "icons/svg/wing.svg",
     "rules": [
      {
-      "kind": "limit",
-      "passCreatures": true,
-      "noCreatureDt": true
+      "ruleType": "limits",
+      "passesThroughCreatures": true,
+      "creaturesNotDifficultTerrain": true
      }
     ],
     "automation": "gold",

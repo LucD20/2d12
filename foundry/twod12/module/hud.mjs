@@ -336,7 +336,7 @@ async function barModel(actor, token = null) {
   const isLowPosture = hasCore(actor, "lowPosture");
   const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock");
   const labelForCore = (cores, fallback) => {
-    const hit = activeFx.find(e => effectRules(e).some(r => r.kind === "core" && cores.includes(r.behavior)));
+    const hit = activeFx.find(e => effectRules(e).some(r => r.ruleType === "coreBehavior" && cores.includes(r.behavior)));
     return hit ? String(hit.name ?? fallback).replace(/\s*\([^)]*\)\s*$/, "") : fallback;
   };
   if (isLowPosture && !covered.has("stand")) {

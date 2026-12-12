@@ -4,13 +4,13 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { insideFor, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered } from "./fxrules.mjs";
+import { insideFor, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
 import { isLeanMove } from "./lean.mjs";
-import { rulesOfKind, flagOf, numberOf } from "./rulequery.mjs";
+import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -18,7 +18,11 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 
 /* ------------------------------------------------------------------ the areas of a scene */
 let cache = null, cacheAt = 0;
-/** Every area of the scene with rows that work here: [{ key, kind, name, cells: Set, rows, originUuid, od, bearerId, region }]. Cached a moment (the movement cost asks often). */
+/** v0.0.750 (stage 5): an area's rows (a list, fxrules.mjs normRow) and its Hazard row (the first; null: none). */
+const withRows = (o, rows) => Object.assign(o, { rows, ht: rows.find(r => r.row === "hazardousTerrain") ?? null });
+/** The rows of one kind of an area. */
+export const rowsOf = (area, kind) => (area?.rows ?? []).filter(r => r.row === kind);
+/** Every area of the scene with rows that work here: [{ key, kind, name, cells: Set, rows, ht, originUuid, od, bearerId, region }]. Cached a moment (the movement cost asks often). */
 export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {}) {
   const now = Date.now();
   if (!fresh && cache && cache.scene === scene && now - cacheAt < 400) return cache.list;
@@ -27,18 +31,18 @@ export function areasNow(scene = globalThis.canvas?.scene, { fresh = false } = {
     for (const r of scene?.regions ?? []) {
       const z = r.getFlag?.(F, "zone");
       if (!z) continue;
-      list.push({ key: `z|${r.id}`, kind: "zone", name: z.name ?? "Zone", cells: new Set(z.cells ?? []), rows: zoneRows(z), originUuid: z.originUuid ?? "", od: Number(z.originDisposition ?? 1), region: r, zone: z });
+      list.push(withRows({ key: `z|${r.id}`, kind: "zone", name: z.name ?? "Zone", cells: new Set(z.cells ?? []), originUuid: z.originUuid ?? "", od: Number(z.originDisposition ?? 1), region: r, zone: z }, zoneRows(z)));
     }
     for (const t of globalThis.canvas?.tokens?.placeables ?? []) {
       if (!t.actor) continue;
-      for (const { rule: r, effect: e, index: i, context } of rulesOfKind(t.actor, "aura")) {
+      for (const { rule: r, effect: e, index: i, cause } of rulesOfType(t.actor, "aura")) {
         if (flagOf(e, "auraFrom")) continue;
-        const rows = insideFor(r.inside, context);   // v0.0.744: a row's `when` against its Effect's context
-        if (!(rows.heal.on || rows.guard.on || rows.ht.on || rows.diff.on)) continue;
+        const rows = insideFor(r.inside, cause).filter(x => x.row !== "givesEffect");   // v0.0.744: a row's `when` against its Effect's cause
+        if (!rows.length) continue;
         const o = actorOf(e.origin) ?? t.actor;
         const size = Math.max(1, numberOf(r.size || "1", { actor: t.actor, effect: e, origin: o, fallback: 1 }));
         const cells = auraCells(t, size, canvas.grid.size, tokenDistance);
-        list.push({ key: `a|${t.actor.uuid}|${e.id}|${i}`, kind: "aura", name: String(e.name ?? "Aura"), cells: new Set(cells.map(c => key(canvas.grid.getOffset(c)))), rows, originUuid: t.actor.uuid, od: Number(t.document.disposition ?? 0), bearerId: t.id });
+        list.push(withRows({ key: `a|${t.actor.uuid}|${e.id}|${i}`, kind: "aura", name: String(e.name ?? "Aura"), cells: new Set(cells.map(c => key(canvas.grid.getOffset(c)))), originUuid: t.actor.uuid, od: Number(t.document.disposition ?? 0), bearerId: t.id }, rows));
       }
     }
   } catch (e) { console.warn("twod12 | areas", e); }
@@ -63,7 +67,7 @@ export const patternText = list => (list?.length ? list : ["entering", "turn"]).
 /** Is any of these squares inside an active Hazardous Terrain Zone/Aura of the scene? Reposition can't move a creature into one. */
 export function hazardIn(cells, scene = globalThis.canvas?.scene) {
   try {
-    if (areasNow(scene).some(a => a.rows.ht.on && isIn(a, cells))) return true;
+    if (areasNow(scene).some(a => a.ht && isIn(a, cells))) return true;
     // Fallback for any legacy region carrying flags.twod12.ht directly (e.g. unit test mocks)
     return (scene?.regions ?? []).some(r => {
       const ht = r.getFlag?.(F, "ht");
@@ -77,7 +81,7 @@ export function hazardIn(cells, scene = globalThis.canvas?.scene) {
 /* ------------------------------------------------------------------ Difficult Terrain (one side only: the movement cost asks, per creature) */
 /** Are these squares Difficult Terrain for this creature because of an area's Difficult Terrain row? (move.mjs hardStep; Forced Movement doesn't ask) */
 export function areaDifficult(tokenDoc, cells) {
-  try { return areasNow(tokenDoc?.parent ?? globalThis.canvas?.scene).some(a => a.rows.diff.on && isIn(a, cells) && reaches(a, a.rows.diff, tokenDoc)); } catch (e) { return false; }
+  try { return areasNow(tokenDoc?.parent ?? globalThis.canvas?.scene).some(a => isIn(a, cells) && rowsOf(a, "difficultTerrain").some(row => reaches(a, row, tokenDoc))); } catch (e) { return false; }
 }
 
 /* ------------------------------------------------------------------ Heals & Guard (the start of each of their turns inside) */
@@ -87,22 +91,22 @@ export async function healAtTurnStart(combatant) {
   if (!td || !actor) return 0;
   const cells = tokenCells(td);
   let n = 0;
-  for (const a of areasNow(td.parent, { fresh: true })) {
-    if (!a.rows.heal.on || !isIn(a, cells) || !reaches(a, a.rows.heal, td)) continue;
-    const o = actorOf(a.originUuid) ?? actor, f = evalFormula(a.rows.heal.formula, { origin: refValues(o), target: refValues(actor) }, { dice: true });
+  for (const a of areasNow(td.parent, { fresh: true })) for (const heal of rowsOf(a, "heals")) {
+    if (!isIn(a, cells) || !reaches(a, heal, td)) continue;
+    const o = actorOf(a.originUuid) ?? actor, f = evalFormula(String(heal.amount), { origin: refValues(o), target: refValues(actor) }, { dice: true });
     if (!f.ok || !String(f.value).trim()) continue;
     const roll = await (await import("./explode.mjs")).bookRoll(String(f.value)).evaluate();   // v0.0.407: a die written with ! explodes
     try { const { showDice } = await import("./roll.mjs"); await showDice([roll]); } catch (e) { /* no dice */ }
     const { sysLine } = await import("./sysmsg.mjs");
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-medical", `<b>${esc(a.name)}</b>: <b>${esc(actor.name)}</b> heals <b>${roll.total}</b> (${esc(a.rows.heal.formula)}) at the start of its turn.`, "zoneheal") });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-medical", `<b>${esc(a.name)}</b>: <b>${esc(actor.name)}</b> heals <b>${roll.total}</b> (${esc(heal.amount)}) at the start of its turn.`, "zoneheal") });
     const { promptHeal } = await import("./healwin.mjs");
     await promptHeal(actor, roll.total, { source: a.name, lead: `${a.name}: ${roll.total} healing` });
     n++;
   }
   // v0.0.409 (pack F2, Consecrated Ground): an area's Guard at the start of the creature's turn (the higher Guard kept, Chapter 4)
-  for (const a of areasNow(td.parent, { fresh: true })) {
-    if (!a.rows.guard?.on || !isIn(a, cells) || !reaches(a, a.rows.guard, td)) continue;
-    const o = actorOf(a.originUuid) ?? actor, f = evalFormula(a.rows.guard.formula, { origin: refValues(o), target: refValues(actor) }, { dice: true });
+  for (const a of areasNow(td.parent, { fresh: true })) for (const guard of rowsOf(a, "gainsGuard")) {
+    if (!isIn(a, cells) || !reaches(a, guard, td)) continue;
+    const o = actorOf(a.originUuid) ?? actor, f = evalFormula(String(guard.amount), { origin: refValues(o), target: refValues(actor) }, { dice: true });
     if (!f.ok || !String(f.value).trim()) continue;
     const roll = await (await import("./explode.mjs")).bookRoll(String(f.value)).evaluate();
     const now = Number(actor.system?.guard) || 0, next = Math.max(now, roll.total);
@@ -144,15 +148,15 @@ const WHAT = { entering: ["enters it", "enter it"], turn: ["ends its turn in it"
 export const namesText = list => { const n = (list ?? []).map(String); return n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`; };
 /** Pure (R2, B9): which creatures an [HT] area affects at one moment: alive (R1), reached by its row (its Who), with the pattern on. */
 export function htWho(area, docs, pattern) {
-  const ht = area?.rows?.ht;
-  if (!ht?.on || !htPatterns(ht).includes(pattern)) return [];
+  const ht = area?.ht;
+  if (!ht || !htPatterns(ht).includes(pattern)) return [];
   return (docs ?? []).filter(td => td?.actor && !deadForArea(td) && reaches(area, ht, td));
 }
 /** An [HT] area affects these creatures at one moment (one creature moving, or every creature inside when it appears). Rule R2: when it affects
  *  several at the same moment, its damage is rolled once and applied to each: one message (one Save card), not one per creature. Each creature
  *  at most once per turn-cycle per area, counted from the hit (R3; v0.0.619: fxrules.mjs htMayHit). Returns the creatures it affected. */
 async function htHitMany(area, docs, pattern) {
-  const ht = area?.rows?.ht, c = game.combat, hit = [];
+  const ht = area?.ht, c = game.combat, hit = [];
   for (const td of htWho(area, docs, pattern)) {
     if (c?.started) {   // v0.0.431: one hit per turn-cycle, whatever the pattern (Chapter 3)
       const own = c.turns.findIndex(x => x.tokenId === td.id);
@@ -166,26 +170,26 @@ async function htHitMany(area, docs, pattern) {
   const targets = hit.map(td => ({ uuid: td.uuid, name: td.name }));
   if (ht.save) {
     const { postSaveFor } = await import("./inline.mjs");
-    await postSaveFor(ht.save, targets, { point: ht.point ?? null, source: area.name, note: `${who} ${what} [HT: ${patternText(htPatterns(ht))}].` });
+    await postSaveFor(ht.save, targets, { point: ht.savePoint ?? null, source: area.name, note: `${who} ${what} [HT: ${patternText(htPatterns(ht))}].` });
     return hit;
   }
   const { rollParts, parseParts } = await import("./inline.mjs");
   const wSub = origin?.items?.find?.(i => i.type === "weapon" && i.system?.wielded)?.system?.damageSubtype || "";
-  const text = (ht.list ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); const sub = d.sub === "W" ? wSub : d.sub; return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${sub ? ` ${sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
+  const text = (ht.damage ?? []).map(d => { const f = evalFormula(d.dice, vals, { dice: true }); const sub = d.subtype === "W" ? wSub : d.subtype; return f.ok && String(f.value).trim() ? `[${d.pool === "M" ? "R" : "V"}] ${f.value}${sub ? ` ${sub}` : ""}` : ""; }).filter(Boolean).join(" + ");
   if (text) {
     const parts = parseParts(text);
     const { comps, rolls } = await rollParts(parts.damage, false);   // one roll for every creature it affects now (R2)
     const { postCcDamage } = await import("./ccdamage.mjs");
-    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.srcTraits ?? [], ap: area.zone?.ctx?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
+    await postCcDamage({ actor: origin, title: `${area.name} [HT: ${pattern === "movement" ? "Movement" : pattern === "turn" ? "Turn" : "Entering"}]`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: targets.map(t => ({ ...t, tier: 0, g: 0 })), rolls, originUuid: area.originUuid, noNl: true, traits: area.zone?.cause?.traits ?? [], ap: area.zone?.ctx?.ap ?? null });   // v0.0.604: the placing Action's traits (Unburnt)
   } else if (ht.note !== undefined) {
     const body = ht.note ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(ht.note, origin ? { relativeTo: origin } : {}) : "<i>(no effect written for this area)</i>";
     const { sysCard } = await import("./sysmsg.mjs");
     await ChatMessage.create({ content: sysCard({ title: `Hazardous Terrain [HT: ${patternText(htPatterns(ht))}]`, lead: `${esc(who)} ${what}${area.name ? ` (${esc(area.name)})` : ""}`, text: body, cls: "ht" }) });
   }
-  if (ht.gives?.on && ht.gives.fx) {   // the Effect it gives keeps its own Ends
+  if (ht.effect?.uuid) {   // the Effect it gives keeps its own Ends
     try {
-      const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.gives.fx);
-      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "", ...(area.zone?.ctx ? { ctx: area.zone.ctx } : {}) });
+      const { createEffect, originInfo } = await import("./effects.mjs"); const item = await fromUuid(ht.effect.uuid);
+      if (item?.type === "effect") for (const td of hit) await createEffect(td.actor, item, { ...originInfo(area.originUuid), srcName: area.name ?? "", ...(area.zone?.cause ? { cause: area.zone.cause } : {}) });
     } catch (e) { console.warn("twod12 | HT effect", e); }
   }
   return hit;
@@ -208,7 +212,7 @@ const inside = new Map();   // token id -> Set(area keys) it was in after its la
 export function seedInside(scene = globalThis.canvas?.scene) {
   inside.clear();
   if (!scene) return inside;
-  const list = areasNow(scene, { fresh: true }).filter(a => a.rows.ht.on);
+  const list = areasNow(scene, { fresh: true }).filter(a => a.ht);
   for (const td of scene.tokens ?? []) {
     if (!td?.actor) continue;
     const cells = tokenCells(td);
@@ -218,7 +222,7 @@ export function seedInside(scene = globalThis.canvas?.scene) {
 }
 async function afterMove(tokenDoc, movement, operation = null) {
   const dest = movement?.destination, at = dest && Number.isFinite(dest.x) ? { x: dest.x, y: dest.y, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags } : tokenDoc;
-  const cells = tokenCells(at), list = areasNow(tokenDoc.parent, { fresh: true }).filter(a => a.rows.ht.on);
+  const cells = tokenCells(at), list = areasNow(tokenDoc.parent, { fresh: true }).filter(a => a.ht);
   const o = movement?.origin;
   const before = inside.has(tokenDoc.id)
     ? inside.get(tokenDoc.id)
@@ -234,7 +238,7 @@ async function afterMove(tokenDoc, movement, operation = null) {
     const path = [];
     const steps = Math.max(1, Math.round(Math.hypot(dest.x - o.x, dest.y - o.y) / (canvas.grid.size / 2)));
     for (let s = 0; s <= steps; s++) path.push(...tokenCells({ x: o.x + (dest.x - o.x) * s / steps, y: o.y + (dest.y - o.y) * s / steps, width: tokenDoc.width, height: tokenDoc.height, flags: tokenDoc.flags }));
-    for (const a of list) if (htPatterns(a.rows.ht).includes("movement") && isIn(a, path)) await htHit(a, tokenDoc, "movement");
+    for (const a of list) if (htPatterns(a.ht).includes("movement") && isIn(a, path)) await htHit(a, tokenDoc, "movement");
   }
 }
 
@@ -243,7 +247,7 @@ async function afterMove(tokenDoc, movement, operation = null) {
 export async function endZonesOfOrigin(actor) {
   if (!actor || !game.user.isActiveGM) return;
   for (const s of game.scenes ?? []) {
-    const gone = (s.regions ?? []).filter(r => { const z = r.getFlag?.(F, "zone"); return z && z.originUuid === actor.uuid && z.ends?.down?.on; }).map(r => r.id);
+    const gone = (s.regions ?? []).filter(r => { const z = r.getFlag?.(F, "zone"); return z && z.originUuid === actor.uuid && (z.ends?.originBecomes ?? []).includes("down"); }).map(r => r.id);
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }
@@ -252,7 +256,7 @@ export async function endZonesOfOrigin(actor) {
  * measured in turns or rounds ends with it"): a Zone with a time (EoT, rounds, Fading, EoE: every time a Zone has is measured in the fight) ends
  * with the encounter; it was only "This encounter" (EoE). A Zone with no time stays (it ends otherwise). Pure.
  */
-export const zoneEndsWithEncounter = z => !!z?.ends?.time?.on;
+export const zoneEndsWithEncounter = z => !!z?.ends?.duration;
 /** The encounter ends: the Zones measured in turns or rounds end with it. */
 export async function endEncounterZones() {
   if (!game.user.isActiveGM) return;
@@ -265,11 +269,11 @@ export async function endEncounterZones() {
  *  M3: "Burning Ground is placed"): only a Zone that can be ended with an Action posts it (its "End it" button); the others are the Action's card. */
 export async function postZoneCard(region) {
   const z = region?.getFlag?.(F, "zone");
-  if (!z || !z.ends?.someone?.on) return;
-  const origin = actorOf(z.originUuid), on = z.ends?.someone?.on;
+  if (!z || !z.ends?.someoneEndsIt) return;
+  const origin = actorOf(z.originUuid), on = !!z.ends?.someoneEndsIt;
   const ctx = { originName: origin?.name ?? "the origin", names: z.names ?? {} };
-  const text = `${esc(plainText(zoneSentence({ ...z, inside: zoneRows(z), src: "here" }, { ...ctx, action: z.area ? { area: z.area } : null })))} ${esc(zoneEndsSentence(z.ends ?? {}, ctx))}`;
-  const btn = on ? ` <button type="button" data-twod12="zoneEnd" data-region="${esc(region.uuid)}"><i class="fa-solid fa-hand"></i> End it (${Number(z.ends.someone.ap) || 0} AP)</button>` : "";
+  const text = `${esc(plainText(zoneSentence({ ...z, inside: zoneRows(z), area: "setHere" }, { ...ctx, action: z.areaText ? { area: z.areaText } : null })))} ${esc(zoneEndsSentence(z.ends ?? {}, ctx))}`;
+  const btn = on ? ` <button type="button" data-twod12="zoneEnd" data-region="${esc(region.uuid)}"><i class="fa-solid fa-hand"></i> End it (${Number(z.ends.someoneEndsIt.ap) || 0} AP)</button>` : "";
   const { sysCard } = await import("./sysmsg.mjs");
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin ?? undefined }), content: sysCard({ title: `${esc(z.name ?? "Zone")} is placed`, lead: esc(origin?.name ?? ""), text: `${text}${btn}` }) });
 }
@@ -278,11 +282,11 @@ export async function zoneEndClick(button) {
   const region = await fromUuid(button?.dataset?.region ?? "");
   const z = region?.getFlag?.(F, "zone");
   if (!z) return ui.notifications.info("That Zone has already ended.");
-  const tok = canvas.tokens?.controlled?.[0] ?? null, who = z.ends?.someone?.who ?? "origin", ap = Math.max(0, Number(z.ends?.someone?.ap) || 0);
+  const tok = canvas.tokens?.controlled?.[0] ?? null, who = z.ends?.someoneEndsIt?.who ?? "origin", ap = Math.max(0, Number(z.ends?.someoneEndsIt?.ap) || 0);
   if (!game.user.isGM) {
     if (!tok?.actor) return ui.notifications.warn("Select your token first.");
     if (who === "origin" && tok.actor.uuid !== z.originUuid) return ui.notifications.warn(`Only ${actorOf(z.originUuid)?.name ?? "its origin"} can end it.`);
-    if (who === "reach") {
+    if (who === "originOrCreatureInReach") {
       const reach = Math.max(1, Number(tok.actor.system?.reach ?? tok.actor.system?.reachBase) || 1), mine = tokenCells(tok);
       const near = [...new Set(z.cells ?? [])].some(k => { const [i, j] = k.split(",").map(Number); return mine.some(c => Math.max(Math.abs(c.i - i), Math.abs(c.j - j)) <= reach); });
       if (!near && tok.actor.uuid !== z.originUuid) return ui.notifications.warn("Your creature must be within Reach of the Zone.");
@@ -303,8 +307,8 @@ export async function zoneEndClick(button) {
 /** v0.0.330 (Lucas: "double clicking on the region should allow to edit the effects"): what an Effect's edit changes on a Zone already placed:
  *  its rows, Ends (the rounds it was given stay), colors and names; its squares, origin and Action's Area stay. Pure. */
 export function zoneEdited(old, now) {
-  const ends = { ...(now.ends ?? {}), ...(old?.ends?.time ? { time: old.ends.time } : {}) };
-  return { ...old, ...now, ends, cells: old?.cells ?? [], originUuid: old?.originUuid ?? "", originDisposition: old?.originDisposition ?? 1, ...(old?.area ? { area: old.area } : {}) };
+  const ends = { ...(now.ends ?? {}), ...(old?.ends?.duration ? { duration: old.ends.duration } : {}) };
+  return { ...old, ...now, ends, cells: old?.cells ?? [], originUuid: old?.originUuid ?? "", originDisposition: old?.originDisposition ?? 1, ...(old?.areaText ? { areaText: old.areaText } : {}), ...(old?.cause ? { cause: old.cause } : {}) };
 }
 /** Double-clicking a Zone (or opening its Region's window) opens its Effect instead; Shift keeps Foundry's Region window. An Effect in a compendium
  *  (locked) is copied into the world's Items first and the Zone points at the copy; a Zone whose Effect is gone gets a new one from what it holds. */
@@ -317,7 +321,7 @@ export async function openZoneEffect(region) {
     const pack = game.packs.get(item.pack);
     item = game.items.find(i => i.getFlag?.(F, "effectUuid") === item.uuid) ?? await game.items.importFromCompendium(pack, item.id, { flags: { twod12: { effectUuid: item.uuid } } }, { keepId: false });
   }
-  if (!item) item = await Item.create({ name: z.name ?? "Zone", type: "effect", img: "icons/svg/fire.svg", system: { where: "map", zone: { src: "here", inside: zoneRows(z), show: z.show !== false, outline: z.outline ?? "", fill: z.fill ?? "" }, ends: z.ends ?? {} } });
+  if (!item) item = await Item.create({ name: z.name ?? "Zone", type: "effect", img: "icons/svg/fire.svg", system: { where: "onMap", zone: { area: "setHere", shape: z.shape ?? "emanation", size: z.size ?? 2, inside: z.inside ?? [], ...(z.drawn === false ? { drawn: false } : {}), ...(z.outlineColor ? { outlineColor: z.outlineColor } : {}), ...(z.fillColor ? { fillColor: z.fillColor } : {}) }, ends: z.ends ?? {} } });
   if (!item) return false;
   if (z.effectUuid !== item.uuid) await region.setFlag(F, "zone", { ...z, effectUuid: item.uuid });
   item.sheet.render(true);
@@ -325,14 +329,14 @@ export async function openZoneEffect(region) {
 }
 /** An Effect saved: every Zone placed from it (in every scene) takes the new rows, Ends, colors and "Shown on the map". */
 async function zonesFollow(item) {
-  if (!game.user.isActiveGM || item?.type !== "effect" || item.system?.where !== "map") return;
+  if (!game.user.isActiveGM || item?.type !== "effect" || item.system?.where !== "onMap") return;
   const { zoneFromItem } = await import("./zone.mjs");
   const now = zoneFromItem(item);
   for (const scene of game.scenes ?? []) for (const r of scene.regions ?? []) {
     const old = r.getFlag?.(F, "zone");
     if (!old || old.effectUuid !== item.uuid) continue;
     const z = zoneEdited(old, { ...now, effectUuid: item.uuid });
-    await r.update({ [`flags.${F}.zone`]: z, ...(z.outline || z.fill ? { color: z.outline || z.fill } : {}), visibility: z.show === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2) });
+    await r.update({ [`flags.${F}.zone`]: replaceWhole(z), ...(z.outlineColor || z.fillColor ? { color: z.outlineColor || z.fillColor } : {}), visibility: z.drawn === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2) });
   }
 }
 
@@ -364,10 +368,10 @@ export function registerAreaHooks() {
     try {
       if (!z.adHoc) await postZoneCard(region);
       const a = areasNow(region.parent, { fresh: true }).find(x => x.key === `z|${region.id}`);
-      if (!a?.rows.ht.on) return;
+      if (!a?.ht) return;
       const inArea = () => [...(region.parent.tokens ?? [])].filter(td => td.actor && isIn(a, tokenCells(td)));
       for (const td of inArea()) (inside.get(td.id) ?? inside.set(td.id, new Set()).get(td.id)).add(a.key);
-      if (a.rows.ht.appearHandled || options?.keepId) return;   // a Save Action's area (its Save card); Reset Turn putting an area back isn't it appearing
+      if (a.ht.appearHandled || options?.keepId) return;   // a Save Action's area (its Save card); Reset Turn putting an area back isn't it appearing
       if (card) await card;
       if (!region.parent?.regions?.get?.(region.id)) return;   // gone meanwhile
       await htHitMany(a, inArea(), "entering");
@@ -378,7 +382,7 @@ export function registerAreaHooks() {
     if (!game.user.isActiveGM) return;
     const td = combat.combatants.get(prior?.combatantId)?.token;
     if (!td?.actor) return;
-    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.rows.ht.on && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
+    try { for (const a of areasNow(td.parent, { fresh: true })) if (a.ht && isIn(a, tokenCells(td))) await htHit(a, td, "turn"); } catch (e) { console.warn("twod12 | area HT turn", e); }
   });
   Hooks.on("deleteCombat", () => endEncounterZones().catch(e => console.warn("twod12 | Zones", e)));
 }

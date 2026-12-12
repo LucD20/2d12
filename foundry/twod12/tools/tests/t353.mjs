@@ -39,13 +39,13 @@ function makeEffect(doc, { value = null, statusId = null, origin = null, disable
   const sys = foundry.utils.deepClone(doc.system ?? {});
   const rules = x ? FR.chosenBlock(RQ.itemRules(sys, "effect"), x).rules : RQ.itemRules(sys, "effect");
   const ends = RQ.itemEnds(sys);
-  if (duration) ends.time = { on: !!duration.type, mode: duration.type || "rounds", rounds: duration.rounds || 1 };
-  const lc = FR.normLifecycle(sys.lifecycle ?? {});
+  if (duration) { if (duration.until) ends.duration = { until: duration.until, ...(duration.until === "rounds" ? { rounds: duration.rounds || 1 } : {}) }; else delete ends.duration; }
+  const again = FR.normIfAppliedAgain(sys.ifAppliedAgain ?? {});
   const grants = RQ.grantsFromRules(rules);
   const fl = {
-    rules, ends, lifecycle: lc,
+    rules, ends, ifAppliedAgain: again,
     ...(grants.length ? { grants } : {}),
-    duration: ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 },
+    duration: ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 },
     ...(value !== null ? { value, baseName: doc.name } : {}),
     ...(bleed ? { bleed } : {})
   };
@@ -214,7 +214,7 @@ console.log("=== 2. ACTIVE EFFECTS & ZONES PARITY ===");
   console.log("Slip Away grant:", JSON.stringify(saFx.getFlag("twod12", "grants").map(g => ({ spec: g.spec, ap: g.ap, wait: g.wait }))));
   for (const zn of ["Consecrated Ground", "Covering Fire", "Crack the Ground"]) {
     const z = docOf("effects", zn);
-    console.log("Zone", zn, "where:", z.system.where, "ends:", FR.zoneEndsSentence(z.system.ends), "inside:", Object.entries(z.system.zone?.inside ?? {}).filter(([, v]) => v?.on).map(([k]) => k).join(","));
+    console.log("Zone", zn, "where:", z.system.where, "ends:", FR.zoneEndsSentence(z.system.ends), "inside:", (z.system.zone?.inside ?? []).map(r => r.row).join(","));
   }
 }
 
@@ -236,9 +236,11 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
   const oldCombat = game.combat;
   game.combat = { started: true, id: "c1", round: 1, turn: 0 };
   const arcMoved = { ...arc, getFlag: (s, k) => (s === "twod12" && k === "moveState" ? { key: "c1:1:0", moved: true } : undefined) };
-  console.log("Shifting Aim moved:", (await HK.strikeHookChipsFor(arcMoved, new Set(["ranged", "strike"]))).map(c => `${c.boons}B(field:${c.field})`).join(","));
+  // v0.0.750 (stage 5): Shifting Aim and Cornered are rules with a `when`, read by modifierList (strikeHookChipsFor and stateBoonChips are gone)
+  const chips = (a, traits, re) => FX.modifierList(a, new Set([...traits, "__action"]), []).filter(m => re.test(m.name) && m.match !== false);
+  console.log("Shifting Aim moved:", chips(arcMoved, ["ranged", "strike"], /Shifting Aim/).map(c => `${c.boons}B(field:${c.bb === "field"})`).join(","));
   game.combat = oldCombat;
-  console.log("Cornered bloodied/healthy:", HK.stateBoonChips(orcB, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length, HK.stateBoonChips(orcH, { flags: { twod12: { basic: "shove" } }, system: { traits: new Set() } }).length);
+  console.log("Cornered bloodied/healthy:", chips(orcB, ["body", "__name:shove"], /Cornered/).length, chips(orcH, ["body", "__name:shove"], /Cornered/).length);
   console.log("Drifting hook:", MV.isDrifting(makeActor("Wisp", { items: [wispDrifting] })) ? "drift" : "");
   console.log("Escalation hooks pal/arc:", ST.escHooksOf(pal).map(h => h.when).join(","), "|", ST.escHooksOf(arc).map(h => h.when).join(","));
   console.log("Judge messages enc/markDown:", AU.messagesFor(pal, "encounter").length, AU.messagesFor(pal, "markDown").map(m => `rx:${!!m.reaction}`).join(","), "(v0.0.633: the markDown one is a Reaction to the moment markedDown)");
@@ -247,7 +249,7 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
 console.log("=== 4. STACKING & DURATION CLOCKS ===");
 console.log("stackValued normal:", JSON.stringify(FX.stackValued({ type: "rounds", value: 2, rounds: 1 }, [{ type: "rounds", value: 1, remaining: 3 }])));
 console.log("stackValued fading higher/lower:", JSON.stringify(FX.stackValued({ type: "fading", value: 2 }, [{ type: "fading", value: 3 }])), JSON.stringify(FX.stackValued({ type: "fading", value: 3 }, [{ type: "fading", value: 2 }])));
-const fadingFl = { duration: { type: "fading", rounds: 2 }, value: 2, remaining: 2, anchorSlot: 15, appliedRound: 1, appliedTurn: 0, baseName: "Vulnerable" };
+const fadingFl = { duration: { until: "fading", rounds: 2 }, value: 2, remaining: 2, anchorSlot: 15, appliedRound: 1, appliedTurn: 0, baseName: "Vulnerable" };
 const step = FX.durationStep(fadingFl, { id: "c1", initiative: 15, lastOfSlot: true, shared: false }, { round: 2, turn: 0 }, {});
 const rem = FX.leftAfterTick(fadingFl);
 console.log("fading durationStep:", step, "| rem:", rem, "| tickUpdate:", JSON.stringify(FX.tickUpdate(fadingFl, rem, 2, "Vulnerable")));

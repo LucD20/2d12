@@ -3,7 +3,7 @@
 // and the Strikes of its turn (three Strikes is the limit). The sheets show used actions faded.
 import { techniqueLock, techniqueState, TECHNIQUE_AT } from "./mastery.mjs";
 import { effectiveFrequency } from "./config.mjs";
-import { rulesOfKind } from "./rulequery.mjs";
+import { rulesOfType } from "./rulequery.mjs";
 const F = "twod12";
 
 /** Does a grant spec ("Basic Attack", "category:Weapon Technique", "trait:strike") name this Action? */
@@ -70,7 +70,7 @@ export const atWillKeyOf = item => (hasTrait(item, "strike") ? "__strike" : item
  */
 export function freqMoreOf(actor) {
   const out = new Set();
-  for (const { rule: r } of rulesOfKind(actor, "value")) if (r.stat === "uses" && r.freqWhich) out.add(r.freqWhich);
+  for (const { rule: r } of rulesOfType(actor, "stats")) if (r.stat === "frequencyUses" && r.frequency) out.add(r.frequency);
   return out;
 }
 const isSpecial = item => !(item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic);

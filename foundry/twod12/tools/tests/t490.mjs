@@ -15,16 +15,16 @@ globalThis.Hooks = { on() {} };
 globalThis.game = { settings: { get: (ns, k) => ({ reactionTimerOn: true, reactionTimer: 1 }[k] ?? true) }, user: users[0], users: Object.assign([...users], { get: id => users.find(u => u.id === id) }), socket: { emit: (ch, d) => emitted.push(d) }, combat: null, messages: { get contents() { return created; } } };
 const M = await import(ROOTURL + "module/moment.mjs");
 const R = await import(ROOTURL + "module/fxrules.mjs");
-const { matches } = await import(ROOTURL + "module/effects.mjs");
+const FA = await import(ROOTURL + "module/facts.mjs");
 
 console.log("--- the model and its sentences");
-const sense = R.normRule({ kind: "sense", grant: { name: "Lesser Tremorsense", range: 4, gives: "obscured", needs: "ground" } });
-console.log("Stone-Sense keeps its need:", sense.grant.needs, "| a sense with none:", R.normRule({ kind: "sense", grant: { name: "X", range: 2, gives: "obscured" } }).grant.needs);
+const sense = R.normRule({ ruleType: "senses", givesSense: { name: "Lesser Tremorsense", range: 4, perceivesAs: "obscured", needs: "ground" } });
+console.log("Stone-Sense keeps its need:", sense.givesSense.needs, "| a sense with none:", R.normRule({ ruleType: "senses", givesSense: { name: "X", range: 2, perceivesAs: "obscured" } }).givesSense.needs ?? "none");
 console.log("its sentence:", R.plainText(R.sentence(sense)));
-for (const r of [{ ignoreDifficultTerrain: true, noMoveReactions: true }, { noActionReactions: true }]) console.log("limit:", R.plainText(R.sentence(R.normRule({ kind: "limit", ...r }))));
-const um = R.normRule({ kind: "act", dir: "by", filter: { all: ["__save"] }, from: ["magical"], bb: { on: true, favored: true } });
-const m = { all: um.filter.all, any: um.filter.any, none: um.filter.not, from: um.from, attrs: um.attrs };
-console.log("Unbound Mind: a Save from a [Magical] Action", matches(m, new Set(["__save", "mind"]), new Set(["magical", "save"])), "| from another Action", matches(m, new Set(["__save", "mind"]), new Set(["save"])), "| no cause", matches(m, new Set(["__save", "mind"]), null));
+for (const r of [{ ignoresDifficultTerrain: true, movementTriggersNoReactions: true }, { actionsTriggerNoReactions: true }]) console.log("limit:", R.plainText(R.sentence(R.normRule({ ruleType: "limits", ...r }))));
+const um = R.normRule({ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { favored: true }, when: ["roll:save", "source:trait:magical"] });
+const um1 = src => FA.testWhen(um.when, new FA.FactSet("R1", { roll: { save: true, attributes: new Set(["mind"]) }, source: src && { traits: new Set(src) } }, { fills: ["roll", "source"] })).answer;
+console.log("Unbound Mind: a Save from a [Magical] Action", um1(["magical", "save"]), "| from another Action", um1(["save"]), "| no cause", um1(null));
 
 console.log("--- the reader: a quiet enemy triggers no Reactions");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
@@ -33,8 +33,8 @@ const mkTok = (id, name, x, disp, items, effects = []) => { const t = { id, name
 const fx = (name, rule) => ({ id: name, name, disabled: false, flags: { twod12: { rules: [R.normRule({ id: "r1", ...rule })] } } });
 const ogre = mkTok("ogr", "Ogre", 2, -1, [mkItem("bh", "Backhand", { moment: "enemyEnters", momentRange: 1 }), mkItem("hk", "Heckle", { moment: "wouldUse", momentRange: 5 }), mkItem("sa", "Slip", { moment: "enemyEndsTurn", momentRange: 1 })]);
 const plain = mkTok("syl", "Sylwen", 1, 1, []);
-const light = mkTok("sy2", "Sylwen 2", 1, 1, [], [fx("Light Step", { kind: "limit", ignoreDifficultTerrain: true, noMoveReactions: true })]);
-const ntswt = mkTok("kae", "Kaela", 1, 1, [], [fx("Never the Same Way Twice", { kind: "limit", noActionReactions: true })]);
+const light = mkTok("sy2", "Sylwen 2", 1, 1, [], [fx("Light Step", { ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true })]);
+const ntswt = mkTok("kae", "Kaela", 1, 1, [], [fx("Never the Same Way Twice", { ruleType: "limits", actionsTriggerNoReactions: true })]);
 canvas.tokens.placeables = [ogre, plain, light, ntswt];
 globalThis.game.combat = { started: true, get combatants() { return canvas.tokens.placeables.map(t => ({ tokenId: t.id })); } };
 const P = t => ({ actor: t.actor, token: t, at: t });

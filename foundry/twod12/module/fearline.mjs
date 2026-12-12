@@ -3,7 +3,6 @@
 // from it to the source, a ring on the source and a label. Faded, with "(not seen)", while the creature can't see its source (no effect then).
 // Nothing is saved: it is drawn from the effects of the controlled tokens.
 import { seesOrigin } from "./escalation.mjs";
-import { normGate } from "./fxrules.mjs";
 import { activeEntries, effectRules } from "./rulequery.mjs";
 import * as MK from "./mapmark.mjs";
 const NAME = "twod12-fearline", PURPLE = 0xb06ad8, GOLD = MK.GOLD;
@@ -23,16 +22,16 @@ export function fearSources(tok) {
     for (const r of effectRules(e)) {
       // v0.0.673 (Lucas's checklist on v0.0.672: "a subtle cover to show who you are provoked by"): a rule with Banes on every target but its origin
       // (Provoked) draws a thinner gold line to it, read from the rule, not the name
-      const provoke = r.kind === "act" && r.vs === "notorigin";
-      if (!provoke && (r.kind !== "limit" || !r.moveDir)) continue;
-      const g = normGate(r.gate, r);
-      const o = g.origin || e.origin || "", src = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
+      const w = JSON.stringify(r.when ?? []);
+      const provoke = r.ruleType === "rolls" && w.includes('{"not":"action:targets:origin"}');
+      if (!provoke && (r.ruleType !== "limits" || !r.movement)) continue;
+      const o = e.origin || "", src = (canvas?.tokens?.placeables ?? []).find(t => t.document?.uuid === o || (t.actor && t.actor.uuid === o));
       if (!src || src.id === tok.id) continue;
       // Never leak a GM-hidden or non-visible token's coordinates to a player
       if (!gm && (src.document?.hidden || src.visible === false)) continue;
-      let seen = true; if (g.sees) { try { seen = seesOrigin(actor, g.origin ? { origin: g.origin } : e); } catch (err) { seen = true; } }
-      if (provoke) { const v = Number(e.getFlag?.("twod12", "value")) || 0, n = (Number(r.bb?.banes) || 1) * (r.bb?.byValue ? Math.max(1, v) : 1); out.push({ kind: "act", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, banes: n, seen }); continue; }
-      out.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, how: r.moveHow === "difficult" ? "difficult" : "cant", dir: r.moveDir === "away" ? "away" : "closer", seen });
+      let seen = true; if (w.includes('"self:sees:origin"')) { try { seen = seesOrigin(actor, e); } catch (err) { seen = true; } }
+      if (provoke) { const v = Number(e.getFlag?.("twod12", "value")) || 0, n = (Number(r.boonsAndBanes?.banes) || 1) * (r.boonsAndBanes?.timesValue ? Math.max(1, v) : 1); out.push({ kind: "act", name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, banes: n, seen }); continue; }
+      out.push({ name: String(e.name ?? "").replace(/\s*\(.*\)\s*$/, ""), source: src.name, token: src, how: r.movement.is === "difficultTerrain" ? "difficult" : "cant", dir: r.movement.direction === "awayFromOrigin" ? "away" : "closer", seen });
     }
   }
   return out;

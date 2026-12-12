@@ -1,9 +1,7 @@
-an old State read into the gate: strainedBefore | no state field: true | lineState: strainedBefore
+the card line is the rule's own: strainedBefore | no gate, no state field: true | lineState: strainedBefore
 sentences: Their Basic Attack, on its Strained-before line: +1 die. | Their Basic Attack, on its Strained line: You can Slide the target 1.
-gate summary: vs Strained before the roll | vs Strained
-ruleActive, another rule, target not Strained / Strained: false true
-ruleActive, a Basic Action line's query (the state is its card line): true | without it: false
-editor: State row gone: true | Card line row: true | Target state offers before the roll: true
-query passes targetAsLine: true | rulequery ctx: true
+a target term, target not Strained / Strained: fails holds
+editor: State row gone: true | Card line row: true | it offers before the roll: true
+query: Basic Action lines are the rules whose `when` holds for the Basic Action: true
 readers: module/actions.mjs: lineState | module/cardmodel.mjs: lineState
 content: [["strainedBefore",false],["strained",false]]

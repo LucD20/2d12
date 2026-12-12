@@ -215,9 +215,7 @@ export const TWOD12 = {
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
   bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support" },
-  // TWOD12.effectSettings retired in v0.0.606 (Pack 2): canonical 10-kind RULE_KINDS in fxrules.mjs is the single source of truth.
-  // v0.0.314 (pack AU): a Boons and Banes setting can count only against creatures other than the effect's origin (Provoked), or only against it
-  vsOriginChoices: { "": "against any creature", not: "only against creatures other than its origin", only: "only against its origin" },
+  // TWOD12.effectSettings retired in v0.0.606 (Pack 2): the ten rule types (TYPES in fxrules.mjs) are the single source of truth.
   // v0.0.243 (pack R): the moments a class's Escalation hook names (once an encounter, +1 Escalation): Kindled Wrath, Thrill of the Kill.
   // v0.0.320 (pack AU part 2; book, Chapter 1 Resist, Weak and Immune; Bestiary, Elite Escalation): the kinds of a Resist setting, and the extra uses
   //   a "More uses of a Frequency" setting gives (the Elite ladder's rungs 2 and 3; Special Actions: not the Basic Actions).
@@ -267,7 +265,7 @@ export const TWOD12 = {
   weaponNeeds: { "": "Any weapon that fits", light: "A Light weapon", twohanded: "A Two-handed weapon", thrown: "A Thrown weapon", long: "A Long weapon", shield: "A Shield weapon" },
   weaponUses: { "": "Its weapon (any weapon it can use)", fists: "Only the Fists (needs a free hand)", kick: "The Fists, even with no free hand (a kick)" },
   ignoreRules: { rangeBane: "one of their range Banes (far range none, maximum range 1)", engagedSelf: "the Banes for a [Ranged] Action while you are Engaged", engagedTarget: "the Bane for targeting a creature Engaged with a creature other than you", coverLower: "one level of each target's Cover (Total stays Total)", coverHigher: "raises your Cover against others by one level, up to High (when you have Cover)", daunted: "the Daunted condition" },
-  durationTypes: { "": "None", eot: "End of Turn (EoT)", rounds: "Rounds", fading: "Fading", encounter: "End of Encounter (EoE)" },   // v0.0.602: Fading (Chapter 2), picked on an Effect   // v0.0.323: This encounter (Ends: Time)
+  durationTypes: { "": "None", endOfTurn: "End of Turn (EoT)", rounds: "Rounds", fading: "Fading", endOfEncounter: "End of Encounter (EoE)" },   // v0.0.750: ends.duration.until   // v0.0.602: Fading (Chapter 2), picked on an Effect   // v0.0.323: This encounter (Ends: Time)
   // Trait groups (v0.0.179, the book's GROUPS in book/build_rules.py): listed in this order, a trait with no group of its own is a Keyword.
   // Their colors are CSS variables (--g-roll...), light on parchment and dark on the dark sheets (system.css). Weapon properties have no group and no color.
   traitGroups: [
@@ -669,7 +667,7 @@ export function grabbedBy(actor) {
     const a = t?.actor;
     if (!a || seen.has(a.uuid)) continue;
     for (const e of a.effects ?? []) {
-      const held = fxRulesRaw(e).some(r => r?.kind === "core" && r?.behavior === "heldInReach");
+      const held = fxRulesRaw(e).some(r => r?.ruleType === "coreBehavior" && r?.behavior === "heldInReach");
       if (!e.disabled && held && String(e.origin ?? "") === uuid) { out.push({ token: t, actor: a, effect: e }); seen.add(a.uuid); break; }
     }
   }
@@ -872,11 +870,12 @@ const doomedRuleEffect = (actor, forKind = "") => {
   for (const e of actor?.effects ?? []) {
     if (e.disabled) continue;
     for (const r of fxRulesRaw(e)) {
-      if (r?.kind !== "act" || r.dir !== "by" || !r.bb?.on || !r.bb?.doomed) continue;
-      const all = r.filter?.all ?? [], any = r.filter?.any ?? [], not = r.filter?.not ?? [];
-      if (!all.length && !any.length && !not.length) return e;
-      if (forKind && (any.includes(forKind) || (all.length === 1 && all[0] === forKind))) return e;
-      if (!forKind && (any.includes("check") || any.includes("save"))) return e;
+      // v0.0.750 (stage 5): a rolls rule (theirs) with Doomed; its `when` names the rolls (roll:save, roll:check) or none (every roll)
+      if (r?.ruleType !== "rolls" || r.whoseRolls !== "theirs" || !r.boonsAndBanes?.doomed) continue;
+      const w = JSON.stringify(r.when ?? []);
+      if (!w.includes('"action:') && !w.includes('"roll:')) return e;
+      if (forKind && w.includes(`"roll:${forKind}"`)) return e;
+      if (!forKind && (w.includes('"roll:check"') || w.includes('"roll:save"'))) return e;
     }
   }
   return null;

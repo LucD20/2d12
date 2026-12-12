@@ -1,6 +1,6 @@
 // Dragging things between windows: rows of a sheet can be dragged to the Items directory (a copy is made), to another sheet,
 // and effects can be dragged to another sheet or to the Items directory (they become an Effect item).
-import { effectRules, effectEnds, effectLifecycle, itemRules } from "./rulequery.mjs";
+import { effectRules, effectEnds, effectIfAppliedAgain, itemRules } from "./rulequery.mjs";
 const F = "twod12";
 
 /** An Effect item's data from an Active Effect on an actor (its stored source, or rebuilt from its canonical rules). */
@@ -8,8 +8,8 @@ export function effectItemData(ae) {
   const f = ae.flags?.[F] ?? {};
   let system = f.source ? foundry.utils.deepClone(f.source) : null;
   if (!system) {
-    const rules = effectRules(ae), ends = effectEnds(ae), lifecycle = effectLifecycle(ae);
-    system = { description: f.description ?? "", rules, ends, lifecycle };
+    const rules = effectRules(ae), ends = effectEnds(ae), ifAppliedAgain = effectIfAppliedAgain(ae);
+    system = { description: f.description ?? "", rules, ends, ifAppliedAgain };
   } else if (!Array.isArray(system.rules)) {
     system.rules = itemRules(system, "effect");
   }

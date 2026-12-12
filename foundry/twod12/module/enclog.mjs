@@ -922,7 +922,7 @@ export function registerEncLogHooks() {
     try {
       const actor = effect.parent;
       if (userId !== game.user.id || !game.combat?.started || actor?.documentName !== "Actor" || effect.getFlag?.(F, "rider") || options?.twod12Reset) return;
-      const dt = effect.getFlag?.(F, "duration")?.type, dur = dt === "eot" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
+      const dt = effect.getFlag?.(F, "duration")?.until, dur = dt === "endOfTurn" ? " (EoT)" : dt === "fading" ? " (Fading)" : "";   // v0.0.601: Fading
       // v0.0.582 (playtest 8's report: "Aveline: Crack the Ground" read as a state of hers): an effect a Zone gives is written as being in that Zone
       logLine("cond", refOf(actor), { name: `${cleanEffectName(effect.name)}${dur}`, ...(effect.getFlag?.(F, "zoneFrom") ? { zone: true } : {}) });
     } catch (e) { console.warn("twod12 | encounter log (effect)", e); }

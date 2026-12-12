@@ -2,7 +2,7 @@
 // creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
 // setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
 // The active GM's client does it after a damage update.
-import { rulesOfKind, shortName } from "./rulequery.mjs";
+import { rulesOfType, shortName } from "./rulequery.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
@@ -20,9 +20,11 @@ export function stateChanges(before, after) {
 /** The Escalation hooks of a creature's Features, Talents and effects that work now: [{ when, range, source }]. */
 export function escHooksOf(actor) {
   const out = [];
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "moment")) {
-    if (r.do !== "escalation") continue;
-    out.push({ when: r.trigger || "allyState", range: Number(r.range) || 0, source: shortName(e.name) });
+  for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
+    if (r.does !== "raisesEscalation") continue;
+    // v0.0.750 (stage 5): the ally's distance is a term of the `when` ("within N squares")
+    const near = (r.when ?? []).find(t => Array.isArray(t?.atMost) && t.atMost[0] === "target:distance");
+    out.push({ when: r.moment || "allyBloodiedOrDown", range: Number(near?.atMost?.[1]) || 0, source: shortName(e.name) });
   }
   return out;
 }
@@ -80,7 +82,7 @@ export async function onStateChange(actor, words) {
     const a = c.actor;
     if (!a || a === actor) continue;
     for (const h of escHooksOf(a)) {
-      if (h.when !== "allyState") continue;
+      if (h.when !== "allyBloodiedOrDown") continue;
       if (!allyWithin(a, actor, h.range)) continue;
       await raiseEscalation(a, "hook", { combat, label: `${h.source} (${actor.name} is ${ally.join(" and ")})` });
     }

@@ -20,7 +20,7 @@ Seizing Cut | Weapon Technique | gold | requires: You have at least one hand fre
 Thwart Cut | Weapon Technique | gold | requires: -
 dropped: none
 weapons point to them: Arming Sword: Seizing Cut | Longsword: Thwart Cut | Hunting Bow: Wounding Shot | Recurve Bow: Circling Shot
-Pressed: effect | valued true | [{"kind":"act","banes":1,"all":["strike"],"byValue":true,"name":"pressure"}]
+Pressed: effect | valued true | [{"ruleType":"rolls","banes":1,"when":["action:trait:strike"],"timesValue":true,"named":"pressure"}]
 a hand free: true true false
 square not left: true false | stateNow keeps it: {"key":"k","moved":false,"left":false}
 links unwrapped: true true true

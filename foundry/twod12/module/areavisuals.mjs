@@ -36,9 +36,10 @@ export function resolveAreaPreset({ traits = [], subtypes = [], rows = null, nam
   if (st.has("ac") || st.has("acid") || tr.has("nature") || /\b(briar|vine|thorn|leaf|leaves|forest|entangle|acid)\b/.test(nm)) return "nature";
 
   // Mechanical fallbacks from areafx.mjs zone rows
-  if (rows?.heal?.on || rows?.guard?.on) return "holy";
-  if (rows?.ht?.on) return "fire";
-  if (rows?.diff?.on) return "ground";   // v0.0.613 (B11): was "nature" (leaves) for every Difficult Terrain zone
+  const has = k => Array.isArray(rows) && rows.some(r => r?.row === k);   // v0.0.750: a row list (fxrules.mjs normRow)
+  if (has("heals") || has("gainsGuard")) return "holy";
+  if (has("hazardousTerrain")) return "fire";
+  if (has("difficultTerrain")) return "ground";   // v0.0.613 (B11): was "nature" (leaves) for every Difficult Terrain zone
   return "smoke";
 }
 

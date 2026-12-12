@@ -35,7 +35,7 @@ const durgan = mkTok("dur", "Durgan", 0, 1, [rooted]);
 const syl = mkTok("syl", "Sylwen", 1, 1, [unbound]);
 const kae = mkTok("kae", "Kaela", 2, 1, []);
 const ogre = mkTok("ogr", "Ogre", 3, -1, []);
-const quiet = mkTok("qui", "Quiet Ogre", 4, -1, [], [fx("Never the Same Way Twice", { kind: "limit", noActionReactions: true })]);
+const quiet = mkTok("qui", "Quiet Ogre", 4, -1, [], [fx("Never the Same Way Twice", { ruleType: "limits", actionsTriggerNoReactions: true })]);
 const gob = mkTok("gob", "Goblin", 1, -1, []);
 canvas.tokens.placeables = [durgan, syl, kae, ogre, quiet, gob];
 globalThis.game.combat = { started: true, get combatants() { return canvas.tokens.placeables.map(t => ({ tokenId: t.id })); } };

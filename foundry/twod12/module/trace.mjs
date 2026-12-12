@@ -49,7 +49,7 @@ export function debugSnapshot({ limit = 40 } = {}) {
       const curFlags = cur?.flags?.twod12 ?? {};
       lines.push(`combat: id=${c.id} started=${!!c.started} round=${c.round} turn=${c.turn} current=${cur?.name ?? "none"} ap=${curFlags.ap ?? "?"} acted=${!!curFlags.acted} frozen=${!!curFlags.frozen}`);
       const fx = [...(cur?.actor?.effects ?? [])].filter(e => !e.disabled).slice(0, 10)
-        .map(e => `${e.name}(dur=${e.flags?.twod12?.duration?.type ?? "none"},rem=${e.flags?.twod12?.remaining ?? "-"})`);
+        .map(e => `${e.name}(dur=${e.flags?.twod12?.duration?.until ?? "none"},rem=${e.flags?.twod12?.remaining ?? "-"})`);
       if (fx.length) lines.push(`current.fx: ${fx.join(", ")}`);
     }
     const evts = recentTraces(limit);

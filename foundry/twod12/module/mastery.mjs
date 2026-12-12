@@ -203,8 +203,8 @@ export function startMasteryOf(actor) {
   for (const it of list) {
     const rules = itemRules(it.system);
     for (const r of rules) {
-      if (r?.kind !== "modact" || r.mode !== "mastery") continue;
-      const trait = r.mprop || "projectile", value = Math.max(0, Math.trunc(Number(r.mval)) || 0);
+      if (r?.ruleType !== "changesAction" || r.what !== "startingMastery") continue;
+      const trait = r.masteryProperty || "projectile", value = Math.max(0, Math.trunc(Number(r.masteryValue)) || 0);
       out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "" });
     }
     if (!rules.length) {

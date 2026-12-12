@@ -103,15 +103,15 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const SL = { ...(it.stateLines ?? {}) };
   const bLines = actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack" ? basicLineRules(actor) : [];
   for (const { rule: r } of bLines) {
-    const st = lineState(r); if (st && r.lineText && !r.spendDice) SL[st] = SL[st] ? `${SL[st]} ${r.lineText}` : r.lineText;
-    if (Number(r.extraD) > 0 && (st === "strainedBefore" || st === "bloodiedBefore")) {
-      const txt = `On a Tier ${Number(r.extraDTier) || 3}, this Action deals ${Math.max(1, Number(r.extraD) || 1)}[D] more.`;
+    const st = lineState(r); if (st && r.line && !r.spendForDice) SL[st] = SL[st] ? `${SL[st]} ${r.line}` : r.line;
+    if (Number(r.extraDice) > 0 && (st === "strainedBefore" || st === "bloodiedBefore")) {
+      const txt = `On a Tier ${Number(r.extraDiceTier) || 3}, this Action deals ${Math.max(1, Number(r.extraDice) || 1)}[D] more.`;
       SL[st] = SL[st] ? `${SL[st]} ${txt}` : txt;
     }
   }
   for (const [k, label] of [["bloodiedBefore", "Bloodied"], ["strainedBefore", "Strained"], ["eitherBefore", "Bloodied/Strained"]]) if (String(SL[k] ?? "").trim()) top.push(L(label, SL[k], "rich"));
   // v0.0.509 (Steady Draw): a class line written as a Special on Basic Attack (its once-an-encounter 2dE button)
-  for (const { rule: r } of bLines) if (r.spendDice && String(r.lineText ?? "").trim()) top.push(L("Special", r.lineText, "rich"));
+  for (const { rule: r } of bLines) if (r.spendForDice && String(r.line ?? "").trim()) top.push(L("Special", r.line, "rich"));
   if (rl && !modes) top.push(L(rl.label, rl.text, "esc"));
   // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes writes the book's roll line, the button at its end (rich: it is enriched)
   else if (!rl && !modes) { const bc = versions.find(v => String(v.chipRoll ?? "").trim() && (v.chipTiers ?? []).length === 3); if (bc) top.push(L("Save", bc.chipRoll, "rich")); }

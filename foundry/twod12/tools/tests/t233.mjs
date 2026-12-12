@@ -14,15 +14,15 @@ const FX = await import(ROOTURL + "module/effects.mjs");
 // 1. Durations. Goblin (initiative 12, combatant g) is Rebuked by Durgan in round 2, turn 1: Frightened, 1 round, anchored on the Goblin's slot.
 const gob = { id: "g", initiative: 12, tokenId: "tg", actorUuid: "Scene.s.Token.tg.Actor.a" }, kae = { id: "k", initiative: 15, tokenId: "tk", actorUuid: "Actor.k" };
 const me = { uuid: gob.actorUuid, tokenId: "tg", combatantId: "g" };
-const fr = { duration: { type: "rounds", rounds: 1 }, remaining: 1, slotInit: 12, anchorSlot: 12, anchorCombatantId: "g", appliedRound: 2, appliedTurn: 1 };
+const fr = { duration: { until: "rounds", rounds: 1 }, remaining: 1, slotInit: 12, anchorSlot: 12, anchorCombatantId: "g", appliedRound: 2, appliedTurn: 1 };
 console.log("Frightened (1 round): the Goblin's turn it was applied in:", FX.durationStep(fr, gob, { round: 2, turn: 1 }, me), "| Kaela's turn, round 3:", FX.durationStep(fr, kae, { round: 3, turn: 0 }, me), "| the Goblin's next turn:", FX.durationStep(fr, gob, { round: 3, turn: 1 }, me));
-const fr2 = { ...fr, duration: { type: "rounds", rounds: 2 }, remaining: 2 };
+const fr2 = { ...fr, duration: { until: "rounds", rounds: 2 }, remaining: 2 };
 console.log("2 rounds: round 3:", FX.durationStep(fr2, gob, { round: 3, turn: 1 }, me), "| the same round again:", FX.durationStep({ ...fr2, remaining: 1, lastTick: 3 }, gob, { round: 3, turn: 1 }, me), "| round 4:", FX.durationStep({ ...fr2, remaining: 1, lastTick: 3 }, gob, { round: 4, turn: 1 }, me));
 // Vulnerable 2 (EoT) from Heartseeker on Kaela's turn: ends at the end of the Goblin's slot
-const vu = { duration: { type: "eot" }, slotInit: 12, appliedRound: 2, appliedTurn: 0 };
+const vu = { duration: { until: "endOfTurn" }, slotInit: 12, appliedRound: 2, appliedTurn: 0 };
 console.log("Vulnerable (EoT): Kaela's turn:", FX.durationStep(vu, kae, { round: 2, turn: 0 }, me), "| the Goblin's turn:", FX.durationStep(vu, gob, { round: 2, turn: 1 }, me));
 // no slot (the initiative was not rolled when it was applied): the creature by its combatant, its token or its uuid (not object identity)
-const ns = { duration: { type: "eot" }, slotInit: null };
+const ns = { duration: { until: "endOfTurn" }, slotInit: null };
 console.log("EoT, no slot: by combatant:", FX.durationStep(ns, gob, { round: 1, turn: 1 }, me), "| by token:", FX.durationStep(ns, { ...gob, id: "x" }, { round: 1, turn: 1 }, { ...me, combatantId: "" }), "| by uuid:", FX.durationStep(ns, { ...gob, id: "x", tokenId: "" }, { round: 1, turn: 1 }, { uuid: me.uuid }), "| someone else:", FX.durationStep(ns, kae, { round: 1, turn: 1 }, me));
 console.log("no duration / no ended turn:", FX.durationStep({}, gob, { round: 1, turn: 1 }, me), FX.durationStep(vu, null, { round: 1, turn: 1 }, me));
 const eff = src("module/effects.mjs");
@@ -54,12 +54,14 @@ console.log("both creatures in the window:", html2.includes("Ogre Chieftain") &&
 // 6. Open Season: a rule's Extra damage on Rolls made against them (the allies' [Strike] Actions against the Quarry)
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const B = await import(ROOTURL + "module/bonus.mjs");
-const rule = R.normRule({ kind: "act", dir: "against", vs: "notorigin", filter: { all: ["strike"] }, dmg: { on: true, list: [{ dice: "1d6", pool: "B", sub: "Pi", tiers: [1, 2, 3] }] } });
-console.log("the rule:", rule.kind, rule.dir, rule.vs, rule.dmg.on, JSON.stringify(rule.dmg.list[0].dice));
+const rule = R.normRule({ ruleType: "rolls", whoseRolls: "againstThem", extraDamage: [{ dice: "1d6", pool: "B", subtype: "Pi", tiers: [1, 2, 3] }], when: ["action:trait:strike", { not: "user:is:origin" }] });
+console.log("the rule:", rule.ruleType, rule.whoseRolls, JSON.stringify(rule.when), JSON.stringify(rule.extraDamage[0].dice));
 console.log("its sentence:", R.plainText ? R.plainText(R.sentence(rule, { originName: "Kaela" })) : R.sentence(rule, { originName: "Kaela" }));
-const m = { all: ["strike"], tiers: ["t1", "t2", "t3"], vsOrigin: "not" };
-console.log("an ally's [Strike]:", B.againstOk(m, new Set(["strike", "weapon"]), 2, "Actor.kaela", "Actor.durgan"), "| Kaela's own:", B.againstOk(m, new Set(["strike"]), 2, "Actor.kaela", "Actor.kaela"), "| not a Strike:", B.againstOk(m, new Set(["spell"]), 2, "Actor.kaela", "Actor.durgan"));
-console.log("the card's chain puts it on the Quarry:", fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8").includes("@Effect[{{fx:Open Season (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", !/if \(r\.dir === "by"\) \{\s*parts \+= part\("emp"[\s\S]*?parts \+= part\("dmg"[\s\S]*?\n  \}\n  \/\/ v0\.0\.343/.test(src("module/fxsheet.mjs")) && src("module/fxsheet.mjs").includes('  parts += part("dmg", r.dmg.on, "Extra damage"'));
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const quarry = { uuid: "Actor.quarry", name: "Quarry", effects: [], system: {} }, os = { id: "os", origin: "Actor.kaela", flags: { twod12: {} }, getFlag: () => undefined };
+const by = (uuid, traits) => RQ.ruleHolds(rule, RQ.againstFacts(quarry, { uuid, name: uuid, effects: [], system: {} }, new Set([...traits, "__action"])), os, ["roll", "target"]);
+console.log("an ally's [Strike]:", by("Actor.durgan", ["strike", "weapon"]), "| Kaela's own:", by("Actor.kaela", ["strike"]), "| not a Strike:", by("Actor.durgan", ["spell"]));
+console.log("the card's chain puts it on the Quarry:", fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8").includes("@Effect[{{fx:Open Season (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", src("module/fxsheet.mjs").includes('  parts += part("extraDamage", !!r.extraDamage, "Extra damage"'));
 
 // 7. The chat stays at its bottom when a card grows (only while it was there)
 const CS = await import(ROOTURL + "module/chatscroll.mjs");

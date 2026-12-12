@@ -19,7 +19,7 @@ const items = [
   mkAction("sy", "Steel Yourself", { basic: "rally" }, { versions: [{ ap: 2 }, { ap: 3 }] })
 ];
 const weapon = { id: "gs", name: "Greatsword", img: "g", type: "weapon", getFlag: () => undefined, system: { wielded: true, hands: 1, traits: T("twohanded", "melee"), subtype: "Sl", range: "", unloaded: false, damage: { t1: { count: 0, die: "", mod: 0 }, t2: { count: 1, die: "d8", mod: 0 }, t3: { count: 2, die: "d6", mod: 0 } } } };
-const effects = [{ id: "e1", name: "Double Shot (2 Attacks)", img: "d", getFlag: (s, k) => ({ grants: [{ spec: "Weapon Attack", count: 2, left: 1, ap: 0 }], duration: { type: "eot" } })[k] }, { id: "e2", name: "Hindered (until Move)", img: "h", getFlag: (s, k) => ({ duration: { type: "rounds", rounds: 1 }, remaining: 1 })[k] }];
+const effects = [{ id: "e1", name: "Double Shot (2 Attacks)", img: "d", getFlag: (s, k) => ({ grants: [{ spec: "Weapon Attack", count: 2, left: 1, ap: 0 }], duration: { until: "endOfTurn" } })[k] }, { id: "e2", name: "Hindered (until Move)", img: "h", getFlag: (s, k) => ({ duration: { until: "rounds", rounds: 1 }, remaining: 1 })[k] }];
 const actor = { type: "character", items: { get: id => items.find(i => i.id === id) }, itemTypes: { action: items, weapon: [weapon], feature: [], talent: [] }, effects, statuses: new Set(["dying", "unconscious"]),
   getFlag: (s, k) => ({ favorites: ["rs"], order: ["rs", "smite"] })[k],
   system: { damage: { bodyLethal: 8, bodyNonlethal: 2, mindLethal: 3, mindNonlethal: 1 }, bdt: 21, mdt: 15, bodyDamage: 10, mindDamage: 4, bloodied: false, strained: false, atZero: true, moveSpeed: 5, reach: 1, weaponAttribute: "body", weaponMod: 2, magicAttribute: "appeal", magicMod: 2, rallyMax: 13, rallyLeft: 11 } };
@@ -53,7 +53,7 @@ console.log("armor:", mi.armorRows.map(x => `${x.name} ${x.boxes.map(b => `${b.l
 console.log("gear:", mi.gear.map(g => `${g.name} x${g.qty} weight ${g.weight} cost ${g.cost} (${g.eachTip})${g.tip ? ` "${g.tip}"` : ""}`).join(" | "), "| total weight", mi.gearWeight);
 actor.getFlag = realFlag;
 // v0.0.134: the Effects tab: statuses are condition chips, other effects rows (what it does, duration, source), passives from Features.
-const vigil = { id: "dv", name: "Divine Vigil", img: "v", type: "feature", getFlag: () => undefined, system: { hover: "Allies in the aura gain 1 boon on Will.", description: "", rules: [{kind: "act", bb: {on: true, boons: 1}, gate: {minEsc: 2}}] } };
+const vigil = { id: "dv", name: "Divine Vigil", img: "v", type: "feature", getFlag: () => undefined, system: { hover: "Allies in the aura gain 1 boon on Will.", description: "", rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ atLeast: ["self:escalation", 2] }] }] } };
 actor.itemTypes.feature = [vigil]; const realGet = actor.items.get; actor.items.get = id => (id === "dv" ? vigil : realGet(id)); actor.system.escalation = 1;
 effects.push({ id: "e3", name: "Prone", img: "p", statuses: new Set(["prone"]), getFlag: () => undefined, duration: { label: "None" } });
 const mf = await sheet._sheetModel();

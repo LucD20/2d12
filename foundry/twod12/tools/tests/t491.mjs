@@ -14,14 +14,15 @@ const B = await import(ROOTURL + "module/bonus.mjs");
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 
 console.log("--- the model");
-const plain = R.normEnds({ action: { on: true, filter: { all: ["strike"] } } });
-console.log("a plain action Ends keeps its shape:", JSON.stringify(plain.action));
-const after = R.normEnds({ time: { on: true, mode: "eot" }, action: { on: true, after: true } });
-console.log("after:", JSON.stringify(after.action), "| round trip:", JSON.stringify(R.normEnds(after).action) === JSON.stringify(after.action));
-console.log("armed without after is dropped:", JSON.stringify(R.normEnds({ action: { on: true, armed: true } }).action), "| armed kept:", R.normEnds({ action: { on: true, after: true, armed: true } }).action.armed);
+// v0.0.750 (stage 5): ends.theyUseAction: true (any Action), or { when, lastsThroughIt }; armed is inProgress (set in play, never by hand)
+const plain = R.normEnds({ theyUseAction: { when: ["action:trait:strike"] } });
+console.log("a plain theyUseAction keeps its shape:", JSON.stringify(plain.theyUseAction));
+const after = R.normEnds({ duration: { until: "endOfTurn" }, theyUseAction: { lastsThroughIt: true } });
+console.log("lastsThroughIt:", JSON.stringify(after.theyUseAction), "| round trip:", JSON.stringify(R.normEnds(after).theyUseAction) === JSON.stringify(after.theyUseAction));
+console.log("any Action:", JSON.stringify(R.normEnds({ theyUseAction: true }).theyUseAction), "| inProgress kept:", R.normEnds({ theyUseAction: { lastsThroughIt: true, inProgress: true } }).theyUseAction.inProgress);
 console.log("sentence:", R.endsSentence(after));
 console.log("plain sentence:", R.endsSentence(plain));
-console.log("summary:", R.endsSummaries(after).action, "| filtered:", R.endsSummaries({ action: { on: true, after: true, filter: { all: ["strike"] } } }).action);
+console.log("summary:", R.endsSummaries(after).theyUseAction, "| filtered:", R.endsSummaries({ theyUseAction: { lastsThroughIt: true, when: ["action:trait:strike"] } }).theyUseAction);
 
 console.log("--- expireOnUse and endArmed on a stand-in creature");
 const mkFx = (id, ends) => {
@@ -35,8 +36,8 @@ const mkActor = list => {
   a.deleteEmbeddedDocuments = async (type, ids) => { a.deleted.push(...ids); a.effects = a.effects.filter(e => !ids.includes(e.id)); return ids; };
   return a;
 };
-const ntswt = () => mkFx("ntswt", { time: { on: true, mode: "eot" }, action: { on: true, after: true } });
-const armedOf = e => !!e.flags.twod12.ends.action.armed;
+const ntswt = () => mkFx("ntswt", { duration: { until: "endOfTurn" }, theyUseAction: { lastsThroughIt: true } });
+const armedOf = e => !!e.flags.twod12.ends.theyUseAction?.inProgress;
 let a = mkActor([ntswt()]);
 await B.expireOnUse(a, new Set(["__save"]), new Set(), { rolled: true });
 console.log("a Save roll doesn't arm it:", !armedOf(a.effects[0]), "| deleted:", a.deleted.length);
@@ -45,27 +46,28 @@ console.log("an Action's use arms it:", armedOf(a.effects[0]), "| still there:",
 await B.expireOnUse(a, new Set(["move"]), new Set(), { use: true });
 console.log("an armed one isn't armed again:", a.effects[0].sets, "| still there:", a.effects.length === 1);
 console.log("endArmed ends it:", await B.endArmed(a), "| left:", a.effects.length);
-a = mkActor([ntswt(), mkFx("other", { time: { on: true, mode: "eot" } })]);
+a = mkActor([ntswt(), mkFx("other", { duration: { until: "endOfTurn" } })]);
 console.log("endArmed with nothing armed:", await B.endArmed(a), "| left:", a.effects.length);
-const filtered = mkFx("f", { action: { on: true, after: true, filter: { all: ["strike"] } } });
+const filtered = mkFx("f", { theyUseAction: { lastsThroughIt: true, when: ["action:trait:strike"] } });
 a = mkActor([filtered]);
 await B.expireOnUse(a, new Set(["move"]), new Set(), { use: true });
 console.log("a filtered after: a [Move] doesn't arm it:", !armedOf(filtered));
 await B.expireOnUse(a, new Set(["strike"]), new Set(), { use: true });
 console.log("a [Strike] does:", armedOf(filtered), "| endArmed:", await B.endArmed(a));
-const anyAct = mkFx("any", { action: { on: true } });
+const anyAct = mkFx("any", { theyUseAction: true });
 a = mkActor([anyAct]);
 await B.expireOnUse(a, new Set(["__save"]), new Set(), { rolled: true });
 console.log("an 'any Action' end: a Save doesn't end it:", a.effects.length === 1);
 await B.expireOnUse(a, new Set(["strike"]), new Set(), { use: true });
 console.log("an Action's use does:", a.effects.length === 0);
-const um = mkFx("um", { time: { on: true, mode: "eot" }, action: { on: true, filter: { all: ["__save"] } } });
+const um = mkFx("um", { duration: { until: "endOfTurn" }, theyRoll: { when: ["roll:save"] } });
 a = mkActor([um]);
 await B.expireOnUse(a, new Set(["strike"]), new Set(), { use: true });
 console.log("Unbound Mind: an Action doesn't end it:", a.effects.length === 1);
 await B.expireOnUse(a, new Set(["__save"]), new Set(), { rolled: true });
 console.log("a Save does:", a.effects.length === 0);
-console.log("pure match:", B.actionEndMatches(R.normEnds({ action: { on: true } }).action, new Set(), { use: true }), B.actionEndMatches(R.normEnds({ action: { on: true } }).action, new Set(["__save"]), { rolled: true }));
+const RQ = await import(ROOTURL + "module/rulequery.mjs"), stand = { uuid: "Actor.k", effects: [], items: [], statuses: new Set(), system: {} };
+console.log("pure match:", B.actionEndHolds(R.normEnds({ theyUseAction: true }), RQ.rollFacts(stand, new Set()), { use: true }), B.actionEndHolds(R.normEnds({ theyUseAction: true }), RQ.rollFacts(stand, new Set(["__save"])), { rolled: true }));
 
 console.log("--- the callers");
 const ac = src("module/actions.mjs"), mv = src("module/move.mjs"), inl = src("module/inline.mjs"), cb = src("module/combat.mjs"), sh = src("module/fxsheet.mjs");
@@ -73,6 +75,6 @@ const iEnd = ac.indexOf("if (!(opts.grant || opts.free)) { try { await endArmed(
 console.log("a new Action ends the armed ones before the would-use moment:", iEnd > 0 && iEnd < iHold, "| its use arms:", ac.includes("targetUuids: targetActorUuids, use: true })"));
 console.log("a new Advance:", mv.includes("if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }"), "| a move's use:", mv.includes('expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true })'));
 console.log("the turn's end:", cb.includes('const { endArmed } = await import("./bonus.mjs"); await endArmed(a);'), "| Saves pass __save:", (inl.match(/expireOnUse\(actor, new Set\(\[[^\n]*?"__save"/g) ?? []).length);
-console.log("the sheet's switch:", sh.includes('tog("ends.action.after", !!e.action.after,'));
+console.log("the sheet's switch:", sh.includes('"ends.theyUseAction.lastsThroughIt"'));
 const pk0 = JSON.parse(fs.readFileSync(ROOT + "packs/_source/effects/never-the-same-way-twice.effect.json", "utf8")), pk = { system: { ends: R.normEnds(pk0.system.ends) } };   // v0.0.738: stored sparse
-console.log("the compendium Effect:", JSON.stringify(pk.system.ends.action), "| time:", pk.system.ends.time.mode);
+console.log("the compendium Effect:", JSON.stringify(pk.system.ends.theyUseAction), "| time:", pk.system.ends.duration?.until);

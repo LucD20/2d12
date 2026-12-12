@@ -13,4 +13,4 @@ result: {"dc":"14","mod":"1","boons":"0","banes":"0","adjLabel":"Tumble","adjDef
 the creatures past the first are a named source: true | Target reads them again: true
 the roll mode reaches the chat: the sheet true | the card's Check and Save 2 | Shake Off true | the Save card has none: true
 --- Smite's light: its Hide Bane is a rule
-{"all":["__name:hide"],"any":[],"not":[]} | no note: true
+["action:name:hide"] | no note: true

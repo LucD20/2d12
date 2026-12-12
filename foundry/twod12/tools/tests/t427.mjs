@@ -43,4 +43,4 @@ console.log("the roll mode reaches the chat: the sheet", src("module/actor-sheet
 console.log("--- Smite's light: its Hide Bane is a rule");
 const C = await import(ROOTURL + "tools/content.mjs");
 const sm = Object.values(C).filter(Array.isArray).flat().find(x => x?.name === "Smite (Bright light 1)");
-console.log(JSON.stringify(sm?.system?.rules?.find(r => r.kind === "act")?.filter), "| no note:", !JSON.stringify(sm?.system?.rules ?? []).includes("Hide isn't written yet"));
+console.log(JSON.stringify(sm?.system?.rules?.find(r => r.ruleType === "rolls")?.when), "| no note:", !JSON.stringify(sm?.system?.rules ?? []).includes("Hide isn't written yet"));

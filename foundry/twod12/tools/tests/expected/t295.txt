@@ -9,7 +9,7 @@ Fists weapon table: {"t1":{"count":0,"die":"","mod":0},"t2":{"count":0,"die":"",
 Fists card tiers: [V] 1 Bl / [V] 2 + [Mod] Bl / [V] 1d6! + [Mod] Bl
 NPC Fists gets Weapon Modifier on T2/T3: true
 --- Class basicLine canonical rules (Sworn Blade, Steady Draw)
-Sworn Blade rules: [["modact","basicLine","basicWeaponAttack","strained"]] | Steady Draw rules: [["modact","basicLine","basicWeaponAttack","strainedBefore",1,"2dE"]]
+Sworn Blade rules: [["changesAction","basicActionLine",["action:name:basic-attack"],"strained"]] | Steady Draw rules: [["changesAction","basicActionLine",["action:name:basic-attack"],"strainedBefore",1,"2dE"]]
 Paladin Basic Attack card lines: Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Strained
 Archer Basic Attack card lines: Strained | Special | Attack | Tier 1 | Tier 2 | Tier 3 | Critical
 mergeBasicStateLines (Sworn Blade): {"strained":"You can @Move[slid|distance:1]{Slide the target 1}."}

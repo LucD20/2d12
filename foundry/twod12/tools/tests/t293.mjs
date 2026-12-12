@@ -26,10 +26,10 @@ for (const p of C.pcs) {
 
 console.log("--- Take Aim");
 const ta = doc("effect", "Take Aim").system;
-console.log("self, EoT:", ta.selfApplied, ta.ends?.time?.mode ?? ta.duration?.type, "| ends on leaving the square:", !!ta.ends?.leave?.on, "| rules:", (ta.rules ?? []).map(r => `${r.kind}${r.bb?.on ? ` ${r.bb.boons}b` : ""}${r.ign?.on ? " ign" : ""} [${r.filter?.all ?? []}]`).join("; "));
+console.log("self, EoT:", ta.appliedToUser, ta.ends?.duration?.until, "| ends on leaving the square:", !!ta.ends?.theyLeaveSquare, "| rules:", (ta.rules ?? []).map(r => `${r.ruleType}${r.boonsAndBanes ? ` ${r.boonsAndBanes.boons}b` : ""}${r.ignores ? " ignores" : ""} [${r.when ?? []}]`).join("; "));
 console.log("its Ends read:", R.endsSentence(ta.ends ?? R.migrate(ta, "effect").ends));
 console.log("the Requirement is the one Foundry checks (hooks.mjs needsStayed):", (await import(ROOTURL + "module/hooks.mjs")).needsStayed(doc("action", "Take Aim").system.requirements));
-console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes("effectEnds(e).leave.on"));
+console.log("leaving the square ends it (hooks.mjs), not a still movement:", src("module/hooks.mjs").includes('if (actor.getFlag(F, "stillMove")) return;') && src("module/hooks.mjs").includes("effectEnds(e).theyLeaveSquare"));
 
 console.log("--- Rime Strike");
 const rs = doc("action", "Rime Strike").system;
@@ -72,7 +72,7 @@ const CK = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the ap
 const hold = (dc, prior) => ({ effects: [CK.fx("immobilized", { actionDc: dc, immobileDc: prior })], system: { attributes: { body: 2, instinct: 3 } } });
 console.log("Break Free's Check:", JSON.stringify(mv.breakFreeCheck(hold(15))), "| a tie is Body:", mv.breakFreeCheck({ effects: [], system: { attributes: { body: 1, instinct: 1 } } }).attr, "| an old Immobilized (immobileDc):", mv.heldDc(hold(undefined, 14)), "| none stored:", mv.heldDc(hold(undefined)));
 console.log("it rolls (actions.mjs):", src("module/actions.mjs").includes("const bf = breakFreeCheck(actor)") && src("module/actions.mjs").includes("if ((Number(r?.tier) || 0) >= 2)"), "| Gold:", (await import(ROOTURL + "module/basic-data.mjs")).BASIC_ACTIONS.breakFree.automation, "| no Immobilized DC left in the code:", !/immobilizedDc|immobilizedOutcome/.test(["module/move.mjs", "module/actions.mjs", "module/effects.mjs"].map(src).join("")));
-console.log("EoE:", R.endsSentence({ time: { on: true, mode: "encounter" } }), "|", src("module/zonetip.mjs").includes('"EoE"'), "| Kindle:", [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.name === "Kindle (Bright light 3)").system.description.includes("EoE"));
+console.log("EoE:", R.endsSentence({ duration: { until: "endOfEncounter" } }), "|", src("module/zonetip.mjs").includes('"EoE"'), "| Kindle:", [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.name === "Kindle (Bright light 3)").system.description.includes("EoE"));
 console.log("[Melee]'s text:", src("module/config.mjs").match(/melee: "(These[^"]*)"/)?.[1] ?? "not found");
 
 console.log("--- v0.0.476 (Lucas's checklist on v0.0.475)");
@@ -80,4 +80,4 @@ const { pickBarHtml } = await import(ROOTURL + "module/pickbar.mjs");
 const pbh = pickBarHtml({ text: "Ice Pillar", options: [{ id: "1,1", label: "Here", cells: [{ i: 1, j: 1 }], mapOnly: true }, { id: "2,2", label: "Here", cells: [{ i: 2, j: 2 }], mapOnly: true }], cancel: "Cancel" });
 console.log("the squares are clicked on the map, no button each:", !pbh.includes(">Here<"), "| one Cancel:", (pbh.match(/lb-give/g) ?? []).length, "| Enter never picks a square:", src("module/pickbar.mjs").includes("o.options?.find?.(x => !x.mapOnly && !x.off)?.id")   /* v0.0.529: nor one shown off */);
 console.log("Break Free in the Situational tab when Immobilized or Grabbed:", src("module/hud.mjs").includes('const isHeld = hasCore(actor, "heldInReach") || hasCore(actor, "forcedMoveLock");') && src("module/hud.mjs").includes('if (!prone && isHeld && !covered.has("breakFree")) {') && src("module/hud.mjs").includes('basicBtns(["breakFree"])'));
-console.log("the Ends' EoE:", JSON.stringify(R.endsSummaries({ time: { on: true, mode: "encounter" } }).time), "| the Ends buttons:", src("module/fxsheet.mjs").includes('["encounter", "EoE"]'));
+console.log("the Ends' EoE:", JSON.stringify(R.endsSummaries({ duration: { until: "endOfEncounter" } }).duration), "| the Ends buttons:", src("module/fxsheet.mjs").includes('["endOfEncounter", "EoE"]'));

@@ -17,7 +17,7 @@ the old Talents still set aside: true | the old Ricochet replaced: true
   Tobin (level 1)                                  - | - | as planned: true
   Tobin (level 1, Cheap Distraction)               - | - | as planned: true
 --- Take Aim
-self, EoT: true eot | ends on leaving the square: true | rules: act 1b [ranged,strike]; act ign [ranged,strike]
+self, EoT: true endOfTurn | ends on leaving the square: true | rules: rolls 1b [action:trait:ranged,action:trait:strike]; rolls ignores [action:trait:ranged,action:trait:strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.
 the Requirement is the one Foundry checks (hooks.mjs needsStayed): true
 leaving the square ends it (hooks.mjs), not a still movement: true

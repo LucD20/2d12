@@ -12,22 +12,20 @@
     "automation": "silver",
     "rules": [
      {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "projectile"
-       ]
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "ignores": {
+       "engagedTargetBane": true
       },
-      "ign": {
-       "on": true,
-       "engagedTarget": true
-      }
+      "when": [
+       "action:trait:projectile"
+      ]
      },
      {
-      "kind": "modact",
-      "mode": "mastery",
-      "mprop": "projectile",
-      "mval": 3
+      "ruleType": "changesAction",
+      "what": "startingMastery",
+      "masteryProperty": "projectile",
+      "masteryValue": 3
      }
     ]
    },
@@ -60,10 +58,17 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "moment",
-      "trigger": "markDown",
-      "do": "escalation",
-      "range": 5
+      "ruleType": "atMoment",
+      "moment": "markedGoesDown",
+      "does": "raisesEscalation",
+      "when": [
+       {
+        "atMost": [
+         "target:distance",
+         5
+        ]
+       }
+      ]
      }
     ],
     "_note": "Pack R-Foundry 1 (v0.0.243): the Escalation hook setting; the system raises the Escalation and says so in the chat."
@@ -550,13 +555,19 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "grant",
-      "item": "{{fx:Killer's Focus}}",
-      "itemType": "effect",
-      "when": "turn",
-      "gate": {
-       "minEsc": 1
-      }
+      "ruleType": "grants",
+      "effect": {
+       "uuid": "{{fx:Killer's Focus}}"
+      },
+      "moment": "turnStart",
+      "when": [
+       {
+        "atLeast": [
+         "self:escalation",
+         1
+        ]
+       }
+      ]
      }
     ],
     "folder": "Archer"
@@ -765,64 +776,57 @@
     "marksTarget": true,
     "rules": [
      {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "projectile",
-        "strike"
-       ]
-      },
-      "vs": "marked",
-      "bb": {
-       "on": true,
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
        "boons": 1
-      }
-     },
-     {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "projectile",
-        "strike"
-       ]
       },
-      "vs": "marked",
-      "dmg": {
-       "on": true,
-       "list": [
-        {
-         "dice": "[Mod]",
-         "pool": "B",
-         "sub": "W",
-         "tiers": [
-          1
-         ],
-         "fx": "",
-         "fxName": "",
-         "text": ""
-        }
-       ]
-      }
+      "when": [
+       "action:trait:projectile",
+       "action:trait:strike",
+       "target:mark:marked"
+      ]
      },
      {
-      "kind": "grant",
-      "itemName": "Mark Quarry",
-      "itemType": "action",
-      "when": "enc",
-      "amode": "uses",
-      "msg": {
-       "on": true,
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "extraDamage": [
+       {
+        "dice": "[Mod]",
+        "pool": "B",
+        "subtype": "W",
+        "tiers": [
+         1
+        ]
+       }
+      ],
+      "when": [
+       "action:trait:projectile",
+       "action:trait:strike",
+       "target:mark:marked"
+      ]
+     },
+     {
+      "ruleType": "grants",
+      "action": {
+       "name": "Mark Quarry"
+      },
+      "moment": "encounterStart",
+      "actionAs": "uses",
+      "message": {
+       "to": "ownersAndGm",
        "text": "choose a creature to mark. Target it and use your marking Action:"
       }
      },
      {
-      "kind": "grant",
-      "itemName": "Mark Quarry",
-      "itemType": "action",
-      "when": "markDown",
-      "amode": "uses",
-      "msg": {
-       "on": true,
+      "ruleType": "grants",
+      "action": {
+       "name": "Mark Quarry"
+      },
+      "moment": "markedGoesDown",
+      "actionAs": "uses",
+      "message": {
+       "to": "ownersAndGm",
        "text": "your mark, {mark}, went Down. Choose a new one: target a creature and use your marking Action:"
       }
      }

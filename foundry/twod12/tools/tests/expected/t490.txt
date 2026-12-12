@@ -3,7 +3,7 @@ Stone-Sense keeps its need: ground | a sense with none: none
 its sentence: Has Lesser Tremorsense (4 sq.): perceives creatures as Obscured (same ground).
 limit: Ignores Difficult Terrain; Its movement doesn't trigger enemies' Reactions.
 limit: Its Actions don't trigger enemies' Reactions.
-Unbound Mind: a Save from a [Magical] Action true | from another Action false | no cause false
+Unbound Mind: a Save from a [Magical] Action holds | from another Action fails | no cause fails
 --- the reader: a quiet enemy triggers no Reactions
 Sylwen moves next to the Ogre: offered Backhand; blocked none
 Sylwen would use an Action: offered Heckle; blocked none

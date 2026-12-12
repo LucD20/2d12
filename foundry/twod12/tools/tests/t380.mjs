@@ -37,7 +37,7 @@ console.log("an undo isn't entering:", AF.undoMove({ method: "undo" }, {}), AF.u
 // its own turn in between included (it was until its next turn started, round 1 turn 2)
 const now = (round, turn) => ({ round, turn, own: 2 });
 console.log("once a turn-cycle (flag or claim):", AF.htClaimOk([undefined, undefined], now(1, 0)), AF.htClaimOk([[1, 0], undefined], now(1, 1)), AF.htClaimOk([undefined, [1, 0]], now(1, 1)), AF.htClaimOk([[1, 0], [1, 0]], now(1, 2)), "| the same turn of the next round:", AF.htClaimOk([[1, 0], [1, 0]], now(2, 0)), "| a creature standing in it, hit at its own turn's end each round:", AF.htClaimOk([[1, 2], undefined], now(2, 2)));
-console.log("B12: an Effect placed on the map isn't a creature's:", EF.isMapEffect({ type: "effect", system: { where: "map" } }), EF.isMapEffect({ type: "effect", system: { where: "creature" } }));
+console.log("B12: an Effect placed on the map isn't a creature's:", EF.isMapEffect({ type: "effect", system: { where: "onMap" } }), EF.isMapEffect({ type: "effect", system: { where: "onCreature" } }));
 
 console.log("--- 2. B9 / I8 / M3: Burning Ground appears on three creatures (one dead) and waits for the Action's card");
 const regions = Object.assign([], { get(id) { return this.find(r => r.id === id); } });
@@ -47,7 +47,7 @@ const kaela = actor("Scene.s.Token.k.Actor.kaela", { type: "pc" });
 const T = { gob: tok("g", "Goblin Sneak", 0, actor("Gob")), wisp: tok("w", "Grave Wisp", 1, actor("Wisp")), dead: tok("x", "Dead Goblin", 2, actor("Dead", { zero: true })), out: tok("o", "Orc Warrior", 5, actor("Orc")) };
 for (const t of Object.values(T)) { t.parent = scene; scene.tokens.push(t); }
 const zone = { name: "Burning Ground", cells: ["0,0", "0,1", "0,2", "0,3"], originUuid: kaela.uuid, originDisposition: 1, waitCard: true,
-  rows: { ht: { on: true, who: "all", self: true, entering: true, turn: true, movement: false, list: [], note: "It burns." } }, ends: { time: { on: true, mode: "rounds", rounds: 2 } } };
+  inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn"], damage: [], note: "It burns." }], ends: { duration: { until: "rounds", rounds: 2 } } };
 const mkRegion = (id, z) => ({ id, uuid: `Scene.s.Region.${id}`, parent: scene, getFlag: (s, k) => (k === "zone" ? z : undefined) });
 const r1 = mkRegion("r1", zone); regions.push(r1);
 game.combat = { started: true, round: 1, turn: 0, turns: [{ tokenId: "k" }, { tokenId: "g" }, { tokenId: "w" }, { tokenId: "o" }] };
@@ -83,13 +83,13 @@ console.log("the Grave Wisp ends its turn in it (round 3):", JSON.stringify(chat
 
 console.log("--- 4. M3: a Zone that can be ended with an Action keeps its card");
 chat.length = 0;
-await AF.postZoneCard(mkRegion("r2", { ...zone, name: "Smoke", ends: { someone: { on: true, ap: 1, who: "origin" } } }));
+await AF.postZoneCard(mkRegion("r2", { ...zone, name: "Smoke", ends: { someoneEndsIt: { who: "origin", ap: 1 } } }));
 await AF.postZoneCard(mkRegion("r3", { ...zone, name: "Burning Ground" }));
 console.log(chat.length, "card:", /Smoke is placed/.test(chat[0] ?? ""), /End it \(1 AP\)/.test(chat[0] ?? ""));
 
 console.log("--- 5. B12: Crack the Ground's floor (an Effect on the map) given to a creature by an Action's Apply");
 let touched = 0;
-globalThis.fromUuid = async u => (u === "Item.crack" ? { type: "effect", name: "Crack the Ground", system: { where: "map" } } : { documentName: "Actor", name: "Durgan", get isOwner() { touched++; return true; }, effects: [] });
+globalThis.fromUuid = async u => (u === "Item.crack" ? { type: "effect", name: "Crack the Ground", system: { where: "onMap" } } : { documentName: "Actor", name: "Durgan", get isOwner() { touched++; return true; }, effects: [] });
 await EF.applyEffects(["Item.crack"], ["Actor.durgan"], { actorUuid: "Actor.ogre" });
 console.log("Durgan looked up to receive it:", touched, "time(s)");
 globalThis.fromUuid = async () => null;

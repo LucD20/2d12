@@ -47,7 +47,7 @@ console.log("coverBanesApply:", A.coverBanesApply(dem, new Set(["appeal"])), A.c
 
 // 4. effects.mjs: EoT expires on creature's own non-frozen turn even if slotInit shifted; combatTurnChange has fallbacks
 const FX = await import(ROOTURL + "module/effects.mjs");
-const eotShifted = { duration: { type: "eot" }, slotInit: 14 };
+const eotShifted = { duration: { until: "endOfTurn" }, slotInit: 14 };
 console.log("EoT shifted slotInit (own non-frozen turn):", FX.durationStep(eotShifted, { id: "d", initiative: 11, shared: false, frozen: false }, { round: 2, turn: 7 }, { combatantId: "d" }),
   "| frozen swap stays:", FX.durationStep(eotShifted, { id: "d", initiative: 11, shared: false, frozen: true }, { round: 2, turn: 7 }, { combatantId: "d" }));
 console.log("combatTurnChange fallbacks:", src("module/effects.mjs").includes("prior?.tokenId ? combat.combatants.find") && src("module/effects.mjs").includes("Number.isInteger(prior?.turn)"));

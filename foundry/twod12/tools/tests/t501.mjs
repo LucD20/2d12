@@ -1,4 +1,5 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t501.mjs; `--freeze` rewrites t501-frozen.json, only from v0.0.744's readers unchanged)
+// Run with: node tools/tests/run.mjs (or node tools/tests/t501.mjs; `--diffs` prints every difference)
+// v0.0.750 (stage 5): the corpus is in the new shapes and the old matchers are gone; their frozen answers are asked again in t504. Here: the lists.
 // v0.0.745 (the Effect redesign, stage 1: the freeze; foundry/mockups/fx-redesign/final-spec.md section 6, "Frozen before any reader changes"):
 // what today's readers answer for every corpus pair (t501-corpus.mjs: every shipped rule, ending, Zone row and Reaction field, the book's card
 // rules, synthetic shapes, the contexts of facts/engine-map.md section 4). Answers: filterMatches (both copies; bonus.mjs's through collectBonuses),
@@ -29,10 +30,13 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok 
 let seq = 0;
 const VALUED = new Set(["Pressed", "Provoked", "Vulnerable", "Riled", "Winded", "Dazed", "Quickened", "Slowed", "Raised Shield", "Empowered"]);
 const slugOf = n => String(n).toLowerCase().replace(/\s+/g, "-");
-/** One host applied as an Effect (as effects.mjs createEffect holds it): its rules normalized, its ends, an origin, a context; vs:target aimed at the Goblin. */
+/** One host applied as an Effect (as effects.mjs createEffect holds it): its rules, its ends, its "if applied again", an origin, a cause; a rule
+ * or an ending that names the creature it is aimed at (":aim") is aimed at the Goblin (v0.0.750: aimUuid). */
 const asEffect = (u, { origin = "Actor.ogre", value = 2 } = {}) => {
-  const rules = (u.rules ?? []).map(r => FR.normRule(r)).map(r => (r.vs === "target" && !r.targetUuid ? { ...r, targetUuid: "Actor.goblin" } : r));
-  const tw = { rules, ends: FR.normEnds(u.ends ?? {}), lifecycle: FR.normLifecycle(u.lifecycle ?? {}), context: { ap: 2, tier: 3, traits: ["fire"] }, ...(VALUED.has(u.name) ? { value, baseName: u.name } : {}) };
+  const rules = (u.rules ?? []).filter(Boolean).map((r, i) => FR.normRule({ ...r, id: r.id || `r${i + 1}` }));
+  const aimed = /:aim\b/.test(JSON.stringify([u.rules ?? [], u.ends ?? {}]));
+  const tw = { rules, ends: FR.normEnds(u.ends ?? {}), ifAppliedAgain: FR.normIfAppliedAgain(u.ifAppliedAgain ?? {}), cause: { originUuid: origin, ap: 2, tier: 3, traits: ["fire"] },
+    ...(aimed ? { aimUuid: "Actor.goblin" } : {}), ...(VALUED.has(u.name) ? { value, baseName: u.name } : {}) };
   const id = `fx${++seq}`;
   return { id, uuid: `Actor.x.ActiveEffect.${id}`, name: VALUED.has(u.name) ? `${u.name} ${value}` : u.name, origin, disabled: false,
     statuses: new Set(u.pack === "conditions" ? [slugOf(u.name)] : []), flags: { twod12: tw }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } };
@@ -56,9 +60,9 @@ const UNITS = [
   ...K.ruleHosts().map(h => ({ key: h.key, name: h.name, pack: h.pack, rules: h.system.rules, ends: h.system.ends, lifecycle: h.system.lifecycle })),
   ...K.bookRules().map(b => ({ key: b.key, name: b.name, pack: "book", rules: b.rules, ends: b.ends })),
   ...K.SYNTH_RULES.map(([k, r]) => ({ key: `synth:${k}`, name: k, pack: "synth", rules: [r] })),
-  ...[["staggered-reactions", { kind: "limit", noReactions: "all" }], ["staggered-trait", { kind: "limit", blockActions: { on: true, traits: ["strike"] } }]].map(([k, r]) => ({ key: `synth:${k}`, name: k, pack: "synth", rules: [r] }))
+  ...[["staggered-reactions", { ruleType: "limits", blocksActions: true, when: ["action:reaction"] }], ["staggered-trait", { ruleType: "limits", blocksActions: true, when: ["action:trait:strike"] }]].map(([k, r]) => ({ key: `synth:${k}`, name: k, pack: "synth", rules: [r] }))
 ];
-const RULES = UNITS.flatMap(u => u.rules.map((r, i) => ({ key: `${u.key}#${i}`, unit: u, raw: r, r: FR.normRule(r) })));
+const RULES = UNITS.flatMap(u => u.rules.map((r, i) => ({ key: `${u.key}#${i}`, unit: u, raw: r, r: r && FR.normRule(r) })).filter(x => x.r));
 const ENDS = [
   ...K.endHosts().map(h => [h.key, h.system.ends]),
   ...K.bookRules().filter(b => b.ends).map(b => [b.key, b.ends]),
@@ -74,37 +78,18 @@ const put = (fn, key, ctx, v) => { ((ans[fn] ??= {})[key] ??= {})[ctx] = typeof 
 const tryIt = f => { try { return f(); } catch (e) { return `THROWS ${e.message}`; } };
 const fxIds = s => String(s).replace(/fx\d+/g, "fx");   // an Effect's running id is not an answer
 
-console.log("--- answers");
-for (const { key, r } of RULES) {
-  if (r.kind === "act" || r.kind === "moment") for (const [rk, c] of ROLLS) put("filterMatches", key, rk, FR.filterMatches(r.filter, c.set, c.basicKey ?? ""));
-  if (r.kind === "act") for (const [rk, c] of ROLLS) put("matches", key, rk, FX.matches({ all: r.filter?.all ?? [], any: r.filter?.any ?? [], none: r.filter?.not ?? [], from: r.from ?? [], attrs: r.attrs ?? [] }, c.set, c.from));
-  if (r.kind === "moment" && r.trigger === "afterAction") for (const [rk, c] of ROLLS) for (const ap of [0, 1, 2, 3, 4]) put("afterActionMatches", key, `${rk}@${ap}`, FR.afterActionMatches(r, { traits: c.traits, ap, basicKey: c.basicKey ?? "" }));
-  if (r.kind === "value" && r.stat === "resist") for (const [sk, s] of K.RESIST_SRCS) put("resistApplies", key, sk, FR.resistApplies(r, s));
-  if (r.kind === "act" || r.kind === "limit") for (const o of ["", "Actor.ogre"]) for (const [tk, t] of TGT) put("originOk", key, `${o || "no-origin"}|${tk}`, CR.originOk(r, o, targetsOf(t).map(a => a.uuid)));
-  for (const [gk, g] of K.gateCtxs()) put("gateWhyNot", key, gk, tryIt(() => FR.gateWhyNot(r, g)));
-  put("gateClause", key, "-", tryIt(() => FR.gateClause(r.gate, {})));
-  put("gateClause", key, "origin", tryIt(() => FR.gateClause(r.gate, { originName: "Ogre Chieftain" })));
-  for (const [ck, ctx] of [["plain", {}], ["effect", { host: "effect", originName: "Ogre Chieftain" }], ["feature", { host: "feature" }]]) put("sentence", key, ck, tryIt(() => FR.sentence(r, ctx)));
-}
-for (const [key, e] of ENDS) {
-  const en = FR.normEnds(e);
-  put("endsSentence", key, "-", FR.endsSentence(en, {})); put("endsSentence", key, "origin", FR.endsSentence(en, { originName: "Ogre Chieftain" }));
-  if (!en.action?.on) continue;
-  for (const [rk, c] of [...ROLLS, ["only-save", { set: new Set(["__save"]) }], ["only-check", { set: new Set(["__check"]) }], ["only-move", { set: new Set(["move"]) }]])
-    for (const rolled of [false, true]) for (const use of [false, true]) for (const [tk, t] of [["no-targets", null], ["goblin", ["Actor.goblin"]], ["ogre", ["Actor.ogre"]]])
-      put("actionEndMatches", key, `${rk}|${rolled ? "rolled" : "-"}|${use ? "use" : "-"}|${tk}`, BN.actionEndMatches(en.action, c.set, { rolled, use, targetUuids: t }));
-}
-const rowsOn = x => [...x.carries.map(c => `carry:${c.on ? 1 : 0}`), ...["heal", "ht", "diff", "guard"].map(k => `${k}:${x[k].on ? 1 : 0}`)].join(" ");
-for (const [key, inside] of ROWS) for (const [zk, z] of K.ZONE_CTXS) put("insideFor", key, zk, rowsOn(FR.insideFor(inside, z)));
+// v0.0.750 (stage 5): the old matchers are gone; their frozen answers are compared with the new test in t504. Here: the lists, through the readers.
+const MOVED = ["filterMatches", "matches", "afterActionMatches", "resistApplies", "originOk", "gateWhyNot", "actionEndMatches", "insideFor"];
 // saveRowMods: a Save card's row for a creature with each shipped Condition (Vulnerable 1 to 3), no point (no canvas: Cover is not read here)
 const CONDS = K.ruleHosts().filter(h => h.pack === "conditions");
 for (const h of CONDS) for (const v of VALUED.has(h.name) ? [1, 3] : [2]) {
   const a = makeActor(`s${seq}`, "Saver", [asEffect({ ...h, rules: h.system.rules, ends: h.system.ends }, { value: v })]);
   put("saveRowMods", h.key, `v${v}`, IN.saveRowMods({ actor: a }, null));
 }
-// blockingEffect: a creature with each limit rule, for each use
+const has = (u, f) => u.rules.some(r => r && f(FR.normRule(r)));
+// blockingEffect: a creature with each limits rule, for each use
 for (const u of UNITS) {
-  if (!u.rules.some(r => FR.normRule(r).kind === "limit")) continue;
+  if (!has(u, r => r.ruleType === "limits")) continue;
   const a = bearer([asEffect(u)]);
   for (const [rk, c] of ROLLS) put("blockingEffect", u.key, rk, CR.blockingEffect(a, { traits: c.set, basicKey: c.basicKey ?? "", name: c.name ?? "", freq: c.freq ?? "" })?.name ?? null);
 }
@@ -112,16 +97,15 @@ for (const u of UNITS) {
 console.log("--- lists");
 const modLine = m => fxIds([m.id, m.name, m.match ? 1 : 0, `${m.boons}/${m.banes}`, m.favored ? "F" : "", m.doomed ? "D" : "", m.bb ?? "", m.naWhy ?? "", m.predicate ?? "", m.text ?? "", m.where ?? "", m.lasts ?? "", m.once ? "once" : "", m.spend ? "spend" : ""].join("|"));
 const bonusLine = b => fxIds([b.effect, b.dmg, b.pool, b.sub, b.against ? "against" : "", b.once ? "once" : "", b.spend ? "spend" : "", b.perBoon ? "perBoon" : ""].join("|"));
-const has = (u, f) => u.rules.some(r => f(FR.normRule(r)));
 for (const u of UNITS) {
   const fx = asEffect(u), me = bearer([fx]), bloodied = bearer([asEffect(u)], { bloodied: true, escalation: 3 });
   const onGoblin = makeActor("goblin", "Goblin Sneak", [asEffect(u, { origin: "Actor.kaela" })]);
   const plain = bearer([]);
-  if (has(u, r => r.kind === "act" && (r.bb?.on))) for (const [rk, c] of ROLLS) for (const [tk, t] of TGT) for (const wd of [false, true]) {
+  if (has(u, r => r.ruleType === "rolls" && r.boonsAndBanes)) for (const [rk, c] of ROLLS) for (const [tk, t] of TGT) for (const wd of [false, true]) {
     put("modifierList", u.key, `${rk}|${tk}|${wd ? "dropped" : "-"}`, FX.modifierList(me, c.set, targetsOf(t), c.from, { withDropped: wd }).map(modLine));
     put("modifierList:against", u.key, `${rk}|${tk}|${wd ? "dropped" : "-"}`, FX.modifierList(plain, c.set, [onGoblin, ...targetsOf(t).filter(x => x !== goblin)], c.from, { withDropped: wd }).map(modLine));
   }
-  if (has(u, r => r.kind === "act" && r.dmg?.on)) {
+  if (has(u, r => r.ruleType === "rolls" && r.extraDamage?.length)) {
     for (const [rk, c] of ROLLS) {
       for (const tier of [1, 2, 3]) for (const [tk, t] of [["none", null], ["goblin", goblin], ["ogre", ogre]]) {
         put("collectBonuses", u.key, `${rk}|t${tier}|${tk}`, BN.collectBonuses(me, c.set, tier, { target: t, mod: 2, boons: 1 }).map(bonusLine));
@@ -130,16 +114,15 @@ for (const u of UNITS) {
       put("bonusesNotNow", u.key, rk, BN.bonusesNotNow(me, c.set).map(b => fxIds(JSON.stringify({ ...b, srcUuid: undefined }))));
     }
   }
-  if (has(u, r => r.kind === "act" && r.ign?.on)) for (const [rk, c] of ROLLS) for (const rule of ["rangeBane", "engagedSelf", "engagedTarget", "coverLower", "coverHigher", "daunted", "prone"])
+  if (has(u, r => r.ruleType === "rolls" && r.ignores)) for (const [rk, c] of ROLLS) for (const rule of ["rangeBane", "engagedSelf", "engagedTarget", "coverLower", "coverHigher", "daunted", "prone"])
     put("ignoredBy", u.key, `${rk}|${rule}`, (l => [...l, l.all ? "ALL" : ""])(AU.ignoredBy(me, rule, c.set)));
-  if (has(u, r => r.kind === "modact")) {
-    for (const b of ["basicWeaponAttack", "shove", "breakFree"]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("basicLineRules", u.key, `${b}|${ak}`, HK.basicLineRules(a, b).map(x => `${x.item.name}|${x.rule.mode}|${x.rule.targetBasic}`));
-    for (const [ik, it] of [["leaning", { system: {}, flags: { twod12: { basic: "leaning" } } }], ["judge", { system: { markKind: "judge" }, flags: { twod12: { basic: "" } } }], ["shove", { system: {}, flags: { twod12: { basic: "shove" } } }]])
+  if (has(u, r => r.ruleType === "changesAction")) {
+    // basicLineRules: the item names (the line's own fields are renamed: cardLine, what)
+    for (const b of ["basicWeaponAttack", "shove", "breakFree"]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("basicLineRules", u.key, `${b}|${ak}`, HK.basicLineRules(a, b).map(x => x.item.name));
+    for (const [ik, it] of [["leaning", { system: {}, flags: { twod12: { basic: "leaning" } } }], ["judge", { name: "Judge", system: { markKind: "judge" }, flags: { twod12: { basic: "" } } }], ["shove", { system: {}, flags: { twod12: { basic: "shove" } } }]])
       for (const ap of [1, 2]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("effectiveAp", u.key, `${ik}|${ap}|${ak}`, HK.effectiveAp(a, it, { ap }));
   }
   for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("offersOf", u.key, ak, RQ.offersOf(a).map(o => `${o.name}|${o.uuid}|${o.causes.map(c => `${c.name}:${c.kind}`).join(",")}`));
-  put("hoverCardText", u.key, "-", tryIt(() => FR.hoverCardText(u.rules, u.ends ?? {}, {})));
-  put("hoverCardText", u.key, "origin", tryIt(() => FR.hoverCardText(u.rules, u.ends ?? {}, { originName: "Ogre Chieftain" })));
 }
 // the Reactions' moment fields, as data (stage 7 reads them; frozen so a rename is seen)
 for (const h of K.reactionHosts()) put("reactionFields", h.key, "-", K.momentFields(h.system));
@@ -155,7 +138,8 @@ for (const [fn, byKey] of Object.entries(ans)) {
 const count = Object.values(ans).reduce((t, byKey) => t + Object.values(byKey).reduce((s, o) => s + Object.keys(o).length, 0), 0);
 console.log(`corpus: ${UNITS.length} hosts and shapes, ${RULES.length} rules, ${ENDS.length} endings, ${ROWS.length} row sets, ${K.reactionHosts().length} Reactions | ${ROLLS.length} roll contexts | ${count} answers, ${table.length} distinct`);
 console.log(`shipped: ${K.ruleHosts().length} hosts with ${K.ruleHosts().reduce((t, h) => t + h.system.rules.length, 0)} rules; ${K.endHosts().reduce((t, h) => t + K.endParts(h.system.ends).length, 0)} ending parts on ${K.endHosts().length} hosts; ${K.zoneHosts().reduce((t, h) => t + K.zoneRowsOf(h.system.zone.inside).length, 0)} rows on ${K.zoneHosts().length} Zones`);
-if (freeze) { fs.writeFileSync(FROZEN, JSON.stringify({ table, answers: packed }) + "\n"); console.log("frozen", count); process.exit(0); }
+if (freeze) { console.log("v0.0.750: the frozen answers are v0.0.744's and the old readers are gone: nothing to freeze from"); process.exit(1); }
+if (false) { fs.writeFileSync(FROZEN, JSON.stringify({ table, answers: packed }) + "\n"); console.log("frozen", count); process.exit(0); }
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 
 // Every intended difference, with its reason: fn -> (key, ctx, old, now) => the reason (truthy) when the difference is meant (final-spec 4.6).
@@ -163,12 +147,16 @@ const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 const NAMES_AN_ACTION = /^(npcs:Cornered|book:stage0\/bestiary\.json:Cornered|synth:act-basic-shove(-strike)?)$/;
 const NAMES_A_CREATURE = /^(effects:(Boss Punch|Feint|Needling Word) \(Boon\)|effects:Heckle \(Doomed\)|synth:act-vs-target)$/;
 const NO_ACTION = /^(save-|shake-off|check-|initiative)/;
+const GONE = /^(book:[^:]+:(Armor of Faith|Blade and Bow)|synth:block-empty)$/;
 const MEANT = {
-  modifierList: (k, c, old, now) => (NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered) shows an n/a chip on the other rolls, and its own chip on that Action (no longer hooks.mjs stateBoonChips)"
+  "*": (k, c, old, now) => (now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule"
+    : k === "synth:act-roll" && /^modifierList/.test(c + "") ? "" : k === "synth:gate-when-bad" && (now === "[]" || /\|0\|1\/0\|/.test(now ?? "")) ? "4.6 row 10: a term that can't be read closes its rule (it was dropped and the rule on)" : ""),
+  modifierList: (k, c, old, now) => (k === "synth:act-roll" && /\|0\|1\/0\|/.test(old) && /\|1\|1\/0\|/.test(now ?? "") ? "2.2: a rule with no term holds on every roll (the old one asked for the `__roll` marker, which the corpus's contexts lacked)" : NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered) shows an n/a chip on the other rolls, and its own chip on that Action (no longer hooks.mjs stateBoonChips)"
     : NAMES_A_CREATURE.test(k) && /only against/.test(now ?? "") ? "4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason"
       : /^(effects:Hide \(Tier 3\)|synth:act-vs-origin)$/.test(k) ? "4.6 row 2 (decision 6): Hide (Tier 3)'s Bane goes on the hider's line only, one entry for that target"
         : /^(conditions:Provoked|synth:act-vs-notorigin)$/.test(k) && NO_ACTION.test(c) ? "2.6: a Save or a Check has no Action, so \"whose targets include its origin\" is unknown there (in play they have no targets)" : ""),
   saveRowMods: (k, c, old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "{}"); return a.boon === b.boon && a.bane === b.bane && a.favored === b.favored && a.why.join() === b.why.join() ? "4.6 row 7 (decision 5b): the Save's row reads the saver's \"rolls against them\" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's" : ""; },
+  ignoredBy: (k, c, old, now) => (/Gang Up$/.test(k) && old === '[""]' && now === undefined ? "2.2: Gang Up's flanking is its own part (flanksWithAnyAlly; it was under the ignores part): it ignores nothing, as before" : ""),
   reactionFields: k => (/^actions:(Catch the Blade|Steel Rebound|Shield Wall)$/.test(k) ? "v0.0.748 (Lucas on v0.0.747): Catch the Blade and Steel Rebound trigger when a [Melee, Strike] Action damages you (selfDamage); Shield Wall's Interrupt is held before the Strike's roll (wouldStrike)" : ""),
   insideFor: (k, c) => (k === "synth:row-not-ap1" && /^(none|fire-t1)$/.test(c) ? "2.6 (4.6 row 10): a row that asks \"not for 1 AP\" of a context with no AP is unknown, so off (it was on)" : "")
 };
@@ -178,24 +166,30 @@ const WORDS = new Set(["sentence", "endsSentence", "gateClause", "hoverCardText"
 const modFields = line => { const p = String(line).split("|"), f = p.slice(-13); return [p.slice(0, -13).join("|"), ...f]; };
 const sameBut = (a, b, skip) => a.length === b.length && a.every((x, i) => skip.includes(i) || x === b[i]);
 const wordsOnly = {
-  modifierList: (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"); return a.length === b.length && a.every((x, i) => sameBut(modFields(x), modFields(b[i]), [7, 9])); },
+  modifierList: (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"); return a.length === b.length && a.every((x, i) => sameBut(modFields(x), modFields(b[i]), [7, 8, 9])); },
   bonusesNotNow: (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"); return a.length === b.length && a.every((x, i) => JSON.stringify({ ...JSON.parse(x), why: 0 }) === JSON.stringify({ ...JSON.parse(b[i]), why: 0 })); }
 };
 wordsOnly["modifierList:against"] = wordsOnly.modifierList;
-for (const [fn, f] of Object.entries(wordsOnly)) { const was = MEANT[fn]; MEANT[fn] = (k, c, old, now) => was?.(k, c, old, now) || (f(old, now) ? "4.6 row 9 (decision 8c, v0.0.749): the n/a reasons and the sentences are the words table's (t506)" : ""); }
+for (const [fn, f] of Object.entries(wordsOnly)) { const was = MEANT[fn]; MEANT[fn] = (k, c, old, now) => was?.(k, c, old, now) || (f(old, now) ? "4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)" : ""); }
+// v0.0.750: an entry the old list left out shows now as an n/a chip (match 0) with its reason, every other entry as it was (4.6 row 8)
+const naAdded = (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"), keep = b.filter(x => modFields(x)[2] === "1" || !a.length); return b.length > a.length && b.filter(x => modFields(x)[2] === "0").length >= b.length - a.length && b.every(x => modFields(x)[2] === "0" || a.some(y => sameBut(modFields(y), modFields(x), [7, 8, 9]))) && keep; };
+for (const fn of ["modifierList", "modifierList:against"]) { const was = MEANT[fn]; MEANT[fn] = (k, c, old, now) => was?.(k, c, old, now) || (naAdded(old, now) ? "4.6 row 8 (decision 8b): a rule whose `when` doesn't hold shows an n/a chip with its reason (the old list left out what its origin, its mark or its move state ruled out: Provoked with no target, Mark Quarry, Shifting Aim)" : ""); }
+// the frozen answer seen through what still exists (basicLineRules: the item names; the line's fields were renamed)
+const OLD_VIEW = { basicLineRules: v => JSON.stringify(JSON.parse(v).map(x => String(x).split("|")[0])) };
 const meantSeen = new Set();
 console.log("--- parity with v0.0.744's readers (frozen)");
 for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(packed)])]) {
   if (WORDS.has(fn)) { console.log(`--   ${fn}: replaced by the words table (t506; 4.6 row 9)`); continue; }
+  if (MOVED.includes(fn)) { console.log(`--   ${fn}: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)`); continue; }
   const F = frozen.answers[fn], N = packed[fn];
   if (!F || !N) { check(`${fn}: in both`, false, { frozen: !!F, now: !!N }); continue; }
   const diffs = [];
   for (const k of new Set([...Object.keys(F.keys), ...Object.keys(N.keys)])) {
     const fo = (F.keys[k] ?? "").split(","), no = (N.keys[k] ?? "").split(",");
     F.ctx.forEach((c, i) => {
-      const old = fo[i] === undefined || fo[i] === "" || fo[i] === "-1" ? undefined : frozen.table[Number(fo[i])];
+      const old0 = fo[i] === undefined || fo[i] === "" || fo[i] === "-1" ? undefined : frozen.table[Number(fo[i])], old = old0 !== undefined && OLD_VIEW[fn] ? OLD_VIEW[fn](old0) : old0;
       const j = N.ctx.indexOf(c), nv = j < 0 || no[j] === undefined || no[j] === "" || no[j] === "-1" ? undefined : table[Number(no[j])];
-      const why = old !== nv && MEANT[fn]?.(k, c, old, nv);
+      const why = old !== nv && (MEANT["*"](k, c, old, nv) || MEANT[fn]?.(k, c, old, nv));
       if (why) meantSeen.add(`${fn}: ${why}`);
       else if (old !== nv) diffs.push([k, c, old, nv]);
     });

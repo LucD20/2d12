@@ -186,7 +186,7 @@ export async function syncDownSlowed(actor) {
     if (Number(rider.getFlag(F, "value")) !== want || rider.name !== data.name || data.img) await rider.update(data);
     return;
   }
-  const rules = [{ id: "down-slowed", kind: "ap", mode: "regain", amount: "-1", byValue: true, maxDelta: true, carryToRegain: false, endAfterSpend: false }];
+  const rules = [{ id: "down-slowed", ruleType: "actionPoints", how: "regainsLess", amount: 1, timesValue: true }];   // v0.0.750 (stage 5): the new shape
   await actor.createEmbeddedDocuments("ActiveEffect", [{ name: data.name, img: "systems/twod12/icons/conditions/token/slowed.svg", statuses: ["slowed"], flags: { twod12: { value: want, rider: "down", baseName: "Slowed", rules } } }]);
 }
 

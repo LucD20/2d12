@@ -111,7 +111,7 @@ function dot(g, r, color, alpha) {
   else { g.circle(0, 0, r); g.fill({ color, alpha }); g.stroke({ width: 2, color: 0xffffff, alpha: 0.95 }); }   // PixiJS 8
 }
 const hasCornerPeek = a => hasCore(a, "cornerPeek");
-const isCornerPeekFx = e => effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek");
+const isCornerPeekFx = e => effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "cornerPeek");
 
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;

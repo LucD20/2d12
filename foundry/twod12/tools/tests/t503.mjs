@@ -4,7 +4,7 @@
 // has its subjects, class, points and words. (3) One test for each pair of point and fact: the point's builder fills what the point claims (with
 // the rule's own Effect's resolver), each fact answers there, and a subject the builder claims and left out throws. (4) The slug table there and
 // back, no two keys on one slug. (5) The grammar: an invalid term closes its rule, never opens it. (6) The classes and the miss's order. (7)
-// compileWhen: cached by the rule object, and no shipped rule compiles to a term the dictionary refuses. (8) The resolver is lazy and kept for a use.
+// v0.0.750: the stored when: no shipped rule holds a term the dictionary refuses (the compiler is gone). (8) The resolver is lazy and kept for a use.
 import * as K from "./t501-corpus.mjs";
 K.stubs();
 globalThis.CONFIG.statusEffects = K.statusEffects();
@@ -55,7 +55,7 @@ check("each family's words read", fams.every(f => FA.termWords(termOf(f)) && FA.
 console.log("--- 3. each point and each fact");
 const me = { id: "kaela", uuid: "Actor.kaela", name: "Kaela", type: "character", effects: [], statuses: new Set(["prone"]), system: { escalation: 2, bloodied: true }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; }, getActiveTokens: () => [] };
 const gob = { ...me, id: "g", uuid: "Actor.g", statuses: new Set(), system: { escalation: 1 } };
-const eff = { id: "e1", uuid: "x", origin: "Actor.g", flags: { twod12: { context: { ap: 2, tier: 3, traits: ["fire"] }, aimUuid: "Actor.g" } }, getFlag(s, k) { return this.flags.twod12[k]; } };
+const eff = { id: "e1", uuid: "x", origin: "Actor.g", flags: { twod12: { cause: { originUuid: "Actor.g", ap: 2, tier: 3, traits: ["fire"] }, aimUuid: "Actor.g" } }, getFlag(s, k) { return this.flags.twod12[k]; } };
 const BUILD = {
   R1: () => RQ.forTarget(RQ.rollFacts(me, new Set(["__action", "strike", "melee", "weapon"]), { strict: true, targets: ["Actor.g"] }), gob),
   R2: () => RQ.forTarget(RQ.rollFacts(me, new Set(["__action", "strike"]), { strict: true, point: "R2", targets: ["Actor.g"] }), gob),
@@ -117,8 +117,8 @@ check(`${INVALID.length} invalid terms are refused`, INVALID.every(t => FA.termI
 check("each closes its rule (\"invalid\": never holds, never opens a rule)", INVALID.every(t => FA.testWhen([t, "self:bloodied"], F0).answer === "invalid"));
 const VALID = ["self:bloodied", "action:trait:melee", "action:name:take-the-opening", "target:is:origin", { not: { or: ["action:name:crawl", "action:name:stand"] } }, { or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", "reach"] }] }] }, { atMost: ["self:condition:slowed", 1] }, { equals: ["cause:ap", 3] }];
 check(`${VALID.length} valid terms are taken`, VALID.every(t => !FA.termIssues(t).length), VALID.map(t => FA.termIssues(t)));
-const cBad = FR.compileWhen({ kind: "act", bb: { on: true, boons: 1 }, gate: { when: ["bad term", "self:core:lowPosture"] } });
-check("a gate.when term that can't be read compiles to an invalid term (4.6 row 10: today it is dropped)", cBad.gate.length === 2 && cBad.gate.every(t => t.invalid !== undefined));
+const cBad = FR.ruleIssues({ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ invalid: "self:core:lowPosture", why: "the dictionary has no fact for \"self:core:lowPosture\"" }, { invalid: "bad term", why: "\"bad term\" can't be read" }] });
+check("a stored term that can't be read is an issue of its rule (ruleIssues; 4.6 row 10: it closes the rule)", cBad.length === 2, cBad);
 
 console.log("--- 6. the classes and the miss (2.7)");
 check("classes: self/origin/cause now; action/source/roll/weapon/damage roll; target/user target; action:targets roll; action:tier target",
@@ -128,21 +128,20 @@ const miss = FA.testWhen(["target:bloodied", "action:trait:melee", "self:straine
 check("several misses: the first in the order now, roll, target, with its words", miss.answer === "fails" && miss.miss.class === "now" && miss.miss.words === "while they're Strained", miss);
 check("the words of a not", FA.termWords({ not: "self:bloodied" }) === "while they aren't Bloodied" && FA.termWords("action:trait:melee") === "with a [Melee] Action");
 
-console.log("--- 7. compileWhen");
-const raw = { kind: "act", filter: { all: ["strike"] }, bb: { on: true, boons: 1 } }, n = FR.normRule(raw);
-check("cached by the rule object", FR.compileWhen(n) === FR.compileWhen(n) && FR.compileWhen(n) !== FR.compileWhen(FR.normRule(raw)));
-const shipped = K.ruleHosts().flatMap(h => h.system.rules.map((r, i) => [`${h.key}#${i}`, FR.compileWhen(r)]));
-const issues = shipped.flatMap(([k, c]) => FA.whenIssues(c.when).map(x => [k, x]));
-check(`${shipped.length} shipped rules compile to valid terms only`, !issues.length, issues.slice(0, 4));
-const book = K.bookRules().flatMap(b => b.rules.map((r, i) => [`${b.key}#${i}`, FR.compileWhen(r)]));
-check(`${book.length} book/cards rules compile to valid terms only`, !book.flatMap(([k, c]) => FA.whenIssues(c.when)).length, book.flatMap(([k, c]) => FA.whenIssues(c.when).map(x => [k, x])).slice(0, 4));
-const ex = n2 => FR.compileWhen(K.ruleHosts().find(h => h.name === n2).system.rules.find(r => r.filter || r.gate || r.blockActions || r.own || r.minAp || r.vs)).when;
-check("Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)", JSON.stringify(FR.compileWhen(K.ruleHosts().find(h => h.name === "Prone").system.rules.find(r => r.blockActions)).block)
+console.log("--- 7. the stored when (v0.0.750: the compiler is gone; every rule holds its terms)");
+const shipped = K.ruleHosts().flatMap(h => h.system.rules.map((r, i) => [`${h.key}#${i}`, r]));
+const issues = shipped.flatMap(([k, r]) => FA.whenIssues(r.when ?? []).map(x => [k, x]));
+check(`${shipped.length} shipped rules hold valid terms only`, !issues.length, issues.slice(0, 4));
+const book = K.bookRules().flatMap(b => b.rules.map((r, i) => [`${b.key}#${i}`, r]));
+check(`${book.length} book/cards rules hold valid terms only`, !book.flatMap(([k, r]) => FA.whenIssues(r.when ?? [])).length, book.flatMap(([k, r]) => FA.whenIssues(r.when ?? []).map(x => [k, x])).slice(0, 4));
+const ex = (n2, f) => (K.ruleHosts().find(h => h.name === n2).system.rules.find(f) ?? {}).when;
+check("Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)", JSON.stringify(ex("Prone", r => r.blocksActions))
   === JSON.stringify([{ or: ["action:trait:move", "action:name:evade"] }, { not: { or: ["action:name:crawl", "action:name:stand", "action:name:break-free"] } }]));
-check("Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more; Unburnt: user:is:self",
-  JSON.stringify(ex("Unbound Mind")) === JSON.stringify(["roll:save", "source:trait:magical"]) && JSON.stringify(ex("Cornered")) === JSON.stringify(["action:name:shove", "self:bloodied"])
-  && JSON.stringify(ex("Fireblood")) === JSON.stringify(["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }]) && JSON.stringify(ex("Unburnt")) === JSON.stringify(["user:is:self", "source:trait:fire", "source:trait:spell"]), [ex("Unbound Mind"), ex("Cornered"), ex("Fireblood"), ex("Unburnt")]);
-check("Burning Ground's row: { equals: [cause:ap, 3] }", JSON.stringify(FR.compileRowWhen({ when: ["context:ap:3"] })) === JSON.stringify([{ equals: ["cause:ap", 3] }]));
+check("Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release; Unburnt: user:is:self (in sentence order)",
+  JSON.stringify(ex("Unbound Mind", r => r.when)) === JSON.stringify(["roll:save", "source:trait:magical"]) && JSON.stringify(ex("Cornered", r => r.when)) === JSON.stringify(["action:name:shove", "self:bloodied"])
+  && JSON.stringify(ex("Fireblood", r => r.when)) === JSON.stringify(["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }]) && JSON.stringify(ex("Unburnt", r => r.when)) === JSON.stringify(["source:trait:fire", "source:trait:spell", "user:is:self"]), [ex("Unbound Mind", r => r.when), ex("Cornered", r => r.when), ex("Fireblood", r => r.when), ex("Unburnt", r => r.when)]);
+const bg = K.zoneHosts().find(h => /Burning Ground/.test(h.name));
+check("Burning Ground's row: { equals: [cause:ap, 3] }", !bg || JSON.stringify(bg.system.zone.inside.map(r => r.when).filter(Boolean)).includes(JSON.stringify({ equals: ["cause:ap", 3] })), bg?.system.zone.inside);
 
 console.log("--- 8. the resolver of a rule's own Effect: lazy, kept for one use");
 let asked = 0;

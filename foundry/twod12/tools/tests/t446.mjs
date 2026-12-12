@@ -20,34 +20,35 @@ for (const n of [undefined, 0, 1, 2, 4]) console.log(`  [Boons]d4! with ${n === 
 console.log("  not a [Boons] damage:", B.boonsDamage("1d6", 3), "| [Mod] gone first:", B.boonsDamage(null, 2));
 console.log("  counted Boons: 3 Boons 1 Bane", B.countedBoons({ bo: 3, ba: 1 }), "| 1 Boon 2 Banes", B.countedBoons({ bo: 1, ba: 2 }), "| none", B.countedBoons({}));
 console.log("--- E4, a Light weapon");
-console.log("  roll kind:", TWOD12.rollKinds.__light, "| its group:", R.traitGroup("__light"), "| offered in Requires:", R.filterGroups().find(g => g.key === "requires")?.traits.includes("__light"));
+console.log("  the term (v0.0.750):", R.whenText(["weapon:property:light"]), "| its stage 4 words:", R.plainText(R.sentence({ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["weapon:property:light"] })));
 console.log("--- E5, Gang Up");
 const C = (i, j) => [{ i, j }], T0 = C(5, 5);
 const ally = [{ name: "across from you", cells: C(5, 6) }, { name: "beside it", cells: C(3, 5) }];
 console.log("  partners, normal:", RR.flankPartners(C(5, 4), T0, ally).map(x => x.name).join(", ") || "none", "| with Gang Up:", RR.flankPartners(C(5, 4), T0, ally, true).map(x => x.name).join(", "));
-const gu = R.normRule({ kind: "act", ign: { on: true, flankAny: true } });
-console.log("  the rule keeps it:", gu.ign.flankAny, "| its sentence:", R.sentence(gu));
+const gu = R.normRule({ ruleType: "rolls", whoseRolls: "theirs", flanksWithAnyAlly: true });
+console.log("  the rule keeps it:", gu.flanksWithAnyAlly, "| its sentence:", R.sentence(gu));
 console.log("--- E8, Low Blow");
 const names = new Set(["dirty fighting"]);
 for (const [w, o] of [["another target, Strained", { targetUuid: "B", targetHurt: true, firstTargets: ["A"] }], ["the first target again", { targetUuid: "A", targetHurt: true, firstTargets: ["A"] }], ["another target, unhurt", { targetUuid: "B", targetHurt: false, firstTargets: ["A"] }], ["the second use spent", { targetUuid: "B", targetHurt: true, firstTargets: ["A"], secondUsed: true }], ["another Feature", { name: "Smite", targetUuid: "B", targetHurt: true }]])
   console.log(`  ${w}:`, A.againAllowed({ againNames: names, name: "Dirty Fighting", ...o }));
-const lb = R.normRule({ kind: "modact", mode: "basicLine", againOf: "Dirty Fighting", lineText: "You can use Dirty Fighting a second time this round on this Action.", gate: { targetState: "eitherBefore" } });
-console.log("  the rule:", lb.againOf, "| its card line:", R.lineState(lb), "| summary:", R.sentence(lb));
+const lb = R.normRule({ ruleType: "changesAction", what: "basicActionLine", cardLine: "eitherBefore", line: "You can use Dirty Fighting a second time this round on this Action.", secondUseOf: "Dirty Fighting", when: ["action:name:basic-attack"] });
+console.log("  the rule:", lb.secondUseOf, "| its card line:", lb.cardLine, "| summary:", R.sentence(lb));
 console.log("--- E9, Bloodied/Strained");
 console.log("  states:", R.TARGET_STATES.either, "/", R.TARGET_STATES.eitherBefore);
-for (const [w, ctx] of [["Bloodied", { targetBloodied: true }], ["Strained", { targetStrained: true }], ["neither", {}]]) console.log(`  a target ${w}:`, R.gateWhyNot({ kind: "act", gate: { targetState: "either" } }, ctx) || "works");
+const FA = await import(ROOTURL + "module/facts.mjs");
+for (const [w, t] of [["Bloodied", { bloodied: true }], ["Strained", { strained: true }], ["neither", {}]]) { const r = { ruleType: "rolls", whoseRolls: "theirs", when: [{ or: ["target:bloodied", "target:strained"] }] }, m = FA.testWhen(r.when, new FA.FactSet("R2", { target: { uuid: "Actor.t", bloodied: false, strained: false, ...t } }, { fills: ["target"] })).miss; console.log(`  a target ${w}:`, m ? R.whyNotWords(r, m) : "works"); }
 console.log("  the lines that count:", SL.stateLinesFor({ eitherBefore: "BEFORE", either: "AFTER" }, { s: true }, { b: true }).join(", "), "| none:", SL.stateLinesFor({ eitherBefore: "BEFORE" }, {}, {}).length);
-console.log("--- E10, vs. the target");
-console.log("  filled:", JSON.stringify(E.withVsTarget([{ kind: "act", vs: "target", targetUuid: "" }, { kind: "act", vs: "any" }, { kind: "act", vs: "target", targetUuid: "X" }], "Actor.t").map(r => r.targetUuid ?? "")));
+console.log("--- E10, vs. the target: the Effect's aim (flags.twod12.aimUuid) answers target:is:aim; withVsTarget is gone (v0.0.750)");
+console.log("  gone:", !("withVsTarget" in E));
 console.log("--- the Scoundrel's data (v0.0.678)");
 {
   const C = await import(ROOTURL + "tools/content.mjs"), doc = n => C.docs.find(d => d.name === n);
   const df = doc("Dirty Fighting").system.rules, nw = doc("Needling Word").system, gu = doc("Get Under Its Skin").system, cd = doc("Cheap Distraction").system;
-  console.log("  Dirty Fighting:", df.map(r => `${r.kind}${r.dmg?.on ? ` ${r.dmg.list[0].dice} ${r.dmg.list[0].sub} ${r.uses}` : ""}${r.mode === "mastery" ? ` mastery ${r.mprop} ${r.mval}` : ""}`).join(" + "), "| needs:", df[0].filter.all.join(","));
-  console.log("  Gang Up flanks with any ally:", doc("Gang Up").system.rules[0].ign.flankAny, "| Low Blow:", doc("Low Blow").system.rules[0].gate.targetState, doc("Low Blow").system.rules[0].againOf);
+  console.log("  Dirty Fighting:", df.map(r => `${r.ruleType}${r.extraDamage?.length ? ` ${r.extraDamage[0].dice} ${r.extraDamage[0].subtype} ${r.oncePer}` : ""}${r.what === "startingMastery" ? ` mastery ${r.masteryProperty} ${r.masteryValue}` : ""}`).join(" + "), "| needs:", JSON.stringify(df[0].when));
+  console.log("  Gang Up flanks with any ally:", doc("Gang Up").system.rules[0].flanksWithAnyAlly, "| Low Blow:", doc("Low Blow").system.rules[0].cardLine, doc("Low Blow").system.rules[0].secondUseOf);
   console.log("  Needling Word: after", nw.versions[0].after.replace(/Compendium\.[\w.]+/, "…"), "| Strained:", nw.stateLines.strained.replace(/Compendium\.[\w.]+/, "…"), "| no per-Tier slot:", ["t1", "t2", "t3"].every(k => !nw.versions[0].fx?.[k]?.length));
   const nb = doc("Needling Word (Boon)").system;
-  console.log("  Needling Word (Boon): self", nb.selfApplied, "| valued", nb.valued, "| vs", nb.rules[0].vs, "| byValue", nb.rules[0].bb.byValue);
+  console.log("  Needling Word (Boon): self", nb.appliedToUser, "| valued", nb.hasValue, "| when", JSON.stringify(nb.rules[0].when), "| timesValue", nb.rules[0].boonsAndBanes?.timesValue);
   console.log("  Get Under Its Skin: the Strained line drawn in the block of", gu.versions.filter(v => (v.ownState ?? []).includes("strained")).map(v => `${v.ap} AP`).join(", "), "| 3 AP Tiers:", [gu.versions[1].x1, gu.versions[1].x2, gu.versions[1].x3].map(x => x.match(/value:(\d)\|(\w+)/)?.slice(1).join(" ")).join(" / "));
   console.log("  Cheap Distraction: Bloodied before:", cd.stateLines.bloodiedBefore, "| 3 AP Vulnerable on every Tier:", [1, 2, 3].every(n => /vulnerable\|value:1\|rounds:1/.test(cd.versions[1][`x${n}`])));
   const sc = C.docs.find(d => d.type === "class" && d.name === "Scoundrel").system;

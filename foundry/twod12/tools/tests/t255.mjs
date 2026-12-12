@@ -54,8 +54,8 @@ for (const t of ["The target gains Guard equal to 2 + your Power Modifier.", "th
 
 console.log("--- Half-Blinded, the Zone's Guard");
 const R = await import(ROOTURL + "module/fxrules.mjs");
-const z = R.normInside({ diff: { on: true, who: "enemies" }, guard: { on: true, who: "allies", self: true, formula: "@origin.pow" } });
-console.log("the Guard row:", JSON.stringify(z.guard), "| active:", R.insideActive(z), "| its sentence:", R.insideSentences(z, { originName: "the Paladin" }).join(" "));
+const z = R.normInside([{ row: "difficultTerrain", affects: "enemies" }, { row: "gainsGuard", affects: "allies", alsoOrigin: true, amount: "@origin.pow" }]);
+console.log("the Guard row:", JSON.stringify(z.find(r => r.row === "gainsGuard")), "| active:", R.insideActive(z), "| its sentence:", R.insideSentences(z, { originName: "the Paladin" }).join(" "));
 
 console.log("--- the wiring");
 const ac = src("module/actions.mjs"), dm = src("module/damage.mjs"), se = src("module/senses.mjs"), tw = src("module/twod12.mjs"), cb = src("module/combat.mjs"), af = src("module/areafx.mjs"), tr = src("module/triggers.mjs"), inl = src("module/inline.mjs"), mo = src("module/moment.mjs"), eb = src("module/escblock.mjs");
@@ -64,5 +64,5 @@ console.log("Smite's dice at the roll, the chip and its Reaction AP:", ac.includ
 console.log("Judge's mark kind, no reduction (v0.0.527), Profane in the triggers:", ac.includes("it.markKind") && !dm.includes("judgeReductions") && tr.includes('tags.add("profane")'));
 console.log("the canonical rules: Roving Judgment's cost (Hallowed Stance & Tireless Vigil retired in Batch 5; Armor of Faith's Guard hook in the Effects cleanup):", src("module/hooks.mjs").includes("export function effectiveAp(") && !ac.includes("reactionGuardRules("));
 console.log("Half-Blinded: the status and the Sight:", tw.includes('["half-blinded", CI("half-blinded")]') && se.includes('const halfBlind = !!halfBlindRule;'));   // v0.0.741: Half-Blinded is read from its rule (sight obscured)
-console.log("Consecrated Ground's Guard at the start of a turn:", af.includes("a.rows.guard?.on"), "| Shield of Faith's Taunted on the triggering creature:", inl.includes('cfg.to === "trigger" && f?.triggerUuid') && mo.includes("triggerUuid: data.sourceUuid"));
+console.log("Consecrated Ground's Guard at the start of a turn:", af.includes('for (const guard of rowsOf(a, "gainsGuard"))'), "| Shield of Faith's Taunted on the triggering creature:", inl.includes('cfg.to === "trigger" && f?.triggerUuid') && mo.includes("triggerUuid: data.sourceUuid"));
 console.log("Escalation abilities up to 6:", eb.includes("Math.min(6, rung)") && eb.includes("escalationRung"));

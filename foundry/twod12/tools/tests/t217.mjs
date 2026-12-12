@@ -67,8 +67,8 @@ console.log("the old card shows counts, not dice:", !html.includes("die d3"), ht
 console.log("--- the sources' names (effects.mjs resolveModifiers)");
 const ef = await import(ROOTURL + "module/effects.mjs");
 const mkEffects = list => { list.get = id => list.find(e => e.id === id); return list; };
-const proneOld = { rules: [{ kind: "act", dir: "against", filter: { any: ["melee"] }, bb: { on: true, boons: 1, name: "field" } }] };   // an applied Prone: its rules name the Boon Field (v0.0.741: no name fallback)
-const fxFlags = { rules: [{ kind: "act", bb: { on: true, banes: 3, name: "pressure" } }, { kind: "act", bb: { on: true, boons: 1 } }] };
+const proneOld = { rules: [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, named: "field" }, when: ["action:trait:melee"] }] };   // an applied Prone: its rules name the Boon Field (v0.0.741: no name fallback)
+const fxFlags = { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 3, named: "pressure" } }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }] };
 const target = { uuid: "Actor.t", name: "Orc", effects: mkEffects([{ id: "p", name: "Prone", statuses: new Set(["prone"]), getFlag: (s, k) => proneOld[k] }]) };
 const me = { uuid: "Actor.me", name: "Kai", effects: mkEffects([{ id: "z", name: "Effect: Zone", getFlag: (s, k) => fxFlags[k] }]), itemTypes: {} };
 globalThis.fromUuidSync = u => (u === "Actor.t" ? target : null);
@@ -108,12 +108,12 @@ console.log("High cover: Doomed, no Field Banes:", act.includes('else if (cov.ba
 console.log("Low / Medium cover, Obscured, Long, the Engaged target are Field:", (act.match(/bb: "field"/g) ?? []).length >= 10, "| range unnamed, Engaged (you) Doomed since v0.0.407:", /id: "syn:engaged", name: "You are Engaged \(Doomed\)", boons: 0, banes: 0, doomed: true, match/.test(act));
 console.log("Saves: Cover gives Field Boons up to 2, High cover Favored:", inl.includes("const n = Math.min(2, c.level)") && inl.includes('id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true'));
 console.log("Flanking (batch 4): a flat 1 with a partner opposite, the cancel:", fl.includes("flankBoon(partners.length > 0, cancelledBy.length)") && src("module/roundrules.mjs").includes("boons: raw && !(Number(cancels) > 0) ? 1 : 0"));   // v0.0.365 (SIM-1): the rule in roundrules.mjs
-console.log("Prone's are Field in the compendium:", cont.includes('rAgainst(1, 0, ["melee"], "field")') && cont.includes('rAgainst(0, 1, ["ranged"], "field")'));
+console.log("Prone's are Field in the compendium:", cont.includes('whoseRolls: "againstThem", boonsAndBanes: { boons: 1, named: "field" }, when: ["action:trait:melee"]') && cont.includes('whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["action:trait:ranged"]'));
 const I = await import(ROOTURL + "module/inline.mjs");
 console.log("@Boon[-1|traits:strike|bb:pressure]:", JSON.stringify(I.parseInline("Boon", "-1|traits:strike|bb:pressure")).match(/"n":-1|"bb":"pressure"/g)?.join(" "));
 const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const rqRules = RQ.itemRules({ rules: [{kind: "act", bb: {on: true, banes: 1, name: "pressure"}}] });
-console.log("an Effect's rule keeps its name on the creature:", rqRules[0].bb.name);
+const rqRules = RQ.itemRules({ rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" } }] });
+console.log("an Effect's rule keeps its name on the creature:", rqRules[0].boonsAndBanes.named);
 
 console.log("--- v0.0.302 (Lucas tested v0.0.301: \"Flank is not showing up at all\"): why there is no Flanking, and the Show flanking overlay's model");
 const FL = await import(ROOTURL + "module/flanking.mjs");

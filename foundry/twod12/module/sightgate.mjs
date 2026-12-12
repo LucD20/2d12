@@ -3,7 +3,7 @@
 // who can't see in it. A token that is not seen may still be heard (the Hearing ripple, see senses.mjs).
 import { tokenLight, seenLight, lightAt, darknessDetail, sceneDarkness, tokenSquares, LIGHT_NAMES } from "./light.mjs";
 import { modeList } from "./modes.mjs";
-import { rulesOfKind, effectRules } from "./rulequery.mjs";
+import { rulesOfType, effectRules } from "./rulequery.mjs";
 
 /** Does the observer see this token by the rules? Its own token and tokens without a creature are not judged here. */
 export function canSeeByRules(observer, target) {
@@ -12,7 +12,7 @@ export function canSeeByRules(observer, target) {
   // sight modes here, so the Hearing mode (senses.mjs) still shows what the creature hears
   // v0.0.717 (C4): Unconscious no longer hides tokens on the canvas (perceive() still treats all creatures as Unsensed by rules); instead a dim desaturated vignette veil marks the view.
   const st = observer.actor.statuses, blindId = globalThis.CONFIG?.specialStatusEffects?.BLIND;
-  const noSight = rulesOfKind(observer.actor, "sense").some(x => x.rule.sight === "none");
+  const noSight = rulesOfType(observer.actor, "senses").some(x => x.rule.sight === "cantSee");
   if (noSight || st?.has?.("blinded") || (blindId && st?.has?.(blindId))) return false;
   return seenLight(tokenLight(target), observer.actor.system?.senses ?? {}) !== "dark";
 }
@@ -98,7 +98,7 @@ const CHANGES = {
   updateActor: (d, ch) => !!ch?.system?.senses || Object.keys(ch?.flags?.twod12 ?? {}).some(k => /^(-=)?(pointedOut|hide)$/.test(k)),   // v0.0.530: Point Out's ripple
   createWall: () => true, deleteWall: () => true, updateWall: (d, ch) => !!ch?.flags?.twod12 || "c" in (ch ?? {})   // v0.0.525: a thick wall blocks Hearing
 };
-const hasPerception = e => ["unsensed", "hidden", "obscured", "unconscious", "blinded", "half-blinded"].some(s => e?.statuses?.has?.(s)) || effectRules(e).some(r => r.kind === "sense" && (r.sight || r.perceiveShift));
+const hasPerception = e => ["unsensed", "hidden", "obscured", "unconscious", "blinded", "half-blinded"].some(s => e?.statuses?.has?.(s)) || effectRules(e).some(r => r.ruleType === "senses" && (r.sight || r.perceivedShift));
 /** Pure (v0.0.717, C4): should the dim, desaturated Unconscious vignette veil show for this client? */
 export function shouldShowUnconsciousVeil({ controlled = [], character = null, isGM = false } = {}) {
   const list = [...(controlled ?? [])].filter(t => t?.actor);

@@ -64,7 +64,13 @@
     "img": "icons/svg/daze.svg",
     "folder": "Folk",
     "automation": "gold",
-    "version": { "fx": { "all": ["{{fx:Never the Same Way Twice}}"] } },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Never the Same Way Twice}}"
+      ]
+     }
+    },
     "automationNote": "Use: applies the Effect Never the Same Way Twice to you; your next Action triggers no enemy Reactions (offered ones show as blocked), and the Effect ends by itself once that Action is over (you start another Action, or your turn ends)."
    }
   },
@@ -92,7 +98,10 @@
     "automation": "gold",
     "effect": "You gain @Guard[6].",
     "moment": "selfDamage",
-    "momentTraits": ["melee", "strike"],
+    "momentTraits": [
+     "melee",
+     "strike"
+    ],
     "automationNote": "0R Reaction offered when a [Melee, Strike] Action damages you; posts clickable @Guard[6]."
    }
   },
@@ -118,7 +127,13 @@
     "img": "icons/svg/anchor.svg",
     "folder": "Folk",
     "automation": "gold",
-    "version": { "fx": { "all": ["{{fx:Rooted Line}}"] } },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Rooted Line}}"
+      ]
+     }
+    },
     "moment": "wouldForcedMove",
     "momentSelf": true,
     "momentRangeExpr": "reach",
@@ -143,7 +158,15 @@
     "folder": "Folk",
     "automation": "gold",
     "rules": [
-     { "kind": "sense", "grant": { "name": "Lesser Tremorsense", "range": 4, "gives": "obscured", "needs": "ground" } }
+     {
+      "ruleType": "senses",
+      "givesSense": {
+       "name": "Lesser Tremorsense",
+       "range": 4,
+       "perceivesAs": "obscured",
+       "needs": "ground"
+      }
+     }
     ],
     "automationNote": "automatically grants Lesser Tremorsense (4 sq., same ground, Obscured) via canonical sense rule."
    }
@@ -165,7 +188,13 @@
     "img": "icons/svg/wingfoot.svg",
     "folder": "Folk",
     "automation": "gold",
-    "version": { "fx": { "all": ["{{fx:Light Step}}"] } },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Light Step}}"
+      ]
+     }
+    },
     "automationNote": "Use: applies the Effect Light Step to you until EoT: your movement ignores Difficult Terrain and triggers no enemy Reactions (offered ones show as blocked)."
    }
   },
@@ -214,9 +243,17 @@
     "img": "icons/svg/aura.svg",
     "folder": "Folk",
     "automation": "gold",
-    "version": { "fx": { "all": ["{{fx:Unbound Mind}}"] } },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Unbound Mind}}"
+      ]
+     }
+    },
     "moment": "wouldSave",
-    "momentTraits": ["magical"],
+    "momentTraits": [
+     "magical"
+    ],
     "automationNote": "0R Interrupt offered when you would make a Save against a [Magical] Action (held before the roll); used, the Effect Unbound Mind makes that Save Favored and ends once you make it (or at EoT)."
    }
   }

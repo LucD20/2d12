@@ -1,5 +1,5 @@
-// Speed changes from canonical `value` (`stat === "speed"`) rules: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfKind, shortName } from "./rulequery.mjs";
+// Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
+import { rulesOfType, shortName } from "./rulequery.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { resolve } from "./formula.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
@@ -15,18 +15,18 @@ export function evalSpeed(formula, speed) {
 export function speedModParts(actor, base, opts = {}) {
   const base0 = Number(base) || 0, out = [], seen = new Set();
   let hasExhSpeedRule = false;
-  for (const { rule: r, effect: e, value } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
+  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "speed") continue;
-    const mode = r.mode === "set" ? "override" : "add";
-    const key = `${mode}|${String(r.val).replace(/\s+/g, "").toLowerCase()}|${r.byValue ? value : ""}|${r.min}`;
+    const mode = r.countsAs === "setTo" ? "override" : "add";
+    const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     const nm = shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "");
-    const v = evalSpeed(r.val, base0);
+    const v = evalSpeed(r.amount, base0);
     if (v === null) continue;
     if (mode === "override") out.push({ name: nm, set: Math.max(0, Math.ceil(v - 1e-9)) });
-    else { const d = Math.trunc(v * (r.byValue ? value : 1)); if (d) out.push({ name: nm, delta: d }); }
+    else { const d = Math.trunc(v * (r.timesValue ? value : 1)); if (d) out.push({ name: nm, delta: d }); }
   }
   if (Number(opts.minus) > 0 && !hasExhSpeedRule) out.push({ name: "Exhausted", delta: -Number(opts.minus) });
   return out;
@@ -40,14 +40,14 @@ export function applySpeedMods(actor, base, opts = {}) {
   const mods = [];
   const seen = new Set();
   let hasExhSpeedRule = false;
-  for (const { rule: r, effect: e, value } of rulesOfKind(actor, "value", { baseOnly: opts.baseOnly })) {
+  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "speed") continue;
-    const mode = r.mode === "set" ? "override" : "add";
-    const key = `${mode}|${String(r.val).replace(/\s+/g, "").toLowerCase()}|${r.byValue ? value : ""}|${r.min}`;
+    const mode = r.countsAs === "setTo" ? "override" : "add";
+    const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
     if (seen.has(key)) continue;
     seen.add(key);
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
-    mods.push({ mode, kind: r.mode === "bonus" ? "bonus" : "inc", name: r.name || "", formula: r.val, mult: r.byValue ? value : 1, min: r.min });
+    mods.push({ mode, kind: r.countsAs === "bonus" ? "bonus" : "inc", name: r.named || "", formula: r.amount, mult: r.timesValue ? value : 1, min: r.minimum ?? "" });
   }
   // v0.0.631 (Lucas, playtest 25: "1sq movement is too big", then "A"; the book, Chapter 3, Changes to your Speed): increases first; halving and a
   // reduction don't stack: the Speed with its reductions and the Speed halved (after the increases only) are both worked out, the lower applies.

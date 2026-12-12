@@ -72,8 +72,8 @@ function tokenize(src) {
 }
 
 /**
- * Read a formula. scope: { vars: { name: number } (bare names, first), self, origin, target (value maps, valuesOf), value (@value), context
- * ({ tier, ap, ... }: @context.k), has (name => bool) }. opts: { round: "none" | "ceil" | "trunc" | "round", min, missing: "zero" | "fail" (a known
+ * Read a formula. scope: { vars: { name: number } (bare names, first), self, origin, target (value maps, valuesOf), value (@value), cause
+ * ({ tier, ap, ... }: @cause.k), has (name => bool) }. opts: { round: "none" | "ceil" | "trunc" | "round", min, missing: "zero" | "fail" (a known
  * name with no value: 0, or the formula fails) }. Returns { ok, value, error }; a formula that fails has value 0. Dice: see diceText.
  */
 export function resolve(text, scope = {}, { round = "none", min = null, missing = "zero" } = {}) {
@@ -101,7 +101,7 @@ export function resolve(text, scope = {}, { round = "none", min = null, missing 
     if (tk.t === "has") { if (typeof scope.has !== "function") fail("has( ) needs a creature"); return scope.has(tk.name) ? 1 : 0; }
     if (tk.t === "ref") {
       if (tk.w === "value") { if (tk.k) fail("@value takes no name"); if (scope.value === undefined || scope.value === null) fail("no @value here"); return known(Number(scope.value), "@value"); }
-      if (tk.w === "context") { if (!tk.k) fail("@context needs a name (@context.tier)"); return known(Number(scope.context?.[tk.k]), `@context.${tk.k}`); }
+      if (tk.w === "cause") { if (!tk.k) fail("@cause needs a name (@cause.tier)"); return known(Number(scope.cause?.[tk.k]), `@cause.${tk.k}`); }   // v0.0.750 (stage 5): was @context
       if (["self", "origin", "target"].includes(tk.w)) return fromMap(scope[tk.w], tk.k, `@${tk.w}`);
       fail(`unknown @${tk.w}`);
     }

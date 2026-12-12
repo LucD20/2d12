@@ -12,8 +12,7 @@ const ALLOW = {
   "effects.mjs: chosen.rules": "chosenBlock's output, from normalized rules",
   "fxsync.mjs: old.source?.rules": "an applied effect's full copy (old.rules too)",
   "drag.mjs: system.rules": "an applied effect's full source copy (rebuilt with itemRules when it has none)",
-  "zonetip.mjs: z?.rules": "a placed Zone's rules (Zones stay full)",
-  "zonetip.mjs: z.rules": "a placed Zone's rules (Zones stay full)",
+  "actor-sheets.mjs: p.rules.map(rungOf)": "passiveSources' rules (passives.mjs normalizes them); v0.0.750: a placed Zone holds `inside`, not rules",
   "config.mjs: twod12?.rules": "an applied effect's flag (full)",
   "folksheet.mjs: ${m.rules}": "the Rules tab's HTML, not rules",
   "fxsync.mjs: flags.${F}.rules`]": "writes an applied effect's full rules"

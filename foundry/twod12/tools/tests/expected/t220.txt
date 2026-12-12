@@ -1,21 +1,21 @@
 --- the conditions pass's eight, as items (tools/content.mjs, the conditions pack)
-Lingering   item | valued: false | flags: - | linked: - | rules: moment
-Blinded     item | valued: false | flags: - | linked: - | rules: sense, limit
-Dazed       item | valued: true | flags: loseAp | linked: - | rules: ap
-Daunted     item | valued: false | flags: whileSeen, endsWithOrigin | linked: - | rules: act, limit
-Grabbed     item | valued: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grant, grant, grant, core
-Provoked    item | valued: true | flags: endsWithOrigin | linked: - | rules: act(notorigin)
-Riled       item | valued: true | flags: - | linked: - | rules: value
-Staggered   item | valued: false | flags: - | linked: - | rules: limit
-Winded      item | valued: true | flags: - | linked: - | rules: value
+Lingering   item | hasValue: false | flags: - | linked: - | rules: atMoment
+Blinded     item | hasValue: false | flags: - | linked: - | rules: senses, limits
+Dazed       item | hasValue: true | flags: loseAp | linked: - | rules: actionPoints
+Daunted     item | hasValue: false | flags: whileSeen, endsWithOrigin | linked: - | rules: rolls["self:sees:origin"], limits["self:sees:origin"]
+Grabbed     item | hasValue: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grants, grants, grants, coreBehavior
+Provoked    item | hasValue: true | flags: endsWithOrigin | linked: - | rules: rolls[{"not":"action:targets:origin"}]
+Riled       item | hasValue: true | flags: - | linked: - | rules: stats
+Staggered   item | hasValue: false | flags: - | linked: - | rules: limits
+Winded      item | hasValue: true | flags: - | linked: - | rules: stats
 --- what the canonical rules carry on the creature
-Daunted     sees true noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"all":[],"any":[],"vs":"any","byValue":false}] | bleeds []
-Provoked    sees false noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"all":[],"any":[],"vs":"notorigin","byValue":true}] | bleeds []
+Daunted     sees true noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"when":["self:sees:origin"],"timesValue":false}] | bleeds []
+Provoked    sees false noReactions false loseAp false endsWithOrigin true | acts [{"banes":1,"when":[{"not":"action:targets:origin"}],"timesValue":true}] | bleeds []
 Riled       sees false noReactions false loseAp false endsWithOrigin false | acts [] | bleeds []
 Staggered   sees false noReactions true loseAp false endsWithOrigin false | acts [] | bleeds []
 Dazed       sees false noReactions false loseAp true endsWithOrigin false | acts [] | bleeds []
 Grabbed     sees false noReactions false loseAp false endsWithOrigin true | acts [] | bleeds []
-Lingering   sees false noReactions false loseAp false endsWithOrigin false | acts [] | bleeds [{"dmg":"1","pool":"","sub":""}]
+Lingering   sees false noReactions false loseAp false endsWithOrigin false | acts [] | bleeds [{"dice":"1"}]
 --- the Banes in a roll (effects.mjs modifierList)
 Daunted of the Ogre, an attack on the Goblin: Daunted 1 | a Body Save: Daunted 1
 the Ogre out of Kai's Sight (a wall): the Bane stops: none
@@ -24,7 +24,6 @@ Provoked 1 by the Ogre: vs the Goblin: Provoked 1 1 | vs the Ogre: none | vs bot
 Provoked 2 by the Ogre: vs the Goblin: Provoked 2 2 | vs the Ogre: none
 Challenged keeps its [Strike] and counts only against others: []
 --- the pure rules (condrules.mjs)
-originOk not: false true false | only: true false | none: true
 Dazed 1 with 3 AP: {"now":1,"rest":0} | Dazed 2 with 1 AP: {"now":1,"rest":1} | Dazed 1 with 0 AP: {"now":0,"rest":1}
 Staggered: Reactions off: true | nothing on: false | a disabled one: false
 Bleed's pool: Bo/In B | Mi/Ap M | [V] (Ap) B | attrs 'mi/ap': mind,appeal
@@ -58,7 +57,7 @@ the roll's badge: none
 needs an origin (the HUD asks): Lingering false, Blinded false, Dazed false, Daunted true, Grabbed true, Provoked true, Riled false, Staggered false, Winded false
 asks its damage (Bleed's window): Lingering
 Bleed's window: Lingering | Goblin | sentence: At the end of each of its turns, Goblin takes … damage to … ([R] Resolve) . A Shake Off ends it with a … Save against DC . | chosen: type Ho save mi/ap pool "" | the pool it gives: M B B | confirm: Apply true | empty: false
-a card's Bleed goes into the applied effect's own rule (seen and editable): {"dmg":"1d6","pool":"M","sub":"Ho","dc":15,"attr":"mindappeal"}
+a card's Bleed goes into the applied effect's own rule (seen and editable): {"dice":"1d6","pool":"M","subtype":"Ho","dc":15,"attribute":"betterOfMindAppeal"}
 Bleed's card: no ↳ box: true | no Lethal tag: true | the note: Ends with Interact (1 AP) and a Bo/In Save, DC 13.
 an origin on the Details tab: {"name":"Grave Wisp","token":"AjaXvWGAPxEypR0a","uuid":"Scene.s1.Token.AjaXvWGAPxEypR0a.Actor.a1"} | none: {"name":"","token":"","uuid":""}
 --- v0.0.316 (Lucas on v0.0.315)

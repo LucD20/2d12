@@ -16,16 +16,16 @@ console.log("the flanked creature's name on top:", src("module/flankoverlay.mjs"
 
 // The Zone's second carried Effect
 const R = await import(ROOTURL + "module/fxrules.mjs");
-const lifted = { zone: { inside: R.normInside({ carry: { on: true, who: "enemies", fx: "E.bane" }, carry2: { on: true, who: "allies", fx: "E.def" } }) } };
-console.log("Covering Fire's two settings:", JSON.stringify([lifted.zone.inside.carry.who, lifted.zone.inside.carry.fx, lifted.zone.inside.carry2.who, lifted.zone.inside.carry2.fx]));
+const lifted = { zone: { inside: R.normInside([{ row: "givesEffect", affects: "enemies", effect: { uuid: "E.bane" } }, { row: "givesEffect", affects: "allies", effect: { uuid: "E.def" } }]) } };
+console.log("Covering Fire's two settings:", JSON.stringify(lifted.zone.inside.flatMap(x => [x.affects, x.effect.uuid])));
 console.log("its sentences:", R.insideSentences(lifted.zone.inside, { names: { "E.bane": "Covering Fire (1 Bane)", "E.def": "Covering Fire (+1 Defense)" } }).map(R.plainText).join(" "));
 const Z = await import(ROOTURL + "module/zone.mjs");
-const zone = { cells: ["1,1", "1,2"], originDisposition: 1, originUuid: "A.kaela", rows: lifted.zone.inside };
+const zone = { cells: ["1,1", "1,2"], originDisposition: 1, originUuid: "A.kaela", inside: lifted.zone.inside };
 const plan = Z.zonePlan([{ id: "r1", zone }], [{ id: "ally", disposition: 1, cells: [{ i: 1, j: 1 }] }, { id: "foe", disposition: -1, cells: [{ i: 1, j: 2 }] }]);
 console.log("who carries what:", [...plan].map(([t, m]) => `${t}: ${[...m.values()].map(v => v.rule.fxUuid).join(",")}`).join(" | "));
 const ZT = await import(ROOTURL + "module/zonetip.mjs");
-console.log("the tooltip:", ZT.zoneTipLines({ name: "Covering Fire", rows: lifted.zone.inside }, u => ({ "E.bane": { name: "Covering Fire (1 Bane)" }, "E.def": { name: "Covering Fire (+1 Defense)" } })[u]).join(" / "));
-console.log("the sheet's second row (Zones only):", src("module/fxsheet.mjs").includes('data-fr="addCarry"') && src("module/fxsheet.mjs").includes('`${p}.carry2`'));
+console.log("the tooltip:", ZT.zoneTipLines({ name: "Covering Fire", inside: lifted.zone.inside }, u => ({ "E.bane": { name: "Covering Fire (1 Bane)" }, "E.def": { name: "Covering Fire (+1 Defense)" } })[u]).join(" / "));
+console.log("the sheet adds a row (an Aura's and a Zone's):", src("module/fxsheet.mjs").includes('data-fr-addrow="${p}"'));
 
 // Granted uses: retarget, Cancel
 const FR = await import(ROOTURL + "module/freeuse.mjs");

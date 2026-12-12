@@ -55,8 +55,8 @@ console.log("lower:", [1, 2, 3].map(n => AU.adjustCover(mkCov(n), { lower: 1 }).
 
 console.log("--- 7. Courage ignores Daunted modifier + Thwart Cut stillThreatens + Seizing Cut grabbed hand");
 const mkFx = (id, name, statuses, flags) => ({ id, name, disabled: false, statuses: new Set(statuses), getFlag: (_f, k) => flags[k] });
-const dauntFx = mkFx("e1", "Daunted (Grave Wisp)", ["daunted"], { rules: [{ kind: "act", bb: { on: true, banes: 1, name: "pressure" } }] });
-const courageFx = mkFx("e2", "Courage (ignore Daunted)", [], { rules: [{ kind: "act", ign: { on: true, daunted: true, ignoreCond: ["daunted"] } }] });
+const dauntFx = mkFx("e1", "Daunted (Grave Wisp)", ["daunted"], { rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure" } }] });
+const courageFx = mkFx("e2", "Courage (ignore Daunted)", [], { rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { conditions: ["daunted"] } }] });
 const pcNoCourage = { uuid: "Actor.a", effects: [dauntFx], itemTypes: { weapon: [] }, system: {} };
 const pcWithCourage = { uuid: "Actor.a", effects: [dauntFx, courageFx], itemTypes: { weapon: [] }, system: {} };
 console.log("Daunted banes without/with Courage:", EF.modifierList(pcNoCourage, new Set(["strike"])).length, "/", EF.modifierList(pcWithCourage, new Set(["strike"])).length);
@@ -71,9 +71,9 @@ console.log("--- 8. Compendium & NPC cards check");
 const doc = n => CN.allDocs.find(d => d.name === n);
 // the Bestiary's rebuild (2026-11-25): Rally the Tribe's Boon left with the old Ogre Chieftain; its place: the new Ogre's Crack the Ground zone
 const brace = doc("Brace"), courage = doc("Courage"), crackFx = CN.allDocs.find(d => d.name === "Crack the Ground" && d.type === "effect");
-console.log("Brace zone:", brace?.system?.where, brace?.system?.zone?.ring, brace?.system?.zone?.inside?.diff?.who,
-  "| Courage aura:", courage?.system?.rules?.[0]?.kind, courage?.system?.rules?.[0]?.size,
-  "| Crack the Ground zone:", crackFx?.system?.where, crackFx?.system?.zone?.inside?.diff?.who, crackFx?.system?.zone?.inside?.diff?.self, crackFx?.system?.ends?.time?.mode);
+console.log("Brace zone:", brace?.system?.where, brace?.system?.zone?.ring, brace?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.affects,
+  "| Courage aura:", courage?.system?.rules?.[0]?.ruleType, courage?.system?.rules?.[0]?.size,
+  "| Crack the Ground zone:", crackFx?.system?.where, crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.affects, !!crackFx?.system?.zone?.inside?.find(r => r.row === "difficultTerrain")?.alsoOrigin, crackFx?.system?.ends?.duration?.until);
 const npcActs = CN.actors.filter(a => ["Goblin Sneak", "Orc Warrior", "Grave Wisp", "Ogre Chieftain"].includes(a.name))
   .flatMap(a => a.items.filter(i => i.type === "action" && !i.flags?.twod12?.basic).map(i => `${i.name}:${i.system.automation}`));
 console.log("playtest NPC actions:", npcActs.join(", "));

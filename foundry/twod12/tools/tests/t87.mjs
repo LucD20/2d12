@@ -152,7 +152,8 @@ place(allyTok, 3, 1); ally.itemTypes = { weapon: [], action: [], talent: [], fea
 // ------------------------------------------------------------------------------------------------ Empowered N and Enfeebled N in a roll
 for (const w of [sword, bow]) w.update ??= async () => {};   // a Reload shot marks the weapon as unloaded
 console.log("\n--- Empowered and Enfeebled: the two chips in the dialog (the player can change them) and the step the damage will use");
-const fxOf = (name, { emp = 0, enf = 0, all = [] } = {}) => ({ name, statuses: new Set(), getFlag: (sc, k) => (k === "rules" ? [{ kind: "act", filter: { all }, emp: { on: true, emp, enf } }] : undefined) });
+// v0.0.750: Enfeebled is gone (v0.0.407; a rule's emp.enf is removed, final-spec 2.2): an `enf` stand-in gives nothing
+const fxOf = (name, { emp = 0, enf = 0, all = [] } = {}) => ({ name, statuses: new Set(), getFlag: (sc, k) => (k === "rules" ? [{ ruleType: "rolls", whoseRolls: "theirs", ...(emp ? { empowered: { amount: emp } } : { boonsAndBanes: { banes: 0 * enf } }), ...(all.length ? { when: all.map(t => `action:trait:${t}`) } : {}) }] : undefined) });
 const condFx = (name, id, value) => ({ name, statuses: new Set([id]), getFlag: (sc, k) => (k === "value" ? value : undefined) });   // a condition on the token: Empowered 2
 const stepRow = async (label, effects, extra = {}, opts = null) => {
   kai.effects = effects; chat.length = 0; notes.length = 0; script = [6, 7]; dialogExtra = extra; dialogContent = ""; game.user.targets.clear(); game.user.targets.add(goblinTok);
@@ -251,8 +252,8 @@ console.log("Evade in the Basic Actions:", BASIC_ACTIONS.safeMovement.versions.m
 const fs = await import("node:fs");
 const prone = JSON.parse(fs.readFileSync(ROOT + "packs/_source/conditions/" + fs.readdirSync(ROOT + "packs/_source/conditions").find(f => /Prone/i.test(f) && /\.json$/.test(f)), "utf8"));
 const proneGrants = (prone.system.rules ?? []).filter(r => r.kind === "grant" && r.itemType === "effect").map(r => r.itemName || r.item).join(", ");
-const proneActs = (prone.system.rules ?? []).filter(r => r.kind === "act" && r.bb?.on);
-console.log("\nthe Prone effect:", strip(prone.system.description), "| Hindered linked:", JSON.stringify(proneGrants), "| rules:", proneActs.map(r => `act ${r.bb.boons ?? 0}b ${r.bb.banes ?? 0}n`).join(", "));
+const proneActs = (prone.system.rules ?? []).filter(r => r.ruleType === "rolls" && r.boonsAndBanes);
+console.log("\nthe Prone effect:", strip(prone.system.description), "| Hindered linked:", JSON.stringify(proneGrants), "| rules:", proneActs.map(r => `act ${r.boonsAndBanes.boons ?? 0}b ${r.boonsAndBanes.banes ?? 0}n`).join(", "));
 // ------------------------------------------------------------------------------------------------ v0.0.292 (PACK ROLL-DIALOG): the new roll dialog
 console.log("\n--- the new roll dialog (v0.0.292): the same rolls through it, and its named sources on the card");
 {

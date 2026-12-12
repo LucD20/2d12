@@ -48,7 +48,7 @@ import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.
 import { effectWhat, itemRules } from "./rulequery.mjs";
 import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
-import { passiveSources } from "./passives.mjs";
+import { passiveSources, rungOf } from "./passives.mjs";
 import { weaponsFor, weaponCandidates, heldFirst, fistsOf, hasProp } from "./fists.mjs";
 import { effectOff } from "./escalation.mjs";
 import { cvTip } from "./npcbuilder.mjs";
@@ -168,13 +168,13 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const order = a.getFlag("twod12", "featureOrder") ?? [];
     const idx = id => { const k = order.indexOf(id); return k < 0 ? 9999 : k; };
     const short = t => (t.length > 80 ? `${t.slice(0, 78).trim()}\u2026` : t);
-    const tipOf = it => hoverOf(it.system?.hover, it.system?.description);
+    const tipOf = it => hoverOf(it.system?.hoverText ?? it.system?.hover, it.system?.description);
     const rulesOf = it => itemRules(it.system, it.type);
     const passive = it => rulesOf(it).length > 0;
-    const minEsc = it => Math.max(0, ...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0));
+    const minEsc = it => Math.max(0, ...rulesOf(it).map(rungOf));
     const subRow = it => (it.type === "action" ? this._actionRow(it) : {
       id: it.id, name: it.name, costLabel: passive(it) ? "Passive" : (it.type === "talent" ? "Talent" : "Feature"), fq: KIND_LINE[it.type] ?? KIND_LINE.feature,
-      range: rulesOf(it).filter(x => x.kind === "aura").map(x => `Aura ${x.size}`).join(", ") || "\u2014",
+      range: rulesOf(it).filter(x => x.ruleType === "aura").map(x => `Aura ${x.size}`).join(", ") || "\u2014",
       freqText: minEsc(it) ? `From Esc. ${minEsc(it)}` : "\u2014", open: !!this._open?.has(it.id), chips: []
     });
     // What an item gave: its own Actions, and what was chosen with it (with the Actions of a chosen Feature or Talent).
@@ -211,7 +211,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const escNow = Number(a.system.escalation) || 0;
     const escCards = [];
     const escCard = async it => {
-      const cost = Number(it.system?.escalation) || 0, min = Math.min(...rulesOf(it).map(x => Number(x.gate?.minEsc ?? x.minEsc) || 0).filter(n => n > 0), 99);
+      const cost = Number(it.system?.escalation) || 0, min = Math.min(...rulesOf(it).map(rungOf).filter(n => n > 0), 99);
       const at = it.type === "action" ? cost : (min < 99 ? min : 0);
       const detail = it.type === "action" ? `needs Escalation ${cost}` : (at ? `works at Escalation ${at}+` : "always on");   // v0.0.289: nothing spends Escalation
       const c = await card(it, { kind: it.type === "action" ? "Active" : "Passive", detail, rows: it.type === "action" ? [it, ...kidsOf(it)] : undefined });
@@ -438,9 +438,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     // Passives from Features and Talents: one row per Escalation step; off now when its Escalation isn't reached.
     const fxPassives = passiveSources(a).map(p => {
-      const itemId = p.id.split("-")[1], item = a.items.get(itemId), min = Number(p.flags.twod12.minEscalation) || 0;
-      const off = effectOff(a, p);
-      return { itemId, name: p.name, img: item?.img ?? "icons/svg/aura.svg", text: hoverOf(item?.system.hover, item?.system.description), source: `From ${item?.type === "talent" ? "the Talent" : "the Feature"}${min ? ` \u00b7 from Escalation ${min}` : " \u00b7 always"}`,
+      // v0.0.750 (stage 5): one row per item; its Escalation is the lowest its rules' `when` asks (rungOf), off below it
+      const itemId = p.id.split("-")[1], item = a.items.get(itemId), rungs = p.rules.map(rungOf), min = rungs.length && rungs.every(n => n > 0) ? Math.min(...rungs) : 0;
+      const off = effectOff(a, p) || (min > 0 && (Number(s.escalation) || 0) < min);
+      return { itemId, name: p.name, img: item?.img ?? "icons/svg/aura.svg", text: hoverOf(item?.system.hoverText ?? item?.system.hover, item?.system.description), source: `From ${item?.type === "talent" ? "the Talent" : "the Feature"}${min ? ` \u00b7 from Escalation ${min}` : " \u00b7 always"}`,
         off, offText: off ? `off now (Escalation ${Number(s.escalation) || 0})` : "" };
     });
     // The Items tab (v0.0.133): weapons and armor as cards, then gear and loot as a list; all in the creature's custom order (drag to reorder).

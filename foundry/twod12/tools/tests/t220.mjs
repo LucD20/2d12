@@ -26,22 +26,22 @@ const want = ["Lingering", "Blinded", "Dazed", "Daunted", "Grabbed", "Provoked",
 for (const n of want) {
   const d = conds.find(x => x.name === n), s = d?.system ?? {}, rs = itemRules(s, "effect"), en = itemEnds(s);
   const flags = [
-    rs.some(r => r.sees) ? "whileSeen" : "",
-    rs.some(r => r.kind === "limit" && r.noReactions === "all") ? "noReactions" : "",
-    rs.some(r => r.kind === "ap" && r.mode === "loseNow") ? "loseAp" : "",
-    en.down?.on ? "endsWithOrigin" : ""
+    rs.some(r => (r.when ?? []).includes("self:sees:origin")) ? "whileSeen" : "",
+    rs.some(r => r.ruleType === "limits" && r.blocksActions && (r.when ?? []).includes("action:reaction")) ? "noReactions" : "",
+    rs.some(r => r.ruleType === "actionPoints" && r.how === "losesNow") ? "loseAp" : "",
+    en.originBecomes?.includes("down") ? "endsWithOrigin" : ""
   ].filter(Boolean);
-  const linked = rs.filter(r => r.kind === "grant" && r.itemType === "effect").map(r => r.itemName || r.item).join(", ");
-  console.log(`${n.padEnd(11)} ${d ? "item" : "MISSING"} | valued: ${!!s.valued} | flags: ${flags.join(", ") || "-"} | linked: ${linked || "-"} | rules: ${rs.map(r => r.kind + (r.vs && r.vs !== "any" ? `(${r.vs})` : "") + (r.filter?.any?.length ? `[${r.filter.any.join("/")}]` : "")).join(", ") || "-"}`);
+  const linked = rs.filter(r => r.ruleType === "grants" && r.effect).map(r => r.effect.name || r.effect.uuid).join(", ");
+  console.log(`${n.padEnd(11)} ${d ? "item" : "MISSING"} | hasValue: ${!!s.hasValue} | flags: ${flags.join(", ") || "-"} | linked: ${linked || "-"} | rules: ${rs.map(r => r.ruleType + (r.when ? JSON.stringify(r.when) : "")).join(", ") || "-"}`);
 }
 
 console.log("--- what the canonical rules carry on the creature");
 const flagsOf = (n, x) => { const d = conds.find(x => x.name === n); const rules = itemRules(d.system, "effect"); return { rules: x ? FR0.chosenBlock(rules, x).rules : rules, ends: itemEnds(d.system) }; };
 for (const n of ["Daunted", "Provoked", "Riled", "Staggered", "Dazed", "Grabbed", "Lingering"]) {
   const f = flagsOf(n, n === "Staggered" ? "reactions" : undefined);
-  const acts = f.rules.filter(r => r.kind === "act").map(r => ({ banes: r.bb?.banes ?? 0, all: r.filter?.all ?? [], any: r.filter?.any ?? [], vs: r.vs, byValue: !!r.bb?.byValue }));
-  const bleeds = f.rules.filter(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage").map(r => ({ dmg: r.dmg, pool: r.pool, sub: r.sub }));
-  console.log(`${n.padEnd(11)} sees ${f.rules.some(r => r.sees)} noReactions ${f.rules.some(r => r.kind === "limit" && r.noReactions === "all")} loseAp ${f.rules.some(r => r.kind === "ap" && r.mode === "loseNow")} endsWithOrigin ${!!f.ends.down?.on} | acts ${JSON.stringify(acts)} | bleeds ${JSON.stringify(bleeds)}`);
+  const acts = f.rules.filter(r => r.ruleType === "rolls").map(r => ({ banes: r.boonsAndBanes?.banes ?? 0, when: r.when ?? [], timesValue: !!r.boonsAndBanes?.timesValue }));
+  const bleeds = f.rules.filter(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage").map(r => ({ dice: r.dice, pool: r.pool, subtype: r.subtype }));
+  console.log(`${n.padEnd(11)} sees ${f.rules.some(r => (r.when ?? []).includes("self:sees:origin"))} noReactions ${f.rules.some(r => r.ruleType === "limits" && r.blocksActions && (r.when ?? []).includes("action:reaction"))} loseAp ${f.rules.some(r => r.ruleType === "actionPoints" && r.how === "losesNow")} endsWithOrigin ${!!f.ends.originBecomes?.includes("down")} | acts ${JSON.stringify(acts)} | bleeds ${JSON.stringify(bleeds)}`);
 }
 
 console.log("--- the Banes in a roll (effects.mjs modifierList)");
@@ -61,10 +61,9 @@ const jared = creature("Jared", [applied("t1", "Provoked 1", flagsOf("Provoked")
 console.log("Provoked 1 by the Ogre: vs the Goblin:", banes(jared, ["strike"], [goblin]), "| vs the Ogre:", banes(jared, ["strike"], [ogre]), "| vs both:", banes(jared, ["strike"], [ogre, goblin]), "| a Check (no target):", banes(jared, ["mind", "__check"], []));
 const rin = creature("Rin", [applied("s1", "Provoked 2", flagsOf("Provoked"), "Actor.Ogre", 2)]);
 console.log("Provoked 2 by the Ogre: vs the Goblin:", banes(rin, ["strike"], [goblin]), "| vs the Ogre:", banes(rin, ["strike"], [ogre]));
-console.log("Challenged keeps its [Strike] and counts only against others:", JSON.stringify(itemRules((docs ?? []).find(d => d.name === "Challenged")?.system, "effect").filter(r => r.kind === "act").map(r => ({ all: r.filter.all, vs: r.vs }))));
+console.log("Challenged keeps its [Strike] and counts only against others:", JSON.stringify(itemRules((docs ?? []).find(d => d.name === "Challenged")?.system, "effect").filter(r => r.ruleType === "rolls").map(r => ({ when: r.when }))));
 
 console.log("--- the pure rules (condrules.mjs)");
-console.log("originOk not:", R.originOk({ vsOrigin: "not" }, "A", ["A"]), R.originOk({ vsOrigin: "not" }, "A", ["B"]), R.originOk({ vsOrigin: "not" }, "A", []), "| only:", R.originOk({ vsOrigin: "only" }, "A", ["A", "B"]), R.originOk({ vsOrigin: "only" }, "A", ["B"]), "| none:", R.originOk({}, "A", []));
 console.log("Dazed 1 with 3 AP:", JSON.stringify(R.dazeSplit(3, 1)), "| Dazed 2 with 1 AP:", JSON.stringify(R.dazeSplit(1, 2)), "| Dazed 1 with 0 AP:", JSON.stringify(R.dazeSplit(0, 1)));
 const stag = { effects: [applied("g1", "Staggered (Reactions)", flagsOf("Staggered", "reactions"))] };
 console.log("Staggered: Reactions off:", R.reactionsOff(stag), "| nothing on:", R.reactionsOff({ effects: [] }), "| a disabled one:", R.reactionsOff({ effects: [{ ...stag.effects[0], disabled: true }] }));
@@ -106,8 +105,8 @@ const sel = (html, f) => (html.match(new RegExp(`data-field="${f}"[^>]*>(.*?)</s
 console.log("Bleed's window:", bm.name, "|", bm.sub, "| sentence:", bm.sections[0].html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/\(no type\).*?Unholy|Body \/ Instinct Mind \/ Appeal|the Save's pool \[V\] Vigor \[R\] Resolve/g, "…").trim(), "| chosen: type", sel(bm.sections[0].html, "sub"), "save", sel(bm.sections[0].html, "attrs"), "pool", JSON.stringify(sel(bm.sections[0].html, "pool")), "| the pool it gives:", CD.bleedPoolOf({ pool: "", attrs: ["mind"] }), CD.bleedPoolOf({ pool: "", attrs: ["body"] }), CD.bleedPoolOf({ pool: "B", attrs: ["mind"] }), "| confirm:", bm.confirm, bm.complete, "| empty:", CD.bleedModel({ dmg: "", pool: "", sub: "", attrs: ["body"], dc: 13 }).complete);
 const lf = flagsOf("Lingering");
 const wb = E.applyBleedOverride(lf.rules, lf.ends, { dmg: "1d6", pool: "M", sub: "Ho", attrs: ["mind", "appeal"], dc: 15 });
-const wbRule = wb.rules.find(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage");
-console.log("a card's Bleed goes into the applied effect's own rule (seen and editable):", JSON.stringify({ dmg: wbRule.dmg, pool: wbRule.pool, sub: wbRule.sub, dc: wb.ends.save.dcValue, attr: wb.ends.save.attr }));
+const wbRule = wb.rules.find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage");
+console.log("a card's Bleed goes into the applied effect's own rule (seen and editable):", JSON.stringify({ dice: wbRule.dice, pool: wbRule.pool, subtype: wbRule.subtype, dc: wb.ends.save.dc, attribute: wb.ends.save.attribute }));
 const dm = CC.damageCardHtml({ name: "Bleed [V] 1 (Bo/In)", nl: false, noNl: true, note: "Ends with Interact (1 AP) and a Bo/In Save, DC 13.", groups: [{ tier: 0, comps: [{ pool: "B", total: 1, formula: "1" }], riders: [], rows: [0] }], rows: [{ uuid: "x", name: "Grave Wisp" }] });
 console.log("Bleed's card: no ↳ box:", !/cc-rider/.test(dm), "| no Lethal tag:", !/cc-nl/.test(dm), "| the note:", (dm.match(/<div class="cc-dnote">([^<]*)<\/div>/) ?? [])[1]);
 globalThis.fromUuidSync = u => (u.includes("AjaXvWGAPxEypR0a") ? { documentName: "Actor", name: "Grave Wisp" } : null);

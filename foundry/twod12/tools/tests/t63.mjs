@@ -32,6 +32,6 @@ created = null; await handleDrop(pc, pummel, { slot: "dc:1" });
 console.log("a non-Talent Action keeps the old behavior (no slot):", JSON.stringify(created?.[0]?.flags?.twod12?.slot ?? null));
 // modifiers on a Talent Action are read too
 const { talentModsFor } = await import(ROOTURL + "module/actions.mjs");
-const oa = act("Opportunity Attack", "Talent", {}, { rules: [{ kind: "modact", mode: "actionText", spec: "category:Weapon Technique", whenUse: "always", critical: "You disrupt it.", effects: "" }] });
+const oa = act("Opportunity Attack", "Talent", {}, { rules: [{ ruleType: "changesAction", what: "actionText", criticalText: "You disrupt it.", when: ["action:name:reaping-sweep"] }] });
 const tech = act("Reaping Sweep", "Weapon Technique");
 console.log("modifiers from a Talent Action:", talentModsFor({ itemTypes: { talent: [], action: [oa, tech] } }, tech).map(x => x.talent + ": " + x.critical).join(" | "));

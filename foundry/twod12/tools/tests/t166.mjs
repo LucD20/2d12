@@ -16,13 +16,13 @@ const whip = W("Whip", ["melee", "nonthreatening"]), sword = W("Sword", ["melee"
 const brawler = talent("Brawler", docs.find(d => d.name === "Brawler" && d.type === "talent").system.rules);
 
 console.log("--- Weapon property");
-console.log("Brawler's rules:", JSON.stringify(brawler.system.rules.map(x => ({ kind: x.kind, mode: x.mode, weapon: x.weapon, gl: x.gl, prop: x.prop }))));
+console.log("Brawler's rules:", JSON.stringify(brawler.system.rules.map(x => ({ ruleType: x.ruleType, what: x.what, weapons: x.weapons, gainsOrLoses: x.gainsOrLoses, property: x.property }))));
 console.log("Fists threaten: without Brawler", fx.weaponThreatens(actor([fists]), fists), "| with Brawler", fx.weaponThreatens(actor([fists], { talents: [brawler] }), fists), "| Brawler doesn't touch a Non-threatening whip", fx.weaponThreatens(actor([whip, fists], { talents: [brawler] }), whip));
-const allW = talent("Whip Master", [{ kind: "modact", mode: "weaponProp", weapon: "all", gl: "loses", prop: "nonthreatening" }]);
+const allW = talent("Whip Master", [{ ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "loses", property: "nonthreatening" }]);
 console.log("made from scratch, \"weapons\": the whip threatens", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), whip), "| and the Fists", fx.weaponThreatens(actor([whip, fists], { talents: [allW] }), fists), "| lost:", [...fx.lostProps(actor([whip], { talents: [allW] }), whip)].join(","));
-const late = talent("Late Brawler", [{ kind: "modact", mode: "weaponProp", weapon: "fists", gl: "loses", prop: "nonthreatening", gate: { minEsc: 2 } }]);
+const late = talent("Late Brawler", [{ ruleType: "changesAction", what: "weaponProperty", weapons: "fists", gainsOrLoses: "loses", property: "nonthreatening", when: [{ atLeast: ["self:escalation", 2] }] }]);
 console.log("with its own Escalation minimum 2: at 1", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 1 }), fists), "| at 2", fx.weaponThreatens(actor([fists], { talents: [late], escalation: 2 }), fists));
-const fl = { rules: RQ.itemRules({ rules: [{ kind: "modact", mode: "weaponProp", weapon: "fists", gl: "loses", prop: "nonthreatening" }] }) };
+const fl = { rules: RQ.itemRules({ rules: [{ ruleType: "changesAction", what: "weaponProperty", weapons: "fists", gainsOrLoses: "loses", property: "nonthreatening" }] }) };
 const applied = { id: "ae1", name: "Iron Knuckles", disabled: false, flags: { twod12: fl }, getFlag: (s, k) => fl[k] };
 console.log("an applied Effect with it works too:", fx.weaponThreatens(actor([fists], { effects: [applied] }), fists), "| switched off:", fx.weaponThreatens(actor([fists], { effects: [{ ...applied, disabled: true }] }), fists));
 

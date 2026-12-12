@@ -26,25 +26,25 @@ import { collectBonuses, expireOnUse, endArmed, countedBoons, splitOnce, extraCh
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
-import { markUsed, activeGrants, atWillUses, grantMatches, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
+import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized } from "./usage.mjs";   // (markAtWill: imported where used)
 import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
-/** Pure (v0.0.703): canonical `{ kind: "moment", trigger: "enemyStrikeMiss", do: "escalation" }` hooks not yet used this combat. */
+/** Pure (v0.0.703): the `atMoment` rules of the moment enemyMissesStrike that raise the Escalation, not yet used this combat. */
 export function enemyStrikeMissHooks(targetActor, combatId = "") {
   if (!targetActor) return [];
   const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
-  return rulesOfKind(targetActor, "moment")
-    .filter(x => x.rule?.trigger === "enemyStrikeMiss" && x.rule?.do === "escalation")
+  return rulesOfType(targetActor, "atMoment")
+    .filter(x => x.rule?.moment === "enemyMissesStrike" && x.rule?.does === "raisesEscalation")
     .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
-    .filter(x => !(x.rule.once === "encounter" && combatId && used[x.key] === combatId));
+    .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
+import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -150,12 +150,12 @@ export function isOutOfTurn(actor) {
   return !!me && combat.combatant?.id !== me.id;
 }
 
-/** Rules (`modact: actionText`) that modify this Action right now. */
+/** The `changesAction` rules (what: actionText) that change this Action right now: their now terms (outside their own turn) and its name. */
 export function talentModsFor(actor, item) {
-  const out = isOutOfTurn(actor);
-  return rulesOfKind(actor, "modact")
-    .filter(({ rule: r }) => r.mode === "actionText" && r.spec && grantMatches(r.spec, item) && (r.whenUse !== "outOfTurn" || out))
-    .map(({ rule: r, effect: e }) => ({ spec: r.spec, when: r.whenUse || "always", critical: r.critical || "", effects: r.effects || "", talent: e.name }));
+  let f = null;
+  return rulesOfType(actor, "changesAction")
+    .filter(({ rule: r, effect: e }) => r.what === "actionText" && (r.when ?? []).length && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { name: item.name, basicKey: item.getFlag?.("twod12", "basic") ?? "" }), e, ["roll", "target"]))
+    .map(({ rule: r, effect: e }) => ({ when: (r.when ?? []).some(t => t?.not === "self:own-turn") ? "outOfTurn" : "always", critical: r.criticalText || "", effects: r.effectsText || "", talent: e.name }));
 }
 
 /** v0.0.532 (playtest 11, Judge's card): pure: do the creatures targeted now differ from the ones the roll dialog opened on (by token id)? */
@@ -661,15 +661,9 @@ export async function useAction(actor, item, opts = {}) {
     const why = chargeRefusal(actor, chargeAttacks({ weapons: weaponsFor(actor, ba), npcAttacks: chargeNpcAttacks(actor), reach: s.reach ?? 1 }));
     if (why && refuse(why)) return;
   }
-  // Prone: you can't Evade, and the only Move Actions you can use are Crawl and Stand.
-  if (hasCore(actor, "lowPosture")) {
-    if ((basicKey === "safeMovement") && refuse(`${actor.name} is Prone and can't Evade.`)) return;
-    // playtest 7 (Prone + Break Free; book, Chapter 8, Prone since v0.0.431): Break Free is allowed too
-    if ((it.traits.has("move") && !["crawl", "stand", "breakFree"].includes(basicKey)) && refuse(`${actor.name} is Prone: the only Move Actions it can use are Crawl, Stand and Break Free.`)) return;
-  }
-  // Canonical limit rules: blockActions (e.g. Prone/Immobilized custom action gates) & noConsumables (a later "can't eat or drink" condition)
-  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
-    if (r.noConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
+  // v0.0.750: Prone's "only Crawl, Stand and Break Free" is its `limits` rule (useBlockedWhy below); cantUseConsumables (a later "can't eat or drink")
+  for (const { rule: r, effect: fx } of rulesOfType(actor, "limits")) {
+    if (r.cantUseConsumables && it.traits.has("consumable") && refuse(`${actor.name} can't use Consumables (${shortName(fx.name)}).`)) return;
   }
   // v0.0.747 (final-spec 4.6 row 12): a block sees the use's traits, the weapon's mode too (its linked or first held weapon, as the card shows it)
   const blockTraits = (() => { if (!it.traits.has("weapon")) return it.traits; const w = (linkedWeaponId(item) && actor.items.get(linkedWeaponId(item))) || heldFirst(weaponsFor(actor, item)).find(x => x.system?.wielded) || null; const u = w ? weaponUse(w, it.traits, s.reach ?? 1, null) : null; return u?.mode ? new Set([...it.traits, u.mode]) : it.traits; })();
@@ -1040,9 +1034,9 @@ export async function useAction(actor, item, opts = {}) {
   const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
   // v0.0.678 (E8, Low Blow): a basicLine rule's againOf: that Feature's once-a-round damage again on this Basic Action, on another target that was
   // Bloodied or Strained before the roll (its state now: the damage isn't dealt yet)
-  const againNames = new Set(basicLineHooks.map(h => String(h.rule.againOf ?? "").toLowerCase()).filter(Boolean));
+  const againNames = new Set(basicLineHooks.map(h => String(h.rule.secondUseOf ?? "").toLowerCase()).filter(Boolean));
   // v0.0.686 (the audit, A4): the target's state each rule asks (its gate's target state: Low Blow's "Bloodied or Strained before"), not a fixed one
-  const againState = new Map(basicLineHooks.filter(h => h.rule.againOf).map(h => [String(h.rule.againOf).toLowerCase(), lineState(h.rule)]));
+  const againState = new Map(basicLineHooks.filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
   const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
   const dlgTraits = rollTraits(rollUse, src, item.name), bonusSeen = new Map();
   for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
@@ -1055,14 +1049,14 @@ export async function useAction(actor, item, opts = {}) {
   // playtest 24 (heartfire-heat): the stacks' heat dice this Action will take (blood.mjs bloodOnUse runs after the card), for the Tier lines
   let bloodPv = { release: 0, heat: 0 };
   try { bloodPv = bloodPreview(actor, item); } catch (e) { console.warn("twod12 | blood preview", e); }
-  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+  const steadyPreview = aimedStrained ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraDice) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
   for (const h of basicLineHooks) {
-    if (Number(h.rule.extraD) > 0 && lineState(h.rule) === "strainedBefore" && aimedStrained) {
-      setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.rule.extraD) || 1)}[D] on a Tier ${Number(h.rule.extraDTier) || 3} (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
+    if (Number(h.rule.extraDice) > 0 && lineState(h.rule) === "strainedBefore" && aimedStrained) {
+      setupNotices.push({ text: `${h.item.name}: +${Math.max(1, Number(h.rule.extraDice) || 1)}[D] on a Tier ${Number(h.rule.extraDiceTier) || 3} (target is Strained)`, icon: "fa-bullseye", active: true, tone: "boon", why: "Against a target already Strained when you roll, your Basic Attack deals extra [D] on a Tier 3." });
     }
-    if (lineState(h.rule) === "strained" && h.rule.lineText && !h.rule.spendDice) {
-      const clean = String(h.rule.lineText).replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
-      setupNotices.push({ text: `${h.item.name}: Strained — ${clean || "extra effect"}`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: `When your Basic Attack damages a Strained target: ${clean || h.rule.lineText}.` });
+    if (lineState(h.rule) === "strained" && h.rule.line && !h.rule.spendForDice) {
+      const clean = String(h.rule.line).replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+      setupNotices.push({ text: `${h.item.name}: Strained — ${clean || "extra effect"}`, icon: "fa-arrows-left-right", active: aimedStrained, tone: "boon", why: `When your Basic Attack damages a Strained target: ${clean || h.rule.line}.` });
     }
   }
   const extraNotices = [...setupNotices,
@@ -1314,12 +1308,8 @@ export async function useAction(actor, item, opts = {}) {
   const nlSwitched = data.switchNl === "on", dealsNl = it.traits.has("nonlethal") !== nlSwitched;
   if (nlSwitched && !saveAct) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
   let chk = null;
-  // v0.0.426 (the audit: Shifting Aim's and Blade and Bow's Boons were shown but never rolled): their chips carry the id syn:hook:N, read here from
-  // the same hook data the dialog drew them from (rollinput.mjs)
-  let hookMods = [];
-  try { const { strikeHookChipsFor } = await import("./hooks.mjs"); hookMods = (await strikeHookChipsFor(actor, useTraits)).map((h, k) => ({ id: `syn:hook:${k}`, name: h.name, boons: h.boons, banes: 0, bb: h.field ? "field" : "" })); } catch (e) { console.warn("twod12 | hook Boons", e); }
-  // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon (a rule naming a Basic Action) is effects.mjs modifierList's, no longer stateBoonChips'
-  const fxm = resolveModifiers(actor, data.fx, [...extraMods, ...hookMods]);
+  // v0.0.750 (stage 5): Shifting Aim's Field Boon and Cornered's Boon are effects.mjs modifierList's chips (their `when`), no hooks.mjs chips
+  const fxm = resolveModifiers(actor, data.fx, extraMods);
   const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
   // v0.0.292 (brief section 7): the Boons and Banes added by hand are named "Situational" on the chat card's breakdown
   const situational = (b, n) => (data.rd && (b || n) ? [{ name: "Situational", boons: b, banes: n }] : []);
@@ -1335,7 +1325,7 @@ export async function useAction(actor, item, opts = {}) {
     const globalFavored = data.favored === "on" || data.reloadshot === "on",
       globalDoomed = data.doomed === "on";
     const specs = perT.map(p => {
-      const fxm = resolveModifiers(actor, modifiersForTarget(data.fx, p.actorUuid), [...extraMods, ...hookMods]);
+      const fxm = resolveModifiers(actor, modifiersForTarget(data.fx, p.actorUuid), extraMods);
       // v0.0.292: the roll dialog decides each creature's own Favored / Doomed (auto or by hand), Boons, Banes and Flat (perTarget)
       const pt = data.perTarget?.[p.actorUuid] ?? null, ownB = Number(pt?.boons) || 0, ownN = Number(pt?.banes) || 0, ownFlat = Number(pt?.flat) || 0;
       return {
@@ -1429,7 +1419,7 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const t = itemEnds(it?.system).time, d = t.on ? { type: t.mode, rounds: t.rounds } : null; return { name: it?.name ?? "?", tip: it ? fxTipHtml({ name: it.name, dur: d?.type === "eot" ? "EoT" : d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hover, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
+  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", tip: it ? fxTipHtml({ name: it.name, dur: d?.until === "endOfTurn" ? "EoT" : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
   const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
   const fxNames = list => list.map(x => `<span class="fxname"${x.tip ? ` ${tipAttrs(x.tip)}` : ""}>${esc(x.name)}</span>`).join(", ");
   const cardCtx = { item, weapon: weapon ?? previewWeapon ?? null, isWeapon: modOnWeapon(src, useTraits) && !saveAct, attrMode: saveAct ? "none" : src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0,
@@ -1505,14 +1495,14 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.283 (pack chat-cards): an Action that rolls gets the new card (chatcards.mjs); the rest (no roll, Save Actions) keep the card below.
   let ccModel = null, ccRoll = null;
   if ((chk || mres) && !version.noTiers && !saveAct) {
-    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraD) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
+    const steadyCardExtra = preStrained.length ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ pool: "B", useW: false, wCount: 1, useD: true, dCount: Math.max(1, Number(h.rule.extraDice) || 1), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" })) : [];
     const mk = await attackModelParts({ it, item, version, weapon: weapon ?? previewWeapon ?? null, cardCtx, fxn, fxNames, bonuses, mres, areaSize: areaSet?.distance, chip: src.chip, ruleCtx: version.diceRule ? { escalation: Number(actor.system?.escalation) || 0, profane: !!(rollsAtOthers && targetToken && isProfaneFor(actor, targetToken)), more: smiteMore } : null, extraT3: steadyCardExtra, extraTiers: bloodTiers(bloodPv, version) });   // v0.0.440; playtest 24 (heartfire-heat): the heat dice on the card's damage line before Damage is clicked
     const stateOfUuid = u => { if (!u) return null; try { const d = fromUuidSync(u), a = d?.actor ?? d; return a?.system ? { preB: !!a.system.bloodied, preS: !!a.system.strained } : null; } catch (e) { return null; } };
     const rowOf = (c, name, uuid) => ({ ...ccRowOf(c, name, uuid, src.chip), ...(stateOfUuid(uuid) ?? {}) });
     const rowsM = mres ? mres.map(r => rowOf(r.chk, r.label ?? r.name, r.uuid)) : [rowOf(chk, targets[0]?.name ?? (isSelf ? actor.name : ""), targets[0]?.uuid ?? "")];
     if (mres) for (const r of mres) mk.outcomes[r.chk.tier] = mk.outcomeFor(r.chk.tier, r.bonuses ?? []);
     else if (tier) mk.outcomes[tier] = mk.outcomeFor(tier, bonuses);
-    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
+    const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     // v0.0.748 (Lucas on v0.0.747: "lets do the functionality like the Dirty Fighting from rogue"; the card: "when this Action gets a Tier 2 or 3,
     // you can spend 1 AP"): Steady Draw's dE are chosen after the roll, from the card's extra button (steadyOffer), and paid when that button rolls the damage
     const steadyX = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !version.noTiers ? steadyOffer(actor, mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0]) : null;
@@ -1531,7 +1521,7 @@ export async function useAction(actor, item, opts = {}) {
     const dice = mres ? multiRoll.dice : { d: [{ faces: chk.d1 }, { faces: chk.d2 }, ...(chk.dropped ? [{ faces: chk.dropped }] : [])].map(x => ({ faces: x.faces, total: CC.dieValue(x.faces), first: x.faces[0] })), boonFaces: chk.boonFaces, baneFaces: chk.baneFaces };
     ccRoll = { dice: { d: dice.d.map(x => ({ faces: x.faces, total: x.total ?? CC.dieValue(x.faces), first: x.first ?? x.faces[0] })), boonFaces: dice.boonFaces ?? [], baneFaces: dice.baneFaces ?? [] },
       mod, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), manualBoons: manB, manualBanes: manN, favored: data.favored === "on" || data.reloadshot === "on", doomed: data.doomed === "on",
-      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), [...extraMods, ...hookMods]).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip };
+      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip };
   }
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot
@@ -1682,7 +1672,7 @@ export async function useAction(actor, item, opts = {}) {
           if (!tActor || tActor.uuid === actor.uuid) continue;
           const hooks = enemyStrikeMissHooks(tActor, game.combat.id);
           for (const h of hooks) {
-            if (h.rule?.once === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
+            if (h.rule?.oncePer === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
             await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
           }
         }
@@ -1734,14 +1724,14 @@ export async function useAction(actor, item, opts = {}) {
         if (zn.zone.shape !== "trail" && selfToken && canvas?.ready && canvas.grid?.isSquare) {
           try {
             const { startTemplate } = await import("./template.mjs");
-            const t = zn.zone.ends?.time, rounds = t?.on && t.mode === "rounds" ? t.rounds : 0;
-            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, ring: !!zn.zone.ring, places: true, rounds, zone: zn.zone, source: item.name }, { token: selfToken, ap: version.ap });
+            const t = zn.zone.ends?.duration, rounds = t?.until === "rounds" ? t.rounds : 0;
+            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, places: true, rounds, zone: zn.zone, source: item.name }, { token: selfToken, ap: version.ap });
           } catch (e) { console.warn("twod12 | self Zone", e); }
         }
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), ctx: { action: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -1780,8 +1770,9 @@ export async function useAction(actor, item, opts = {}) {
       } else await postSaveFor(cfg, targets, { point, source: item.name });
       const region = areaOutcome?.region;
       const rz = region?.getFlag?.("twod12", "zone");
-      if (rz?.rows?.ht?.on) {
-        await region.setFlag("twod12", "zone", { ...rz, rows: { ...rz.rows, ht: { ...rz.rows.ht, save: cfg, point } } });
+      if ((rz?.inside ?? []).some(r => r.row === "hazardousTerrain")) {
+        const { replaceWhole } = await import("./fxrules.mjs");
+        await region.update({ "flags.twod12.zone": replaceWhole({ ...rz, inside: rz.inside.map(r => (r.row === "hazardousTerrain" ? { ...r, save: cfg, savePoint: point } : r)) }) });
         if (game.combat?.started) {
           const stamp = [game.combat.round, game.combat.turn];
           for (const t of targets) {
@@ -1874,7 +1865,7 @@ export async function useAction(actor, item, opts = {}) {
     const autoFor = (t, bon) => [...(t >= 2 ? (version.fx?.all ?? []) : []), ...(ridesOn(t) ? [] : (version.fx?.[`t${t}`] ?? [])), ...(bon ?? []).filter(b => b.fxUuid).map(b => ({ uuid: b.fxUuid, mode: "auto" }))]
       .filter(x => x.mode === "auto").map(x => x.uuid);
     const how0 = { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
-    const how = t => ({ ...how0, ctx: { action: item.name, tier: t, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context, the Tier each creature got
+    const how = t => ({ ...how0, cause: { actionName: item.name, tier: t, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context, the Tier each creature got
     // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
     // wait for the dice, as its squares do (v0.0.728)
     try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }
@@ -1995,14 +1986,14 @@ export async function useAction(actor, item, opts = {}) {
     const bf = breakFreeCheck(actor), name = TWOD12.attributes[bf.attr];
     const r = chk ?? await rollCheck({ actor, label: `Break Free: ${name} roll`, mod: bf.mod, dc: bf.dc, chips: [`${name} ${sgn(bf.mod)}`] });
     if ((Number(r?.tier) || 0) >= 2) {
-      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "forcedMoveLock")).map(e => e.id);
+      const held = [...actor.effects].filter(e => effectRules(e).some(x => x.ruleType === "coreBehavior" && x.behavior === "forcedMoveLock")).map(e => e.id);
       if (held.length) await deleteEffects(actor, held);
       // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
     }   // v0.0.732 (Lucas: "Keep 'Skips' only"): no narration line
   }
   // Stand: no longer Prone.
   if (item.getFlag?.("twod12", "basic") === "stand") {
-    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.kind === "core" && x.behavior === "lowPosture")).map(e => e.id);
+    const prone = [...actor.effects].filter(e => effectRules(e).some(x => x.ruleType === "coreBehavior" && x.behavior === "lowPosture")).map(e => e.id);
     if (prone.length) await deleteEffects(actor, prone);
   }
   // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): Raise Shield applies its canonical Effect item (version.fx.all[0]) with value = Shield X via createEffect (no hardcoded inline ActiveEffect).
@@ -2018,7 +2009,7 @@ export async function useAction(actor, item, opts = {}) {
       const fxUuid = version?.fx?.all?.[0]?.uuid ?? "";
       const fxItem = fxUuid ? await fromUuid(fxUuid).catch(() => null) : null;
       if (fxItem) {
-        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name, ctx: { action: item.name, ap: version.ap, traits: [...useTraits] } }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
+        await createEffect(actor, fxItem, { ...originInfo(actor.uuid), srcName: item.name, cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } }, { value: sval }, { raisedShield: { weaponId: shieldW.id, value: sval } });
       } else {
         ui.notifications.warn(`Raise Shield's Effect item (${fxUuid || "none"}) was not found. Click Update Basic Actions on the sheet.`);
       }
@@ -2164,7 +2155,7 @@ export function mergeBasicStateLines(base, hooks = []) {
   for (const h of hooks ?? []) {
     if (h?.rule) {
       const r = h.rule;
-      const st = lineState(r); if (st && r.lineText && !r.spendDice) out[st] = out[st] ? `${out[st]} ${r.lineText}` : r.lineText;
+      const st = lineState(r); if (st && r.line && !r.spendForDice) out[st] = out[st] ? `${out[st]} ${r.line}` : r.line;
     } else if (h?.hook) {
       for (const k of ["bloodied", "strained", "bloodiedBefore", "strainedBefore", "either", "eitherBefore"]) {
         if (h.hook[k]) out[k] = out[k] ? `${out[k]} ${h.hook[k]}` : h.hook[k];
@@ -2205,7 +2196,7 @@ export function strainedExtraD(hooks = [], tier = 0, targets = [], preStrained =
   const p = pool === "M" ? "M" : "B", out = [];
   for (const h of hooks) {
     if (h?.rule) {
-      const d = Number(h.rule.extraD) || 0, wantTier = Number(h.rule.extraDTier) || 3;
+      const d = Number(h.rule.extraDice) || 0, wantTier = Number(h.rule.extraDiceTier) || 3;
       if (d > 0 && lineState(h.rule) === "strainedBefore" && tier === wantTier) {
         out.push({ pool: p, useW: false, wCount: 1, useD: true, dCount: Math.max(1, d), dice: "", useAt: false, subtype: "", source: h.item?.name || "1[D] more" });
       }

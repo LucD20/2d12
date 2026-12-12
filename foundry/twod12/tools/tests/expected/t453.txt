@@ -3,11 +3,11 @@
   a Strike vs A has 2 Boons | vs B 1
   T2 on A again keeps the higher: Actor.orcB=1, Actor.orcA=2
   two Hecklers on one creature, two targets: 2 Effects: Actor.dur, Actor.tob
---- A2: Gang Up flanks only with its Ignore part on
+--- A2: Gang Up flanks only with its flanksWithAnyAlly part
   on: true | off: false | no rule: false
 --- A3 and B1: Feint's Critical, an Effect item in its Critical row
   the row's Effect chips: 1 | its conditions: 0
-  Feinted (Critical): no Reactions vs Tobin true | vs Durgan false | ends eot
+  Feinted (Critical): no Reactions vs Tobin true | vs Durgan false | ends endOfTurn
   no code builds it: true
 --- A4: a second use reads its rule's target state
   eitherBefore: Bloodied true | Strained true | neither false

@@ -1,7 +1,7 @@
 attack,divine,melee Paladin's Attack:true | Fear:false
 attack,melee Paladin's Attack:false | Fear:true
 self Paladin's Attack:false | Fear:false
-Divine / any of Melee, Ranged; not Divine
+with a [Divine] Action / with a [Melee] Action or with a [Ranged] Action, not [Divine]
 {
   boons: 1,
   banes: 1,

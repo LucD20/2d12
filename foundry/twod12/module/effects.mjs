@@ -1,7 +1,7 @@
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
-import { rollFacts, againstFacts, forTarget, testPart } from "./rulequery.mjs";   // v0.0.747 (the Effect redesign, stage 3): the readers on the compiled terms
-import { numberOf, rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
+import { numberOf, rulesOfType, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -9,14 +9,15 @@ import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
-import { attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, compileWhen } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
 let appliedSeq = 0;
 
-export const durationText = d => (d?.type === "eot" ? "EoT" : d?.type === "fading" ? "Fading" : (d?.type === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
+export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
 /**
  * v0.0.601 (book, Chapter 2, Fading, a trial): a condition with a value applied again. Pure. now: the new one { type, value, rounds }; olds: the
@@ -48,64 +49,55 @@ export function originInfo(actorUuid) {
   return { actorUuid, combatantId: comb?.id ?? "", slot: comb?.initiative ?? null, anchorCombatantId: cur?.id ?? comb?.id ?? "", anchorSlot: cur?.initiative ?? comb?.initiative ?? null, round: c?.round ?? null, turn: c?.turn ?? null };
 }
 
-/** Notes of the actor's effects that apply to rolls with this attribute. */
+/** The trait and Attribute slugs a rule's `when` names (its terms, inside an or). */
+const namedSlugs = (when, out = new Set()) => {
+  for (const t of when ?? []) {
+    if (typeof t === "string") { const m = t.match(/^(?:action:trait|roll:attribute):(.+)$/); if (m) out.add(m[1]); }
+    else if (Array.isArray(t?.or)) namedSlugs(t.or, out);
+    else if (Array.isArray(t?.and)) namedSlugs(t.and, out);
+  }
+  return out;
+};
+/** Notes of the actor's effects that apply to rolls with this attribute (a note names its Attributes: no roll in hand). */
 export function notesFor(actor, attrKey) {
-  const out = [];
-  for (const { rule, effect } of rulesOfKind(actor, "act")) {
-    if (!rule.note?.on || !(rule.note.title || rule.note.text)) continue;
-    const attrs = [...new Set([...(rule.attrs ?? []), ...(rule.filter?.all ?? []), ...(rule.filter?.any ?? [])])];   // a note names its Attributes (no roll in hand)
-    if (attrs.includes(attrKey)) out.push({ name: shortName(effect.name), title: rule.note.title || shortName(effect.name), text: rule.note.text });
+  const out = [], k = toSlug("attribute", attrKey);
+  for (const { rule, effect } of rulesOfType(actor, "rolls")) {
+    const n = rule.showsNote;
+    if (!n || !(n.title || n.text)) continue;
+    if (namedSlugs(rule.when).has(k)) out.push({ name: shortName(effect.name), title: n.title || shortName(effect.name), text: n.text });
   }
   return out;
 }
 
-/** Predicate: all listed traits present, at least one of "any" (if given), none of "none". */
-export const matches = (m, traits, from = null) => (m.all ?? []).every(t => traits.has(t))
+/** Predicate (the creature's own state's modifiers, derivedMods): all listed traits present, at least one of "any" (if given), none of "none". */
+export const matches = (m, traits) => (m.all ?? []).every(t => traits.has(t))
   && (!(m.any?.length) || m.any.some(t => traits.has(t)))
-  && !(m.none ?? m.not ?? []).some(t => traits.has(t))
-  && (!(m.from?.length) || (!!from && m.from.some(t => from.has(t))))   // "from": traits of the Action that caused a Save
-  && attrsOk(m, traits);   // v0.0.314 (pack AU): only rolls with one of its Attributes (a Save of some Attributes)
+  && !(m.none ?? m.not ?? []).some(t => traits.has(t));
 
-/** v0.0.747: does a rule's roll part (its filter, the Action a Save comes from, its Attributes: compileWhen) hold for this roll's facts? */
-const ROLL_PART = ["filter", "from", "attrs"];
-export const rollPartHolds = (r, e, facts) => testPart(r, ROLL_PART, facts, e).answer === "holds";
-/** v0.0.749 (stage 4): the names an n/a reason says: the Effect's origin and the creature a rule is aimed at. */
-const namesFor = (r, e) => ({ originName: nameOfUuid(e?.origin) || "its origin", aimName: r?.targetUuid ? aimName(r.targetUuid) : "" });
-const nameOfUuid = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
+/** v0.0.750 (the Effect redesign, stage 5): does a rule's `when` hold for this roll's things (the roll class: what is rolled or used)? */
+export const rollPartHolds = (r, e, facts) => ruleHolds(r, facts, e, ["roll"]);
 /** v0.0.749 (stage 4): why a rule's roll part misses ("only [Melee] Actions", "only their Shove"), or "" when it holds. */
 export function rollPartWhy(r, e, facts) {
-  const t = testPart(r, ROLL_PART, facts, e);
-  return t.answer === "holds" ? "" : whyNotWords(r, t.miss, namesFor(r, e));
+  const t = testRule(r, facts, e, ["roll"]);
+  if (t.answer === "holds") return "";
+  return t.answer !== "invalid" && JSON.stringify(t.miss?.term ?? "").includes("origin") && !e?.origin && !e?.passive ? "it names its origin and has none" : whyNotWords(r, t.miss, namesOf(e));   // 4.6 row 1
 }
-
-// __action marks every Action and stays hidden; the roll kinds a player can pick (Check, Save, Attribute Action) are shown by name.
-const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds || String(t).startsWith("__skill:"));
-const tname = t => {
-  const s = String(t ?? "");
-  if (s.startsWith("__skill:")) return `${TWOD12.skills?.[s.slice(8)]?.label ?? s.slice(8)} Checks`;
-  return TWOD12.traits[s] ?? TWOD12.rollKinds[s] ?? s;
-};
-const predText = m0 => { const m = { ...m0, all: vis(m0.all), any: vis(m0.any), none: vis(m0.none ?? m0.not) }; return [
-  m.all?.length ? m.all.map(tname).join(" and ") : "",
-  m.any?.length ? `any of ${m.any.map(tname).join(", ")}` : "",
-  m.none?.length ? `not ${m.none.map(tname).join(", ")}` : "",
-  m.from?.length ? `Saves against ${m.from.map(tname).join(" or ")} Actions` : "",
-  m.attrs?.length ? `${m.attrs.map(a => TWOD12.attributes[a] ?? a).join(" or ")} rolls` : "",
-  (m.vsOrigin === "not" || m.vs === "notorigin") ? "Actions against a creature other than its origin" : ((m.vsOrigin === "only" || m.vs === "origin") ? "Actions against its origin" : "")
-].filter(Boolean).join("; ") || "Any roll"; };
+/** Does a rule test the target (its target-class terms: target, user, aim)? Tested once for each target (decision 6). */
+const testsTarget = r => hasTerms(r, ["target"]);
+/** The predicate a ledger line keeps (the roll dialog's fallback "why"): its roll's and target's terms in words. */
+const predText = r => whenText((r.when ?? []).filter(t => termClass(t) !== "now")) || "Any roll";
 
 /** The Empowered values that a creature's effects give to the damage of an Action with these traits: { empowered: [{ name, n }], enfeebled: [] }. */
 export function damageSteps(actor, traits, target = null) {
   const out = { empowered: [], enfeebled: [] };
   const empEffects = new Set();
   let facts = null;
-  for (const { rule, effect } of rulesOfKind(actor, "act", { target })) {
-    if (rule.dir !== "by" || !rule.emp?.on) continue;
+  for (const { rule, effect } of rulesOfType(actor, "rolls", { target })) {
+    if (rule.whoseRolls !== "theirs" || !rule.empowered) continue;
     facts ??= forTarget(rollFacts(actor, traits), target);
-    if (!rollPartHolds(rule, effect, facts)) continue;
-    if (rule.vs === "marked" && testPart(rule, "vs", facts, effect).answer !== "holds") continue;
-    if (rule.emp.emp > 0) {
-      const sp = rule.uses === "next" && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
+    if (!ruleHolds(rule, facts, effect, ["roll", "target"])) continue;
+    if (rule.empowered.amount > 0) {
+      const sp = rule.nextRollOnly && rule.id ? { spend: `${effect.id}|${rule.id}` } : {};
       out.empowered.push({ name: shortName(effect.name), n: 1, inc: false, ...sp });
       empEffects.add(effect.id);
     }
@@ -127,17 +119,18 @@ export async function applyBoonEffect(actor, cfg, origin) {
   const what = traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
   const bb = bbKey(cfg.bb), nm = bb ? `${BBW[bb]} ` : "";   // v0.0.301 (PACK BB): a named one ("1 Pressure Bane")
   const name = cfg.name || `${Math.abs(n)} ${nm}${n < 0 ? "Bane" : "Boon"}${Math.abs(n) === 1 ? "" : "s"} on the next ${what}`;
-  const d = Number(cfg.rounds) > 0 ? { type: "rounds", rounds: Number(cfg.rounds) } : { type: "eot", rounds: 1 };
+  const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
-  const expTraits = cfg.next === "roll" && !traits.length ? ["__roll"] : traits;
-  const rules = [normRule({ id: "boon", kind: "act", dir: "by", filter: { all: traits }, bb: { on: true, boons: n > 0 ? n : 0, banes: n < 0 ? -n : 0, name: bb } })];
-  const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, action: { on: expTraits.length > 0, filter: { all: expTraits } } });
+  // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)
+  const tw = traits.map(t => `action:trait:${toSlug("trait", t)}`);
+  const rules = [normRule({ id: "boon", ruleType: "rolls", whoseRolls: "theirs", ...(tw.length ? { when: tw } : {}), boonsAndBanes: { ...(n > 0 ? { boons: n } : { banes: -n }), ...(bb ? { named: bb } : {}) } })];
+  const ends = normEnds({ duration: d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: "endOfTurn" }, ...(cfg.next === "roll" && !traits.length ? { theyRoll: true } : tw.length ? { theyUseAction: { when: tw } } : {}) });
   await actor.createEmbeddedDocuments("ActiveEffect", [{
     name, img: n < 0 ? "icons/svg/downgrade.svg" : "icons/svg/upgrade.svg", origin: origin?.actorUuid ?? null, showIcon: 2,
     flags: { [F]: {
       duration: d, remaining: d.rounds, slotInit: own?.initiative ?? null, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
-      description: "", rules, ends, lifecycle: normLifecycle({}), spent: []
+      description: "", rules, ends, ifAppliedAgain: {}, spent: []
     } }
   }]);
 }
@@ -154,13 +147,13 @@ export function derivedMods(actor) {
   const out = [];
   if ((actor?.itemTypes?.weapon ?? []).some(w => w.system.wielded && w.system.traits?.has?.("twohanded") && (w.system.hands ?? 1) < 2)) out.push({ id: "syn:onehand", name: "Two-handed weapon in one hand", boons: 0, banes: 3, all: ["strike", "weapon", "__twohanded"], any: [], none: [] });
   const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhausted ?? 0)) || 0);
-  const hasExhRule = exh > 0 && [...(actor?.effects ?? [])].some(e => !e.disabled && isExhaustedFx(e) && effectRules(e).some(r => r.kind === "act" && r.bb?.on));
+  const hasExhRule = exh > 0 && [...(actor?.effects ?? [])].some(e => !e.disabled && isExhaustedFx(e) && effectRules(e).some(r => r.ruleType === "rolls" && r.boonsAndBanes));
   if (exh && !hasExhRule) out.push({ id: "syn:exh", name: `Exhausted ${exh}`, boons: 0, banes: exh, all: [], any: [], none: [] });
   return out;
 }
 
-const onceText = r => (r.uses === "round" || r.oncePerRound ? " (once a round)" : "");
-export const bbOf = m => bbKey(m?.bb?.name ?? m?.bb);   // v0.0.741: Prone's rules name their b/b Field (no name check)
+const onceText = r => (r.oncePer === "round" ? " (once a round)" : "");
+export const bbOf = m => bbKey(m?.boonsAndBanes?.named ?? m?.bb?.name ?? m?.bb);   // v0.0.741: Prone's rules name their b/b Field (no name check)
 const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
 const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };
 const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
@@ -181,16 +174,16 @@ export function saveTurnAround(saver, user, actionTraits = []) {
   const vul = Math.max(0, ...[...(saver.effects ?? [])].filter(e => !e.disabled && !effectOff(saver, e)).map(vulnerableOf));
   const out = [];
   let vulSeen = "";
-  for (const { rule: r, effect: e, index: i } of rulesOfKind(saver, "act", { target: user ?? null })) {
-    if (r.dir !== "against" || !r.bb?.on || !(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+  for (const { rule: r, effect: e, index: i } of rulesOfType(saver, "rolls", { target: user ?? null })) {
+    const bb = r.boonsAndBanes;
+    if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
     const vo = vulnerableOf(e);
     if (vo && (vo < vul || (vulSeen && vulSeen !== e.id))) continue;
     if (vo) vulSeen = e.id;
-    if (!rollPartHolds(r, e, f)) continue;
-    if ((r.vs === "origin" || r.vs === "notorigin") && testPart(r, "vs", f, e).answer !== "holds") continue;
-    const k = kOf(r.bb.byValue, e);
-    out.push({ id: `turn|${e.id}:${i}`, name: shortName(e.name), boons: (Number(r.bb.banes) || 0) * k, banes: (Number(r.bb.boons) || 0) * k,
-      ...(r.bb.doomed ? { favored: true } : {}), ...(r.bb.favored ? { doomed: true } : {}), bb: bbOf(r, e), match: true, turned: true,
+    if (!ruleHolds(r, f, e, ["roll", "target"])) continue;
+    const k = kOf(bb.timesValue, e);
+    out.push({ id: `turn|${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.banes) || 0) * k, banes: (Number(bb.boons) || 0) * k,
+      ...(bb.doomed ? { favored: true } : {}), ...(bb.favored ? { doomed: true } : {}), bb: bbOf(r, e), match: true, turned: true,
       text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
   }
   return out;
@@ -208,10 +201,10 @@ const condNamesOf = e => {
  */
 const lastsOf = e => {
   const d = e?.flags?.twod12?.duration ?? {}, left = e?.flags?.twod12?.remaining;
-  if (d.type === "eot") return "EoT";
-  if (d.type === "fading") return "Fading";
-  if (d.type === "encounter") return "EoE";
-  if (d.type === "rounds") { const n = left ?? d.rounds ?? 1; return `${n} round${n === 1 ? "" : "s"}`; }
+  if (d.until === "endOfTurn") return "EoT";
+  if (d.until === "fading") return "Fading";
+  if (d.until === "endOfEncounter") return "EoE";
+  if (d.until === "rounds") { const n = left ?? d.rounds ?? 1; return `${n} round${n === 1 ? "" : "s"}`; }
   return "";
 };
 const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect", originName: e?.origin ? "its origin" : "" })); } catch { return ""; } };
@@ -220,76 +213,66 @@ const ruleText = (r, e) => { try { return plainText(sentence(r, { host: "effect"
 // (rollinput.mjs); resolveModifiers, the cards and the Save card keep today's list, so a dropped rule is drawn and counted only when the player switches it on by hand (v0.0.652, the chip's force)
 export function modifierList(actor, traits, targetActors = [], from = null, { withDropped = false } = {}) {
   const out = [];
-  // v0.0.747 (the Effect redesign, stage 3): the roll's facts, built once (rulequery.mjs rollFacts); each rule's roll part, its vs and the target
-  // tested on them (compileWhen). Hide (Tier 3)'s Bane goes on the line of the target that is its origin (decision 6); a rule that names an Action
-  // (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip with its reason (4.6 row 8).
+  // v0.0.750 (the Effect redesign, stage 5): the roll's facts, built once (rulequery.mjs rollFacts); each rule's `when` read at its point: its now
+  // terms by rulesOfType, its roll's terms over the roll, its target's terms once for each target (decision 6: Hide (Tier 3)'s Bane goes on the
+  // line of the target that is its origin). A rule that names an Action (Cornered) or a creature (Feint (Boon)) the roll misses shows an n/a chip
+  // with its reason (4.6 row 8). Shifting Aim's "moved since its last Strike" and Cornered's Shove are read here too (no hooks.mjs chips).
   const tUuids = (targetActors ?? []).map(t => t?.uuid).filter(Boolean);
   const fBy = rollFacts(actor, traits, { from, targets: tUuids }), fNoFrom = rollFacts(actor, traits, { targets: tUuids });
-  for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits, from), predicate: predText(m), where: "on you" });
-  // Collect all conditions ignored for this roll via canonical `act.ign.ignoreCond`
+  for (const m of derivedMods(actor)) out.push({ id: m.id, name: m.name, boons: m.boons, banes: m.banes, bb: bbKey(m.bb), match: matches(m, traits), predicate: "", where: "on you" });
+  // The conditions a rule ignores for this roll (rolls: ignores.conditions)
   const ignoredConds = new Set();
   if (ignoredBy(actor, "daunted", traits).length > 0) ignoredConds.add("daunted");
-  for (const { rule } of rulesOfKind(actor, "act")) {
-    if (rule.dir === "by" && rule.ign?.on && rule.ign.ignoreCond?.length && rollPartHolds(rule, null, fNoFrom)) {
-      for (const c of rule.ign.ignoreCond) ignoredConds.add(String(c).toLowerCase());
+  for (const { rule, effect } of rulesOfType(actor, "rolls")) {
+    if (rule.whoseRolls === "theirs" && rule.ignores?.conditions?.length && rollPartHolds(rule, effect, fNoFrom)) {
+      for (const c of rule.ignores.conditions) ignoredConds.add(String(c).toLowerCase());
     }
   }
-  const target0 = targetActors?.[0] ?? null;
   const dropped = [];
-  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfKind(actor, "act", { target: target0, withInactive: withDropped })) {
-    if (r.dir !== "by" || !r.bb?.on) continue;
-    if (r.gate?.turnMove) continue;   // Shifting Aim: hooks.mjs strikeHookChipsFor (v0.0.747: a rule naming a Basic Action, Cornered, is read here)
-    if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+  const lineOf = (r, e, i, extra = {}) => {
+    const bb = r.boonsAndBanes, k = kOf(bb.timesValue, e);
+    return { id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k,
+      ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), ...extra };
+  };
+  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped })) {
+    const bb = r.boonsAndBanes;
+    if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
     const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };
     if (inactive) { drop(why); continue; }
     if (ignoredConds.size && [...condNamesOf(e)].some(c => ignoredConds.has(c))) { drop(`one of your rules ignores ${shortName(e.name)} for this Action`); continue; }
-    const once = r.uses === "round" ? onceKey(e, "m", i) : "";
+    const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
     if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
-    const vsOrigin = r.vs === "origin" ? targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds") : null;
-    // v0.0.749 (stage 4): the reasons in the dictionary's words ("only against Nari", "its targets include Nari")
-    if (r.vs === "origin" && !vsOrigin.length) { drop(e.origin ? whyNotWords(r, "target:is:origin", namesFor(r, e)) : "it names its origin and has none"); continue; }
-    if (r.vs === "notorigin" && testPart(r, "vs", fBy, e).answer !== "holds") { drop(e.origin ? whyNotWords(r, compileWhen(r).vs[0], namesFor(r, e)) : "it names its origin and has none"); continue; }
-    const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
-    const base = {
-      name: shortName(e.name),
-      boons: (Number(r.bb.boons) || 0) * k,
-      banes: (Number(r.bb.banes) || 0) * k,
-      ...(r.bb.favored ? { favored: true } : {}),
-      ...(r.bb.doomed ? { doomed: true } : {}),
-      bb: bbOf(r, e),
-      match: rollPartHolds(r, e, fBy),
-      predicate: predText(predM) + onceText(r) + bbText(r, e),
+    const match = rollPartHolds(r, e, fBy);
+    const base = lineOf(r, e, i, {
+      match, predicate: predText(r) + onceText(r) + bbText(r, e),
       text: ruleText(r, e), where: "on you", lasts: lastsOf(e),
       ...(once ? { once, onceActor: actor.uuid } : {}),
-      ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
-    };
-    if (!base.match) base.naWhy = rollPartWhy(r, e, fBy);   // v0.0.749 (stage 4): "only [Strike] Actions", "only their Shove" (4.6 rows 8, 9)
-    if (r.vs === "target" && r.targetUuid) {
-      const hit = targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds");
-      for (const t of hit) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
-      if (!hit.length) out.push({ ...base, id: `${e.id}:${i}`, match: false, naWhy: `only against ${aimName(r.targetUuid)}` });   // 4.6 row 8
-      continue;
+      ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
+    });
+    if (!match) base.naWhy = rollPartWhy(r, e, fBy);   // v0.0.749 (stage 4): "only [Strike] Actions", "only their Shove" (4.6 rows 8, 9)
+    if (!testsTarget(r)) { out.push(base); continue; }
+    // decision 6: the target's terms once for each target; none holds: an n/a line with the first target's reason
+    let miss = null;
+    const hit = targetActors.filter(t => { if (!t) return false; const x = testRule(r, forTarget(fBy, t), e, ["target"]); if (x.answer !== "holds") miss ??= x; return x.answer === "holds"; });
+    for (const t of hit) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
+    if (!hit.length) {
+      const m = miss ?? testRule(r, forTarget(fBy, null), e, ["target"]);
+      const naWhy = m.answer !== "invalid" && JSON.stringify(m.miss?.term ?? "").includes("origin") && !e.origin ? "it names its origin and has none" : whyNotWords(r, m.miss, namesOf(e));
+      if (withDropped || (r.when ?? []).some(t => JSON.stringify(t).includes(":aim"))) out.push({ ...base, match: false, naWhy });   // 4.6 row 8
     }
-    if (vsOrigin) { for (const t of vsOrigin) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` }); continue; }   // decision 6
-    if (r.vs !== "marked") { out.push({ id: `${e.id}:${i}`, ...base }); continue; }
-    for (const t of targetActors) if (t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds") out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: `${base.name} (${t.name})`, predicate: `Against your marked target, ${t.name}: ${base.predicate}` });
   }
-  for (const { r, e, i, naWhy } of dropped) out.push({ id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(r.bb.boons) || 0) * kOf(r.bb.byValue, e), banes: (Number(r.bb.banes) || 0) * kOf(r.bb.byValue, e),
-    ...(r.bb.favored ? { favored: true } : {}), ...(r.bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), match: false, naWhy, dropped: true,
-    predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) });
+  for (const { r, e, i, naWhy } of dropped) out.push(lineOf(r, e, i, { match: false, naWhy, dropped: true, predicate: "", text: ruleText(r, e), where: "on you", lasts: lastsOf(e) }));
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const fAg = againstFacts(t, actor, traits);
     const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
     let vulSeen = false;
     const vulIds = new Set();
-    for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfKind(t, "act", { target: actor, withInactive: withDropped })) {
-      if (r.dir !== "against" || !r.bb?.on) continue;
-      if (!(r.bb.boons || r.bb.banes || r.bb.favored || r.bb.doomed)) continue;
+    for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
+      const bb = r.boonsAndBanes;
+      if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
       if (inactive) {
-        const k = kOf(r.bb.byValue, e);
-        out.push({ id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, boons: (Number(r.bb.boons) || 0) * k, banes: (Number(r.bb.banes) || 0) * k, ...(r.bb.favored ? { favored: true } : {}), ...(r.bb.doomed ? { doomed: true } : {}),
-          bb: bbOf(r, e), match: false, naWhy: why, dropped: true, predicate: "", text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e) });
+        out.push(lineOf(r, e, i, { id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, match: false, naWhy: why, dropped: true, predicate: "", text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e) }));
         continue;
       }
       const vo = vulnerableOf(e);
@@ -298,25 +281,20 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
         if (vulSeen && !vulIds.has(e.id)) continue;
         vulSeen = true; vulIds.add(e.id);
       }
-      const once = r.uses === "round" ? onceKey(e, "m", i) : "";
+      const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
       if (once && onceBlocked(t, once)) continue;
-      if ((r.vs === "origin" || r.vs === "notorigin") && testPart(r, "vs", fAg, e).answer !== "holds") continue;
-      const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
-      out.push({
-        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
+      if (testsTarget(r) && !ruleHolds(r, fAg, e, ["target"])) continue;
+      const match = rollPartHolds(r, e, fAg);
+      out.push(lineOf(r, e, i, {
+        ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
         id: `${t.uuid}|${e.id}:${i}`,
         name: `${shortName(e.name)} (${t.name})`,
-        boons: (Number(r.bb.boons) || 0) * k,
-        banes: (Number(r.bb.banes) || 0) * k,
-        ...(r.bb.favored ? { favored: true } : {}),
-        ...(r.bb.doomed ? { doomed: true } : {}),
-        bb: bbOf(r, e),
-        match: rollPartHolds(r, e, fAg),
-        ...(rollPartHolds(r, e, fAg) ? {} : { naWhy: rollPartWhy(r, e, fAg) }),   // v0.0.749 (stage 4): "only [Melee] Actions" on the target's line
-        predicate: `Against ${t.name}: ${predText(predM)}${onceText(r)}${bbText(r, e)}`,
+        match,
+        ...(match ? {} : { naWhy: rollPartWhy(r, e, fAg) }),   // v0.0.749 (stage 4): "only [Melee] Actions" on the target's line
+        predicate: `Against ${t.name}: ${predText(r)}${onceText(r)}${bbText(r, e)}`,
         text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e),
         ...(once ? { once, onceActor: t.uuid } : {})
-      });
+      }));
     }
   }
   return out;
@@ -361,11 +339,12 @@ export function resolveModifiers(actor, ids, extra = []) {
     const findIn = a => a?.effects?.get?.(eid) ?? (String(eid).startsWith("passive-") ? allEffects(a).find(x => x.id === eid) : null);
     const e = findIn(holder) ?? (owner ? findIn(actor) : null);
     const r = effectRules(e)?.[Number(idx)];
-    if (!r || r.kind !== "act" || !r.bb?.on) continue;
-    const k = kOf(r.bb.byValue, e);
-    sources.push({ name: shortName(e.name), boons: (Number(r.bb.boons) || 0) * k, banes: (Number(r.bb.banes) || 0) * k, bb: bbOf(r, e) });
-    if (r.bb.favored) { favored = true; favBy.push(shortName(e.name)); }
-    if (r.bb.doomed) { doomed = true; doomBy.push(shortName(e.name)); }
+    const bb = r?.ruleType === "rolls" ? r.boonsAndBanes : null;
+    if (!bb) continue;
+    const k = kOf(bb.timesValue, e);
+    sources.push({ name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k, bb: bbOf(r, e) });
+    if (bb.favored) { favored = true; favBy.push(shortName(e.name)); }
+    if (bb.doomed) { doomed = true; doomBy.push(shortName(e.name)); }
   }
   const n = bbCount(sources);
   return { boons: n.boons, banes: n.banes, sources, groups: n.groups, favored, doomed, favBy, doomBy };
@@ -380,9 +359,9 @@ async function applyLight(actor, light) {
   const bright = Number(light.bright) || 0;
   const dim = bright + (Number(light.dim) || 0);
   const alpha = Number.isFinite(Number(light.alpha ?? light.lightAlpha)) ? Math.min(1, Math.max(0, Number(light.alpha ?? light.lightAlpha))) : 0.5;
-  const anim = light.anim ?? light.lightAnim ?? null;
-  const speed = Number(light.aspeed ?? light.lightSpeed) || 5;
-  const intensity = Number(light.aint ?? light.lightIntensity) || 5;
+  const anim = light.animation?.type ?? null;
+  const speed = Number(light.animation?.speed) || 5;
+  const intensity = Number(light.animation?.intensity) || 5;
   for (const td of actor.getActiveTokens(false, true)) {
     backup.push({ uuid: td.uuid, bright: td.light.bright, dim: td.light.dim, color: td.light.color ?? null, alpha: td.light.alpha, animation: { type: td.light.animation?.type ?? null, speed: td.light.animation?.speed ?? 5, intensity: td.light.animation?.intensity ?? 5 } });
     await td.update({ "light.bright": bright * dist, "light.dim": dim * dist, "light.color": light.color || null, "light.alpha": alpha, "light.animation.type": anim || null, "light.animation.speed": speed, "light.animation.intensity": intensity });
@@ -397,24 +376,29 @@ export function withOriginName(name, sys, originUuid, actor = null) {
   return who ? `${name} (${who})` : name;
 }
 
-/** Apply `@Condition[bleed|...]` overrides directly onto canonical `rules[]` (`moment` damage) and `ends.save`. Pure. */
+/** Apply `@Condition[bleed|...]` overrides onto `rules[]` (an atMoment turnEnd damage) and `ends.save`. Pure. */
 export function applyBleedOverride(rules, ends, b) {
   if (!b) return { rules, ends };
   let patched = false;
   const nextRules = rules.map(r => {
-    if (!patched && r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage") {
+    if (!patched && r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage") {
       patched = true;
-      return normRule({ ...r, ...(b.dmg ? { dmg: String(b.dmg) } : {}), ...(b.pool !== undefined && b.pool !== "" ? { pool: b.pool } : {}), ...(b.sub !== undefined ? { sub: b.sub } : {}) });
+      const o = { ...r, ...(b.dmg ? { dice: String(b.dmg) } : {}) };
+      if (b.pool !== undefined && b.pool !== "") o.pool = b.pool;
+      if (b.sub !== undefined) { if (b.sub) o.subtype = b.sub; else delete o.subtype; }
+      return normRule(o);
     }
     return r;
   });
-  if (!patched) nextRules.push(normRule({ id: "ling", kind: "moment", trigger: "turnEnd", do: "damage", dmg: String(b.dmg || "1"), pool: b.pool || "", sub: b.sub || "" }));
+  if (!patched) nextRules.push(normRule({ id: "ling", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: String(b.dmg || "1"), ...(b.pool ? { pool: b.pool } : {}), ...(b.sub ? { subtype: b.sub } : {}) }));
+  const sv = ends.save ?? {};
   const nextEnds = normEnds({
     ...ends,
     save: {
-      ...ends.save, on: true, when: ends.save.when || "shakeOff", t2: ends.save.t2 || "halfEnd",
-      ...(b.attrs?.length ? { attr: attrsToSaveAttr(b.attrs) } : {}),
-      ...(Number(b.dc) ? { dc: Number(b.dc) === 13 ? "13" : "set", dcValue: Number(b.dc) } : {})
+      attribute: b.attrs?.length ? attrsToSaveAttr(b.attrs) : (sv.attribute ?? "body"),
+      dc: Number(b.dc) ? Number(b.dc) : (sv.dc ?? 13),
+      rolled: sv.rolled ?? "withShakeOff",
+      onTier2: sv.onTier2 ?? "halvedAndEnds"
     }
   });
   return { rules: nextRules, ends: nextEnds };
@@ -424,78 +408,77 @@ export function applyBleedOverride(rules, ends, b) {
  *  condition with a source given by a different creature: then the new one replaces it. Pure. */
 export const sameSourceKeeps = (sys, have, originUuid) => !needsOrigin(sys) || String(have?.origin ?? "") === String(originUuid ?? "");
 /**
- * v0.0.742 (the Effects engine, Stage 6): an applied Effect's context, from what its sender passed: origin.ctx = { action, tier, ap, traits } (the
- * Action that gave it, the Tier it got on this creature, the Version's AP, its traits); the action falls back to srcName and the traits to the
- * origin's. Stored full on the applied Effect (flags.twod12.context); its rules read it (rulequery.mjs contextOf). Pure.
+ * v0.0.742 (the Effects engine, Stage 6): an applied Effect's cause (v0.0.750: was its context), from what its sender passed: origin.cause =
+ * { actionName, tier, ap, traits } (the Action that gave it, the Tier it got on this creature, the Version's AP, its traits); the action falls
+ * back to srcName and the traits to the origin's. Stored on the applied Effect (flags.twod12.cause); its rules read it (cause:* facts, @cause.k). Pure.
  */
-export function contextFrom(origin) {
+export function causeFrom(origin) {
   const iter = x => !!x && typeof x !== "string" && typeof x[Symbol.iterator] === "function";
-  const c = origin?.ctx ?? {}, n = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
+  const c = origin?.cause ?? {}, n = v => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Math.trunc(Number(v)));
   const tier = n(c.tier);
-  return { origin: String(origin?.actorUuid ?? ""), action: srcNameOf(c.action ?? origin?.srcName), tier: tier > 0 ? Math.min(3, tier) : 0, ap: n(c.ap),
+  return { originUuid: String(origin?.actorUuid ?? ""), actionName: srcNameOf(c.actionName ?? origin?.srcName), tier: tier > 0 ? Math.min(3, tier) : 0, ap: n(c.ap),
     traits: [...new Set([...(iter(c.traits) ? c.traits : iter(origin?.traits) ? origin.traits : [])].map(String).filter(Boolean))] };
 }
+/** v0.0.750 (stage 5): does an Effect's rule or ending name its aim (the creature it is aimed at: flags.twod12.aimUuid)? */
+export const namesAim = (rules, ends = {}) => JSON.stringify([rules ?? [], ends ?? {}]).includes(":aim\"");
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
   let rules = itemRules(s, "effect");
   let ends = itemEnds(s);
-  const lifecycle = normLifecycle(s.lifecycle);
+  const again = normIfAppliedAgain(s.ifAppliedAgain);
   if (over?.bleed) ({ rules, ends } = applyBleedOverride(rules, ends, over.bleed));
-  if (over?.endWhenUnthreatened) ends = normEnds({ ...ends, unthreatened: { on: true } });
+  if (over?.endWhenUnthreatened) ends = normEnds({ ...ends, originStopsThreatening: true });
   // the Scoundrel's Foundry pass (Chapter 8, Staggered (X)): a limit "chosen when applied" takes its type (over.x; Reactions when none is given);
   // each type is a separate condition, with its own duration
   const chosen = chosenBlock(rules, over?.x);
   rules = chosen.rules;
-  // v0.0.678 (E10, Needling Word): a "vs. the target" rule on a self-applied Effect takes its creature from the Action's target (over.vsTarget)
-  if (over?.vsTarget) rules = withVsTarget(rules, over.vsTarget);
-  // v0.0.683 (Feint's Boon an Effect item; the open item on Needling Word: it ended on any [Weapon] Action): its "They use an Action" end is that
-  // Action against the same creature (bonus.mjs expireOnUse reads ends.action.targetUuid), as the code-built Feint's was
-  if (over?.vsTarget && ends.action?.on && !ends.action.targetUuid && rules.some(r => r?.vs === "target")) ends = normEnds({ ...ends, action: { ...ends.action, targetUuid: over.vsTarget } });
+  // v0.0.750 (stage 5; was v0.0.678's "vs. the target"): an Effect that names its aim takes the creature from the Action's target (over.aim)
+  const aimUuid = over?.aim && namesAim(rules, ends) ? String(over.aim) : "";
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
   if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);
-  // v0.0.686 (the audit, A1: Feint on A then on B took A's Boon away): a "vs. the target" Effect is the same one again only against the same creature
-  const vsNow = vsTargetOf(rules);
-  if (vsNow) olds = olds.filter(e => vsTargetOf(effectRules(e)) === vsNow);
+  // v0.0.686 (the audit, A1: Feint on A then on B took A's Boon away): an aimed Effect is the same one again only against the same creature
+  if (aimUuid) olds = olds.filter(e => (e.getFlag(F, "aimUuid") ?? "") === aimUuid);
   const isBleed = hasBleed(s) || !!over?.bleed;
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
-  if (newBleed && (lifecycle.stacking === "perSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
-  if (lifecycle.stacking === "separate") olds = [];
+  if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
+  if (again.stacking === "stackSeparately") olds = [];
   const old = olds.map(e => e.id);
 
-  const d = over?.duration ? { type: over.duration.type, rounds: over.duration.rounds ?? 1 }
-    : (ends.time.on ? { type: ends.time.mode, rounds: ends.time.rounds } : { type: "", rounds: 1 });
-  if (d.type === "fading" && !s.valued) Object.assign(d, { type: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
-  const keeps = e => lifecycle.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
+  // v0.0.750 (stage 5): the applied duration { until, rounds } (final-spec 2.2), the same words as ends.duration
+  const d = over?.duration ? { until: over.duration.until, rounds: over.duration.rounds ?? 1 }
+    : (ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 });
+  if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
+  const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
 
-  let value = s.valued ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
-  if (s.valued) {
-    const st = stackValued({ type: d.type, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.type ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
+  let value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
+  if (s.hasValue) {
+    const st = stackValued({ type: d.until, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.until ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
     if (st.skip) return;
-    value = capValue(st.value, s.valueMax); if (d.type === "rounds" || d.type === "fading") d.rounds = st.rounds;   // v0.0.616: its cap
-  } else if (d.type === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.type === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
+    value = capValue(st.value, s.maxValue); if (d.until === "rounds" || d.until === "fading") d.rounds = st.rounds;   // v0.0.616: its cap
+  } else if (d.until === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.until === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
   if (olds.length && newBleed) {
     const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
     const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);
     if (next !== null && now >= next) return;
   }
-  ends = normEnds({ ...ends, time: d.type ? { on: true, mode: d.type, rounds: d.rounds } : { ...ends.time, on: false } });
+  { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);
-  if (lifecycle.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, lifecycle, { excludeIds: new Set(old) });
+  if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old) });
 
   const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
   const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || String(item.img).startsWith("icons/svg/"))) ? statusIcon : item.img;
-  const light = rules.find(r => r.kind === "sense" && r.light?.on)?.light ?? null;
+  const light = rules.find(r => r.ruleType === "senses" && r.light)?.light ?? null;
   const lightBackup = light ? await applyLight(actor, light) : null;
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
   const grants = grantsFromRules(rules);
   const hover = resolveHoverText({ ...s, rules, ends }, origin?.actorUuid ?? "");
-  const isImmob = rules.some(r => r.kind === "core" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
-  const guardRule = rules.find(r => r.kind === "value" && r.stat === "guard") ?? null;
+  const isImmob = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
+  const guardRule = rules.find(r => r.ruleType === "stats" && r.stat === "guard") ?? null;
   let guardLeft;
   if (guardRule) {
     if (Number.isFinite(Number(over?.guardValue))) {
@@ -503,7 +486,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     } else {
       let oActor = actor;
       if (origin?.actorUuid) { try { const d = fromUuidSync?.(origin.actorUuid); oActor = d?.documentName === "Actor" ? d : (d?.actor ?? actor); } catch (e) { /* use actor */ } }
-      const rawF = String(guardRule.val ?? "0"), fCtx = { origin: refValues(oActor), target: refValues(actor) };
+      const rawF = String(guardRule.amount ?? "0"), fCtx = { origin: refValues(oActor), target: refValues(actor) };
       if (/d\d+/i.test(rawF)) {
         const ev = evalFormula(rawF, fCtx, { dice: true });
         if (ev.ok && String(ev.value).trim()) {
@@ -516,19 +499,21 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       }
     }
   }
-  const sourceCopy = { rules, ends, lifecycle, description: s.description ?? "", hover: s.hover ?? "", autoHover: s.autoHover ?? "", valued: !!s.valued, isCondition: !!s.isCondition, selfApplied: !!s.selfApplied, where: s.where || "creature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
+  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
-      ...extra, effectUuid: item.uuid, ...(chosen.label ? { chosenLabel: chosen.label } : {}), duration: d, remaining: d.rounds, ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.valueMax) > 0 ? { valueMax: Math.trunc(Number(s.valueMax)) } : {}) } : {}),
+      ...extra, effectUuid: item.uuid, slug: slugOf(shortName(item.name)), ...(chosen.label ? { chosenLabel: chosen.label } : {}),
+      duration: { until: d.until, rounds: d.rounds }, remaining: d.rounds,
+      ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.maxValue) > 0 ? { maxValue: Math.trunc(Number(s.maxValue)) } : {}) } : {}),
       ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),
+      ...(aimUuid ? { aimUuid } : {}), ...(s.keepsAfterEncounter ? { keepsAfterEncounter: true } : {}),
       slotInit, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
-      rules, ends, lifecycle, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
+      rules, ends, ifAppliedAgain: again, ...(grants.length ? { grants } : {}), spent: [], hover, description: s.description ?? "", source: sourceCopy,
       lightBackup, fromEscalation: !!origin?.escalation, appliedSeq: ++appliedSeq,
-      context: contextFrom(origin),   // v0.0.742 (the Effects engine, Stage 6): what gave it, for its rules (context:* facts, @context.k)
-      ...(origin?.traits?.length ? { srcTraits: [...origin.traits] } : {}),
-      ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it   // v0.0.612: the traits of the Action that gave it (ccdamage.mjs; a Lingering's own damage reads them)
+      cause: causeFrom(origin),   // v0.0.742 (the Effects engine, Stage 6; v0.0.750: was context): what gave it, for its rules (cause:* facts, @cause.k)
+      ...(srcNameOf(origin?.srcName) ? { srcName: srcNameOf(origin.srcName) } : {}),   // v0.0.621 (the Effect dock's hover card, "From Orc Shaman · Hex"): the Action that gave it
       ...(isImmob ? { actionDc: origin?.actorUuid && Number.isFinite(origin?.mod) ? 11 + origin.mod : TWOD12.baseDC } : {})
     } }
   }]))?.[0];
@@ -551,13 +536,13 @@ export async function syncActorGuard(actor) {
   return max;
 }
 
-/** Delete any active Effects on `actor` with `ends.higherGuard.on` whose remaining Guard is strictly lower than `gainedValue`. */
+/** Delete any active Effects on `actor` with `ends.theyGainHigherGuard` whose remaining Guard is strictly lower than `gainedValue`. */
 export async function expireHigherGuard(actor, gainedValue, { excludeId = "" } = {}) {
   if (!actor || !(Number(gainedValue) > 0)) return [];
   const list = [...(actor.effects ?? [])].filter(e => !e.disabled).map(e => ({
     id: e.id,
     guardLeft: effectGuardLeft(e),
-    higherGuard: !!effectEnds(e).higherGuard?.on
+    higherGuard: !!effectEnds(e).theyGainHigherGuard
   }));
   const gone = higherGuardEndedIds(list, gainedValue, excludeId);
   if (gone.length && actor.isOwner) await deleteEffects(actor, gone);
@@ -569,7 +554,7 @@ export async function expireHigherGuard(actor, gainedValue, { excludeId = "" } =
  * Replaces an existing Guard Effect from the same source only if the new value is higher (or `forceReplace` is set).
  * Always checks `expireHigherGuard` and syncs `actor.system.guard` to the highest active Guard Effect.
  */
-export async function grantGuardEffect(actor, value, { name = "Guard", img = "icons/svg/shield.svg", originUuid = null, duration = { type: "encounter", rounds: 1 }, higherGuard = false, effectUuid = "", forceReplace = false } = {}) {
+export async function grantGuardEffect(actor, value, { name = "Guard", img = "icons/svg/shield.svg", originUuid = null, duration = { until: "endOfEncounter", rounds: 1 }, higherGuard = false, effectUuid = "", forceReplace = false } = {}) {
   const val = Math.max(0, Math.floor(Number(value) || 0));
   if (!actor || val <= 0) return null;
   if (!actor.isOwner) {
@@ -585,18 +570,18 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
     return olds[0];
   }
   if (olds.length) await deleteEffects(actor, olds.map(e => e.id));
-  const rules = [defaultRule("value", { stat: "guard", val: String(val) })];
-  const d = duration?.type ? { type: duration.type, rounds: duration.rounds ?? 1 } : { type: "encounter", rounds: 1 };
-  const ends = normEnds({ time: { on: true, mode: d.type, rounds: d.rounds }, higherGuard: { on: !!higherGuard } });
+  const rules = [normRule({ id: "r1", ruleType: "stats", stat: "guard", amount: val })];
+  const d = duration?.until ? { until: duration.until, rounds: duration.rounds ?? 1 } : { until: "endOfEncounter", rounds: 1 };
+  const ends = normEnds({ duration: d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }, ...(higherGuard ? { theyGainHigherGuard: true } : {}) });
   const hover = resolveHoverText({ rules, ends }, originUuid ?? "");
-  const sourceCopy = { rules, ends, lifecycle: normLifecycle({}), description: "", hover, autoHover: hover, valued: false, isCondition: false, selfApplied: false, where: "creature", zone: {}, automation: "gold", automationNote: "" };
+  const sourceCopy = { rules, ends, ifAppliedAgain: {}, description: "", hoverText: hover, autoHover: hover, hasValue: false, isCondition: false, appliedToUser: false, where: "onCreature", zone: {}, automation: "gold", automationNote: "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: String(name || "Guard"), img, origin: originUuid ?? null, showIcon: 2, statuses: [],
     flags: { [F]: {
       guardSource: srcKey, guardLeft: val, guardMax: val,
       ...(effectUuid ? { effectUuid } : {}),
       duration: d, remaining: d.rounds,
-      rules, ends, lifecycle: normLifecycle({}), spent: [], hover, description: "", source: sourceCopy,
+      rules, ends, ifAppliedAgain: {}, spent: [], hover, description: "", source: sourceCopy,
       appliedSeq: ++appliedSeq
     } }
   }]))?.[0] ?? null;
@@ -642,7 +627,7 @@ export async function findAction(spec, actor = null) {
 /** The effect's inline Actions (`grant` rule with `itemType: "action"`, `when: "lasts"`, `amode: "has"`) go on the creature and leave with it. */
 async function createInlineActions(actor, item, effect, rulesIn = null) {
   const rules = rulesIn ?? itemRules(item.system, "effect");
-  const specs = rules.filter(r => r.kind === "grant" && r.itemType === "action" && r.when === "lasts" && r.amode === "has").map(r => String(r.item || r.itemName || "").trim()).filter(Boolean);
+  const specs = rules.filter(r => r.ruleType === "grants" && r.action && !r.moment && r.actionAs === "known").map(r => String(r.action.uuid || r.action.name || "").trim()).filter(Boolean);
   if (!specs.length) return;
   const data = [];
   for (const spec of specs) {
@@ -657,18 +642,20 @@ async function createInlineActions(actor, item, effect, rulesIn = null) {
   if (data.length) await actor.createEmbeddedDocuments("Item", data);
 }
 
-/** The rider effects (`grant` rules with `itemType: "effect"`, `when: "lasts"`, and an item UUID) end with the parent effect. */
+/** The value a `grants` rule gives its Effect (effectValue: raiseTo / raiseBy an amount, or half the creature's level); undefined: none. */
+const grantValue = (r, actor) => (!r.effectValue ? undefined : r.effectValue.how === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.effectValue.amount) || 1));
+/** The rider effects (`grants` rules with an Effect, no moment, and its uuid) end with the parent effect. */
 export async function createRiders(actor, item, parent, origin, duration, rulesIn = null) {
   const rules = rulesIn ?? itemRules(item.system, "effect");
   for (const r of rules) {
-    if (r.kind !== "grant" || r.itemType !== "effect" || r.when !== "lasts" || !r.item) continue;
-    const cond = await fromUuid(r.item).catch(() => null);
+    if (r.ruleType !== "grants" || !r.effect?.uuid || r.moment) continue;
+    const cond = await fromUuid(r.effect.uuid).catch(() => null);
     if (!cond || cond.uuid === item.uuid) continue;
-    const value = r.valued ? (r.valMode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.val) || 1)) : undefined;
+    const value = grantValue(r, actor);
     const have = actor.effects.find(x => x.getFlag(F, "effectUuid") === cond.uuid);
     if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
       const now = Number(have.getFlag(F, "value")) || 0;
-      if (value !== undefined && r.valMode === "increase") await setValued(have, now + value);
+      if (value !== undefined && r.effectValue?.how === "raiseBy") await setValued(have, now + value);
       else if (value !== undefined && value > now) await setValued(have, value);
       continue;
     }
@@ -676,28 +663,24 @@ export async function createRiders(actor, item, parent, origin, duration, rulesI
   }
 }
 
-/** Name-linked conditions (`grant` rules with `itemType: "effect"`, `when: "lasts"`, no UUID, only `itemName`) end with the parent effect. */
+/** Name-linked conditions (`grants` rules with an Effect by name only, no moment) end with the parent effect. */
 async function createLinked(actor, item, parent, origin, duration, rulesIn = null) {
   const rules = rulesIn ?? itemRules(item.system, "effect");
   for (const r of rules) {
-    if (r.kind !== "grant" || r.itemType !== "effect" || r.when !== "lasts" || r.item || !r.itemName) continue;
-    const linked = await conditionItem(r.itemName);
+    if (r.ruleType !== "grants" || !r.effect || r.effect.uuid || !r.effect.name || r.moment) continue;
+    const linked = await conditionItem(r.effect.name);
     if (!linked || linked.uuid === item.uuid) continue;
     const id = shortName(linked.name).trim().toLowerCase();
     const had = actor.effects.find(x => shortName(x.name).trim().toLowerCase() === id || x.statuses?.has?.(id));
     if (had && sameSourceKeeps(linked.system, had, origin?.actorUuid)) continue;
-    const value = r.valued ? (r.valMode === "halfLevel" ? Math.max(1, Math.ceil((Number(actor.system?.level) || 1) / 2)) : Math.max(1, Number(r.val) || 1)) : undefined;
+    const value = grantValue(r, actor);
     await createEffect(actor, linked, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
   }
 }
 
 /** Apply effect items to target tokens (through the GM when the user does not own the target). */
 /** Pure: an Effect whose Where is "On the map" (a Zone's): it goes on the floor, not on a creature. */
-export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "map";
-/** Pure (v0.0.678, E10): rules with "vs. the target" and no creature yet take this one. */
-/** Pure (v0.0.686): the creature a "vs. the target" rule is about ("": none). */
-export const vsTargetOf = rules => (rules ?? []).find(r => r?.vs === "target" && r.targetUuid)?.targetUuid ?? "";
-export const withVsTarget = (rules, uuid) => (rules ?? []).map(r => (r?.vs === "target" && !r.targetUuid && uuid ? { ...r, targetUuid: uuid } : r));
+export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "onMap";
 export async function applyEffects(effectUuids, targetUuids, origin, over = null) {
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
   for (const eu of effectUuids) {
@@ -705,9 +688,9 @@ export async function applyEffects(effectUuids, targetUuids, origin, over = null
     if (!item) continue;
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
     if (isMapEffect(item)) continue;
-    const targets = item.system.selfApplied ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
-    // v0.0.678 (E10): a self-applied Effect whose rule is "vs. the target" is against the Action's (first) target
-    if (item.system.selfApplied && targetUuids?.length && !over?.vsTarget) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) over = { ...(over ?? {}), vsTarget: t0.uuid }; }
+    const targets = item.system.appliedToUser ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
+    // v0.0.678 (E10; v0.0.750: its aim): an Effect applied to its user is aimed at the Action's (first) target
+    if (item.system.appliedToUser && targetUuids?.length && !over?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) over = { ...(over ?? {}), aim: t0.uuid }; }
     for (const tu of targets) {
       const actor = await toActor(tu);
       if (!actor) continue;
@@ -760,10 +743,10 @@ export async function syncAppliedLight(actor, fx, light) {
  */
 const DUR_KEYS = ["duration", "remaining", "value", "slotInit", "originSlot", "originCombatantId", "anchorSlot", "anchorCombatantId", "appliedRound", "appliedTurn", "lastTick"];
 export function durationStep(flags, ended, prior, me) {
-  const dur = flags?.duration?.type ? flags.duration : (/\(EoT\)\s*$/i.test(String(flags?.effectName ?? "")) ? { type: "eot" } : null);
-  if (!dur?.type || !ended) return null;
+  const dur = flags?.duration?.until ? flags.duration : (/\(EoT\)\s*$/i.test(String(flags?.effectName ?? "")) ? { until: "endOfTurn" } : null);
+  if (!dur?.until || !ended) return null;
   const has = v => v !== null && v !== undefined && v !== "";
-  if (dur.type === "eot") {
+  if (dur.until === "endOfTurn") {
     const mine = (me?.combatantId && ended.id === me.combatantId) || (me?.tokenId && ended.tokenId === me.tokenId) || (me?.uuid && ended.actorUuid === me.uuid) || (!!me?.ref && ended.ref === me.ref);
     // v0.0.613 (playtest 24, B7: Guttering Glance's Half-Blinded (EoT) on Sylwen ended at the end of the wisp's turn; Chapter 2: an EoT gained on
     // another's turn lasts until the end of your next turn): a creature in the combat is matched by its own combatant, never by an initiative
@@ -779,22 +762,22 @@ export function durationStep(flags, ended, prior, me) {
     return mine ? "end" : null;
   }
   // v0.0.601 (Chapter 2, Fading): a Fading condition counts down on the same clock, its value as its rounds left
-  if (dur.type !== "rounds" && dur.type !== "fading") return null;
+  if (dur.until !== "rounds" && dur.until !== "fading") return null;
   const oslot = has(flags.anchorSlot) ? flags.anchorSlot : flags.originSlot;
   // v0.0.433: a slot several creatures share counts down once, at the end of its last creature's turn ("after the last of them")
   const mine = has(oslot) ? ended.initiative !== null && Number(ended.initiative) === Number(oslot) && ended.lastOfSlot !== false : (flags.anchorCombatantId || flags.originCombatantId || "") === ended.id;
   if (!mine) return null;
   if (flags.appliedRound === prior?.round && (flags.appliedTurn === prior?.turn || ended.shared)) return null;   // the slot it was applied in (a shared one: the whole slot, v0.0.433)
   if (flags.lastTick === prior?.round) return null;
-  const rem = (dur.type === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
+  const rem = (dur.until === "fading" ? Number(flags.value ?? flags.remaining ?? dur.rounds) : (flags.remaining ?? dur.rounds)) - 1;
   return rem <= 0 ? "end" : "tick";
 }
 /** v0.0.601: the rounds (Fading: the value) an effect has left after this count. Pure. */
-export const leftAfterTick = fl => (fl?.duration?.type === "fading" ? Number(fl.value ?? fl.remaining ?? fl.duration.rounds) : Number(fl?.remaining ?? fl?.duration?.rounds)) - 1;
+export const leftAfterTick = fl => (fl?.duration?.until === "fading" ? Number(fl.value ?? fl.remaining ?? fl.duration.rounds) : Number(fl?.remaining ?? fl?.duration?.rounds)) - 1;
 /** v0.0.601: the write of one count: Fading lowers the value too, and the name with it ("Vulnerable 2" becomes "Vulnerable 1"). Pure. */
 export function tickUpdate(fl, rem, round, baseName = "") {
   const u = { [`flags.${F}.remaining`]: rem, [`flags.${F}.lastTick`]: round };
-  if (fl?.duration?.type === "fading") { u[`flags.${F}.value`] = rem; if (baseName) u.name = `${baseName} ${rem}`; }
+  if (fl?.duration?.until === "fading") { u[`flags.${F}.value`] = rem; if (baseName) u.name = `${baseName} ${rem}`; }
   return u;
 }
 
@@ -817,7 +800,7 @@ export function registerEffectHooks() {
     const item = fromUuidSync(data.uuid);
     if (item?.type !== "effect") return;
     // v0.0.329 (Lucas: "effects can't be placed on the map"): an Effect whose Where is "On the map" is placed as a Zone where it is dropped
-    if (item.system?.where === "map") { import("./zone.mjs").then(m => m.placeZoneItem(item)); return false; }
+    if (item.system?.where === "onMap") { import("./zone.mjs").then(m => m.placeZoneItem(item)); return false; }
     const hits = canvas.tokens.placeables.filter(t => t.visible && t.bounds.contains(data.x, data.y));
     const token = hits[hits.length - 1];
     if (!token) return;
@@ -852,7 +835,7 @@ export function registerEffectHooks() {
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
-        else if (x.fading) await x.doc.update(tickUpdate({ duration: { type: "fading" } }, x.rem, prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
+        else if (x.fading) await x.doc.update(tickUpdate({ duration: { until: "fading" } }, x.rem, prior.round, baseNameOf(x.doc)));   // v0.0.601: its value too
         else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
@@ -891,10 +874,10 @@ export function pendingSteps(combat, ended, prior) {
         const fl = { ...Object.fromEntries(DUR_KEYS.map(k => [k, e.getFlag(F, k)])), effectName: e.name };
         let cid = ""; try { cid = combatantOf(actor, combat)?.id ?? ""; } catch (err) { /* no combatant */ }
         const step = durationStep(fl, endInfo, prior, { uuid: actor.uuid ?? "", tokenId: actor.isToken ? actor.token?.id ?? "" : "", combatantId: cid, ref: actor });
-        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.type === "fading" ? { fading: true } : {}) });
+        if (step) out.push({ doc: e, name: e.name, on: short(actor.name), step, rem: step === "tick" ? leftAfterTick(fl) : 0, ...(fl.duration?.until === "fading" ? { fading: true } : {}) });
         // v0.0.688 (playtest 26: OW3's Hindered (EoT) outlived its turns): an EoT effect on the creature whose turn ended that doesn't end says why
-        else if (fl.duration?.type === "eot" && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
-        else if (!fl.duration?.type && /\(EoT\)/.test(e.name ?? "") && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
+        else if (fl.duration?.until === "endOfTurn" && (actor === endInfo.ref || (actor.isToken && actor.token?.id === endInfo.tokenId))) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} did not end: its combatant ${cid || "(none)"}, the turn ${endInfo.id}${endInfo.frozen ? " (frozen)" : ""}, slotInit ${fl.slotInit ?? "-"}`);
+        else if (!fl.duration?.until && /\(EoT\)/.test(e.name ?? "") && actor === endInfo.ref) console.warn(`[twod12 EoT] ${e.name} on ${actor.name} has no duration flag`);
       } catch (err) { console.warn(`twod12 | the duration of ${e?.name} on ${actor?.name}`, err); }
     }
   }
@@ -954,10 +937,10 @@ export function dockTipHtml(f = {}) {
 export const endsLine = sentence => { const t = String(sentence ?? "").replace(/^Lasts\s+/, "").replace(/\.$/, "").trim(); return /^until removed$/i.test(t) ? "" : t.charAt(0).toUpperCase() + t.slice(1); };
 /** Pure (v0.0.631, Lucas, playtest 25: "Hindered says 'lasts until removed' even when it has a turn limit"): the Ends line of an Effect applied
  *  with a duration (a condition's "(EoT)", "(2 rounds)") whose own item has no end: "" for none. */
-export const durEndsLine = d => (d?.type === "eot" ? "At the end of the turn (EoT)" : d?.type === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.type === "fading" ? "Fading" : d?.type === "encounter" ? "At the end of the encounter" : "");
-/** v0.0.742: the dock card's "From" Action: its name (srcName, else the context's), with the Tier it got when the context has one ("Feint, Tier 3"). */
+export const durEndsLine = d => (d?.until === "endOfTurn" ? "At the end of the turn (EoT)" : d?.until === "rounds" ? `After ${Number(d.rounds) || 1} round${Number(d.rounds) === 1 || !d.rounds ? "" : "s"}` : d?.until === "fading" ? "Fading" : d?.until === "endOfEncounter" ? "At the end of the encounter" : "");
+/** v0.0.742: the dock card's "From" Action: its name (srcName, else the cause's), with the Tier it got when the cause has one ("Feint, Tier 3"). */
 export function actOf(e) {
-  const c = e?.getFlag?.(F, "context") ?? e?.flags?.[F]?.context ?? {}, nm = e?.getFlag?.(F, "srcName") ?? e?.flags?.[F]?.srcName ?? c.action ?? "";
+  const c = e?.getFlag?.(F, "cause") ?? e?.flags?.[F]?.cause ?? {}, nm = e?.getFlag?.(F, "srcName") ?? e?.flags?.[F]?.srcName ?? c.actionName ?? "";
   return nm && Number(c.tier) > 0 ? `${nm}, Tier ${Number(c.tier)}` : nm;
 }
 function dockTipOf(e, actor) {
@@ -965,11 +948,11 @@ function dockTipOf(e, actor) {
   const name = valued ? `${baseNameOf(e)} ${Number(e.getFlag(F, "value")) || 1}` : counter && actor.system.exhausted > 0 ? `${e.name} ${actor.system.exhausted}` : e.name;
   const by = e.origin ? (e.origin === actor?.uuid ? "Yourself" : (fromUuidSync(e.origin)?.name ?? "")) : "";
   const d = e.getFlag(F, "duration") ?? {}, rem = e.getFlag(F, "remaining");
-  const left = d.type === "rounds" ? `${rem ?? d.rounds ?? 1} round${(rem ?? d.rounds) === 1 ? "" : "s"} left` : durationText(d) || "";
+  const left = d.until === "rounds" ? `${rem ?? d.rounds ?? 1} round${(rem ?? d.rounds) === 1 ? "" : "s"} left` : durationText(d) || "";
   const gl = effectGuardLeft(e), gm = Number(e.getFlag(F, "guardMax")) || 0;
   const parent = e.getFlag(F, "linkedTo") ? actor?.effects?.get?.(e.getFlag(F, "linkedTo")) : null;
   let ends = "";
-  try { const en = effectEnds(e); ends = endsLine(endsSentence(en, { originName: by && by !== "Yourself" ? by : "", aimName: en.action?.targetUuid ? aimName(en.action.targetUuid) : "" })); } catch (err) { ends = ""; }   // v0.0.749: "whose targets include Goblin A"
+  try { const en = effectEnds(e); ends = endsLine(endsSentence(en, { originName: by && by !== "Yourself" ? by : "", aimName: e?.getFlag?.(F, "aimUuid") ? aimName(e.getFlag(F, "aimUuid")) : "" })); } catch (err) { ends = ""; }   // v0.0.749: "whose targets include Goblin A"
   // v0.0.635 (the checklist on v0.0.634, hindered-ends-line: "on the tooltip is still there"): the text's own "Lasts ..." sentence goes; the Ends line says it
   const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
   return dockTipHtml({ name, left, text, guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
@@ -1070,7 +1053,7 @@ export function setupPanel() {
 
 /**
  * A condition by name (hindered, immobilized, prone...): the Effect item with that name is applied (with the given duration instead of its own),
- * or, when there is no such item, just the status. dur: { type: "eot" } or { type: "rounds", rounds: N } or null.
+ * or, when there is no such item, just the status. dur: { until: "endOfTurn" } or { until: "rounds", rounds: N } or null.
  */
 /** The Effect item (the world's, or the system's compendium) with a condition's name, or null. */
 export async function conditionItem(cond) {
@@ -1101,7 +1084,7 @@ export const baseNameOf = fx => fx.getFlag?.(F, "baseName") ?? shortName(fx.name
  * ("+ Enfeebled 2" floating up when it is raised, "\u2212 Enfeebled 1" sliding down when it is lowered, "\u2212 Enfeebled" when it goes).
  */
 export async function setValued(fx, v0) {
-  const v = capValue(v0, fx.getFlag?.(F, "valueMax"));   // v0.0.616: never past its cap (the pill's clicks, the grants, the rules)
+  const v = capValue(v0, fx.getFlag?.(F, "maxValue"));   // v0.0.616: never past its cap (the pill's clicks, the grants, the rules)
   if (v === Number(fx.getFlag?.(F, "value"))) return;
   await fx.update({ name: `${baseNameOf(fx)} ${v}`, [`flags.${F}.value`]: v });
 }
@@ -1170,7 +1153,7 @@ export function wrapConditions(proto, deps = {}) {
     const has = !!this.statuses?.has?.(statusId);
     // the Scoundrel's Foundry pass (Lucas, 2026-12-05): a condition whose type is chosen (Staggered (X)) already on: a click adds another type (the
     // window again), a right-click takes them off
-    if (has && !options?.overlay && options?.active !== false) { const it0 = await find(statusId); if (itemRules(it0?.system, "effect").some(r => r.kind === "limit" && r.chosen)) options = { ...options, twod12Add: true }; }
+    if (has && !options?.overlay && options?.active !== false) { const it0 = await find(statusId); if (itemRules(it0?.system, "effect").some(r => r.ruleType === "limits" && r.chosenWhenApplied)) options = { ...options, twod12Add: true }; }
     const want = options?.active ?? !has;
     // switching off, or already on: Foundry's own; v0.0.530 (hq-lingering): twod12Add applies the Effect again (a second Lingering)
     if (!want || (has && !options?.twod12Add)) return inner.call(this, statusId, options);
@@ -1180,12 +1163,12 @@ export function wrapConditions(proto, deps = {}) {
       ui.notifications?.warn?.(`No Condition item found for "${statusId}" (world or Conditions compendium).`);
       return false;
     }
-    if (item.system?.valued && options?.overlay) return false;             // a right-click on a condition it doesn't have: nothing to lower
+    if (item.system?.hasValue && options?.overlay) return false;             // a right-click on a condition it doesn't have: nothing to lower
     // v0.0.315 (Lucas): Daunted, Provoked, Grabbed ask their origin (a token on the map); Bleed asks its damage (a window). Cancel: nothing.
     const ask = deps.ask ?? (async (it, a) => (await import("./conditions.mjs")).askApply(it, a));
     const asked = await ask(item, this);   // the Scoundrel's Foundry pass: every condition asks (the condition window; Lingering's own)
     if (!asked) return false;
-    const over = { ...(item.system?.valued ? { value: 1 } : {}), ...(asked.over ?? {}) };
+    const over = { ...(item.system?.hasValue ? { value: 1 } : {}), ...(asked.over ?? {}) };
     await apply([item.uuid], [this.uuid], originInfo(asked.origin ?? this.uuid), Object.keys(over).length ? over : null);   // a condition with a value starts at 1
     return this.effects.find(x => x.statuses?.has?.(statusId)) ?? false;
   };
@@ -1207,7 +1190,7 @@ export async function shadowedEffects() {
     const hit = indexes.map(([p, idx]) => [p, idx.find(same)]).find(([p, entry]) => entry);
     if (!hit) continue;
     const c = await hit[0].getDocument(hit[1]._id);
-    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "lifecycle", "selfApplied", "valued", "valueMax", "isCondition", "where", "zone"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
+    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
   }
   console.table(out.map(o => ({ name: o.name, uuid: o.uuid, differs: o.differs.join(", ") || "(same)" })));
   const old = out.filter(o => o.differs.length);

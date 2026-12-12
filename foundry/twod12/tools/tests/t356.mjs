@@ -43,7 +43,7 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     id, name, disabled: false, statuses: new Set(), flags: { twod12: { rules: rules.map(r => FR.normRule(r)), ...(extra.flags ?? {}) } },
     getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; }, ...extra
   });
-  const actRule = (boons, gate = {}) => ({ kind: "act", dir: "by", bb: { on: true, boons }, gate });
+  const actRule = (boons, when = null) => ({ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons }, ...(when ? { when } : {}) });
   const items = [
     mkItem("f1", "feature", "Feat", [actRule(1)]),
     mkItem("t1", "talent", "Tal", [actRule(1)]),
@@ -54,7 +54,7 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     mkItem("ar2", "armor", "Packed Mail", [actRule(1)], { worn: false }),
     mkItem("g1", "gear", "Carried Charm", [actRule(1)], { carried: true }),
     mkItem("g2", "gear", "Stashed Charm", [actRule(1)], { carried: false }),
-    mkItem("sp1", "folk", "Elf", [{ kind: "core", behavior: "cornerPeek" }])
+    mkItem("sp1", "folk", "Elf", [{ ruleType: "coreBehavior", behavior: "cornerPeek" }])
   ];
   const byType = t => items.filter(i => i.type === t);
   const actor = {
@@ -62,9 +62,9 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
     system: { escalation: 2, bloodied: true, strained: false },
     statuses: new Set(["bloodied"]),
     effects: [
-      mkAE("e1", "Blessing", [actRule(1, { minEsc: 2, selfState: "bloodied" })]),
-      mkAE("e2", "Gated High", [actRule(1, { minEsc: 4 })]),
-      mkAE("e3", "Low Posture", [{ kind: "core", behavior: "lowPosture" }])
+      mkAE("e1", "Blessing", [actRule(1, [{ atLeast: ["self:escalation", 2] }, "self:bloodied"])]),
+      mkAE("e2", "Gated High", [actRule(1, [{ atLeast: ["self:escalation", 4] }])]),
+      mkAE("e3", "Low Posture", [{ ruleType: "coreBehavior", behavior: "lowPosture" }])
     ],
     items,
     itemTypes: {
@@ -72,23 +72,23 @@ console.log("--- 1. rulequery.mjs across all 8 hosts & host gating");
       weapon: byType("weapon"), armor: byType("armor"), gear: byType("gear"), folk: byType("folk")
     }
   };
-  const actNames = RQ.rulesOfKind(actor, "act").map(x => x.effect.name).sort();
+  const actNames = RQ.rulesOfType(actor, "rolls").map(x => x.effect.name).sort();
   console.log("active act hosts (7 expected, excluding unwielded/unworn/uncarried/minEsc4):", actNames.join(", "));
   console.log("hasCore cornerPeek (from Folk):", RQ.hasCore(actor, "cornerPeek"), "| lowPosture (from AE):", RQ.hasCore(actor, "lowPosture"), "| heldInReach:", RQ.hasCore(actor, "heldInReach"));
   console.log("effectPolarity buff/debuff/neutral:",
-    RQ.effectPolarity(mkAE("p1", "Buff", [{ kind: "act", dir: "by", bb: { on: true, boons: 1 } }])),
-    RQ.effectPolarity(mkAE("p2", "Debuff", [{ kind: "act", dir: "by", bb: { on: true, banes: 1 } }])),
-    RQ.effectPolarity(mkAE("p3", "Note", [{ kind: "act", dir: "by", note: { on: true, title: "Info", text: "x" } }])));
-  console.log("spendableIds:", JSON.stringify(RQ.spendableIds([FR.normRule({ id: "s1", kind: "act", uses: "next", bb: { on: true, boons: 1 } }), FR.normRule({ id: "s2", kind: "act", uses: "every", bb: { on: true, boons: 1 } })])));
-  console.log("grantsFromRules:", JSON.stringify(RQ.grantsFromRules([FR.normRule({ kind: "grant", itemType: "action", itemName: "Weapon Attack", when: "lasts", amode: "uses", uses: 2, ap: 1, bbn: 1, bbk: "boons", distinct: true })]).map(g => ({ spec: g.spec, count: g.count, ap: g.ap, boons: g.boons, distinct: g.distinct }))));
+    RQ.effectPolarity(mkAE("p1", "Buff", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }])),
+    RQ.effectPolarity(mkAE("p2", "Debuff", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }])),
+    RQ.effectPolarity(mkAE("p3", "Note", [{ ruleType: "rolls", whoseRolls: "theirs", showsNote: { title: "Info", text: "x" } }])));
+  console.log("spendableIds:", JSON.stringify(RQ.spendableIds([FR.normRule({ id: "s1", ruleType: "rolls", whoseRolls: "theirs", nextRollOnly: true, boonsAndBanes: { boons: 1 } }), FR.normRule({ id: "s2", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } })])));
+  console.log("grantsFromRules:", JSON.stringify(RQ.grantsFromRules([FR.normRule({ ruleType: "grants", action: { name: "Weapon Attack" }, actionAs: "uses", useCount: 2, apCost: 1, boonsAndBanes: { boons: 1 }, distinctTargets: true })]).map(g => ({ spec: g.spec, count: g.count, ap: g.ap, boons: g.boons, distinct: g.distinct }))));
 }
 
 console.log("--- 2. enforceExclusivity (group cap + oldest removal)");
 {
   const deleted = [];
-  const mkG = (id, name, group, seq, max = 1) => ({ id, name, origin: "Actor.src", disabled: false, flags: { twod12: { appliedSeq: seq, lifecycle: { exclusiveGroup: group, exclusiveMax: max } } }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } });
+  const mkG = (id, name, group, seq, max = 1) => ({ id, name, origin: "Actor.src", disabled: false, flags: { twod12: { appliedSeq: seq, ifAppliedAgain: { exclusiveGroup: group, exclusiveGroupMax: max } } }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } });
   const a = { effects: [mkG("a1", "Stance A", "stance", 1, 1), mkG("a2", "Stance B", "stance", 2, 1), mkG("x1", "Other", "aura", 3, 1)], deleteEmbeddedDocuments: async (t, ids) => deleted.push(...ids) };
-  await RQ.enforceExclusivity(a, "Actor.src", { exclusiveGroup: "stance", exclusiveMax: 1 }, { actors: [a], excludeIds: new Set(["a2"]) });
+  await RQ.enforceExclusivity(a, "Actor.src", { exclusiveGroup: "stance", exclusiveGroupMax: 1 }, { actors: [a], excludeIds: new Set(["a2"]) });
   console.log("dropped oldest in group:", JSON.stringify(deleted));
 }
 
@@ -103,7 +103,7 @@ console.log("--- 3. All 20 canonical Conditions + called-out removal + Spotter d
   const spotter = ["Called-Out", "Find the Gap", "Keep Low"];
   console.log("Spotter 3 in REMOVED_B5:", spotter.every(n => CN.REMOVED_B5.includes(n)), "| not in active docs:", spotter.every(n => !CN.docs.some(d => d.name === n)));
   const co = CN.deprecatedDocs.find(d => d.name === "Called-Out");
-  console.log("deprecated Called-Out uses canonical sense.perceiveShift -1:", co?.system?.rules?.[0]?.kind === "sense" && co?.system?.rules?.[0]?.perceiveShift === -1);
+  console.log("deprecated Called-Out uses canonical senses.perceivedShift -1:", co?.system?.rules?.[0]?.ruleType === "senses" && co?.system?.rules?.[0]?.perceivedShift === -1);
 }
 
 console.log("--- 4. General sense.perceiveShift in senses.mjs");
@@ -140,10 +140,10 @@ console.log("--- 7. Dynamic ActiveEffect creators write canonical rules[] & ends
   const a = { uuid: "Actor.a", name: "Aveline", isOwner: true, effects: [], createEmbeddedDocuments: async (t, docs) => { created.push(...docs); return docs; }, deleteEmbeddedDocuments: async () => {} };
   await FX.applyBoonEffect(a, { n: 2, bb: "support", traits: ["strike"], rounds: 1 }, { actorUuid: "Actor.a" });
   { const fs = await import("node:fs"); const F0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feint-boon.effect.json", ROOTURL), "utf8"));   // v0.0.683: Feint's Boon an Effect item
-    a.effects = { filter: () => [] }; await FX.createEffect(a, { ...F0, uuid: `Compendium.twod12.effects.Item.${F0._id}` }, { actorUuid: "Actor.a" }, { vsTarget: "Actor.o", value: 2 }); a.effects = []; }
+    a.effects = { filter: () => [] }; await FX.createEffect(a, { ...F0, uuid: `Compendium.twod12.effects.Item.${F0._id}` }, { actorUuid: "Actor.a" }, { aim: "Actor.o", value: 2 }); a.effects = []; }
   { const fs = await import("node:fs"); const N0 = JSON.parse(fs.readFileSync(new URL("packs/_source/effects/feinted-critical.effect.json", ROOTURL), "utf8"));   // v0.0.686: Feint's Critical an Effect item
     a.effects = { filter: () => [] }; await FX.createEffect(a, { ...N0, uuid: `Compendium.twod12.effects.Item.${N0._id}` }, { actorUuid: "Actor.o" }, null); a.effects = []; }
-  console.log("Boon AE:", created[0].flags.twod12.rules[0].kind, created[0].flags.twod12.rules[0].bb.boons, created[0].flags.twod12.rules[0].bb.name, "| ends.time:", created[0].flags.twod12.ends.time.mode);
-  console.log("Feint AE:", created[1].flags.twod12.rules[0].kind, created[1].flags.twod12.rules[0].bb.boons, created[1].flags.twod12.rules[0].targetUuid, "| ends.action:", created[1].flags.twod12.ends.action.targetUuid);
-  console.log("Feint No-Reactions AE:", created[2].flags.twod12.rules[0].kind, created[2].flags.twod12.rules[0].noReactions, created[2].origin);   // v0.0.686: the Effect's origin (the feinter), not a rule field
+  console.log("Boon AE:", created[0].flags.twod12.rules[0].ruleType, created[0].flags.twod12.rules[0].boonsAndBanes.boons, created[0].flags.twod12.rules[0].boonsAndBanes.named, "| ends.duration:", created[0].flags.twod12.ends.duration.until);
+  console.log("Feint AE:", created[1].flags.twod12.rules[0].ruleType, created[1].flags.twod12.rules[0].boonsAndBanes.boons, JSON.stringify(created[1].flags.twod12.rules[0].when), "| aimUuid:", created[1].flags.twod12.aimUuid, "| ends.theyUseAction:", JSON.stringify(created[1].flags.twod12.ends.theyUseAction));
+  console.log("Feint No-Reactions AE:", created[2].flags.twod12.rules[0].ruleType, JSON.stringify(created[2].flags.twod12.rules[0]), created[2].origin);   // v0.0.686: the Effect's origin (the feinter), not a rule field
 }

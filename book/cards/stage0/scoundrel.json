@@ -19,36 +19,31 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "act",
-      "dir": "by",
-      "filter": {
-       "all": [
-        "weapon",
-        "__light"
-       ]
-      },
-      "uses": "round",
-      "dmg": {
-       "on": true,
-       "list": [
-        {
-         "dice": "[Boons]d4!",
-         "pool": "M",
-         "sub": "Ps",
-         "tiers": [
-          1,
-          2,
-          3
-         ]
-        }
-       ]
-      }
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "oncePer": "round",
+      "extraDamage": [
+       {
+        "dice": "[Boons]d4!",
+        "pool": "M",
+        "subtype": "Ps",
+        "tiers": [
+         1,
+         2,
+         3
+        ]
+       }
+      ],
+      "when": [
+       "action:trait:weapon",
+       "weapon:property:light"
+      ]
      },
      {
-      "kind": "modact",
-      "mode": "mastery",
-      "mprop": "light",
-      "mval": 5
+      "ruleType": "changesAction",
+      "what": "startingMastery",
+      "masteryProperty": "light",
+      "masteryValue": 5
      }
     ],
     "automationNote": "after the roll of a [Weapon] Action with a Light weapon, a \"+ Dirty Fighting\" button just left of the card's Damage button, once a round (it rolls the damage with it): [R] 1d4! Ps for each Boon that counts against each target (its own Boons less its Banes); off with no Boon that counts. Starting Mastery 5 with your Light weapon (the class's, on this Feature)."
@@ -71,12 +66,9 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "act",
-      "dir": "by",
-      "ign": {
-       "on": true,
-       "flankAny": true
-      }
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "flanksWithAnyAlly": true
      }
     ],
     "automationNote": "you flank a creature with any ally who threatens it, wherever the ally stands, while you threaten it too (the Flanking Boon on your roll only)."
@@ -100,14 +92,14 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "basicLine",
-      "targetBasic": "basicWeaponAttack",
-      "gate": {
-       "targetState": "eitherBefore"
-      },
-      "againOf": "Dirty Fighting",
-      "lineText": "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first."
+      "ruleType": "changesAction",
+      "what": "basicActionLine",
+      "cardLine": "eitherBefore",
+      "line": "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first.",
+      "secondUseOf": "Dirty Fighting",
+      "when": [
+       "action:name:basic-attack"
+      ]
      }
     ],
     "automationNote": "the Bloodied/Strained line on your Basic Attack; against a Bloodied or Strained target, Dirty Fighting's button comes back for a second use this round if the target isn't the one you used it on first."
@@ -359,7 +351,18 @@
     "momentRange": 0,
     "momentThreat": true,
     "momentTarget": "subject",
-    "rules": [{"kind": "act", "dir": "by", "filter": {"all": ["__name:take-the-opening"]}, "bb": {"on": true, "boons": 1}}],
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
+       "boons": 1
+      },
+      "when": [
+       "action:name:take-the-opening"
+      ]
+     }
+    ],
     "automation": "gold",
     "automationNote": "offered as a Reaction when an ally's [Strike] Action makes a creature you threaten Bloodied or Strained (this blow, not before) or is a Tier 3, against that creature; its Special's 1 Boon on the roll."
    }
@@ -392,7 +395,10 @@
     "moment": "wouldUse",
     "momentRange": 5,
     "momentTarget": "subject",
-    "momentFreq": ["round", "encounter"],
+    "momentFreq": [
+     "round",
+     "encounter"
+    ],
     "momentHears": true,
     "version": {
      "after": "@Effect[{{fx:Heckle (Doomed)}}|who:targets|vs:held] @Condition[riled|value:1|rounds:1]"
@@ -417,7 +423,12 @@
     "img": "icons/svg/upgrade.svg",
     "automation": "gold",
     "rules": [
-     { "kind": "moment", "trigger": "enemyStrikeMiss", "do": "escalation", "once": "encounter" }
+     {
+      "ruleType": "atMoment",
+      "moment": "enemyMissesStrike",
+      "does": "raisesEscalation",
+      "oncePer": "encounter"
+     }
     ],
     "automationNote": "automatically raises Escalation +1 (once per encounter) when an enemy's [Strike] gets a Tier 1 against you."
    }

@@ -28,31 +28,23 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "melee",
-        "strike",
-        "weapon",
-        "__twohanded"
-       ]
-      },
-      "dmg": {
-       "on": true,
-       "list": [
-        {
-         "dice": "2",
-         "pool": "B",
-         "sub": "",
-         "tiers": [
-          3
-         ],
-         "fx": "",
-         "fxName": "",
-         "text": ""
-        }
-       ]
-      }
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "extraDamage": [
+       {
+        "dice": "2",
+        "pool": "B",
+        "tiers": [
+         3
+        ]
+       }
+      ],
+      "when": [
+       "action:trait:melee",
+       "action:trait:strike",
+       "action:trait:weapon",
+       "weapon:property:two-handed"
+      ]
      }
     ]
    },
@@ -153,11 +145,11 @@
     ],
     "rules": [
      {
-      "kind": "modact",
-      "mode": "weaponProp",
-      "weapon": "fists",
-      "gl": "loses",
-      "prop": "nonthreatening"
+      "ruleType": "changesAction",
+      "what": "weaponProperty",
+      "weapons": "fists",
+      "gainsOrLoses": "loses",
+      "property": "nonthreatening"
      }
     ]
    },
@@ -332,16 +324,14 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "projectile"
-       ]
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "ignores": {
+       "rangeBanes": "one"
       },
-      "ign": {
-       "on": true,
-       "range": "one"
-      }
+      "when": [
+       "action:trait:projectile"
+      ]
      }
     ]
    },
@@ -364,16 +354,14 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "act",
-      "filter": {
-       "all": [
-        "ranged"
-       ]
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "ignores": {
+       "engagedBane": true
       },
-      "ign": {
-       "on": true,
-       "engaged": true
-      }
+      "when": [
+       "action:trait:ranged"
+      ]
      }
     ]
    },

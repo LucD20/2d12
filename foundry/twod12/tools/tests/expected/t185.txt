@@ -22,7 +22,7 @@ the book draws a card from its data (cards.py structure, since the card Structur
 --- the placeholder card (Hide) and the Smite light effects
 Hide: placeholder true | an Action: true | versions: 0 | frequency: "" | text: Not written yet. Hiding and sneaking are an open item (see @Book[Senses]{Senses}). This card holds the place, so that other cards can refer to Hide.
 in the Actions pack: actions/action | placed in Chapter 6: true
-effects: Kindle (Bright light 3): light 3/6, encounter 1 | Reveal (Bright light 1): light 1/2, rounds 1 | the old +1 Defense is gone: true
+effects: Kindle (Bright light 3): light 3/6, endOfEncounter  | Reveal (Bright light 1): light 1/2, rounds 1 | the old +1 Defense is gone: true
 --- the chain and the pickers in the code
 move.mjs: a Push picker (pick:yes), the card's target as the origin (from:target), the chain's targets: true true true
 damage.mjs: the chain runs after the damage (single and merged cards): true true | actions.mjs passes it on Tier 2+: true

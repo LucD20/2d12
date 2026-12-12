@@ -6,9 +6,9 @@ import fs from "node:fs";
 globalThis.foundry ??= { utils: {} }; globalThis.Hooks ??= { on() {} };
 const C = await import(ROOTURL + "tools/content.mjs");
 const doc = (n, t) => C.docs.find(d => d.name === n && d.type === t);
-for (const n of ["Kindled Wrath", "Thrill of the Kill"]) { const f = doc(n, "feature"); console.log(`${n}: automation ${f.system.automation} | rules ${JSON.stringify(f.system.rules.map(r => ({ kind: r.kind, trigger: r.trigger, do: r.do, range: r.range })))} | text mentions "by hand": ${/by hand/i.test(f.system.description)}`); }
+for (const n of ["Kindled Wrath", "Thrill of the Kill"]) { const f = doc(n, "feature"); console.log(`${n}: automation ${f.system.automation} | rules ${JSON.stringify(f.system.rules.map(r => ({ ruleType: r.ruleType, moment: r.moment, does: r.does, when: r.when })))} | text mentions "by hand": ${/by hand/i.test(f.system.description)}`); }
 console.log("the folk:", C.docs.filter(d => d.type === "folk").map(d => `${d.name} V+${d.system.vigor} R+${d.system.resolve}${d.system.pickHealth ? " (choice)" : ""}`).join(", "));
 console.log("Slowed:", doc("Slowed", "effect").system.description.replace(/<[^>]+>/g, "").slice(0, 120) + "...");
 const src = n => fs.readFileSync(ROOT + n, "utf8");
-console.log("the schema has the new fields:", ['healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor")', "pickHealth: bool()", "healthHigh: int(0, 0), healthLow: int(0, 0), stepHigh1: int(0, 0), stepLow1: int(0, 0), stepHigh2: int(0, 0)"].every(s => src("module/data.mjs").includes(s)), "| the escalation moment in the editor:", src("module/fxsheet.mjs").includes('["escalation", "+1 Escalation"]'));
+console.log("the schema has the new fields:", ['healthHigh: choice({ vigor: "Vigor", resolve: "Resolve" }, "vigor")', "pickHealth: bool()", "healthHigh: int(0, 0), healthLow: int(0, 0), stepHigh1: int(0, 0), stepLow1: int(0, 0), stepHigh2: int(0, 0)"].every(s => src("module/data.mjs").includes(s)), "| the escalation moment in the editor:", src("module/fxsheet.mjs").includes('raisesEscalation: "+1 Escalation"'));
 console.log("the version:", JSON.parse(src("system.json")).version, "| changelog entry:", src("docs/reference.md").includes("v0.0.243"), "| no stale copy (foundry/reference.md removed 2026-12-09):", !fs.existsSync(ROOT + "../reference.md"));

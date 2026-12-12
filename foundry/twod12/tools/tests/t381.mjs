@@ -45,10 +45,10 @@ const doc = n => C.allDocs.find(d => d.name === n);
 const stride = doc("Cinder Stride"), trail = doc("Cinder Stride (Trail)"), mantle = doc("Cinder Mantle");
 const v = stride.system.versions[0], uuidOf = d => C.uuidOf("effects", d.name);
 console.log("Cinder Stride:", v.ap, "AP | its Advance arms the Trail:", v.effects.includes(`trail:${uuidOf(trail)}]`), "| applied on use: Cinder Mantle only:", JSON.stringify(v.fx.all.map(x => x.uuid === uuidOf(mantle))), "| traits:", stride.system.traits.join(","));
-const z = trail.system.zone, ht = z.inside.ht;
-console.log("the Trail's Zone:", trail.system.where, z.shape, "| HT:", ht.on, ht.who, ht.self, ht.entering, ht.turn, ht.movement, JSON.stringify(ht.list), "| ends:", trail.system.ends.time.mode, trail.system.ends.time.rounds);
-const mr = mantle.system.rules, guard = mr.find(r => r.stat === "guard"), res = mr.find(r => r.stat === "resist");
-console.log("Cinder Mantle: Guard", guard?.val, "| Resist", res?.rw, res?.rwSub, res?.rwVal, "| on its user:", mantle.system.selfApplied, "| ends:", mantle.system.ends.time.mode, mantle.system.ends.time.rounds, "| higher Guard:", mantle.system.ends.higherGuard.on);
+const z = trail.system.zone, ht = z.inside.find(r => r.row === "hazardousTerrain");
+console.log("the Trail's Zone:", trail.system.where, z.shape, "| HT:", !!ht, ht.affects, ht.alsoOrigin, JSON.stringify(FX.htPatterns(ht)), JSON.stringify(ht.damage), "| ends:", trail.system.ends.duration?.until, trail.system.ends.duration?.rounds);
+const mr = mantle.system.rules, guard = mr.find(r => r.stat === "guard"), res = mr.find(r => r.stat === "resistance");
+console.log("Cinder Mantle: Guard", guard?.amount, "| Resist", res?.stat, res?.subtype, res?.amount, "| on its user:", mantle.system.appliedToUser, "| ends:", mantle.system.ends.duration?.until, mantle.system.ends.duration?.rounds, "| higher Guard:", !!mantle.system.ends.theyGainHigherGuard);
 
 console.log("--- 4. the wiring");
 const mv = src("module/move.mjs"), act = src("module/actions.mjs"), tpl = src("module/template.mjs"), main = src("module/twod12.mjs"), zn = src("module/zone.mjs");

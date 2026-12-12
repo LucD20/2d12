@@ -18,13 +18,13 @@ console.log("Sickened gone:", !cond("Sickened"), "| Taunted gone:", !cond("Taunt
 for (const n of ["Provoked", "Riled", "Winded", "Staggered", "Prone", "Vulnerable", "Daunted"]) console.log(`${n.padEnd(10)}`, JSON.stringify(CN.condChoices(cond(n).system)));
 
 console.log("--- Staggered's type, chosen when applied (chosenBlock)");
-const stR = FX.normRule({ kind: "limit", chosen: true });
+const stR = FX.normRule({ ruleType: "limits", chosenWhenApplied: true });
 console.log("its sentence:", FX.ruleSentence ? FX.ruleSentence(stR) : "(no sentence fn)");
 for (const x of ["reactions", "round", "encounter", "strike", "", "nonsense"]) {
   const { rules, label } = FX.chosenBlock([stR], x); const r = rules[0];
-  console.log(`${JSON.stringify(x).padEnd(12)} -> label ${JSON.stringify(label)} | noReactions ${JSON.stringify(r.noReactions)} | blocks ${r.blockActions?.on} freqs ${JSON.stringify(r.blockActions?.freqs)} traits ${JSON.stringify(r.blockActions?.traits)} | chosen ${r.chosen}`);
+  console.log(`${JSON.stringify(x).padEnd(12)} -> label ${JSON.stringify(label)} | blocksActions ${r.blocksActions} when ${JSON.stringify(r.when)} | chosen ${!!r.chosenWhenApplied}`);
 }
-console.log("a rule list with no chosen limit is left as it is:", JSON.stringify(FX.chosenBlock([FX.normRule({ kind: "limit", noReactions: "all" })], "round").label));
+console.log("a rule list with no chosen limit is left as it is:", JSON.stringify(FX.chosenBlock([FX.normRule({ ruleType: "limits", blocksActions: true, when: ["action:reaction"] })], "round").label));
 const opts = FX.chosenOptions();
 console.log("the window offers:", opts.slice(0, 4).map(o => o[1]).join(", "), "... (", opts.length, "in all; no __ traits:", opts.every(([k]) => !k.startsWith("__")), ")");
 

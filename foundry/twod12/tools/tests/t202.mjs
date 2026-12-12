@@ -8,6 +8,6 @@ const src = f => fs.readFileSync(ROOT + f, "utf8");
 console.log("the half rider is gone (the Effects cleanup):", !fs.existsSync(ROOT + "module/halfhint.mjs"));
 const rq = src("module/rulequery.mjs"), fxs = src("module/fxsheet.mjs"), ac = src("module/actions.mjs");
 console.log("a rider's line is read from its rule:", rq.includes('text: String(a?.text ?? "").trim()'));   // v0.0.264 / v0.0.606
-console.log("the editor: the result, what happens, the line:", fxs.includes("riders.${i}.tiers") && fxs.includes("riders.${i}.crit") && fxs.includes("fr-riders"));
+console.log("the editor: the result, what happens, the line:", fxs.includes("tierRiders.${i}.tiers") && fxs.includes("tierRiders.${i}.onCritical") && fxs.includes("fr-riders"));
 console.log("the granted use's card gets the line:", ac.includes("if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);"));
 console.log("the Versions editor opens an effect by its name:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");

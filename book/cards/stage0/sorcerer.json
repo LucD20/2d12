@@ -20,30 +20,41 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "moment",
-      "trigger": "encStart",
-      "do": "grantEffect",
-      "fx": "{{fx:Fireblood}}",
-      "fxName": "Fireblood"
+      "ruleType": "atMoment",
+      "moment": "encounterStart",
+      "does": "givesEffect",
+      "effect": {
+       "uuid": "{{fx:Fireblood}}",
+       "name": "Fireblood"
+      }
      },
      {
-      "kind": "moment",
-      "trigger": "afterAction",
-      "do": "grantEffect",
-      "fx": "{{fx:Fireblood}}",
-      "fxName": "Fireblood",
-      "filter": {
-       "all": [
-        "fire",
-        "spell"
-       ]
+      "ruleType": "atMoment",
+      "moment": "afterAction",
+      "does": "givesEffect",
+      "effect": {
+       "uuid": "{{fx:Fireblood}}",
+       "name": "Fireblood"
       },
-      "minAp": 2,
-      "oncePerTurn": true,
-      "valMode": "increase",
-      "val": 1,
-      "valMax": 3,
-      "notOnRelease": true
+      "effectValue": {
+       "how": "raiseBy",
+       "amount": 1,
+       "max": 3
+      },
+      "oncePer": "turn",
+      "when": [
+       "action:trait:fire",
+       "action:trait:spell",
+       {
+        "atLeast": [
+         "action:paid",
+         2
+        ]
+       },
+       {
+        "not": "action:with-release"
+       }
+      ]
      }
     ],
     "automationNote": "the stacks are an Effect on you, Fireblood N (on your token and in the HUD), counted for you: Fireblood 1 at the start of an encounter, +1 once a turn after a [Fire, Spell] Action of 2 AP or more (none on a casting Stoke released into), at most 3; it ends with the encounter and when you go Down, and the chat says each gain."
@@ -102,17 +113,14 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "value",
-      "stat": "resist",
-      "rw": "immune",
-      "rwSub": "Fi",
-      "own": {
-       "on": true,
-       "traits": [
-        "fire",
-        "spell"
-       ]
-      }
+      "ruleType": "stats",
+      "stat": "immunity",
+      "subtype": "Fi",
+      "when": [
+       "source:trait:fire",
+       "source:trait:spell",
+       "user:is:self"
+      ]
      }
     ],
     "automationNote": "an Immunity to Fire limited to your own [Fire, Spell] Actions: their Fire damage on you is 0 on the damage card (their areas' Hazardous Terrain and the Lingering they give too). Its Lingering riders aren't applied to you either when the damage is 0."

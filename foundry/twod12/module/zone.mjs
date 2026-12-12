@@ -41,8 +41,8 @@ export async function placeZoneItem(item) {
   const { numberOf } = await import("./rulequery.mjs");
   const s = item.system, z = nz(s.zone), ends = ne(s.ends);
   if (z.shape === "trail") return ui.notifications.info(`${item.name} is a Trail: it is placed by the movement that leaves it (its Action's Advance), not by hand.`);   // v0.0.613
-  let shape = z.shape, size = 0, rounds = ends.time.on && ends.time.mode === "rounds" ? ends.time.rounds : 0, within = 0;
-  const act = z.src === "action" ? await actionPlacing(item.getFlag?.("twod12", "effectUuid") || item._stats?.compendiumSource || item.uuid) : null;
+  let shape = z.shape, size = 0, rounds = ends.duration?.until === "rounds" ? ends.duration.rounds : 0, within = 0;
+  const act = z.area === "fromAction" ? await actionPlacing(item.getFlag?.("twod12", "effectUuid") || item._stats?.compendiumSource || item.uuid) : null;
   const ac = act?.doc?.system?.areaCfg;
   if (ac?.size > 0) {
     shape = ac.shape; within = Number(ac.within) || 0;
@@ -54,7 +54,7 @@ export async function placeZoneItem(item) {
   }
   size = Math.max(1, size || 1);
   const { startTemplate } = await import("./template.mjs");
-  return startTemplate({ shape, distance: size, within, quick: true, places: true, rounds, targets: "all", zone: { ...zoneFromItem(item), ...(act?.area ? { area: act.area } : {}) }, source: item.name });
+  return startTemplate({ shape, distance: size, within, quick: true, places: true, rounds, targets: "all", zone: { ...zoneFromItem(item), ...(act?.area ? { areaText: act.area } : {}) }, source: item.name });
 }
 
 /**
@@ -63,9 +63,10 @@ export async function placeZoneItem(item) {
  */
 export function zoneFromItem(item) {
   const s = item?.system ?? {}, z = normZone(s.zone), names = {};
-  const carries = z.inside.carries?.length ? z.inside.carries : [z.inside.carry, z.inside.carry2];
-  for (const r of [...carries, z.inside.ht.gives]) if (r?.fx) { try { names[r.fx] = fromUuidSync(r.fx)?.name ?? r.fxName ?? ""; } catch (e) { names[r.fx] = r.fxName ?? ""; } }
-  return { name: String(item?.name ?? "Zone").replace(/\s*\(.*\)\s*$/, ""), shape: z.shape, size: z.size, ring: !!z.ring, rows: z.inside, ends: normEnds(s.ends), show: z.show, outline: z.outline, fill: z.fill, names, effectUuid: item?.uuid ?? "" };
+  for (const r of z.inside) { const u = r.effect?.uuid; if (u) { try { names[u] = fromUuidSync(u)?.name ?? r.effect.name ?? ""; } catch (e) { names[u] = r.effect.name ?? ""; } } }
+  const o = { name: String(item?.name ?? "Zone").replace(/\s*\(.*\)\s*$/, ""), shape: z.shape, size: z.size, inside: z.inside, ends: normEnds(s.ends), names, effectUuid: item?.uuid ?? "" };
+  if (z.drawn === false) o.drawn = false; if (z.outlineColor) o.outlineColor = z.outlineColor; if (z.fillColor) o.fillColor = z.fillColor;
+  return o;
 }
 /** The Zone a Version's effects describe (an Effect placed on the map), for the
  *  area about to be placed: { zone, uuids } or null. Those effects are not applied to creatures: the area is them. */
@@ -74,7 +75,7 @@ export async function zoneOf(versions) {
   for (const v of versions ?? []) for (const x of ["all", "t1", "t2", "t3"].flatMap(k => v.fx?.[k] ?? [])) {   // v0.0.329: every bucket (an Effect on a tier is a Zone too)
     if (uuids.has(x.uuid)) continue;
     let item = null; try { item = await fromUuid(x.uuid); } catch (e) { item = null; }
-    if (item?.system?.where !== "map") continue;
+    if (item?.system?.where !== "onMap") continue;
     uuids.add(x.uuid);
     zone ??= zoneFromItem(item);
   }
@@ -85,18 +86,17 @@ export const zonesOf = scene => (scene?.regions ?? []).filter(r => r.getFlag?.(F
 export const inZone = (zone, cells) => { const set = new Set(zone?.cells ?? []); return (cells ?? []).some(c => set.has(key(c))); };
 /** Pure: the side of a creature for a zone: the zone's origin side is "allies"; everyone else "enemies" (a neutral creature counts as an enemy). */
 export const zoneSide = (zone, disposition) => (Number(disposition ?? 0) === Number(zone?.originDisposition ?? 1) ? "allies" : "enemies");
-export const ruleWants = (rule, side) => rule.who === "all" || rule.who === side;
+export const ruleWants = (rule, side) => rule.affects === "everyone" || rule.affects === side;
 /** Pure: what each creature should carry: Map(tokenId -> Map(key -> { regionId, rule, zone })). tokens: [{ id, disposition, cells }]; regions: [{ id, zone }]. */
 export function zonePlan(regions, tokens) {
   const want = new Map();
   for (const r of regions) for (const t of tokens) {
     if (!inZone(r.zone, t.cells)) continue;
-    const rows = zoneRows(r.zone);
-    const carries = rows.carries?.length ? rows.carries : [rows.carry, rows.carry2];
+    const carries = zoneRows(r.zone).filter(x => x.row === "givesEffect");
     carries.forEach((carry, n) => {
-      if (!carry?.on || !carry.fx || !rowReaches(carry, { originDisposition: r.zone.originDisposition ?? 1, disposition: t.disposition, isOrigin: !!t.actorUuid && t.actorUuid === r.zone.originUuid })) return;
+      if (!carry.effect?.uuid || !rowReaches(carry, { originDisposition: r.zone.originDisposition ?? 1, disposition: t.disposition, isOrigin: !!t.actorUuid && t.actorUuid === r.zone.originUuid })) return;
       if (!want.has(t.id)) want.set(t.id, new Map());
-      want.get(t.id).set(`${r.id}|${n}`, { regionId: r.id, rule: { fxUuid: carry.fx }, zone: r.zone });
+      want.get(t.id).set(`${r.id}|${n}`, { regionId: r.id, rule: { fxUuid: carry.effect.uuid }, zone: r.zone });
     });
   }
   return want;
@@ -131,7 +131,7 @@ export async function refreshZones() {
       for (const [k, w] of mine) {
         if (have.some(e => e.getFlag(F, "zoneFrom") === k)) continue;
         let item = null; try { item = await fromUuid(w.rule.fxUuid); } catch (e) { item = null; }
-        if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.ctx ? { ctx: w.zone.ctx } : {}) }, null, { zoneFrom: k }); }   // v0.0.742: the placing Action's context
+        if (item) { console.log(`twod12 | zones: ${actor.name} gains ${item.name} (${w.zone.name})`); await createEffect(actor, item, { ...originInfo(w.zone.originUuid || actor.uuid), ...(w.zone.cause ? { cause: w.zone.cause } : {}) }, null, { zoneFrom: k }); }   // v0.0.742: the placing Action's cause
       }
     }
   } catch (e) { console.warn("twod12 | zones", e); }

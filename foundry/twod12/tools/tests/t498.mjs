@@ -1,6 +1,6 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t498.mjs; `--freeze` rewrites t498-frozen.json, only before a change)
 // v0.0.741 (the Effects engine, Stage 5): name checks replaced by rule queries. A runtime reader asks what a Condition does (its rules: hasCore,
-// rulesOfKind, the ap and doomed rules), never which status it is. 1. Parity: t498-frozen.json holds what the readers that lost a name check gave
+// rulesOfType, the ap and doomed rules), never which status it is. 1. Parity: t498-frozen.json holds what the readers that lost a name check gave
 // before, for a creature with each shipped Condition (and some pairs); each must give the same. 2. Proof: every status check dropped is answered by
 // the shipped Condition's rule. 3. The ratchet: a status check of a Condition that has rules is allowed only in the list below (each with why).
 import fs from "node:fs";
@@ -38,7 +38,7 @@ const idOf = d => d.name.toLowerCase().replace(/\s+/g, "-");
 let seq = 0;
 const makeEffect = (doc, value = null) => {
   const rules = RQ.itemRules(doc.system ?? {}, "effect"), ends = RQ.itemEnds(doc.system ?? {});
-  const fl = { rules, ends, lifecycle: FR.normLifecycle(doc.system?.lifecycle ?? {}), ...(value !== null ? { value, baseName: doc.name } : {}), ...(idOf(doc) === "immobilized" ? { actionDc: 15 } : {}) };
+  const fl = { rules, ends, ifAppliedAgain: FR.normIfAppliedAgain(doc.system?.ifAppliedAgain ?? {}), ...(value !== null ? { value, baseName: doc.name } : {}), ...(idOf(doc) === "immobilized" ? { actionDc: 15 } : {}) };
   return { id: `fx${++seq}`, name: value !== null ? `${doc.name} ${value}` : doc.name, origin: null, disabled: false, statuses: new Set([idOf(doc)]),
     flags: { twod12: fl }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } };
 };
@@ -51,7 +51,7 @@ const makeActor = (name, effects) => {
     getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } };
 };
 const cond = n => CONDS.find(d => d.name === n);
-const valued = d => RQ.itemRules(d.system ?? {}, "effect").some(r => r.byValue);
+const valued = d => !!d.system?.hasValue;
 const SETS = [["(none)", []], ...CONDS.map(d => [d.name, [makeEffect(d, valued(d) ? 2 : null)]]),
   ["Imperiled + Unconscious", [makeEffect(cond("Imperiled")), bare("unconscious")]], ["Squeezing + Unconscious", [makeEffect(cond("Squeezing")), bare("unconscious")]],
   ["Imperiled + Squeezing", [makeEffect(cond("Imperiled")), makeEffect(cond("Squeezing"))]], ["Squeezing + Imperiled", [makeEffect(cond("Squeezing")), makeEffect(cond("Imperiled"))]], ["Slowed 1 + Quickened 2", [makeEffect(cond("Slowed"), 1), makeEffect(cond("Quickened"), 2)]],
@@ -60,7 +60,7 @@ const SETS = [["(none)", []], ...CONDS.map(d => [d.name, [makeEffect(d, valued(d
 // What each reader that lost a name check answers. Each answer is a short string, so a difference reads plainly.
 const answers = (name, effects) => {
   const a = makeActor(name.replace(/\W+/g, ""), effects);
-  const bb = a.effects.flatMap(e => RQ.effectRules(e).filter(r => r.kind === "act" && r.bb?.on).map(r => FX.bbOf(r, e) || "-")).join(",");
+  const bb = a.effects.flatMap(e => RQ.effectRules(e).filter(r => r.ruleType === "rolls" && r.boonsAndBanes).map(r => FX.bbOf(r, e) || "-")).join(",");
   return [
     `slowed ${CB.slowedOf(a)} quickened ${CB.quickenedOf(a)}`,
     `doom "${CF.doomStatus(a)}" bodyCheck ${CF.unconsciousDoom(a, "body", "Check")} mindSave ${CF.unconsciousDoom(a, "mind", "Save")} lead ${LC.pickLeadPc([a], "general", "body").rows[0].doomed}`,
@@ -79,25 +79,25 @@ for (const [n, want] of Object.entries(frozen)) check(`${n}: ${now[n]}`, (MEANT[
 check("the same creatures as frozen", Object.keys(now).length === Object.keys(frozen).length);
 
 console.log("--- 2. each status check dropped is answered by the Condition's rule");
-const limit = (a, k) => RQ.rulesOfKind(a, "limit").some(x => x.rule[k]);
-const sight = (a, v) => RQ.rulesOfKind(a, "sense").some(x => x.rule.sight === v);
+const limit = (a, k) => RQ.rulesOfType(a, "limits").some(x => x.rule[k]);
+const sight = (a, v) => RQ.rulesOfType(a, "senses").some(x => x.rule.sight === v);
 const PROOF = [
-  ["blinded", "limit allTerrainDifficult, sense sight none", a => limit(a, "allTerrainDifficult") && sight(a, "none")],
+  ["blinded", "limit allTerrainDifficult, sense sight cantSee", a => limit(a, "allTerrainDifficult") && sight(a, "cantSee")],
   ["squeezing", "limit allTerrainDifficult, Doomed on every Roll", a => limit(a, "allTerrainDifficult") && CF.doomStatus(a) === "Squeezing"],
   ["imperiled", "Doomed on every Roll", a => CF.doomStatus(a) === "Imperiled" && CF.unconsciousDoom(a, "body", "Save")],
   ["half-blinded", "sense sight obscured", a => sight(a, "obscured")],
-  ["immobilized", "core forcedMoveLock, limit blockDrag", a => RQ.hasCore(a, "forcedMoveLock") && limit(a, "blockDrag")],
+  ["immobilized", "core forcedMoveLock, limit cantWillinglyMove", a => RQ.hasCore(a, "forcedMoveLock") && limit(a, "cantWillinglyMove")],
   ["grabbed", "core heldInReach", a => RQ.hasCore(a, "heldInReach")],
-  ["prone", "core lowPosture, every b/b named Field", a => RQ.hasCore(a, "lowPosture") && RQ.rulesOfKind(a, "act").every(x => x.rule.bb?.name === "field")],
+  ["prone", "core lowPosture, every b/b named Field", a => RQ.hasCore(a, "lowPosture") && RQ.rulesOfType(a, "rolls").every(x => x.rule.boonsAndBanes?.named === "field")],
   ["leaning", "core cornerPeek", a => RQ.hasCore(a, "cornerPeek")],
-  ["slowed", "ap regain, endAfterSpend", a => RQ.rulesOfKind(a, "ap").some(x => x.rule.mode === "regain" && x.rule.endAfterSpend) && CB.slowedOf(a) === 2],
-  ["quickened", "ap turnStart", a => RQ.rulesOfKind(a, "ap").some(x => x.rule.mode === "turnStart") && CB.quickenedOf(a) === 2]
+  ["slowed", "actionPoints regainsLess, endsAtTurnEnd", a => RQ.rulesOfType(a, "actionPoints").some(x => x.rule.how === "regainsLess" && x.rule.endsAtTurnEnd) && CB.slowedOf(a) === 2],
+  ["quickened", "actionPoints moreAtTurnStart", a => RQ.rulesOfType(a, "actionPoints").some(x => x.rule.how === "moreAtTurnStart") && CB.quickenedOf(a) === 2]
 ];
 for (const [id, what, ok] of PROOF) { const d = CONDS.find(c => idOf(c) === id); check(`${d?.name}: ${what}`, !!d && ok(makeActor(id, [makeEffect(d, valued(d) ? 2 : null)]))); }
 
 console.log("--- 3. the ratchet: status checks of a Condition that has rules");
 const RULED = new Set(CONDS.filter(d => RQ.itemRules(d.system ?? {}, "effect").length).map(idOf));
-// file:id -> why it stays. A new one fails here: ask the Condition's rule instead (hasCore, rulesOfKind, effectRules).
+// file:id -> why it stays. A new one fails here: ask the Condition's rule instead (hasCore, rulesOfType, effectRules).
 const ALLOW = {
   "actionrows.mjs:empowered": "an Empowered status with no rules (a bare token status), read only when the effect has none",
   "effects.mjs:empowered": "the same, in modifierList",

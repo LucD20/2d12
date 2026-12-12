@@ -2,9 +2,9 @@
 
 import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked } from "./automation.mjs";
-import { rulesOfKind, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testPart, hostFacts } from "./rulequery.mjs";
-import { compileEndsAction, whyNotWords } from "./fxrules.mjs";
-import { testWhen } from "./facts.mjs";   // v0.0.747 (the Effect redesign, stage 3): the readers on the compiled terms
+import { rulesOfType, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testRule, ruleHolds, hostFacts, namesOf } from "./rulequery.mjs";
+import { whyNotWords } from "./fxrules.mjs";
+import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
 
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
@@ -16,23 +16,22 @@ const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).r
  */
 export function collectBonuses(actor, traits, tier, opts = {}) {
   const out = [];
-  let facts = null;   // v0.0.747: the roll's facts for this target, built once (its filter and its vs on the compiled terms)
-  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act", { target: opts.target })) {
-    if (r.dir !== "by" || !r.dmg?.on) continue;
+  let facts = null;   // v0.0.747: the roll's facts for this target, built once (its `when`: the roll's terms and the target's)
+  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: opts.target })) {
+    if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
     facts ??= forTarget(rollFacts(actor, traits), opts.target ?? null);
-    if (testPart(r, "filter", facts, e).answer !== "holds") continue;
-    if (r.vs === "marked" && testPart(r, "vs", facts, e).answer !== "holds") continue;
-    let once = r.uses === "round" ? onceKey(e, "b", i) : "";
+    if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
+    let once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
     if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else continue; }
-    for (const d of r.dmg.list ?? []) {
+    for (const d of r.extraDamage) {
       if (!tierList(d.tiers).includes(tier)) continue;
       const perBoon = hasBoonsToken(d.dice);
       const dmg = boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons);
       if (dmg === null) continue;
       out.push({
-        ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
-        effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.sub || "", text: d.text || "", fxUuid: d.fx || "",
+        ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
+        effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.subtype || "", text: d.text || "", fxUuid: d.effect?.uuid || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
         ...(once ? { once } : {})
       });
@@ -42,30 +41,19 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
   // extra [V] 1d6 Pi"); "anyone but the origin": not the creature that put it there
   const t = opts.target ?? null;
   let fAg = null;
-  for (const { rule: r, effect: e } of t ? rulesOfKind(t, "act", { target: actor }) : []) {
-    if (r.dir !== "against" || !r.dmg?.on) continue;
+  for (const { rule: r, effect: e } of t ? rulesOfType(t, "rolls", { target: actor }) : []) {
+    if (r.whoseRolls !== "againstThem" || !r.extraDamage) continue;
     fAg ??= againstFacts(t, actor, traits);
-    if (testPart(r, ["filter", "vs"], fAg, e).answer !== "holds") continue;   // vs: made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
-    for (const d of r.dmg.list ?? []) {
+    if (!ruleHolds(r, fAg, e, ["roll", "target"])) continue;   // made by its origin or not (a rule naming its origin with none is off: 4.6 row 1)
+    for (const d of r.extraDamage) {
       if (!tierList(d.tiers).includes(tier)) continue;
       const dmg = modDamage(d.dice || "", opts.mod);
       if (dmg === null) continue;
-      out.push({ effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.sub || "", text: d.text || "", fxUuid: d.fx || "", against: true, onActor: t.uuid });
+      out.push({ effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.subtype || "", text: d.text || "", fxUuid: d.effect?.uuid || "", against: true, onActor: t.uuid });
     }
   }
   return out;
 }
-/** Pure (v0.0.343): does a target's "against" Bonus Damage apply? traits: the Action's (a Set); origin: the effect's origin uuid; by: the attacker's. */
-export function againstOk(m, traits, tier, origin, by) {
-  const all = m.filter?.all ?? m.all ?? [], any = m.filter?.any ?? m.any ?? [], not = m.filter?.not ?? m.none ?? [];
-  if (!all.every(x => traits.has(x)) || (any.length && !any.some(x => traits.has(x))) || not.some(x => traits.has(x))) return false;
-  if (!tierList(m.tiers).includes(tier)) return false;
-  const vs = m.vs ?? (m.vsOrigin === "not" ? "notorigin" : m.vsOrigin === "only" ? "origin" : "any");
-  if (vs === "notorigin" && origin && origin === by) return false;
-  if (vs === "origin" && origin !== by) return false;
-  return true;
-}
-
 /**
  * v0.0.292 (PACK ROLL-DIALOG): the Bonus Damage of the creature's effects and Passives that does NOT apply to this roll, with the reason, for the
  * roll dialog's "n/a" chips ("Not this time: Word of Radiance is not a Strike") and its "already used this round" chips (off).
@@ -75,14 +63,14 @@ export function bonusesNotNow(actor, traits) {
   // v0.0.749 (stage 4): the reason in the dictionary's words ("only with a Light weapon", "only [Strike] Actions"), from the term that misses
   const out = [];
   let facts = null;
-  for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act")) {
-    if (r.dir !== "by" || !r.dmg?.on) continue;
+  for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls")) {
+    if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
     facts ??= rollFacts(actor, traits);
-    const t = testPart(r, "filter", facts, e), off = t.answer !== "holds";   // v0.0.747: the compiled filter
-    const once = r.uses === "round" ? onceKey(e, "b", i) : "";
-    for (const d of r.dmg.list ?? []) {
-      const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.sub || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
-      if (off) { out.push({ ...base, why: whyNotWords(r, t.miss) }); continue; }
+    const t = testRule(r, facts, e, ["roll"]), off = t.answer !== "holds";   // v0.0.750: the rule's roll terms
+    const once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
+    for (const d of r.extraDamage) {
+      const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.subtype || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
+      if (off) { out.push({ ...base, why: whyNotWords(r, t.miss, namesOf(e)) }); continue; }
       if (once && onceBlocked(actor, once)) out.push({ ...base, used: true, why: "used once this round already" });
     }
   }
@@ -146,45 +134,38 @@ export const withChosen = (r, chosen = []) => [...(r?.bonuses ?? []), ...(r?.hel
  */
 export async function expireOnUse(actor, traits, keep = new Set(), { rolled = false, targetUuids = null, use = false } = {}) {
   const arm = [];
-  let facts = null;   // v0.0.747: the use's facts, built once; each Ends on its compiled terms (actionEndHolds)
+  let facts = null;   // v0.0.747: the use's facts, built once; each ending on its stored `when` (actionEndHolds)
   const gone = [...actor.effects].filter(e => !keep.has(e.id)).filter(e => {
-    const act = effectEnds(e).action;
-    if (!act?.on) return false;
+    const en = effectEnds(e);
+    if (!en.theyUseAction && !en.theyRoll) return false;
     facts ??= rollFacts(actor, traits, { targets: targetUuids });
-    if (!actionEndHolds(act, facts, { rolled, use }, e)) return false;
-    if (act.after) { if (!act.armed) arm.push(e); return false; }
+    if (!actionEndHolds(en, facts, { rolled, use }, e)) return false;
+    const u = en.theyUseAction;
+    if (u && typeof u === "object" && u.lastsThroughIt && !en.theyRoll) { if (!u.inProgress) arm.push(e); return false; }
     return true;
-  }).map(e => e.id);   // v0.0.458: "__roll", the next roll of any kind (an Action's roll, a Save, a Check: rolled)
-  for (const e of arm) { try { const en = flagOf(e, "ends") ?? {}; await e.setFlag("twod12", "ends", { ...en, action: { ...(en.action ?? {}), armed: true } }); } catch (err) { console.warn("twod12 | arm an Effect's end", err); } }
+  }).map(e => e.id);   // v0.0.458: theyRoll, the next roll of any kind (an Action's roll, a Save, a Check: rolled)
+  for (const e of arm) { try { const en = flagOf(e, "ends") ?? {}; await e.setFlag("twod12", "ends", { ...en, theyUseAction: { ...(en.theyUseAction ?? {}), inProgress: true } }); } catch (err) { console.warn("twod12 | arm an Effect's end", err); } }
   if (gone.length) await deleteEffects(actor, gone);
   return gone.length;
 }
-/** Pure: does this use meet an Ends "they use an Action" (normalized ends.action)? */
-export function actionEndMatches(act, traits, { rolled = false, targetUuids = null, use = false } = {}) {
-  const all = act.filter?.all ?? [], any = act.filter?.any ?? [], not = act.filter?.not ?? [];
-  if (!all.length && !any.length && !not.length) return !!use;   // v0.0.736: "any Action": an Action's use, never a Save or a Check
-  if (act.targetUuid && (!targetUuids || !targetUuids.includes(act.targetUuid))) return false;
-  if (rolled && (all.includes("__roll") || any.includes("__roll"))) return true;
-  const has = t => (t === "__roll" ? rolled : traits.has(t));
-  return all.every(has) && (!any.length || any.some(has)) && !not.some(t => traits.has(t));
-}
 /**
- * v0.0.747 (the Effect redesign, stage 3): actionEndMatches on the compiled terms (fxrules.mjs compileEndsAction): "use" (no filter: an Action's
- * use), "roll" (its next roll of any kind), "leave" (an event of its own: hooks.mjs), or the filter's terms; the creature it is aimed at is
- * `action:targets:aim`. facts: the use's (rulequery.mjs rollFacts, with its targets); e: the Effect (its own facts).
+ * v0.0.750 (the Effect redesign, stage 5): does this use or roll meet an Effect's ending (normalized ends)? theyUseAction: true (an Action's use,
+ * never a Save or a Check) or its `when` over the use (U2); theyRoll: true (its next roll of any kind) or its `when` over the roll (R2). The creature
+ * it is aimed at is `action:targets:aim` (flags.twod12.aimUuid). facts: the use's (rulequery.mjs rollFacts, with its targets); e: the Effect.
  */
-export function actionEndHolds(act, facts, { rolled = false, use = false } = {}, e = null) {
-  const c = compileEndsAction(act);
-  if (c.kind === "use") return !!use;
-  if (c.kind === "leave") return false;
-  if (c.kind === "roll" && !rolled) return false;
-  if (!c.when.length) return true;
-  const f = e ? hostFacts(facts, e, act.targetUuid ? { targetUuid: act.targetUuid } : null) : facts.with({ aim: act.targetUuid ? { uuid: act.targetUuid } : null });
-  return testWhen(c.when, act.targetUuid ? f.with({ aim: { uuid: act.targetUuid } }) : f).answer === "holds";
+export function actionEndHolds(en, facts, { rolled = false, use = false } = {}, e = null) {
+  const holds = when => testWhen(when, e ? hostFacts(facts, e) : facts).answer === "holds";
+  const u = en?.theyUseAction, r = en?.theyRoll;
+  if (u === true && use) return true;
+  if (u && typeof u === "object" && (u.when ?? []).length && holds(u.when)) return true;
+  if (u && typeof u === "object" && !(u.when ?? []).length && use) return true;
+  if (r === true && rolled) return true;
+  if (r && typeof r === "object" && rolled && holds(r.when ?? [])) return true;
+  return false;
 }
 /** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */
 export async function endArmed(actor) {
-  const ids = [...(actor?.effects ?? [])].filter(e => effectEnds(e).action?.armed).map(e => e.id);
+  const ids = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction?.inProgress).map(e => e.id);
   if (ids.length) await deleteEffects(actor, ids);
   return ids.length;
 }

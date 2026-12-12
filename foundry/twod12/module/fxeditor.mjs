@@ -3,6 +3,9 @@
 import { isExhaustedFx, setExhausted } from "./sleep.mjs";
 import { isValued, setValued, baseNameOf } from "./effects.mjs";
 import { esc } from "./util.mjs";
+import { replaceWhole } from "./fxrules.mjs";
+
+const WHOLE = new Set(["ends", "zone", "ifAppliedAgain"]);
 
 const F = "twod12";
 
@@ -14,7 +17,7 @@ export function fxTabHtml(fx) {
   return `<div class="twod12-fxtab">
     ${valued ? `<div class="form-group"><label>${esc(baseNameOf(fx))} value</label><input type="number" min="1" name="twod12Value" value="${Math.max(1, Number(fx.getFlag(F, "value")) || 1)}"></div>` : ""}
     ${exh ? `<div class="form-group"><label>Exhausted value</label><input type="number" min="0" name="twod12Value" value="${Number(fx.parent.system.exhausted ?? 0)}"></div>` : ""}
-    <div class="form-group stacked"><label>2d12 settings <span class="hint">JSON: rules, ends, lifecycle, duration, grants…</span></label>
+    <div class="form-group stacked"><label>2d12 settings <span class="hint">JSON: rules, ends, ifAppliedAgain, duration, zone…</span></label>
       <textarea name="twod12Json" rows="14" spellcheck="false" style="width:100%;font-family:monospace;font-size:12px">${esc(JSON.stringify(flags, null, 2))}</textarea></div>
     <button type="button" class="twod12-fxsave"><i class="fa-solid fa-floppy-disk"></i> Save 2d12 settings</button>
   </div>`;
@@ -27,7 +30,8 @@ export async function saveFx(fx, jsonText, value = null) {
   if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The settings must be a JSON object, like { ... }");
   const update = {};
   for (const k of Object.keys(fx.flags?.[F] ?? {})) if (!(k in parsed)) update[`flags.${F}.-=${k}`] = null;
-  for (const [k, v] of Object.entries(parsed)) update[`flags.${F}.${k}`] = v;
+  // v0.0.750 (final-spec 2.9): Ends, the Zone and ifAppliedAgain are written whole, so a key taken out is gone
+  for (const [k, v] of Object.entries(parsed)) update[`flags.${F}.${k}`] = WHOLE.has(k) && v && typeof v === "object" ? replaceWhole(v) : v;
   await fx.update(update);
   if (value !== null && value !== "" && isValued(fx) && Math.trunc(Number(value)) >= 1 && Math.trunc(Number(value)) !== Number(fx.getFlag(F, "value"))) await setValued(fx, Math.trunc(Number(value)));   // a condition with a value
   if (value !== null && value !== "" && isExhaustedFx(fx) && fx.parent?.type === "character" && Number(value) !== Number(fx.parent.system.exhausted ?? 0)) await setExhausted(fx.parent, Number(value));

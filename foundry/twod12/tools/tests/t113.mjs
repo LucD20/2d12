@@ -30,11 +30,11 @@ const { applySpeedMods } = await import(ROOTURL + "module/speedmods.mjs");
 const feature = (name, rules) => ({ id: name, name, system: { rules, description: "" } });
 const fx = (name, flags) => ({ name, disabled: false, flags: { twod12: flags }, getFlag: (s, k) => flags[k] });
 const actor = (feats, effects, esc = 0) => ({ type: "character", system: { escalation: esc }, itemTypes: { feature: feats, talent: [] }, effects, statuses: new Set() });
-const bulwark = feature("Bulwark", [{ kind: "value", stat: "defense", which: "armor", val: "1" }]);
-const vigil = feature("Divine Vigil", [{ kind: "value", stat: "defense", which: "armor", val: "2", gate: { minEsc: 2 } }]);
-const fleet = feature("Fleet", [{ kind: "value", stat: "speed", val: "1", mode: "inc" }]);
-const shield = fx("Shield of Faith", { rules: [{ kind: "value", stat: "defense", which: "armor", val: "2" }] });
-const hindered = fx("Hindered", { rules: [{ kind: "value", stat: "speed", val: "floor(speed/2)", mode: "set" }] });
+const bulwark = feature("Bulwark", [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus" }]);
+const vigil = feature("Divine Vigil", [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 2, countsAs: "bonus", when: [{ atLeast: ["self:escalation", 2] }] }]);
+const fleet = feature("Fleet", [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "increase" }]);
+const shield = fx("Shield of Faith", { rules: [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 2, countsAs: "bonus" }] });
+const hindered = fx("Hindered", { rules: [{ ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo" }] });
 const S = new Set();
 for (const [label, a] of [
   ["always-on passive only", actor([bulwark], [])],
@@ -45,7 +45,7 @@ for (const [label, a] of [
   const now = 13 + D.defenseBonus(a, "armor", S).total, base = 13 + D.defenseBonus(a, "armor", S, { baseOnly: true }).total;
   console.log(label.padEnd(42), `Armor now ${now}, base ${base}`, now > base ? "green" : now < base ? "red" : "plain");
 }
-console.log("sources:", ["passive always", "passive Escalation 2", "applied effect"].map((n, i) => `${n} ${isBaseSource([{ flags: { twod12: { passive: true, minEscalation: 0 } } }, { flags: { twod12: { passive: true, minEscalation: 2 } } }, shield][i]) ? "base" : "temporary"}`).join(", "));
+console.log("sources:", ["passive always", "passive Escalation 2", "applied effect"].map((n, i) => `${n} ${isBaseSource([{ flags: { twod12: { passive: true, rules: [{ ruleType: "stats", stat: "defense", defense: "every", amount: 1, countsAs: "bonus" }] } } }, { flags: { twod12: { passive: true, rules: [{ ruleType: "stats", stat: "defense", defense: "every", amount: 1, countsAs: "bonus", when: [{ atLeast: ["self:escalation", 2] }] }] } } }, shield][i]) ? "base" : "temporary"}`).join(", "));
 const runner = actor([fleet], [hindered]);
 console.log("Speed 5, Fleet (+1, always) and Hindered: now", applySpeedMods(runner, 5), "base", applySpeedMods(runner, 5, { baseOnly: true }));
 

@@ -22,9 +22,9 @@ export const turnKey = combat => `${combat?.round ?? 0}:${combat?.turn ?? 0}`;
 /** Pure: an effect's rounds left as a short badge: "2 rd", "EoT", or "" (until removed). */
 export function roundsLeft(fl) {
   const d = fl?.duration;
-  if (d?.type === "eot") return "EoT";
-  if (d?.type === "fading") return "Fading";   // v0.0.601
-  if (d?.type === "rounds") { const r = num(fl.remaining ?? d.rounds); return r > 0 ? `${r} rd` : ""; }
+  if (d?.until === "endOfTurn") return "EoT";
+  if (d?.until === "fading") return "Fading";   // v0.0.601
+  if (d?.until === "rounds") { const r = num(fl.remaining ?? d.rounds); return r > 0 ? `${r} rd` : ""; }
   return "";
 }
 

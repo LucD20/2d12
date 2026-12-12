@@ -12,12 +12,15 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "grant",
-      "item": "{{fx:Divine Power (1 Bane)}}",
-      "itemType": "effect",
-      "when": "damage",
-      "sub": "Ho",
-      "tag": "Profane"
+      "ruleType": "grants",
+      "effect": {
+       "uuid": "{{fx:Divine Power (1 Bane)}}"
+      },
+      "moment": "dealsDamage",
+      "when": [
+       "target:tag:profane",
+       "damage:subtype:holy"
+      ]
      }
     ]
    }
@@ -34,10 +37,17 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "moment",
-      "trigger": "allyState",
-      "do": "escalation",
-      "range": 5
+      "ruleType": "atMoment",
+      "moment": "allyBloodiedOrDown",
+      "does": "raisesEscalation",
+      "when": [
+       {
+        "atMost": [
+         "target:distance",
+         5
+        ]
+       }
+      ]
      }
     ],
     "_note": "Pack R-Foundry 1 (v0.0.243): the Escalation hook setting; the system raises the Escalation and says so in the chat."
@@ -543,13 +553,19 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "grant",
-      "item": "{{fx:Radiant Zeal}}",
-      "itemType": "effect",
-      "when": "turn",
-      "gate": {
-       "minEsc": 1
-      }
+      "ruleType": "grants",
+      "effect": {
+       "uuid": "{{fx:Radiant Zeal}}"
+      },
+      "moment": "turnStart",
+      "when": [
+       {
+        "atLeast": [
+         "self:escalation",
+         1
+        ]
+       }
+      ]
      }
     ]
    },
@@ -588,13 +604,18 @@
     "escalationPassive": true,
     "rules": [
      {
-      "kind": "value",
+      "ruleType": "stats",
       "stat": "rally",
-      "rally": "power + 2",
-      "rallyRange": 5,
-      "gate": {
-       "minEsc": 1
-      }
+      "amount": "power + 2",
+      "alliesWithin": 5,
+      "when": [
+       {
+        "atLeast": [
+         "self:escalation",
+         1
+        ]
+       }
+      ]
      }
     ]
    },

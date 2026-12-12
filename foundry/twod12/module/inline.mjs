@@ -727,12 +727,12 @@ async function handleEffect(cfg, ctx) {
       if (k === null || k === undefined) return;
       one = held[Number(k)] ?? held[0];
     }
-    if (one) over = { ...(over ?? {}), vsTarget: one.actorUuid };
+    if (one) over = { ...(over ?? {}), aim: one.actorUuid };
   }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {
     const origin = originActor(ctx), mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : null;
-    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}), ctx: chipContext(ctx, origin) }, over);
+    await applyEffects([cfg.uuid], ctx.targets.map(t => t.uuid), { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
     return;
   }
   const { origin, who, cancelled } = await allyRecipients(cfg, ctx, what);
@@ -741,18 +741,18 @@ async function handleEffect(cfg, ctx) {
   const act = ctx.message?.getFlag?.("twod12", "action");
   const mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : (Number.isFinite(act?.attrVal) ? act.attrVal : null);
   const uuids = who.map(a => a.getActiveTokens?.()[0]?.document?.uuid ?? a.uuid);
-  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}), ctx: chipContext(ctx, origin) }, over);
+  await applyEffects([cfg.uuid], uuids, { ...originInfo(origin?.uuid ?? ""), ...(mod !== null ? { mod } : {}), cause: chipCause(ctx, origin) }, over);
 }
-/** v0.0.742 (the Effects engine, Stage 6): the context of an Effect or Condition a chip applies: the caller's (ctx.context: a damage row's), else the
+/** v0.0.742 (the Effects engine, Stage 6; v0.0.750: its cause, was context): the cause of an Effect or Condition a chip applies: the caller's (ctx.cause: a damage row's), else the
  *  Action of the card it is on (its action flag, else its damage card's), the Tier the caller names (a no-damage Tier's chips: ctx.tier), else the
  *  card's, its AP and traits. Nothing known: an empty context. */
-function chipContext(ctx, origin) {
-  if (ctx?.context) return ctx.context;
+function chipCause(ctx, origin) {
+  if (ctx?.cause) return ctx.cause;
   const f = ctx?.message?.getFlag?.("twod12", "action") ?? null, d = f ? null : ctx?.message?.getFlag?.("twod12", "dmgCard") ?? null;
   let action = d?.name ?? "";
   try { if (f) action = origin?.items?.get?.(f.itemId)?.name ?? globalThis.fromUuidSync?.(f.actorUuid)?.items?.get?.(f.itemId)?.name ?? ""; } catch (e) { action = ""; }
   const g = f ?? d ?? {};
-  return { action, tier: Number(ctx?.tier ?? g.tier) || 0, ap: g.ap ?? null, traits: [...(g.traits ?? [])] };
+  return { actionName: action, tier: Number(ctx?.tier ?? g.tier) || 0, ap: g.ap ?? null, traits: [...(g.traits ?? [])] };
 }
 
 /** "1d8+mod" -> "1d8 + [Mod]"; "rally" -> "a Rally Point's heal". */
@@ -1255,9 +1255,9 @@ async function handleCondition(cfg, ctx = {}) {
     }
   }
   if (cfg.add) return raiseCondition(cfg, actors, src);
-  const dur = cfg.dur === "eot" ? { type: "eot" } : cfg.dur === "fading" ? { type: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { type: "rounds", rounds: cfg.rounds } : null);
+  const dur = cfg.dur === "eot" ? { until: "endOfTurn" } : cfg.dur === "fading" ? { until: "fading", rounds: cfg.value ?? 1 } : (cfg.dur === "rounds" ? { until: "rounds", rounds: cfg.rounds } : null);
   const extra = { ...(cfg.bleed ? { bleed: cfg.bleed } : {}), ...(cfg.threaten ? { endWhenUnthreatened: true } : {}), ...(cfg.x ? { x: cfg.x } : {}) };
-  const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), ctx: chipContext(ctx, src) }, cfg.value ?? null, extra);
+  const found = await applyCondition(cfg.cond, actors, dur, { ...originInfo(src?.uuid ?? ""), ...(Number.isFinite(ctx.attrVal) ? { mod: ctx.attrVal } : Number.isFinite(f?.attrVal ?? f?.originMod) ? { mod: f.attrVal ?? f.originMod } : {}), cause: chipCause(ctx, src) }, cfg.value ?? null, extra);
   ui.notifications.info(`${cfg.cond.charAt(0).toUpperCase() + cfg.cond.slice(1)}${cfg.value ? ` ${cfg.value}` : ""} applied to ${actors.map(a => a.name).join(", ")}${found ? "" : " (as a status: there is no Effect item with that name)"}.`);
 }
 
@@ -1273,7 +1273,7 @@ async function raiseCondition(cfg, actors, src) {
     const cur = Number(e?.getFlag?.("twod12", "value")) || 0, next = raisedValue(cur, cfg.add, cfg.max ?? 0);
     if (!next || next === cur) continue;
     const d0 = e.getFlag?.("twod12", "duration") ?? {}, rem = Number(e.getFlag?.("twod12", "remaining")) || Number(d0.rounds) || 1;
-    const dur = d0.type === "fading" ? { type: "fading", rounds: next } : d0.type === "rounds" ? { type: "rounds", rounds: rem } : d0.type ? { type: d0.type } : null;
+    const dur = d0.until === "fading" ? { until: "fading", rounds: next } : d0.until === "rounds" ? { until: "rounds", rounds: rem } : d0.until ? { until: d0.until } : null;
     await applyCondition(cfg.cond, [a], dur, originInfo(src?.uuid ?? ""), next);
     done.push(`${a.name} ${cur} → ${next}`);
   }

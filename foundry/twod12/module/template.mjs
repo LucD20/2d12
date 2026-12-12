@@ -470,8 +470,8 @@ export async function startTemplate(cfg, ctx = {}) {
     const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
     // v0.0.742 (the Effects engine, Stage 6): the placing Action's context, for the Effects the Zone gives (effects.mjs contextFrom; no Tier);
     // v0.0.744: its AP from the caller (an Action's area is placed before its card) or the card; a row's `when` reads it (fxrules.mjs insideFor)
-    const zctx = { action: srcItem?.name ?? cfg.source ?? "", ap: ctx?.ap ?? ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null, traits: [...(srcItem?.system?.traits ?? [])] };
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, time: { on: true, mode: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), srcTraits: [...(srcItem?.system?.traits ?? [])], ctx: zctx, srcName: srcItem?.name ?? cfg.source ?? "",
+    const zcause = { originUuid: origin?.actor?.uuid ?? "", actionName: srcItem?.name ?? cfg.source ?? "", ap: ctx?.ap ?? ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null, traits: [...(srcItem?.system?.traits ?? [])] };
+    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, duration: { until: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), cause: zcause, srcName: srcItem?.name ?? cfg.source ?? "",
       ...(ctx?.actUuid && !cfg.auto ? { waitCard: true } : {}) };   // v0.0.613: an area placed by itself later (a Trail) comes after its card   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();
@@ -483,13 +483,13 @@ export async function startTemplate(cfg, ctx = {}) {
         cells: placed.cells.map(key),
         originUuid: origin?.actor?.uuid ?? "",
         originDisposition: Number(origin?.document?.disposition ?? 1),
-        srcTraits: [...(srcItem?.system?.traits ?? [])], ctx: zctx,
-        rows: { ht: { on: true, who: "all", self: true, entering: pats.has("entering"), turn: pats.has("turn"), movement: pats.has("movement"), list: [], note: data.httext ?? "", appearHandled: !!cfg.htSave } }
+        cause: zcause,
+        inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn", "movement"].filter(k => pats.has(k)), damage: [], note: data.httext ?? "", ...(cfg.htSave ? { appearHandled: true } : {}) }]
       };
     }
     // v0.0.604 (Burning Ground's Special): a Zone whose Ends say "a recast ends the earlier one": the origin's earlier Zone of the same name goes
     // v0.0.613 (Burning Ground's 2 and 3 AP Versions place two different Zones): the earlier one is the same placing Action's (its srcName), else the same Zone's
-    if (zone?.ends?.recast?.on && origin?.actor?.uuid) { try { const nowSrc = flags.twod12.zone?.srcName ?? ""; const old = (canvas?.scene?.regions ?? []).filter(r => { const z = r.getFlag?.("twod12", "zone"); return z?.originUuid === origin.actor.uuid && (nowSrc && z?.srcName ? z.srcName === nowSrc : z?.name === zone.name); }).map(r => r.id); if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }
+    if (zone?.ends?.originPlacesAgain && origin?.actor?.uuid) { try { const nowSrc = flags.twod12.zone?.srcName ?? ""; const old = (canvas?.scene?.regions ?? []).filter(r => { const z = r.getFlag?.("twod12", "zone"); return z?.originUuid === origin.actor.uuid && (nowSrc && z?.srcName ? z.srcName === nowSrc : z?.name === zone.name); }).map(r => r.id); if (old.length) await canvas.scene.deleteEmbeddedDocuments("Region", old); } catch (e) { console.warn("twod12 | the earlier Zone", e); } }
     // The area starts when it is placed (reactions included); see registerEffectHooks for the countdown.
     if (timed) Object.assign(flags.twod12, {
       duration: { type: data.expire === "eot" ? "eot" : "rounds", rounds: data.rounds, expire: data.expire === "eot" ? "eot" : "" },
@@ -504,8 +504,8 @@ export async function startTemplate(cfg, ctx = {}) {
     const htName = flags.twod12.zone?.adHoc ? flags.twod12.zone.name : "";
     const base = {
       name: zone ? `${zone.name}${timed && data.rounds ? ` (${data.rounds} round${data.rounds === 1 ? "" : "s"})` : ""}` : hazard && htName ? `${htName} [HT: ${patternText(data.ht)}]` : `${hazard ? "[HT] " : ""}${difficult ? "Difficult " : ""}${areaName(shape, n)}`,
-      color: zone?.outline || zone?.fill || userColor,
-      visibility: zone?.show === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags
+      color: zone?.outlineColor || zone?.fillColor || userColor,
+      visibility: zone?.drawn === false ? (CONST.REGION_VISIBILITY?.LAYER ?? 0) : (CONST.REGION_VISIBILITY?.ALWAYS ?? 2), flags
     };
     const core = { type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties } };
     const custom = { type: "difficultTerrain", name: "Difficult Terrain", system: { difficulties, targets: data.dfor, originDisposition: od } };

@@ -1,0 +1,3 @@
+items read: true | with rules, Ends or rows: true | known Action names, Effects: true true
+the check is not blind: a planted slug nothing answers to: ["rule 1: warning: nothing answers to \"no-such-action\" (action:name:no-such-action)"]
+issues over every shipped item (no allowlist): 0

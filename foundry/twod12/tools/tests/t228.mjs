@@ -13,7 +13,8 @@ const { creatureDamageLines, dmgModsOf } = await import(ROOT + "module/ccdamage.
 const DL = await import(ROOT + "module/dmglines.mjs");
 const { itemRules } = await import(ROOT + "module/rulequery.mjs");
 
-const setting = (kind, sub, n) => ({ kind: "value", stat: "resist", rw: kind, rwSub: sub, rwVal: n });
+const STAT = { resist: "resistance", weak: "weakness", immune: "immunity" };
+const setting = (kind, sub, n) => ({ ruleType: "stats", stat: STAT[kind], subtype: sub, ...(kind === "immune" ? {} : { amount: n }) });
 const item = (id, type, name, system) => ({ id, type, name, uuid: `Actor.a.Item.${id}`, system, getFlag: () => undefined });
 const effect = (id, name, settings, duration, remaining) => {
   const flags = { rules: itemRules({ rules: settings }), duration, remaining };
@@ -32,7 +33,7 @@ const krag = actor({
   items: [item("ar", "armor", "Dragonhide", { worn: true, dmgMods: "Resist 2 Fire" }), item("ar2", "armor", "Spare Plate", { worn: false, dmgMods: "Resist 9 Blunt" }),
     item("sh", "weapon", "Warded Blade", { wielded: true, dmgMods: "Resist 3 Blunt" }), item("w2", "weapon", "Sheathed Axe", { wielded: false, dmgMods: "Resist 8 Slash" }),
     item("tl", "talent", "Thick Skin", { rules: [setting("resist", "Bl", 1)] })],
-  effects: [effect("fx", "Fire Ward", [setting("resist", "Fi", 3)], { type: "rounds", rounds: 3 }, 2), effect("hx", "Hex", [setting("weak", "Ho", 2)], { type: "eot" }), effect("cx", "Cursed", [setting("weak", "Co", 1)], {})]
+  effects: [effect("fx", "Fire Ward", [setting("resist", "Fi", 3)], { until: "rounds", rounds: 3 }, 2), effect("hx", "Hex", [setting("weak", "Ho", 2)], { until: "endOfTurn" }), effect("cx", "Cursed", [setting("weak", "Co", 1)], {})]
 });
 const lines = creatureDamageLines(krag);
 console.log(show(lines));
@@ -40,7 +41,7 @@ console.log("an unworn armor and a sheathed weapon are left out:", !lines.some(l
   "| order Immune, Resist, Weak:", [...new Set(lines.map(l => l.kind))].join(", "), "| the codes:", lines.map(l => l.code).join(" "));
 console.log("the damage message reads the same lines:", JSON.stringify(dmgModsOf(krag)));
 console.log("empty:", JSON.stringify(creatureDamageLines(actor())), "| Immune and Resist of the same subtype are both kept:", show(creatureDamageLines(actor({ own: "Immune Fire, Resist 2 Fire" }))));
-console.log("a tie keeps the lasting one:", show(creatureDamageLines(actor({ own: "Resist 3 Fire", effects: [effect("t", "Ward", [setting("resist", "Fi", 3)], { type: "rounds", rounds: 1 }, 1)] }))));
+console.log("a tie keeps the lasting one:", show(creatureDamageLines(actor({ own: "Resist 3 Fire", effects: [effect("t", "Ward", [setting("resist", "Fi", 3)], { until: "rounds", rounds: 1 }, 1)] }))));
 
 console.log("--- the chips and tooltips");
 for (const l of lines) console.log(`${SM.damageLineChip(l)}  ⟶  ${SM.damageLineTip(l)}`);

@@ -55,7 +55,7 @@ export function placedOf(actor) {
     if (!a || seen.has(a.uuid) || a.uuid === uuid) continue;
     seen.add(a.uuid);
     for (const fx of a.effects ?? []) {
-      if (fx.disabled || String(fx.origin ?? "") !== uuid || !effectEnds(fx).originState.on || fx.getFlag?.(F, "linkedTo")) continue;
+      if (fx.disabled || String(fx.origin ?? "") !== uuid || !effectEnds(fx).originBecomes?.length || fx.getFlag?.(F, "linkedTo")) continue;
       conds.push({ actorUuid: a.uuid, effectId: fx.id, targetName: t.name, name: String(fx.name ?? "").replace(/\s*\(.*\)\s*$/, "") });
     }
   }
@@ -83,7 +83,7 @@ export function carriedOf(actor) {
   }
   for (const fx of actor?.effects ?? []) {
     const o = String(fx.origin ?? "");
-    if (fx.disabled || !o || o === uuid || !effectEnds(fx).originState.on || fx.getFlag?.(F, "linkedTo")) continue;
+    if (fx.disabled || !o || o === uuid || !effectEnds(fx).originBecomes?.length || fx.getFlag?.(F, "linkedTo")) continue;
     conds.push({ actorUuid: uuid, effectId: fx.id, sourceName: nameOf(o), name: String(fx.name ?? "").replace(/\s*\(.*\)\s*$/, "") });
   }
   return { marks, conds };

@@ -7,11 +7,9 @@
 //   Rally Points: each Rally Point heals more, for the creature and its allies within N squares.
 import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
-import { normGate, grantedValue, capValue } from "./fxrules.mjs";
+import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfKind, shortName, flagOf, afterActionRules, rollFacts, hostFacts } from "./rulequery.mjs";
-import { filterTerms } from "./fxrules.mjs";
-import { testWhen } from "./facts.mjs";
+import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds } from "./rulequery.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
@@ -85,39 +83,41 @@ export function isMarked(actor, target) {
 }
 
 /* ------------------------------------------------------------------ Ignore a Bane */
-const ignMatchesRule = (ign, rule) => {
-  if (!ign?.on) return false;
-  if (rule === "rangeBane") return ign.range === "one" || ign.range === "all";
-  if (rule === "engagedSelf") return !!ign.engaged;
-  if (rule === "engagedTarget") return !!ign.engagedTarget;
-  if (rule === "coverLower") return !!ign.coverLower;
-  if (rule === "coverHigher") return !!ign.coverHigher;
-  if (rule === "daunted") return !!ign.daunted || (ign.ignoreCond ?? []).includes("daunted");
-  return (ign.ignoreCond ?? []).includes(rule);
+// v0.0.750 (stage 5): a `rolls` rule's ignores { lowCover, mediumCover, highCover, oneCoverLevel, rangeBanes: one | all, engagedBane, engagedTargetBane,
+// conditions }, and raisesOwnCover
+const ignMatchesRule = (r, rule) => {
+  const ign = r.ignores ?? {};
+  if (rule === "rangeBane") return ign.rangeBanes === "one" || ign.rangeBanes === "all";
+  if (rule === "engagedSelf") return !!ign.engagedBane;
+  if (rule === "engagedTarget") return !!ign.engagedTargetBane;
+  if (rule === "coverLower") return !!ign.oneCoverLevel;
+  if (rule === "coverHigher") return !!r.raisesOwnCover;
+  return (ign.conditions ?? []).includes(rule);
 };
-/** v0.0.747 (the Effect redesign, stage 3): a rule's compiled filter (no Basic Action: today's ignore and Cover never read one) over the roll's facts. */
-const ignFilterHolds = (r, e, facts) => testWhen(filterTerms({ ...r.filter, basic: "" }), hostFacts(facts, e, r)).answer === "holds";
+/** A rule's roll terms (no Basic Action: today's ignore and Cover never read one) over the roll's facts. */
+const ignFilterHolds = (r, e, facts) => ruleHolds(r, facts, e, ["roll"]);
 
 /** The names of what lets this creature ignore a Bane rule for an Action with these traits ([] when nothing does). */
 export function ignoredBy(actor, rule, traits) {
   const out = [], seen = new Set();
   out.all = false;   // v0.0.323 (PACK EFFECT-SHEET): one of them ignores ALL the range Banes
   let facts = null;
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "act")) {
-    if (r.dir !== "by" || !ignMatchesRule(r.ign, rule)) continue;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
+    if (r.whoseRolls !== "theirs" || !ignMatchesRule(r, rule)) continue;
     if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
-    if (rule === "rangeBane" && r.ign.range === "all") out.all = true;
+    if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
   }
   return out;
 }
 
+const COVER_KEY = { low: "lowCover", medium: "mediumCover", high: "highCover" };
 /** v0.0.266 (Lucas, Aim): the names of what lets the creature's matching Actions ignore this cover level ("low", "medium", "high"). */
 export function coverIgnored(actor, level, traits, grantEffectId = null) {
   const out = [], seen = new Set();
   let facts = null;
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "act")) {
-    if (r.dir !== "by" || !r.ign?.on || !r.ign[level]) continue;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
+    if (r.whoseRolls !== "theirs" || !r.ignores?.[COVER_KEY[level]]) continue;
     // v0.0.270 (Lucas, Aim): an effect that grants a use keeps its other settings for that use: on another roll they don't count
     if ((flagOf(e, "grants") ?? []).some(g => g.left > 0) && e.id !== grantEffectId) continue;
     if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
@@ -168,10 +168,10 @@ export async function rallyBonusFor(actor) {
   if (typeof canvas !== "undefined" && canvas?.ready) for (const t of canvas.tokens?.placeables ?? []) if (t.actor && t.actor !== actor) holders.push({ a: t.actor, token: t, self: false });
   let best = null;
   for (const h of holders) {
-    for (const { rule: r, effect: e } of rulesOfKind(h.a, "value")) {
+    for (const { rule: r, effect: e } of rulesOfType(h.a, "stats")) {
       if (r.stat !== "rally") continue;
-      if (!h.self && !(r.rallyRange > 0 && near(h.token, r.rallyRange))) continue;
-      const bonus = evalStat(r.rally, h.a);
+      if (!h.self && !(r.alliesWithin > 0 && near(h.token, r.alliesWithin))) continue;
+      const bonus = evalStat(r.amount, h.a);
       if (!bonus || bonus <= 0) continue;
       if (!best || bonus > best.bonus) best = { name: h.a.name, source: String(e.name ?? ""), bonus };
     }
@@ -180,17 +180,19 @@ export async function rallyBonusFor(actor) {
 }
 
 /* ------------------------------------------------------------------ v0.0.187: an Effect each turn */
+/** v0.0.750 (stage 5): does a rule ask for an Escalation (a passive's rung: passives.mjs adds the term when it reads it)? */
+export const escalationRung = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
 const turnStartEffectUuids = (actor, { gatedOnly = false } = {}) => {
   const out = [];
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "moment")) {
-    if (r.trigger !== "turnStart" || r.do !== "grantEffect" || !r.fx) continue;
-    if (gatedOnly && !(normGate(r.gate, r).minEsc > 0 || Number(flagOf(e, "minEscalation")) > 0)) continue;
-    out.push(r.fx);
+  for (const { rule: r } of rulesOfType(actor, "atMoment")) {
+    if (r.moment !== "turnStart" || r.does !== "givesEffect" || !r.effect?.uuid) continue;
+    if (gatedOnly && !(escalationRung(r) > 0)) continue;
+    out.push(r.effect.uuid);
   }
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "grant")) {
-    if (r.itemType !== "effect" || r.when !== "turn" || !r.item) continue;
-    if (gatedOnly && !(normGate(r.gate, r).minEsc > 0 || Number(flagOf(e, "minEscalation")) > 0)) continue;
-    out.push(r.item);
+  for (const { rule: r } of rulesOfType(actor, "grants")) {
+    if (!r.effect?.uuid || r.moment !== "turnStart") continue;
+    if (gatedOnly && !(escalationRung(r) > 0)) continue;
+    out.push(r.effect.uuid);
   }
   return out;
 };
@@ -250,8 +252,8 @@ export async function applyEncounterStartEffects(actor) {
   if (!actor) return 0;
   const { createEffect, originInfo } = await import("./effects.mjs");
   const uuids = [];
-  for (const { rule: r } of rulesOfKind(actor, "moment")) if (r.trigger === "encStart" && r.do === "grantEffect" && r.fx) uuids.push(r.fx);
-  for (const { rule: r } of rulesOfKind(actor, "grant")) if (r.itemType === "effect" && r.when === "enc" && r.item) uuids.push(r.item);
+  for (const { rule: r } of rulesOfType(actor, "atMoment")) if (r.moment === "encounterStart" && r.does === "givesEffect" && r.effect?.uuid) uuids.push(r.effect.uuid);
+  for (const { rule: r } of rulesOfType(actor, "grants")) if (r.effect?.uuid && r.moment === "encounterStart") uuids.push(r.effect.uuid);
   let n = 0;
   for (const fxUuid of uuids) {
     const item = await fromUuid(fxUuid);
@@ -267,7 +269,7 @@ const turnNow = c => (c?.started && c?.id ? `${c.id}:${c.round}:${c.turn ?? 0}` 
 export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
 /**
  * An Action was used (actions.mjs useAction; the user who used it): every active `moment` rule "after it uses an Action" that the use answers (its
- * traits, the AP it cost: fxrules.mjs afterActionMatches) runs its "Grant Effect": the creature gains the Effect; one with a value is set or raised
+ * traits, the AP it cost: the rule's `when`, read by rulequery.mjs ruleHolds) runs its "Grant Effect": the creature gains the Effect; one with a value is set or raised
  * (fxrules.mjs grantedValue: by `val`, at most `valMax`). "Once a turn": the first answering use of the turn in progress counts, even when the value
  * is already at its most; outside an encounter such a rule waits (there is no turn). released: a release went into this Action (blood.mjs): a rule
  * with "not when a release went into it" doesn't answer, and its once-a-turn isn't spent. Returns [{ name, value }] for what changed.
@@ -276,27 +278,26 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
   // v0.0.747 (final-spec 4.6 row 12): the use's traits (the weapon's mode too) when the caller has them, else the item's
-  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released }).filter(x => x.rule.do === "grantEffect" && x.rule.fx);   // the "Grant Effect" is what this trigger runs
+  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
   if (!hits.length) return [];
   const now = turnNow(combat), out = [];
   let once = null;
   for (const { rule: r, effect: e, index } of hits) {
-    if (r.notOnRelease && released) continue;
-    if (r.oncePerTurn) {
+    if (r.oncePer === "turn") {
       if (!now) continue;
       once ??= { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
       const key = onceKey(e, "a", index);
       if (afterOnceBlocked(once[key], now)) continue;
       once[key] = now;
     }
-    let fx = null; try { fx = await fromUuid(r.fx); } catch (err) { fx = null; }
+    let fx = null; try { fx = await fromUuid(r.effect.uuid); } catch (err) { fx = null; }
     if (fx?.type !== "effect") continue;
     const { createEffect, originInfo, setValued } = await import("./effects.mjs");
     const have = [...(actor.effects ?? [])].find(x => !x.disabled && flagOf(x, "effectUuid") === fx.uuid) ?? null;
     let value, changed = false;
-    if (fx.system?.valued) {
+    if (fx.system?.hasValue) {
       const cur = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0;
-      value = capValue(grantedValue(r, cur), fx.system?.valueMax);   // v0.0.616: the Effect's own cap too
+      value = capValue(grantedValue(r, cur), fx.system?.maxValue);   // v0.0.616: the Effect's own cap too
       if (have && value !== cur) { await setValued(have, value); changed = true; }
       else if (!have) { await createEffect(actor, fx, originInfo(actor.uuid), { value }); changed = true; }
     } else { await createEffect(actor, fx, originInfo(actor.uuid)); changed = !have; }
@@ -318,32 +319,31 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
 const HEALTH = new Set(["dying", "shattered", "unconscious", "dead", "bloodied", "strained", "desperate"]);
 export const endsWithEncounter = e => {
   const en = effectEnds(e);
-  if (en.time.on && en.time.mode === "encounter") return true;
+  if (en.duration?.until === "endOfEncounter") return true;
   const st = [...(e?.statuses ?? [])];
-  return !en.time.on && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH.has(s)) && !flagOf(e, "linkedTo") && !en.save.on;
+  return !en.duration && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH.has(s)) && !flagOf(e, "linkedTo") && !en.save;
 };
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
-const MSG_TRIG = { encounter: "encStart", enc: "encStart", turn: "turnStart", markDown: "markDown" };
-const MSG_GRANT = { encounter: "enc", enc: "enc", turn: "turn", markDown: "markDown" };
+const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "markedGoesDown" };
+const TO_OLD = { ownersAndGm: "owners", everyone: "all" };   // the chat's recipients (messageHtml's callers)
 /**
  * The "Chat message" settings of a creature's Features, Talents and effects that work now, for one moment (TWOD12.messageMoments; was messageWhen until v0.0.745):
  * [{ source, text, action, ap, to }]. Marked Quarry: "At the start of an encounter" and "When the creature it marked goes Down".
  */
 export function messagesFor(actor, when) {
-  const out = [], trig = MSG_TRIG[when] ?? when, gwhen = MSG_GRANT[when] ?? when;
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "moment")) {
-    if (r.do !== "message" || r.trigger !== trig) continue;
-    if (!String(r.msg?.text ?? "").trim()) continue;   // v0.0.634 (I4 slice 3): a message is text only
-    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
+  const out = [], mom = MSG_MOMENT[when] ?? when;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
+    if (r.does !== "postsMessage" || r.moment !== mom) continue;
+    if (!String(r.message?.text ?? "").trim()) continue;   // v0.0.634 (I4 slice 3): a message is text only
+    out.push({ when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
   }
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "grant")) {
-    if (r.when !== gwhen) continue;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "grants")) {
+    if (r.moment !== mom) continue;
     // v0.0.633 (I4 slice 2, Lucas's step 5): a grant of an Action at a moment asks its question in the creature's Situational tab, at the cost of its
-    // Uses fields (ap, asR), with or without a message
-    if (r.itemType === "action" && r.itemName && r.amode !== "offers") { out.push({ when, to: "owners", text: r.msg?.on ? r.msg.text || "" : "", action: r.itemName, ap: Number(r.ap) || 0, reaction: !!r.asR, source: shortName(e.name), ask: true }); continue; }
-    if (!r.msg?.on) continue;
-    if (!String(r.msg?.text ?? "").trim()) continue;
-    out.push({ when, to: r.msg.to || "owners", text: r.msg.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
+    // Uses fields (apCost, asReaction), with or without a message
+    if (r.action?.name && r.actionAs !== "offer") { out.push({ when, to: "owners", text: r.message?.text || "", action: r.action.name, ap: Number(r.apCost) || 0, reaction: !!r.asReaction, source: shortName(e.name), ask: true }); continue; }
+    if (!String(r.message?.text ?? "").trim()) continue;
+    out.push({ when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
   }
   return out;
 }

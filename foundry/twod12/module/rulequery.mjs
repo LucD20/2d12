@@ -1,14 +1,13 @@
-// Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over canonical 10-kind `rules[]`,
-// `ends`, and `lifecycle`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
+// Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
+// `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { KINDS, normRule, normEnds, normLifecycle, hoverCardText, plainText, contextFacts, whyNotWords } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
-import { compileWhen } from "./fxrules.mjs";
+import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12 } from "./config.mjs";
 
 const F = "twod12";
@@ -21,38 +20,36 @@ export const effectValue = e => Math.max(1, Math.trunc(Number(flagOf(e, "value")
 export function effectOriginActor(e) {
   try { const d = e?.origin ? globalThis.fromUuidSync?.(e.origin) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (err) { return null; }
 }
-/** v0.0.742 (the Effects engine, Stage 6): what gave an applied Effect (effects.mjs createEffect): { origin, action, tier, ap, traits }; {} for a passive. */
-export const contextOf = e => { const c = flagOf(e, "context"); return c && typeof c === "object" ? c : {}; };
+/** v0.0.750 (the Effect redesign, stage 5): what gave an applied Effect (effects.mjs createEffect, flags.twod12.cause): { originUuid, actionName, tier, ap, traits }; {} for a passive. */
+export const causeFlagOf = e => { const c = flagOf(e, "cause"); return c && typeof c === "object" ? c : {}; };
 /**
- * v0.0.739 (the Effects engine, Stage 3): the number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names);
- * origin: the creature that gave it (default: the effect's origin, else the bearer); value: @value (default: the effect's value); context: @context.k
- * (default: the effect's context, v0.0.742).
+ * The number a rule's formula gives (formula.mjs resolve). actor: the bearer (@target., @self. and bare names); origin: the creature that gave it
+ * (default: the effect's origin, else the bearer); value: @value (default: the effect's value); cause: @cause.k (default: the effect's cause).
  * Rounded toward 0; `fallback` when the formula can't be read.
  */
-export function numberOf(formula, { actor = null, effect = null, origin, value, context, round = "trunc", fallback = 0 } = {}) {
+export function numberOf(formula, { actor = null, effect = null, origin, value, cause, round = "trunc", fallback = 0 } = {}) {
   const me = valuesOf(actor), o = origin === undefined ? (effectOriginActor(effect) ?? actor) : (origin ?? actor);
-  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), context: context ?? contextOf(effect), has: name => hasNamed(actor, name) };
+  const scope = { self: me, target: me, origin: o === actor ? me : valuesOf(o), value: value ?? (effect ? effectValue(effect) : 1), cause: cause ?? causeFlagOf(effect), has: name => hasNamed(actor, name) };
   const r = resolve(String(formula ?? ""), scope, { round, missing: "zero" });
   return r.ok ? r.value : fallback;
 }
 
-/** Extract canonical normalized rules from an Item's system data (an item without `rules` has none). */
+/** Extract normalized rules from an Item's system data (an item without `rules` has none). */
 export function itemRules(sys) {   // callers may pass the host type: every host reads the same `rules[]`
   if (!Array.isArray(sys?.rules)) return [];
   return sys.rules.map(r => normRule(typeof r?.toObject === "function" ? r.toObject() : r));
 }
 
-/** Extract canonical normalized Ends from an Item's system data (none: nothing ends it). */
+/** Extract normalized Ends from an Item's system data (none: nothing ends it). */
 export const itemEnds = sys => normEnds(sys?.ends && typeof sys.ends === "object" ? sys.ends : {});
 
-/** Return the canonical normalized rules array for an applied ActiveEffect or passive source. */
+/** The normalized rules of an applied ActiveEffect or a passive source (normalized once for the stored array: Foundry replaces it on an update). */
 const NORMED = new WeakMap();
 export function effectRules(e) {
   if (!e) return [];
   if (Array.isArray(e.rules)) return e.rules;
   const r = flagOf(e, "rules");
   if (!Array.isArray(r)) return [];
-  // v0.0.747: normalized once for the stored array (Foundry replaces it on an update), so a rule's compiled `when` is kept (final-spec 2.5)
   const hit = NORMED.get(r);
   if (hit && hit.n === r.length && hit.src.every((x, i) => x === r[i])) return hit.rules;
   const rules = r.map(normRule);
@@ -60,33 +57,34 @@ export function effectRules(e) {
   return rules;
 }
 
-/** Return canonical normalized Ends for an applied ActiveEffect. */
+/** The normalized Ends of an applied ActiveEffect. */
 export function effectEnds(e) {
   const en = e ? flagOf(e, "ends") : null;
   return normEnds(en && typeof en === "object" ? en : {});
 }
 
-/** Return canonical normalized lifecycle for an applied ActiveEffect. */
-export const effectLifecycle = e => normLifecycle(flagOf(e, "lifecycle") ?? {});
+/** The normalized "if it's applied again" of an applied ActiveEffect. */
+export const effectIfAppliedAgain = e => normIfAppliedAgain(flagOf(e, "ifAppliedAgain") ?? {});
 
-/** Return rule IDs that can be spent ("Next one only") from a rule list. */
-export const spendableIds = rules => [...new Set((rules ?? []).map(normRule).filter(r => r.kind === "act" && r.uses === "next" && r.id).map(r => r.id))];
+/** The ids of the rules that are spent by their next roll (nextRollOnly). */
+export const spendableIds = rules => [...new Set((rules ?? []).map(normRule).filter(r => r.ruleType === "rolls" && r.nextRollOnly && r.id).map(r => r.id))];
 
-const RIDER_ON = rd => (rd.crit ? "crit" : rd.tiers.length === 3 ? "all" : rd.tiers.join() === "2,3" ? "t2" : rd.tiers.join() === "3" ? "t3" : rd.tiers.join() === "1,2,3" ? "t1" : rd.tiers.length ? `t${Math.min(...rd.tiers)}` : "");
-/** Build mutable granted-use runtime entries from canonical `grant` rules (used when applying/syncing an ActiveEffect). */
+const RIDER_ON = rd => (rd.onCritical ? "crit" : rd.tiers.length === 3 ? "all" : rd.tiers.join() === "2,3" ? "t2" : rd.tiers.join() === "3" ? "t3" : rd.tiers.join() === "1,2,3" ? "t1" : rd.tiers.length ? `t${Math.min(...rd.tiers)}` : "");
+/** The granted uses of an applied ActiveEffect (its `grants` rules that give an Action to use while it lasts). */
 export function grantsFromRules(rules) {
   const out = [];
   for (const r of (rules ?? []).map(normRule)) {
-    if (r.kind !== "grant" || r.itemType !== "action" || r.when !== "lasts" || r.amode !== "uses") continue;
-    const spec = r.itemName || r.item;
+    if (r.ruleType !== "grants" || !r.action || r.moment || r.actionAs !== "uses") continue;
+    const spec = r.action.name || r.action.uuid;
     if (!spec) continue;
-    const [a, b] = r.riders ?? [];
+    const [a, b] = r.tierRiders ?? [];
+    const n = r.useCount || 1;
     out.push({
-      spec, count: r.uses || 1, left: r.uses || 1, ap: r.ap || 0,
-      boons: r.bbk === "boons" ? (r.bbn || 0) : 0, banes: r.bbk === "banes" ? (r.bbn || 0) : 0,
-      distinct: !!r.distinct, wait: !!r.wait,
-      on: a ? RIDER_ON(a) : "", text: String(a?.text ?? "").trim(),
-      on2: b ? RIDER_ON(b) : "", text2: String(b?.text ?? "").trim(),
+      spec, count: n, left: n, ap: r.apCost || 0,
+      boons: r.boonsAndBanes?.boons || 0, banes: r.boonsAndBanes?.banes || 0,
+      distinct: !!r.distinctTargets, wait: !!r.askOnHud,
+      on: a ? RIDER_ON({ tiers: a.tiers ?? [], onCritical: a.onCritical }) : "", text: String(a?.text ?? "").trim(),
+      on2: b ? RIDER_ON({ tiers: b.tiers ?? [], onCritical: b.onCritical }) : "", text2: String(b?.text ?? "").trim(),
       used: []
     });
   }
@@ -97,49 +95,6 @@ export function grantsFromRules(rules) {
 export const turnNowKey = combat => (combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : null);
 /** The creature's movement this turn (flag moveState, hooks.mjs): { moved (since its last [Strike]), left (its square) }; a state of another turn is none. */
 export const moveStateNow = (ms, key) => ({ moved: !!key && ms?.key === key && !!ms.moved, left: !!key && ms?.key === key && !!ms.left });
-/** A fact set that reads self:core:* only when asked (the core rules, read without their own gates: a core rule's gate can't ask for a core fact). */
-class Facts extends Set {
-  constructor(items, lazy) { super(items); this.lazy = lazy; }
-  fill() { const l = this.lazy; this.lazy = null; if (l) for (const k of l()) super.add(k); }
-  has(k) { if (this.lazy && String(k).startsWith("self:core:")) this.fill(); return super.has(k); }
-  [Symbol.iterator]() { this.fill(); return super[Symbol.iterator](); }
-  values() { this.fill(); return super.values(); }
-}
-/**
- * v0.0.740 (the Effects engine, Stage 4): the facts a rule's gate is tested against (fxrules.mjs gateTerms / predTest): { has, num } (the facts:
- * fxrules.mjs, "facts and one predicate"). opts: target (its state and Conditions), seesOrigin (default true; rulesOfKind tests it per rule),
- * movedSinceStrike / stayedThisTurn (default: the moveState flag in the turn in progress), traits and basic (the Action in hand), targetAsLine.
- * The old context's keys (escalation, selfBloodied, statuses, effectNames...) stay readable on it.
- */
-export function factsOf(actor, opts = {}) {
-  const names = new Set();
-  for (const x of actor?.effects ?? []) if (!x.disabled && x.name) names.add(shortName(x.name));
-  const now = turnNowKey(globalThis.game?.combat), ms = moveStateNow(actor?.getFlag?.(F, "moveState") ?? actor?.flags?.[F]?.moveState, now);
-  const moved = opts.movedSinceStrike ?? ms.moved, stayed = opts.stayedThisTurn ?? (!!now && !ms.left);
-  const has = [], add = (on, k) => { if (on) has.push(k); }, list = x => (typeof x?.[Symbol.iterator] === "function" ? x : []);
-  add(opts.seesOrigin !== false, "self:sees:origin");
-  add(!!actor?.system?.bloodied, "self:state:bloodied"); add(!!actor?.system?.strained, "self:state:strained");
-  add(!!opts.target?.system?.bloodied, "target:state:bloodied"); add(!!opts.target?.system?.strained, "target:state:strained");
-  add(!!moved, "self:turn:movedSinceStrike"); add(!!stayed, "self:turn:stayed");
-  for (const st of list(actor?.statuses)) has.push(`self:cond:${String(st).toLowerCase()}`);
-  for (const st of list(opts.target?.statuses)) has.push(`target:cond:${String(st).toLowerCase()}`);
-  for (const n of names) has.push(`self:effect:${n.toLowerCase()}`);
-  for (const t of list(opts.traits)) has.push(`action:trait:${t}`);
-  if (opts.basic) has.push(`action:basic:${opts.basic}`);
-  has.push(...contextFacts(opts.context));   // v0.0.742: one applied Effect's context, when the caller tests that Effect's rules
-  const core = () => activeEntries(actor).flatMap(e => effectRules(e).filter(r => r.kind === "core" && r.behavior).map(r => `self:core:${r.behavior}`));
-  const f = { has: new Facts(has, core), num: new Map([["esc", escalationOf(actor) ?? 0]]), targetAsLine: !!opts.targetAsLine };
-  const on = k => () => f.has.has(k);
-  return Object.defineProperties(f, {
-    escalation: { get: () => f.num.get("esc"), enumerable: true },
-    seesOrigin: { get: on("self:sees:origin"), enumerable: true },
-    selfBloodied: { get: on("self:state:bloodied"), enumerable: true }, selfStrained: { get: on("self:state:strained"), enumerable: true },
-    targetBloodied: { get: on("target:state:bloodied"), enumerable: true }, targetStrained: { get: on("target:state:strained"), enumerable: true },
-    movedSinceStrike: { get: on("self:turn:movedSinceStrike"), enumerable: true }, stayedThisTurn: { get: on("self:turn:stayed"), enumerable: true },
-    statuses: { get: () => actor?.statuses, enumerable: true }, effectNames: { get: () => names, enumerable: true }
-  });
-}
-
 /** All active sources (applied ActiveEffects + host-gated Item passives) for `actor`. */
 export function activeEntries(actor, opts = {}) {
   const out = [];
@@ -151,52 +106,62 @@ export function activeEntries(actor, opts = {}) {
   return out;
 }
 
-/**
- * Query every active canonical rule of `kind` across `actor`'s applied effects and item passives.
- * Evaluates each rule's shared `gate` (minEsc, seesOrigin, self/target state, turnMove, hasCond/lacksCond) and spent state.
- * Returns [{ rule, effect, source, value, origin, isBase, index, context }] (context: contextOf(effect), v0.0.742).
- */
 /** A rule's origin's name for the words ("you don't see Ogre Chieftain now"); "" when it can't be read (no Foundry, a deleted creature). */
 const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
-export function rulesOfKind(actor, kind, opts = {}) {
-  // v0.0.747 (the Effect redesign, stage 3): a rule's gate is its compiled terms (fxrules.mjs compileWhen), tested over the bearer's facts (and
-  // opts.target's) with its own Effect's (hostFacts: origin, cause, aim, sees), built once for this call. A gate that names its origin on an Effect
-  // with none is off (final-spec 4.6 row 1); a term that can't be read closes its rule (row 10). v0.0.749 (stage 4): its reason in the dictionary's
-  // words (fxrules.mjs whyNotWords: "they don't see Nari", "they aren't Bloodied").
-  const out = [];
+/** The names a rule's words use on its own Effect: { originName, aimName }. */
+export const namesOf = e => ({ originName: originNameOf(e?.origin) || "its origin", aimName: originNameOf(flagOf(e, "aimUuid")) });
+/** Does a term (or a list) name its origin? */
+const namesOrigin = t => JSON.stringify(t ?? null).includes("origin");
+/**
+ * v0.0.750 (the Effect redesign, stage 5): every active rule of `type` across `actor`'s applied Effects and item passives, with its `when`'s now
+ * terms (self, origin, cause: final-spec 2.7) tested over the bearer's facts and its own Effect's (hostFacts). The roll's and the target's terms are
+ * each reader's, at its point (testRule). A `when` that names its origin on an Effect with none is off (4.6 row 1); a term that can't be read
+ * closes its rule (row 10). opts: target (its facts, for opts.classes that ask it), classes (default ["now"]), baseOnly, withInactive (the rules
+ * the test drops come back marked, with the reason in the dictionary's words), movedSinceStrike / stayedThisTurn (the turn, as the roll dialog
+ * has it). Returns [{ rule, effect, source, value, origin, isBase, index, cause }].
+ */
+export function rulesOfType(actor, type, opts = {}) {
+  const out = [], classes = opts.classes ?? ["now"];
   let facts = null;
   const factsNow = () => (facts ??= gateFacts(actor, opts));
   for (const e of activeEntries(actor, opts)) {
-    const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e), context = contextOf(e);
+    const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e), cause = causeFlagOf(e);
     rs.forEach((rule, index) => {
-      if (rule.kind !== kind) return;
-      const gate = compileWhen(rule, opts.targetAsLine ? { asLine: true } : undefined).gate;
-      if (opts.baseOnly && (gate.length || !base)) return;
-      if (rule.kind === "act" && rule.uses === "next" && isSpent(e, { spend: true, ruleId: rule.id })) return;
-      const origin = rule.gate?.origin || e.origin || "";
-      const t = gate.length ? testWhen(gate, hostFacts(factsNow(), e, rule)) : null;
+      if (rule.ruleType !== type) return;
+      const now = (rule.when ?? []).filter(t => classes.includes(termClass(t)));
+      const anyNow = (rule.when ?? []).some(t => termClass(t) === "now");
+      if (opts.baseOnly && (anyNow || !base)) return;
+      if (rule.ruleType === "rolls" && rule.nextRollOnly && isSpent(e, { spend: true, ruleId: rule.id })) return;
+      const origin = e.origin || "";
+      const t = now.length ? testWhen(now, hostFacts(factsNow(), e, rule)) : null;
       if (t && t.answer !== "holds") {
         if (!opts.withInactive) return;
-        // v0.0.649 (the roll dialog, option D, step 5): opt-in, the rules the gate drops come back marked, with the reason
-        const why = t.answer !== "invalid" && t.miss?.term && JSON.stringify(t.miss.term).includes("origin") && !origin ? "it names its origin and has none"
-          : whyNotWords(rule, t.miss, { originName: originNameOf(origin) || "its origin", aimName: rule.targetUuid ? originNameOf(rule.targetUuid) : "" });
-        out.push({ rule, effect: e, source: e, value: val, origin, isBase: false, index, inactive: true, why, context });
+        const why = t.answer !== "invalid" && namesOrigin(t.miss?.term) && !origin && !e.passive ? "it names its origin and has none" : whyNotWords(rule, t.miss, namesOf(e));
+        out.push({ rule, effect: e, source: e, value: val, origin, isBase: false, index, inactive: true, why, cause });
         return;
       }
-      out.push({ rule, effect: e, source: e, value: val, origin, isBase: base && !gate.length, index, context });
+      out.push({ rule, effect: e, source: e, value: val, origin, isBase: base && !anyNow, index, cause });
     });
   }
   return out;
 }
-/** The facts a gate is tested against (v0.0.747): the bearer (its turn: opts.movedSinceStrike / stayedThisTurn win) and opts.target. */
+/** The facts the now terms are tested against: the bearer (its turn: opts.movedSinceStrike / stayedThisTurn win) and opts.target. */
 function gateFacts(actor, opts = {}) {
   const turn = opts.movedSinceStrike !== undefined || opts.stayedThisTurn !== undefined ? turnOf(actor, opts) : null;
-  return new FactSet("R1", { self: creatureView(actor, { bearer: actor, turn }), target: opts.target ? creatureView(opts.target, { bearer: actor }) : null }, { fills: ["self", "target"] });
+  return new FactSet("S", { self: creatureView(actor, { bearer: actor, turn }), target: opts.target ? creatureView(opts.target, { bearer: actor }) : null }, { fills: ["self", "target"] });
 }
+/** The test of a rule's `when` at a reader's point (its classes, default all) over that point's facts, with its own Effect's (hostFacts). */
+export function testRule(rule, facts, e = null, classes = null) {
+  return testWhen(rule?.when ?? [], hostFacts(facts, e, rule), classes ? { classes } : undefined);
+}
+/** Does a rule's `when` hold at a reader's point (testRule)? */
+export const ruleHolds = (rule, facts, e = null, classes = null) => testRule(rule, facts, e, classes).answer === "holds";
+/** Does a rule's `when` have terms of these classes? */
+export const hasTerms = (rule, classes) => (rule?.when ?? []).some(t => classes.includes(termClass(t)));
 
 /**
- * v0.0.632 (I4, Lucas 2026-12-03, steps 1 and 3): the Actions the creature is offered now, for the HUD's Situational tab: each active `grant`
- * rule with `amode: "offers"` (Prone: Stand and Crawl), and Shake Off for each applied Effect whose Ends is a Shake Off Save (implied, no rule).
+ * v0.0.632 (I4, Lucas 2026-12-03, steps 1 and 3): the Actions the creature is offered now, for the HUD's Situational tab: each active `grants`
+ * rule whose action is an offer (Prone: Stand and Crawl), and Shake Off for each applied Effect whose Ends is a Save rolled with Shake Off.
  * One entry an Action, whatever offers it: [{ key, uuid, name, causes: [{ name, kind }] }], in the order first offered. Pure over the actor.
  */
 export const causeName = e => String(e?.name ?? "").replace(/^\s*Effect:\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
@@ -213,47 +178,44 @@ export function offersOf(actor, opts = {}) {
     if (c.name && !o.causes.some(x => x.name === c.name)) o.causes.push(c);
     out.set(key, o);
   };
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "grant", opts)) {
-    if (r.itemType !== "action" || r.amode !== "offers" || r.when !== "lasts") continue;
-    add(String(r.itemName ?? "").trim(), String(r.item ?? "").trim(), e);
+  for (const { rule: r, effect: e } of rulesOfType(actor, "grants", opts)) {
+    if (!r.action || r.actionAs !== "offer" || r.moment) continue;
+    add(String(r.action.name ?? "").trim(), String(r.action.uuid ?? "").trim(), e);
   }
   for (const e of activeEntries(actor, opts)) {
     if (e?.passive) continue;   // an applied Effect, not an item's passive
-    const en = effectEnds(e);
-    if (en.save?.on && en.save.when === "shakeOff") add("Shake Off", "", e);
+    if (effectEnds(e).save?.rolled === "withShakeOff") add("Shake Off", "", e);
   }
   return [...out.values()];
 }
 
 /**
- * v0.0.612 (Sorcerer S31): the active `moment` rules with the trigger "afterAction" that answer this use of an Action
- * (use: { traits, ap, basicKey }; fxrules.mjs afterActionMatches). Returns rulesOfKind's entries.
+ * v0.0.612 (Sorcerer S31): the active `atMoment` rules of the moment afterAction that answer this use of an Action (use: { traits, ap (paid),
+ * basicKey, released }), their `when` over the use's facts (U2: what it paid). Returns rulesOfType's entries.
  */
 export function afterActionRules(actor, use = {}) {
-  // v0.0.747 (the Effect redesign, stage 3): the rule's compiled filter and minAp over the use's facts (U2: what it paid)
   let f = null;
-  return rulesOfKind(actor, "moment").filter(x => x.rule.trigger === "afterAction" && testPart(x.rule, ["filter", "minAp"], f ??= useFacts(actor, use.traits ?? [], { basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect).answer === "holds");
+  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "afterAction" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
 }
+const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
  * v0.0.612 (Sorcerer S31, Unburnt): the active Resistance / Weakness / Immunity rules of a creature. src: the damage in hand, { originUuid (its source
- * creature), traits (its source Action's) }: a rule limited to the bearer's own Actions (`own`) counts only for that damage (fxrules.mjs resistApplies);
- * with no src (the sheet's lines) it is left out.
+ * creature), traits (its source Action's) }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
  */
 export function resistRulesFor(actor, src = null) {
-  // v0.0.747 (the Effect redesign, stage 3): a rule's `own` part over the damage's facts (D); with no damage in hand an `own` rule is left out
   let f = null;
-  return rulesOfKind(actor, "value").filter(x => x.rule.stat === "resist" && x.rule.rwSub && (!x.rule.own?.on || (!!src && testPart(x.rule, "own", f ??= damageFacts(actor, src), x.effect).answer === "holds")));
+  return rulesOfType(actor, "stats").filter(x => RW[x.rule.stat] && x.rule.subtype && (!hasTerms(x.rule, ["roll", "target"]) || (!!src && ruleHolds(x.rule, f ??= damageFacts(actor, src), x.effect, ["roll", "target"]))));
 }
 
-/** Does `actor` have an active `core` engine behavior (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "exhaustedSleep")? */
+/** Does `actor` have an active `coreBehavior` (e.g. "heldInReach", "forcedMoveLock", "lowPosture", "cornerPeek", "exhaustedSleep")? */
 export function hasCore(actor, behavior) {
-  return rulesOfKind(actor, "core").some(x => x.rule.behavior === behavior);
+  return rulesOfType(actor, "coreBehavior").some(x => x.rule.behavior === behavior);
 }
 
-/** First canonical `value` rule with `stat === "guard"` on an Effect item or ActiveEffect (or null). */
+/** The first `stats` rule of Guard on an Effect item or ActiveEffect (or null). */
 export function guardRuleOf(doc) {
   const rules = doc?.system ? itemRules(doc.system, doc.type || "effect") : effectRules(doc);
-  return rules.find(r => r.kind === "value" && r.stat === "guard") ?? null;
+  return rules.find(r => r.ruleType === "stats" && r.stat === "guard") ?? null;
 }
 
 /** Remaining Guard value stored on an active Guard ActiveEffect (0 if disabled or not a Guard Effect). */
@@ -274,27 +236,27 @@ export function maxGuardOf(actor) {
 }
 
 /**
- * Pure (v0.0.611): does an ActiveEffect end when an encounter ends?
- * Every effect measured in combat time (EoT, rounds, Fading, EoE), Guard, Lingering, or `fromEscalation` ends with the encounter,
- * UNLESS `ends.keepAfterCombat` is checked (or it is a Wound / Exhausted). Effects measured outside combat stay.
+ * Pure (v0.0.611): does an ActiveEffect end when an encounter ends? Every effect measured in combat time (end of turn, rounds, Fading, end of
+ * encounter), Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag keepsAfterEncounter, from its
+ * item) or it is a Wound / Exhausted. Effects measured outside combat stay.
  */
 export function endsWithEncounter(effect) {
   if (!effect || flagOf(effect, "wound") || effect.statuses?.has?.("exhausted")) return false;
+  if (flagOf(effect, "keepsAfterEncounter")) return false;
   const ends = effectEnds(effect);
-  if (ends.keepAfterCombat) return false;
-  const dType = flagOf(effect, "duration")?.type || (ends.time?.on ? ends.time.mode : "");
-  if (["eot", "rounds", "fading", "encounter"].includes(dType)) return true;
+  const until = flagOf(effect, "duration")?.until || ends.duration?.until || "";
+  if (["endOfTurn", "rounds", "fading", "endOfEncounter"].includes(until)) return true;
   if (effectGuardLeft(effect) > 0 || guardRuleOf(effect)) return true;
   if (flagOf(effect, "fromEscalation")) return true;
-  if (effectRules(effect).some(r => r.kind === "moment" && r.trigger === "turnEnd" && r.do === "damage")) return true;
+  if (effectRules(effect).some(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage")) return true;
   return false;
 }
 
-/** Pure Buff / Debuff / Neutral classifier computed directly from an effect's canonical `rules[]`. */
+/** Pure Buff / Debuff / Neutral classifier computed directly from an effect's `rules[]`. */
 export function effectPolarity(effect) {
   let buff = 0, debuff = 0;
-  for (const r of effectRules(effect)) {   // v0.0.737: each kind says which way it leans (fxrules.mjs KINDS)
-    const p = KINDS[r?.kind]?.polarity(r);
+  for (const r of effectRules(effect)) {   // each type says which way it leans (fxrules.mjs TYPES)
+    const p = TYPES[r?.ruleType]?.polarity?.(r);
     if (p) { buff += p.buff; debuff += p.debuff; }
   }
   if (buff > 0 && debuff === 0) return "buff";
@@ -305,13 +267,14 @@ export function effectPolarity(effect) {
 }
 
 /**
- * Enforce `lifecycle.exclusiveGroup` + `exclusiveMax` per origin before creating a new effect.
- * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over `exclusiveMax`.
+ * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
+ * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
  * Returns the list of deleted `{ actor, id }` entries.
  */
-export async function enforceExclusivity(targetActor, originUuid, lifecycleIn, { actors = null, excludeIds = new Set() } = {}) {
-  const lc = normLifecycle(lifecycleIn);
+export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set() } = {}) {
+  const lc = normIfAppliedAgain(againIn);
   if (!lc.exclusiveGroup || !originUuid) return [];
+  const max = lc.exclusiveGroupMax || 1;
   const pool = new Set(actors ?? []);
   if (targetActor) pool.add(targetActor);
   if (!actors) {
@@ -323,11 +286,11 @@ export async function enforceExclusivity(targetActor, originUuid, lifecycleIn, {
     for (const e of a?.effects ?? []) {
       if (e.disabled || excludeIds.has(e.id)) continue;
       if (String(e.origin ?? "") !== String(originUuid)) continue;
-      if (effectLifecycle(e).exclusiveGroup !== lc.exclusiveGroup) continue;
+      if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
       matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }
-  const over = matches.length - (lc.exclusiveMax - 1);
+  const over = matches.length - (max - 1);
   if (over <= 0) return [];
   matches.sort((a, b) => a.seq - b.seq);
   const removed = [];
@@ -342,7 +305,7 @@ export async function enforceExclusivity(targetActor, originUuid, lifecycleIn, {
 
 /** Resolve an effect's hover card text with `{origin}` filled in. */
 export function resolveHoverText(sys, originUuid = "", names = {}) {
-  let text = String(sys?.hover ?? "").trim() || String(sys?.autoHover ?? "").trim();
+  let text = String(sys?.hoverText ?? "").trim() || String(sys?.autoHover ?? "").trim();
   if (!text) {
     const rs = itemRules(sys, "effect"), en = itemEnds(sys);
     text = hoverCardText(rs, en, { originName: "{origin}", names, host: "effect" });
@@ -492,30 +455,23 @@ export function damageFacts(actor, src = null, opts = {}) {
 export const standingFacts = (actor, point = "S", opts = {}) => new FactSet(point, { self: creatureView(actor, { bearer: actor, turn: opts.turn ?? null }) }, { fills: ["self"], strict: !!opts.strict });
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
 /** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
-export const rowFacts = (context, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(context), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
 /**
- * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (its context), aim (the creature it is aimed at) and
- * self:sees:origin, each resolved when first asked and kept for this use (one entry a Effect and aim in the point's facts). On a passive host they
- * don't exist (null). rule: for its aim (targetUuid) and a gate's own origin.
+ * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (flags.twod12.cause), aim (flags.twod12.aimUuid) and
+ * self:sees:origin, each resolved when first asked and kept for this use. On a passive host they don't exist (null).
  */
 export function hostFacts(facts, e, rule = null) {
   if (!e) return facts;
-  const aimUuid = rule?.targetUuid || flagOf(e, "aimUuid") || "";
-  const originUuid = rule?.gate?.origin || e.origin || "";
+  const aimUuid = flagOf(e, "aimUuid") || "";
+  const originUuid = e.origin || "";
   const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}`;
   if (cache.has(key)) return cache.get(key);
   const self = facts.get("self");
   const out = facts.with({
     origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
-    cause: e.passive ? null : () => causeOf(contextOf(e)),
+    cause: e.passive ? null : () => causeOf(causeFlagOf(e)),
     aim: aimUuid ? { uuid: aimUuid } : null
-  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, rule?.gate?.origin ? { origin: rule.gate.origin } : e) : null) } });
+  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null) } });
   cache.set(key, out);
   return out;
-}
-/** The test of one part of a rule (compileWhen: gate, filter, from, attrs, vs, own, minAp, block, reactions) over a point's facts, with its Effect's. */
-export function testPart(rule, parts, facts, e = null, o = {}) {
-  const c = compileWhen(rule, o), list = (Array.isArray(parts) ? parts : [parts]).flatMap(p => c[p] ?? []);
-  if (c.off) return { answer: "fails", miss: { term: null, class: "now", answer: "fails", words: c.off } };
-  return testWhen(list, hostFacts(facts, e, rule), o);
 }

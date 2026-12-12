@@ -29,10 +29,10 @@ console.log(gen.convertEffects("Prone. Immobilized (EoT). Hindered (2 rounds). N
 const ef = await import(ROOTURL + "module/effects.mjs");
 const made = [];
 const actor = { documentName: "Actor", uuid: "Actor.a", name: "Orc", isOwner: true, effects: [], statuses: new Set(), items: [], getFlag() {}, createEmbeddedDocuments: async (t, d) => made.push(...d), deleteEmbeddedDocuments: async () => {}, toggleStatusEffect: async (id, o) => made.push({ status: id, ...o }) };
-const item = { type: "effect", name: "Effect: Immobilized", uuid: "Item.imm", img: "i.svg", system: { selfApplied: false, rules: [{ kind: "value", stat: "speed", mode: "set", val: "0" }], ends: {}, description: "" }, toObject() { return { system: {} }; } };
+const item = { type: "effect", name: "Effect: Immobilized", uuid: "Item.imm", img: "i.svg", system: { selfApplied: false, rules: [{ ruleType: "stats", stat: "speed", amount: 0, countsAs: "setTo" }], ends: {}, description: "" }, toObject() { return { system: {} }; } };
 globalThis.__d = { "Item.imm": item, "Actor.a": actor }; game.items.push(item);
-const found = await ef.applyCondition("immobilized", [actor], { type: "eot" }, { actorUuid: "Actor.src" });
-const speedRules = (made[0]?.flags?.twod12?.rules ?? []).filter(r => r.kind === "value" && r.stat === "speed").map(r => ({ mode: r.mode, val: r.val }));
+const found = await ef.applyCondition("immobilized", [actor], { until: "endOfTurn" }, { actorUuid: "Actor.src" });
+const speedRules = (made[0]?.flags?.twod12?.rules ?? []).filter(r => r.ruleType === "stats" && r.stat === "speed").map(r => ({ countsAs: r.countsAs, amount: r.amount }));
 console.log("found item:", found, "| AE:", made[0]?.name, "| statuses:", JSON.stringify(made[0]?.statuses), "| duration:", JSON.stringify(made[0]?.flags?.twod12?.duration), "| speedRules:", JSON.stringify(speedRules));
 made.length = 0; const f2 = await ef.applyCondition("prone", [actor], null, null); console.log("no Effect item named Prone (strict Condition item):", f2, JSON.stringify(made));
 // 6. derived Bloodied / Strained banes: gone since pack R (v0.0.243; book, Health States: no effect by themselves)

@@ -16,8 +16,8 @@ const f2 = evalFormula("2d6! + @origin.pow", { origin: { pow: 2 } }, { dice: tru
 const fBad = evalFormula("!1d8", {}, { dice: true });
 console.log("1. evalFormula exploding dice:", f1.ok, f1.value, "| with ref:", f2.ok, f2.value, "| stray !:", fBad.ok);
 
-const z2 = zoneTipLines({ ends: { time: { on: true, mode: "rounds", rounds: 2 } }, remaining: 2 });
-const z1 = zoneTipLines({ ends: { time: { on: true, mode: "rounds", rounds: 2 } }, remaining: 1 });
+const z2 = zoneTipLines({ ends: { duration: { until: "rounds", rounds: 2 } }, remaining: 2 });
+const z1 = zoneTipLines({ ends: { duration: { until: "rounds", rounds: 2 } }, remaining: 1 });
 const zSrc = fs.readFileSync(new URL("../../module/zonetip.mjs", import.meta.url), "utf8");
 console.log("2. zonetip remaining:", z2.join("/"), "->", z1.join("/"), "| reads region flag:", zSrc.includes('r.getFlag?.(F, "remaining")'));
 

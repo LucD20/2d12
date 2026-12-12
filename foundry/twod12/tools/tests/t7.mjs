@@ -6,7 +6,7 @@ globalThis.Hooks = { on() {} };
 globalThis.game = { socket: { emit() {} }, user: {} };
 const { modifierList, resolveModifiers, matches } = await import(ROOTURL + "module/effects.mjs");
 const mk = (id, name, rules) => ({ id, name, getFlag: (s, k) => (k === "rules" ? rules : undefined) });
-const actor = { effects: Object.assign([mk("e1", "Paladin's Attack", [{ kind: "act", filter: { all: ["divine"] }, bb: { on: true, boons: 1 } }]), mk("e2", "Fear", [{ kind: "act", filter: { any: ["melee", "ranged"], not: ["divine"] }, bb: { on: true, banes: 1 } }])], { get(id) { return this.find(e => e.id === id); } }) };
+const actor = { effects: Object.assign([mk("e1", "Paladin's Attack", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:trait:divine"] }]), mk("e2", "Fear", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["action:trait:melee", "action:trait:ranged"] }, { not: "action:trait:divine" }] }])], { get(id) { return this.find(e => e.id === id); } }) };
 const t1 = new Set(["attack", "divine", "melee"]), t2 = new Set(["attack", "melee"]), t3 = new Set(["self"]);
 for (const t of [t1, t2, t3]) console.log([...t].join(","), modifierList(actor, t).map(m => `${m.name}:${m.match}`).join(" | "));
 console.log(modifierList(actor, t1)[0].predicate, "/", modifierList(actor, t1)[1].predicate);

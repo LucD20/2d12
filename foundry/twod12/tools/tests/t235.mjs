@@ -16,7 +16,7 @@ const data = src("module/data.mjs"), fxr = src("module/fxrules.mjs"), fxs = src(
 const { docs } = await import(ROOTURL + "tools/content.mjs");
 const legacySettingsCount = docs.filter(d => (d.system?.settings ?? []).length > 0).length;
 console.log("compendium items still using legacy settings:", legacySettingsCount, "| settingsField gone from data.mjs:", !data.includes("const settingsField = () =>"));
-console.log("limit move choices:", fxs.includes('["difficult", "Is Difficult Terrain"]') && fxs.includes('["cant", "Not allowed"]'), "| dmgSub takes W:", fxs.includes('["W", "The weapon\'s"]'));
+console.log("limit move choices:", fxs.includes('["difficultTerrain", "Is Difficult Terrain"]') && fxs.includes('["notAllowed", "Not allowed"]'), "| dmgSub takes W:", fxs.includes('["W", "The weapon\'s"]'));
 
 // 2. The world pass for the copies saved before: gone in v0.0.527 (F-033, Lucas: "I dont run any old world")
 const main = src("module/twod12.mjs");

@@ -65,10 +65,14 @@ console.log("a Reaction's pool, state and Tag are read:", MS.includes("if (P && 
   "| selfDown saves nothing:", MS.includes('kinds: ["wouldDown", "selfDown"]') && MS.includes('u.moment === "wouldDown"'), "| enemyEnters has no Move back:", MS.includes("const noBack = open.length > 0 && open.every(r => MOMENTS[r.moment]?.noBack);"));
 console.log("the state after the damage, for 'you take damage':", src("module/damage.mjs").includes("const stateAfter = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && nowOf(\"bodyLethal\") + nowOf(\"bodyNonlethal\") >= sys0.bdt"));
 const HK = await import(ROOTURL + "module/hooks.mjs");
-const orc = b => ({ system: { bloodied: b }, items: [{ id: "c1", type: "feature", name: "Cornered", system: { rulesOn: true, rules: [{ kind: "act", dir: "by", gate: { selfState: "bloodied" }, filter: { basic: "shove" }, bb: { on: true, boons: 1, banes: 0, name: "" } }] } }] });
+const orc = b => ({ system: { bloodied: b }, items: [{ id: "c1", type: "feature", name: "Cornered", system: { rulesOn: true, rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:shove", "self:bloodied"] }] } }] });
 const shove = { getFlag: () => "shove", system: { traits: new Set(["body"]) } }, trip = { getFlag: () => "trip", system: { traits: new Set(["body"]) } };
-console.log("stateBoon: Bloodied orc's Shove", JSON.stringify(HK.stateBoonChips(orc(true), shove)), "| its Trip", HK.stateBoonChips(orc(true), trip).length, "| not Bloodied", HK.stateBoonChips(orc(false), shove).length);
-console.log("Drifting:", R.creatureWay({ drifting: true, unwilling: true }), "| an enemy", R.creatureWay({ unwilling: true }), "| an ally", R.creatureWay({}), "| a Down enemy", R.creatureWay({ unwilling: true, down: true }), "| read from canonical limit rule:", src("module/move.mjs").includes('rulesOfKind(actor, "limit").some(x => x.rule.passCreatures)') && src("module/move.mjs").includes('rulesOfKind(actor, "limit").some(x => x.rule.noCreatureDt)'));
+// v0.0.750 (stage 5): the state Boon is the rule's `when` (stateBoonChips is gone; modifierList reads it)
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const cr = orc(true).items[0].system.rules[0], holds = (b, name) => RQ.ruleHolds(cr, RQ.rollFacts({ uuid: "Actor.orc", system: { bloodied: b }, effects: [], items: [] }, new Set(["body", "__action"]), { name }));
+console.log("stateBoon: Bloodied orc's Shove", holds(true, "Shove"), "| its Trip", holds(true, "Trip"), "| not Bloodied", holds(false, "Shove"));
+void shove; void trip; void HK;
+console.log("Drifting:", R.creatureWay({ drifting: true, unwilling: true }), "| an enemy", R.creatureWay({ unwilling: true }), "| an ally", R.creatureWay({}), "| a Down enemy", R.creatureWay({ unwilling: true, down: true }), "| read from canonical limit rule:", src("module/move.mjs").includes('rulesOfType(actor, "limits").some(x => x.rule.passesThroughCreatures)') && src("module/move.mjs").includes('rulesOfType(actor, "limits").some(x => x.rule.creaturesNotDifficultTerrain)'));
 const FU = await import(ROOTURL + "module/freeuse.mjs");
 const axe = { name: "Axe", system: { distance: "reach" } }, jav = { name: "Javelin", system: { distance: "6" } };
 console.log("the Basic attack that reaches: adjacent", FU.basicReaching([axe, jav], 1, 1).map(x => x.name).join(","), "| 4 squares", FU.basicReaching([axe, jav], 4, 1).map(x => x.name).join(","), "| 9 squares", FU.basicReaching([axe, jav], 9, 1).length);

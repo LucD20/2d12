@@ -1,36 +1,37 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
-// Queries canonical rules via rulequery.mjs (modact, act with gate.turnMove / filter.basic) and keeps turn/move state tracking.
-import { effectEnds, effectRules, rulesOfKind, turnNowKey, rollFacts, testPart } from "./rulequery.mjs";
-import { lineState } from "./fxrules.mjs";
-export { lineState };   // v0.0.614: the card line a Basic Action line rule writes into (its gate's Target state)
+// Queries rules via rulequery.mjs (changesAction: apCost, basicActionLine, evadeSquares) and keeps turn/move state tracking.
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds } from "./rulequery.mjs";
+/** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
+export const lineState = r => r?.cardLine ?? "";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
 
 /** Pure: does a gated rule work at this Escalation (rung 0: always)? */
 export const hookOn = (rung, escalation) => !rung || (Number(escalation) || 0) >= rung;
-/** Effective AP cost of an Action Version after canonical `modact` (`apCost`) rules. */
+/** Effective AP cost of an Action Version after `changesAction` (what: apCost) rules: their `when` (the Action's name, its printed AP) over its use. */
 export function effectiveAp(actor, item, v) {
-  const it = item?.system ?? {}, ap = Number(v?.ap ?? v) || 0;
+  const ap = Number(v?.ap ?? v) || 0;
   const basic = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
-  const hit = rulesOfKind(actor, "modact").find(({ rule: r }) => r.mode === "apCost"
-    && (r.markKind ? r.markKind === it.markKind : (!!r.targetBasic && r.targetBasic === basic))
-    && Number(r.fromAp) === ap);
+  let f = null;
+  const hit = rulesOfType(actor, "changesAction").find(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
+    && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: item?.name ?? "", ap }), e, ["roll", "target"]));
   return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
 }
-/** Canonical `modact` (`basicLine`) rules targeting a Basic Action (default: basicWeaponAttack). */
+/** The `changesAction` (what: basicActionLine) rules on a Basic Action (default: basicWeaponAttack): their `when` names it. */
 export function basicLineRules(actor, basicKey = "basicWeaponAttack") {
-  return rulesOfKind(actor, "modact", { targetAsLine: true })
-    .filter(({ rule: r }) => r.mode === "basicLine" && (!r.targetBasic || r.targetBasic === basicKey))
+  const f = useFacts(actor, [], { basicKey });
+  return rulesOfType(actor, "changesAction")
+    .filter(({ rule: r, effect: e }) => r.what === "basicActionLine" && ruleHolds(r, f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));
 }
-/** Parse `spendDice` (e.g. "2dE") count on a `basicLine` rule. */
+/** Parse `spendForDice` (e.g. "2dE") count on a basicActionLine rule. */
 export const spendDeCount = rule => {
-  const m = String(rule?.spendDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
+  const m = String(rule?.spendForDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
   return m ? Math.max(1, Number(m[1]) || 0) : 0;
 };
-/** Total extra Evade squares from canonical `modact` (`evadeMore`) rules. */
+/** Total extra Evade squares from `changesAction` (what: evadeSquares) rules. */
 export function evadeBonus(actor) {
-  return rulesOfKind(actor, "modact")
-    .filter(({ rule: r }) => r.mode === "evadeMore")
+  return rulesOfType(actor, "changesAction")
+    .filter(({ rule: r }) => r.what === "evadeSquares")
     .reduce((t, { rule: r }) => t + Math.max(1, Number(r.squares) || 1), 0);
 }
 /** Pure: does an Action's trait set have every trait of a list? */
@@ -47,39 +48,6 @@ async function turnOf(actor) { try { const { turnKey } = await import("./explode
  */
 export { turnNowKey };
 export const movedThisTurn = (ms, key) => !!key && ms?.key === key && !!ms.moved;
-/** The roll dialog's chips for canonical `act` rules gated on `turnMove` `movedSinceStrike` (Shifting Aim). */
-export async function strikeHookChipsFor(actor, traits) {
-  const now = turnNowKey(globalThis.game?.combat);
-  const movedNow = !!(now && movedThisTurn(actor?.getFlag?.(F, "moveState"), now));
-  const out = [];
-  let f = null;
-  // v0.0.749 (stage 4, the words table): a matching roll with no move since the last Strike shows the chip n/a, with its reason ("na")
-  for (const { rule: r, effect: e, inactive, why } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow, withInactive: true })) {
-    if (r.dir !== "by" || !r.bb?.on || !(r.bb.boons > 0)) continue;
-    if (r.gate.turnMove !== "movedSinceStrike") continue;
-    if (testPart(r, "filter", f ??= rollFacts(actor, traits), e).answer !== "holds") continue;   // v0.0.747: the compiled filter
-    out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why: inactive ? why : "you have left your square since your last Strike this turn", ...(inactive ? { na: why } : {}) });
-  }
-  return out;
-}
-/**
- * Canonical `act` rules targeting a specific Basic Action via `filter.basic` (e.g. Cornered: Shove while Bloodied).
- * Gate conditions (`selfState`, `minEsc`, etc.) are evaluated directly by `rulesOfKind`.
- */
-export function stateBoonChips(actor, item) {
-  const key = item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic ?? "";
-  if (!key) return [];
-  const traits = item?.system?.traits;
-  const WORD = { bloodied: "Bloodied", strained: "Strained" };
-  return rulesOfKind(actor, "act")
-    .filter(({ rule: r }) => r.dir === "by" && r.bb?.on && r.bb.boons > 0 && r.filter?.basic === key && testPart(r, "filter", rollFacts(actor, traits ?? [], { basicKey: key })).answer === "holds")
-    .map(({ rule: r, effect: e }) => ({
-      name: e.name,
-      boons: Math.max(1, Math.trunc(Number(r.bb.boons)) || 1),
-      field: r.bb.name === "field",
-      why: WORD[r.gate?.selfState] ? `while it is ${WORD[r.gate.selfState]}` : "on this Action"
-    }));
-}
 /** A Strike was used (actions.mjs): the turn's state goes on (not moved since its last Strike: Shifting Aim). */
 export async function noteStrike(actor, traits) {
   try {
@@ -100,7 +68,7 @@ export async function noteStrike(actor, traits) {
 export async function endLeaveEffects(actor) {
   if (!actor) return;
   // the core rework B12 (book, Chapter 3, Leaning): Leaning ends too when the creature leaves its square
-  const gone = [...actor.effects].filter(e => effectEnds(e).leave.on || effectRules(e).some(r => r.kind === "core" && r.behavior === "cornerPeek")).map(e => e.id);
+  const gone = [...actor.effects].filter(e => effectEnds(e).theyLeaveSquare || effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "cornerPeek")).map(e => e.id);
   if (gone.length) { const names = [...new Set(gone.map(id => actor.effects.get(id)?.name).filter(Boolean))]; await deleteEffects(actor, gone); try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-person-walking", `<b>${actor.name.replace(/</g, "&lt;")}</b> leaves its square: ${names.map(n => `<b>${n.replace(/</g, "&lt;")}</b>`).join(", ")} ends.`, "fxm") }); } catch (e) { /* no line */ } }
 }
 

@@ -57,12 +57,12 @@
     "momentTarget": "pick",
     "rules": [
      {
-      "kind": "grant",
-      "itemType": "action",
-      "itemName": "Judge",
-      "when": "enc",
-      "ap": 0,
-      "asR": false
+      "ruleType": "grants",
+      "action": {
+       "name": "Judge"
+      },
+      "moment": "encounterStart",
+      "actionAs": "known"
      }
     ]
    }
@@ -173,13 +173,13 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "basicLine",
-      "targetBasic": "basicWeaponAttack",
-      "gate": {
-       "targetState": "strained"
-      },
-      "lineText": "You can @Move[slid|distance:1]{Slide the target 1}."
+      "ruleType": "changesAction",
+      "what": "basicActionLine",
+      "cardLine": "strained",
+      "line": "You can @Move[slid|distance:1]{Slide the target 1}.",
+      "when": [
+       "action:name:basic-attack"
+      ]
      }
     ],
     "automationNote": "on your Basic Attack, after its damage lands on a Strained target, the Slide 1 runs (you can decline it)."
@@ -665,20 +665,8 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "automation": "gold",
-    "automationNote": "the Guard (1 + Pow, the higher kept) each time you use a [Divine] Reaction, while your Escalation is 2 or more.",
-    "rules": [
-     {
-      "kind": "moment",
-      "trigger": "onReaction",
-      "do": "guard",
-      "formula": "1 + @origin.pow",
-      "dmgTag": "divine",
-      "gate": {
-       "minEsc": 2
-      }
-     }
-    ]
+    "automation": "bronze",
+    "automationNote": "Not automated yet: gain the Guard (1 + your Power Modifier, the higher kept) by hand each time you use a [Divine] Reaction, while your Escalation is 2 or more. Its rule waits for a moment the engine doesn't have (a Reaction used)."
    }
   },
   {
@@ -700,14 +688,24 @@
     "automationNote": "Judge's 1 AP Version costs 0 AP while your Escalation is 2 or more.",
     "rules": [
      {
-      "kind": "modact",
-      "mode": "apCost",
-      "markKind": "judge",
-      "fromAp": 1,
+      "ruleType": "changesAction",
+      "what": "apCost",
       "toAp": 0,
-      "gate": {
-       "minEsc": 2
-      }
+      "when": [
+       "action:name:judge",
+       {
+        "equals": [
+         "action:ap",
+         1
+        ]
+       },
+       {
+        "atLeast": [
+         "self:escalation",
+         2
+        ]
+       }
+      ]
      }
     ]
    }
@@ -729,10 +727,9 @@
     "automation": "gold",
     "rules": [
      {
-      "kind": "moment",
-      "trigger": "allyState",
-      "do": "escalation",
-      "range": 0
+      "ruleType": "atMoment",
+      "moment": "allyBloodiedOrDown",
+      "does": "raisesEscalation"
      }
     ]
    }

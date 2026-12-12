@@ -39,7 +39,11 @@ console.log("stage0 JSON files with legacy hooks/settings:", stage0Legacy.length
 
 const byName = (n, t) => C.allDocs.find(d => d.name === n && (!t || d.type === t)) ?? C.actors.flatMap(a => a.items ?? []).find(i => i.name === n && (!t || i.type === t));
 const checkCards = ["Judge", "Sworn Blade", "Kindled Wrath", "Shifting Aim", "Steady Draw", "Thrill of the Kill", "Cornered", "Drifting", "Armor of Faith", "Roving Judgment", "Lean and Loose", "Blade and Bow", "Fleet", "Divine Vigil", "Bow Mastery"];
+// v0.0.750 (final-spec 4.7): Armor of Faith's and Blade and Bow's rules left the card files (no reader for "a Reaction used", no fact for the last
+// Strike's traits): their automationNote says what the players do, until those are built
+const ruleless = new Set(["Armor of Faith", "Blade and Bow"]);
 const badCards = checkCards.filter(n => {
+  if (ruleless.has(n)) { const d = byName(n); return !d || d.system?.rules?.length || !/^Not automated yet/.test(d.system?.automationNote ?? ""); }
   const d = byName(n);
   return !d || !(d.system?.rules?.length > 0) || (d.system?.hooks?.length > 0) || (d.system?.settings?.length > 0);
 });
@@ -49,11 +53,13 @@ const mkActor = (items, sys = {}) => ({ type: "character", uuid: "Actor.a", syst
 const rv = byName("Roving Judgment", "feature"), ll = byName("Lean and Loose", "feature"), af = byName("Armor of Faith", "feature");
 const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature"), fl = byName("Fleet", "feature");
 const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
-console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
+console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { name: "Judge", system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
   "| Lean and Loose (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
 console.log("basicLineRules Sworn Blade + Steady Draw:", HK.basicLineRules(mkActor([sb, sd])).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
 console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
-console.log("stateBoonChips Cornered (bloodied Shove / healthy):", HK.stateBoonChips(mkActor([co], { bloodied: true }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).map(c => `${c.name}+${c.boons}`).join(","), "/", HK.stateBoonChips(mkActor([co], { bloodied: false }), { getFlag: () => "shove", system: { traits: new Set(["body"]) } }).length);
+// v0.0.750 (stage 5): Cornered is a rule with a `when` (stateBoonChips is gone; modifierList reads it)
+{ const RQ = await import(ROOTURL + "module/rulequery.mjs"); const cr = (co.system.rules ?? [])[0]; const h = b => RQ.ruleHolds(cr, RQ.rollFacts(mkActor([co], { bloodied: b }), new Set(["body", "__action"]), { name: "Shove" }));
+  console.log("Cornered's when (bloodied Shove / healthy):", h(true), "/", h(false)); }
 console.log("startMasteryOf Shifting Aim:", MS.startMasteryOf(mkActor([sa])).map(m => `${m.from}:${m.trait}:${m.value}`).join(","), "| escHooksOf Kindled Wrath + Thrill:", ST.escHooksOf(mkActor([kw, tk])).map(h => h.when).join(","));
 
 console.log("--- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate");
@@ -64,29 +70,17 @@ const hosts = ["effect", "feature", "talent", "weapon", "armor", "gear", "folk"]
 const tabResults = [];
 for (const h of hosts) {
   const sh = Object.create(TwoD12ItemSheet.prototype);
-  Object.defineProperty(sh, "item", { value: { type: h, name: `Test ${h}`, system: { rules: [], rulesOn: true, ends: {}, lifecycle: {}, zone: {}, where: "creature" }, uuid: `Item.${h}`, getFlag: () => null } });
+  Object.defineProperty(sh, "item", { value: { type: h, name: `Test ${h}`, system: { rules: [], rulesOn: true, ends: {}, ifAppliedAgain: {}, zone: {}, where: "onCreature" }, uuid: `Item.${h}`, getFlag: () => null } });
   const html = await sh._fxTab();
   tabResults.push(`${h}:${html.includes("fr-box") || html.includes("fr-")}`);
 }
 console.log("_fxTab renders for all 7 non-action hosts:", tabResults.join(" "), "| Action mounts rulesTab:", src("module/item-sheet.mjs").includes("rulesTab: await this._fxTab()"));
-const saved = FS.saveUpdate([], { time: { on: true, mode: "eot", rounds: 1 } }, "effect", {}, null, "creature", null, { stacking: "replace" });
+const saved = FS.saveUpdate([], { duration: { until: "endOfTurn" } }, "effect", {}, null, "onCreature", null, { stacking: "replace" });
 console.log("saveUpdate canonical keys only:", Object.keys(saved).sort().join(", "), "| no legacy keys:", ["system.settings", "system.conditions", "system.linked", "system.expireOn", "system.noReactions"].every(k => !(k in saved)));
 
 console.log("--- 3. Spatial unification (repeatable carries[], Guard-only Aura, reload-safe seedInside, unified Zone HT)");
-const threeCarryAura = {
-  kind: "aura", size: "2", outline: "#d4a62a", fill: "#d4a62a",
-  inside: {
-    carries: [
-      { on: true, who: "allies", self: true, fx: "Item.fx1", fxName: "Bless" },
-      { on: true, who: "enemies", self: false, fx: "Item.fx2", fxName: "Dread" },
-      { on: true, who: "all", self: false, fx: "Item.fx3", fxName: "Glow" }
-    ]
-  }
-};
-const guardOnlyAura = {
-  kind: "aura", size: "2", outline: "#3fb68b", fill: "#3fb68b",
-  inside: { guard: { on: true, who: "allies", self: true, formula: "3" } }
-};
+const threeCarryAura = { ruleType: "aura", size: 2, inside: [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: "Item.fx1", name: "Bless" } }, { row: "givesEffect", affects: "enemies", effect: { uuid: "Item.fx2", name: "Dread" } }, { row: "givesEffect", affects: "everyone", effect: { uuid: "Item.fx3", name: "Glow" } }], outlineColor: "#d4a62a", fillColor: "#d4a62a" };
+const guardOnlyAura = { ruleType: "aura", size: 2, inside: [{ row: "gainsGuard", affects: "allies", alsoOrigin: true, amount: 3 }], outlineColor: "#3fb68b", fillColor: "#3fb68b" };
 const tokAura = {
   id: "t1", x: 0, y: 0, document: { id: "t1", x: 0, y: 0, width: 1, height: 1, disposition: 1 },
   actor: { uuid: "Actor.pal", system: {}, effects: [{ id: "e1", name: "Triple", disabled: false, flags: { twod12: { rules: [threeCarryAura] } }, getFlag: (s, k) => k === "rules" ? [threeCarryAura] : undefined }, { id: "e2", name: "Ward", disabled: false, flags: { twod12: { rules: [guardOnlyAura] } }, getFlag: (s, k) => k === "rules" ? [guardOnlyAura] : undefined }], items: [] }
@@ -95,11 +89,11 @@ const srcs = AU.sourcesOf([tokAura]);
 console.log("aura.sourcesOf emits 3 carries + 1 draw-only Guard aura:", srcs.length, srcs.map(s => s.aura.fxUuid || "(draw-only)").join(", "));
 canvas.tokens.placeables = [tokAura];
 const areas = AF.areasNow({ regions: [] }, { fresh: true });
-console.log("areasNow includes Guard-only Aura:", areas.length, areas.map(a => `${a.name}:guard=${a.rows.guard.on}`).join(","));
+console.log("areasNow includes Guard-only Aura:", areas.length, areas.map(a => `${a.name}:guard=${a.rows.some(r => r.row === "gainsGuard")}`).join(","));
 canvas.tokens.placeables = [];
 
 const zPlan = ZN.zonePlan(
-  [{ id: "z1", zone: { name: "Sanctum", cells: ["1,1"], originUuid: "Actor.pal", originDisposition: 1, rows: { carries: threeCarryAura.inside.carries } } }],
+  [{ id: "z1", zone: { name: "Sanctum", cells: ["1,1"], originUuid: "Actor.pal", originDisposition: 1, inside: threeCarryAura.inside } }],
   [
     { id: "ally", disposition: 1, actorUuid: "Actor.ally", cells: [{ i: 1, j: 1 }] },
     { id: "foe", disposition: -1, actorUuid: "Actor.foe", cells: [{ i: 1, j: 1 }] }
@@ -108,14 +102,14 @@ const zPlan = ZN.zonePlan(
 console.log("zonePlan repeatable carries[]: ally gets", [...(zPlan.get("ally")?.values() ?? [])].map(x => x.rule.fxUuid).sort().join("+"), "| foe gets", [...(zPlan.get("foe")?.values() ?? [])].map(x => x.rule.fxUuid).sort().join("+"));
 
 const htScene = {
-  regions: [{ id: "r1", getFlag: (s, k) => k === "zone" ? { name: "Fire", cells: ["2,2"], rows: { ht: { on: true, entering: true, turn: true, list: [{ dice: "1d6", pool: "B", sub: "Fi" }] } } } : null }],
+  regions: [{ id: "r1", getFlag: (s, k) => k === "zone" ? { name: "Fire", cells: ["2,2"], inside: [{ row: "hazardousTerrain", affects: "everyone", patterns: ["entering", "turn"], damage: [{ dice: "1d6", pool: "B", subtype: "Fi" }] }] } : null }],
   tokens: [{ id: "tokIn", x: 200, y: 200, width: 1, height: 1, actor: { uuid: "Actor.g" } }, { id: "tokOut", x: 0, y: 0, width: 1, height: 1, actor: { uuid: "Actor.h" } }]
 };
 const seeded = AF.seedInside(htScene);
 console.log("reload-safe seedInside: tokIn seeded", seeded.get("tokIn")?.has("z|r1"), "| tokOut empty", seeded.get("tokOut")?.size === 0, "| hazardIn (2,2)/(0,0):", AF.hazardIn([{ i: 2, j: 2 }], htScene), AF.hazardIn([{ i: 0, j: 0 }], htScene));
 const sj = JSON.parse(src("system.json")), en = JSON.parse(src("lang/en.json"));
 console.log("RegionBehavior hazard removed from system.json & en.json:", !("hazard" in sj.documentTypes.RegionBehavior) && !("hazard" in en.TYPES.RegionBehavior),
-  "| template.mjs uses zone outline/fill color:", src("module/template.mjs").includes("zone?.outline || zone?.fill"));
+  "| template.mjs uses zone outline/fill color:", src("module/template.mjs").includes("zone?.outlineColor || zone?.fillColor"));
 
 console.log("--- 4. All 6 retired legacy files deleted & zero stray references");
 const retired = ["module/hazard.mjs", "module/fxdetails.mjs", "module/condnum.mjs", "module/settingsmigrate.mjs", "templates/parts/settings.hbs", "templates/parts/preds.hbs"];

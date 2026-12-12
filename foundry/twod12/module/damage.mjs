@@ -327,7 +327,7 @@ async function runAfterDamage(f, targets) {
 /** v0.0.742 (the Effects engine, Stage 6): the origin a damage card's effects are applied with, and their context (the card's Action, the Tier, its
  *  AP and traits when the card kept them). oneTier: the Tier all the creatures got, else 0; tierOf: one creature's (a row, else a target). */
 const cardOrigin = (f, tier) => ({ ...originInfo(f.originUuid), srcName: f.name ?? "", escalation: !!f.escalation, ...(Number.isFinite(f.originMod) ? { mod: f.originMod } : {}),
-  ctx: { action: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
+  cause: { actionName: f.name ?? "", tier: Number(tier) || 0, ap: f.ap ?? null, traits: [...(f.traits ?? [])] } });
 const oneTier = list => { const ts = [...new Set((list ?? []).map(t => Number(t?.tier) || 0))]; return ts.length === 1 ? ts[0] : 0; };
 const tierOf = (f, uuid) => Number((f?.rows ?? []).find(r => r.uuid === uuid)?.tier ?? (f?.targets ?? []).find(t => t.uuid === uuid)?.tier) || 0;
 /** v0.0.266 (Lucas, Deathmark): a Version's effects with the mode "when the target is Down" come by themselves once the damage put it at its Pool (the Effects button stays, for a miss-click). */

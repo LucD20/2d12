@@ -9,12 +9,12 @@ Vulnerable {"valued":true,"chosen":false,"own":"until removed","dur":"own","roun
 Daunted    {"valued":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
 --- Staggered's type, chosen when applied (chosenBlock)
 its sentence: (no sentence fn)
-"reactions"  -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false
-"round"      -> label "Round" | noReactions "" | blocks true freqs ["round"] traits [] | chosen false
-"encounter"  -> label "Encounter" | noReactions "" | blocks true freqs ["encounter"] traits [] | chosen false
-"strike"     -> label "[Strike]" | noReactions "" | blocks true freqs [] traits ["strike"] | chosen false
-""           -> label "Reactions" | noReactions "all" | blocks false freqs [] traits [] | chosen false
-"nonsense"   -> label "[nonsense]" | noReactions "" | blocks true freqs [] traits [] | chosen false
+"reactions"  -> label "Reactions" | blocksActions true when ["action:reaction"] | chosen false
+"round"      -> label "Round" | blocksActions true when ["action:frequency:round"] | chosen false
+"encounter"  -> label "Encounter" | blocksActions true when ["action:frequency:encounter"] | chosen false
+"strike"     -> label "[Strike]" | blocksActions true when ["action:trait:strike"] | chosen false
+""           -> label "Reactions" | blocksActions true when ["action:reaction"] | chosen false
+"nonsense"   -> label "[nonsense]" | blocksActions true when ["action:trait:nonsense"] | chosen false
 a rule list with no chosen limit is left as it is: ""
 the window offers: Reactions, Round, Encounter, [Appeal] ... ( 49 in all; no __ traits: true )
 --- the window: its sentence, footer and answer
@@ -22,9 +22,9 @@ Vulnerable 2 (EoT) | <p class="bw-sent">Brakka is <b>Vulnerable</b> <input type=
 Staggered (Round) (2 rounds) | <p class="bw-sent">Brakka is <b>Staggered</b> (<select data-field="x" aria-label="What it names"></select>) <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds"><input type="number" data-field="rounds" min="1" max="20" value="2" aria-label="Rounds"> <span class="cw-rw">rounds</span></span></span>.</p>
 Provoked 1 (1 round) | <p class="bw-sent">Brakka is <b>Provoked</b> <input type="number" data-field="value" min="1" max="20" value="1" aria-label="Value"> by <span class="cw-next">a creature, clicked next</span> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds"><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
 Prone | <p class="bw-sent">Brakka is <b>Prone</b> <span class="nw"><select data-field="dur" aria-label="Duration"></select> <span class="cw-rounds" hidden><input type="number" data-field="rounds" min="1" max="20" value="1" aria-label="Rounds"> <span class="cw-rw">round</span></span></span>.</p>
-Vulnerable 2 (EoT): {"value":2,"duration":{"type":"eot","rounds":1}}
-Riled 3 (Fading): {"value":3,"duration":{"type":"fading","rounds":3}}
-Staggered (Encounter) (EoE): {"x":"encounter","duration":{"type":"encounter","rounds":1}}
-Provoked 1 (2 rounds): {"value":1,"duration":{"type":"rounds","rounds":2}}
-Prone until it Stands: {"duration":{"type":"","rounds":1}}
+Vulnerable 2 (EoT): {"value":2,"duration":{"until":"endOfTurn","rounds":1}}
+Riled 3 (Fading): {"value":3,"duration":{"until":"fading","rounds":3}}
+Staggered (Encounter) (EoE): {"x":"encounter","duration":{"until":"endOfEncounter","rounds":1}}
+Provoked 1 (2 rounds): {"value":1,"duration":{"until":"rounds","rounds":2}}
+Prone until it Stands: {"duration":{"until":"","rounds":1}}
 condShort: Staggered (Round) (1 round) | Riled 2 (1 round)

@@ -17,11 +17,14 @@ rd([11, 10]); r = await rl.performCheck({ mod: 11, dc: 13, boons: 0, banes: 0 })
 const cf = await import(ROOTURL + "module/config.mjs");
 const st = (...s) => ({ statuses: new Set(s) });
 console.log("Unconscious Doom: plain", cf.unconsciousDoom(st("unconscious"), "appeal"), "| Dying Body Check", cf.unconsciousDoom(st("unconscious", "dying"), "body"), "| Dying Mind Save", cf.unconsciousDoom(st("unconscious", "dying"), "mind"), "| Shattered Mind Check", cf.unconsciousDoom(st("unconscious", "shattered"), "mind"), "| awake", cf.unconsciousDoom(st(), "body"));
-// matches with "from"
+// v0.0.750 (stage 5): a Save's "from" is the rule's source:trait term (the old matcher's `from` is gone)
 const ef = await import(ROOTURL + "module/effects.mjs");
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const T = (...t) => new Set(t);
-const m = { all: [], any: [], none: [], from: ["divine"] };
-console.log("from-trait Save bonus: Save from a Divine Action", ef.matches(m, T("appeal"), T("strike", "divine")), "| from a non-divine Action", ef.matches(m, T("appeal"), T("strike")), "| a roll with no source", ef.matches(m, T("appeal")), "| setting without from", ef.matches({ all: [], any: [], none: [] }, T("appeal")));
+const saver = { id: "s", uuid: "Actor.s", name: "S", type: "character", effects: [], statuses: new Set(), items: [], system: {}, flags: {}, getFlag: () => undefined, getActiveTokens: () => [] };
+const fromRule = { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["source:trait:divine"] }, anyRule = { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } };
+const holds = (r, from) => ef.rollPartHolds(r, null, RQ.rollFacts(saver, T("__save", "appeal"), { from }));
+console.log("from-trait Save bonus: Save from a Divine Action", holds(fromRule, T("strike", "divine")), "| from a non-divine Action", holds(fromRule, T("strike")), "| a roll with no source", holds(fromRule, null), "| setting without from", holds(anyRule, null));
 // movement: who moves
 globalThis.canvas = { tokens: { controlled: [] } };
 const tk = id => ({ id, actor: { isOwner: true, name: id }, document: { uuid: "T." + id } });

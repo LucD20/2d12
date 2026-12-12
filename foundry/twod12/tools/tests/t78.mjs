@@ -19,11 +19,11 @@ await S.setExhausted(actor, 2);
 const made = actor.effects[0];
 console.log("created:", made.name, "| status:", [...made.statuses].join(","), "| flag:", made.flags.twod12.counter);
 // the tab
-const html = E.fxTabHtml({ ...made, parent: actor, flags: { twod12: { duration: { type: "rounds", rounds: 3 }, modifiers: [{ boons: 1 }] } } });
+const html = E.fxTabHtml({ ...made, parent: actor, flags: { twod12: { duration: { until: "rounds", rounds: 3 }, modifiers: [{ boons: 1 }] } } });
 console.log("tab has the Exhausted value:", html.includes('name="twod12Value" value="2"'), "| has the JSON:", html.includes("&quot;rounds&quot;: 3"), "| save button:", html.includes("twod12-fxsave"));
 console.log("a plain effect has no value field:", !E.fxTabHtml({ name: "Hindered", statuses: new Set(), flags: {}, parent: actor, getFlag() {} }).includes("twod12Value"));
 // saving
-const target = { name: "Aim", flags: { twod12: { duration: { type: "eot" }, old: 1 } }, parent: actor, statuses: new Set(), getFlag() {}, update: async u => { target.last = u; } };
+const target = { name: "Aim", flags: { twod12: { duration: { until: "endOfTurn" }, old: 1 } }, parent: actor, statuses: new Set(), getFlag() {}, update: async u => { target.last = u; } };
 await E.saveFx(target, '{ "duration": { "type": "rounds", "rounds": 2 }, "notes": [] }');
 console.log("saved keys:", Object.keys(target.last).join(" | "));
 for (const bad of ["{ nope", "[1,2]", "5"]) { try { await E.saveFx(target, bad); console.log("accepted?!", bad); } catch (e) { console.log(`rejected ${JSON.stringify(bad)}:`, e.message.slice(0, 50)); } }

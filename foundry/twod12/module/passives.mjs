@@ -1,7 +1,9 @@
 // Passives (Pack 2, v0.0.606): all passive Item hosts (Feature, Talent, Action, Weapon, Armor, Gear, Folk)
 // expose their canonical `rules[]` directly with automatic host gating (wielded / worn / carried / owned) and WeakMap caching.
-// Each rule's own `gate.minEsc` and conditional gates are evaluated per-rule by `rulequery.mjs`.
-import { normRule, normGate } from "./fxrules.mjs";
+// Each rule's `when` (its Escalation term too) is tested per rule by `rulequery.mjs`.
+import { normRule } from "./fxrules.mjs";
+/** A rule's Escalation term: the N of "their Escalation is at least N", or 0. */
+export const rungOf = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
 const F = "twod12";
 
 function escRungOf(it) {
@@ -28,31 +30,24 @@ function itemSources(it) {
   const srcUuid = it.getFlag?.(F, "sourceUuid") || it.uuid || "";
   const hit = itemCache.get(it);
   if (hit && hit.rulesRaw === rulesRaw && hit.description === description && hit.hover === hover && hit.name === it.name && hit.srcUuid === srcUuid && hit.id === it.id) return hit.out;
+  // v0.0.750 (the Effect redesign, stage 5): an Escalation Passive's rung is a term of each rule's `when` ("while their Escalation is at least N"),
+  // its own higher term kept; one passive per item (the old per-rung layer is gone)
   const rung = escRungOf(it);
-  const rules = extractRules(it).map(r => (rung > normGate(r.gate, r).minEsc ? { ...r, minEsc: rung, gate: { ...normGate(r.gate, r), minEsc: rung } } : r));
-  const byMin = new Map();
-  for (const r of rules) {
-    const min = normGate(r.gate, r).minEsc;
-    if (!byMin.has(min)) byMin.set(min, []);
-    byMin.get(min).push(r);
-  }
-  const out = [];
-  for (const [min, list] of [...byMin.entries()].sort((a, b) => a[0] - b[0])) {
-    const flags = { passive: true, minEscalation: min, rules: list, description, hover };
-    out.push({
-      id: `passive-${it.id}-${min}`,
-      uuid: it.uuid ?? "",
-      name: it.name,
-      srcUuid,
-      itemType: it.type,
-      passive: true,
-      rules: list,
-      disabled: false,
-      statuses: new Set(),
-      flags: { [F]: flags },
-      getFlag: (scope, k) => (scope === F ? flags[k] : undefined)
-    });
-  }
+  const rules = extractRules(it).map(r => (rung > rungOf(r) ? { ...r, when: [...(r.when ?? []).filter(t => t?.atLeast?.[0] !== "self:escalation"), { atLeast: ["self:escalation", rung] }] } : r));
+  const flags = { passive: true, rules, description, hover };
+  const out = rules.length ? [{
+    id: `passive-${it.id}`,
+    uuid: it.uuid ?? "",
+    name: it.name,
+    srcUuid,
+    itemType: it.type,
+    passive: true,
+    rules,
+    disabled: false,
+    statuses: new Set(),
+    flags: { [F]: flags },
+    getFlag: (scope, k) => (scope === F ? flags[k] : undefined)
+  }] : [];
   if (typeof it === "object" && it) itemCache.set(it, { rulesRaw, description, hover, name: it.name, srcUuid, id: it.id, out });
   return out;
 }
@@ -101,6 +96,6 @@ export const allEffects = actor => [...(actor?.effects ?? []), ...passiveSources
 export function isBaseSource(e) {
   const fl = e?.flags?.twod12 ?? {};
   const passive = e?.passive ?? fl.passive ?? e?.getFlag?.("twod12", "passive");
-  const min = Number(fl.minEscalation ?? e?.getFlag?.("twod12", "minEscalation")) || 0;
-  return !!passive && min <= 0;
+  const rules = fl.rules ?? e?.getFlag?.("twod12", "rules") ?? [];
+  return !!passive && !rules.some(r => rungOf(r) > 0);   // v0.0.750: an Escalation passive's rung is in its rules' `when`
 }

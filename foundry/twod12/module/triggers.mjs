@@ -5,7 +5,14 @@ import { applyEffects, originInfo } from "./effects.mjs";
 import { tagChoices, TWOD12 } from "./config.mjs";
 import { esc, hoverOf } from "./util.mjs";
 import { isJudgedBy } from "./judge.mjs";
-import { rulesOfKind, flagOf } from "./rulequery.mjs";
+import { rulesOfType, flagOf } from "./rulequery.mjs";
+import { toKey, slugOf } from "./facts.mjs";
+/** v0.0.750 (stage 5): a damage moment's filters, read from its `when`: { sub (the subtype key), tag (a creature tag's slug), pool ("B" / "M") }. */
+const dmgFilter = r => {
+  const w = (r.when ?? []).filter(t => typeof t === "string"), pick = p => w.find(t => t.startsWith(p))?.slice(p.length) ?? "";
+  const sub = pick("damage:subtype:"), pool = pick("damage:pool:");
+  return { sub: sub ? (toKey("subtype", sub) || sub) : "", tag: pick("target:tag:"), pool: pool === "vigor" ? "B" : pool === "resolve" ? "M" : "" };
+};
 const norm = s => String(s ?? "").trim().toLowerCase();
 const fxName = uuid => { try { return (typeof fromUuidSync === "function" && fromUuidSync(uuid)?.name) || "an effect"; } catch (e) { return "an effect"; } };
 
@@ -18,16 +25,16 @@ export function matchingTriggers(source, target, comps) {
   if (isJudgedBy(source, target)) tags.add("profane");   // v0.0.409 (Judge): a creature Judged by you counts as Profane for you
   const out = new Map();
   const check = (fxUuid, sub, tag, pool, e) => {
-    if (!fxUuid || (sub && !subs.has(sub)) || (tag && !tags.has(norm(tag)))) return;
+    if (!fxUuid || (sub && !subs.has(sub)) || (tag && ![...tags].some(t => slugOf(t) === tag))) return;
     const p = pool && pool !== "any" ? pool : "";
     if (p && !(comps ?? []).some(c => (Number(c.total) || 0) > 0 && (c.pool === "M" ? "M" : "B") === p)) return;   // v0.0.323: "[V]" or "[R]" damage only
-    out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")) });
+    out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
   };
-  for (const { rule: r, effect: e } of rulesOfKind(source, "moment", { target })) {
-    if (r.trigger === "onDamage" && r.do === "grantEffect") check(r.fx, r.dmgSub, r.dmgTag, r.dmgPool, e);
+  for (const { rule: r, effect: e } of rulesOfType(source, "atMoment", { target })) {
+    if (r.moment === "dealsDamage" && r.does === "givesEffect") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
   }
-  for (const { rule: r, effect: e } of rulesOfKind(source, "grant", { target })) {
-    if (r.itemType === "effect" && r.when === "damage") check(r.item, r.sub || r.dmgSub, r.tag || r.dmgTag, r.pool || r.dmgPool, e);
+  for (const { rule: r, effect: e } of rulesOfType(source, "grants", { target })) {
+    if (r.effect && r.moment === "dealsDamage") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
   }
   return [...out.values()];
 }

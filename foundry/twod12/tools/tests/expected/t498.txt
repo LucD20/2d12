@@ -32,16 +32,16 @@ ok   Grabbed + Immobilized: slowed 0 quickened 0 | doom "" bodyCheck false mindS
 ok   Prone + Leaning: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide pass heldDc 13 | bb [field,field,field]
 ok   the same creatures as frozen
 --- 2. each status check dropped is answered by the Condition's rule
-ok   Blinded: limit allTerrainDifficult, sense sight none
+ok   Blinded: limit allTerrainDifficult, sense sight cantSee
 ok   Squeezing: limit allTerrainDifficult, Doomed on every Roll
 ok   Imperiled: Doomed on every Roll
 ok   Half-Blinded: sense sight obscured
-ok   Immobilized: core forcedMoveLock, limit blockDrag
+ok   Immobilized: core forcedMoveLock, limit cantWillinglyMove
 ok   Grabbed: core heldInReach
 ok   Prone: core lowPosture, every b/b named Field
 ok   Leaning: core cornerPeek
-ok   Slowed: ap regain, endAfterSpend
-ok   Quickened: ap turnStart
+ok   Slowed: actionPoints regainsLess, endsAtTurnEnd
+ok   Quickened: actionPoints moreAtTurnStart
 --- 3. the ratchet: status checks of a Condition that has rules
 ok   no status check of a ruled Condition outside the list
 ok   every listed one still exists (drop it from the list when it goes)

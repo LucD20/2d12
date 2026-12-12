@@ -2,7 +2,7 @@
 // They are an ordinary weapon: while the creature has a free hand they count as a weapon it wields (next to any other weapon it holds),
 // so every Weapon Action can use them. Non-threatening: they don't flank, unless a "Weapon property" setting says otherwise (Brawler).
 import { handsUsed } from "./config.mjs";
-import { rulesOfKind } from "./rulequery.mjs";
+import { rulesOfType } from "./rulequery.mjs";
 const F = "twod12";
 
 export const isFists = w => !!w?.getFlag?.(F, "fists");
@@ -16,9 +16,9 @@ export const hasFreeHand = actor => handsUsed(actor) < 2;
 export function lostProps(actor, w) {
   const out = new Set();
   if (!actor || !w) return out;
-  for (const { rule: r } of rulesOfKind(actor, "modact")) {
-    if (r.mode !== "weaponProp" || r.gl !== "loses") continue;
-    if (r.weapon === "all" || (r.weapon === "fists" && isFists(w))) out.add(r.prop);
+  for (const { rule: r } of rulesOfType(actor, "changesAction")) {
+    if (r.what !== "weaponProperty" || r.gainsOrLoses !== "loses") continue;
+    if (r.weapons === "all" || (r.weapons === "fists" && isFists(w))) out.add(r.property);
   }
   return out;
 }

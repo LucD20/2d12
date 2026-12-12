@@ -1,5 +1,5 @@
 // v0.0.746 (the Effect redesign, stage 2: the fact engine; foundry/mockups/fx-redesign/final-spec.md 2.3 to 2.7 and section 3).
-// Pure: no Foundry here (the tests load it). Imported by fxrules.mjs (compileWhen) and rulequery.mjs (the fact builders); it imports no reader.
+// Pure: no Foundry here (the tests load it). Imported by fxrules.mjs (the words and the check) and rulequery.mjs (the fact builders); it imports no reader.
 //   - the slug table: each family's slug (the book's name, kebab-case) to the config's key and back, built from the config's labels;
 //   - the fact registry: every family of section 3 with its type, subjects, class, points and words;
 //   - the grammar check of a term (valid, or invalid with its issue);

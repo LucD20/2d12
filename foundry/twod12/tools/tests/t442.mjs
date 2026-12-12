@@ -15,33 +15,33 @@ const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.ind
 const plain = s => String(s).replace(/⟦\w:([^⟧]*)⟧/g, "$1");
 
 console.log("--- E1: a limit rule blocks a Frequency");
-const st = FX.normRule({ kind: "limit", blockActions: { on: true, freqs: ["round", "daily", "round"] } });
-console.log("normalized freqs (unknown and repeated dropped):", JSON.stringify(st.blockActions.freqs));
+const st = FX.normRule({ ruleType: "limits", blocksActions: true, when: ["action:frequency:round"] });
+console.log("stored: the Frequency is a term of its when:", JSON.stringify(FX.sparseRule({ ...st, id: "x" })));
 console.log("sentence:", plain(FX.sentence(st, {})));
 const fx = (name, rules, value = 1) => ({ name, flags: { twod12: { rules: rules.map(FX.normRule), value } }, statuses: new Set() });
 const actor = effects => ({ name: "Brakka", effects, items: [], statuses: new Set(), system: {}, itemTypes: {} });
-const a1 = actor([fx("Staggered (Round)", [{ kind: "limit", blockActions: { on: true, freqs: ["round"] } }])]);
+const a1 = actor([fx("Staggered (Round)", [{ ruleType: "limits", blocksActions: true, when: ["action:frequency:round"] }])]);
 const use = (freq, traits = []) => CR.blockingEffect(a1, { traits: new Set(traits), freq })?.name ?? "free";
 console.log("a Round Action:", use("round"), "| a Round Reaction (Take the Opening):", use("round", ["weapon"]), "| an At-will Action:", use("atwill"), "| an Encounter Action:", use("encounter"));
-const a2 = actor([fx("Staggered ([Spell])", [{ kind: "limit", blockActions: { on: true, traits: ["spell"] } }])]);
+const a2 = actor([fx("Staggered ([Spell])", [{ ruleType: "limits", blocksActions: true, when: ["action:trait:spell"] }])]);
 console.log("Staggered ([Spell]): a [Spell] Action:", CR.blockingEffect(a2, { traits: new Set(["spell"]) })?.name ?? "free", "| a [Weapon] Action:", CR.blockingEffect(a2, { traits: new Set(["weapon"]) })?.name ?? "free");
 console.log("its polarity:", Q.effectPolarity?.({ rules: [st] }) ?? "(n/a)");
 console.log("the readers: on use", has(src("module/actions.mjs"), "useBlockedWhy(actor,", "freq: it.frequency"), "| the Reactions prompt", src("module/moment.mjs").includes("useBlockedWhy(actor,"));
-console.log("the editor offers Frequencies:", src("module/fxsheet.mjs").includes('chipRow("blockActions.freqs"'));
+console.log("the editor says its When (read-only, stage 6 edits it):", src("module/fxsheet.mjs").includes("const whenLine = "));
 
 console.log("--- E2: a value rule changes Attributes");
-const riled = FX.normRule({ kind: "value", stat: "attribute", attrs: ["mind", "appeal", "luck"], val: "-1", byValue: true });
-console.log("normalized:", riled.stat, JSON.stringify(riled.attrs), riled.val, riled.byValue, "| another stat keeps no attrs:", "attrs" in FX.normRule({ kind: "value", stat: "speed", attrs: ["mind"] }));
+const riled = FX.normRule({ ruleType: "stats", stat: "attributes", attributes: ["mind", "appeal"], amount: -1, timesValue: true });
+console.log("normalized:", riled.stat, JSON.stringify(riled.attributes), riled.amount, riled.timesValue, "| another stat keeps no attributes:", "attributes" in FX.normRule({ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus" }));
 console.log("sentence:", plain(FX.sentence(riled, {})));
-console.log("Winded's:", plain(FX.sentence(FX.normRule({ kind: "value", stat: "attribute", attrs: ["body", "instinct"], val: "-1", byValue: true }), {})));
-const a3 = actor([fx("Riled 2", [riled], 2), fx("Winded 1", [{ kind: "value", stat: "attribute", attrs: ["body", "instinct"], val: "-1", byValue: true }], 1)]);
+console.log("Winded's:", plain(FX.sentence(FX.normRule({ ruleType: "stats", stat: "attributes", attributes: ["body", "instinct"], amount: -1, timesValue: true }), {})));
+const a3 = actor([fx("Riled 2", [riled], 2), fx("Winded 1", [{ ruleType: "stats", stat: "attributes", attributes: ["body", "instinct"], amount: -1, timesValue: true }], 1)]);
 const mods = AM.attrMods(a3);
 console.log("its changes:", JSON.stringify(mods.map(m => [m.name, m.attrs, m.delta])));
 console.log("Attributes +1/+2/0/+1 become:", JSON.stringify(AM.applyAttrDeltas({ body: 1, mind: 2, appeal: 0, instinct: 1 }, mods)));
 console.log("polarity: Riled harmful", Q.effectPolarity?.({ rules: [riled] }) ?? "(n/a)");
 const dm = src("module/data.mjs");
 console.log("read where the Attributes are worked out: PC", has(dm, "this.attributesBase = a", "applyAttrDeltas(a, attrMods(this.parent))"), "| NPC", dm.includes("applyAttrDeltas(this.attributesBase, attrMods(this.parent))"), "| the Builder shows the typed ones", src("module/npcbuildertab.mjs").includes("s.attributesBase ?? s.attributes"));
-console.log("the editor offers Attributes:", src("module/fxsheet.mjs").includes('["attribute", "Attributes"]'));
+console.log("the editor offers Attributes:", src("module/fxsheet.mjs").includes('["attributes", "Attributes"]'));
 
 console.log("--- a card's Effect after the roll: every landed Tier");
 console.log("ccdamage:", src("module/ccdamage.mjs").includes("const afterList = landed;"), "| damage.mjs (the several-creature card):", src("module/damage.mjs").includes("// every landed Tier"));

@@ -54,12 +54,14 @@ console.log("refused, an NPC:", WR.chargeRefusal({ name: "Archer", type: "npc" }
 const act = src("module/actions.mjs"), fu = src("module/freeuse.mjs");
 console.log("refused before its AP:", act.includes('if (basicKey === "charge") {') && act.includes("chargeRefusal(actor, chargeAttacks("), "| the granted use takes the stop's weapon:", fu.includes("weaponId: chargeWith.weaponId") && fu.includes("chargeWith.actionId"), "| kept on chargeUse:", mvs.includes('c.setFlag(F, "chargeUse", { messageId, ...use })'));
 console.log("--- 3. Taunted and several targets");
-const m = { vsOrigin: "not" };
-for (const [label, list] of [["the goblin only", ["goblin"]], ["the ogre (the taunter) only", ["ogre"]], ["the ogre and the goblin", ["ogre", "goblin"]], ["two goblins", ["g1", "g2"]], ["no target", []]]) console.log(`${label}: Bane ${CR.originOk(m, "ogre", list)}`);
+// v0.0.750 (stage 5): Provoked's rule is `when: [{ not: "action:targets:origin" }]`, tested over the use's targets (testRule)
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
+const prov = { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ not: "action:targets:origin" }] }, provFx = { id: "p", origin: "Actor.ogre", flags: { twod12: {} }, getFlag: () => undefined };
+for (const [label, list] of [["the goblin only", ["goblin"]], ["the ogre (the taunter) only", ["ogre"]], ["the ogre and the goblin", ["ogre", "goblin"]], ["two goblins", ["g1", "g2"]], ["no target", []]]) console.log(`${label}: Bane ${RQ.testRule(prov, RQ.rollFacts({ uuid: "Actor.jared", system: {}, effects: [], items: [] }, new Set(["strike", "__action"]), { targets: list.map(x => `Actor.${x}`) }), provFx).answer}`);
 console.log("--- 4. Grabbed: Vulnerable 1 while held");
 const grabbed = CDOCS.find(d => d.name === "Grabbed" && d.type === "effect");
-const grabbedGrants = (grabbed?.system?.rules ?? []).filter(r => r.kind === "grant" && r.itemType === "effect");
-console.log("its riders:", JSON.stringify(grabbedGrants.filter(r => r.valued).map(r => [r.itemName, r.val])), "| linked:", grabbedGrants.filter(r => !r.valued).map(r => r.itemName).join(", "), "| ends with its holder:", !!grabbed?.system?.ends?.down?.on);
+const grabbedGrants = (grabbed?.system?.rules ?? []).filter(r => r.ruleType === "grants" && r.effect);
+console.log("its riders:", JSON.stringify(grabbedGrants.filter(r => r.effectValue).map(r => [r.effect.name, r.effectValue.amount])), "| linked:", grabbedGrants.filter(r => !r.effectValue).map(r => r.effect.name).join(", "), "| ends with its holder:", !!grabbed?.system?.ends?.originBecomes?.includes("down"));
 console.log("its text says it:", /Immobilized and Vulnerable 1/.test(grabbed?.system?.description ?? ""));
 const ef = src("module/effects.mjs");
 console.log("a rider is created linked to it (it ends with Grabbed):", ef.includes("await createEffect(actor, cond, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });"));

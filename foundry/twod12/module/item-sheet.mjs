@@ -206,41 +206,36 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const { fxTabHtml, dropInfo } = await import("./fxsheet.mjs");
     const rules = itemRules(s);
     const refs = new Set();
-    const addInsideRefs = ins => {
-      if (!ins) return;
-      if (ins.carry?.fx) refs.add(ins.carry.fx);
-      if (ins.carry2?.fx) refs.add(ins.carry2.fx);
-      for (const c of ins.carries ?? []) if (c?.fx) refs.add(c.fx);
-      if (ins.ht?.gives?.fx) refs.add(ins.ht.gives.fx);
-    };
+    // v0.0.750 (stage 5): the Effects and Actions a rule names ({ uuid, name }): grants, a moment's Effect, an extra damage's, an Aura's or Zone's rows
+    const addInsideRefs = ins => { for (const row of Array.isArray(ins) ? ins : []) if (row?.effect?.uuid) refs.add(row.effect.uuid); };
     for (const r of rules) {
-      if (r?.item) refs.add(r.item);
-      if (r?.fx) refs.add(r.fx);
-      for (const d of r?.dmg?.list ?? []) if (d.fx) refs.add(d.fx);
+      if (r?.action?.uuid) refs.add(r.action.uuid);
+      if (r?.effect?.uuid) refs.add(r.effect.uuid);
+      for (const d of r?.extraDamage ?? []) if (d.effect?.uuid) refs.add(d.effect.uuid);
       addInsideRefs(r?.inside);
     }
     const zone = host === "effect" ? (s.zone ?? {}) : {};
     addInsideRefs(zone.inside);
     const items = {};
     for (const u of refs) { try { const d = /^(Compendium|Item|Actor|Scene)\./.test(u) ? await fromUuid(u) : null; const inf = await dropInfo(d); if (inf) items[u] = inf; } catch (e) { /* gone */ } }
-    for (const r of rules) if (r?.kind === "grant" && !r.item && r.itemName && !items[`name:${r.itemName}`]) {
-      const d = it.parent?.items?.getName?.(r.itemName) ?? game.items?.getName?.(r.itemName);
-      if (d) { const inf = await dropInfo(d); if (inf) items[`name:${r.itemName}`] = inf; }
-    }
+    for (const r of rules) { const g = r?.ruleType === "grants" ? (r.action ?? r.effect) : null; if (g && !g.uuid && g.name && !items[`name:${g.name}`]) {
+      const d = it.parent?.items?.getName?.(g.name) ?? game.items?.getName?.(g.name);
+      if (d) { const inf = await dropInfo(d); if (inf) items[`name:${g.name}`] = inf; }
+    } }
     let help = false;
     try { help = !!game.settings.get("twod12", "effectHelp"); } catch (e) { /* not registered */ }
     const anims = [["", "None"], ...Object.entries(CONFIG.Canvas?.lightAnimations ?? {}).map(([k, v]) => [k, (typeof v?.label === "string" && game.i18n?.localize?.(v.label)) || k])];
     const extra = this._fxExtra?.() ?? {};
     this._fr ??= { sel: "", own: false, names: {} };
-    const onMap = host === "effect" && s.where === "map";
+    const onMap = host === "effect" && s.where === "onMap";
     const zoneAction = onMap ? await (await import("./zone.mjs")).actionPlacing(it.getFlag?.("twod12", "effectUuid") || it.getFlag?.("core", "sourceId") || it._stats?.compendiumSource || it.uuid) : null;
     this._fr.zoneAction = zoneAction;
     return fxTabHtml({
-      where: onMap ? "map" : "creature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
-      host, name: it.name, rules, ends: s.ends ?? {}, lifecycle: s.lifecycle ?? {}, sel: this._fr.sel, own: this._fr.own, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
-      originName: extra.originName ?? "", applied: extra.applied ?? null, hover: s.hover ?? "", help, lightAnims: anims, valuedHost: !!s.valued,
+      where: onMap ? "onMap" : "onCreature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
+      host, name: it.name, rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
+      originName: extra.originName ?? "", applied: extra.applied ?? null, hover: host === "effect" ? (s.hoverText ?? "") : (s.hover ?? ""), help, lightAnims: anims, valuedHost: !!s.hasValue,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
-      adv: { isCondition: !!s.isCondition, valued: !!s.valued, valueMax: Number(s.valueMax) || 0, selfApplied: !!s.selfApplied }
+      adv: { isCondition: !!s.isCondition, hasValue: !!s.hasValue, maxValue: Number(s.maxValue) || 0, appliedToUser: !!s.appliedToUser, keepsAfterEncounter: !!s.keepsAfterEncounter }
     });
   }
 
@@ -250,7 +245,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const { actionTabHtml } = await import("./actionsheet.mjs");
     const { parseAfter } = await import("./aftersteps.mjs");
     const { instanceText } = await import("./actions.mjs");
-    const { ruleLabel, RULE_KINDS, normRule } = await import("./fxrules.mjs");
+    const { ruleLabel, RULE_TYPES, normRule } = await import("./fxrules.mjs");
     const sys = it.toObject().system;
     sys.traits = [...(s.traits ?? [])];
     const st = (this._as ??= { v: 0, step: 0, show: {}, open: new Set(), stageOpen: -1 });
@@ -266,7 +261,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         const d = /^(Compendium|Item|Actor|Scene)\./.test(u) ? await fromUuid(u) : null;
         if (!d) continue;
         names[u] = d.name; lines[u] = String(d.system?.hover || d.system?.autoHover || "").replace(/\{origin\}/g, "you");
-        if (d.system?.where === "map") zoneName ||= d.name;
+        if (d.system?.where === "onMap") zoneName ||= d.name;
       } catch (e) { /* gone */ }
     }
     let help = false;
@@ -275,7 +270,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     return actionTabHtml({
       sys, v: st.v, step: st.step, show: st.show, open: st.open, stageOpen: st.stageOpen, names, lines, zoneName, help,
       card: this._soloCard ?? "", rulesTab: await this._fxTab(),
-      ruleLabels: rules.map(r => ({ tile: RULE_KINDS[r.kind]?.tile ?? "?", cls: RULE_KINDS[r.kind]?.cls ?? "rule", label: ruleLabel(r, { names: {}, host: "action" }) })),
+      ruleLabels: rules.map(r => ({ tile: RULE_TYPES[r.ruleType]?.tile ?? "?", cls: RULE_TYPES[r.ruleType]?.cls ?? "rule", label: ruleLabel(r, { names: {}, host: "action" }) })),
       dmgText: list => (list ?? []).map(instanceText).filter(Boolean).join(" + "), calc: this._versionRows(), onActor: !!it.parent,
       basicRatings: Object.entries(TWOD12.npcRatings ?? {}).filter(([k]) => it.parent?.system?.role !== "minion" || k !== "extreme").map(([k, v]) => [k, v.label]),
       basicSuggest: it.parent?.type === "npc" ? npcActionSuggest(it.parent.system, s) : ""

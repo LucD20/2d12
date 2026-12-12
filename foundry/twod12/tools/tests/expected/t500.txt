@@ -1,35 +1,33 @@
---- 1. the row's `when`: normalized, kept only when it has terms (a Zone's rows don't grow a key)
-  diff.when: ["context:ap:3",{"not":"context:tier:1"}] | heal has a when key: false | ht has one: false
-  a carry's when: ["context:ap:2"] ["context:ap:2"] | the second carry has none: true
-  normInside twice is the same: true true
-  an Aura rule, sparse: {"carry":{"on":false,"self":false},"heal":{"self":false},"ht":{"entering":false,"turn":false},"diff":{"on":true,"who":"enemies","when":["context:ap:3"]},"carries":[]} | round trip: true
+--- 1. the row's `when`: kept only when it has terms (a row doesn't grow a key)
+  difficultTerrain.when: [{"equals":["cause:ap",3]},{"not":{"equals":["cause:tier",1]}}] | heals has a when key: false
+  normInside twice is the same: true
+  an Aura rule, sparse: [{"row":"difficultTerrain","affects":"enemies","when":[{"equals":["cause:ap",3]}]}] | round trip: true
   no when: the sparse rule names none: true
 --- 2. its words
-  Burning Ground's zone.inside.diff: {"on":true,"who":"all","self":true,"when":["context:ap:3"]}
+  Burning Ground's difficultTerrain row: {"row":"difficultTerrain","affects":"everyone","alsoOrigin":true,"when":[{"equals":["cause:ap",3]}]}
   sentence: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and Kaela, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature, from the 3 AP Version.
-  summary: Everyone · 3 AP | Enemies · Marked · 2 AP ; Allies · Shielded
+  summary: Everyone · from the 3 AP Version | Enemies · Marked · from the 2 AP Version ; Allies · Shielded
   autoHover: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and {origin}, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature, from the 3 AP Version. Lasts 2 rounds, or until {origin} places it again.
   a not term: Allies inside heal 1d4 at the start of each of their turns, not from the 1 AP Version.
---- 3. insideFor / zoneRows: the row works only when its terms hold for the placing Action's context
-  3 AP: Difficult true · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  2 AP: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  AP "3" (a string): Difficult true · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  0 AP: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  AP null (unknown): Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  no AP key: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  no ctx: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  ctx null: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
-  a Tier 3, 3 AP context: carry true [true] · guard (not 3 AP) false
-  a Tier 2 context: carry false [false]
+--- 3. insideFor / zoneRows: a row works only when its terms hold for the placing Action's cause
+  3 AP: Difficult true · Hazard true (2 + 1d6! Fi)
+  2 AP: Difficult false · Hazard true (2 + 1d6! Fi)
+  AP "3" (a string): Difficult true · Hazard true (2 + 1d6! Fi)
+  0 AP: Difficult false · Hazard true (2 + 1d6! Fi)
+  AP null (unknown): Difficult false · Hazard true (2 + 1d6! Fi)
+  no AP key: Difficult false · Hazard true (2 + 1d6! Fi)
+  no cause: Difficult false · Hazard true (2 + 1d6! Fi)
+  cause null: Difficult false · Hazard true (2 + 1d6! Fi)
+  a Tier 3, 3 AP cause: ["givesEffect"]
+  a Tier 2 cause: []
   insideFor doesn't change what it reads: true
-  a legacy Zone (rules, no rows) as before: [["enemies","U",true]]
 --- 4. one Effect: the card's two Versions place it; the (3 AP) Effect is gone
   effects named Burning Ground*: burning-ground.effect.json
   the Versions' Effects: 2 AP: Burning Ground | 3 AP: Burning Ground
   no pack, content or card names the (3 AP) Effect: true
 --- 5. the readers and the AP's way to the Zone
-  template.mjs: the Zone's ctx takes the caller's AP, else the card's: true
+  template.mjs: the Zone's cause takes the caller's AP, else the card's: true
   actions.mjs: an Action's area passes its Version's AP (one Version, or the dialog's), the self Zone its own: true true
-  zoneRows reads the ctx; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left): true true true
-  the editor: each row's Only control and its handler: true true
+  zoneRows reads the cause; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left): true true true
+  the editor: each row's When, read-only (stage 6 edits it): true
   no card-name check in module/ (a quoted name): true

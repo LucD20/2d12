@@ -17,7 +17,7 @@ const FROZEN = new URL("./t502-frozen.json", import.meta.url);
 let seq = 0;
 const host = name => K.shippedHosts().find(h => h.name === name && Array.isArray(h.system.rules));
 const asEffect = (h, origin = "Actor.ogre") => {
-  const id = `fx${++seq}`, tw = { rules: h.system.rules.map(r => FR.normRule(r)).map(r => (r.vs === "target" ? { ...r, targetUuid: "Actor.t1" } : r)), ends: FR.normEnds(h.system.ends ?? {}), value: 2 };
+  const id = `fx${++seq}`, tw = { rules: h.system.rules.map(r => FR.normRule(r)), ends: FR.normEnds(h.system.ends ?? {}), value: 2, ...(/:aim\b/.test(JSON.stringify(h.system.rules)) ? { aimUuid: "Actor.t1" } : {}) };
   return { id, uuid: `A.${id}`, name: h.name, origin, disabled: false, statuses: new Set(h.pack === "conditions" ? [h.name.toLowerCase().replace(/\s+/g, "-")] : []), flags: { twod12: tw }, getFlag(s, k) { return s === "twod12" ? this.flags.twod12[k] : undefined; } };
 };
 const actor = (id, effects, o = {}) => {
@@ -55,6 +55,8 @@ console.log(`one roll: ${targets.length} targets, ${nRules} rules on the roller 
 if (process.argv.includes("--freeze")) { fs.writeFileSync(FROZEN, `${JSON.stringify({ ms: Math.round(ms * 1000) / 1000, entries: answer, node: process.version, frozenAt: "v0.0.744 readers" }, null, 1)}\n`); console.log("frozen", ms); process.exit(0); }
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 if (process.argv.includes("--show")) console.log(`now ${ms.toFixed(3)} ms, frozen ${frozen.ms} ms (${frozen.node}); stage 3's target: ${(frozen.ms * 1.2).toFixed(3)} ms`);
-const ok = ms <= frozen.ms * 5 && answer === frozen.entries;
-console.log(`${ok ? "ok  " : "FAIL"} the same lists (${frozen.entries} entries) and no gross slowdown (under 5 times the frozen time)`);
+// v0.0.750 (stage 5, 4.6 row 8): Shifting Aim's rule now shows its n/a chip ("they haven't moved since their last Strike this turn"): one entry more
+const MEANT_EXTRA = 1;
+const ok = ms <= frozen.ms * 5 && answer === frozen.entries + MEANT_EXTRA;
+console.log(`${ok ? "ok  " : "FAIL"} the same lists (${frozen.entries} entries, and Shifting Aim's n/a chip) and no gross slowdown (under 5 times the frozen time)`);
 if (!ok) process.exit(1);

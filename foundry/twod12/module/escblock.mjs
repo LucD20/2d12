@@ -7,10 +7,9 @@
 //     nothing is spent since pack R, v0.0.243).
 import { passiveSources } from "./passives.mjs";
 import { escalationOf } from "./escalation.mjs";
-import { onceKey, onceBlocked, tsKey } from "./automation.mjs";
+import { onceKey, onceBlocked, tsKey, escalationRung } from "./automation.mjs";
 import { turnCycleBlocked } from "./usage.mjs";
 import { TWOD12 } from "./config.mjs";
-import { normGate } from "./fxrules.mjs";
 import { itemRules, effectRules } from "./rulequery.mjs";
 const F = "twod12";
 
@@ -29,7 +28,7 @@ export function passiveThreshold(it, cls = null) {
   if (rung) return Math.min(6, rung);   // v0.0.409 (pack F2): Escalation runs 1 to 6 (the abilities at 2 / 4 / 6)
   const own = Math.trunc(Number(it?.system?.escalationRung)) || 0;   // v0.0.409: the card's own rung (a Feature dropped outside its class section)
   if (own > 0) return Math.min(6, own);
-  const mins = itemRules(it?.system, "feature").map(r => normGate(r.gate, r).minEsc).filter(n => n > 0);
+  const mins = itemRules(it?.system, "feature").map(escalationRung).filter(n => n > 0);
   if (mins.length) return Math.min(6, ...mins);
   const m = String(it?.system?.description ?? "").match(/Escalation is (\d) or more/i);
   return m ? Math.min(6, Math.max(1, Number(m[1]))) : 1;
@@ -44,8 +43,8 @@ export function passiveState(actor, it, now = escalationOf(actor) ?? 0, combat =
   if (now < passiveThreshold(it)) return "off";
   // An Effect each turn (Killer's Focus, Radiant Zeal): there = Ready; given this turn-cycle and gone = Used; not given yet = Active.
   for (const r of itemRules(it.system, "feature")) {
-    const fxUuid = (r.kind === "moment" && r.trigger === "turnStart" && r.do === "grantEffect") ? r.fx
-      : (r.kind === "grant" && r.itemType === "effect" && r.when === "turn") ? r.item : "";
+    const fxUuid = (r.ruleType === "atMoment" && r.moment === "turnStart" && r.does === "givesEffect") || (r.ruleType === "grants" && r.moment === "turnStart")
+      ? (r.effect?.uuid ?? "") : "";
     if (!fxUuid) continue;
     if ([...(actor.effects ?? [])].some(e => !e.disabled && e.getFlag?.(F, "effectUuid") === fxUuid)) return "ready";
     const at = (actor.getFlag?.(F, "tsGiven") ?? {})[tsKey(fxUuid)];
@@ -54,11 +53,11 @@ export function passiveState(actor, it, now = escalationOf(actor) ?? 0, combat =
   }
   // A once-per-round setting (Elusive's Bane, a once-per-round Bonus Damage): its use is remembered on the creature.
   const keys = [];
-  for (const e of passiveSources(actor).filter(p => p.id.startsWith(`passive-${it.id}-`))) {
+  for (const e of passiveSources(actor).filter(p => p.id === `passive-${it.id}`)) {
     effectRules(e).forEach((r, i) => {
-      if (r.kind !== "act" || r.uses !== "round") return;
-      if (r.bb?.on) keys.push(onceKey(e, "m", i));
-      if (r.dmg?.on) keys.push(onceKey(e, "b", i));
+      if (r.ruleType !== "rolls" || r.oncePer !== "round") return;
+      if (r.boonsAndBanes) keys.push(onceKey(e, "m", i));
+      if (r.extraDamage) keys.push(onceKey(e, "b", i));
     });
   }
   if (keys.length) return combat?.started && keys.every(k => onceBlocked(actor, k)) ? "used" : "ready";
@@ -112,10 +111,10 @@ export function grantBadges(g, effect) {
     const p = plain(text); short.push(`${when}: ${p.length > 28 ? `${p.slice(0, 27).trim()}…` : p}`); long.push(`On ${w}, the card says "${p}"`);
   }
   for (const r of effectRules(effect)) {
-    if (r.kind !== "act" || !r.dmg?.on) continue;
-    for (const d of r.dmg.list ?? []) {
+    if (r.ruleType !== "rolls" || !r.extraDamage?.length) continue;
+    for (const d of r.extraDamage) {
       const pool = d.pool || "B";
-      if (d.dice) { short.push(`+${d.dice}${d.sub ? ` ${d.sub}` : ""}`); long.push(`+[${({ B: "V", M: "R" })[pool] ?? pool}] ${d.dice}${d.sub ? ` ${TWOD12.subtypes[d.sub] ?? d.sub}` : ""} damage${tierWord(d.tiers) ? ` on${tierWord(d.tiers)}` : ""}`); }
+      if (d.dice) { short.push(`+${d.dice}${d.subtype ? ` ${d.subtype}` : ""}`); long.push(`+[${({ B: "V", M: "R" })[pool] ?? pool}] ${d.dice}${d.subtype ? ` ${TWOD12.subtypes[d.subtype] ?? d.subtype}` : ""} damage${tierWord(d.tiers) ? ` on${tierWord(d.tiers)}` : ""}`); }
       if (d.text) { short.push(`${String(d.text).replace(/\s*\((?:EoT|.*round.*)\)\s*$/i, "")}${tierWord(d.tiers)}`); long.push(`${d.text}${tierWord(d.tiers) ? ` on${tierWord(d.tiers)}` : ""}`); }
     }
   }

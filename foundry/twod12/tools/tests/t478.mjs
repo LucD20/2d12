@@ -25,7 +25,7 @@ export default async function run() {
   const gh = JSON.parse(fs.readFileSync(path.join(ROOT, "packs/_source/weapons/gothic-harness.armor.json"), "utf8"));
   const steadyRule = gh.system.rules.find(r => r.kind === "value" && r.which === "steadiness");
   assert.ok(steadyRule && steadyRule.stat === "defense", "Gothic Harness must use stat:'defense', which:'steadiness'");
-  const normSteady = normRule({ kind: "value", stat: "steadiness", val: "1" });
+  const normSteady = normRule({ ruleType: "stats", stat: "defense", defense: "every", amount: 1, countsAs: "bonus" });
   assert.equal(normSteady.stat, "defense", "legacy stat:'steadiness' normalizes to stat:'defense'");
   assert.equal(normSteady.which, "steadiness", "legacy stat:'steadiness' normalizes to which:'steadiness' (not 'all')");
 
@@ -61,7 +61,7 @@ export default async function run() {
   assert.ok(rollInputSrc.includes("!versions.every(v => v.noTiers)"), "rollinput.mjs gates weaponSubs against noTiers actions like Raise Shield");
 
   // 7. __skill:stealth preserved in normRule/normFilter (does not match Demoralize)
-  const noisyRule = normRule({ kind: "act", dir: "by", filter: { all: [], any: ["__skill:stealth"], not: [] }, bb: { on: true, boons: 0, banes: 1 } });
+  const noisyRule = normRule({ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:skill:stealth"] });
   assert.deepEqual(noisyRule.filter.any, ["__skill:stealth"], "__skill:stealth is preserved in normFilter");
   assert.equal(traitLabel("__skill:stealth"), "Stealth Checks", "traitLabel formats __skill:stealth cleanly");
 

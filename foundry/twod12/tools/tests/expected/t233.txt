@@ -10,7 +10,7 @@ v0.0.415 (pack CL): the per-encounter group limit of the Tier 3 Mastery (canGain
 the message is a sysLine: true | the limit is stored on the character: false | the weapon sheet has the field: true
 who:pick / area / near skip the card's targets as recipients: true
 both creatures in the window: true | the input passes every aimed token: true
-the rule: act against notorigin true "1d6"
+the rule: rolls againstThem ["action:trait:strike",{"not":"user:is:origin"}] "1d6"
 its sentence: Rolls against them with [Strike] Actions made by any creature but Kaela: +1d6 [V] Pierce damage.
 an ally's [Strike]: true | Kaela's own: false | not a Strike: false
 the card's chain puts it on the Quarry: true | the sheet offers Extra damage for both directions: true

@@ -29,17 +29,16 @@ ok   the spec's examples: evade, lingering, fire, two-handed, at-will, vigor, ba
 ok   15 invalid terms are refused
 ok   each closes its rule ("invalid": never holds, never opens a rule)
 ok   8 valid terms are taken
-ok   a gate.when term that can't be read compiles to an invalid term (4.6 row 10: today it is dropped)
+ok   a stored term that can't be read is an issue of its rule (ruleIssues; 4.6 row 10: it closes the rule)
 --- 6. the classes and the miss (2.7)
 ok   classes: self/origin/cause now; action/source/roll/weapon/damage roll; target/user target; action:targets roll; action:tier target
 ok   several misses: the first in the order now, roll, target, with its words
 ok   the words of a not
---- 7. compileWhen
-ok   cached by the rule object
-ok   83 shipped rules compile to valid terms only
-ok   40 book/cards rules compile to valid terms only
+--- 7. the stored when (v0.0.750: the compiler is gone; every rule holds its terms)
+ok   84 shipped rules hold valid terms only
+ok   38 book/cards rules hold valid terms only
 ok   Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)
-ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more; Unburnt: user:is:self
+ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release; Unburnt: user:is:self (in sentence order)
 ok   Burning Ground's row: { equals: [cause:ap, 3] }
 --- 8. the resolver of a rule's own Effect: lazy, kept for one use
 ok   nothing is resolved before it is asked

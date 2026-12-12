@@ -4,9 +4,9 @@
   State Bloodied only: Strained false | Bloodied true | a Minion (no state): false
   wiring: damage passes the state before true | the moment opens on a Strike that made it so true | the Reaction reads it true | the source is the owner's ally true
   sides: an ally's source true | an enemy's false | the subject an enemy true
-  the card: allyStrikeState subject threat true | its 1 Boon: __name:take-the-opening 1 | automation gold
+  the card: allyStrikeState subject threat true | its 1 Boon: ["action:name:take-the-opening"] 1 | automation gold
 --- Feint (Boon), an Effect item
-  self true | valued true | vs target | byValue true | needs strike | ends eot strike
+  self true | valued true | when ["action:trait:strike","target:is:aim"] | timesValue true | ends endOfTurn {"when":["action:trait:strike","action:targets:aim"]}
   its Tiers carry it: 1 true | none on a Tier 1: 0 | a chip after a movement waits: 0
   no code builds it: true | a no-damage Tier's Effect applies: true
   its end against the same creature: by behaviour in t453 (A1)

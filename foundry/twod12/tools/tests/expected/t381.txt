@@ -9,8 +9,8 @@ undo to 0,2: 0,0 0,1 0,2 | to 0,0: 0,0 | off the way: true
 a Zone of the shape trail: trail | The Trail (the squares its origin left during its movement) | preview squares: 5
 --- 3. the compendium
 Cinder Stride: 2 AP | its Advance arms the Trail: true | applied on use: Cinder Mantle only: [true] | traits: evocation,fire,focus,magical,move,spell
-the Trail's Zone: map trail | HT: true all true true true false [{"dice":"2","pool":"B","sub":"Fi"}] | ends: rounds 2
-Cinder Mantle: Guard 2 + @origin.pow | Resist resist Fi 2 + @origin.pow | on its user: true | ends: rounds 1 | higher Guard: true
+the Trail's Zone: onMap trail | HT: true everyone true ["entering","turn"] [{"dice":"2","pool":"B","subtype":"Fi"}] | ends: rounds 2
+Cinder Mantle: Guard 2 + @origin.pow | Resist resistance Fi 2 + @origin.pow | on its user: true | ends: rounds 1 | higher Guard: true
 --- 4. the wiring
 armed by the button: true | each piece recorded: true | placed when its squares run out: true | End movement: true | undo: true | the turn's end: true
 the Advance starts on use (the card's setting): true | not placed around the user: true | not by hand: true | squares with no Point of Origin: true | no wait for a card already posted: true
