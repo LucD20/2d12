@@ -1,0 +1,76 @@
+/* What the build would ship (there: #sidebar, #scene-controls, #players, #hotbar, #scene-navigation, .application ... under .twod12-type).
+   Colors, fonts, borders and corners only: no size, no place, no new element. Every value is a --ui-* token. */
+.fv.after .scene-controls, .fv.after .scene-navigation, .fv.after .players, .fv.after .hotbar, .fv.after .sidebar, .fv.after .application { font-family: var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+
+/* 1. Every small control: the scene controls, the sidebar's tabs, the hotbar's and the chat's buttons */
+.fv.after .ui-control { background: var(--ui-panel); border-color: var(--ui-border); color: var(--ui-mute); border-radius: var(--ui-radius-sm); }
+.fv.after .ui-control:hover { border-color: var(--ui-rule-gold); color: var(--ui-ink); }
+.fv.after .ui-control.active { background: var(--ui-band); border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+
+/* 2. The scenes */
+.fv.after .scene-navigation .scene { color: var(--ui-mute); }
+.fv.after .scene-navigation .scene.active { background: var(--ui-band); border-color: var(--ui-rule-gold); color: var(--ui-ink); font-weight: 600; }
+.fv.after .scene-players li { border-color: var(--ui-bg); }
+
+/* 3. The players */
+.fv.after .players { background: var(--ui-panel); border-color: var(--ui-border); border-radius: var(--ui-radius-md); }
+.fv.after .players-title { border-color: var(--ui-hairline); color: var(--ui-mute); font-weight: 600; }
+.fv.after .players .player-active { border-color: var(--ui-bg); }
+
+/* 4. The hotbar */
+.fv.after .hotbar .slot { background: color-mix(in srgb, var(--ui-panel) 84%, transparent); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-mute); }
+.fv.after .hotbar .slot.full { background: var(--ui-panel); color: var(--ui-ink); }
+.fv.after .hotbar .slot:hover { border-color: var(--ui-rule-gold); }
+.fv.after .hotbar .slot .key { color: var(--ui-faint); font-weight: 600; }
+.fv.after .hotbar .page-number { color: var(--ui-ink); font-weight: 600; background: var(--ui-panel); border-radius: var(--ui-radius-sm); padding: 1px 6px; }
+
+/* 5. The sidebar and the chat */
+.fv.after .sidebar-content { background: var(--ui-bg); border-color: var(--ui-border); }
+.fv.after .chat-message { background: var(--ui-panel); border-color: var(--ui-border); border-radius: var(--ui-radius-md); color: var(--ui-ink); }
+.fv.after .chat-message .message-header { color: var(--ui-mute); padding-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); }
+.fv.after .chat-message .message-sender { color: var(--ui-ink); font-weight: 600; }
+.fv.after .dice-roll .dice-formula { background: var(--ui-panel-2); border-color: var(--ui-hairline); border-radius: var(--ui-radius-sm); color: var(--ui-mute); }
+.fv.after .dice-roll .dice-total { background: var(--ui-band); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.fv.after .chat-form { background: var(--ui-panel); border-color: var(--ui-border); }
+.fv.after .chat-message-input { background: var(--ui-panel-2); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.fv.after .chat-message-input:focus { border-color: var(--ui-rule-gold); }
+.fv.after .ph { color: var(--ui-faint); }
+
+/* 6. Foundry's windows (Configure Settings, a popped-out sidebar tab): the band and bronze rule of the system's own windows */
+.fv.after .application { background: var(--ui-panel); border-color: var(--ui-border); border-radius: var(--ui-radius-lg); box-shadow: 0 3px 10px color-mix(in srgb, var(--ui-bg) 55%, transparent); }
+.fv.after .window-header { background: var(--ui-band); border-color: var(--ui-rule-gold); }
+.fv.after .window-header .window-title { font-weight: 600; }
+.fv.after .window-header .window-icon { color: var(--ui-gold); }
+
+/* 7. The Combat Tracker */
+.fv.after .combat-tracker-header, .fv.after .combat-controls { border-color: var(--ui-hairline); }
+.fv.after .encounter-title { font-weight: 700; }
+.fv.after .inline-control, .fv.after .combat-control-lg { color: var(--ui-mute); border-radius: var(--ui-radius-sm); }
+.fv.after .inline-control:hover, .fv.after .combat-control-lg:hover { color: var(--ui-ink); background: var(--ui-hover); }
+.fv.after .combatant { border-bottom-color: var(--ui-hairline); }
+.fv.after .combatant.active { background: var(--ui-band); border-color: var(--ui-rule-gold); }
+.fv.after .combatant .name { font-weight: 600; }
+.fv.after .combatant .token-image { border-radius: var(--ui-radius-sm); }
+.fv.after .combatant .token-initiative { color: var(--ui-gold); font-weight: 700; }
+.fv.after .combatant-controls { color: var(--ui-faint); }
+.fv.after .combatant-controls .on { color: var(--ui-gold); }
+
+/* 8. Forms: Configure Settings and every Foundry form */
+.fv.after .settings-config .sidebar-nav { background: var(--ui-panel-2); border-color: var(--ui-border); }
+.fv.after .settings-heading { font-family: var(--ui-font-display); font-weight: 600; border-color: var(--ui-rule-gold); }
+.fv.after .input, .fv.after .select, .fv.after .range .range-value { background: var(--ui-panel-2); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); }
+.fv.after .settings-config .sidebar-nav .input { background: var(--ui-panel); }
+.fv.after .settings-config .tabs button { color: var(--ui-mute); border-radius: var(--ui-radius-sm); }
+.fv.after .settings-config .tabs button.active { background: var(--ui-band); border-color: var(--ui-border); color: var(--ui-ink); font-weight: 600; }
+.fv.after .settings-config .tabs .count { color: var(--ui-faint); font-weight: 400; }
+.fv.after .settings-config button.reset-all, .fv.after .form-footer button { background: var(--ui-btn-secondary-bg); border-color: var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); font-weight: 600; }
+.fv.after .settings-config button.reset-all:hover, .fv.after .form-footer button:hover { background: var(--ui-btn-secondary-hover); border-color: var(--ui-rule-gold); }
+.fv.after .form-footer button.default { background: var(--ui-btn-primary-bg); border-color: transparent; color: var(--ui-btn-primary-ink); }
+.fv.after .form-footer button.default:hover { background: var(--ui-btn-primary-hover); }
+.fv.after .form-group > label { font-weight: 600; }
+.fv.after .form-group .hint { color: var(--ui-mute); }
+.fv.after .checkbox { background: var(--ui-panel-2); border-color: var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-gold); }
+.fv.after .checkbox.checked { border-color: var(--ui-rule-gold); }
+.fv.after .range .track { background: var(--ui-band); border-radius: var(--ui-radius-sm); }
+.fv.after .range .fill { background: var(--ui-rule-gold); border-radius: var(--ui-radius-sm); }
+.fv.after .range .thumb { background: var(--ui-panel); border-color: var(--ui-rule-gold); }

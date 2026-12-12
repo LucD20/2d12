@@ -1,0 +1,155 @@
+/* ---------- the page ---------- */
+html { background: #121212; }
+body { margin: 0; font: 15px/1.5 "Source Sans 3", system-ui, sans-serif; color: #d9d4ca; }
+.pg { width: 1600px; margin: 0 auto; padding: 28px 20px 60px; }
+.pg > h1 { font: 600 30px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 8px; color: #f0ebe0; }
+.pg .lead { max-width: 980px; margin: 0 0 14px; color: #b5aea0; }
+.pg .jump { display: flex; gap: 18px; margin: 0 0 8px; }
+.pg .jump a { color: #d1ad62; text-decoration: none; border-bottom: 1px solid #6b5a36; }
+.pg section { margin-top: 34px; }
+.pg section > h2 { font: 600 21px/1.2 "Source Serif 4", Georgia, serif; margin: 0 0 4px; color: #f0ebe0; }
+.pg section > h2 span { font: 400 14px "Source Sans 3", sans-serif; color: #948d80; margin-left: 10px; }
+.pg section > p { max-width: 980px; margin: 0 0 12px; color: #b5aea0; }
+svg.ic { width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+/* ---------- Foundry's layout: places and sizes, the same in the three screens ---------- */
+.fv { position: relative; width: 1600px; height: 900px; overflow: hidden; contain: layout paint; transform: translateZ(0); outline: 1px solid #333; font-size: 14px; line-height: 1.4; }
+.fv *, .fv *::before, .fv *::after { box-sizing: border-box; }
+.fv menu, .fv ol, .fv ul { list-style: none; margin: 0; padding: 0; }
+.fv button { font: inherit; cursor: pointer; margin: 0; }
+.fv h1, .fv h2, .fv h3, .fv h4, .fv p { margin: 0; }
+/* the scene (not interface: the same map in the three) */
+.fv .board { position: absolute; inset: 0; background-color: #4b4841; background-image: linear-gradient(rgba(0,0,0,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.2) 1px, transparent 1px); background-size: 50px 50px; }
+.fv .board .room { position: absolute; background: #2d2b28; }
+.fv .board .room.in { background-color: #6a655b; background-image: linear-gradient(rgba(0,0,0,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.2) 1px, transparent 1px); background-size: 50px 50px; }
+.fv .board .tok { position: absolute; width: 50px; height: 50px; padding: 3px; }
+.fv .board .tok img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #2c5f8a; display: block; }
+.fv .board .tok.foe img { border-color: #8a2c2c; }
+
+.fv .ui-control { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; font-size: 15px; border: 1px solid; }
+.fv .scene-controls { position: absolute; left: 16px; top: 16px; display: flex; gap: 8px; }
+.fv .scene-controls menu { display: flex; flex-direction: column; gap: 8px; }
+.fv .scene-navigation { position: absolute; left: 112px; top: 16px; display: flex; gap: 8px; align-items: flex-start; }
+.fv .scene-navigation-menu { display: flex; gap: 8px; }
+.fv .scene-navigation .scene { width: auto; height: 32px; padding: 0 10px; gap: 8px; font-size: 14px; white-space: nowrap; }
+.fv .scene-players { display: flex; gap: 2px; }
+.fv .scene-players li { width: 16px; height: 16px; border-radius: 50%; background: var(--pc); border: 1px solid #000; color: #000; font: 700 10px/14px sans-serif; text-align: center; }
+.fv .players { position: absolute; left: 16px; bottom: 16px; width: 200px; padding: 8px; border: 1px solid; }
+.fv .players-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid; }
+.fv .players .player { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 14px; }
+.fv .players .player-active { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); border: 1px solid #000; }
+.fv .hotbar { position: absolute; left: 286px; bottom: 16px; display: flex; gap: 8px; align-items: center; }
+.fv .hotbar-controls { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.fv .hotbar-controls .ui-control { width: 26px; height: 26px; font-size: 12px; }
+.fv .hotbar-controls.page .ui-control { height: 18px; }
+.fv .hotbar .page-number { font-size: 13px; line-height: 1; }
+.fv .hotbar .action-bar { display: flex; gap: 8px; }
+.fv .hotbar .slot { position: relative; width: 58px; height: 58px; border: 1px solid; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.fv .hotbar .slot .key { position: absolute; top: 2px; right: 4px; font-size: 12px; line-height: 1; }
+
+.fv .sidebar { position: absolute; right: 0; top: 0; bottom: 0; width: 348px; display: flex; }
+.fv .sidebar-tabs { width: 48px; padding: 16px 8px; }
+.fv .sidebar-tabs menu { display: flex; flex-direction: column; gap: 8px; }
+.fv .sidebar-content { width: 300px; border-left: 1px solid; display: flex; }
+.fv .chat-sidebar { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.fv .chat-log { flex: 1; overflow: hidden; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.fv .chat-message { padding: 8px; border: 1px solid; font-size: 14px; }
+.fv .chat-message .message-header { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; font-size: 12px; }
+.fv .chat-message .message-sender { flex: 1; font-size: 14px; font-weight: 400; }
+.fv .chat-message .message-metadata { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; }
+.fv .dice-roll .dice-formula, .fv .dice-roll .dice-total { text-align: center; border: 1px solid; padding: 3px 0; margin-bottom: 4px; }
+.fv .dice-roll .dice-total { font-size: 20px; font-weight: 700; margin: 0; }
+.fv .chat-form { padding: 8px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid; }
+.fv .chat-controls { display: flex; justify-content: space-between; }
+.fv .chat-controls > div { display: flex; gap: 4px; }
+.fv .chat-controls .ui-control { width: 28px; height: 28px; font-size: 13px; }
+.fv .chat-message-input { height: 84px; padding: 6px 8px; border: 1px solid; font-size: 14px; }
+
+.fv .application { position: absolute; display: flex; flex-direction: column; border: 1px solid; overflow: hidden; }
+.fv .window-header { flex: none; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 12px; border-bottom: 1px solid; }
+.fv .window-header .window-icon { display: inline-flex; font-size: 14px; }
+.fv .window-header .window-title { flex: 1; font-size: 15px; font-weight: 400; }
+.fv .window-header .header-control { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; color: inherit; font-size: 14px; }
+.fv .application > .window-content { flex: 1; min-height: 0; display: flex; margin: 0; padding: 0; }
+/* the Combat Tracker */
+.fv .combat-sidebar .window-content { flex-direction: column; }
+.fv .combat-tracker-header { padding: 8px; border-bottom: 1px solid; }
+.fv .encounter-controls { display: flex; align-items: center; gap: 4px; }
+.fv .encounter-title { flex: 1; text-align: center; font-size: 16px; font-weight: 400; }
+.fv .inline-control { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 0; font-size: 14px; }
+.fv .combat-tracker { flex: 1; overflow: hidden; }
+.fv .combatant { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 8px; border-top: 1px solid transparent; border-bottom: 1px solid transparent; }
+.fv .combatant .token-image { width: 40px; height: 40px; object-fit: cover; flex: none; }
+.fv .combatant .token-name { flex: 1; min-width: 0; }
+.fv .combatant .name { display: block; font-size: 14px; font-weight: 400; }
+.fv .combatant-controls { display: flex; gap: 8px; font-size: 11px; margin-top: 3px; }
+.fv .combatant-controls .on { display: inline-flex; }
+.fv .combatant .token-initiative { width: 34px; text-align: center; font-size: 16px; }
+.fv .combat-controls { flex: none; display: flex; align-items: center; gap: 4px; padding: 8px; border-top: 1px solid; }
+.fv .combat-control-lg { flex: 1; height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: none; border: 0; font-size: 14px; }
+/* Configure Settings */
+.fv .settings-config .sidebar-nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-right: 1px solid; }
+.fv .input, .fv .select { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 1px solid; font-size: 14px; }
+.fv .select { justify-content: space-between; }
+.fv .select .ic { font-size: 10px; }
+.fv .input.num { width: 80px; margin-left: auto; }
+.fv .settings-config .tabs { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.fv .settings-config .tabs button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; text-align: left; background: none; border: 1px solid transparent; font-size: 14px; }
+.fv .settings-config .tabs .count { margin-left: auto; font-size: 12px; }
+.fv .settings-config button.reset-all, .fv .form-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid; font-size: 14px; }
+.fv .settings-body { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 12px 16px; gap: 10px; }
+.fv .settings-heading { font-size: 20px; font-weight: 400; padding-bottom: 6px; border-bottom: 1px solid; }
+.fv .settings-body .scrollable { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 12px; }
+.fv .form-group { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.fv .form-group > label { flex: 2; font-size: 14px; }
+.fv .form-group .form-fields { flex: 1.4; display: flex; align-items: center; justify-content: flex-end; }
+.fv .form-group .form-fields > .select { flex: 1; }
+.fv .form-group .hint { flex: 0 0 100%; font-size: 12px; }
+.fv .checkbox { position: relative; width: 20px; height: 20px; border: 1px solid; display: inline-block; }
+.fv .checkbox.checked::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fv .range { flex: 1; display: flex; align-items: center; gap: 10px; }
+.fv .range .track { position: relative; flex: 1; height: 4px; }
+.fv .range .fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.fv .range .thumb { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 1px solid; }
+.fv .range .range-value { width: 34px; height: 26px; line-height: 24px; text-align: center; border: 1px solid; font-size: 13px; }
+.fv .form-footer { display: flex; gap: 8px; }
+.fv .form-footer button { flex: 1; }
+
+/* ---------- Foundry's own look, dark (approximate: V14's palette and Signika) ---------- */
+.fv.core { --f-bg: rgba(11, 10, 19, 0.9); --f-line: #302831; --f-line2: #584a75; --f-ink: #efe6d8; --f-mute: #9f9275; --f-hot: #c9593f; --f-hot2: #5d142b; }
+.fv.core .scene-controls, .fv.core .scene-navigation, .fv.core .players, .fv.core .hotbar, .fv.core .sidebar, .fv.core .application { font-family: "Signika", sans-serif; color: var(--f-ink); }
+.fv.core .ui-control { background: var(--f-bg); border-color: var(--f-line); color: var(--f-ink); border-radius: 4px; }
+.fv.core .ui-control.active { border-color: var(--f-hot); background: var(--f-hot2); color: #fff; }
+.fv.core .scene-navigation .scene { color: var(--f-mute); }
+.fv.core .scene-navigation .scene.active { color: var(--f-ink); background: var(--f-bg); border-color: var(--f-line2); }
+.fv.core .players { background: var(--f-bg); border-color: var(--f-line); border-radius: 6px; }
+.fv.core .players-title { border-color: var(--f-line); color: var(--f-mute); }
+.fv.core .hotbar .slot { background: var(--f-bg); border-color: var(--f-line); border-radius: 4px; color: var(--f-ink); }
+.fv.core .hotbar .slot .key, .fv.core .hotbar .page-number { color: var(--f-mute); }
+.fv.core .sidebar-content { background: var(--f-bg); border-color: var(--f-line); }
+.fv.core .chat-message { background: rgba(11, 10, 19, 0.75); border-color: var(--f-line); border-radius: 6px; color: var(--f-ink); }
+.fv.core .chat-message .message-header { color: var(--f-mute); }
+.fv.core .chat-message .message-sender { color: var(--f-ink); }
+.fv.core .dice-roll .dice-formula, .fv.core .dice-roll .dice-total { background: rgba(255, 255, 255, 0.06); border-color: var(--f-line); border-radius: 4px; }
+.fv.core .chat-form { border-color: var(--f-line); }
+.fv.core .chat-message-input { background: rgba(0, 0, 0, 0.4); border-color: var(--f-line2); border-radius: 4px; }
+.fv.core .ph { color: var(--f-mute); }
+.fv.core .application { background: var(--f-bg); border-color: var(--f-line); border-radius: 6px; box-shadow: 0 0 10px #000; }
+.fv.core .window-header { background: rgba(0, 0, 0, 0.5); border-color: var(--f-line); }
+.fv.core .combat-tracker-header, .fv.core .combat-controls { border-color: var(--f-line); }
+.fv.core .inline-control, .fv.core .combat-control-lg { color: var(--f-ink); }
+.fv.core .combatant.active { background: rgba(201, 89, 63, 0.14); border-color: var(--f-hot); }
+.fv.core .combatant-controls { color: var(--f-mute); }
+.fv.core .combatant-controls .on { color: var(--f-hot); }
+.fv.core .settings-config .sidebar-nav, .fv.core .settings-heading { border-color: var(--f-line); }
+.fv.core .input, .fv.core .select, .fv.core .range .range-value { background: rgba(0, 0, 0, 0.4); border-color: var(--f-line2); border-radius: 4px; color: var(--f-ink); }
+.fv.core .settings-config .tabs button { color: var(--f-mute); border-radius: 4px; }
+.fv.core .settings-config .tabs button.active { color: var(--f-ink); background: rgba(255, 255, 255, 0.06); border-color: var(--f-line2); }
+.fv.core .settings-config button.reset-all, .fv.core .form-footer button { background: rgba(255, 255, 255, 0.06); border-color: var(--f-line2); border-radius: 4px; color: var(--f-ink); }
+.fv.core .form-footer button.default { border-color: var(--f-hot); }
+.fv.core .form-group .hint { color: var(--f-mute); }
+.fv.core .checkbox { border-color: var(--f-mute); border-radius: 3px; color: var(--f-hot); }
+.fv.core .checkbox.checked { border-color: var(--f-hot); }
+.fv.core .range .track { background: var(--f-line2); border-radius: 2px; }
+.fv.core .range .fill { background: var(--f-hot); border-radius: 2px; }
+.fv.core .range .thumb { background: var(--f-ink); border-color: var(--f-hot); }
