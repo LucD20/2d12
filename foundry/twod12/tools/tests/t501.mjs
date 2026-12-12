@@ -4,7 +4,8 @@
 // rules, synthetic shapes, the contexts of facts/engine-map.md section 4). Answers: filterMatches (both copies; bonus.mjs's through collectBonuses),
 // matches, afterActionMatches, resistApplies, actionEndMatches, originOk, blockingEffect, insideFor, gateWhyNot, saveRowMods. Lists: modifierList
 // (with and without the dropped ones), collectBonuses for each Tier, bonusesNotNow, ignoredBy, basicLineRules, effectiveAp, offersOf. Words:
-// sentence, endsSentence, gateClause, hoverCardText (replaced by the stage 0 words table in stage 4). Every later difference must be a named
+// sentence, endsSentence, gateClause, hoverCardText (v0.0.749, stage 4: replaced by the words table Lucas approved; t506 compares every shipped
+// rule, ending and row with it, 4.6 row 9). Every later difference must be a named
 // exception here with its reason (MEANT); anything else fails. Answers are interned (frozen.table) and keyed by names.
 import fs from "node:fs";
 import * as K from "./t501-corpus.mjs";
@@ -171,9 +172,21 @@ const MEANT = {
   reactionFields: k => (/^actions:(Catch the Blade|Steel Rebound|Shield Wall)$/.test(k) ? "v0.0.748 (Lucas on v0.0.747): Catch the Blade and Steel Rebound trigger when a [Melee, Strike] Action damages you (selfDamage); Shield Wall's Interrupt is held before the Strike's roll (wouldStrike)" : ""),
   insideFor: (k, c) => (k === "synth:row-not-ap1" && /^(none|fire-t1)$/.test(c) ? "2.6 (4.6 row 10): a row that asks \"not for 1 AP\" of a context with no AP is unknown, so off (it was on)" : "")
 };
+// v0.0.749 (stage 4, 4.6 row 9): the words are the table's (t506); an entry whose only difference is its words (an n/a chip's reason, the rule's
+// sentence, an extra damage's why) is meant. A list keeps its entries, their order and every other field.
+const WORDS = new Set(["sentence", "endsSentence", "gateClause", "hoverCardText"]);
+const modFields = line => { const p = String(line).split("|"), f = p.slice(-13); return [p.slice(0, -13).join("|"), ...f]; };
+const sameBut = (a, b, skip) => a.length === b.length && a.every((x, i) => skip.includes(i) || x === b[i]);
+const wordsOnly = {
+  modifierList: (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"); return a.length === b.length && a.every((x, i) => sameBut(modFields(x), modFields(b[i]), [7, 9])); },
+  bonusesNotNow: (old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "[]"); return a.length === b.length && a.every((x, i) => JSON.stringify({ ...JSON.parse(x), why: 0 }) === JSON.stringify({ ...JSON.parse(b[i]), why: 0 })); }
+};
+wordsOnly["modifierList:against"] = wordsOnly.modifierList;
+for (const [fn, f] of Object.entries(wordsOnly)) { const was = MEANT[fn]; MEANT[fn] = (k, c, old, now) => was?.(k, c, old, now) || (f(old, now) ? "4.6 row 9 (decision 8c, v0.0.749): the n/a reasons and the sentences are the words table's (t506)" : ""); }
 const meantSeen = new Set();
 console.log("--- parity with v0.0.744's readers (frozen)");
 for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(packed)])]) {
+  if (WORDS.has(fn)) { console.log(`--   ${fn}: replaced by the words table (t506; 4.6 row 9)`); continue; }
   const F = frozen.answers[fn], N = packed[fn];
   if (!F || !N) { check(`${fn}: in both`, false, { frozen: !!F, now: !!N }); continue; }
   const diffs = [];

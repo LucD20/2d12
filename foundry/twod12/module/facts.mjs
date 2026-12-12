@@ -75,6 +75,8 @@ const theirs = s => ({ self: "they're", target: "the target is", user: "the crea
 const isnt = s => ({ self: "they aren't", target: "the target isn't", user: "the creature isn't", origin: "its origin isn't" }[s] ?? `${s} isn't`);
 const W = (clause, not) => ({ clause, not });
 const ROLE_W = { self: "them", origin: "the origin", target: "the target", user: "the creature", aim: "the creature it is aimed at" };
+/** A role's words, its creature's name when the reader knows it (v0.0.749: names { origin: "Nari", aim: "Goblin A" }). */
+const roleW = (v, nm) => nm?.[v] || ROLE_W[v];
 /**
  * The fact registry (section 3 as data). One entry a family `subject:property`; X families are written once for each creature they allow.
  * type: flag | number | relation; values: the slug family of its third part (null: a bare flag; "open": any slug; "roles": a role);
@@ -83,19 +85,21 @@ const ROLE_W = { self: "them", origin: "the origin", target: "the target", user:
 const R = [];
 const fam = (subject, property, o) => R.push({ subject, property, key: `${subject}:${property}`, type: "flag", values: null, points: null, marks: "", ...o });
 for (const X of ["self", "target", "user", "origin"]) {
-  fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: W(() => `while ${theirs(X)} Bloodied`, () => `while ${isnt(X)} Bloodied`) });
-  fam(X, "strained", { marks: "E", words: W(() => `while ${theirs(X)} Strained`, () => `while ${isnt(X)} Strained`) });
+  // v0.0.749 (stage 4, section 3's words): a target's state is said of the target ("against a Bloodied target")
+  const st = w => (X === "target" ? W(() => `against a ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
+  fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: st("Bloodied") });
+  fam(X, "strained", { marks: "E", words: st("Strained") });
   fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => `while ${theirs(X)} ${slugLabel("condition", v)}`, v => `while ${isnt(X)} ${slugLabel("condition", v)}`) });
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
-fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W(() => "while they see its origin", () => "while they don't see its origin") });
+fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks: "S", words: W((v, nm) => `while they see ${roleW(v, nm) === ROLE_W.origin ? "its origin" : roleW(v, nm)}`, (v, nm) => `while they don't see ${roleW(v, nm) === ROLE_W.origin ? "its origin" : roleW(v, nm)}`) });
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
 fam("self", "left-square", { marks: "E", words: W(() => "once they have left their square this turn", () => "while they haven't left their square this turn") });
 fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => "outside their own turn") });
-fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "S", words: W(v => `against ${ROLE_W[v]}`, v => `against any creature but ${ROLE_W[v]}`) });
-fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "E S", words: W(v => (v === "self" ? "from their own Action" : `made by ${ROLE_W[v]}`), v => (v === "self" ? "from another creature's" : `made by any creature but ${ROLE_W[v]}`)) });
-fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W(v => `whose targets include ${ROLE_W[v]}`, v => `against any creature other than ${ROLE_W[v]}`) });
+fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
+fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
+fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W((v, nm) => `whose targets include ${roleW(v, nm)}`, (v, nm) => `unless the Action's targets include ${roleW(v, nm)}`) });   // v0.0.749: the table's "unless" (Provoked)
 for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C"], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
   fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C"], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
@@ -123,7 +127,7 @@ fam("roll", "skill", { values: "skill", points: ["R1", "R2"], marks: "S", words:
 fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`, v => `not with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`) });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
-fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => `from the ${n} AP Version`, (op, n) => `not from the ${n} AP Version`) });
+fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
 fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
 export const REGISTRY = new Map(R.map(f => [f.key, f]));
@@ -369,20 +373,34 @@ export function testTerm(t, facts) {
   }
   return "invalid";
 }
-/** The words of a term: its clause ("while they're Bloodied"), or its not ("while they aren't Bloodied") when it is negated. */
-export function termWords(t, neg = false) {
+/**
+ * The words of a term: its clause ("while they're Bloodied"), or its not ("while they aren't Bloodied") when it is negated. names (v0.0.749): the
+ * creatures the reader knows ({ origin: "Nari", aim: "Goblin A" }); without them a role is said ("the origin", "the creature it is aimed at").
+ */
+export function termWords(t, neg = false, names = null) {
   if (typeof t === "string") {
     const f = parseFact(t), w = f?.family?.words;
     if (!w) return neg ? `not ${t}` : t;
-    return (neg ? w.not : w.clause)(f.value);
+    return (neg ? w.not : w.clause)(f.value, names);
   }
   if (!t || typeof t !== "object" || t.invalid !== undefined) return "a term that can't be read";
-  if (t.not !== undefined) return termWords(t.not, !neg);
+  if (t.not !== undefined) return termWords(t.not, !neg, names);
   const j = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
-  if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true)), "and") : j(t.or.map(x => termWords(x)), "or");
-  if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true)), "or") : j(t.and.map(x => termWords(x)), "and");
-  for (const op of NUM_OPS) if (Array.isArray(t[op])) { const f = parseFact(t[op][0]), w = f?.family?.words; return w ? (neg ? w.not : w.clause)(op, t[op][1]) : `${t[op][0]} ${op} ${t[op][1]}`; }
+  if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names)), "and") : j(t.or.map(x => termWords(x, false, names)), "or");
+  if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names)), "or") : j(t.and.map(x => termWords(x, false, names)), "and");
+  for (const op of NUM_OPS) if (Array.isArray(t[op])) { const f = parseFact(t[op][0]), w = f?.family?.words; return w ? (neg ? w.not : w.clause)(op, t[op][1], names) : `${t[op][0]} ${op} ${t[op][1]}`; }
   return "";
+}
+/**
+ * v0.0.749 (stage 4): why a term doesn't hold, as an n/a chip or an "off" says it ("they aren't Bloodied", "they don't see Nari"): a fact that fails
+ * is its not without "while"; a not whose fact holds is that fact ("its targets include Nari"); a number below its mark says so.
+ */
+export function whyWords(t, names = null) {
+  const bare = s => String(s).replace(/^(while|unless|once|after) /, "").replace(/^whose /, "its ");
+  if (t && typeof t === "object" && t.not !== undefined) return bare(termWords(t.not, false, names));
+  if (t && typeof t === "object") for (const op of NUM_OPS) if (Array.isArray(t[op]) && t[op][0] === "self:escalation") return `their Escalation is ${op === "atLeast" ? "under" : op === "atMost" ? "over" : "not"} ${t[op][1]}`;
+  if (t && typeof t === "object" && Array.isArray(t.or)) return bare(termWords(t, true, names)).replace(/ and (while|unless) /g, " and ");
+  return bare(termWords(t, true, names));
 }
 /**
  * The test of a whole `when` (2.6: a list fails when one term fails; else unknown when one is unknown; else it holds). { answer, miss }: miss is

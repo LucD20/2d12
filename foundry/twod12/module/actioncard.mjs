@@ -63,7 +63,7 @@ export function rollStripSources(actor, item) {
       exhausted: Number(actor.system?.exhausted ?? 0),
       steps: safe(() => damageSteps(actor, traits, null), {}),
       bonuses,
-      notNow: safe(() => bonusesNotNow(actor, traits, { label: k => TWOD12.traits[k] ?? k, name: item.name }), []),
+      notNow: safe(() => bonusesNotNow(actor, traits), []),
       name: item.name
     })
   };

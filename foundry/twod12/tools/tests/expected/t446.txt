@@ -17,7 +17,7 @@
   another target, unhurt: false
   the second use spent: false
   another Feature: false
-  the rule: Dirty Fighting | its card line: eitherBefore | summary: Adds to ⟦a:Basic Attack⟧: You can use Dirty Fighting a second time this round on this Action, against a target already Bloodied or Strained when you roll.
+  the rule: Dirty Fighting | its card line: eitherBefore | summary: Their ⟦a:Basic Attack⟧, on its Bloodied-or-Strained-before line: a second use of ⟦a:Dirty Fighting⟧.
 --- E9, Bloodied/Strained
   states: Bloodied/Strained / Bloodied/Strained before the roll
   a target Bloodied: works

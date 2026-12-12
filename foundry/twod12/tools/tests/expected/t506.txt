@@ -1,0 +1,39 @@
+--- sentences (83 rules on 56 hosts)
+ok   83 rules say the table's words
+  of them said from their terms: 29 (the table's proposals: 29)
+--- endings (39 parts on 28 hosts)
+ok   39 ending parts say the table's words
+ok   an applied Feint (Boon)'s ending names its creature
+--- Zone rows (8 on 5 Zones)
+ok   8 rows say the table's words
+--- hover texts (the host's whole card)
+ok   56 hover texts are the table's sentences and endings
+--- why not (the table's last column, from the reader that says it)
+ok   Daunted r1: "they don't see Nari"
+ok   Daunted r2: "they don't see Nari"
+ok   Pressed r1: "only [Strike] Actions"
+ok   Prone r1: "only [Melee] Actions"
+ok   Prone r2: "only [Melee] Actions"
+ok   Prone r3: "only [Ranged] Actions"
+ok   Provoked r1: "its targets include Nari"
+ok   Provoked r1: "names its origin and has none"
+ok   Boss Punch (Boon) r1: "only against Goblin A"
+ok   Feint (Boon) r1: "only against Goblin A"
+ok   Needling Word (Boon) r1: "only against Goblin A"
+ok   Heckle (Doomed) r1: "only against Goblin A"
+ok   Hide (Tier 3) r1: "only their Seek or Point Out"
+ok   Hide (Tier 3) r1: "only against Nari"
+ok   Take Aim r1: "only [Ranged, Strike] Actions"
+ok   Unbound Mind r1: "only their Saves against [Magical] Actions"
+ok   Cornered r1: "only their Shove"
+ok   Cornered r1: "they aren't Bloodied"
+ok   Buff Coat r2: "only their Break Free or Tumble"
+ok   Gothic Harness r4: "only their Stealth Checks"
+ok   Dirty Fighting r1: "only with a Light weapon"
+ok   Shifting Aim r1: "they haven't moved since their last Strike this turn"
+ok   Immobilized r2: "Immobilized: they can't use [Move] Actions or Evade"
+ok   Prone r4: "Prone: they can't use [Move] Actions or Evade"
+ok   Prone: Crawl isn't blocked
+ok   Staggered r1: "Staggered: they can't use a Reaction"
+ok   no new hover text (t264 unchanged): t264 passes
+all ok

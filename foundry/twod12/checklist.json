@@ -17,6 +17,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "fx-words-roll",
+     "v": "v0.0.749",
+     "title": "The roll dialog's reasons in the new words",
+     "do": "Give **Sylwen (level 1)** Prone (token HUD) and open her Basic Attack with a bow at the **Goblin Sneak**; then open her Shove while Prone. Give the **Ogre Chieftain** Pressed 1 and open its Check. Give **Tobin (level 1)** Feint (Boon) aimed at the Goblin Sneak (his Feint on it), then open his Basic Attack at the **Orc Warrior**.",
+     "expect": "Sylwen's chips read \"Their [Melee] Actions: 1 Field Bane.\" with the n/a reason \"only [Melee] Actions\" on the bow; Shifting Aim's Field Boon shows n/a \"they haven't moved since their last Strike this turn\" until she moves (then on). The Ogre's Pressed chip is n/a \"only [Strike] Actions\". Tobin's Feint (Boon) is n/a \"only against Goblin Sneak\"; Dirty Fighting without a Light weapon says \"only with a Light weapon\".",
+     "rev": 1
+    },
+    {
+     "id": "fx-words-target",
+     "v": "v0.0.749",
+     "title": "A target's Prone and Provoked's reason",
+     "do": "Knock the **Goblin Sneak** Prone; **Sylwen (level 1)** opens a bow Basic Attack at it, then **Aveline (level 1)** a sword Basic Attack. Then give **Aveline** Provoked from the **Orc Warrior** and open her Basic Attack at the Orc.",
+     "expect": "On the Goblin's line the bow shows \"Prone: 1 Field Bane\" counted and the Field Boon chip n/a \"only [Melee] Actions\"; for Aveline the Boon counts and the Bane is n/a \"only [Ranged] Actions\". Aveline's Provoked chip is n/a \"its targets include Orc Warrior\".",
+     "rev": 1
+    },
+    {
      "id": "fx-save-vulnerable",
      "v": "v0.0.748",
      "title": "Vulnerable on a Save: one number, read when the Save is rolled",
@@ -45,6 +61,22 @@
   {
    "name": "Conditions and their Tiers",
    "items": [
+    {
+     "id": "fx-words-hover",
+     "v": "v0.0.749",
+     "title": "Sentences and hover cards in the new words",
+     "do": "Give **Kaela (level 1)** Daunted from the **Ogre Chieftain**, Immobilized and Feint (Boon) aimed at the **Goblin Sneak** (Tobin's Feint); hover each in the effects dock and open each Effect's sheet (Details). Then try Kaela's Evade, and her Advance.",
+     "expect": "Daunted: \"Their Rolls: 1 Bane, while they see Ogre Chieftain. Moving closer to Ogre Chieftain is Difficult Terrain for them, while they see Ogre Chieftain.\" Immobilized: \"They can't use [Move] Actions or Evade, except Break Free. They can't willingly move.\" Feint (Boon): \"Their [Strike] Actions against Goblin Sneak: 1 Boon times its value.\" and its Ends \"until they use a [Strike] Action whose targets include Goblin Sneak\". Evade and Advance are refused with \"Immobilized: they can't use [Move] Actions or Evade\".",
+     "rev": 1
+    },
+    {
+     "id": "fx-words-staggered",
+     "v": "v0.0.749",
+     "title": "Staggered's refusal and the chat lines",
+     "do": "Give **Durgan (level 1)** Staggered (Reactions) from the token HUD; have the **Orc Warrior** move next to him and act so a Reaction would be offered (Rebuke). Then open **Kaela (level 1)**'s Fireblood and Unburnt features (Details).",
+     "expect": "No Reaction prompt; where it says why, it reads \"Staggered: they can't use a Reaction\". Fireblood: \"After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Fireblood (raised by 1, at most 3), once a turn.\" Unburnt: \"Immune to Fire damage from their own [Fire, Spell] Actions.\"",
+     "rev": 1
+    },
     {
      "id": "dsn-effects-wait",
      "v": "v0.0.748",

@@ -53,11 +53,12 @@ export async function strikeHookChipsFor(actor, traits) {
   const movedNow = !!(now && movedThisTurn(actor?.getFlag?.(F, "moveState"), now));
   const out = [];
   let f = null;
-  for (const { rule: r, effect: e } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow })) {
+  // v0.0.749 (stage 4, the words table): a matching roll with no move since the last Strike shows the chip n/a, with its reason ("na")
+  for (const { rule: r, effect: e, inactive, why } of rulesOfKind(actor, "act", { movedSinceStrike: movedNow, withInactive: true })) {
     if (r.dir !== "by" || !r.bb?.on || !(r.bb.boons > 0)) continue;
     if (r.gate.turnMove !== "movedSinceStrike") continue;
     if (testPart(r, "filter", f ??= rollFacts(actor, traits), e).answer !== "holds") continue;   // v0.0.747: the compiled filter
-    out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why: "you have left your square since your last Strike this turn" });
+    out.push({ name: e.name, boons: Math.max(1, Number(r.bb.boons) || 1), field: r.bb.name === "field", why: inactive ? why : "you have left your square since your last Strike this turn", ...(inactive ? { na: why } : {}) });
   }
   return out;
 }

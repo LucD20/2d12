@@ -43,7 +43,7 @@ import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empowere
 import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
-import { reactionsOff, blockingEffect } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
+import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
 import { hasCore, effectRules, rulesOfKind, shortName } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
@@ -553,7 +553,8 @@ export async function useAction(actor, item, opts = {}) {
   const warnOnly = msg => { earlyWarns.push(`${msg} Used anyway.`); return false; };
   // v0.0.314 (pack AU; book, Ch. 8): a Staggered (Reactions) creature can't use Reactions until Staggered ends
   // v0.0.525 (B3-022): a use made as a Reaction (opts.asReaction: Judge's 0R from its "went Down" message) too
-  if ((item.system?.reaction || opts.asReaction) && reactionsOff(actor) && warnOnly(`${actor.name} is Staggered: no Reactions until it ends.`)) return;
+  { const why = (item.system?.reaction || opts.asReaction) ? reactionsOffWhy(actor) : "";   // v0.0.749 (stage 4): "Staggered: they can't use a Reaction"
+    if (why && warnOnly(`${actor.name} can't use ${item.name}. ${why}.`)) return; }
   // v0.0.412 (book, Wounding Shot): "You haven't left your square this turn": its Requirement, checked on its turn in a combat (hooks.mjs leftThisTurn)
   const H0 = await import("./hooks.mjs");
   if (H0.needsStayed(item.system?.requirements)) { const H = H0; if ((await H.leftThisTurn(actor)) === true && warnOnly(`${item.name}: ${actor.name} has left its square this turn (its Requirement).`)) return; }
@@ -672,8 +673,8 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.747 (final-spec 4.6 row 12): a block sees the use's traits, the weapon's mode too (its linked or first held weapon, as the card shows it)
   const blockTraits = (() => { if (!it.traits.has("weapon")) return it.traits; const w = (linkedWeaponId(item) && actor.items.get(linkedWeaponId(item))) || heldFirst(weaponsFor(actor, item)).find(x => x.system?.wielded) || null; const u = w ? weaponUse(w, it.traits, s.reach ?? 1, null) : null; return u?.mode ? new Set([...it.traits, u.mode]) : it.traits; })();
-  { const fx = blockingEffect(actor, { traits: blockTraits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
-    if (fx && refuse(`${actor.name} can't use ${item.name} (${shortName(fx.name)}).`)) return; }
+  { const why = useBlockedWhy(actor, { traits: blockTraits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
+    if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }   // v0.0.749 (stage 4): "Immobilized: they can't use [Move] Actions or Evade"
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
   // Setup: what happens before the dice are rolled. Its movement is made first, so the range, cover and Engaged of the roll come from where the creature ends.

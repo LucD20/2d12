@@ -1,10 +1,10 @@
 --- 5.1 On matching Actions (the brief's examples)
-Their Rolls, while they see Ogre Chieftain: 1 Bane.
-Their next Roll with [Strike] Actions against the creature it marked: 1 Boon and Empowered +1.
-Their Rolls with [Strike] Actions, once a round: an extra 1d6 [V] Holy damage on T2/T3 and 1d4 [R] Psychic damage on T3; the target gains Frightened on T3.
-Their Rolls with [Projectile] Actions: ignore Low cover and one range Bane.
-Their Rolls with [Body] Actions: show the note Brute Force.
-Rolls against them made by anyone but Ogre Chieftain: 1 Bane. | Their Rolls: 5 Boons (Favored). | Does nothing yet: switch on a part below.
+Their Rolls: 1 Bane, while they see Ogre Chieftain.
+Their [Strike] Actions against the creature they marked: 1 Boon and Empowered +1, on their next roll only.
+Their [Strike] Actions: +1d6 [V] Holy damage on T2/T3 and +1d4 [R] Psychic damage on T3, once a round; the target gains Frightened on T3.
+Their [Projectile] Actions ignore Low cover and one range Bane.
+Their Body rolls show the note Brute Force.
+Rolls against them made by any creature but Ogre Chieftain: 1 Bane. | Their Rolls: 5 Boons (Favored). | Does nothing yet: switch on a part below.
 filter in the book's notation: [Melee, Strike] Actions, not [Divine] | [Strike] Actions that are [Melee] or [Ranged], not [Fear] | any Action
 list labels: (empty) | Grants (empty) | Aura 2: (empty) | +1 bonus to every Defense | Turn end: 1d6 | Starting Mastery 3 | (empty) | (empty)
 part summaries: 1 Boon | off | Low cover and one range Bane
@@ -28,17 +28,17 @@ Its own Encounter Actions can be used a second time.
 Aura 2: Allies inside, and this creature, gain Beacon's Ward.
 Aura (equal to the origin's Power Modifier): Allies inside, and this creature, gain Beacon's Ward.
 Sheds Bright light in a 1 Emanation and Dim light 2 squares further.
-Can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain.
+They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain.
 --- the hover card: shared limits merged, then the rest; Ends
-While they see Ogre Chieftain: 1 Bane on their Rolls and they can't willingly move closer to it. Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down.
-While they see Ogre Chieftain: 1 Bane on their Rolls and they can't willingly move closer to it. Sheds Bright light in a 1 Emanation and Dim light 2 squares further. Lasts until removed. (the empty rule is left out)
+Their Rolls: 1 Bane, while they see Ogre Chieftain. They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain. Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down.
+Their Rolls: 1 Bane, while they see Ogre Chieftain. They can't willingly move closer to Ogre Chieftain, while they see Ogre Chieftain. Sheds Bright light in a 1 Emanation and Dim light 2 squares further. Lasts until removed. (the empty rule is left out)
 Lasts until removed. | {"time":"off","save":"off","down":"off","action":"off"}
 Lasts until the end of their turn. | {"time":"EoT","save":"off","down":"off","action":"off"}
 Lasts until EoE. | {"time":"EoE","save":"off","down":"off","action":"off"}
 Lasts until an Instinct Save (DC 15) with Shake Off (1 AP) ends it. | {"time":"off","save":"Instinct, DC 15, Shake Off","down":"off","action":"off"}
 Lasts until a Save with the better of Mind / Appeal (the origin's DC) at the end of their turn ends it. | {"time":"off","save":"Mind / Appeal, the origin's DC, end of turn","down":"off","action":"off"}
 Lasts until they use a [Strike] Action. | {"time":"off","save":"off","down":"off","action":"a [Strike] Action"}
-Lasts until Ogre Chieftain goes Down, or until they use any Action. | {"time":"off","save":"off","down":"Ogre Chieftain","action":"any Action"}
+Lasts until Ogre Chieftain goes Down, or until they use an Action. | {"time":"off","save":"off","down":"Ogre Chieftain","action":"any Action"}
 --- canonical rules across every Effect, Feature and Talent of the packs
 50 items checked; differ: none
 --- the Action filter (Chapter 1: an Attribute's Rolls are its Checks, Saves and Attribute Actions; Save and Check by roll kind)
@@ -73,9 +73,9 @@ closer 4 -> 3: true | closer 4 -> 4: false | closer 4 -> 5: false | away 4 -> 5:
 --- the view (fxsheet.mjs)
 one row per rule: true | a trash bin on each: true | + Add rule with 4 groups: true
 each kind has a pane: true | Ends rows: 4 | a Passive has Works and no Ends: true
-the hover card is plain: true | the pane's sentence is colored: true
+the hover card is plain: false | the pane's sentence is colored: true
 one save writes: system.rules, system.autoHover, system.ends
-the built hover text keeps {origin} for the applied copy: While they see {origin}: 1 Bane on their Rolls and they can't willingly move closer to it. Lasts until a Body Save (DC 13) at the end of their turn ends it.
+the built hover text keeps {origin} for the applied copy: Their Rolls: 1 Bane, while they see {origin}. They can't willingly move closer to {origin}, while they see {origin}. Lasts until a Body Save (DC 13) at the end of their turn ends it.
 --- v0.0.324 (Lucas on v0.0.323): Defense and Resist / Weak as formulas; no origin switch; the formula names at hand
 A bonus to every Defense equal to the origin's Power Modifier. | Has Resist N Fire, N equal to the target's Body + 1.
 a number stays a number: 3

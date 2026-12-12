@@ -1,6 +1,6 @@
 --- E1: a limit rule blocks a Frequency
 normalized freqs (unknown and repeated dropped): ["round"]
-sentence: Can't use Round Actions.
+sentence: They can't use Round Actions.
 a Round Action: Staggered (Round) | a Round Reaction (Take the Opening): Staggered (Round) | an At-will Action: free | an Encounter Action: free
 Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]) | a [Weapon] Action: free
 its polarity: debuff

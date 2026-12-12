@@ -2,7 +2,7 @@
 a plain action Ends keeps its shape: {"on":true,"filter":{"all":["strike"],"any":[],"not":[]}}
 after: {"on":true,"filter":{"all":[],"any":[],"not":[]},"after":true} | round trip: true
 armed without after is dropped: {"on":true,"filter":{"all":[],"any":[],"not":[]}} | armed kept: true
-sentence: Lasts until the end of their turn, or until they have used any Action (it lasts through that Action).
+sentence: Lasts until the end of their turn, or until they have used an Action (it lasts through that Action).
 plain sentence: Lasts until they use a [Strike] Action.
 summary: after any Action | filtered: after a [Strike] Action
 --- expireOnUse and endArmed on a stand-in creature

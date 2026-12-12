@@ -9,7 +9,7 @@ import { TWOD12 } from "./config.mjs";
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
-import { toSlug, slugOf, FactSet, testWhen, causeOf } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): compileWhen writes the dictionary's facts
+import { toSlug, slugOf, FactSet, testWhen, causeOf, parseFact, slugLabel, termWords as factWords, whyWords } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): compileWhen writes the dictionary's facts
 
 const T = () => TWOD12;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(Number(n)) || 0));
@@ -777,8 +777,261 @@ export function sentence(rIn, ctx = {}) {
   const r = normRule(rIn), who = r.origin ? (ctx.names?.[r.origin] ?? ORIGIN(ctx)) : ORIGIN(ctx);
   const nm = u => ctx.names?.[u] || "";
   const esc0 = r.minEsc && ctx.host && ctx.host !== "effect" ? ` (while its Escalation is ${r.minEsc} or more)` : "";
+  // v0.0.749 (stage 4): a rule with a test is said from its compiled terms (the table's new words); the others keep today's words
+  const said = saidFromTerms(r, ctx, who);
+  if (said) return said;
   const gc = gateClause(r.gate, ctx);
   return KINDS[r.kind]?.sentence(r, ctx, { who, nm, esc0, gc }) ?? "";
+}
+
+/* ------------------------------------------------------------------ the words (v0.0.749, the Effect redesign, stage 4) */
+// final-spec.md section 6, stage 4; the table Lucas approved (foundry/mockups/fx-redesign/words-table.md, "All good", 2026-12-12). A rule with a test
+// is said from its compiled terms (compileWhen): the head (whose rolls, which Actions), the joins (against a creature, with a weapon, from their
+// own Actions), the payload, then the clauses (while, unless, once). A rule with no test keeps today's words (the table's "as today"). Its "why
+// not" is whyNotWords: the term that misses, in the words an n/a chip, an "off" or a block says.
+/** The creatures the words name: the origin, the creature the rule is aimed at (an item has none: "the creature it is aimed at"). */
+export function wordNames(ctx = {}, r = null, who = "") {
+  const aim = ctx.aimName || (r?.targetUuid && ctx.names?.[r.targetUuid]) || "";
+  return { origin: who || ORIGIN(ctx), ...(aim ? { aim } : {}) };
+}
+const factOf = t => (typeof t === "string" ? parseFact(t) : null);
+const famOf = t => factOf(t)?.family?.key ?? "";
+const valOf = t => factOf(t)?.value ?? "";
+const listOf = t => (t && typeof t === "object" && Array.isArray(t.or) ? t.or : [t]);
+const allOf = (t, key) => listOf(t).every(x => famOf(x) === key);
+const nameW = v => slugLabel("name", v);
+const traitBr = (vals, x = false) => `[${vals.map(v => `⟦${x ? "x" : "t"}:${slugLabel("trait", v)}⟧`).join(", ")}]`;
+const KIND_W = { "roll:save": () => "Saves", "roll:check": () => "Checks", "roll:skill": v => `${slugLabel("skill", v)} Checks`, "roll:attribute": v => `${slugLabel("attribute", v)} rolls` };
+/**
+ * The head of a roll rule's filter terms, sorted: { traits (all of), orTraits ([[...]]), names, notTraits, kinds, withs (a weapon's property), other }.
+ * A Basic Action and an Action's name are both `action:name`.
+ */
+function sortTerms(terms) {
+  const o = { traits: [], orTraits: [], names: [], notTraits: [], kinds: [], withs: [], other: [] };
+  for (const t of terms ?? []) {
+    const k = famOf(t);
+    if (k === "action:trait") o.traits.push(valOf(t));
+    else if (k === "action:name") o.names.push(valOf(t));
+    else if (k === "weapon:property") o.withs.push(t);
+    else if (KIND_W[k]) o.kinds.push(t);
+    else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, "action:name")) o.names.push(...t.or.map(valOf));
+    else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, "action:trait")) o.orTraits.push(t.or.map(valOf));
+    else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)])) o.kinds.push(...t.or);
+    else if (t && typeof t === "object" && typeof t.not === "string" && famOf(t.not) === "action:trait") o.notTraits.push(valOf(t.not));
+    else o.other.push(t);
+  }
+  return o;
+}
+const kindW = t => KIND_W[famOf(t)](valOf(t));
+/** "Body or Mind rolls", "Stealth Checks", "Saves or Checks": the kinds, one family said once. */
+function kindsW(kinds) {
+  const fams = [...new Set(kinds.map(famOf))];
+  if (fams.length === 1 && (fams[0] === "roll:attribute" || fams[0] === "roll:skill")) return `${orJoin(kinds.map(t => slugLabel(fams[0] === "roll:skill" ? "skill" : "attribute", valOf(t))))} ${fams[0] === "roll:skill" ? "Checks" : "rolls"}`;
+  return orJoin(kinds.map(kindW));
+}
+/** "[Ranged, Strike] Actions", "[Melee] or [Ranged] Actions" (null: no trait). */
+function traitsPhrase(o) {
+  const groups = [...(o.traits.length ? [traitBr(o.traits)] : []), ...o.orTraits.map(l => orJoin(l.map(v => traitBr([v]))))];
+  return groups.length ? `${groups.join(" ")} Actions` : "";
+}
+/** The head of a roll rule: "Their [Strike] Actions", "Their Shove", "Their Saves", "Their Stealth Checks", "Their Rolls"; lower: for "only …". */
+function rollHead(o, { why = false } = {}) {
+  const not = o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
+  const tp = traitsPhrase(o);
+  if (o.names.length) return `${why ? "their" : "Their"} ${(why ? orJoin : andJoin)(o.names.map(v => `⟦a:${nameW(v)}⟧`))}${tp ? ` (${tp.replace(/ Actions$/, "")})` : ""}${not}`;
+  if (o.kinds.length) return `${why ? "their" : "Their"} ${tp ? `${tp.replace(/ Actions$/, "")} ` : ""}${kindsW(o.kinds)}${not}`;
+  if (tp) return `${why ? "" : "Their "}${tp}${not}`;
+  return `${why ? "their" : "Their"} Rolls${not}`;
+}
+const sourceW = from => (from.length ? ` against ${orJoin(from.flatMap(listOf).map(t => traitBr([valOf(t)])))} Actions` : "");
+const withsW = (o, nmz) => o.withs.map(t => ` ${factWords(t, false, nmz)}`).join("") + o.other.map(t => ` ${factWords(t, false, nmz)}`).join("");
+/** The new payload of a roll rule: "1 Pressure Bane times its value", "+[Boons]d4! [R] Psychic damage" (one entry a part). */
+function payloadSaid(r) {
+  const p = [];
+  if (r.bb.on) {
+    const bb = [];
+    if (r.bb.favored) bb.push("⟦o:Favored⟧");
+    if (r.bb.doomed) bb.push("⟦b:Doomed⟧");
+    if (r.bb.boons) bb.push(`⟦o:${bbWord(r.bb.boons, r.bb.name, "Boon")}⟧`);
+    if (r.bb.banes) bb.push(`⟦b:${bbWord(r.bb.banes, r.bb.name, "Bane")}⟧`);
+    if (bb.length && r.bb.byValue) bb[bb.length - 1] += " times its value";
+    p.push(...bb);
+  }
+  const rest = payload({ ...r, bb: { ...r.bb, on: false } }, false);
+  p.push(...rest);
+  if (r.dmg.on) for (const d of r.dmg.list) { const w = dmgPhrase(d); if (w) p.push(`+${w}`); }
+  return p;
+}
+/** A Save's turn-around of an "against them" Boon or Bane (2.4, decision 5b): each Boon a Bane, Favored Doomed. */
+function turnedBb(r) {
+  const p = [];
+  if (r.bb.favored) p.push("⟦b:Doomed⟧");
+  if (r.bb.doomed) p.push("⟦o:Favored⟧");
+  if (r.bb.boons) p.push(`⟦b:${bbWord(r.bb.boons, r.bb.name, "Bane")}⟧`);
+  if (r.bb.banes) p.push(`⟦o:${bbWord(r.bb.banes, r.bb.name, "Boon")}⟧`);
+  return p;
+}
+const VERBS = /^(ignore|raise|flank|show)/;
+/** "<head>: <payload>", "<head> are Favored", "<head> ignore one range Bane". */
+function headAndPayload(head, p) {
+  if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} are ${p[0]}`;
+  if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(p)}`;
+  return `${head}: ${andJoin(p)}`;
+}
+const nowClauses = (terms, nmz) => (terms.length ? `, ${andJoin(terms.map(t => factWords(t, false, nmz)))}` : "");
+const isTargetIs = (t, role) => t === `target:is:${role}`;
+/** A roll rule (`act`) from its terms. */
+function actSaid(r, ctx, who) {
+  const c = compileWhen(r), nmz = wordNames(ctx, r, who), p = payloadSaid(r);
+  if (!p.length) return "";
+  const own = ctx.host === "action";   // a rule on an Action is read only for its own roll (section 5)
+  const o = sortTerms(own ? c.filter.filter(t => famOf(t) !== "action:name") : c.filter);
+  if (c.attrs.length) o.kinds.push(...c.attrs.flatMap(listOf));
+  let head, after = "";
+  if (r.dir === "against") {
+    const tp = traitsPhrase(o);
+    const rolls = o.kinds.length ? `${cap(kindsW(o.kinds))} against them` : "Rolls against them";
+    head = `${r.uses === "next" ? `The next ${o.kinds.length ? kindsW(o.kinds).replace(/s$/, "") : "Roll"} against them` : rolls}${o.names.length ? ` with ${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}` : tp ? ` with ${tp}` : ""}${sourceW(c.from)}`;
+    for (const t of c.vs) head += ` ${factWords(t, false, nmz)}`;
+    head += withsW(o, nmz);
+    const turned = turnedBb(r), sv = [...o.traits, ...o.orTraits.flat()];
+    if (r.bb.on && turned.length && sv.length) after += ` (on their Save against ${an(slugLabel("trait", sv[0]))} ${traitBr([...sv, "save"])} Action: ${andJoin(turned)})`;
+  } else {
+    head = own ? "This Action's roll" : rollHead(o);
+    head += sourceW(c.from);
+    for (const t of c.vs) {
+      if (isTargetIs(t, "aim") || isTargetIs(t, "origin")) head += ` against ⟦a:${nmz[t.slice(10)] ?? (t.endsWith("aim") ? "the creature it is aimed at" : who)}⟧`;
+      else if (typeof t === "string") head += ` ${factWords(t, false, nmz)}`;
+    }
+    head += withsW(o, nmz);
+    if (c.vs.includes("target:is:origin")) after += ` (on ⟦a:${nmz.origin}⟧'s line only)`;
+    for (const t of c.vs) if (typeof t !== "string") after += `, ${factWords(t, false, nmz)}`;
+  }
+  if (r.uses === "next" && r.dir === "by") after += ", on their next roll only";
+  if (r.uses === "round") after += ", once a round";
+  let s = `${headAndPayload(head, p)}${after}${nowClauses(c.gate, nmz)}`;
+  if (r.dmg.on) for (const d of r.dmg.list) { if (d.fx) s += `; the target gains ⟦a:${ctx.names?.[d.fx] || d.fxName || "an Effect"}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
+  return `${s}.`;
+}
+/** What a block names: "[Move] Actions or Evade", "Round Actions", "a Reaction". */
+function blockWords(t) {
+  return orJoin(listOf(t).map(x => {
+    const k = famOf(x), v = valOf(x);
+    if (k === "action:trait") return `${traitBr([v])} Actions`;
+    if (k === "action:frequency") return `${slugLabel("frequency", v)} Actions`;
+    if (k === "action:name") return `⟦a:${nameW(v)}⟧`;
+    if (k === "action:reaction") return "a Reaction";
+    return factWords(x);
+  }));
+}
+/** A `limit` rule from its terms: one sentence a part ("They can't use [Move] Actions or Evade, except Break Free. They can't willingly move."). */
+function limitSaid(r, ctx, who) {
+  const c = compileWhen(r), nmz = wordNames(ctx, r, who), parts = [];
+  if (r.chosen) parts.push("Chosen when applied: they can't use Reactions · Round Actions · [X] Actions");
+  if (c.reactions.length) parts.push("They can't use Reactions");
+  else if (r.noReactions === "vsOrigin") parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
+  if (c.block.length) parts.push(`They can't use ${blockWords(c.block[0])}${c.block[1] ? `, except ${andJoin(listOf(c.block[1].not).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
+  if (r.blockDrag) parts.push("They can't willingly move");
+  if (r.moveDir) parts.push(r.moveHow === "difficult" ? `Moving ${r.moveDir === "closer" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.moveDir === "closer" ? "closer to" : "away from"} ⟦a:${who}⟧`);
+  if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain for them");
+  if (r.passCreatures) parts.push("They can move through other creatures' spaces without Collision");
+  if (r.noCreatureDt) parts.push("Moving through creatures' spaces is not Difficult Terrain for them");
+  if (r.noConsumables) parts.push("They can't use consumables");
+  if (r.ignoreDifficultTerrain) parts.push("They ignore Difficult Terrain");
+  if (r.noMoveReactions) parts.push("Their movement doesn't trigger enemies' Reactions");
+  if (r.noActionReactions) parts.push("Their Actions don't trigger enemies' Reactions");
+  if (!parts.length) return "";
+  const gc = nowClauses(c.gate, nmz);
+  return parts.map(x => `${x}${gc}.`).join(" ");
+}
+/** "a [Fire, Spell] Action", "Shove", "an Action" (an Action's use: its filter's terms). */
+function oneAction(terms) {
+  const o = sortTerms(terms);
+  const not = o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
+  if (o.names.length) return `${orJoin(o.names.map(v => `⟦a:${nameW(v)}⟧`))}${not}`;
+  const tp = traitsPhrase(o).replace(/ Actions$/, " Action");
+  return `${tp ? `${an(plainText(tp).replace(/^\[/, ""))} ${tp}` : "an Action"}${not}`;
+}
+/** A `moment` "after they use an Action" rule from its terms (Fireblood). */
+function momentSaid(r, ctx, who) {
+  const c = compileWhen(r), nmz = wordNames(ctx, r, who);
+  let head = `After they use ${oneAction(c.filter)}`;
+  for (const t of c.minAp) head += ` ${factWords(t, false, nmz)}`;
+  if (r.notOnRelease) head += `, ${factWords({ not: "action:with-release" })}`;
+  let act = "";
+  if (r.do === "grantEffect") {
+    act = `they gain ⟦a:${ctx.names?.[r.fx] || r.fxName || "an Effect"}⟧`;
+    if (r.valMode === "increase") act += ` (raised by ${r.val}${r.valMax > 0 ? `, at most ${r.valMax}` : ""})`;
+    else { if (r.val > 1) act += ` ${r.val}`; if (r.valMax > 0) act += ` (at most ${r.valMax})`; }
+  } else if (r.do === "damage") act = `they take ⟦d:${POOL(r.pool || "B")}:${formulaWords(r.dmg)}${r.pool ? ` [${POOL(r.pool)}]` : ""}⟧${r.sub ? ` ⟦s:${r.sub}⟧` : ""} damage`;
+  else if (r.do === "heal") act = `they heal ${formulaWords(r.formula)}`;
+  else if (r.do === "guard") act = `they gain Guard equal to ${formulaWords(r.formula)}`;
+  else if (r.do === "message") act = `it posts “${r.msg?.text || "…"}”`;
+  else if (r.do === "escalation") act = "their Escalation rises by 1, once an encounter";
+  return `${head}: ${act}${r.oncePerTurn ? ", once a turn" : ""}${nowClauses(c.gate, nmz)}.`;
+}
+const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied-before", strainedBefore: "Strained-before", either: "Bloodied-or-Strained", eitherBefore: "Bloodied-or-Strained-before" };
+/** A Basic Action line (`modact` basicLine) with its line: "Their Basic Attack, on its Strained line: You can Slide the target 1." */
+function lineSaid(r, ctx, who) {
+  const st = lineState(r), nmz = wordNames(ctx, r, who);
+  const line = String(r.lineText ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
+  const body = r.againOf ? `a second use of ⟦a:${r.againOf}⟧`
+    : r.extraD || r.spendAp ? [r.extraD ? `+${r.extraD} ${Number(r.extraD) === 1 ? "die" : "dice"}` : "", r.spendAp ? `spend ${r.spendAp} AP for ${r.spendDice || "more dice"}` : ""].filter(Boolean).join(", or ") : line || "…";
+  return `Their ⟦a:${basicLabel(r.targetBasic)}⟧${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}${nowClauses(compileWhen(r, { asLine: true }).gate, nmz)}.`;
+}
+/** A Resistance with its own Actions (Unburnt): "Immune to Fire damage from their own [Fire, Spell] Actions." */
+function resistSaid(r, ctx, who) {
+  if (!r.rwSub) return "";
+  const c = compileWhen(r), nmz = wordNames(ctx, r, who), srcs = c.own.filter(t => famOf(t) === "source:trait").map(valOf);
+  const from = c.own.includes("user:is:self") ? ` from their own ${srcs.length ? `${traitBr(srcs)} ` : ""}Actions` : srcs.length ? ` from ${traitBr(srcs)} Actions` : "";
+  const amt = r.rw === "immune" ? "Immune to" : `${r.rw === "weak" ? "Weak" : "Resist"} ${isNum(r.rwVal) ? r.rwVal : "N"}`;
+  return `⟦a:${amt} ⟦s:${r.rwSub}⟧ damage⟧${from}${nowClauses(c.gate, nmz)}${isNum(r.rwVal) || r.rw === "immune" ? "" : `, N equal to ${formulaWords(r.rwVal)}`}.`;
+}
+/** Does a rule have a test (its compiled terms), so that it is said from them? A block or a chosen block is said from its terms too. */
+export function saidFromTermsOk(r) {
+  if (!r || typeof r !== "object") return false;
+  const c = compileWhen(r);
+  if (r.kind === "limit") return !!(c.when.length || c.block.length || c.reactions.length || r.chosen);
+  if (r.kind === "modact") return r.mode === "basicLine" && !!lineState(r);
+  if (r.kind === "moment") return r.trigger === "afterAction" && !!c.when.length;
+  if (r.kind === "value") return r.stat === "resist" && !!r.own?.on;
+  if (r.kind === "act") return !!c.when.length;
+  return false;
+}
+function saidFromTerms(r, ctx, who) {
+  if (!saidFromTermsOk(r)) return "";
+  if (r.kind === "act") return actSaid(r, ctx, who);
+  if (r.kind === "limit") return limitSaid(r, ctx, who);
+  if (r.kind === "moment") return momentSaid(r, ctx, who);
+  if (r.kind === "modact") return lineSaid(r, ctx, who);
+  if (r.kind === "value") return resistSaid(r, ctx, who);
+  return "";
+}
+/**
+ * v0.0.749 (stage 4): why a rule doesn't count now, from the term that misses (a testWhen / testPart miss: { term, class }): a fact of the creature
+ * ("they don't see Nari", "they aren't Bloodied"), the roll ("only [Melee] Actions", "only their Shove", "only with a Light weapon"), a creature
+ * ("only against Goblin A"); a not that holds ("its targets include Nari"). ctx: originName, aimName (or names[targetUuid]).
+ */
+export function whyNotWords(rIn, miss, ctx = {}) {
+  const r = rIn?.gate && typeof rIn.gate === "object" && Array.isArray(rIn.gate.when) ? rIn : normRule(rIn);
+  const t = miss?.term ?? miss;
+  const nmz = wordNames(ctx, r, r.origin ? (ctx.names?.[r.origin] ?? ORIGIN(ctx)) : ORIGIN(ctx));
+  if (miss?.answer === "invalid") return `it can't be read: ${miss.words ?? ""}`;
+  if (isTargetIs(t, "aim") || isTargetIs(t, "origin")) return plainText(`only against ${nmz[t.slice(10)] ?? (t.endsWith("aim") ? "the creature it is aimed at" : nmz.origin)}`);
+  const c = compileWhen(r);
+  if (c.filter.includes(t) || c.from.includes(t) || c.attrs.includes(t)) {
+    const o = sortTerms(c.filter);
+    if (o.withs.includes(t)) return `only ${factWords(t, false, nmz)}`;
+    if (c.attrs.length) o.kinds.push(...c.attrs.flatMap(listOf));
+    return plainText(`only ${rollHead(o, { why: true })}${sourceW(c.from)}`).replace(/^only {2,}/, "only ");
+  }
+  return whyWords(t, nmz);
+}
+/** v0.0.749 (stage 4): a block's reason ("Immobilized: they can't use [Move] Actions or Evade"): the Effect's name and what the rule blocks. */
+export function blockWhy(rIn, name, { reaction = false } = {}) {
+  const r = normRule(rIn), c = compileWhen(r);
+  const what = reaction ? "a Reaction" : c.block.length ? blockWords(c.block[0]) : "it";
+  return plainText(`${name}: they can't use ${what}`);
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */
 export const plainText = t => String(t ?? "").replace(/⟦h:([^⟧]+)⟧/g, "[$1]").replace(/⟦d:[VR]:([^⟧]+)⟧/g, "$1").replace(/⟦s:([^⟧]+)⟧/g, (m, s) => SUB(s)).replace(/⟦[a-z]:([^⟧]+)⟧/g, "$1").replace(/\s+/g, " ").trim();
@@ -838,6 +1091,21 @@ export function endsSummaries(eIn, ctx = {}) {
   if (e.higherGuard.on) out.higherGuard = "higher Guard";
   return out;
 }
+/**
+ * v0.0.749 (stage 4): an ending "they use an Action" from its compiled terms: "until they use a [Strike] Action whose targets include Goblin A",
+ * "until they roll against Goblin A", "until they make a Save", "until they have used an Action (it lasts through that Action)". The creature it is
+ * aimed at: the ending's own (an applied Effect) or the host's (ctx.aimed: its rules are aimed at one), named by ctx.aimName or ctx.names.
+ */
+function endsActionSaid(act, ctx = {}) {
+  const c = compileEndsAction(act);
+  if (c.kind === "leave") return "until they leave their square";
+  const aimed = !!(act.targetUuid || ctx.aimed), aim = ctx.aimName || (act.targetUuid && ctx.names?.[act.targetUuid]) || "the creature it is aimed at";
+  if (c.kind === "roll") return `until they roll${aimed ? ` against ${aim}` : ""}`;
+  const terms = c.when.filter(t => t !== "action:targets:aim"), o = sortTerms(terms);
+  if (o.kinds.length && !o.traits.length && !o.names.length && !o.orTraits.length) return plainText(`until they make ${orJoin(o.kinds.map(t => (famOf(t) === "roll:save" ? "a Save" : famOf(t) === "roll:check" ? "a Check" : `${an(kindW(t))} ${kindW(t).replace(/s$/, "")}`)))}${aimed ? ` against ${aim}` : ""}`);
+  const one = plainText(oneAction(terms)), whose = aimed ? ` whose targets include ${aim}` : "";
+  return act.after ? `until they have used ${one}${whose} (it lasts through that Action)` : `until they use ${one}${whose}`;
+}
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing ticked: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [];
@@ -849,7 +1117,7 @@ export function endsSentence(eIn, ctx = {}) {
     x.push(`until ${save} (${dc}) ${when} ends it`);
   }
   if (e.originState.on) x.push(`until ${ORIGIN(ctx)} ${orJoin(e.originState.states.map(s => ORIGIN_STATE_W[s] ?? s))}`);
-  if (e.action.on) x.push(leaves(e.action.filter) ? "until they leave their square" : e.action.after ? `until they have used ${actionOne(e.action.filter)} (it lasts through that Action)` : `until they use ${actionOne(e.action.filter)}`);
+  if (e.action.on) x.push(endsActionSaid(e.action, ctx));
   if (e.leave.on) x.push("until they leave their square");
   if (e.unthreatened.on) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
   if (e.higherGuard.on) x.push("until they gain a higher Guard");
@@ -922,7 +1190,7 @@ export function insideFor(insideIn, context = null) {
   return x;
 }
 /** v0.0.744: a row's `when` in words, " when its Action was used for 3 AP" (clause) or " · 3 AP" (sum); "" with none. */
-const rowWhen = (row, mode) => (row?.when?.length ? (mode === "sum" ? ` · ${row.when.map(t => termWords(t, "sum")).join(" · ")}` : ` ${andJoin(row.when.map(t => termWords(t, "clause")))}`) : "");
+const rowWhen = (row, mode) => (row?.when?.length ? (mode === "sum" ? ` · ${row.when.map(t => termWords(t, "sum")).join(" · ")}` : `, ${andJoin(compileRowWhen(row).map(t => factWords(t)))}`) : "");   // v0.0.749: the sentence in the dictionary's words
 export const insideActive = i => !!(i && ((i.carries ?? []).some(c => c?.on && c.fx) || (i.carry?.on && i.carry.fx) || (i.carry2?.on && i.carry2.fx) || i.heal?.on || i.ht?.on || i.diff?.on || i.guard?.on));
 /** The patterns of a Hazard row: none ticked = Entering and Turn (Chapter 3). */
 export const htPatterns = ht => { const l = ["entering", "turn", "movement"].filter(k => ht?.[k]); return l.length ? l : ["entering", "turn"]; };
@@ -1241,7 +1509,7 @@ export const KINDS = {
       let t = "";
       if (r.stat === "guard") t = `Guard ${formulaWords(r.val).replace(/the origin's /g, "")}`;
       else if (r.stat === "uses") t = r.freqWhich === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
-      else t = r.stat === "rally" ? "Rally Points heal more" : plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/, only against the damage of its own (.*)$/, " (own $1)").replace(/^Has /, "");
+      else t = r.stat === "rally" ? "Rally Points heal more" : plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/, only against the damage of its own (.*)$/, " (own $1)").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
       return t;
     },
     isEmpty: r => (r.stat === "resist" && !r.rwSub) || (r.stat === "guard" && !String(r.val ?? "").trim()),
@@ -1649,7 +1917,7 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
   const groups = new Map(), out = [];
   for (const r of rules) {
     const mergeMove = (r.kind === "limit" && r.moveDir && !r.noReactions && !r.blockActions.on && !r.blockDrag && !r.allTerrainDifficult && !r.passCreatures && !r.noCreatureDt && !r.noConsumables && !r.ignoreDifficultTerrain && !r.noMoveReactions && !r.noActionReactions);
-    if (r.sees && (r.kind === "act" || mergeMove)) { const k = r.origin || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+    if (r.sees && (r.kind === "act" || mergeMove) && !saidFromTermsOk(r)) { const k = r.origin || ""; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
     else out.push(plainText(sentence(r, ctx)));
   }
   const g = [...groups.entries()].map(([k, rs]) => {
@@ -1665,7 +1933,8 @@ export function hoverCardText(rulesIn, endsIn, ctx = {}) {
     return `While they see ${who}: ${andJoin(lite)}.`;
   });
   const body = [...g, ...out].filter(Boolean).join(" ");
-  return `${body}${body ? " " : ""}${endsSentence(endsIn, ctx)}`.trim();
+  const aimed = rules.some(r => r.kind === "act" && r.vs === "target");   // the Boons' ending: "whose targets include" the creature it is aimed at
+  return `${body}${body ? " " : ""}${endsSentence(endsIn, aimed ? { ...ctx, aimed } : ctx)}`.trim();
 }
 
 /* ------------------------------------------------------------------ spent rules (NEW: "Next one only") */

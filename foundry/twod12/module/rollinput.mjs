@@ -113,7 +113,7 @@ export async function rollDialogInput(c) {
   // v0.0.458 (Lucas, 2026-11-19; book Ch. 4): a Save Action doesn't roll, so switching it gives every creature 1 Boon on its Save (actions.mjs adds it to the Save card)
   else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: `Deal ${nl ? "Lethal" : "Nonlethal"} damage instead: every creature gains 1 Boon on its Save (Ch. 4)` }); }
   // v0.0.411 (pack F3): Shifting Aim's Field Boon, Blade and Bow's Boon (hooks.mjs: what the creature did this turn)
-  try { const { strikeHookChipsFor } = await import("./hooks.mjs"); for (const [k, h] of (await strikeHookChipsFor(actor, c.useTraits)).entries()) chips.push({ id: `syn:hook:${k}`, fx: `syn:hook:${k}`, scope: "shared", row: "boons", kind: "boon", n: h.boons, bb: h.field ? "field" : "", label: h.name, start: "on", tip: `${h.name}: ${h.why}` }); } catch (e) { console.warn("twod12 | hook chips", e); }
+  try { const { strikeHookChipsFor } = await import("./hooks.mjs"); for (const [k, h] of (await strikeHookChipsFor(actor, c.useTraits)).entries()) chips.push({ id: `syn:hook:${k}`, fx: `syn:hook:${k}`, scope: "shared", row: "boons", kind: "boon", n: h.boons, bb: h.field ? "field" : "", label: h.name, start: h.na ? "na" : "on", ...(h.na ? { force: true, why: h.na } : {}), tip: `${h.name}: ${h.why}` }); } catch (e) { console.warn("twod12 | hook chips", e); }
   // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
   // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
   // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
@@ -126,7 +126,7 @@ export async function rollDialogInput(c) {
       // v0.0.679 (Lucas on Dirty Fighting: "I thought the player picked when to use it"): a once-a-round extra damage is off until ticked
     tip: b.hover ? String(b.hover).replace(/<[^>]+>/g, "").slice(0, 200) : (b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? c.previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""} damage` : b.text ?? ""), rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
   const seenNames = new Set([...c.bonusSeen.values()].map(x => x.b.effect));
-  for (const b of bonusesNotNow(actor, c.dlgTraits, { label: tname, name: item.name })) {
+  for (const b of bonusesNotNow(actor, c.dlgTraits)) {
     if (seenNames.has(b.effect)) continue;
     seenNames.add(b.effect);
     chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });

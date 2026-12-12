@@ -48,7 +48,7 @@ after moving: Shifting Aim
 after a Strike since: none
 moved on an earlier turn: Hold Ground
 asked as before (movedSinceStrike: true): Shifting Aim, Hold Ground
-a reason: Shifting Aim: you haven't moved since your last Strike this turn | Pounce: the target doesn't have Prone | Grounded: it can't be read: the dictionary has no fact for "self:core:lowPosture"
+a reason: Shifting Aim: they haven't moved since their last Strike this turn | Pounce: the target isn't Prone | Grounded: it can't be read: the dictionary has no fact for "self:core:lowPosture"
 --- 5. the editor: one row a `when` term (Who · has / doesn't have · Condition), another shape as its words
 row 0: who=target has=yes cond=prone
 row 1: who=self has=no cond=half-blinded

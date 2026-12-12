@@ -2,6 +2,9 @@
 // (39), Zone row (8) and Reaction Trigger (21) in packs/_source (build the packs first), what the system says today: its sentence, its hover
 // text and its "why not"; beside it the new words, proposed from the dictionary (final-spec.md section 3), for Lucas to read before stage 4.
 // node tools/words-table.mjs   writes foundry/mockups/fx-redesign/words-table.md
+// v0.0.749 (stage 4): Lucas approved the table ("All good", 2026-12-12); it is now the freeze of the words (t506) and today's words ARE its new
+// words, so running this again would lose the "today" columns: it refuses without --force.
+if (!process.argv.includes("--force")) { console.log("words-table.mjs: the table is frozen since v0.0.749 (t506 reads it); --force rewrites it"); process.exit(0); }
 import fs from "node:fs";
 import * as K from "./tests/t501-corpus.mjs";
 K.stubs();

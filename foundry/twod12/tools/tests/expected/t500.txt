@@ -6,10 +6,10 @@
   no when: the sparse rule names none: true
 --- 2. its words
   Burning Ground's zone.inside.diff: {"on":true,"who":"all","self":true,"when":["context:ap:3"]}
-  sentence: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and Kaela, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature when its Action was used for 3 AP.
+  sentence: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and Kaela, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature, from the 3 AP Version.
   summary: Everyone · 3 AP | Enemies · Marked · 2 AP ; Allies · Shielded
-  autoHover: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and {origin}, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature when its Action was used for 3 AP. Lasts 2 rounds, or until {origin} places it again.
-  a not term: Allies inside heal 1d4 at the start of each of their turns when its Action wasn't used for 1 AP.
+  autoHover: 1 / 2 Burst. [HT: Entering, Turn] Creatures inside, and {origin}, take 2 + 1d6! [V] Fire damage. Its squares are Difficult Terrain for every creature, from the 3 AP Version. Lasts 2 rounds, or until {origin} places it again.
+  a not term: Allies inside heal 1d4 at the start of each of their turns, not from the 1 AP Version.
 --- 3. insideFor / zoneRows: the row works only when its terms hold for the placing Action's context
   3 AP: Difficult true · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]
   2 AP: Difficult false · Hazard true (2 + 1d6! Fi) · when kept ["context:ap:3"]

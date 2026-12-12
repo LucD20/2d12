@@ -4,14 +4,14 @@ module/settingsmigrate.mjs       gone: true
 templates/parts/settings.hbs     gone: true
 templates/parts/preds.hbs        gone: true
 --- canonical sentences (fxrules.mjs)
-boonbane     | Their Rolls with [Melee, Strike] Actions, not [Ranged]: 1 Boon.
-boonbane     | Rolls against them with Actions that are [Body] or [Mind]: 2 Banes (times its value).
-damagestep   | Their Rolls with [Weapon] Actions: Empowered 2.
-bonusdamage  | Their Rolls with [Weapon] Actions: an extra 1d4 [V] Fire damage on T2/T3.
+boonbane     | Their [Melee, Strike] Actions, not [Ranged]: 1 Boon.
+boonbane     | Body or Mind rolls against them: 2 Banes times its value.
+damagestep   | Their [Weapon] Actions: Empowered 2.
+bonusdamage  | Their [Weapon] Actions: +1d4 [V] Fire damage on T2/T3.
 grant        | Can use Weapon Attack once for 0 AP.
 speed        | Increase every Speed by 2.
 light        | Sheds Bright light in a 2 Emanation and Dim light 2 squares further.
-note         | Their Rolls with Actions that are [Body] or [Instinct]: show the note Watch the flank.
+note         | Their Body or Instinct rolls show the note Watch the flank.
 --- unified Details tab (fxsheet.mjs + item-sheet.hbs)
 data-fr-q            new tab: true | listened: true
 @isCondition         new tab: true | listened: true

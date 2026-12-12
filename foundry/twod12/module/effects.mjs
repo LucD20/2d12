@@ -10,7 +10,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey } from "./calc.mjs";
 import { attrsOk, bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
+import { diceAvg, normRule, normEnds, normLifecycle, defaultRule, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, compileWhen } from "./fxrules.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
 const F = "twod12";
@@ -69,6 +69,14 @@ export const matches = (m, traits, from = null) => (m.all ?? []).every(t => trai
 /** v0.0.747: does a rule's roll part (its filter, the Action a Save comes from, its Attributes: compileWhen) hold for this roll's facts? */
 const ROLL_PART = ["filter", "from", "attrs"];
 export const rollPartHolds = (r, e, facts) => testPart(r, ROLL_PART, facts, e).answer === "holds";
+/** v0.0.749 (stage 4): the names an n/a reason says: the Effect's origin and the creature a rule is aimed at. */
+const namesFor = (r, e) => ({ originName: nameOfUuid(e?.origin) || "its origin", aimName: r?.targetUuid ? aimName(r.targetUuid) : "" });
+const nameOfUuid = uuid => { try { const d = uuid && globalThis.fromUuidSync?.(uuid); return d?.name ?? d?.actor?.name ?? ""; } catch { return ""; } };
+/** v0.0.749 (stage 4): why a rule's roll part misses ("only [Melee] Actions", "only their Shove"), or "" when it holds. */
+export function rollPartWhy(r, e, facts) {
+  const t = testPart(r, ROLL_PART, facts, e);
+  return t.answer === "holds" ? "" : whyNotWords(r, t.miss, namesFor(r, e));
+}
 
 // __action marks every Action and stays hidden; the roll kinds a player can pick (Check, Save, Attribute Action) are shown by name.
 const vis = list => (list ?? []).filter(t => !String(t).startsWith("__") || t in TWOD12.rollKinds || String(t).startsWith("__skill:"));
@@ -238,8 +246,9 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     const once = r.uses === "round" ? onceKey(e, "m", i) : "";
     if (once && onceBlocked(actor, once)) { drop("used once this round already"); continue; }
     const vsOrigin = r.vs === "origin" ? targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds") : null;
-    if (r.vs === "origin" && !vsOrigin.length) { drop(e.origin ? "it only counts against the creature it came from" : "it names its origin and has none"); continue; }
-    if (r.vs === "notorigin" && testPart(r, "vs", fBy, e).answer !== "holds") { drop(e.origin ? "it doesn't count against the creature it came from" : "it names its origin and has none"); continue; }
+    // v0.0.749 (stage 4): the reasons in the dictionary's words ("only against Nari", "its targets include Nari")
+    if (r.vs === "origin" && !vsOrigin.length) { drop(e.origin ? whyNotWords(r, "target:is:origin", namesFor(r, e)) : "it names its origin and has none"); continue; }
+    if (r.vs === "notorigin" && testPart(r, "vs", fBy, e).answer !== "holds") { drop(e.origin ? whyNotWords(r, compileWhen(r).vs[0], namesFor(r, e)) : "it names its origin and has none"); continue; }
     const k = kOf(r.bb.byValue, e), predM = { all: r.filter.all, any: r.filter.any, none: r.filter.not, from: r.from, attrs: r.attrs, vs: r.vs };
     const base = {
       name: shortName(e.name),
@@ -254,8 +263,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       ...(once ? { once, onceActor: actor.uuid } : {}),
       ...(r.uses === "next" && r.id ? { spend: `${e.id}|${r.id}`, spendActor: actor.uuid } : {})
     };
-    const named = r.filter?.basic ? testPart(r, "filter", fBy, e) : null;
-    if (named && named.answer !== "holds") base.naWhy = `only ${named.miss?.words ?? "on its Action"}`;
+    if (!base.match) base.naWhy = rollPartWhy(r, e, fBy);   // v0.0.749 (stage 4): "only [Strike] Actions", "only their Shove" (4.6 rows 8, 9)
     if (r.vs === "target" && r.targetUuid) {
       const hit = targetActors.filter(t => t && testPart(r, "vs", forTarget(fBy, t), e).answer === "holds");
       for (const t of hit) out.push({ ...base, id: `${t.uuid}|${e.id}:${i}`, name: base.name.includes(`(${t.name})`) ? base.name : `${base.name} (${t.name})`, predicate: `Against ${t.name}: ${base.predicate}` });
@@ -304,6 +312,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
         ...(r.bb.doomed ? { doomed: true } : {}),
         bb: bbOf(r, e),
         match: rollPartHolds(r, e, fAg),
+        ...(rollPartHolds(r, e, fAg) ? {} : { naWhy: rollPartWhy(r, e, fAg) }),   // v0.0.749 (stage 4): "only [Melee] Actions" on the target's line
         predicate: `Against ${t.name}: ${predText(predM)}${onceText(r)}${bbText(r, e)}`,
         text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e),
         ...(once ? { once, onceActor: t.uuid } : {})
@@ -960,7 +969,7 @@ function dockTipOf(e, actor) {
   const gl = effectGuardLeft(e), gm = Number(e.getFlag(F, "guardMax")) || 0;
   const parent = e.getFlag(F, "linkedTo") ? actor?.effects?.get?.(e.getFlag(F, "linkedTo")) : null;
   let ends = "";
-  try { ends = endsLine(endsSentence(effectEnds(e), { originName: by && by !== "Yourself" ? by : "" })); } catch (err) { ends = ""; }
+  try { const en = effectEnds(e); ends = endsLine(endsSentence(en, { originName: by && by !== "Yourself" ? by : "", aimName: en.action?.targetUuid ? aimName(en.action.targetUuid) : "" })); } catch (err) { ends = ""; }   // v0.0.749: "whose targets include Goblin A"
   // v0.0.635 (the checklist on v0.0.634, hindered-ends-line: "on the tooltip is still there"): the text's own "Lasts ..." sentence goes; the Ends line says it
   const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
   return dockTipHtml({ name, left, text, guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",

@@ -1,5 +1,5 @@
 an old State read into the gate: strainedBefore | no state field: true | lineState: strainedBefore
-sentences: Adds to Basic Attack: +1[D] on T3, against a target already Strained when you roll. | Adds to Basic Attack: You can Slide the target 1, against a Strained target.
+sentences: Their Basic Attack, on its Strained-before line: +1 die. | Their Basic Attack, on its Strained line: You can Slide the target 1.
 gate summary: vs Strained before the roll | vs Strained
 ruleActive, another rule, target not Strained / Strained: false true
 ruleActive, a Basic Action line's query (the state is its card line): true | without it: false

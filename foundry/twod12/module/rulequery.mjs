@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over canonical 10-kind `rules[]`,
 // `ends`, and `lifecycle`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { KINDS, normRule, normEnds, normLifecycle, gateWhyNot, hoverCardText, plainText, contextFacts } from "./fxrules.mjs";
+import { KINDS, normRule, normEnds, normLifecycle, hoverCardText, plainText, contextFacts, whyNotWords } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -161,9 +161,10 @@ const originNameOf = uuid => { try { const d = uuid && globalThis.fromUuidSync?.
 export function rulesOfKind(actor, kind, opts = {}) {
   // v0.0.747 (the Effect redesign, stage 3): a rule's gate is its compiled terms (fxrules.mjs compileWhen), tested over the bearer's facts (and
   // opts.target's) with its own Effect's (hostFacts: origin, cause, aim, sees), built once for this call. A gate that names its origin on an Effect
-  // with none is off (final-spec 4.6 row 1); a term that can't be read closes its rule (row 10). The words stay gateWhyNot's until stage 4.
+  // with none is off (final-spec 4.6 row 1); a term that can't be read closes its rule (row 10). v0.0.749 (stage 4): its reason in the dictionary's
+  // words (fxrules.mjs whyNotWords: "they don't see Nari", "they aren't Bloodied").
   const out = [];
-  let facts = null, oldCtx = null;
+  let facts = null;
   const factsNow = () => (facts ??= gateFacts(actor, opts));
   for (const e of activeEntries(actor, opts)) {
     const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e), context = contextOf(e);
@@ -177,10 +178,8 @@ export function rulesOfKind(actor, kind, opts = {}) {
       if (t && t.answer !== "holds") {
         if (!opts.withInactive) return;
         // v0.0.649 (the roll dialog, option D, step 5): opt-in, the rules the gate drops come back marked, with the reason
-        const sees = !rule.gate?.sees || seesOrigin(actor, rule.gate.origin ? { origin: rule.gate.origin } : e);
-        oldCtx ??= factsOf(actor, opts);
-        const why = gateWhyNot(rule, { ...oldCtx, ...(context && Object.keys(context).length ? { has: new Set([...oldCtx.has, ...contextFacts(context)]), num: oldCtx.num } : {}), seesOrigin: sees, originName: sees ? "" : originNameOf(origin) })
-          || (t.answer === "invalid" ? `it can't be read: ${t.miss?.words ?? ""}` : t.miss?.term && JSON.stringify(t.miss.term).includes("origin") && !origin ? "it names its origin and has none" : t.miss?.words ?? "");
+        const why = t.answer !== "invalid" && t.miss?.term && JSON.stringify(t.miss.term).includes("origin") && !origin ? "it names its origin and has none"
+          : whyNotWords(rule, t.miss, { originName: originNameOf(origin) || "its origin", aimName: rule.targetUuid ? originNameOf(rule.targetUuid) : "" });
         out.push({ rule, effect: e, source: e, value: val, origin, isBase: false, index, inactive: true, why, context });
         return;
       }

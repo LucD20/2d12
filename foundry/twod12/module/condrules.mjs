@@ -1,5 +1,6 @@
 import { firstName } from "./util.mjs";   // v0.0.530: Shake Off's result card
-import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, testPart } from "./rulequery.mjs";
+import { rulesOfKind, effectRules, effectEnds, itemRules, itemEnds, flagOf, useFacts, testPart, shortName } from "./rulequery.mjs";
+import { blockWhy } from "./fxrules.mjs";
 // Pack 2 (v0.0.606, Effects Unification): pure condition & rule helpers reading canonical `rules[]` and `ends` directly.
 // No Foundry globals required: tests load it directly.
 
@@ -30,6 +31,20 @@ export function dazeSplit(have, value) {
 /** Can this creature use Reactions? true while an active `limit` rule sets `noReactions: "all"`. */
 export function reactionsOff(actor) {
   return rulesOfKind(actor, "limit").some(x => x.rule.noReactions === "all");
+}
+/** v0.0.749 (stage 4, the words table): why this creature can't use a Reaction ("Staggered: they can't use a Reaction"), or "". */
+export function reactionsOffWhy(actor) {
+  const x = rulesOfKind(actor, "limit").find(y => y.rule.noReactions === "all");
+  return x ? blockWhy(x.rule, shortName(x.effect?.name ?? ""), { reaction: true }) : "";
+}
+/** v0.0.749 (stage 4): why this use is blocked ("Immobilized: they can't use [Move] Actions or Evade"), or "". A use: as blockingEffect's. */
+export function useBlockedWhy(actor, use = {}) {
+  let f = null;
+  for (const { rule: r, effect: fx } of rulesOfKind(actor, "limit")) {
+    if (!r.blockActions?.on) continue;
+    if (testPart(r, "block", f ??= useFacts(actor, use.traits ?? new Set(), { basicKey: use.basicKey ?? "", name: use.name ?? "", freq: use.freq ?? "" }), fx).answer === "holds") return blockWhy(r, shortName(fx.name));
+  }
+  return "";
 }
 /** v0.0.734 (the Effects audit; Light Step, Never the Same Way Twice): the active Effect that makes this creature trigger no enemy Reactions for this
  *  moment, or null: `noActionReactions` silences every moment its Actions cause (an Advance is an Action, so its movement too), `noMoveReactions`

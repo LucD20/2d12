@@ -1,16 +1,16 @@
 --- 1. the model: a moment rule's trigger "afterAction"
 normalized: {"trigger":"afterAction","filter":{"all":["fire","spell"],"any":[],"not":[]},"minAp":4,"oncePerTurn":true,"valMode":"increase","val":1,"valMax":20,"notOnRelease":true}
 its fields stay off the other triggers: none | an unknown trigger falls back: turnEnd
-sentence: After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Heat, its value raised by 1 (at most 3), unless a release went into that Action.
+sentence: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn.
 label: After an Action: Heat +1 | empty with no Effect: true | with one: false
-a plain one: After it uses an Action that is [Melee] or [Ranged], not [Spell]: it gains Poised. | After an Action: Poised 2
-hover card: After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Heat, its value raised by 1 (at most 3), unless a release went into that Action.
+a plain one: After they use a [Melee] or [Ranged] Action, not [Spell]: they gain Poised. | After an Action: Poised 2
+hover card: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn.
 matches: [Fire, Spell] 2 AP true | 1 AP false | [Fire] only false | another trigger false
 the value granted: raise from 0/2/3 1 3 3 | a value above the cap stays: 5 | set to 2 from 0/1/4: 2/2/4 | no cap: 9
 --- 2. the model: a Resistance / Weakness / Immunity limited to the bearer's own Actions
 normalized: {"on":true,"traits":["fire","spell"]} | off: the field is gone: none | only on resist: none
-sentence: Has Immune Fire, only against the damage of its own [Fire, Spell] Actions. | label: Immune Fire (own [Fire, Spell] Actions)
-a Resistance, any own Action: Has Resist 3 Cold, only against the damage of its own Actions.
+sentence: Immune to Fire damage from their own [Fire, Spell] Actions. | label: Immune Fire (own [Fire, Spell] Actions)
+a Resistance, any own Action: Resist 3 Cold damage from their own Actions.
 applies: own [Fire, Spell] true | own [Fire] false | another's false | no damage in hand false | an unlimited rule always true
 --- 3. rulequery.mjs: the gate and the hosts
 afterAction rules at Escalation 1: Kindling | a 1 AP use: 0
@@ -33,7 +33,7 @@ wired: the card's state carries the source and its traits: true | the effects it
 afterAction pane: the trigger true | the filter true | least AP true | once a turn true | value true | cap true | release true | clean: true
 another trigger shows none of them: true
 resist pane: the switch true | its traits only when on: true true | clean: true
-save round trip: true | no rulesOn: true | hover: After it uses a [Fire, Spell] Action that costs 2 AP or more (once a turn): it gains Heat, its value raised by 1 (at most 3), unless a release went into that Action. Has Immune Fire, only against the damage of its own [Fire, Spell] Actions.
+save round trip: true | no rulesOn: true | hover: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn. Immune to Fire damage from their own [Fire, Spell] Actions.
 the Zone Ends "recast" row: true | on: true | says: Lasts 2 rounds, or until Pyra places it again.
 --- 7. nothing retired came back
 activeHooks in the modules' code: none | bloodHook / ownImmune / bloodDown: none

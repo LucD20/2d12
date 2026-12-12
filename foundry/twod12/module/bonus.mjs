@@ -3,7 +3,7 @@
 import { hoverOf, deleteEffects } from "./util.mjs";
 import { onceKey, onceBlocked } from "./automation.mjs";
 import { rulesOfKind, effectEnds, shortName, flagOf, rollFacts, againstFacts, forTarget, testPart, hostFacts } from "./rulequery.mjs";
-import { compileEndsAction } from "./fxrules.mjs";
+import { compileEndsAction, whyNotWords } from "./fxrules.mjs";
 import { testWhen } from "./facts.mjs";   // v0.0.747 (the Effect redesign, stage 3): the readers on the compiled terms
 
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
@@ -71,26 +71,19 @@ export function againstOk(m, traits, tier, origin, by) {
  * roll dialog's "n/a" chips ("Not this time: Word of Radiance is not a Strike") and its "already used this round" chips (off).
  * label(k): a trait's name. [{ effect, why, used, dmg, sub, pool, tiers, srcUuid }]
  */
-export function bonusesNotNow(actor, traits, { label = k => k, name = "this Action" } = {}) {
+export function bonusesNotNow(actor, traits) {
+  // v0.0.749 (stage 4): the reason in the dictionary's words ("only with a Light weapon", "only [Strike] Actions"), from the term that misses
   const out = [];
-  const tl = k => (k === "__twohanded" ? "Two-handed weapon" : k === "__light" ? "Light weapon" : label(k));
   let facts = null;
   for (const { rule: r, effect: e, index: i } of rulesOfKind(actor, "act")) {
     if (r.dir !== "by" || !r.dmg?.on) continue;
     facts ??= rollFacts(actor, traits);
-    const f = r.filter ?? { all: [], any: [], not: [] }, off = testPart(r, "filter", facts, e).answer !== "holds";   // v0.0.747: the compiled filter; its words as before (stage 4)
-    const miss = off ? (f.all ?? []).filter(t => !traits.has(t)) : [], anyMiss = off && f.any?.length && !f.any.some(t => traits.has(t)), bad = off ? (f.not ?? []).filter(t => traits.has(t)) : [];
+    const t = testPart(r, "filter", facts, e), off = t.answer !== "holds";   // v0.0.747: the compiled filter
     const once = r.uses === "round" ? onceKey(e, "b", i) : "";
     for (const d of r.dmg.list ?? []) {
       const base = { effect: shortName(e.name), dmg: d.dice || "", sub: d.sub || "", pool: d.pool || "B", tiers: tierList(d.tiers), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "" };
-      if (off) {
-        const why = miss.includes("__twohanded") ? "it needs a Two-handed weapon" : miss.includes("__light") ? "it needs a Light weapon"
-          : miss.length ? `${name} is not ${miss.filter(t => !String(t).startsWith("__")).map(t => `a ${tl(t)}`).join(" or ") || "the right kind of Action"}`
-            : anyMiss ? `${name} is not ${f.any.map(t => `a ${tl(t)}`).join(" or ")}` : `${name} is a ${bad.map(tl).join(", ")}`;
-        out.push({ ...base, why });
-        continue;
-      }
-      if (once && onceBlocked(actor, once)) out.push({ ...base, used: true, why: "already used this round" });
+      if (off) { out.push({ ...base, why: whyNotWords(r, t.miss) }); continue; }
+      if (once && onceBlocked(actor, once)) out.push({ ...base, used: true, why: "used once this round already" });
     }
   }
   return out;

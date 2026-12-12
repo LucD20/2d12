@@ -8,7 +8,7 @@ all pass: true | low esc: false | not bloodied: false | target not strained: fal
 sees gate: true false
 stayed: true
 --- 4. Sentences & labels across all 10 canonical kinds
-[act] Favored, ignore the Daunted condition and the Frightened condition => Their Rolls with Basic Attack ([Strike]), while Bloodied: Favored and ignore the Daunted condition and the Frightened condition.
+[act] Favored, ignore the Daunted condition and the Frightened condition => Their Basic Attack ([Strike]): Favored and ignore the Daunted condition and the Frightened condition, while they're Bloodied.
 [value] Increase Steadiness by 2 against Giant creatures => Increase Steadiness by 2 against Giant creatures.
 [value] Decrease every Speed by 1 (times its value) (minimum 1) => Decrease every Speed by 1 (times its value) (minimum 1).
 [value] Own Round Actions twice per turn-cycle => Its own Round Actions (not the Basic Actions) can be used twice per turn-cycle.
@@ -21,12 +21,12 @@ stayed: true
 [moment] On damage: Hindered => When it deals [V] Holy damage to a creature with the Tag Undead: that creature gains Hindered.
 [moment] Mark Down: Message => When the creature it marked goes Down: posts “Mark fell!” to its owners and the GM.
 [grant] Use of Weapon Attack => Can use Weapon Attack once for 0 AP (waits on HUD).
-[modact] Basic Attack (Strained) => Adds to Basic Attack: +1[D] on T3, against a Strained target.
+[modact] Basic Attack (Strained) => Their Basic Attack, on its Strained line: +1 die.
 [modact] Mark (0 AP) => Mark costs 0 AP instead of 1 AP.
 [modact] Evade +2 squares => Evade moves +2 squares.
 [modact] Modify trait:strike => Modifies trait:strike (out of turn): Critical: Push 1.
-[limit] No Reactions vs origin, Can't move, Closer: Difficult Terrain, No consumables => Can't use Reactions triggered by Aveline; Can't willingly move; Moving closer to Aveline is Difficult Terrain; Can't use consumables, while they see Aveline.
-[limit] Blocks Actions, Pass through creatures => Can't use [Move] Actions (except Stand); Can move through other creatures' spaces without Collision.
+[limit] No Reactions vs origin, Can't move, Closer: Difficult Terrain, No consumables => They can't use Reactions triggered by Aveline, while they see Aveline. They can't willingly move, while they see Aveline. Moving closer to Aveline is Difficult Terrain for them, while they see Aveline. They can't use consumables, while they see Aveline.
+[limit] Blocks Actions, Pass through creatures => They can't use [Move] Actions, except Stand. They can move through other creatures' spaces without Collision.
 [sense] Sight Obscured, Perceived +1 step, Light 2 / 4 => All creatures are at least Obscured to its sight; Enemies (except Aveline) perceive it 1 step better; Sheds Bright light in a 2 Emanation and Dim light 4 squares further.
 [aura] Aura 2: Blessed + Consecrated + Hindered + guard @origin.pow => Aura 2: Allies inside, and this creature, gain Blessed. Enemies inside gain Consecrated. Creatures inside gain Hindered. Allies inside, and this creature, gain Guard equal to the origin's Power Modifier at the start of each of their turns.
 [core] Forced-Move DC Contest (Immobilized) => Hard to move: unrolled Forced Movement fails; rolled or Save Actions must beat this effect's Action DC; Break Free removes it.
