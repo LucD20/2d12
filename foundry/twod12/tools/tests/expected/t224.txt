@@ -70,7 +70,7 @@ the roll dialog's tally: Empowered 3
 move.mjs uses it: true
 closer 4 -> 3: true | closer 4 -> 4: false | closer 4 -> 5: false | away 4 -> 5: true
 --- the view (fxsheet.mjs)
-one row per rule: true | a trash bin on each: true | + Add rule with 4 groups: true
+one row per rule: true | a Delete on the opened rule only: true | + New rule lists the ten types: true
 each kind has a pane: true | Ends rows: 4 | a Passive has no Ends: true
 the hover card is plain: false | the pane's sentence is colored: true
 one save writes: system.rules, system.autoHover, system.ends

@@ -58,75 +58,43 @@ The `pane: true` mark on each option (`OPTIONS_<kind>`) goes away. An option is 
 
 ### 2.2 The registry shape, with four real examples
 
-Each kind's entry in `KINDS` gains `parts`. The pseudo-kinds `_gate`, `_ends`, `_lifecycle`, `_inside` and `_item` gain a `root` (the path prefix their controls write: `gate.`, `ends.`, `lifecycle.`, the row's inside path, `@`). Option lists are named (`"subtypes"`, `"defenses"`, `"conditions"`, `"traits"`) and resolved at render time, because they read `TWOD12` or a compendium index.
+*Rewritten on 2026-12-12 in the v0.0.750 names, as built in stage 6 (v0.0.752). final-spec.md wins where they differ.* A type's keys stay in `fxrules.mjs TYPES` (heads, parts with their point and readers, keys). The editor's lines are in `module/fxlines.mjs TYPE_LINES`: each line is `L(key, keyword, title, { paths, pre, head, applies, words, seed })`, and owns the keys in `paths` (t493: every head, part and key of a type is on exactly one line). A line's controls are `fxsheet.mjs FIELDS[type][key](r, m)`, and write only its paths (t493). The `when` is not a part: its terms are lines of their own (2.10), edited by the `when` edits of `fxlines.mjs`.
 
-**`act`, Boons and Banes** (21 of 83 rules use it):
-
-```js
-{ key: "bb", title: "Boons and Banes", fields: ["bb.*"], seed: { "bb.on": true, "bb.boons": 1 },
-  summary: r => partSummary(r, "bb"),
-  controls: [
-    { f: "bb.boons", c: "step", label: "Boons", min: 0, max: 5 },
-    { f: "bb.banes", c: "step", label: "Banes", min: 0, max: 5 },
-    { f: ["bb.favored", "bb.doomed"], c: "toggles", label: "Always" },
-    { f: "bb.name", c: "seg", label: "Named", opts: "bbNames", showIf: "set" },   // drawn only when set; else in this part's own "+"
-    { f: "bb.byValue", c: "flag", label: "Times its value", showIf: (r, m) => m.valued }
-  ] }
-```
-
-`showIf: "set"` applies the same rule inside a part. A rarely used control (Named, 5 uses; Favored, 1) is drawn only when it is set, and otherwise sits in the part's small "+ Named · Favored / Doomed" line. Vulnerable then shows one line: "Rolls made against them · 1 Boon · times its value". Today the same rule shows about 39 controls.
-
-**`value`, Defense** (a head row that depends on the stat):
+**`rolls`, Boons and Banes** (a part; its keyword "does"):
 
 ```js
-{ key: "stat", head: true, title: "What changes", fields: ["stat"], controls: [{ f: "stat", c: "seg", opts: "valueStats" }] },
-{ key: "defense", head: true, applies: r => r.stat === "defense", fields: ["which", "val", "mode"],
-  controls: [{ f: "val", c: "amount", min: -4, max: 4 }, { f: "which", c: "select", opts: "defenses" },
-             { f: "mode", c: "seg", label: "Counts as", opts: "valueModes" }] },
-{ key: "named", title: "Named bonus", applies: r => ["defense", "speed"].includes(r.stat) && r.mode === "bonus", fields: ["name"],
-  seed: { name: "field" }, controls: [{ f: "name", c: "seg", opts: "bbNames" }] },
-{ key: "vs", title: "Only against whom", applies: r => r.stat === "defense", fields: ["vs"], seed: { vs: "origin" },
-  controls: [{ f: "vs", c: "seg", opts: "valueVs", origin: ["origin"] }] },
-{ key: "tags", title: "Only against creatures with Tags", applies: r => r.stat === "defense", fields: ["tags"],
-  controls: [{ f: "tags", c: "chips", opts: "worldTags" }] },
-{ key: "byValue", title: "Times its value", applies: (r, m) => ["defense", "speed", "attribute"].includes(r.stat), fields: ["byValue"],
-  seed: { byValue: true } }   // a flag part
+L("whoseRolls", "on", "Whose rolls", { pre: true, head: true, words: r => (theirs(r) ? "the Rolls they make" : "Rolls made against them") }),
+L("boonsAndBanes", "does", "Boons and Banes", { words: r => R.partSummary(r, "boonsAndBanes") }),   // seed: PART_NEW.boonsAndBanes() = { boons: 1 }
+// FIELDS.rolls.boonsAndBanes: Boons and Banes steps, Favored / Doomed, Named, and "Times its value" only on a valued host
 ```
 
-Raised Shield's `byValue` on a Defense now has a place (inventory, issue 1). Its options entry must name `defense.mjs` as a reader, and t493 catches that. Rooted Line reads "Steadiness · +2 · an increase". The seven stats share one head part, and the stat's own rows are parts with `applies`.
-
-**The gate: Escalation and `when`.** The gate's parts join the rule's "+ Add" menu under one heading, "Only when…". The "When it works" fold with nine rows goes away (inventory 3.3, item 3):
+**`stats`, Defense** (heads that depend on the stat):
 
 ```js
-_gate: { root: "gate", parts: [
-  { key: "minEsc", title: "At Escalation N or more", fields: ["minEsc"], seed: { minEsc: 2 },
-    summary: g => `Escalation ${g.minEsc}+`, controls: [{ f: "minEsc", c: "step", min: 1, max: "escalationMax" }] },
-  { key: "sees", title: "While they see its origin", fields: ["sees", "origin"], controls: [{ f: "origin", c: "origin" }] },
-  { key: "selfState", title: "While they are Bloodied / Strained", fields: ["selfState"], seed: { selfState: "bloodied" },
-    controls: [{ f: "selfState", c: "seg", opts: "selfStates" }] },
-  { key: "when", title: "While a creature has / lacks a Condition", fields: ["when"], seed: { when: ["target:cond:prone"] },
-    controls: [{ f: "when", c: "terms", facts: ["self:cond", "target:cond"] }] } ] }
+L("stat", "changes", "What changes", { pre: true, head: true, words: r => STAT_W[r.stat] ?? r.stat }),
+L("defense", "which", "Which Defense", { pre: true, head: true, applies: r => r.stat === "defense" }),
+L("amount", "value", "The amount", { head: true, applies: needsAmount }),
+L("countsAs", "counts as", "Counts as", { head: true, applies: r => ["defense", "speed"].includes(r.stat) }),
+L("named", "named", "A named bonus", { applies: r => ["defense", "speed"].includes(r.stat) && r.countsAs === "bonus" }),
+L("timesValue", "value", "Times its value", { applies: r => ["defense", "speed", "attributes"].includes(r.stat) })
 ```
 
-A `modact basicLine` rule's Target state is its card line, not a test (v0.0.614). It becomes a head control of that mode ("Card line"), still stored in `gate.targetState`. The inventory's "a pointer to another part of the pane" (3.5) goes away.
+A part that no longer applies after a change is cleared (`tidyRule`), so the editor never stores what nothing reads.
 
-**Ends, and a Zone's inside row:**
+**The `when` (no gate any more).** Each top-level term is a line: its keyword ("if", "unless", "or"), its words from the sentence's clause (`facts.mjs termWords`), its stored term in grey. "+ Add › Only when…" lists the families by slot (`facts.mjs SLOTS`; each family's `slot`, `menu`, `picker`), only those every point of the rule can read (`fxlines.mjs familiesFor`, from `REGISTRY` and `POINTS`). A family is added where the sentence puts it (`addTerm`); "or…" makes an `or` (`addAlt`); "make it unless" wraps a `not` (`negateAt`).
 
 ```js
-_ends: { root: "ends", hosts: ["effect"], parts: [
-  { key: "time", title: "After a time", fields: ["time.*"], summary: e => endsSummaries(e).time,
-    controls: [{ f: "time.mode", c: "seg", opts: "timeModes" }, { f: "time.rounds", c: "step", min: 1, max: 99, showIf: e => e.time.mode === "rounds" }] },
-  { key: "leave", title: "When they leave their square", fields: ["leave.on"] },                  // a flag
-  { key: "recast", title: "When its origin places it again", fields: ["recast.on"], applies: (e, m) => m.zoneMode } ] },
-_inside: { parts: [
-  { key: "ht", title: "Hazard [HT]", fields: ["ht.*"], summary: (x, m) => insideSummary(x, "ht", m),
-    controls: [{ f: "ht", c: "who" },                                          // Who · and its origin · Only (the row's `when`)
-               { f: ["ht.entering", "ht.turn", "ht.movement"], c: "toggles", label: "Triggers" },
-               { f: "ht.list", c: "list", row: "damageRow" }],
-    parts: [{ key: "gives", title: "Gives an Effect", fields: ["ht.gives.*"], controls: [{ f: "ht.gives.fx", c: "drop", accept: "effect" }] }] } ] }
+when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }]
+// on    after they use an Action          moment: afterAction
+// if    with a [Fire] Action              action:trait:fire
+//       with a [Spell] Action             action:trait:spell
+//       that costs 2 AP or more           atLeast: [action:paid, 2]
+// unless a release went into it           not: action:with-release
 ```
 
-Burning Ground then shows two rows: Hazard (everyone and its origin; Entering, Turn; `2 + 1d6!` Fire) and Difficult Terrain (only from 3 AP). Carries, Heals and Guard sit in "+ Add". Today it shows about 58 controls.
+A `changesAction` rule's card line is a head of that `what` ("Card line", `cardLine`), not a test.
+
+**Ends, and an area's rows** (stage 6's second version, v0.0.753): each ending of `ends` a line with the keyword "until" and its own `when` lines indented under it; each row of `inside` (an Aura's, a Zone's) a line with "for" (who) and its own lines (`givesEffect`, `heals`, `hazardousTerrain`, `difficultTerrain`, `gainsGuard`). Ends, `ifAppliedAgain` and `zone` save whole (`replaceWhole`).
 
 ### 2.3 The controls: generic, and the way out
 
@@ -244,57 +212,32 @@ The roll dialog's "Doesn't apply: …" (`modifierList withDropped`) is already t
 
 ## 5. Save path, storage, words, the old panes, tests
 
-**Save path: unchanged in shape.** `wireFxTab` keeps `work()` (a normalized copy), `change(path, fn)`, `saveUpdate` (rules sparse, `autoHover` from `hoverCardText`) and the drop handler. Two actions are new:
+*Rewritten on 2026-12-12 in the v0.0.750 names, as built in stage 6.*
 
-- `data-fr="addPart" data-scope data-part`: applies the part's `seed` to the selected rule, Ends or lifecycle, then opens it.
-- `data-fr="rmPart"`: applies `clear`.
+**Save path.** `wireFxTab` keeps `work()` (a normalized copy), `change(path, fn)`, `saveUpdate` (rules sparse, the built hover text) and the drop handler. New actions: `open` (a rule), `line` (a line's fields), `addmenu`, `addpart` (the line's `seed`), `rmpart` (its paths deleted), `addfam` and the picker's `pickv` / `pickt` / `pickn` / `pickop` / `pickgo` / `pickx`, the term edits `wset` / `wnum` / `wop` / `wor` / `wneg` / `wrm`, `newrule` / `newtype`. After any change `tidyRule` clears the parts that no longer apply. A new rule is a draft in `sheet._fr` until it holds what its type needs (`draftNeeds`); only then is it stored.
 
-The special cases in `change()` move into the model:
+**Storage.** Rules sparse (`sparseRule`); `ends`, `ifAppliedAgain` and `zone` saved whole with `replaceWhole` (the `==` forced replacement, built in stage 5).
 
-- `sees` / `minEsc` / `origin` copied between the rule and its gate: the editor writes only `gate.*`. `normRule` keeps the copy for the readers.
-- `dir: against` switching off Ignores: generic. **After any change, a set part that no longer applies is cleared** (decision 4), so unread data is never stored by the editor. Data from content that is already unread shows its badge instead.
+**Words.** The sentence (`fxrules.mjs sentence`) and `facts.mjs termWords` stay the only words, so the listing, the hover and the chat can't disagree.
 
-**Sparse storage**: rules are already sparse. Ends and lifecycle stay whole on save, because Foundry merges object updates and a key left out would stay. The editor doesn't need them sparse, because `isSet` compares with the defaults. Storing them sparse later would need V14's forced-replacement update (the `==` key prefix of `foundry.data.operators`; check it in V14 first). It is not part of this plan.
+**The old panes: deleted** in v0.0.752 (`PANES`, `rollsPane` … `corePane`, `auraPane`, `part()`). `endsHtml`, `zoneEndsHtml`, `zoneHtml` go in v0.0.753, with the legacy `.fr-*` block in `system.css` once nothing draws it.
 
-**`normRule` and the hover text**: unchanged. `normRule` fills the defaults the parts compare against. The sentence, `hoverCardText` and `partSummary` stay the words, so the list, the hover and the chat can't disagree.
-
-**The old panes: deleted.** `PANES`, `actPane` … `auraPane`, `part()`, `gateHtml`, `endsHtml`, `zoneEndsHtml`, `insideHtml`, `HOST_HINTS`' place, `COMMON_CONDS`, and the `.fr-*` block in `system.css` / `theme.css`. Each one goes in the version that replaces it (section 6). No kind keeps two editors after its stage.
-
-**Tests:**
-
-- **t493, extended**:
-  - every live option is in exactly one part, and no dead option is in a part
-  - every control's `f` / `writes` is a declared, live option of its scope
-  - every part has controls, a `custom` with `writes`, or is a flag
-  - every part's `applies` / `seed` / `clear` round-trips: add, then `clear`, gives `sparseRule` = `{ kind }`
-  - `_ends`, `_lifecycle`, `_inside` and `_item` are covered like the kinds
-  - the moment pairs check stays
-- **A new render test, one per kind** (`tNNN`, numbers checked for gaps first): for each part, render a rule holding only that part. Its block shows, no other optional block shows, the "+ Add" lists exactly the parts that apply, and the head controls show.
-- **A new content test**: every shipped item with rules (the 56 hosts) renders. The number of blocks shown equals the number of set parts. `ruleIssues` is empty except an allowlist with reasons (Raised Shield, Quickened and Dazed until fixed).
-- **The 14 tests that read `fxTabHtml` / `PANES` today** (t78, t84, t224 to t226, t241, t352, t355, t359, t375, t398, t408, t493, t497): rewritten to the new markup and none deleted, as in the cleanup pack (v0.0.735).
-- t264 (no new hover text), t337 (no hex, the CSS owner), t164, t489, t495 stay green.
+**Tests:** t493 (every key on one line, every control writes its line's paths, each family offered only on the parts that read it, the moment pairs); t510 (the listing, the keyword collapse, the `when` edits, "+ Add", the draft, the name search); the tests that read `fxTabHtml` rewritten to the listing (t224, t225, t355, t375, t398, t408, t497 and the source checks t99, t103, t151, t202, t205, t233, t453), none deleted. t264, t337, t164 stay green.
 
 ---
 
 ## 6. The build, in versions
 
-Each stage is one version with its bump, changelog, `to-test.md` entries (each Do names the Effect, PC or NPC: Prone, Burning Ground, Kaela…) and a release.
+*Rewritten on 2026-12-12: stage 6 of final-spec.md, after stage 5 (v0.0.750, v0.0.751).* Each version has its bump, changelog, `to-test.md` entries and release.
 
-| Version | What | Shippable because | Only Foundry shows |
-|---|---|---|---|
-| **v0.0.745: the parts in the registry** | `parts` in all 10 `KINDS` and the 5 pseudo-kinds. `OPTIONS__ends/_lifecycle/_inside/_item`. `pane: true` removed (derived). `ruleIssues`, `formulaError`, `gateTerms` `on`. t493 extended and the issues test. Fixes the issues it finds in content (Raised Shield's reader entry) | no change on screen | nothing |
-| **v0.0.746: the frame and the simple kinds** | the reading list (sentences, groups, badges, Ends and stacking lines, the Setup line), open in place, "+ Add", the `CONTROLS` table. `value`, `ap`, `limit`, `sense` (with `sense.grant`), `core` and the gate become generic. The other kinds' old pane bodies show inside the opened line until v0.0.747. CSS starts in `items-dialogs.css` | every rule still opens and saves | width on the item sheet, focus and scroll after a save re-render, dark and light |
-| **v0.0.747: the big kinds** | `act`, `grant`, `moment`, `modact` generic (`traits`, `drop`, `list`, `tiers`, `cond`); the inline sentences of granted Effects. `PANES`, `part()` and `gateHtml` deleted | all kinds on one editor | drops into an opened line, the trait filter selects |
-| **v0.0.748: Ends, Zones, Auras** | `_ends`, `_lifecycle`, `_inside` generic; the Zone area custom control; "View as" AP; `endsHtml` / `zoneHtml` / `insideHtml` deleted; the `.fr-*` block removed from `system.css` (`build-theme.mjs`) | the last old panes gone | placing a Zone from the sheet, the Aura preview |
-| **v0.0.749: troubleshooting** | the per-rule JSON view, the "now" strip on applied Effects and owned passives (`rulesOfKind withInactive`, `hostWhyNot`, the Facts list), the Action sheet's embed checked | read-only additions | the "now" strip on a live creature in combat (Escalation, Bloodied, sight of the origin) |
+| Version | What |
+|---|---|
+| **v0.0.752: the listing** | each rule closed as its sentence, opened as its lines; a line's fields under it; "+ Add" (parts, then "Only when…" by slot, "Not offered" footer); the `when` editable (or…, unless, value, number, remove); the name search; "+ New rule" (ten types, a draft until complete). The old panes deleted |
+| **v0.0.753: Ends, Zones, Aura rows** | the endings and an area's rows as listings, each with its own `when` lines |
+| **v0.0.754: the code view** | one rule as JSON, editable, checked as typed (an unknown key refused, an unknown slug warned and saved), completion from what the rule can read, Save in the listing's order, `ruleType` changed here only |
+| **v0.0.755: Try it** | each `when` line answered holds / fails / unknown, the rule's verdict; "the AP it cost" prefilled from the printed AP; with no token, ally and enemy unknown |
 
-**Risks:**
-
-1. **Re-render on every save.** `item.update` redraws the sheet, so a text field loses focus and the list could jump. Keep the opened rule, the opened block and the scroll in `sheet._fr`, and restore them in `_onRender`. Save formulas on `change`, not on each key, as today.
-2. **Churn in 14 tests.** Rewrite them in the stage that changes their markup, never `--update` blindly.
-3. **The applied-Effect editor** writes through a temporary item and `fxsync.mjs appliedUpdate`. Adding or removing a part must reach riders (a removed grant deletes its linked child). This path is unchanged, but needs a Foundry test.
-4. **A generic control too weak** for a future option. The `custom` way out holds that case without a new pane. Watch that it isn't used to rebuild panes.
-5. **`fxrules.mjs` size** (1541 lines, about +350). If it gets in the way, the `KINDS` entries move to `fxkinds.mjs`, re-exported by `fxrules.mjs`. The DAG and the single source stay.
+**Risks:** a re-render on every save (the opened rule and line are kept in `sheet._fr`); the applied-Effect editor writes through a temporary item (`fxapplied.mjs`), unchanged, needs a Foundry test; `fxlines.mjs` holds the lines so `fxrules.mjs` doesn't grow.
 
 ---
 

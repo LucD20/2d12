@@ -7,6 +7,6 @@ moved on an earlier turn: Hold Ground
 asked as before (movedSinceStrike: true): Shifting Aim, Hold Ground
 a reason: Shifting Aim: they haven't moved since their last Strike this turn | Pounce: the target isn't Prone | Grounded: it can't be read: the dictionary has no fact for "self:core:lowPosture"
 --- 2. the editor: the `when` as one read-only sentence (stage 6 edits it)
-its When: Only while the target is Prone, while they aren&#39;t Half-Blinded, while their Escalation is 2 or more
+its When: if the target is Prone / unless they&#39;re Half-Blinded / if their Escalation is 2 or more
 ok   no gate rows, no add or remove buttons
 all ok

@@ -17,7 +17,7 @@ const read = p => fs.readFileSync(ROOT + p, "utf8");
 const data = read("module/data.mjs"), item = (read("templates/item-sheet.hbs") + read("module/actionsheet.mjs")), fxs = read("module/fxsheet.mjs"), fxr = read("module/fxrules.mjs"), actor = read("templates/actor-sheet-pc.hbs");
 const has = (s, t) => s.includes(t);
 console.log("reaction kind (data):", has(data, 'reactionKind: choice({ interrupt: "Interrupt", trigger: "Trigger" }, "trigger")'), "| Tags (data):", has(data, "tags: new SetField("), "| Empowered as a number (a rolls rule's part; Enfeebled is gone):", has(fxr, 'part(x, "empowered", e => ({ amount: clamp(e.amount ?? 1, 1, 5) || 1 }))'));
-console.log("reaction kind select (item sheet):", has(item, 'seg("system.reactionKind"'), "| the Empowered input:", has(fxs, 'part("empowered", !!r.empowered, "Empowered"'), "| no old checkbox:", !has(item, 'type="checkbox" data-sfield="{{i}}" data-field="empowered"'));
+console.log("reaction kind select (item sheet):", has(item, 'seg("system.reactionKind"'), "| the Empowered input:", has(fxs, 'empowered: r => grid([["Empowered"'), "| no old checkbox:", !has(item, 'type="checkbox" data-sfield="{{i}}" data-field="empowered"'));
 console.log("Tags input (NPC sheet):", has(actor, 'data-action="removeTag"') && has(actor, 'class="tagadd"'));
 console.log("--- the compendium");
 // v0.0.413: the Talents' items are in foundry/deprecated/ now

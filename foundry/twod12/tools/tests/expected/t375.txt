@@ -30,7 +30,7 @@ dmgModsOf: own Fi | another's none | the sheet's lines: 0 | with the damage in h
 the row: own [Fire, Spell] (6 Fi + 2 Pi) [["immune","Fi",-6]] | only its Fire is spared; another's: []
 wired: the card's state carries the source and its traits: true | the effects it gives keep them: true | a Lingering's own damage reads them: true | a Zone's Hazardous Terrain reads the placing Action's: true
 --- 6. the editor: fxsheet.mjs renders and saves both
-afterAction pane: the value true | cap true | once a turn true | its When, read-only: Only with a [Fire] Action, with a [Spell] Action, that costs 2 AP or more, unless a release went into it
+afterAction pane: the value true | cap true | once a turn true | its when lines: if with a [Fire] Action / · with a [Spell] Action / · that costs 2 AP or more / unless a release went into it
 another moment shows no value: true
 immunity pane: the subtype true | clean: true
 save round trip: true | no rulesOn: true | hover: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn. Immune to Fire damage from their own [Fire, Spell] Actions.

@@ -103,12 +103,13 @@ console.log("wired: the card's state carries the source and its traits:", src("m
   "| a Zone's Hazardous Terrain reads the placing Action's:", src("module/areafx.mjs").includes("traits: area.zone?.cause?.traits ?? []") && src("module/template.mjs").includes("traits: [...(srcItem?.system?.traits ?? [])] }"));
 
 console.log("--- 6. the editor: fxsheet.mjs renders and saves both");
-const tab = rules => FS.fxTabHtml({ host: "feature", name: "Kindling", rules, ends: {}, sel: rules[0].id, names: {}, items: { "Item.heat": { name: "Heat", type: "effect" } } });
-const h1 = tab([gain]);
-console.log("afterAction pane: the value", h1.includes('data-f="effectValue.how"') && h1.includes('data-f="effectValue.amount"'), "| cap", h1.includes('data-f="effectValue.max"'), "| once a turn", h1.includes('data-f="oncePer"'), "| its When, read-only:", (h1.match(/<span class="fr-m">(Only with[^<]*)<\/span>/) ?? [])[1] ?? "none");
-const h0 = tab([R.normRule({ id: "t1", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" })]);
+const tab = (rules, line = "") => FS.fxTabHtml({ host: "feature", name: "Kindling", rules, ends: {}, sel: rules[0].id, line, names: {}, items: { "Item.heat": { name: "Heat", type: "effect" } } });
+const h1 = ["p:effectValue", "p:oncePer"].map(l => tab([gain], l)).join("");   // v0.0.752: a line's fields open under it
+const whenSaid = [...tab([gain]).matchAll(/data-ln="w:[^"]*"[^>]*><span class="fl-kw">([^<]*)<\/span><span class="fl-wd">([^<]*)</g)].map(x => `${x[1] || "·"} ${x[2]}`).join(" / ");
+console.log("afterAction pane: the value", h1.includes('data-f="effectValue.how"') && h1.includes('data-f="effectValue.amount"'), "| cap", h1.includes('data-f="effectValue.max"'), "| once a turn", h1.includes('data-f="oncePer"'), "| its when lines:", whenSaid || "none");
+const h0 = tab([R.normRule({ id: "t1", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" })], "p:effectValue");
 console.log("another moment shows no value:", !h0.includes('data-f="effectValue.max"'));
-const h2 = tab([own]);
+const h2 = tab([own], "p:subtype");
 console.log("immunity pane: the subtype", h2.includes('data-fr-in="subtype"'), "| clean:", !/\b(NaN|undefined)\b/.test(h1 + h2));
 const saved = FS.saveUpdate([gain, own], {}, "feature", { "Item.heat": "Heat" });
 const back = saved["system.rules"].map(R.normRule);

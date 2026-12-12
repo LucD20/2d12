@@ -86,7 +86,7 @@ console.log("weapon/armor/gear/folk hints:",
   V.fxTabHtml({ host: "armor", rules: [] }).includes("while this Armor is worn"),
   V.fxTabHtml({ host: "gear", rules: [] }).includes("while this Gear is carried"),
   V.fxTabHtml({ host: "folk", rules: [] }).includes("part of this Folk"));
-const auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [D("aura", { inside: ins3 })] });
+const aur = { ...D("aura", { inside: ins3 }), id: "au1" }, auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [aur], sel: "au1", line: "p:inside" });   // v0.0.752: the rows open under their line
 const zoneHtml = V.fxTabHtml({ host: "effect", name: "Z", where: "onMap", zone: { area: "setHere", inside: ins3 }, rules: [] });
 console.log("Guard & repeated rows on BOTH Aura & Zone:",
   auraHtml.includes('data-f="inside.3.alsoOrigin"') && auraHtml.includes('data-fr-addrow="inside"') && auraHtml.includes('data-f="inside.2.affects"'),

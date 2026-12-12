@@ -26,7 +26,7 @@ const FA = await import(ROOTURL + "module/facts.mjs");
 const vs = strained => RQ.testRule(boon, new FA.FactSet("R1", { target: { strained } }, { fills: ["target"] }));
 console.log("a target term, target not Strained / Strained:", vs(false).answer, vs(true).answer);
 
-const pane = V.fxTabHtml({ host: "feature", name: "Steady Draw", rules: [old], sel: old.id });
+const pane = V.fxTabHtml({ host: "feature", name: "Steady Draw", rules: [old], sel: old.id, line: "p:cardLine" });
 console.log("editor: State row gone:", !/data-f="state"/.test(pane) && !pane.includes(">State<"), "| Card line row:", /data-fr-in="cardLine"/.test(pane), "| it offers before the roll:", pane.includes("Strained before the roll"));
 ok(!/data-f="state"/.test(pane) && pane.includes("Strained before the roll"), "editor");
 

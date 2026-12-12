@@ -133,6 +133,22 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 
 ## Windows
 
+### fx6-listing · v0.0.752 · A rule opens as its lines; a line opens its fields
+Do: Open **Kaela (level 1)**'s Feature Fireblood, Details tab. Click its second rule; click the line "that costs 2 AP or more"; then the line "does gives Heat".
+Expect: Each rule closed is its sentence; the opened one lists "on", "if" (once, for three lines), "unless", "does", "value", "limit", each with the stored name in grey at the right. The number line opens −/+ and "or more / or less / exactly"; "does" opens the old fields (Gives an Effect, the dropped Heat). A change saves at once and the rule stays open. Esc closes what is open.
+
+### fx6-when-edit · v0.0.752 · Editing a rule's `when` from "+ Add"
+Do: On a copy of **Aveline (level 1)**'s Feature in the world's Items, open a rule, "+ Add", type "blood" in the search; pick "are Bloodied"; then on its line "make it “unless”", then "or…" and a Condition.
+Expect: The menu lists the rule's parts, then "Only when…" by slot (only what this rule can read; a footer says what isn't offered and why). Each pick adds a line where the sentence puts it, and the sentence above changes with it. "remove" takes the line away; the last one gone, the rule has no `when` (the JSON tab).
+
+### fx6-new-rule · v0.0.752 · A new rule waits until it holds what it needs
+Do: On a new world Effect item, Details, "+ New rule", pick "Grants"; then drop the **Goblin Sneak**'s Effect or any Effect from the Effects compendium on the tab.
+Expect: The ten types are listed with what each does. Grants opens marked "Not saved yet. A Grants rule needs an Effect or an Action to give"; nothing is in the JSON tab until the drop, then it is saved. "Delete" on the unsaved rule just closes it.
+
+### fx6-name-search · v0.0.752 · Searching an Action by name
+Do: On **Tobin (level 1)**'s copy of a Feature, open a rolls rule, "+ Add", "is a named Action…" (under Which Action), type "sh".
+Expect: A note says a trait is usually better, with a link to pick a trait. Results list each name once with every place it is found (World items, a compendium, an actor); a click adds `action:name:<slug>`. Under 2 letters nothing is listed.
+
 ### builder-dc · v0.0.751 · The button builder's DC choices
 Do: As GM, open Create Button (Lucas's GM view); pick the Check kind, Mind; try DC "A number" (13, then 15) and "The target's DC" with Instinct picked; then the Save kind, "The Action's DC" and "A number". Send one of each to the chat and use the Check vs. Instinct with **Aveline (level 1)** against the **Goblin Sneak**.
 Expect: Check: two DC choices only ("A number", "The target's DC" with Body / Mind / Appeal / Instinct, the Check's own Attribute lit by default); no "The user's Power DC" or "Arms DC". The text reads `@Check[mind|dc:13]`, `@Check[mind|vs:instinct]`. Save: "The Action's DC" or "A number". Buttons as in chk-dc-label.

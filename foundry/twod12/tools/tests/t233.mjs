@@ -61,7 +61,7 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const quarry = { uuid: "Actor.quarry", name: "Quarry", effects: [], system: {} }, os = { id: "os", origin: "Actor.kaela", flags: { twod12: {} }, getFlag: () => undefined };
 const by = (uuid, traits) => RQ.ruleHolds(rule, RQ.againstFacts(quarry, { uuid, name: uuid, effects: [], system: {} }, new Set([...traits, "__action"])), os, ["roll", "target"]);
 console.log("an ally's [Strike]:", by("Actor.durgan", ["strike", "weapon"]), "| Kaela's own:", by("Actor.kaela", ["strike"]), "| not a Strike:", by("Actor.durgan", ["spell"]));
-console.log("the card's chain puts it on the Quarry:", fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8").includes("@Effect[{{fx:Open Season (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", src("module/fxsheet.mjs").includes('  parts += part("extraDamage", !!r.extraDamage, "Extra damage"'));
+console.log("the card's chain puts it on the Quarry:", fs.readFileSync(ROOT + "../../book/cards/archer.json", "utf8").includes("@Effect[{{fx:Open Season (the Quarry)}}|who:targets]"), "| the sheet offers Extra damage for both directions:", src("module/fxlines.mjs").includes('L("extraDamage", "adds", "Extra damage"') && src("module/fxsheet.mjs").includes("extraDamage: (r, m) =>"));
 
 // 7. The chat stays at its bottom when a card grows (only while it was there)
 const CS = await import(ROOTURL + "module/chatscroll.mjs");

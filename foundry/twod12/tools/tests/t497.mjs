@@ -61,7 +61,7 @@ console.log("--- 2. the editor: the `when` as one read-only sentence (stage 6 ed
 {
   const V = await import(ROOTURL + "module/fxsheet.mjs");
   const html = V.fxTabHtml({ name: "Pounce", host: "effect", rules: [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:condition:prone", { not: "self:condition:half-blinded" }, { atLeast: ["self:escalation", 2] }] }] });
-  const said = /When<\/span><div class="fr-pc"><span class="fr-m">([^<]*)</.exec(html)?.[1] ?? "";
+  const said = [...V.fxTabHtml({ name: "Pounce", host: "effect", sel: "r1", rules: [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:condition:prone", { not: "self:condition:half-blinded" }, { atLeast: ["self:escalation", 2] }] }] }).matchAll(/data-ln="w:[^"]*"[^>]*><span class="fl-kw">([^<]*)<\/span><span class="fl-wd">([^<]*)</g)].map(x => `${x[1] || "·"} ${x[2]}`).join(" / ");   // v0.0.752: its lines
   console.log("its When:", said);
   check("no gate rows, no add or remove buttons", !html.includes('data-fr="addWhen"') && !html.includes('data-f="gate.when"') && !html.includes("When it works"));
 }

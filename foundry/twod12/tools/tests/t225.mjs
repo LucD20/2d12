@@ -54,12 +54,12 @@ console.log("--- the view");
 const m = { host: "effect", name: "Consecrated Ground", rules: [R.defaultRule("senses", { light: { bright: 1, dim: 2 } })], where: "onMap", originName: "Nari", canPlace: true, zone: cg, ends: { duration: { until: "rounds", rounds: 3 } },
   zoneAction: { name: "Consecrated Ground", cost: "2/3 AP", freq: "Daily", area: "2 / 3 Emanation", dist: "10 sq." }, items: { C: { name: "Consecrated Ground (1 Bane)", type: "effect" } } };
 const h = V.fxTabHtml(m), hc = V.fxTabHtml({ ...m, where: "onCreature" });
-console.log("on the map: the sections:", ["Where it is", "The area", "What it does inside", "On the map", "Ends"].every(t => h.includes(`<h3>${t}`)), "| no rule list:", !h.includes("fr-md"), "| the Action's card:", /Area: 2 \/ 3 Emanation · Distance: 10 sq\./.test(h));
+console.log("on the map: the sections:", ["Where it is", "The area", "What it does inside", "On the map", "Ends"].every(t => h.includes(`<h3>${t}`)), "| no rule list:", !h.includes("fl-what"), "| the Action's card:", /Area: 2 \/ 3 Emanation · Distance: 10 sq\./.test(h));
 console.log("the Zone's Ends: A Save and They use an Action greyed:", (h.match(/fr-part off dis/g) ?? []).length === 2, "| Someone uses an Action:", h.includes('data-f="ends.someoneEndsIt"'), "| no EoT:", !h.includes('data-v="endOfTurn"'));
 console.log("the tip:", /<b>Consecrated Ground<\/b> 2 \/ 3 Emanation\. Enemies inside gain Consecrated Ground \(1 Bane\)\. Allies inside heal 1d4 at the start of each of their turns\. Lasts 3 rounds\./.test(h));
-console.log("on a creature: the rule list, and the Zone's settings kept:", hc.includes("fr-md") && !hc.includes("<h3>The area"), "| Set here has the preview and Place on the map:", /fr-zpv/.test(V.fxTabHtml({ ...m, zone: { ...cg, area: "setHere" } })) && /data-fr="placeZone"/.test(V.fxTabHtml({ ...m, zone: { ...cg, area: "setHere" } })));
+console.log("on a creature: the rule list, and the Zone's settings kept:", hc.includes("fl-what") && !hc.includes("<h3>The area"), "| Set here has the preview and Place on the map:", /fr-zpv/.test(V.fxTabHtml({ ...m, zone: { ...cg, area: "setHere" } })) && /data-fr="placeZone"/.test(V.fxTabHtml({ ...m, zone: { ...cg, area: "setHere" } })));
 const all4 = R.normRule({ ruleType: "aura", id: "a4", size: 2, inside: Object.keys(R.ROW_KINDS).map(row => ({ row, affects: "allies" })) });
-const ah = V.fxTabHtml({ host: "effect", name: "Beacon", rules: [all4], sel: "a4" });
+const ah = V.fxTabHtml({ host: "effect", name: "Beacon", rules: [all4], sel: "a4", line: "p:inside" });
 console.log("the Aura pane: a row of each kind, each with its Who and 'And this creature itself':", Object.keys(R.ROW_KINDS).every((k, i) => ah.includes(`data-f="inside.${i}.affects"`)), ah.includes("And this creature itself"), "| + a row:", ah.includes('data-fr-addrow="inside"'));
 const up = V.saveUpdate([], { duration: { until: "rounds", rounds: 3 } }, "effect", { C: "Consecrated Ground (1 Bane)" }, cg, "onMap", { area: "2 / 3 Emanation" });
 console.log("a save writes the Zone and its hover text:", JSON.stringify(up["system.zone"]), "|", up["system.autoHover"]);

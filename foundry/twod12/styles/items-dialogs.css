@@ -839,6 +839,67 @@
   border-color: var(--ui-border) !important;
 }
 
+/* 4a. The rule editor as a listing (v0.0.752, the Effect redesign stage 6; module/fxsheet.mjs whatHtml, module/fxlines.mjs; the approved mockup
+   foundry/mockups/fx-editor/): each rule closed as its sentence, the opened one as lines (a keyword, the words, the stored name in grey); a clicked
+   line opens its fields under it; "+ Add", the new rule's types and the name search are one list look. Flat, ruled lines; one filled button. */
+.twod12-type .fr-tab .fl-rules { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .fr-tab .fl-none { margin: 8px 0 0; color: var(--ui-mute); }
+.twod12-type .fr-tab .fl-rule { border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .fr-tab .fl-rs { display: flex; gap: 8px; padding: 7px 4px 7px 2px; cursor: pointer; }
+.twod12-type .fr-tab .fl-rs p { margin: 0; flex: 1; line-height: 1.4; }
+.twod12-type .fr-tab .fl-rs:hover { background: var(--ui-hover); }
+.twod12-type .fr-tab .fl-car { color: var(--ui-mute); font-size: 11px; width: 12px; padding-top: 3px; }
+.twod12-type .fr-tab .fl-rule.is-open { border-left: 3px solid var(--ui-rule-gold); border-bottom-color: var(--ui-rule-gold); }
+.twod12-type .fr-tab .fl-rule.is-open > .fl-rs { background: var(--ui-panel-2); padding-left: 8px; }
+.twod12-type .fr-tab .fl-rule.draft { border-left-style: dashed; }
+.twod12-type .fr-tab .fl-rb { padding: 0 2px 10px 10px; }
+.twod12-type .fr-tab .fl-rh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0 4px; color: var(--ui-mute); font-size: 13px; }
+.twod12-type .fr-tab .fl-hint { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ui-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; padding: 0; }
+.twod12-type .fr-tab .fl-lst { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .fr-tab .fl-ln { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, auto); column-gap: 10px; align-items: baseline; padding: 4px 6px 4px 4px; border-bottom: 1px solid var(--ui-hairline); cursor: pointer; }
+.twod12-type .fr-tab .fl-ln:hover { background: var(--ui-hover); }
+.twod12-type .fr-tab .fl-kw { color: var(--ui-mute); font-style: italic; }
+.twod12-type .fr-tab .fl-ln .fl-hint { text-align: right; max-width: 260px; }
+.twod12-type .fr-tab .fl-ln.neg .fl-kw { color: var(--ui-bane); }
+.twod12-type .fr-tab .fl-ln.content .fl-wd { color: var(--ui-warn-ink); }
+.twod12-type .fr-tab .fl-ln.sel { background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); }
+.twod12-type .fr-tab .fl-ln.sub { position: relative; }
+.twod12-type .fr-tab .fl-ln.sub .fl-kw, .twod12-type .fr-tab .fl-ln.sub .fl-wd { padding-left: 14px; }
+.twod12-type .fr-tab .fl-ln.sub::before { content: ""; position: absolute; left: 8px; top: -3px; height: 16px; width: 8px; border-left: 1px solid var(--ui-mute); border-bottom: 1px solid var(--ui-mute); }
+.twod12-type .fr-tab .fl-open { display: grid; gap: 8px; padding: 8px 10px 8px 72px; background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .fr-tab .fl-orow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.twod12-type .fr-tab .fl-orow.fl-fields { display: block; }
+.twod12-type .fr-tab .fl-ol { color: var(--ui-mute); font-size: 13.5px; }
+.twod12-type .fr-tab .fl-ol a { color: var(--ui-gold); text-decoration: underline; cursor: pointer; }
+.twod12-type .fr-tab .fl-vals { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.twod12-type .fr-tab button.fl-b { flex: none; width: auto; min-height: 0; height: auto; padding: 1px 10px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 0; background: transparent; color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; box-shadow: none; }
+.twod12-type .fr-tab button.fl-b:hover { background: var(--ui-hover); }
+.twod12-type .fr-tab button.fl-b.on { background: var(--ui-ink); color: var(--ui-bg); border-color: var(--ui-ink); }
+.twod12-type .fr-tab button.fl-b.prim { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .fr-tab button.fl-b.quiet { border-color: transparent; color: var(--ui-mute); }
+.twod12-type .fr-tab .fl-issue { margin: 8px 0 0; padding-left: 8px; border-left: 2px solid var(--ui-bane); color: var(--ui-bane); font-size: 13.5px; }
+.twod12-type .fr-tab .fl-issue.warn { border-left-color: var(--ui-warn-border); color: var(--ui-warn-ink); }
+.twod12-type .fr-tab .fl-foot-b { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
+.twod12-type .fr-tab .fl-sp { flex: 1; }
+.twod12-type .fr-tab .fl-newr { margin-top: 8px; }
+.twod12-type .fr-tab .fl-add { margin-top: 8px; border: 1px solid var(--ui-border); background: var(--ui-panel-2); }
+.twod12-type .fr-tab input.fl-srch { display: block; box-sizing: border-box; width: calc(100% - 20px); margin: 8px 10px; padding: 4px 10px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 0; background: var(--ui-bg); color: var(--ui-ink); }
+.twod12-type .fr-tab .fl-ag { border-top: 1px solid var(--ui-hairline); padding: 3px 0 4px; }
+.twod12-type .fr-tab .fl-agh { display: flex; gap: 8px; align-items: baseline; padding: 4px 10px 2px; color: var(--ui-mute); font-size: 13px; }
+.twod12-type .fr-tab .fl-agh b { color: var(--ui-gold); font-weight: 600; font-size: 14px; }
+.twod12-type .fr-tab .fl-agh.fl-only { border-top: 1px solid var(--ui-hairline); padding-top: 6px; }
+.twod12-type .fr-tab .fl-agh .fl-x { margin-left: auto; width: auto; min-height: 0; padding: 0 6px; border: 0; background: none; color: var(--ui-mute); }
+.twod12-type .fr-tab .fl-al { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 180px); gap: 10px; padding: 2px 10px 2px 22px; align-items: baseline; cursor: pointer; }
+.twod12-type .fr-tab .fl-al:hover, .twod12-type .fr-tab .fl-al:focus-visible { background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); }
+.twod12-type .fr-tab .fl-al i { font-style: normal; color: var(--ui-mute); font-size: 13px; }
+.twod12-type .fr-tab .fl-types .fl-al { grid-template-columns: 160px minmax(0, 1fr) minmax(0, 170px); padding: 3px 10px 3px 12px; }
+.twod12-type .fr-tab .fl-foot { margin: 0; padding: 7px 10px; border-top: 1px solid var(--ui-hairline); color: var(--ui-mute); font-size: 13px; line-height: 1.4; }
+.twod12-type .fr-tab .fl-foot b { color: var(--ui-ink); }
+.twod12-type .fr-tab .fl-pbody { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 10px 10px; }
+.twod12-type .fr-tab .fl-pbody > .fl-srch { margin: 0; width: 100%; }
+.twod12-type .fr-tab .fl-pbody .fl-res { width: 100%; }
+.twod12-type .fr-tab .fl-pbody .fl-al { padding-left: 4px; }
+
 /* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
    foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */
 .twod12-type .twod12.sheet.item.is-sheet { padding: 0; font: 13px/1.45 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }

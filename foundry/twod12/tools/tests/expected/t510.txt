@@ -1,0 +1,46 @@
+--- 1. a rule as its listing
+   on after they use an Action  [moment: afterAction]
+   if with a [Fire] Action  [action:trait:fire]
+   · with a [Spell] Action  [action:trait:spell]
+   · that costs 2 AP or more  [atLeast: [action:paid, 2]]
+   unless a release went into it  [not: action:with-release]
+   does gives Heat  [does: givesEffect, effect: “Heat”]
+   value rises by 1, 5 at most  [effectValue: how raiseBy, amount 1, max 5]
+   limit once per turn  [oncePer: turn]
+the moment first, then the when lines, then the rest: true 
+a run of "if" shows it once: true 
+"unless" is its own keyword, shown: true 
+the words are the sentence's clauses: true 
+   an or: if with a [Fire] Action  [or: action:trait:fire] | or with a [Cold] Action  [action:trait:cold]
+an "or" of one slot is a line for each alternative, "or" always shown: true 
+--- 2. the `when` edits
+a term is added where the sentence puts it (the Action before the bearer): true (["action:trait:fire","self:bloodied"])
+or… makes an or: true 
+make it unless: true 
+a value changed in an alternative: true 
+an or left with one is that term: true 
+a number's word and value: true (["action:trait:spell",{"atMost":["action:paid",3]},{"not":"self:bloodied"}])
+removing the last term leaves no when: true 
+--- 3. + Add offers only what the rule can read
+a roll's rule offers the Action's traits and the target: true 
+a standing number offers no Action and no target: true 
+a flag already in the list isn't offered again: true 
+   a standing rule: While they… 9, Its origin 4, What gave it 3 | not offered: 34
+the menu lists the parts, the slots and what isn't offered: true 
+the menu offers no family the rule can't read: true 
+--- 4. the editor's markup
+a closed rule is its sentence; the opened one its lines: true 
+an opened term has or…, make it if/unless and remove: true 
+a number term opens its number: true 
+the grey stored name shows: true 
+no new hover texts: true 
+--- 5. a new rule
+an empty rule is a draft, with what it needs: true 
+a rule that holds its line is stored at once: true 
+the draft shows, marked not saved: true 
+a part that no longer applies is cleared: true 
+--- 6. the name search
+   Fire Bolt (World items; Kaela) action:name:fire-bolt | Firestorm (Spells) action:name:firestorm
+one result for each name, its places listed: true 
+fewer than 2 letters list nothing: true 
+no Dialog in the editor: true 

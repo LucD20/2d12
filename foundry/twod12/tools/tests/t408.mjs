@@ -36,7 +36,7 @@ ok(offers.length === 4 && offers.find(x => x.name === "Break Free").causes.lengt
 console.log("causeName:", Q.causeName({ name: "Effect: Hide (Tier 3)" }));
 console.log("polarity: Prone with offers is", Q.effectPolarity(actor.effects[0]));
 
-const pane = V.fxTabHtml({ host: "effect", name: "Prone", rules: [o], sel: o.id });
+const pane = V.fxTabHtml({ host: "effect", name: "Prone", rules: [o], sel: o.id, line: "p:grant" });
 console.log("editor: Offers it:", pane.includes("Offers it"), "| note:", pane.includes("The Situational tab shows the Action"));
 ok(pane.includes("Offers it"), "editor");
 

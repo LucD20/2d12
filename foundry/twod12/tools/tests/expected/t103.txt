@@ -16,6 +16,6 @@ note         | Their Body or Instinct rolls show the note Watch the flank.
 data-fr-q            new tab: true | listened: true
 @isCondition         new tab: true | listened: true
 @appliedToUser       new tab: true | listened: true
-data-fr-add          new tab: true | listened: true
+data-fl-wval         new tab: true | listened: true
 no old 88-checkbox predicate grid: true | no old Add setting button: true
 help setting registered: true

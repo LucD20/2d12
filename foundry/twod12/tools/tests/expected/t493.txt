@@ -3,7 +3,14 @@ each type has its parts: true
 every part and key names its readers: true 
 each reader reads it: true 
 every part has its point: true 
-every field a pane writes is a head, part or key of its type: true 
+every head, part and key is on a line: true 
+no key is on two lines: true 
+a line owns only its type's keys: true 
+every control is a line's: true 
+every control writes a path of its line: true 
+pairs of a part and a family: 1330 offered, 2270 not
+each family is offered only where it is read: true 
+every family has its slot, its words and its picker: true 
 every moment has its pairs: true 
 the Does list per moment: turnStart: givesEffect/postsMessage | turnEnd: damage | encounterStart: givesEffect/postsMessage | afterAction: givesEffect | dealsDamage: givesEffect | markedGoesDown: raisesEscalation/postsMessage | allyBloodiedOrDown: raisesEscalation | damagedEnemyGoesDown: raisesEscalation | enemyMissesStrike: raisesEscalation
 the Does list offers only handled pairs: true 

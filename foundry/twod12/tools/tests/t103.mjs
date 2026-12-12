@@ -29,7 +29,7 @@ console.log("--- unified Details tab (fxsheet.mjs + item-sheet.hbs)");
 const tpl = fs.readFileSync(ROOT + "templates/item-sheet.hbs", "utf8");
 const sh = fs.readFileSync(ROOT + "module/item-sheet.mjs", "utf8");
 const fxs = fs.readFileSync(ROOT + "module/fxsheet.mjs", "utf8");
-for (const k of ["data-fr-q", "@isCondition", "@appliedToUser", "data-fr-add"])
+for (const k of ["data-fr-q", "@isCondition", "@appliedToUser", "data-fl-wval"])
   console.log(k.padEnd(20), "new tab:", (tpl + fxs).includes(k), "| listened:", (sh + fxs).includes(k.startsWith("@") ? "ITEM_FIELDS" : `[${k}]`));
 console.log("no old 88-checkbox predicate grid:", !tpl.includes("Predicate: applies to rolls whose traits match"), "| no old Add setting button:", !tpl.includes('id="add-setting"'));
 console.log("help setting registered:", fs.readFileSync(ROOT + "module/twod12.mjs", "utf8").includes('"effectHelp"'));

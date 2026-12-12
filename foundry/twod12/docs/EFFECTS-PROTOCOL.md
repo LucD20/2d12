@@ -120,9 +120,9 @@ Execute these steps **in order** so no layer is missed or left half-wired:
    - Expose or update pure query helpers (`rulesOfType`, `ruleHolds`, the fact builders, `hasCore`, `effectPolarity`, `effectWhat`, `enforceExclusivity`).
    - **Runtime Reader(s) (`module/*.mjs`):** a new sender of Effects passes its cause (`applyEffects` / `createEffect` with `origin.cause = { actionName, tier, ap, traits }`; t499 lists the senders). Wire the consumer through `rulequery.mjs` only (`rulesOfType` + `ruleHolds` with the point's facts). If the rule affects `AppliedEffect` editing (token light, duration), wire live sync in `module/fxsync.mjs` + `module/fxapplied.mjs`; HUD polarity or Situational buttons go through `module/hud.mjs`'s capability and ends queries.
 4. **Unified Editor UI (`module/fxsheet.mjs`):**
-   - Add the control to the corresponding rule pane (`renderFxTab`) using existing STYLE-3 `.fr-*` classes (zero hardcoded `#hex`, zero unapproved `data-tooltip` / `title=`).
+   - Since v0.0.752 (stage 6) the editor is a listing: a new key goes on one line of its type in `module/fxlines.mjs TYPE_LINES` (its `paths`, its keyword, its words, its `seed`), and its control in `fxsheet.mjs FIELDS[type][line]`, writing only that line's paths (t493 checks both; zero hardcoded `#hex`, zero unapproved `data-tooltip` / `title=`).
+   - A new fact family gets its `slot`, `menu` words and `picker` in `facts.mjs` (`SLOTS`, `MENU`, `SEARCH`): "+ Add › Only when…" then offers it on the rules that can read it. A rule's `when` is edited in the listing.
    - Wire event binding and `saveUpdate` so both Item sheets (all 8 hosts) and `AppliedEffect` edit it identically.
-   - Until stage 6 (the editor as a listing, `foundry/mockups/fx-picker/`), a rule's `when` is a read-only sentence in the editor: it is written in content.
 5. **Compendium / Card Content (`tools/content.mjs` or `book/cards/stage0/*.json`):**
    - Author the card/effect using the new canonical field (in `rules[]`).
 6. **Tests & Verification:**

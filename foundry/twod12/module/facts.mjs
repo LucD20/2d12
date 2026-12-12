@@ -130,6 +130,37 @@ fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", 
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
 fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
+/*
+ * v0.0.752 (stage 6, final-spec 2.10: each family declared once beside its words): the editor's slot (a part of the sentence: which Action, the
+ * roll, the weapon, against whom, the damage, while they..., its origin, what gave it), the words its "+ Add › Only when…" line says, and its
+ * picker (flag: added as it is; list: a slug table; search: a name found in the world; text: typed; roles; closed; number: a comparison).
+ */
+export const SLOTS = [
+  ["action", "Which Action", "the Action used or rolled for"], ["roll", "The roll", "what kind of roll it is"], ["weapon", "The weapon", "the one the Action is used with"],
+  ["against", "Against whom", "the other creature"], ["damage", "The damage", "the damage dealt"], ["self", "While they…", "the creature that has it"],
+  ["origin", "Its origin", "the creature that gave it"], ["cause", "What gave it", "the Action that applied it"]
+];
+const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause" };
+const MENU = {
+  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…",
+  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:threatens": "threaten the target",
+  "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:is": "the target is…",
+  "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
+  "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…",
+  "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them",
+  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…",
+  "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
+  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:tier": "the Tier it got is…",
+  "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
+  "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
+  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…"
+};
+const SEARCH = { "action:name": "action", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect" };
+for (const f of R) {
+  f.slot = f.key === "action:targets" ? "against" : f.key === "target:becomes" ? "damage" : SLOT_OF[f.subject];
+  f.menu = MENU[f.key] ?? f.key;
+  f.picker = f.type === "number" ? "number" : f.values === null ? "flag" : f.values === "roles" ? "roles" : f.values === "closed" ? "closed" : SEARCH[f.key] ? "search" : f.values === "open" ? "text" : "list";
+}
 export const REGISTRY = new Map(R.map(f => [f.key, f]));
 /** The words of each slug family that has no table (an Effect's or a Tag's name): its words capitalized. */
 
