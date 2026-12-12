@@ -29,5 +29,5 @@
   template.mjs: the Zone's cause takes the caller's AP, else the card's: true
   actions.mjs: an Action's area passes its Version's AP (one Version, or the dialog's), the self Zone its own: true true
   zoneRows reads the cause; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left): true true true
-  the editor: each row's When, read-only (stage 6 edits it): true
+  the editor: each row's When (v0.0.753: as lines, editable): true
   no card-name check in module/ (a quoted name): true

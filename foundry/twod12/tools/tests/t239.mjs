@@ -25,7 +25,7 @@ const plan = Z.zonePlan([{ id: "r1", zone }], [{ id: "ally", disposition: 1, cel
 console.log("who carries what:", [...plan].map(([t, m]) => `${t}: ${[...m.values()].map(v => v.rule.fxUuid).join(",")}`).join(" | "));
 const ZT = await import(ROOTURL + "module/zonetip.mjs");
 console.log("the tooltip:", ZT.zoneTipLines({ name: "Covering Fire", inside: lifted.zone.inside }, u => ({ "E.bane": { name: "Covering Fire (1 Bane)" }, "E.def": { name: "Covering Fire (+1 Defense)" } })[u]).join(" / "));
-console.log("the sheet adds a row (an Aura's and a Zone's):", src("module/fxsheet.mjs").includes('data-fr-addrow="${p}"'));
+console.log("the sheet adds a row (an Aura's and a Zone's):", src("module/fxsheet.mjs").includes('data-fr="addrow" data-p="${p}"'));
 
 // Granted uses: retarget, Cancel
 const FR = await import(ROOTURL + "module/freeuse.mjs");

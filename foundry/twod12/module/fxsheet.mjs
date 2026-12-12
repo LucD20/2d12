@@ -43,8 +43,6 @@ const NAMES = [["", "n/a"], ["field", "Field"], ["pressure", "Pressure"], ["supp
 const cap = s => String(s ?? "").replace(/^./, c => c.toUpperCase());
 
 /** v0.0.750 (stage 5): a `when` in its words, read-only (stage 6 edits it). */
-const whenWords = (list, names = null) => R.whenText(list, names);
-const whenLine = (list, label = "Only") => (list?.length ? ["When", `<span class="fr-m">${esc(label)} ${esc(whenWords(list))}</span>`] : null);
 
 /* ------------------------------------------------------------------ drop zones */
 /** A dropped Effect or Action ({ uuid, name }) at a path. */
@@ -182,7 +180,7 @@ export const FIELDS = {
   },
   aura: {
     size: r => `${text("size", r.size, "2 or @origin.pow", "dice")} <span class="fr-m">squares, counted from every square it occupies</span>`,
-    inside: (r, m) => insideHtml("inside", r.inside, m, "And this creature itself", false),
+    inside: (r, m) => rowsHtml("inside", r.inside, m, "And this creature itself"),
     map: r => mapBody("", r, r.size)
   },
   coreBehavior: {
@@ -192,26 +190,34 @@ export const FIELDS = {
 
 const ASW = [["Gold", "#e8a33a"], ["Holy", "#ffd27a"], ["Ally", "#4a8fd8"], ["Enemy", "#c0392b"], ["Arcane", "#9b6bd8"], ["Nature", "#4caf6a"]];
 const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data-fr-in="${f}" value="${esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#e8a33a")}" aria-label="Color">${sw.map(([n, c]) => `<button type="button" class="fr-sw${v === c ? " on" : ""}" style="--c:${c}" data-fr="set" data-f="${f}" data-v="${c}">${n}</button>`).join("")}</span>`;
-/* v0.0.327 (PACK ZONE; v0.0.750: a list of rows, 2.10): what an area does inside, the Aura's and the Zone's one block: each row a kind (Gives an Effect,
-   Heals, Hazardous Terrain, Difficult Terrain, Gains Guard), who it affects and "And the origin". p: the list's path ("inside", "zone.inside"). */
-function insideHtml(p, list, m, selfLabel, head = true) {
-  const rows = R.normInside(list), names = m.names ?? {};
-  const out = rows.map((row, i) => {
-    const b = `${p}.${i}`, g = [["Who", seg(`${b}.affects`, row.affects, WHO_OPTS, "w")], ["", has(`${b}.alsoOrigin`, row.alsoOrigin, selfLabel)], whenLine(row.when)];
-    let body = "";
-    if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside", "from the Effects and Conditions compendiums") + help("Gained on entering, lost on leaving or when the area ends. While carried, its own Ends are not used.");
-    else if (row.row === "heals" || row.row === "gainsGuard") g.push([row.row === "heals" ? "Heal" : "Guard", `${text(`${b}.amount`, row.amount, row.row === "heals" ? "1d4" : "@origin.pow", "dice")} <span class="fr-m">at the start of each of their turns inside</span>`]);
-    else if (row.row === "hazardousTerrain") {
-      g.push(["Triggers", ["entering", "turn", "movement"].map(k => `<span class="fr-tog${row.patterns.includes(k) ? " on" : ""}" data-fr="listtog" data-f="${b}.patterns" data-v="${k}" role="switch" aria-checked="${row.patterns.includes(k)}" tabindex="0"><span class="box"></span>${cap(k)}</span>`).join("")]);
-      row.damage.forEach((d, j) => g.push([j ? "" : "Damage", `${text(`${b}.damage.${j}.dice`, d.dice, "1d6", "dice")}${seg(`${b}.damage.${j}.pool`, d.pool, [["B", "[V]"], ["M", "[R]"]])}${sel(`${b}.damage.${j}.subtype`, d.subtype ?? "", SUBS(), "Subtype")}${row.damage.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="${b}.damage" data-i="${j}">Remove</button>` : ""}`]));
-      g.push(["", `<button type="button" class="fr-addd" data-fr="push" data-f="${b}.damage">+ Another damage</button>`]);
-      body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional, with its own Ends)", "from the Effects and Conditions compendiums")
-        + help("Entering: enters the area (a creature inside when it appears counts). Turn: ends its turn there. Entering and Turn share one hit per turn-cycle; Movement hits once per Movement (Chapter 3).");
-    } else body = help("Its squares count double for movement, for the creatures it affects. Forced Movement ignores it.");
-    return `<div class="fr-part"><header><span class="fr-tog on"><span class="box"></span>${esc(R.ROW_KINDS[row.row])}</span><span class="fr-psum">${esc(R.rowSummary(row, { names }))}</span><button type="button" class="fr-rm" data-fr="splice" data-f="${p}" data-i="${i}">Remove</button></header><div class="fr-pb">${grid(g)}${body}</div></div>`;
-  });
-  const add = `<select class="fr-sel fr-addsel" data-fr-addrow="${p}" aria-label="Add a row"><option value="">+ What it does inside</option>${Object.entries(R.ROW_KINDS).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join("")}</select>`;
-  return `${head ? `<div class="fr-addsh">What it does inside</div>` : `<div class="fr-addsh first"></div>`}${out.join("")}${add}`;
+/* v0.0.327 (PACK ZONE; v0.0.750: a list of rows, 2.10; v0.0.753: a listing): what an area does inside, the Aura's and the Zone's one block: each row a line
+   ("for" who, its kind and words), its own `when` lines under it; a click opens its fields (Who, "And the origin", what it does). p: "inside", "zone.inside". */
+function rowFields(p, i, row, m, selfLabel) {
+  const b = `${p}.${i}`, g = [["Who", seg(`${b}.affects`, row.affects, WHO_OPTS, "w")], ["", has(`${b}.alsoOrigin`, row.alsoOrigin, selfLabel)]];
+  let body = "";
+  if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside", "from the Effects and Conditions compendiums") + help("Gained on entering, lost on leaving or when the area ends. While carried, its own Ends are not used.");
+  else if (row.row === "heals" || row.row === "gainsGuard") g.push([row.row === "heals" ? "Heal" : "Guard", `${text(`${b}.amount`, row.amount, row.row === "heals" ? "1d4" : "@origin.pow", "dice")} <span class="fr-m">at the start of each of their turns inside</span>`]);
+  else if (row.row === "hazardousTerrain") {
+    g.push(["Triggers", ["entering", "turn", "movement"].map(k => `<span class="fr-tog${row.patterns.includes(k) ? " on" : ""}" data-fr="listtog" data-f="${b}.patterns" data-v="${k}" role="switch" aria-checked="${row.patterns.includes(k)}" tabindex="0"><span class="box"></span>${cap(k)}</span>`).join("")]);
+    row.damage.forEach((d, j) => g.push([j ? "" : "Damage", `${text(`${b}.damage.${j}.dice`, d.dice, "1d6", "dice")}${seg(`${b}.damage.${j}.pool`, d.pool, [["B", "[V]"], ["M", "[R]"]])}${sel(`${b}.damage.${j}.subtype`, d.subtype ?? "", SUBS(), "Subtype")}${row.damage.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="${b}.damage" data-i="${j}">Remove</button>` : ""}`]));
+    g.push(["", `<button type="button" class="fr-addd" data-fr="push" data-f="${b}.damage">+ Another damage</button>`]);
+    body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional, with its own Ends)", "from the Effects and Conditions compendiums")
+      + help("Entering: enters the area (a creature inside when it appears counts). Turn: ends its turn there. Entering and Turn share one hit per turn-cycle; Movement hits once per Movement (Chapter 3).");
+  } else body = help("Its squares count double for movement, for the creatures it affects. Forced Movement ignores it.");
+  return `<div class="fl-orow fl-fields">${grid(g)}${body}</div><div class="fl-orow">${btn("addmenu", "+ Only when…", ` data-ws="${b}"`)}${btn("splice", "remove", ` data-f="${p}" data-i="${i}"`)}</div>`;
+}
+function rowsHtml(p, list, m, selfLabel) {
+  const rows = R.normInside(list), ctx = { names: m.names ?? {}, originName: m.originName };
+  const lines = X.rowLines(p, rows, ctx).map(l => {
+    const open = m.line === l.id;
+    const fields = !open ? "" : l.ws ? termFields(l, m) : rowFields(p, l.i, rows[l.i], m, selfLabel);
+    const menu = m.add === `${p}.${l.i}` && !l.ws ? whenMenuHtml(`${p}.${l.i}`, rows[l.i], m) : "";
+    return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
+  }).join("");
+  const pick = m.pick?.ws?.startsWith(`${p}.`) ? pickerHtml(m.pick, m) : "";
+  const orMenu = typeof m.add === "string" && m.add.startsWith(`${p}.`) && !lines.includes("fl-add") ? whenMenuHtml(m.add, rows[Number(m.add.split(".").pop())] ?? {}, m) : "";
+  const kinds = m.add === `@rows:${p}` ? `<div class="fl-add"><div class="fl-agh"><b>What it does inside</b></div>${Object.entries(R.ROW_KINDS).map(([k, t]) => `<div class="fl-al" data-fr="addrow" data-p="${p}" data-v="${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">row: ${k}</code></div>`).join("")}</div>` : "";
+  return `<div class="fl-lst fl-rows" data-p="${p}">${lines || `<p class="fl-none">Nothing inside yet.</p>`}</div>${pick}${orMenu}${kinds}<div class="fl-foot-b">${btn("addmenu", "+ Add a row", ` data-ws="@rows:${p}" aria-expanded="${m.add === `@rows:${p}`}"`, m.add === `@rows:${p}` ? "on" : "")}</div>`;
 }
 const ROW_NEW = { givesEffect: () => ({ row: "givesEffect", affects: "enemies", effect: {} }), heals: () => ({ row: "heals", affects: "allies", amount: "1d4" }), hazardousTerrain: () => ({ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn"], damage: [{ dice: "1d6", pool: "B" }] }), difficultTerrain: () => ({ row: "difficultTerrain", affects: "enemies" }), gainsGuard: () => ({ row: "gainsGuard", affects: "allies", amount: "@origin.pow" }) };
 /** The "Shown on the map" row (the Aura's and the Zone's). p: "" (a rule) or "zone.". */
@@ -222,39 +228,41 @@ const mapRow = (p, o, n) => `<div class="fr-part${o.drawn === false ? " off" : "
 /** v0.0.602 (playtest 22, Lucas: "make the effect item works as a picked duration"): the Fading row's help (Chapter 2, Fading). */
 const fadingHelp = valued => (valued ? "Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0." : "Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.");
 const ATTR_OPTS = [["body", "Body"], ["mind", "Mind"], ["appeal", "Appeal"], ["instinct", "Instinct"], ["betterOfBodyInstinct", "Better of Body / Instinct"], ["betterOfMindAppeal", "Better of Mind / Appeal"]];
-const endPart = (k, on, title, sum, body) => `<div class="fr-part${on ? "" : " off"}"><header>${has(`ends.${k}`, on, title)}<span class="fr-psum">${on ? esc(sum) : "off"}</span></header><div class="fr-pb">${on ? body : ""}</div></div>`;
 const originStates = e => [["down", "Goes Down"], ["bloodied", "Becomes Bloodied"], ["strained", "Becomes Strained"]].map(([k, l]) => `<span class="fr-tog${(e.originBecomes ?? []).includes(k) ? " on" : ""}" data-fr="listtog" data-f="ends.originBecomes" data-v="${k}" role="switch" aria-checked="${(e.originBecomes ?? []).includes(k)}" tabindex="0"><span class="box"></span>${l}</span>`).join("");
-function endsHtml(e, m) {
-  if (m.zoneMode) return zoneEndsHtml(e, m);
-  const sm = R.endsSummaries(e, m), d = e.duration, s = e.save, ua = e.theyUseAction, ro = e.theyRoll;
-  return `<div class="fr-endlist">
-    ${endPart("duration", !!d, "Time", sm.duration, d ? grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + help(d.until === "fading" ? fadingHelp(m.adv?.hasValue) : "Rounds count down at the end of the origin's turn. EoT ends at the end of the affected creature's turn.") : "")}
-    ${endPart("save", !!s, "A Save / Shake Off", sm.save, s ? grid([["Save", sel("ends.save.attribute", s.attribute, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", s.dc === "origin" ? "origin" : "number", [["number", "A number"], ["origin", "The origin's"]], "w")}${s.dc !== "origin" ? step("ends.save.dc", s.dc, 5, 30) : ""}`],
-      ["Rolled", seg("ends.save.rolled", s.rolled, [["endOfTurn", "End of their turn"], ["withShakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.onTier2", s.onTier2, [["nothing", "Nothing"], ["ends", "Ends"], ["halvedAndEnds", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends.") : "")}
-    ${endPart("originBecomes", !!e.originBecomes, "Origin state", sm.originBecomes, grid([["Ends when", originStates(e)]]) + help("Unconscious or leaving the scene count as Down."))}
-    ${endPart("theyUseAction", !!ua, "They use an Action", sm.theyUseAction, grid([whenLine(ua?.when, "an Action"), ["", has("ends.theyUseAction.lastsThroughIt", !!ua?.lastsThroughIt, "It lasts through that Action (ends when they start another, or their turn ends)")]]))}
-    ${endPart("theyRoll", !!ro, "They roll", sm.theyRoll, grid([whenLine(ro?.when, "a roll")]))}
-    ${endPart("theyLeaveSquare", !!e.theyLeaveSquare, "They leave their square", sm.theyLeaveSquare ?? "", help("Ends as soon as the affected creature leaves its current square."))}
-    ${endPart("originStopsThreatening", !!e.originStopsThreatening, "Origin stops threatening", sm.originStopsThreatening ?? "", help("Ends when the origin no longer threatens this creature."))}
-    ${endPart("theyGainHigherGuard", !!e.theyGainHigherGuard, "They gain a higher Guard", sm.theyGainHigherGuard ?? "", help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."))}
-    <div class="fr-part${m.adv?.keepsAfterEncounter ? "" : " off"}"><header>${tog("@keepsAfterEncounter", !!m.adv?.keepsAfterEncounter, "Doesn't end at the end of the encounter")}<span class="fr-psum">${m.adv?.keepsAfterEncounter ? "stays" : "default"}</span></header><div class="fr-pb">${help("By default, effects measured in turns or rounds (EoT, rounds, Fading, EoE), Guard, and Lingering end when an encounter ends. Tick this for effects that last beyond a fight (minutes, hours, until a Rest).")}</div></div>
-  </div>`;
+/* v0.0.753 (stage 6): the Ends as a listing: each ending a line ("lasts", "until"), an ending's own `when` lines under it; a click opens its fields. */
+const END_FIELDS = {
+  duration: (e, m) => { const d = e.duration; if (m.zoneMode) { const until = d.until === "endOfEncounter" ? "endOfEncounter" : "rounds"; return grid([["Lasts", seg("ends.duration.until", until, [["rounds", "Rounds"], ["endOfEncounter", "EoE"]], "w")], until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + help("Counts down at the end of the slot in which it was placed (Chapter 2). No EoT: a placed area has no turn of its own. An Action that sets its own rounds (its Version) keeps them."); }
+    return grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + help(d.until === "fading" ? fadingHelp(m.adv?.hasValue) : "Rounds count down at the end of the origin's turn. EoT ends at the end of the affected creature's turn."); },
+  save: e => { const s = e.save; return grid([["Save", sel("ends.save.attribute", s.attribute, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", s.dc === "origin" ? "origin" : "number", [["number", "A number"], ["origin", "The origin's"]], "w")}${s.dc !== "origin" ? step("ends.save.dc", s.dc, 5, 30) : ""}`],
+    ["Rolled", seg("ends.save.rolled", s.rolled, [["endOfTurn", "End of their turn"], ["withShakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.onTier2", s.onTier2, [["nothing", "Nothing"], ["ends", "Ends"], ["halvedAndEnds", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends."); },
+  originBecomes: e => grid([["Ends when", originStates(e)]]) + help("Unconscious or leaving the scene count as Down."),
+  theyUseAction: e => `${has("ends.theyUseAction.lastsThroughIt", !!e.theyUseAction?.lastsThroughIt, "It lasts through that Action (ends when they start another, or their turn ends)")} ${btn("addmenu", "+ Only when…", ' data-ws="ends.theyUseAction"')}`,
+  theyRoll: () => btn("addmenu", "+ Only when…", ' data-ws="ends.theyRoll"'),
+  theyLeaveSquare: () => help("Ends as soon as the affected creature leaves its current square."),
+  originStopsThreatening: () => help("Ends when the origin no longer threatens this creature."),
+  theyGainHigherGuard: () => help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."),
+  someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]) + help("Dismissing it (the origin) or putting it out (stamping on embers, anyone in Reach): the Zone's card in the chat has the button."); },
+  originPlacesAgain: () => help("When its origin places this Zone again, the earlier one ends (Burning Ground's Special): one of it at a time for each origin.")
+};
+function endsListHtml(eIn, m) {
+  const e = R.normEnds(eIn), zone = !!m.zoneMode, ctx = { names: m.names ?? {}, originName: m.originName || "its origin" };
+  const lines = X.endsLines(e, ctx, { zone });
+  if (!zone && m.adv?.keepsAfterEncounter) lines.push({ id: "e:@keeps", key: "@keeps", kw: "stays", showKw: true, words: "after the encounter ends", stored: "keepsAfterEncounter" });
+  const html = lines.map(l => {
+    const open = m.line === l.id;
+    let fields = "";
+    if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${help("By default, effects measured in turns or rounds, Guard and Lingering end when an encounter ends.")}${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
+      : `<div class="fl-orow fl-fields">${END_FIELDS[l.key]?.(e, m) ?? ""}</div><div class="fl-orow">${btn("has", "remove", ` data-f="ends.${l.key}"`)}</div>`;
+    const menu = !l.ws && m.add === `ends.${l.key}` ? whenMenuHtml(`ends.${l.key}`, e[l.key], m) : "";
+    return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
+  }).join("");
+  const pick = m.pick?.ws?.startsWith("ends.") ? pickerHtml(m.pick, m) : "";
+  const orMenu = typeof m.add === "string" && m.add.startsWith("ends.") && !html.includes("fl-add") ? whenMenuHtml(m.add, e[m.add.slice(5)], m) : "";
+  const left = (zone ? X.ZONE_ENDS_LIST : X.ENDS_LIST).filter(([k]) => e[k] === undefined);
+  const menu = m.add === "@ends" ? `<div class="fl-add"><div class="fl-agh"><b>It ends…</b> <span>at the first of its endings</span></div>${left.map(([k, t]) => `<div class="fl-al" data-fr="has" data-f="ends.${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">${k}</code></div>`).join("")}${!zone && !m.adv?.keepsAfterEncounter ? `<div class="fl-al" data-fr="tog" data-f="@keepsAfterEncounter" role="button" tabindex="0"><span>Doesn't end at the end of the encounter</span><i></i><code class="fl-hint">keepsAfterEncounter</code></div>` : ""}</div>` : "";
+  return `<div class="fl-lst fl-ends">${html || `<p class="fl-none">Lasts until removed.</p>`}</div>${pick}${orMenu}${menu}<div class="fl-foot-b">${btn("addmenu", "+ Add an ending", ` data-ws="@ends" aria-expanded="${m.add === "@ends"}"`, m.add === "@ends" ? "on" : "")}</div>${zone ? help("A placed area has no bearer: no Save, and no Action of its own, ends it.") : ""}`;
 }
 
-/** v0.0.327 (PACK ZONE): a Zone's Ends: Time (Rounds or This encounter: no EoT), Origin goes Down, Someone uses an Action, Its origin places it again. */
-function zoneEndsHtml(e, m) {
-  const o = m.originName || "the origin", d = e.duration, so = e.someoneEndsIt;
-  const dis = (title, why) => `<div class="fr-part off dis"><header><span class="fr-tog" aria-disabled="true"><span class="box"></span>${title}</span><span class="fr-psum">${why}</span></header></div>`;
-  const until = d?.until === "endOfEncounter" ? "endOfEncounter" : "rounds";
-  return `<div class="fr-endlist">
-    ${endPart("duration", !!d, "Time", until === "endOfEncounter" ? "EoE" : `${d?.rounds ?? 1} round${(d?.rounds ?? 1) === 1 ? "" : "s"}`, grid([["Lasts", seg("ends.duration.until", until, [["rounds", "Rounds"], ["endOfEncounter", "EoE"]], "w")], until === "rounds" ? ["Rounds", step("ends.duration.rounds", d?.rounds ?? 1, 1, 20)] : null]) + help("Counts down at the end of the slot in which it was placed (Chapter 2). No EoT: a placed area has no turn of its own. An Action that sets its own rounds (its Version) keeps them."))}
-    ${dis("A Save", "not for a Zone")}
-    ${endPart("originBecomes", !!e.originBecomes, "Origin goes Down", o, grid([["Ends when", originStates(e)]]) + help("Unconscious or leaving the scene count too."))}
-    ${dis("They use an Action", "not for a Zone")}
-    ${endPart("someoneEndsIt", !!so, "Someone uses an Action", so ? `${so.who === "origin" ? o : "anyone in Reach"} · ${so.ap} AP` : "", so ? grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]) + help("Dismissing it (the origin) or putting it out (stamping on embers, anyone in Reach): the Zone's card in the chat has the button.") : "")}
-    ${endPart("originPlacesAgain", !!e.originPlacesAgain, "Its origin places it again", o, help("When its origin places this Zone again, the earlier one ends (Burning Ground's Special): one of it at a time for each origin."))}
-  </div>${help("A Save has no bearer to roll it: the rows stay greyed so the list keeps the same rows as on a creature.")}`;
-}
 /** v0.0.327 (PACK ZONE): the Zone layout (Where it is: On the map): The area, What it does inside, On the map. m.zoneAction: the Action that places it. */
 function zoneHtml(zIn, m) {
   const z = R.normZone(zIn), a = m.zoneAction;
@@ -273,7 +281,7 @@ function zoneHtml(zIn, m) {
       + help("Placed by hand (a GM's trap): press Place on the map, or drag the Effect onto the map, and draw it where you want. An Emanation stays where it is placed; for an area that follows a creature, use an Aura rule instead.");
   }
   return `<section class="fr-sec"><h3>The area</h3>${area}</section>
-    <section class="fr-sec"><h3>What it does inside <small>shared with the Aura</small></h3>${insideHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`, false)}</section>
+    <section class="fr-sec"><h3>What it does inside <small>shared with the Aura</small></h3>${rowsHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`)}</section>
     <section class="fr-sec"><h3>On the map</h3>${mapRow("zone.", z, z.size)}</section>`;
 }
 
@@ -285,7 +293,7 @@ const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.n
 const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
 function termFields(l, m) {
-  const ij = ` data-i="${l.i}" data-j="${l.j}"`;
+  const ij = ` data-i="${l.i}" data-j="${l.j}"${l.ws ? ` data-ws="${esc(l.ws)}"` : ""}`;
   if (l.content) return `<div class="fl-orow"><span class="fl-ol">Written in content: an “or” across two parts of the sentence. Change it in the code.</span>${btn("wrm", "remove", ij)}</div>`;
   const t = l.term, neg = t && typeof t === "object" && t.not !== undefined, inner = neg ? t.not : t;
   let body = "";
@@ -302,12 +310,22 @@ function termFields(l, m) {
 const valueButtons = (opts, cur, fr, attrs) => `<span class="fl-vals">${opts.map(([v, l]) => `<button type="button" class="fl-b${v === cur ? " on" : ""}" data-fr="${fr}" data-v="${esc(v)}"${attrs} aria-pressed="${v === cur}">${esc(l)}</button>`).join("")}</span>`;
 /** The "+ Add" menu: the parts this rule can have, then "Only when…" by slot (decision 5: the full list), then what isn't offered here. */
 function addMenuHtml(r, m, host) {
-  const { offered } = X.partLines(r, { valued: m.valuedHost }), fam = X.familiesFor(r, { host });
+  const { offered } = X.partLines(r, { valued: m.valuedHost });
   const parts = offered.length ? `<div class="fl-ag"><div class="fl-agh"><b>Add to this rule</b></div>${offered.map(l => `<div class="fl-al" data-fr="addpart" data-part="${l.key}" role="button" tabindex="0"><span>${esc(l.title)}</span><i></i><code class="fl-hint">${esc(l.paths[0])}</code></div>`).join("")}</div>` : "";
-  const HINT = { list: "list ›", roles: "list ›", closed: "list ›", search: "search ›", text: "type ›", number: "number ›", flag: "" };
-  const slots = fam.slots.map(s => `<div class="fl-ag"><div class="fl-agh"><b>${esc(s.title)}</b> <span>${esc(s.sub)}</span></div>${s.fams.map(f => `<div class="fl-al" data-fr="addfam" data-fam="${f.key}" role="button" tabindex="0"><span>${esc(f.menu)}</span><i>${HINT[f.picker]}</i><code class="fl-hint">${esc(f.key)}${f.picker === "flag" ? "" : ":…"}</code></div>`).join("")}</div>`).join("");
-  const left = fam.left.length ? `<p class="fl-foot"><b>Not offered on this rule.</b> It is read ${esc(fam.points.map(p => POINT_W[p] ?? p).join(" and "))}, where these can't be known: ${esc([...new Set(fam.left.map(F => X.slotTitle(F.slot)))].join(", "))} (${fam.left.length} kinds of test).</p>` : "";
-  return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a part, a trait, Bloodied, a Condition…" aria-label="Search what to add">${parts}${slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : ""}${left}</div>`;
+  return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a part, a trait, Bloodied, a Condition…" aria-label="Search what to add">${parts}${famsHtml(X.familiesFor(r, { host }), "")}</div>`;
+}
+/** "Only when…" by slot (decision 5: the full list), then what isn't offered here. ws: where the `when` is held ("" the rule). */
+function famsHtml(fam, ws) {
+  const HINT = { list: "list ›", roles: "list ›", closed: "list ›", search: "search ›", text: "type ›", number: "number ›", flag: "" }, wa = ws ? ` data-ws="${esc(ws)}"` : "";
+  const slots = fam.slots.map(s => `<div class="fl-ag"><div class="fl-agh"><b>${esc(s.title)}</b> <span>${esc(s.sub)}</span></div>${s.fams.map(f => `<div class="fl-al" data-fr="addfam" data-fam="${f.key}"${wa} role="button" tabindex="0"><span>${esc(f.menu)}</span><i>${HINT[f.picker]}</i><code class="fl-hint">${esc(f.key)}${f.picker === "flag" ? "" : ":…"}</code></div>`).join("")}</div>`).join("");
+  const left = fam.left.length ? `<p class="fl-foot"><b>Not offered here.</b> It is read ${esc(fam.points.map(p => POINT_W[p] ?? p).join(" and "))}, where these can't be known: ${esc([...new Set(fam.left.map(F => X.slotTitle(F.slot)))].join(", "))} (${fam.left.length} kinds of test).</p>` : "";
+  return `${slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : ""}${left}`;
+}
+/** The "Only when…" menu of an ending's or an area row's own `when` (ws: "ends.theyUseAction", "inside.2", "zone.inside.2"). */
+function whenMenuHtml(ws, holder, m) {
+  const wr = X.whereReads(ws, m.host || "effect");
+  const fam = X.familiesFor({ when: holder?.when }, { host: wr.host, points: wr.points });
+  return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a trait, Bloodied, a Condition…" aria-label="Search what to add">${famsHtml(fam, ws)}</div>`;
 }
 const POINT_W = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature's state changes", U1: "when an Action is chosen", U2: "after an Action is used", T: "at a turn's start or end", N: "at the start of an encounter", A: "when it is applied", S: "all the time", Z: "on a creature inside an area" };
 /** The picker of one family (after "+ Add › …"): a list, a search, a typed name, a number. pick: { fam, mode, i, j, op, n, roles }. */
@@ -316,7 +334,7 @@ function pickerHtml(p, m) {
   if (!F) return "";
   let body = "";
   if (["list", "roles", "closed"].includes(F.picker)) { const opts = X.valuesFor(F.key, { roles: p.roles }); body = opts.length ? valueButtons(opts, "", "pickv", "") : `<input type="text" class="fr-in" data-fl-pickin aria-label="Its slug"> ${btn("pickt", "Add")}`; }
-  else if (F.picker === "search") body = `${F.key === "action:name" ? `<p class="fl-ol"><b>A trait is usually better than a name.</b> It also covers the Actions written later, and no name has to be kept in step. <a data-fr="addfam" data-fam="action:trait" role="button" tabindex="0">Pick a trait instead</a></p>` : ""}<input type="text" class="fl-srch typed" data-fl-search="${F.key === "action:name" ? "action" : "effect"}" placeholder="Type 2 letters or more" aria-label="Search by name"><div class="fl-res">${searchResultsHtml(m.searchRes ?? null)}</div>`;
+  else if (F.picker === "search") body = `${F.key === "action:name" ? `<p class="fl-ol"><b>A trait is usually better than a name.</b> It also covers the Actions written later, and no name has to be kept in step. <a data-fr="addfam" data-fam="action:trait"${p.ws ? ` data-ws="${esc(p.ws)}"` : ""} role="button" tabindex="0">Pick a trait instead</a></p>` : ""}<input type="text" class="fl-srch typed" data-fl-search="${F.key === "action:name" ? "action" : "effect"}" placeholder="Type 2 letters or more" aria-label="Search by name"><div class="fl-res">${searchResultsHtml(m.searchRes ?? null)}</div>`;
   else if (F.picker === "text") body = `<input type="text" class="fr-in" data-fl-pickin placeholder="The name" aria-label="The name"> ${btn("pickt", "Add")}`;
   else if (F.picker === "number") { const op = p.op ?? "atLeast", n = p.n ?? 2; body = `<span class="fr-step"><button type="button" data-fr="pickn" data-d="-1" aria-label="Less">−</button><span class="v">${n}</span><button type="button" data-fr="pickn" data-d="1" aria-label="More">+</button></span> <span class="fr-seg">${X.NUM_WORDS.map(([k, w]) => `<button type="button" data-fr="pickop" data-v="${k}" class="${k === op ? "on" : ""}" aria-pressed="${k === op}">${w}</button>`).join("")}</span> ${btn("pickgo", "Add", "", "prim")}`; }
   return `<div class="fl-add fl-pick"><div class="fl-agh"><b>${esc(cap(F.menu.replace(/…$/, "")))}…</b> <span>${p.mode === "or" ? "an alternative (or)" : esc(X.slotTitle(F.slot))}</span><button type="button" class="fl-x" data-fr="pickx" aria-label="Close">×</button></div><div class="fl-pbody">${body}</div></div>`;
@@ -334,6 +352,7 @@ function ruleHtml(r, i, m, ctx, host) {
   if (!open) return `<div class="fl-rule" data-rid="${esc(r.id)}">${said}</div>`;
   const viewM = { ...m, names: ctx.names, originName: ctx.originName };
   const list = X.ruleListing(r, ctx, { valued: m.valuedHost }).lines.map(l => {
+    if (r.ruleType === "aura" && l.key === "inside") return `<div class="fl-in">${rowsHtml("inside", r.inside, viewM, "And this creature itself")}</div>`;   // v0.0.753: its rows are lines
     const isOpen = m.line === l.id;
     let fields = "";
     if (isOpen) {
@@ -344,10 +363,10 @@ function ruleHtml(r, i, m, ctx, host) {
   }).join("");
   const issues = R.ruleIssues(R.sparseRule(r), { host, known: m.known ?? null }).map(x => /^warning: /.test(x) ? `<p class="fl-issue warn"><b>Warning</b> ${esc(x.replace(/^warning: /, ""))}</p>` : `<p class="fl-issue"><b>Off</b> ${esc(x)}</p>`).join("");
   const need = draft ? X.draftNeeds(r) : "";
-  const menu = m.pick ? pickerHtml(m.pick, m) : m.add ? addMenuHtml(r, m, host) : "";
+  const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
     <div class="fl-lst" data-rid="${esc(r.id)}">${list}</div>${issues}${need ? `<p class="fl-issue warn"><b>Not saved yet.</b> ${esc(need)}</p>` : ""}
-    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${!!(m.add || m.pick)}"`, m.add || m.pick ? "on" : "")}<span class="fl-sp"></span>${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
+    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${m.add === true || !!(m.pick && !m.pick.ws)}"`, m.add === true || (m.pick && !m.pick.ws) ? "on" : "")}<span class="fl-sp"></span>${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
 }
 /** "What it does": the rules, "+ New rule" and its type list (decision: no wizard; the ten types whatever the host). */
 function whatHtml(rules, m, ctx, host) {
@@ -376,7 +395,7 @@ export function fxTabHtml(m) {
     <p class="fr-own">This is what players see on hover. <a data-fr="own" role="button" tabindex="0">${own ? "Your own text (empty it to go back)" : "Write it yourself"}</a>${m.own || own ? text(hoverKey, own, "Leave empty to keep the text built from the rules", "wide fr-ownin") : ""}</p>`;
   const what = whatHtml(rules, m, ctx, host);
   if (host !== "effect") return `<div class="fr-tab${m.help ? " fr-helpon" : ""}" data-host="${host}">${host === "action" ? "" : tip}${what}</div>`;   // v0.0.355: an Action's card is its preview
-  const endsSec = `<section class="fr-sec"><h3>Ends <small>at the first of these; none ticked: until removed</small></h3><div data-scope="ends">${endsHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
+  const endsSec = `<section class="fr-sec"><h3>Ends <small>at the first of these</small></h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
   const whereSec = `<section class="fr-sec"><h3>Where it is <small>an effect is worn or placed</small></h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}
     ${help("On a creature: the rules below need a bearer. On the map: the effect has no bearer; it is the area, and what it does to creatures inside. Switching keeps both sides' settings.")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
@@ -495,7 +514,18 @@ export function wireFxTab(sheet, root) {
     X.tidyRule(r);
     return save(w);
   };
-  const setWhen = fn => onRule(r => { const n = fn(r.when); if (n === undefined) delete r.when; else r.when = n; });
+  /** Change a `when`: the opened rule's (ws ""), an ending's ("ends.theyUseAction") or an area row's ("inside.2", "zone.inside.2"). */
+  const setWhen = (fn, ws = "") => {
+    if (!ws) return onRule(r => { const n = fn(r.when); if (n === undefined) delete r.when; else r.when = n; });
+    const w = work(), [o, p] = scope(w, ws);
+    if (!o) return;
+    let h = get(o, p);
+    if (!h || typeof h !== "object") { h = {}; put(o, p, h); }
+    const n = fn(h.when);
+    if (n === undefined) delete h.when; else h.when = n;
+    if (ws.startsWith("ends.") && !Object.keys(h).length) put(o, p, true);
+    return save(w);
+  };
   /** After a change: a stat, a `what`, a `does` or a save's DC that needs its own keys; then the parts that no longer apply are cleared. */
   const fixUp = (r, p) => {
     if (p === "stat") { if (!["immunity", "frequencyUses"].includes(r.stat) && r.amount === undefined) r.amount = 1; if (["defense", "speed"].includes(r.stat)) { r.countsAs ??= "bonus"; if (r.stat === "defense") r.defense ??= "every"; } if (r.stat === "frequencyUses") r.frequency ??= "round"; if (r.stat === "attributes") r.attributes ??= ["body"]; }
@@ -507,14 +537,16 @@ export function wireFxTab(sheet, root) {
   const asType = (cur, v) => (v === NONE ? NONE : typeof cur === "number" ? (/^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v) : typeof cur === "boolean" ? v === "true" : /^-?\d+$/.test(v) && cur === undefined ? Number(v) : v);
   const closeMenus = () => { st.add = false; st.pick = null; st.orAt = null; st.searchRes = null; };
   /** A family picked in "+ Add": a flag is added at once; anything else opens its picker. */
-  const pickFamily = fam => {
+  const pickFamily = (fam, ws = "") => {
     const F = X.familyOf(fam);
     if (!F) return;
-    const w = work(), r = selected(w), or = st.orAt;
-    if (F.picker === "flag") { closeMenus(); return setWhen(when => (or ? X.addAlt(when, or.i, X.termFor(fam)) : X.addTerm(when, X.termFor(fam)))); }
-    const fams = r ? X.familiesFor(r, { host }).slots.flatMap(s => s.fams) : [];
+    const w = work(), or = st.orAt;
+    if (F.picker === "flag") { closeMenus(); return setWhen(when => (or ? X.addAlt(when, or.i, X.termFor(fam)) : X.addTerm(when, X.termFor(fam))), ws); }
+    let fams = [];
+    if (!ws) { const r = selected(w); if (r) fams = X.familiesFor(r, { host }).slots.flatMap(s => s.fams); }
+    else { const [o, p] = scope(w, ws), h = o ? get(o, p) : null, wr = X.whereReads(ws, host); fams = X.familiesFor({ when: h?.when }, { host: wr.host, points: wr.points }).slots.flatMap(s => s.fams); }
     st.add = false; st.searchRes = null;
-    st.pick = { fam, mode: or ? "or" : "", i: or?.i ?? -1, op: "atLeast", n: 2, roles: fams.find(x => x.key === fam)?.roles ?? F.only ?? null };
+    st.pick = { fam, ws, mode: or ? "or" : "", i: or?.i ?? -1, op: "atLeast", n: 2, roles: fams.find(x => x.key === fam)?.roles ?? F.only ?? null };
     return sheet.render();
   };
   /** A value picked: the term is written where the sentence puts it, or as the alternative of the term "or…" was asked on. */
@@ -523,9 +555,10 @@ export function wireFxTab(sheet, root) {
     if (!p || v === "") return;
     const t = X.termFor(p.fam, v, { op: p.op, n: p.n });
     closeMenus();
-    return setWhen(when => (p.mode === "or" ? X.addAlt(when, p.i, t) : X.addTerm(when, t)));
+    return setWhen(when => (p.mode === "or" ? X.addAlt(when, p.i, t) : X.addTerm(when, t)), p.ws ?? "");
   };
   const ij = b => [Number(b.dataset.i), Number(b.dataset.j ?? -1)];
+  const wsOf = b => b.dataset.ws ?? "";
   tab.addEventListener("click", async ev => {
     const b = ev.target.closest("[data-fr]");
     if (!b || !tab.contains(b)) return;
@@ -534,7 +567,8 @@ export function wireFxTab(sheet, root) {
     // the listing (v0.0.752)
     if (a === "open") { const id = b.dataset.rid; st.sel = st.sel === id ? "" : id; st.line = ""; closeMenus(); return sheet.render(); }
     if (a === "line") { st.line = st.line === b.dataset.ln ? "" : b.dataset.ln; closeMenus(); return sheet.render(); }
-    if (a === "addmenu") { const on = !(st.add || st.pick); closeMenus(); st.add = on; return sheet.render(); }
+    if (a === "addmenu") { const ws = b.dataset.ws || true, on = !(st.add === ws || (ws === true && st.pick && !st.pick.ws)); closeMenus(); st.add = on ? ws : false; return sheet.render(); }
+    if (a === "addrow") { const pth = b.dataset.p, n = (get(pth.startsWith("zone.") ? work().zone : selected(work()) ?? {}, pth.replace(/^zone\./, "")) ?? []).length; closeMenus(); st.line = `row:${pth}.${n}`; return change(pth, cur => [...(cur ?? []), ROW_NEW[b.dataset.v]()]); }
     if (a === "newrule") { st.newType = !st.newType; return sheet.render(); }
     if (a === "newtype") {
       const r = R.defaultRule(b.dataset.v);
@@ -544,19 +578,19 @@ export function wireFxTab(sheet, root) {
     }
     if (a === "addpart") return onRule(r => { const l = X.lineOf(r.ruleType, b.dataset.part); if (!l) return; Object.assign(r, l.seed(r, {})); st.line = `p:${l.key}`; closeMenus(); });
     if (a === "rmpart") return onRule(r => { const l = X.lineOf(r.ruleType, b.dataset.part); if (!l || l.head) return; for (const k of l.paths) delete r[k]; st.line = ""; });
-    if (a === "addfam") return pickFamily(b.dataset.fam);
+    if (a === "addfam") return pickFamily(b.dataset.fam, wsOf(b));
     if (a === "pickv") return pickValue(b.dataset.v);
     if (a === "pickt") return pickValue(slugOf(tab.querySelector("[data-fl-pickin]")?.value ?? ""));
     if (a === "pickn") { if (st.pick) st.pick.n = Math.max(0, (st.pick.n ?? 2) + Number(b.dataset.d)); return sheet.render(); }
     if (a === "pickop") { if (st.pick) st.pick.op = b.dataset.v; return sheet.render(); }
     if (a === "pickgo") return pickValue("#");
     if (a === "pickx") { closeMenus(); return sheet.render(); }
-    if (a === "wset") { const [i, j] = ij(b); return setWhen(when => X.setValueAt(when, i, j, b.dataset.v)); }
-    if (a === "wop") { const [i, j] = ij(b); return setWhen(when => X.setNumberAt(when, i, j, { op: b.dataset.v })); }
-    if (a === "wnum") { const [i, j] = ij(b); return setWhen(when => { const t = j >= 0 ? when[i].or[j] : when[i], c = t?.not ?? t, k = ["atLeast", "atMost", "equals"].find(x => Array.isArray(c?.[x])); return X.setNumberAt(when, i, j, { n: Math.max(0, (Number(c?.[k]?.[1]) || 0) + Number(b.dataset.d)) }); }); }
-    if (a === "wneg") { const [i, j] = ij(b); return setWhen(when => X.negateAt(when, i, j)); }
-    if (a === "wrm") { const [i, j] = ij(b); st.line = ""; return setWhen(when => X.removeAt(when, i, j)); }
-    if (a === "wor") { const [i] = ij(b); closeMenus(); st.add = true; st.orAt = { i }; return sheet.render(); }
+    if (a === "wset") { const [i, j] = ij(b); return setWhen(when => X.setValueAt(when, i, j, b.dataset.v), wsOf(b)); }
+    if (a === "wop") { const [i, j] = ij(b); return setWhen(when => X.setNumberAt(when, i, j, { op: b.dataset.v }), wsOf(b)); }
+    if (a === "wnum") { const [i, j] = ij(b); return setWhen(when => { const t = j >= 0 ? when[i].or[j] : when[i], c = t?.not ?? t, k = ["atLeast", "atMost", "equals"].find(x => Array.isArray(c?.[x])); return X.setNumberAt(when, i, j, { n: Math.max(0, (Number(c?.[k]?.[1]) || 0) + Number(b.dataset.d)) }); }, wsOf(b)); }
+    if (a === "wneg") { const [i, j] = ij(b); return setWhen(when => X.negateAt(when, i, j), wsOf(b)); }
+    if (a === "wrm") { const [i, j] = ij(b); st.line = ""; return setWhen(when => X.removeAt(when, i, j), wsOf(b)); }
+    if (a === "wor") { const [i] = ij(b); closeMenus(); st.add = wsOf(b) || true; st.orAt = { i }; return sheet.render(); }
     if (a === "del") {
       ev.stopPropagation();
       if (st.draft?.id === b.dataset.rid) { st.draft = null; st.sel = ""; return sheet.render(); }
@@ -565,7 +599,10 @@ export function wireFxTab(sheet, root) {
     }
     // the fields (and the Ends, the Zone, the item's own fields)
     if (a === "own") { st.own = !st.own; const k = host === "effect" ? "hoverText" : "hover"; if (!st.own && String(sys()[k] ?? "").trim()) return sheet.item.update({ [`system.${k}`]: "" }); return sheet.render(); }
-    if (a === "has") return change(f, cur => (cur === undefined || cur === false ? (PART_NEW[lastKey(f)]?.() ?? true) : NONE));
+    if (a === "has") {
+      if (/^ends\.[a-zA-Z]+$/.test(f)) { const on = get(work().ends, f.slice(5)) === undefined; closeMenus(); st.line = on ? `e:${f.slice(5)}` : ""; }   // v0.0.753: an ending added opens; removed closes
+      return change(f, cur => (cur === undefined || cur === false ? (PART_NEW[lastKey(f)]?.() ?? true) : NONE));
+    }
     if (a === "uses") return change("nextRollOnly", () => NONE).then(() => {
       const w = work(), r = selected(w); if (!r) return;
       delete r.nextRollOnly; delete r.oncePer;
@@ -574,7 +611,7 @@ export function wireFxTab(sheet, root) {
     });
     if (a === "listtog") return change(f, cur => { const l = [...(cur ?? [])], v = b.dataset.v; const n = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; return n.length ? n : (f.endsWith("originBecomes") ? ["down"] : n); });
     if (a === "set") return change(f, cur => asType(cur, b.dataset.v));
-    if (a === "tog") return change(f, cur => (f.endsWith("drawn") ? (cur === false ? NONE : false) : (cur ? NONE : true)));
+    if (a === "tog") { if (f === "@keepsAfterEncounter") closeMenus(); } if (a === "tog") return change(f, cur => (f.endsWith("drawn") ? (cur === false ? NONE : false) : (cur ? NONE : true)));
     if (a === "step") return change(f, cur => {
       if (typeof cur === "string" && cur.trim() && !/^\s*[+-]?\d+\s*$/.test(cur)) return cur;   // a formula: − / + leave it as it is
       const v = Math.max(Number(b.dataset.min), Math.min(Number(b.dataset.max), (Number(cur) || 0) + Number(b.dataset.d)));
@@ -583,7 +620,7 @@ export function wireFxTab(sheet, root) {
     if (a === "tier") return change(f, cur => { const t = Number(b.dataset.v), l = [...(cur ?? [])]; return (l.includes(t) ? l.filter(x => x !== t) : [...l, t]).sort(); });
     if (a === "untrait") return change(f, cur => (cur ?? []).filter(k => k !== b.dataset.v));
     if (a === "push") return change(f, cur => [...(cur ?? []), f.endsWith("tierRiders") ? { tiers: [3], text: "" } : f.endsWith("damage") ? { dice: "1d4", pool: "B" } : { dice: "1d4", pool: "B", tiers: [1, 2, 3] }]);
-    if (a === "splice") return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i)));
+    if (a === "splice") { if (/inside$/.test(f)) st.line = ""; return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i))); }
     if (a === "placeZone") return sheet.placeZone?.();   // v0.0.327 (PACK ZONE): Set here, placed by hand
   });
   tab.addEventListener("keydown", ev => {
@@ -614,7 +651,7 @@ export function wireFxTab(sheet, root) {
   tab.addEventListener("change", async ev => {
     const el = ev.target;
     if (el.matches("[data-fl-q], [data-fl-search], [data-fl-pickin]")) return;
-    if (el.matches("[data-fl-wval]")) { const i = Number(el.dataset.i), j = Number(el.dataset.j ?? -1), v = slugOf(el.value); if (!v) return; return setWhen(when => X.setValueAt(when, i, j, v)); }
+    if (el.matches("[data-fl-wval]")) { const i = Number(el.dataset.i), j = Number(el.dataset.j ?? -1), v = slugOf(el.value); if (!v) return; return setWhen(when => X.setValueAt(when, i, j, v), el.dataset.ws ?? ""); }
     if (el.matches("[data-fr-addrow]")) {   // v0.0.750: a row of an Aura's or a Zone's inside
       const kind = el.value; el.value = "";
       if (!ROW_NEW[kind]) return;

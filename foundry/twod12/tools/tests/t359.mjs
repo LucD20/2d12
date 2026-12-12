@@ -25,7 +25,7 @@ console.log("ends summary:", R.endsSummaries(gEnds).theyGainHigherGuard, "| ends
 
 console.log("--- 2. fxsheet.mjs: Guard stat & higherGuard Ends render cleanly");
 const html = FS.fxTabHtml({ host: "effect", rules: [gRule], ends: gEnds, sel: 0, hover: "", desc: "", autoHover: true, rulesOn: true, help: false });
-console.log("renders Guard option:", html.includes(">Guard<"), "| renders higherGuard:", html.includes("They gain a higher Guard"), "| no NaN/undefined:", !/\b(NaN|undefined)\b/.test(html));
+console.log("renders Guard option:", html.includes(">Guard<"), "| renders higherGuard:", html.includes("they gain a higher Guard"), "| no NaN/undefined:", !/\b(NaN|undefined)\b/.test(html));
 
 console.log("--- 3. guard.mjs pure math: Lucas's Cinder Mantle + Lay On Hands scenario");
 const eLoh = { id: "loh", guardLeft: 8, higherGuard: false };
@@ -119,5 +119,5 @@ console.log("keepAfterCombat (on 2 rounds):", RQ.endsWithEncounter(fxOf({ durati
   "| untimed (hours/Rest):", RQ.endsWithEncounter(fxOf({ duration: { until: "" }, ends: R.normEnds({}) })),
   "| Wound:", RQ.endsWithEncounter(fxOf({ wound: true, duration: { until: "rounds" } })),
   "| Exhausted:", RQ.endsWithEncounter(fxOf({ duration: { until: "rounds" } }, { statuses: ["exhausted"] })));
-console.log("fxsheet renders keepAfterCombat:", html.includes("Doesn't end at the end of the encounter"),
+console.log("fxsheet renders keepAfterCombat:", FS.fxTabHtml({ host: "effect", rules: [], ends: {}, add: "@ends" }).includes("Doesn't end at the end of the encounter"),
   "| escalation.mjs uses endsWithEncounter:", src("module/escalation.mjs").includes("filter(e => endsWithEncounter(e) || noDuration(e))"));

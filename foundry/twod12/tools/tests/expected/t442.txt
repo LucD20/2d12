@@ -5,7 +5,7 @@ a Round Action: Staggered (Round) | a Round Reaction (Take the Opening): Stagger
 Staggered ([Spell]): a [Spell] Action: Staggered ([Spell]) | a [Weapon] Action: free
 its polarity: debuff
 the readers: on use true | the Reactions prompt true
-the editor says its When (read-only, stage 6 edits it): true
+the editor says its When (v0.0.753: as lines, editable): true
 --- E2: a value rule changes Attributes
 normalized: attributes ["mind","appeal"] -1 true | another stat keeps no attributes: false
 sentence: Mind and Appeal are 1 lower (times its value), for everything they set.

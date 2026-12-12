@@ -116,7 +116,7 @@ const back = saved["system.rules"].map(R.normRule);
 console.log("save round trip:", R.sameData(back[0], gain) && R.sameData(back[1], own), "| no rulesOn:", !("system.rulesOn" in saved), "| hover:", saved["system.autoHover"]);
 const zEnds = R.normEnds({ duration: { until: "rounds", rounds: 2 }, originPlacesAgain: true });
 const hz = FS.fxTabHtml({ host: "effect", name: "Embers", where: "onMap", rules: [], ends: zEnds, zone: R.zoneDefault(), names: {}, items: {} });
-console.log("the Zone Ends \"places it again\" row:", hz.includes('data-f="ends.originPlacesAgain"'), "| on:", /class="fr-tog on" data-fr="has" data-f="ends\.originPlacesAgain"/.test(hz), "| says:", R.zoneEndsSentence(zEnds, { originName: "Pyra" }));
+console.log("the Zone Ends \"places it again\" row:", FS.fxTabHtml({ host: "effect", name: "Embers", where: "onMap", rules: [], ends: {}, zone: R.zoneDefault(), add: "@ends" }).includes('data-f="ends.originPlacesAgain"'), "| on:", hz.includes('data-ln="e:originPlacesAgain"'), "| says:", R.zoneEndsSentence(zEnds, { originName: "Pyra" }));
 
 console.log("--- 7. nothing retired came back");
 const mods = fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs"));

@@ -133,6 +133,14 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 
 ## Windows
 
+### fx6-ends-listing · v0.0.753 · An Effect's Ends as lines, an ending's own `when`
+Do: For **Tobin (level 1)** (Heckle), open the Effects compendium's Heckle (Doomed) Effect, Details. Click "+ Add an ending", pick "They roll"; on its line click "+ Only when…" and pick "has a trait…", then a trait. Open the Burning Ground Effect (a Zone) and its "+ Add an ending".
+Expect: Each ending is one line ("lasts", "until"), with its stored name in grey; a click opens its fields and "remove". The trait shows as an "if" line under "they roll", and the hover text above says it. A Zone offers only Time, Its origin goes Down, Someone ends it, Its origin places it again.
+
+### fx6-rows-listing · v0.0.753 · An Aura's and a Zone's rows as lines
+Do: Open the Burning Ground Effect, Details: click its Hazardous Terrain row; then "+ Add a row", Heals. Then on **Aveline (level 1)**'s copy of an Aura Feature (or a new Effect with an Aura rule), open the rule and click a row.
+Expect: Each row is a line "for enemies: Hazardous Terrain, …"; a click opens Who, "And the origin", its triggers and damage, "+ Only when…" and "remove". A row's `when` shows as "if" / "unless" lines under it and is edited like a rule's. The Zone on the map uses the new row after it is placed again.
+
 ### fx6-listing · v0.0.752 · A rule opens as its lines; a line opens its fields
 Do: Open **Kaela (level 1)**'s Feature Fireblood, Details tab. Click its second rule; click the line "that costs 2 AP or more"; then the line "does gives Heat".
 Expect: Each rule closed is its sentence; the opened one lists "on", "if" (once, for three lines), "unless", "does", "value", "limit", each with the stored name in grey at the right. The number line opens −/+ and "or more / or less / exactly"; "does" opens the old fields (Gives an Effect, the dropped Heat). A change saves at once and the rule stays open. Esc closes what is open.

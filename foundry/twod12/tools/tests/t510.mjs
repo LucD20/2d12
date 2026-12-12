@@ -53,7 +53,7 @@ check("a flag already in the list isn't offered again", !fam(R.normRule({ ruleTy
 const fx = X.familiesFor(R.normRule({ ruleType: "stats", stat: "speed", amount: 1 }));
 console.log("   a standing rule:", fx.slots.map(s => `${s.title} ${s.fams.length}`).join(", "), "| not offered:", fx.left.length);
 const menu = V.fxTabHtml({ host: "effect", name: "T", rules: [{ ...R.defaultRule("stats", { stat: "speed", amount: 1 }), id: "s" }], sel: "s", add: true });
-check("the menu lists the parts, the slots and what isn't offered", menu.includes('data-fr="addpart"') && menu.includes('data-fr="addfam"') && menu.includes("Not offered on this rule."));
+check("the menu lists the parts, the slots and what isn't offered", menu.includes('data-fr="addpart"') && menu.includes('data-fr="addfam"') && menu.includes("Not offered here."));
 check("the menu offers no family the rule can't read", [...menu.matchAll(/data-fam="([^"]+)"/g)].every(m => stat.has(m[1])));
 
 console.log("--- 4. the editor's markup");
@@ -80,4 +80,23 @@ console.log("  ", res.list.map(x => `${x.name} (${x.places.join("; ")}) ${x.fact
 check("one result for each name, its places listed", res.list.length === 2 && res.list[0].places.length === 2 && res.list[0].fact === "action:name:fire-bolt");
 check("fewer than 2 letters list nothing", V.searchResultsHtml(null).includes("Nothing is listed"));
 check("no Dialog in the editor", !/DialogV2|new Dialog\(/.test(fs.readFileSync(new URL("module/fxsheet.mjs", ROOTURL), "utf8")));
+console.log("--- 7. (v0.0.753) the Ends and an area's rows as listings, each with its own `when`");
+const ends = { duration: { until: "rounds", rounds: 2 }, theyUseAction: { when: ["action:trait:attack", { not: "action:trait:move" }] }, save: { attribute: "body", dc: 13 } };
+const el = X.endsLines(ends, { originName: "Ogre Chieftain" });
+for (const l of el) console.log("  ", say(l));
+check("each ending a line, in the list's order, its own when under it", el.map(l => l.id).join() === "e:duration,e:save,e:theyUseAction,w@ends.theyUseAction:0,w@ends.theyUseAction:1" && el[3].ws === "ends.theyUseAction" && el[3].sub);
+check("an ending's when is read when the Action is used", JSON.stringify(X.whereReads("ends.theyUseAction")) === '{"points":["U2"],"host":"effect"}' && X.whereReads("zone.inside.0").host === "zone");
+const zf = new Set(X.familiesFor({ when: [] }, X.whereReads("zone.inside.0")).slots.flatMap(x => x.fams.map(f => f.key)));
+check("a Zone row's menu offers no Action", ![...zf].some(k => k.startsWith("action:")) && zf.size > 0);
+const rows = [{ row: "hazardousTerrain", affects: "enemies", patterns: ["entering"], damage: [{ dice: "1d6", pool: "B" }], when: [{ not: "self:condition:prone" }] }, { row: "heals", affects: "allies", amount: "1d4", alsoOrigin: true }];
+const rl = X.rowLines("zone.inside", rows, {});
+for (const l of rl) console.log("  ", say(l));
+check("each row a line, \"for\" who, its when under it", rl.length === 3 && rl[0].kw === "for" && rl[1].ws === "zone.inside.0" && rl[1].neg && rl[2].words.startsWith("allies and its origin"));
+const eh = V.fxTabHtml({ host: "effect", name: "Hex", rules: [], ends, line: "w@ends.theyUseAction:1" });
+check("an ending's term opens its edits, scoped to the ending", eh.includes('data-fr="wneg" data-i="1" data-j="-1" data-ws="ends.theyUseAction"'));
+const em = V.fxTabHtml({ host: "effect", name: "Hex", rules: [], ends, add: "ends.theyUseAction" });
+check("the ending's Only when… offers the Action's families, scoped", em.includes('data-fam="action:trait" data-ws="ends.theyUseAction"'));
+const zm = V.fxTabHtml({ host: "effect", name: "Embers", where: "onMap", rules: [], ends: {}, zone: { area: "setHere", inside: rows }, add: "@ends" });
+check("a Zone offers its four endings only", ["duration", "originBecomes", "someoneEndsIt", "originPlacesAgain"].every(k => zm.includes(`data-f="ends.${k}"`)) && !zm.includes('data-f="ends.save"'));
+check("an empty Ends says it lasts until removed", V.fxTabHtml({ host: "effect", name: "X", rules: [], ends: {} }).includes("Lasts until removed."));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

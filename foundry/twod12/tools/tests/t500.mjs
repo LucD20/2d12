@@ -61,5 +61,5 @@ console.log("  actions.mjs: an Action's area passes its Version's AP (one Versio
 console.log("  zoneRows reads the cause; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left):",
   has("module/fxrules.mjs", "insideFor(zone?.inside, zone?.cause)"), has("module/areafx.mjs", "insideFor(r.inside, cause)") && !has("module/areafx.mjs", "normInside("),
   has("module/aura.mjs", "insideFor(r.inside, cause)") && !has("module/aura.mjs", "normInside("));
-console.log("  the editor: each row's When, read-only (stage 6 edits it):", /whenLine\(row\.when/.test(src("module/fxsheet.mjs")) || /whenLine\(x\.when/.test(src("module/fxsheet.mjs")));
+console.log("  the editor: each row's When (v0.0.753: as lines, editable):", src("module/fxlines.mjs").includes("whenLines(row.when"));
 console.log("  no card-name check in module/ (a quoted name):", !/["'`]Burning Ground/.test(["fxrules.mjs", "areafx.mjs", "aura.mjs", "zone.mjs", "fxsheet.mjs"].map(f => src("module/" + f)).join("\n").replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")));

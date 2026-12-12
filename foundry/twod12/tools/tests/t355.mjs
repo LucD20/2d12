@@ -86,11 +86,11 @@ console.log("weapon/armor/gear/folk hints:",
   V.fxTabHtml({ host: "armor", rules: [] }).includes("while this Armor is worn"),
   V.fxTabHtml({ host: "gear", rules: [] }).includes("while this Gear is carried"),
   V.fxTabHtml({ host: "folk", rules: [] }).includes("part of this Folk"));
-const aur = { ...D("aura", { inside: ins3 }), id: "au1" }, auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [aur], sel: "au1", line: "p:inside" });   // v0.0.752: the rows open under their line
-const zoneHtml = V.fxTabHtml({ host: "effect", name: "Z", where: "onMap", zone: { area: "setHere", inside: ins3 }, rules: [] });
+const aur = { ...D("aura", { inside: ins3 }), id: "au1" }, auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [aur], sel: "au1", line: "row:inside.3" });   // v0.0.752: the rows open under their line
+const zoneHtml = V.fxTabHtml({ host: "effect", name: "Z", where: "onMap", zone: { area: "setHere", inside: ins3 }, rules: [], line: "row:zone.inside.3" });
 console.log("Guard & repeated rows on BOTH Aura & Zone:",
-  auraHtml.includes('data-f="inside.3.alsoOrigin"') && auraHtml.includes('data-fr-addrow="inside"') && auraHtml.includes('data-f="inside.2.affects"'),
-  zoneHtml.includes('data-f="zone.inside.3.alsoOrigin"') && zoneHtml.includes('data-fr-addrow="zone.inside"') && zoneHtml.includes('data-f="zone.inside.2.affects"'));
+  auraHtml.includes('data-f="inside.3.alsoOrigin"') && auraHtml.includes('data-ws="@rows:inside"') && auraHtml.includes('data-ln="row:inside.2"'),
+  zoneHtml.includes('data-f="zone.inside.3.alsoOrigin"') && zoneHtml.includes('data-ws="@rows:zone.inside"') && zoneHtml.includes('data-ln="row:zone.inside.2"'));
 console.log("Effect tab has If it's applied again:", auraHtml.includes("If it's applied again") && auraHtml.includes('data-fr-in="ifAppliedAgain.stacking"'));
 const saved = V.saveUpdate([D("coreBehavior", { behavior: "heldInReach" })], eNew, "effect", {}, null, "onCreature", null, again);
 console.log("saveUpdate writes ifAppliedAgain and Ends:", JSON.stringify(saved["system.ifAppliedAgain"]), JSON.stringify(saved["system.ends"]));

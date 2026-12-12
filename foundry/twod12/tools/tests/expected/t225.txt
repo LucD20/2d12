@@ -34,7 +34,7 @@ patterns: none written entering+turn | movement only movement
 Emanation 1, 2: 9 25 | Burst 1, 2: 4 12 | Line 4: 4
 --- the view
 on the map: the sections: true | no rule list: true | the Action's card: true
-the Zone's Ends: A Save and They use an Action greyed: true | Someone uses an Action: true | no EoT: true
+the Zone's Ends: no Save and no They use an Action offered: true | Someone uses an Action: true | no EoT: true
 the tip: true
 on a creature: the rule list, and the Zone's settings kept: true | Set here has the preview and Place on the map: true
 the Aura pane: a row of each kind, each with its Who and 'And this creature itself': true true | + a row: true

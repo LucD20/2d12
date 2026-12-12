@@ -335,3 +335,43 @@ export function draftNeeds(rIn) {
 }
 export const familyOf = k => REGISTRY.get(k) ?? null;
 export const slotTitle = s => SLOTS.find(x => x[0] === s)?.[1] ?? s;
+
+/* ------------------------------------------------------------------ the Ends and an area's rows as listings (v0.0.753) */
+/** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
+export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
+  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"]];
+export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"]];
+/** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
+export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
+/** Where a `when` is held: "" the opened rule; "ends.theyUseAction" an ending; "inside.2" / "zone.inside.2" an area's row. Its points and host. */
+export function whereReads(ws, host = "effect") {
+  if (!ws) return null;
+  const k = ws.split(".")[1];
+  if (ws.startsWith("ends.")) return { points: [ENDS_WHEN[k] ?? "S"], host };
+  return { points: ["Z"], host: ws.startsWith("zone.") ? "zone" : host };
+}
+const endWords = (k, e, ctx, zone) => {
+  const one = { [k]: k in ENDS_WHEN ? true : e[k] };
+  return (zone ? R.zoneEndsSentence(one, ctx) : R.endsSentence(one, ctx)).replace(/^Lasts /, "").replace(/\.$/, "").replace(/^until /, "");
+};
+/** An Effect's endings as lines ("until", their words, the stored name), an ending's own `when` lines under it. zone: a Zone's. */
+export function endsLines(eIn, ctx = {}, { zone = false } = {}) {
+  const e = R.normEnds(eIn), out = [], list = zone ? ZONE_ENDS_LIST : ENDS_LIST;
+  for (const [k] of list) {
+    if (e[k] === undefined) continue;
+    const v = isObj(e[k]) && e[k].when ? Object.fromEntries(Object.entries(e[k]).filter(([x]) => x !== "when")) : e[k];
+    out.push({ id: `e:${k}`, key: k, kw: k === "duration" ? "lasts" : "until", words: endWords(k, e, ctx, zone), stored: isObj(v) && !Object.keys(v).length ? k : storedOf(k, v) });
+    if (ENDS_WHEN[k] && isObj(e[k])) for (const l of whenLines(e[k].when, ctx.names ?? null, `w@ends.${k}`)) out.push({ ...l, ws: `ends.${k}`, sub: true });
+  }
+  return collapseKeywords(out);
+}
+/** An area's rows (an Aura's or a Zone's `inside`) as lines: "for" who, the row's kind and words; its `when` lines under it. p: "inside" or "zone.inside". */
+export function rowLines(p, rowsIn, ctx = {}) {
+  const out = [];
+  R.normInside(rowsIn).forEach((row, i) => {
+    const said = R.rowSummary({ ...row, when: undefined }, ctx).split(" · ").slice(1).join(" · ");
+    out.push({ id: `row:${p}.${i}`, i, kw: "for", words: `${(R.AFFECTS[row.affects] ?? row.affects).toLowerCase()}${row.alsoOrigin ? " and its origin" : ""}: ${R.ROW_KINDS[row.row] ?? row.row}${said ? `, ${said}` : ""}`, stored: `row: ${row.row}, affects: ${row.affects}` });
+    for (const l of whenLines(row.when, ctx.names ?? null, `w@${p}.${i}`)) out.push({ ...l, ws: `${p}.${i}`, sub: true });
+  });
+  return collapseKeywords(out);
+}

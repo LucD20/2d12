@@ -67,7 +67,7 @@ const ends = R.normEnds({ duration: { until: "fading" } });
 console.log("Ends keeps it:", ends.duration.until, "| the summary:", R.endsSummaries(ends).duration, "| the sentence:", R.endsSentence(ends));
 console.log("a Zone's Ends reads it as Rounds:", R.zoneEndsSentence(ends));
 const FS = await import(ROOTURL + "module/fxsheet.mjs");
-const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends: { duration: { until: "fading" } }, adv: { isCondition: true, hasValue: h } });
+const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends: { duration: { until: "fading" } }, adv: { isCondition: true, hasValue: h }, line: "e:duration" });   // v0.0.753: the ending's line opened
 const tv = tab(true), tn = tab(false);
 console.log("the Lasts choice (EoT, Rounds, Fading, EoE):", [...tv.matchAll(/data-f="ends\.duration\.until" data-v="(\w+)" class="(on)?"/g)].map(m => `${m[1]}${m[2] ? " (on)" : ""}`).join(", "),
   "| no Rounds stepper with Fading:", !tv.includes('data-f="ends.duration.rounds"'));

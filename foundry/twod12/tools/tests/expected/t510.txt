@@ -44,3 +44,20 @@ a part that no longer applies is cleared: true
 one result for each name, its places listed: true 
 fewer than 2 letters list nothing: true 
 no Dialog in the editor: true 
+--- 7. (v0.0.753) the Ends and an area's rows as listings, each with its own `when`
+   lasts 2 rounds  [duration: until rounds, rounds 2]
+   until a Body Save (DC 13) at the end of their turn ends it  [save: attribute body, dc 13, rolled endOfTurn, onTier2 ends]
+   · they use an Action  [theyUseAction]
+   if with a [Attack] Action  [action:trait:attack]
+   unless with a [Move] Action  [not: action:trait:move]
+each ending a line, in the list's order, its own when under it: true 
+an ending's when is read when the Action is used: true 
+a Zone row's menu offers no Action: true 
+   for enemies: Hazardous Terrain, Entering · 1d6  [row: hazardousTerrain, affects: enemies]
+   unless they're Prone  [not: self:condition:prone]
+   for allies and its origin: Heals, 1d4 (avg 2.5) a turn  [row: heals, affects: allies]
+each row a line, "for" who, its when under it: true 
+an ending's term opens its edits, scoped to the ending: true 
+the ending's Only when… offers the Action's families, scoped: true 
+a Zone offers its four endings only: true 
+an empty Ends says it lasts until removed: true 

@@ -189,6 +189,22 @@
    "name": "Windows",
    "items": [
     {
+     "id": "fx6-ends-listing",
+     "v": "v0.0.753",
+     "title": "An Effect's Ends as lines, an ending's own `when`",
+     "do": "For **Tobin (level 1)** (Heckle), open the Effects compendium's Heckle (Doomed) Effect, Details. Click \"+ Add an ending\", pick \"They roll\"; on its line click \"+ Only when…\" and pick \"has a trait…\", then a trait. Open the Burning Ground Effect (a Zone) and its \"+ Add an ending\".",
+     "expect": "Each ending is one line (\"lasts\", \"until\"), with its stored name in grey; a click opens its fields and \"remove\". The trait shows as an \"if\" line under \"they roll\", and the hover text above says it. A Zone offers only Time, Its origin goes Down, Someone ends it, Its origin places it again.",
+     "rev": 1
+    },
+    {
+     "id": "fx6-rows-listing",
+     "v": "v0.0.753",
+     "title": "An Aura's and a Zone's rows as lines",
+     "do": "Open the Burning Ground Effect, Details: click its Hazardous Terrain row; then \"+ Add a row\", Heals. Then on **Aveline (level 1)**'s copy of an Aura Feature (or a new Effect with an Aura rule), open the rule and click a row.",
+     "expect": "Each row is a line \"for enemies: Hazardous Terrain, …\"; a click opens Who, \"And the origin\", its triggers and damage, \"+ Only when…\" and \"remove\". A row's `when` shows as \"if\" / \"unless\" lines under it and is edited like a rule's. The Zone on the map uses the new row after it is placed again.",
+     "rev": 1
+    },
+    {
      "id": "fx6-listing",
      "v": "v0.0.752",
      "title": "A rule opens as its lines; a line opens its fields",

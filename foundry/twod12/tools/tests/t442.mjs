@@ -27,7 +27,7 @@ const a2 = actor([fx("Staggered ([Spell])", [{ ruleType: "limits", blocksActions
 console.log("Staggered ([Spell]): a [Spell] Action:", CR.blockingEffect(a2, { traits: new Set(["spell"]) })?.name ?? "free", "| a [Weapon] Action:", CR.blockingEffect(a2, { traits: new Set(["weapon"]) })?.name ?? "free");
 console.log("its polarity:", Q.effectPolarity?.({ rules: [st] }) ?? "(n/a)");
 console.log("the readers: on use", has(src("module/actions.mjs"), "useBlockedWhy(actor,", "freq: it.frequency"), "| the Reactions prompt", src("module/moment.mjs").includes("useBlockedWhy(actor,"));
-console.log("the editor says its When (read-only, stage 6 edits it):", src("module/fxsheet.mjs").includes("const whenLine = "));
+console.log("the editor says its When (v0.0.753: as lines, editable):", src("module/fxlines.mjs").includes("export function endsLines(") && src("module/fxsheet.mjs").includes('data-ws="ends.theyUseAction"'));
 
 console.log("--- E2: a value rule changes Attributes");
 const riled = FX.normRule({ ruleType: "stats", stat: "attributes", attributes: ["mind", "appeal"], amount: -1, timesValue: true });
