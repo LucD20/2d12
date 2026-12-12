@@ -55,3 +55,7 @@ One extra and four extras in B1, B2, B3 (B3 closed and open) with the light toke
 8. The several-targets card (the shared bar) is not drawn in any variant. B1's rules are scoped to `.cc-foot.cc-xfoot` and would need a twin for the bar; B3 needs the list's place there.
 9. Touch screens: a text action has no hover; it rests on the bronze ink and the "+", as in round 1.
 10. "Today" (32px buttons) is measured from a screenshot of v0.0.710, as in round 1.
+
+## Decision (Lucas, 2026-12-12)
+
+B3 chosen: "B3. Build it when I send the next checklist". Short labels ("+ Steady Draw"), one extra shown by name, two or more fold into "+ N", which opens the in-card list with each cost at the right.
