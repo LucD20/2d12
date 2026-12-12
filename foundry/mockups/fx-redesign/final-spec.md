@@ -230,6 +230,7 @@ A term **holds**, **fails** or is **unknown**. A rule works only when its whole 
 - **The rule:** every save of one of those objects replaces it whole. **Foundry test needed** (probe P, before the breaking version, each on an Effect item, the applied-Effect editor and a placed Zone): (1) V14's forced replacement (the `==` key, or its operator in `foundry.data.operators`); if it fails, (2) a deletion key for each removed part, built by one pure helper `replaceDiff(stored, next)`; if that fails too, (3) `ends` becomes a list like the rows.
 - **The breaking version doesn't start before probe P's result.** With no result, way 3 (lists) is built: an array is replaced whole, which needs no probe; `ifAppliedAgain` and a Zone's own keys are then always written whole. Probe P is a console snippet in `to-test.md` (stage 0), run on a scratch Effect item, a scratch applied Effect and a scratch placed Zone.
 - **Until one passes, no version stores those objects sparse.** The helper has a unit test; the three save paths get `to-test.md` entries (remove "when they leave their square" from Take Aim's item, from Kaela's applied Take Aim, and an ending from a placed Burning Ground; reopen each: it is gone).
+- **Probe P's result (Lucas, 2026-12-12, Foundry 14.368):** on all three (Effect item, applied Effect on Kaela, placed Zone) ways 1, 1b, 2 and 2b REPLACE with nothing lost; the plain update MERGES (the problem). The legacy `==key` and `-=key` forms log V14 deprecation warnings (removed in V16), so **stage 5 uses way 1b: `foundry.data.operators.ForcedReplacement.create(value)`** for every save of those objects; no `replaceDiff`, no way 3. Stage 5 is unblocked.
 - **Runtime state is not a part:** `theyUseAction.inProgress`, `duration.remaining`, a Zone's `cause` hold values and are only renamed.
 
 ### 2.10 Parts, fields and `when` terms (the editor)
@@ -574,6 +575,7 @@ Test numbers are checked for gaps before each is created.
 9. **One list of events** for a Reaction's trigger, `atMoment` and a grant's `moment`, built in stage 7; until then the nine rule moments keep their names.
 10. **The order of the build** is section 6: the engine first with nothing on screen, one breaking version, then layout D once, on the final shape. Between stages 5 and 6 a rule's conditions are read-only in the editor; one new world.
 11. **Code editing** (2.10): the `when` and the rule's JSON are editable as code beside the menus, checked as typed.
+12. **The editor (Lucas, 2026-12-12):** the opened rule is the listing (option D of `fx-picker/step-by-step-analysis.md`: "Listing is good"); "Try it" is built ("Yes"); code saves with a Save button; the `{ }` box may change `ruleType` ("Yes"); completion of fact strings in the first build ("yes, which ever is best"); an Action in several places is one search result listing both sources.
 
 ## Assumptions I made
 
