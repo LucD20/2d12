@@ -103,7 +103,9 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const dc = RD.liveCreatures(inp, rst)[0]?.dc ?? 13;
   // the card part: the name line with the roller at its right, "Against" (a DC from creatures), the Tiers (a Save with Tier texts)
   const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
-  const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? `the highest ${esc(attr)} DC` : `${esc(attr)} DC`}${st.vs.banes ? `, 1 Bane for each creature past the first` : ""}</span></div>` : "";
+  // v0.0.751 (vs:<attribute>): the DC of another Attribute (st.vs.attr), each creature's own (st.vs.each: one roll, a Tier for each)
+  const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr;
+  const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? (st.vs.each ? `each one's ${esc(vsA)} DC` : `the highest ${esc(vsA)} DC`) : `${esc(vsA)} DC`}${st.vs.banes ? `, 1 Bane for each creature past the first` : ""}</span></div>` : "";
   const tiers = st.tiers && [1, 2, 3].some(n => String(st.tiers[`t${n}`] ?? "").trim()) ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${highlightText(esc(saveTierWords(st.tiers[`t${n}`])))}</span></div>`).join("")}</div>` : "";
   const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
   // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices, the notes

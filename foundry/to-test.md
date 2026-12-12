@@ -40,6 +40,14 @@ Rev: 5
 
 ## The roll dialog
 
+### chk-dc-label · v0.0.751 · Check and Save buttons show their DC after the name
+Do: As GM, with **Kaela (level 1)** selected, send to the chat (Create Button, Words box): `Mind Check; Body Check DC 15; Mind Check vs. Instinct; Instinct Save, DC 14`. Then open **Tobin (level 1)**'s Assess and Tumble cards (the buttons inside their sentences).
+Expect: The buttons read "Mind Check DC 13", "Body Check DC 15", "Mind Check vs. Instinct", "Instinct Save DC 14" (the Attribute in full, the DC after the name, 13 shown too). Assess's and Tumble's buttons inside a sentence keep their words alone ("Mind Check", "Appeal roll"): the sentence says the DC.
+
+### chk-vs-attr · v0.0.751 · A Check against the target's Attribute DC
+Do: With **Aveline (level 1)** selected, target the **Goblin Sneak** and click the chat's "Mind Check vs. Instinct" button; roll. Then target the Goblin Sneak and the **Orc Warrior** and click it again. Then clear your targets and click it once more.
+Expect: The window's Against line says "Goblin Sneak: Instinct DC" with the DC = 11 + its Instinct; the chat card's row is "Instinct DC N". With two targets: "each one's Instinct DC", no extra Bane, one roll with a row (and Tier) for each creature against its own DC. With no target, the bottom bar asks "Against whom?" with the tokens' pictures (click a token or its picture; Cancel rolls nothing).
+
 ### fx5-behavior · v0.0.750 · The named changes of the breaking version
 Do: Give **Kaela (level 1)** Prone and try her Advance; cast one of her fire spells on herself in an area (Unburnt). Open Armor of Faith (Paladin) and Blade and Bow (Archer) in the compendium. On **Tobin (level 1)**, open his Basic Attack at the **Goblin Sneak**.
 Expect: Advance is refused with "Kaela can't use Advance. Prone: they can't use [Move] Actions or Evade."; Unburnt keeps her from her own fire. Armor of Faith and Blade and Bow say "Not automated yet" (done by hand). Tobin's chips read as in v0.0.749 (Gang Up, Dirty Fighting). No console error.
@@ -124,6 +132,10 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 ## The Encounter Log
 
 ## Windows
+
+### builder-dc · v0.0.751 · The button builder's DC choices
+Do: As GM, open Create Button (Lucas's GM view); pick the Check kind, Mind; try DC "A number" (13, then 15) and "The target's DC" with Instinct picked; then the Save kind, "The Action's DC" and "A number". Send one of each to the chat and use the Check vs. Instinct with **Aveline (level 1)** against the **Goblin Sneak**.
+Expect: Check: two DC choices only ("A number", "The target's DC" with Body / Mind / Appeal / Instinct, the Check's own Attribute lit by default); no "The user's Power DC" or "Arms DC". The text reads `@Check[mind|dc:13]`, `@Check[mind|vs:instinct]`. Save: "The Action's DC" or "A number". Buttons as in chk-dc-label.
 
 ### fx5-save-item · v0.0.750 · Saving a rule on an item, on an actor's item and on a world Effect
 Do: On **Kaela (level 1)**, open her Gambeson, Details tab, change its Resist from 2 to 3 and close; reopen it. Then drag the Effect **Vulnerable** from the Conditions compendium into the world's Items, open it, change a number of its rule, close and reopen. Then on **Tobin (level 1)** open Dirty Fighting and delete its rule's extra damage, close and reopen.

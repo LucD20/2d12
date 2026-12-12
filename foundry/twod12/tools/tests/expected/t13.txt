@@ -1,11 +1,14 @@
 [
-  `<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">DC 14 Paladin's Attack</span>`,
-  '<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">DC 14 Body Check</span>',
-  '<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">Mind Check</span>',
+  `<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">Paladin's Attack DC 14</span>`,
+  '<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">Body Check DC 14</span>',
+  '<i class="fa-solid fa-dice-d20"></i> <span class="ti-name">Mind Check DC 13</span>',
   '<i class="fa-solid fa-heart-crack"></i> <span class="ti-name">Hit</span>',
   '<i class="areaic emanation"></i> <span class="ti-name">2 Emanation</span>',
   '<i class="areaic burst"></i> <span class="ti-name">Boom</span>'
 ]
+labels: Instinct Save DC 14 | Mind Check DC 13 | Mind Check vs. Instinct | Climb DC 15 | Mind Check | Appeal roll | Appeal Check vs. Appeal | DC 12 Body Save
+a Check's dc:@power is not read (only a Save's): [null,"power"] | vs: on a Save is not a target's DC: none
+each creature's DC: {"dc":13,"banes":0,"names":"Goblin Sneak, Orc Warrior","count":2,"attr":"instinct","each":[{"name":"Goblin Sneak","uuid":"A.g","dc":13},{"name":"Orc Warrior","uuid":"A.o","dc":11}]} | with an Effect's +1: 14 | Tumble's still the highest + Banes: {"dc":13,"banes":1,"names":"Goblin Sneak, Orc Warrior","count":2}
 {"dc":13,"adj":0,"boon":0,"bane":0,"traits":[],"tiers":{},"shape":"emanation","distance":2,"rounds":1,"difficult":["walk","fly"],"dfor":"enemies","places":true}
 {"dc":13,"adj":0,"boon":0,"bane":0,"traits":[],"tiers":{},"shape":"burst","distance":1,"rounds":2,"difficult":["walk"]}
 @Template[emanation|distance:2|targets:enemies|rounds:1|difficult:walk,fly|difficultFor:enemies|label:Aura]

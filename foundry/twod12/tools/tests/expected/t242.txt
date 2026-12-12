@@ -1,12 +1,13 @@
 --- the errors (D41 to D46)
-a label's marks: @Check[body|label:Climb the wall] | read back: Climb the wall
+a label's marks: @Check[body|dc:13|label:Climb the wall] | read back: Climb the wall
 a Save's Tier like the card: {"text":"1d8[resolve,holy], \"Pushed 2\"","skipped":[]} {"text":"0","skipped":[]} {"text":"1d6[resolve,holy]","skipped":["1[W]"]}
-Rebuke's Save as a button: @Save[appeal|dc:@power|traits:divine|t1:1d8[resolve,holy], "Pushed 2"|t2:1d6[resolve,holy], "Pushed 1"|t3:0]
-  read back: dc power | t1 [["1d8","M","Ho"]] ["Pushed 2"] | t3 0
+Rebuke's Save as a button: @Save[appeal|dc:15|traits:divine|t1:1d8[resolve,holy], "Pushed 2"|t2:1d6[resolve,holy], "Pushed 1"|t3:0]
+  read back: dc 15 | t1 [["1d8","M","Ho"]] ["Pushed 2"] | t3 0
 no button from empty fields: damage: asks, move: asks, rally: asks, template: asks, condition: asks, effect: asks, guard: asks, use: asks | a filled one: true
 a Line has no self: @Template[line|distance:10] | an Emanation keeps it: @Template[emanation|distance:2|self:yes]
-the DC: card -> @Check[mind] | 13 -> @Check[mind|dc:13] | power -> @Check[mind|dc:@power] | weapon -> @Check[mind|dc:@weapon] | set -> @Check[mind|dc:15]
-  the old form still reads (no dcMode): @Check[body|dc:14] @Check[body]
+the Check's DC: set -> @Check[mind|dc:15] | vs -> @Check[mind|vs:mind] | vs Instinct: @Check[mind|vs:instinct] | the Save's: card -> @Save[body] | set -> @Save[body|dc:15]
+  the builder offers: A number true, The target's DC true, Power DC false, Arms DC false | words: @Check[mind|vs:instinct] @Check[body|dc:15]
+  the old form still reads (no dcMode): @Check[body|dc:14] @Check[body|dc:13]
 Vigor / Resolve in a chip: @Damage[(1d6+2)[resolve,holy],2d6[vigor]] | read back: [["1d6+2","M","Ho"],["2d6","B",""]] | body / mind still read: ["M","B"]
 --- the missing kinds (D52), each read back
   @Condition[vulnerable|value:2|eot] -> vulnerable 2 eot

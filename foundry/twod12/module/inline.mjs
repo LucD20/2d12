@@ -8,6 +8,7 @@ import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
 import { buildRollAnim, emitRollAnim } from "./rollanim.mjs";
+import { tierOf } from "./calc.mjs";   // v0.0.751: a vs: Check's Tier against each creature
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
@@ -150,7 +151,12 @@ export function parseInline(kind, inner) {
     const key = s.slice(0, k).trim().toLowerCase(), val = s.slice(k + 1).trim();
     if (key === "roll") { cfg.rollKind = val.toLowerCase(); continue; }   // v0.0.670: roll:action, an Attribute Action roll (Tumble, Aid), not a Check
     if (key === "dc" && /^targets$/i.test(val)) { cfg.dcTargets = true; cfg.dcSet = true; continue; }   // v0.0.510 (Tumble): the targeted creatures' Attribute DC
-    if (key === "dc") { const ref = val.match(/^@(weapon|power|signature|body|mind|appeal|instinct)(?:\.dc)?$/i); if (ref) cfg.dcRef = ref[1].toLowerCase(); else cfg.dc = Number(val) || 13; cfg.dcSet = true; }
+    // v0.0.751 (Lucas, 2026-12-12: "you dont roll against your own dc"): dc:@weapon / @power / @body... (the DC its creature sets) is a Save's only;
+    // a Check rolls against a number or a target's Attribute DC (vs:)
+    if (key === "dc") { const ref = val.match(/^@(weapon|power|signature|body|mind|appeal|instinct)(?:\.dc)?$/i); if (ref) { if (kind !== "Check") cfg.dcRef = ref[1].toLowerCase(); } else cfg.dc = Number(val) || 13; cfg.dcSet = true; continue; }
+    // v0.0.751 (Lucas: "When it is against a modifier, it shows like 'Mind Check vs. Instinct'"): vs:<attribute> on a Check: each targeted creature's
+    // DC of that Attribute (Chapter 1, Attribute DCs), one roll against each (Several Targets)
+    if (key === "vs" && kind === "Check" && ["body", "mind", "appeal", "instinct"].includes(val.toLowerCase())) { cfg.vsAttr = val.toLowerCase(); cfg.dcTargets = true; cfg.dcSet = true; continue; }
     else if (key === "distance") { if (/^[\d.]+$/.test(val)) cfg.distance = Number(val) || 0; else { cfg.distance = 0; cfg.distanceExpr = val.toLowerCase().replace(/\s+/g, ""); } }
     else if (["adj", "boon", "bane"].includes(key)) cfg[key] = Number(val) || 0;
     else if (key === "boons") cfg.boon = Number(val) || 0;
@@ -226,6 +232,21 @@ export function parseInline(kind, inner) {
   if (kind === "Move") cfg.traits = [...new Set([...(cfg.kind === "advance" || cfg.kind === "charge" ? ["move"] : []), ...(cfg.traits ?? [])])];
   if (kind === "Boon" && /\brounds?\s*:\s*eot\b/i.test(inner)) cfg.rounds = "eot";
   return cfg;
+}
+
+/**
+ * Pure (v0.0.751, Lucas 2026-12-12: "I want them to show the DC. Like: @Check[mind|dc:13] shows 'Mind Check DC 13'. When it is against a modifier,
+ * it shows like 'Mind Check vs. Instinct'"; the Attributes in full, a Save in the same order): a Check's or a Save's words: its name, then its DC,
+ * always (13 too). A custom label (label: or {...}) replaces the name; the DC still follows it when the button writes one (dc:N, vs:) or it is a
+ * Save, unless the label already says "DC" or "vs." (a label in running text with no DC written reads as the sentence around it says).
+ * cfg: parseInline's (cfg.dc already the Save's DC); dcText: "DC 14" (default from cfg.dc).
+ */
+export function rollChipLabel(kind, cfg, braces = null, dcText = `DC ${cfg?.dc ?? 13}`) {
+  const A = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
+  const name = cfg.label ?? braces ?? `${A[cfg.attr] ?? cfg.attr} ${kind}`, custom = cfg.label != null || braces != null;
+  const tail = kind === "Check" && cfg.vsAttr ? `vs. ${A[cfg.vsAttr]}` : kind === "Check" && cfg.dcTargets ? `vs. ${A[cfg.attr] ?? cfg.attr}` : dcText;
+  const show = !custom || kind === "Save" || !!cfg.vsAttr || (cfg.dcSet && !cfg.dcTargets);
+  return show && !/\b(DC|vs\.?)(\s|$)/i.test(name) ? `${name} ${tail}` : name;
 }
 
 /** The DC of a Save written on this Action (an Item owned by a creature) or on its chat card, or null when it can't be told. */
@@ -356,8 +377,8 @@ export function registerInline() {
         if (kind === "Save" && !cfg.dcSet) { const dc = saveDcFor(options?.relativeTo); if (dc) cfg.dc = dc; }
         // dc:@weapon.dc (or @power, @signature, @body...): the DC this creature sets (system.saveDC), read when the text is shown.
         if (cfg.dcRef) { const dc = actorOfDoc(options?.relativeTo)?.system?.saveDC?.[cfg.dcRef]; if (dc) cfg.dc = dc; }
-        const dcText = cfg.dcRef && !actorOfDoc(options?.relativeTo)?.system?.saveDC ? `DC 11 + ${cfg.dcRef[0].toUpperCase()}${cfg.dcRef.slice(1)} ` : `DC ${cfg.dc} `;
-        const label = `${kind === "Save" || cfg.dc !== 13 ? dcText : ""}${cfg.label ?? match[3] ?? `${a} ${kind}`}`;
+        const dcText = cfg.dcRef && !actorOfDoc(options?.relativeTo)?.system?.saveDC ? `DC 11 + ${cfg.dcRef[0].toUpperCase()}${cfg.dcRef.slice(1)}` : `DC ${cfg.dc}`;
+        const label = rollChipLabel(kind, cfg, match[3], dcText);
         if (kind === "Check") return inlineEl("Check", cfg, label, "fa-dice-d20");
         const span = document.createElement("span");
         span.classList.add("twod12-inline-group");
@@ -529,11 +550,36 @@ async function resolveSaveTier(actor, title, subtitle, cfg, tier, pre = null) {
 
 /** Pure (v0.0.510, Tumble): a Check against creatures' Attribute DC (Chapter 1: 11 + the Attribute): the highest, 1 Bane for each creature beyond
  *  the first. creatures: actors (or { system: { attributes } }). null with none. */
-export function targetsCheckDc(key, creatures = []) {
+export function targetsCheckDc(key, creatures = [], bonusOf = null) {
   const list = (creatures ?? []).filter(Boolean);
   if (!list.length) return null;
-  const dcs = list.map(a => (TWOD12.vsBase ?? 11) + (Math.trunc(Number(a.system?.attributes?.[key])) || 0));
+  const dcs = list.map(a => attrDcOf(a, key, bonusOf));
   return { dc: Math.max(...dcs), banes: list.length - 1, names: list.map(a => a.name ?? "?").join(", "), count: list.length };
+}
+/** Pure (v0.0.751): a creature's Attribute DC (Chapter 1: 11 + the Attribute, its Stage Increases in it; bonusOf(actor, key): an Effect's bonus to
+ *  that Defense, as defense.mjs computeDC adds it). */
+export function attrDcOf(a, key, bonusOf = null) {
+  return (TWOD12.vsBase ?? 11) + (Math.trunc(Number(a?.system?.attributes?.[key])) || 0) + (bonusOf ? Math.trunc(Number(bonusOf(a, key))) || 0 : 0);
+}
+/** Pure (v0.0.751, vs:<attribute>): a Check against each creature's DC of that Attribute (Chapter 1, Several Targets: one roll, the DC and the Tier of
+ *  each creature on its own; no Bane for the others). dc: the highest (the window's field). null with none. */
+export function targetsEachDc(key, creatures = [], bonusOf = null) {
+  const list = (creatures ?? []).filter(Boolean);
+  if (!list.length) return null;
+  const each = list.map(a => ({ name: a.name ?? "?", uuid: a.uuid ?? "", dc: attrDcOf(a, key, bonusOf) }));
+  return { dc: Math.max(...each.map(e => e.dc)), banes: 0, names: each.map(e => e.name).join(", "), count: each.length, attr: key, each };
+}
+/** v0.0.751: an Effect's bonus to a creature's Attribute DC (defense.mjs defenseBonus, as an Action's roll counts it), or null when it can't be read. */
+async function defenseBonusOf() {
+  try { const { defenseBonus } = await import("./defense.mjs"); return (a, k) => Number(defenseBonus(a, k, new Set())?.total) || 0; } catch (e) { return null; }
+}
+/** v0.0.751 (vs: with nobody targeted): the creature to roll against, picked on the bottom bar (its token on the map, or its picture); null: none. */
+async function pickVsCreature(actor, key) {
+  const toks = (globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor && t.visible !== false && !t.document?.hidden && t.actor.uuid !== actor.uuid && t.actor.id !== actor.id);
+  if (!toks.length) { ui.notifications.warn("Target a creature first."); return null; }
+  const { pickBar } = await import("./pickbar.mjs");
+  const id = await pickBar({ icon: "fa-crosshairs", text: `<b>Against whom?</b> ${esc(actor.name)}'s ${esc(TWOD12.attributes[key] ?? key)} DC of the creature you pick.`, options: toks.map(t => ({ id: t.id, label: t.name, token: t })) });
+  return toks.find(t => t.id === id)?.actor ?? null;
 }
 async function doCheck(kind, cfg, ctx = {}) {
   // A Save carries the traits of the Action that caused it ("from"), so Talents can give bonuses against, say, Divine Actions.
@@ -554,12 +600,16 @@ async function doCheck(kind, cfg, ctx = {}) {
     // no creatures of its own; the roller and the card's user are left out by uuid (a token's actor and the sheet's can be two objects)
     const fa = ctx.message?.getFlag?.("twod12", "action") ?? null, notMe = a => a && a.uuid !== actor.uuid && a.uuid !== fa?.actorUuid && a.id !== actor.id;
     const cardTargets = () => (fa?.self ? [] : (fa?.targets ?? [])).map(t => { try { const d = t?.uuid ? fromUuidSync(t.uuid) : null; return d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { return null; } });
+    // v0.0.751: vs:<attribute>: each creature's DC of that Attribute (targetsEachDc); an Effect's bonus to that Defense counts (as an Action's)
+    const vsKey = cfg.vsAttr || key, bonusOf = await defenseBonusOf();
     const vsOf = () => {
       if (!cfg.dcTargets) return null;
       const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(notMe);
-      return targetsCheckDc(key, now.length ? now : cardTargets().filter(notMe));
+      const list = now.length ? now : cardTargets().filter(notMe);
+      return cfg.vsAttr ? targetsEachDc(vsKey, list, bonusOf) : targetsCheckDc(key, list, bonusOf);
     };
-    const vs0 = vsOf();
+    let vs0 = vsOf();
+    if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (vsOf again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "A Check against several creatures: the highest DC, and 1 Bane for each creature past the first." }] : []);
@@ -591,7 +641,10 @@ async function doCheck(kind, cfg, ctx = {}) {
     const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
     expireOnUse(actor, new Set([kind === "Save" ? "__save" : "__check"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
-    if (kind === "Check") { try { (await import("./enclog.mjs")).logCheck(actor, { label, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
+    // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
+    const each = vsT?.each?.length ? vsT.each.map(e => ({ ...e, dc: vsT.each.length === 1 ? dc : e.dc })) : null;
+    const tierVs = e => ({ ...chk, dc: e.dc, ...tierOf(Number(chk.total) || 0, e.dc, !!chk.doubles, !!chk.triple) });
+    if (kind === "Check") { try { const { logCheck } = await import("./enclog.mjs"); if (each) for (const e of each) logCheck(actor, { label, total: Number(chk.total) || 0, dc: e.dc, tier: tierVs(e).tier, vs: e.name, banes: 0 }); else logCheck(actor, { label, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
     const labels = [`\u2264 ${dc - 1}`, `${dc}\u2013${dc + 6}`, `\u2265 ${dc + 7}`];
     const dbl = chk.doubles;
     const rows = [];
@@ -608,8 +661,10 @@ async function doCheck(kind, cfg, ctx = {}) {
       let content = "";
       try {
         const CC = await import("./chatcards.mjs"), { ccRowOf } = await import("./actions.mjs");
-        const row = { ...ccRowOf({ ...chk, dcLabel: vsT ? `${TWOD12.attributes[key]} DC` : "DC" }, String(vsT?.names ?? actor?.name ?? ""), "", TWOD12.attributes[key] ?? "Modifier") };
-        content = CC.checkCardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows: [row], locked: true });   // v0.0.728: the same card as roll.mjs rollCheck
+        const dcLabel = vsT ? `${TWOD12.attributes[vsKey]} DC` : "DC";
+        const rows = each ? each.map(e => ccRowOf({ ...tierVs(e), dcLabel }, e.name, e.uuid, TWOD12.attributes[key] ?? "Modifier"))
+          : [{ ...ccRowOf({ ...chk, dcLabel }, String(vsT?.names ?? actor?.name ?? ""), "", TWOD12.attributes[key] ?? "Modifier") }];
+        content = CC.checkCardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows, locked: true });   // v0.0.728: the same card as roll.mjs rollCheck
 
       } catch (e) { console.warn("twod12 | the Check card", e); content = ""; }
       const rollAnim = buildRollAnim(chk, { title: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });

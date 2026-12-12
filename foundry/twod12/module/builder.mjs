@@ -42,11 +42,11 @@ export function buildCommand(d) {
   const num = (k, def = 0) => Number(d[k]) || def;
   const common = () => {
     const p = [];
-    // v0.0.356 (D45): the DC as a choice: the card's (nothing written), 13 written, the user's Power / Arms DC, a number. Without dcMode: as before.
-    if (d.dcMode === "13") p.push("dc:13");
-    else if (d.dcMode === "power" || d.dcMode === "weapon" || d.dcMode === "signature") p.push(`dc:@${d.dcMode}`);
-    else if (d.dcMode === "set") p.push(`dc:${num("dc", 13)}`);
-    else if (!d.dcMode && num("dc", 13) !== 13) p.push(`dc:${num("dc", 13)}`);
+    // v0.0.356 (D45): the DC as a choice. v0.0.751 (Lucas, 2026-12-12: "The Button builder in foundry needs the vs a modifier DC setting. It has 'the
+    // user's power dc' and such, which makes no sense since you dont roll against your own dc"): a Check: a number (13 by default, always written)
+    // or the target's DC of an Attribute (vs:, the Check's own unless another is picked); a Save: the Action's DC (nothing written) or a number
+    if (d.type === "check") { if (d.dcMode === "vs") p.push(`vs:${d.vsAttr || d.attr}`); else p.push(`dc:${num("dc", 13)}`); }
+    else if (d.dcMode === "set" || (!d.dcMode && num("dc", 13) !== 13)) p.push(`dc:${num("dc", 13)}`);
     if (num("adj")) p.push(`adj:${num("adj")}`);
     if (num("boon")) p.push(`boon:${num("boon")}`);
     if (num("bane")) p.push(`bane:${num("bane")}`);
@@ -136,6 +136,9 @@ function pieces(text) {
  */
 export function wordsToButtons(text) {
   return pieces(text).map(words => {
+    // v0.0.751: "Mind Check vs. Instinct": the target's Instinct DC
+    const vsr = words.match(/^(body|mind|appeal|instinct)\s+check\s*,?\s*vs\.?\s*(body|mind|appeal|instinct)(?:\s+dc)?$/i);
+    if (vsr) return { words, ok: true, cmd: `@Check[${vsr[1].toLowerCase()}|vs:${vsr[2].toLowerCase()}]` };
     const roll = words.match(/^(body|mind|appeal|instinct)\s+(save|check)(?:\s*,?\s*(?:vs\.?\s*)?dc\s*(\d+))?$/i);
     if (roll) return { words, ok: true, cmd: `@${roll[2][0].toUpperCase()}${roll[2].slice(1).toLowerCase()}[${[roll[1].toLowerCase(), ...(roll[3] ? [`dc:${roll[3]}`] : [])].join("|")}]` };
     const rally = words.match(/^rally\s+(\d+)$/i);
@@ -165,7 +168,7 @@ const grid = rows => `<div class="fr-pgrid">${rows.filter(Boolean).map(([l, c]) 
 const help = t => `<p class="fr-help">${t}</p>`;
 const ATTR = () => Object.entries(TWOD12.attributes ?? {});
 const SUBS = () => [["", "No subtype"], ...Object.entries(TWOD12.subtypes ?? {}).filter(([k]) => k).map(([k, v]) => [v.toLowerCase(), v])];
-export const newBuilderState = () => ({ words: "", src: "fields", type: "check", attr: "body", dcMode: "card", dc: 13, adj: 0, boon: 0, bane: 0, traits: [], t1: "", t2: "", t3: "", cardTiers: true, label: "",
+export const newBuilderState = () => ({ words: "", src: "fields", type: "check", attr: "body", dcMode: "card", vsAttr: "", dc: 13, adj: 0, boon: 0, bane: 0, traits: [], t1: "", t2: "", t3: "", cardTiers: true, label: "",
   f1: "", p1: "vigor", s1: "", n1: false, f2: "", p2: "vigor", s2: "", n2: false, f3: "", p3: "vigor", s3: "", n3: false, f4: "", p4: "vigor", s4: "", n4: false, nlAll: false,
   drows: 1, mkind: "pushed", mdistance: "2", mfrom: "", mpick: false, marea: 2, mterrain: false, more: false, shape: "emanation", distance: 2, targets: "all", self: false, rounds: 0,
   cname: "prone", cvalue: 0, cdur: "", crounds: 1, fxUuid: "", fxName: "", aformula: "1d8+mod", awho: "", anear: 0, rn: 1, uname: "Basic Attack", uap: 0, help: false });
@@ -178,10 +181,12 @@ function traitsRow(traits) {
 }
 function fieldsHtml(s) {
   const roll = [["", seg("attr", s.attr, ATTR(), "w")],
-    ["DC", `${seg("dcMode", s.dcMode, [["card", "The card's"], ["13", "13"], ["power", "The user's Power DC"], ["weapon", "Arms DC"], ["set", "A number"]], "w")}${s.dcMode === "set" ? step("dc", s.dc, 5, 30) : ""}`],
+    s.type === "check"
+      ? ["DC", `${seg("dcMode", s.dcMode === "vs" ? "vs" : "set", [["set", "A number"], ["vs", "The target's DC"]], "w")}${s.dcMode === "vs" ? seg("vsAttr", s.vsAttr || s.attr, ATTR(), "w") : step("dc", s.dc, 5, 30)}`]
+      : ["DC", `${seg("dcMode", s.dcMode === "set" ? "set" : "card", [["card", "The Action's DC"], ["set", "A number"]], "w")}${s.dcMode === "set" ? step("dc", s.dc, 5, 30) : ""}`],
     ["Modifier", `${step("adj", s.adj, -9, 9)} <span class="fr-m">Boons</span> ${step("boon", s.boon, 0, 5, "boon")} <span class="fr-m">Banes</span> ${step("bane", s.bane, 0, 5, "bane")}`],
     ["Matches", traitsRow(s.traits)]];
-  if (s.type === "check") return grid(roll) + help("DC \"The card's\": the DC of the Action the button sits on (13 anywhere else).");
+  if (s.type === "check") return grid(roll) + help("DC \"The target's DC\": the targeted creature's DC of that Attribute (11 + it), each one's with several: \"Mind Check vs. Instinct\". No Action DC choice: a button can't tell which effect it escapes.");
   if (s.type === "save") {
     const tier = n => { const r = tierFromCard(s[`t${n}`]); return `<div class="as-tier t${n}"><span class="as-tl">Tier ${n}</span><div class="as-tb">${text(`t${n}`, s[`t${n}`], n === 3 ? "No effect." : "[R] 1d8 Ho; Pushed 2", "as-dmg")}${r.text && r.text !== "0" ? `<span class="as-under"><span class="as-dc">${esc(r.text)}</span>${r.skipped.length ? `<span class="as-dc bb-warn">not on a loose button: ${esc(r.skipped.join(", "))}</span>` : ""}</span>` : ""}</div></div>`; };
     return `${grid(roll)}<div class="as-tiers">${[1, 2, 3].map(tier).join("")}</div>${help("Each Tier is written like the card: the damage, then <code>;</code> and its words. Tier 1 is the worst Save. The chip under a Tier shows what was understood.")}`;

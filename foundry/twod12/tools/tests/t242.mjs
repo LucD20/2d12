@@ -18,13 +18,15 @@ console.log("--- the errors (D41 to D46)");
 const lab = B.buildCommand({ type: "check", attr: "body", label: "Climb | the wall]" });
 console.log("a label's marks:", lab, "| read back:", back(lab).label);
 console.log("a Save's Tier like the card:", JSON.stringify(B.tierFromCard("[R] 1d8 Ho; Pushed 2")), JSON.stringify(B.tierFromCard("No effect.")), JSON.stringify(B.tierFromCard("[V] 1[W] + [R] 1d6 Ho")));
-const sv = B.buildCommand({ type: "save", attr: "appeal", dcMode: "power", cardTiers: true, traits: ["divine"], t1: "[R] 1d8 Ho; Pushed 2", t2: "[R] 1d6 Ho; Pushed 1", t3: "No effect." });
+const sv = B.buildCommand({ type: "save", attr: "appeal", dcMode: "set", dc: 15, cardTiers: true, traits: ["divine"], t1: "[R] 1d8 Ho; Pushed 2", t2: "[R] 1d6 Ho; Pushed 1", t3: "No effect." });
 const svb = back(sv);
 console.log("Rebuke's Save as a button:", sv);
-console.log("  read back: dc", svb.dcRef, "| t1", JSON.stringify(parseParts(svb.tiers.t1).damage.map(d => [d.formula, d.pool, d.sub])), JSON.stringify(parseParts(svb.tiers.t1).texts), "| t3", svb.tiers.t3);
+console.log("  read back: dc", svb.dc, "| t1", JSON.stringify(parseParts(svb.tiers.t1).damage.map(d => [d.formula, d.pool, d.sub])), JSON.stringify(parseParts(svb.tiers.t1).texts), "| t3", svb.tiers.t3);
 console.log("no button from empty fields:", ["damage", "move", "rally", "template", "condition", "effect", "guard", "use"].map(t => `${t}: ${B.commandProblem({ type: t, mdistance: "", rn: 0, distance: 0, cname: "", aformula: "", uname: "" }) ? "asks" : "NO"}`).join(", "), "| a filled one:", B.commandProblem({ type: "move", mdistance: "2" }) === "");
 console.log("a Line has no self:", B.buildCommand({ type: "template", shape: "line", distance: 10, self: true }), "| an Emanation keeps it:", B.buildCommand({ type: "template", shape: "emanation", distance: 2, self: true }));
-console.log("the DC:", ["card", "13", "power", "weapon", "set"].map(m => `${m} -> ${B.buildCommand({ type: "check", attr: "mind", dcMode: m, dc: 15 })}`).join(" | "));
+// v0.0.751 (Lucas: "you dont roll against your own dc"): a Check: a number (always written) or the target's DC (vs:); a Save: the Action's DC or a number
+console.log("the Check's DC:", ["set", "vs"].map(m => `${m} -> ${B.buildCommand({ type: "check", attr: "mind", dcMode: m, dc: 15 })}`).join(" | "), "| vs Instinct:", B.buildCommand({ type: "check", attr: "mind", dcMode: "vs", vsAttr: "instinct" }), "| the Save's:", ["card", "set"].map(m => `${m} -> ${B.buildCommand({ type: "save", attr: "body", dcMode: m, dc: 15 })}`).join(" | "));
+console.log("  the builder offers:", (() => { const h = B.builderHtml({ ...B.newBuilderState(), type: "check" }, [], { cmd: "", html: "" }); return ["A number", "The target's DC", "Power DC", "Arms DC"].map(w => `${w} ${h.includes(w)}`).join(", "); })(), "| words:", B.wordsToButtons("Mind Check vs. Instinct; Body Check DC 15").map(r => r.cmd).join(" "));
 console.log("  the old form still reads (no dcMode):", B.buildCommand({ type: "check", attr: "body", dc: "14" }), B.buildCommand({ type: "check", attr: "body", dc: "13" }));
 const dm = B.buildCommand({ type: "damage", f1: "1d6+2", p1: "resolve", s1: "holy", f2: "2d6", p2: "vigor", s2: "" });
 console.log("Vigor / Resolve in a chip:", dm, "| read back:", JSON.stringify(back(dm).parts.damage.map(d => [d.formula, d.pool, d.sub])), "| body / mind still read:", JSON.stringify(parseParts("1d6[mind,holy],1d4[body]").damage.map(d => d.pool)));

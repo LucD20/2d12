@@ -25,6 +25,22 @@
    "name": "The roll dialog",
    "items": [
     {
+     "id": "chk-dc-label",
+     "v": "v0.0.751",
+     "title": "Check and Save buttons show their DC after the name",
+     "do": "As GM, with **Kaela (level 1)** selected, send to the chat (Create Button, Words box): `Mind Check; Body Check DC 15; Mind Check vs. Instinct; Instinct Save, DC 14`. Then open **Tobin (level 1)**'s Assess and Tumble cards (the buttons inside their sentences).",
+     "expect": "The buttons read \"Mind Check DC 13\", \"Body Check DC 15\", \"Mind Check vs. Instinct\", \"Instinct Save DC 14\" (the Attribute in full, the DC after the name, 13 shown too). Assess's and Tumble's buttons inside a sentence keep their words alone (\"Mind Check\", \"Appeal roll\"): the sentence says the DC.",
+     "rev": 1
+    },
+    {
+     "id": "chk-vs-attr",
+     "v": "v0.0.751",
+     "title": "A Check against the target's Attribute DC",
+     "do": "With **Aveline (level 1)** selected, target the **Goblin Sneak** and click the chat's \"Mind Check vs. Instinct\" button; roll. Then target the Goblin Sneak and the **Orc Warrior** and click it again. Then clear your targets and click it once more.",
+     "expect": "The window's Against line says \"Goblin Sneak: Instinct DC\" with the DC = 11 + its Instinct; the chat card's row is \"Instinct DC N\". With two targets: \"each one's Instinct DC\", no extra Bane, one roll with a row (and Tier) for each creature against its own DC. With no target, the bottom bar asks \"Against whom?\" with the tokens' pictures (click a token or its picture; Cancel rolls nothing).",
+     "rev": 1
+    },
+    {
      "id": "fx5-behavior",
      "v": "v0.0.750",
      "title": "The named changes of the breaking version",
@@ -172,6 +188,14 @@
   {
    "name": "Windows",
    "items": [
+    {
+     "id": "builder-dc",
+     "v": "v0.0.751",
+     "title": "The button builder's DC choices",
+     "do": "As GM, open Create Button (Lucas's GM view); pick the Check kind, Mind; try DC \"A number\" (13, then 15) and \"The target's DC\" with Instinct picked; then the Save kind, \"The Action's DC\" and \"A number\". Send one of each to the chat and use the Check vs. Instinct with **Aveline (level 1)** against the **Goblin Sneak**.",
+     "expect": "Check: two DC choices only (\"A number\", \"The target's DC\" with Body / Mind / Appeal / Instinct, the Check's own Attribute lit by default); no \"The user's Power DC\" or \"Arms DC\". The text reads `@Check[mind|dc:13]`, `@Check[mind|vs:instinct]`. Save: \"The Action's DC\" or \"A number\". Buttons as in chk-dc-label.",
+     "rev": 1
+    },
     {
      "id": "fx5-save-item",
      "v": "v0.0.750",
