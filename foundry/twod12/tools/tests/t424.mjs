@@ -38,4 +38,4 @@ const st = RD.newState(inp); for (let i = 0; i < 2; i++) RD.addManual(st, "share
 const L = RD.ledger(inp, st).find(g => g.id === "each");
 console.log("Their Saves:", L.foldText);
 for (const s of L.subs) console.log(`  ${s.name} [${s.def}]: ${s.lines.map(l => `${l.amount} ${l.name}`).join(" | ")}`);
-console.log("Roll all reads saveStartMods:", src("module/inline.mjs").includes("const { fx: fxList, extra: extraMods } = saveStartMods(actor, cfg, row, fromSet);"), "| rollinput too:", src("module/rollinput.mjs").includes("I.saveStartMods(ta,"));
+console.log("Roll all reads saveStartMods:", src("module/inline.mjs").includes("const { fx: fxList, extra: extraMods } = saveStartMods(actor, cfg, await liveRow(st, row), fromSet);"), "| rollinput too:", src("module/rollinput.mjs").includes("I.saveStartMods(ta,"));

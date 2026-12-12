@@ -12,5 +12,5 @@ pregen: Kaela (level 1) | weapon: Dirk | armor: Gambeson | reaction: Drop & Abso
 pregen: Tobin (level 1) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
 pregen: Tobin (level 1, Cheap Distraction) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
 shields: Buckler shieldValue: 1 | Round Shield shieldValue: 1
-shield techniques: Boss Punch noOffhandBane: true | Shield Wall moment: strikeAgainst
+shield techniques: Boss Punch noOffhandBane: true | Shield Wall moment: wouldStrike
 Raise Shield basic: true Raise Shield | parsed shield: 1 | subtypes: Pi/Sl

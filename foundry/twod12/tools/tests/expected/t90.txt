@@ -52,7 +52,7 @@ the choices offered: ["Hold Greatsword with one hand","Drop Greatsword","Drop Da
 hold the Greatsword with one hand → Greatsword: 1 hand(s), Dagger: held | info: Kai holds Greatsword with one hand.
 then the choices: ["Drop Greatsword","Drop Dagger"] (the Bow, which is not held, is never offered)
 drop the Dagger → Greatsword: 1 hand(s), Dagger: not held | info: Kai drops Dagger.
-closing the dialog changes nothing → Greatsword: 1 hand(s), Dagger: not held
+closing the dialog changes nothing → Greatsword: not held, Dagger: not held
 nothing held: info: Kai holds no weapon. (Dropping another object needs no roll.)
 no token: warn: Select your token first.
 

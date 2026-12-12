@@ -1102,7 +1102,7 @@ const OPTIONS_grant = {
 };
 const OPTIONS_modact = {
   mode: o("hooks fists mastery", P), targetBasic: o("hooks", P), lineText: o("actions cardmodel", P), againOf: o("actions", P),
-  extraD: o("actions", P), extraDTier: o("actions", P), spendAp: o("actions rollinput", P), spendDice: o("hooks", P), spendTiers: o("actions rollinput", P),
+  extraD: o("actions", P), extraDTier: o("actions", P), spendAp: o("actions", P), spendDice: o("hooks", P), spendTiers: o("actions", P),
   spendPer: dead("never read: the spend is once an encounter (actions.mjs onceUsed)"),
   markKind: o("hooks", P), fromAp: o("hooks", P), toAp: o("hooks", P), squares: o("hooks", P), weapon: o("fists", P), gl: o("fists", P), prop: o("fists", P),
   mprop: o("mastery", P), mval: o("mastery", P), spec: o("actions", P), whenUse: o("actions", P), critical: o("actions", P), effects: o("actions", P)

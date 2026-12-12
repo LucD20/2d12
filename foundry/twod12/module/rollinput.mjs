@@ -117,20 +117,9 @@ export async function rollDialogInput(c) {
   // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
   // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
   // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
-  // v0.0.541 (Lucas, playtest 12: "Prevent adding the extra die on smite/quick shots if you dont have enough actions"): an extra die that costs 1 AP is
-  // off, with its reason, when the AP left after the Action's own cost can't pay it (in combat)
-  let apSpare = Infinity;
-  try { const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null; if (cb) apSpare = C.getAP(cb) - Math.min(...[...(it.versions ?? [])].map(v => Number(v.ap) || 0)); } catch (e) { apSpare = Infinity; }
-  const apWhy = apSpare < 1 ? { start: "na", why: `No AP left for it: ${Math.max(0, apSpare)} after this Action's cost` } : {};
   // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): the "1 AP: 1 more Smite die" chip is gone; the extra die is the 3 AP Version's
-  // v0.0.510 (Lucas on v0.0.509: "the roll dialog should likely have a button like the Smite"): Steady Draw's 2dE, off until ticked, once an encounter;
-  // paid (the Reaction Point) only when the roll gets a Tier 2 or 3 (actions.mjs useAction), its dice on those Tiers (actions.mjs rollDamage)
-  if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack") {
-    const { basicLineRules, spendDeCount } = await import("./hooks.mjs"), { escalationDie } = await import("./roundrules.mjs");
-    const de = basicLineRules(actor).find(h => spendDeCount(h.rule) > 0);
-    const used = de && game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[de.item?.name ?? "deMore"] === game.combat.id;
-    if (de && !used) { const payT = de.rule.spendTiers?.length ? de.rule.spendTiers : [2, 3], n = spendDeCount(de.rule), die = escalationDie(actor.system?.escalation), cost = Number(de.rule.spendAp) || 1; chips.push({ id: "syn:steadyde", scope: "shared", row: "damage", kind: "pass", n: 0, special: "steadyde", pinned: true, label: `${cost} AP: ${n}dE more on a Tier ${payT.join(" or ")}`, tag: `+${n}d${die}`, pool: "B", tiers: payT, start: "off", tip: `${de.item?.name ?? "Your class line"}: once an encounter, spend ${cost} AP on a Tier ${payT.join(" or ")} to deal ${n}dE (d${die} now) more.`, ...apWhy }); }
-  }
+  // v0.0.748 (Lucas on v0.0.747, steady-draw-tiers: "lets do the functionality like the Dirty Fighting from rogue"): Steady Draw's 2dE is no
+  // longer a chip here: it is chosen after the roll, once its Tier is known, from the card's extra button (actions.mjs steadyOffer)
   if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "A powerful shot: Favored, and its damage adds 1[D] (the weapon's die once more). Afterwards the weapon must be reloaded before it is used again." });
   // Passives: the Bonus Damage of your Features, Talents and effects, shown in the Tiers they add to (Radiant Zeal "+1d6 Ho" on T1-T3, Heavy Blows "+2" on T3)
   for (const [key, { b, tiers }] of c.bonusSeen.entries()) chips.push({ id: `pass:${key}`, ...(b.once ? { why: "Chosen after the roll: a button on the card" } : { bonusKey: key }), scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers, pool: b.pool, start: b.once ? "na" : "on",   // v0.0.710 (book, Dirty Fighting, S14): a once-a-round extra is chosen after the roll, on the card (was ticked here, v0.0.679)

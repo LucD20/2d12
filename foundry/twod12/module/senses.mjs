@@ -363,6 +363,9 @@ export function senseModeDetects(needs, observer, target) {
   const actor = target.document?.actor ?? target.actor;
   if (!actor || actor.statuses?.has?.("unsensed")) return false;
   if (actor.getFlag?.("twod12", "hide")?.[observer.document?.id ?? observer.id] === "unsensed") return false;
+  // v0.0.748 (Lucas on v0.0.747, stone-sense: "the purple ripple is showing out of combat tokens"): the same-ground look (Tremorsense) is the
+  // Hearing ripple's rule: only a creature of a started combat (makesNoise) or one the GM marked Hidden
+  if (needs === "ground" && !makesNoise(target) && !actor.statuses?.has?.("hidden")) return false;
   return sensesReaching(observer, target).some(s => needMode(s.needs) === needs);   // v0.0.682: a need gives its look (senseneeds.mjs mode)
 }
 

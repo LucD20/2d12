@@ -21,8 +21,10 @@ const n0 = v => Math.max(0, Math.trunc(Number(v)) || 0);
  */
 export function apSquares({ ap = 0, max = 4, slowed = 0 } = {}) {
   ap = n0(ap); max = n0(max); slowed = n0(slowed);
-  const room = max, n = Math.max(room + slowed, ap + slowed);
-  return Array.from({ length: n }, (_, k) => (k >= n - slowed ? "x" : k < ap ? "on" : ""));
+  // v0.0.748 (Lucas on v0.0.747: Slowed 2 "added 2 extra pips in the combat strip"): Slowed takes nothing when it comes (book, Chapter 8: only
+  // the next time you regain AP), so the AP a creature still has stay filled and the struck squares are only those it no longer has room for
+  const n = Math.max(max + slowed, ap);
+  return Array.from({ length: n }, (_, k) => (k < ap ? "on" : k >= Math.max(ap, max) ? "x" : ""));
 }
 export function marksHtml(m = {}) {
   // a filled mark is one still there: an AP, the Reaction Point, a Strike left this turn (as the carousel always drew them)

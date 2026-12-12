@@ -331,7 +331,7 @@
     },
     {
      "label": "Effect",
-     "text": "After the Strike resolves, you [[Evade]] 1."
+     "text": "You [[Evade]] 1."
     }
    ],
    "foundry": {
@@ -361,20 +361,20 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "A Melee [Strike] Action hits you."
+     "text": "A [Melee, Strike] Action damages you."
     },
     {
      "label": "Effect",
-     "text": "After the Strike resolves, the target is [[Pressed]] 1 (1 round)."
+     "text": "The target is [[Pressed]] 1 (1 round)."
     }
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "moment": "meleeStrikeHit",
-    "momentSelf": true,
+    "moment": "selfDamage",
+    "momentTraits": ["melee", "strike"],
     "momentTarget": "source",
     "automation": "gold",
-    "automationNote": "offered when a Melee Strike hits you (Tier 2 or 3); Pressed 1 (1 round) chip runs from the card."
+    "automationNote": "offered when a [Melee, Strike] Action damages you (as Stone Blood); Pressed 1 (1 round) chip runs from the card."
    }
   },
   {
@@ -388,20 +388,20 @@
    "body": [
     {
      "label": "Trigger",
-     "text": "A Melee [Strike] Action hits you."
+     "text": "A [Melee, Strike] Action damages you."
     },
     {
      "label": "Effect",
-     "text": "After the Strike resolves, the target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
+     "text": "The target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
     }
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "moment": "meleeStrikeHit",
-    "momentSelf": true,
+    "moment": "selfDamage",
+    "momentTraits": ["melee", "strike"],
     "momentTarget": "source",
     "automation": "gold",
-    "automationNote": "offered when a Melee Strike hits you (Tier 2 or 3); Push 1 and Winded 1 (1 round) chips run from the card."
+    "automationNote": "offered when a [Melee, Strike] Action damages you (as Stone Blood); Push 1 and Winded 1 (1 round) chips run from the card."
    }
   },
   {
@@ -477,7 +477,7 @@
    "body": [
     {
      "label": "Interrupt",
-     "text": "A [Strike] Action targets the target while your shield is raised."
+     "text": "A creature uses a [Strike] Action against the target while your shield is raised."
     },
     {
      "label": "Effect",
@@ -486,10 +486,10 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "moment": "strikeAgainst",
+    "moment": "wouldStrike",
     "momentRange": 1,
     "automation": "silver",
-    "automationNote": "offered when a Strike targets an adjacent ally; AD bonus and 2 Vigor damage reduction applied from the card."
+    "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and 2 Vigor damage reduction applied by hand."
    }
   }
  ]

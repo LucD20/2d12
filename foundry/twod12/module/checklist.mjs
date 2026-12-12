@@ -77,13 +77,13 @@ export function stripHtml(m) {
   const btn = (k, l) => `<button type="button" data-tc="${k}" class="tc-btn${st === k ? " on" : ""}${k === "fail" ? " neg" : ""}" aria-pressed="${st === k}">${l}</button>`;
   const done = c.open === 0 ? `<p class="tc-done">Every test is answered. <button type="button" class="tc-btn" data-tc="copy">Copy report</button></p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
-    + `<p><b>Do:</b> ${testText(it.do)}</p><p><b>Expect:</b> ${testText(it.expect)}</p>`
+    + `<p class="tc-sel"><b>Do:</b> ${testText(it.do)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + done
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
     + `<button type="button" class="tc-ic" data-tc="prev" aria-label="Previous test"><i class="fa-solid fa-chevron-left"></i></button>`
     + `<button type="button" class="tc-ic" data-tc="next" aria-label="Next test"><i class="fa-solid fa-chevron-right"></i></button>`
-    + `<button type="button" class="tc-btn" data-tc="list">List</button></span></div></div>`;
+    + `<button type="button" class="tc-btn" data-tc="copydo">Copy Do</button><button type="button" class="tc-btn" data-tc="list">List</button></span></div></div>`;
 }
 
 /** Pure: the List window's model (the pick window's format; each test a row with Pass / Fail / Skip and Show). */
@@ -221,6 +221,8 @@ async function onStrip(k) {
   if (k === "list") return openList();
   if (k === "copy") return copyReport();
   if (!it) return;
+  // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard, as written
+  if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(it.do) ?? navigator.clipboard.writeText(it.do)); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
   if (k === "prev" || k === "next") return setStrip({ cursor: stepItem(LIST, it.id, k === "prev" ? -1 : 1) }).then(drawStrip);
   if (!["pass", "fail", "skip"].includes(k)) return;
   if (stateOf(it, res) === k) { await answer(it.id, null); return drawStrip(); }   // the answer clicked again: open again

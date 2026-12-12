@@ -229,7 +229,14 @@ const isEnabled = () => !!setting("rollAnim", true);
 // animation (its cleanup, a skip or the failsafe), not for the card's reveal (which comes when the tally is complete, the total still on screen)
 const runningMessages = new Set(), revealWaiters = new Map();
 export function whenRevealed(messageId, ms = 15000) {
-  if (!messageId || !runningMessages.has(messageId)) return Promise.resolve();
+  if (!messageId) return Promise.resolve();
+  // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): with the system's animation off, Dice So Nice's
+  // own animation of the card is waited for (it answers at once when the card isn't animating)
+  if (!runningMessages.has(messageId)) {
+    const d3 = globalThis.game?.dice3d;
+    if (typeof d3?.waitFor3DAnimationByMessageID !== "function") return Promise.resolve();
+    return Promise.race([Promise.resolve(d3.waitFor3DAnimationByMessageID(messageId)).catch(() => {}), new Promise(res => setTimeout(res, ms))]);
+  }
   return Promise.race([new Promise(res => { const l = revealWaiters.get(messageId) ?? []; l.push(res); revealWaiters.set(messageId, l); }), new Promise(res => setTimeout(res, ms))]);
 }
 function finishMessage(messageId) {
@@ -1033,14 +1040,16 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
 
 /** Play a 2d12 check animation locally and broadcast to other clients (called after showDice finishes). */
 export function emitRollAnim(anim, { blind = false } = {}) {
-  if (!anim) return;
+  if (!anim) return Promise.resolve();
   const hasDsn = !!(globalThis.game?.dice3d && (typeof game.dice3d.isEnabled !== "function" || game.dice3d.isEnabled()));
+  let done = Promise.resolve();
   if (isEnabled() && (!blind || globalThis.game?.user?.isGM)) {
-    playRollAnim(anim, null, { waitForDsn: false, useRestingMeshes: hasDsn });
+    done = Promise.resolve(playRollAnim(anim, null, { waitForDsn: false, useRestingMeshes: hasDsn })).catch(() => {});
   }
   try {
     globalThis.game?.socket?.emit?.(SOCKET, { type: "rollAnim", anim, blind: !!blind });
   } catch (e) { /* no socket */ }
+  return Promise.race([done, new Promise(res => setTimeout(res, 15000))]);   // v0.0.748: what waits for the animation can await it
 }
 
 /** Play a Damage Dice Tactical HUD animation locally and broadcast to other clients (called after showForRoll finishes). */

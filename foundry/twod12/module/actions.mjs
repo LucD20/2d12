@@ -535,6 +535,9 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
 /** Ask for AP / DC / boons / banes, roll the check and post the action card (damage is rolled from a button). */
 const linkedWeaponId = item => item?.getFlag?.("twod12", "weaponId") ?? item?.flags?.twod12?.weaponId ?? "";
 export async function useAction(actor, item, opts = {}) {
+  // v0.0.748 (Lucas on v0.0.747, no-narration: "I see no way to make a Thrown attack"; book, Chapter 15, Thrown: "can be used in hand or thrown"):
+  // the roll dialog's "Roll · Dirk (thrown)" button runs the Action again with the weapon's id and ":throw"; the throw is the player's choice
+  if (typeof opts.weaponId === "string") { const th = opts.weaponId.endsWith(":throw"); opts = { ...opts, weaponId: th ? opts.weaponId.slice(0, -6) : opts.weaponId, throwIt: th }; }
   // A Weapon Technique stays locked until 3 Mastery with its weapon (mastery.mjs).
   const lock = techniqueLock(actor, item);
   // v0.0.293 (Lucas: "allow use of actions even if they aren't normally allowed"): from a faded row of the sheet (opts.override) a rule
@@ -834,7 +837,10 @@ export async function useAction(actor, item, opts = {}) {
   // for that use, with Reach above 1 added to a melee Range (weaponrange.mjs). Prone, Precise Aim and other effects use the trait.
   const wpnSquares = selfToken && targetToken && targetToken !== selfToken ? squaresBetween(selfToken, targetToken) : null;
   const isAreaAction = !!(String(it.area ?? "").trim() || Number(it.areaCfg?.size) > 0);   // an Area decides who is affected: no weapon Range check
-  const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, it.traits, s.reach ?? 1, wpnSquares) : null;
+  // v0.0.748: a Thrown weapon the player chose to throw is used as a Ranged weapon (its thrown Range, 1 less [W] on Tiers 2 and 3, it leaves the hand)
+  const throwIt = !!opts.throwIt && !!previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee");
+  const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, throwIt ? new Set([...it.traits, "ranged"]) : it.traits, s.reach ?? 1, wpnSquares) : null;
+  const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
   const useTraits = new Set([...it.traits, ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
@@ -1126,6 +1132,25 @@ export async function useAction(actor, item, opts = {}) {
         if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols };
       } catch (e) { console.warn("twod12 | the dual columns", e); }
     }
+    // v0.0.748 (book, Chapter 15, Thrown): one Thrown weapon (not a Ranged one) for an Action that is neither [Melee] nor [Ranged]: a column for
+    // it in hand and one for it thrown, each with its Roll button (the dual columns' look); the other one runs the Action again with that use
+    if (!inp.dual && it.traits.has("weapon") && !linkedW && previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee") && !it.traits.has("ranged")) {
+      try {
+        const { weaponUse: wu, weaponRanges: wr, rangeEnds } = await import("./weaponrange.mjs");
+        const r = wr(previewWeapon, s.reach ?? 1);
+        if (r.melee && r.ranged) {
+          const all = actor.itemTypes?.weapon ?? [], cols = [];
+          for (const th of [false, true]) {
+            const u = wu(previewWeapon, th ? new Set([...it.traits, "ranged"]) : new Set([...it.traits, "melee"]), s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
+            const out = Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
+            const tiers = {};
+            for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, previewWeapon)).tiers;
+            cols.push({ id: `${previewWeapon.id}${th ? ":throw" : ""}`, name: previewWeapon.name, hand: (HAND_LABEL[handOf(all, previewWeapon.id)] ?? "").toLowerCase(), mode: u.mode, thrown: th, dist: u.range ? `${th ? "thrown " : ""}${u.range}` : "", out, banes: [], tiers });
+          }
+          inp.dual = { current: wKey, weapons: cols };
+        }
+      } catch (e) { console.warn("twod12 | the thrown column", e); }
+    }
     // v0.0.398 (Lucas): live: false: the targets change only with the dialog's Target button
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
     if (!rdData) return;
@@ -1133,16 +1158,16 @@ export async function useAction(actor, item, opts = {}) {
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,
     // with the same choices, so the card names the creature the Action was resolved against
-    if (!rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan, noHandle: true, weaponId: rdData.weaponId ?? previewWeapon?.id ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+    if (!rdData.restart && rollsAtOthers && !isAreaAction && !senseFree && targetsChanged(aimed, [...(game.user?.targets ?? [])])) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.440: Roll was pressed (or Roll placing the area): the Setup now; after its movement the Action runs again from the new square
     if (setupLater && (!rdData.restart || rdData.rollAfter)) {
       const st = await runSetups();
       if (!st.ok) return;
-      if (st.done) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? previewWeapon?.id ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
+      if (st.done) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: true, setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     }
     // the targets changed on the map, or the area is placed again: the Action runs again with the same choices (no hands or turn question again;
     // v0.0.440: a Setup not made yet still comes when Roll is pressed)
-    if (rdData.restart) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? previewWeapon?.id ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
+    if (rdData.restart) return useAction(actor, item, { ...opts, rdState: rdData.state, restart: true, noSetup: opts.noSetup || opts.setupRan, setupRan: !!opts.setupRan || (setupLater && !!rdData.rollAfter), noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: !!rdData.rollAfter });
   }
   const data = quick ? { ap: String(opts.quickAp), fx: [], bonusOn: [], boons: 0, banes: 0, mod: 0, dc: 13, empowered: 0, enfeebled: 0 } : rdData ? rdData : await askRoll(actor, {   // v0.0.439: only the tests reach this (no ApplicationV2.render): the old dialog, now without its preview
     title: item.name,
@@ -1487,11 +1512,14 @@ export async function useAction(actor, item, opts = {}) {
     if (mres) for (const r of mres) mk.outcomes[r.chk.tier] = mk.outcomeFor(r.chk.tier, r.bonuses ?? []);
     else if (tier) mk.outcomes[tier] = mk.outcomeFor(tier, bonuses);
     const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraD) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
+    // v0.0.748 (Lucas on v0.0.747: "lets do the functionality like the Dirty Fighting from rogue"; the card: "when this Action gets a Tier 2 or 3,
+    // you can spend 1 AP"): Steady Draw's dE are chosen after the roll, from the card's extra button (steadyOffer), and paid when that button rolls the damage
+    const steadyX = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !version.noTiers ? steadyOffer(actor, mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0]) : null;
     ccModel = {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: shownTargets.map(t => t.name) },
       rows: rowsM, outcomes: mk.outcomes, effectsHtml: mk.effectsHtml, effectsFrom: 1, critHtml: version.critical ? await enrich(version.critical, item) : "", flavor: it.flavor ?? "",
-      setupHtml: setupRow, hasDamage: !!btn, card: cardLines, extras: extraChoices(mres ? mres.map(r => ({ held: r.held })) : [{ held }]),   // v0.0.710
+      setupHtml: setupRow, hasDamage: !!btn, card: cardLines, extras: [...extraChoices(mres ? mres.map(r => ({ held: r.held })) : [{ held }]), ...(steadyX ? [steadyX] : [])],   // v0.0.710; v0.0.748: Steady Draw's
       shared: mres ? { d: multiRoll.dice.d.map(x => x.faces), mod: mod + (Number(data.mod) || 0) } : null,
       designer: { odds: (mres ? mres.map(r => ({ name: r.label ?? r.name, text: oddsText(r.chk).text })) : [{ name: "", text: oddsText(chk).text }]), mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" },
       sources: bonuses.map(b => `${b.effect}: ${b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : ""}${b.text ? ` ${b.text}` : ""}`),
@@ -1537,6 +1565,18 @@ export async function useAction(actor, item, opts = {}) {
       flavor: it.flavor ?? "", designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}${it.automationNote ? ` (by hand: ${it.automationNote})` : ""}` : "" }
     };
   }
+  // v0.0.748 (Lucas on v0.0.747: "The chat card when the dice are being 'waited on' [...] looks like the old save card"): a Save Action's card is
+  // posted in the Save card's look at once (its rows waiting), not the old block that ccSaveOnCard replaced a moment later
+  if (!ccModel && saveAct && !version.noTiers) {
+    try {
+      const I = await import("./inline.mjs"), cfg0 = I.saveActionCfg(actor, item, version, src);
+      ccModel = { v: 1, kind: "save", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction ? `${version.ap}R` : `${version.ap} AP`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
+        tline: { targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: targets.map(t => t.name), retargetKind: "retargetSave" },
+        triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
+        saveName: `${TWOD12.attributes[cfg0.attr] ?? cfg0.attr} Save`, dc: cfg0.dc, tiers: await I.saveTierOutcomes(cfg0), creatures: targets.map(t => ({ uuid: t.uuid, name: t.name, result: null, damageDone: false, hasDamage: false })),
+        designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}` : "" } };
+    } catch (e) { console.warn("twod12 | the Save card's first look", e); ccModel = null; }
+  }
   const html = ccModel ? CC.cardContent(ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
     ${flavorHtml(it)}
@@ -1566,24 +1606,6 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
   const rdMode = rollModeData(data.rollMode);   // v0.0.620: V14's applyMode first; v0.0.653: roll.mjs rollModeData, shared with the Check window's callers
-  // v0.0.510 (Steady Draw): the roll dialog's 2dE chip, paid only when the roll got a Tier 2 or 3: the Reaction Point (in combat), once an encounter
-  let steadyDE = 0;
-  if (data.steadyDE === "on") {
-    try {
-      const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
-      const tiers = mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0];
-      const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
-      if (h && n > 0 && steadyPays(tiers, h.rule.spendTiers)) {   // v0.0.737: on the rule's Spend tiers (shipped: 2 and 3)
-        const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
-        if (cb && !(C.getAP(cb) >= cost)) ui.notifications.warn(`${actor.name} has no AP left: no ${key} dice.`);
-        else {
-          if (cb) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`);
-          if (game.combat?.started) await actor.setFlag("twod12", "onceUsed", { ...(actor.getFlag("twod12", "onceUsed") ?? {}), [key]: game.combat.id });
-          steadyDE = n;
-        }
-      }
-    } catch (e) { console.warn("twod12 | Steady Draw", e); }
-  }
   // v0.0.604 (the book, Sorcerer: Fire Bloodline): a bloodline's stacks: Stoke readies the release; a matching Action releases it, reads its heat, gains a stack
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
@@ -1631,7 +1653,6 @@ export async function useAction(actor, item, opts = {}) {
           triggerUuid: opts.triggerUuid ?? "",   // v0.0.409: a Reaction's triggering creature (@Condition[...|to:trigger])
           heldTargets: opts.heldTargets ?? [],   // v0.0.684 (E7): an Interrupt on "would use an Action": that Action's targets (an @Effect chip's vs:held)
           smiteMore,   // v0.0.409 (Smite): the Reaction Point spent for 1 more Smite die
-          steadyDE,   // v0.0.510 (Steady Draw): n dE on Tiers 2 and 3 (the Reaction Point spent)
           blood,   // v0.0.604: { release (stacks released: 1d8! each to the first target; v0.0.613), heat (stacks held: Heartfire's heat dice), escalation, name, source (the releasing Action's name) }
           attrVal: src.kind ? (Number(src.mod) || 0) : 0,   // [Mod]: the Modifier used on the roll (also Cleave's damage)
           isWeapon: modOnWeapon(src, useTraits),
@@ -1853,6 +1874,9 @@ export async function useAction(actor, item, opts = {}) {
       .filter(x => x.mode === "auto").map(x => x.uuid);
     const how0 = { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}) };   // mod: the Action DC (11 + mod) of what it applies
     const how = t => ({ ...how0, ctx: { action: item.name, tier: t, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context, the Tier each creature got
+    // v0.0.748 (Lucas on v0.0.747: "Effects are being placed before Dice so Nice animations finish"): the Effects and conditions a Tier gives
+    // wait for the dice, as its squares do (v0.0.728)
+    try { await (await import("./rollanim.mjs")).whenRevealed(cmsg?.id); } catch (e) { /* no animation */ }
     if (mres) {
       for (const r of mres) { const u = autoFor(r.chk.tier, r.bonuses); if (u.length && r.chk.tier >= 1) await applyEffects(u, [isSelf ? actor.uuid : r.uuid], how(r.chk.tier)); }
     } else if (tier >= 1) {
@@ -2012,6 +2036,8 @@ export async function useAction(actor, item, opts = {}) {
     }
   }
   if (opts.grant) await consumeGrant(actor, opts.grant, targets[0]?.uuid ?? "");
+  // v0.0.748 (Lucas: Release "automatically", "Regrip isnt automated"): what the creature lets go of or how it regrips is asked at once
+  if (basicKey === "release" || basicKey === "regrip") { try { await (await import("./inline.mjs")).runHandAction(basicKey, { message: cmsg }); } catch (e) { console.warn("twod12 | Release / Regrip", e); } }
   opts.onUsed?.({ targets });
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
   try {
@@ -2146,6 +2172,21 @@ export function mergeBasicStateLines(base, hooks = []) {
   }
   return Object.values(out).some(v => String(v ?? "").trim()) ? out : null;
 }
+/**
+ * v0.0.748 (Steady Draw, chosen after the roll as Dirty Fighting is, v0.0.710): the card's extra button for a Basic Attack's spend-dE class line,
+ * when the roll got one of its Spend tiers and it wasn't used this encounter: { once: "steady:<name>", effect, label }, or null. Its AP are paid
+ * when the button rolls the damage (rollDamage).
+ */
+export function steadyOffer(actor, tiers = []) {
+  try {
+    const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0);
+    if (!h || !steadyPays(tiers, h.rule.spendTiers)) return null;
+    const key = h.item?.name ?? "deMore";
+    if (game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[key] === game.combat.id) return null;
+    const n = spendDeCount(h.rule), cost = Number(h.rule.spendAp) || 1;
+    return { once: `steady:${key}`, effect: key, label: `+ ${key} (${cost} AP: ${n}dE)` };
+  } catch (e) { return null; }
+}
 /** Pure (v0.0.510, Steady Draw): does a roll with these Tiers (one per target) pay for the 2dE? Any Tier of the rule's Spend tiers (v0.0.737: the
  *  `basicLine` rule's spendTiers; none set: 2 and 3). */
 const payTiers = pay => (Array.isArray(pay) && pay.length ? pay.map(Number) : [2, 3]);
@@ -2192,6 +2233,22 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   if (!actor?.isOwner) return ui.notifications.warn("Only the owner of this character can roll its damage.");
   // v0.0.710 (book, Dirty Fighting, S14: chosen after the roll): extras, the once-a-round bonuses the card's extra button picked (their once keys);
   // a damage rolled again keeps the ones first chosen and doesn't spend them twice
+  // v0.0.748: Steady Draw's button (steadyOffer) pays its AP now and adds its dE; a damage rolled again keeps them (f.steadyDE), not paid twice
+  const steadyKey = (extras ?? []).find(k => String(k).startsWith("steady:"));
+  extras = (extras ?? []).filter(k => !String(k).startsWith("steady:"));
+  let steadyN = Number(f.steadyDE) || 0;
+  if (steadyKey && !(again || fresh) && !steadyN) {
+    const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
+    const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
+    if (!h || !n) return;
+    if (game.combat?.started && (actor.getFlag("twod12", "onceUsed") ?? {})[key] === game.combat.id) return ui.notifications.warn(`${key} was already used this encounter.`);
+    const C = await import("./combat.mjs"), cb = game.combat?.started ? C.combatantOf(actor) : null;
+    if (cb && !(C.getAP(cb) >= cost)) return ui.notifications.warn(`${actor.name} has no AP left: no ${key} dice.`);
+    if (cb) await C.setAP(cb, C.getAP(cb) - cost, `${key}: ${n}dE more`);
+    if (game.combat?.started) await actor.setFlag("twod12", "onceUsed", { ...(actor.getFlag("twod12", "onceUsed") ?? {}), [key]: game.combat.id });
+    steadyN = n;
+    try { await message.setFlag("twod12", "action.steadyDE", n); } catch (e) { /* not the author: a re-roll won't add them */ }
+  }
   const reuse = again || fresh, chosen = reuse ? (f.chosen ?? []) : extras;
   if (!reuse && chosen.length) {
     const spent = chosen.filter(k => onceBlocked(actor, k)), heldAll = [...(f.held ?? []), ...(f.results ?? []).flatMap(r => r.held ?? [])];
@@ -2214,7 +2271,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // One creature's damage: its tier, its bonuses, and only that creature as the target of the damage and its effects.
   const rollFor = async (tier, bonus, targets, who, crit = false) => {
     const wPool = weapon?.system?.damage?.[`t${tier}`]?.pool || "B";
-    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(f.steadyDE, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
+    const extraD = [...reloadExtraD(!!f.reloadShot, version[`t${tier}`] ?? []), ...strainedExtraD(basicLines, tier, targets, preStrained, wPool), ...steadyDice(steadyN, tier, actor.system?.escalation, basicLines.find(h => spendDeCount(h.rule) > 0)?.item?.name ?? "", wPool, basicLines.find(h => spendDeCount(h.rule) > 0)?.rule?.spendTiers)];
     // v0.0.604 (the Sorcerer: Fire Bloodline): Heartfire's heat dice on Tiers 2 and 3; Stoke's released dice to the first target, on a Tier that deals damage
     const bloodSub = tierSubtype(version[`t${tier}`]);   // v0.0.612: the stacks' dice take the subtype of the Tier they are added to (a [Fire, Spell]'s Fi)
     if (version.diceRule === "heat") extraD.push(...heatDice(Number(f.blood?.heat) || 0, tier, bloodSub, "Heat dice"));

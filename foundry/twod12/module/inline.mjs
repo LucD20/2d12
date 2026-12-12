@@ -1117,7 +1117,8 @@ async function handleRelease(ctx = {}) {
   const buttons = releaseOptions(actor);   // the same choices as the free-hand prompt (hands.mjs)
   if (!buttons.length) return ui.notifications.info(`${actor.name} holds no weapon. (Dropping another object needs no roll.)`);
   const { pickButtons } = await import("./hands.mjs");   // v0.0.415 (pack CL): the pick window (was a DialogV2)
-  const pick = await pickButtons({ title: `Release: ${actor.name}`, name: "Release", sub: actor.name, icon: "fa-hand", text: "What do you let go of?", buttons });
+  // v0.0.748: one thing to let go of: it is let go at once (no window)
+  const pick = buttons.length === 1 ? buttons[0].action : await pickButtons({ title: `Release: ${actor.name}`, name: "Release", sub: actor.name, icon: "fa-hand", text: "What do you let go of?", buttons });
   if (!pick) return;
   const [kind, id] = String(pick).split(":"), w = actor.items.get(id);
   if (!w) return;
@@ -1134,6 +1135,13 @@ async function handleRegrip(ctx = {}) {
   if (!actor?.isOwner) return ui.notifications.warn("Select your token first.");
   const o = actor.getFlag?.("twod12", "itemOrder") ?? [], k = id => { const n = o.indexOf(id); return n < 0 ? 9999 : n; };
   await regripPrompt(actor, [...actor.itemTypes.weapon].sort((x, y) => k(x.id) - k(y.id)));
+}
+
+/** v0.0.748 (Lucas on v0.0.747: "Release should prompt the release automatically, not needing a click on the chat button"; "Regrip isnt
+ *  automated"): the Basic Action Release or Regrip, used (its AP paid, its card posted), asks what it does at once. */
+export async function runHandAction(key, ctx = {}) {
+  if (key === "release") return handleRelease(ctx);
+  if (key === "regrip") return handleRegrip(ctx);
 }
 
 /** The weapon (with the Reload property) of the creature that used the Action is loaded again. */
@@ -1380,7 +1388,7 @@ export async function postSaveFor(cfg, targets, { point = null, source = "", not
   }
   const head = `<div class="twod12 chat"><b>${esc(source || cfg.source || "Save")}</b>: ${note ? `${note} ` : ""}${rows.length ? `${rows.map(r => esc(r.name)).join(", ")} roll${rows.length === 1 ? "s" : ""} a DC ${cfg.dc} ${esc(TWOD12.attributes[cfg.attr] ?? cfg.attr)} Save.` : "no creature is in the area."}</div>`;
   if (!rows.length) { const { sysLine } = await import("./sysmsg.mjs"); return ChatMessage.create({ content: sysLine("fa-shield-halved", head.replace(/^<div class="twod12 chat">|<\/div>$/g, "")) }); }   // v0.0.415: a sysLine
-  const st = { cfg, color: "", rows, tierDmg: await prerollTiers(cfg, rows) };   // each Tier's damage rolled once, now
+  const st = { cfg, color: "", rows, point: point ? { x: point.x, y: point.y } : null, ex: areaIds(targets, cfg.actorUuid), tierDmg: await prerollTiers(cfg, rows) };   // each Tier's damage rolled once, now; v0.0.748: point, ex (liveRow)
   await ChatMessage.create({ content: await saveCardHtml(st), flags: { twod12: { saveCard: st } } });
 }
 
@@ -1418,13 +1426,32 @@ export async function saveTierOutcomes(cfg) {
 }
 /** v0.0.283: a one-target Save Action: its own card becomes the Save card (the target's owner rolls on it); the Tier's damage waits for the Damage button. */
 export async function ccSaveOnCard(msg, cfg, targets, { model, point = null, chain = null }) {
+  const { content, m, st } = await ccSaveParts(cfg, targets, { model, point, chain });
+  await msg.update({ content, "flags.twod12.cc": m, "flags.twod12.saveCard": st });
+}
+/** v0.0.748: the Save card's content, model and state (ccSaveOnCard writes them on an Action's card, postSaveFor on a card of its own). */
+async function ccSaveParts(cfg, targets, { model, point = null, chain = null }) {
   targets = [].concat(targets);   // v0.0.286: one creature or several, a row each
-  const rows = [];
-  for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid), saveUse(cfg)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, doomed: mods.doomed, why: mods.why.join(", "), mods: mods.mods }); }
-  const st = { cfg, color: "", cc: true, rows, tierDmg: await prerollTiers(cfg, rows), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
+  const rows = [], ex = areaIds(targets, cfg.actorUuid);
+  for (const t of targets) { const doc = await fromUuid(t.uuid).catch(() => null), mods = saveRowMods(doc, point, ex, saveUse(cfg)); rows.push({ uuid: t.uuid, name: t.name, result: null, boon: mods.boon, bane: mods.bane, favored: mods.favored, doomed: mods.doomed, why: mods.why.join(", "), mods: mods.mods }); }
+  // v0.0.748: the area's center and the creatures that give no Cover are kept, so each Save reads its row again when it is rolled (liveRow)
+  const st = { cfg, color: "", cc: true, rows, point: point ? { x: point.x, y: point.y } : null, ex, tierDmg: await prerollTiers(cfg, rows), ...(chain ? { chain } : {}) };   // v0.0.426: a damage-free Save Action's use-time chain (retargetSave)
   const m = { ...model, kind: "save", saveName: `${TWOD12.attributes[cfg.attr] ?? cfg.attr} Save`, dc: cfg.dc, tiers: await saveTierOutcomes(cfg), creatures: rows.map(r => ({ uuid: r.uuid, name: r.name, result: null, damageDone: false, hasDamage: false })) };
   m.tline = { ...m.tline, names: rows.map(r => r.name), retargetKind: "retargetSave" };
-  await msg.update({ content: CC.cardContent(m), "flags.twod12.cc": m, "flags.twod12.saveCard": st });
+  return { content: CC.cardContent(m), m, st };
+}
+/**
+ * v0.0.748 (Lucas on v0.0.747, fx-save-vulnerable: "it seems to get the effects when the roll is made, not when I click Roll"): a
+ * Save's row as it is when the Save is rolled, not when the card was posted (Lucas: Vulnerable 2 changed to 1 before the roll still gave 2). The
+ * creature's Effects, the area's Cover (from the kept center) and the user's side are read again.
+ */
+async function liveRow(st, row) {
+  try {
+    const doc = await fromUuid(row.uuid).catch(() => null);
+    if (!doc) return row;
+    const m = saveRowMods(doc, st.point ?? null, st.ex ?? [], saveUse(st.cfg));
+    return { ...row, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join(", "), mods: m.mods };
+  } catch (e) { return row; }
 }
 /** v0.0.283: the Save card's Damage button: the target's Tier as a damage message (its effects ride on the damage). */
 export async function saveDamage(msg) {
@@ -1594,7 +1621,7 @@ export async function saveRollAll(msg) {
     await saveInterrupts(msg, actor, cfg, fromList);
     const mod = actor.system.attributes[key] ?? 0;
     const doomed = unconsciousDoom(actor, key, "Save");
-    const { fx: fxList, extra: extraMods } = saveStartMods(actor, cfg, row, fromSet);   // v0.0.650: the one the roll dialog reads too
+    const { fx: fxList, extra: extraMods } = saveStartMods(actor, cfg, await liveRow(st, row), fromSet);   // v0.0.650: the one the roll dialog reads too; v0.0.748: read now
     const fxm = resolveModifiers(actor, [...fxList, ...extraMods].filter(x => x.match).map(x => x.id), extraMods);
     const isDoom = !!(doomed || fxm.doomed);
     const stSrc = stateSources(fxm.favored ? (fxm.favBy ?? []) : [], isDoom ? [...(fxm.doomBy ?? []), ...(doomed ? [doomStatus(actor) || "Unconscious"] : [])] : []);
@@ -1639,9 +1666,9 @@ async function saveRollInner(msg, idx) {
   await saveInterrupts(msg, actor, cfg, fromList);   // v0.0.736 (Unbound Mind): before the roll dialog reads its modifiers
   const tierPreview = cfg.tiers ? { t1: cfg.tiers.t1 ?? "", t2: cfg.tiers.t2 ?? "", t3: cfg.tiers.t3 ?? "" } : null;
   const doomed = unconsciousDoom(actor, key, "Save");
-  const extraMods = saveExtraMods(cfg, row);
+  const row0 = await liveRow(st, row), extraMods = saveExtraMods(cfg, row0);   // v0.0.748: the row read when the dialog opens...
   const data = await askRoll(actor, {
-    title: `${TWOD12.attributes[key]} Save: ${actor.name}${row.why ? ` (${row.why})` : ""}`,
+    title: `${TWOD12.attributes[key]} Save: ${actor.name}`,
     heading: `${TWOD12.attributes[key]} Save`, noRollMode: true,   // v0.0.653: its result is written on the Save card: no roll mode
     attrKey: key,
     traits: new Set([...(cfg.traits ?? []), key, "__save"]),
@@ -1657,7 +1684,10 @@ async function saveRollInner(msg, idx) {
     }
   });
   if (!data) return;
-  const fxm = resolveModifiers(actor, data.fx, extraMods);
+  // v0.0.748: ...and again when Roll is clicked: a row's modifier keeps its tick from the dialog, with what it gives now; one new since the
+  // dialog opened counts (its Effect came on the creature in between)
+  const extraNow = saveExtraMods(cfg, await liveRow(st, row)), seen = new Set(extraMods.map(x => String(x.id)));
+  const fxm = resolveModifiers(actor, [...(data.fx ?? []), ...extraNow.filter(x => x.match && !seen.has(String(x.id))).map(x => x.id)], extraNow);
   const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0, dc = Number(data.dc) || cfg.dc;
   // v0.0.533: the sources that made the Save Favored or Doomed, by name, for the card's written sum (actions.mjs stateSources)
   const stSrc = stateSources(data.favored === "on" || fxm.favored ? [...(fxm.favBy ?? []), ...(data.rd?.shared?.favored ?? [])] : [], data.doomed === "on" || fxm.doomed ? [...(fxm.doomBy ?? []), ...(data.rd?.shared?.doomed ?? [])] : []);
@@ -1672,7 +1702,8 @@ async function saveRollInner(msg, idx) {
   const { comps, rolls } = shared ? { comps: shared.map(c => ({ ...c })), rolls: [] } : await rollParts(parts.damage, cfg.nonlethal);
   const saveAnim = buildRollAnim(chk, { title: `${TWOD12.attributes[key]} Save`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc, actorUuid: actor?.uuid ?? "" });
   await showDice([...chk.rolls, ...rolls]);
-  if (saveAnim) emitRollAnim(saveAnim);
+  // v0.0.748 (Lucas: "Effects are being placed before Dice so Nice animations finish"): the Tier's Effects wait for the roll's animation too
+  if (saveAnim) await emitRollAnim(saveAnim);
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";
     const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);

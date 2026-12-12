@@ -714,11 +714,11 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "A Melee [Strike] Action hits you."
+    "text": "A [Melee, Strike] Action damages you."
    },
    {
     "label": "Effect",
-    "text": "After the Strike resolves, the target is [[Pressed]] 1 (1 round)."
+    "text": "The target is [[Pressed]] 1 (1 round)."
    }
   ],
   "blocks": [],
@@ -5102,7 +5102,7 @@
   "body": [
    {
     "label": "Interrupt",
-    "text": "A [Strike] Action targets the target while your shield is raised."
+    "text": "A creature uses a [Strike] Action against the target while your shield is raised."
    },
    {
     "label": "Effect",
@@ -5295,7 +5295,7 @@
    },
    {
     "label": "Effect",
-    "text": "After the Strike resolves, you [[Evade]] 1."
+    "text": "You [[Evade]] 1."
    }
   ],
   "blocks": [],
@@ -5682,11 +5682,11 @@
   "body": [
    {
     "label": "Trigger",
-    "text": "A Melee [Strike] Action hits you."
+    "text": "A [Melee, Strike] Action damages you."
    },
    {
     "label": "Effect",
-    "text": "After the Strike resolves, the target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
+    "text": "The target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
    }
   ],
   "blocks": [],

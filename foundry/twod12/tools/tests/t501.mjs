@@ -168,6 +168,7 @@ const MEANT = {
       : /^(effects:Hide \(Tier 3\)|synth:act-vs-origin)$/.test(k) ? "4.6 row 2 (decision 6): Hide (Tier 3)'s Bane goes on the hider's line only, one entry for that target"
         : /^(conditions:Provoked|synth:act-vs-notorigin)$/.test(k) && NO_ACTION.test(c) ? "2.6: a Save or a Check has no Action, so \"whose targets include its origin\" is unknown there (in play they have no targets)" : ""),
   saveRowMods: (k, c, old, now) => { const a = JSON.parse(old), b = JSON.parse(now ?? "{}"); return a.boon === b.boon && a.bane === b.bane && a.favored === b.favored && a.why.join() === b.why.join() ? "4.6 row 7 (decision 5b): the Save's row reads the saver's \"rolls against them\" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's" : ""; },
+  reactionFields: k => (/^actions:(Catch the Blade|Steel Rebound|Shield Wall)$/.test(k) ? "v0.0.748 (Lucas on v0.0.747): Catch the Blade and Steel Rebound trigger when a [Melee, Strike] Action damages you (selfDamage); Shield Wall's Interrupt is held before the Strike's roll (wouldStrike)" : ""),
   insideFor: (k, c) => (k === "synth:row-not-ap1" && /^(none|fire-t1)$/.test(c) ? "2.6 (4.6 row 10): a row that asks \"not for 1 AP\" of a context with no AP is unknown, so off (it was on)" : "")
 };
 const meantSeen = new Set();

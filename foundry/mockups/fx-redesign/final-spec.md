@@ -406,9 +406,9 @@ The event names are a draft; one list of events is decision 9. Each `when` is wh
 | Backhand, Slip Away · a turn ends | `["user:enemy", {atMost:["user:distance",1]}]` |
 | Rebuke · a creature moves; Snap Shot · a creature would enter an adjacent square | `["user:enemy", {atMost:["user:distance",2]}]`; `["user:enemy"]` |
 | Heckle · an Action would be used | `["user:enemy", {or:["action:frequency:round","action:frequency:encounter"]}, {not:"action:reaction"}, "user:hears:self", {atMost:["user:distance",5]}]` |
-| Shield Wall · an Action picks its targets | `["action:trait:strike", "target:ally", {atMost:["target:distance",1]}]`; **the card adds** `"self:effect:raised-shield"` |
+| Shield Wall · an Action is used, before its roll (v0.0.748: "A creature uses a [Strike] Action against the target") | `["action:trait:strike", "target:ally", {atMost:["target:distance",1]}]`; **the card adds** `"self:effect:raised-shield"` |
 | Slip Aside · a roll gets its Tier | `["action:trait:strike", "target:is:self", {atMost:["action:tier",2]}]` |
-| Catch the Blade, Steel Rebound · a roll gets its Tier | `["action:trait:melee", "action:trait:strike", "target:is:self", {atLeast:["action:tier",2]}]` |
+| Catch the Blade, Steel Rebound · an Action damages (v0.0.748, as Stone Blood: "A [Melee, Strike] Action damages you") | `["action:trait:melee", "action:trait:strike", "target:is:self"]` |
 | Bulwark of Faith · damage would land | `["user:enemy", "source:trait:strike", "target:ally", {atMost:["target:distance",5]}]` |
 | Shield of Faith · damage would land | `["user:mark:judge", "source:trait:strike", "target:ally", {atMost:["target:distance",5]}]` |
 | Bear the Blow · damage would land | `["target:mark:bound", {atMost:["target:distance",1]}]` |
@@ -431,8 +431,8 @@ The event names are a draft; one list of events is decision 9. Each `when` is wh
 | 2 | Hide (Tier 3), a Seek at several creatures | 1 Bane on the whole roll once the hider is among the targets | 1 Bane on the hider's line only | decision 6 |
 | 3 | Fireblood | reads the AP paid | the same (`action:paid`) | decision 4 |
 | 4 | Sworn Blade, Steady Draw, Low Blow | the line sits in its card slot | the same (`cardLine`) | decision 3 |
-| 5 | Drop & Absorb | also opens when an ally anywhere takes an enemy Strike's Vigor damage; "while you aren't Prone" isn't tested | the card's Trigger | decision 7 (checked in Foundry in stage 1) |
-| 6 | Shield Wall | offered with no shield raised | "while your shield is raised" tested | decision 7 (checked in Foundry in stage 1) |
+| 5 | Drop & Absorb | Foundry on v0.0.747 (Lucas, 2026-12-12): **not offered** when an ally beside Kaela is hit, and **not offered** while she is Prone (the code reads otherwise: stage 7 finds why) | the card's Trigger | decision 7 (answered 2026-12-12) |
+| 6 | Shield Wall | Foundry on v0.0.747: **not offered** with no shield raised (nor, then, at all; v0.0.748 moved it to "a creature uses a [Strike] Action against the target", before the roll) | "while your shield is raised" tested | decision 7 (answered 2026-12-12) |
 | 7 | A saver's "rolls against them" rules at a Save Action | only Vulnerable, read from its status (`inline.mjs saveRowMods`) | every `againstThem` rule, turned around (2.4). Vulnerable: the same number, now read from its rule. **Prone: 1 Field Bane on its Save against a [Melee, Save] Action, 1 Field Boon on its Save against a [Ranged, Save] Action** | decision 5b; Chapter 1's line (stage 0) |
 | 8 | A rule that names an Action (Cornered) or a creature (Feint (Boon) with another target) | no chip on the other rolls | an n/a chip with its reason, switchable, as Buff Coat's shows today | decision 8 |
 | 9 | Every sentence, hover text and "why not" on the 56 hosts | `FACT_WORDS` ("on a [Melee] Action", "while Bloodied") | the dictionary's words | decision 8 (the table read in stage 0 replaces the Words freeze in stage 4) |
@@ -537,7 +537,7 @@ HANDOFF.md and MASTER-PLAN.md are brought to the current state at the end of eac
 
 **Stage 7. Reactions** (own approval)
 
-- A Reaction's `trigger { event, when }` and `reactsTo`; one list of events shared with `atMoment` and a grant's `moment` (decision 9); the facts marked R; 2.4's stage-7 rows; Drop & Absorb and Shield Wall toward the card (4.6 rows 5 and 6, with stage 1's answers); first in line, the subject for the Effect being applied (Push Through, Iron Will).
+- A Reaction's `trigger { event, when }` and `reactsTo`; one list of events shared with `atMoment` and a grant's `moment` (decision 9); the facts marked R; 2.4's stage-7 rows; Drop & Absorb and Shield Wall toward the card (4.6 rows 5 and 6; stage 1's answers, Lucas 2026-12-12: none of the three was offered, ally hit, while Prone, Shield Wall with no shield raised: today's behaviour, start from it); first in line, the subject for the Effect being applied (Push Through, Iron Will).
 - Foundry check: every Reaction offered or not, on the map. Documents: `EFFECTS-PROTOCOL.md` section 7 (a Reaction's trigger) and `.claude/rules/effects.md`.
 
 **Stage 8. Later, each told to Lucas first**

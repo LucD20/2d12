@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE CHECKLIST ON v0.0.747: REACTION TRIGGERS (Lucas, 2026-12-12)
+
+- [x] **(the book, Chapter 15, the cards; Foundry v0.0.748)** **No Reaction resolves "after the Strike"** (Lucas: "We need to remove this trigger from the whole system, it makes no sense when Trigger can just be 'damages you'"): Catch the Blade and Steel Rebound's Trigger is Stone Blood's, "A [Melee, Strike] Action damages you."; their Effects and Slip Aside's lose "After the Strike resolves," (Slip Aside keeps its Trigger).
+- [x] **(the book, Chapter 15, Shield Wall; Foundry v0.0.748)** **Shield Wall's Interrupt is "A creature uses a [Strike] Action against the target while your shield is raised."** (Lucas: "says 'target', meaning would be before the roll, best to say: A creature uses a Strike Action..."): it comes as the Strike is used, before its roll.
+
 ## THE EFFECTS ENGINE (Lucas, 2026-12-11)
 
 - [x] **(the book, Chapter 1, Save Actions; Foundry follows in the redesign's stage 3)** **Effects on rolls against a target apply to its Save, turned around** (Lucas, 2026-12-11: "Yes to both"): each Boon is 1 Bane on its Save, each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. Replaces the Vulnerable-only line (Vulnerable N still gives N Banes). Prone keeps both its Field Bane ([Melee, Save]) and Field Boon ([Ranged, Save]).

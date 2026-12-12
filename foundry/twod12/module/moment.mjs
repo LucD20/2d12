@@ -70,7 +70,11 @@ export const MOMENTS = {
   wouldForcedMove: { who: "ally" },
   // v0.0.736 (Lucas: Unbound Mind's "Interrupt: You would make a Save against a [Magical] Action"): the owner would roll a Save against an Action
   // (inline.mjs, the Save card, before the roll); momentTraits are the Action's traits; the source is its user
-  wouldSave: { who: "self" }
+  wouldSave: { who: "self" },
+  // v0.0.748 (Lucas on v0.0.747, Shield Wall: "says 'target', meaning would be before the roll, best to say: A creature uses a Strike Action..."):
+  // a creature uses a [Strike] Action against an ally within N (an Interrupt: actions.mjs useAction holds it with the would-use moment, its AP paid,
+  // before its roll); the subject is the ally, the source the Strike's user
+  wouldStrike: { who: "ally" }
 };
 /** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
 /** Pure (v0.0.729, Stone Blood): does the triggering Action have every trait the Reaction lists (momentTraits; empty: any)? An event that
@@ -1429,6 +1433,13 @@ export async function forcedMoveMoment(token, { by = null, label = "Moved", n = 
   const plain = `<b>${nameOf(subject)}</b> would be ${esc(what)}${source ? ` by <b>${nameOf(source)}</b>` : ""}`;
   const base = { kind: "use", label: what, face: faceOf(source ?? subject), target: faceOf(subject) };
   const traits = msg?.getFlag?.(F, "action")?.traits ?? null;
+  // v0.0.748 (Lucas on v0.0.747, rooted-line: "It didnt trigger"; not reproduced from the code): a console line names what was found and why
+  // each Reaction that watches this moment was left out, as Judge's (markedDownMoment)
+  try {
+    const found = await collectReactions({ kinds: ["wouldForcedMove"], subjects: [subject], source, only: "interrupt", traits: Array.isArray(traits) ? traits : null });
+    const watching = (globalThis.canvas?.tokens?.placeables ?? []).flatMap(t => (t.actor?.itemTypes?.action ?? []).filter(i => i.system?.moment === "wouldForcedMove").map(i => `${t.name}: ${i.name} (in the combat: ${reactsIn(game.combat, t)}, Within ${Number(i.system.momentRange) || 0}, distance ${t === token ? 0 : tokenDistance(t, token)})`));
+    console.log(`[twod12 wouldForcedMove] ${actor.name} would be ${what}: offered ${found.rows.map(r => `${r.item.name} (${r.actor.name})`).join(", ") || "none"}${found.blocked.length ? `; blocked: ${found.blocked.map(b => `${b.item.name} (${b.why})`).join(", ")}` : ""}; watching: ${watching.join("; ") || "none"}`);
+  } catch (e) { console.warn("twod12 | wouldForcedMove diagnostic", e); }
   return openMoment({ kinds: ["wouldForcedMove"], subjects: [subject], source, only: "interrupt", hold: true, traits: Array.isArray(traits) ? traits : null, plain, lead: plain, base });
 }
 /**
@@ -1497,7 +1508,19 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   if (!subject) return { used: [] };
   const plain = `<b>${nameOf(subject)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>`;
   const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(subject), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
-  return openMoment({ kinds: ["wouldUse"], subjects: [subject], source: subject, only: "interrupt", hold: true, freq, heldTargets, plain, lead: plain, base });
+  const res = await openMoment({ kinds: ["wouldUse"], subjects: [subject], source: subject, only: "interrupt", hold: true, freq, heldTargets, plain, lead: plain, base });
+  // v0.0.748 (Shield Wall: "A creature uses a [Strike] Action against the target"): a Strike is held once more for the Interrupts of its targets' allies
+  if (item?.system?.traits?.has?.("strike") && heldTargets.length) {
+    const subjects = [];
+    for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) subjects.push(p); }
+    if (subjects.length) {
+      const sp = `<b>${nameOf(subject)}</b> uses <b>${esc(item.name)}</b> against <b>${subjects.map(nameOf).join(", ")}</b>`;
+      const sb = { kind: "use", label: item.name, face: faceOf(subject), target: faceOf(subjects[0]) };
+      const r2 = await openMoment({ kinds: ["wouldStrike"], subjects, source: subject, only: "interrupt", hold: true, plain: sp, lead: sp, base: sb });
+      return { ...res, used: [...(res?.used ?? []), ...(r2?.used ?? [])] };
+    }
+  }
+  return res;
 }
 /** Pure: did the mover come closer to any of these creatures (each { from, to }: its distance before and after)? */
 export const cameCloser = pairs => pairs.some(p => p.to < p.from);

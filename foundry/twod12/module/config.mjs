@@ -204,6 +204,7 @@ export const TWOD12 = {
     wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)",
     strikeTier12: "A [Strike] Action against you gets a Tier 1 or Tier 2",
     meleeStrikeHit: "A Melee [Strike] Action hits you",
+    wouldStrike: "A creature uses a [Strike] Action against an ally within N (held before its roll)",   // v0.0.748: Shield Wall
     // v0.0.736 (Lucas: Rooted Line and Unbound Mind as Reactions): two Interrupts
     wouldForcedMove: "An ally within N would be moved by Forced Movement (held before its Steadiness)",
     wouldSave: "You would make a Save against an Action (held before the roll; Needs: its traits)" },

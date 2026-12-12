@@ -1,6 +1,6 @@
 --- an Unconscious creature's Body Save: Doomed with its reason, Sickened, Daunted that doesn't apply
 head: Body Save Durgan | no Cancel: true | width: 520 | classes: twod12 rolldlg ckd
-The roll open at first: true | lines: Unconscious (on), Sickened 1 (on), Daunted (na)
+The roll open at first: true | lines: Unconscious (on), Sickened (on), Daunted (na)
 sum row: 3d12 Doomed: two lowest + 3 Body − 1 Sickened 1 = +2 vs DC [13] | bar: Public Roll Private GM Roll One roll against DC 13 Roll
 result: {"dc":"13","mod":"0","boons":"0","banes":"0","doomed":"on","fx":["a:0"],"bonusOn":[],"removed":[],"rollMode":"publicroll","vs":null,"extraMods":[]}
 Daunted counted, a Boon and +1 by hand, DC 15, Doomed off, GM roll: {"dc":"15","mod":"1","boons":"1","banes":"0","fx":["a:0","b:0"],"bonusOn":[],"removed":[],"rollMode":"gmroll","vs":null,"extraMods":[]}

@@ -174,7 +174,9 @@ export function barRemainingSegments(lethal, nonlethal, max) {
  */
 export function apPips(ap, regained, slowed = 0) {
   const a = Math.max(0, Math.trunc(Number(ap)) || 0), r = Math.max(a, Math.trunc(Number(regained)) || 0), s = Math.max(0, Math.trunc(Number(slowed)) || 0);
-  return [...Array.from({ length: a }, () => ({ k: "on" })), ...Array.from({ length: r - a }, () => ({ k: "spent" })), ...Array.from({ length: s }, () => ({ k: "slowed" }))];
+  // v0.0.748 (Lucas on v0.0.747: Slowed 2 "added 2 extra pips [...] on the sheet"): AP still held above the regain fill the Slowed pips first
+  const struck = Math.max(0, Math.max(0, Math.trunc(Number(regained)) || 0) + s - r);
+  return [...Array.from({ length: a }, () => ({ k: "on" })), ...Array.from({ length: r - a }, () => ({ k: "spent" })), ...Array.from({ length: struck }, () => ({ k: "slowed" }))];
 }
 
 /** How a Reaction's cost is paid: the Reaction Point first, the rest from the AP (moved here from combat.mjs in v0.0.297; combat.mjs re-exports it). */

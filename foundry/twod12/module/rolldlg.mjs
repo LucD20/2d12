@@ -607,7 +607,8 @@ export function lineOf(c, st, less = {}, save = false) {
   let [amount, cls] = (AMOUNT[c.kind] ?? (() => ["", ""]))(c);
   if (c.special === "reload") [amount, cls] = ["Favored, +1[D]", "up"];
   if (c.special === "nl") [amount, cls] = save ? ["▲1 each Save", "up"] : ["▼1", "down"];
-  const name = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
+  const name = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "")
+    .replace((c.kind === "boon" || c.kind === "bane") && c.n > 0 ? new RegExp(` ${c.n}$`) : /$^/, "");   // v0.0.748 (Lucas: "It shows 'Vulnerable 2 2'"): a valued condition's number is the amount (▼2), not repeated in its name
   const forced = on && c.start === "na", why = String(c.why || "not this time").replace(/[.]$/, "");
   const l = less[c.id], text = na ? `Doesn't apply: ${why}.${c.force ? " Click to count it anyway." : ""}` : [forced ? `On by hand (on its own it doesn't apply: ${why}).` : "", String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
   return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text, force: !!c.force && c.start === "na" };

@@ -1309,3 +1309,4 @@
 .twod12-type .twod12-tests .tc-body,
 .twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .twod12-tests .tc-was { overflow-wrap: anywhere; }
+.twod12-tests .tc-sel, .twod12-tests .tc-name, .twod12-tests .tc-ld { user-select: text; -webkit-user-select: text; cursor: text; }   /* v0.0.748: the test's text can be selected and copied */

@@ -8,3 +8,4 @@ no swap while Down: true | AP over the most only when edited: true | tracker sho
 Reload is [Handle, Weapon]: true | Slowed and Quickened conditions: true
 Imperiled: Slowed 1: false | Immobilized: 1 AP [Move] (v0.0.224): true
 Binding Light, Seizing Cut and Lock & Loose say Round: true
+Slowed 2 just applied (4 AP, most 2): on on on on | after the regain (2 AP): on on x x
