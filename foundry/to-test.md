@@ -133,6 +133,10 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 
 ## Windows
 
+### fx6-code-view · v0.0.754 · A rule as code: checked as typed, completion, Save
+Do: Open **Kaela (level 1)**'s Feature Fireblood (a world copy), Details; open its second rule and press "{ }". In the `when`, start a new line `"action:` and use the list (↑ ↓, Tab); add `"bogus": 1,` above `oncePer`; then remove it and change a term to `"action:name:cinder-blast"`; Save.
+Expect: The text has one key a line in the listing's order and no id. Completion lists only Action facts this rule can read, with their words. `bogus` shows "Line N … isn't a key" and Save and Listing stay off; the unknown name is a Warning and Save works; after Save the listing shows the new line. Revert puts the stored text back; Esc in the text doesn't close the window.
+
 ### fx6-ends-listing · v0.0.753 · An Effect's Ends as lines, an ending's own `when`
 Do: For **Tobin (level 1)** (Heckle), open the Effects compendium's Heckle (Doomed) Effect, Details. Click "+ Add an ending", pick "They roll"; on its line click "+ Only when…" and pick "has a trait…", then a trait. Open the Burning Ground Effect (a Zone) and its "+ Add an ending".
 Expect: Each ending is one line ("lasts", "until"), with its stored name in grey; a click opens its fields and "remove". The trait shows as an "if" line under "they roll", and the hover text above says it. A Zone offers only Time, Its origin goes Down, Someone ends it, Its origin places it again.

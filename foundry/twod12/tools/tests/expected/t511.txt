@@ -1,0 +1,43 @@
+--- 1. the text
+{
+  "ruleType": "atMoment",
+  "moment": "afterAction",
+  "when": [
+    "action:trait:fire",
+    "action:trait:spell",
+    { "atLeast": ["action:paid", 2] },
+    { "not": "action:with-release" }
+  ],
+  "does": "givesEffect",
+  "effect": { "uuid": "Item.heat", "name": "Heat" },
+  "effectValue": { "how": "raiseBy", "amount": 1, "max": 5 },
+  "oncePer": "turn"
+}
+no id; ruleType first; one term a line: true 
+   the listing: moment w0 w1 w2 w3 does effectValue oncePer | the text: ruleType moment when t t t t does effect effectValue oncePer
+the text's lines follow the listing's lines: true 
+the keys are in the listing's order: true 
+--- 2. checked as typed
+the stored text: no change, no message, the id kept: true 
+   an unknown key: [{"line":13,"text":"\"bogus\" isn't a key of atMoment"}]
+an unknown key is refused, with its line: true 
+   an unknown slug: [{"line":8,"text":"nothing answers to \"cinder-blast\" (action:name:cinder-blast). It saves as written and matches nothing until one does."}]
+an unknown slug warns and saves: true 
+an unfinished text is refused, with its line: true 
+   a term the rule can't read: [{"line":6,"text":"split this rule: \"target:bloodied\" can't be read after an Action"}]
+a term the rule can't read is refused: true 
+the editor keeps the id: true 
+   a type changed: [{"line":0,"text":"its head whoseRolls isn't written"},{"line":3,"text":"\"stat\" isn't a key of rolls"},{"line":4,"text":"\"amount\" isn't a key of rolls"},{"line":5,"text":"\"countsAs\" isn't a key of rolls"}]
+the type changes here; the keys it doesn't have are errors until removed: true 
+--- 3. the completion
+   after action: action:trait:… (has a trait) | action:name:… (is a named Action) | action:ap (its printed AP is) | action:frequency:… (has a Frequency) | action:reaction (is a Reaction) | action:targets:… (an Action whose targets include)
+only what the rule can read, with its words: true 
+a standing rule offers no Action: true 
+after a family, its values: true 
+after ruleType, the types: true 
+outside a string, nothing: true 
+--- 4. the view
+the code view replaces the listing: its text, Listing, Revert and Save off: true 
+typed with an error: Save and Listing off, the line named: true 
+the listing has the { } button: true 
+the stored text holds no tooltip: true 

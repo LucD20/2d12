@@ -854,7 +854,7 @@
 .twod12-type .fr-tab .fl-rule.draft { border-left-style: dashed; }
 .twod12-type .fr-tab .fl-rb { padding: 0 2px 10px 10px; }
 .twod12-type .fr-tab .fl-rh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0 4px; color: var(--ui-mute); font-size: 13px; }
-.twod12-type .fr-tab .fl-hint { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ui-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; padding: 0; }
+.twod12-type .fr-tab .fl-hint, .twod12-type .application .fr-tab code.fl-hint { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--ui-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: none; border: 0; padding: 0; }
 .twod12-type .fr-tab .fl-lst { border-top: 1px solid var(--ui-hairline); }
 .twod12-type .fr-tab .fl-ln { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(0, auto); column-gap: 10px; align-items: baseline; padding: 4px 6px 4px 4px; border-bottom: 1px solid var(--ui-hairline); cursor: pointer; }
 .twod12-type .fr-tab .fl-ln:hover { background: var(--ui-hover); }
@@ -899,6 +899,24 @@
 .twod12-type .fr-tab .fl-pbody > .fl-srch { margin: 0; width: 100%; }
 .twod12-type .fr-tab .fl-pbody .fl-res { width: 100%; }
 .twod12-type .fr-tab .fl-pbody .fl-al { padding-left: 4px; }
+
+/* v0.0.754: the code view (one rule's stored text, checked as typed; no colors in the code but the marks) */
+.twod12-type .fr-tab .fl-code { position: relative; }
+.twod12-type .fr-tab .fl-cw { box-sizing: border-box; display: grid; grid-template-columns: 34px minmax(0, 1fr); border: 1px solid var(--ui-border); background: var(--ui-bg); }
+.twod12-type .fr-tab .fl-gut { margin: 0; padding: 6px 8px 6px 0; text-align: right; color: var(--ui-faint); font: 12.5px/21px ui-monospace, Menlo, Consolas, monospace; user-select: none; background: none; border: 0; }
+.twod12-type .fr-tab textarea.fl-src { box-sizing: border-box; width: 100%; min-height: 0; height: auto; margin: 0; padding: 6px 8px; border: 0; border-radius: 0; background: transparent; color: var(--ui-ink); font: 12.5px/21px ui-monospace, Menlo, Consolas, monospace; resize: vertical; white-space: pre; overflow-x: auto; box-shadow: none; }
+.twod12-type .fr-tab .fl-pop { position: relative; z-index: 2; margin: -1px 0 0 34px; max-width: 560px; background: var(--ui-panel-2); border: 1px solid var(--ui-rule-gold); font-size: 13.5px; }
+.twod12-type .fr-tab .fl-ph { padding: 4px 10px; color: var(--ui-mute); font-size: 12.5px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .fr-tab .fl-pr { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 10px; padding: 2px 10px; align-items: baseline; white-space: nowrap; }
+.twod12-type .fr-tab .fl-pr em { font-style: normal; color: var(--ui-faint); font-size: 12px; }
+.twod12-type .fr-tab .fl-pr.on { background: var(--ui-band); box-shadow: inset 2px 0 0 var(--ui-gold); }
+.twod12-type .fr-tab .fl-msgs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; font-size: 13.5px; }
+.twod12-type .fr-tab .fl-msgs li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding-left: 8px; border-left: 2px solid var(--ui-bane); }
+.twod12-type .fr-tab .fl-msgs li b { color: var(--ui-bane); }
+.twod12-type .fr-tab .fl-msgs li.warn { border-left-color: var(--ui-warn-border); }
+.twod12-type .fr-tab .fl-msgs li.warn b { color: var(--ui-warn-ink); }
+.twod12-type .fr-tab .fl-cmsg { color: var(--ui-mute); font-size: 13.5px; }
+.twod12-type .fr-tab button.fl-b:disabled { color: var(--ui-faint); border-color: var(--ui-hairline); background: transparent; cursor: default; }
 
 /* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
    foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */

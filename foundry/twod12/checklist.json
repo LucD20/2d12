@@ -189,6 +189,14 @@
    "name": "Windows",
    "items": [
     {
+     "id": "fx6-code-view",
+     "v": "v0.0.754",
+     "title": "A rule as code: checked as typed, completion, Save",
+     "do": "Open **Kaela (level 1)**'s Feature Fireblood (a world copy), Details; open its second rule and press \"{ }\". In the `when`, start a new line `\"action:` and use the list (↑ ↓, Tab); add `\"bogus\": 1,` above `oncePer`; then remove it and change a term to `\"action:name:cinder-blast\"`; Save.",
+     "expect": "The text has one key a line in the listing's order and no id. Completion lists only Action facts this rule can read, with their words. `bogus` shows \"Line N … isn't a key\" and Save and Listing stay off; the unknown name is a Warning and Save works; after Save the listing shows the new line. Revert puts the stored text back; Esc in the text doesn't close the window.",
+     "rev": 1
+    },
+    {
      "id": "fx6-ends-listing",
      "v": "v0.0.753",
      "title": "An Effect's Ends as lines, an ending's own `when`",

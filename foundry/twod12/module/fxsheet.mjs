@@ -8,6 +8,7 @@
 import { TWOD12 } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
+import * as C from "./fxcode.mjs";
 import { PART_NEW } from "./fxlines.mjs";
 import { slugOf } from "./facts.mjs";
 
@@ -345,6 +346,19 @@ export function searchResultsHtml(res) {
   if (!res.list.length) return `<p class="fl-ol">Nothing matches “${esc(res.q)}”.</p>`;
   return `<p class="fl-ol">${res.list.length} that match “${esc(res.q)}”</p>${res.list.map(x => `<div class="fl-al" data-fr="pickv" data-v="${esc(x.slug)}" role="button" tabindex="0"><span>${esc(x.name)}</span><i>${x.places.length > 1 ? `${x.places.length} places: ` : ""}${esc(x.places.join("; "))}</i><code class="fl-hint">${esc(x.fact)}</code></div>`).join("")}`;
 }
+/** v0.0.754: the code view's messages (a warning saves; an error, with its line, keeps Save off) and its footer's words. */
+export function codeMsgsHtml(res) {
+  const li = (x, warn) => `<li class="${warn ? "warn" : "err"}"><b>${warn ? "Warning" : "Line"}${x.line ? `${warn ? " · line " : " "}${x.line}` : ""}</b><span>${esc(x.text)}</span></li>`;
+  return [...res.warnings.map(x => li(x, true)), ...res.errors.map(x => li(x, false))].join("");
+}
+export const codeSaid = res => (res.errors.length ? "Changed, not saved. The rule keeps what it had." : res.changed ? "Changed, not saved: Save writes it in the listing's order." : "No changes. The same lines as the listing, in its order.");
+/** The code view of one rule (decisions 7 and 10 of the mockup): its stored text, editable, checked as typed; Listing, { }, Revert, Save. */
+function codeHtml(r, m, host) {
+  const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, id: r.id, stored });
+  const n = text.split("\n").length;
+  return `<div class="fl-code" data-rid="${esc(r.id)}"><div class="fl-cw"><pre class="fl-gut" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><textarea class="fl-src" data-fl-code spellcheck="false" rows="${Math.max(6, n + 1)}" aria-label="The rule as it is stored">${esc(text)}</textarea></div><div class="fl-pop" hidden></div>
+    <ul class="fl-msgs">${codeMsgsHtml(res)}</ul><div class="fl-foot-b"><span class="fl-cmsg">${esc(codeSaid(res))}</span><span class="fl-sp"></span>${btn("listing", "Listing", res.errors.length ? " disabled" : "")}${btn("code", "{ }", ` aria-pressed="true" aria-label="The rule as code" data-rid="${esc(r.id)}"`, "on")}${btn("revert", "Revert", res.changed ? "" : " disabled")}${btn("codesave", "Save", res.changed && !res.errors.length ? "" : " disabled", "prim")}</div></div>`;
+}
 /** One rule: closed, its sentence; opened, its listing. */
 function ruleHtml(r, i, m, ctx, host) {
   const open = m.sel === r.id, spent = (m.applied?.spent ?? []).includes(r.id), draft = m.draft?.id === r.id;
@@ -361,12 +375,13 @@ function ruleHtml(r, i, m, ctx, host) {
     }
     return ln(l, isOpen) + (isOpen ? `<div class="fl-open" data-rid="${esc(r.id)}">${fields}</div>` : "");
   }).join("");
+  if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
   const issues = R.ruleIssues(R.sparseRule(r), { host, known: m.known ?? null }).map(x => /^warning: /.test(x) ? `<p class="fl-issue warn"><b>Warning</b> ${esc(x.replace(/^warning: /, ""))}</p>` : `<p class="fl-issue"><b>Off</b> ${esc(x)}</p>`).join("");
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
     <div class="fl-lst" data-rid="${esc(r.id)}">${list}</div>${issues}${need ? `<p class="fl-issue warn"><b>Not saved yet.</b> ${esc(need)}</p>` : ""}
-    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${m.add === true || !!(m.pick && !m.pick.ws)}"`, m.add === true || (m.pick && !m.pick.ws) ? "on" : "")}<span class="fl-sp"></span>${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
+    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${m.add === true || !!(m.pick && !m.pick.ws)}"`, m.add === true || (m.pick && !m.pick.ws) ? "on" : "")}<span class="fl-sp"></span>${btn("code", "{ }", ` aria-pressed="false" aria-label="The rule as code" data-rid="${esc(r.id)}"`)}${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
 }
 /** "What it does": the rules, "+ New rule" and its type list (decision: no wizard; the ten types whatever the host). */
 function whatHtml(rules, m, ctx, host) {
@@ -570,6 +585,19 @@ export function wireFxTab(sheet, root) {
     if (a === "addmenu") { const ws = b.dataset.ws || true, on = !(st.add === ws || (ws === true && st.pick && !st.pick.ws)); closeMenus(); st.add = on ? ws : false; return sheet.render(); }
     if (a === "addrow") { const pth = b.dataset.p, n = (get(pth.startsWith("zone.") ? work().zone : selected(work()) ?? {}, pth.replace(/^zone\./, "")) ?? []).length; closeMenus(); st.line = `row:${pth}.${n}`; return change(pth, cur => [...(cur ?? []), ROW_NEW[b.dataset.v]()]); }
     if (a === "newrule") { st.newType = !st.newType; return sheet.render(); }
+    // the code view (v0.0.754)
+    if (a === "code") { if (st.code === b.dataset.rid) return; st.code = b.dataset.rid; st.codeText = null; closeMenus(); st.line = ""; if (!st.known) st.known = await knownSlugs(); return sheet.render(); }
+    if (a === "listing") { st.code = ""; st.codeText = null; return sheet.render(); }
+    if (a === "revert") { st.codeText = null; return sheet.render(); }
+    if (a === "codesave") {
+      const w = work(), r = selected(w) ?? (w.draft?.id === st.code ? w.draft : w.rules.find(x => x.id === st.code));
+      if (!r) return;
+      const res = C.checkCode(st.codeText ?? "", { host, known: st.known ?? null, id: r.id });
+      if (!res.rule) return;
+      st.codeText = null;
+      if (w.draft?.id === r.id) w.draft = res.rule; else w.rules = w.rules.map(x => (x.id === r.id ? res.rule : x));
+      return save(w);
+    }
     if (a === "newtype") {
       const r = R.defaultRule(b.dataset.v);
       st.newType = false; st.sel = r.id; st.line = ""; closeMenus();
@@ -623,7 +651,54 @@ export function wireFxTab(sheet, root) {
     if (a === "splice") { if (/inside$/.test(f)) st.line = ""; return change(f, cur => (cur ?? []).filter((x, i) => i !== Number(b.dataset.i))); }
     if (a === "placeZone") return sheet.placeZone?.();   // v0.0.327 (PACK ZONE): Set here, placed by hand
   });
+  // the code view, as typed: the gutter, the messages, the buttons, the sentence above and the completion follow the text (no redraw: the cursor stays)
+  let pop = [], popAt = 0, lastGood = null;
+  const codeBox = el => el.closest(".fl-code");
+  const codeTyped = el => {
+    st.codeText = el.value;
+    const box = codeBox(el), w = work(), r = selected(w) ?? w.rules.find(x => x.id === st.code) ?? w.draft;
+    const res = C.checkCode(el.value, { host, known: st.known ?? null, id: r?.id, stored: r ? C.ruleToCode(r) : "" });
+    if (res.rule) lastGood = res.rule;
+    const n = el.value.split("\n").length;
+    box.querySelector(".fl-gut").textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+    el.rows = Math.max(6, n + 1);
+    box.querySelector(".fl-msgs").innerHTML = codeMsgsHtml(res);
+    box.querySelector(".fl-cmsg").textContent = codeSaid(res);
+    box.querySelector('[data-fr="listing"]').disabled = !!res.errors.length;
+    box.querySelector('[data-fr="revert"]').disabled = !res.changed;
+    box.querySelector('[data-fr="codesave"]').disabled = !(res.changed && !res.errors.length);
+    const p = box.closest(".fl-rule")?.querySelector(".fl-rs p");
+    if (p && res.rule) p.innerHTML = R.sentenceHtml(R.sentence(R.normRule(res.rule), { names: st.names }));
+    showPop(el);
+  };
+  const showPop = el => {
+    const box = codeBox(el), pe = box.querySelector(".fl-pop"), c = C.completions(el.value, el.selectionStart, { rule: lastGood ?? selected(work()), host });
+    pop = c?.list?.slice(0, 10) ?? []; popAt = 0;
+    if (!pop.length || (c.word === "" && !/[[,:]\s*"$/.test(el.value.slice(0, el.selectionStart)))) { pe.hidden = true; pop = []; return; }
+    pe.hidden = false;
+    pe.dataset.from = c.from;
+    pe.innerHTML = `<div class="fl-ph">after <code>${esc(c.word || "\"")}</code> · what this rule can read · ↑ ↓ to move, Tab to take</div>${pop.map((x, i) => `<div class="fl-pr${i === popAt ? " on" : ""}"><code>${esc(x.label)}</code><span>${esc(x.words)}</span><em>${esc(x.note ?? "")}</em></div>`).join("")}`;
+  };
+  const takePop = el => {
+    const x = pop[popAt], from = Number(codeBox(el).querySelector(".fl-pop").dataset.from);
+    if (!x) return;
+    const at = el.selectionStart;
+    el.value = el.value.slice(0, from) + x.insert + el.value.slice(at);
+    el.selectionStart = el.selectionEnd = from + x.insert.length;
+    codeTyped(el);
+  };
   tab.addEventListener("keydown", ev => {
+    if (ev.target.matches?.("[data-fl-code]")) {
+      const el = ev.target, pe = codeBox(el).querySelector(".fl-pop");
+      if (!pe.hidden && pop.length) {
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); popAt = (popAt + (ev.key === "ArrowDown" ? 1 : pop.length - 1)) % pop.length; pe.querySelectorAll(".fl-pr").forEach((r, i) => r.classList.toggle("on", i === popAt)); return; }
+        if (ev.key === "Tab" || ev.key === "Enter") { ev.preventDefault(); return takePop(el); }
+        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); pe.hidden = true; pop = []; return; }
+      }
+      if (ev.key === "Tab") { ev.preventDefault(); const at = el.selectionStart; el.value = `${el.value.slice(0, at)}  ${el.value.slice(el.selectionEnd)}`; el.selectionStart = el.selectionEnd = at + 2; return codeTyped(el); }
+      if (ev.key === "Escape") ev.stopPropagation();
+      return;
+    }
     if (ev.key === "Escape" && (st.add || st.pick || st.newType || st.line)) { ev.preventDefault(); ev.stopPropagation(); closeMenus(); st.newType = false; st.line = ""; return sheet.render(); }
     if (ev.key === "Enter" && ev.target.matches?.("[data-fl-pickin]")) { ev.preventDefault(); return pickValue(slugOf(ev.target.value)); }
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("[data-fr][tabindex]")) { ev.preventDefault(); ev.target.click(); }
@@ -632,6 +707,7 @@ export function wireFxTab(sheet, root) {
   let names = null, timer = 0;
   tab.addEventListener("input", ev => {
     const el = ev.target;
+    if (el.matches("[data-fl-code]")) return codeTyped(el);
     if (el.matches("[data-fl-q]")) {
       const q = el.value.trim().toLowerCase(), menu = el.closest(".fl-add");
       for (const row of menu.querySelectorAll(".fl-al")) row.hidden = !!q && !row.textContent.toLowerCase().includes(q);
@@ -702,6 +778,11 @@ async function nameIndex(kind) {
     try { for (const e of await p.getIndex({ fields: ["type"] })) take(e.name, e.type, p.metadata?.label ?? p.collection); } catch (e) { /* a pack that can't be read */ }
   }
   return out;
+}
+/** The slugs names answer to (the code view's warnings, ruleIssues' known): every Action's and Effect's name in the world, the compendiums and on actors. */
+async function knownSlugs() {
+  const [a, e] = await Promise.all([nameIndex("action"), nameIndex("effect")]);
+  return { name: new Set(a.map(x => slugOf(x.name))), effect: new Set(e.map(x => slugOf(x.name))) };
 }
 /** One result for each name (its slug), every place it is found listed. */
 export function searchNames(index, q, kind = "action") {
