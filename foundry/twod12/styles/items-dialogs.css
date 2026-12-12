@@ -918,6 +918,34 @@
 .twod12-type .fr-tab .fl-cmsg { color: var(--ui-mute); font-size: 13.5px; }
 .twod12-type .fr-tab button.fl-b:disabled { color: var(--ui-faint); border-color: var(--ui-hairline); background: transparent; cursor: default; }
 
+/* v0.0.755: Try it (a strip on top of the opened rule, a mark and its word on each line, what was read, the verdict under the lines) */
+.twod12-type .fr-tab .fl-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 8px; background: var(--ui-band); border-bottom: 1px solid var(--ui-rule-gold); }
+.twod12-type .fr-tab .fl-try > b { font-weight: 600; }
+.twod12-type .fr-tab .fl-tp { display: inline-flex; align-items: baseline; gap: 6px; }
+.twod12-type .fr-tab .fl-tp i { font-style: normal; color: var(--ui-mute); font-size: 13px; }
+.twod12-type .fr-tab .fl-tp em { font-style: normal; color: var(--ui-faint); font-size: 12px; }
+.twod12-type .fr-tab .fl-tp select { width: auto; max-width: 220px; }
+.twod12-type .fr-tab .fl-try .fl-x { width: auto; min-height: 0; padding: 0 6px; border: 0; background: none; color: var(--ui-mute); }
+.twod12-type .fr-tab .fl-lst.tried .fl-ln { grid-template-columns: 74px 50px minmax(0, 1fr) minmax(0, 1fr) minmax(0, auto); }
+.twod12-type .fr-tab .fl-lst.tried .fl-ln.sub::before { left: 86px; }
+.twod12-type .fr-tab .fl-lst.tried .fl-ln.sub .fl-kw { padding-left: 14px; }
+.twod12-type .fr-tab .fl-mk { display: inline-flex; gap: 4px; align-items: baseline; font-size: 12.5px; }
+.twod12-type .fr-tab .fl-mk i { font-style: normal; }
+.twod12-type .fr-tab .fl-mk.ok, .twod12-type .fr-tab .fl-verdict.ok i, .twod12-type .fr-tab .fl-verdict.ok b { color: var(--ui-ok-ink); }
+.twod12-type .fr-tab .fl-mk.no, .twod12-type .fr-tab .fl-verdict.no i, .twod12-type .fr-tab .fl-verdict.no b { color: var(--ui-bane); }
+.twod12-type .fr-tab .fl-mk.un, .twod12-type .fr-tab .fl-verdict.un i, .twod12-type .fr-tab .fl-verdict.un b { color: var(--ui-warn-ink); }
+.twod12-type .fr-tab .fl-rd { color: var(--ui-mute); font-size: 13px; }
+.twod12-type .fr-tab .fl-lst:not(.tried) .fl-mk, .twod12-type .fr-tab .fl-lst:not(.tried) .fl-rd { display: none; }
+.twod12-type .fr-tab .fl-rd em { font-style: normal; color: var(--ui-faint); font-size: 12px; }
+.twod12-type .fr-tab .fl-hsw { display: inline-flex; border: 1px solid var(--ui-btn-secondary-border); vertical-align: 1px; }
+.twod12-type .fr-tab .fl-hsw button { width: auto; min-height: 0; height: auto; padding: 0 6px; border: 0; border-radius: 0; background: transparent; color: var(--ui-mute); font-size: 12px; line-height: 1.5; }
+.twod12-type .fr-tab .fl-hsw button + button { border-left: 1px solid var(--ui-btn-secondary-border); }
+.twod12-type .fr-tab .fl-hsw button.on { background: var(--ui-ink); color: var(--ui-bg); }
+.twod12-type .fr-tab .fl-verdict { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--ui-warn-ink); background: var(--ui-panel-2); }
+.twod12-type .fr-tab .fl-verdict.ok { border-left-color: var(--ui-ok-ink); }
+.twod12-type .fr-tab .fl-verdict.no { border-left-color: var(--ui-bane); }
+.twod12-type .fr-tab .fl-verdict i { font-style: normal; }
+
 /* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
    foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */
 .twod12-type .twod12.sheet.item.is-sheet { padding: 0; font: 13px/1.45 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }

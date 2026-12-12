@@ -6,15 +6,15 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-12)
 
-- **Foundry v0.0.750** (2026-12-12, branch `pack-effects-engine`): the Effect redesign (`fx-redesign/final-spec.md` 6) is through stage 5, the breaking version: every stored key in the new names, a `when` read as stored, `ruleIssues` (t507 to t509). **Old worlds break.** Not tried in Foundry.
+- **Foundry v0.0.755** (2026-12-12, branch `pack-effects-engine`): the Effect redesign (`fx-redesign/final-spec.md` 6) is through stage 6, the editor as a listing (v0.0.752 to v0.0.755: listing, Ends and rows, code view, Try it). Stage 5 (v0.0.750) broke old worlds. Not tried in Foundry.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md is a short core plus `.claude/rules/*.md` (loaded by path); finished backlog sections are in `archive/backlogs/`; the doc-budget test keeps the sizes.
-- **Next: Lucas's checklist on v0.0.750** (`foundry/to-test.md`, 20 tests, in a new world), then stage 6, the editor as a listing (`foundry/mockups/fx-picker/`).
+- **Next: Lucas's checklist** (`foundry/to-test.md`, the v0.0.750 to v0.0.755 tests, in a new world), then stage 7, Reactions (needs its own approval).
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (Fire Bloodline, level 1 only), the Scoundrel, 14 Bestiary, 15 Gear (the Knives, Armor and Shields passes applied 2026-12-07 to 12-08). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas
 
-- His checklist on v0.0.750 (Rooted Line: paste its console line).
+- His checklist on v0.0.750 to v0.0.755 (Rooted Line: paste its console line); his approval of stage 7.
 - Leaving Imperiled: should it cost more than a square of movement? (`book/rules-backlog.md`, the top section.)
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later ("so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").

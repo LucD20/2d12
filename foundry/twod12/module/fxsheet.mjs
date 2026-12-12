@@ -9,6 +9,7 @@ import { TWOD12 } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
+import { tryRule } from "./fxtry.mjs";
 import { PART_NEW } from "./fxlines.mjs";
 import { slugOf } from "./facts.mjs";
 
@@ -291,6 +292,18 @@ function zoneHtml(zIn, m) {
 // sentence's clause, its stored name in grey). A click on a line opens its fields under it (and "or…", "make it unless", "remove" for a term).
 // The footer: "+ Add" (the parts it can have, then "Only when…" by slot: only the families this rule can read), "Delete".
 const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}${l.content ? " content" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"${extra}><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
+/** v0.0.755 (Try it): a line with its mark (holds, fails, unknown: a word beside its sign) and what was read; a hand switch or the AP stepper. */
+const MARK = { holds: ["ok", "✓", "holds"], fails: ["no", "✕", "fails"], unknown: ["un", "–", "unknown"], invalid: ["no", "✕", "off"] };
+function triedLn(l, open, t) {
+  const mk = t ? MARK[t.answer] ?? MARK.unknown : null;
+  let rd = "";
+  if (t) {
+    if (t.paid !== null && t.paid !== undefined) rd = `it cost <span class="fr-step"><button type="button" data-fr="trypaid" data-d="-1" aria-label="Less">−</button><span class="v">${t.paid}</span><button type="button" data-fr="trypaid" data-d="1" aria-label="More">+</button></span> <em>set by hand</em>`;
+    else rd = esc(t.read);
+    if (t.canHand && t.paid === null) rd += ` <span class="fl-hsw">${["holds", "fails", "unknown"].map(v => `<button type="button" data-fr="tryhand" data-ln="${esc(l.id)}" data-v="${v}" class="${t.hand && t.answer === v ? "on" : ""}" aria-pressed="${t.hand && t.answer === v}">${v}</button>`).join("")}</span>${t.hand ? " <em>by hand</em>" : ""}`;
+  }
+  return `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"><span class="fl-mk${mk ? ` ${mk[0]}` : ""}">${mk ? `<i aria-hidden="true">${mk[1]}</i> ${mk[2]}` : ""}</span><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><span class="fl-rd">${rd}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
+}
 const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
 function termFields(l, m) {
@@ -359,12 +372,18 @@ function codeHtml(r, m, host) {
   return `<div class="fl-code" data-rid="${esc(r.id)}"><div class="fl-cw"><pre class="fl-gut" aria-hidden="true">${Array.from({ length: n }, (_, i) => i + 1).join("\n")}</pre><textarea class="fl-src" data-fl-code spellcheck="false" rows="${Math.max(6, n + 1)}" aria-label="The rule as it is stored">${esc(text)}</textarea></div><div class="fl-pop" hidden></div>
     <ul class="fl-msgs">${codeMsgsHtml(res)}</ul><div class="fl-foot-b"><span class="fl-cmsg">${esc(codeSaid(res))}</span><span class="fl-sp"></span>${btn("listing", "Listing", res.errors.length ? " disabled" : "")}${btn("code", "{ }", ` aria-pressed="true" aria-label="The rule as code" data-rid="${esc(r.id)}"`, "on")}${btn("revert", "Revert", res.changed ? "" : " disabled")}${btn("codesave", "Save", res.changed && !res.errors.length ? "" : " disabled", "prim")}</div></div>`;
 }
+/** Try it's strip: who has it, the Action they use, the other creature (only what the rule reads); its × closes it. o: m.tryOpts. */
+function tryStrip(t, o, needs) {
+  const sel2 = (k, list, cur, ph) => `<select class="fr-sel" data-fl-try="${k}" aria-label="${esc(ph)}">${cur ? "" : `<option value="">${esc(ph)}</option>`}${list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  return `<div class="fl-try"><b>Try it</b><span class="fl-tp"><i>Who has it</i>${sel2("who", o.who ?? [], t.who, "pick a creature")}</span>${needs.action ? `<span class="fl-tp"><i>They use</i>${sel2("use", o.use ?? [], t.use, "pick an Action")}</span>` : ""}${needs.other ? `<span class="fl-tp"><i>The creature</i>${sel2("other", o.other ?? [], t.other, "pick a creature")}<em>${t.other ? (o.otherIsToken ? "a token on the scene" : "no token") : ""}</em></span>` : ""}<span class="fl-sp"></span><button type="button" class="fl-x" data-fr="tryx" aria-label="Close Try it">×</button></div>`;
+}
 /** One rule: closed, its sentence; opened, its listing. */
 function ruleHtml(r, i, m, ctx, host) {
   const open = m.sel === r.id, spent = (m.applied?.spent ?? []).includes(r.id), draft = m.draft?.id === r.id;
   const said = `<div class="fl-rs" data-fr="open" data-rid="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}"><span class="fl-car" aria-hidden="true">${open ? "▾" : "▸"}</span><p>${R.sentenceHtml(R.sentence(r, ctx))}${spent ? ' <em class="fr-spent">spent</em>' : ""}</p></div>`;
   if (!open) return `<div class="fl-rule" data-rid="${esc(r.id)}">${said}</div>`;
   const viewM = { ...m, names: ctx.names, originName: ctx.originName };
+  const tried = m.try?.rid === r.id ? tryRule(r, { subjects: m.trySubjects ?? {}, hand: m.try.hand ?? {}, paid: m.try.paid ?? null, other: m.tryOpts?.otherIsToken ? "token" : "", names: ctx.names }) : null;
   const list = X.ruleListing(r, ctx, { valued: m.valuedHost }).lines.map(l => {
     if (r.ruleType === "aura" && l.key === "inside") return `<div class="fl-in">${rowsHtml("inside", r.inside, viewM, "And this creature itself")}</div>`;   // v0.0.753: its rows are lines
     const isOpen = m.line === l.id;
@@ -373,15 +392,16 @@ function ruleHtml(r, i, m, ctx, host) {
       if (l.id.startsWith("w:")) fields = termFields(l, m);
       else { const f = FIELDS[r.ruleType]?.[l.key]?.(r, viewM) ?? ""; fields = `${f ? `<div class="fl-orow fl-fields">${f}</div>` : ""}${l.head ? "" : `<div class="fl-orow">${btn("rmpart", "remove", ` data-part="${l.key}"`)}</div>`}`; }
     }
-    return ln(l, isOpen) + (isOpen ? `<div class="fl-open" data-rid="${esc(r.id)}">${fields}</div>` : "");
+    return (tried ? triedLn(l, isOpen, tried.lines[l.id]) : ln(l, isOpen)) + (isOpen ? `<div class="fl-open" data-rid="${esc(r.id)}">${fields}</div>` : "");
   }).join("");
+  const verdict = tried ? `<p class="fl-verdict ${MARK[tried.verdict.answer]?.[0] ?? "un"}"><i aria-hidden="true">${MARK[tried.verdict.answer]?.[1] ?? "–"}</i> <b>${esc(tried.verdict.head)}</b> ${esc(tried.verdict.words)}</p>` : "";
   if (m.code === r.id) return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">the rule as it is stored</code></div>${codeHtml(r, m, host)}</div></div>`;
   const issues = R.ruleIssues(R.sparseRule(r), { host, known: m.known ?? null }).map(x => /^warning: /.test(x) ? `<p class="fl-issue warn"><b>Warning</b> ${esc(x.replace(/^warning: /, ""))}</p>` : `<p class="fl-issue"><b>Off</b> ${esc(x)}</p>`).join("");
   const need = draft ? X.draftNeeds(r) : "";
   const menu = m.pick && !m.pick.ws ? pickerHtml(m.pick, m) : m.add === true ? addMenuHtml(r, m, host) : "";
   return `<div class="fl-rule is-open${draft ? " draft" : ""}" data-rid="${esc(r.id)}">${said}<div class="fl-rb"><div class="fl-rh"><span>${esc(X.ruleHead(r, i))}</span><code class="fl-hint">ruleType: ${esc(r.ruleType)}</code></div>
-    <div class="fl-lst" data-rid="${esc(r.id)}">${list}</div>${issues}${need ? `<p class="fl-issue warn"><b>Not saved yet.</b> ${esc(need)}</p>` : ""}
-    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${m.add === true || !!(m.pick && !m.pick.ws)}"`, m.add === true || (m.pick && !m.pick.ws) ? "on" : "")}<span class="fl-sp"></span>${btn("code", "{ }", ` aria-pressed="false" aria-label="The rule as code" data-rid="${esc(r.id)}"`)}${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
+    ${tried ? tryStrip(m.try, m.tryOpts ?? {}, tried.needs) : ""}<div class="fl-lst${tried ? " tried" : ""}" data-rid="${esc(r.id)}">${list}</div>${verdict}${issues}${need ? `<p class="fl-issue warn"><b>Not saved yet.</b> ${esc(need)}</p>` : ""}
+    <div class="fl-foot-b">${btn("addmenu", "+ Add", ` aria-expanded="${m.add === true || !!(m.pick && !m.pick.ws)}"`, m.add === true || (m.pick && !m.pick.ws) ? "on" : "")}<span class="fl-sp"></span>${btn("try", "Try it", ` aria-pressed="${!!tried}"`, tried ? "on" : "")}${btn("code", "{ }", ` aria-pressed="false" aria-label="The rule as code" data-rid="${esc(r.id)}"`)}${btn("del", "Delete", ` data-rid="${esc(r.id)}"`, "quiet")}</div>${menu}</div></div>`;
 }
 /** "What it does": the rules, "+ New rule" and its type list (decision: no wizard; the ten types whatever the host). */
 function whatHtml(rules, m, ctx, host) {
@@ -585,6 +605,11 @@ export function wireFxTab(sheet, root) {
     if (a === "addmenu") { const ws = b.dataset.ws || true, on = !(st.add === ws || (ws === true && st.pick && !st.pick.ws)); closeMenus(); st.add = on ? ws : false; return sheet.render(); }
     if (a === "addrow") { const pth = b.dataset.p, n = (get(pth.startsWith("zone.") ? work().zone : selected(work()) ?? {}, pth.replace(/^zone\./, "")) ?? []).length; closeMenus(); st.line = `row:${pth}.${n}`; return change(pth, cur => [...(cur ?? []), ROW_NEW[b.dataset.v]()]); }
     if (a === "newrule") { st.newType = !st.newType; return sheet.render(); }
+    // Try it (v0.0.755)
+    if (a === "try") { st.try = st.try?.rid === st.sel ? null : { rid: st.sel, who: "", use: "", other: "", paid: null, hand: {} }; return sheet.render(); }
+    if (a === "tryx") { st.try = null; return sheet.render(); }
+    if (a === "tryhand") { const h = (st.try.hand ??= {}), k = b.dataset.ln; if (h[k] === b.dataset.v) delete h[k]; else h[k] = b.dataset.v; return sheet.render(); }
+    if (a === "trypaid") { st.try.paid = Math.max(0, (st.try.paid ?? sheet._tryAp ?? 0) + Number(b.dataset.d)); return sheet.render(); }
     // the code view (v0.0.754)
     if (a === "code") { if (st.code === b.dataset.rid) return; st.code = b.dataset.rid; st.codeText = null; closeMenus(); st.line = ""; if (!st.known) st.known = await knownSlugs(); return sheet.render(); }
     if (a === "listing") { st.code = ""; st.codeText = null; return sheet.render(); }
@@ -726,7 +751,8 @@ export function wireFxTab(sheet, root) {
   });
   tab.addEventListener("change", async ev => {
     const el = ev.target;
-    if (el.matches("[data-fl-q], [data-fl-search], [data-fl-pickin]")) return;
+    if (el.matches("[data-fl-q], [data-fl-search], [data-fl-pickin], [data-fl-code]")) return;
+    if (el.matches("[data-fl-try]") && st.try) { const k = el.dataset.flTry; st.try[k] = el.value; if (k === "use") st.try.paid = null; if (k === "who") { st.try.use = ""; st.try.paid = null; } return sheet.render(); }
     if (el.matches("[data-fl-wval]")) { const i = Number(el.dataset.i), j = Number(el.dataset.j ?? -1), v = slugOf(el.value); if (!v) return; return setWhen(when => X.setValueAt(when, i, j, v), el.dataset.ws ?? ""); }
     if (el.matches("[data-fr-addrow]")) {   // v0.0.750: a row of an Aura's or a Zone's inside
       const kind = el.value; el.value = "";
@@ -778,6 +804,42 @@ async function nameIndex(kind) {
     try { for (const e of await p.getIndex({ fields: ["type"] })) take(e.name, e.type, p.metadata?.label ?? p.collection); } catch (e) { /* a pack that can't be read */ }
   }
   return out;
+}
+/**
+ * v0.0.755: Try it's choices and facts, from the creatures and the Action picked. t: st.try. Returns { opts: { who, use, other, otherIsToken },
+ * subjects, ap }. Who has it: the item's actor first, then the world's; the other creature: the scene's tokens first, then the world's actors.
+ * A creature with no token on the scene has no side: ally / enemy, distance and the like stay unknown (decision 11.4).
+ */
+export async function tryContext(item, t, rule) {
+  const RQ = await import("./rulequery.mjs");
+  const actors = [...(game.actors ?? [])].filter(a => ["character", "npc"].includes(a.type)).slice(0, 200);
+  const owner = item?.parent?.documentName === "Actor" ? item.parent : null;
+  const who = [...(owner ? [[owner.uuid, owner.name]] : []), ...actors.filter(a => a !== owner).map(a => [a.uuid, a.name])];
+  if (!t.who && who.length) t.who = who[0][0];
+  const me = t.who ? await fromUuid(t.who) : null;
+  const acts = [...(me?.items ?? [])].filter(i => i.type === "action");
+  const use = acts.map(i => [i.uuid, `${i.name} · ${Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0} AP`]);
+  const toks = [...(canvas?.ready ? canvas.tokens?.placeables ?? [] : [])].filter(tk => tk.actor && tk.actor !== me);
+  const other = [...toks.map(tk => [tk.document.uuid, `${tk.name} (on the scene)`]), ...actors.filter(a => a !== me).map(a => [a.uuid, a.name])];
+  const item2 = t.use ? await fromUuid(t.use) : null, od = t.other ? await fromUuid(t.other) : null;
+  const otherActor = od?.documentName === "Token" ? od.actor : od, otherTok = od?.documentName === "Token" ? od.object : null;
+  const myTok = me ? (me.getActiveTokens?.() ?? [])[0] ?? null : null;
+  const subjects = {};
+  if (me) subjects.self = RQ.creatureView(me, { bearer: me });
+  const ap = item2 ? Number(item2.system?.versions?.[0]?.ap ?? item2.system?.ap) || 0 : null;
+  if (item2) { const ev = RQ.eventOf(item2.system?.traits ?? [], { name: item2.name, basicKey: item2.getFlag?.("twod12", "basic") ?? "", ap, freq: item2.system?.frequency ?? "", reaction: !!item2.system?.reactionKind, use: true }); subjects.action = { ...ev.action, display: item2.name }; if (ev.weapon) subjects.weapon = ev.weapon; }
+  if (otherActor) {
+    const v = RQ.creatureView(otherActor, { bearer: me });
+    const view = Object.create(v);
+    if (otherTok && myTok) {
+      const same = otherTok.document.disposition === myTok.document.disposition;
+      Object.defineProperties(view, { ally: { value: same }, enemy: { value: !same } });   // a neutral counts as an enemy, as a row reads it
+      try { view.distance = (await import("./move.mjs")).squaresBetween(myTok, otherTok); } catch (e) { /* no grid */ }
+    }
+    const pt = X.pointsOf(rule)[0], against = rule?.ruleType === "rolls" && rule.whoseRolls === "againstThem";
+    if (pt === "D" || against) { subjects.user = view; subjects.target = subjects.self; } else { subjects.target = view; subjects.user = subjects.self; }
+  } else if (subjects.self) subjects.user = subjects.self;
+  return { opts: { who, use, other, otherIsToken: !!otherTok }, subjects, ap };
 }
 /** The slugs names answer to (the code view's warnings, ruleIssues' known): every Action's and Effect's name in the world, the compendiums and on actors. */
 async function knownSlugs() {

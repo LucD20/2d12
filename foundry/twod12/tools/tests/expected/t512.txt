@@ -1,0 +1,28 @@
+--- 1. Fireblood: Kaela uses Fire Bolt (1 AP), then Cinder Stride (2 AP)
+   w:0 holds: Fire Bolt has [Fire, Spell] | w:1 holds: Fire Bolt has [Fire, Spell] | w:2 fails: Costs less than 2 AP | w:3 holds: no release is readied
+   Doesn't apply. Line 4 fails: Costs less than 2 AP.
+the AP it cost is the printed AP: true 
+Doesn't apply names the first line that fails: true 
+the AP changed by hand: it applies: true 
+Cinder Stride applies; every line holds: true 
+what was read is said: true 
+no Action picked: an Action's lines fail (there is no Action): true 
+--- 2. a roll against a creature: a token, no token, by hand
+   w:0 holds: An enemy | w:1.0 fails: Against a target that isn't Bloodied | w:1.1 holds: Against a Strained target | w:2 holds: Within 5 squares
+   Applies. Every line holds (an “or” needs one of its lines).
+a token on the scene: its side and distance are read; an or holds on one line: true 
+   w:0 unknown: no token: it isn't known | w:1.0 fails: Against a target that isn't Bloodied | w:1.1 holds: Against a Strained target | w:2 unknown: no token: it isn't known
+   Unknown: it doesn't apply. Two lines can't be read here. Set them by hand to finish the test, or pick a token on the scene.
+no token: its side and distance are unknown, set by hand: true 
+the verdict asks for a token or the hand: true 
+set by hand: it applies: true 
+a line set to fails: it doesn't apply: true 
+what the rule needs picked: true 
+a rule with no test always applies: true 
+--- 3. the view
+the strip asks only what the rule reads: true 
+each line has its mark and its word: true 
+the AP stepper on the AP line: true 
+the verdict under the lines: true 
+the footer's Try it: true 
+no token: the hand switch shows, three words: true 

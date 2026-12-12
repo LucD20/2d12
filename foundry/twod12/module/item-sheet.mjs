@@ -230,9 +230,12 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const onMap = host === "effect" && s.where === "onMap";
     const zoneAction = onMap ? await (await import("./zone.mjs")).actionPlacing(it.getFlag?.("twod12", "effectUuid") || it.getFlag?.("core", "sourceId") || it._stats?.compendiumSource || it.uuid) : null;
     this._fr.zoneAction = zoneAction;
+    // v0.0.755 (Try it): the creatures and the Action picked, as facts
+    let tryC = null;
+    if (this._fr.try) { try { const { tryContext } = await import("./fxsheet.mjs"); tryC = await tryContext(it, this._fr.try, rules.find(r => r.id === this._fr.try.rid) ?? this._fr.draft); this._tryAp = tryC.ap; } catch (e) { console.warn("twod12 | Try it", e); } }
     return fxTabHtml({
       where: onMap ? "onMap" : "onCreature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
-      host, name: it.name, rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: !!this._fr.add, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
+      host, name: it.name, rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: !!this._fr.add, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", try: this._fr.try ?? null, tryOpts: tryC?.opts ?? null, trySubjects: tryC?.subjects ?? null, codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
       originName: extra.originName ?? "", applied: extra.applied ?? null, hover: host === "effect" ? (s.hoverText ?? "") : (s.hover ?? ""), help, lightAnims: anims, valuedHost: !!s.hasValue,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
       adv: { isCondition: !!s.isCondition, hasValue: !!s.hasValue, maxValue: Number(s.maxValue) || 0, appliedToUser: !!s.appliedToUser, keepsAfterEncounter: !!s.keepsAfterEncounter }

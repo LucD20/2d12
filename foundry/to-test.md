@@ -133,6 +133,10 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 
 ## Windows
 
+### fx6-try-it · v0.0.755 · Try it: Fireblood with two Actions, a roll rule with and without a token
+Do: Open **Kaela (level 1)**'s Fireblood (on her sheet), Details; open its second rule, "Try it"; pick Fire Bolt, then a 2-AP fire spell; on Fire Bolt press + on "it cost". Then on **Tobin (level 1)**'s Heckle-like rule with an enemy test (or any rule with "an enemy"), Try it with the **Goblin Sneak** as a token on the scene, then from the sidebar.
+Expect: Fire Bolt: the AP line fails, "Doesn't apply. Line 4 fails". The 2-AP spell, or Fire Bolt set to 2: "Applies." With a token: the enemy and distance lines are read. From the sidebar: they are unknown ("no token"), with a holds / fails / unknown switch; set by hand, the verdict follows. × closes the strip.
+
 ### fx6-code-view · v0.0.754 · A rule as code: checked as typed, completion, Save
 Do: Open **Kaela (level 1)**'s Feature Fireblood (a world copy), Details; open its second rule and press "{ }". In the `when`, start a new line `"action:` and use the list (↑ ↓, Tab); add `"bogus": 1,` above `oncePer`; then remove it and change a term to `"action:name:cinder-blast"`; Save.
 Expect: The text has one key a line in the listing's order and no id. Completion lists only Action facts this rule can read, with their words. `bogus` shows "Line N … isn't a key" and Save and Listing stay off; the unknown name is a Warning and Save works; after Save the listing shows the new line. Revert puts the stored text back; Esc in the text doesn't close the window.

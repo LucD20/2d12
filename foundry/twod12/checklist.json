@@ -189,6 +189,14 @@
    "name": "Windows",
    "items": [
     {
+     "id": "fx6-try-it",
+     "v": "v0.0.755",
+     "title": "Try it: Fireblood with two Actions, a roll rule with and without a token",
+     "do": "Open **Kaela (level 1)**'s Fireblood (on her sheet), Details; open its second rule, \"Try it\"; pick Fire Bolt, then a 2-AP fire spell; on Fire Bolt press + on \"it cost\". Then on **Tobin (level 1)**'s Heckle-like rule with an enemy test (or any rule with \"an enemy\"), Try it with the **Goblin Sneak** as a token on the scene, then from the sidebar.",
+     "expect": "Fire Bolt: the AP line fails, \"Doesn't apply. Line 4 fails\". The 2-AP spell, or Fire Bolt set to 2: \"Applies.\" With a token: the enemy and distance lines are read. From the sidebar: they are unknown (\"no token\"), with a holds / fails / unknown switch; set by hand, the verdict follows. × closes the strip.",
+     "rev": 1
+    },
+    {
      "id": "fx6-code-view",
      "v": "v0.0.754",
      "title": "A rule as code: checked as typed, completion, Save",
