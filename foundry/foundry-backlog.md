@@ -13,7 +13,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.756: `item-sheet.mjs` passed `add` as true, so every named menu was shut; the editor's button states in `items-dialogs.css`)** "+ Add an ending" did nothing; clicked buttons turned black.
 - [x] **(v0.0.756: `inline.mjs` the Action's Save card names its damage, `saveDamage` rolls it, once a Tier)** A Save Action's damage was rolled when used, not on Damage.
 - [x] **(v0.0.756: `--ui-ap-struck`, the strip's struck square on the sheet)** The sheet's Slowed pips looked unlike the combat strip's.
-- [ ] **Rooted Line on Durgan too (rooted-line):** Lucas: "it is applying to Durgan as well". The card (Target: You and each ally within your Reach; Effect: each target's Steadiness +2) and the book's example (Drak's Steadiness 3, Lana's 2) give it to the user; nothing changed. Lucas decides: keep, or the target is only the creature that would be moved (book first).
+- [x] **(Lucas, 2026-12-13: "Keep Rooted Line as the card says") Rooted Line on Durgan too (rooted-line):** the card (Target: You and each ally within your Reach) and the book give it to the user too; kept.
 
 ## THE CHECKLIST ON v0.0.747 (Lucas, 2026-12-12; 23 passed, 12 failed, 1 open; plus six notes; built in v0.0.748, not tried in Foundry)
 - [x] **(v0.0.748: Trigger "A [Melee, Strike] Action damages you", moment `selfDamage` with `momentTraits`, as Stone Blood)** Steel Rebound and Catch the Blade kept the old trigger; "After the Strike resolves" left every Reaction (Slip Aside too).

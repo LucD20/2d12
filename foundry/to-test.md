@@ -71,11 +71,6 @@ Rev: 2
 
 ## Reactions and Judge
 
-### rooted-line · v0.0.748 · Rooted Line is offered when an ally within Reach would be pushed
-Do: Drag Rooted Line (Actions, Folk) onto **Durgan (level 1)**, with **Aveline (level 1)** adjacent, both in the combat. An **Orc Warrior** uses Shove (Basic Actions) on Aveline with the console open (F12). Repeat with Durgan himself pushed, and with Aveline 2 squares away.
-Expect: Before the push squares are chosen, Durgan is asked for Rooted Line; used, Durgan and Aveline get the Effect Rooted Line (+2 Steadiness, 1 round) and the push is 2 shorter. Durgan pushed: offered too. 2 squares away: not offered. Each push prints "[twod12 wouldForcedMove]": if it isn't offered, paste that line in the report.
-Rev: 3
-
 ## Areas, light and Cover
 
 ### fx5-zone-light · v0.0.750 · A placed Zone and a token's light follow their edits
