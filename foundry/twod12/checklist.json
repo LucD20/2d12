@@ -158,6 +158,14 @@
    "name": "Playtest: Durgan",
    "items": [
     {
+     "id": "loh-line-distance",
+     "v": "v0.0.776",
+     "title": "Lay On Hands' straight line reaches 5 squares",
+     "do": "When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).",
+     "expect": "The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.",
+     "rev": 1
+    },
+    {
      "id": "rx7b-rebuke",
      "v": "v0.0.771",
      "title": "Rebuke on a movement within 2",

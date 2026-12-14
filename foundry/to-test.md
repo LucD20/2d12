@@ -99,6 +99,10 @@ Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 
 
 ## Playtest: Durgan
 
+### loh-line-distance · v0.0.776 · Lay On Hands' straight line reaches 5 squares
+Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
+Expect: The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.
+
 ### rx7b-rebuke · v0.0.771 · Rebuke on a movement within 2
 Do: When an enemy within 2 squares of **Durgan (level 1)** moves.
 Expect: Rebuke is offered on the squares it leaves; standing up offers nothing; Move back goes to the last square where it held.
