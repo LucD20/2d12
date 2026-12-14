@@ -781,8 +781,28 @@
 .twod12.tt .tt-led + .tt-sec { margin-top: 3px; }
 .twod12.tt .tt-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-ok-ink); margin-left: 5px; vertical-align: 1px; animation: twod12-tdpulse 1.2s infinite; }
 @keyframes twod12-tdpulse { 50% { opacity: 0.25; } }
+#twod12-carousel .tp.act.tp-turn-in { position: relative; }
+#twod12-carousel .tp.act.tp-turn-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ui-gold);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: twod12-turn-in var(--ui-dur-mid) var(--ui-ease-tactical) forwards;
+}
+@keyframes twod12-turn-in {
+  0% { transform: scaleX(0.35); opacity: 0.95; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .twod12.tt .tt-live { animation: none; }
+  .twod12.tt .tt-live,
+  #twod12-carousel .tp.act.tp-turn-in::before { animation: none; }
+  .twod12.tt .tt-chev,
+  .t12-set-chev { transition: none; }
 }
 
 /* the pips: always the turn's full AP; filled = left, ringed = spent on that line, faded = gone before it (or before the turn) */

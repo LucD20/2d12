@@ -248,6 +248,10 @@ export function renderCarousel() {
     const actId = cur?.id ?? null;
     const act = lst.querySelector(".tp.act");
     if (act && actId !== lastActId) {
+      if (lastActId !== null) {
+        act.classList.add("tp-turn-in");
+        if (cur?.actor?.isOwner && !gm) import("./rollaudio.mjs").then(m => m.playRollCue("turnTick")).catch(() => {});
+      }
       const goal = Math.max(0, Math.min(lst.scrollWidth - lst.clientWidth, act.offsetLeft - lst.offsetLeft - (lst.clientWidth - act.offsetWidth) / 2));
       if (Math.abs(goal - lst.scrollLeft) > 2) lst.scrollTo?.({ left: goal, behavior: "smooth" });
     }

@@ -496,6 +496,8 @@
 .twod12-hud .h3-surge.go.still b { animation: none; }
 .twod12-hud .h3-surge.go.still .fx { animation: twod12-surge-still 1.8s linear var(--surge-t, 0ms) both; }
 @media (prefers-reduced-motion: reduce) {
+  .twod12-hud.floating,
+  .twod12-hud .h3-surge { transition: none; }
   .twod12-hud .h3-surge.go::after,
   .twod12-hud .h3-surge.go b { animation: none; }
   .twod12-hud .h3-surge.go .fx { animation: twod12-surge-still 1.8s linear var(--surge-t, 0ms) both; }
@@ -1811,6 +1813,34 @@
 }
 
 /* ---- UPWARD POPOVERS (HANDS MENU, CONDITIONS POPOVER, SURGE EDITOR) ---- */
+.twod12-hud .hud-hmenu,
+.twod12-hud .h3-condpop,
+.twod12-hud .h3-surgepop,
+.twod12-hud .hud-pop,
+.twod12-hud .twod12-sbpop {
+  animation: twod12-pop-in var(--ui-dur-fast) var(--ui-ease-tactical);
+}
+@keyframes twod12-pop-in {
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes twod12-esc-up {
+  0% { opacity: 0.25; transform: scaleY(0.45); }
+  55% { opacity: 1; transform: scaleY(1.2); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+.twod12-hud .hm-esc i.on.esc-up {
+  transform-origin: bottom center;
+  animation: twod12-esc-up 220ms var(--ui-ease-tactical);
+}
+@media (prefers-reduced-motion: reduce) {
+  .twod12-hud .hud-hmenu,
+  .twod12-hud .h3-condpop,
+  .twod12-hud .h3-surgepop,
+  .twod12-hud .hud-pop,
+  .twod12-hud .twod12-sbpop,
+  .twod12-hud .hm-esc i.on.esc-up { animation: none; }
+}
 .twod12-hud .hud-hmenu,
 .twod12-hud .h3-condpop,
 .twod12-hud .h3-surgepop,

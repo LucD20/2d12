@@ -733,6 +733,12 @@ async function drawHud() {
   setMain(main, tokenBarHtml(m));
   surgeSeen = surgeStep(surgeSeen, cur.actor.uuid, m.surge ? m.surge.value : null);
   paintSurge(main);
+  if (st.escActor === cur.actor.uuid && m.escN > (st.escLast ?? 0)) {
+    const pips = main.querySelectorAll(".hm-esc i.on");
+    pips[pips.length - 1]?.classList.add("esc-up");
+  }
+  st.escActor = cur.actor.uuid;
+  st.escLast = m.escN ?? 0;
   const slot = main.querySelector(".hb-bar-wrap:not(.folded) .hb-ask") ?? root.querySelector(".hud-ask");
   const inSide = !!slot?.classList?.contains("hb-ask");
   for (const w of waiting) { slot?.append(w); w.classList.add("in-hud"); w.classList.toggle("in-side", inSide); }

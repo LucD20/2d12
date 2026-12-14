@@ -2031,5 +2031,24 @@
 .twod12-type .twod12.rolldlg.dmgwin .rd-gsubh { cursor: default; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-gsubh:hover { background: none; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline + .rd-rline { margin-top: 6px; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick { position: relative; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ui-gold);
+  pointer-events: none;
+  animation: twod12-res-tick 150ms var(--ui-ease-tactical) forwards;
+}
+@keyframes twod12-res-tick {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick::before { animation: none; }
+}
 .twod12-type .twod12.rolldlg.dmgwin .rd-sum { flex-wrap: wrap; row-gap: 4px; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-term.tot b { white-space: normal; text-align: right; }

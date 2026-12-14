@@ -390,6 +390,30 @@ function drawStateOverlay(token) {
     .filter(i => i >= 0);
   if (nextAnchors.length) token.addChildAt(box, Math.min(...nextAnchors));
   else token.addChild(box);
+
+  // One-shot 180ms rim settle when crossing into a new state threshold
+  const prevKind = token.__twod12StateKind ?? "";
+  token.__twod12StateKind = p.overlay.kind ?? "";
+  if (prevKind !== p.overlay.kind && globalThis.canvas?.app?.ticker) {
+    if (p.down && !["dying", "shattered", "desperate", "unconscious", "dead"].includes(prevKind)) {
+      import("./rollaudio.mjs").then(m => m.playRollCue("stateDrop")).catch(() => {});
+    }
+    const reduced = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!reduced) {
+      box.pivot?.set?.(cx, cy);
+      box.position?.set?.(cx, cy);
+      const t0 = performance.now(), dur = 180, tk = canvas.app.ticker;
+      const step = () => {
+        if (box.destroyed) { tk.remove(step); return; }
+        const u = Math.min(1, (performance.now() - t0) / dur);
+        const e = 1 - Math.pow(1 - u, 3);
+        box.scale?.set?.(1.08 - 0.08 * e);
+        box.alpha = 0.4 + 0.6 * e;
+        if (u >= 1) { box.scale?.set?.(1); box.alpha = 1; tk.remove(step); }
+      };
+      tk.add(step);
+    }
+  }
 }
 
 function refreshActorTokens(actor) {

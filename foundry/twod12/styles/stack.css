@@ -460,8 +460,35 @@
 .twod12.chat.rx2 .rx-run .rx-i,
 .twod12.chat.rx2 .rx-ft.rx-busy .rx-i { animation: rx-spin 1s linear infinite; }
 @keyframes rx-spin { to { transform: rotate(360deg); } }
+#twod12-stack .st-moment.st-in {
+  animation: twod12-st-in var(--ui-dur-mid) var(--ui-ease-tactical);
+}
+#twod12-stack .st-row.run.st-step {
+  position: relative;
+}
+#twod12-stack .st-row.run.st-step::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ui-gold);
+  pointer-events: none;
+  animation: twod12-st-step var(--ui-dur-mid) var(--ui-ease-tactical) forwards;
+}
+@keyframes twod12-st-in {
+  0% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes twod12-st-step {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .twod12.chat.rx2 .rx-ft.rx-busy .rx-i { animation: none; }
+  .twod12.chat.rx2 .rx-ft.rx-busy .rx-i,
+  #twod12-stack .st-moment.st-in,
+  #twod12-stack .st-row.run.st-step::after { animation: none; }
 }
 
 /* Outcome Pills */

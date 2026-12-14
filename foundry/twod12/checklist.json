@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "batch-2-audio-and-feedback",
+     "v": "v0.0.777",
+     "title": "Default-play B2 micro-audio, Guard float & tactical feedback beats",
+     "do": "With Roll animation off (default), have **Aveline (level 1)** roll a Strike against an **Orc Warrior**, open the Damage window and toggle an extra, apply damage that hits Guard first on **Durgan (level 1)** (give him Guard 5) and crosses Bloodied/Down on the **Goblin Sneak**, trigger a Reaction, and advance a combat turn.",
+     "expect": "Subtle non-blocking ticks play on roll/crit, damage/heal, and Guard absorb/gain (with muted steel-blue `−N Guard` / `+N Guard` floats); Trigger callouts slide vertically above the HUD with matte rings (no neon glow); Stack pushes/steps, Bloodied/Down rim settle, Turn-start carousel handoff, HUD popovers, Escalation pip step-up, and Damage Window `.rd-res` updates each show a crisp <=200ms beat with zero delay.",
+     "rev": 1
+    },
+    {
      "id": "batch-1-editors-and-dmgwin",
      "v": "v0.0.776",
      "title": "Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size",

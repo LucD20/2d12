@@ -22,8 +22,11 @@ export class DamageWindow extends (ApplicationV2 ?? class {}) {
 
   _replaceHTML(result, content) {
     const a = document.activeElement, key = this._nextFocus || (a && content.contains(a) ? keyOf(a) : ""), caret = this._nextFocus ? null : (a?.selectionStart ?? null), scroll = content.querySelector(".rd-body")?.scrollTop ?? 0;
+    const prevRes = content.querySelector(".rd-res")?.textContent ?? null;
     this._nextFocus = "";
     content.replaceChildren(result);
+    const nextRes = content.querySelector(".rd-res");
+    if (prevRes !== null && nextRes && nextRes.textContent !== prevRes) nextRes.classList.add("rd-res-tick");
     const body = content.querySelector(".rd-body"); if (body) body.scrollTop = scroll;
     if (key) { const el = content.querySelector(key); el?.focus({ preventScroll: true }); if (caret !== null && el?.setSelectionRange) try { el.setSelectionRange(caret, caret); } catch (e) { /* not a text field */ } }
   }

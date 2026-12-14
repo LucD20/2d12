@@ -222,7 +222,7 @@ let currentRun = null;
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
 const reducedMotion = () => { try { return !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; } catch (e) { return false; } };
-const isEnabled = () => !!setting("rollAnim", true) && !reducedMotion();
+const isEnabled = () => !!setting("rollAnim", false) && !reducedMotion();
 
 // v0.0.728 (Lucas on v0.0.727: "The psuhed area from shove shows on the map before the actions iresolves, 'spoiling' it"): what waits for a card's
 // roll to be shown (actions.mjs: a Tier's forced movement, Hide's states); a card with no animation, or one already done, resolves at once.
@@ -1052,8 +1052,12 @@ export function registerRollAnim() {
   Hooks.on("createChatMessage", (msg) => {
     const anim = msg?.flags?.[F]?.rollAnim;
     const dmgAnim = !anim ? msg?.flags?.[F]?.dmgAnim : null;
-    if ((!anim && !dmgAnim) || !isEnabled()) return;
+    if (!anim && !dmgAnim) return;
     if (msg.visible === false || (msg.blind && !game.user?.isGM)) return;
+    if (!isEnabled()) {
+      if (anim) playRollCue(anim.crit ? "crit" : "detach");
+      return;
+    }
 
     const id = msg.id;
     pendingMessages.add(id);
