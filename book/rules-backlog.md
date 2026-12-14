@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE AUDIT OF THE ARMOR, STACKING AND NAMES PASSES (2026-12-14, Lucas: "Fix all as v0.0.781"; applied)
+
+- [x] **(book + v0.0.781)** Noisy no longer names Sneak (it has no roll): Stealth Checks and Hide. Milanese: no enemy moves through your space except with a Tumble, Doomed when it crosses it. Guard keeps the higher value even from different effects (Chapter 4, its own rule; the link to Stacking dropped).
+- [x] **(book)** The cap of 4: an armor's passive and drawbacks are bonuses and penalties (Bulky, Lucas's Q2); increases, a condition's own value, what items add to a Defense and no armor's −2 are not counted. "Items are not bonuses" replaces "Your armor gives your Armor value" (armor gives a passive). The Hindered example moved to "the same effect". Chapter 5: each class lists its Starting Armor; "an Arms Modifier". The glossary's Stiff row in order.
+
 ## LEVEL 1 LOAD AND THE HURT STATES (Lucas, 2026-12-14; discussion, nothing applied; one decision at a time)
 
 Lucas: "I feel like action bloat at level 1 is coming back with one from folk, one from armor. Also, a research said that there is no reason to pursue strained or bloodied since their bonuses are negligible." Four researches (2026-12-14): `research/level1-load.md` (the count), `research/level1-load-other-games.md`, `research/triggers-not-buttons.md`, `research/hurt-states-worth-chasing.md`.

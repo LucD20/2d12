@@ -291,7 +291,7 @@ export function offersOf(actor, opts = {}) {
  */
 export function afterActionRules(actor, use = {}) {
   let f = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
+  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
 }
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**

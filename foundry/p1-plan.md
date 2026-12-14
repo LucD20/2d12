@@ -1,5 +1,7 @@
 # P1: every roll knows its Action (plan only, nothing built)
 
+> Renumbered at v0.0.777 (the merge of pack-loh-distance): t523 here is now t527, t524 is t528, t525 is t529; t526 kept.
+
 Written 2026-12-14 on `pack-armor-passives`, at v0.0.770. Lucas approved P1 ("Any rule on an Action should be configured, like Pf2e does 'action:shove'"; "a simple filter, or like in 2e called predicate, solves most of these without creating new properties"). This file plans P1 alone; P2 to P5 are out of scope. Paths are under `foundry/twod12/`. Everything here was read in the code, nothing was run: the first step of the build is the "no change" test that proves the audit.
 
 ## 0. The short answer

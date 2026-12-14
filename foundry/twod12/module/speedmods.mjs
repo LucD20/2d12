@@ -1,5 +1,7 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName, hasTerms, ruleHolds } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts } from "./rulequery.mjs";
+import { BASIC_ACTIONS } from "./basic-data.mjs";
+import { actionSlugOf } from "./facts.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { resolve } from "./formula.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
@@ -61,7 +63,13 @@ export function applySpeedMods(actor, base, opts = {}) {
     if (v * m.mult >= 0) up += v * m.mult; else downs.push({ v: v * m.mult, min: m.min });
   }
   const bon = mods.filter(x => x.mode !== "override" && x.kind === "bonus").map(m => ({ name: m.name || "", n: (evalSpeed(m.formula, base0) ?? 0) * m.mult }));
-  if (bon.length) { const t = bonusTotal(bon).total; if (t >= 0) up += t; else downs.push({ v: t }); }   // v0.0.778: a name to 2, the whole to 4
+  if (bon.length) {
+    // v0.0.778: a name to 2, the whole to 4. v0.0.781 (book, Chapter 3: "Add every increase first"): the bonuses go before the halving, the
+    // penalties with the reductions (Durgan, Speed 6, +2 and Bulky, Hindered: 8 halved is 4, not 7 halved)
+    let pos = bonusTotal(bon.filter(b => b.n > 0)).total, neg = bonusTotal(bon.filter(b => b.n < 0)).total;
+    if (pos + neg > 4) pos = 4 - neg; else if (pos + neg < -4) neg = -4 - pos;
+    up += pos; if (neg) downs.push({ v: neg });
+  }
   let reduced = up;
   for (const d of downs) { reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Number(d.min), reduced); }
   if (Number(opts.minus) > 0 && !hasExhSpeedRule) reduced = Math.max(1, reduced - Number(opts.minus));
@@ -81,6 +89,12 @@ export function applySpeedMods(actor, base, opts = {}) {
  * or a drawback switch that names the Action counts ("Bulky doesn't apply when they Charge"). event: a FactSet (rulequery.mjs useFacts); none: the
  * standing Speed. The reductions are the data's (system.speedMinus: Exhausted, Strained).
  */
+/** v0.0.781: a creature's Speed for one of the Basic Actions (key: advance, safeMovement, crawl): speedFor with that Action's facts (a dragged
+ *  Advance, Evade's label, Crawl's warning), so a rule that names it counts. */
+export function basicSpeed(actor, key) {
+  const b = BASIC_ACTIONS[key];
+  return speedFor(actor, b ? useFacts(actor, b.traits ?? [], { basicKey: key, name: actionSlugOf({ flags: { twod12: { basic: key } } }) }) : null);
+}
 export function speedFor(actor, event = null) {
   const s = actor?.system ?? {}, standing = Number(s.moveSpeed ?? s.speed) || 0;
   if (!event || s.speed === undefined) return standing;

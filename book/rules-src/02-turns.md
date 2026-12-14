@@ -270,7 +270,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 **The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them: the same spell from two casters, the same aura from two allies or two of the same item count once. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running; with equal values, the effect lasts until the last one ends. When the results differ in kind (one gives Slowed 1, the other Slowed 1 and Prone), compare each part on its own: each condition and each bonus is its own effect. This comes first: the same card used twice gives its unnamed Boon once, before Boons and Banes add up. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
 
 > [!example]
-> Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1.
+> Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1. Two Actions that make it Hindered halve its Speed once.
 
 **Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have.
 
@@ -281,17 +281,14 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armor Defense rises by 2. Another card's +1 to every Defense (Support) raises it to 3; a third changes nothing.
 
-**At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. A condition's own value and your equipment's values are not bonuses, and neither is wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
+**At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. An armor's passive and its drawbacks are bonuses and penalties (Bulky is a penalty). Not counted in the 4: an effect that **increases** a value, a condition's own value, what your items add to a Defense (the items in its formula) and wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
 
 > [!example]
 > Nick has +1 AD from his shield's Action, +1 from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 
-**Equipment is not a bonus.** Your armor gives your Armor value and your charm your Ward value; effects add to those. With +1 AD and +1 Defense, your Armor Defense rises by 2 and every other Defense by 1.
-
-> [!example]
-> Hindered halves a creature's Speed. If two Actions make the same creature Hindered, its Speed is still halved once, not twice: it is the same effect.
+**Items are not bonuses.** Your class gives your Base Armor Defense and your charm your Ward value, and what your items add to a Defense is part of it; effects add to those. With +1 AD and +1 Defense, your Armor Defense rises by 2 and every other Defense by 1.
 
 ### Frequency
 

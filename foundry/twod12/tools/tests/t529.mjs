@@ -63,7 +63,7 @@ console.log("Tobin (Brigandine) with Quiet Steps (\"Noisy doesn't apply\"), a St
 check("Noisy is gone and comes back as an n/a line with its reason", bane(tobin, skillT("stealth")) === "none" && nl.length === 1 && /Quiet Steps: Noisy doesn't apply/.test(nl[0]));
 const hideOnly = pc("Tobin", armorItem("Brigandine"), "character", [fxOf("h", "Soft Soles", [{ ruleType: "limits", ignoresDrawbacks: ["noisy"], when: ["action:name:hide"] }])]);
 console.log("Soft Soles (\"Noisy doesn't apply to their Hide\"): Hide", bane(hideOnly, hideT), "| Sneak", bane(hideOnly, sneakT), "| a Stealth Check", bane(hideOnly, skillT("stealth")));
-check("a switch limited to a roll", bane(hideOnly, hideT) === "none" && bane(hideOnly, sneakT) !== "none");
+check("a switch limited to a roll (v0.0.781: Sneak has no roll, so no Noisy)", bane(hideOnly, hideT) === "none" && bane(hideOnly, skillT("stealth")) !== "none" && bane(hideOnly, sneakT) === "none");
 const RQ2 = RQ, charge = BD.BASIC_ACTIONS.charge, advance = BD.BASIC_ACTIONS.advance;
 const useOf = (a, key) => RQ2.useFacts(a, BD.BASIC_ACTIONS[key].traits, { basicKey: key });
 const lancer = fxOf("l", "Lancer's Harness", [{ ruleType: "limits", ignoresDrawbacks: ["bulky"], when: ["action:name:charge"] }]);

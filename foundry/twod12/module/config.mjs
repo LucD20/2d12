@@ -373,7 +373,7 @@ export const TWOD12 = {
   // its drawbacks (Heavy's Draining also taxes the first spell of each turn), switched off with it; its `rules` are unnamed (Heavy's Slash 2).
   armorDrawbacks: {
     bulky: { label: "Bulky", rules: [{ id: "bulky", ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus" }] },   // v0.0.778 (Lucas, Q2): a penalty, counted in the 4 (No armor's -2 stays an increase: part of the Armor Defense)
-    noisy: { label: "Noisy", rules: [{ id: "noisy", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:skill:stealth", "action:name:hide", "action:name:sneak"] }] }] },
+    noisy: { label: "Noisy", rules: [{ id: "noisy", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:skill:stealth", "action:name:hide"] }] }] },
     stiff: { label: "Stiff", rules: [{ id: "stiff", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:skill:athletics"] }] },
     draining: { label: "Draining", rules: [{ id: "surge-start", ruleType: "stats", stat: "surgeStart", amount: -1 }] },
     "no-armor": { label: "No armor", rules: [{ id: "no-armor", ruleType: "stats", stat: "defense", defense: "armor", amount: -2, countsAs: "increase" }] }

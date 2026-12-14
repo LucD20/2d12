@@ -39,7 +39,7 @@ import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTier
 export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
   if (!targetActor) return [];
   const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
-  const mf = momentFacts("actionRoll", { self: targetActor, user: roll.user ? { actor: roll.user, side: roll.side ?? null } : null, targets: [{ actor: targetActor, tier: Number(roll.tier) || null }], action: { traits: [...(roll.traits ?? [])] } });
+  const mf = momentFacts("actionRoll", { self: targetActor, user: roll.user ? { actor: roll.user, side: roll.side ?? null } : null, targets: [{ actor: targetActor, tier: Number(roll.tier) || null }], action: { traits: [...(roll.traits ?? [])], name: roll.name ?? "" } });
   return rulesOfType(targetActor, "atMoment")
     .filter(x => x.rule?.moment === "actionRoll" && x.rule?.does === "raisesEscalation" && triggerTest(x.rule.when ?? [], mf).answer === "holds")
     .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
@@ -1223,7 +1223,7 @@ export async function useAction(actor, item, opts = {}) {
   let version = applyTalentMods(versions.find(v => v.ap === Number(data.ap)), talentMods);
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
-  if (basicKey === "crawl" && version.ap >= 2 && Number(s.moveSpeed ?? s.speed ?? 0) < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
+  if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
   const apCost = opts.free ? (opts.ap ?? 0) : effectiveAp(actor, item, version);   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);
@@ -1355,7 +1355,7 @@ export async function useAction(actor, item, opts = {}) {
     mres = multiRoll.results.map((r, i) => ({
       ...perT[i],
       chk: r.chk,
-      chips: [...perT[i].note, ...r.chk.sources.filter(x => !x.fav && !x.doom).map(x => ({ text: x.name.replace(/\s*\([^)]*\)\s*$/, ""), cls: x.boons ? "boon" : "bane" }))]
+      chips: [...perT[i].note, ...r.chk.sources.filter(x => !x.fav && !x.doom).map(x => ({ text: x.name.replace(/\s*\((?!\d+\))[^)]*\)\s*$/, ""), cls: x.boons ? "boon" : "bane" }))]
     }));
   } else if (mod !== null && !version.noTiers && !saveAct)
     chk = await performCheck({
@@ -1597,8 +1597,8 @@ export async function useAction(actor, item, opts = {}) {
   const mvInner = pureMove(it, version, basicKey);
   let bannerMove = false;
   if (mvInner && game.combat?.started && canvas?.ready) {
-    const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
-    const cfg = parseInline("Move", mvInner);
+    const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+    const cfg = stampChip("Move", parseInline("Move", mvInner), item);   // v0.0.781: its Action (speedFor), as a chip in its text
     // v0.0.591 (the Situational tab, G1 / P24 B): a movement card's Special (Crawl, Tumble, Sneak) is the HUD's muted second line
     const { specialNote } = await import("./sitframe.mjs");
     bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken })) === true;
@@ -1679,7 +1679,7 @@ export async function useAction(actor, item, opts = {}) {
           const tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
           if (!tActor || tActor.uuid === actor.uuid) continue;
           const dT = Number((doc?.documentName === "Token" ? doc : tActor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), dU = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0);
-          const hooks = enemyStrikeMissHooks(tActor, game.combat.id, { user: actor, side: dT && dU ? (dT === dU ? "ally" : dT * dU < 0 ? "enemy" : null) : null, traits: [...useTraits], tier: 1 });
+          const hooks = enemyStrikeMissHooks(tActor, game.combat.id, { user: actor, side: dT && dU ? (dT === dU ? "ally" : dT * dU < 0 ? "enemy" : null) : null, traits: [...useTraits], tier: 1, name: actionSlugOf(item) });
           for (const h of hooks) {
             if (h.rule?.oncePer === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
             await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
@@ -2048,7 +2048,7 @@ export async function useAction(actor, item, opts = {}) {
       const tiers = {};
       if (mres) for (const r of mres) tiers[r.uuid] = Number(r.chk?.tier) || 0;
       else if (targets[0]?.uuid) tiers[targets[0].uuid] = Number(tier) || 0;
-      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name });
+      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name, slug: actionSlugOf(item) });   // v0.0.781: the trigger reads its Rules name
     }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
   } catch (e) { console.warn("twod12 | Reactions", e); }
@@ -2059,9 +2059,11 @@ export async function useAction(actor, item, opts = {}) {
   const chain = autoMoveChain(version, !!it.reaction);
   if (chain.length && selfToken && game.combat?.started && !isLow) {
     try {
-      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
-      if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1));
-      const mcfg = parseInline("Move", chain[0]); mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
+      const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs"), cb = (await import("./combat.mjs")).combatantOf(actor);
+      // v0.0.781: each movement keeps its Action (action:<slug>, read again by move.mjs runThenMove), so a Speed rule that names it counts
+      const own = actionSlugOf(item), tagged = m => (own && !/(^|\|)action:/i.test(m) ? `${m}|action:${own}` : m);
+      if (cb && chain.length > 1) await cb.setFlag("twod12", "thenMove", chain.slice(1).map(tagged));
+      const mcfg = stampChip("Move", parseInline("Move", chain[0]), item); mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | Reaction movement", e));
     } catch (e) { console.warn("twod12 | Reaction movement", e); }
   }
@@ -2070,8 +2072,8 @@ export async function useAction(actor, item, opts = {}) {
   const autoCharge = String(version?.effects ?? "").match(/@Move\[(charge\b[^\]]*)\]/)?.[1];
   if (autoCharge && !it.reaction && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
-      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
-      const mcfg = parseInline("Move", autoCharge); mcfg.who = "self";
+      const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+      const mcfg = stampChip("Move", parseInline("Move", autoCharge), item); mcfg.who = "self";   // v0.0.781: the Charge's Speed (speedFor)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Charge", e));
     } catch (e) { console.warn("twod12 | auto-Charge", e); }
   }
@@ -2080,8 +2082,8 @@ export async function useAction(actor, item, opts = {}) {
   const autoTrail = String(version?.effects ?? "").match(/@Move\[((?:advance|move|walk)\b[^\]]*\btrail:[^\]]*)\]/)?.[1];
   if (autoTrail && !it.reaction && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
-      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
-      const mcfg = parseInline("Move", autoTrail); mcfg.who = "self";
+      const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+      const mcfg = stampChip("Move", parseInline("Move", autoTrail), item); mcfg.who = "self";   // v0.0.781: its Action
       handleMove(mcfg, { actor, token: selfToken, message: cmsg, item }).catch(e => console.warn("twod12 | Trail movement", e));
     } catch (e) { console.warn("twod12 | Trail movement", e); }
   }
@@ -2089,8 +2091,8 @@ export async function useAction(actor, item, opts = {}) {
   const autoEvade = autoEffectEvadeTag(version);
   if (autoEvade && !saveAct && !bannerMove && selfToken && game.combat?.started && !isLow) {
     try {
-      const { parseInline } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
-      const mcfg = parseInline("Move", autoEvade);
+      const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
+      const mcfg = stampChip("Move", parseInline("Move", autoEvade), item);   // v0.0.781: its Action
       mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
       handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
@@ -2669,7 +2671,7 @@ export async function quickBasic(key, ap = null) {
   // v0.0.197 (Lucas): which version, when there are several (Evade: 1 AP, Evade 1; 2 AP, Evade half your Speed).
   const vs = [...item.system.versions].sort((a, b) => a.ap - b.ap);
   if (ap === null && vs.length > 1) {
-    const speed = Number(actor.system?.moveSpeed ?? actor.system?.speed) || 0;
+    const speed = key === "safeMovement" ? (await import("./speedmods.mjs")).basicSpeed(actor, "safeMovement") : (Number(actor.system?.moveSpeed ?? actor.system?.speed) || 0);   // v0.0.781: Evade's own Speed
     const label = v => (key === "safeMovement" ? `Evade ${v.ap >= 2 ? Math.floor(speed / 2) : 1} (${v.ap} AP)` : `${item.name} (${v.ap} AP)`);
     const { pickOne } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
     const k = await pickOne({ title: `${actor.name}: ${item.name}`, name: item.name, sub: actor.name, icon: "fa-person-running", text: `Which ${item.name}?`, options: vs.map(v => ({ k: String(v.ap), l: label(v) })) });

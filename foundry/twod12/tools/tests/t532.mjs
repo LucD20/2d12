@@ -69,9 +69,21 @@ await E.createEffect(actor, vul, { actorUuid: "Actor.tobin" }, { value: 1, durat
 await E.createEffect(actor, vul, { actorUuid: "Actor.kaela" }, { value: 2, ...rounds(1) });
 console.log("then Vulnerable 1 for the encounter (it covers the end-of-turn one) and Vulnerable 2 for 1 round:", inst(), "| off:", JSON.stringify([...RQ.shadowed(actor)].map(([, w]) => w)), "| applies:", RQ.appliesOf(actor.effects).name);
 check("Vulnerable 1 (encounter) and 2 (1 round); 2 applies", actor.effects.length === 2 && RQ.appliesOf(actor.effects).name === "Vulnerable 2");
-await E.createEffect(actor, vul, me, { value: 2, ...rounds(1) });
-console.log("Vulnerable 2 for 1 round again:", inst());
-check("equal values: one instance", actor.effects.length === 2);
+const v2 = () => actor.effects.find(e => e.name === "Vulnerable 2");
+const v2id = v2().id; v2().flags.twod12.remaining = 1;
+await E.createEffect(actor, vul, me, { value: 2, ...rounds(2) });
+await E.createEffect(actor, vul, me, { value: 2, ...rounds(2) });
+console.log("Vulnerable 2 for 2 rounds, twice (v0.0.781: a tie renews):", inst(), "| remaining", fl(v2(), "remaining"));
+check("the same instance again renews it (a new one, its duration fresh), still one Vulnerable 2", actor.effects.length === 2 && v2().id !== v2id && fl(v2(), "remaining") === 2);
+console.log("covers is no tie-breaker: 2 for 2 over 2 for 2 both ways:", c({ value: 2, until: "rounds", rounds: 2 }, { value: 2, until: "rounds", rounds: 2 }));
+const mantle = mkItem("Cinder Mantle", { rules: [{ id: "r1", ruleType: "stats", stat: "guard", amount: "5" }] });
+items.push(mantle);
+actor = mkActor(); actor.update = async () => {};
+await E.createEffect(actor, mantle, me, rounds(3));
+actor.effects[0].flags.twod12.guardLeft = 2;
+await E.createEffect(actor, mantle, me, rounds(3));
+console.log("Kaela's Cinder Mantle at 2 of 5 Guard, cast again:", inst(), "| guardLeft", actor.effects.map(e => fl(e, "guardLeft")).join());
+check("a recast renews its Guard", actor.effects.length === 1 && fl(actor.effects[0], "guardLeft") === 5);
 
 console.log("--- a condition with a source; Rage again; a Lingering");
 const daunt = mkItem("Daunted", { isCondition: true, rules: [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["self:sees:origin"] }] });

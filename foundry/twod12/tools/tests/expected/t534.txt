@@ -1,0 +1,15 @@
+--- (a) Aveline: "after she uses Smite"
+her use of Smite: 1 | of Judge: 0 | no name: 0
+ok   the rule answers its Action by name
+--- (b) Tobin: +1 Speed, only Advance
+standing 5 | Advance 6 | Evade 5 | Crawl 5
+ok   a Basic Action's own Speed counts its rules
+--- (c) the readers
+"Obscured by Goblin (2)" -> "Obscured by Goblin (2)" | "High cover (Doomed)" -> "High cover"
+ok   a token's number stays, a tag goes (chatcards.mjs, the chips)
+ok   the moments read the Rules name (useMoment, strikeMoment, the miss hooks)
+ok   the auto-started moves carry their Action (Charge, Trail, Evade, the banner, a chain)
+ok   a dragged move is an Advance
+ok   a faint instance gets no disc
+ok   a Boon carries its card's slug; gainView reads the slug field
+all ok

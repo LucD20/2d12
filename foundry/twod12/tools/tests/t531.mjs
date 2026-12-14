@@ -86,6 +86,10 @@ console.log(`Durgan (Bulky) and a -1 Speed Effect, Speed 5: ${SM.applySpeedMods(
 console.log(`Speed 6: Hindered twice ${sp([fx("Hindered", hind), fx("Hindered", hind)])} | Hindered and Mire ${sp([fx("Hindered", hind), fx("Mire", mire)])} | Hindered and +2 ${sp([fx("Hindered", hind), fx("Haste", [{ id: "r1", ruleType: "stats", stat: "speed", amount: 2, countsAs: "increase" }])])} | Hindered and Strained (-2): ${sp([fx("Hindered", hind)], 6, 2)} | Hindered, Speed 3, -2: ${sp([fx("Hindered", hind)], 3, 2)}`);
 console.log(`five different +1 Speed bonuses, Speed 5: ${SM.applySpeedMods(pc(["A", "B", "C", "D", "E"].map(x => fx(`Swift ${x}`, [{ id: "r1", ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus" }]))), 5)}`);
 check("Bulky and a penalty: -2; two halvings halve once; the lower of reduced and halved", SM.applySpeedMods(durgan, 5) === 3 && sp([fx("Hindered", hind), fx("Hindered", hind)]) === 3 && sp([fx("Hindered", hind), fx("Mire", mire)]) === 3 && sp([fx("Hindered", hind)], 6, 2) === 3 && sp([fx("Hindered", hind)], 3, 2) === 1);
+const plus2 = fx("Fleet", [{ id: "r1", ruleType: "stats", stat: "speed", amount: 2, countsAs: "bonus" }]);
+const durganH = { ...pc([plus2, fx("Hindered", hind)], [harness]), type: "character" };
+console.log(`v0.0.781: Durgan, Speed 6, +2 (a bonus), Bulky, Hindered: ${SM.applySpeedMods(durganH, 6)} (the book: 8 halved is 4; 8 - 1 = 7; the lower is 4)`);
+check("a bonus goes before the halving, a penalty with the reductions", SM.applySpeedMods(durganH, 6) === 4);
 const std = amount => ({ id: "r1", ruleType: "stats", stat: "defense", defense: "steadiness", amount, countsAs: "bonus" });
 const st = DF.steadinessOf(pc([fx("Brace", [std(1)]), fx("Root", [std(1)]), fx("Anchor", [std(1)]), fx("Stone", [std(1)]), fx("Oak", [std(1)])]));
 console.log(`Steadiness 1 with five different +1: ${st.total} (${st.parts.map(p => `${p.name} ${p.bonus}`).join(", ")})`);

@@ -646,7 +646,7 @@ function sortTerms(terms) {
     else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:name"])) o.names.push(...t.or.map(valOf));
     else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:trait"])) o.orTraits.push(t.or.map(valOf));
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)])) o.kinds.push(...t.or);
-    // v0.0.772 (P2: Noisy, "your Stealth Checks, your Hide and your Sneak"): an `or` of roll kinds and Action names, said in its order
+    // v0.0.772 (P2: Noisy, "your Stealth Checks and your Hide; v0.0.781: Sneak, which has no roll, left out"): an `or` of roll kinds and Action names, said in its order
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)] || famOf(x) === "action:name")) o.anyOf.push(t.or.map(x => (famOf(x) === "action:name" ? `⟦a:${nameW(valOf(x))}⟧` : kindW(x))));
     else if (t && typeof t === "object" && typeof t.not === "string" && famOf(t.not) === "action:trait") o.notTraits.push(valOf(t.not));
     else o.other.push(t);
@@ -1172,8 +1172,9 @@ export const TYPES = {
       let s = r.countsAs === "setTo" ? `${cap(what)} becomes ${amt}` : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
         : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} bonus⟧ to ${what}${named}` : `⟦o:A bonus⟧ to ${what}${named} equal to ${formulaWords(amount)}`;
       if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} penalty⟧ to ${what}${named}`;
-      if (r.stat === "speed" && r.timesValue) s += " (times its value)";
-      if (r.stat === "speed" && r.minimum !== undefined) s += ` (minimum ${r.minimum})`;
+      // v0.0.781: one parenthesis after a name's ("penalty to every Speed (Pressure), times its value, minimum 0")
+      { const more = [r.stat === "speed" && r.timesValue ? "times its value" : "", r.stat === "speed" && r.minimum !== undefined ? `minimum ${r.minimum}` : ""].filter(Boolean);
+        if (more.length) s += named ? `, ${more.join(", ")}` : ` (${more.join(", ")})`; }
       if (r.stat === "speed") { const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); if (nms.length) s += ` for their ${orJoin(nms)}`; }   // v0.0.772 (P2, C12): a Speed for one Action's use
       let vsW = "";
       if (r.stat === "defense") {

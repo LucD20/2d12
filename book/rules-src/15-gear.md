@@ -238,7 +238,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 
 - **Bulky:** your [[Speed]] is reduced by 1.
 - **Draining:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0). In Heavy armor, the first [[Spells|spell]] you cast on each of your turns also costs 1 more Surge.
-- **Noisy:** your Stealth Checks, your [[Hide]] and your [[Sneak]] take 1 Bane.
+- **Noisy:** your Stealth Checks and your [[Hide]] take 1 Bane.
 - **Stiff:** your Athletics Checks to climb and to swim take 1 Bane.
 
 ### The Armors
@@ -309,7 +309,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** while you're [[Prone]], [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.
 
 **Milanese Harness.** *Smooth, rounded Italian plate: a wall of polished steel at the front of the line.*
-- **Passive:** no enemy can move through your space, even while you're [[Bloodied]], and a [[Tumble]] roll whose path crosses your space is Doomed.
+- **Passive:** no enemy can move through your space, even while you're [[Bloodied]], except with a [[Tumble]], whose roll is Doomed when its path crosses your space.
 
 **Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.*
 - **Passive:** a [[Grab]], a [[Trip]], a [[Shove]], a [[Haul]] or a [[Relocate]] against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.

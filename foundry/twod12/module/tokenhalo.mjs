@@ -7,6 +7,7 @@
 // square plates down the token's sides (tokenfx.mjs). What else draws on a token: tokenfx.mjs's head.
 import { UI_HEX } from "./config.mjs";
 import { shownEffects, effectNumber, discsOn } from "./tokenfx.mjs";
+import { shadowed } from "./rulequery.mjs";   // v0.0.781: a faint instance gets no disc
 
 const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
 const HALO_SORT = 1e6;             // above every token at its elevation
@@ -140,10 +141,17 @@ function removeEntry(id) {
 /** Each of Foundry's icons with what the disc shows: the line icon for a system condition, the Effect's value. */
 function iconsOf(token) {
   const left = shownEffects(token.actor).filter(e => e?.img);
+  // v0.0.781 (the new Stacking: one icon an effect): Foundry draws a sprite for every instance; one that matches no shown Effect but an instance
+  // that doesn't apply (rulequery.mjs shadowed) gets no disc (drop)
+  let off = [];
+  try { const ids = shadowed(token.actor); off = [...(token.actor?.effects ?? [])].filter(e => ids.has(e.id) && e.img); } catch (err) { off = []; }
+  const same = (e, src, line) => src && (src.endsWith(String(e.img)) || (line && lineIconOf(e.img) === line));
   return effectIcons(token).map(sp => {
     const src = srcOfTexture(sp.texture), line = lineIconOf(src);
-    const k = left.findIndex(e => src && (src.endsWith(String(e.img)) || (line && lineIconOf(e.img) === line)));
+    const k = left.findIndex(e => same(e, src, line));
     const e = k < 0 ? null : left.splice(k, 1)[0];
+    const j = e ? -1 : off.findIndex(o => same(o, src, line));
+    if (j >= 0) { off.splice(j, 1); return { sprite: sp, drop: true }; }
     const lt = line ? loadLine(line, token) : null;
     return { sprite: sp, texture: lt ?? sp.texture, tint: lt ? null : sp.tint, value: effectNumber(e) };
   });
@@ -155,8 +163,9 @@ function sync(token, force = false) {
   const fx = token.effects;
   if (!fx) return;
   if (fx.bg) fx.bg.visible = false;
-  const icons = iconsOf(token);
-  for (const i of icons) i.sprite.renderable = false;
+  const all = iconsOf(token);
+  for (const i of all) i.sprite.renderable = false;
+  const icons = all.filter(i => !i.drop);
   const id = token.id ?? token.document?.id;
   if (!icons.length) return removeEntry(id);
   const key = icons.map(i => `${i.texture.baseTexture?.uid ?? ""}:${i.tint}:${i.value}`).join(",");

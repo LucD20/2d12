@@ -34,7 +34,9 @@ export function stackValued(now, olds = []) {
     return best > value ? { skip: true, value: best, rounds: 0 } : { skip: false, value, rounds: now?.type === "fading" ? value : rounds };
   }
   // v0.0.779 (the new Stacking): otherwise each keeps its own duration: an instance that covers the new one leaves nothing to make (createEffect)
-  return { skip: same.some(o => covers({ value: o.value, until: o.type, rounds: o.remaining }, { value, until: now?.type, rounds })), value, rounds };
+  // v0.0.781: a tie (the same value, ending no sooner either way) is no cover: the new one replaces it, its duration fresh (re-Hexing renews it)
+  const n = { value, until: now?.type, rounds };
+  return { skip: same.some(o => { const i = { value: o.value, until: o.type, rounds: o.remaining }; return covers(i, n) && !covers(n, i); }), value, rounds };
 }
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
@@ -133,7 +135,7 @@ export async function applyBoonEffect(actor, cfg, origin) {
     flags: { [F]: {
       duration: d, remaining: d.rounds, slotInit: own?.initiative ?? null, originSlot: origin?.slot ?? null,
       originCombatantId: origin?.combatantId ?? "", anchorSlot: origin?.anchorSlot ?? null, anchorCombatantId: origin?.anchorCombatantId ?? "", appliedRound: origin?.round ?? null, appliedTurn: origin?.turn ?? null,
-      description: "", rules, ends, ifAppliedAgain: {}, spent: []
+      description: "", rules, ends, ifAppliedAgain: {}, spent: [], ...(cfg.slug ? { slug: `boon-${cfg.slug}` } : {})   // v0.0.781: its card's
     } }
   }]);
 }
@@ -414,7 +416,7 @@ export function gainView(item, over = null, extra = {}) {
   const d = over?.duration ?? ends.duration ?? null;
   const inside = !!(extra.zoneFrom || extra.auraFrom);
   const rounds = inside || d?.until === "endOfEncounter" || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
-  const slug = slugOf(shortName(item?.name ?? "")), value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : true;
+  const slug = slugOf(item?.system?.slug || shortName(item?.name ?? "")), value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : true;
   const cond = s.isCondition ? toSlug("condition", slug) : "";
   return { name: s.hasValue ? `${item.name} ${value}` : item?.name ?? "", condition: c => (cond && c === cond ? value : false), effect: e => e === slug, rounds };
 }
@@ -482,7 +484,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
     // condition with a source from another source, or "Always replace": the new one replaces them.
     const now = { value: value ?? 1, until: d.until, rounds: d.rounds }, same = olds.filter(keeps);
-    if (same.some(e => covers(instOf(e), now))) return;
+    // v0.0.781: a tie renews (the new one replaces it, Guard and all), except a new linked one: an own instance as strong keeps it (t84)
+    if (same.some(e => covers(instOf(e), now) && (extra.linkedTo || !covers(now, instOf(e))))) return;
     old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }

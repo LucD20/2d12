@@ -113,7 +113,7 @@ export function boonBaneLines(r) {
     let kept = 0;
     for (const s of r.sources ?? []) for (let i = 0; i < (Number(s[key]) || 0); i++) {
       const k = bbKey(s.bb), over = !!k && (used[k] = (used[k] ?? 0) + 1) > BB_LIMIT;
-      raw.push({ kind, val: over || r.five ? 0 : sign, name: nameLessCount(String(s.name ?? "").replace(/\s*\([^)]*\)\s*$/, ""), s[key]), bb: k ? BB_NAMES[k] : "", over, count: 1 });   // v0.0.756
+      raw.push({ kind, val: over || r.five ? 0 : sign, name: nameLessCount(String(s.name ?? "").replace(/\s*\((?!\d+\))[^)]*\)\s*$/, ""), s[key]), bb: k ? BB_NAMES[k] : "", over, count: 1 });   // v0.0.756
       if (!over) kept++;
     }
     if (!r.five) for (let i = kept; i < (faces ?? []).length; i++) raw.push({ kind, val: sign, name: "", bb: "", over: false, count: 1 });
@@ -143,7 +143,8 @@ export function resultChips(r, { save = false, hide = false } = {}) {
    Defense (today's badge) and the Tier. Behind the ladder's click, as before (it replaces the labels' column of v0.0.283 / v0.0.301 / v0.0.347). */
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 /** A source's name on the card: its trailing "(Orc Warrior)" / "(Doomed)" left out, as the lines before it did. */
-const bbName = s => String(s ?? "").replace(/\s*\([^)]*\)\s*$/, "");
+// v0.0.781: a trailing tag goes ("High cover (Doomed)"), never a token's number ("Obscured by Goblin (2)"; the same at line 116 and actions.mjs chips)
+const bbName = s => String(s ?? "").replace(/\s*\((?!\d+\))[^)]*\)\s*$/, "");
 /**
  * The written sum's model, from a roll row (ccRowOf; a Save's result row). Pure. Counted with the system's rule (calc.mjs bbCount, bbResolve):
  * a name's limit of 2 a side, Favored / Doomed counting 5 once, cancelling, 5 or more left. A source { fav: true } / { doom: true } (v0.0.533,

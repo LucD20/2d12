@@ -282,6 +282,54 @@
      "do": "The **Grave Wisp** and then the **Ogre Chieftain** each make **Tobin (level 1)** Daunted.",
      "expect": "One Daunted, of the Ogre Chieftain, with its own duration.",
      "rev": 1
+    },
+    {
+     "id": "audit-renew",
+     "v": "v0.0.781",
+     "title": "The same card again renews it",
+     "do": "In combat, **Kaela (level 1)** makes the **Orc Warrior** Vulnerable 2 for 1 round (the HUD's condition window); on her next turn she does it again.",
+     "expect": "One Vulnerable 2 chip, its 1 round fresh (it lasts through the Orc's next turn), not ending this turn.",
+     "rev": 1
+    },
+    {
+     "id": "audit-guard-renew",
+     "v": "v0.0.781",
+     "title": "A recast gives its Guard again",
+     "do": "Give **Kaela (level 1)** a hand-made Effect \"Guard 5\" for 3 rounds; the **Orc Warrior** hits her for 3; she gets the same Effect again.",
+     "expect": "Guard 5 again (one Effect), not 2.",
+     "rev": 1
+    },
+    {
+     "id": "audit-speed-order",
+     "v": "v0.0.781",
+     "title": "A bonus before halving, a penalty after",
+     "do": "**Durgan (level 1)** (Gothic Harness: Bulky) gets a hand-made Effect \"+2 bonus to every Speed\" and is made Hindered.",
+     "expect": "His Speed is half of (Speed + 2), not half of (Speed + 2 − 1).",
+     "rev": 1
+    },
+    {
+     "id": "audit-charge-speed",
+     "v": "v0.0.781",
+     "title": "The auto Charge uses the Charge's Speed",
+     "do": "Give **Durgan (level 1)** a hand-made Effect \"Bulky doesn't apply when he Charges\" (Limits, ignores drawbacks: Bulky, when the Action is Charge); in combat he uses Charge.",
+     "expect": "The Line bar that starts by itself reaches 1 square more than his standing Speed.",
+     "rev": 1
+    },
+    {
+     "id": "audit-faint-disc",
+     "v": "v0.0.781",
+     "title": "A faint instance gets no disc",
+     "do": "The **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round (condition discs on, the default).",
+     "expect": "One Vulnerable disc on its token, showing 2.",
+     "rev": 1
+    },
+    {
+     "id": "audit-token-number",
+     "v": "v0.0.781",
+     "title": "Token numbers stay in the roll's chips",
+     "do": "Put two **Goblin Sneak**s on the map (Foundry names them \"Goblin Sneak (2)\"...); one stands Engaged with **Sylwen (level 1)**, who uses a Ranged Strike.",
+     "expect": "The chip reads \"Engaged with Goblin Sneak (2)\"; the number is kept.",
+     "rev": 1
     }
    ]
   },
@@ -438,6 +486,22 @@
      "do": "When **Tobin (level 1)** has an Effect with a Limits rule \"Armor drawbacks that don't apply: Noisy\" and rolls a Stealth Check.",
      "expect": "Noisy shows as n/a (\"<the Effect>: Noisy doesn't apply\"); no Bane.",
      "rev": 1
+    },
+    {
+     "id": "rx7b-heckle",
+     "v": "v0.0.771",
+     "title": "Heckle before an enemy's Round or Encounter Action",
+     "do": "When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.",
+     "expect": "Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-opening",
+     "v": "v0.0.771",
+     "title": "Take the Opening",
+     "do": "When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.",
+     "expect": "Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.",
+     "rev": 1
     }
    ]
   },
@@ -503,27 +567,6 @@
      "title": "Unbound Mind on a [Magical] Save",
      "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
      "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Tobin",
-   "items": [
-    {
-     "id": "rx7b-heckle",
-     "v": "v0.0.771",
-     "title": "Heckle before an enemy's Round or Encounter Action",
-     "do": "When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.",
-     "expect": "Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-opening",
-     "v": "v0.0.771",
-     "title": "Take the Opening",
-     "do": "When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.",
-     "expect": "Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.",
      "rev": 1
     }
    ]

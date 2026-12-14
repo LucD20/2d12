@@ -1,8 +1,8 @@
 --- (a) a PC in each shipped armor, and in none (base Speed 5)
 Gambeson: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Bl 2 (Gambeson) | AD rules: 0
 Buff Coat: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Sl 1 (Buff Coat) | AD rules: 0
-Brigandine: Speed 5 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: Noisy 1 Bane | Athletics: none | Resist: resistance Pi 2 (Brigandine) | AD rules: 0
-Gothic Harness: Speed 4 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: Noisy 1 Bane | Athletics: Stiff 1 Bane | Resist: resistance Sl 2 (Heavy armor) | AD rules: 0
+Brigandine: Speed 5 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: none | Athletics: none | Resist: resistance Pi 2 (Brigandine) | AD rules: 0
+Gothic Harness: Speed 4 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: none | Athletics: Stiff 1 Bane | Resist: resistance Sl 2 (Heavy armor) | AD rules: 0
 no armor: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]
 Gothic Harness carried, not worn: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]
 --- (b) the table and the sources
@@ -16,8 +16,8 @@ ok   an NPC gets none; no built-in source holds ignoresDrawbacks
 --- (c) the switch: limits ignoresDrawbacks
 Tobin (Brigandine) with Quiet Steps ("Noisy doesn't apply"), a Stealth Check: Noisy 1 Bane n/a (Quiet Steps: Noisy doesn't apply) | the lines that count: none
 ok   Noisy is gone and comes back as an n/a line with its reason
-Soft Soles ("Noisy doesn't apply to their Hide"): Hide none | Sneak Noisy 1 Bane | a Stealth Check Noisy 1 Bane
-ok   a switch limited to a roll
+Soft Soles ("Noisy doesn't apply to their Hide"): Hide none | Sneak none | a Stealth Check Noisy 1 Bane
+ok   a switch limited to a roll (v0.0.781: Sneak has no roll, so no Noisy)
 Durgan (Speed 3, Gothic Harness) with "Bulky doesn't apply when they Charge": standing 2 | for a Charge 3 | for an Advance 2 | no use 2
 Charge's Requirement (Speed 3): standing: needs a Speed of at least 3 | for this Charge: met
 the chips' distances: Charge's 3 | an Advance chip's speed 2 | a chip of no Action, speed 2

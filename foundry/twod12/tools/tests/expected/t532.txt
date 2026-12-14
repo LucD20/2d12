@@ -11,8 +11,11 @@ Vulnerable 1 twice, until the end of the same turn: Vulnerable 1 (endOfTurn)
 ok   one instance
 then Vulnerable 1 for the encounter (it covers the end-of-turn one) and Vulnerable 2 for 1 round: Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 1) | off: ["Vulnerable 2 applies"] | applies: Vulnerable 2
 ok   Vulnerable 1 (encounter) and 2 (1 round); 2 applies
-Vulnerable 2 for 1 round again: Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 1)
-ok   equal values: one instance
+Vulnerable 2 for 2 rounds, twice (v0.0.781: a tie renews): Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 2) | remaining 2
+ok   the same instance again renews it (a new one, its duration fresh), still one Vulnerable 2
+covers is no tie-breaker: 2 for 2 over 2 for 2 both ways: true
+Kaela's Cinder Mantle at 2 of 5 Guard, cast again: Cinder Mantle (rounds 3) | guardLeft 5
+ok   a recast renews its Guard
 --- a condition with a source; Rage again; a Lingering
 Daunted of the Grave Wisp (3 rounds), then of the Ogre Chieftain (1 round): Daunted (rounds 1) | from Actor.ogre
 ok   another source replaces

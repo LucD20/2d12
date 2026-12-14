@@ -32,6 +32,8 @@ Durgan (Bulky) and a -1 Speed Effect, Speed 5: 3 | parts [{"name":"Leaden Limbs"
 Speed 6: Hindered twice 3 | Hindered and Mire 3 | Hindered and +2 4 | Hindered and Strained (-2): 3 | Hindered, Speed 3, -2: 1
 five different +1 Speed bonuses, Speed 5: 9
 ok   Bulky and a penalty: -2; two halvings halve once; the lower of reduced and halved
+v0.0.781: Durgan, Speed 6, +2 (a bonus), Bulky, Hindered: 4 (the book: 8 halved is 4; 8 - 1 = 7; the lower is 4)
+ok   a bonus goes before the halving, a penalty with the reductions
 Steadiness 1 with five different +1: 5 (Brace 1, Root 1, Anchor 1, Stone 1, Oak 1, at most 4 -1)
 ok   Steadiness adds, to 4
 --- (e) shipped slugs two items share (one effect each)

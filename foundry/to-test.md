@@ -163,6 +163,30 @@ Expect: One Prone in the dock; Stand ends it (and anything it brought).
 Do: The **Grave Wisp** and then the **Ogre Chieftain** each make **Tobin (level 1)** Daunted.
 Expect: One Daunted, of the Ogre Chieftain, with its own duration.
 
+### audit-renew · v0.0.781 · The same card again renews it
+Do: In combat, **Kaela (level 1)** makes the **Orc Warrior** Vulnerable 2 for 1 round (the HUD's condition window); on her next turn she does it again.
+Expect: One Vulnerable 2 chip, its 1 round fresh (it lasts through the Orc's next turn), not ending this turn.
+
+### audit-guard-renew · v0.0.781 · A recast gives its Guard again
+Do: Give **Kaela (level 1)** a hand-made Effect "Guard 5" for 3 rounds; the **Orc Warrior** hits her for 3; she gets the same Effect again.
+Expect: Guard 5 again (one Effect), not 2.
+
+### audit-speed-order · v0.0.781 · A bonus before halving, a penalty after
+Do: **Durgan (level 1)** (Gothic Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
+Expect: His Speed is half of (Speed + 2), not half of (Speed + 2 − 1).
+
+### audit-charge-speed · v0.0.781 · The auto Charge uses the Charge's Speed
+Do: Give **Durgan (level 1)** a hand-made Effect "Bulky doesn't apply when he Charges" (Limits, ignores drawbacks: Bulky, when the Action is Charge); in combat he uses Charge.
+Expect: The Line bar that starts by itself reaches 1 square more than his standing Speed.
+
+### audit-faint-disc · v0.0.781 · A faint instance gets no disc
+Do: The **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round (condition discs on, the default).
+Expect: One Vulnerable disc on its token, showing 2.
+
+### audit-token-number · v0.0.781 · Token numbers stay in the roll's chips
+Do: Put two **Goblin Sneak**s on the map (Foundry names them "Goblin Sneak (2)"...); one stands Engaged with **Sylwen (level 1)**, who uses a Ranged Strike.
+Expect: The chip reads "Engaged with Goblin Sneak (2)"; the number is kept.
+
 ## Playtest: Aveline
 
 ### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2
@@ -241,6 +265,14 @@ Expect: Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.
 Do: When **Tobin (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Noisy" and rolls a Stealth Check.
 Expect: Noisy shows as n/a ("<the Effect>: Noisy doesn't apply"); no Bane.
 
+### rx7b-heckle · v0.0.771 · Heckle before an enemy's Round or Encounter Action
+Do: When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.
+Expect: Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.
+
+### rx7b-opening · v0.0.771 · Take the Opening
+Do: When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.
+Expect: Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.
+
 ## Playtest: Orc Warrior
 
 ### rx7b-blood · v0.0.771 · Blood for Blood
@@ -273,16 +305,6 @@ Expect: Slip Away after its turn; Slip Aside on the roll's Tier; Snap Shot befor
 ### rx7b-unbound · v0.0.771 · Unbound Mind on a [Magical] Save
 Do: When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.
 Expect: Unbound Mind is offered before the Save; against a non-magical Save it is not.
-
-## Playtest: Tobin
-
-### rx7b-heckle · v0.0.771 · Heckle before an enemy's Round or Encounter Action
-Do: When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.
-Expect: Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.
-
-### rx7b-opening · v0.0.771 · Take the Opening
-Do: When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.
-Expect: Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.
 
 ## Playtest: Goblin Sneak
 

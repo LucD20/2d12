@@ -15,7 +15,7 @@ import { applyToActor } from "./damage.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
 import { expireOnUse, endArmed } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
-import { speedFor } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
+import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { coverFromPoint } from "./cover.mjs";
@@ -344,7 +344,7 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
-  const walk = num(c.actor?.system?.moveSpeed ?? c.actor?.system?.speed);
+  const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
   let evade = num(c.getFlag(F, "evadeMove")), free = num(c.getFlag(F, "freeMove")), left = num(c.getFlag(F, "moveLeft"));
   let need = cost;
   // v0.0.182: an Evade goes on square by square (its area stays shown) until the creature uses another Action or ends the movement:
@@ -2130,7 +2130,7 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   const fr = num(c.getFlag?.(F, "freeMove")), ml = num(c.getFlag?.(F, "moveLeft"));
   if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk" };
   if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
-  const walk = num(c.actor?.system?.moveSpeed ?? c.actor?.system?.speed);
+  const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
   if (getAP(c) >= 1 && walk > 0) return { squares: walk, par, kind: "walk" };
   return { squares: 0, par: 0, kind: "walk" };
 }

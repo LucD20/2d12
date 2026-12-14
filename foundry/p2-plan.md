@@ -1,5 +1,7 @@
 # P2: the category's drawbacks as built-in named rules, with an off-switch (plan only, nothing built)
 
+> Renumbered at v0.0.777 (the merge of pack-loh-distance): t523 here is now t527, t524 is t528, t525 is t529; t526 kept.
+
 Written 2026-12-14 on `pack-armor-passives`, at v0.0.771 (P1 built, commit 3ffe3f37). Lucas decided P2: "drawbacks are built-in named rules from the category, and a rule can be off 'when ...' (Lancer's, future Talents)", and E9: "the Surge costs become data inside P2 (the one-off flag retired)". This file plans P2 alone; P3 to P5 and the 17 armors are out of scope. Paths are under `foundry/twod12/`. Everything here was read in the code, nothing was run: step 1 of the build is the test that freezes today's numbers.
 
 ## 0. The short answer

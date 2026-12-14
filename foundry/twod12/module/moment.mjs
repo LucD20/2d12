@@ -1432,7 +1432,7 @@ export async function markedDownMoment(marker, fallen, { here = false, kind = ""
 }
 /** An Action's roll got its Tiers (useAction, after its card): the Triggers of the moment actionRoll (Slip Aside: a [Strike] gets a Tier 1 or 2
  *  against you). tiers: each target's Tier (by token or actor uuid); traits: the Action's. A Trigger: nothing waits. */
-export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "" } = {}) {
+export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "", slug = "" } = {}) {   // v0.0.781: slug, the rules' name (actionSlugOf)
   (async () => {
     const list = [];
     for (const t of targets ?? []) {
@@ -1444,7 +1444,7 @@ export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "
     if (!list.length) return;
     const user = party(actor), plain = `<b>${nameOf(user)}</b> rolls ${esc(name || "an Action")} against <b>${list.map(nameOf).join(", ")}</b>`;
     const tf = faceOf(list[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: name || "Strike", face: faceOf(user), target: list.length > 1 ? { ...tf, name: list.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
-    await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { traits: [...traits], name }, plain, lead: plain, base });
+    await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { traits: [...traits], name: slug || name }, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the Interrupts of the moment actionUse
@@ -1458,7 +1458,7 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   const plain = `<b>${nameOf(user)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>${targets.length ? ` against <b>${targets.map(nameOf).join(", ")}</b>` : ""}`;
   const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
   const s = item?.system ?? {};
-  const action = { traits: [...(s.traits ?? [])], name: item?.name ?? "", frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
+  const action = { traits: [...(s.traits ?? [])], name: (item ? actionSlugOf(item) : "") || (item?.name ?? ""), frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
   return openMoment({ moment: "actionUse", point: "interrupt", hold: true, user, targets, action, heldTargets, plain, lead: plain, base });
 }
 /** Pure: did the mover come closer to any of these creatures (each { from, to }: its distance before and after)? */

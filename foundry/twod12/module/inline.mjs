@@ -1479,7 +1479,7 @@ export async function postSaveFor(cfg, targets, { point = null, source = "", not
   for (const t of targets) {
     const doc = await fromUuid(t.uuid).catch(() => null);
     const m = saveRowMods(doc, point, areaIds(targets, cfg.actorUuid), saveUse(cfg));
-    rows.push({ uuid: t.uuid, name: t.name, result: null, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join(", "), mods: m.mods });
+    rows.push({ uuid: t.uuid, name: t.name, result: null, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join("; "), mods: m.mods });
   }
   const head = `<div class="twod12 chat"><b>${esc(source || cfg.source || "Save")}</b>: ${note ? `${note} ` : ""}${rows.length ? `${rows.map(r => esc(r.name)).join(", ")} roll${rows.length === 1 ? "s" : ""} a DC ${cfg.dc} ${esc(TWOD12.attributes[cfg.attr] ?? cfg.attr)} Save.` : "no creature is in the area."}</div>`;
   if (!rows.length) { const { sysLine } = await import("./sysmsg.mjs"); return ChatMessage.create({ content: sysLine("fa-shield-halved", head.replace(/^<div class="twod12 chat">|<\/div>$/g, "")) }); }   // v0.0.415: a sysLine
@@ -1545,7 +1545,7 @@ async function liveRow(st, row) {
     const doc = await fromUuid(row.uuid).catch(() => null);
     if (!doc) return row;
     const m = saveRowMods(doc, st.point ?? null, st.ex ?? [], saveUse(st.cfg));
-    return { ...row, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join(", "), mods: m.mods };
+    return { ...row, boon: m.boon, bane: m.bane, favored: m.favored, doomed: m.doomed, why: m.why.join("; "), mods: m.mods };
   } catch (e) { return row; }
 }
 /** v0.0.283: the Save card's Damage button: the target's Tier as a damage message (its effects ride on the damage). */
@@ -1861,6 +1861,10 @@ async function boonFlow(cfg, ctx = {}) {
   }
   if (!actors.length) return ui.notifications.warn(cfg.self ? "Select your token first." : "Target a creature first.");
   const origin = originInfo(src?.uuid ?? null);
-  for (const a of actors) await applyBoonEffect(a, cfg, origin);
+  // v0.0.781 (the new Stacking): the Boon is its card's effect (its Rules name), so two different cards' Boons both count, one card's once
+  let card = null;
+  try { card = f?.itemId ? (src?.items?.get?.(f.itemId) ?? null) : (ctx.item ?? null); } catch (e) { card = null; }
+  const slug = card ? actionSlugOf(card) : "";
+  for (const a of actors) await applyBoonEffect(a, slug ? { ...cfg, slug } : cfg, origin);
   ui.notifications.info(`${actors.map(a => a.name).join(", ")}: ${cfg.name || "effect"} applied.`);
 }
