@@ -267,7 +267,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 #### Stacking
 
-**The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
+**The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them: the same spell from two casters, the same aura from two allies or two of the same item count once. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running; with equal values, the effect lasts until the last one ends. When the results differ in kind (one gives Slowed 1, the other Slowed 1 and Prone), compare each part on its own: each condition and each bonus is its own effect. This comes first: the same card used twice gives its unnamed Boon once, before Boons and Banes add up. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
 
 > [!example]
 > Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1.
@@ -277,9 +277,14 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 > [!example]
 > Drak wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
 
-**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. Bonuses with the same name add up to +2 at most; bonuses with different names, and unnamed ones, add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
+**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
 
-For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A second +1 Support bonus raises it to 3; a third changes nothing.
+For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A +1 Support bonus from another card raises it to 3; a third changes nothing.
+
+**At most 4 on one value.** After the name limits, bonuses and penalties to one value (a Defense, your Speed...) change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. A condition's own value and your equipment's values are not bonuses.
+
+> [!example]
+> Nick has +1 AD from his shield's Action, +1 from a spell, +2 Support from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 

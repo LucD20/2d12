@@ -195,7 +195,7 @@ Some creatures take less, or more, damage of a subtype. It is written on the cre
 - When the damage is split between Vigor and Resolve, the resisting creature chooses which part it reduces first; for a Weakness, the origin chooses where the extra goes.
 - **Immunity** makes that damage 0.
 - Damage that comes back each turn, such as [[Lingering]], counts each time it lands: Resistance Fire 5 stops a Lingering 3 Fi entirely.
-- Two Resistances or two Weaknesses of the same subtype don't add up: the highest applies (see [[Stacking]]).
+- Two Resistances or two Weaknesses of the same subtype don't add up: the highest applies (see [[Stacking]]). A Resistance or a Weakness that names several subtypes counts as one of each.
 
 ### Riders
 

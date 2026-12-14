@@ -4,8 +4,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.1 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 42.6 | 422 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.2 | 327 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 43.6 | 427 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 55.0 | 554 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
@@ -84,27 +84,27 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 251:   ### Effect Timing
 - 260:   ### Buffs
 - 268:     #### Stacking
-- 291:   ### Frequency
-- 297:     #### At-will
-- 305:     #### Turn
-- 309:     #### Round
-- 313:     #### Encounter
-- 317:     #### Daily
-- 321: ## Versus
-- 325:   ### Defenses
-- 340: ## Rounds and Durations
-- 344:   ### Until
-- 348:   ### Your Next Action
-- 354:   ### Rounds
-- 363:   ### Fading
-- 372:   ### End of Turn
-- 378:   ### End of Encounter
-- 384:   ### When a Creature Dies
-- 388: ## Escalation
-- 404:     #### Escalation Die
-- 408:   ### Momentum
+- 296:   ### Frequency
+- 302:     #### At-will
+- 310:     #### Turn
+- 314:     #### Round
+- 318:     #### Encounter
+- 322:     #### Daily
+- 326: ## Versus
+- 330:   ### Defenses
+- 345: ## Rounds and Durations
+- 349:   ### Until
+- 353:   ### Your Next Action
+- 359:   ### Rounds
+- 368:   ### Fading
+- 377:   ### End of Turn
+- 383:   ### End of Encounter
+- 389:   ### When a Creature Dies
+- 393: ## Escalation
+- 409:     #### Escalation Die
+- 413:   ### Momentum
 
-Open (to be decided) boxes: 365: "A trial rule (Lucas, 2026-12-01), for the next playtests."
+Open (to be decided) boxes: 370: "A trial rule (Lucas, 2026-12-01), for the next playtests."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 
