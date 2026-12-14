@@ -157,29 +157,19 @@ export const bbOf = m => bbKey(m?.boonsAndBanes?.named ?? m?.bb?.name ?? m?.bb);
 const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
 const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };
 const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
-const vulnerableOf = e => {
-  if (/^Vulnerable\b/i.test(flagOf(e, "baseName") ?? "")) return effectValue(e);
-  const m = String(e.name ?? "").match(/^Vulnerable\s+(\d+)/i);
-  return m ? Number(m[1]) : 0;
-};
 /**
  * v0.0.747 (final-spec decision 5b, 4.6 row 7; book, Chapter 1): a saver's "rolls against them" rules at a Save Action, turned around. Each rule
  * that holds for the Save Action used against it (its traits, its user) gives the saver's Save the other side: a Boon becomes a Bane of the same
- * name and number, a Bane a Boon, Favored Doomed and Doomed Favored. Vulnerable counts its highest only, as on a roll. Returns modifierList entries.
+ * name and number, a Bane a Boon, Favored Doomed and Doomed Favored. The same effect counts once (rulesOfType: Vulnerable's highest). Returns modifierList entries.
  */
 export function saveTurnAround(saver, user, actionTraits = []) {
   if (!saver) return [];
   const traits = new Set([...(actionTraits ?? [])].filter(t => !String(t).startsWith("__")));
   const f = againstFacts(saver, user ?? null, traits);
-  const vul = Math.max(0, ...[...(saver.effects ?? [])].filter(e => !e.disabled && !effectOff(saver, e)).map(vulnerableOf));
   const out = [];
-  let vulSeen = "";
   for (const { rule: r, effect: e, index: i } of rulesOfType(saver, "rolls", { target: user ?? null })) {
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
-    const vo = vulnerableOf(e);
-    if (vo && (vo < vul || (vulSeen && vulSeen !== e.id))) continue;
-    if (vo) vulSeen = e.id;
     if (!ruleHolds(r, f, e, ["roll", "target"])) continue;
     const k = kOf(bb.timesValue, e);
     out.push({ id: `turn|${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.banes) || 0) * k, banes: (Number(bb.boons) || 0) * k,
@@ -265,21 +255,12 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
   // Effects on the target that change rolls made against it (Prone, Vulnerable, etc.)
   for (const t of targetActors) {
     const fAg = againstFacts(t, actor, traits);
-    const vul = Math.max(0, ...[...(t?.effects ?? [])].filter(e => !e.disabled && !effectOff(t, e)).map(vulnerableOf));
-    let vulSeen = false;
-    const vulIds = new Set();
     for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(t, "rolls", { target: actor, withInactive: withDropped })) {
       const bb = r.boonsAndBanes;
       if (r.whoseRolls !== "againstThem" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
       if (inactive) {
         out.push(lineOf(r, e, i, { id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, match: false, naWhy: why, dropped: true, predicate: "", text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e) }));
         continue;
-      }
-      const vo = vulnerableOf(e);
-      if (vo) {
-        if (vo < vul) continue;
-        if (vulSeen && !vulIds.has(e.id)) continue;
-        vulSeen = true; vulIds.add(e.id);
       }
       const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
       if (once && onceBlocked(t, once)) continue;

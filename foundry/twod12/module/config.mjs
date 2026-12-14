@@ -372,7 +372,7 @@ export const TWOD12 = {
   // categorySources, PCs only); its key is the name a `limits` rule's ignoresDrawbacks switches off. A category's `drawbackRules` adds rules to one of
   // its drawbacks (Heavy's Draining also taxes the first spell of each turn), switched off with it; its `rules` are unnamed (Heavy's Slash 2).
   armorDrawbacks: {
-    bulky: { label: "Bulky", rules: [{ id: "bulky", ruleType: "stats", stat: "speed", amount: -1, countsAs: "increase" }] },
+    bulky: { label: "Bulky", rules: [{ id: "bulky", ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus" }] },   // v0.0.778 (Lucas, Q2): a penalty, counted in the 4 (No armor's -2 stays an increase: part of the Armor Defense)
     noisy: { label: "Noisy", rules: [{ id: "noisy", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:skill:stealth", "action:name:hide", "action:name:sneak"] }] }] },
     stiff: { label: "Stiff", rules: [{ id: "stiff", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:skill:athletics"] }] },
     draining: { label: "Draining", rules: [{ id: "surge-start", ruleType: "stats", stat: "surgeStart", amount: -1 }] },

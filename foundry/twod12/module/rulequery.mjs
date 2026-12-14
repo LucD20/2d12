@@ -15,6 +15,55 @@ const F = "twod12";
 export const flagOf = (e, k) => e?.getFlag?.(F, k) ?? e?.flags?.[F]?.[k];
 export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 export const effectValue = e => Math.max(1, Math.trunc(Number(flagOf(e, "value"))) || 1);
+/**
+ * v0.0.778 (the new Stacking; book, Chapter 2, Stacking: "the same effect doesn't stack"): which effect a source is, whoever gives it. Pure. An
+ * applied Effect: its card's slug (flags.slug, P1; else its name's) with what tells two apart: its aim, its chosen type, a Lingering's subtype
+ * ("stackSeparately": its own id, never the same). A passive: its host type and its item's slug (two of the same item count once). A built-in
+ * source (Bulky, a category's rules): its id.
+ */
+export function sameKey(e) {
+  if (!e) return "";
+  if (e.builtIn) return `bi:${e.id}`;
+  if (e.passive) return `it:${e.itemType ?? ""}:${slugOf(e.slug || shortName(e.name))}`;
+  if (normIfAppliedAgain(flagOf(e, "ifAppliedAgain") ?? {}).stacking === "stackSeparately") return `id:${e.id}`;
+  const name = String(flagOf(e, "baseName") ?? e.name ?? "").replace(/\s+\d+\s*$/, "");
+  const bleed = flagOf(e, "bleed")?.sub ?? effectRules(e).find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage" && String(r.dice ?? "").trim())?.subtype ?? "";
+  const slug = flagOf(e, "slug") || slugOf(shortName(name));
+  if (!slug) return "";   // nameless (a stand-in): never the same as another
+  return `fx:${slug}|${flagOf(e, "aimUuid") ?? ""}|${flagOf(e, "chosenLabel") ?? ""}|${String(bleed).trim().toLowerCase()}`;
+}
+/** How long an instance still lasts, to break a tie between two of one effect (the one that ends last applies): none, an encounter, a Save: the longest. Pure. */
+const endsAt = e => {
+  if (e?.passive) return Infinity;
+  const d = flagOf(e, "duration") ?? {};
+  if (d.until === "rounds" || d.until === "fading") return Number(flagOf(e, "remaining") ?? d.rounds) || 1;
+  if (d.until === "endOfTurn") return 0.5;
+  return Infinity;
+};
+/**
+ * v0.0.778 (the new Stacking): "the same effect counts once". Among the active entries of one effect (sameKey) and one rule (its index on its
+ * card: the copies share it), the instance with the highest value counts (a tie: the one that ends last, then the first); the others are dropped,
+ * or marked inactive with the reason (withInactive). A rule that holds on one instance only stays from it (only entries whose now terms hold are
+ * compared). Pure; one Map pass.
+ */
+export function sameOnce(out, withInactive = false) {
+  const best = new Map();
+  out.forEach((x, i) => {
+    const key = x.inactive ? "" : sameKey(x.effect);
+    if (!key) { best.set(i, i); return; }
+    const k = `${key}#${x.index}`, b = best.get(k);
+    if (b === undefined) { best.set(k, i); return; }
+    const y = out[b], better = x.value > y.value || (x.value === y.value && endsAt(x.effect) > endsAt(y.effect));
+    if (better) best.set(k, i);
+  });
+  if (best.size === out.length) return out;
+  const keep = new Set(best.values()), res = [];
+  out.forEach((x, i) => {
+    if (x.inactive || keep.has(i)) res.push(x);
+    else if (withInactive) res.push({ ...x, inactive: true, same: true, why: "the same effect counts once" });
+  });
+  return res;
+}
 
 /** The creature that gave an applied effect (its `origin` uuid), or null. Pure but for fromUuidSync when Foundry has it. */
 export function effectOriginActor(e) {
@@ -149,7 +198,7 @@ export function rulesOfType(actor, type, opts = {}) {
       out.push({ rule, effect: e, source: e, value: val, origin, isBase: base && !anyNow, index, cause });
     });
   }
-  return out;
+  return sameOnce(out, !!opts.withInactive);   // v0.0.778: the same effect counts once (its highest instance)
 }
 /**
  * v0.0.772 (P2, C4; Lucas: "a rule can be off 'when ...'"): the armor drawbacks the active `limits` ignoresDrawbacks rules switch off: Map(key ->

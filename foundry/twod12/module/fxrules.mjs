@@ -1558,15 +1558,27 @@ export const allSpent = (rules, spent = []) => { const s = (rules ?? []).filter(
 export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin" ? after > before : after < before);
 
 /* ------------------------------------------------------------------ named bonuses (the book's Stacking) */
+const NAME_W = { field: "Field", pressure: "Pressure", support: "Support" };
 /**
- * The total of a value's bonuses: { name, n } each ("" = unnamed). Different names add; the same name keeps the highest; an unnamed bonus never adds to
- * another bonus, so the unnamed highest counts only when it beats the named ones together. Penalties (n < 0): the worst one counts, as before.
+ * v0.0.778 (the new Stacking; book, Chapter 2: "Different effects add up", "Named bonuses add up to 2", "At most 4 on one value"): the total of a
+ * value's bonuses and penalties, { name, n } each ("" = unnamed), after the same effect was skipped (rulequery.mjs sameOnce). Unnamed ones all add;
+ * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way. Returns
+ * { total, cut: [{ name, n }] }: what a limit took ("limit of 2 (Support)", "at most 4"), so a breakdown's parts still add up to the total.
  */
-export function bonusTotal(list = []) {
-  const pos = list.filter(b => Number(b.n) > 0), neg = list.filter(b => Number(b.n) < 0);
-  const named = new Map();
-  let unnamed = 0;
-  for (const b of pos) { const n = Math.trunc(Number(b.n)); if (b.name) named.set(b.name, Math.max(named.get(b.name) ?? 0, n)); else unnamed = Math.max(unnamed, n); }
-  const namedSum = [...named.values()].reduce((a, n) => a + n, 0);
-  return Math.max(unnamed, namedSum) + Math.min(0, ...neg.map(b => Math.trunc(Number(b.n))));
+export function bonusTotal(list = [], cap = 4) {
+  const sums = new Map(), cut = [];
+  let raw = 0;
+  for (const b of list) {
+    const n = Math.trunc(Number(b.n)) || 0;
+    if (!n) continue;
+    raw += n;
+    if (b.name) { const k = `${b.name}|${n > 0 ? "+" : "-"}`; sums.set(k, (sums.get(k) ?? 0) + n); }
+  }
+  let total = raw;
+  for (const [k, n] of sums) {
+    const [name] = k.split("|"), over = n > 2 ? n - 2 : n < -2 ? n + 2 : 0;
+    if (over) { total -= over; cut.push({ name: `limit of 2 (${NAME_W[name] ?? name})`, n: -over }); }
+  }
+  if (Math.abs(total) > cap) { const c = total > 0 ? cap - total : -cap - total; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
+  return { total, cut };
 }

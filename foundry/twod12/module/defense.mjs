@@ -3,8 +3,10 @@
 //   an NPC's AD and WD are typed values (the Bestiary).
 //   An Attribute DC (an Action with a Vs. entry, which replaces Armor and Ward): 11 + the Attribute (the core rework A7, 2026-11-21; v0.0.307: 12 +).
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.
-// Defense bonuses (Features and effects) don't add up: for each Defense, the highest bonus and the highest penalty count.
+// Defense bonuses (v0.0.778, the new Stacking; book, Chapter 2): bonuses and penalties from different effects add up (the same effect counts once:
+// rulequery.mjs sameOnce), a name to +2 and -2, the whole to 4 either way (fxrules.mjs bonusTotal); an increase is part of the value, outside the limits.
 import { rulesOfType, shortName, numberOf, againstFacts, ruleHolds, hasTerms } from "./rulequery.mjs";
+import { bonusTotal } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
 /** The actor an effect came from (its origin), or null. */
 
@@ -25,7 +27,8 @@ export function actionTags(item) {
 /**
  * The Defense bonus a creature has for one Defense ("armor", "ward" or an Attribute key) against an Action with these tags.
  * Sources: `stats` rules of stat defense (every host: Features, Effects, equipment...). A bonus for "all" counts for every Defense.
- * Named bonuses follow Stacking rules: different names add, same name keeps highest, unnamed beats named only if higher; increases always add.
+ * v0.0.778 (the new Stacking): `bonus` rules add up through bonusTotal (a name to 2, the whole to 4; a last part says what a limit took);
+ * `increase` rules (No armor's -2: part of the Armor Defense) add outside it.
  * opts.baseOnly: only the creature's base (Features and always-on passives), for the sheet's green and red.
  */
 export function defenseBonus(actor, kind, tags, opts = {}) {
@@ -41,19 +44,18 @@ export function defenseBonus(actor, kind, tags, opts = {}) {
     if (!bonus) continue;
     found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.countsAs === "increase", bb: r.countsAs === "bonus" ? (r.named || "") : "" });
   }
-  const pos = found.filter(x => x.bonus > 0 && !x.inc), named = new Map();
-  for (const x of pos.filter(p => p.bb)) if (!named.has(x.bb) || named.get(x.bb).bonus < x.bonus) named.set(x.bb, x);
-  const bestUnnamed = pos.filter(p => !p.bb).sort((a, b) => b.bonus - a.bonus)[0];
-  const namedSum = [...named.values()].reduce((s, p) => s + p.bonus, 0);
-  const counted = bestUnnamed && bestUnnamed.bonus >= namedSum ? [bestUnnamed] : [...named.values()];
-  const worst = found.filter(x => x.bonus < 0 && !x.inc).sort((a, b) => a.bonus - b.bonus)[0];
-  const parts = [...counted, worst, ...found.filter(x => x.inc)].filter(Boolean);
+  return sumParts(found);
+}
+/** v0.0.778: a capped value's parts: its bonuses (bonusTotal), the limits' cut as last parts, then its increases. Pure. */
+function sumParts(found) {
+  const bon = found.filter(x => !x.inc), t = bonusTotal(bon.map(x => ({ name: x.bb, n: x.bonus })));
+  const parts = [...bon, ...t.cut.map(c => ({ name: c.name, bonus: c.n, cut: true })), ...found.filter(x => x.inc)];
   return { total: parts.reduce((s, p) => s + p.bonus, 0), parts };
 }
 
 
 /**
- * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness).
+ * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness), summed as a Defense (v0.0.778).
  * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
@@ -62,10 +64,9 @@ export function steadinessOf(actor, opts = {}) {
     if (r.stat !== "defense" || r.defense !== "steadiness") continue;
     const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
     const bonus = numberOf(r.amount, { actor, effect: e }) * mult;
-    if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus });
+    if (bonus) found.push({ name: shortName(e.name).replace(/\s*\(.*\)\s*$/, ""), bonus, inc: r.countsAs === "increase", bb: r.countsAs === "bonus" ? (r.named || "") : "" });
   }
-  const best = found.filter(x => x.bonus > 0).sort((a, b) => b.bonus - a.bonus)[0], worst = found.filter(x => x.bonus < 0).sort((a, b) => a.bonus - b.bonus)[0];
-  const parts = [best, worst].filter(Boolean);
+  const parts = sumParts(found).parts;   // v0.0.778: as a Defense (bonuses add, a name to 2, at most 4; increases outside)
   if (!opts.baseOnly && actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
   const sum = base + parts.reduce((s, p) => s + p.bonus, 0);
   return { base, total: actor?.system?.bloodied ? sum : Math.max(0, sum), parts };

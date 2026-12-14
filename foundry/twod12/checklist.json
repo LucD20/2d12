@@ -202,6 +202,46 @@
      "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.",
      "expect": "No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.",
      "rev": 1
+    },
+    {
+     "id": "stack-bulky-penalty",
+     "v": "v0.0.778",
+     "title": "Bulky and a Speed penalty add up",
+     "do": "Give **Durgan (level 1)** (Gothic Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open his sheet's Speed breakdown.",
+     "expect": "His Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.",
+     "rev": 1
+    },
+    {
+     "id": "stack-support-limit",
+     "v": "v0.0.778",
+     "title": "Different bonuses add, a name to 2",
+     "do": "Give **Aveline (level 1)** two hand-made Effects with different names, each \"Armor Defense +1, bonus\". Then name both Support (the rule's name) and add a third Support +1 Effect with another name.",
+     "expect": "Armor Defense +2 with the first two; still +2 with three Support, and the breakdown has a line \"limit of 2 (Support)\".",
+     "rev": 1
+    },
+    {
+     "id": "stack-cap-4",
+     "v": "v0.0.778",
+     "title": "At most 4 on one value",
+     "do": "Give **Tobin (level 1)** five hand-made Effects with different names, each \"+1 Armor Defense, bonus\".",
+     "expect": "His Armor Defense rises by 4, not 5; the breakdown has a line \"at most 4\".",
+     "rev": 1
+    },
+    {
+     "id": "stack-same-gear",
+     "v": "v0.0.778",
+     "title": "Two of the same item count once",
+     "do": "Make a Gear with a rule \"1 Boon on Stealth\" (rolls, theirs, when the roll is a Stealth Check); put two copies in **Sylwen (level 1)**'s inventory (carried); she rolls a Stealth Check.",
+     "expect": "One Boon line counts; the other copy shows as n/a, \"the same effect counts once\".",
+     "rev": 1
+    },
+    {
+     "id": "stack-two-hindered",
+     "v": "v0.0.778",
+     "title": "Hindered twice halves once",
+     "do": "In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Orc Warrior** Hindered (apply Hindered from each, or by hand twice); then give it a hand-made Effect \"Speed becomes floor(speed/2), set to\" with another name too.",
+     "expect": "Its Speed is halved once (Speed 5: 2), never quartered.",
+     "rev": 1
     }
    ]
   },

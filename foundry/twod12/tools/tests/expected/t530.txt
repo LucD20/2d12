@@ -1,0 +1,28 @@
+--- (a) the pregens and the NPCs
+Aveline (level 1): Speed 4 | AD 14 | WD 13 | Body DC 12 | Steadiness 1
+Durgan (level 1): Speed 3 | AD 14 | WD 13 | Body DC 13 | Steadiness 2
+Sylwen (level 1): Speed 7 | AD 12 | WD 12 | Body DC 10 | Steadiness 0
+Kaela (level 1): Speed 5 | AD 12 | WD 13 | Body DC 11 | Steadiness 0
+Tobin (level 1): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
+Tobin (level 1, Cheap Distraction): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
+Orc Warrior: Speed 5 | AD 13 | WD 13 | Body DC 13 | Steadiness 0
+Goblin Sneak: Speed 6 | AD 13 | WD 12 | Body DC 11 | Steadiness 0
+Grave Wisp: Speed 6 | AD 12 | WD 14 | Body DC 10 | Steadiness 0
+Ogre Chieftain: Speed 5 | AD 14 | WD 12 | Body DC 14 | Steadiness 1
+--- (b) hand-made cases
+Bulky (Gothic Harness) and a -1 Speed Effect, Speed 5: 3 | without the Effect: 4 | the parts: [{"name":"Leaden Limbs","delta":-1},{"name":"Bulky","delta":-1}]
+two different -1 Speed Effects, Speed 5: 3
+two unnamed +1 AD (different cards): +0 [Shield Wall 1, Stone Skin 1, No armor -2]
+Support +1 AD twice (different cards): +0 [Rally Banner 1, Guardian's Word 1, No armor -2]
+Support +1 three times (different cards): +0 [Rally Banner 1, Guardian's Word 1, Oath Ward 1, limit of 2 (Support) -1, No armor -2]
+five +1 AD (different cards): +2 [Ward A 1, Ward B 1, Ward C 1, Ward D 1, Ward E 1, at most 4 -1, No armor -2]
+the same card twice (+1 AD): -1 [Shield Wall 1, No armor -2]
+two -1 AD penalties (different cards): -4 [Sunder -1, Rust -1, No armor -2]
+no armor and four -1 AD (different cards): -6 [Sunder A -1, Sunder B -1, Sunder C -1, Sunder D -1, No armor -2]
+two of the same Gear (1 Boon on Stealth), a Stealth Check: Soft Boots 1 Boon, Soft Boots 1 Boon n/a (the same effect counts once)
+Vulnerable 1 and Vulnerable 2 on the target, a Strike: Vulnerable 1 (Goblin Sneak) 1 Boon n/a (the same effect counts once), Vulnerable 2 (Goblin Sneak) 2 Boon
+  its Save turned around: Vulnerable 2 2 Bane
+Hindered twice (one card), Speed 6: 3
+Hindered and another card's halving, Speed 6: 3
+Hindered and -1 Speed, Speed 6: 3
+Steadiness 1 with +1 from two cards: 3

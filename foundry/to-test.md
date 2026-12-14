@@ -123,6 +123,26 @@ Expect: As the rule editor's listing: readable ink on the light page, the keywor
 Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
 Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
 
+### stack-bulky-penalty · v0.0.778 · Bulky and a Speed penalty add up
+Do: Give **Durgan (level 1)** (Gothic Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open his sheet's Speed breakdown.
+Expect: His Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.
+
+### stack-support-limit · v0.0.778 · Different bonuses add, a name to 2
+Do: Give **Aveline (level 1)** two hand-made Effects with different names, each "Armor Defense +1, bonus". Then name both Support (the rule's name) and add a third Support +1 Effect with another name.
+Expect: Armor Defense +2 with the first two; still +2 with three Support, and the breakdown has a line "limit of 2 (Support)".
+
+### stack-cap-4 · v0.0.778 · At most 4 on one value
+Do: Give **Tobin (level 1)** five hand-made Effects with different names, each "+1 Armor Defense, bonus".
+Expect: His Armor Defense rises by 4, not 5; the breakdown has a line "at most 4".
+
+### stack-same-gear · v0.0.778 · Two of the same item count once
+Do: Make a Gear with a rule "1 Boon on Stealth" (rolls, theirs, when the roll is a Stealth Check); put two copies in **Sylwen (level 1)**'s inventory (carried); she rolls a Stealth Check.
+Expect: One Boon line counts; the other copy shows as n/a, "the same effect counts once".
+
+### stack-two-hindered · v0.0.778 · Hindered twice halves once
+Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Orc Warrior** Hindered (apply Hindered from each, or by hand twice); then give it a hand-made Effect "Speed becomes floor(speed/2), set to" with another name too.
+Expect: Its Speed is halved once (Speed 5: 2), never quartered.
+
 ## Playtest: Aveline
 
 ### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2

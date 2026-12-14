@@ -75,8 +75,8 @@ const r1 = D("rolls", { id: "a", whoseRolls: "theirs", nextRollOnly: true, boons
 console.log("none spent:", R.allSpent([r1, r2, r3], []), "| a:", R.allSpent([r1, r2, r3], ["a"]), "| a and b (the Movement limit is passive):", R.allSpent([r1, r2, r3], ["a", "b"]), "| only passive rules:", R.allSpent([r3], []));
 console.log("spendableIds:", JSON.stringify(spendableIds([r1, r2, r3])));
 
-console.log("--- named bonuses (the book's Stacking): different names add, the same name the highest, an unnamed one never adds to another");
-const b = (...l) => R.bonusTotal(l.map(([name, n]) => ({ name, n })));
+console.log("--- named bonuses (the book's Stacking, v0.0.778): all add up, a name to +2 and -2, the whole to 4 (the 4 cases: t531)");
+const b = (...l) => { const t = R.bonusTotal(l.map(([name, n]) => ({ name, n }))); return `${t.total}${t.cut.length ? ` (${t.cut.map(c => `${c.name} ${c.n}`).join(", ")})` : ""}`; };
 console.log("Support 1 + Field 1:", b(["support", 1], ["field", 1]), "| Support 1 + Support 2:", b(["support", 1], ["support", 2]), "| unnamed 2 + unnamed 1:", b(["", 2], ["", 1]), "| unnamed 2 + Support 1:", b(["", 2], ["support", 1]), "| unnamed 1 + Support 1 + Field 1:", b(["", 1], ["support", 1], ["field", 1]), "| with a -1 penalty:", b(["support", 1], ["", -1]));
 
 console.log("--- Increase by (Empowered and Enfeebled)");

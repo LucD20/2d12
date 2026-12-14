@@ -16,21 +16,21 @@ const forUse = (r, e, event) => !hasTerms(r, ["roll", "target"]) || (!!event && 
 
 /** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }]. */
 export function speedModParts(actor, base, opts = {}) {
-  const base0 = Number(base) || 0, out = [], seen = new Set();
+  const base0 = Number(base) || 0, out = [], bon = [];
   let hasExhSpeedRule = false;
+  // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType); bonuses and penalties add up, a name to 2, the whole to 4 (a last part
+  // says what a limit took)
   for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     const mode = r.countsAs === "setTo" ? "override" : "add";
-    const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     const nm = shortName(e?.name ?? "Effect").replace(/\s*\(.*\)\s*$/, "");
     const v = evalSpeed(r.amount, base0);
     if (v === null) continue;
     if (mode === "override") out.push({ name: nm, set: Math.max(0, Math.ceil(v - 1e-9)) });
-    else { const d = Math.trunc(v * (r.timesValue ? value : 1)); if (d) out.push({ name: nm, delta: d }); }
+    else { const d = Math.trunc(v * (r.timesValue ? value : 1)); if (d) { out.push({ name: nm, delta: d }); if (r.countsAs === "bonus") bon.push({ name: r.named || "", n: d }); } }
   }
+  for (const c of bonusTotal(bon).cut) out.push({ name: c.name, delta: c.n });
   if (Number(opts.minus) > 0 && !hasExhSpeedRule) out.push({ name: "Exhausted", delta: -Number(opts.minus) });
   return out;
 }
@@ -41,14 +41,11 @@ export function speedModParts(actor, base, opts = {}) {
 export function applySpeedMods(actor, base, opts = {}) {
   let speed = Number(base) || 0;
   const mods = [];
-  const seen = new Set();
   let hasExhSpeedRule = false;
+  // v0.0.778 (the new Stacking): the same effect counts once (rulesOfType keeps its highest instance; the old skip of rules of the same shape is gone)
   for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     const mode = r.countsAs === "setTo" ? "override" : "add";
-    const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     mods.push({ mode, kind: r.countsAs === "bonus" ? "bonus" : "inc", name: r.named || "", formula: r.amount, mult: r.timesValue ? value : 1, min: r.minimum ?? "" });
   }
@@ -64,16 +61,17 @@ export function applySpeedMods(actor, base, opts = {}) {
     if (v * m.mult >= 0) up += v * m.mult; else downs.push({ v: v * m.mult, min: m.min });
   }
   const bon = mods.filter(x => x.mode !== "override" && x.kind === "bonus").map(m => ({ name: m.name || "", n: (evalSpeed(m.formula, base0) ?? 0) * m.mult }));
-  if (bon.length) { const t = bonusTotal(bon); if (t >= 0) up += t; else downs.push({ v: t }); }
+  if (bon.length) { const t = bonusTotal(bon).total; if (t >= 0) up += t; else downs.push({ v: t }); }   // v0.0.778: a name to 2, the whole to 4
   let reduced = up;
   for (const d of downs) { reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Number(d.min), reduced); }
   if (Number(opts.minus) > 0 && !hasExhSpeedRule) reduced = Math.max(1, reduced - Number(opts.minus));
   speed = Math.max(0, reduced);
   const overrides = mods.filter(x => x.mode === "override");
   if (overrides.length) {
-    let halved = Math.max(0, Math.ceil(up - 1e-9));
-    for (const m of overrides) { const v = evalSpeed(m.formula, halved); if (v !== null) halved = v; }
-    speed = Math.min(speed, halved);
+    // v0.0.778 (book, Chapter 3: "several effects that halve your Speed halve it once"): each is worked out from the Speed after its increases, the
+    // lowest counts (never one halving of another)
+    const from = Math.max(0, Math.ceil(up - 1e-9));
+    for (const m of overrides) { const v = evalSpeed(m.formula, from); if (v !== null) speed = Math.min(speed, v); }
   }
   return Math.max(0, Math.ceil(speed - 1e-9));
 }

@@ -13,11 +13,11 @@ Power              12 | WD (Goblin): 11 + 1 (Ward value) = 12
 Vs. Body           13 | Body DC (Goblin): 11 + 2 (Body) = 13
 Attribute, no Vs.  13 | (DC 13)
 armor table: Unarmored 11, Light 12, Medium 13, Heavy 14 | no target: AD: no target, using DC 13
---- bonuses don't add up: the highest bonus and the highest penalty
-Armor: AD (Goblin): 11 + 3 (Heavy) + 2 Shield of Faith − 2 Cracked = 14
-Ward:  WD (Goblin): 11 + 0 (Ward value) + 2 Shield of Faith − 2 Cracked = 11
-Vs. Body: Body DC (Goblin): 11 + 2 (Body) + 2 Shield of Faith − 2 Cracked = 13
-+1 Armor and +1 Defense: 1 (not 2)
+--- bonuses from different effects add up, penalties too (v0.0.778, the new Stacking; was: the highest of each)
+Armor: AD (Goblin): 11 + 3 (Heavy) + 2 Shield of Faith + 2 Aura of Protection − 1 Sundered − 2 Cracked + 1 Bulwark = 16
+Ward:  WD (Goblin): 11 + 0 (Ward value) + 2 Shield of Faith + 2 Aura of Protection − 2 Cracked = 13
+Vs. Body: Body DC (Goblin): 11 + 2 (Body) + 2 Shield of Faith + 2 Aura of Protection − 2 Cracked = 15
++1 Armor and +1 Defense: 2 (the book: 2)
 a Feature's tag still counts (+1 against a Profane roller): 1 0
 --- Armor Training
 heavy with light training: untrained (Actions against it Favored, its Rolls Doomed) | Vs. Body is not affected: true

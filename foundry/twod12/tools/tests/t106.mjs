@@ -21,7 +21,7 @@ console.log("--- DCs against a Goblin in medium armor with Ward 1");
 const gob = mkTarget(derive("medium", 1));
 for (const [name, it, src] of [["Weapon", action(["weapon"]), SRC.weapon], ["Power", action(["power"]), SRC.power], ["Vs. Body", action(["body"], { vs: "body" }), SRC.attr], ["Attribute, no Vs.", action(["handle"]), SRC.attr]]) { const r = D.computeDC(it, gob, "", src); console.log(name.padEnd(18), r.dc, "|", r.note || "(DC 13)"); }
 console.log("armor table:", Object.values(TWOD12.armors).map(a => `${a.label} ${11 + a.value}`).join(", "), "| no target:", D.computeDC(action(["weapon"]), null, "", SRC.weapon).note);
-console.log("--- bonuses don't add up: the highest bonus and the highest penalty");
+console.log("--- bonuses from different effects add up, penalties too (v0.0.778, the new Stacking; was: the highest of each)");
 const dRule = (which, bonus, tags = "") => ({ ruleType: "stats", stat: "defense", defense: which === "all" ? "every" : which, amount: Number(bonus), countsAs: "bonus", ...(tags ? { when: [`user:tag:${String(tags).toLowerCase().replace(/[^a-z0-9]+/g, "-")}`] } : {}) });
 const feat = (name, which, bonus, tags = "") => ({ name, id: name, type: "feature", system: { rules: [dRule(which, bonus, tags)] }, getFlag: () => undefined });
 const fx = (name, defenses) => ({ name, disabled: false, getFlag: (s, k) => (k === "rules" ? defenses.map(d => dRule(d.kind, d.bonus)) : undefined) });
@@ -29,7 +29,7 @@ const pal = mkTarget(derive("heavy"), [feat("Bulwark", "armor", 1)], [fx("Shield
 console.log("Armor:", D.computeDC(action(["weapon"]), pal, "", SRC.weapon).note);
 console.log("Ward: ", D.computeDC(action(["power"]), pal, "", SRC.power).note);
 console.log("Vs. Body:", D.computeDC(action(["body"], { vs: "body" }), pal, "", SRC.attr).note);
-console.log("+1 Armor and +1 Defense:", D.defenseBonus(mkTarget({}, [feat("Plate trick", "armor", 1)], [fx("Blessing", [{ kind: "all", bonus: 1 }])]), "armor", S([])).total, "(not 2)");
+console.log("+1 Armor and +1 Defense:", D.defenseBonus(mkTarget({}, [feat("Plate trick", "armor", 1)], [fx("Blessing", [{ kind: "all", bonus: 1 }])]), "armor", S([])).total, "(the book: 2)");
 // v0.0.750 (stage 5, final-spec section 3: a Defense's `tags` are user:tag, the roller's Tag): +1 against a Profane roller, 0 against another or none
 const roller = tags => ({ id: "r", uuid: "Actor.r", name: "R", type: "npc", effects: [], statuses: new Set(), items: [], system: { tags }, flags: { twod12: {} }, getFlag: () => undefined, getActiveTokens: () => [] });
 console.log("a Feature's tag still counts (+1 against a Profane roller):", D.defenseBonus(mkTarget({}, [feat("Steady", "body", 1, "Profane")]), "body", S([]), { user: roller(["Profane"]) }).total, D.defenseBonus(mkTarget({}, [feat("Steady", "body", 1, "Profane")]), "body", S([]), { user: roller([]) }).total);

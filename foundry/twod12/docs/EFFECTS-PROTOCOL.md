@@ -52,6 +52,8 @@ Before proposing **any** code change for a new Effect, Condition, Feature, Talen
 | `aura` | An Emanation of `size`, its `inside` rows (section 5), `outlineColor`, `fillColor`, `drawn`. |
 | `coreBehavior` | The 5 irreducible engine behaviors (`CORE_BEHAVIORS`): `heldInReach` (Grabbed), `forcedMoveLock` (Immobilized), `lowPosture` (Prone), `cornerPeek` (Leaning), `exhaustedSleep` (Exhausted). |
 
+**Stacking (v0.0.778; book, Chapter 2, Stacking):** the same effect counts once: `rulequery.mjs rulesOfType` keeps, for each `sameKey` (an Effect's card slug with its aim, chosen type and Lingering subtype; a passive's host and slug; a built-in's id) and rule, the instance with the highest value. A `stats` rule's `countsAs: "bonus"` is a bonus or a penalty: they add up, a name to +2 and -2, the whole to 4 on a Defense, Speed or Steadiness (`fxrules.mjs bonusTotal`); `"increase"` is part of the value (No armor's -2), outside the limits; `"setTo"` halvings are each worked out from the Speed after increases, the lowest counts.
+
 **An Action's rules (test t489):** an Action may hold only rules about itself: a `rolls` rule whose `when` holds `action:name:<its slug>`, or a `grants` of itself at a `moment` (Judge). What using it does is an Effect its Version applies (`fx`).
 
 ### 2. A rule's `when` (the facts; `module/facts.mjs`)

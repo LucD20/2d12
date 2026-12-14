@@ -42,6 +42,7 @@ function itemSources(it) {
     name: it.name,
     srcUuid,
     itemType: it.type,
+    slug: s.slug || "",   // v0.0.778 (the new Stacking): rulequery.mjs sameKey (two of the same item count once)
     passive: true,
     rules,
     disabled: false,
