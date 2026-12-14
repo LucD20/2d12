@@ -102,4 +102,8 @@
 - "A smaller creature can't Grab you": "Can just be you count was 1 SR higher for grab" → for Grab, you count as 1 Size Rank higher.
 - "Your Bulky doesn't apply when you Charge": "I think it is alright".
 
-**Draft: Drop Prone** (Basic Action, At-will, 0 AP, no [Move] trait; Target: You). *Flavor:* "You throw yourself flat behind the steel." *Effect:* You fall [[Prone]]. (It leaves no square, so it isn't moving, as Stand.) Claude's note: at 0 AP every PC can end a turn Prone against archers (Ranged Actions against you take 1 Field Bane, Melee ones gain 1 Field Boon) and pay 1 AP to Stand next turn: a new general tactic, by design of the cost.
+**Draft: Drop Prone** (Basic Action, At-will, 0 AP, no [Move] trait; Target: You). *Flavor:* "You throw yourself flat behind the steel." *Effect:* You fall [[Prone]]. Claude's note: at 0 AP every PC can end a turn Prone against archers (Ranged Actions against you take 1 Field Bane, Melee ones gain 1 Field Boon) and pay 1 AP to Stand next turn: a new general tactic, by design of the cost.
+
+**Drop Prone, edited (Lucas, 2026-12-14):** "Remove 'It leaves no square, so it isn't moving, the same as Stand.'": the card's Effect is only "You fall [[Prone]]."
+
+**Heavy's list, DECIDED 2026-12-14 (Lucas: "keep E and F, it wont hurt. We can only playtest one at a time anyway"):** five passives: Steadiness +1; while you're Prone, Strikes against you are Doomed, and so are yours; enemies can't move through your space, even when you're Bloodied, and a Tumble roll whose path crosses your space is Doomed; for Grab, you count as 1 Size Rank higher; your Bulky doesn't apply when you Charge. **Amends step 3** (Heavy holds 5, not 3). **Claude's reading, to revert if wrong:** Resistance 1 moves to Medium's list (theme: answering specific threats; Lucas raised no objection); the Size Rank line counts as a rule on Grab, not a bare number, so step 4's one-number limit holds with Steadiness as Heavy's number.
