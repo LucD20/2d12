@@ -15,7 +15,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, 
 // v0.0.771 (P1, C9; Lucas: "We take the original name as the default [...] so you can have Smite always be 'action:smite', even if you rename it"):
 // every shipped Action, Feature, Talent and Effect carries its original name's slug (system.slug), so a renamed copy keeps it for the rules
 const SLUGGED = new Set(["action", "feature", "talent", "effect"]);
-const withSlug = (type, name, system) => (system && SLUGGED.has(type) && !system.slug ? { ...system, slug: slug(String(name ?? "")) } : system);
+const withSlug = (type, name, system) => (system && SLUGGED.has(type) && !system.slug ? { ...system, slug: slug(String(name ?? "").replace(/^\s*Effect:\s*/i, "")) } : system);
 
 
 // v0.0.728: the compendiums' folders. A class's, a Folk's, a spell's School, a weapon's Group (the book's weapon table, Chapter 15), each under
