@@ -44,7 +44,7 @@
 | [[Building an encounter\|**Combat Value (CV)**]] | What an NPC counts for in an encounter: Minion 30, Grunt 50, Standard 100, Elite 200. The [[The Encounter Score\|Encounter Score]] turns it into a fight's difficulty. |
 | [[Concealable\|**Concealable**]] | A weapon property: Stealth Checks to hide this weapon on your person are Favored. |
 | [[Corners\|**Corners**]] | You can't cut a solid corner: anything solid, such as a wall, a pillar or an object that fills a square, that reaches the corner point where four squares meet. |
-| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of its space (for a larger creature, its least-covered square). 1 Field Bane for one, 2 for two; three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions. |
+| [[Cover\|**Cover**]] | How well a target is protected: count the blocked corners of its space (for a larger creature, its least-covered square). 1 Bane (Field) for one, 2 for two; three make the roll Doomed. Cover Banes apply to [Strike] and [Area] Actions. |
 | [[Crawl\|**Crawl**]] | A Move Action: you move 1 square (1 AP), or 3 squares (2 AP) when your Speed is 5 or higher. It ignores Difficult Terrain. The movement a Prone creature can use. |
 | [[Critical\|**Critical**]] | Doubles on a result that is already Tier 3, a total 20 or more above the DC, or three matching dice on a Favored roll. It adds the Action's Critical row, if it has one; once an encounter, it also raises your Escalation by 1. |
 | [[Daily\|**Daily**]] | Once per Sleep. |
@@ -94,7 +94,7 @@
 | [[Firearm\|**Firearm**]] | A trait and a weapon property: the weapon shoots with powder, and a Firearm Action needs one. It is not Projectile. |
 | [[Fists (the weapon)\|**Fists**]] | The Barehanded weapon every creature has (Melee, Non-threatening). While you have a free hand, it counts as a weapon you wield. |
 | [[Folk\|**Folk feature**]] | One of a folk's three features, chosen when you build your character (changed on a Rest); its Action or Reaction is once an encounter unless it says otherwise. |
-| [[Flanking\|**Flanking**]] | Two creatures that threaten the same enemy from opposite sides of it (within 45° of the line through its center): each gets 1 Field Boon on [Melee] Actions against it, none if an ally of the enemy threatens it. |
+| [[Flanking\|**Flanking**]] | Two creatures that threaten the same enemy from opposite sides of it (within 45° of the line through its center): each gets 1 Boon (Field) on [Melee] Actions against it, none if an ally of the enemy threatens it. |
 | [[Divine, Fear, Focus and Magical\|**Focus**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Forced Movement\|**Forced Movement**]] | Movement you impose on another creature (Pushed, Pulled or Slid): no Reactions from movement, ignores Difficult Terrain, each square counts 1, along what the creature stands on (never up or down unless Vertical). |
 | [[Frequency\|**Frequency**]] | How often an Action can be used. |
@@ -133,7 +133,7 @@
 | [[Line of Effect\|**Line of Effect**]] | A straight line from the center of your square to any corner of the creature's space that nothing blocks (for a larger creature, check each square it occupies). Needed to target a creature, and for anything a card or a feature does to a creature. |
 | [[Lingering\|**Lingering**]] | Damage that comes back at the end of each of your turns (Vigor for Bo/In, Resolve for Mi/Ap); Shake Off (1 AP) and a Save against DC 13 end it; healing doesn't. Any damage type can linger: Lingerings of different subtypes run together, and of the same subtype the higher average stays; a Shake Off ends one. |
 | [[Linked Actions\|**Linked Action**]] | An Action another Action lets you use as part of it, written with the AP of its Version only when it has more than one, like Seek (1A). It costs no AP. |
-| [[Long\|**Long**]] | A weapon property: 1 Field Bane against adjacent creatures, and it doesn't threaten them. |
+| [[Long\|**Long**]] | A weapon property: 1 Bane (Field) against adjacent creatures, and it doesn't threaten them. |
 | [[Divine, Fear, Focus and Magical\|**Magical**]] | A trait: marks a magical Action or attack for other rules and features. |
 | [[Hands\|**Main hand, off hand**]] | Your two hands. [Strike, Weapon] Actions with a weapon in your off hand take 2 Banes (a Light weapon or your Fists: 1; a weapon held with both hands or a Strung weapon: none). |
 | [[Mastery\|**Mastery**]] | How well you know a kind of weapon: +1 with one weapon when your side wins an encounter that was normal or harder. Never lower than half your best in its group. 10 unlocks its Weapon Technique; 20, 30, 45 and 60 its later unlocks. |
@@ -146,11 +146,11 @@
 | [[Moving Closer\|**Moves closer**]] | It enters a square nearer to a creature (you, an ally: whoever the card names) than the square it came from. |
 | [[Moving Within N Squares\|**Moves within N squares**]] | With its own Move Action, it leaves a square within N squares of you. Standing up doesn't count. |
 | [[Moving Away\|**Moving away**]] | It enters a square farther from you than the square it came from. |
-| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure and Support: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. |
+| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure and Support: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses after the amount it limits: 1 Boon (Support), +1 Speed (Field). |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks, Hide and Sneak take 1 Bane. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
-| [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Field Bane; its Actions against you gain 1 Field Boon when it perceives you better than you perceive it. |
+| [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
 | [[Rules Language\|**Origin**]] | The creature that uses an Action, or the Point of Origin of an Area. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, its own): each needs a rank above the spell's own and costs Surge. A playtest trial. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
@@ -160,10 +160,10 @@
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). Power Actions roll it; Ward Defense adds it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait. |
-| [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Pressure Banes (at most 2 count). |
+| [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
-| [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Field Bane; Melee Actions against you gain 1 Field Boon and Ranged Actions against you take 1 Field Bane; you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
+| [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Bane (Field); Melee Actions against you gain 1 Boon (Field) and Ranged Actions against you take 1 Bane (Field); you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
 | [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip. |
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
@@ -172,7 +172,7 @@
 | [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, increase your Armor Defense by its Shield value for 1 round (ends early if you stop wielding it). |
 | [[Rally Points\|**Rally Point**]] | Removes damage equal to a third of your Health Pool (rounded up). Steel Yourself can't be used while Down or Unconscious. |
 | [[Weapon Range\|**Range**]] | How far a weapon reaches, melee weapons included: normal / far (1 Bane) / maximum (2 Banes). |
-| [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Field Bane (not with an Area). |
+| [[Ranged Combat While Engaged\|**Ranged Combat While Engaged**]] | Using a [Ranged] Action while Engaged: the roll is Doomed. Against a creature Engaged with someone else: 1 Bane (Field) (not with an Area). |
 | [[The ranks\|**Rank**]] | How much an NPC counts for in a fight: Minion, Grunt, Standard or Elite. It sets the NPC's CV, AP and default numbers; it never moves its Defenses or Modifiers. |
 | [[Ranks\|**Rank**]] | Your number in a Path or a School, 1 to 6: it decides which spells you can use, never a roll or a DC. |
 | [[Ratings\|**Rating**]] | Low, Moderate or High for an NPC's Health, damage, Defenses, Modifiers and Speed (4 / 5 / 6); Moderate is its rank's default; its CV follows: add up the steps' percentages (±12% on Health or damage, ±2% on each Defense, ±3% on each Modifier, ±5% on Speed). |
@@ -228,7 +228,7 @@
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes its own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
-| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support) add up to +2 per name; at most 4 either way count on one value; Boons and Banes follow their own limits. |
+| [[Stacking\|**Stacking**]] | The same effect doesn't stack: only its highest value applies, and each one keeps its own duration. Bonuses and penalties from different effects add up; named bonuses (Field, Pressure, Support), written +1 Speed (Field), add up to +2 per name; at most 4 either way count on one value; Boons and Banes follow their own limits. |
 | [[Stages\|**Stage**]] | A group of levels: Stage 0 is levels 1-3, Stage 1 levels 4-7, Stage 2 levels 8-11, Stage 3 levels 12-15. Your numbers change only at a new Stage (Modifiers, Health, Rally Points, Stage increases; never your Attributes). |
 | [[Stage Increases\|**Stage increase**]] | +1 to an Attribute for its Saves, Attribute Actions and Attribute DC only (never its Checks); two at Stage 1 and two at Stage 3, on different Attributes each time, the same one allowed at both. |
 | [[Staggered\|**Staggered**]] | A condition that names what you can't use: Reactions, a trait or a Frequency (Staggered (Reactions)). |

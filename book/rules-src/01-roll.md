@@ -55,7 +55,7 @@ On a Critical you get the Tier 3 result, and:
 
 ### Named Boons and Banes
 
-Some Boons and Banes have a **name**: **Field**, **Pressure** or **Support**. The rule or Action that gives them writes the name ("1 Field Bane", "1 Support Boon"); a Boon or Bane written without a name has none. **Boons with the same name add up to 2, and so do Banes with the same name.** Any more of that name add nothing. Boons and Banes without a name always add up.
+Some Boons and Banes have a **name**: **Field**, **Pressure** or **Support**. The rule or Action that gives them writes the name in parentheses after the amount it limits: 1 Bane (Field), 1 Boon (Support). A Boon or Bane written without a name has none. **Boons with the same name add up to 2, and so do Banes with the same name.** Any more of that name add nothing. Boons and Banes without a name always add up.
 
 | Name | What it is | For example |
 |---|---|---|
@@ -63,7 +63,7 @@ Some Boons and Banes have a **name**: **Field**, **Pressure** or **Support**. Th
 | **Pressure** | Banes an effect of another creature puts on you | A zone that hinders your Strikes, a blow that leaves you reeling |
 | **Support** | Boons an effect gives several allies at once | A war cry for every ally within 5 squares |
 
-Apply the limit to each side first, then cancel: 3 Field Banes and 1 Field Boon are 2 Banes and 1 Boon, so 1 Bane.
+Apply the limit to each side first, then cancel: 3 Banes (Field) and 1 Boon (Field) are 2 Banes and 1 Boon, so 1 Bane.
 
 **Range Banes have no name.** The Banes of a weapon's far range (1) and maximum range (2) are not Field Banes: they add up with Field Banes beyond the limit of 2.
 
@@ -72,7 +72,7 @@ Apply the limit to each side first, then cancel: 3 Field Banes and 1 Field Boon 
 After the limits and the cancelling, **at most 4 Boons or 4 Banes count**: any more add nothing. 8 Boons and 3 Banes leave 5 Boons: add 4. 6 Boons and 2 Banes leave 4 Boons: add 4. Boons and Banes never make a roll Favored or Doomed: only an effect that says so does (see [[Favored and Doomed Rolls]]).
 
 > [!example]
-> Lana is Doomed by a condition and has 2 Banes from Cover. A 1 Support Boon and 2 Field Boons from allies cancel the Banes and leave 1 Boon: she rolls 3d12, keeps the two lowest and adds 1. She is still Doomed, so she can't roll Doubles.
+> Lana is Doomed by a condition and has 2 Banes from Cover. 1 Boon (Support) and 2 Boons (Field) from allies cancel the Banes and leave 1 Boon: she rolls 3d12, keeps the two lowest and adds 1. She is still Doomed, so she can't roll Doubles.
 
 ## Favored and Doomed Rolls
 

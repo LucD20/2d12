@@ -84,7 +84,7 @@ The [[Shake Off]] Action can end it; its Save is against DC 13, or the DC the Li
 
 ### Pressed
 
-Pressed always has a value, such as **Pressed 1**. Your [Strike] Actions take that many **Pressure Banes** (see [[Named Boons and Banes]]: at most 2 count).
+Pressed always has a value, such as **Pressed 1**. Your [Strike] Actions take that many **Banes (Pressure)** (see [[Named Boons and Banes]]: at most 2 count).
 
 ### Provoked
 
@@ -92,8 +92,8 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 
 ### Prone
 
-- Your [Melee] Actions take 1 Field Bane.
-- Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane.
+- Your [Melee] Actions take 1 Bane (Field).
+- Melee Actions against you gain 1 Boon (Field), and Ranged Actions against you suffer 1 Bane (Field).
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].
 - Prone lasts until you [[Stand]].

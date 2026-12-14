@@ -277,14 +277,14 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 > [!example]
 > Drak wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
 
-**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
+**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. The name is written in parentheses after the amount it limits: +1 Speed (Field), −1 AD (Pressure). Bonuses with the same name, from different cards, add up to +2 at most; penalties with the same name add up to −2 at most; with different names, and unnamed ones, they add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
 
-For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A +1 Support bonus from another card raises it to 3; a third changes nothing.
+For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armor Defense rises by 2. Another card's +1 to every Defense (Support) raises it to 3; a third changes nothing.
 
 **At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. A condition's own value and your equipment's values are not bonuses, and neither is wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
 
 > [!example]
-> Nick has +1 AD from his shield's Action, +1 from a spell, +2 Support from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
+> Nick has +1 AD from his shield's Action, +1 from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 

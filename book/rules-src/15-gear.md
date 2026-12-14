@@ -140,7 +140,7 @@ A **Light** weapon (placeholder rule) is a small melee weapon you hold in one ha
 
 #### Long
 
-A weapon with the **Long** property (placeholder rule) is made to keep enemies at a distance: you take **1 Field Bane** on Weapon Actions with it against adjacent creatures, and it doesn't threaten them (see [[Flanking]]).
+A weapon with the **Long** property (placeholder rule) is made to keep enemies at a distance: you take **1 Bane (Field)** on Weapon Actions with it against adjacent creatures, and it doesn't threaten them (see [[Flanking]]).
 
 #### Projectile
 

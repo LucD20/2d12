@@ -296,7 +296,7 @@ Every weapon has a **Range**, melee weapons included. An Action whose distance i
 
 - **How it is written.** A Range is written like the ranges of ranged weapons: normal / far (1 Bane) / maximum (2 Banes). A single number is a normal range with no far or maximum range. Most melee weapons have Range 1.
 - **Reach above 1.** Your Reach above 1 adds to every number of the Range of your melee weapons: with Reach 2, a Longsword attacks at Range 2. It doesn't change the Range of a ranged or thrown attack.
-- **Long.** A weapon with the [[Long]] property takes 1 Field Bane against adjacent creatures.
+- **Long.** A weapon with the [[Long]] property takes 1 Bane (Field) against adjacent creatures.
 
 ### Weapon Actions and Your Weapon
 
@@ -316,7 +316,7 @@ By itself, being Engaged does nothing. Other rules use the word, such as [[Range
 
 Using a [Ranged] Action while you are [[Engaged]] is very hard: the roll is **[[Favored and Doomed Rolls|Doomed]]**.
 
-When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Field Bane**. An Action with an Area doesn't take this Bane: it covers a patch of ground, so the crowd around a creature doesn't shield it.
+When you use a [Ranged] Action against a creature that is Engaged with a creature other than yourself, you suffer **1 Bane (Field)**. An Action with an Area doesn't take this Bane: it covers a patch of ground, so the crowd around a creature doesn't shield it.
 
 ## Flanking
 
@@ -324,11 +324,11 @@ A creature **threatens** every enemy within the **normal range** of a Melee weap
 
 Like [[Engaged]], threatening does not depend on what you perceive, but it uses range and not adjacency: a creature with a Range 2 weapon threatens an enemy 2 squares away, which is not Engaged with it.
 
-Two creatures **flank** an enemy when both threaten it and they stand on **opposite sides** of it: the second is within 45° of the straight line from the first through the center of the enemy's space (measured between the centers of squares; the 45° edge counts, and any square of a larger creature's space can be used). Next to a one-square enemy, these are the three squares across from you. A creature that flanks an enemy gains **1 Field Boon** on its [Melee] Actions against that enemy; more flankers add nothing. But if an **ally of that enemy threatens the flanker**, it gains no Boon (it has to watch its own back). The Boon counts toward the limit of 2 Field Boons (see [[Named Boons and Banes]]), so it leaves room for another, such as a [[Prone]] target's.
+Two creatures **flank** an enemy when both threaten it and they stand on **opposite sides** of it: the second is within 45° of the straight line from the first through the center of the enemy's space (measured between the centers of squares; the 45° edge counts, and any square of a larger creature's space can be used). Next to a one-square enemy, these are the three squares across from you. A creature that flanks an enemy gains **1 Boon (Field)** on its [Melee] Actions against that enemy; more flankers add nothing. But if an **ally of that enemy threatens the flanker**, it gains no Boon (it has to watch its own back). The Boon counts toward the limit of 2 Field Boons (see [[Named Boons and Banes]]), so it leaves room for another, such as a [[Prone]] target's.
 
 Blue tokens are allies and red-brown tokens are enemies. A badge is the Boon that creature gets on [Melee] Actions against the creature in the middle (G, John in the fifth picture) or against D in the last one.
 
-**Example 1: Opposite sides.** Philip and John stand on opposite sides of a goblin and both threaten it: each has 1 Field Boon on [Melee] Actions against it.
+**Example 1: Opposite sides.** Philip and John stand on opposite sides of a goblin and both threaten it: each has 1 Boon (Field) on [Melee] Actions against it.
 
 **Example 2: The three squares across.** Philip stands diagonally across from John: still opposite, 1 Boon each. A third ally beside John threatens the goblin too, but no one stands across from it: it gains nothing.
 
@@ -366,12 +366,12 @@ A line that only touches the end of a wall isn't blocked.
 | Blocked corners | Cover | Effect on your Actions against it |
 |---|---|---|
 | 0 | None | None |
-| 1 | Low | 1 Field Bane |
-| 2 | Medium | 2 Field Banes |
+| 1 | Low | 1 Bane (Field) |
+| 2 | Medium | 2 Banes (Field) |
 | 3 | High | **Doomed** (and no Field Banes from the Cover) |
 | 4 | Total | No Line of Effect: you can't target them |
 
-- **Creatures in the way.** If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover** (1 Field Bane). The line must pass **through** the creature's space: a line that only touches it, at a corner or along an edge, doesn't count. **A Prone or dead creature gives no cover**: it lies too low to be in the way. Against an area, the creatures inside it never give cover ([[Cover against an area]]). Creatures never count as blocked corners, and cover doesn't add up: you take the highest cover that applies.
+- **Creatures in the way.** If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover** (1 Bane (Field)). The line must pass **through** the creature's space: a line that only touches it, at a corner or along an edge, doesn't count. **A Prone or dead creature gives no cover**: it lies too low to be in the way. Against an area, the creatures inside it never give cover ([[Cover against an area]]). Creatures never count as blocked corners, and cover doesn't add up: you take the highest cover that applies.
 - **Cover and the rest.** Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike (Line of Effect still applies to every Action). Its Field Banes count with your other Field Banes. High cover gives no Field Banes, only Doomed; your other Field Banes still apply (Prone, Obscured). A target that is Hidden and behind High cover is still only Doomed once.
 
 @@DIAGRAM:cover@@
@@ -475,7 +475,7 @@ You perceive creatures through your **senses**. Each sense lets you perceive som
 | Perception | Your Actions against it | Its Actions against you |
 |---|---|---|
 | **Clear** | Normal. | Normal. |
-| **Obscured** | 1 Field Bane. | 1 Field Boon, if you are Clear to it. |
+| **Obscured** | 1 Bane (Field). | 1 Boon (Field), if you are Clear to it. |
 | **Hidden** | **Doomed**. | **[[Favored and Doomed Rolls\|Favored]]**, if you are Clear or Obscured to it. |
 | **Unsensed** | You can't target it. | **[[Favored and Doomed Rolls\|Favored]]**, if you are Clear or Obscured to it. |
 
@@ -483,12 +483,12 @@ Actions with the [[Area]] trait ignore Senses: they target the creatures in thei
 
 When you use an Action against a creature, ask two questions, in this order:
 
-1. **How do you perceive it?** That is the "Your Actions against it" column: nothing if it is Clear, 1 Field Bane if it is Obscured, Doomed if it is Hidden. If it is Unsensed, you can't target it.
-2. **Does it perceive you worse than you perceive it?** Only then do you gain the "Its Actions against you" column, read for how it perceives **you**: 1 Field Boon if you are Obscured to it, Favored if you are Hidden or Unsensed to it. **You never gain this against a creature that is Hidden to you.**
+1. **How do you perceive it?** That is the "Your Actions against it" column: nothing if it is Clear, 1 Bane (Field) if it is Obscured, Doomed if it is Hidden. If it is Unsensed, you can't target it.
+2. **Does it perceive you worse than you perceive it?** Only then do you gain the "Its Actions against you" column, read for how it perceives **you**: 1 Boon (Field) if you are Obscured to it, Favored if you are Hidden or Unsensed to it. **You never gain this against a creature that is Hidden to you.**
 
 @@DIAGRAM:senses@@
 
-So two creatures that are each Obscured to the other each take 1 Field Bane and gain nothing, and two creatures that are each Hidden to the other are both Doomed against each other. A roll that is both Favored and Doomed is a normal roll (see [[Favored and Doomed Rolls]]).
+So two creatures that are each Obscured to the other each take 1 Bane (Field) and gain nothing, and two creatures that are each Hidden to the other are both Doomed against each other. A roll that is both Favored and Doomed is a normal roll (see [[Favored and Doomed Rolls]]).
 
 Every creature has **Sight** and **Hearing**:
 
@@ -534,7 +534,7 @@ Other senses work in any light, but only within their range and conditions, and 
 > [!example]
 > A Goblin with Dark Sight stands in Darkness, and Krysta, who has only Sight and Hearing, stands in Bright torchlight. Krysta can only hear the Goblin, so it is Hidden to her: her Actions against it are Doomed, and its Actions against her are Favored. The Goblin sees Krysta Clearly.
 >
-> A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Field Bane still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
+> A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Bane (Field) still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
 >
 > A Cave Worm with Tremorsense loses Krysta when she climbs a rope: she is no longer on its ground. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her. Had she stayed on the floor and used Hide, she would be Unsensed to it too, since a sense never ends Hide: the Worm would have to Seek her.
 >
