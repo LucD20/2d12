@@ -69,3 +69,17 @@
 
 
 
+
+---
+
+## Pass 2: armor as passives only (STARTED 2026-12-14; discussion, nothing applied)
+
+**Why:** the level 1 load (`rules-backlog.md`, "LEVEL 1 LOAD AND THE HURT STATES"; `research/level1-load*.md`, `triggers-not-buttons.md`). Lucas: "I think we have to go against the grain. Make just passives. [...] Level 1, you pick one armor and choose a passive among different passives, armors are just light, medium and heavy, and each have their own passives and drawbacks. Drawbacks are static, with some picks maybe changing it." His example: "Heavy armor, -1 Speed, -2 on Stealth Rolls, -1 to swim -> Stage 0 options: Resistance 1 Slash; Resistance 1 Blunt etc; If you are prone, Strikes vs you are doomed, but yours are as well." This reverses Decision 2's "1 crisp passive + 1 active hook" and the four 0R armor Reactions.
+
+**A1 (Lucas, 2026-12-14: "lets begin A1"):** one armor at level 1; three categories (Light, Medium, Heavy), each with fixed drawbacks and a list of passives; the player picks one passive. **The four Reactions are not adapted** (Lucas: "I think it will be hard to adapt the reactions as passives"): the passives are written fresh.
+
+**The conditions Claude raised (to confirm as decisions):** a passive is always on or a condition Foundry checks and applies, never a button (the Escalation Passives left for being forgotten); the lists avoid bare numbers where a rule can do the job (the trap of Talent rule T1), Lucas's Prone line being the model.
+
+**A2 (later, its own decision):** does armor grow by Stage (Lucas's "or just do it a choice per stage"), against Decision 2's scope "no parallel Armor Mastery track; growth from Talents, Special Materials and 1 Bind Enchantment"? A1 works either way.
+
+**A1's steps, one at a time:** (1) what a category stands for (power and drawbacks); (2) each category's fixed drawbacks; (3) how many passives a list holds; (4) the rule for a passive; (5) the passives, a few at a time.
