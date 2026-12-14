@@ -10,8 +10,8 @@ Nari 1 Guard 0 | no AP Guard (v0.0.616): 0 | Kai 1 used cleared: null
 --- the requirement: the Apex needs 3, nothing is spent
 [{"ok":false,"why":"Kai is at Escalation 1; this needs Escalation 3."},"Nari is at Escalation 1; this needs Escalation 3.","Goblin has no Escalation."]
 --- the hook setting
-escHooks: [{"moment":"allyBloodiedOrDown","when":[{"atMost":["target:distance",5]}]},{"moment":"markedGoesDown"}] | sentences: When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1. | When the creature it marked goes Down: once an encounter, its Escalation rises by 1.
-the hooks a creature has: [{"when":"allyBloodiedOrDown","range":5,"source":"Kindled Wrath"}]
+escHooks: [{"moment":"stateChange","when":["target:ally",{"or":["target:becomes:bloodied","target:becomes:down"]},{"atMost":["target:distance",5]}]},{"moment":"stateChange","when":["target:mark:marked","target:becomes:down"]}] | sentences: When an ally within 5 squares becomes Bloodied or goes Down: once an encounter, its Escalation rises by 1. | When the creature it marked goes Down: once an encounter, its Escalation rises by 1.
+the hooks a creature has: [{"when":["target:ally",{"or":["target:becomes:bloodied","target:becomes:down"]},{"atMost":["target:distance",5]}],"source":"Kindled Wrath"}]
 state changes: [["Bloodied"],["Strained","Down"],[]]
 --- wiring: a Critical on the creature's roll raises it: true | the mark going Down runs the markDown hook: true | an ally's state runs the allyState hook: true | no Bloodied / Strained Banes: true
 the Escalation block: nothing spent: true | the sheet's tooltip: false | the Momentum setting: true | a Rest clears it: true | the GM's valve: true

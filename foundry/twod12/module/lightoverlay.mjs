@@ -12,7 +12,8 @@ export const lightOverlayShown = () => on;
 
 export function registerLightOverlay() {
   const redraw = foundry.utils.debounce(() => { if (on) draw(); }, 150);
-  for (const h of ["lightingRefresh", "sightRefresh", "refreshToken", "createAmbientLight", "updateAmbientLight", "deleteAmbientLight", "updateScene", "canvasReady"]) Hooks.on(h, redraw);
+  for (const h of ["lightingRefresh", "sightRefresh", "createToken", "deleteToken", "createAmbientLight", "updateAmbientLight", "deleteAmbientLight", "updateScene", "canvasReady"]) Hooks.on(h, redraw);
+  Hooks.on("updateToken", (_doc, ch) => { if (on && ch && ("x" in ch || "y" in ch || "elevation" in ch || "light" in ch || "hidden" in ch)) redraw(); });
   Hooks.on("canvasTearDown", () => { try { gfx?.destroy(); } catch (e) { /* already gone */ } gfx = null; });
 }
 

@@ -67,6 +67,34 @@ Expect: The roll window lists the 1 Boon. Clear the Rules name field: the Boon i
 Do: In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.
 Expect: The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.
 
+### batch-a-ui-stability · v0.0.773 · Buffed stats green, HUD popovers Escape & right-edge chrome clear
+Do: On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.
+Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.
+
+### batch-a-pixi-stability · v0.0.773 · Overlapping hits/slams keep camera and token art aligned
+Do: Have **Aveline (level 1)** land a two-pool Smite (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.
+Expect: Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.
+
+### batch-b-motion-perf · v0.0.773 · Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime
+Do: Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle "Hit and collision sounds" off and trigger a Reaction.
+Expect: Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when "Hit and collision sounds" is off.
+
+### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
+Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.
+Expect: Near the end of the JSON, a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere; "walls" lists the walls. A wall drawn exactly on a grid line shows in "walls" but no "#" (that is expected). On a gridless scene there is no "map" and nothing breaks. No console error when the fight ends.
+
+### merge-rollanim-wait · v0.0.773 · The roll animation's new waits (pack-726 rewrote them)
+Do: With the Roll animation on (Configure Settings), **Durgan (level 1)** Shoves the **Goblin Sneak**; then Skip an animation once (click or Space) on **Kaela (level 1)**'s Fire Bolt.
+Expect: The Shove's push preview and movement wait until the dice have landed; the skipped animation ends at once and its card shows; no console error.
+
+### rx7b-load · v0.0.771 · Stage 7b: Reactions read their stored trigger (a new world)
+Do: In a new world, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.
+Expect: The sheet shows Moment "Damage", the terms in words ("with a [Strike] Action, …"), Used on, Held "half", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a "[twod12 Reactions] damage: offered …" line.
+
+### rx7b-guard · v0.0.771 · Q1: no offer when Guard takes it all
+Do: Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.
+Expect: No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.
+
 ### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
 Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Steel Rebound).
 Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.
@@ -79,11 +107,39 @@ Expect: No explanatory grey lines ("Works while this … is on the sheet", "No r
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
 Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both its 2 AP and 3 AP Versions and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) On load Foundry says "Dice So Nice is now off" and reloads once; then rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Manage Modules: Dice So Nice unticked. Switching either back on stays on after another reload.
 
+### rx7d-editor · v0.0.774 · The Reaction section as a listing: Rebuke within 3
+Do: Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line "the creature is within 2 squares", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.
+Expect: The section reads like a rule: "is a Trigger", "on a creature moves", "if the creature is an enemy" then the distance line (its "if" shown once), "used on", "card"; above it "An enemy within 2 squares moves." becomes "An enemy within 3 squares moves."; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.
+
+### rx7d-code · v0.0.774 · The trigger's code view
+Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
+Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
+
+### rx7d-light · v0.0.774 · The Reaction listing in the light theme
+Do: In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then "+ Add".
+Expect: As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.
+
+### last-gasp · v0.0.775 · Last Gasp: Dying Flare after the wisp goes Down
+Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
+Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
+
 ## Playtest: Aveline
 
 ### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2
 Do: When **Aveline (level 1)** rolls an Athletics Check, then is hit by the **Orc Warrior**'s War Axe (Slash).
 Expect: The Check window lists Stiff, 1 Bane (leave it out when it isn't a climb or a swim); the damage card shows Resist 2 Slash from Heavy armor.
+
+### rx7c-push · v0.0.772 · Push Through keeps a short condition off
+Do: When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).
+Expect: Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).
+
+### rx7b-shield-wall · v0.0.771 · Shield Wall before the roll
+Do: When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).
+Expect: Shield Wall is offered before the roll; with no shield raised it is not.
+
+### rx7b-judge · v0.0.771 · Judge's 0R when the mark goes Down
+Do: When the creature **Aveline (level 1)** Judged goes Down.
+Expect: Judge's 0R is offered in the same stack as the Down (one card), to a creature she picks.
 
 ### smite-light · v0.0.769 · Smite's light and its chat line
 Do: When **Aveline (level 1)** uses the 3 AP Smite.
@@ -95,12 +151,28 @@ Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 
 Do: When **Durgan (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Bulky", only when Charge (action:name:charge), and uses Charge, then Advance.
 Expect: Charge's distance and its Speed 3 Requirement use his Speed 1 higher than the sheet's; Advance uses the sheet's Speed; the sheet's Speed keeps Bulky.
 
+### loh-line-distance · v0.0.776 · Lay On Hands' straight line reaches 5 squares
+Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
+Expect: The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.
+
+### rx7b-rebuke · v0.0.771 · Rebuke on a movement within 2
+Do: When an enemy within 2 squares of **Durgan (level 1)** moves.
+Expect: Rebuke is offered on the squares it leaves; standing up offers nothing; Move back goes to the last square where it held.
+
+### rx7b-rooted · v0.0.771 · Rooted Line on a Forced Movement
+Do: When **Durgan (level 1)** (Rooted Line dragged onto him) or an ally within his Reach would be pushed.
+Expect: Rooted Line is offered before the push; Use reaches him and each ally within his Reach.
+
 ### fx6-vtabs-ink · v0.0.769 · The Rally card without repeats
 Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.
 Expect: One pool: "Durgan heals N Vigor · 1 Rally Point · X left", no second "N Vigor" line; two pools: "Durgan heals N" then "A Vigor, B Resolve".
 Rev: 2
 
 ## Playtest: Kaela
+
+### rx7b-drop · v0.0.771 · Drop & Absorb halves the Vigor
+Do: When an enemy's Strike would damage **Kaela (level 1)**.
+Expect: Drop & Absorb is offered before it lands; Use halves the Vigor part (rounded up) and the chat says so.
 
 ### dsn-effects-wait · v0.0.756 · Blood Bloom with Dice So Nice (was also fx-save-vulnerable)
 Do: When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, "Enable 3D dice"; a Vulnerable target if there is one).
@@ -131,14 +203,56 @@ Expect: Noisy shows as n/a ("<the Effect>: Noisy doesn't apply"); no Bane.
 
 ## Playtest: Orc Warrior
 
+### rx7b-blood · v0.0.771 · Blood for Blood
+Do: When a PC deals Vigor damage to the Bloodied **Orc Warrior** (the blow that makes it Bloodied counts).
+Expect: Blood for Blood is offered after the damage, on that PC.
+
 ### folk-gold · v0.0.756 · Stone Blood, Steel Rebound and Catch the Blade on a melee Strike
 Do: When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**: Pass on Steel Rebound, then Use Stone Blood. When it damages **Tobin (level 1)**; when its Javelin hits.
 Expect: Durgan is offered both ("A [Melee, Strike] Action damages you"), and passing one leaves the other; Tobin is offered Catch the Blade; the Javelin offers none.
-Rev: 7
+Rev: 8
 
 ### trip-prone · v0.0.756 · Trip: Prone after the dice; a Prone token can't be dragged in combat
 Do: When the **Orc Warrior**'s Trip gets a Tier 2 on a PC: watch the dice; then drag that PC on the Orc's turn and on its own, try its Advance, then Crawl. After the combat, drag it while still Prone.
 Expect: Prone appears after the dice land. In combat every drag is refused ("… can't move (Prone)"), Advance is refused, the Crawl's square moves it. Out of combat the drag moves it.
+
+## Playtest: Sylwen
+
+### rx7b-slip · v0.0.771 · Slip Away, Slip Aside, Snap Shot
+Do: When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy's Strike on her rolls; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).
+Expect: Slip Away after its turn; Slip Aside on the roll's Tier; Snap Shot before it enters, and its Move back is the square before.
+
+### rx7b-unbound · v0.0.771 · Unbound Mind on a [Magical] Save
+Do: When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.
+Expect: Unbound Mind is offered before the Save; against a non-magical Save it is not.
+
+## Playtest: Tobin
+
+### rx7b-heckle · v0.0.771 · Heckle before an enemy's Round or Encounter Action
+Do: When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.
+Expect: Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.
+
+### rx7b-opening · v0.0.771 · Take the Opening
+Do: When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.
+Expect: Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.
+
+## Playtest: Goblin Sneak
+
+### rx7b-shriek · v0.0.771 · Goblin Shriek
+Do: When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).
+Expect: Goblin Shriek is offered in the Down's stack, on the creature that downed it.
+
+## Playtest: Grave Wisp
+
+### last-gasp-play · v0.0.775 · Dying Flare, a Last Gasp
+Do: When a PC's damage puts the **Grave Wisp** Down.
+Expect: The damage lands and the wisp goes Down first; then Dying Flare is offered in the Down's stack (with any "goes Down" Triggers of others), even from an attacker it can't perceive.
+
+## Playtest: Ogre Chieftain
+
+### rx7b-backhand · v0.0.771 · Backhand
+Do: When a PC ends its turn adjacent to the **Ogre Chieftain**.
+Expect: Backhand is offered after the turn ends, on that PC.
 
 ## Playtest: GM
 

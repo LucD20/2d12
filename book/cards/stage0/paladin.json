@@ -53,8 +53,8 @@
     "markKind": "judge",
     "automationNote": "the mark (the ring on the token), Profane for you (Smite's and Word of Radiance's d8s, your Profane rules); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab) and the 0R when the creature you Judged goes Down (a Reaction: the Reaction prompt, then \"Which creature?\" in the Situational tab; Staggered warns).",
     "reactionUse": true,
-    "moment": "markedDown",
-    "momentTarget": "pick",
+    "trigger": {"moment":"stateChange","when":["target:mark:judge","target:becomes:down"]},
+    "reactsTo": "pick",
     "rules": [
      {
       "ruleType": "grants",
@@ -387,8 +387,9 @@
     "img": "icons/svg/shield.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "moment": "strikeDamage",
-    "momentRange": 5,
+    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]},
+    "reactsTo": "target",
+    "heldDamage": "halve",
     "automationNote": "offered by itself in the Reactions message when the creature you Judged would damage an ally within 5 squares with a Strike (the damage waits); Use: the ally takes half of it, rounded up (after its Resistance, before reductions and Guard), and the attacker is Taunted by you (1 round).",
     "version": {
      "after": "@Condition[provoked|value:1|rounds:1|to:trigger]",
@@ -398,9 +399,7 @@
        "@Condition[provoked|value:1|rounds:1|to:trigger]{Provoked 1}"
       ]
      ]
-    },
-    "momentMarked": "judge",
-    "momentSplit": "halve"
+    }
    }
   },
   {
@@ -430,8 +429,8 @@
     "img": "icons/svg/sun.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "moment": "enemyMoves",
-    "momentRange": 2,
+    "trigger": {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]},
+    "reactsTo": "user",
     "automationNote": "offered by itself in the Reactions message when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action; standing up doesn't count); Use: [R] 2 + 1d6! Holy on it and Pressed 1 (EoT).",
     "version": {
      "after": "@Damage[2+1d6![mind,holy]] @Condition[pressed|value:1|eot]",
@@ -445,8 +444,7 @@
        "@Condition[pressed|value:1|eot]{Pressed 1 (EoT)}"
       ]
      ]
-    },
-    "momentTarget": "subject"
+    }
    }
   },
   {
@@ -728,7 +726,8 @@
     "rules": [
      {
       "ruleType": "atMoment",
-      "moment": "allyBloodiedOrDown",
+      "moment": "stateChange",
+      "when": ["target:ally",{"or":["target:becomes:bloodied","target:becomes:down"]}],
       "does": "raisesEscalation"
      }
     ]
@@ -762,8 +761,8 @@
     "img": "icons/svg/shield.svg",
     "folder": "Paladin",
     "automation": "gold",
-    "moment": "strikeDamage",
-    "momentRange": 5,
+    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:enemy","target:ally"]},
+    "reactsTo": "target",
     "automationNote": "offered by itself in the Reactions message when an enemy's Strike would damage an ally within 5 squares (the damage waits); Use gives the Guard (one of their Rally Points) before it lands, then Slides them 1 after.",
     "version": {
      "after": "@Guard[rally] @Pause[After the damage] @Move[slid|distance:1]"

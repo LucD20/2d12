@@ -24,12 +24,12 @@ GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power
           ("requires", "Requires", ["firearm", "handle", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "move", "strike"]),
           ("damage", "Damage", ["nonlethal"]),
-          ("keywords", "Keywords", ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing"])]   # archer, paladin, scoundrel, sorcerer: the class traits (Lucas, 2026-11-26; scoundrel 2026-12-05); spell, innate, a Path (fire) and a School (evocation): magic's trial (2026-12-01)
+          ("keywords", "Keywords", ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer: the class traits (Lucas, 2026-11-26; scoundrel 2026-12-05); spell, innate, a Path (fire) and a School (evocation): magic's trial (2026-12-01)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
 RULES = {"strike", "weapon", "arms", "power", "signature", "split"}
-LABEL = {"twohanded": "Two-handed"}
+LABEL = {"twohanded": "Two-handed", "lastgasp": "Last Gasp"}   # lastgasp: Lucas, 2026-12-14 (Chapter 7)
 TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
 
 ASSETS = 'rules-assets'

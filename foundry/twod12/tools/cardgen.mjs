@@ -190,7 +190,9 @@ export function cardSystem(c, resolve = s => s) {
   else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.escalation) sys.escalation = c.escalation;
   if (c.ranks) sys.ranks = c.ranks;   // v0.0.604: a spell's ranks (its bar)
-  if (isReaction(c)) { sys.reaction = true; sys.reactionKind = c.interrupt ? "interrupt" : "trigger"; sys.trigger = stripLinks(c.interrupt ?? c.trigger); }
+  if (isReaction(c)) { sys.reaction = true; sys.reactionKind = c.interrupt ? "interrupt" : "trigger"; sys.triggerText = stripLinks(c.interrupt ?? c.trigger); }
+  // v0.0.771 (stage 7b): when a Reaction is offered (foundry.trigger: { moment, when }; an Action used as one too: Judge's 0R)
+  if (c.foundry?.trigger) sys.trigger = JSON.parse(JSON.stringify(c.foundry.trigger));
   if (c.requirements) sys.requirements = stripLinks(c.requirements);
   if (c.prerequisites) sys.prerequisites = stripLinks(c.prerequisites);
   // the core rework batch 2: the Bloodied and Strained lines (their words become buttons, as an Effect's)
@@ -212,7 +214,7 @@ export function cardSystem(c, resolve = s => s) {
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
-  for (const k of ["weaponUse", "weaponNeeds", "ignoresGuard", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "moment", "momentRange", "momentRangeExpr", "momentSelf", "momentTarget", "momentThreat", "momentSplit", "momentMarked", "momentPool", "momentState", "momentTag", "momentFreq", "momentHears", "momentTraits", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
+  for (const k of ["weaponUse", "weaponNeeds", "ignoresGuard", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldEffects", "reqFlank", "engagedOk", "bloodRelease"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   if (sys.ignoresGuard === undefined && /ignores\s+Guard/i.test(String(sys.special ?? ""))) sys.ignoresGuard = true;
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;
@@ -222,7 +224,7 @@ export function cardSystem(c, resolve = s => s) {
  * v0.0.249 (Lucas, inline Actions): a card's `inline` list, each as a card of its own (an Action item in the "Inline" folder; the parent's effect
  * carries it with the "inline" setting while it lasts). Written by Lucas as one line: Name — cost | Frequency | [traits] | Interrupt: ... | Effects: ...
  */
-export const inlineCards = c => (c.inline ?? []).map(a => ({ name: a.name, category: "Inline Action", flavor: a.flavor, traits: a.traits ?? [], frequency: a.frequency, target: a.target, cost: a.cost, interrupt: a.interrupt, trigger: a.trigger, requirements: a.requirements, text: a.effects, foundry: { img: c.foundry?.img, folder: "Inline", automation: a.automation ?? c.foundry?.automation, automationNote: a.automationNote, append: a.append, inlineOf: c.name, ...Object.fromEntries(["moment", "momentRange", "momentSelf", "momentTarget"].filter(k => a[k] !== undefined).map(k => [k, a[k]])) }, _file: c._file }));
+export const inlineCards = c => (c.inline ?? []).map(a => ({ name: a.name, category: "Inline Action", flavor: a.flavor, traits: a.traits ?? [], frequency: a.frequency, target: a.target, cost: a.cost, interrupt: a.interrupt, trigger: a.trigger, requirements: a.requirements, text: a.effects, foundry: { img: c.foundry?.img, folder: "Inline", automation: a.automation ?? c.foundry?.automation, automationNote: a.automationNote, append: a.append, inlineOf: c.name, ...Object.fromEntries(["trigger", "reactsTo", "heldDamage"].filter(k => a[k] !== undefined).map(k => [k, a[k]])) }, _file: c._file }));
 /** The item's system data of a Feature or Talent card (no Versions): its text is the description (plus the Foundry-only `append`), its automation is canonical rules[]. */
 export function featureSystem(c, resolve = s => s) {
   if (isAction(c)) throw new Error(`${c.name}: a Feature card has no versions`);
@@ -276,8 +278,8 @@ export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:N
   // creatures' Attribute DC (the highest; 1 Bane for each creature beyond the first: inline.mjs doCheck)
   if (c.foundry?.checkDc === "targets" && e.lines) e.lines = e.lines.map(l => ({ ...l, text: String(l.text ?? "").replace(/@Check\[(\w+)((?:\|[^\]|]*)*)\]/g, "@Check[$1$2|dc:targets]") }));   // v0.0.429 (CARD-ONE step 6): its Specials as the card's lines
   if (s.special) e.special = s.special;
-  if (s.reaction) Object.assign(e, { reaction: true, reactionKind: s.reactionKind, trigger: s.trigger });   // pack R-core: Opportunity Attack, the basic Reaction
-  for (const k of ["moment", "momentRange", "momentSelf", "momentTarget", "momentThreat"]) if (s[k] !== undefined) e[k] = s[k];   // v0.0.272 (pack RX): its moment
+  if (s.reaction) Object.assign(e, { reaction: true, reactionKind: s.reactionKind, triggerText: s.triggerText });   // pack R-core: Opportunity Attack, the basic Reaction
+  for (const k of ["trigger", "reactsTo", "heldDamage", "heldEffects"]) if (s[k] !== undefined) e[k] = s[k];   // v0.0.771 (stage 7b): its trigger
   e.flavor = c.flavor ?? "";
   e.versions = s.versions;
   // v0.0.727 (Lucas, shove-follow: "Is this hard coded btw? It will likely be used more times"): foundry.pushFollow: its Pushes offer the Follow

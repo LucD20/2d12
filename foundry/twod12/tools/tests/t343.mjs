@@ -27,7 +27,7 @@ console.log("--- (3) Reactions only from the combat's creatures");
 const M = await import(ROOTURL + "module/moment.mjs").catch(() => null);
 const combat = { combatants: [{ tokenId: "a" }, { tokenId: "b" }] };
 if (M?.reactsIn) console.log("in it:", M.reactsIn(combat, { id: "a" }), "| not in it:", M.reactsIn(combat, { id: "z" }), "| no combat:", M.reactsIn(null, { id: "a" }));
-console.log("no Reactions without a started combat:", src("module/moment.mjs").includes("if (!combat?.started) return { rows, blocked };"));
+console.log("no Reactions without a started combat:", src("module/moment.mjs").includes("if (!combat?.started) return { rows, blocked, misses };"));
 
 console.log("--- (4) the HUD's order");
 const H = await import(ROOTURL + "module/hud.mjs").catch(e => (console.log("hud.mjs:", e.message), null));

@@ -61,7 +61,7 @@ export function bloodTiers(pv, version) {
 /* ------------------------------------------------------------------ the actor */
 /** The creature's stacks rule: its active `moment` rule "after it uses an Action" that raises a valued Effect ({ rule, effect: its source } or null). */
 export function stackRule(actor) {
-  try { return rulesOfType(actor, "atMoment").find(x => x.rule.moment === "afterAction" && x.rule.does === "givesEffect" && x.rule.effectValue?.how === "raiseBy" && x.rule.effect?.uuid) ?? null; } catch (e) { return null; }
+  try { return rulesOfType(actor, "atMoment").find(x => x.rule.moment === "actionUse" && x.rule.does === "givesEffect" && x.rule.effectValue?.how === "raiseBy" && x.rule.effect?.uuid) ?? null; } catch (e) { return null; }
 }
 /** The Effect on the creature that holds the stacks (null: none). */
 export function stackEffect(actor, sr = stackRule(actor)) {

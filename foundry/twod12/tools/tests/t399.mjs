@@ -17,9 +17,8 @@ const tk = (id, actor) => ({ id, actor, document: { id } });
 const combat = { started: true, combatants: [{ tokenId: "t-kai", actor: kai, actorId: "kai" }, { tokenId: "t-orc", actor: orc, actorId: "orc" }] };
 const inK = { actor: kai, token: tk("t-kai", kai) }, inO = { actor: orc, token: tk("t-orc", orc) }, outL = { actor: lana, token: tk("t-lana", lana) };
 console.log("Kai in:", M.partyIn(combat, inK), "| Lana out:", M.partyIn(combat, outL), "| an actor with no token, in:", M.partyIn(combat, { actor: orc }), "| nothing:", M.partyIn(combat, null));
-console.log("Lana (out) moves past the Orc:", M.eventSubjectsIn(combat, { source: outL, subjects: [inO] }), "| the Orc hits Lana (out):", M.eventSubjectsIn(combat, { source: inO, subjects: [outL] }),
-  "| the Orc hits Kai and Lana: kept", (M.eventSubjectsIn(combat, { source: inO, subjects: [inK, outL] }) ?? []).length, "| no subject:", JSON.stringify(M.eventSubjectsIn(combat, { source: inO, subjects: [] })));
-console.log("wired: collectReactions reads it:", src("module/moment.mjs").includes("const inSubjects = eventSubjectsIn(combat, ev);"));
+// v0.0.771 (stage 7b): collectTriggered asks it of the moment's user and targets (eventSubjectsIn is gone): the user in, and a target in if it names any
+console.log("wired: collectTriggered reads it:", src("module/moment.mjs").includes("const inUse = (e0.user ? partyIn(combat, e0.user) : true) && (!(e0.targets ?? []).length || (e0.targets ?? []).some(t => partyIn(combat, t)));"), "| the targets kept are in:", src("module/moment.mjs").includes("targets: (e0.targets ?? []).filter(t => t?.actor && partyIn(combat, t))"));
 
 console.log("--- C2: the release's dice before rolling (blood.mjs releaseTiers / bloodTiers)");
 const B = await import(ROOTURL + "module/blood.mjs");

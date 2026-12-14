@@ -60,7 +60,7 @@ export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
 export const slugLabel = (family, slug) => slugTable(family)?.label.get(slug) ?? String(slug ?? "").split("-").map(w => (w ? w[0].toUpperCase() + w.slice(1) : w)).join(" ");
 
 /* ------------------------------------------------------------------ subjects, points, the registry */
-export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause"];
+export const SUBJECTS = ["self", "target", "user", "origin", "action", "source", "roll", "weapon", "damage", "cause", "applied"];   // v0.0.772: applied, the Effect being put on
 export const CREATURES = new Set(["self", "target", "user", "origin"]);
 export const ROLES = ["self", "origin", "target", "user", "aim"];
 const HOST = ["origin", "cause", "aim"];
@@ -77,7 +77,7 @@ export const POINTS = {
   // v0.0.770 (stage 7, the moments: fxrules.mjs MOMENT_LIST): a movement or the square it enters (M), a Forced Movement (F), a Save (V), an Effect
   // being applied (G)
   M: ["self", "user", ...HOST], F: ["self", "user", "target", "source", ...HOST], V: ["self", "user", "target", "source", ...HOST],
-  G: ["self", "user", "target", "source", ...HOST]
+  G: ["self", "user", "target", "source", "applied", ...HOST]   // v0.0.772 (stage 7c): the Effect being put on (applied)
 };
 /** v0.0.770: the points of the moments that name another creature (a Reaction's trigger reads its R facts there). */
 const MOMENT_PTS = ["T", "U2", "R2", "D", "C", "M", "F", "V", "G"];
@@ -138,6 +138,11 @@ fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", mar
 // v0.0.770 (stage 7, proposal section 4): the Action itself deals it or gives it (its Tier lines, its Effect line), not a Zone, an Aura or a
 // Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it this encounter" (Thrill of the Kill; mark.mjs hurtBy)
 fam("source", "direct", { points: ["D", "C", "G"], class: "target", marks: "R", words: W(() => "from the Action itself", () => "not from the Action itself") });
+// v0.0.772 (stage 7c, proposal section 4.3): the Effect being put on (an Interrupt at effectGain holds it): its Condition (a number on a valued
+// one: "Dazed 1"), its Effect, and how long it lasts (until the end of a turn, 1 round or none of its own: 1; a Zone's or an Aura's: while inside, Q6)
+fam("applied", "condition", { values: "condition", numeric: true, points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("condition", v)}`, v => `that wouldn't give them ${slugLabel("condition", v)}`) });
+fam("applied", "effect", { values: "open", points: ["G"], marks: "R", words: W(v => `that would give them ${slugLabel("", v)}`, v => `that wouldn't give them ${slugLabel("", v)}`) });
+fam("applied", "rounds", { type: "number", points: ["G"], marks: "R", words: W((op, n) => (op === "atMost" ? `that would last ${n} round${n === 1 ? "" : "s"} at most` : `that would last ${n} round${n === 1 ? "" : "s"}${op === "atLeast" ? " or more" : ""}`), (op, n) => `that wouldn't last ${n} round${n === 1 ? "" : "s"}`) });
 fam("self", "damaged", { type: "relation", values: "roles", only: ["target"], points: ["D", "C"], marks: "R", words: W(() => "they have damaged", () => "they haven't damaged") });
 fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Saves", () => "rolls that aren't Saves") });
 fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
@@ -159,7 +164,7 @@ export const SLOTS = [
   ["against", "Against whom", "the other creature"], ["damage", "The damage", "the damage dealt"], ["self", "While they…", "the creature that has it"],
   ["origin", "Its origin", "the creature that gave it"], ["cause", "What gave it", "the Action that applied it"]
 ];
-const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause" };
+const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
   "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…",
   "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:threatens": "threaten the target",
@@ -173,7 +178,8 @@ const MENU = {
   "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
   "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…",
-  "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target"
+  "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
+  "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
 };
 const SEARCH = { "action:name": "action", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect" };
 for (const f of R) {
@@ -341,7 +347,7 @@ const and3 = list => (list.includes(FA) ? FA : list.includes(U) ? U : list.inclu
 const or3 = list => (list.includes(H) ? H : list.includes(U) ? U : list.includes("invalid") ? "invalid" : FA);
 const has = (set, v) => !!set && (set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false);
 const yes = b => (b === null || b === undefined ? U : b ? H : FA);
-const THING_FLAG = { action: 1, source: 1, roll: 1, weapon: 1, damage: 1, cause: 1 };
+const THING_FLAG = { action: 1, source: 1, roll: 1, weapon: 1, damage: 1, cause: 1, applied: 1 };
 /** A role's creature uuid, or null (none in this event). */
 function roleUuid(role, facts) {
   const v = facts.get(role);
@@ -361,6 +367,8 @@ export function numberOf(s, facts) {
     case "action:ap": return v.ap ?? null;
     case "action:paid": return v.paid ?? null;
     case "action:tier": case "source:tier": return v.tier ?? null;
+    case "applied:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
+    case "applied:rounds": return v.rounds ?? null;
     case "cause:ap": return v.ap ?? null;
     case "cause:tier": return v.tier ?? null;
     default: return null;
@@ -414,6 +422,8 @@ function testFact(s, facts) {
     case "damage:subtype": return yes(has(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
     case "source:direct": return yes(v.direct === undefined ? null : !!v.direct);
+    case "applied:condition": return yes(!!v.condition?.(val));
+    case "applied:effect": return yes(!!v.effect?.(val));
     default: return U;
   }
 }
@@ -447,7 +457,12 @@ export function termWords(t, neg = false, names = null) {
   const j = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
   if (Array.isArray(t.or)) return neg ? j(t.or.map(x => termWords(x, true, names)), "and") : j(t.or.map(x => termWords(x, false, names)), "or");
   if (Array.isArray(t.and)) return neg ? j(t.and.map(x => termWords(x, true, names)), "or") : j(t.and.map(x => termWords(x, false, names)), "and");
-  for (const op of NUM_OPS) if (Array.isArray(t[op])) { const f = parseFact(t[op][0]), w = f?.family?.words; return w ? (neg ? w.not : w.clause)(op, t[op][1], names) : `${t[op][0]} ${op} ${t[op][1]}`; }
+  for (const op of NUM_OPS) if (Array.isArray(t[op])) {
+    const f = parseFact(t[op][0]), w = f?.family?.words;
+    // v0.0.772: a valued Condition compared (Dazed 1): its words and the number ("that would give them Dazed 1")
+    if (w && f.family.numeric && f.family.type !== "number") return `${(neg ? w.not : w.clause)(f.value, names)} ${op === "atLeast" ? `${t[op][1]} or more` : op === "atMost" ? `${t[op][1]} or less` : t[op][1]}`;
+    return w ? (neg ? w.not : w.clause)(op, t[op][1], names) : `${t[op][0]} ${op} ${t[op][1]}`;
+  }
   return "";
 }
 /**

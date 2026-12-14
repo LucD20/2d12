@@ -11,7 +11,7 @@ const A = src("module/actions.mjs"), CSS = src("styles/system.css"), THEME = src
 
 console.log("--- the automations");
 console.log("a Setup runs when the dialog's Roll is pressed, then the Action again from the new square:", A.includes("if (setupLater && (!rdData.restart || rdData.rollAfter)) {") && A.includes("setupRan: true, setupDone: true, stanceRan: st.stance, noHandle: true"));
-console.log("Reckoning: the on-use chain after the Save card:", A.indexOf("// A Save Action: a Save card for the creatures in the area") < A.indexOf("if ((it.moment && version.noTiers || saveNoDamage) && String(version.after"));
+console.log("Reckoning: the on-use chain after the Save card:", A.indexOf("// A Save Action: a Save card for the creatures in the area") < A.indexOf("if ((it.trigger?.moment && version.noTiers || saveNoDamage) && String(version.after"));
 const I = await import(ROOTURL + "module/inline.mjs");
 console.log("Seizing Cut's Tier 3, its movement then its condition:", JSON.stringify(I.tierMoveThen("@Move[slid|distance:1], then @Condition[grabbed]{Grabbed}.")), "| a self movement isn't one:", I.tierMoveThen("You @Move[evade|distance:1]."));
 console.log("a click on a condition applies it (its rule on a right-click):", src("module/twod12.mjs").includes('const NAMES_ITEM = new Set(["Effect", "Use"]);'));
@@ -19,7 +19,7 @@ const H = await import(ROOTURL + "module/hud.mjs");
 console.log("the HUD's Basic tab in the fixed order:", H.basicOrder([{ bkey: "stand", name: "Stand" }, { bkey: "fists", name: "Fists" }, { bkey: "advance", name: "Advance" }]).map(x => x.name).join(", "));
 const Cn = await import(ROOTURL + "tools/content.mjs");
 const avenge = [...Cn.actors.flatMap(a => a.items ?? []), ...Cn.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): kept in OLD_CLASS_DOCS
-console.log("Avenge Kin aims at the attacker:", avenge?.system?.momentTarget);
+console.log("Avenge Kin aims at the attacker:", avenge?.system?.reactsTo ?? "(an old card: no trigger since v0.0.771)");
 const { halveComps } = await import(ROOTURL + "module/conditions.mjs");
 console.log("Shake Off's half rounds up (book, Rounding): 1 →", halveComps([{ total: 1 }])[0].total, "| 7 →", halveComps([{ total: 7 }])[0].total, "| 3 + 2 →", halveComps([{ total: 3 }, { total: 2 }]).map(c => c.total).join(" + "));
 

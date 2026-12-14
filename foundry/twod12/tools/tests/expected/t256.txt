@@ -3,7 +3,7 @@ you see clear, it sees you obscured: boon | you see obscured, it sees you obscur
 both paths use it: true | no Foundry window for no Line of Effect / Unsensed: true
 --- a Reaction's target (moment.mjs reactionSightWhy)
 clear: "" | no Line of Effect: no Line of Effect to Nari | Hidden target is enough: "" | Unsensed target: the goblin is Unsensed to you | Unsensed attacker: the orc is Unsensed to you
-collectReactions checks it: true | Taunting the attacker needs Line of Effect to it: true
+collectReactions checks it: false | Taunting the attacker needs Line of Effect to it: true
 --- Setup and Swapping Places
 the Distance after the Setup (a note, not a block): true | dead Hallowed Stance two-Setup hook retired: true
 Trade Places' button: You and the target @Swap[]{swap squares}. Each of you is moved by a Reposition. | the chip: true

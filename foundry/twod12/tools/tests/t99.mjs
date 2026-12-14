@@ -17,7 +17,7 @@ const read = p => fs.readFileSync(ROOT + p, "utf8");
 const data = read("module/data.mjs"), item = (read("templates/item-sheet.hbs") + read("module/actionsheet.mjs")), fxs = read("module/fxsheet.mjs"), fxr = read("module/fxrules.mjs"), actor = read("templates/actor-sheet-pc.hbs");
 const has = (s, t) => s.includes(t);
 console.log("reaction kind (data):", has(data, 'reactionKind: choice({ interrupt: "Interrupt", trigger: "Trigger" }, "trigger")'), "| Tags (data):", has(data, "tags: new SetField("), "| Empowered as a number (a rolls rule's part; Enfeebled is gone):", has(fxr, 'part(x, "empowered", e => ({ amount: clamp(e.amount ?? 1, 1, 5) || 1 }))'));
-console.log("reaction kind select (item sheet):", has(item, 'seg("system.reactionKind"'), "| the Empowered input:", has(fxs, 'empowered: r => grid([["Empowered"'), "| no old checkbox:", !has(item, 'type="checkbox" data-sfield="{{i}}" data-field="empowered"'));
+console.log("reaction kind select (item sheet):", fs.readFileSync(ROOT + "module/fxreaction.mjs", "utf8").includes('seg("reactionKind"'), "| the Empowered input:", has(fxs, 'empowered: r => grid([["Empowered"'), "| no old checkbox:", !has(item, 'type="checkbox" data-sfield="{{i}}" data-field="empowered"'));
 console.log("Tags input (NPC sheet):", has(actor, 'data-action="removeTag"') && has(actor, 'class="tagadd"'));
 console.log("--- the compendium");
 // v0.0.413: the Talents' items are in foundry/deprecated/ now
@@ -26,7 +26,7 @@ const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, 
 const pack = name => DEP("actions").find(d => slug(d.name) === name).system;
 // v0.0.234: Opportunity Attack is a Basic Action (pack R-core), read from the generated data, not the compendium.
 const oa = (await import("./oa-card.mjs")).OA, cut = pack("cut-through");   // v0.0.407: the set-aside card
-console.log("Opportunity Attack:", oa.reactionKind, "|", oa.trigger, "| reaction:", oa.reaction);
+console.log("Opportunity Attack:", oa.reactionKind, "|", oa.triggerText, "| reaction:", oa.reaction);
 console.log("Cut Through's Setup:", cut.setup.slice(0, 48));
 const bl = DEP("effects").find(d => d.name === "Bloodlust").system.settings, fx = { ...bl.find(st => st.type === "boonbane"), empowered: bl.find(st => st.type === "damagestep")?.empowered };   // Empowered is its own setting since v0.0.126
 console.log("Bloodlust (effect): Empowered", fx.empowered, "| Enfeebled", fx.enfeebled ?? "(none)", "| boons", fx.boons, "| for", JSON.stringify(fx.all));

@@ -18,7 +18,7 @@ arc.levels.forEach((l, i) => console.log(`Level ${i + 1}:`, l.sections.filter(x 
 console.log("Light armor, Weapon +2 / Power +1, Speed +1:", arc.armorTraining, arc.modHigh, arc.modLow, arc.modOrder, arc.speedMod);
 const s = n => doc(n, "action").system;
 console.log("Quick Shots' Tiers:", ["t1", "t2", "t3"].map(t => s("Quick Shots").versions[0][t].map(i => (i.useW ? `${i.wCount}[W]` : "") + (i.useAt ? "Mod" : "")).join("+")).join(" / "), "| traits:", s("Quick Shots").traits.join(","), "| Critical:", s("Quick Shots").versions[0].critical);
-console.log("Snap Shot and Slip Away:", ["Snap Shot", "Slip Away"].map(n => `${n} ${s(n).reactionKind} ${s(n).moment}`).join(" | "), "| Volley:", s("Volley").areaCfg.shape, s("Volley").areaCfg.size, s("Volley").versions[0].after);
+console.log("Snap Shot and Slip Away:", ["Snap Shot", "Slip Away"].map(n => `${n} ${s(n).reactionKind} ${s(n).trigger?.moment}`).join(" | "), "| Volley:", s("Volley").areaCfg.shape, s("Volley").areaCfg.size, s("Volley").versions[0].after);
 console.log("the Arts' Modes:", ["Footwork", "Trick Shots", "Spotter"].map(n => `${n}: ${s(n).versions.map(v => v.mode).join("/")}`).join(" | "), "| Weave ignores terrain:", s("Footwork").versions[1].effects.includes("terrain:ignore"));
 console.log("the canonical rules:", ["Shifting Aim", "Lean and Loose", "Blade and Bow", "Clear Lines", "Opening Shot", "One More Arrow", "Fleet"].map(n => `${n} ${(doc(n, "feature").system.rules ?? []).map(r => r.ruleType === "changesAction" ? `${r.ruleType}:${r.what}` : r.ruleType).join(",")}`).join(" | "), "| Thrill of the Kill:", JSON.stringify((doc("Thrill of the Kill", "feature").system.rules ?? []).map(r => [r.ruleType, r.moment, r.does])));
 console.log("Covering Fire's Zone:", JSON.stringify(doc("Covering Fire", "effect").system.zone.inside.find(r => r.row === "hazardousTerrain")?.damage), doc("Covering Fire", "effect").system.ends.duration.rounds, "rounds | Spotter's effects:", ["Called-Out", "Find the Gap", "Keep Low"].every(n => doc(n, "effect")));
@@ -32,12 +32,14 @@ console.log("a fresh turn:", JSON.stringify(H.stateNow(null, "k")), "| another t
 
 console.log("--- Slip Away and Snap Shot (moment.mjs), Spotter (senses.mjs)");
 const M = await import(ROOTURL + "module/moment.mjs");
-const path = [{ x: 5 }, { x: 4 }, { x: 3 }, { x: 2 }, { x: 1 }], dist = (r, p) => p.x;
-console.log("the moment:", JSON.stringify(M.MOMENTS.enemyAdjacent), "| it comes back to the square before the first adjacent one:", JSON.stringify(M.backSquareIndices(path, [{ moment: "enemyAdjacent", range: 5 }], dist)));
+// v0.0.771 (stage 7b): Snap Shot's stored trigger (an enemy entering a square adjacent to you); a row says where it holds
+const path = [{ x: 5 }, { x: 4 }, { x: 3 }, { x: 2 }, { x: 1 }];
+const snap = JSON.parse(fs.readFileSync(new URL("../../../../book/cards/stage0/archer.json", import.meta.url), "utf8")).cards.find(c => c.name === "Snap Shot");
+console.log("the trigger:", JSON.stringify(snap?.foundry?.trigger), "| it comes back to the square before the first adjacent one:", JSON.stringify(M.backSquareIndices(path, [{ moment: "entering", name: "", holds: p => p.x <= 1 }])));
 const SE = await import(ROOTURL + "module/senses.mjs");
 console.log("Called Out:", ["hidden", "obscured", "clear", "unsensed"].map(l => `${l}→${SE.calledOut([l, "x"])[0]}`).join(" "));
 
 console.log("--- the wiring");
 const ac = src("module/actions.mjs"), cv = src("module/cover.mjs"), mv = src("module/move.mjs"), mk = src("module/mark.mjs"), dm = src("module/damage.mjs"), ri = src("module/rollinput.mjs");
 console.log("the roll dialog's chips, the Strike noted:", !ri.includes("strikeHookChipsFor") && ac.includes("noteStrike(actor, useTraits)"), "| Fleet:", mv.includes("evadeBonus(actor)"));
-console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && mk.includes('"damagedEnemyGoesDown"'), "| Lean and Loose:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));
+console.log("Thrill of the Kill (who damaged it):", dm.includes("noteHurtBy(actor, by)") && mk.includes('hookSite(x) === "damaged"'), "| Lean and Loose:", ac.includes("effectiveAp(actor, item, version)") && src("module/hooks.mjs").includes("export function effectiveAp("));

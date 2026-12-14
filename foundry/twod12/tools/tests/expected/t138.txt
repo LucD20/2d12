@@ -1,4 +1,4 @@
-Action Details order: Traits@ok Flavor@ok Category@ok Level@ok Frequency@ok Escalation@ok Targets@ok Distance@ok Vs.@ok Requirements@ok Setup@ok Kind@ok Moment@ok Card line@ok A Reaction@ok An Area@ok | in Lucas's order: true
+Action Details order: Traits@ok Flavor@ok Category@ok Level@ok Frequency@ok Escalation@ok Targets@ok Distance@ok Vs.@ok Requirements@ok Setup@ok reactionHtml(s@ok A Reaction@ok An Area@ok | in Lucas's order: true
 "Shown as" gone: true | "costs written as 1R" gone: true | Kind and the Trigger line folded until Reaction (a part row): true
 item sheets styled (every type since v0.0.657: Folk its book look): true | Versions window styled: retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)
 Tiers in their own colored boxes: retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)

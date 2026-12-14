@@ -60,7 +60,7 @@ const me = { disposition: 1 };
 console.log("B1-063, in your way: a Dying enemy fighting", MV.wayKind(tk(-1, ["dying"], true), me), "| a Desperate one", MV.wayKind(tk(-1, ["desperate"], true), me), "| an Unconscious one", MV.wayKind(tk(-1, ["unconscious"], true), me), "| a dead one", MV.wayKind(tk(-1, ["dead"]), me), "| an NPC at 0", MV.wayKind(tk(-1, [], true, "npc"), me));
 const d = s => Math.abs(s - 5);   // squares on a line, the creature at 5
 console.log("B1-038, closer square by square: 0,1,2", MO.closerStep([0, 1, 2], d), "| 9,8 (nearer than the square before)", MO.closerStep([9, 8], d), "| 2,1,0 (away)", MO.closerStep([2, 1, 0], d), "| still", MO.closerStep([3], d));
-console.log("B2-019, Feint's Critical: the triggering creature only:", src("module/moment.mjs").includes("const trig = def.move || !ev.source?.actor ? hit.sj?.actor : ev.source.actor;"));
+console.log("B2-019, Feint's Critical: the triggering creature only:", src("module/moment.mjs").includes("const trig = e.user?.actor ?? null;"));
 
 console.log("--- 6. the Fists");
 const F = await import(ROOTURL + "module/fists.mjs");

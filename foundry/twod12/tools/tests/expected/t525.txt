@@ -1,32 +1,18 @@
---- (a) a PC in each shipped armor, and in none (base Speed 5)
-Gambeson: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Bl 2 (Gambeson) | AD rules: 0
-Buff Coat: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Sl 1 (Buff Coat) | AD rules: 0
-Brigandine: Speed 5 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: Noisy 1 Bane | Athletics: none | Resist: resistance Pi 2 (Brigandine) | AD rules: 0
-Gothic Harness: Speed 4 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: Noisy 1 Bane | Athletics: Stiff 1 Bane | Resist: resistance Sl 2 (Heavy armor) | AD rules: 0
-no armor: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]
-Gothic Harness carried, not worn: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]
---- (b) the table and the sources
-7 table rules; issues: []
-ok   every table rule passes ruleIssues
-Aveline wears a Gothic Harness: Bulky [bulky]: 1, Draining [draining]: 2, Noisy [noisy]: 1, Stiff [stiff]: 1, Heavy armor: 1
-takes it off: No armor [no-armor]: 1
-its Category set to Medium: Draining [draining]: 1, Noisy [noisy]: 1 | Speed 5
-the Orc Warrior (an NPC) wears it: none | none worn: none
-ok   an NPC gets none; no built-in source holds ignoresDrawbacks
---- (c) the switch: limits ignoresDrawbacks
-Tobin (Brigandine) with Quiet Steps ("Noisy doesn't apply"), a Stealth Check: Noisy 1 Bane n/a (Quiet Steps: Noisy doesn't apply) | the lines that count: none
-ok   Noisy is gone and comes back as an n/a line with its reason
-Soft Soles ("Noisy doesn't apply to their Hide"): Hide none | Sneak Noisy 1 Bane | a Stealth Check Noisy 1 Bane
-ok   a switch limited to a roll
-Durgan (Speed 3, Gothic Harness) with "Bulky doesn't apply when they Charge": standing 2 | for a Charge 3 | for an Advance 2 | no use 2
-Charge's Requirement (Speed 3): standing: needs a Speed of at least 3 | for this Charge: met
-the chips' distances: Charge's 3 | an Advance chip's speed 2 | a chip of no Action, speed 2
-ok   the standing Speed keeps Bulky; the Charge doesn't; the Advance does
-C12, Spurs ("+2 Speed for their Charge"): standing 5 | Charge 7 | Advance 5 | words: Increase every Speed by 2 for their Charge.
-ok   a Speed rule that names an Action counts only for its use
-["bulky"] ["action:name:charge"] -> Bulky doesn't apply to them when they use Charge. | Bulky off | points U1 | issues [] | polarity "buff"
-["noisy"] [] -> Noisy doesn't apply to them. | Noisy off | points S | issues [] | polarity "buff"
-["noisy","loud"] [] -> Noisy doesn't apply to them. | Noisy off | points S | issues ["\"loud\" isn't an armor drawback (bulky, noisy, stiff, draining, no-armor)"] | polarity "buff"
-["draining"] ["action:trait:fire"] -> Draining doesn't apply to them. | Draining off | points N,U1 | issues ["split this rule: \"action:trait:fire\" can't be read at an encounter's start"] | polarity "buff"
-["no-armor"] [] -> No armor doesn't apply to them. | No armor off | points S | issues [] | polarity "buff"
-normRule keeps known keys only: ["noisy"] | none left: removed true
+--- the trait
+Last Gasp: Last Gasp | a Keyword: true | its text: true
+--- the Grave Wisp's Dying Flare (the compendium)
+traits: area, lastgasp, power, save | kind: trigger | trigger: {"moment":"stateChange","when":["target:is:self","target:becomes:down"]} | card: The wisp goes Down. | holds no damage: true | no Special: true
+--- offered at the goes-Down moment, after the damage
+Lonny is Unsensed to the wisp: unsensed
+offered: Dying Flare on Grave Wisp | blocked: none
+its row is a fall (never spent by a drop): true
+nothing before the damage (an Interrupt): 0
+blockedWhy, Down: Last Gasp "" | another Reaction "Down"
+isLastGasp: true false true
+--- the damage lands first (damage.mjs): written, then the Triggers of the goes-Down moment
+the write before the landed moment: true | the Down's stack (down:<actor>): true
+--- Assess: the Last Gasp group
+groups: Hurts, Guard, Weak spot, Danger, Last Gasp
+<b>Last Gasp:</b> @UUID[Actor.w.Item.df]{Dying Flare}.
+<b>Last Gasp:</b> none.
+still open once Danger is known: gasp

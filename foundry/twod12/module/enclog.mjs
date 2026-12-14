@@ -6,6 +6,7 @@
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
 import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
+import { sceneMap } from "./mapexport.mjs";   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
 const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive";
 const MAX_ARCHIVE = 5;
 
@@ -507,7 +508,7 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
   return lines.join("\n").trim();
 }
 
-export function exportJson(log, creatures = [], { title = "Encounter", outcome = "" } = {}) {
+export function exportJson(log, creatures = [], { title = "Encounter", outcome = "", map = null } = {}) {
   const st = computeEncounterStats(log, creatures);
   return JSON.stringify({
     version: game?.system?.version ?? "0.0.488",
@@ -515,7 +516,8 @@ export function exportJson(log, creatures = [], { title = "Encounter", outcome =
     party: st.party, enemies: st.enemies, difficulty: st.difficulty.label, rpCost: Math.round(st.difficulty.cost * 10) / 10,
     creatures: st.rows,
     sectionR: st.sectionR,
-    log: (log ?? []).filter(e => !e.off)
+    log: (log ?? []).filter(e => !e.off),
+    ...(map?.grid?.length ? { map } : {})   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/sim/logreader.mjs
   }, null, 2);
 }
 
@@ -816,6 +818,12 @@ async function openTurnOf(combat) {
     return { r, t, own, apSpent: ta.apSpent, apMax: ta.apMax, apKept: ta.apKept };
   } catch (e) { if (typeof window !== "undefined") console.warn("[twod12 B14] the open turn's AP could not be read", e); return null; }
 }
+/** v0.0.757: the map of a combat's scene, when that scene is the one on the canvas (walls and regions are read from the canvas). */
+export async function combatMap(combat) {
+  const sc = combat?.scene ?? null;
+  if (!sc || globalThis.canvas?.scene?.id !== sc.id) return null;
+  try { return await sceneMap(sc); } catch (e) { return null; }
+}
 export function archiveCombat(combat, outcome = "") {
   if (!game.user?.isActiveGM || !combat?.started) return Promise.resolve(null);
   if (combat.id && archiving.has(combat.id)) return archiving.get(combat.id);   // v0.0.616: once a combat
@@ -827,6 +835,7 @@ function archiveOnce(combat, outcome = "") {
   const log0 = logOf(combat), openP = openTurnOf(combat);
   if (!log0.length) return Promise.resolve(null);
   const creatures = unifiedCreatures(combat);
+  const mapP = combatMap(combat);   // v0.0.757: read now, while the fight's scene is still on the canvas
   const foes = creatures.filter(c => c.side !== "pc").map(c => c.name);
   const uniqFoes = foeTitle(foes);   // v0.0.532 (playtest 11: the title left out the Ogre Chieftain): every kind, not the first three
   const id = combat.id || newId();
@@ -837,7 +846,8 @@ function archiveOnce(combat, outcome = "") {
   };
   const task = archiveChain.then(async () => {
     const existing = archivedEncounters().find(x => x.id === id);
-    const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "" };
+    const map = (await mapP) ?? existing?.map ?? null;
+    const entry = { ...baseEntry, log: keepOpenTurns(closeOpenTurn(log0, await openP), existing?.log), outcome: outcome || existing?.outcome || "", ...(map ? { map } : {}) };
     const open = await openP;
     // v0.0.613 (playtest 24, B14: the fight's last turn still had no "[AP 4/4]"): what the archive could read of the turn the fight ended in
     { const lastR = Math.max(0, ...entry.log.map(e => Number(e.r) || 0)), hasTurn = entry.log.some(e => e.k === "turn" && Number(e.r) === lastR && e.d?.open);
@@ -869,7 +879,7 @@ export async function copyEncounterReport(combatOrArchive, { fmt = "analysis" } 
   const title = isArch ? combatOrArchive.label : "Active Combat";
   const outcome = isArch ? (combatOrArchive.outcome ?? "") : "";
   let text = "";
-  if (fmt === "json") text = exportJson(log, creatures, { title, outcome });
+  if (fmt === "json") text = exportJson(log, creatures, { title, outcome, map: isArch ? (combatOrArchive.map ?? null) : await combatMap(combatOrArchive) });
   else if (fmt === "short") {
     const abbr = Object.fromEntries(creatures.map(c => [c.id, c.abbr]));
     const full = Object.fromEntries(creatures.map(c => [c.id, c.fullName]));
@@ -1145,7 +1155,7 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
       <tbody>${[...st.pcs, ...st.npcs].map(mRow).join("")}</tbody></table></div></div>`;
     } else {
       const preview = this.fmt === "json"
-        ? exportJson(log, creatures, { title: src.title, outcome: src.outcome })
+        ? exportJson(log, creatures, { title: src.title, outcome: src.outcome, map: src.archive?.map ?? (src.isLive ? await combatMap(src.combat) : null) })
         : this.fmt === "short"
           ? exportText(log, { abbr: ab, short: true, details: false, full: fn })
           : exportAnalysis(log, creatures, { title: src.title, outcome: src.outcome, includePassedRx: this.includePassedRx });

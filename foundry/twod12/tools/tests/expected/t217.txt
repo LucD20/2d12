@@ -56,8 +56,7 @@ the 2d12 Tools drawer: Line of Effect, Cover height, Show flanking: true | no HU
 the sheet's rows have their color again (v0.0.298 had it in a comment): true | Use's tooltip and the open card: true | every row's Frequency line (v0.0.370; v0.0.302 only a Reaction's): true
 --- v0.0.303 (Lucas tested v0.0.302)
 chip names, the tag says the rest: Flanking 2 | Target is Engaged | Obscured by Orc | Medium cover
-Opportunity Attack: ["strike"] | An enemy adjacent to you would leave a square during a Move Action or uses the Stand Action. | only a creature you threaten: false range 1
-the Reactions message checks the threat (a Long weapon's min too): true
-Move back with a Long weapon (threatens 2 only): squares [1]
+Opportunity Attack: ["strike"] | An enemy adjacent to you would leave a square during a Move Action or uses the Stand Action. | (set aside: no stored trigger since v0.0.771) null
+the Reactions message checks the threat (a Long weapon's min too): {"min":2,"max":2} | a square at 1 is out: true
 NPC rows: no "back once at Escalation 3": true | the Basic attack strip: true | an NPC's Escalation Actions listed out of combat: true
 the automation diamond: rows true | the open card true | the chat card true

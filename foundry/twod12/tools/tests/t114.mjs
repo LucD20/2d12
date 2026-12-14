@@ -58,7 +58,7 @@ console.log("Smite, no actor:", strip(await buildActionCard(smite)));
 const html = await buildActionCard(smite, { actor: actor([surge, weak]) });
 console.log("Smite with Divine Surge and Enfeebled 1:", strip(html));
 console.log("columns:", (html.match(/<th><button type="button" class="ap-vbtn"/g) || []).length, "| green bonus in Tier 2 and 3 cells:", (html.match(/class="chg up"/g) || []).length, "| red per-die:", (html.match(/class="chg down"/g) || []).length, "| subtypes colored:", html.includes("dt-ho"));
-const split = action("dr", "Divine Retribution", { reaction: true, frequency: "encounter", trigger: "An enemy hits an ally within 3 squares.", reactionKind: "trigger", versions: [ver({ ap: 2, mode: "weapon", t1: [inst({ useW: true })], t2: [inst({ useW: true })], t3: [inst({ useW: true, wCount: 2 })] }), ver({ ap: 3, mode: "power", t1: [inst({ dice: "1d8", subtype: "Ho" })], t2: [inst({ dice: "2d8", subtype: "Ho" })], t3: [inst({ dice: "3d8", subtype: "Ho" })] })] });
+const split = action("dr", "Divine Retribution", { reaction: true, frequency: "encounter", triggerText: "An enemy hits an ally within 3 squares.", reactionKind: "trigger", versions: [ver({ ap: 2, mode: "weapon", t1: [inst({ useW: true })], t2: [inst({ useW: true })], t3: [inst({ useW: true, wCount: 2 })] }), ver({ ap: 3, mode: "power", t1: [inst({ dice: "1d8", subtype: "Ho" })], t2: [inst({ dice: "2d8", subtype: "Ho" })], t3: [inst({ dice: "3d8", subtype: "Ho" })] })] });
 console.log("Split Reaction:", strip(await buildActionCard(split)));
 console.log("Lock & Loose with the crossbow unloaded:", strip(await buildActionCard(lock, { actor: actor() })));
 const src = n => fs.readFileSync(ROOT + n, "utf8");

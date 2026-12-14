@@ -26,9 +26,9 @@ no Elite Escalation by default: true true | the HUD: true
 the word first: {"resist":{"Ps":3,"Fi":5},"weak":{"Ho":3},"immune":["Co"]} | the old writing still read: {"resist":{"Fi":5},"weak":{"Ho":2},"immune":["Co"]}
 written back: Resistance Fire 5, Weakness Holy 2, Immunity Cold | labels: Resistance Weakness Immunity
 --- the general settings
-new moments: selfDamage {"who":"self","damage":true} | selfDown {"who":"self","damage":true} | allyDown {"who":"ally","tag":true} | enemyEnters {"who":"enemy","move":true,"adjacent":true,"noBack":true}
-self only: true false | an ally (not you): true false
-a Reaction's pool, state and Tag are read: true | selfDown saves nothing: true | enemyEnters has no Move back: true
+the moments: damage {"point":"D","interrupt":true,"roles":["user","target","source","damage"],"label":"Damage","inter":"a creature would deal damage","trig":"a creature deals damage"} | stateChange {"point":"C","interrupt":false,"roles":["user","target","source","damage"],"label":"Bloodied, Strained or Down","trig":"a creature becomes Bloodied or Strained, or goes Down"} | entering {"point":"M","interrupt":true,"roles":["user"],"label":"Entering a square","inter":"a creature would enter a square","trig":"a creature enters a square"}
+sides: yourself null | an ally ally | an enemy enemy | a neutral null
+a Reaction's trigger is tested on the moment's facts: true | becoming Down is asked once Guard is counted: true | entering comes back to the square before: true
 the state after the damage, for 'you take damage': false
 stateBoon: Bloodied orc's Shove true | its Trip false | not Bloodied false
 Drifting: pass | an enemy block | an ally dt | a Down enemy dt | read from canonical limit rule: true
@@ -37,11 +37,11 @@ the flanking Requirement (a warning): true
 a Line written the book's way: {"size":3,"shape":"line","within":0,"targets":"all","center":false,"keep":false,"rounds":0}
 --- the creatures
 Goblin Sneak: minion | Vigor 0 Resolve 0 | Arms 2 Power 2 | Attributes {"body":0,"mind":0,"appeal":-1,"instinct":2} | AD 13 WD 12 | Speed 6 | ticks 3 tags ["goblin"]   | goblin-sneak.png
-    Shiv:gold, Jeer:gold, Knife in the Back:gold, Goblin Shriek:gold(allyDown)
+    Shiv:gold, Jeer:gold, Knife in the Back:gold, Goblin Shriek:gold(stateChange)
 Grave Wisp: grunt | Vigor 9 Resolve 15 | Arms 2 Power 2 | Attributes {"body":-1,"mind":2,"appeal":0,"instinct":1} | AD 12 WD 14 | Speed 6 |   Resistance Psychic 3, Weakness Holy 3, Immunity Cold  | grave-wisp.png
-    Drifting:gold, Slipping Touch:gold, Guttering Glance:gold, Pass Through:silver, Dying Flare:gold(selfDown)
+    Drifting:gold, Slipping Touch:gold, Guttering Glance:gold, Pass Through:silver, Dying Flare:gold(stateChange)
 Orc Warrior: standard | Vigor 31 Resolve 19 | Arms 2 Power 2 | Attributes {"body":2,"mind":-1,"appeal":1,"instinct":1} | AD 13 WD 13 | Speed 5 |     | orc-warrior.png
-    Hamstringing Axe:gold, Barbed Javelin:gold, Cleaving Arc:silver, Blood for Blood:gold(selfDamage), Cornered:gold
+    Hamstringing Axe:gold, Barbed Javelin:gold, Cleaving Arc:silver, Blood for Blood:gold(damage), Cornered:gold
 Ogre Chieftain: elite | Vigor 61 Resolve 38 | Arms 2 Power 2 | Attributes {"body":3,"mind":-1,"appeal":1,"instinct":1} | AD 14 WD 12 | Speed 5 |  tags ["ogre"]  Reach 2 Steadiness 1 Size 4 | ogre-chieftain.png
-    Crushing Grip:silver, Roar:gold, Great Sweep:gold, Hurled Goblin:silver, Crack the Ground:gold, Backhand:gold(enemyEndsTurn)
+    Crushing Grip:silver, Roar:gold, Great Sweep:gold, Hurled Goblin:silver, Crack the Ground:gold, Backhand:gold(turnEnd)
 the old cards out of the packs, kept as fixtures: true

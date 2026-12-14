@@ -460,6 +460,9 @@
 .twod12.chat.rx2 .rx-run .rx-i,
 .twod12.chat.rx2 .rx-ft.rx-busy .rx-i { animation: rx-spin 1s linear infinite; }
 @keyframes rx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .twod12.chat.rx2 .rx-ft.rx-busy .rx-i { animation: none; }
+}
 
 /* Outcome Pills */
 .twod12.chat.rx2 .rx-out {

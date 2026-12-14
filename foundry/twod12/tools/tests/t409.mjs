@@ -18,12 +18,13 @@ const es = src("module/encstart.mjs");
 console.log("one question at a time per creature (a queue):", es.includes("const queue = new Map()") && es.includes("prev.catch(() => {}).then(() => askOne(actor, item, o))"));
 
 const MO = await import(ROOTURL + "module/moment.mjs");
-console.log("the moment:", JSON.stringify(MO.MOMENTS.markedDown), "| either side, never itself:", MO.sideOk("any", 1, -1, false), MO.sideOk("any", 1, 1, false), MO.sideOk("any", 1, 1, true));
-const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
-console.log("its label:", TWOD12.moments.markedDown, "| Used on:", Object.keys(TWOD12.momentTargets).join(", "));
+// v0.0.771 (stage 7b): "the creature you marked goes Down" is a stateChange with target:mark and target:becomes:down
+const FRM = await import(ROOTURL + "module/fxrules.mjs");
+console.log("the moment:", JSON.stringify(FRM.MOMENT_LIST.stateChange), "| either side, never itself:", MO.sideOf(1, -1), MO.sideOf(1, 1), MO.sideOf(1, 1, true));
+console.log("its label:", FRM.MOMENT_LIST.stateChange.label, "| Used on:", Object.keys(FRM.REACTS_TO).join(", "));
 const mo = src("module/moment.mjs");
-console.log("a Reaction use is collected:", mo.includes("!(item.system.reaction || item.system.reactionUse)"), "| opened for the marker alone:", mo.includes('openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys'));
-console.log("mark.mjs opens it:", src("module/mark.mjs").includes("markedDownMoment(marker, a)"), "| the data model:", src("module/data.mjs").includes("reactionUse: bool()"));
+console.log("a Reaction use is collected:", mo.includes("!(item.system.reaction || item.system.reactionUse)"), "| opened for the marker alone:", mo.includes('openMoment({ moment: "stateChange", point: "trigger", user: null, targets: [{ ...target, becomes: new Set(["down"]), marks }], filter: keys'));
+console.log("mark.mjs opens it:", src("module/mark.mjs").includes("markedDownMoment(marker, a, { kind: q.kind ?? \"\" })"), "| the data model:", src("module/data.mjs").includes("reactionUse: bool()"));
 console.log("a reaction use spends the Reaction Point:", src("module/actions.mjs").includes("reaction: !!(it.reaction || opts.asReaction)"));
 
 const au = src("module/automation.mjs"), ss = src("module/startstack.mjs");
@@ -31,7 +32,7 @@ console.log("a grant of an Action at a moment asks:", au.includes('if (r.action?
 console.log("the start stack per the book: every Action a row:", !ss.includes("askedAtStart"), "| Resolve asks in the tab:", ss.includes('askMarkAtStart(actor, item, { when: "start"'));
 
 const pal = JSON.parse(fs.readFileSync(ROOT + "../../book/cards/stage0/paladin.json", "utf8")).cards.find(c => c.name === "Judge").foundry;
-console.log("Judge:", JSON.stringify({ reactionUse: pal.reactionUse, moment: pal.moment, momentTarget: pal.momentTarget, rules: pal.rules.map(r => `${r.ruleType}:${r.moment ?? ""}:${r.action?.name ?? ""}:${r.apCost ?? 0}`) }));
-ok(pal.reactionUse && pal.moment === "markedDown" && pal.rules.every(r => r.ruleType === "grants"), "Judge");
+console.log("Judge:", JSON.stringify({ reactionUse: pal.reactionUse, trigger: pal.trigger, reactsTo: pal.reactsTo, rules: pal.rules.map(r => `${r.ruleType}:${r.moment ?? ""}:${r.action?.name ?? ""}:${r.apCost ?? 0}`) }));
+ok(pal.reactionUse && pal.trigger?.moment === "stateChange" && pal.rules.every(r => r.ruleType === "grants"), "Judge");
 const sheet = src("module/actionsheet.mjs");
-console.log("editor: the part:", sheet.includes('"Its cheapest Version as a Reaction"'), "| Used on, pick:", sheet.includes('["pick", "A creature you pick"]'));
+console.log("editor: the part:", sheet.includes('"Its cheapest Version as a Reaction"'), "| Used on, pick:", (sheet + fs.readFileSync(new URL("../../module/fxreaction.mjs", import.meta.url), "utf8")).includes('Object.entries(R.REACTS_TO)') && FRM.REACTS_TO.pick === "A creature you pick");

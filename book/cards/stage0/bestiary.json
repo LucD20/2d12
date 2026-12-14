@@ -174,10 +174,8 @@
       ]
      ]
     },
-    "moment": "selfDamage",
-    "momentPool": "B",
-    "momentState": "bloodied",
-    "momentTarget": "source"
+    "trigger": {"moment":"damage","when":["target:is:self","damage:pool:vigor","self:bloodied"]},
+    "reactsTo": "user"
    }
   },
   {
@@ -362,9 +360,8 @@
    ],
    "foundry": {
     "img": "icons/svg/terror.svg",
-    "moment": "allyDown",
-    "momentRange": 6,
-    "momentTag": "goblin",
+    "trigger": {"moment":"stateChange","when":["target:ally","target:tag:goblin","target:becomes:down"]},
+    "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Jeer is rolled at once against that creature (v0.0.613).",
     "version": {
@@ -374,8 +371,7 @@
        "uses @Use[Jeer|label:Jeer]"
       ]
      ]
-    },
-    "momentTarget": "source"
+    }
    }
   },
   {
@@ -541,18 +537,15 @@
    "traits": [
     "power",
     "save",
-    "area"
+    "area",
+    "lastgasp"
    ],
    "area": "1 Emanation",
    "target": "All creatures in the Area",
    "body": [
     {
-     "label": "Interrupt",
-     "text": "The wisp's damage would reach its Health Pool."
-    },
-    {
-     "label": "Special",
-     "text": "The damage that triggered it lands even if the Flare takes the triggering creature Down first."
+     "label": "Trigger",
+     "text": "The wisp goes Down."
     },
     {
      "label": "Save",
@@ -573,14 +566,14 @@
    ],
    "foundry": {
     "img": "icons/svg/explosion.svg",
-    "moment": "selfDown",
-    "momentSplit": "lands",
+    "trigger": {"moment":"stateChange","when":["target:is:self","target:becomes:down"]},
+    "reactsTo": "self",
     "areaCfg": {
      "targets": "all",
      "center": false
     },
     "automation": "gold",
-    "automationNote": "offered by itself when the wisp's damage would reach its Health Pool (an Interrupt: the damage waits, the Flare resolves while the wisp still stands, then the wisp goes Down; Lucas, 2026-12-03: a dead creature can't use Actions; the killing blow lands even if the Flare drops the attacker, the Damage setting \"lands\"); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "offered by itself once the wisp goes Down (Lucas, 2026-12-14: a Last Gasp Reaction, a Trigger used while Down; the damage has landed; it needn't perceive who downed it); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {
@@ -829,7 +822,8 @@
    ],
    "foundry": {
     "img": "icons/svg/hand.svg",
-    "moment": "enemyEndsTurn",
+    "trigger": {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]},
+    "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an enemy ends its turn adjacent to the ogre (after everything at the end of its turn); Use: the 1d6 Blunt damage button and the Pushed 2 button.",
     "version": {
@@ -839,9 +833,7 @@
        "@Damage[1d6[body,blunt]]{[V] 1d6 Bl}"
       ]
      ]
-    },
-    "momentRange": 1,
-    "momentTarget": "source"
+    }
    }
   }
  ]

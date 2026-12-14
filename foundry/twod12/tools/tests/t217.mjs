@@ -142,11 +142,11 @@ console.log("--- v0.0.303 (Lucas tested v0.0.302)");
 const CV = await import(ROOTURL + "module/cardview.mjs");
 console.log("chip names, the tag says the rest:", ["Flanking 2", "Target is Engaged (1 Field Bane)", "Obscured by Orc (1 Field Boon)", "Medium cover (2 Banes)"].map(n => CV.cleanLabel(n)).join(" | "));
 const BD = await import(ROOTURL + "module/basic-data.mjs"), oa = (await import("./oa-card.mjs")).OA;   // v0.0.407: the set-aside card
-console.log("Opportunity Attack:", JSON.stringify(oa.traits), "|", oa.trigger, "| only a creature you threaten:", oa.momentThreat === true, "range", oa.momentRange);
-const MO = src("module/moment.mjs");
-console.log("the Reactions message checks the threat (a Long weapon's min too):", MO.includes("const thr = item.system.momentThreat ? threatProfile(actor) : null;") && MO.includes("d >= thr.min && d <= thr.max"));
-const { backSquareIndices } = await import(ROOTURL + "module/moment.mjs").catch(() => ({}));
-if (backSquareIndices) console.log("Move back with a Long weapon (threatens 2 only): squares", JSON.stringify(backSquareIndices([0, 1, 2, 3], [{ moment: "enemyMoves", range: 2, min: 2 }], (r, sq) => [1, 2, 3, 4][sq])));
+console.log("Opportunity Attack:", JSON.stringify(oa.traits), "|", oa.triggerText, "| (set aside: no stored trigger since v0.0.771)", JSON.stringify(oa.trigger ?? null));
+// v0.0.771 (stage 7b): "a creature you threaten" is the card's Distance (Weapon, a [Melee] Action: the weapon's threat, a Long weapon's min too)
+const MO = await import(ROOTURL + "module/moment.mjs");
+const long = MO.distanceReach({ system: { distance: "Weapon", traits: new Set(["melee"]) } }, {}, { threat: () => ({ min: 2, max: 2 }) });
+console.log("the Reactions message checks the threat (a Long weapon's min too):", JSON.stringify(long), "| a square at 1 is out:", !(1 >= long.min && 1 <= long.max));
 const pcs2 = src("module/pcsheet.mjs"), tpl = src("templates/actor-sheet-pc.hbs");
 console.log("NPC rows: no \"back once at Escalation 3\":", !pcs2.includes('subs.push("back once at Escalation 3")'), "| the Basic attack strip:", pcs2.includes("basicAtk: !!(npc && it.basicAttack)") && tpl.includes("{{#if basicAtk}} basicatk{{/if}}"), "| an NPC's Escalation Actions listed out of combat:", pcs2.includes('(inCombat || npc || k !== "apex")'));
 console.log("the automation diamond: rows", tpl.includes("{{name}}</a>{{{auto}}}"), "| the open card", src("module/actioncard.mjs").includes("autoChip(it.automation, it.automationNote)"), "| the chat card", CC.headHtml({ name: "Smite", auto: '<i class="autodia auto-mithril"></i>' }).includes('Smite<i class="autodia auto-mithril"></i>'));

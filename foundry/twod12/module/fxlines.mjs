@@ -60,7 +60,10 @@ const STAT_W = { surgeStart: "Starting Surge", defense: "Defense", speed: "Speed
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
-export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", afterAction: "after they use an Action", dealsDamage: "when they deal damage", markedGoesDown: "when the creature they marked goes Down", allyBloodiedOrDown: "when an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "when an enemy they damaged goes Down", enemyMissesStrike: "when an enemy misses them with a Strike" };
+export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier" };
+// v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
+const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
+const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
 const WHAT_W = { surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
@@ -103,13 +106,13 @@ export const TYPE_LINES = {
     L("restFromNextRegain", "limit", "The rest comes off their next regain", { applies: r => r.how === "losesNow", words: () => "what they can't lose now comes off their next regain" })
   ],
   atMoment: [
-    L("moment", "on", "The moment", { pre: true, head: true, words: r => MOMENT_W[r.moment] ?? r.moment }),
+    L("moment", "on", "The moment", { pre: true, head: true, words: momentW }),
     L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message"], words: doesW }),
-    L("effectValue", "value", "Sets or raises its value", { applies: r => r.moment === "afterAction" && r.does === "givesEffect", words: r => `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
+    L("effectValue", "value", "Sets or raises its value", { applies: r => r.moment === "actionUse" && r.does === "givesEffect", words: r => `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
     L("oncePer", "limit", "Once a turn or an encounter", { seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
   ],
   grants: [
-    L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? MOMENT_W[r.moment] : "while this lasts") }),
+    L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? momentW(r) : "while this lasts") }),
     L("grant", "gives", "What it gives", { head: true, paths: ["effect", "action", "actionAs"], words: (r, ctx) => (r.action ? `the Action ${refN(r.action, ctx, "(drop one)")}${r.actionAs === "offer" ? ", offered" : r.actionAs === "uses" ? ", as uses" : ""}` : `the Effect ${refN(r.effect, ctx, "(drop one)")}`) }),
     L("effectValue", "value", "Its value", { applies: r => !!r.effect, words: r => (r.effectValue.how === "halfLevel" ? "half their level" : `${r.effectValue.how === "raiseBy" ? "raised by" : "at least"} ${r.effectValue.amount ?? 1}`) }),
     L("uses", "uses", "Uses and their AP", { paths: ["useCount", "apCost"], applies: usesLine, seed: () => ({ useCount: 1, apCost: 0 }), words: r => `${r.useCount ?? 1} use${(r.useCount ?? 1) === 1 ? "" : "s"} for ${r.apCost ?? 0} AP` }),
@@ -188,7 +191,8 @@ const orderOf = t => { const f = leafFact(isObj(t) && Array.isArray(t.or) ? t.or
 /** One alternative's words after its keyword: a `not` says "unless" and its fact's words. */
 // After the keyword "if" or "unless", the clause's own "while" is dropped ("if the target is Prone", "unless they're Half-Blinded").
 const noWhile = w => w.replace(/^, ?/, "").replace(/^while /, "");
-function altWords(t, names) {
+function altWords(t, names, wf = null) {
+  if (wf) return isObj(t) && t.not !== undefined ? { neg: true, words: noWhile(wf(t.not, names)) } : { neg: false, words: noWhile(wf(t, names)) };   // v0.0.774: a trigger's words
   if (isObj(t) && t.not !== undefined) {
     const w = termWords(t, false, names);
     return { neg: true, words: /^unless /.test(w) ? w.replace(/^unless /, "") : noWhile(termWords(t.not, false, names)) };
@@ -196,15 +200,15 @@ function altWords(t, names) {
   return { neg: false, words: noWhile(termWords(t, false, names)) };
 }
 /** The lines of a `when` (one per top-level term; an `or` one per alternative), each { id, i, j, kw, words, stored, neg, sub, content }. */
-export function whenLines(when, names = null, prefix = "w") {
+export function whenLines(when, names = null, prefix = "w", wf = null) {
   const out = [];
   (Array.isArray(when) ? when : []).forEach((t, i) => {
     if (isObj(t) && Array.isArray(t.or) && termSlot(t)) {
-      t.or.forEach((x, j) => { const a = altWords(x, names); out.push({ id: `${prefix}:${i}.${j}`, i, j, kw: j ? "or" : a.neg ? "unless" : "if", words: a.words, stored: j ? termStored(x) : `or: ${termStored(x)}`, neg: a.neg, sub: j > 0, term: x }); });
+      t.or.forEach((x, j) => { const a = altWords(x, names, wf); out.push({ id: `${prefix}:${i}.${j}`, i, j, kw: j ? "or" : a.neg ? "unless" : "if", words: a.words, stored: j ? termStored(x) : `or: ${termStored(x)}`, neg: a.neg, sub: j > 0, term: x }); });
       return;
     }
-    if (isObj(t) && (Array.isArray(t.or) || Array.isArray(t.and))) { out.push({ id: `${prefix}:${i}`, i, j: -1, kw: "if", words: termWords(t, false, names), stored: termStored(t), content: true, term: t }); return; }
-    const a = altWords(t, names);
+    if (isObj(t) && (Array.isArray(t.or) || Array.isArray(t.and))) { out.push({ id: `${prefix}:${i}`, i, j: -1, kw: "if", words: wf ? wf(t, names) : termWords(t, false, names), stored: termStored(t), content: true, term: t }); return; }
+    const a = altWords(t, names, wf);
     out.push({ id: `${prefix}:${i}`, i, j: -1, kw: a.neg ? "unless" : "if", words: a.words, stored: termStored(t), neg: a.neg, term: t, bad: termIssues(t).length > 0 });
   });
   return out;
@@ -379,4 +383,51 @@ export function rowLines(p, rowsIn, ctx = {}) {
     for (const l of whenLines(row.when, ctx.names ?? null, `w@${p}.${i}`)) out.push({ ...l, ws: `${p}.${i}`, sub: true });
   });
   return collapseKeywords(out);
+}
+
+/* ------------------------------------------------------------------ a Reaction's trigger as a listing (v0.0.774, stage 7d) */
+// The Action sheet's Reaction section, in layout D like a rule: "is" Interrupt or Trigger, "on" its moment, its `when` lines ("if", "unless", "or"),
+// "used on" (reactsTo), "holds" (heldDamage, heldEffects: an Interrupt's, at its moment), "card" (triggerText). Each line owns its paths in the
+// Action's system (t493); fxreaction.mjs draws it and its fields (TRIGGER_FIELDS).
+const sysGet = (s, p) => String(p).split(".").reduce((a, k) => (a == null ? a : a[k]), s);
+const kindOf = s => (s?.reactionKind === "interrupt" ? "interrupt" : "trigger");
+const momentOf = s => (R.MOMENT_LIST[s?.trigger?.moment] ? s.trigger.moment : "");
+/** The words of a moment, as an Interrupt ("a creature would leave a square") or a Trigger. */
+export const momentWords = (k, kind = "trigger") => { const m = R.MOMENT_LIST[k]; return !m ? "used by hand (no moment)" : kind === "interrupt" && m.interrupt ? m.inter : m.trig; };
+export const KIND_W = { interrupt: "an Interrupt (before it happens)", trigger: "a Trigger (after it happens)" };
+export const TRIGGER_LINES = [
+  L("kind", "is", "Interrupt or Trigger", { paths: ["reactionKind"], pre: true, head: true, words: s => KIND_W[kindOf(s)] }),
+  L("moment", "on", "The moment", { paths: ["trigger.moment"], pre: true, head: true, words: s => momentWords(momentOf(s), kindOf(s)) }),
+  L("reactsTo", "used on", "Who it is used on", { head: true, applies: s => !!momentOf(s), words: s => (R.REACTS_TO[s.reactsTo ?? "user"] ?? String(s.reactsTo)).toLowerCase() }),
+  L("heldDamage", "holds", "What it does to the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldDamage: "halve" }), words: s => (R.HELD_DAMAGE[s.heldDamage] ?? s.heldDamage).replace(/^./, c => c.toLowerCase()) }),
+  L("heldEffects", "holds", "What it does to the Effects it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "effectGain", seed: () => ({ heldEffects: "preventOne" }), words: s => (R.HELD_EFFECTS[s.heldEffects] ?? s.heldEffects).replace(/^./, c => c.toLowerCase()) }),
+  L("triggerText", "card", "The card's line", { head: true, words: s => R.plainText(s.triggerText ?? "") || "none: the sentence above is shown" })
+];
+export const triggerLineOf = key => TRIGGER_LINES.find(l => l.key === key) ?? null;
+const trigHas = (l, s) => l.paths.some(p => { const v = sysGet(s, p); return v !== undefined && v !== null && v !== ""; });
+/** The trigger's lines shown (the heads that apply, the held lines set) and the ones "+ Add" offers. s: the Action's system (plain). */
+export function triggerParts(s = {}) {
+  const shown = TRIGGER_LINES.filter(l => (l.head ? l.applies(s) : trigHas(l, s)));
+  const offered = TRIGGER_LINES.filter(l => !l.head && !trigHas(l, s) && l.applies(s));
+  return { shown, offered };
+}
+/** Where a trigger's `when` is read: its moment's point, on an Action (null: no moment, nothing to read). */
+export const triggerReads = s => (momentOf(s) ? { points: [R.MOMENT_LIST[momentOf(s)].point], host: "action" } : null);
+/** The families "+ Add › Only when…" offers a trigger: only those its moment can read (a role its moment lacks is never offered). */
+export function triggerFamilies(s = {}) {
+  const wr = triggerReads(s);
+  return wr ? familiesFor({ when: s.trigger?.when }, wr) : { slots: [], left: [], points: [] };
+}
+/** The trigger as its listing: { sentence, lines } (each line as a rule's: id "p:<key>" a part, "w@trigger:<i>" a term, with ws "trigger"). */
+export function triggerListing(s = {}, ctx = {}) {
+  const names = ctx.names ?? null, { shown } = triggerParts(s), wf = (t, nm) => R.triggerTermWords(t, { names: nm });
+  const part = l => ({ id: `p:${l.key}`, key: l.key, kw: l.kw, words: plain(l.words(s, ctx)), stored: l.key === "triggerText" ? "triggerText" : l.paths.filter(p => trigHas(l, s) || l.head).map(p => storedOf(p.replace(/^trigger\./, ""), sysGet(s, p) ?? "")).join(", ") || l.paths[0], head: l.head });
+  const terms = momentOf(s) ? whenLines(s.trigger?.when, names, "w@trigger", wf).map(l => ({ ...l, ws: "trigger" })) : [];
+  const lines = [...shown.filter(l => l.pre).map(part), ...terms, ...shown.filter(l => !l.pre).map(part)];
+  return { sentence: momentOf(s) ? R.triggerSentence(s.trigger, kindOf(s), names) : "Used by hand: no moment offers it.", lines: collapseKeywords(lines) };
+}
+/** The stored trigger after an edit: { moment, when } in that order, an empty `when` left out; null when it has no moment (the key is removed). */
+export function sparseTrigger(tr) {
+  if (!isObj(tr) || !R.MOMENT_LIST[tr.moment]) return null;
+  return { moment: tr.moment, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}) };
 }

@@ -2,7 +2,7 @@ Interrupt before Trigger in stackOrder: Slip Away -> Rebuke
 moveInStack refuses Trigger over Interrupt: false | Interrupt below Trigger: false
 setStackOrder refuses Trigger before Interrupt: false | allows Interrupt before Trigger: true
 rxoverlay pinNumbers keeps Interrupt #1: [[1,1],[0,2]]
-collectReactions skips defeated/down & sorts Interrupt first: true
+collectReactions skips defeated/down (v0.0.775: but a Last Gasp Reaction) & sorts Interrupt first: true
 targetsOther: true true false false false
 rallyPrompt socket wired: true
 coverBanesApply: false false true

@@ -27,7 +27,7 @@ const T = src("module/twod12.mjs");
 console.log("an NPC Down on more Nonlethal falls Unconscious; equal, the GM picks:", T.includes('else if (s.nonlethal > s.lethal) want = "unconscious";') && T.includes('options: [{ k: "dead", l: "It dies" }, { k: "unconscious", l: "It falls Unconscious" }]'));
 const C = await import(ROOTURL + "tools/content.mjs");
 const avenge = [...C.docs, ...C.actors.flatMap(a => a.items ?? []), ...C.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): the old Orc Warrior's cards left the packs; OLD_CLASS_DOCS keeps them for this machinery
-console.log("Avenge Kin offered by itself:", avenge?.system?.moment, avenge?.system?.momentRange);
+console.log("Avenge Kin offered by itself:", JSON.stringify(avenge?.system?.trigger ?? null), "(an old card: no trigger since v0.0.771)");
 // the Bestiary's rebuild (2026-11-25; book: "No NPC has Escalation"): the Elite rank no longer turns Escalation on
 console.log("the Elite rank no longer turns Escalation on (leaving it turns it off):", src("module/actor-sheets.mjs").includes('esc = s.role === "elite" ? { "system.useEscalation": false } : {}'));
 console.log("v0.0.665: the Builder's turn budget and its notes are gone (Chapter 14 prices no Action):", !src("templates/actor-sheet-pc.hbs").includes("nb-rules") && !src("module/pcsheet.mjs").includes("bestTurn("));

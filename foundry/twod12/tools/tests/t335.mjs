@@ -31,6 +31,6 @@ console.log("--- (3) playtest 12's bugs (the code)");
 const inl = src("module/inline.mjs"), cb = src("module/combat.mjs"), mo = src("module/moment.mjs"), mv = src("module/move.mjs"), ri = src("module/rollinput.mjs");
 console.log("Rebuke: a chain's @Damage goes to the chain's targets:", inl.includes("async function doDamage(cfg, ctx = {})") && inl.includes('if (kind === "Damage") return doDamage(cfg, ctx);') && inl.includes("chainT.length ? chainT.map("));
 console.log("the encounter's AP before the round starts:", /async startCombat\(\) \{[\s\S]{0,500}await encounterAP\(this\)[\s\S]{0,200}return super\.startCombat\(\);/.test(cb), "| the late regain at a turn's start:", cb.includes('if (hadTurn && c.getFlag(F, "apRegained") !== c.getFlag(F, "apTurn"))'));
-console.log("Dying Flare: a Down creature's own moment needs no sight of the attacker:", mo.includes("def.downOk ? null : (ev.source?.token ?? null)"));
+console.log("Dying Flare: a Down creature's own moment needs no sight of the attacker:", mo.includes("ownFall ? null : userTok"));
 console.log("the drag priced with the ruler's step cost when Foundry didn't:", mv.includes("canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from) })"));
 console.log("the extra die's chip off without AP:", ri.includes('const apWhy = apSpare < 1 ? { start: "na"') && (ri.match(/\.\.\.apWhy/g) ?? []).length === 2, "| a pinned n/a chip stays in sight:", src("module/rolldlg.mjs").includes('const state = na ? "na" :'));

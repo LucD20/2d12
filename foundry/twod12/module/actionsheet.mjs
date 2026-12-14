@@ -9,6 +9,7 @@
 import { TWOD12, poolIcon } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as A from "./aftersteps.mjs";
+import { reactionHtml } from "./fxreaction.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -63,25 +64,9 @@ function cardSec(m) {
 /* ------------------------------------------------------------------ when and where */
 function whenSec(m) {
   const s = m.sys, a = s.areaCfg ?? {}, areaOn = (Number(a.size) || 0) > 0, zone = m.zoneName;
-  const moments = Object.entries(TWOD12.moments ?? {});
-  const rx = grid([
-    ["Kind", seg("system.reactionKind", s.reactionKind ?? "trigger", [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w")],
-    ["Moment", sel('name="system.moment"', s.moment ?? "", moments, "Moment")],
-    // v0.0.359 (Lucas): a number or a formula
-    ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>, <code>reach</code>)${(s.momentRangeExpr || String(s.momentRange ?? 0)) === "0" ? `; 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ", or anywhere"}` : ""}</span>`],
-    ["Counts", `${tog("system.momentSelf", s.momentSelf, "You too (\"you or an ally\")")}${tog("system.momentHears", s.momentHears, "Its target must hear you")}`],
-    // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none ticked: any)
-    s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")}${(s.momentFreq ?? []).length ? "" : ' <span class="fr-m">none: any</span>'}`] : null,
-    // the Bestiary's rebuild (2026-11-25): what the moment needs (a pool of the damage, your state after it, the creature's Tag)
-    ["Needs", `${sel('name="system.momentPool"', s.momentPool ?? "", [["", "Any damage"], ["B", "Vigor damage"], ["M", "Resolve damage"]], "Pool")}${sel('name="system.momentState"', s.momentState ?? "", [["", "In any state"], ["bloodied", "While you are Bloodied"], ["strained", "While you are Strained"]], "State")}${field("system.momentTag", s.momentTag ?? "", "Tag (goblin)", "amt")}${field("system.momentTraits", (s.momentTraits ?? []).join(", "), "Traits (melee, strike)", "amt")}`],
-    // pack TALENTS-PT (Bear the Blow): used, the held damage is split with you (share.mjs)
-    ["Damage", sel('name="system.momentSplit"', s.momentSplit ?? "", [["", "As it is"], ["half", "Split: half to you (rounded up; your Resistance and Immunity don't count)"], ["halve", "The creature takes half (rounded up, after its Resistance and Weakness, before reductions and Guard)"], ["lands", "It lands even if the triggering creature goes Down first"]], "Damage")],
-    // v0.0.535 (Shield of Faith): only when the triggering creature is the one you marked (Judged)
-    ["Caused by", sel('name="system.momentMarked"', s.momentMarked ?? "", [["", "Any creature"], ["judge", "The creature you Judged"], ["bound", "The creature you marked as your Bound Ally"]], "Caused by")],
-    ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"], ["pick", "A creature you pick"], ["group", "You and each ally within N"]], "w")],
-    ["Card line", named("system.trigger", s.trigger, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")],
-    s.momentThreat ? ["Old", tog("system.momentThreat", true, "Only a creature you threaten (turn it off: any creature within the range)")] : null
-  ]);
+  // v0.0.774 (stage 7d): the Reaction's trigger as a listing (fxreaction.mjs: Interrupt or Trigger, the moment, its "Only when…" lines, Used on,
+  // Held, the card line), like a rule in the rule editor
+  const rx = reactionHtml(s, m.rx ?? {});
   // the Bestiary's rebuild (2026-11-25): a Requirement as a setting ("it flanks the target": a warning when it doesn't)
   const req = grid([["Flanking", tog("system.reqFlank", s.reqFlank, "Requirement: you flank the target (a warning when you don't)")]]);
   const where = a.withinRange ? "weapon" : Number(a.within) > 0 ? "sq" : "self";
@@ -92,7 +77,7 @@ function whenSec(m) {
     ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")]
   ]);
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
-  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reaction || !s.reactionUse ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reactionUse ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
+  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reaction || !s.reactionUse ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reactionUse ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
 }
 
 /* ------------------------------------------------------------------ a Version */
@@ -188,7 +173,7 @@ function versionsSec(m) {
 function rail(m) {
   const v = (m.sys.versions ?? [])[m.v];
   if (!v) return "";
-  const ev = A.versionEvents(m.sys, v, { names: m.names, moments: TWOD12.moments, frequencies: TWOD12.frequencies, dmgText: m.dmgText });
+  const ev = A.versionEvents(m.sys, v, { names: m.names, moments: Object.fromEntries(Object.entries(R.MOMENT_LIST).map(([k, x]) => [k, x.label])), frequencies: TWOD12.frequencies, dmgText: m.dmgText });
   let sep = false;
   const li = (e, i) => { const s = e.after && !sep ? ((sep = true), `<li class="as-evsep">after the damage lands</li>`) : ""; return `${s}<li><a class="as-ev" data-as="goto" data-to="${e.to}"${e.step != null ? ` data-i="${e.step}"` : ""} role="button" tabindex="0"><span class="as-evn">${i + 1}</span>${kindTile(e.tile, e.cls)}<span class="as-evt"><b>${esc(e.title)}</b>${e.sub ? `<em class="${e.mono ? "mono" : ""}">${esc(e.sub)}</em>` : ""}</span></a></li>`; };
   const always = m.ruleLabels?.length ? `<div class="as-always"><span class="as-railh">Always, while you have it</span>${m.ruleLabels.map(r => `<a class="as-ev" data-as="goto" data-to="rules" role="button" tabindex="0">${kindTile(r.tile, r.cls)}<span class="as-evt"><b>${esc(r.label)}</b></span></a>`).join("")}</div>` : "";
@@ -234,8 +219,6 @@ export function wireActionTab(sheet, root) {
   const change = async (f, fn) => {
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
-    if (f === "@within") { const v = String(fn("")).trim(); return /^\d*$/.test(v) ? upd({ "system.momentRange": Number(v) || 0, "system.momentRangeExpr": "" }) : upd({ "system.momentRangeExpr": v.toLowerCase().replace(/\s+/g, ""), "system.momentRange": 0 }); }
-    if (f.startsWith("@freq.")) { const k = f.slice(6), cur = new Set(sys().momentFreq ?? []); if (cur.has(k)) cur.delete(k); else cur.add(k); return upd({ "system.momentFreq": [...cur] }); }   // v0.0.684 (E7)
     if (f.startsWith("system.")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }
     if (f.startsWith("v.")) {
       const k = f.slice(2);
@@ -303,7 +286,6 @@ export function wireActionTab(sheet, root) {
       if (p.text || p.plain.length) ui.notifications.warn(`Not read as damage: ${p.plain.join("; ") || p.text}. Write it like the card ([V] 1[W] + [R] 1d6 Ho); a Tier's words go in the field under it.`);
       return mutV(v => { v[el.dataset.asDmg] = p.insts; });
     }
-    if (el.matches('[data-as-in="system.momentTraits"]')) { ev.stopPropagation(); return upd({ "system.momentTraits": [...new Set(el.value.split(/[,\s]+/).map(x => x.trim().toLowerCase()).filter(Boolean))] }); }   // v0.0.729: "melee, strike"
     if (el.matches("[data-as-in]")) { ev.stopPropagation(); return change(el.dataset.asIn, () => el.value); }
   }, true);
   tab.querySelectorAll("details[data-as-open]").forEach(dt => dt.addEventListener("toggle", () => { if (dt.open) st.open.add(dt.dataset.asOpen); else st.open.delete(dt.dataset.asOpen); }));

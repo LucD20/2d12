@@ -47,6 +47,9 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 ## WILLING TARGETS (Lucas, 2026-12-14, during the armor pass: "I feel autom apply shouldnt work but maybe being favored if you want to be hit or want to attempt failing at something"; his "Yes" to the wording)
 
 - [x] **(APPLIED 2026-12-14: Chapter 2, Willing and Unwilling, and the glossary; Foundry follows) (Chapter 2, Willing and Unwilling; to apply with the armor pass, `cards/armor-redesign.md` Pass 2)** An Action that rolls against a willing creature is **Favored** (never automatic: its Tiers still count). A Save or a Check you want to fail is **Doomed**. Being willing is chosen once, when the roll is made, not after seeing the dice.
+## THE LAST GASP TRAIT (Lucas, 2026-12-14; the book and Foundry v0.0.775)
+
+- [x] **(Chapter 7, Last Gasp; Chapter 2, Your own fall, the example, A Reaction's Target; Chapter 14, Dying Flare, Assess)** A Reaction to its user's own fall is a **Trigger**, not an Interrupt (Lucas: "shouldnt it be trigger instead of interrupt?" then "Ok"): "Trigger: You go Down", used while Down. A trait, not a rule hidden in Chapter 2 (Lucas: "I think making it a trait would be best"): Last Gasp (the name is Claude's; Lucas wanted "Death Throe or something more fitting, not Death"). It needs no sight of who downed you; creature extras go on the creature's card. Dying Flare's Special (the killing blow lands) left. Assess's groups gain Last Gasp.
 
 ## STAGE 7, REACTIONS: THE BOOK (Lucas, 2026-12-14: "1.5. Triggering enemy. Yes to all default"; `foundry/mockups/fx-redesign/stage7-proposal.md` section 7)
 

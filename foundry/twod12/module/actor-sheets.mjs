@@ -369,7 +369,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const e = a.effects.get(it.getFlag("twod12", "inlineOf")), dur = e ? durationText(e) : "", source = it.getFlag("twod12", "sourceName") || e?.name?.replace(/\s*\(.*\)\s*$/, "") || "";
       const tr = orderTraits(it.system.traits).map(t => TWOD12.traits[t] ?? t), row = this._actionRow(it), v = it.system.versions?.[0], cost = v ? `${v.ap}${it.system.reaction ? "R" : " AP"}` : "";
       granted.push({ key: `inline:${it.id}`, actionId: it.id, name: it.name, img: it.img, inline: true, apsHtml: "", cost, free: v?.ap === 0, traitShort: tr.slice(0, 3).join(" \u00b7 "), source, dur, left: 0, count: 0, badges: [], adds: [], range: row?.range ?? "", traits: tr.join(" \u00b7 "), open: !!this._openGrant?.has(`inline:${it.id}`),
-        tip: [`From ${source}${dur ? ` · ${dur}` : ""}`, it.system.trigger ? `${it.system.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${it.system.trigger}` : ""].filter(Boolean).join(" · "), boxes: [] });
+        tip: [`From ${source}${dur ? ` · ${dur}` : ""}`, it.system.triggerText ? `${it.system.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${it.system.triggerText}` : ""].filter(Boolean).join(" · "), boxes: [] });
     }
     for (const e of a.effects) {
       for (const [gi, g] of (e.getFlag("twod12", "grants") ?? []).entries()) {
@@ -1474,7 +1474,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     pop.dataset.stat = key;
     host.append(pop);
     const r = target.getBoundingClientRect(), h = host.getBoundingClientRect();
-    pop.style.top = `${Math.round(r.bottom - h.top + 5)}px`;
+    const st = host.scrollTop || 0, ph = pop.offsetHeight || 0;
+    const flip = ph > 0 && r.bottom + ph + 8 > h.bottom && r.top - ph - 8 >= h.top;
+    pop.style.top = `${Math.round(flip ? r.top - h.top + st - ph - 5 : r.bottom - h.top + st + 5)}px`;
     pop.style.left = `${Math.round(Math.max(8, Math.min(r.left - h.left, h.width - pop.offsetWidth - 8)))}px`;
     const close = () => { pop.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", onKey, true); };
     const away = e => { if (!pop.isConnected) return close(); if (!pop.contains(e.target) && !target.contains(e.target)) close(); };

@@ -1,5 +1,5 @@
 --- lists
-corpus: 155 hosts and shapes, 186 rules, 39 endings, 10 row sets, 21 Reactions | 26 roll contexts | 36011 answers, 168 distinct
+corpus: 155 hosts and shapes, 186 rules, 39 endings, 10 row sets, 0 Reactions | 26 roll contexts | 35990 answers, 149 distinct
 shipped: 56 hosts with 81 rules; 39 ending parts on 28 hosts; 8 rows on 5 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
@@ -25,7 +25,7 @@ ok   collectBonuses:against: 9 keys x 234 contexts answer as frozen
 ok   bonusesNotNow: 9 keys x 26 contexts answer as frozen
 ok   basicLineRules: 19 keys x 6 contexts answer as frozen
 ok   effectiveAp: 19 keys x 12 contexts answer as frozen
-ok   reactionFields: 21 keys x 1 contexts answer as frozen
+--   reactionFields: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)
 --- the named exceptions met (final-spec 4.6)
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   bonusesNotNow: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
@@ -39,10 +39,9 @@ ok   reactionFields: 21 keys x 1 contexts answer as frozen
   modifierList: 4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason
   modifierList: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
-  modifierList: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
+  modifierList: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t529)
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
-  reactionFields: v0.0.748 (Lucas on v0.0.747): Catch the Blade and Steel Rebound trigger when a [Melee, Strike] Action damages you (selfDamage); Shield Wall's Interrupt is held before the Strike's roll (wouldStrike)
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
 all ok

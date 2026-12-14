@@ -18,8 +18,8 @@ the Profane Tag: true false true | once each round: c:2:0 ""
 --- the passives' hooks (hooks.mjs)
 works at its rung: false true false true | the traits: true false
 --- Rebuke: moves away (moment.mjs)
-the moment: {"who":"enemy","move":true,"away":true}
-the squares a Reaction could come back to (range 3, from 0): [2,1,0] | closer, by contrast: [2,1]
+the trigger: {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]} | used on: user
+the squares a Reaction could come back to (within 3 of 0): [2,1,0] | entering, by contrast: [0]
 --- the buttons (gen.mjs)
   The target gains @Guard[2+pow]{Guard 2 + Pow}.
   that creature gains @Guard[pow]{Guard Pow}.

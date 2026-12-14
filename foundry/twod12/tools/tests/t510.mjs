@@ -15,7 +15,7 @@ const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${
 const say = l => `${l.showKw ? l.kw : "·"} ${l.words}  [${l.stored}]`;
 
 console.log("--- 1. a rule as its listing");
-const fire = R.normRule({ id: "f2", ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" },
+const fire = R.normRule({ id: "f2", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" },
   effectValue: { how: "raiseBy", amount: 1, max: 5 }, oncePer: "turn",
   when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] });
 const lst = X.ruleListing(fire, { names: { "Item.heat": "Heat" } });

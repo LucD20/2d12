@@ -1,5 +1,5 @@
 --- Fireblood (the book: 1 at the start, +1 once a turn on a [Fire, Spell] Action of 2 AP or more, at most 3)
-no Effect yet: 0 | the stacks rule: afterAction from Fireblood | a creature without the Feature: null
+no Effect yet: 0 | the stacks rule: actionUse from Fireblood | a creature without the Feature: null
 start of an encounter: Fireblood 1 | value 1 | its origin is Kaela: true | ends: {"time":"endOfEncounter","originDown":true} | ends with the encounter: true
 Heartfire (2 AP) in round 1: heat 1 | gained true | now 2 (Fireblood 2)
 a second 2 AP Fire spell the same turn: gained false | now 2
@@ -29,7 +29,7 @@ the GM's raise: Kai Escalation 3 Surge 3
 the end: Kai Surge 0
 --- the class, its cards, Kaela
 class: Health 24 / 12 | Rally 5 | Speed 0 | armor light | level 1: Attribute increases, Features, Hallmark Action, Spells (2), Skill Talent
-Fireblood's rules: [{"ruleType":"atMoment","moment":"encounterStart","does":"givesEffect"},{"ruleType":"atMoment","moment":"afterAction","when":["action:trait:fire","action:trait:spell",{"atLeast":["action:paid",2]},{"not":"action:with-release"}],"does":"givesEffect","effectValue":{"how":"raiseBy","amount":1,"max":3},"oncePer":"turn"}] | no hooks left: true
+Fireblood's rules: [{"ruleType":"atMoment","moment":"encounterStart","does":"givesEffect"},{"ruleType":"atMoment","moment":"actionUse","when":["action:trait:fire","action:trait:spell",{"atLeast":["action:paid",2]},{"not":"action:with-release"},"user:is:self"],"does":"givesEffect","effectValue":{"how":"raiseBy","amount":1,"max":3},"oncePer":"turn"}] | no hooks left: true
 Fireblood says: At the start of each encounter: it gains Fireblood. After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Fireblood (raised by 1, at most 3), once a turn.
 Unburnt's rule: [{"ruleType":"stats","when":["source:trait:fire","source:trait:spell","user:is:self"],"stat":"immunity","subtype":"Fi"}] | says: Immune to Fire damage from their own [Fire, Spell] Actions.
 the Fireblood Effect: valued true | rules 0 | folder Sorcerer | hover: Lasts until EoE, or until {origin} goes Down.

@@ -125,12 +125,13 @@ export const renderers = { plain: spawnPlain, slash: spawnSlash };
 /** Show texts over a creature's tokens. Damage/Heal use Option C (Subtle Slash + Clean Number); effects use clean scrolling text. */
 export function floatOver(actor, texts) {
   if (!texts?.length || !enabled() || !globalThis.canvas?.interface) return;
-  const tokens = (actor?.getActiveTokens?.(true) ?? []).filter(t => t?.visible !== false && !t?.document?.hidden || game.user?.isGM);
+  const tokens = (actor?.getActiveTokens?.(true) ?? []).filter(t => t && !t.destroyed && ((t.visible !== false && !t.document?.hidden) || game.user?.isGM));
   const useSlash = style() === "slash" && !!globalThis.PIXI && !!canvas.app?.ticker;
   const plan = calloutStagger(texts);
   for (const entry of plan) {
     setTimeout(() => {
       for (const token of tokens) {
+        if (!token || token.destroyed) continue;
         if (entry.kind === "fx" && !fresh(token, entry.text)) continue;
         const doSlash = useSlash && (entry.kind === "damage" || entry.kind === "heal");
         try {

@@ -46,7 +46,7 @@ export function nbModel(s = {}, o = {}) {
     size: int(s.size) || 3, reach: Math.max(1, int(s.reachBase) || 1), steadiness: int(s.steadiness), speed: int(s.speed), ad: int(s.armorDef), wd: int(s.wardDef), arms: int(s.arms), power: int(s.power),
     tags: o.tags ?? { have: [], add: [] }, rw: o.rw ?? [], rwTypes: o.rwTypes ?? [], items, cards: o.cards ?? [],
     skills: skills.map(x => ({ k: x.key, dc: x.dc, label: TWOD12.skills[x.key]?.label ?? x.key })), skillAdd: Object.entries(TWOD12.skills).filter(([k]) => !skills.some(x => x.key === k)).map(([k, x]) => ({ k, label: x.label })),
-    dc: int(s.assess?.dc) || 13, hurts: hurtsText(o.parsed ?? {}), weak: weakSpot(dcs).text, danger
+    dc: int(s.assess?.dc) || 13, hurts: hurtsText(o.parsed ?? {}), weak: weakSpot(dcs).text, danger, gasp: acts.filter(i => i.lastGasp).map(i => i.name)
   };
 }
 
@@ -120,5 +120,6 @@ export function nbPreviewHtml(m, ck = "") {
     + line("Common knowledge", ck || "&mdash;") + line("Assess", sk ? `${sk} &middot; with Mind or Instinct` : `Mind or Instinct &middot; <b>DC ${m.dc}</b>`, "as")
     + line("Hurts", esc(m.hurts), "sub") + line("Guard", `Armor Defense ${m.ad} &middot; Ward Defense ${m.wd}`, "sub") + line("Weak spot", esc(m.weak), "sub")
     + line("Danger", m.danger.length ? `${esc(m.danger[0])}${m.danger.length > 1 ? ` <span class="mu">then ${m.danger.slice(1).map(esc).join(", ")}</span>` : ""}` : "&mdash;", "sub")
+    + line("Last Gasp", m.gasp?.length ? m.gasp.map(esc).join(", ") : "&mdash;", "sub")   // v0.0.775 (book, Chapter 14: Assess reveals it)
     + `</dl><h2 class="nb-h">Actions</h2>${m.cards.join("") || `<p class="mu">No Actions yet.</p>`}</div>`;
 }

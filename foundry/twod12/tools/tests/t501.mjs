@@ -125,6 +125,7 @@ for (const u of UNITS) {
   for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("offersOf", u.key, ak, RQ.offersOf(a).map(o => `${o.name}|${o.uuid}|${o.causes.map(c => `${c.name}:${c.kind}`).join(",")}`));
 }
 // the Reactions' moment fields, as data (stage 7 reads them; frozen so a rename is seen)
+// v0.0.771: they are gone (a stored trigger now); t518 measures it
 for (const h of K.reactionHosts()) put("reactionFields", h.key, "-", K.momentFields(h.system));
 
 /* ---------------------------------------------------------------- intern, freeze or compare */
@@ -149,7 +150,7 @@ const NAMES_A_CREATURE = /^(effects:(Boss Punch|Feint|Needling Word) \(Boon\)|ef
 const NO_ACTION = /^(save-|shake-off|check-|initiative)/;
 const GONE = /^(book:[^:]+:(Armor of Faith|Blade and Bow)|synth:block-empty)$/;
 const MEANT = {
-  "*": (k, c, old, now) => (k === "weapons:Gothic Harness" && /Stealth Checks/.test(old ?? "") && !/Stealth Checks/.test(now ?? "") && String(old).replace(/"fx:3\|Gothic Harness[^"]*"/g, "").replace(/,?\[,?\]|^\[,|,\]$/g, "") === String(now ?? "").replace(/,?\[,?\]/g, "") ? "P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)" : now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule"
+  "*": (k, c, old, now) => (k === "weapons:Gothic Harness" && /Stealth Checks/.test(old ?? "") && !/Stealth Checks/.test(now ?? "") && String(old).replace(/"fx:3\|Gothic Harness[^"]*"/g, "").replace(/,?\[,?\]|^\[,|,\]$/g, "") === String(now ?? "").replace(/,?\[,?\]/g, "") ? "P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t529)" : now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule"
     : k === "synth:act-roll" && /^modifierList/.test(c + "") ? "" : k === "synth:gate-when-bad" && (now === "[]" || /\|0\|1\/0\|/.test(now ?? "")) ? "4.6 row 10: a term that can't be read closes its rule (it was dropped and the rule on)" : ""),
   modifierList: (k, c, old, now) => (k === "synth:act-roll" && /\|0\|1\/0\|/.test(old) && /\|1\|1\/0\|/.test(now ?? "") ? "2.2: a rule with no term holds on every roll (the old one asked for the `__roll` marker, which the corpus's contexts lacked)" : NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered) shows an n/a chip on the other rolls, and its own chip on that Action (no longer hooks.mjs stateBoonChips)"
     : NAMES_A_CREATURE.test(k) && /only against/.test(now ?? "") ? "4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason"
@@ -180,6 +181,7 @@ const meantSeen = new Set();
 console.log("--- parity with v0.0.744's readers (frozen)");
 for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(packed)])]) {
   if (WORDS.has(fn)) { console.log(`--   ${fn}: replaced by the words table (t506; 4.6 row 9)`); continue; }
+  if (fn === "reactionFields") { console.log(`--   ${fn}: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)`); continue; }
   if (MOVED.includes(fn)) { console.log(`--   ${fn}: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)`); continue; }
   const F = frozen.answers[fn], N = packed[fn];
   if (!F || !N) { check(`${fn}: in both`, false, { frozen: !!F, now: !!N }); continue; }

@@ -24,6 +24,7 @@ for (const f of files) {
       if (Array.isArray(r.when)) whens.push([`${it.name} rule ${i + 1}`, r.when]);
       (r.inside ?? []).forEach((row, j) => Array.isArray(row.when) && whens.push([`${it.name} rule ${i + 1} row ${j + 1}`, row.when]));
     });
+    if (Array.isArray(s.trigger?.when)) whens.push([`${it.name} trigger`, s.trigger.when]);   // v0.0.771 (stage 7b): a Reaction's trigger too
     (s.zone?.inside ?? []).forEach((row, j) => Array.isArray(row.when) && whens.push([`${it.name} zone row ${j + 1}`, row.when]));
     for (const k of ["theyUseAction", "theyRoll"]) if (Array.isArray(s.ends?.[k]?.when)) whens.push([`${it.name} ending ${k}`, s.ends[k].when]);
   }

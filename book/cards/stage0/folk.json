@@ -43,8 +43,11 @@
    "foundry": {
     "img": "icons/svg/upgrade.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: no Reaction prompt; remove the condition by hand."
+    "automation": "gold",
+    "automationNote": "offered by itself in the Reactions message before you would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1 lasting 1 round at most (not a Zone's or an Aura's); Use: that condition isn't put on (several at once: you choose one).",
+    "trigger": {"moment":"effectGain","when":["target:is:self",{"or":["applied:condition:daunted",{"equals":["applied:condition:dazed",1]},{"equals":["applied:condition:exhausted",1]},{"equals":["applied:condition:slowed",1]}]},{"atMost":["applied:rounds",1]}]},
+    "reactsTo": "self",
+    "heldEffects": "preventOne"
    }
   },
   {
@@ -97,11 +100,8 @@
     "folder": "Folk",
     "automation": "gold",
     "effect": "You gain @Guard[6].",
-    "moment": "selfDamage",
-    "momentTraits": [
-     "melee",
-     "strike"
-    ],
+    "trigger": {"moment":"damage","when":["source:trait:melee","source:trait:strike","source:direct","target:is:self"]},
+    "reactsTo": "self",
     "automationNote": "0R Reaction offered when a [Melee, Strike] Action damages you; posts clickable @Guard[6]."
    }
   },
@@ -134,10 +134,8 @@
       ]
      }
     },
-    "moment": "wouldForcedMove",
-    "momentSelf": true,
-    "momentRangeExpr": "reach",
-    "momentTarget": "group",
+    "trigger": {"moment":"forcedMovement","when":[{"or":["target:is:self",{"and":["target:ally",{"atMost":["target:distance","reach"]}]}]}]},
+    "reactsTo": "group",
     "automationNote": "0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (held before its Steadiness); used, the Effect Rooted Line (Steadiness +2, 1 round) goes on you and each ally within your Reach."
    }
   },
@@ -250,10 +248,8 @@
       ]
      }
     },
-    "moment": "wouldSave",
-    "momentTraits": [
-     "magical"
-    ],
+    "trigger": {"moment":"save","when":["source:trait:magical","target:is:self"]},
+    "reactsTo": "self",
     "automationNote": "0R Interrupt offered when you would make a Save against a [Magical] Action (held before the roll); used, the Effect Unbound Mind makes that Save Favored and ends once you make it (or at EoT)."
    }
   }

@@ -1,7 +1,7 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t375.mjs)
 // v0.0.612 (the merge of the Effects line into the Sorcerer line; Sorcerer S31, Lucas: "A for both"; docs/EFFECTS-PROTOCOL.md step 3): the two
 // extensions of the canonical model the Sorcerer's port needed, each through every layer:
-//   1. a `moment` rule's trigger "afterAction" (the Action's filter, its least AP, once a turn; "Grant Effect" with a value set or raised, a cap,
+//   1. a `moment` rule's trigger "actionUse" (the Action's filter, its least AP, once a turn; "Grant Effect" with a value set or raised, a cap,
 //      "not when a release went into it"): fxrules.mjs, rulequery.mjs afterActionRules, automation.mjs applyAfterActionMoments, fxsheet.mjs;
 //   2. a `value` -> `resist` rule's `own` (only the damage of the bearer's own Actions with these traits): fxrules.mjs resistApplies,
 //      rulequery.mjs resistRulesFor, ccdamage.mjs dmgModsOf / creatureDamageLines / rowPreview, the Lingering an Action gives, fxsheet.mjs;
@@ -21,17 +21,17 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const AU = await import(ROOTURL + "module/automation.mjs");
 const FS = await import(ROOTURL + "module/fxsheet.mjs");
 const CCD = await import(ROOTURL + "module/ccdamage.mjs");
-const facts = (traits, ap, released = false) => RQ.useFacts(null, traits, { paid: ap, released, point: "U2" });
+const facts = (traits, ap, released = false) => RQ.useFacts({ uuid: "Actor.me", name: "Me", system: {}, statuses: new Set(), items: [], itemTypes: {} }, traits, { paid: ap, released, point: "U2" });
 const holds = (r, traits, ap, released) => RQ.ruleHolds(r, facts(traits, ap, released), null, ["roll", "target"]);
 
 console.log("--- 1. the model: an atMoment rule's moment \"afterAction\" (v0.0.750: the filter, the least AP and the release are terms of its `when`)");
-const after = R.normRule({ id: "a1", ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 20 }, oncePer: "turn", when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 4] }, { not: "action:with-release" }] });
+const after = R.normRule({ id: "a1", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 20 }, oncePer: "turn", when: ["user:is:self", "action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 4] }, { not: "action:with-release" }] });
 console.log("stored:", JSON.stringify(R.sparseRule(after)));
 console.log("another moment keeps none of its fields:", JSON.stringify(R.sparseRule(R.normRule({ id: "t0", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: "1d6", pool: "B" }))));
-const gain = R.normRule({ id: "a2", ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 3 }, oncePer: "turn", when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] });
+const gain = R.normRule({ id: "a2", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 3 }, oncePer: "turn", when: ["user:is:self", "action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] });
 console.log("sentence:", R.plainText(R.sentence(gain)));
-console.log("label:", R.ruleLabel(gain), "| empty with no Effect:", R.isEmptyRule({ ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: {} }), "| with one:", R.isEmptyRule(gain), "| issues:", JSON.stringify(R.ruleIssues(gain)));
-console.log("a plain one:", R.plainText(R.sentence({ ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { name: "Poised" }, when: [{ or: ["action:trait:melee", "action:trait:ranged"] }, { not: "action:trait:spell" }] })), "|", R.ruleLabel({ ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { name: "Poised" }, effectValue: { how: "raiseTo", amount: 2 } }));
+console.log("label:", R.ruleLabel(gain), "| empty with no Effect:", R.isEmptyRule({ ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: {} }), "| with one:", R.isEmptyRule(gain), "| issues:", JSON.stringify(R.ruleIssues(gain)));
+console.log("a plain one:", R.plainText(R.sentence({ ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { name: "Poised" }, when: [{ or: ["action:trait:melee", "action:trait:ranged"] }, { not: "action:trait:spell" }] })), "|", R.ruleLabel({ ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { name: "Poised" }, effectValue: { how: "raiseTo", amount: 2 } }));
 console.log("hover card:", R.hoverCardText([gain], {}, { host: "feature" }).replace(/\s*Lasts until removed\.$/, ""));
 console.log("holds: [Fire, Spell] 2 AP", holds(gain, ["fire", "spell", "power"], 2), "| 1 AP", holds(gain, new Set(["fire", "spell"]), 1), "| [Fire] only", holds(gain, ["fire"], 3), "| a release went into it", holds(gain, ["fire", "spell"], 3, true));
 console.log("the value granted: raise from 0/2/3", R.grantedValue(gain, 0), R.grantedValue(gain, 2), R.grantedValue(gain, 3), "| a value above the cap stays:", R.grantedValue(gain, 5), "| raise to 2 from 0/1/4:", [0, 1, 4].map(n => R.grantedValue({ effectValue: { how: "raiseTo", amount: 2 } }, n)).join("/"), "| no cap:", R.grantedValue({ effectValue: { how: "raiseBy", amount: 2 } }, 7));
@@ -89,7 +89,7 @@ console.log("at the cap:", fx(pyra), "| once-a-turn is spent at the cap too:", J
 pyra.system.escalation = 2; fight.round = 6;
 const twice = await run(pyra, act("Flame Lash", ["fire", "spell"]), 2);
 console.log("two rules for one Effect (the Talent's gate open), each once a turn, never past the cap:", twice, "|", fx(pyra));
-const sly = mkActor("Sly", [feat("f4", "Footwork", [{ id: "p1", ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Item.poised", name: "Poised" }, when: ["action:trait:strike"] }])]);
+const sly = mkActor("Sly", [feat("f4", "Footwork", [{ id: "p1", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.poised", name: "Poised" }, when: ["action:trait:strike"] }])]);
 console.log("an Effect with no value, every time, in or out of an encounter:", await run(sly, act("Slash", ["melee", "strike"]), 1), "/", (await AU.applyAfterActionMoments(sly, act("Slash", ["melee", "strike"]), 1, { combat: null })).length, "|", fx(sly), "|", chat.at(-1));
 
 console.log("--- 5. the readers: ccdamage.mjs (the damage card), the Lingering an Action gives");

@@ -416,6 +416,10 @@
   margin: 2px 0 6px 4px;
   border-bottom: 0;
 }
+@media (prefers-reduced-motion: reduce) {
+  .twod12-type .twod12.chat.cc .cc-card .cc-break,
+  .twod12-type .twod12.chat.cc .cc-card .cc-chev { transition: none; }
+}
 
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-sum {
   display: grid;

@@ -1,5 +1,4 @@
 import { TWOD12, migrateTags, stageOf, stageMod, rallyPointsOf } from "./config.mjs";
-import { evalExpr } from "./refs.mjs";
 import { classModifiers, classTrack } from "./modifiers.mjs";
 
 import { applySpeedMods } from "./speedmods.mjs";
@@ -437,13 +436,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       this.areaDistance = c.size > 0 && c.shape !== "line" ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
-    // v0.0.359: a Reaction's Within written as a formula is worked out for the creature that has the Action, when it is read (its Modifiers and Stage
-    // are ready by then), so every reader of momentRange gets the number. On an Action with no creature: 0 (anywhere, or the Action's Distance).
-    const expr = String(this.momentRangeExpr ?? "").trim();
-    if (expr) {
-      const stored = this.momentRange, self = this;
-      try { Object.defineProperty(this, "momentRange", { configurable: true, enumerable: true, set() { /* the formula decides */ }, get() { const actor = self.parent?.parent; if (!actor?.system) return stored; const v = evalExpr(expr, actor); return Number.isFinite(v) ? Math.max(0, Math.trunc(v)) : stored; } }); } catch (e) { /* keep the number */ }
-    }
   }
 
   static defineSchema() {
@@ -456,25 +448,17 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       targets: str(),
       distance: str(),
       requirements: str(),
-      trigger: str(),
+      triggerText: str(),   // v0.0.771 (stage 7b): the card's Interrupt / Trigger line (was `trigger`)
       reaction: bool(),
       reactionKind: choice({ interrupt: "Interrupt", trigger: "Trigger" }, "trigger"),
-      // v0.0.261 (Lucas, Divine Intervention): a Reaction with a moment is offered by itself when the moment comes (within this many squares; 0: anywhere)
-      momentRangeExpr: str(),   // v0.0.359 (Lucas: "the Reaction's Within is still not a formula"): Within as a formula (pow+2, stage, speed/2); empty: the number
-      moment: choice(TWOD12.moments, ""), momentRange: int(0, 0), momentThreat: bool(),   // v0.0.303: only a creature you threaten (Opportunity Attack)
-     
-      // v0.0.272 (pack RX): the Reaction's owner counts as the creature of the moment too ("you or an ally"); whom the Reaction is used on
-      reactionUse: bool(),   // v0.0.633 (I4 slice 2, Judge's 0R): not a Reaction, but its cheapest Version is used as one at its Moment
-      momentSelf: bool(), momentTarget: choice(TWOD12.momentTargets, "subject"),
-      // the Bestiary's rebuild (2026-11-25): what the moment needs: the pool that took damage (B Vigor, M Resolve), the owner's state after it
-      // (Bloodied, Strained), the subject's Tag (a word of the world's Tags: "goblin")
+      // v0.0.771 (the Effect redesign, stage 7b; stage7-proposal.md): when a Reaction is offered: { moment (fxrules.mjs MOMENT_LIST), when (terms read
+      // over the moment's facts) }; {} none. Who it is used on (fxrules.mjs REACTS_TO) and what a used Interrupt does to the damage it holds (HELD_DAMAGE)
+      trigger: new ObjectField(), reactsTo: choice({ user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" }, "user"),
+      heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" }, ""),
+      heldEffects: choice({ "": "None", preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" }, ""),   // v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds (effectGain)
+      reactionUse: bool(),   // v0.0.633 (I4 slice 2, Judge's 0R): not a Reaction, but its cheapest Version is used as one at its trigger
       engagedOk: bool(),   // v0.0.520 (the cleanup audit, B3-025): its [Ranged] roll isn't Doomed for being Engaged (the card says so: Drawing Light)
       reqFlank: bool(),   // the Bestiary's rebuild: its Requirement "it flanks the target" (actions.mjs; flanking.mjs flankingFor)
-      momentPool: choice({ "": "Any", B: "Vigor", M: "Resolve" }, ""), momentState: choice({ "": "Any", bloodied: "Bloodied", strained: "Strained" }, ""), momentTag: str(),
-      // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none: any), and "its target must hear you"
-      momentFreq: new ArrayField(new StringField({ initial: "", blank: true })), momentHears: bool(),
-      // v0.0.729 (Lucas: "Yes, add the melee trigger for Stone Blood"): the traits the damaging Action must have (selfDamage, allyDamage, strikeDamage...; none: any)
-      momentTraits: new ArrayField(new StringField({ initial: "", blank: true })),
       flavor: str(),
       area: str(),
       setup: str(),
@@ -503,10 +487,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // Special after it; the card draws them under their labels (an old card's prose stays the description)
       structure: bool(), lines: new ArrayField(new SchemaField({ label: str(), text: str() })), special: str(),
       linesAfter: new ArrayField(new SchemaField({ label: str(), text: str() })),   // v0.0.604: its labeled lines after the Tiers and the Special (a spell's Overcast)
-      // pack TALENTS-PT: momentSplit "half":
-      // used for its moment, the held damage is split with its user, half (rounded up, each damage type on its own) to the user (share.mjs)
-      momentSplit: choice({ "": "None", half: "Half to you (rounded up)", halve: "The creature takes half (rounded up)", lands: "It lands even if its creature goes Down" }, ""),   // v0.0.640: lands (Dying Flare)   // v0.0.535 (Shield of Faith): halve
-      momentMarked: str(),   // v0.0.535 (Shield of Faith: "The creature you Judged would damage..."): the triggering creature must be the one you marked with this kind ("judge")
       marksTarget: bool(), markKind: str(),   // v0.0.409 (pack F2): "judge": the mark is Judged (Judge: it counts as Profane for its marker)
       basicAttack: bool(),   // v0.0.216 (Lucas): an NPC's Basic attack: used when an Action calls for a Weapon Attack (NPCs have none)
       basicRating: choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme" }, "medium"),   // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating (the Bestiary's suggested average; the dice stay the GM's)

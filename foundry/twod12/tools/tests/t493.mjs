@@ -58,6 +58,27 @@ check("a line owns only its type's keys", !stray.length, stray);
 check("every control is a line's", !noLine.length, noLine);
 check("every control writes a path of its line", !wild.length, wild);
 
+// v0.0.774 (stage 7d): the Reaction's listing (fxlines.mjs TRIGGER_LINES, fxreaction.mjs TRIGGER_FIELDS): every key a Reaction stores is on exactly
+// one line, a line owns nothing else, and every control writes a path of its line; "+ Only when…" offers, at each moment, only what its point reads.
+const RX = await import(ROOTURL + "module/fxreaction.mjs");
+const RX_KEYS = ["reactionKind", "trigger.moment", "reactsTo", "heldDamage", "heldEffects", "triggerText"];
+const rxUnowned = RX_KEYS.filter(k => X.TRIGGER_LINES.filter(l => l.paths.includes(k)).length !== 1), rxStray = X.TRIGGER_LINES.flatMap(l => l.paths.filter(p => !RX_KEYS.includes(p)).map(p => `${l.key}: ${p}`));
+const rxWild = [], rxNoLine = [];
+for (const [key, fn] of Object.entries(RX.TRIGGER_FIELDS)) { const l = X.triggerLineOf(key); if (!l) { rxNoLine.push(key); continue; } for (const p of pathsIn(fn.toString())) if (!l.paths.includes(p)) rxWild.push(`${key}: ${p}`); }
+check("a Reaction: every key on one line, none on two", !rxUnowned.length && !rxStray.length, [...rxUnowned, ...rxStray]);
+check("a Reaction: every control is a line's and writes its paths", !rxNoLine.length && !rxWild.length && X.TRIGGER_LINES.every(l => RX.TRIGGER_FIELDS[l.key]), [...rxNoLine, ...rxWild]);
+const rxWrong = [];
+for (const [mk, mm] of Object.entries(R.MOMENT_LIST)) {
+  const offered = new Set(X.triggerFamilies({ reactionKind: "trigger", trigger: { moment: mk } }).slots.flatMap(x => x.fams.map(f => f.key)));
+  for (const fam of F.REGISTRY.values()) {
+    const ok = role => [fam.subject, ...(role ? [role] : [])].every(sub => (F.POINTS[mm.point] ?? []).includes(sub) && !["origin", "cause", "aim"].includes(sub)) && (!fam.points || fam.points.includes(mm.point));
+    const reads = !(Array.isArray(fam.points) && !fam.points.length) && (fam.type === "relation" ? (fam.only ?? []).some(ok) : ok(""));
+    if (reads !== offered.has(fam.key)) rxWrong.push(`${mk} ${fam.key}: ${offered.has(fam.key) ? "offered" : "not offered"}`);
+  }
+}
+check("a Reaction: each moment offers only what it reads", !rxWrong.length, rxWrong.slice(0, 8));
+check("a Reaction with no moment offers no term", !X.triggerFamilies({}).slots.length);
+
 // "+ Add › Only when…": for every pair of a part and a family, the family is offered exactly when every point the rule is read at can know it
 // (final-spec 2.5 and 2.10; decision 25). The rule: the type's default with that one part added.
 const pairs = { offered: 0, refused: 0 }, wrongPair = [];

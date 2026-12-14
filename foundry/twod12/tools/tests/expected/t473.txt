@@ -8,4 +8,4 @@ rollanim uses dmgTick/dmgExplode/dmgTotal: true
 --- E3 Option A: two-column Encounter Builder
 EncounterBuilder classes & meter: true
 --- Rebuke (book & compendium): 2 sq, 2 + 1d6!, Pressed 1 (EoT)
-Rebuke trigger: An enemy within 2 squares of you moves. | effect: [R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT). | momentRange: 2
+Rebuke trigger: An enemy within 2 squares of you moves. | effect: [R] 2 + 1d6! Ho, and the target is Pressed 1 (EoT). | its trigger: {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]}

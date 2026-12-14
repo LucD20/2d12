@@ -72,7 +72,7 @@ console.log("--- 3. a block and afterAction see the use's traits (row 12)");
 const dazedMelee = actor("k3", "Kaela", [fx("Locked", [{ ruleType: "limits", blocksActions: true, when: ["action:trait:melee"] }])]);
 check("a block of [Melee]: a Strike whose weapon's mode is Melee is blocked", !!CR.blockingEffect(dazedMelee, { traits: new Set(["strike", "weapon", "melee"]) }));
 check("a block of [Melee]: the same Strike's item traits alone are not", !CR.blockingEffect(dazedMelee, { traits: new Set(["strike", "weapon"]) }));
-const after = actor("k4", "Kaela", [fx("Momentum", [{ ruleType: "atMoment", moment: "afterAction", does: "damage", dice: "1d6", pool: "B", when: ["action:trait:ranged", { atLeast: ["action:paid", 2] }] }])]);
+const after = actor("k4", "Kaela", [fx("Momentum", [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "1d6", pool: "B", when: ["action:trait:ranged", { atLeast: ["action:paid", 2] }] }])]);
 check("afterAction [Ranged], 2 AP: a ranged use for 2 AP", RQ.afterActionRules(after, { traits: ["strike", "weapon", "ranged"], ap: 2 }).length === 1);
 check("afterAction [Ranged], 2 AP: for 1 AP, not", RQ.afterActionRules(after, { traits: ["strike", "weapon", "ranged"], ap: 1 }).length === 0);
 check("afterAction [Ranged], 2 AP: the item's traits alone, not", RQ.afterActionRules(after, { traits: ["strike", "weapon"], ap: 2 }).length === 0);

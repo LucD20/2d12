@@ -270,7 +270,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const rules = (sys.rules ?? []).map(normRule);
     return actionTabHtml({
       sys, v: st.v, step: st.step, show: st.show, open: st.open, stageOpen: st.stageOpen, names, lines, zoneName, help,
-      card: this._soloCard ?? "", rulesTab: await this._fxTab(),
+      card: this._soloCard ?? "", rulesTab: await this._fxTab(), rx: { ...(this._rx ?? {}), names: null },   // v0.0.774 (stage 7d): the Reaction listing's view
       ruleLabels: rules.map(r => ({ tile: RULE_TYPES[r.ruleType]?.tile ?? "?", cls: RULE_TYPES[r.ruleType]?.cls ?? "rule", label: ruleLabel(r, { names: {}, host: "action" }) })),
       dmgText: list => (list ?? []).map(instanceText).filter(Boolean).join(" + "), calc: this._versionRows(), onActor: !!it.parent,
       basicRatings: Object.entries(TWOD12.npcRatings ?? {}).filter(([k]) => it.parent?.system?.role !== "minion" || k !== "extreme").map(([k, v]) => [k, v.label]),
@@ -315,7 +315,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // Unified canonical Details rules editor across all 8 item hosts
     const frTab = this.element.querySelector(".fr-tab");
     const asTab = this.element.querySelector(".as-tab");
-    if (asTab) { import("./actionsheet.mjs").then(m => m.wireActionTab(this, this.element)); const inner = this.element.querySelector(".as-rules"); if (inner?.querySelector(".fr-tab")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, inner)); }
+    if (asTab) { import("./actionsheet.mjs").then(m => m.wireActionTab(this, this.element)); import("./fxreaction.mjs").then(m => m.wireReaction(this, this.element)); const inner = this.element.querySelector(".as-rules"); if (inner?.querySelector(".fr-tab")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, inner)); }
     else if (frTab && this.element.querySelector(".fr-tab:not(.cls2)")) import("./fxsheet.mjs").then(m => m.wireFxTab(this, this.element));
     this.element.querySelector("[data-fr-q]")?.addEventListener("click", async ev => {
       ev.preventDefault();

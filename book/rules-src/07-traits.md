@@ -33,6 +33,10 @@ Firearm Actions need a weapon with the Firearm property (see [[Properties]]) and
 
 To use an Action with the Handle trait, you must be able to use your hands (or similar appendages). You also need a **hand free** to make any Action with this trait. Releasing an object costs no AP (Release). **One exception:** stowing an object you hold, or swapping it for another you carry (Interact), needs no free hand: the hand that holds the object does it. With both hands full you can stow one weapon, or swap it for another.
 
+### Last Gasp
+
+A Reaction with this trait answers its user's own fall: its trigger is "Trigger: You go Down." You use it as you go Down, even if you die or fall Unconscious: it is the one Action a Down creature can use. You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
+
 ### Melee
 
 These Actions target creatures in close combat.

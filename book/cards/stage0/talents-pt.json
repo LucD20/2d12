@@ -137,9 +137,9 @@
    "foundry": {
     "img": "icons/svg/shield.svg",
     "folder": "Talents (playtest)",
-    "moment": "boundDamage",
-    "momentRange": 1,
-    "momentSplit": "half",
+    "trigger": {"moment":"damage","when":["source:direct","target:mark:bound",{"atMost":["target:distance",1]}]},
+    "reactsTo": "target",
+    "heldDamage": "shareHalf",
     "automation": "gold",
     "automationNote": "offered by itself in the Reactions message when an Action's damage would land on your Bound Ally while it is adjacent to you (the damage waits); Use gives you 1 Guard, then the damage is split by subtype (yours rounded up): your part takes your Weakness and Guard but not your Resistance or Immunity, the rest goes to the ally with all of its own. Damage with no Action behind it (a Collision, Lingering) doesn't offer it.",
     "version": { "after": "@Guard[1|self:yes]" }

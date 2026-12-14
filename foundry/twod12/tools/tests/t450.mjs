@@ -17,17 +17,18 @@ const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
 CONFIG.TWOD12 = TWOD12;
 const M = await import(ROOTURL + "module/moment.mjs");
 console.log("--- E6, Take the Opening");
-console.log("  the moment:", JSON.stringify(M.MOMENTS.allyStrikeState), "| its words:", TWOD12.moments.allyStrikeState);
+// v0.0.771 (stage 7b): the moment is damage (a Trigger once it lands); what the target becomes is a Set of words (becameSet), tested by the trigger's terms
+const FRM = await import(ROOTURL + "module/fxrules.mjs");
+console.log("  the moment:", JSON.stringify(FRM.MOMENT_LIST.damage));
 const no = { bloodied: false, strained: false }, bl = { bloodied: true, strained: false }, st = { bloodied: false, strained: true }, both = { bloodied: true, strained: true };
-console.log("  became Bloodied:", M.becameState(no, bl), "| Strained:", M.becameState(no, st), "| already Bloodied, now Strained:", M.becameState(bl, both), "| already Bloodied, still:", M.becameState(bl, bl), "| nothing:", M.becameState(no, no));
-console.log("  State Bloodied only: Strained", M.becameState(no, st, "bloodied"), "| Bloodied", M.becameState(no, bl, "bloodied"), "| a Minion (no state):", M.becameState(null, bl));
+const W = x => [...x].join(",") || "-";
+console.log("  became Bloodied:", W(M.becameSet(no, bl)), "| Strained:", W(M.becameSet(no, st)), "| already Bloodied, now Strained:", W(M.becameSet(bl, both)), "| already Bloodied, still:", W(M.becameSet(bl, bl)), "| nothing:", W(M.becameSet(no, no)), "| Down:", W(M.becameSet(no, no, true)), "| a Minion (no state):", W(M.becameSet(null, bl)));
 const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const mo = src("module/moment.mjs"), dm = src("module/damage.mjs");
-console.log("  wiring: damage passes the state before", has(dm, "stateBefore", "landedMoment", "before: stateBefore"), "| the moment opens on a Strike that made it so", has(mo, "from?.strike", "becameState(extra.before, extra.state)", '"allyStrikeState"'),
-  "| the Reaction reads it", has(mo, "def.became", "becameState(ev.before, ev.state, S)"), "| the source is the owner's ally", has(mo, "def.sourceSide", "sideOk(def.sourceSide"));
-console.log("  sides: an ally's source", M.sideOk("ally", 1, 1, false), "| an enemy's", M.sideOk("ally", 1, -1, false), "| the subject an enemy", M.sideOk("enemy", 1, -1, false));
+console.log("  wiring: damage passes the state before", has(dm, "stateBefore", "landedMoment", "before: stateBefore"), "| the landed stack holds what it became", has(mo, "const becomes = becameSet(extra.before, extra.state, !!wentDown);", "const target = { ...subject, becomes };"),
+  "| the source's Tier rides along", has(mo, "export const damageSource", "tier"));
 const to = JSON.parse(src("packs/_source/actions/take-the-opening.action.json")).system;
-console.log("  the card:", to.moment, to.momentTarget, "threat", to.momentThreat, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);
+console.log("  the card:", JSON.stringify(to.trigger), to.reactsTo, "| its 1 Boon:", JSON.stringify(to.rules[0].when), to.rules[0].boonsAndBanes.boons, "| automation", to.automation);
 console.log("--- Feint (Boon), an Effect item");
 const fb = JSON.parse(src("packs/_source/effects/feint-boon.effect.json")).system;
 console.log("  self", fb.appliedToUser, "| valued", fb.hasValue, "| when", JSON.stringify(fb.rules[0].when), "| timesValue", fb.rules[0].boonsAndBanes.timesValue, "| ends", fb.ends.duration?.until, JSON.stringify(fb.ends.theyUseAction));

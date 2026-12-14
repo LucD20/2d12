@@ -68,7 +68,7 @@ const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
 const STATS = [["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
-const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", dealsDamage: "When they deal damage", markedGoesDown: "When the creature they marked goes Down", allyBloodiedOrDown: "When an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "When an enemy they damaged goes Down", afterAction: "After they use an Action", enemyMissesStrike: "When an enemy misses them with a Strike" };
+const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
@@ -274,7 +274,7 @@ function zoneHtml(zIn, m) {
 // "What it does": each rule closed as its sentence; one opened as its listing (a line for each thing it holds: its keyword, its words from the
 // sentence's clause, its stored name in grey). A click on a line opens its fields under it (and "or…", "make it unless", "remove" for a term).
 // The footer: "+ Add" (the parts it can have, then "Only when…" by slot: only the families this rule can read), "Delete".
-const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}${l.content ? " content" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"${extra}><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
+export const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}${l.content ? " content" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"${extra}><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
 /** v0.0.755 (Try it): a line with its mark (holds, fails, unknown: a word beside its sign) and what was read; a hand switch or the AP stepper. */
 const MARK = { holds: ["ok", "✓", "holds"], fails: ["no", "✕", "fails"], unknown: ["un", "–", "unknown"], invalid: ["no", "✕", "off"] };
 function triedLn(l, open, t) {
@@ -287,9 +287,9 @@ function triedLn(l, open, t) {
   }
   return `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"><span class="fl-mk${mk ? ` ${mk[0]}` : ""}">${mk ? `<i aria-hidden="true">${mk[1]}</i> ${mk[2]}` : ""}</span><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><span class="fl-rd">${rd}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
 }
-const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
+export const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
-function termFields(l, m) {
+export function termFields(l, m) {
   const ij = ` data-i="${l.i}" data-j="${l.j}"${l.ws ? ` data-ws="${esc(l.ws)}"` : ""}`;
   if (l.content) return `<div class="fl-orow"><span class="fl-ol">Code only</span>${btn("wrm", "remove", ij)}</div>`;
   const t = l.term, neg = t && typeof t === "object" && t.not !== undefined, inner = neg ? t.not : t;
@@ -312,7 +312,7 @@ function addMenuHtml(r, m, host) {
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a part, a trait, Bloodied, a Condition…" aria-label="Search what to add">${parts}${famsHtml(X.familiesFor(r, { host }), "")}</div>`;
 }
 /** "Only when…" by slot (decision 5: the full list), then what isn't offered here. ws: where the `when` is held ("" the rule). */
-function famsHtml(fam, ws) {
+export function famsHtml(fam, ws) {
   const HINT = { list: "list ›", roles: "list ›", closed: "list ›", search: "search ›", text: "type ›", number: "number ›", flag: "" }, wa = ws ? ` data-ws="${esc(ws)}"` : "";
   const slots = fam.slots.map(s => `<div class="fl-ag"><div class="fl-agh"><b>${esc(s.title)}</b> <span>${esc(s.sub)}</span></div>${s.fams.map(f => `<div class="fl-al" data-fr="addfam" data-fam="${f.key}"${wa} role="button" tabindex="0"><span>${esc(f.menu)}</span><i>${HINT[f.picker]}</i><code class="fl-hint">${esc(f.key)}${f.picker === "flag" ? "" : ":…"}</code></div>`).join("")}</div>`).join("");
   return slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : "";
@@ -324,7 +324,7 @@ function whenMenuHtml(ws, holder, m) {
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a trait, Bloodied, a Condition…" aria-label="Search what to add">${famsHtml(fam, ws)}</div>`;
 }
 /** The picker of one family (after "+ Add › …"): a list, a search, a typed name, a number. pick: { fam, mode, i, j, op, n, roles }. */
-function pickerHtml(p, m) {
+export function pickerHtml(p, m) {
   const F = X.familyOf(p.fam);
   if (!F) return "";
   let body = "";
@@ -462,7 +462,9 @@ export async function dropInfo(doc) {
   if (doc.type === "action") {
     const aps = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
     const strip = h => String(h ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const line = strip(s.trigger) ? `${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${strip(s.trigger)}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
+    // v0.0.774 (stage 7d): a Reaction with no card line says its trigger's sentence
+    const kindW = s.reactionKind === "interrupt" ? "Interrupt" : "Trigger", said = strip(s.triggerText) || (R.MOMENT_LIST[s.trigger?.moment] ? R.triggerSentence(s.trigger, s.reactionKind) : "");
+    const line = said ? `${kindW}: ${said}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
     return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${s.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
   }
   if (doc.type === "effect") {
@@ -495,6 +497,8 @@ export function wireFxTab(sheet, root) {
   });
   /** Save. A new rule (the draft) is kept out of the item until it holds what its type needs (the mockup's choice 10). */
   const save = async (w, extra = {}) => {
+    // v0.0.771 (stage 7b): a rule at a moment that names who does it is about the bearer's own (its readers run on the bearer's): the term says so
+    for (const r of [...w.rules, ...(w.draft ? [w.draft] : [])]) if (r?.ruleType === "atMoment" && R.OWN_MOMENTS.includes(r.moment) && !(r.when ?? []).includes("user:is:self")) r.when = ownFirst(r.when ?? []);
     if (w.draft) {
       if (X.draftNeeds(w.draft)) { st.draft = w.draft; if (!Object.keys(extra).length) return sheet.render(); }
       else { w.rules.push(X.tidyRule(w.draft)); st.draft = null; }
@@ -765,14 +769,14 @@ export function wireFxTab(sheet, root) {
     if (r?.ruleType === "atMoment" && info.type === "effect") { r.does = "givesEffect"; r.effect = ref; return save(w); }
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
-    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "dealsDamage") delete r.moment; delete r.effectValue; }
+    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "damage") delete r.moment; delete r.effectValue; }
     else { r.effect = ref; delete r.actionAs; }
     return save(w);
   });
 }
 
 /** The names an Action or an Effect search finds: the world's items, every compendium's, every actor's own (one entry for each place). */
-async function nameIndex(kind) {
+export async function nameIndex(kind) {
   const out = [], take = (name, type, place) => { if (type === kind && name) out.push({ name, place }); };
   for (const it of game.items ?? []) take(it.name, it.type, "World items");
   for (const a of game.actors ?? []) for (const it of a.items ?? []) take(it.name, it.type, a.name);
@@ -822,7 +826,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   return { opts: { who, use, other, otherIsToken: !!otherTok }, subjects, ap };
 }
 /** The slugs names answer to (the code view's warnings, ruleIssues' known): every Action's and Effect's name in the world, the compendiums and on actors. */
-async function knownSlugs() {
+export async function knownSlugs() {
   const [a, e] = await Promise.all([nameIndex("action"), nameIndex("effect")]);
   return { name: new Set(a.map(x => slugOf(x.name))), effect: new Set(e.map(x => slugOf(x.name))) };
 }
@@ -837,4 +841,11 @@ export function searchNames(index, q, kind = "action") {
     if (!e.places.includes(x.place)) e.places.push(x.place);
   }
   return { q, list: [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 30) };
+}
+
+/** v0.0.771 (stage 7b): "user:is:self" put in its place in the sentence's order: after what is used or rolled (action, source, roll, weapon; t509). */
+function ownFirst(when) {
+  const thing = t => /^(action|source|roll|weapon):/.test(typeof t === "string" ? t : JSON.stringify(t).replace(/^[^"]*"(?:not|or|and|atLeast|atMost|equals)"[^"]*"/, ""));
+  const i = when.findIndex(t => !thing(t));
+  return i < 0 ? [...when, "user:is:self"] : [...when.slice(0, i), "user:is:self", ...when.slice(i)];
 }

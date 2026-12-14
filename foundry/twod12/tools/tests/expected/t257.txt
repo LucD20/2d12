@@ -5,16 +5,16 @@ Level 3: Skill Talent
 Level 4: Stage Talent
 Light armor, Weapon +2 / Power +1, Speed +1: light 2 1 either 1
 Quick Shots' Tiers: +Mod / 2[W]+Mod / 3[W]+Mod | traits: archer,arms,projectile,ranged,strike,weapon | Critical: You make a [Projectile, Ranged] @Use[Basic Attack|ap:0|label:Basic Attack].
-Snap Shot and Slip Away: Snap Shot interrupt enemyAdjacent | Slip Away trigger enemyEndsTurn | Volley: burst 3 @Condition[prone|crit:yes]
+Snap Shot and Slip Away: Snap Shot interrupt entering | Slip Away trigger turnEnd | Volley: burst 3 @Condition[prone|crit:yes]
 the Arts' Modes: Footwork: Sidestep/Weave/Hands Busy | Trick Shots: Pin/Startle/Knock Back | Spotter: Call Out/Find the Gap/Keep Low | Weave ignores terrain: true
-the canonical rules: Shifting Aim rolls,changesAction:startingMastery | Lean and Loose changesAction:apCost | Blade and Bow  | Clear Lines  | Opening Shot  | One More Arrow  | Fleet changesAction:evadeSquares | Thrill of the Kill: [["atMoment","damagedEnemyGoesDown","raisesEscalation"]]
+the canonical rules: Shifting Aim rolls,changesAction:startingMastery | Lean and Loose changesAction:apCost | Blade and Bow  | Clear Lines  | Opening Shot  | One More Arrow  | Fleet changesAction:evadeSquares | Thrill of the Kill: [["atMoment","stateChange","raisesEscalation"]]
 Covering Fire's Zone: [{"dice":"2 + @origin.wpn","pool":"B","subtype":"W"}] 2 rounds | Spotter's effects: true
 no quarry in the compendium (but the old cards' folder): true | the pregens: Sylwen: Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Circling Shot, Slip Aside
 Projectile and Firearm (the keys are projectile and firearm since v0.0.594): Projectile Firearm
 --- the turn's Strike state (hooks.mjs)
 a fresh turn: {"key":"k","moved":false,"left":false} | another turn's state is fresh: true
 --- Slip Away and Snap Shot (moment.mjs), Spotter (senses.mjs)
-the moment: {"who":"enemy","move":true,"adjacent":true} | it comes back to the square before the first adjacent one: [3]
+the trigger: {"moment":"entering","when":["user:enemy",{"atMost":["user:distance",1]}]} | it comes back to the square before the first adjacent one: [3]
 Called Out: hidden→obscured obscured→clear clear→clear unsensed→unsensed
 --- the wiring
 the roll dialog's chips, the Strike noted: true | Fleet: true

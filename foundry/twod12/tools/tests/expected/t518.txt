@@ -1,12 +1,14 @@
-shipped Reactions: 21 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Catch the Blade, Drop & Absorb, Dying Flare, Goblin Shriek, Heckle, Judge, Rebuke, Rooted Line, Shield of Faith, Shield Wall, Slip Aside, Slip Away, Snap Shot, Steel Rebound, Stone Blood, Take the Opening, Unbound Mind
-answers frozen: 1260 | offered somewhere: 43
-v0.0.769's readers still answer as frozen: true
-triggers read by the fact engine: every Reaction: true | answers: 1260
+shipped Reactions: 22 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Catch the Blade, Drop & Absorb, Dying Flare, Goblin Shriek, Heckle, Judge, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield Wall, Slip Aside, Slip Away, Snap Shot, Steel Rebound, Stone Blood, Take the Opening, Unbound Mind
+  new since the freeze: Push Through (v0.0.772, effectGain (t520))
+answers frozen (v0.0.769's code): 1260 | offered somewhere: 43
+the shipped triggers are the parity's: true 21
+the shipped triggers read by the fact engine: answers: 1260
 the named changes only: true | each named change happens: true
   named Bear the Blow|dw-lingering-bound: offered on Ally -> no (Q2)
   named Bulwark of Faith|dw-strike-ally-guarded: offered on Ally -> no (Q1: not when Guard and reductions take all of it)
   named Catch the Blade|ld-lingering-self: offered on Enemy -> no (Q2)
   named Drop & Absorb|dw-strike-self-vigor: no -> offered on Reactor (it is offered (its Vigor test now reads the pools: proposal 3, Drop & Absorb))
+  named Dying Flare|down-self: offered on Reactor -> no (v0.0.775 (Lucas, 2026-12-14): a Last Gasp Trigger once the wisp is Down, not an Interrupt before the damage (t525))
   named Goblin Shriek|ld-goblin-down-far: no -> offered on Enemy (Q5: the 6 squares are to the triggering creature, not the fallen goblin)
   named Heckle|use-enemy-round-deaf: blocked (Enemy can't hear you) -> no (hearing is a term of its trigger: not offered (the console line says why), no longer a "No Reactions" note)
   named Rooted Line|fm-enemy-pushes-ally-3: offered on Ally -> no (within your Reach, as the card (the frozen answer had no Reach: the data model worked its formula out, these stand-ins don't))

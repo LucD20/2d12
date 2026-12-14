@@ -17,20 +17,20 @@ globalThis.game = { settings: { get: (ns, k) => ({ reactionTimerOn: true, reacti
 const M = await import(ROOTURL + "module/moment.mjs");
 const R = await import(ROOTURL + "module/fxrules.mjs");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
-const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "trigger", momentRange: 0, momentSelf: false, momentTarget: "subject", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 0 }], ...sys } });
+const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "trigger", reactsTo: "target", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 0 }], ...sys } });
 const mkTok = (id, name, x, disp, items, effects = []) => { const t = { id, name, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false }, setTarget() {} }; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), effects, itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: u => u.id === "gm" }; return t; };
 const fx = (name, rule) => ({ id: name, name, disabled: false, flags: { twod12: { rules: [R.normRule({ id: "r1", ...rule })] } } });
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 const cfg = await import(ROOTURL + "module/config.mjs");
 
 console.log("--- the moments");
-console.log("wouldForcedMove:", JSON.stringify(M.MOMENTS.wouldForcedMove), "| wouldSave:", JSON.stringify(M.MOMENTS.wouldSave));
-console.log("labels:", cfg.TWOD12.moments.wouldForcedMove, "|", cfg.TWOD12.moments.wouldSave);
-console.log("used on:", cfg.TWOD12.momentTargets.group);
+// v0.0.771 (stage 7b): fxrules.mjs MOMENT_LIST; who and which Actions are the trigger's terms
+console.log("forcedMovement:", JSON.stringify(R.MOMENT_LIST.forcedMovement), "| save:", JSON.stringify(R.MOMENT_LIST.save));
+console.log("used on:", R.REACTS_TO.group);
 
 console.log("--- a Forced Movement: Rooted Line");
-const rooted = mkItem("rl", "Rooted Line", { reactionKind: "interrupt", moment: "wouldForcedMove", momentSelf: true, momentRange: 1, momentTarget: "group", frequency: "encounter" });
-const unbound = mkItem("um", "Unbound Mind", { reactionKind: "interrupt", moment: "wouldSave", momentTraits: ["magical"], momentTarget: "subject", frequency: "encounter" });
+const rooted = mkItem("rl", "Rooted Line", { reactionKind: "interrupt", trigger: { moment: "forcedMovement", when: [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 1] }] }] }] }, reactsTo: "group", frequency: "encounter" });
+const unbound = mkItem("um", "Unbound Mind", { reactionKind: "interrupt", trigger: { moment: "save", when: ["source:trait:magical", "target:is:self"] }, reactsTo: "target", frequency: "encounter" });
 const durgan = mkTok("dur", "Durgan", 0, 1, [rooted]);
 const syl = mkTok("syl", "Sylwen", 1, 1, [unbound]);
 const kae = mkTok("kae", "Kaela", 2, 1, []);
@@ -41,7 +41,7 @@ canvas.tokens.placeables = [durgan, syl, kae, ogre, quiet, gob];
 globalThis.game.combat = { started: true, get combatants() { return canvas.tokens.placeables.map(t => ({ tokenId: t.id })); } };
 const P = t => ({ actor: t.actor, token: t, at: t });
 const show = o => `offered ${o.rows.map(r => `${r.item.name} (${r.actor.name})`).join(",") || "none"}; blocked ${o.blocked.map(b => `${b.item.name} (${b.why})`).join(",") || "none"}`;
-const push = (t, by) => M.collectReactions({ kinds: ["wouldForcedMove"], subjects: [P(t)], source: by ? P(by) : null, only: "interrupt" });
+const push = (t, by) => M.collectTriggered({ moment: "forcedMovement", point: "interrupt", user: by ? P(by) : null, targets: [P(t)], source: { traits: [], direct: true } });
 console.log("Durgan pushed by the Ogre:", show(await push(durgan, ogre)));
 console.log("Sylwen (1 sq.) pushed:", show(await push(syl, ogre)));
 console.log("Kaela (2 sq.) pushed:", show(await push(kae, ogre)));
@@ -50,7 +50,7 @@ console.log("Durgan pushed by an area (no source):", show(await push(durgan, nul
 console.log("Durgan pushed by the Quiet Ogre:", show(await push(durgan, quiet)));
 
 console.log("--- a Save: Unbound Mind");
-const save = (t, by, traits) => M.collectReactions({ kinds: ["wouldSave"], subjects: [P(t)], source: by ? P(by) : null, only: "interrupt", traits });
+const save = (t, by, traits) => M.collectTriggered({ moment: "save", point: "interrupt", user: by ? P(by) : null, targets: [P(t)], source: { traits, direct: true } });
 console.log("Sylwen saves vs. a [Magical] Action:", show(await save(syl, ogre, ["magical", "spell", "save"])));
 console.log("vs. a non-magical one:", show(await save(syl, ogre, ["save", "weapon"])));
 console.log("Durgan saves vs. a [Magical] one:", show(await save(durgan, ogre, ["magical"])));
@@ -73,5 +73,5 @@ const one = inl.slice(inl.indexOf("async function saveRollInner("));
 console.log("Roll all: before its modifiers:", all.indexOf("await saveInterrupts(") > 0 && all.indexOf("await saveInterrupts(") < all.indexOf("saveStartMods(actor"), "| one row: before the dialog:", one.indexOf("await saveInterrupts(") > 0 && one.indexOf("await saveInterrupts(") < one.indexOf("await askRoll("));
 console.log("runHere targets the group:", mo.includes("toks = groupTargets(me,") && mo.includes("const tok = selfRx || group ? null :"));
 const rl = JSON.parse(fs.readFileSync(ROOT + "packs/_source/actions/rooted-line.action.json", "utf8")).system, ub = JSON.parse(fs.readFileSync(ROOT + "packs/_source/actions/unbound-mind.action.json", "utf8")).system;
-console.log("Rooted Line:", rl.reactionKind, rl.moment, rl.momentRangeExpr, rl.momentSelf, rl.momentTarget, rl.automation);
-console.log("Unbound Mind:", ub.reactionKind, ub.moment, JSON.stringify(ub.momentTraits), ub.automation);
+console.log("Rooted Line:", rl.reactionKind, JSON.stringify(rl.trigger), rl.reactsTo, rl.automation);
+console.log("Unbound Mind:", ub.reactionKind, JSON.stringify(ub.trigger), ub.reactsTo, ub.automation);

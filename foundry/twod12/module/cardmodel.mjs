@@ -95,7 +95,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const top = [];
   if (it.requirements) top.push(L("Requirement", it.requirements, "hl"));
   if (it.prerequisites) top.push(L("Prerequisite", it.prerequisites, "esc"));
-  if (it.reaction && it.trigger) top.push(L(it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", it.trigger, "rich-esc"));
+  if (it.reaction && it.triggerText) top.push(L(it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", it.triggerText, "rich-esc"));
   if (it.setup) top.push(L("Setup", it.setup, "rich"));
   const effectAt = top.length;   // v0.0.429: where an Effect written above the roll goes (before the card's own lines and the roll)
   for (const l of it.lines ?? []) top.push(L(l.label || "Note", l.text, "rich"));

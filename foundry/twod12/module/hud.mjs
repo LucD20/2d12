@@ -52,7 +52,7 @@ function rollLine(actor, item) {
     if (it.traits?.has?.("strike")) bits.push("Strike");
     const uses = game.combat?.started ? RL.atWillUses(actor, item) : 0;
     if (uses > 0 && /atwill|at-will/i.test(String(it.frequency ?? ""))) bits.push(`next: +${uses} Bane`);
-    if (it.reaction && it.trigger) bits.push(String(it.trigger).replace(/<[^>]+>/g, ""));
+    if (it.reaction && it.triggerText) bits.push(String(it.triggerText).replace(/<[^>]+>/g, ""));
     return bits.join(" · ");
   } catch (e) { return ""; }
 }
@@ -763,11 +763,28 @@ let fitTimer;
 if (typeof window !== "undefined") window.addEventListener?.("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNames(), 120); });
 
 /* ------------------------------------------------------------------ panels, the card, the menu */
+const POP_SEL = ".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop, .twod12-sbpop";
+function syncPopClass() {
+  root?.classList.toggle("has-pop", !!root?.querySelector(POP_SEL));
+}
+if (typeof document !== "undefined" && !globalThis.__twod12HudEsc) {
+  globalThis.__twod12HudEsc = true;
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape") return;
+    const hasPop = !!root?.querySelector(POP_SEL);
+    if (!st.card && !hasPop) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closePop({ keepOpen: true });
+  }, true);
+}
 function closePop({ keepOpen = false, except = null } = {}) {
-  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop, .twod12-sbpop").forEach(x => { if (x !== except) x.remove(); });
+  root?.querySelectorAll(POP_SEL).forEach(x => { if (x !== except) x.remove(); });
   root?.querySelectorAll("[data-hud='statpop'][aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   root?.querySelectorAll(".h3-cmore[aria-expanded='true'], .h3-surge[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
+  root?.querySelectorAll(".h3-hbtn.on").forEach(x => x.classList.remove("on"));
   st.card?.remove(); st.card = null;
+  syncPopClass();
   // v0.0.382 (Lucas: "the button is still colored, so I have to click twice"): a closed panel's category is not lit any more
   if (!keepOpen && st.open) { st.open = ""; root?.querySelectorAll(".cat.on").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); }
 }
@@ -781,6 +798,7 @@ async function openPanel(cat, ids = null) {
   wrap.innerHTML = hudPanelHtml(ids ? "More" : CAT_TITLE[cat] ?? cat, rows);
   const pop = wrap.firstElementChild;
   root.append(pop);
+  syncPopClass();
   const anchor = root.querySelector(ids ? ".hud-more:not([hidden])" : `[data-cat="${cat}"]`);
   if (anchor) { const r = anchor.getBoundingClientRect(), h = root.getBoundingClientRect(); pop.style.left = `${Math.max(0, Math.min(r.left - h.left, h.width - 320))}px`; }
 }
@@ -826,13 +844,14 @@ async function handMenu(actor, tile) {
   div.className = "hud-hmenu"; div.setAttribute("role", "menu");
   div.innerHTML = `<div class="hm-h"><b>${esc(m.title)}</b> <small>${esc(m.sub)}</small>${m.warn ? `<span class="hm-w">${esc(m.warn)}</span>` : ""}</div>${m.groups.map(g => `<div class="hm-g">${g.map(rowHtml).join("")}</div>`).join("")}`;
   root.append(div);
+  syncPopClass();
   tile.classList.add("on");
   const r = tile.getBoundingClientRect(), h = root.getBoundingClientRect();
   div.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   div.style.left = `${Math.round(Math.max(0, Math.min(r.left - h.left, h.width - div.offsetWidth)))}px`;
   div.querySelector("button[data-k]")?.focus({ preventScroll: true });
-  const close = () => { div.remove(); tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
+  const close = () => { div.remove(); tile.classList.remove("on"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   div.addEventListener("keydown", e => { if (e.key === "Escape") { close(); tile.focus(); } });
   div.addEventListener("click", async e => {
@@ -856,13 +875,16 @@ async function openCondPop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = condPopHtml(conds);
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -878,13 +900,16 @@ async function openStatPop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = statBreakdownPopHtml(bd);
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -898,13 +923,16 @@ async function openSurgePop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = draw();
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
   const apply = async (next, why = "Manual edit") => {
@@ -1161,23 +1189,24 @@ export function waitingFor(stx, userId, isGM = false) {
   // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
   return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: rxLead(r.trigger, stx.lead) }));
 }
-/** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume. */
+/** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume via the shared rollaudio AudioContext. */
 export function chime() {
-  try {
-    const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!AC) return;
-    let vol = 0.5; try { vol = Number(game.settings.get("core", "globalInterfaceVolume")) || 0.5; } catch (e) { vol = 0.5; }
-    // v0.0.392 (Lucas: "sounds too tech, we need some more medieval like"): a small bronze hand bell struck twice: a bell's inharmonic partials
-    // (hum, prime, minor third, fifth, nominal), each fading at its own pace, a soft strike and a long ring
-    const ctx = new AC(), t = ctx.currentTime, base = 392;
-    const out = ctx.createGain(); out.gain.value = 0.16 * vol; out.connect(ctx.destination);
-    const strike = (at, k) => [[0.5, 0.35, 2.4], [1, 0.6, 1.8], [1.2, 0.3, 1.4], [1.5, 0.22, 1.1], [2, 0.4, 0.9], [2.74, 0.12, 0.5], [4.2, 0.06, 0.3]].forEach(([r, a, d]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = base * k * r;
-      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(a, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
-      o.connect(g).connect(out); o.start(t + at); o.stop(t + at + d + 0.05);
-    });
-    strike(0, 1); strike(0.32, 1.335);
-    setTimeout(() => ctx.close?.(), 3200);
-  } catch (e) { /* no sound */ }
+  import("./rollaudio.mjs").then(({ sharedAudioContext }) => {
+    try {
+      const ctx = sharedAudioContext(); if (!ctx) return;
+      let vol = 0.5; try { vol = Number(game.settings.get("core", "globalInterfaceVolume")) || 0.5; } catch (e) { vol = 0.5; }
+      if (vol <= 0) return;
+      // v0.0.392 (Lucas: "sounds too tech, we need some more medieval like"): a small bronze hand bell struck twice
+      const t = ctx.currentTime, base = 392;
+      const out = ctx.createGain(); out.gain.value = 0.16 * vol; out.connect(ctx.destination);
+      const strike = (at, k) => [[0.5, 0.35, 2.4], [1, 0.6, 1.8], [1.2, 0.3, 1.4], [1.5, 0.22, 1.1], [2, 0.4, 0.9], [2.74, 0.12, 0.5], [4.2, 0.06, 0.3]].forEach(([r, a, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = base * k * r;
+        g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(a, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
+        o.connect(g).connect(out); o.start(t + at); o.stop(t + at + d + 0.05);
+      });
+      strike(0, 1); strike(0.32, 1.335);
+    } catch (e) { /* no sound */ }
+  }).catch(() => {});
 }
 function syncRxHead() {
   const all = [...st.rxs.values()].flat();

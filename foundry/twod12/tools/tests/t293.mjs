@@ -9,7 +9,7 @@ const C = await import(ROOTURL + "tools/content.mjs");
 const mv = await import(ROOTURL + "module/move.mjs"), SH = await import(ROOTURL + "module/share.mjs"), OB = await import(ROOTURL + "module/objects.mjs");
 const BO = await import(ROOTURL + "module/bounce.mjs"), MK = await import(ROOTURL + "module/mark.mjs"), ST = await import(ROOTURL + "module/setup.mjs");
 const { parseInline } = await import(ROOTURL + "module/inline.mjs"), { parseTierFull } = await import(ROOTURL + "module/gen.mjs"), { tierTokens } = await import(ROOTURL + "tools/cardgen.mjs");
-const { cardModel, modelLabels } = await import(ROOTURL + "module/cardmodel.mjs"), R = await import(ROOTURL + "module/fxrules.mjs"), { MOMENTS } = await import(ROOTURL + "module/moment.mjs");
+const { cardModel, modelLabels } = await import(ROOTURL + "module/cardmodel.mjs"), R = await import(ROOTURL + "module/fxrules.mjs");
 const doc = (t, n) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === t && d.name === n);
 
 console.log("--- the cards in the compendium");
@@ -50,13 +50,13 @@ console.log("--- Shared Burden");
 const ob = doc("action", "Oath of Burden").system, bb = doc("action", "Bear the Blow").system;
 console.log("Oath of Burden marks:", ob.marksTarget, ob.markKind, "| words:", MK.markWords("bound"), "| ring gold:", MK.markColor("bound").toString(16), "judge red:", MK.markColor("judge").toString(16));
 console.log("its own place:", MK.markOf({ getFlag: (s, k) => (k === "marks" ? { bound: { uuid: "T1" } } : k === "quarry" ? { uuid: "Q" } : null) }, "bound").uuid, "| Judge's:", MK.markOf({ getFlag: (s, k) => (k === "quarry" ? { uuid: "Q" } : null) }, "judge").uuid);
-console.log("Bear the Blow:", bb.reaction, bb.reactionKind, bb.moment, bb.momentRange, bb.momentSplit, "| 0R:", bb.versions[0].ap, "| its chain:", bb.versions[0].after, "| the moment:", JSON.stringify(MOMENTS.boundDamage));
+console.log("Bear the Blow:", bb.reaction, bb.reactionKind, JSON.stringify(bb.trigger), bb.reactsTo, bb.heldDamage, "| 0R:", bb.versions[0].ap, "| its chain:", bb.versions[0].after);
 const comps = [{ pool: "B", sub: "Sl", total: 7 }, { pool: "B", sub: "Sl", total: 2 }, { pool: "M", sub: "H", total: 5 }, { pool: "B", sub: "", total: 1 }];
 const sp = SH.splitComps(comps);
 console.log("split by type (9 Sl, 5 Ho, 1):", JSON.stringify(sp.first.map(c => [c.pool, c.sub, c.total])), JSON.stringify(sp.rest.map(c => [c.pool, c.sub, c.total])), "| nothing made or lost:", sp.first.concat(sp.rest).reduce((x, c) => x + c.total, 0) === 15);
 console.log("with Half first:", JSON.stringify(SH.splitComps(comps, 0.5).first.map(c => c.total)), "| buckets:", JSON.stringify(SH.splitBuckets({ B: { l: 5, n: 0 }, M: { l: 0, n: 3 } })), "| no Resistance or Immunity on yours:", JSON.stringify(SH.weakOnly({ resist: { Sl: 2 }, immune: ["Fi"], weak: { Co: 2 } })));
 console.log("buckets keep Nonlethal:", JSON.stringify(SH.toBuckets([{ pool: "B", total: 4, nl: true }, { pool: "B", total: 4 }], { B: 8, M: 0 })));
-console.log("the split is before the reduction and the Guard (damage.mjs):", src("module/damage.mjs").indexOf("applySplit(actor, a, r.split, opts)") < src("module/damage.mjs").indexOf("const red = Math.max(0, Math.floor(Number(actor.system.reduceNext)"), "| an Action's damage only:", src("module/moment.mjs").includes('...(from?.uuid && !shared ? ["boundDamage"] : [])'), "| the card's components reach it:", src("module/ccdamage.mjs").includes("report, comps, factor, nl: !!s.nl, tick });"));   // the Bestiary's rebuild (2026-11-25): a Minion's tick context rides along
+console.log("the split is before the reduction and the Guard (damage.mjs):", src("module/damage.mjs").indexOf("applySplit(actor, a, r.split, opts)") < src("module/damage.mjs").indexOf("const red = Math.max(0, Math.floor(Number(actor.system.reduceNext)"), "| an Action's damage only:", src("module/moment.mjs").includes("direct: !!from && !shared && from.direct !== false")   /* v0.0.771: source:direct */, "| the card's components reach it:", src("module/ccdamage.mjs").includes("report, comps, factor, nl: !!s.nl, tick });"));   // the Bestiary's rebuild (2026-11-25): a Minion's tick context rides along
 
 console.log("--- Ricochet");
 const ri = doc("action", "Ricochet").system;

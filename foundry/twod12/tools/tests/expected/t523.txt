@@ -1,27 +1,26 @@
---- (a) the chip, its roll, the event
-action:shove -> shove | none written: has an action key false | action:Shake Off -> shake-off
-ok   the parse
-@ShakeOff[save] anywhere: shake-off ["handle"]
-Tumble's chip, stamped: tumble ["move"] | written action:aid kept: aid
-not stamped: a @Save chip false | a Feature's text false | no item false
-a @Move chip on Charge's card: charge
-Tumble's Appeal roll: appeal,__attr,__name:tumble,move | Shake Off's Save: body,__save,__name:shake-off,handle | a @Save chip with action: written: body,__save
-eventOf: __check + __name:tumble tumble | __save + __name:shake-off shake-off | bare __check null | bare __save null | a named Check has no weapon null
-ok   a named Check or Save has its Action; a bare one none
-an armor's rule roll:save + action:name:shake-off, its issues: []
-ok   no issue
---- (b) the rules
-theirs action:name:tumble: Tumble's roll holds | Aid's fails
-theirs action:name:shake-off: Shake Off's Save holds | a Body Save fails
-a [Move] Action rule on Tumble's roll (the card's traits): holds | Tumble's Appeal roll answers roll:attribute:instinct fails | roll:attribute:appeal holds
-ok   the roller's rules
-Tumble past the Orc Warrior: Coat of Plates (Orc Warrior) 1 | past Durgan: none | Aid with the Orc Warrior targeted: none
-Tumble past the Orc Warrior and the Ogre (each creature's own rule counts): Coat of Plates (Orc Warrior) 1, Coat of Plates (Ogre) 1
-ok   one line a creature whose rule holds
-the chip's creatures as its roll's targets: dc:targets Orc Warrior, Ogre | vs: one Orc Warrior | vs: two (P1b) none | dc:12 none
---- C9: the slug field (Lucas: "you can have Smite always be 'action:smite', even if you rename it")
-Smite renamed God's Light: smite | its slug blank: god-s-light | a Grab named Iron Grip with a slug: grab
-its roll answers action:name:smite: holds | its chip: smite
-ok   a renamed Action keeps its slug
-the compendium's Smite carries its slug: smite
-an Effect renamed Watchful Eye, applied with its slug: self:effect:hunter-s-focus holds
+--- map text: walls through a square, walls on a grid line, solid Tiles, Difficult Terrain (mapexport.mjs mapText)
+#######
+#..#.~#
+#..#.~#
+##....#
+#######
+a border of # around 5 x 3 squares: true
+a wall through the middle of column 2 fills rows 0 and 1, not row 2: true
+a wall wins over Difficult Terrain in the same square: true
+a solid Tile is #: true
+Difficult Terrain is ~: true
+a wall on a grid line fills no square and stays in walls: true
+the SIM's file: a title line, then the grid: true
+no squares: no file: true
+segDist: a point on the segment is 0, beside its end is the distance to the end: true
+--- the JSON carries the map only when there is one (enclog.mjs exportJson)
+with a map: map.grid as the text rows: true
+without one: no map key: true
+an empty map is left out: true
+--- wired: the archive, the copied JSON and the preview carry it
+the archive reads the map when the fight ends, and keeps an earlier one: true
+Copy JSON passes the archive's map or the live one: true
+the preview passes it too: true
+only the fight's own scene, when it is on the canvas: true
+square grids only; walls that block movement; Foundry's movement-cost regions and the system's Difficult Terrain Zones: true
+all pass

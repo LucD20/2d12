@@ -28,8 +28,8 @@ Tier 3: No effect.
 Strike my friends, and feel why you should not have.`;
 const rb = G.parseCard(REBUKE), rs = G.cardSystem(rb);
 console.log("every line read:", rb.lines.every(l => l.ok), rb.lines.length, "|", rb.lines.map(l => l.as).join(" / "));
-console.log("name:", rb.name, "| category:", rb.category, rb.level, "| frequency:", rb.frequency, "| traits:", rb.traits.join(","), "| a Reaction:", rb.reaction, rb.reactionKind, "| moment:", rb.moment);
-console.log("system: vs", rs.system.vs, "| distance", rs.system.distance, "| used on", rs.system.momentTarget, "| flavor:", rs.system.flavor);
+console.log("name:", rb.name, "| category:", rb.category, rb.level, "| frequency:", rb.frequency, "| traits:", rb.traits.join(","), "| a Reaction:", rb.reaction, rb.reactionKind, "| trigger:", JSON.stringify(rb.trig ?? null));
+console.log("system: vs", rs.system.vs, "| distance", rs.system.distance, "| used on", rs.system.reactsTo, JSON.stringify(rs.system.trigger ?? null), "| flavor:", rs.system.flavor);
 const v = rs.system.versions[0];
 console.log("its Version:", v.ap, "AP | tiers:", dmg(v.t1), "/", dmg(v.t2), "/", dmg(v.t3) || "none", "| the steps:", v.after);
 console.log("the Tier text stays words (no button twice):", v.x1, "|", v.x2, "|", v.x3);
@@ -41,7 +41,7 @@ console.log("3 Versions from 1/2/3 AP:", ss.versions.map(x => x.ap).join(","), "
 console.log("the unread line:", sm.lines.filter(l => !l.ok).map(l => l.text).join(" / "), "| the Flavor:", sm.flavor);
 const blocks = G.parseCard(`Cut\n1 AP\nTier 1: [V] 1d4 Sl\nTier 3: [V] 1d8 Sl; Prone\n2 AP\nTier 3: [V] 2d8 Sl\nCritical: Immobilized (EoT)`), bs = G.cardSystem(blocks).system;
 console.log("a block per Version:", bs.versions.map(x => `${x.ap}: ${dmg(x.t1) || "-"} / ${dmg(x.t3)}${x.critical ? " crit" : ""} [${x.after}]`).join(" | "));
-console.log("an Area line:", JSON.stringify(G.areaOf("2 Emanation")), JSON.stringify(G.areaOf("Line 10")), JSON.stringify(G.areaOf("Aura 2")), "| moments:", ["An ally within 5 squares would go Down.", "A Strike would damage an ally within 5 squares.", "An enemy within 10 squares moves closer to you.", "An ally takes damage."].map(G.momentOf).join(", "));
+console.log("an Area line:", JSON.stringify(G.areaOf("2 Emanation")), JSON.stringify(G.areaOf("Line 10")), JSON.stringify(G.areaOf("Aura 2")), "| moments:", ["An ally within 5 squares would go Down.", "A Strike would damage an ally within 5 squares.", "An enemy within 10 squares moves closer to you.", "An ally takes damage."].map(t => JSON.stringify(G.momentOf(t))).join(", "));
 
 console.log("--- every Action of the compendium, written as text and read back");
 const acts = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].filter(d => d.type === "action"), norm = l => JSON.stringify((l ?? []).map(i => [i.pool || "B", !!i.useW, i.useW ? i.wCount || 1 : 1, i.dice || "", !!i.useAt, i.subtype || ""]));

@@ -347,10 +347,8 @@
    "foundry": {
     "img": "icons/svg/sword.svg",
     "folder": "Scoundrel",
-    "moment": "allyStrikeState",
-    "momentRange": 0,
-    "momentThreat": true,
-    "momentTarget": "subject",
+    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","user:ally","target:enemy",{"or":["target:becomes:bloodied","target:becomes:strained",{"equals":["source:tier",3]}]}]},
+    "reactsTo": "target",
     "rules": [
      {
       "ruleType": "rolls",
@@ -392,14 +390,8 @@
    "foundry": {
     "img": "icons/svg/sound.svg",
     "folder": "Scoundrel",
-    "moment": "wouldUse",
-    "momentRange": 5,
-    "momentTarget": "subject",
-    "momentFreq": [
-     "round",
-     "encounter"
-    ],
-    "momentHears": true,
+    "trigger": {"moment":"actionUse","when":[{"or":["action:frequency:round","action:frequency:encounter"]},{"not":"action:reaction"},"user:enemy","user:hears:self"]},
+    "reactsTo": "user",
     "version": {
      "after": "@Effect[{{fx:Heckle (Doomed)}}|who:targets|vs:held] @Condition[riled|value:1|rounds:1]"
     },
@@ -425,7 +417,8 @@
     "rules": [
      {
       "ruleType": "atMoment",
-      "moment": "enemyMissesStrike",
+      "moment": "actionRoll",
+      "when": ["action:trait:strike",{"equals":["action:tier",1]},"user:enemy","target:is:self"],
       "does": "raisesEscalation",
       "oncePer": "encounter"
      }

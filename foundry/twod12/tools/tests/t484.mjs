@@ -8,13 +8,13 @@ globalThis.Combat = class {}; globalThis.CONFIG = {}; globalThis.Hooks = { on() 
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.game = { settings: { get: () => false } };
 const src = f => fs.readFileSync(ROOT + f, "utf8");
-const M = await import(ROOTURL + "module/moment.mjs");
-const need = ["melee", "strike"];
-console.log("a melee Strike:", M.traitsOk(need, ["melee", "strike", "weapon"]), "| a ranged Strike:", M.traitsOk(need, ["ranged", "strike"]), "| a melee Action, no Strike:", M.traitsOk(need, ["melee"]),
-  "| damage from no Action:", M.traitsOk(need, null), "| no list (any):", M.traitsOk([], null), M.traitsOk(undefined, ["ranged"]));
-console.log("wired: the moment filter:", src("module/moment.mjs").includes("if (!traitsOk(item.system.momentTraits, ev.traits)) continue;"),
-  "| landed passes the traits:", (src("module/moment.mjs").match(/traits: from\?\.traits \?\? null/g) ?? []).length,
-  "| the card's damage carries them:", src("module/ccdamage.mjs").includes("traits: [...(s.traits ?? [])] }"), src("module/damage.mjs").includes("traits: f.traits ?? [] }"),
-  "| the schema:", src("module/data.mjs").includes("momentTraits: new ArrayField"), "| the sheet:", src("module/actionsheet.mjs").includes('"system.momentTraits"'), "| cardgen:", src("tools/cardgen.mjs").includes('"momentTraits"'));
+// v0.0.771 (stage 7b): the traits are terms of the trigger (source:trait:melee, source:trait:strike), tested on the moment's facts
+const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const C = await import(ROOTURL + "tools/content.mjs"), sb = C.docs.find(d => d.name === "Stone Blood").system;
-console.log("Stone Blood:", sb.moment, JSON.stringify(sb.momentTraits), sb.reactionKind, "|", sb.trigger);
+const me = { documentName: "Actor", uuid: "Actor.me", name: "Ogre", system: {}, statuses: new Set(), itemTypes: { action: [] }, getFlag: () => undefined };
+const ask = (traits, direct = true) => RQ.triggerTest(sb.trigger.when, RQ.momentFacts("damage", { self: me, user: null, targets: [{ actor: me, side: null, distance: 0 }], source: traits ? { traits, direct } : null })).answer;
+console.log("a melee Strike:", ask(["melee", "strike", "weapon"]), "| a ranged Strike:", ask(["ranged", "strike"]), "| a melee Action, no Strike:", ask(["melee"]), "| damage from no Action:", ask(null));
+console.log("wired: the source's traits:", src("module/moment.mjs").includes("export const damageSource = (from, shared = false) => ({ traits: [...new Set([...(from?.traits ?? []), ...(from?.strike ? [\"strike\"] : [])])]"),
+  "| the card's damage carries them:", src("module/ccdamage.mjs").includes("traits: [...(s.traits ?? [])] }"), src("module/damage.mjs").includes("traits: f.traits ?? [] }"),
+  "| the schema:", src("module/data.mjs").includes("trigger: new ObjectField()"), "| cardgen:", src("tools/cardgen.mjs").includes('"reactsTo", "heldDamage"'));
+console.log("Stone Blood:", JSON.stringify(sb.trigger), sb.reactionKind, sb.heldDamage, "|", sb.triggerText);

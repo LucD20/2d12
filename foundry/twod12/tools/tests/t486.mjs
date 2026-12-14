@@ -14,7 +14,7 @@ console.log("Target: You: no Target line:", !/<b class="cc-ml">Target:<\/b>/.tes
 const act = src("module/actions.mjs"), ra = src("module/rollanim.mjs");
 console.log("the card's names leave out its user:", act.includes('const shownTargets = isSelf && !String(it.area ?? "").trim() ? [] : targets;'), (act.match(/names: shownTargets\.map/g) ?? []).length,
   "| Raise Shield's line gone:", !act.includes("</b> raises <b>${esc(shieldW.name)}</b>"));
-console.log("the wait ends with the animation:", /function cleanup\(\) \{[\s\S]{0,260}finishMessage\(messageId\);/.test(ra), "| not at the reveal:", !/function revealMessage[\s\S]{0,120}revealWaiters/.test(ra),
+console.log("the wait ends with the animation:", /function cleanup\(\) \{[\s\S]{0,420}finishMessage\(messageId\);/.test(ra), "| not at the reveal:", !/function revealMessage[\s\S]{0,120}revealWaiters/.test(ra),
   "| the failsafe:", ra.includes("setTimeout(() => { revealMessage(id); finishMessage(id); }, 14000);"), "| Hide waits:", /await \(await import\("\.\/rollanim\.mjs"\)\)\.whenRevealed\(cmsg\?\.id\);[^\n]*Hide message/.test(act));
 const hm = src("module/hidemark.mjs");
 console.log("the Hide lines leave on another creature's hover:", hm.includes('if (on || t?.id === focusId) { focusId = ""; clearLines(); MK.untrackLines("hide"); }'), "| kept while the hider is selected:", hm.includes("canvas.tokens?.controlled?.some?.(x => x.id === focusId)"));

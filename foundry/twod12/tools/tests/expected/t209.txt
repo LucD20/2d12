@@ -1,10 +1,10 @@
 --- the moments are settings
-the moments: wouldDown, strikeDamage, strikeAgainst, enemyCloser, allyDamage, enemyMoves, enemyAway, enemyAdjacent, boundDamage, markedDown, selfDamage, selfDown, allyDown, enemyEnters, enemyEndsTurn, selfDowned, allyStrikeState, wouldUse, strikeTier12, meleeStrikeHit, wouldStrike, wouldForcedMove, wouldSave | each has its rules: true
-used on: subject, source, pick, group | the data model: true
-the item sheet: Moment, Within, You too, Used on: true
+the moments: encounterStart, turnStart, turnEnd, actionUse, actionRoll, damage, stateChange, movement, entering, forcedMovement, save, effectGain | each has its point: true
+used on: user, target, self, pick, group | the data model: true
+the item sheet: Moment, Used on, Held, Card line: true
 --- pure pieces
-sides: an ally true | an enemy as an ally false | you without You too false | with true | an enemy true | a neutral is no enemy false | you are never the enemy false
-a Distance in squares: 5 0 0 | the clock: 10:00 1:02 0:00
+the side of a creature: an ally ally | an enemy enemy | itself null | a neutral one null
+the clock: 10:00 1:02 0:00
 Use twice (row 1 then row 0): resolves 0 then 1 | a second answer refused: true | all answered: false
 Skip all others: skipped 3 | the GM's own row too (v0.0.274): skip,skip,skip | the timer has nothing left: 0
 half of the held damage: taken off 5 {"B":{"l":4,"n":1},"M":{"l":2,"n":0}} | came closer: true false
@@ -18,8 +18,10 @@ a Strike would damage Krysta: Nari's Shield on Krysta (2 sq); Lana's Shot on Ban
 a Strike would damage Nari herself: You too Nari's Shield; Lana's Shot
 a Strike against Krysta: Rebuke on Bandit | from far away (its Distance 5 sq.): 0
 Krysta would go Down, the Reaction used today: rows 0 | blocked: Interv (Used today: renews after a Sleep or a Rest)
+[twod12 Reactions] damage: offered none; blocked: Interv (Nari: Used today: renews after a Sleep or a Rest)
 nobody can react: one line true | No Reactions: Nari's [Interv]: Used today: renews after a Sleep or a Rest | whispered to nobody (v0.0.347: for everyone)
 --- the flow: answers, the stack, the held damage
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes it Down)
 the message: rows Nari/Shield/p1/Krysta ; Lana/Shot/p2/Bandit | the timer at 1 minute: 1
 someone else's row can't be answered: Lana's row wait
 two on the stack wait for Resolve: true | nothing run yet: 0 | Resolve and the grips on the message: true 2
@@ -34,11 +36,13 @@ v0.0.638: the Shot's damage is still to come: the stack waits: true | the GM's C
 then the next: p1:sof | on Krysta
 resolved: cs used, sof used | the message is resolved in place: true
 v0.0.275: not posted again (edited in place): true
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes it Down)
 v0.0.274: the GM answers a player's row: pass | a player can't answer another's: wait
 a player can't Skip all others: pass,wait
 the GM can: pass,skip | nothing used: 0
+[twod12 Reactions] damage: offered Shield (Nari), Shot (Lana)
 the damage moment's message: the base slab Strike → Krysta | 9 held | its face: Bandit | the Interrupt tag: true
-the held damage (no halving Reaction): {"half":false,"halfBy":"","id":"id9","gained":0,"never":false,"split":null}
+the held damage (no halving Reaction): {"half":false,"halfBy":"","vigorHalf":false,"vigorBy":"","split":null,"id":"id9","gained":0,"never":false}
 --- v0.0.273: the order, the clock, Move back, the Action's link
 resolves: 0,1,2 | 2 sooner (v0.0.638: order 1 resolves first): true 0,2,1 | the first can't go sooner: false | the last can't go later: false
 who manages: true false true | time left paused: 41000 3000
@@ -48,17 +52,17 @@ the move's movement kept before it (refunded on Move back): true
 v0.0.310: the Initiative button: the GM opens the Initiative window, a player rolls their own: true | no chip on the strip any more: true
 v0.0.274: a new Move Action, a new key (Opportunity Attack again after a second Advance): 1 2 | counted by move.mjs: true | the moment's key: true
 --- the eight cards' moments (book texts unchanged)
-Divine Intervention: wouldDown 5 +you (interrupt)
-Shield of Faith: strikeDamage 5 +you (interrupt)
-Bulwark of Faith: strikeDamage 5 (interrupt)
-Covering Shot: strikeDamage 10 on the attacker (interrupt)
-Rebuke: strikeAgainst 0 on the attacker (trigger)
-Overwatch: enemyCloser 10 (trigger)
-Opportunity Attack: enemyMoves 1 (interrupt)
-Beacon's Step: allyDamage 2 (interrupt)
-the card (set aside) carries it: enemyMoves 1 | no longer a Basic Action: true
+Divine Intervention: null on - (interrupt)
+Shield of Faith: null on - (interrupt)
+Bulwark of Faith: null on - (interrupt)
+Covering Shot: null on - (interrupt)
+Rebuke: null on - (trigger)
+Overwatch: null on - (trigger)
+Opportunity Attack: null on - (interrupt)
+Beacon's Step: null on - (interrupt)
+the card (set aside) carries no trigger (v0.0.771): null | no longer a Basic Action: true
 --- wired
 the damage waits for the Interrupts: true | a Strike's damage card says so: true | the Triggers after it lands: true | no second click while held: true
-a Strike and a Stand bring their moments: false | a Reaction's step after a @Pause stays a button: true
+a Strike and a Stand bring their moments: true | a Reaction's step after a @Pause stays a button: true
 the chat and the socket: true | the settings at init: true | no Foundry window and no pick window in it: true
 the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273): true

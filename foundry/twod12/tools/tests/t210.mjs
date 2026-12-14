@@ -22,8 +22,8 @@ const txt = h => String(h ?? "").replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[
 
 console.log("--- pure pieces");
 console.log("initials:", M.initials("Bandit Thug"), M.initials("Nari"), M.initials(""), "| colors in the order used:", [0, 1, 2, 3, 4].map(M.colorFor).join(" "));
-const def = { who: "ally" }, en = { who: "enemy" };
-console.log("roles from the Reaction's own data: a Strike", M.roleOf({ system: { traits: new Set(["strike"]) } }, def), "| used on the attacker", M.roleOf({ system: { momentTarget: "source", traits: new Set() } }, def), "| on an ally", M.roleOf({ system: { traits: new Set() } }, def), "| on an enemy (a movement)", M.roleOf({ system: { traits: new Set() } }, en), "| no side", M.roleOf({ system: {} }, null));
+// v0.0.771 (stage 7b): the role is the Reaction's traits and the side of the creature it is used on
+console.log("roles from the Reaction's own data: a Strike", M.roleOf({ system: { traits: new Set(["strike"]) } }, "ally"), "| used on the attacker", M.roleOf({ system: { traits: new Set() } }, "enemy"), "| on an ally", M.roleOf({ system: { traits: new Set() } }, "ally"), "| no side", M.roleOf({ system: {} }, null));
 const pts = M.pathSquares([{ x: 0, y: 0 }, { x: 300, y: 0 }, { x: 300, y: 200 }], 100);
 console.log("the path's squares:", pts.map(p => `${p.x / 100},${p.y / 100}`).join(" "), "| a big token's squares are its size:", M.pathSquares([{ x: 0, y: 0 }], 100, 2, 2)[0].w);
 
@@ -80,11 +80,11 @@ console.log("the base:", txt(h.match(/<div class="rx-it rx-base"[\s\S]*?<\/div>/
 
 console.log("--- the flow on the map: answers, Resolve, the results, the message edited in place");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, scene: { id: "s" }, tokens: { placeables: [] } };
-const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "interrupt", momentRange: 0, momentSelf: false, momentTarget: "subject", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 1 }], ...sys } });
+const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "interrupt", reactsTo: "target", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 1 }], ...sys } });
 const docs = {};
 const mkTok = (id, name, x, disp, items, owner = "gm") => { const t = { id, name, center: { x: x * 100 + 50, y: 50 }, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false, texture: { src: `t/${id}.webp` } }, setTarget() {} }; t.document.object = t; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: u => u.id === owner }; t.document.actor = t.actor; docs[t.document.uuid] = t.document; docs[t.actor.uuid] = t.actor; return t; };
-const pal = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield of Faith", { moment: "strikeDamage", momentRange: 5 }), mkItem("bof", "Bulwark of Faith", { moment: "strikeDamage", momentRange: 5 })], "p1");
-const arc = mkTok("arc", "Lana", 6, 1, [mkItem("cs", "Covering Shot", { moment: "strikeDamage", momentRange: 10, momentTarget: "source" })], "p2");
+const pal = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield of Faith", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 5] }] } }), mkItem("bof", "Bulwark of Faith", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 5] }] } })], "p1");
+const arc = mkTok("arc", "Lana", 6, 1, [mkItem("cs", "Covering Shot", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 10] }] }, reactsTo: "user" })], "p2");
 const kry = mkTok("kry", "Krysta", 0, 1, []), ban = mkTok("ban", "Bandit", 1, -1, []);
 canvas.tokens.placeables = [pal, arc, kry, ban];
 globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
@@ -175,16 +175,16 @@ console.log("both known: the chip", JSON.stringify(M.baseChip(oa)), "| wired:", 
 console.log("--- v0.0.277 (Lucas tested v0.0.276)");
 console.log("the GM picks on every row (no \"deciding...\"):", M.answersHere({}, { answerer: "p1" }, users[0]), "| a player still only on his own:", M.answersHere({}, { answerer: "p1" }, users[2]));
 // a movement that walks past the Paladin and away: start and end far from it, one square of the path next to it
-const opp = mkTok("opp", "Watcher", 5, 1, [mkItem("oa", "Opportunity Attack", { moment: "enemyMoves", momentRange: 1 })], "p1");
+const opp = mkTok("opp", "Watcher", 5, 1, [mkItem("oa", "Opportunity Attack", { trigger: { moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 1] }] }, reactsTo: "user" })], "p1");
 const walker = mkTok("wlk", "Walker", 2, -1, []);
 opp.document.y = 0; walker.document.y = 100;
 canvas.tokens.placeables = [opp, walker];
 const path = M.movePlaces([{ x: 200, y: 100 }, { x: 900, y: 100 }], 100, { width: 1, height: 1 });
 console.log("the path's squares:", path.length, "| left:", path.slice(0, -1).map(p => p.x / 100).join(","));
-const evMove = (left) => ({ kinds: ["enemyMoves"], subjects: [{ actor: walker.actor, token: walker, at: path.at(-1) }], source: null, at: { enemyMoves: left } });
-console.log("measured only where it started: offered", (await M.collectReactions(evMove({ x: 200, y: 100, width: 1, height: 1 }))).rows.length, "| on every square it left:", (await M.collectReactions(evMove(path.slice(0, -1)))).rows.map(r => `${r.actor.name}'s ${r.item.name} (${r.dist} sq)`).join(", "));
+const evMove = (left) => ({ moment: "movement", point: "any", user: { actor: walker.actor, token: walker, at: left } });
+console.log("measured only where it started: offered", (await M.collectTriggered(evMove([{ x: 200, y: 100, width: 1, height: 1 }]))).rows.length, "| on every square it left:", (await M.collectTriggered(evMove(path.slice(0, -1)))).rows.map(r => `${r.actor.name}'s ${r.item.name} (${r.dist} sq)`).join(", "));
 const mm = src("module/moment.mjs");
-console.log("the movement moment uses the path:", mm.includes("at: { enemyMoves: left, enemyCloser: entered, enemyAway: left, enemyAdjacent: entered, enemyEnters: entered }")   /* the Bestiary's rebuild: enemyEnters (Backhand) */, "| closer on any square entered:", mm.includes("closerStep(sqs.length > 1 ? sqs : [fromAt, toAt], q => tokenDistance(q, s))")   /* v0.0.520 (B1-038): square by square */, "| a split movement keeps listening:", mm.includes("if (!movement?.pending?.waypoints?.length) moving.delete(doc.id);"));
+console.log("the movement moment uses the path:", mm.includes('{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }')   /* v0.0.771: the two moments, each on its squares */, "| a square holds by the trigger:", mm.includes("const holdsAt = r => sq => squareHolds(RQ, r, actor, tok, sq);"), "| a split movement keeps listening:", mm.includes("if (!movement?.pending?.waypoints?.length) moving.delete(doc.id);"));
 const U = await import(ROOTURL + "module/util.mjs");
 console.log("removing a key: the old syntax without Foundry:", JSON.stringify(U.unset("flags.twod12.ignoreTerrain")));
 globalThis.foundry.data = { operators: { ForcedDeletion: class FD {} } };
@@ -207,15 +207,17 @@ console.log("closer in: a token's radius", M.snapshotLayout({ snap: { gs: 70, po
 console.log("the frozen stack shows the target's face:", /rx-vs">vs<\/span><span class="rx-av rx-av-m"[^>]*aria-label="Krysta"/.test(msg.content));
 // Move back to the last possible square: a path of 6 squares along a row, a watcher next to square 3 (range 1), another far
 const P6 = [0, 1, 2, 3, 4, 5].map(x => ({ x: x * 100, y: 0 }));
-const d = (r, sq) => Math.max(Math.abs(r.at.x - sq.x), Math.abs(r.at.y - sq.y)) / 100;
-console.log("Opportunity Attack (would leave a square): the last square left within 1:", M.backSquareIndex(P6, [{ moment: "enemyMoves", range: 1, at: { x: 300, y: 100 } }], d), "| two watchers, the later wins:", M.backSquareIndex(P6, [{ moment: "enemyMoves", range: 1, at: { x: 100, y: 100 } }, { moment: "enemyMoves", range: 1, at: { x: 400, y: 100 } }], d), "| the last square is never left:", M.backSquareIndex(P6, [{ moment: "enemyMoves", range: 1, at: { x: 600, y: 100 } }], d));
-console.log("Overwatch (moves closer): the last square entered within reach and nearer:", M.backSquareIndex(P6, [{ moment: "enemyCloser", range: 10, at: { x: 0, y: 500 } }], d, (r, sq) => sq.x <= 300), "| none: back to the start", M.backSquareIndex(P6, [{ moment: "enemyCloser", range: 1, at: { x: 0, y: 900 } }], d));
+const d = (at, sq) => Math.max(Math.abs(at.x - sq.x), Math.abs(at.y - sq.y)) / 100;
+// v0.0.771 (stage 7b): a row says where its trigger holds (squareHolds in moment.mjs: the mover on that square)
+const W = (moment, range, at, more = () => true) => ({ moment, name: "", holds: sq => d(at, sq) <= range && more(sq) });
+console.log("Opportunity Attack (would leave a square): the last square left within 1:", M.backSquareIndex(P6, [W("movement", 1, { x: 300, y: 100 })]), "| two watchers, the later wins:", M.backSquareIndex(P6, [W("movement", 1, { x: 100, y: 100 }), W("movement", 1, { x: 400, y: 100 })]), "| the last square is never left:", M.backSquareIndex(P6, [W("movement", 1, { x: 600, y: 100 })]));
+console.log("entering (Overwatch's kind): the square before the first one entered where it holds:", M.backSquareIndex(P6, [W("entering", 10, { x: 0, y: 500 }, sq => sq.x >= 300)]), "| none: back to the start", M.backSquareIndex(P6, [W("entering", 1, { x: 0, y: 900 })]));
 console.log("the refund for part of the way (2 of 5 squares back):", JSON.stringify(M.partialRefund({ moveLeft: 5, freeMove: 0 }, { moveLeft: 0, freeMove: 0 }, 2 / 5)), "| all the way:", JSON.stringify(M.partialRefund({ moveLeft: 5 }, { moveLeft: 0 }, 1)));
 const mo4 = src("module/moment.mjs");
-console.log("a Pass offers it again on the next square (only a Use blocks the Move Action):", mo4.includes("if (!stand && (usedOn.has(k) || pendingOn.has(k))) return false;") && mo4.includes("if (u.ok || u.spent) usedOn.add("), "| Shift+click goes back to the start:", mo4.includes("moveBack(msg, st, !!(ev ?? globalThis.event)?.shiftKey)"), "| the square marked on the map:", src("module/rxoverlay.mjs").includes("if (b.backAt)"));
+console.log("a Pass offers it again on the next square (only a Use blocks the Move Action):", mo4.includes("if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k);") && mo4.includes("if (u.ok || u.spent) usedOn.add("), "| Shift+click goes back to the start:", mo4.includes("moveBack(msg, st, !!(ev ?? globalThis.event)?.shiftKey)"), "| the square marked on the map:", src("module/rxoverlay.mjs").includes("if (b.backAt)"));
 
 console.log("--- v0.0.280 (Lucas: pick the square in the bottom bar)");
-console.log("every square where a Reaction could come, the last first:", M.backSquareIndices(P6, [{ moment: "enemyMoves", range: 1, at: { x: 100, y: 100 } }, { moment: "enemyMoves", range: 1, at: { x: 400, y: 100 } }], d).join(","), "| the default is still the last:", M.backSquareIndex(P6, [{ moment: "enemyMoves", range: 1, at: { x: 100, y: 100 } }], d));
+console.log("every square where a Reaction could come, the last first:", M.backSquareIndices(P6, [W("movement", 1, { x: 100, y: 100 }), W("movement", 1, { x: 400, y: 100 })]).join(","), "| the default is still the last:", M.backSquareIndex(P6, [W("movement", 1, { x: 100, y: 100 })]));
 const ch = M.backChoices({ total: 5, start: { x: 0, y: 0 }, squaresAt: [{ idx: 4, x: 400, y: 0 }, { idx: 2, x: 200, y: 0 }, { idx: 0, x: 0, y: 0 }] });
 console.log("the bar's choices:", ch.map(c => `${c.id}: ${c.label} (${c.steps} refunded)`).join(" ; "), "| the start square is not listed twice:", ch.filter(c => c.idx === 0).length);
 const pb = src("module/pickbar.mjs"), mo5 = src("module/moment.mjs");

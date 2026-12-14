@@ -166,21 +166,34 @@ function sync(token, force = false) {
   destroySprites(entry);
   entry.token = token;
   entry.key = key;
+  entry.layoutKey = "";
+  entry.posKey = "";
+  entry.layout = null;
   try { entry.sprites = icons.map(i => makeSprite(badgeTexture(i.texture, i.tint, i.value))); } catch (err) { console.warn("twod12 | condition discs", err); }
   place(entry);
 }
 
-/** Position, size, layer and visibility of one token's discs (every frame: tokens move and animate). */
+/** Position, size, layer and visibility of one token's discs (dirty-checked each frame so stationary tokens do zero work). */
 function place(entry) {
   const { token, sprites } = entry;
   if (!token || token.destroyed || !token.document) return removeEntry(entry.token?.id);
   const show = token.visible !== false && token.renderable !== false && token.effects?.visible !== false;
   const doc = token.document;
   const grid = canvas.dimensions?.size ?? canvas.grid?.size ?? 100;
-  const { r, points } = haloLayout(sprites.length, { grid, width: doc.width ?? 1, height: doc.height ?? 1 });
-  const cx = (token.x ?? doc.x) + (token.w ?? grid * (doc.width ?? 1)) / 2;
-  const cy = (token.y ?? doc.y) + (token.h ?? grid * (doc.height ?? 1)) / 2;
+  const dw = doc.width ?? 1, dh = doc.height ?? 1;
+  const cx = (token.x ?? doc.x) + (token.w ?? grid * dw) / 2;
+  const cy = (token.y ?? doc.y) + (token.h ?? grid * dh) / 2;
   const mesh = token.mesh, elevation = mesh?.elevation ?? doc.elevation ?? 0, alpha = doc.hidden ? 0.5 : 1;
+  const sortLayer = mesh?.sortLayer ?? "";
+  const layoutKey = `${sprites.length}:${grid}:${dw}:${dh}`;
+  const posKey = `${show ? 1 : 0}:${cx}:${cy}:${elevation}:${alpha}:${sortLayer}:${layoutKey}`;
+  if (entry.posKey === posKey) return;
+  entry.posKey = posKey;
+  if (!entry.layout || entry.layoutKey !== layoutKey) {
+    entry.layoutKey = layoutKey;
+    entry.layout = haloLayout(sprites.length, { grid, width: dw, height: dh });
+  }
+  const { r, points } = entry.layout;
   sprites.forEach((s, i) => {
     if (s.destroyed) return;
     s.visible = show;
@@ -210,5 +223,9 @@ export function registerTokenHalo() {
     if (ticker) { ticker.remove(tick); ticker.add(tick); }
     syncAll();
   });
-  Hooks.on("canvasTearDown", () => { clearAll(); clearBadges(); });
+  Hooks.on("canvasTearDown", () => {
+    try { canvas.app?.ticker?.remove?.(tick); } catch (e) { /* gone */ }
+    clearAll();
+    clearBadges();
+  });
 }

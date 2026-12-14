@@ -109,11 +109,14 @@
   min-height: 44px;
   max-height: 44px;
 }
+.twod12-hud.has-pop {
+  z-index: 96;
+}
 .twod12-hud .h3-wrap {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) minmax(200px, 298px) 70px;
+  grid-template-columns: minmax(216px, 260px) minmax(0, 1fr) minmax(200px, 298px) 70px;
   background: color-mix(in srgb, var(--ui-panel) 82%, transparent);
   backdrop-filter: blur(8px);
   color: var(--ui-ink);
@@ -124,7 +127,7 @@
   overflow: visible;
 }
 .twod12-hud:not(.with-hot) .h3-wrap {
-  grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) minmax(200px, 298px);
+  grid-template-columns: minmax(216px, 260px) minmax(0, 1fr) minmax(200px, 298px);
 }
 .twod12-hud:not(.with-hot) .h3-hot {
   display: none;
@@ -359,7 +362,7 @@
 .twod12-hud .h3-sgap {
   width: 1px;
   background: var(--ui-hairline);
-  margin: 3px 6px;
+  margin: 3px 4px;
   flex: none;
 }
 .twod12-hud .h3-sc {
@@ -368,7 +371,7 @@
   align-items: center;
   justify-content: center;
   flex: 1 1 0;
-  min-width: 30px;
+  min-width: 26px;
   height: 26px;
   padding: 2px 3px;
   gap: 1px;
@@ -472,6 +475,7 @@
   inset: -1px;
   border-radius: inherit;
   border: 1px solid var(--ui-gold);
+  box-shadow: 0 0 0 2px var(--ui-gold);
   opacity: 0;
   pointer-events: none;
 }
@@ -480,9 +484,9 @@
 .twod12-hud .h3-surge.go b { animation: twod12-surge-pos 1.9s ease-out var(--surge-t, 0ms) both; }
 .twod12-hud .h3-surge.go.neg b { animation-name: twod12-surge-neg; }
 @keyframes twod12-surge-blink {
-  0% { opacity: 0; box-shadow: 0 0 0 0 var(--ui-gold); }
-  18% { opacity: 1; box-shadow: 0 0 0 2px var(--ui-gold); }
-  100% { opacity: 0; box-shadow: 0 0 0 2px transparent; }
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes twod12-surge-hold { 0% { opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes twod12-surge-pos { 0%, 60% { color: var(--ui-ok-ink); } 100% { color: var(--ui-ink); } }
@@ -545,11 +549,11 @@
 .twod12-hud button.h3-sc.def:hover { border-color: var(--ui-gold); }
 .twod12-hud .h3-mc.is-up,
 .twod12-hud .h3-sc.def.is-up {
-  border-color: color-mix(in srgb, var(--ui-t2-ink) 40%, transparent);
-  background: color-mix(in srgb, var(--ui-t2-ink) 12%, var(--ui-bg));
+  border-color: color-mix(in srgb, var(--ui-ok-ink) 40%, transparent);
+  background: color-mix(in srgb, var(--ui-ok-ink) 12%, var(--ui-bg));
 }
 .twod12-hud .h3-mc.is-up b,
-.twod12-hud .h3-sc.def.is-up b { color: var(--ui-t2-ink); }
+.twod12-hud .h3-sc.def.is-up b { color: var(--ui-ok-ink); }
 .twod12-hud .h3-mc.is-dn,
 .twod12-hud .h3-sc.def.is-dn {
   border-color: color-mix(in srgb, var(--ui-vig-ink) 42%, transparent);
@@ -589,7 +593,7 @@
   color: var(--ui-mute);
 }
 .twod12-hud .twod12-sbpop .sb-row .sb-v { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
-.twod12-hud .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-hud .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-ok-ink); }
 .twod12-hud .twod12-sbpop .sb-row.dn .sb-v { color: var(--ui-vig-ink); }
 .twod12-hud .twod12-sbpop .sb-tot {
   display: flex;
@@ -600,7 +604,7 @@
   font-weight: 700;
   color: var(--ui-ink);
 }
-.twod12-hud .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-hud .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-ok-ink); }
 .twod12-hud .twod12-sbpop .sb-tot.dn .sb-v { color: var(--ui-vig-ink); }
 
 /* Left Footer: 1-box (2H) or 2-box (1H + Off) Hands + Conditions Popover Button (fixed height for PC/NPC parity) */
@@ -687,6 +691,7 @@
   padding: 5px 11px 6px;
   overflow: hidden;
   box-sizing: border-box;
+  container-type: inline-size;
 }
 .twod12-hud .hb-tabs {
   display: flex;
@@ -894,13 +899,23 @@
 .twod12-hud .hb-more:hover { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
 .twod12-hud .hb-none { color: var(--ui-faint); font-style: italic; font-size: 11.5px; }
 
-/* Basic Tab (all 5 sheet groups side-by-side — no Utility wrap) */
+/* Basic Tab (all 5 sheet groups side-by-side — wraps gracefully when center deck is narrow) */
 .twod12-hud .h3-basic {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 7px;
   align-items: start;
+}
+@container (max-width: 520px) {
+  .twod12-hud .hb-cols {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  }
+  .twod12-hud .h3-basic {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
 }
 .twod12-hud .h3-bg { display: flex; flex-direction: column; min-width: 0; }
 .twod12-hud .h3-bh {

@@ -13,6 +13,7 @@ const actionTraits = sortObj({
   firearm: "Firearm",   // v0.0.594: the key is firearm (was gun); the same word as the weapon property, another namespace   // v0.0.208 (D2): needs a Firearm weapon
   handle: "Handle",
   instinct: "Instinct",
+  lastgasp: "Last Gasp",   // v0.0.775 (Lucas, 2026-12-14; the book, Chapter 7, Last Gasp): a Reaction to its user's own fall, used while Down
   power: "Power",   // v0.0.594: the key is power (was magic; the label since v0.0.117)
   magical: "Magical",   // v0.0.494 (Playtest 8 Pass 1): Keyword trait marking a magical Action/attack
   subtle: "Subtle",   // v0.0.513 (the Hide package): it doesn't end Hide
@@ -176,6 +177,7 @@ export const TWOD12 = {
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     fire: "A spell's Path (Chapter 10): its magic is made of fire. Not the damage: a Fire spell can deal another subtype.",
     evocation: "A spell's School (Chapter 10): its main effect is damage.",
+    lastgasp: "A Reaction to your own fall (Trigger: You go Down): you use it as you go Down, even if you die or fall Unconscious, and needn't perceive the creature that took you Down. Assess reveals it.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
@@ -193,23 +195,7 @@ export const TWOD12 = {
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
     move: "You must have a Speed of at least 1."
   },
-  // v0.0.261 (Lucas, Divine Intervention): the moment a Reaction watches for by itself ("would go Down": asked before the damage lands)
-  // v0.0.272 (pack RX, Lucas): the first set of moments. "Within N" is measured to the creature the moment is about (the ally, the enemy who moves).
-  moments: { "": "None", wouldDown: "A creature would go Down", strikeDamage: "A Strike would damage an ally within N", strikeAgainst: "A Strike is made against an ally within N", enemyCloser: "An enemy within N moves closer (to you or an ally)", allyDamage: "An ally within N takes damage", enemyMoves: "An enemy within N moves (it leaves a square within N; standing up is not moving)", enemyAway: "An enemy within N moves away from you", enemyAdjacent: "An enemy within N would enter a square adjacent to you", boundDamage: "An Action would damage the creature you marked (your Bound Ally) within N", markedDown: "The creature you marked goes Down",
-    // the Bestiary's rebuild (2026-11-25): four moments the playtest creatures need (moment.mjs MOMENTS)
-    selfDamage: "You take damage (of a pool, while in a state)", selfDown: "You would go Down", allyDown: "An ally within N goes Down (with a Tag)", enemyEnters: "An enemy within N enters a square adjacent to you (it isn't moved back)",
-    // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27): Slip Away and Backhand; Dying Flare as a Trigger
-    enemyEndsTurn: "An enemy within N ends its turn (after everything at its end)", selfDowned: "Your damage reaches your Health Pool (you go Down)",
-    allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (this blow), or is a Tier 3",
-    wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)",
-    strikeTier12: "A [Strike] Action against you gets a Tier 1 or Tier 2",
-    meleeStrikeHit: "A Melee [Strike] Action hits you",
-    wouldStrike: "A creature uses a [Strike] Action against an ally within N (held before its roll)",   // v0.0.748: Shield Wall
-    // v0.0.736 (Lucas: Rooted Line and Unbound Mind as Reactions): two Interrupts
-    wouldForcedMove: "An ally within N would be moved by Forced Movement (held before its Steadiness)",
-    wouldSave: "You would make a Save against an Action (held before the roll; Needs: its traits)" },
-  // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
-  momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)", group: "You and each ally within N (Rooted Line)" },   // v0.0.633: pick; v0.0.736: group
+  // v0.0.771 (stage 7b): a Reaction's moment and who it is used on are its trigger (fxrules.mjs MOMENT_LIST, REACTS_TO): the old moments left
   // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and the line it adds to the card
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
@@ -274,7 +260,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

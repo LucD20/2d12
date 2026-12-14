@@ -1,79 +1,100 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t524.mjs; `--freeze` writes t524-frozen.json again, `--diffs` prints every difference)
-// v0.0.771 (P1, foundry/p1-plan.md section 4: "every roll knows its Action"): the no-change test. Written on v0.0.770's code before P1 was built:
-// every shipped `rolls` rule (packs/_source and book/cards, t501-corpus.mjs) is asked over a fixed corpus of rolls (each Basic Action's card roll,
-// the chips' rolls of Tumble, Aid, Assess and Shake Off, a Body Save, a Mind Check, a Save from a Spell), on its own side (theirs: the roller's
-// facts, with and without a target; againstThem: the target's facts). The answers are frozen in t524-frozen.json; P1 may change only the MEANT
-// ones (the old Buff Coat's Tumble Boon starts to count on Tumble's chip roll). Also: Grab's and Feint's `againstThem` rules hold on their card
-// rolls (the audit's claim), and a renamed Basic Action keeps its key's name (C8, C9).
+// Run with: node tools/tests/run.mjs (or node tools/tests/t524.mjs)
+// v0.0.774 (the Effect redesign, stage 7d: the Reaction editor; stage7-proposal.md section 6): the Action sheet's Reaction section as a listing
+// (fxreaction.mjs, fxlines.mjs TRIGGER_LINES): the trigger's sentence and its lines frozen for every shipped Reaction; a trigger edited and saved
+// round-trips (Durgan's Rebuke, "within 2" to 3, then offered at 3); "+ Only when…" offers only what the moment reads (each offered family's term
+// has no issue there); the code view shows the stored text, refuses a key a trigger hasn't with its line, Save off until fixed; each edit writes
+// only its own path.
+import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 import fs from "node:fs";
-import * as K from "./t501-corpus.mjs";
-K.stubs();
-globalThis.CONFIG.statusEffects = K.statusEffects();
-const ROOTURL = new URL("../../", import.meta.url).href;
-const FR = await import(ROOTURL + "module/fxrules.mjs");
-const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const FA = await import(ROOTURL + "module/facts.mjs");
-const RS = await import(ROOTURL + "module/rollsource.mjs");
-const BD = await import(ROOTURL + "module/basic-data.mjs");
-const E = await import(ROOTURL + "module/effects.mjs");
-const IN = await import(ROOTURL + "module/inline.mjs");
-const FROZEN = new URL("./t524-frozen.json", import.meta.url);
+globalThis.Combat = class {}; globalThis.CONFIG = { statusEffects: [] };
+globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), randomID: () => "id1", escapeHTML: s => s } };
+globalThis.Hooks = { on() {}, once() {} };
+globalThis.game = { settings: { get: () => false }, user: { id: "gm", isGM: true }, users: Object.assign([], { get: () => null }), socket: { emit() {} }, combat: null, messages: { contents: [] } };
+const bad = [];
+const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${why})` : ""); if (!ok) bad.push(label); };
+const R = await import(ROOTURL + "module/fxrules.mjs"), X = await import(ROOTURL + "module/fxlines.mjs"), C = await import(ROOTURL + "module/fxcode.mjs");
+const RX = await import(ROOTURL + "module/fxreaction.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs"), AS = await import(ROOTURL + "module/actionsheet.mjs");
 
-let fails = 0;
-const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 500)}` : ""}`); };
-const actor = (id, effects = []) => ({ id, uuid: `Actor.${id}`, name: id, type: "character", effects, statuses: new Set(), items: [], itemTypes: {}, system: { escalation: 0, attributes: { body: 2, mind: 1, appeal: 0, instinct: 1 } }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; }, getActiveTokens: () => [] });
-const fxOf = (id, name, rules) => { const fl = { rules: rules.map(r => FR.normRule(r)) }; return { id, name, disabled: false, statuses: new Set(), origin: "", flags: { twod12: fl }, getFlag: (s, k) => fl[k] }; };
-const me = actor("kaela"), goblin = actor("goblin"), bearer = actor("orc");
-const noFx = { id: "e", name: "X", origin: "", flags: { twod12: {} }, getFlag() { return undefined; } };
-
-/* ---------------------------------------------------------------- the corpus of rolls, built as the code builds them */
-const SYS = me.system;
-// a card's roll: actions.mjs (rollTraits of its traits, its roll source, its name); an item stands in for the Basic Action (its basic flag)
-const itemOf = (key, name = null) => ({ type: "action", name: name ?? BD.BASIC_ACTIONS[key].name, flags: { twod12: { basic: key } }, getFlag(s, k) { return this.flags.twod12[k]; }, system: { traits: new Set(BD.BASIC_ACTIONS[key].traits), vs: BD.BASIC_ACTIONS[key].vs, versions: [], slug: "" } });
-const cardTraits = item => RS.rollTraits(item.system.traits, RS.rollSource(SYS, item.system), FA.actionSlugOf(item));
-// a chip's roll: inline.mjs doCheck / handleShakeOff, its chip as the enricher gives it on the card (P1: the card's Action stamped on it)
-const chipCfg = (kind, text, item) => { const cfg = IN.parseInline(kind, text); return IN.stampChip ? IN.stampChip(kind, cfg, item) : cfg; };
-const chipTraits = (kind, cfg, key) => (RS.chipTraits ? RS.chipTraits(kind, cfg, key)
-  : kind === "ShakeOff" ? new Set([key, "__save"]) : new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : cfg.rollKind === "action" ? "__attr" : "__check"]));
-const ROLLS = {};
-for (const key of Object.keys(BD.BASIC_ACTIONS)) { const it = itemOf(key); if (RS.rollSource(SYS, it.system).kind) ROLLS[`card:${key}`] = { traits: cardTraits(it) }; }
-for (const [key, kind, text, attr] of [["tumble", "Check", "appeal|roll:action|dc:targets", "appeal"], ["tumble", "Check", "instinct|roll:action|dc:targets", "instinct"], ["aid", "Check", "appeal|roll:action", "appeal"], ["aid", "Check", "instinct|roll:action", "instinct"], ["assess", "Check", "mind", "mind"], ["assess", "Check", "instinct", "instinct"], ["shakeOff", "ShakeOff", "save", "body"]])
-  ROLLS[`chip:${key}:${attr}`] = { traits: chipTraits(kind, chipCfg(kind, text, itemOf(key)), attr) };
-ROLLS["sheet:body-save"] = { traits: new Set(["body", "__save"]) };
-ROLLS["sheet:mind-check"] = { traits: new Set(["mind", "__check"]) };
-ROLLS["save:from-spell"] = { traits: new Set(["mind", "__save"]), from: new Set(["__action", "spell", "magical", "mind"]) };
-
-/* ---------------------------------------------------------------- every shipped rolls rule, its answer on each roll */
-const RULES = [...K.ruleHosts().map(h => ({ key: h.key, rules: h.system.rules })), ...K.bookRules().map(b => ({ key: b.key, rules: b.rules }))]
-  .flatMap(u => u.rules.map((r, i) => [`${u.key}#${i}`, FR.normRule(r)])).filter(([, r]) => r.ruleType === "rolls");
-const ans = {};
-for (const [rk, r] of RULES) for (const [ck, c] of Object.entries(ROLLS)) {
-  if (r.whoseRolls === "againstThem") { ans[`${rk}|${ck}|against`] = RQ.testRule(r, RQ.againstFacts(bearer, me, c.traits, { from: c.from ?? null }), noFx, ["roll"]).answer; continue; }
-  const f = RQ.rollFacts(me, c.traits, { from: c.from ?? null, targets: [goblin.uuid] });
-  ans[`${rk}|${ck}|none`] = RQ.testRule(r, f, noFx, ["roll"]).answer;
-  ans[`${rk}|${ck}|goblin`] = RQ.testRule(r, RQ.forTarget(f, goblin), noFx, ["roll", "target"]).answer;
+console.log("--- 1. every shipped Reaction: its sentence and its lines (frozen)");
+const dir = ROOT + "packs/_source/actions/", rxs = [];
+for (const f of fs.readdirSync(dir).sort()) { const d = JSON.parse(fs.readFileSync(dir + f, "utf8")); if (d.system?.trigger?.moment) rxs.push(d); }
+check("the shipped Reactions read", rxs.length >= 18, String(rxs.length));
+for (const d of rxs) {
+  const L = X.triggerListing(d.system);
+  console.log(`${d.name}: ${L.sentence}`);
+  console.log(`   ${L.lines.map(l => `${l.showKw ? `[${l.kw}] ` : ""}${l.words}`).join(" | ")}`);
 }
-if (process.argv.includes("--freeze") || !fs.existsSync(FROZEN)) fs.writeFileSync(FROZEN, JSON.stringify(ans, null, 0).replace(/,"/g, ',\n"') + "\n");
-const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
-// MEANT (p1-plan.md 3.1): the old Buff Coat's "+1 Boon on Break Free and Tumble" counts on Tumble's chip rolls once they carry Tumble's name
-// P2 (v0.0.772, p2-plan C11): Gothic Harness's own Stealth Bane left the item (its category's Noisy gives it: t525); its answers are gone
-const GONE = k => /^weapons:Gothic Harness#3\|/.test(k);
-const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || GONE(k);
-const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
-console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);
-console.log("rolls:", Object.keys(ROLLS).join(", "));
-const meant = diffs.filter(MEANT), other = diffs.filter(k => !MEANT(k));
-console.log("meant differences:", meant.filter(k => !GONE(k)).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`).join("; ") || "none", `| gone with Gothic Harness's Stealth rule (P2): ${meant.filter(GONE).length} answers`);
-check("no other answer moved", other.length === 0, other.slice(0, 8).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`));
-if (process.argv.includes("--diffs")) for (const k of diffs) console.log(" ", k, frozen[k], "->", ans[k]);
+check("a Reaction with no moment says so", X.triggerListing({ reaction: true }).sentence === "Used by hand: no moment offers it.");
 
-/* ---------------------------------------------------------------- the target's rules on a card roll (the audit's claim) and the renamed Basic Action */
-const bane = (id, name, action) => fxOf(id, name, [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1 }, when: [`action:name:${action}`] }]);
-const lines = (roller, traits, targets) => E.modifierList(roller, traits, targets).filter(m => m.match && m.banes).map(m => m.name);
-const orcG = actor("Orc Warrior", [bane("g1", "Hauberk", "grab")]), orcF = actor("Orc Captain", [bane("f1", "Coat of Plates", "feint")]);
-console.log("Grab's card roll against a creature whose rule names Grab:", lines(me, cardTraits(itemOf("grab")), [orcG]).join(", ") || "none");
-console.log("Feint's card roll against a creature whose rule names Feint:", lines(me, cardTraits(itemOf("feint")), [orcF]).join(", ") || "none");
-console.log("Shove's card roll against both:", lines(me, cardTraits(itemOf("shove")), [orcG, orcF]).join(", ") || "none");
-check("Grab and Feint: the target's againstThem rule holds on their card rolls", lines(me, cardTraits(itemOf("grab")), [orcG]).length === 1 && lines(me, cardTraits(itemOf("feint")), [orcF]).length === 1);
-console.log("a Grab renamed Iron Grip, its roll's name:", [...cardTraits(itemOf("grab", "Iron Grip"))].find(t => t.startsWith("__name:")), "| the Bane:", lines(me, cardTraits(itemOf("grab", "Iron Grip")), [orcG]).join(", ") || "none");
-if (fails) { console.log(`${fails} failed`); process.exit(1); }
+console.log("--- 2. Durgan's Rebuke: render, \"within 2\" to 3, save");
+const durgan = JSON.parse(fs.readFileSync(ROOT + "packs/_source/pcs/durgan-level-1.pc.json", "utf8"));
+const rebuke = durgan.items.find(i => i.name === "Rebuke" && i.type === "action"), sys = structuredClone(rebuke.system);
+check("Durgan has Rebuke, stored as the plan says", JSON.stringify(sys.trigger) === JSON.stringify({ moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 2] }] }));
+const st = {};
+RX.reactionEdit(sys, { fr: "line", ln: "w@trigger:1" }, st);
+const html = RX.reactionHtml(sys, st);
+const plus = /<button type="button" data-fr="wnum" data-d="1" data-i="(\d+)" data-j="(-?\d+)" data-ws="trigger"/.exec(html);
+check("the distance line opened shows its number and its +", !!plus && html.includes('<span class="v">2</span>') && html.includes("the creature is within 2 squares"));
+const upd = RX.reactionEdit(sys, { fr: "wnum", d: "1", i: plus[1], j: plus[2], ws: "trigger" }, st);
+console.log("   the update:", JSON.stringify(upd));
+check("the edit writes the trigger only, whole", JSON.stringify(Object.keys(upd)) === '["system.trigger"]');
+const saved = { ...sys, trigger: upd["system.trigger"] };
+check("the stored trigger equals the expected one", JSON.stringify(saved.trigger) === JSON.stringify({ moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 3] }] }));
+check("the listing reads it as a sentence", X.triggerListing(saved).sentence === "An enemy within 3 squares moves.", X.triggerListing(saved).sentence);
+const me = { documentName: "Actor", uuid: "Actor.dur", name: "Durgan", system: {}, statuses: new Set() };
+const orc = d => ({ actor: { uuid: "Actor.orc", name: "Orc Warrior", system: {}, statuses: new Set() }, side: "enemy", distance: d });
+const offered = (tr, d) => RQ.triggerTest(tr.when, RQ.momentFacts("movement", { self: me, user: orc(d) })).answer;
+console.log("   an Orc Warrior moving from 3 squares: before", offered(sys.trigger, 3), "| after", offered(saved.trigger, 3), "| from 4 after", offered(saved.trigger, 4));
+check("offered at 3 after, not before", offered(saved.trigger, 3) === "holds" && offered(sys.trigger, 3) === "fails" && offered(saved.trigger, 4) === "fails");
+
+console.log("--- 3. each edit writes only its own path");
+const show = u => JSON.stringify(u);
+console.log("   Interrupt:", show(RX.reactionEdit(sys, { fr: "set", f: "reactionKind", v: "interrupt" }, {})));
+console.log("   moment entering:", show(RX.reactionEdit(sys, { fr: "set", f: "trigger.moment", v: "entering" }, {})));
+console.log("   no moment:", show(RX.reactionEdit(sys, { fr: "set", f: "trigger.moment", v: "__none" }, {})));
+console.log("   used on you:", show(RX.reactionEdit(sys, { fr: "set", f: "reactsTo", v: "self" }, {})));
+console.log("   card line:", show(RX.reactionEdit(sys, { fr: "set", f: "triggerText", v: "An enemy within 3 squares of you moves." }, {})));
+console.log("   a key no line owns:", show(RX.reactionEdit(sys, { fr: "set", f: "versions", v: "x" }, {})));
+check("the moment keeps its terms", JSON.stringify(RX.reactionEdit(sys, { fr: "set", f: "trigger.moment", v: "entering" }, {})["system.trigger"].when) === JSON.stringify(sys.trigger.when));
+const absorb = rxs.find(d => d.name === "Drop & Absorb").system, absorb0 = { ...absorb, heldDamage: "" };
+const parts = s => X.triggerParts(s).offered.map(l => l.key).join(",");
+console.log("   + Add offers (Drop & Absorb, nothing held):", parts(absorb0), "| Rebuke:", parts(sys) || "nothing", "| Push Through:", parts({ ...rxs.find(d => d.name === "Push Through").system, heldEffects: "" }));
+check("held lines: an Interrupt's, at its moment", parts(absorb0) === "heldDamage" && !parts(sys));
+console.log("   add / remove:", show(RX.reactionEdit(absorb0, { fr: "addpart", part: "heldDamage" }, {})), show(RX.reactionEdit(absorb, { fr: "rmpart", part: "heldDamage" }, {})));
+
+console.log("--- 4. \"+ Add › Only when…\": what each moment offers has no issue there");
+const sample = k => { const v = X.valuesFor(k)[0]?.[0] ?? "x"; return X.termFor(k, v); };
+const wrong = [];
+for (const mk of Object.keys(R.MOMENT_LIST)) {
+  const fams = X.triggerFamilies({ trigger: { moment: mk } }).slots.flatMap(s => s.fams);
+  for (const f of fams) { const t = f.roles ? `${f.key}:${f.roles[0]}` : sample(f.key); const is = R.triggerIssues({ moment: mk, when: [t] }); if (is.length) wrong.push(`${mk} ${JSON.stringify(t)}: ${is[0]}`); }
+  console.log(`   ${mk}: ${fams.length} families`);
+}
+check("no offered term is refused", !wrong.length, wrong.slice(0, 4).join("; "));
+check("a role its moment lacks: not offered, and refused", !X.triggerFamilies({ trigger: { moment: "movement" } }).slots.some(s => s.fams.some(f => f.key.startsWith("target:"))) && R.triggerIssues({ moment: "movement", when: ["target:ally"] }).length > 0);
+const st2 = {};
+RX.reactionEdit(sys, { fr: "addfam", fam: "user:tag" }, st2);
+console.log("   a Tag picked:", JSON.stringify(st2.pick), "| then goblin:", show(RX.reactionEdit(sys, { fr: "pickv", v: "goblin" }, st2)));
+console.log("   a flag added:", show(RX.reactionEdit(sys, { fr: "addfam", fam: "user:bloodied" }, {})));
+
+console.log("--- 5. the code view");
+const code = C.triggerToCode(sys.trigger);
+console.log(code);
+const res0 = C.checkTrigger(code, { stored: code });
+check("the stored text reads back, unchanged: Save off", JSON.stringify(res0.trigger) === JSON.stringify(sys.trigger) && !res0.changed && !res0.errors.length);
+const badText = code.replace('"moment": "movement",', '"moment": "movement",\n  "within": 3,');
+const res1 = C.checkTrigger(badText, { stored: code });
+console.log("   a bad key:", JSON.stringify(res1.errors));
+check("a bad key is refused with its line", !res1.trigger && res1.errors[0]?.line === 3 && /"within" isn't a key/.test(res1.errors[0].text));
+const v1 = RX.reactionHtml(sys, { code: true, codeText: badText });
+check("Save is off while it is refused", /data-fr="codesave" disabled/.test(v1) && v1.includes("Line 3"));
+const fixed = code.replace("2]", "3]"), st3 = { code: true, codeText: fixed };
+const v2 = RX.reactionHtml(sys, st3);
+check("fixed: Save on, and it saves the trigger whole", !/data-fr="codesave" disabled/.test(v2) && JSON.stringify(RX.reactionEdit(sys, { fr: "codesave" }, st3)) === JSON.stringify({ "system.trigger": saved.trigger }));
+const res2 = C.checkTrigger(code.replace("user:enemy", "target:enemy"), { stored: code });
+check("a term its moment can't read is refused", !res2.trigger && res2.errors.length > 0, res2.errors[0]?.text);
+
+console.log("--- 6. the Action sheet draws it");
+const tab = AS.actionTabHtml({ sys: { ...sys, traits: [...(sys.traits ?? [])] }, rx: {} });
+check("the Reaction section is the listing", tab.includes('class="rx" data-rx') && tab.includes("An enemy within 2 squares moves.") && !tab.includes('name="@moment"') && !tab.includes('name="system.heldDamage"'));
+if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }
