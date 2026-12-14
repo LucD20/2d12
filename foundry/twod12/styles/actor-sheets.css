@@ -665,10 +665,10 @@
   border-color: var(--ui-gold);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up {
-  border-color: color-mix(in srgb, var(--ui-t2-ink) 38%, transparent);
-  background: color-mix(in srgb, var(--ui-t2-ink) 10%, transparent);
+  border-color: color-mix(in srgb, var(--ui-ok-ink) 38%, transparent);
+  background: color-mix(in srgb, var(--ui-ok-ink) 10%, transparent);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up b.big { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up b.big { color: var(--ui-ok-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-dn {
   border-color: color-mix(in srgb, var(--ui-vig-ink) 40%, transparent);
   background: color-mix(in srgb, var(--ui-vig-ink) 11%, transparent);
@@ -706,7 +706,7 @@
   color: var(--ui-mute);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row .sb-v { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row.up .sb-v { color: var(--ui-ok-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-row.dn .sb-v { color: var(--ui-vig-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot {
   display: flex;
@@ -717,7 +717,7 @@
   font-weight: 700;
   color: var(--ui-ink);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-t2-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot.up .sb-v { color: var(--ui-ok-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop .sb-tot.dn .sb-v { color: var(--ui-vig-ink); }
 @container (max-width: 440px) {
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bgrid {

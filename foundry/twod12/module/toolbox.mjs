@@ -92,14 +92,20 @@ function syncControlButton() {
   } catch (e) { /* no DOM */ }
 }
 
+let awayHandler = null;
 function positionPanel() {
   if (!panel) return;
   try {
     const btn = document.querySelector('#controls [data-tool="twod12-tools"], #scene-controls [data-tool="twod12-tools"], button[data-tool="twod12-tools"]');
     const r = btn?.getBoundingClientRect?.();
+    const ph = panel.offsetHeight || 460;
+    const hud = document.querySelector(".twod12-hud:not([hidden])");
+    const hr = hud?.getBoundingClientRect?.();
+    const bottomLimit = hr && hr.width > 0 && hr.height > 0 ? Math.min(window.innerHeight - 12, hr.top - 8) : window.innerHeight - 12;
+    const maxTop = Math.max(12, Math.round(bottomLimit - ph));
     if (r && r.width > 0) {
       const left = Math.round(r.right + 10);
-      const top = Math.max(12, Math.min(Math.round(r.top), Math.max(12, window.innerHeight - 460)));
+      const top = Math.max(12, Math.min(Math.round(r.top), maxTop));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
       return;
@@ -117,6 +123,7 @@ function renderToolbox() {
 
 export function closeToolbox() {
   open = false;
+  if (awayHandler) { document.removeEventListener("pointerdown", awayHandler, true); awayHandler = null; }
   panel?.remove();
   panel = null;
   syncControlButton();
@@ -137,6 +144,13 @@ export function toggleToolbox(force = null) {
       if (b) { ev.preventDefault(); ev.stopPropagation(); runTool(b.dataset.tool); }
     });
     document.body.appendChild(panel);
+    awayHandler = ev => {
+      if (!panel?.isConnected) return closeToolbox();
+      if (panel.contains(ev.target)) return;
+      if (ev.target?.closest?.('[data-tool="twod12-tools"]')) return;
+      closeToolbox();
+    };
+    document.addEventListener("pointerdown", awayHandler, true);
   }
   renderToolbox();
   syncControlButton();

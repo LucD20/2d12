@@ -756,11 +756,28 @@ let fitTimer;
 if (typeof window !== "undefined") window.addEventListener?.("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNames(), 120); });
 
 /* ------------------------------------------------------------------ panels, the card, the menu */
+const POP_SEL = ".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop, .twod12-sbpop";
+function syncPopClass() {
+  root?.classList.toggle("has-pop", !!root?.querySelector(POP_SEL));
+}
+if (typeof document !== "undefined" && !globalThis.__twod12HudEsc) {
+  globalThis.__twod12HudEsc = true;
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape") return;
+    const hasPop = !!root?.querySelector(POP_SEL);
+    if (!st.card && !hasPop) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closePop({ keepOpen: true });
+  }, true);
+}
 function closePop({ keepOpen = false, except = null } = {}) {
-  root?.querySelectorAll(".hud-pop, .hud-menu, .hud-hmenu, .h3-condpop, .h3-surgepop, .twod12-sbpop").forEach(x => { if (x !== except) x.remove(); });
+  root?.querySelectorAll(POP_SEL).forEach(x => { if (x !== except) x.remove(); });
   root?.querySelectorAll("[data-hud='statpop'][aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
   root?.querySelectorAll(".h3-cmore[aria-expanded='true'], .h3-surge[aria-expanded='true']").forEach(x => x.setAttribute("aria-expanded", "false"));
+  root?.querySelectorAll(".h3-hbtn.on").forEach(x => x.classList.remove("on"));
   st.card?.remove(); st.card = null;
+  syncPopClass();
   // v0.0.382 (Lucas: "the button is still colored, so I have to click twice"): a closed panel's category is not lit any more
   if (!keepOpen && st.open) { st.open = ""; root?.querySelectorAll(".cat.on").forEach(x => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); }
 }
@@ -774,6 +791,7 @@ async function openPanel(cat, ids = null) {
   wrap.innerHTML = hudPanelHtml(ids ? "More" : CAT_TITLE[cat] ?? cat, rows);
   const pop = wrap.firstElementChild;
   root.append(pop);
+  syncPopClass();
   const anchor = root.querySelector(ids ? ".hud-more:not([hidden])" : `[data-cat="${cat}"]`);
   if (anchor) { const r = anchor.getBoundingClientRect(), h = root.getBoundingClientRect(); pop.style.left = `${Math.max(0, Math.min(r.left - h.left, h.width - 320))}px`; }
 }
@@ -819,13 +837,14 @@ async function handMenu(actor, tile) {
   div.className = "hud-hmenu"; div.setAttribute("role", "menu");
   div.innerHTML = `<div class="hm-h"><b>${esc(m.title)}</b> <small>${esc(m.sub)}</small>${m.warn ? `<span class="hm-w">${esc(m.warn)}</span>` : ""}</div>${m.groups.map(g => `<div class="hm-g">${g.map(rowHtml).join("")}</div>`).join("")}`;
   root.append(div);
+  syncPopClass();
   tile.classList.add("on");
   const r = tile.getBoundingClientRect(), h = root.getBoundingClientRect();
   div.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   div.style.left = `${Math.round(Math.max(0, Math.min(r.left - h.left, h.width - div.offsetWidth)))}px`;
   div.querySelector("button[data-k]")?.focus({ preventScroll: true });
-  const close = () => { div.remove(); tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
+  const close = () => { div.remove(); tile.classList.remove("on"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!div.isConnected) { tile.classList.remove("on"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!div.contains(e.target) && !tile.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   div.addEventListener("keydown", e => { if (e.key === "Escape") { close(); tile.focus(); } });
   div.addEventListener("click", async e => {
@@ -849,13 +868,16 @@ async function openCondPop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = condPopHtml(conds);
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 4)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -871,13 +893,16 @@ async function openStatPop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = statBreakdownPopHtml(bd);
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
 }
@@ -891,13 +916,16 @@ async function openSurgePop(actor, btn) {
   const wrap = document.createElement("div");
   wrap.innerHTML = draw();
   const pop = wrap.firstElementChild;
+  pop.tabIndex = -1;
   root.append(pop);
+  syncPopClass();
   btn.setAttribute("aria-expanded", "true");
   const r = btn.getBoundingClientRect(), h = root.getBoundingClientRect();
   pop.style.bottom = `${Math.round(h.bottom - r.top + 6)}px`;
   pop.style.left = `${Math.round(Math.max(4, Math.min(r.left - h.left, h.width - pop.offsetWidth - 4)))}px`;
-  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); };
-  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
+  pop.focus({ preventScroll: true });
+  const close = () => { pop.remove(); btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); };
+  const away = e => { if (!pop.isConnected) { btn.setAttribute("aria-expanded", "false"); syncPopClass(); document.removeEventListener("pointerdown", away, true); return; } if (!pop.contains(e.target) && !btn.contains(e.target)) close(); };
   document.addEventListener("pointerdown", away, true);
   pop.addEventListener("keydown", e => { if (e.key === "Escape") { close(); btn.focus(); } });
   const apply = async (next, why = "Manual edit") => {

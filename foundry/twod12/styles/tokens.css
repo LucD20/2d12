@@ -97,8 +97,13 @@
   --ui-rk-standard: #75271b;
   --ui-rk-elite: #523466;
 
-  /* Reaction Stack Tint */
+  /* Reaction Stack & Overlay Semantic Inks */
   --ui-rx-bg: rgba(82, 52, 102, 0.22);
+  --ui-rx-ink: #c7a6e3;
+  --ui-rx-accent: #b48cd4;
+  --ui-ra-t1: #b0887c;
+  --ui-ra-t2: #8ea898;
+  --ui-ra-t3: #93a8bd;
 
 
   /* Typography, Spacing & Geometry */
@@ -235,6 +240,11 @@
   --ui-fq-daily: #563e8a;
 
   --ui-rx-bg: rgba(77, 47, 97, 0.11);
+  --ui-rx-ink: #5a3375;
+  --ui-rx-accent: #6e448f;
+  --ui-ra-t1: #7d453a;
+  --ui-ra-t2: #245c44;
+  --ui-ra-t3: #2a4e73;
 
 
   /* Global --s-* -> --ui-* Bridge (Light) */

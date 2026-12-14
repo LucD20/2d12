@@ -56,6 +56,14 @@ Expect: The "Your roll" line separates Arms +2, Take the Opening, and Dirty Figh
 Do: With **Durgan (level 1)** selected, trigger a callout (**Shield of Faith**, or make him Bloodied).
 Expect: The callouts stack upward from a small gap above the HUD's top edge (never over the HUD), their right edge lined up with the Situational column's right edge.
 
+### batch-a-ui-stability · v0.0.726 · Buffed stats green, HUD popovers Escape & right-edge chrome clear
+Do: On **Durgan (level 1)** with **Raised Shield** active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.
+Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.
+
+### batch-a-pixi-stability · v0.0.726 · Overlapping hits/slams keep camera and token art aligned
+Do: Have **Aveline (level 1)** land a two-pool **Smite** (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.
+Expect: Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.
+
 ## Starting a combat
 
 ### encounter-builder · v0.0.725 · The Encounter Builder opens without a combat

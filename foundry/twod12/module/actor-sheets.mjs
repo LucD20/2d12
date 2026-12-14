@@ -1470,7 +1470,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     pop.dataset.stat = key;
     host.append(pop);
     const r = target.getBoundingClientRect(), h = host.getBoundingClientRect();
-    pop.style.top = `${Math.round(r.bottom - h.top + 5)}px`;
+    const st = host.scrollTop || 0, ph = pop.offsetHeight || 0;
+    const flip = ph > 0 && r.bottom + ph + 8 > h.bottom && r.top - ph - 8 >= h.top;
+    pop.style.top = `${Math.round(flip ? r.top - h.top + st - ph - 5 : r.bottom - h.top + st + 5)}px`;
     pop.style.left = `${Math.round(Math.max(8, Math.min(r.left - h.left, h.width - pop.offsetWidth - 8)))}px`;
     const close = () => { pop.remove(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", onKey, true); };
     const away = e => { if (!pop.isConnected) return close(); if (!pop.contains(e.target) && !target.contains(e.target)) close(); };

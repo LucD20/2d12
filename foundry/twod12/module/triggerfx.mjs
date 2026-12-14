@@ -121,6 +121,11 @@ function ensureLayers() {
         const b = el.getBoundingClientRect?.();
         if (b && b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== "hidden") top = Math.min(top, b.top);
       }
+      for (const sel of ["#twod12-stack:not(.moved)", "#twod12-dock.floating:not([hidden])"]) {
+        const ob = document.querySelector(sel);
+        const br = ob && ob.childElementCount > 0 && getComputedStyle(ob).display !== "none" ? ob.getBoundingClientRect?.() : null;
+        if (br && br.width > 0 && br.height > 0 && br.right > r.left) top = Math.min(top, br.top);
+      }
       feed.style.left = "auto";
       feed.style.top = "auto";
       feed.style.right = `${Math.max(12, Math.round(window.innerWidth - r.right))}px`;
