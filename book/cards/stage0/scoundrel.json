@@ -317,7 +317,7 @@
     "scoundrel"
    ],
    "distance": "Weapon",
-   "target": "The triggering creature",
+   "target": "One enemy",
    "body": [
     {
      "label": "Trigger",
@@ -378,7 +378,7 @@
     "scoundrel"
    ],
    "distance": "5 sq.",
-   "target": "One creature that can hear you",
+   "target": "One enemy that can hear you",
    "body": [
     {
      "label": "Interrupt",

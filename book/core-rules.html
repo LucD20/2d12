@@ -872,9 +872,80 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h3 id="what-a-reaction-responds-to">What a Reaction Responds To</h3>
 <p>An Interrupt or a Trigger names a <strong>moment</strong> the rules define, and the Action that holds the moment is the triggering Action.</p>
 <p>"Triggering" is used for both kinds of Reaction: an Interrupt has a triggering creature and a triggering Action too.</p>
+<p>Each moment has two points: an Interrupt happens at the first, before it; a Trigger at the second, after it. A feature that says "when..." waits for the second.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>The moment</th>
+<th>An Interrupt, before it</th>
+<th>A Trigger, after it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A turn starts</td>
+<td>none</td>
+<td>after everything at the start of that turn</td>
+</tr>
+<tr>
+<td>A turn ends</td>
+<td>none</td>
+<td>after everything at its end (see <a class="xref" href="#ends-its-turn">Ends Its Turn</a>)</td>
+</tr>
+<tr>
+<td>An Action is used ("would use", "uses a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action against")</td>
+<td>once its AP are paid, before its roll</td>
+<td>once it has resolved</td>
+</tr>
+<tr>
+<td>An Action's roll ("gets a Tier 1 or Tier 2")</td>
+<td>none: a Reaction can't change that roll</td>
+<td>once its Tier against a target is known, for each target</td>
+</tr>
+<tr>
+<td>Damage ("would damage", "damages", "deals Vigor damage")</td>
+<td>once the roll is made and the damage is known, before it is dealt</td>
+<td>after it is dealt</td>
+</tr>
+<tr>
+<td>A creature becomes Bloodied or Strained, or goes <span class="kw-neg">Down</span></td>
+<td>none: an Interrupt answers the damage ("would reach its Health Pool")</td>
+<td>after the damage that does it</td>
+</tr>
+<tr>
+<td>Movement ("moves", "moves within N squares")</td>
+<td>before a step leaves a square</td>
+<td>after a step leaves a square (see <a class="xref" href="#moving-within-n-squares">Moving Within N Squares</a>)</td>
+</tr>
+<tr>
+<td>Entering a square</td>
+<td>before it enters the square (see <a class="xref" href="#entering-a-square">Entering a Square</a>)</td>
+<td>after it enters it</td>
+</tr>
+<tr>
+<td>Forced Movement ("would be moved by Forced Movement")</td>
+<td>before it is moved, before its Steadiness is read</td>
+<td>after it is moved</td>
+</tr>
+<tr>
+<td>A Save ("would make a Save")</td>
+<td>before the roll</td>
+<td>after its result</td>
+</tr>
+<tr>
+<td>Gaining a condition ("would gain Dazed")</td>
+<td>once the result that gives it is known, before it is applied: the target never has it</td>
+<td>after it is applied</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>An Action damages:</strong> "An Action damages" or "would damage" means the Action's own use: the damage of its Tier lines and its Effect line. The later damage of something it left, a Lingering at the end of a turn or a Zone's Hazardous Terrain, isn't the Action damaging, even where a card still counts it as damage from that Action (a Resistance to "damage from [Fire] Actions").</li>
+<li><strong>Damage the <span class="kw-guard">Guard</span> takes:</strong> when the target's <span class="kw-guard">Guard</span> and reductions would take all of the damage, it triggers nothing that waits for damage (see <a class="xref" href="#guard"><span class="kw-guard">Guard</span></a>): no Interrupt on "would damage", no Trigger on "damages", and nothing that waits for what that damage does, a Tier 3 included.</li>
+</ul>
 <h3 id="a-reactions-target">A Reaction's Target</h3>
 <p>Every Reaction has a Target line, and its Interrupt or Trigger is written about <strong>the target</strong>. The creature whose Action sets the Reaction off is the <strong>triggering creature</strong>.</p>
-<p><strong>To use a Reaction</strong> you need <a class="xref" href="#line-of-effect">Line of Effect</a> to its target, as for every Action. You must also <strong>perceive</strong> the target and the triggering creature (see <a class="xref" href="#senses">Senses</a>): Hidden is enough; Unsensed is not.</p>
+<p><strong>To use a Reaction</strong> you need <a class="xref" href="#line-of-effect">Line of Effect</a> to its target, as for every Action. You must also <strong>perceive</strong> the target and the triggering creature (see <a class="xref" href="#senses">Senses</a>): Hidden is enough; Unsensed is not. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes <span class="kw-neg">Down</span>" you perceive the creature that put it <span class="kw-neg">Down</span>, not the fallen goblin.</p>
 <p>A Reaction can also do something to the triggering creature when it isn't the target: Shield of Faith's target is the ally, and it Taunts the attacker. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see <a class="xref" href="#targets-of-effects">Targets of Effects</a>); without it, that part doesn't happen and the rest does.</p>
 <p>A feature that says "when..." waits for a moment: you must perceive the creatures it names. What it then does to a creature needs Line of Effect like anything else.</p>
 <div class="callout example"><div class="ctitle">Example</div><p>Zack, a Paladin, has Shield of Faith: "Target: One ally. Interrupt: The creature you Judged would damage the target with a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action." The orc Zack Judged, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses Shield of Faith, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.</p></div>

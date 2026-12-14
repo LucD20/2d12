@@ -100,11 +100,30 @@ An Interrupt or a Trigger names a **moment** the rules define, and the Action th
 
 "Triggering" is used for both kinds of Reaction: an Interrupt has a triggering creature and a triggering Action too.
 
+Each moment has two points: an Interrupt happens at the first, before it; a Trigger at the second, after it. A feature that says "when..." waits for the second.
+
+| The moment | An Interrupt, before it | A Trigger, after it |
+|---|---|---|
+| A turn starts | none | after everything at the start of that turn |
+| A turn ends | none | after everything at its end (see [[Ends Its Turn]]) |
+| An Action is used ("would use", "uses a [Strike] Action against") | once its AP are paid, before its roll | once it has resolved |
+| An Action's roll ("gets a Tier 1 or Tier 2") | none: a Reaction can't change that roll | once its Tier against a target is known, for each target |
+| Damage ("would damage", "damages", "deals Vigor damage") | once the roll is made and the damage is known, before it is dealt | after it is dealt |
+| A creature becomes Bloodied or Strained, or goes Down | none: an Interrupt answers the damage ("would reach its Health Pool") | after the damage that does it |
+| Movement ("moves", "moves within N squares") | before a step leaves a square | after a step leaves a square (see [[Moving Within N Squares]]) |
+| Entering a square | before it enters the square (see [[Entering a Square]]) | after it enters it |
+| Forced Movement ("would be moved by Forced Movement") | before it is moved, before its Steadiness is read | after it is moved |
+| A Save ("would make a Save") | before the roll | after its result |
+| Gaining a condition ("would gain Dazed") | once the result that gives it is known, before it is applied: the target never has it | after it is applied |
+
+- **An Action damages:** "An Action damages" or "would damage" means the Action's own use: the damage of its Tier lines and its Effect line. The later damage of something it left, a Lingering at the end of a turn or a Zone's Hazardous Terrain, isn't the Action damaging, even where a card still counts it as damage from that Action (a Resistance to "damage from [Fire] Actions").
+- **Damage the Guard takes:** when the target's Guard and reductions would take all of the damage, it triggers nothing that waits for damage (see [[Guard]]): no Interrupt on "would damage", no Trigger on "damages", and nothing that waits for what that damage does, a Tier 3 included.
+
 ### A Reaction's Target
 
 Every Reaction has a Target line, and its Interrupt or Trigger is written about **the target**. The creature whose Action sets the Reaction off is the **triggering creature**.
 
-**To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not.
+**To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put it Down, not the fallen goblin.
 
 A Reaction can also do something to the triggering creature when it isn't the target: Shield of Faith's target is the ally, and it Taunts the attacker. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
 

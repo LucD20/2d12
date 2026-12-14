@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## STAGE 7, REACTIONS: THE BOOK (Lucas, 2026-12-14: "1.5. Triggering enemy. Yes to all default"; `foundry/mockups/fx-redesign/stage7-proposal.md` section 7)
+
+- [x] **(Chapter 2, What a Reaction Responds To)** The moments as a table, each with its Interrupt point (before) and its Trigger point (after); a feature's "when" waits for the second. Gaining a condition is a moment (decision 81, "A", 2026-11-19: before it is applied, the target never has it), written at last.
+- [x] **(Chapter 2; Q1, Q2)** Damage the Guard and reductions take whole triggers nothing that waits for damage or for what it does (a Tier 3 included); "an Action damages" is the Action's own use (its Tier and Effect lines), not a Lingering's or a Zone's later damage.
+- [x] **(Chapter 2, A Reaction's Target; Q5, Lucas: "Triggering enemy")** You perceive the target and the triggering creature only; another creature the Interrupt or Trigger names needs neither (Goblin Shriek: not the fallen goblin).
+- [x] **(the cards; Q3, Q4, Q6)** Heckle's Target "One enemy that can hear you"; Take the Opening's Target "One enemy" (its Trigger unchanged); Push Through: a condition a Zone or an Aura gives lasts while you are inside it, so it isn't "1 round at most".
+
 ## THE CHECKLIST ON v0.0.747: REACTION TRIGGERS (Lucas, 2026-12-12)
 
 - [x] **(the book, Chapter 15, the cards; Foundry v0.0.748)** **No Reaction resolves "after the Strike"** (Lucas: "We need to remove this trigger from the whole system, it makes no sense when Trigger can just be 'damages you'"): Catch the Blade and Steel Rebound's Trigger is Stone Blood's, "A [Melee, Strike] Action damages you."; their Effects and Slip Aside's lose "After the Strike resolves," (Slip Aside keeps its Trigger).

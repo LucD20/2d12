@@ -2913,7 +2913,7 @@
   "flavor": "You call out its mother, its master and its aim, just as it swings.",
   "distance": "5 sq.",
   "area": null,
-  "target": "One creature that can hear you",
+  "target": "One enemy that can hear you",
   "traits": [
    "scoundrel"
   ],
@@ -4148,7 +4148,7 @@
   "body": [
    {
     "label": "Interrupt",
-    "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed)."
+    "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one."
    },
    {
     "label": "Effect",
@@ -6004,7 +6004,7 @@
   "flavor": "Your friend's blow turns it half around, and you are already in the gap it left.",
   "distance": "Weapon",
   "area": null,
-  "target": "The triggering creature",
+  "target": "One enemy",
   "traits": [
    "arms",
    "melee",

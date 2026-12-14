@@ -32,7 +32,7 @@
    "body": [
     {
      "label": "Interrupt",
-     "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed)."
+     "text": "You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one."
     },
     {
      "label": "Effect",
