@@ -24,6 +24,10 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 
 **Not priced:** how long PCs themselves spend Bloodied or Strained. **Seen in passing:** the Ruler's card price prints implausible numbers for Cheap Distraction (41.64), Quick Shots (102.52) and Volley (203.27): check before the next pricing.
 
+## STACKING: SAME EFFECTS ONLY (Lucas, 2026-12-14; decided, not applied: three questions on its reach first)
+
+- [ ] **Decided (Lucas, after Foundry's Speed rules were found to collapse two equal reductions):** "Stacking rules no longer seem to be the vision of the system. Same effects dont stack, and we already have named effects (field, support etc), so we can just focus on same effects stacking." So bonuses and penalties from different effects add up; the same effect counts once (higher value, longer duration); named bonuses keep their rule. Chapter 2's Stacking, Raising Defenses, "Equipment is not a bonus" and the glossary change; Foundry follows (`speedmods.mjs` skips by shape; `bonusTotal`). Open: conditions with a value, Resistance and Weakness, unnamed Defense bonuses (see the chat's three questions).
+
 ## THE ARMOR PASS: APPLIED TO THE BOOK (Lucas, 2026-12-14; record: `cards/armor-redesign.md` Pass 2; pricing: `cards/armor-pricing.md`; branch `pack-armor-passives`)
 
 - [x] **(Chapter 15, Armor)** Armor is Light, Medium or Heavy; the category sets the drawbacks (Light none; Medium Surge −1 to start and Noisy; Heavy Surge as before, Bulky, Noisy and the new **Stiff**: 1 Bane on Athletics to climb and swim; every Heavy armor Resistance Slash 2); each of 16 named armors gives one passive (no AP, no choice to use it). **Noisy** now covers every Stealth Check (was "to move silently"). The four armor Reactions (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound) left the book (`cards/set-aside.txt`; still in `stage0/gear.json` for Foundry until its pass).
