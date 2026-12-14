@@ -32,10 +32,10 @@ export function actionChanges(actor, item) {
   let emp = 0, enf = 0;
   const bonuses = { 1: [], 2: [], 3: [] };
   const empSeen = new Set();
-  let facts = null;
-  for (const { rule: r, effect: e, isBase } of rulesOfType(actor, "rolls")) {
+  const facts = rollFacts(actor, traits, { name: actionSlugOf(item) });
+  for (const { rule: r, effect: e, isBase } of rulesOfType(actor, "rolls", { event: facts })) {   // v0.0.772 (P2, C6): a drawback switch limited to this Action
     if (isBase || r.whoseRolls !== "theirs") continue;
-    if (!ruleHolds(r, facts ??= rollFacts(actor, traits, { name: actionSlugOf(item) }), e, ["roll"])) continue;   // v0.0.750: the rule's roll terms over this Action
+    if (!ruleHolds(r, facts, e, ["roll"])) continue;   // v0.0.750: the rule's roll terms over this Action
     const name = shortName(e.name);
     const bb = r.boonsAndBanes;
     if (bb) {

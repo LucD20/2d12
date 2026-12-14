@@ -26,10 +26,10 @@ bottom left  mind
 left         mind
 top left     mind
 --- base vs. temporary: only temporary effects and Escalation passives color a number
-always-on passive only                     Armor now 14, base 14 plain
-+ Shield of Faith (applied)                Armor now 15, base 14 green
-+ Escalation passive, Escalation 2         Armor now 15, base 14 green
-+ Escalation passive, Escalation 1 (off)   Armor now 14, base 14 plain
+always-on passive only                     Armor now 12, base 12 plain
++ Shield of Faith (applied)                Armor now 13, base 12 green
++ Escalation passive, Escalation 2         Armor now 13, base 12 green
++ Escalation passive, Escalation 1 (off)   Armor now 12, base 12 plain
 sources: passive always base, passive Escalation 2 temporary, applied effect temporary
 Speed 5, Fleet (+1, always) and Hindered: now 3 base 6
 --- the sheet

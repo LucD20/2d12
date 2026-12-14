@@ -27,7 +27,7 @@ for (const k of types) for (const [name, v] of [...Object.entries(R.TYPES[k].par
 }
 check("every part and key names its readers", !empty.length, empty);
 check("each reader reads it", !unread.length, unread);
-check("every part has its point", types.every(k => Object.values(R.TYPES[k].parts).every(v => typeof v.point === "string")));
+check("every part has its point", types.every(k => Object.values(R.TYPES[k].parts).every(v => typeof v.point === "string" || typeof v.point === "function")));   // v0.0.772 (P2, X1): a part may compute its point (ignoresDrawbacks)
 
 // the editor (v0.0.752, stage 6: the listing): every head, part and key of a type is owned by exactly one of its lines (fxlines.mjs TYPE_LINES),
 // a line owns nothing else, and every control a line opens (fxsheet.mjs FIELDS) writes a path of that line.

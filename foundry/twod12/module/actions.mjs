@@ -641,6 +641,8 @@ export async function useAction(actor, item, opts = {}) {
   }
   const reqTarget = [...game.user.targets][0] ?? null, reqUser = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
   const reqOpts = { skipHands: true };   // hands: checked above
+  // v0.0.772 (P2, C5): the Speed for this use (a rule or a switch that names the Action: "Bulky doesn't apply when they Charge")
+  { const { speedFor } = await import("./speedmods.mjs"), { useFacts } = await import("./rulequery.mjs"); reqOpts.speed = speedFor(actor, useFacts(actor, it.traits ?? [], { basicKey: basicKey ?? "", name: actionSlugOf(item) })); }
   if (reqTarget && reqUser) reqOpts.distance = squaresBetween(reqUser, reqTarget);   // Haul: "at least 2 squares away"
   const reqProblem = requirementProblem(it, actor, reqTarget?.actor ?? null, reqOpts);
   if ((reqProblem) && warnOnly(`${actor.name} can't use ${item.name}: it ${reqProblem}.`)) return;
@@ -1243,16 +1245,16 @@ export async function useAction(actor, item, opts = {}) {
       }
     } catch (e) { /* headless */ }
   }
-  let surgeCost = Math.max(0, Math.trunc(Number(version?.surge ?? it.surgeCost ?? 0)) || 0);
-  // v0.0.721 (Armor redesign): Heavy armor increases the Surge cost of the first spell you cast each turn by 1
-  const wornHeavy = (actor.itemTypes?.armor ?? []).some(a => a.system?.worn && a.system?.category === "heavy");
-  const turnTag = game.combat?.started ? `${game.combat.id}:${game.combat.round}:${game.combat.turn}` : "";
-  const heavySpellTax = wornHeavy && it.traits.has("spell") && !!turnTag && actor.getFlag?.("twod12", "heavySpellTurn") !== turnTag;
-  if (heavySpellTax) surgeCost += 1;
+  // v0.0.772 (P2, X3): the cost after the `changesAction` surgeCost rules (Heavy armor's Draining: the first spell on each of the caster's own turns,
+  // +1; a refused use spends no "first"); the once-a-turn rules are stamped in the flag afterOnce once it is paid
+  const { effectiveSurge } = await import("./hooks.mjs");
+  const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
+  const surgeCost = sc.cost, surgeWhy = sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`).join(", ");
   if (surgeCost > 0 && game.combat?.started) {
     const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
-    if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${heavySpellTax ? " (+1 Heavy armor)" : ""} (has ${Number(actor.system?.surge) || 0}).`);
-    await actor.update({ "system.surge": leftSurge, ...(heavySpellTax ? { "flags.twod12.heavySpellTurn": turnTag } : {}) });
+    if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`);
+    const once = Object.keys(sc.stamps).length ? { "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), ...sc.stamps } } : {};
+    await actor.update({ "system.surge": leftSurge, ...once });
   }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the

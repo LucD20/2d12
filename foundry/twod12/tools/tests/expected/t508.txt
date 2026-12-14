@@ -7,7 +7,7 @@ both, with a standing term only: points ["blocksActions@U1","passesThroughCreatu
 both, with a Tier term: points ["boonsAndBanes@R1","extraDamage@R2"] | ["split this rule: \"action:tier\" can't be read when a roll is built"]
 both, with a trait term: points ["boonsAndBanes@R1","extraDamage@R2"] | []
 --- a stat: the sheet's number never counts a roll term; a Defense against one roll does
-speed with a roll term: points ["stats@S"] | ["split this rule: \"action:trait:strike\" can't be read all the time (the sheet's numbers, limits, senses)"]
+speed with a roll term: points ["stats@U1"] | []
 a Defense with a roller term: points ["stats@R1"] | []
 --- itemIssues names the rule that needs splitting
 ["rule 1: split this rule: \"action:trait:move\" can't be read all the time (the sheet's numbers, limits, senses)"]

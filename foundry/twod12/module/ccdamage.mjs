@@ -43,9 +43,7 @@ export function creatureDamageLines(a, src = null) {
   const names = Object.fromEntries(Object.entries(TWOD12.subtypes ?? {}).filter(([k]) => k));
   const parsed = t => { const p = CC.parseDmgMods(t ?? ""); return [...Object.entries(p.resist).map(([sub, n]) => ({ kind: "resist", sub, n })), ...Object.entries(p.weak).map(([sub, n]) => ({ kind: "weak", sub, n })), ...p.immune.map(sub => ({ kind: "immune", sub }))]; };
   const sources = [];
-  if (String(a?.system?.dmgMods ?? "").trim()) sources.push({ name: a.name, type: "actor", uuid: a.uuid ?? "", lines: parsed(a.system.dmgMods) });
-  for (const it of [...(a?.itemTypes?.armor ?? []).filter(i => i.system?.worn), ...(a?.itemTypes?.weapon ?? []).filter(i => i.system?.wielded)])
-    if (String(it.system?.dmgMods ?? "").trim()) sources.push({ name: it.name, type: "item", uuid: it.uuid ?? "", lines: parsed(it.system.dmgMods) });
+  if (String(a?.system?.dmgMods ?? "").trim()) sources.push({ name: a.name, type: "actor", uuid: a.uuid ?? "", lines: parsed(a.system.dmgMods) });   // (v0.0.772: an item's dmgMods is retired: no item has it)
   const byEffect = new Map();
   for (const { rule: r, effect: e } of resistRulesFor(a, src)) {
     if (!byEffect.has(e)) byEffect.set(e, []);
@@ -55,6 +53,7 @@ export function creatureDamageLines(a, src = null) {
     if (!lines.length) continue;
     const pid = /^passive-(.+)-\d+$/.exec(e.id ?? "")?.[1], item = pid ? a.items?.get?.(pid) : null;
     if (item) { const ty = ["weapon", "armor", "gear", "folk"].includes(item.type) ? "item" : item.type === "talent" ? "talent" : "feature"; sources.push({ name: item.name, type: ty, uuid: item.uuid ?? "", lines }); continue; }
+    if (e.builtIn) { sources.push({ name: e.name, type: "item", uuid: e.srcUuid ?? "", lines }); continue; }   // v0.0.772 (P2, C10): "Heavy armor", from the worn armor
     if (String(e.id ?? "").startsWith("passive-")) { sources.push({ name: e.name, type: "feature", uuid: "", lines }); continue; }
     const d = e.getFlag?.(F, "duration") ?? {}, left = Number(e.getFlag?.(F, "remaining") ?? d.rounds) || 0;
     sources.push({ name: e.name, type: "effect", uuid: e.uuid ?? "", temporary: true, remaining: d.until === "rounds" && left > 0 ? left : d.until === "fading" ? (Number(e.getFlag?.(F, "value")) || left || null) : d.until === "endOfTurn" ? "eot" : null, lines });

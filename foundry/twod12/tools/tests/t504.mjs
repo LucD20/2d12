@@ -89,7 +89,8 @@ const asBool = (fn, v) => (fn === "gateWhyNot" ? v === "" : fn === "insideFor" ?
 const GONE = /^(book:[^:]+:(Armor of Faith|Blade and Bow)#|synth:block-empty#)/;
 const NAMES_AN_ACTION = /^(npcs:Cornered|npcs-item:Cornered|book:stage0\/bestiary\.json:Cornered|synth:act-basic-shove(-strike)?)#/;
 const MEANT = {
-  "*": (k, c, old, now) => (now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule" : ""),
+  "*": (k, c, old, now) => (now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule"
+    : now === undefined && /^weapons:Gothic Harness#[123]$/.test(k) ? "P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)" : ""),
   filterMatches: (k, c, old, now) => (k === "synth:act-roll#0" && !old && now ? "2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)"
     : /^synth:act-attrs-/.test(k) && old && !now ? "2.2: the attribute is a term of the `when` now (the old filterMatches left `attrs` to a later step)" : ""),
   matches: (k, c, old, now) => (k === "synth:act-roll#0" && !old && now ? "2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)" : NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered's Shove) is tested on every roll's list: the other rolls don't hold it" : ""),

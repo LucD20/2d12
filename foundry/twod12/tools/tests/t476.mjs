@@ -35,7 +35,7 @@ console.log("unarmored Paladin:", unarmoredPal.armorDC, "untrained:", unarmoredP
 
 const armors = ["Gambeson", "Buff Coat", "Brigandine", "Gothic Harness"].map(n => {
   const a = byName("armor", n);
-  return `${a?.name}(${a?.system?.category}, rules:${a?.system?.rules?.length}, acts:${a?.system?.actions?.length}, bulky:${!!a?.system?.bulky}, noisy:${!!a?.system?.noisy})`;
+  return `${a?.name}(${a?.system?.category}, rules:${a?.system?.rules?.length}, acts:${a?.system?.actions?.length}, drawbacks:${(TWOD12.armorCategories[a?.system?.category]?.drawbacks ?? []).join("/") || "none"})`;
 });
 console.log("armors:", armors.join(" | "));
 

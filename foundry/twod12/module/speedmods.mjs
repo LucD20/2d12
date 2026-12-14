@@ -1,5 +1,5 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds } from "./rulequery.mjs";
 import { bonusTotal } from "./fxrules.mjs";
 import { resolve } from "./formula.mjs";
 import { isExhaustedFx } from "./sleep.mjs";
@@ -11,12 +11,15 @@ export function evalSpeed(formula, speed) {
   return r.ok ? r.value : null;
 }
 
+/** v0.0.772 (P2, C12): a Speed rule that names an Action ("+2 Speed when action:name:charge") counts only for that use (opts.event: its facts); standing, never. */
+const forUse = (r, e, event) => !hasTerms(r, ["roll", "target"]) || (!!event && ruleHolds(r, event, e, ["roll", "target"]));
+
 /** Named Speed modifiers active on `actor`, for Option A stat breakdown popovers: [{ name, delta, set }]. */
 export function speedModParts(actor, base, opts = {}) {
   const base0 = Number(base) || 0, out = [], seen = new Set();
   let hasExhSpeedRule = false;
-  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "speed") continue;
+  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
+    if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     const mode = r.countsAs === "setTo" ? "override" : "add";
     const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
     if (seen.has(key)) continue;
@@ -34,14 +37,14 @@ export function speedModParts(actor, base, opts = {}) {
 
 /** The Speed after the actor's effects: increases first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the
  *  Speed halved (overrides) — they don't stack (v0.0.631); never below 0 (rounded up).
- *  opts.baseOnly: only always-on passives. */
+ *  opts.baseOnly: only always-on passives. opts.event (v0.0.772, P2): the facts of one Action's use (speedFor). */
 export function applySpeedMods(actor, base, opts = {}) {
   let speed = Number(base) || 0;
   const mods = [];
   const seen = new Set();
   let hasExhSpeedRule = false;
-  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
-    if (r.stat !== "speed") continue;
+  for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
+    if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     const mode = r.countsAs === "setTo" ? "override" : "add";
     const key = `${mode}|${String(r.amount).replace(/\s+/g, "").toLowerCase()}|${r.timesValue ? value : ""}|${r.minimum ?? ""}`;
     if (seen.has(key)) continue;
@@ -73,4 +76,15 @@ export function applySpeedMods(actor, base, opts = {}) {
     speed = Math.min(speed, halved);
   }
   return Math.max(0, Math.ceil(speed - 1e-9));
+}
+
+/**
+ * v0.0.772 (P2, C5): a creature's Speed for one Action's use: the standing Speed (system.moveSpeed) read again with the use's facts, so a Speed rule
+ * or a drawback switch that names the Action counts ("Bulky doesn't apply when they Charge"). event: a FactSet (rulequery.mjs useFacts); none: the
+ * standing Speed. The reductions are the data's (system.speedMinus: Exhausted, Strained).
+ */
+export function speedFor(actor, event = null) {
+  const s = actor?.system ?? {}, standing = Number(s.moveSpeed ?? s.speed) || 0;
+  if (!event || s.speed === undefined) return standing;
+  return applySpeedMods(actor, s.speed, { minus: Number(s.speedMinus) || 0, event });
 }

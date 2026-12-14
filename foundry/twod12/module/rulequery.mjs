@@ -124,7 +124,13 @@ export function rulesOfType(actor, type, opts = {}) {
   const out = [], classes = opts.classes ?? ["now"];
   let facts = null;
   const factsNow = () => (facts ??= gateFacts(actor, opts));
-  for (const e of activeEntries(actor, opts)) {
+  const entries = activeEntries(actor, opts);
+  const off = entries.some(e => e.drawback) ? drawbacksOff(entries, factsNow, opts.event ?? null) : null;
+  for (const e of entries) {
+    if (off?.has(e.drawback)) {   // v0.0.772 (P2, C4): a drawback switched off ("Noisy doesn't apply"); the roll window's n/a line says why
+      if (opts.withInactive) effectRules(e).forEach((rule, index) => { if (rule.ruleType === type) out.push({ rule, effect: e, source: e, value: 1, origin: "", isBase: false, index, inactive: true, why: `${shortName(off.get(e.drawback))}: ${e.name} doesn't apply`, cause: null }); });
+      continue;
+    }
     const rs = effectRules(e), val = effectValue(e), base = isBaseSource(e), cause = causeFlagOf(e);
     rs.forEach((rule, index) => {
       if (rule.ruleType !== type) return;
@@ -144,6 +150,26 @@ export function rulesOfType(actor, type, opts = {}) {
     });
   }
   return out;
+}
+/**
+ * v0.0.772 (P2, C4; Lucas: "a rule can be off 'when ...'"): the armor drawbacks the active `limits` ignoresDrawbacks rules switch off: Map(key ->
+ * the name of the source that switches it). A switch's now terms are tested as any rule's; its roll and Action terms over `event` (the reader's
+ * FactSet: a roll, a use); with such terms and no event it is closed (the drawback applies: the sheet's Speed keeps Bulky). Read from the entries
+ * directly (never through rulesOfType: no loop); a drawback source never switches one.
+ */
+function drawbacksOff(entries, factsNow, event) {
+  const off = new Map();
+  for (const e of entries) {
+    if (e.drawback) continue;
+    for (const rule of effectRules(e)) {
+      if (rule.ruleType !== "limits" || !rule.ignoresDrawbacks?.length) continue;
+      const now = (rule.when ?? []).filter(t => termClass(t) === "now");
+      if (now.length && testWhen(now, hostFacts(factsNow(), e, rule)).answer !== "holds") continue;
+      if (now.length < (rule.when ?? []).length && !(event && testRule(rule, event, e, ["roll", "target"]).answer === "holds")) continue;
+      for (const k of rule.ignoresDrawbacks) if (!off.has(k)) off.set(k, e.name ?? "");
+    }
+  }
+  return off;
 }
 /** The facts the now terms are tested against: the bearer (its turn: opts.movedSinceStrike / stayedThisTurn win) and opts.target. */
 function gateFacts(actor, opts = {}) {

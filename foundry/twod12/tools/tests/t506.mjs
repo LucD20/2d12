@@ -139,7 +139,9 @@ expectWhy("Unbound Mind r1", chipWhy("Unbound Mind", "check-body"));
 expectWhy("Cornered r1", chipWhy("Cornered", "melee-strike", { bloodied: true }));
 expectWhy("Cornered r1", chipWhy("Cornered", "shove"), 1);
 expectWhy("Buff Coat r2", chipWhy("Buff Coat", "melee-strike"));
-expectWhy("Gothic Harness r4", chipWhy("Gothic Harness", "check-body"));
+// P2 (v0.0.772): Gothic Harness's Stealth Bane is its category's Noisy now (config.mjs armorDrawbacks; it reaches Hide and Sneak too: Lucas's Q2)
+{ const { TWOD12 } = await import(ROOTURL + "module/config.mjs"), noisy = asEffect({ name: "Noisy", pack: "armor", system: { rules: TWOD12.armorDrawbacks.noisy.rules } });
+  expectWhy("Gothic Harness r4", FX.modifierList(creature("kaela", "Kaela", [noisy]), ROLL["check-body"].set, [], null, { withDropped: true }).filter(m => m.name === "Noisy" && !m.match).map(m => m.naWhy)); }
 const df = creature("kaela", "Kaela", [asEffect(host("Dirty Fighting"))]);
 expectWhy("Dirty Fighting r1", BN.bonusesNotNow(df, ROLL["melee-strike"].set).map(b => b.why));
 const sa = creature("kaela", "Kaela", [asEffect(host("Shifting Aim"))]);

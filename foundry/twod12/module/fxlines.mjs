@@ -56,12 +56,12 @@ export const PART_NEW = {
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
 export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", afterAction: "after they use an Action", dealsDamage: "when they deal damage", markedGoesDown: "when the creature they marked goes Down", allyBloodiedOrDown: "when an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "when an enemy they damaged goes Down", enemyMissesStrike: "when an enemy misses them with a Strike" };
-const WHAT_W = { actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
+const WHAT_W = { surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
@@ -123,6 +123,9 @@ export const TYPE_LINES = {
   changesAction: [
     L("what", "changes", "What it changes", { pre: true, head: true, words: r => WHAT_W[r.what] }),
     L("toAp", "cost", "The new cost", { head: true, applies: r => r.what === "apCost", words: r => `costs ${r.toAp} AP` }),
+    // v0.0.772 (P2, X3): the Surge cost changes by an amount, once a turn or an encounter if chosen
+    L("amount", "cost", "The Surge it adds", { head: true, applies: r => r.what === "surgeCost", seed: () => ({ amount: 1 }), words: r => `costs ${Math.abs(Number(r.amount) || 0)} ${Number(r.amount) < 0 ? "less" : "more"} Surge` }),
+    L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),
     L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all its weapons" : "its Fists"} ${r.gainsOrLoses} ${r.property}` }),
     L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `one with ${r.masteryProperty}, at ${r.masteryValue} Mastery` }),
@@ -136,6 +139,8 @@ export const TYPE_LINES = {
   ],
   limits: [
     ...R.LIMIT_FLAGS.map(k => L(k, "limit", cap(LIMIT_W[k]), { words: () => LIMIT_W[k] })),
+    // v0.0.772 (P2, X1): the armor drawbacks that don't apply to them ("Bulky doesn't apply", with its own "only when")
+    L("ignoresDrawbacks", "limit", "Armor drawbacks that don't apply", { seed: () => ({ ignoresDrawbacks: ["bulky"] }), words: r => `${(r.ignoresDrawbacks ?? []).map(R.drawbackLabel).join(", ") || "…"} ${(r.ignoresDrawbacks ?? []).length > 1 ? "don't" : "doesn't"} apply` }),
     L("movement", "limit", "Moving closer to or away from its origin", { words: r => `moving ${r.movement.direction === "awayFromOrigin" ? "away from" : "closer to"} its origin ${r.movement.is === "notAllowed" ? "isn't allowed" : "is Difficult Terrain"}` })
   ],
   senses: [

@@ -1,0 +1,24 @@
+--- X2: surgeStart (the encounter's starting Surge)
+Kaela in a Gambeson, Escalation 2: 2 (Encounter start)
+Kaela in a Brigandine, Escalation 2: 1 (Encounter start (−1 Draining))
+Kaela in a Gothic Harness, Escalation 2: 1 (Encounter start (−1 Draining))
+in a Gothic Harness at 0: never below 0: 0 (Encounter start (−1 Draining)) | no armor: 2 (Encounter start)
+ok   Light full, Medium and Heavy -1, min 0
+a switch "Draining doesn't apply" (Steady Breath) in a Brigandine: 2 (Encounter start)
+ok   the switch lifts both Surge rules
+--- X3: surgeCost (Heavy's Draining: the first spell on each of the caster's turns)
+Kaela's turn, Fire Bolt (1 Surge): 2 (+1 Draining) | stamps: {"passive-drawback-draining~s1":"c1:1:0"}
+refused (not paid): asked again, still the first: 2 (+1 Draining)
+paid; a second Fire Bolt this turn: 1 | a Strike: 0
+next round, her turn: Fire Bolt 2 (+1 Draining) | a 0-Surge spell first: 1 (+1 Draining) | a Strike: 0
+on the Orc's turn (a Reaction spell): 1 | stamps none: true
+out of an encounter: 1
+ok   first spell +1, second not, next turn +1 (a 0-Surge one costs 1), other turns and outside never, a non-spell never
+Ember Focus (a [Fire] Action costs 1 less Surge): Fire Bolt 0 (-1 Ember Focus) | a 0-Surge [Fire] spell 0 (-1 Ember Focus) | a Strike 0
+ok   a lower cost, never below 0
+--- the words and the check
+Starting Surge in each encounter is 1 lower (minimum 0). | Starting Surge −1 | issues: [] | point: N
+The first [Spell] Action on each of their turns costs 1 more Surge. | Surge +1 (first each turn) | issues: [] | point: U1
+A [Fire] Action costs 1 less Surge (minimum 0). | Surge −1 | issues: [] | point: U1
+normRule: surgeCost amount 2.7 -> 2 | oncePer round dropped: true | oncePer on apCost dropped: true
+ok   no module line holds heavySpellTurn or category === "heavy"

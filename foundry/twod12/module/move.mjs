@@ -15,6 +15,7 @@ import { applyToActor } from "./damage.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
 import { expireOnUse, endArmed } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
+import { speedFor } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { coverFromPoint } from "./cover.mjs";
@@ -394,10 +395,12 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
 
 /** The distance of a @Move button: a number, or an expression such as walk/2 (rounded up). */
 export function moveDistance(cfg, actor) {
-  const raw = cfg.distanceExpr ? evalExpr(cfg.distanceExpr, actor) : (num(cfg.distance) || 1);
+  // v0.0.772 (P2, C5): the Speed is the one for the chip's Action (its stamp: cfg.action, cfg.actionOf), so a rule or a switch that names it counts
+  const sp = cfg.action ? speedFor(actor, useFacts(actor, cfg.actionOf ?? [], { name: cfg.action })) : null, vars = sp === null ? null : { speed: sp, walk: sp, move: sp };
+  const raw = cfg.distanceExpr ? evalExpr(cfg.distanceExpr, actor, vars) : (num(cfg.distance) || 1);
   // When you move with an Action you can't move more than your current Speed, unless an ability says otherwise (a tag with |uncapped:yes). Forced Movement doesn't use your Speed.
   if (cfg.uncapped || !raw || !["advance", "evade", "charge"].includes(cfg.kind)) return raw;
-  const speed = evalExpr("speed", actor);
+  const speed = evalExpr("speed", actor, vars);
   return Number.isFinite(speed) ? Math.min(raw, Math.max(0, speed)) : raw;
 }
 

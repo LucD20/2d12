@@ -114,6 +114,7 @@
       <label>Extra Armor <input type="number" name="system.bonus" value="{{system.bonus}}"></label>
       <label>Ward <input type="number" min="0" name="system.ward" value="{{system.ward}}"></label>
     </div>
+    {{#each armorDrawbackLines}}<p class="hint"><b>{{name}}</b>: {{text}}</p>{{else}}<p class="hint">No drawbacks.</p>{{/each}}
     <label class="inline"><input type="checkbox" name="system.worn" {{#if system.worn}}checked{{/if}}> Worn</label>
     {{/if}}
 

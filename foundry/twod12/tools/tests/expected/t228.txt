@@ -1,17 +1,17 @@
 --- every source
-Immunity Psychic [Ps] from actor:Krag | Resistance Blunt 3 [Bl] from item:Warded Blade over Resistance Blunt 1 (Thick Skin) | Resistance Fire 3 [Fi] from effect:Fire Ward (temporary, 2) over Resistance Fire 2 (Dragonhide), Resistance Fire 1 (Krag) | Weakness Cold 1 [Co] from effect:Cursed (temporary, until removed) | Weakness Fire 5 [Fi] from actor:Krag | Weakness Holy 2 [Ho] from effect:Hex (temporary, eot)
+Immunity Psychic [Ps] from actor:Krag | Resistance Blunt 1 [Bl] from feature:Thick Skin | Resistance Fire 3 [Fi] from effect:Fire Ward (temporary, 2) over Resistance Fire 1 (Krag) | Weakness Cold 1 [Co] from effect:Cursed (temporary, until removed) | Weakness Fire 5 [Fi] from actor:Krag | Weakness Holy 2 [Ho] from effect:Hex (temporary, eot)
 an unworn armor and a sheathed weapon are left out: true | Immune has no value: null | order Immune, Resist, Weak: immune, resist, weak | the codes: Ps Bl Fi Co Fi Ho
-the damage message reads the same lines: {"resist":{"Bl":3,"Fi":3},"weak":{"Co":1,"Fi":5,"Ho":2},"immune":["Ps"]}
+the damage message reads the same lines: {"resist":{"Bl":1,"Fi":3},"weak":{"Co":1,"Fi":5,"Ho":2},"immune":["Ps"]}
 empty: [] | Immune and Resist of the same subtype are both kept: Immunity Fire [Fi] from actor:Krag | Resistance Fire 2 [Fi] from actor:Krag
 a tie keeps the lasting one: Resistance Fire 3 [Fi] from actor:Krag over Resistance Fire 3 (Ward)
 --- the chips and tooltips
 Psychic  ⟶  Immunity Psychic, from its own line: its Psychic damage is 0.
-Blunt 3  ⟶  Resistance Blunt 3, from Warded Blade (item): each Action's Blunt damage, both pools together, is reduced by 3 once. Also: Resistance Blunt 1 from Thick Skin (the highest applies).
-Fire 3 · 2 rd  ⟶  Resistance Fire 3, from Fire Ward (effect) · 2 rounds left: each Action's Fire damage, both pools together, is reduced by 3 once. Also: Resistance Fire 2 from Dragonhide; Resistance Fire 1 from its own line (the highest applies).
+Blunt 1  ⟶  Resistance Blunt 1, from Thick Skin (Feature): each Action's Blunt damage, both pools together, is reduced by 1 once.
+Fire 3 · 2 rd  ⟶  Resistance Fire 3, from Fire Ward (effect) · 2 rounds left: each Action's Fire damage, both pools together, is reduced by 3 once. Also: Resistance Fire 1 from its own line (the highest applies).
 Cold 1  ⟶  Weakness Cold 1, from Cursed (effect) · until removed: each Action's Cold damage, both pools together, is increased by 1 once.
 Fire 5  ⟶  Weakness Fire 5, from its own line: each Action's Fire damage, both pools together, is increased by 5 once.
 Holy 2 · EoT  ⟶  Weakness Holy 2, from Hex (effect) · until the end of the turn: each Action's Holy damage, both pools together, is increased by 2 once.
-rows: Immunity: Psychic | Resistance: Blunt 3, Fire 3 · 2 rd | Weakness: Cold 1, Fire 5, Holy 2 · EoT | dashed: 3 | no + Add for a player: true
+rows: Immunity: Psychic | Resistance: Blunt 1, Fire 3 · 2 rd | Weakness: Cold 1, Fire 5, Holy 2 · EoT | dashed: 3 | no + Add for a player: true
 chips are buttons, named by their words (no hover, v0.0.420): true | under the Damage label: true
 no line: hidden for a player: true | v0.0.378: no + Add on the side panel, hidden for a GM too: true
 an item's Damage lines: Damage lines while worn Immunity Cold Resistance Fire 2 + Add

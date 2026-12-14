@@ -2,6 +2,7 @@
 // expose their canonical `rules[]` directly with automatic host gating (wielded / worn / carried / owned) and WeakMap caching.
 // Each rule's `when` (its Escalation term too) is tested per rule by `rulequery.mjs`.
 import { normRule } from "./fxrules.mjs";
+import { TWOD12 } from "./config.mjs";
 /** A rule's Escalation term: the N of "their Escalation is at least N", or 0. */
 export const rungOf = r => Math.max(0, ...(r?.when ?? []).map(t => (Array.isArray(t?.atLeast) && t.atLeast[0] === "self:escalation" ? Number(t.atLeast[1]) || 0 : 0)));
 const F = "twod12";
@@ -83,6 +84,35 @@ export function passiveSources(actor) {
     if (it.type !== "action" && ruled.length && (it.type === "feature" || it.type === "talent") && tookOver(it)) continue;
     out.push(...itemSources(it));
   }
+  out.push(...categorySources(actor, t));
+  return out;
+}
+
+/* v0.0.772 (P2; Lucas: "drawbacks are built-in named rules from the category"): a PC's worn armor's category (none when it wears none) gives one
+ * source a drawback (its `drawback` key is what a `limits` ignoresDrawbacks rule names: rulequery.mjs rulesOfType) and one for the category's
+ * unnamed rules. NPCs get none (Lucas, Q5: an NPC's card numbers are final). The sources are static: cached by category and armor. */
+const catCache = new Map();
+const builtIn = (id, name, rules, o) => {
+  const flags = { passive: true, rules, description: "", hover: "" };
+  return { id, uuid: "", name, passive: true, builtIn: true, rules, disabled: false, statuses: new Set(), flags: { [F]: flags }, getFlag: (scope, k) => (scope === F ? flags[k] : undefined), ...o };
+};
+export function categorySources(actor, types = itemsByType(actor)) {
+  if (actor?.type !== "character") return [];
+  const T = TWOD12;
+  const worn = (types?.armor ?? []).find(a => a.system?.worn) ?? null;
+  const cat = worn ? worn.system?.category ?? "light" : "none", def = T.armorCategories?.[cat];
+  if (!def) return [];
+  const srcUuid = worn ? (worn.getFlag?.(F, "sourceUuid") || worn.uuid || "") : "", key = `${cat}|${srcUuid}|${worn?.name ?? ""}`;
+  if (catCache.has(key)) return catCache.get(key);
+  const from = { srcUuid, itemType: "armor", armorName: worn?.name ?? "" }, out = [];
+  for (const d of def.drawbacks ?? []) {
+    const db = T.armorDrawbacks?.[d];
+    if (!db) continue;
+    const rules = [...(db.rules ?? []), ...(def.drawbackRules?.[d] ?? [])].map(r => normRule(r));
+    out.push(builtIn(`passive-drawback-${d}`, db.label ?? d, rules, { ...from, drawback: d }));
+  }
+  if (def.rules?.length) out.push(builtIn(`passive-armor-${cat}`, def.label ?? cat, def.rules.map(r => normRule(r)), from));
+  catCache.set(key, out);
   return out;
 }
 

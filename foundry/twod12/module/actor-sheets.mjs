@@ -45,7 +45,8 @@ import { addBasicActions, missingBasic } from "./basic.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { applyTab, durationText, dragData } from "./sheet-common.mjs";
 import { hoverOf, fxTipHtml, tipAttrs, renderSoon, logOnlyChange } from "./util.mjs";
-import { effectWhat, itemRules } from "./rulequery.mjs";
+import { plainText, sentence } from "./fxrules.mjs";   // v0.0.772 (P2): the words of a built-in drawback
+import { effectWhat, itemRules, effectRules } from "./rulequery.mjs";
 import { WEAPON_WHERE, ARMOR_WHERE, weaponWhere, armorWhere, weaponMove, armorMove, handsFor, tierBoxes, handSlots, whereButtons, freeHandFor, useButtons, handOf, HAND_LABEL, handButtonsFor, freeHandButtons, oneHandedTwoHander } from "./loadout.mjs";
 import { ensureHandsFor, releaseOptions, applyRelease, applyRegrip } from "./hands.mjs";
 import { passiveSources, rungOf } from "./passives.mjs";
@@ -438,6 +439,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     // Passives from Features and Talents: one row per Escalation step; off now when its Escalation isn't reached.
     const fxPassives = passiveSources(a).map(p => {
+      // v0.0.772 (P2, C10): a drawback or a category's rules come from no item of their own: "Bulky · from Gothic Harness"
+      if (p.builtIn) return { itemId: "", name: p.name, img: "icons/svg/shield.svg", text: effectRules(p).map(r => plainText(sentence(r, { host: "armor" }))).join(" "), source: p.armorName ? `From ${p.armorName}` : "From wearing no armor", off: false, offText: "" };
       // v0.0.750 (stage 5): one row per item; its Escalation is the lowest its rules' `when` asks (rungOf), off below it
       const itemId = p.id.split("-")[1], item = a.items.get(itemId), rungs = p.rules.map(rungOf), min = rungs.length && rungs.every(n => n > 0) ? Math.min(...rungs) : 0;
       const off = effectOff(a, p) || (min > 0 && (Number(s.escalation) || 0) < min);

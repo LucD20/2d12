@@ -234,7 +234,7 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
     return { id: `${e.id}:${i}`, name: shortName(e.name), boons: (Number(bb.boons) || 0) * k, banes: (Number(bb.banes) || 0) * k,
       ...(bb.favored ? { favored: true } : {}), ...(bb.doomed ? { doomed: true } : {}), bb: bbOf(r, e), ...extra };
   };
-  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped })) {
+  for (const { rule: r, effect: e, index: i, inactive, why } of rulesOfType(actor, "rolls", { withInactive: withDropped, event: fBy })) {   // v0.0.772 (P2, C6): the roll's facts, for a drawback switch limited to it
     const bb = r.boonsAndBanes;
     if (r.whoseRolls !== "theirs" || !bb || !(bb.boons || bb.banes || bb.favored || bb.doomed)) continue;
     const drop = naWhy => { if (withDropped) dropped.push({ r, e, i, naWhy }); };

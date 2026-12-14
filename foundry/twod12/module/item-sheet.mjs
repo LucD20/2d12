@@ -33,6 +33,8 @@ import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
 import { slugOf } from "./facts.mjs";   // v0.0.771: the slug field's default
+import { plainText, sentence } from "./fxrules.mjs";   // v0.0.772 (P2, C10): the category's drawbacks in words
+const said = rules => rules.map(r => plainText(sentence(r, { host: "armor" }))).join(" ");
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
@@ -149,7 +151,9 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isArmor: t === "armor",
       isGear: t === "gear",
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
-      armorCategories: { light: "Light (Armor 12)", medium: "Medium (Armor 13)", heavy: "Heavy (Armor 14)" },
+      armorCategories: { light: "Light", medium: "Medium", heavy: "Heavy" },
+      // v0.0.772 (P2, C10): the category's drawbacks and rules, read-only under its select (config.mjs armorCategories)
+      armorDrawbackLines: t === "armor" ? (() => { const c = TWOD12.armorCategories?.[s.category]; if (!c) return []; return [...(c.drawbacks ?? []).map(k => ({ name: TWOD12.armorDrawbacks?.[k]?.label ?? k, text: said([...(TWOD12.armorDrawbacks?.[k]?.rules ?? []), ...(c.drawbackRules?.[k] ?? [])]) })), ...(c.rules?.length ? [{ name: c.label, text: said(c.rules) }] : [])]; })() : [],
       attrValues: Object.entries(TWOD12.attributes).map(([k, label]) => ({ key: k, label, value: s.attributes?.[k] ?? 0 })),
       choiceList: t === "talent" || t === "feature" ? await Promise.all(s.choiceOptions.map((u, index) => link(u, { index }))) : [],
       actionsList:

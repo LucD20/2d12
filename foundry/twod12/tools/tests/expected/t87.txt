@@ -26,7 +26,7 @@ Shoot the Goblin: an Ally is next to it too      card | chips: syn:engaged*(0b/0
 Shoot Lonny (alone) while Kai is Engaged         card | chips: syn:engaged*(0b/0n) | bane dice - | total 9
 
 --- Ranged Combat against several creatures
-Shoot Nari (Engaged) and Lonny (not)             card | chips: syn:engaged*(0b/0n) syn:engaged-target|Actor.Nari*(0b/1n) | bane dice - | rows Nari 8; Lonny 9
+Shoot Nari (Engaged) and Lonny (not)             card | chips: syn:engaged*(0b/0n) syn:engaged-target|Actor.Nari*(0b/1n) | bane dice - | rows Lonny 9; Nari 8
 
 --- Flanking: a Melee Action gains a boon for each other ally that flanks its target
 Strike the Goblin: the Ally and Kai both threaten it card | chips: syn:flanking*(1b/0n) | bane dice - | total 16
@@ -110,7 +110,7 @@ the Prone effect: Your [Melee] Actions take 1 Field Bane. Melee Actions against 
 --- the new roll dialog (v0.0.292): the same rolls through it, and its named sources on the card
 OLD Shoot Nari (the same world, the old dialog)  card | chips: syn:cover*(0b/1n) syn:engaged*(0b/0n) syn:engaged-target*(0b/1n) | bane dice - | total 7
 NEW Shoot Nari (the new dialog)                  card | chips: (none) | bane dice - | total 7
-   chips: Low cover[Nari] You are Engaged (Doomed)[you] Engaged with Ally[Nari] Nonlethal[you, off] | creatures: Nari AD 11 | dice line: {"versions":"1 AP","roll":{"mod":2,"name":"Arms"},"multi":false}
+   chips: Low cover[Nari] You are Engaged (Doomed)[you] Engaged with Ally[Nari] Nonlethal[you, off] | creatures: Nari AD 9 | dice line: {"versions":"1 AP","roll":{"mod":2,"name":"Arms"},"multi":false}
 NEW Shoot Nari: +1 Bane, +1, Engaged off         card | chips: (none) | bane dice - | total 13
    breakdown: 13 6 6 7 7 +2 Arms +1 Situational −3 Boons and Banes −1 Low cover (Field) −1 Engaged with Ally (Field) −1 Situational | flags rd banes: [{"name":"Situational","n":1,"scope":"shared","bb":""}] | flat: [{"name":"Situational","v":1}]
 NEW Crawl: the dialog: true | no roll: 1 AP no roll, 2 AP no roll | card posted: true | no warning

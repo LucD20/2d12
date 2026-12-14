@@ -4,6 +4,30 @@
    "name": "Now",
    "items": [
     {
+     "id": "p2-armor-on-off",
+     "v": "v0.0.772",
+     "title": "The category's drawbacks follow the worn armor",
+     "do": "Open **Durgan (level 1)**'s Inventory; take his Gothic Harness off, then put it on again. Open his Gothic Harness's sheet.",
+     "expect": "Off: Armor Defense 2 lower (\"No armor\" in its breakdown) and Speed 1 higher. On: both back. The armor's sheet lists Bulky, Draining, Noisy, Stiff and Heavy armor (Resist 2 Slash) under its Category; no console error.",
+     "rev": 1
+    },
+    {
+     "id": "p2-category-change",
+     "v": "v0.0.772",
+     "title": "Changing the Category changes the drawbacks",
+     "do": "Open the Gothic Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.",
+     "expect": "The lines under the select follow (Medium: Draining and Noisy); her Speed rises by 1, then falls again; her inventory row's tags follow.",
+     "rev": 1
+    },
+    {
+     "id": "p2-surge",
+     "v": "v0.0.772",
+     "title": "Draining: the starting Surge and Heavy's first spell",
+     "do": "Start an encounter with **Kaela (level 1)** in her Gambeson, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
+     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
+     "rev": 1
+    },
+    {
      "id": "p1-tumble-boon",
      "v": "v0.0.771",
      "title": "Tumble's roll counts the Buff Coat",
@@ -97,6 +121,14 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "p2-stiff-slash",
+     "v": "v0.0.772",
+     "title": "Stiff and Heavy's Slash 2",
+     "do": "When **Aveline (level 1)** rolls an Athletics Check, then is hit by the **Orc Warrior**'s War Axe (Slash).",
+     "expect": "The Check window lists Stiff, 1 Bane (leave it out when it isn't a climb or a swim); the damage card shows Resist 2 Slash from Heavy armor.",
+     "rev": 1
+    },
+    {
      "id": "smite-light",
      "v": "v0.0.769",
      "title": "Smite's light and its chat line",
@@ -109,6 +141,14 @@
   {
    "name": "Playtest: Durgan",
    "items": [
+    {
+     "id": "p2-lancer-switch",
+     "v": "v0.0.772",
+     "title": "A switch limited to Charge",
+     "do": "When **Durgan (level 1)** has an Effect with a Limits rule \"Armor drawbacks that don't apply: Bulky\", only when Charge (action:name:charge), and uses Charge, then Advance.",
+     "expect": "Charge's distance and its Speed 3 Requirement use his Speed 1 higher than the sheet's; Advance uses the sheet's Speed; the sheet's Speed keeps Bulky.",
+     "rev": 1
+    },
     {
      "id": "fx6-vtabs-ink",
      "v": "v0.0.769",
@@ -152,6 +192,27 @@
      "title": "Burning Ground hurts who walks in",
      "do": "When **Kaela (level 1)** places Burning Ground and a creature moves in.",
      "expect": "The creature takes its Hazardous Terrain.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Tobin",
+   "items": [
+    {
+     "id": "p2-noisy",
+     "v": "v0.0.772",
+     "title": "Noisy on Stealth, Hide and Sneak",
+     "do": "When **Tobin (level 1)** (Brigandine) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.",
+     "expect": "Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.",
+     "rev": 1
+    },
+    {
+     "id": "p2-noisy-off",
+     "v": "v0.0.772",
+     "title": "A switch that lifts Noisy",
+     "do": "When **Tobin (level 1)** has an Effect with a Limits rule \"Armor drawbacks that don't apply: Noisy\" and rolls a Stealth Check.",
+     "expect": "Noisy shows as n/a (\"<the Effect>: Noisy doesn't apply\"); no Bane.",
      "rev": 1
     }
    ]

@@ -15,15 +15,20 @@ ok   insideFor: 60 pairs answer as frozen
   filterMatches: 2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)
   filterMatches: 2.2: the attribute is a term of the `when` now (the old filterMatches left `attrs` to a later step)
   filterMatches: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  filterMatches: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
   gateWhyNot: 2.3: a Basic Action line's card line is its rule's cardLine, not a test (the line is chosen by the target's state on the card)
   gateWhyNot: 4.6 row 10: a term that can't be read closes its rule (it was dropped and the rule on)
   gateWhyNot: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  gateWhyNot: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
   gateWhyNot: decision 6: a target's state is tested once per target (the old gate left it open when the card drew it as a line)
   insideFor: 2.6 (4.6 row 10): a number that isn't there (no AP, no cause) makes the comparison unknown, so its not is too
   matches: 2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)
   matches: 4.6 row 8 (decision 8b): a rule that names an Action (Cornered's Shove) is tested on every roll's list: the other rolls don't hold it
   matches: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  matches: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
   originOk: 4.6 row 1 (decision 8): a rule that names its origin and has none is off
   originOk: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule
+  originOk: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
   originOk: decision 6: against the bearer, each one who rolls is asked alone (the old list asked whether any of them was the origin)
+  resistApplies: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t525)
 all ok

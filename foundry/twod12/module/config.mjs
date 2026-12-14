@@ -382,6 +382,22 @@ export const TWOD12 = {
   auraColors: { allies: "#4a90d9", enemies: "#d94a4a", all: "#9b59b6" },
   armors: { unarmored: { label: "Unarmored", value: 0, rank: 0 }, light: { label: "Light", value: 1, rank: 1 }, medium: { label: "Medium", value: 2, rank: 2 }, heavy: { label: "Heavy", value: 3, rank: 3 } },
   armorTrainings: { light: "Light", medium: "Medium", heavy: "Heavy" },
+  // v0.0.772 (P2; book, Armor Categories and Drawbacks): a drawback is a built-in named rule set its category gives the wearer (passives.mjs
+  // categorySources, PCs only); its key is the name a `limits` rule's ignoresDrawbacks switches off. A category's `drawbackRules` adds rules to one of
+  // its drawbacks (Heavy's Draining also taxes the first spell of each turn), switched off with it; its `rules` are unnamed (Heavy's Slash 2).
+  armorDrawbacks: {
+    bulky: { label: "Bulky", rules: [{ id: "bulky", ruleType: "stats", stat: "speed", amount: -1, countsAs: "increase" }] },
+    noisy: { label: "Noisy", rules: [{ id: "noisy", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:skill:stealth", "action:name:hide", "action:name:sneak"] }] }] },
+    stiff: { label: "Stiff", rules: [{ id: "stiff", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:skill:athletics"] }] },
+    draining: { label: "Draining", rules: [{ id: "surge-start", ruleType: "stats", stat: "surgeStart", amount: -1 }] },
+    "no-armor": { label: "No armor", rules: [{ id: "no-armor", ruleType: "stats", stat: "defense", defense: "armor", amount: -2, countsAs: "increase" }] }
+  },
+  armorCategories: {
+    none: { label: "No armor", drawbacks: ["no-armor"], rules: [] },
+    light: { label: "Light armor", drawbacks: [], rules: [] },
+    medium: { label: "Medium armor", drawbacks: ["draining", "noisy"], rules: [] },
+    heavy: { label: "Heavy armor", drawbacks: ["bulky", "draining", "noisy", "stiff"], drawbackRules: { draining: [{ id: "surge-spell", ruleType: "changesAction", what: "surgeCost", amount: 1, oncePer: "turn", when: ["action:trait:spell", "self:own-turn"] }] }, rules: [{ id: "slash", ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 2 }] }
+  },
   // What a Defense bonus (a Feature's or an effect's) raises: every Defense, Armor, Ward, or one Vs. Attribute.
   defenseKinds: { all: "every Defense", armor: "Armor Defense (AD)", ward: "Ward Defense (WD)", body: "Body DC", mind: "Mind DC", appeal: "Appeal DC", instinct: "Instinct DC", steadiness: "Steadiness (being moved)" },   // steadiness (v0.0.174): not a Defense; "every Defense" never adds to it
   basicCategory: "Basic Action",
@@ -688,7 +704,7 @@ export function actsOnUser(it) {
 export function requirementProblem(d, actor, target = null, opts = {}) {
   const req = String(d?.requirements ?? "");
   const m = req.match(/Speed\s*(?:of\s*)?(\d+)/i);
-  if (m && (actor?.system?.moveSpeed ?? actor?.system?.speed ?? 0) < Number(m[1])) return `needs a Speed of at least ${m[1]}`;
+  if (m && (opts.speed ?? actor?.system?.moveSpeed ?? actor?.system?.speed ?? 0) < Number(m[1])) return `needs a Speed of at least ${m[1]}`;   // v0.0.772 (P2, C5): opts.speed, the Speed for this use (speedmods.mjs speedFor)
   const sz = req.match(/(?:SR|Size) is at most (\d+) higher than yours/i);
   if (sz && target && (target.system?.size ?? 3) > (actor?.system?.size ?? 3) + Number(sz[1])) return `needs a target whose SR is at most ${sz[1]} higher than yours`;
   // Haul (v0.0.170): "Your Reach is 2 or more", "is at least 2 squares away" (opts.distance: the squares between the two creatures, when both are on the map).

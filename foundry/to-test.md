@@ -23,6 +23,18 @@ differ):
 
 ## Now
 
+### p2-armor-on-off · v0.0.772 · The category's drawbacks follow the worn armor
+Do: Open **Durgan (level 1)**'s Inventory; take his Gothic Harness off, then put it on again. Open his Gothic Harness's sheet.
+Expect: Off: Armor Defense 2 lower ("No armor" in its breakdown) and Speed 1 higher. On: both back. The armor's sheet lists Bulky, Draining, Noisy, Stiff and Heavy armor (Resist 2 Slash) under its Category; no console error.
+
+### p2-category-change · v0.0.772 · Changing the Category changes the drawbacks
+Do: Open the Gothic Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.
+Expect: The lines under the select follow (Medium: Draining and Noisy); her Speed rises by 1, then falls again; her inventory row's tags follow.
+
+### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
+Do: Start an encounter with **Kaela (level 1)** in her Gambeson, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
+Expect: Starting Surge: full, 1 lower, 1 lower (the Surge log says "Encounter start (−1 Draining)"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.
+
 ### p1-tumble-boon · v0.0.771 · Tumble's roll counts the Buff Coat
 Do: Give **Sylwen (level 1)** the Buff Coat (worn). She uses Tumble past the **Orc Warrior**, then clicks the Appeal roll chip on the card.
 Expect: The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against; no console error.
@@ -69,11 +81,19 @@ Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both i
 
 ## Playtest: Aveline
 
+### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2
+Do: When **Aveline (level 1)** rolls an Athletics Check, then is hit by the **Orc Warrior**'s War Axe (Slash).
+Expect: The Check window lists Stiff, 1 Bane (leave it out when it isn't a climb or a swim); the damage card shows Resist 2 Slash from Heavy armor.
+
 ### smite-light · v0.0.769 · Smite's light and its chat line
 Do: When **Aveline (level 1)** uses the 3 AP Smite.
 Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
 
 ## Playtest: Durgan
+
+### p2-lancer-switch · v0.0.772 · A switch limited to Charge
+Do: When **Durgan (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Bulky", only when Charge (action:name:charge), and uses Charge, then Advance.
+Expect: Charge's distance and its Speed 3 Requirement use his Speed 1 higher than the sheet's; Advance uses the sheet's Speed; the sheet's Speed keeps Bulky.
 
 ### fx6-vtabs-ink · v0.0.769 · The Rally card without repeats
 Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.
@@ -98,6 +118,16 @@ Expect: Guard 2 + her Power Modifier, and Fire Resistance of the same.
 ### burning-ground · v0.0.750 · Burning Ground hurts who walks in
 Do: When **Kaela (level 1)** places Burning Ground and a creature moves in.
 Expect: The creature takes its Hazardous Terrain.
+
+## Playtest: Tobin
+
+### p2-noisy · v0.0.772 · Noisy on Stealth, Hide and Sneak
+Do: When **Tobin (level 1)** (Brigandine) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.
+Expect: Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.
+
+### p2-noisy-off · v0.0.772 · A switch that lifts Noisy
+Do: When **Tobin (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Noisy" and rolls a Stealth Check.
+Expect: Noisy shows as n/a ("<the Effect>: Noisy doesn't apply"); no Bane.
 
 ## Playtest: Orc Warrior
 

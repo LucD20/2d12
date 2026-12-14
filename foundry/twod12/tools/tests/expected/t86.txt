@@ -1,8 +1,8 @@
 targets chosen by the area: Goblin, Lonny, Nari
 notes: (none)
 chips offered in the dialog: Actor.Nari|pr:0* syn:flanking|Actor.Nari syn:cover|Actor.Lonny* syn:flanking|Actor.Lonny syn:flanking|Actor.Goblin
-card: Whirlwind Encounter · 2 AP Melee Weapon Area Strike Area: @Template[emanation|distance:5|targets:all|self:no|at:self|quick:yes] 6 7 +2 Damage Tier 2 Vigor 2 Sl Nari AD 11 · 1 Boon 16 13 6 6 7 7 +2 Arms +1 Boons and Banes +1 Prone (Field) Total 16 Lonny AD 11 · 2 Banes 13 13 6 6 7 7 +2 Arms −2 Boons and Banes −2 Medium cover (Field) Total 13 Goblin AD 11 15 13 6 6 7 7 +2 Arms Total 15
-flags: tier 2 | results: ["Nari: tier 2","Lonny: tier 2","Goblin: tier 2"] | targets: ["Nari","Lonny","Goblin"]
+card: Whirlwind Encounter · 2 AP Melee Weapon Area Strike Area: @Template[emanation|distance:5|targets:all|self:no|at:self|quick:yes] 6 7 +2 Damage Tier 3 Vigor 2 + 1d6 Sl Nari AD 9 · 1 Boon 16 13 6 6 7 7 +2 Arms +1 Boons and Banes +1 Prone (Field) Total 16 Tier 2 Vigor 2 Sl Lonny AD 9 · 2 Banes 13 13 6 6 7 7 +2 Arms −2 Boons and Banes −2 Medium cover (Field) Total 13 Goblin AD 9 15 13 6 6 7 7 +2 Arms Total 15
+flags: tier 3 | results: ["Nari: tier 3","Lonny: tier 2","Goblin: tier 2"] | targets: ["Nari","Lonny","Goblin"]
 dice in the message: 2
 shared dice shown: boon dice - | bane dice -
 --- three DCs (13, 17, 23), dice 9 and 11: boon dice -, bane dice -

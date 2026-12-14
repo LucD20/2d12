@@ -1,7 +1,8 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds } from "./rulequery.mjs";
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds, numberOf, shortName } from "./rulequery.mjs";
+import { onceKey, afterOnceBlocked } from "./automation.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
 export const lineState = r => r?.cardLine ?? "";
 import { deleteEffects } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -16,6 +17,36 @@ export function effectiveAp(actor, item, v) {
   const hit = rulesOfType(actor, "changesAction").find(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
     && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: actionSlugOf(item), ap }), e, ["roll", "target"]));
   return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
+}
+/** v0.0.772 (P2, X2): the Surge a creature starts an encounter with: `base` changed by its `stats` surgeStart rules (Draining), never below 0, and the
+ *  Surge log's words ("Encounter start (−1 Draining)"). Returns { surge, why }. */
+export function startSurgeOf(actor, base) {
+  const hits = rulesOfType(actor, "stats").filter(x => x.rule.stat === "surgeStart").map(x => ({ n: Math.trunc(numberOf(x.rule.amount, { actor, effect: x.effect })) || 0, name: shortName(x.effect?.name ?? "") })).filter(x => x.n);
+  const sum = hits.reduce((t, x) => t + x.n, 0);
+  return { surge: Math.max(0, (Number(base) || 0) + sum), why: hits.length ? `Encounter start (${hits.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`).join(", ")})` : "Encounter start" };
+}
+/** v0.0.772 (P2, X3): the Surge a use of an Action Version costs: its printed cost changed by the `changesAction` surgeCost rules its use answers
+ *  (Heavy armor's Draining: the first [Spell] Action on each of the caster's turns, +1), never below 0. A once-a-turn (or -encounter) rule counts only
+ *  if not yet used in the turn (or encounter) in progress, and never outside one. opts: basicKey, combat. Returns { cost, base, changes: [{ name, n }],
+ *  stamps: { [onceKey]: key } (actions.mjs writes them to the flag afterOnce once the cost is paid). */
+export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", combat = globalThis.game?.combat } = {}) {
+  const base = Math.max(0, Math.trunc(Number(version?.surge ?? item?.system?.surgeCost ?? 0)) || 0);
+  const once = actor?.getFlag?.("twod12", "afterOnce") ?? actor?.flags?.twod12?.afterOnce ?? {};
+  const turn = turnNowKey(combat), enc = combat?.started ? String(combat.id ?? "") : "";
+  const out = { cost: base, base, changes: [], stamps: {} };
+  const f = useFacts(actor, item?.system?.traits ?? [], { basicKey, name: actionSlugOf(item), ap: Number(version?.ap ?? 0) || 0 });
+  for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
+    if (r.what !== "surgeCost" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
+    if (r.oncePer) {
+      const now = r.oncePer === "turn" ? turn : enc, key = onceKey(e, "s", index);
+      if (!now || afterOnceBlocked(once[key], now)) continue;
+      out.stamps[key] = now;
+    }
+    const n = Math.trunc(Number(r.amount)) || 0;
+    out.cost += n; out.changes.push({ name: shortName(e?.name ?? ""), n });
+  }
+  out.cost = Math.max(0, out.cost);
+  return out;
 }
 /** v0.0.763 (Lucas: "Build it so a card line works on any Action"): the `changesAction` (what: actionLine) rules on this Action's card: their
  *  `when` names it (its name, its Basic Action, its traits); a rule with no `when` is on every Action's card. */

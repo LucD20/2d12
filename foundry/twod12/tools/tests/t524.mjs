@@ -56,12 +56,14 @@ for (const [rk, r] of RULES) for (const [ck, c] of Object.entries(ROLLS)) {
 if (process.argv.includes("--freeze") || !fs.existsSync(FROZEN)) fs.writeFileSync(FROZEN, JSON.stringify(ans, null, 0).replace(/,"/g, ',\n"') + "\n");
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 // MEANT (p1-plan.md 3.1): the old Buff Coat's "+1 Boon on Break Free and Tumble" counts on Tumble's chip rolls once they carry Tumble's name
-const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k);
+// P2 (v0.0.772, p2-plan C11): Gothic Harness's own Stealth Bane left the item (its category's Noisy gives it: t525); its answers are gone
+const GONE = k => /^weapons:Gothic Harness#3\|/.test(k);
+const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || GONE(k);
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
 console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);
 console.log("rolls:", Object.keys(ROLLS).join(", "));
 const meant = diffs.filter(MEANT), other = diffs.filter(k => !MEANT(k));
-console.log("meant differences:", meant.map(k => `${k}: ${frozen[k]} -> ${ans[k]}`).join("; ") || "none");
+console.log("meant differences:", meant.filter(k => !GONE(k)).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`).join("; ") || "none", `| gone with Gothic Harness's Stealth rule (P2): ${meant.filter(GONE).length} answers`);
 check("no other answer moved", other.length === 0, other.slice(0, 8).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`));
 if (process.argv.includes("--diffs")) for (const k of diffs) console.log(" ", k, frozen[k], "->", ans[k]);
 

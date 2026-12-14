@@ -78,7 +78,7 @@ function weaponRow(a, weapons, w, open) {
 function armorRow(a, ar, open) {
   const s = a.system, cat = TWOD12.armors?.[ar.system.category] ?? { value: 0, rank: 0, label: "" };
   const where = armorWhere(ar), bonus = Number(ar.system.bonus) || 0, ad = (Number(s.armorBase) || (TWOD12.defenseBase ?? 11)) + bonus, ward = Number(ar.system.ward) || 0;
-  const tags = [cat.label, ar.system.bulky ? "Bulky" : "", ar.system.noisy ? "Noisy" : ""].filter(Boolean).join(" · ");
+  const tags = [cat.label, ...(TWOD12.armorCategories?.[ar.system.category]?.drawbacks ?? []).map(d => TWOD12.armorDrawbacks?.[d]?.label ?? d)].filter(Boolean).join(" · ");   // v0.0.772 (P2): the category's drawbacks
   const detail = `<div class="inv-detail"><div class="inv-dl"><b>${esc(cat.label)} armor</b> <i>·</i> AD ${ad}${bonus ? ` (Base +${bonus})` : ""} <i>·</i> Ward +${ward}</div>
     ${plain(ar.system.description) ? `<div class="inv-dl inv-desc">${esc(plain(ar.system.description))}</div>` : ""}
     <div class="inv-dlinks">${links}</div></div>`;

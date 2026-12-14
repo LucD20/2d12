@@ -101,6 +101,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     // the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
     // v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.exhausted > 0 ? this.exhausted : 0) + (this.strained ? 2 : 0) });
+    this.speedMinus = (this.exhausted > 0 ? this.exhausted : 0) + (this.strained ? 2 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
 
     this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
@@ -299,6 +300,7 @@ export class NpcData extends CharacterData {
     this.steadiness = Math.max(0, Number(this.steadiness) || 0);
     this.attributesBase = { ...(this.attributes ?? {}) }; this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));   // E2: Riled, Winded (the typed numbers stay in attributesBase: the Builder)
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: this.strained ? 2 : 0 });   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
+    this.speedMinus = this.strained ? 2 : 0;   // v0.0.772 (P2): speedmods.mjs speedFor   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
     // NPCs do not use the Dying and Shattered tables: at 0 HP they die with more lethal damage, or fall unconscious with more nonlethal.
     if (this.atZero) this.zeroState = this.lethal > this.nonlethal ? "Dead (more Lethal damage)" : (this.nonlethal > this.lethal ? "Unconscious (more Nonlethal damage)" : "Dead or Unconscious (the GM chooses)");
     // v0.0.527 (Lucas, 2026-11-26: "Lets remove this rule"; book, Rally Points: "NPCs have no Rally Points"): none, and none an Action can let it
@@ -580,14 +582,13 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
   }
 }
 
-/** Armor (v0.0.721, Architecture A + C): category (Light / Medium / Heavy) sets Surge drawback; bulky/noisy/rules carry passive benefits; actions holds its 0R Encounter Reaction. */
+/** Armor (v0.0.721, Architecture A + C): category (Light / Medium / Heavy) gives its drawbacks (v0.0.772, P2: config.mjs armorCategories, read by passives.mjs); rules carry its passive; actions holds its 0R Encounter Reaction. */
 export class ArmorData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
       bonus: sint(0), ward: int(0, 0),
-      bulky: bool(), noisy: bool(),
       actions: new ArrayField(str()),   // v0.0.721: Armor Reaction (0R, Encounter) granted while worn
       worn: bool(),
       dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried
