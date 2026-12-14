@@ -27,13 +27,9 @@ differ):
 Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
 Expect: No explanatory grey lines ("Works while this … is on the sheet", "No rule yet…", "0: none. 1 to 6…", "Effects applied with…" are gone); only formula and damage syntax notes remain; Escalation reads "an Apex" only when above 0. No empty box, no console error.
 
-### ai-hints-sheets · v0.0.761 · No grey explanations on the PC and NPC sheets
-Do: Open **Aveline (level 1)**'s PC sheet: Actions, Build, Skills, Mastery, Inventory, Effects, Notes. Then the **Orc Warrior**'s NPC sheet: Actions, its Builder tab, Loot.
-Expect: No rule explanations under the headings (Mastery's long rules paragraph, "Granted"'s and "Features"' subtitles, "Levels 1 and 3", "not written yet" are gone); empty lists read "No armor." / "No favorites."; the Loot tab's note reads "Loot only"; the HP bars' hover is unchanged. No console error.
-
-### card-line-any · v0.0.763 · A card line on any Action, and the dice off by default
-Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
-Expect: (1) Smite's card shows "Strained: You can Slide the target 1." and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) After the reload, rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off, Dice So Nice's "Enable 3D dice" is off; switching one back on stays on after another reload.
+### card-line-any · v0.0.765 · A card line on any Action, and the dice off by default
+Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
+Expect: (1) Smite's card shows "Strained: You can Slide the target 1." and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) After the reload, rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Dice So Nice's own settings: its 3D dice shown to nobody; switching one back on stays on after another reload.
 
 ### fx6-editor-rest · v0.0.762 · The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)
 Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it" (don't change the rule); pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
@@ -136,8 +132,8 @@ Do: When a fight ends: open the Encounter log.
 Expect: The tiles read "Damage the party took", "Damage prevented", "PC damage a round", "Reactions used / offered"; their small lines say "Health Pool", "before reductions", "per PC a round", "Rally Points spent" (no "Max HP", "HP", "raw", "PC-turn"); heads in their own case, no column cut.
 Rev: 2
 
-### slowed-squares · v0.0.762 · Slowed's AP squares, kept after its Slowed ends
-Do: Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again; then through its next turn and end that one.
+### slowed-squares · v0.0.765 · Slowed's AP squares, kept after its Slowed ends
+Do: Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again (if it fails, mark the Fail right then: the report's trace has a "regain" line saying what Slowed took); then through its next turn and end that one.
 Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.
 ### fx5-zone-light · v0.0.750 · Once: a placed Zone and an applied light follow their edits
 Do: Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.

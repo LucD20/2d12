@@ -388,6 +388,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   const key = c.getFlag(F, "apTurn");
   if (!key || c.getFlag(F, "apRegained") === key) return false;
   const slowed = slowedOf(c.actor);
+  trace("regain", { who: c.name, slowed, ap: apPerTurn(c), slowedFx: [...(c.actor?.effects ?? [])].filter(e => effectRules(e).some(r => r.ruleType === "actionPoints" && r.how === "regainsLess")).map(e => `${e.name}:${e.disabled ? "off" : "on"}`).join(",") || "none" });   // v0.0.765: shows in the checklist's snapshot
   // v0.0.595: the line says the Slowed and the round of the turn that ended (the next turn's "4 regained at the end of round 1"); the turn's log is kept
   await setAP(c, apPerTurn(c), "end of turn", { rap: { b: getRAP(c), a: rapAtRegain(c) }, patch: { [`flags.${F}.apRegained`]: key, [`flags.${F}.rap`]: rapAtRegain(c), [`flags.${F}.apSlowed`]: slowed },
     extra: { rd: parseInt(String(key), 10) || prior?.round || combat.round, ...(slowed ? { sl: slowed } : {}), full: baseAP(c.actor) }, archive: key });
