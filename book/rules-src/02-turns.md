@@ -212,6 +212,8 @@ An Action that targets something can only be used if it has a valid target. An A
 
 Some Actions target a **willing** creature, and some rules change for an **unwilling** one (passing through its square, for example). A creature is **willing** when it accepts the effect: you choose for yourself, and each creature chooses for itself when the effect would happen. An **Unconscious** creature counts as willing. Any other creature that doesn't accept is **unwilling**. A creature doesn't have to know what the effect does to accept it.
 
+**A roll and a willing creature.** Being willing never makes a roll succeed by itself. An Action that rolls against a willing creature is **Favored**; a Save or a Check that you want to fail is **Doomed** (see [[Favored and Doomed Rolls]]). Whether you are willing is chosen once, when the roll is made, before the dice are rolled.
+
 ### Requirements
 
 Some Actions have a **Requirement** line, the first of the card's labeled lines. To use the Action, you must meet it; otherwise you can't use it at all. It is checked when you start to use the Action, before you pay its cost and before any Setup. Charge requires at least Speed 3: with Speed 2, you can't Charge, and a Speed bonus that the Charge itself gives doesn't count toward it.
@@ -326,7 +328,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 | **An Attribute DC** | 11 + the target's Attribute, with its [[Stage Increases]]: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
-- **Armor Defense (AD)** is your class's **Base Armor Defense** (or a creature's printed Armor Defense) + items + bonuses − penalties. It applies even when you wear no [[Armor|armor]]; armor gives features rather than Armor Defense.
+- **Armor Defense (AD)** is your class's **Base Armor Defense** (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.
 - **Ward value** is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense** is 11 + your [[Arms, Power and Signature Modifiers|Power Modifier]] + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
 
 

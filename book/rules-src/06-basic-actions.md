@@ -19,11 +19,15 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 
 @@CARD:Demoralize@@
 
+@@CARD:Drop Prone@@
+
 @@CARD:Evade@@
 
 @@CARD:Feint@@
 
 @@CARD:Fists@@
+
+@@CARD:Grab@@
 
 @@CARD:Haul@@
 

@@ -322,6 +322,18 @@
       "foundry": { "basic": "stand", "automation": "gold", "img": "icons/svg/up.svg" }
     },
     {
+      "name": "Drop Prone",
+      "category": "Basic Action",
+      "flavor": "You throw yourself flat.",
+      "traits": [],
+      "frequency": "At-will",
+      "target": "You",
+      "versions": [
+        { "ap": 1, "effects": "You fall Prone." }
+      ],
+      "_note": "2026-12-14 (Lucas, the armor pass: no [Move] trait; 1 AP; cards/armor-redesign.md Pass 2). No foundry.basic yet: the Foundry pass adds it."
+    },
+    {
       "name": "Steel Yourself",
       "category": "Basic Action",
       "flavor": "You grit your teeth and find a little more to give.",
@@ -334,6 +346,22 @@
       ],
       "notes": "You can't use this Action while Down (Desperate, Dying or Shattered) or Unconscious.",
       "foundry": { "basic": "rally", "automation": "gold", "img": "icons/svg/regen.svg" }
+    },
+    {
+      "name": "Grab",
+      "category": "Basic Action",
+      "flavor": "You get a fistful of them and don't let go.",
+      "traits": ["appeal", "body", "handle"],
+      "frequency": "Round",
+      "target": "One creature",
+      "distance": "Reach",
+      "vs": "Body or Appeal (the one used to roll)",
+      "requirements": "The target's SR is at most 1 higher than yours.",
+      "versions": [
+        { "ap": 1, "tiers": ["No effect.", "No effect.", "Grabbed by you (1 round)."] },
+        { "ap": 2, "tiers": ["No effect.", "Grabbed by you (1 round).", "[V] 1d8! Bl; Grabbed by you (1 round)."] }
+      ],
+      "_note": "Decided 2026-11-20 (rules-backlog.md, THE BASIC GRAB); Body or Appeal, applied with the armor pass (Lucas, 2026-12-14). No [Strike], as Trip since the core rework's batch 3 (Claude's assumption). No foundry.basic yet: the Foundry pass adds it."
     },
     {
       "name": "Trip",

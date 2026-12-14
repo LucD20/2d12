@@ -221,56 +221,96 @@ Fists are used with the [[Chapter 6: Basic Actions|Fists Basic Action]], and wit
 
 ## Armor
 
-Your **Base Armor Defense** comes from your class (see [[Defenses]]): it applies even when you wear no armor. **Any character can wear any armor**—there is no Armor Training gate. Instead, each suit gives you a passive benefit and an Encounter Reaction (`0R`) while you wear it, balanced against its drawbacks. You can wear only one suit of armor at a time.
+Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any character can wear any armor**: there is no Armor Training. Each armor is **Light**, **Medium** or **Heavy**: its category sets its drawbacks, and the armor gives you **one passive**, written on its entry. A passive works by itself: you never spend AP on it or choose to use it. You can wear only one armor at a time.
+
+**Wearing no armor.** While you wear no armor, your Armor Defense is lowered by 2. You wear no armor when you wear no Light, Medium or Heavy armor: clothes and robes are no armor.
 
 > [!tbd]
-> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning/doffing times, and Special Materials come in later passes.
+> Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning and doffing times, and Special Materials come in later passes.
 
 ### Armor Categories and Drawbacks
 
-Every suit of armor is **Light**, **Medium** or **Heavy**, and may carry one or both of the drawbacks below:
+| Category | Drawbacks |
+|---|---|
+| **Light** | None. |
+| **Medium** | Your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0). **Noisy.** |
+| **Heavy** | Your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0), and the first [[Spells\|spell]] you cast on each of your turns costs 1 more Surge. **Bulky**, **Noisy**, **Stiff**. Every Heavy armor also gives you [[Resistance, Weakness and Immunity\|Resistance]] Slash 2. |
 
-- **Light:** no Surge penalty.
-- **Medium:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0).
-- **Heavy:** your starting [[Surge]] in each encounter is reduced by 1 (to a minimum of 0), and the first [[Spells|spell]] you cast on each of your turns costs 1 more Surge.
 - **Bulky:** your [[Speed]] is reduced by 1.
-- **Noisy:** your Stealth Checks to move silently take 1 Bane.
+- **Noisy:** your Stealth Checks take 1 Bane.
+- **Stiff:** your Athletics Checks to climb and to swim take 1 Bane.
 
 ### The Armors
 
-| Name | Category | Drawbacks | Passive | Reaction (0R, Encounter) |
-|---|---|---|---|---|
-| **Gambeson** | Light | — | Resistance Blunt 2 | Drop & Absorb |
-| **Buff Coat** | Light | — | Resistance Slash 1; 1 Boon on Break Free and Tumble | Slip Aside |
-| **Brigandine** | Medium | — | Resistance Pierce 2 | Catch the Blade |
-| **Gothic Harness** | Heavy | Bulky, Noisy | Steadiness +1; Resistance Slash 1 | Steel Rebound |
+| Name | Category | Passive |
+|---|---|---|
+| **Buff Coat** | Light | Speed +1 while you aren't Engaged |
+| **Arming Doublet** | Light | When you Stand or Break Free, you Evade 1 |
+| **Cuir Bouilli** | Light | Your Evade Action can enter Difficult Terrain |
+| **Gambeson** | Light | Your Shake Off gains 2 Boons |
+| **Brigandine** | Medium | Resistance Pierce 1 |
+| **Lamellar** | Medium | Resistance Blunt 1 |
+| **Almain Rivet** | Medium | Flanking gives 1 Field Boon less against you |
+| **Coat of Plates** | Medium | A Feint or a Tumble against you takes 1 Bane |
+| **Reiver's Jack** | Medium | Noisy doesn't apply to Hide |
+| **Hauberk** | Medium | Harder to hold |
+| **Field Harness** | Heavy | Steadiness +1 |
+| **Gothic Harness** | Heavy | Melee Strikes are Doomed while you're Prone |
+| **Milanese Harness** | Heavy | No creature passes through you |
+| **Foot Combat Harness** | Heavy | 1 Size Rank higher against holds and moves |
+| **Lancer's Harness** | Heavy | No Bulky when you Charge |
+| **Maximilian Harness** | Heavy | Fists in gauntlets |
 
-#### Gambeson
-*Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force.*
-- **Category:** Light
-- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Blunt 2.
+#### Light Armor
 
-@@CARD:Drop & Absorb@@
+**Buff Coat.** *Thick oil-tanned hide, worn by scouts and riders who need to be gone before the fight finds them.*
+- **Passive:** while you aren't [[Engaged]], your [[Speed]] is 1 higher.
 
-#### Buff Coat
-*Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers for turning sword cuts without slowing them down.*
-- **Category:** Light
-- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Slash 1; your [[Break Free]] and [[Tumble]] Actions gain 1 Boon.
+**Arming Doublet.** *A padded doublet cut for movement, made to be fought in, not just worn under steel.*
+- **Passive:** when you [[Stand]] or [[Break Free]], you [[Evade]] 1.
 
-@@CARD:Slip Aside@@
+**Cuir Bouilli.** *Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.*
+- **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]]. Other Evades (one a card gives you) can't.
 
-#### Brigandine
-*Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet, worn from archers to men-at-arms.*
-- **Category:** Medium
-- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Pierce 2.
+**Gambeson.** *Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.*
+- **Passive:** your [[Shake Off]] gains 2 Boons.
 
-@@CARD:Catch the Blade@@
+#### Medium Armor
 
-#### Gothic Harness
-*Articulated full steel plate sculpted with ridges and fluting to stiffen the metal and glance blows off-line.*
-- **Category:** Heavy (**Bulky**, **Noisy**)
-- **Passive:** [[Steadiness]] +1; [[Resistance, Weakness and Immunity|Resistance]] Slash 1.
+**Brigandine.** *Small steel plates riveted inside heavy cloth, each one ready to catch a point.*
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Pierce 1.
 
-@@CARD:Steel Rebound@@
+**Lamellar.** *Hundreds of small plates laced into a rigid shell that spreads a blow across the body.*
+- **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Blunt 1.
 
+**Almain Rivet.** *Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.*
+- **Passive:** [[Flanking]] gives creatures 1 Field Boon less against you.
 
+**Coat of Plates.** *Large plates under a cloth cover: a torso that doesn't twist after a feint.*
+- **Passive:** a [[Feint]] or a [[Tumble]] against you takes 1 Bane.
+
+**Reiver's Jack.** *Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.*
+- **Passive:** Noisy doesn't apply to your [[Hide]].
+
+**Hauberk.** *A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck.*
+- **Passive:** your [[Break Free]] gains 1 Boon. While you're [[Grabbed]], Actions against you from creatures other than the one holding you gain no Boon from your [[Vulnerable]].
+
+#### Heavy Armor
+
+**Field Harness.** *Full plate for the field, built for a man who means to be standing where he started.*
+- **Passive:** [[Steadiness]] +1.
+
+**Gothic Harness.** *Fluted steel shaped for the armored fight, where the last of it happens on the ground.*
+- **Passive:** while you're [[Prone]], [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.
+
+**Milanese Harness.** *Smooth, rounded Italian plate: a wall of polished steel at the front of the line.*
+- **Passive:** no enemy can move through your space, even while you're [[Bloodied]], and a [[Tumble]] roll whose path crosses your space is Doomed.
+
+**Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.*
+- **Passive:** for the Requirements of [[Grab]], [[Trip]], [[Haul]] and [[Relocate]] against you, you count as 1 Size Rank higher. When you are willing, you can choose not to count it.
+
+**Lancer's Harness.** *Plate with a lance rest and the weight forward, made for the moment of impact.*
+- **Passive:** Bulky doesn't apply to your [[Charge]].
+
+**Maximilian Harness.** *Fluted plate down to heavy gauntlets that can close on a blade or a face.*
+- **Passive:** your [[Fists]] need no free hand, and you [[Flanking|threaten]] every enemy within 1 square as if your Fists were a Melee weapon.

@@ -1903,6 +1903,27 @@
   "after": [],
   "passive": false
  },
+ "Drop Prone": {
+  "name": "Drop Prone",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You throw yourself flat.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "You fall Prone."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Dying Flare": {
   "name": "Dying Flare",
   "ranks": null,
@@ -2469,6 +2490,70 @@
    }
   ],
   "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Grab": {
+  "name": "Grab",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You get a fistful of them and don't let go.",
+  "distance": "Reach",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "appeal",
+   "body",
+   "handle"
+  ],
+  "cost": "1 or 2 AP",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "The target's SR is at most 1 higher than yours."
+   },
+   {
+    "label": "Attack",
+    "text": "Appeal or Body vs. the same Attribute's DC"
+   }
+  ],
+  "blocks": [
+   {
+    "heading": "1 AP",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "No effect."
+     },
+     {
+      "label": "Tier 2",
+      "text": "No effect."
+     },
+     {
+      "label": "Tier 3",
+      "text": "Grabbed by you (1 round)."
+     }
+    ]
+   },
+   {
+    "heading": "2 AP",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "No effect."
+     },
+     {
+      "label": "Tier 2",
+      "text": "Grabbed by you (1 round)."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1d8! Bl; Grabbed by you (1 round)."
+     }
+    ]
+   }
+  ],
   "after": [],
   "passive": false
  },
