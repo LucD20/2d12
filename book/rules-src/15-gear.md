@@ -250,7 +250,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 | **Gambeson** | Light | Your Shake Off gains 2 Boons |
 | **Brigandine** | Medium | Resistance Pierce 1 |
 | **Lamellar** | Medium | Resistance Blunt 1 |
-| **Almain Rivet** | Medium | Flanking gives 1 Field Boon less against you |
+| **Almain Rivet** | Medium | Flanking gives no Boon against you |
 | **Coat of Plates** | Medium | A Feint or a Tumble against you takes 1 Bane |
 | **Reiver's Jack** | Medium | Noisy doesn't apply to Hide |
 | **Hauberk** | Medium | Harder to hold |
@@ -270,7 +270,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** when you [[Stand]] or [[Break Free]], you [[Evade]] 1.
 
 **Cuir Bouilli.** *Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.*
-- **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]]. Other Evades (one a card gives you) can't.
+- **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]], and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.
 
 **Gambeson.** *Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.*
 - **Passive:** your [[Shake Off]] gains 2 Boons.
@@ -284,7 +284,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** [[Resistance, Weakness and Immunity|Resistance]] Blunt 1.
 
 **Almain Rivet.** *Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.*
-- **Passive:** [[Flanking]] gives creatures 1 Field Boon less against you.
+- **Passive:** creatures [[Flanking|flanking]] you gain no Field Boon from it. You are still flanked for every other rule.
 
 **Coat of Plates.** *Large plates under a cloth cover: a torso that doesn't twist after a feint.*
 - **Passive:** a [[Feint]] or a [[Tumble]] against you takes 1 Bane.
@@ -293,7 +293,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** Noisy doesn't apply to your [[Hide]].
 
 **Hauberk.** *A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck.*
-- **Passive:** your [[Break Free]] gains 1 Boon. While you're [[Grabbed]], Actions against you from creatures other than the one holding you gain no Boon from your [[Vulnerable]].
+- **Passive:** your [[Break Free]] gains 1 Boon, and a [[Grab]] against you takes 1 Bane.
 
 #### Heavy Armor
 
@@ -313,4 +313,4 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** Bulky doesn't apply to your [[Charge]].
 
 **Maximilian Harness.** *Fluted plate down to heavy gauntlets that can close on a blade or a face.*
-- **Passive:** your [[Fists]] need no free hand, and you [[Flanking|threaten]] every enemy within 1 square as if your Fists were a Melee weapon.
+- **Passive:** your [[Fists]] need no free hand: you can use them with both hands full, and they take no Bane for your hands. You [[Flanking|threaten]] every enemy within 1 square as if your Fists were a Melee weapon. Your Fists don't free a hand for anything else (a [Handle] Action still needs one).
