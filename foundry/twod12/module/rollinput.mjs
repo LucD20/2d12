@@ -95,32 +95,32 @@ export async function rollDialogInput(c) {
   }
   // Favored and Doomed the roll already knows: your own (armor beyond your training, Unconscious) and the target's (Hidden, Hidden to it, untrained armor)
   const doom = doomStatus(actor) || (actor?.system?.armorUntrained ? "Untrained armor" : "");
-  if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: `${doom}: all your Rolls are Doomed` });
+  if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });
   if (!c.multi && single && c.rollsAtOthers && !c.saveAct) {
     const hidden = c.seen === "hidden" || c.seen === "unsensed";
-    if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `Hidden: you only perceive the target by ${c.seenWhy}` : "Unsensed: you don't perceive the target" });
-    if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "Your target doesn't perceive you: Favored" });
-    if (c.untrainedTarget) chips.push({ id: "syn:tfav2", scope: single, row: "boons", kind: "fav", n: 1, label: "Untrained armor", start: "on", tip: "The target's armor is beyond its training: Favored" });
+    if (hidden) chips.push({ id: "syn:tdoom", scope: single, row: "banes", kind: "doom", n: 1, label: c.seen === "hidden" ? "Hidden" : "Unsensed", start: "on", tip: c.seen === "hidden" ? `By ${c.seenWhy} only` : "" });
+    if (c.unseenYou) chips.push({ id: "syn:tfav", scope: single, row: "boons", kind: "fav", n: 1, label: c.mine === "hidden" ? "Hidden to it" : "Unsensed to it", start: "on", tip: "" });
+    if (c.untrainedTarget) chips.push({ id: "syn:tfav2", scope: single, row: "boons", kind: "fav", n: 1, label: "Untrained armor", start: "on", tip: "The target's armor" });
   }
   if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
-    tip: nt.cls === "boon" ? `${nt.text}: Favored against ${p.name}` : `${nt.text}: Doomed against ${p.name}` }));
+    tip: "" }));
   // the core rework A5: Exhausted N is N Banes on all your Rolls (Ch. 8): a modifier of its own (effects.mjs derivedMods), drawn with the others above
   // Damage: each Empowered source by name. v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (the first damage on each of your
   // turns adds 1d6!), and Enfeebled is gone (an old effect's Enfeebled is no longer offered)
-  c.steps.empowered.forEach((x, k) => chips.push({ id: `syn:emp:${k}`, scope: "shared", row: "damage", kind: "emp", n: 1, inc: false, ...(x.spend ? { spend: x.spend } : {}), label: "Empowered", srcName: x.name, start: "on", tip: `${x.name}: Empowered, the first damage you deal on each of your turns adds 1d6! of the Action's pool and type (Ch. 8)` }));
+  c.steps.empowered.forEach((x, k) => chips.push({ id: `syn:emp:${k}`, scope: "shared", row: "damage", kind: "emp", n: 1, inc: false, ...(x.spend ? { spend: x.spend } : {}), label: "Empowered", srcName: x.name, start: "on", tip: "" }));
   // Nonlethal (Ch. 4): switching costs 1 Bane; an Action with the Nonlethal trait switches to Lethal
-  if (!c.saveAct) { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "banes", kind: "bane", n: 1, special: "nl", label: nl ? "Lethal" : "Nonlethal", start: "off", tip: `Deal ${nl ? "Lethal" : "Nonlethal"} damage instead: 1 Bane on this roll (Ch. 4)` }); }
+  if (!c.saveAct) { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "banes", kind: "bane", n: 1, special: "nl", label: nl ? "Lethal" : "Nonlethal", start: "off", tip: "" }); }
   // v0.0.458 (Lucas, 2026-11-19; book Ch. 4): a Save Action doesn't roll, so switching it gives every creature 1 Boon on its Save (actions.mjs adds it to the Save card)
-  else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: `Deal ${nl ? "Lethal" : "Nonlethal"} damage instead: every creature gains 1 Boon on its Save (Ch. 4)` }); }
+  else { const nl = it.traits.has("nonlethal"); chips.push({ id: "syn:nl", scope: "shared", row: "damage", kind: "boon", n: 1, special: "nl", label: `${nl ? "Lethal" : "Nonlethal"}: +1 Boon on each Save`, start: "off", tip: "" }); }
   // v0.0.747 (the Effect redesign, stage 3): Cornered's Boon on its Shove is modifierList's chip (a rule naming a Basic Action: final-spec 4.6 row 8)
   // v0.0.409 (pack F2; book, Smite): "you can spend your Reaction Point to roll 1 more Smite die" (off until ticked; paid when the Action is used)
   // v0.0.440 (Lucas, checklist: "the Reaction Point toggle is hidden"; the dice "need to grow"): always shown (pinned), and on, its die joins the Tiers
   // v0.0.613 (Smite's 3 AP Version, paladin-redesign decision 3b): the "1 AP: 1 more Smite die" chip is gone; the extra die is the 3 AP Version's
   // v0.0.748 (Lucas on v0.0.747, steady-draw-tiers: "lets do the functionality like the Dirty Fighting from rogue"): Steady Draw's 2dE is no
   // longer a chip here: it is chosen after the roll, once its Tier is known, in the damage window (actions.mjs steadyOffer)
-  if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "A powerful shot: Favored, and its damage adds 1[D] (the weapon's die once more). Afterwards the weapon must be reloaded before it is used again." });
+  if (c.usesReload) chips.push({ id: "syn:reload", scope: "shared", row: "boons", kind: "fav", n: 1, special: "reload", pinned: true, label: "Reload shot", start: "off", tip: "Reload the weapon after." });
   // Passives: the Bonus Damage of your Features, Talents and effects, shown in the Tiers they add to (Radiant Zeal "+1d6 Ho" on T1-T3, Heavy Blows "+2" on T3)
-  for (const [key, { b, tiers }] of c.bonusSeen.entries()) chips.push({ id: `pass:${key}`, ...(b.once ? { why: "Chosen after the roll, in the damage window" } : { bonusKey: key }), scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers, pool: b.pool, start: b.once ? "na" : "on",   // v0.0.710 (book, Dirty Fighting, S14): a once-a-round extra is chosen after the roll, on the card (was ticked here, v0.0.679)
+  for (const [key, { b, tiers }] of c.bonusSeen.entries()) chips.push({ id: `pass:${key}`, ...(b.once ? { why: "chosen in the damage window" } : { bonusKey: key }), scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers, pool: b.pool, start: b.once ? "na" : "on",   // v0.0.710 (book, Dirty Fighting, S14): a once-a-round extra is chosen after the roll, on the card (was ticked here, v0.0.679)
       // v0.0.679 (Lucas on Dirty Fighting: "I thought the player picked when to use it"): a once-a-round extra damage is off until ticked
     tip: b.hover ? String(b.hover).replace(/<[^>]+>/g, "").slice(0, 200) : (b.dmg ? `+${b.dmg}${b.sub ? ` ${TWOD12.subtypes[b.sub === "W" ? c.previewWeapon?.system?.subtype ?? "" : b.sub] ?? ""}` : ""} damage` : b.text ?? ""), rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
   const seenNames = new Set([...c.bonusSeen.values()].map(x => x.b.effect));

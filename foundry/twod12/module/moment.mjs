@@ -259,7 +259,7 @@ export function baseChip(st) {
 /** The base slab's words: "Strike → Krysta", "Moves 4 sq.", "Stands up". */
 const baseWords = b => (b.kind === "move" ? `<b>Moves</b> ${Number(b.squares) || 0} sq.` : b.kind === "stand" ? "<b>Stands up</b>" : `<b>${esc(b.label || "Strike")}</b>${b.target?.name ? ` → ${esc(b.target.name)}` : ""}`);
 const baseIcon = b => (b.kind === "move" || b.kind === "stand" ? ICON.move() : ICON.sword());
-const backBtn = b => (b?.back && !b.back.used ? `<button type="button" class="rx-hb rx-backbtn" data-twod12="rxBack" data-tooltip="${b.back.start && b.back.steps < b.back.total ? `Move ${esc(b.back.name)} back to a square where the Reaction could come (the bottom bar lists them, the last first; marked on the map), those squares refunded. Shift+click: back to where this movement started` : `Move ${esc(b.back.name)} back to the square it left (${b.back.squares} sq.), the movement refunded`}" aria-label="Move ${esc(b.back.name)} back">${ICON.back()}</button>` : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where its movement started; its movement is refunded">${ICON.back()}</span>` : "");
+const backBtn = b => (b?.back && !b.back.used ? `<button type="button" class="rx-hb rx-backbtn" data-twod12="rxBack" data-tooltip="${b.back.start && b.back.steps < b.back.total ? `Move ${esc(b.back.name)} back, the squares refunded. Shift+click: back to the start` : `Move ${esc(b.back.name)} back ${b.back.squares} sq., refunded`}" aria-label="Move ${esc(b.back.name)} back">${ICON.back()}</button>` : b?.back?.used ? `<span class="rx-backed" aria-label="${esc(b.back.name)} went back to where its movement started; its movement is refunded">${ICON.back()}</span>` : "");
 
 function liveHtml(st) {
   const groups = waitingGroups(st.rows), waiting = groups.flat(), kinds = new Set(waiting.map(r => r.kind)), one = kinds.size === 1;
@@ -283,7 +283,7 @@ function liveHtml(st) {
   const cancel = !st.resolving ? `<button type="button" class="rx-hb rx-gm rx-cancel" data-twod12="rxCancel" aria-label="Cancel the Reactions">${ICON.ban()}</button>` : "";
   const skip = !allAnswered(st.rows) ? `<button type="button" class="rx-hb rx-gm" data-twod12="rxSkip" aria-label="Skip all others">${ICON.skip()}</button>` : "";
   const foot = ready ? `<div class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxResolve">${ICON.play()} Resolve</button></div>` : st.resolving ? `<div class="rx-ft rx-busy">${ICON.spin()} Resolving…</div>` : "";
-  return `<div class="twod12 chat rx2" data-rx="${esc(st.id)}"><div class="rx-hd"><span class="rx-ttl">Reactions</span>${clock}${skip}${cancel}</div>${can ? `<div class="rx-sec">Can react${one && waiting.length ? ` ${kindTag(waiting[0].kind)}` : ""}</div>${can}` : ""}<div class="rx-sec">Stack${st.ready ? '<span class="rx-sub">· top resolves first</span>' : ""}</div><div class="rx-stk">${slabs}${base}</div>${foot}</div>`;
+  return `<div class="twod12 chat rx2" data-rx="${esc(st.id)}"><div class="rx-hd"><span class="rx-ttl">Reactions</span>${clock}${skip}${cancel}</div>${can ? `<div class="rx-sec">Can react${one && waiting.length ? ` ${kindTag(waiting[0].kind)}` : ""}</div>${can}` : ""}<div class="rx-sec">Stack</div><div class="rx-stk">${slabs}${base}</div>${foot}</div>`;
 }
 
 /** Pure: the snapshot's layout (about 258 × 110): the tokens, the lines and the labels, from the positions frozen when it resolved. */
@@ -728,7 +728,7 @@ async function cancelMoment(L, deleted = false) {
   if (L.timer) clearTimeout(L.timer);
   L.timer = null;
   skipAll(st.rows);
-  st.done = true; st.cancelled = true; st.resolving = false; st.closed = "Cancelled by the GM: no Reaction resolved.";
+  st.done = true; st.cancelled = true; st.resolving = false; st.closed = "Cancelled by the GM.";
   live.delete(st.id);
   try { O.dropOverlay(st.id); } catch (e) { /* no canvas */ }
   try { dropStackMoment(st.id); } catch (e) { /* no DOM */ }
@@ -1058,7 +1058,7 @@ export async function onSocket(data) {
 /** Sends a choice to the client that holds the moment (or answers it here). */
 function send(st, choice, row = -1, extra = {}) {
   if (st.host === game.user.id) return hostAnswer(st.id, row, choice, game.user.id, extra);
-  if (!game.users.get(st.host)?.active) return ui.notifications.warn("The one who brought this moment has left: it can't be answered any more.");
+  if (!game.users.get(st.host)?.active) return ui.notifications.warn("Its host has left: it can't be answered.");
   game.socket.emit(SOCKET, { type: "rxAnswer", userId: st.host, id: st.id, row, choice, from: game.user.id, ...extra });
 }
 const unfolded = new Set();   // v0.0.275: the resolved messages this client unfolded (per viewer, never saved)
@@ -1112,7 +1112,7 @@ async function moveBack(msg, st, toStart = false) {
     const { pickBar } = await import("./pickbar.mjs");
     // v0.0.591 (the Situational tab, G5 Move back, Lucas's batch 3): the creature the title, "Move back" its tag, one sentence; the options a 2 x 2
     // grid of equal buttons, Cancel its last cell
-    const id = await pickBar({ icon: "fa-rotate-left", grid: true, text: `<b>${esc(b.name)}</b> <span class="lb-tag">Move back</span>Back to where a Reaction could come:`, options: choices.map(c => ({ id: c.id, label: c.label, tip: c.tip, cells: cellsAt(c) ?? undefined })) });
+    const id = await pickBar({ icon: "fa-rotate-left", grid: true, text: `<b>${esc(b.name)}</b> <span class="lb-tag">Move back</span>Back to which square?`, options: choices.map(c => ({ id: c.id, label: c.label, tip: c.tip, cells: cellsAt(c) ?? undefined })) });
     if (!id) return;
     pick = choices.find(c => c.id === id) ?? null;
   }
@@ -1308,7 +1308,7 @@ export async function closeStale() {
   for (const m of game.messages?.contents?.slice(-60) ?? []) {
     const st = m.getFlag?.(F, "rx");
     if (!st || st.done || st.host !== game.user.id || live.has(st.id)) continue;
-    skipAll(st.rows); st.done = true; st.resolving = false; st.closed = "Closed: the page was reloaded before every row was answered.";
+    skipAll(st.rows); st.done = true; st.resolving = false; st.closed = "Closed: the page was reloaded.";
     try { await m.update({ content: st.v === 2 ? rxCardHtml(st) : m.content, [`flags.${F}.rx`]: st }); } catch (e) { /* not ours */ }
   }
 }

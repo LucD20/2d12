@@ -3,7 +3,7 @@ the Tiers as the card writes them:  | no Tier 3 line: true | no band, no rider b
 in the card's order (Trigger, Effect, the Save, the Tiers, the Flavor, the Roll button, the target row; v0.0.465: the Flavor above the roll): false
 its owner's Roll button: Roll | the others wait:  | no stamp yet: true | the retarget: true
 a Tier with damage:  | its damage line: 3 | two riders read as words: 
-no target yet: No target yet: select tokens and click Retarget.
+no target yet: No target.
 --- one creature rolled
 the attack card's stamp:  | its ladder: ≤12 · 13–19 (lit) · 20+ | the total: 14
 the ladder opens the breakdown: true | its chip:  | only the rolled Tier's words: ↳ Its Move Action is disrupted. | no quiet lines, no Roll button: true

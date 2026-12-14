@@ -24,7 +24,7 @@ Boon / Bane lines: +1 Flanking | −1 Frightened | −1 Dim light | +2 Boon | th
 every clickable thing is a button with aria-expanded where it toggles: true | the retarget has a label: true | decorative icons hidden: true
 --- settings: Designer mode, hidden Defenses (players), the GM always sees everything
 Designer mode off: no odds, Ruler or automation anywhere: true | on: Odds: T1 20% · T2 50% · T3 30% Automation: Mithril
-player, Defenses hidden: no AD number: true | no ranges: true | no threshold: true | the badge:  | the footer: Player view · enemy Defenses hidden by the GM
+player, Defenses hidden: no AD number: true | no ranges: true | no threshold: true | the badge:  | the footer: Enemy Defenses hidden by the GM
 the GM with the same setting sees the Defense: true
 retarget: only for the author and the GM, gone once locked: false true false
 the retarget is refused after damage was applied (actions.mjs): true | the damage message locks its roll card: true
@@ -57,7 +57,7 @@ the breakdown, one line a source (I4, playtest 24): Greatsword 2d6 4 5 9 | Modif
 rows:  || Bandit Thug Apply Vigor Slash · Greatsword 2d6 4 5 +2 Weapon +2 Heavy Blows 13 Guard −8 Takes 5 || ✓ Fire Imp Bloodied Undo Vigor Slash · Greatsword 2d6 4 5 +2 Weapon +2 Heavy Blows 13 Takes 5
 v0.0.556: 2-line strip header: Weapon Attack 13 3 | the bottom row (one row left: no Apply all): 
 removed: no Avg line, Lethal selector, Block, None: true | Designer mode adds the average: Avg 14.5 · this total or more: 38%
-target details hidden: no Guard / Weak / Took: true | names and state kept: Bandit Thug Waiting for the GM Fire Imp Bloodied ✓ Applied | Bloodied stays: true | footer: Player view · target details hidden by the GM
+target details hidden: no Guard / Weak / Took: true | names and state kept: Bandit Thug Waiting for the GM Fire Imp Bloodied ✓ Applied | Bloodied stays: true | footer: Target details hidden by the GM
 the roller's own pools stay: false | a player who isn't the author has no Apply: true
 --- v0.0.284 (Lucas tested v0.0.283)
 a Modifier with the damage's subtype folds in: one block: 1 | Cudgel 1d4 1 1 | Modifier +2 | Vigor Blunt 3

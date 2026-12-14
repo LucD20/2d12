@@ -42,7 +42,7 @@ D.dmgClick(inp, st, "rmhand", { i: 1 });
 console.log("a typed line taken away:", st.hand.length);
 const html = D.dmgHtml(inp, st);
 console.log("html: groups", (html.match(/class="rd-grp/g) ?? []).length, "| the warning:", html.includes('<span class="dw-warn">Used this round already.</span>'), "| the cost in AP:", html.includes("<b>1 AP</b>"),
-  "| a note line:", html.includes('class="rd-line note"'), "| no hover text:", !/data-tooltip|title=/.test(html), "| the cross has a label:", html.includes('aria-label="Take this extra damage away"'), "| the button:", /<button type="button" class="rd-go" data-act="roll">Roll damage<\/button>/.test(html));
+  "| a note line:", html.includes('class="rd-line note"'), "| no hover text:", !/data-tooltip|title=/.test(html), "| the cross has a label:", html.includes('aria-label="Remove"'), "| the button:", /<button type="button" class="rd-go" data-act="roll">Roll damage<\/button>/.test(html));
 // several targets: one tick, each target its own amount; Empowered goes to the one picked
 const two = { ...inp, multi: true, targets: [{ uuid: "o", name: "Orc", tier: 3, crit: false }, { uuid: "g", name: "Goblin", tier: 2, crit: false }],
   parts: { o: [{ kind: "fixed", pool: "B", sub: "Fi", t: "2d6!", name: "Fire Bolt" }], g: [{ kind: "fixed", pool: "B", sub: "Fi", t: "1d8!", name: "Fire Bolt" }] }, notes: {},

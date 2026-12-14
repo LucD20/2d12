@@ -424,7 +424,7 @@ export async function ccDamageClick(kind, button, msg) {
       const only = button?.dataset?.rows ? button.dataset.rows.split(",").map(Number) : null;   // v0.0.400: an "N×" line's rows
       const gsel = button?.dataset?.group, inGroup = k => (only ? only.includes(k) : true) && (gsel === undefined || gsel === "" || (Number.isInteger(s.rows[k]?.g) ? s.rows[k].g === Number(gsel) : (s.groups?.[Number(gsel)]?.rows ?? []).includes(k)));
       for (const k of CC.applyAllRows(s.rows).filter(inGroup)) if (await applyRow(s, k, 1, { ask: false })) done.push(k);
-      if (!done.length) ui.notifications.info("Every row left has a choice to make: apply them one by one.");
+      if (!done.length) ui.notifications.info("Each row left needs a choice: apply them one by one.");
       await save(msg, s); if (done.length) await lockSource(s); busy.delete(msg.id); await runChain(s, done, msg); await save(msg, s);
     } else if (kind === "ccUndo" || kind === "ccAdjust") {
       const r = s.rows[i];

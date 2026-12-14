@@ -47,7 +47,7 @@ console.log("an Emanation with no Distance is around you:", cf.includes('const o
 console.log("remove a target in the roll dialog:", acts.includes('class="ttx" data-rm=') && acts.includes('removed: fd.getAll("removed")'));
 console.log("Escalation Passive: description on click:", sheet.includes('data-action="toggleEscPass"') && esc.includes("desc:"));
 // v0.0.409 (pack F2): the redesigned Word of Radiance and Consecrated Ground have one Version (a 2 Emanation); a Version's own size stays possible
-console.log("Word of Radiance and Consecrated Ground: 2 Emanation, a Version's own size possible:", data.includes('areaSize: int(0, 0)') && ["Word of Radiance", "Consecrated Ground"].every(n => cdoc(n).system.areaCfg.size === 2 && cdoc(n).system.versions.length === 1), "| the version asked before placing:", acts.includes("which version? The Area depends on it."));
+console.log("Word of Radiance and Consecrated Ground: 2 Emanation, a Version's own size possible:", data.includes('areaSize: int(0, 0)') && ["Word of Radiance", "Consecrated Ground"].every(n => cdoc(n).system.areaCfg.size === 2 && cdoc(n).system.versions.length === 1), "| the version asked before placing:", acts.includes("which version?`"));
 const D = await import(ROOTURL + "module/data.mjs").catch(() => null);
 if (D?.ActionData) {
   const d = Object.assign(Object.create(D.ActionData.prototype), { areaCfg: { size: 2, shape: "emanation", within: 5 }, versions: [{ ap: 3, areaSize: 3 }, { ap: 2, areaSize: 0 }], traits: new Set() });

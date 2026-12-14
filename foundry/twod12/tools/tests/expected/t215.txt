@@ -1,7 +1,7 @@
 --- Bulwark of Faith: the numbered steps
 1 · Before the damage · [Give Guard 9] | 2 · After the damage · [Slide 1] | waits for the damage: true
 buttons: Push 2 | Apply Prone | Heal | Deal the damage | Give Guard | sides: Apply · Allies [Heal] | Apply · Enemies [Apply Prone]
-while the damage is held: step 1 done | step 2 {"state":"wait","why":"After the damage: it hasn't been applied yet"}
+while the damage is held: step 1 done | step 2 {"state":"wait","why":"Damage not applied yet"}
 after the damage landed: step 2 ready
 used by hand (no held damage): step 2 before step 1: {"state":"wait","why":"First: Before the damage"} | then: ready
 step 2 done: done

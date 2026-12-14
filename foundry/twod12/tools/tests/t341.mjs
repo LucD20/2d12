@@ -11,7 +11,7 @@ const A = await import(ROOTURL + "module/actions.mjs");
 console.log("--- (1) the Reload Shot");
 console.log("its damage: ", JSON.stringify(A.reloadExtraD(true)), "| off:", JSON.stringify(A.reloadExtraD(false)));
 const a = src("module/actions.mjs");
-console.log("no Empowered step from it:", a.includes("const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;"), "| the book:", src("../../book/rules-src/15-gear.md").includes("and its damage adds **1[D]**"), "| the chip:", src("module/rollinput.mjs").includes("Favored, and its damage adds 1[D]"));
+console.log("no Empowered step from it:", a.includes("const damageStep = (Math.trunc(Number(data.empowered)) || 0) > 0 ? 1 : 0;"), "| the book:", src("../../book/rules-src/15-gear.md").includes("and its damage adds **1[D]**"), "| the chip:", src("module/rolldlg.mjs").includes('["Favored, +1[D]", "up"]'));
 
 console.log("--- (2) a thrown weapon");
 console.log("dropped after a thrown use, with a line:", /if \(wUse\?\.thrown\) \{[\s\S]{0,200}await w\.update\(weaponMove\("dropped"\)\)/.test(a) && !a.includes("is thrown and lands"),   // v0.0.732: no line (Lucas: "Keep 'Skips' only")

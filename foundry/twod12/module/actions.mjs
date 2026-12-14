@@ -172,7 +172,7 @@ async function pickWeapon(actor, item, candidates = null, chosenId = "") {
   const all = actor.itemTypes?.weapon ?? [];
   // v0.0.415 (pack CL): the pick window (was a DialogV2)
   const { pickOne } = await import("./pickwindow.mjs");
-  const id = await pickOne({ title: "Which weapon?", name: "Which weapon?", sub: actor.name, icon: "fa-hand-fist", text: "Choose the weapon you use.",
+  const id = await pickOne({ title: "Which weapon?", name: "Which weapon?", sub: actor.name, icon: "fa-hand-fist", text: "",
     options: wielded.map(w => { const h = HAND_LABEL[handOf(all, w.id)]; return { k: w.id, l: `${h ? `${h}: ` : ""}${w.name}` }; }) });
   return id ? actor.items.get(id) : null;
 }
@@ -635,7 +635,7 @@ export async function useAction(actor, item, opts = {}) {
   const basicKey = item.getFlag?.("twod12", "basic");
   if (!it.reaction && !opts.free && !opts.restart && isOutOfTurn(actor)) {
     const { pickConfirm } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-    const ok = await pickConfirm({ title: item.name, name: item.name, sub: "not your turn", icon: "fa-hourglass-half", confirm: "Use it anyway", text: `It is not <b>${esc(actor.name)}</b>'s turn. Only Reactions can be used outside your turn.` });
+    const ok = await pickConfirm({ title: item.name, name: item.name, sub: "not your turn", icon: "fa-hourglass-half", confirm: "Use it anyway", text: `It is not <b>${esc(actor.name)}</b>'s turn.` });
     if (!ok) return;
   }
   const reqTarget = [...game.user.targets][0] ?? null, reqUser = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
@@ -715,7 +715,7 @@ export async function useAction(actor, item, opts = {}) {
     const keep = versions.find(v => v.ap === Number(opts.rdState?.ap));   // v0.0.292: the roll dialog's Place Area keeps its Version
     if (keep) { versions = [keep]; areaSet.distance = keep.areaSize || areaSet.distance; areaSet.rounds = keep.areaRounds || areaSet.rounds; } else {
     const roundsOf = v => (v.areaRounds || areaSet.rounds ? ` · ${v.areaRounds || areaSet.rounds} round${(v.areaRounds || areaSet.rounds) === 1 ? "" : "s"}` : "");
-    const pickAp = await pickBar({ icon: "fa-vector-square", text: `<b>${esc(item.name)}</b>: which version? The Area depends on it.`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${v.areaSize || areaSet.distance} ${areaSet.shape === "burst" ? "Burst" : areaSet.shape === "line" ? "Line" : "Emanation"}${roundsOf(v)}` })) });
+    const pickAp = await pickBar({ icon: "fa-vector-square", text: `<b>${esc(item.name)}</b>: which version?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${v.areaSize || areaSet.distance} ${areaSet.shape === "burst" ? "Burst" : areaSet.shape === "line" ? "Line" : "Emanation"}${roundsOf(v)}` })) });
     if (pickAp == null) return;
     versions = versions.filter(v => v.ap === Number(pickAp));
     areaSet.distance = versions[0].areaSize || areaSet.distance;
@@ -1227,7 +1227,7 @@ export async function useAction(actor, item, opts = {}) {
     const { strikesUsed } = await import("./usage.mjs");
     if (strikesUsed(actor) >= 3) {
       const { pickConfirm } = await import("./pickwindow.mjs");   // v0.0.415 (pack CL): was a DialogV2
-      const ok = await pickConfirm({ title: "3 Strikes made", name: "3 Strikes made", sub: item.name, icon: "fa-hand-fist", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn (the most a creature can make in a turn).` });
+      const ok = await pickConfirm({ title: "3 Strikes made", name: "3 Strikes made", sub: item.name, icon: "fa-hand-fist", confirm: "Use it anyway", text: `<b>${esc(actor.name)}</b> already made 3 Strikes this turn.` });
       if (!ok) return;
     }
   }
@@ -2220,7 +2220,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const f = message.getFlag("twod12", "action");
   if (!f || !f.tier) return;
   const actor = await fromUuid(f.actorUuid);
-  if (!actor?.isOwner) return ui.notifications.warn("Only the owner of this character can roll its damage.");
+  if (!actor?.isOwner) return ui.notifications.warn("Only its owner can roll this damage.");
   const item = actor.items.get(f.itemId);
   const reuse = again || fresh;
   // v0.0.764 (Lucas, 2026-12-14, the damage window): win, its choices (dmgdlg.mjs dmgChoices): the automatic Effects left out (off), the extras
@@ -2382,7 +2382,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
             const { pickBar } = await import("./pickbar.mjs");
             const tokOf = u => { try { const d = fromUuidSync(u); return d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { return null; } };
             const { cardLink } = await import("./sitnames.mjs");   // v0.0.592 (R8, R7): the Action opens its card; each creature a row, its Tier under it
-            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b>: ${cardLink(item.name, item.uuid)} damages several creatures. Which one takes the 1d6! (Chapter 8)?`,
+            const pick = await pickBar({ icon: "fa-burst", cancel: false, text: `<b>Empowered</b> (${cardLink(item.name, item.uuid)}): which creature takes the 1d6!?`,
               options: can.map(i => { const t = tokOf(rows[i].uuid); return { id: String(i), label: rows[i].name, why: `Tier ${rows[i].tier}`, token: t ?? undefined, img: t?.document?.texture?.src || "" }; }) });
             if (pick !== null && pick !== undefined && can.includes(Number(pick))) k = Number(pick);
           } catch (e) { console.warn("twod12 | Empowered pick", e); }
@@ -2442,12 +2442,12 @@ export async function damageInput(message, actor = null) {
   // one instance as the window writes it (the same reading as resolveInstance, without rolling)
   const fmt = (inst, tier, rc) => {
     const pool = inst.pool === "M" ? "M" : "B", out = [], d0 = weapon?.system?.damage?.[`t${tier}`];
-    if (inst.useW && weapon && d0) { const d = f.thrown && tier >= 2 ? { ...d0, mod: (Number(d0.mod) || 0) - THROWN_LESS } : d0; out.push({ pool, sub: wSub, t: weaponDiceFormula(d, inst.wCount), name: weapon.name, src: `${Number(inst.wCount) || 1}[W], the weapon's damage on Tier ${tier}` }); }
-    if (inst.useD && weapon && d0) out.push({ pool, sub: wSub, t: weaponDieOnlyFormula(d0, inst.dCount), name: inst.source || weapon.name, src: `${Number(inst.dCount) || 1}[D], the weapon's die` });
+    if (inst.useW && weapon && d0) { const d = f.thrown && tier >= 2 ? { ...d0, mod: (Number(d0.mod) || 0) - THROWN_LESS } : d0; out.push({ pool, sub: wSub, t: weaponDiceFormula(d, inst.wCount), name: weapon.name, src: `${Number(inst.wCount) || 1}[W]` }); }
+    if (inst.useD && weapon && d0) out.push({ pool, sub: wSub, t: weaponDieOnlyFormula(d0, inst.dCount), name: inst.source || weapon.name, src: `${Number(inst.dCount) || 1}[D]` });
     if (inst.dice || inst.useAt) {
       const dice = rc && inst.dice && !inst.source ? ruledDice(inst.dice, version.diceRule, rc) : inst.dice;
       const bare = !inst.subtype && !inst.useW && !inst.useD && !inst.useAt && pool !== "M";
-      out.push({ pool, sub: (inst.subtype || (inst.useAt && !inst.dice) || bare) ? (inst.subtype || wSub) : "", t: [dice, inst.useAt ? signed(attrVal) : ""].filter(Boolean).join(" + "), name: inst.source || (!inst.dice && inst.useAt ? "Modifier" : bare && weapon ? weapon.name : item.name), src: inst.source ? "" : `Tier ${tier}` });
+      out.push({ pool, sub: (inst.subtype || (inst.useAt && !inst.dice) || bare) ? (inst.subtype || wSub) : "", t: [dice, inst.useAt ? signed(attrVal) : ""].filter(Boolean).join(" + "), name: inst.source || (!inst.dice && inst.useAt ? "Modifier" : bare && weapon ? weapon.name : item.name), src: "" });
     }
     return out;
   };
@@ -2463,7 +2463,7 @@ export async function damageInput(message, actor = null) {
     const list = [...base, ...extra].flatMap(i => fmt(i, t, rc)).map(p => ({ kind: "fixed", ...p }));
     if (t >= attrFrom && !base.some(i => i.useAt) && list.length) {
       const w = list.find(p => p.sub === wSub && p.pool === "B") ?? list[0];
-      list.splice(list.indexOf(w) + 1, 0, { kind: "fixed", pool: w.pool, sub: w.sub, t: signed(attrVal), name: "Modifier", src: `${f.attrLabel ? `${f.attrLabel}, ` : ""}on Tier ${t}` });
+      list.splice(list.indexOf(w) + 1, 0, { kind: "fixed", pool: w.pool, sub: w.sub, t: signed(attrVal), name: "Modifier", src: f.attrLabel ?? "" });
     }
     for (const b of r.bonuses) if (b.dmg) list.push({ kind: "auto", effect: b.effect, pool: b.pool === "M" ? "M" : "B", sub: b.sub === "W" ? wSub : b.sub ?? "", t: b.dmg, name: b.effect, src: b.against ? `on ${r.name}` : "", text: b.text ?? "" });
     parts[r.uuid] = list;
@@ -2482,9 +2482,9 @@ export async function damageInput(message, actor = null) {
       if (!a || (hide && !a.isOwner)) continue;
       const dm = dmgModsOf(a, { originUuid: f.actorUuid, traits: f.traits ?? [] }), subs = [...new Set((parts[r.uuid] ?? []).map(p => p.sub).filter(Boolean))];
       notes[r.uuid] = subs.flatMap(sb => [
-        ...((dm.immune ?? []).includes(sb) ? [{ name: `Immune to ${CC.subName(sb)}`, t: "0", text: "Not rolled: this damage deals it nothing when it is applied." }] : []),
-        ...(dm.resist?.[sb] ? [{ name: `Resistance ${CC.subName(sb)} ${dm.resist[sb]}`, t: `−${dm.resist[sb]}`, text: "Not rolled: taken off when the damage is applied." }] : []),
-        ...(dm.weak?.[sb] ? [{ name: `Weakness ${CC.subName(sb)} ${dm.weak[sb]}`, t: `+${dm.weak[sb]}`, text: "Not rolled: added when the damage is applied." }] : [])]);
+        ...((dm.immune ?? []).includes(sb) ? [{ name: `Immune to ${CC.subName(sb)}`, t: "0", text: "Counted at Apply." }] : []),
+        ...(dm.resist?.[sb] ? [{ name: `Resistance ${CC.subName(sb)} ${dm.resist[sb]}`, t: `−${dm.resist[sb]}`, text: "Counted at Apply." }] : []),
+        ...(dm.weak?.[sb] ? [{ name: `Weakness ${CC.subName(sb)} ${dm.weak[sb]}`, t: `+${dm.weak[sb]}`, text: "Counted at Apply." }] : [])]);
     }
   } catch (e) { console.warn("twod12 | the damage window's Resistance", e); }
   const extras = [];
@@ -2493,7 +2493,7 @@ export async function damageInput(message, actor = null) {
   if (critText && targets.some(t => t.crit)) {
     const C = await import("./critical.mjs"), dice = C.critRowDice(critText), open = dice.find(d => !d.sub), kinds = open ? C.critKinds(Object.values(parts).flat().filter(p => p.kind === "fixed")) : [];
     const plain = critText.replace(/@\w+\[([^\]|]*)[^\]]*\](?:\{([^}]*)\})?/g, (_m, a, b) => b || a || "").replace(/<[^>]+>/g, "").trim();
-    extras.push({ id: "crit", kind: "crit", name: "Critical", src: "its Critical row", pool: dice[0]?.sub ? dice[0].pool : "", sub: dice[0]?.sub ?? "", t: dice.map(d => d.formula).join(" + "), cost: "", text: plain, on: true, kinds: open ? kinds : [] });
+    extras.push({ id: "crit", kind: "crit", name: "Critical", src: "", pool: dice[0]?.sub ? dice[0].pool : "", sub: dice[0]?.sub ?? "", t: dice.map(d => d.formula).join(" + "), cost: "", text: plain, on: true, kinds: open ? kinds : [] });
   }
   // Steady Draw (a spend-dE line): its dE on the Tiers it pays on
   const sd = steadyOffer(actor, rows.map(r => r.tier), item);
@@ -2501,7 +2501,7 @@ export async function damageInput(message, actor = null) {
     const per = {}, die = `${sd.n}d${escalationDie(actor.system?.escalation)}`;
     for (const r of rows) per[r.uuid] = steadyPays([r.tier], sd.spendTiers) ? die : "";
     extras.push({ id: "steady", kind: "steady", name: sd.name, src: "", pool: weapon?.system?.damage?.[`t${rows[0].tier}`]?.pool === "M" ? "M" : "B", sub: wSub, t: die, per, ap: sd.cost, cost: "once an encounter",
-      warn: sd.used ? "used this encounter already" : sd.noAp ? "no AP left" : "", text: `${sd.n}dE more, as the weapon's damage (the Escalation die is a d${escalationDie(actor.system?.escalation)} now)` });
+      warn: sd.used ? "used this encounter already" : sd.noAp ? "no AP left" : "", text: `dE: d${escalationDie(actor.system?.escalation)}` });
   }
   // the once-a-round extras the roll held apart, one line each (every target's own amount); one already used stays tickable, with its warning
   const second = lines.filter(h => h.rule?.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), h.item?.name ?? ""]);
@@ -2533,7 +2533,7 @@ export async function openDamage(message, { shift = false } = {}) {
   try { skip = !!game.settings.get("twod12", "hudSkipDialog") !== !!shift; } catch (e) { skip = !!shift; }
   if (skip) return rollDamage(message);
   const actor = await fromUuid(f.actorUuid);
-  if (!actor?.isOwner) return ui.notifications.warn("Only the owner of this character can roll its damage.");
+  if (!actor?.isOwner) return ui.notifications.warn("Only its owner can roll this damage.");
   let inp = null;
   try { inp = await damageInput(message, actor); } catch (e) { console.warn("twod12 | the damage window", e); }
   if (!inp) return rollDamage(message);

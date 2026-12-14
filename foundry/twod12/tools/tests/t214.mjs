@@ -143,7 +143,7 @@ console.log("no Tier prefix in Effects, no T1 \"0\" line:", !/T2, T3/.test(h2), 
 
 console.log("--- the player view (Hide enemy Defenses on) and Designer mode");
 const hv = RD.dialogHtml({ ...smite, hideDef: true }, RD.newState(smite));
-console.log("badge 'AD' only:", hv.includes("<b>vs ? AD</b>"), "| ladder:", hv.includes("rd-ladder"), "| footer:", hv.includes("Player view · enemy Defenses hidden by the GM"), "| Tier table stays:", hv.includes('<div class="rdc-l t1">'), "| counts stay:", hv.includes('<b class="up">+ 1</b>'));
+console.log("badge 'AD' only:", hv.includes("<b>vs ? AD</b>"), "| ladder:", hv.includes("rd-ladder"), "| footer:", hv.includes("Enemy Defenses hidden by the GM"), "| Tier table stays:", hv.includes('<div class="rdc-l t1">'), "| counts stay:", hv.includes('<b class="up">+ 1</b>'));
 const dv = RD.dialogHtml({ ...smite, designer: true }, RD.newState(smite)), nd = RD.dialogHtml(smite, RD.newState(smite));
 console.log("Designer: odds and force a Tier:", dv.includes("T1 ") && dv.includes("Force a Tier"), "| off:", nd.includes("Force a Tier"));
 st = RD.newState(smite); st.forceTier = 3;

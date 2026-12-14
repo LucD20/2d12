@@ -139,16 +139,16 @@ function partLines(inp, st, u, first = true) {
 export function dmgLedger(inp, st) {
   const ts = inp.targets ?? [], out = [];
   if (!inp.multi) {
-    const u = ts[0]?.uuid ?? "", t = ts[0]?.tier;
-    out.push({ id: "dmg", title: "The damage", desc: t ? `what Tier ${t} deals` : "", lines: partLines(inp, st, u), empty: "Nothing on this Tier." });
+    const u = ts[0]?.uuid ?? "";
+    out.push({ id: "dmg", title: "The damage", desc: "", lines: partLines(inp, st, u), empty: "Nothing on this Tier." });
   } else {
     const subs = ts.map(tg => {
       const lines = partLines(inp, st, tg.uuid);
-      for (const e of inp.extras ?? []) if (e.kind === "once" && extraOn(e, st)) { const t = extraAmount(e, tg.uuid); if (t) lines.push({ id: `xt:${e.id}:${tg.uuid}`, state: "fixed", amt: { pool: e.pool, sub: e.sub, t: plusOf(t) }, name: e.name, src: "ticked in Extras", text: "" }); }
-      if (inp.emp && st.emp?.on && empTo(inp, st) === tg.uuid) { const k = empKindOf(inp, st); lines.push({ id: `emp:${tg.uuid}`, state: "fixed", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: "ticked in Extras", text: "" }); }
+      for (const e of inp.extras ?? []) if (e.kind === "once" && extraOn(e, st)) { const t = extraAmount(e, tg.uuid); if (t) lines.push({ id: `xt:${e.id}:${tg.uuid}`, state: "fixed", amt: { pool: e.pool, sub: e.sub, t: plusOf(t) }, name: e.name, src: "", text: "" }); }
+      if (inp.emp && st.emp?.on && empTo(inp, st) === tg.uuid) { const k = empKindOf(inp, st); lines.push({ id: `emp:${tg.uuid}`, state: "fixed", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: "", text: "" }); }
       return { uuid: tg.uuid, name: tg.name, img: tg.img ?? "", right: `Tier ${tg.tier}${tg.crit ? ", Critical" : ""}`, lines };
     });
-    out.push({ id: "each", title: "Each target", desc: "its Tier, and what only counts against it", lines: [], subs });
+    out.push({ id: "each", title: "Each target", desc: "", lines: [], subs });
   }
   const lines = [];
   for (const e of inp.extras ?? []) {
@@ -162,9 +162,9 @@ export function dmgLedger(inp, st) {
     const k = empKindOf(inp, st), picks = [];
     if (inp.multi && (inp.emp.to ?? []).length > 1) picks.push({ label: "It goes to", k: "empTo", opts: inp.emp.to.map(u => ({ v: u, label: ts.find(x => x.uuid === u)?.name ?? "?", on: u === empTo(inp, st) })) });
     if ((inp.emp.kinds ?? []).length > 1) picks.push({ label: "It joins", k: "empKind", opts: inp.emp.kinds.map(x => ({ v: kindKey(x), pool: x.pool, label: subWord(x.sub), on: kindKey(x) === kindKey(k) })) });
-    lines.push({ id: "emp", act: "emp", data: "", state: "on", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: inp.emp.auto ? "from the roll" : "by hand", text: "Rolled once, for one creature: 1d6! more of one of this Action's damages.", warn: inp.emp.free ? "" : "used this turn already", picks });
+    lines.push({ id: "emp", act: "emp", data: "", state: "on", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: inp.emp.auto ? "from the roll" : "by hand", text: "", warn: inp.emp.free ? "" : "used this turn already", picks });
   }
-  out.push({ id: "extras", title: "Extras", desc: "what you can add to this damage", add: { emp: !!inp.emp, empOn: !!st.emp?.on }, lines, hand: st.hand ?? [], empty: (st.hand ?? []).length ? "" : "No extra to choose on this roll." });
+  out.push({ id: "extras", title: "Extras", desc: "", add: { emp: !!inp.emp, empOn: !!st.emp?.on }, lines, hand: st.hand ?? [], empty: (st.hand ?? []).length ? "" : "No extras." });
   for (const g of out) g.open = !st.fold?.[`g:${g.id}`];
   return out;
 }
@@ -187,7 +187,7 @@ export function dwLineHtml(l) {
 /** A line typed by hand: its dice, its pool, its type, a name; the cross takes it away. */
 const handHtml = (inp, h, i) => {
   const bad = String(h.dice ?? "").trim() && !handDice(h.dice);
-  return `<div class="rd-line on dw-hand${bad ? " warned" : ""}"><div class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt dmg"><input type="text" data-hand="dice" data-i="${i}" value="${esc(h.dice ?? "")}" placeholder="1d6" aria-label="Dice"></span><span class="rd-l1"><span class="rd-vers" role="group" aria-label="Pool">${["B", "M"].map(p => `<button type="button" data-act="hpool" data-i="${i}" data-v="${p}" aria-pressed="${(h.pool === "M" ? "M" : "B") === p}">${poolIcon(p)} ${POOL_NAME[p]}</button>`).join("")}</span><select data-hand="sub" data-i="${i}" aria-label="Damage type">${(inp.subs ?? []).map(([k, n]) => `<option value="${esc(k)}"${k === (h.sub ?? "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select><input type="text" class="dw-name" data-hand="name" data-i="${i}" value="${esc(h.name ?? "")}" placeholder="Its name" aria-label="Its name on the card"><button type="button" class="dw-x" data-act="rmhand" data-i="${i}" aria-label="Take this extra damage away"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span></div>${bad ? '<span class="rd-l2"><span class="rd-l2in"><span class="dw-warn">Not dice: write it as 1d6, 2d4! or 1d8 + 2. It is not rolled.</span></span></span>' : ""}</div>`;
+  return `<div class="rd-line on dw-hand${bad ? " warned" : ""}"><div class="rd-ltog"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt dmg"><input type="text" data-hand="dice" data-i="${i}" value="${esc(h.dice ?? "")}" placeholder="1d6" aria-label="Dice"></span><span class="rd-l1"><span class="rd-vers" role="group" aria-label="Pool">${["B", "M"].map(p => `<button type="button" data-act="hpool" data-i="${i}" data-v="${p}" aria-pressed="${(h.pool === "M" ? "M" : "B") === p}">${poolIcon(p)} ${POOL_NAME[p]}</button>`).join("")}</span><select data-hand="sub" data-i="${i}" aria-label="Damage type">${(inp.subs ?? []).map(([k, n]) => `<option value="${esc(k)}"${k === (h.sub ?? "") ? " selected" : ""}>${esc(n)}</option>`).join("")}</select><input type="text" class="dw-name" data-hand="name" data-i="${i}" value="${esc(h.name ?? "")}" placeholder="Its name" aria-label="Its name on the card"><button type="button" class="dw-x" data-act="rmhand" data-i="${i}" aria-label="Remove"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></span></div>${bad ? '<span class="rd-l2"><span class="rd-l2in"><span class="dw-warn">Not dice (1d6, 2d4!, 1d8 + 2): not rolled.</span></span></span>' : ""}</div>`;
 };
 const star = '<svg class="rd-pip rd-sym" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1l1.6 4.4L13 7l-4.4 1.6L7 13l-1.6-4.4L1 7l4.4-1.6z" fill="currentColor"/></svg>';
 const addRowHtml = a => `<div class="rd-addrow" role="group" aria-label="Add by hand">${a.emp ? `<button type="button" class="rd-qb" data-act="emp" aria-pressed="${!!a.empOn}">${star}Empowered</button>` : ""}<button type="button" class="rd-qb dw-add" data-act="addhand">+ Extra damage</button></div>`;
@@ -205,7 +205,7 @@ const subName = (inp, s) => (inp.subs ?? []).find(([k]) => k === s)?.[1] ?? (s |
 /** The footer's words: what Roll damage spends. */
 export function spendText(inp, st) {
   const s = spends(inp, st);
-  if (!s.names.length) return "Nothing is spent";
+  if (!s.names.length) return "";
   const n = s.names.map(x => `<b>${esc(x)}</b>`), list = n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n.at(-1)}` : n[0];
   return `Uses ${list}${s.ap ? ` · pays <b>${s.ap} AP</b>` : ""}`;
 }

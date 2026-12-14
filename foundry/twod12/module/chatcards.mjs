@@ -374,7 +374,7 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
   const special = "";
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  const pf = hide ? playerFoot("Player view · enemy Defenses hidden by the GM") : "";
+  const pf = hide ? playerFoot("Enemy Defenses hidden by the GM") : "";
   const topBlock = m.card ? cardLinesHtml(topLines) + cardLinesHtml(beforeLines) : (settled ? "" : m.setupHtml ?? "");
   const head = `${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${topBlock}`;
   const bestRow = rows.reduce((b, x) => (!b || (x.crit && !b.crit) || (!b.crit && (x.tier ?? 0) > (b.tier ?? 0)) ? x : b), null);
@@ -524,7 +524,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     body = `<div class="cc-stiers cc-svlines">${lines}</div><div class="cc-crows cc-svrows">${crows}</div>${d?.note ?? ""}`;
   } else {
     // Single target waiting (or no target)
-    const waitRow = !cs.length ? '<div class="cc-muted cc-wait">No target yet: select tokens and click Retarget.</div>'
+    const waitRow = !cs.length ? '<div class="cc-muted cc-wait">No target.</div>'
       : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(cs[0].name)}</span><span class="cc-cdef">${view.owns(cs[0].uuid) ? rollBtn(0) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
     body = `${quiet}${waitRow}`;
   }
@@ -587,7 +587,7 @@ export function stepState(m, i) {
   if (done.has(key(st))) return { state: "done", why: "" };
   const prev = (m.steps ?? []).slice(0, i).filter(x => x.k < st.k);
   if (prev.length && !prev.some(x => done.has(key(x)))) return { state: "wait", why: `First: ${prev.at(-1).label || "the step before"}` };
-  if (m.afterWait && /after the damage/i.test(st.label ?? "")) return { state: "wait", why: "After the damage: it hasn't been applied yet" };
+  if (m.afterWait && /after the damage/i.test(st.label ?? "")) return { state: "wait", why: "Damage not applied yet" };
   return { state: "ready", why: "" };
 }
 /** The next step of a non-roll card: numbered steps (their buttons wait until their moment), or the slot the granted Action's row goes in. */
@@ -925,7 +925,7 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
   }).join("");
   const noTgt = !rows.length && view.author ? '<div class="cc-btns"><button type="button" class="cc-btn" data-twod12="ccDmgTarget"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target the selected tokens</button></div>' : "";
   const pending = rows.filter(r => !r.applied).length;
-  const allBtn = view.author && !ht && pending > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>${rows.some(r => !r.applied && r.choice) ? '<span class="cc-muted">skips rows with a choice</span>' : ""}` : "";
+  const allBtn = view.author && !ht && pending > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "";
   const tagHere = rows.length ? "" : nlTag;
   const all = allBtn || tagHere ? `<div class="cc-applyall">${allBtn}${tagHere}</div>` : "";
   const note = m.note ? `<div class="cc-dnote">${m.note}</div>` : "";
@@ -935,7 +935,7 @@ export function damageCardHtml(m, view = FULL_VIEW) {
   const { groups, rows, top, sum, rowHtml, body, all, noTgt, note } = dmgParts(m, view);
   const ht = view.hideTgt;
   const des = designerFoot([m.designer ? `Avg ${m.designer.avg} · this total or more: ${m.designer.atLeast}%` : ""], view);
-  const pf = ht ? playerFoot("Player view · target details hidden by the GM") : "";
+  const pf = ht ? playerFoot("Target details hidden by the GM") : "";
   // v0.0.556: Standalone damage (e.g. Bleeding / Ongoing): ultra-tight 2-line strip when single group
   if (groups.length <= 1) {
     const id = "g0";

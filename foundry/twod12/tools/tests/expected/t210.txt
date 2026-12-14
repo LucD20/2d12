@@ -18,7 +18,7 @@ Paladin passed: gone from the card (no "Passed" line): true | no Can react secti
 mixed kinds: a tag on each row: 2
 who sees Use / Pass: the owner true | another player false | the GM, for a player's creature (v0.0.277: the GM picks too) true | the GM's own true
 --- all answered: the GM's drag and the map's pins
-the subtitle: true | grips: 2 | numbers: 1,2 | Resolve (GM only): true
+no subtitle: true | grips: 2 | numbers: 1,2 | Resolve (GM only): true
 the pins:  row 0: 1, row 1: 2 | while the GM drags the Paladin on top: row 1: 1, row 0: 2 | a wrong list is ignored: 0:1,1:2
 the drop: the order set true Covering Shot then Shield of Faith | a wrong list refused: false false
 the overlay's setting: ["reactionOverlay",{"name":"Reaction map overlay","hint":"Marks on the map while a Reaction waits.","scope":"client","config":true,"default":true}] (registered with the Reactions settings: true )

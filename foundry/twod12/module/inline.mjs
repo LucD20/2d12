@@ -623,7 +623,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (vsOf again)
-    const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "A Check against several creatures: the highest DC, and 1 Bane for each creature past the first." }] : []);
+    const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
     const data = await askRoll(actor, {
       title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}`,
       heading: label,
@@ -1131,7 +1131,7 @@ async function handleMark(cfg, ctx = {}) {
   // v0.0.532 (playtest 11, the marks): the creature targeted, else the card's target (the mark placed again by hand), else a selected one
   let cardTok = null; try { const u = f?.targets?.[0]?.uuid; const d = u ? await fromUuid(u) : null; cardTok = d?.object ?? null; } catch (e) { cardTok = null; }
   const tok = [...(game.user?.targets ?? [])].find(t => t.actor && !mine.has(t.id)) ?? (cardTok && !mine.has(cardTok.id) ? cardTok : null) ?? (canvas.tokens?.controlled ?? []).find(t => t.actor && !mine.has(t.id));
-  if (!tok) return ui.notifications.warn("Target the creature first, then click the button.");
+  if (!tok) return ui.notifications.warn("Target the creature first.");
   const selfTok = user.getActiveTokens?.()[0] ?? null;
   if (selfTok) {
     const { coverBetween } = await import("./cover.mjs");
@@ -1154,7 +1154,7 @@ async function handleCleave(cfg, ctx = {}) {
   const origins = (f.targets ?? []).map(t => { try { return fromUuidSync(t.uuid)?.object; } catch (e) { return null; } }).filter(Boolean);
   const originIds = new Set((f.targets ?? []).map(t => t.uuid));
   let picked = [...game.user.targets].filter(t => !originIds.has(t.document.uuid));
-  if (!picked.length) return ui.notifications.warn(`Target up to ${cfg.n} creature${cfg.n === 1 ? "" : "s"} next to the original target, then click Cleave.`);
+  if (!picked.length) return ui.notifications.warn(`Target up to ${cfg.n} creature${cfg.n === 1 ? "" : "s"} next to the original target.`);
   const ok = [], skipped = [];
   for (const t of picked) {
     if (origins.length && !origins.some(o => squaresBetween(o, t) <= 1)) skipped.push(t.name); else ok.push(t);
@@ -1638,14 +1638,14 @@ export function saveExtraMods(cfg = {}, row = {}) {
   let usedBoon = 0, usedBane = 0;
   if (cfg.nlSwitched) {
     usedBoon += 1;
-    out.push({ id: "syn:save:nl", name: cfg.nonlethal ? "Nonlethal Save" : "Lethal Save", boons: 1, banes: 0, match: true, where: "the user's choice", text: `The user switched the damage to ${cfg.nonlethal ? "Nonlethal" : "lethal"}: every creature gains 1 Boon on its Save.` });
+    out.push({ id: "syn:save:nl", name: cfg.nonlethal ? "Nonlethal Save" : "Lethal Save", boons: 1, banes: 0, match: true, where: "the user's choice", text: "" });
   }
   const ub = Number(cfg.userBanes) || 0;
   if (ub > 0) {
     usedBoon += ub;
-    out.push({ id: "syn:save:ub", name: "The user's Banes, turned around", boons: ub, banes: 0, match: true, where: "the user's side", text: "Each Bane the user of a Save Action has left gives every target 1 Boon on its Save." });
+    out.push({ id: "syn:save:ub", name: "The user's Banes, turned around", boons: ub, banes: 0, match: true, where: "the user's side", text: "" });
   }
-  if (cfg.userDoomed) out.push({ id: "syn:save:ud", name: "The user's Doomed, turned around", boons: 0, banes: 0, favored: true, match: true, where: "the user's side", text: "A Doomed user of a Save Action makes every target's Save Favored." });   // v0.0.536: the user's Doomed makes the Saves Favored
+  if (cfg.userDoomed) out.push({ id: "syn:save:ud", name: "The user's Doomed, turned around", boons: 0, banes: 0, favored: true, match: true, where: "the user's side", text: "" });   // v0.0.536: the user's Doomed makes the Saves Favored
   const remBoon = Math.max(0, (Number(cfg.boon) || 0) - usedBoon);
   const remBane = Math.max(0, (Number(cfg.bane) || 0) - usedBane);
   if (remBoon) out.push({ id: "syn:save:cfgb", name: cfg.source || "Action bonus", boons: remBoon, banes: 0, match: true });

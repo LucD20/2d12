@@ -72,10 +72,10 @@ export function checkInput(st) {
   // what the roll was asked with: Doomed (Unconscious, untrained armor) and Favored with their reason; the card's Boons, Banes and Modifier
   if (st.doomed) chips.push({ id: "def:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: stateName(st.doomedLabel) || "Doomed", where: "on you", text: st.doomedWhy ?? "", start: "on" });
   if (st.favored) chips.push({ id: "def:fav", scope: "shared", row: "boons", kind: "fav", n: 1, label: stateName(st.favoredLabel) || "Favored", text: st.favoredWhy ?? "", start: "on" });
-  if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", text: "From the card that asked for the roll.", start: "on" });
-  if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", text: "From the card that asked for the roll.", start: "on" });
+  if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", start: "on" });
+  if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", start: "on" });
   const adj = Math.trunc(Number(st.adj) || 0);
-  if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", text: "From the card that asked for the roll.", start: "on" });
+  if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", start: "on" });
   for (const m of st.mods ?? []) {
     if (m.info || !(m.boons || m.banes || m.favored || m.doomed)) continue;
     const [kind, n] = kindOf(m);
@@ -105,7 +105,7 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
   // v0.0.751 (vs:<attribute>): the DC of another Attribute (st.vs.attr), each creature's own (st.vs.each: one roll, a Tier for each)
   const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr;
-  const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? (st.vs.each ? `each one's ${esc(vsA)} DC` : `the highest ${esc(vsA)} DC`) : `${esc(vsA)} DC`}${st.vs.banes ? `, 1 Bane for each creature past the first` : ""}</span></div>` : "";
+  const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? (st.vs.each ? `each one's ${esc(vsA)} DC` : `the highest ${esc(vsA)} DC`) : `${esc(vsA)} DC`}${st.vs.banes ? `, 1 Bane per creature past the first` : ""}</span></div>` : "";
   const tiers = st.tiers && [1, 2, 3].some(n => String(st.tiers[`t${n}`] ?? "").trim()) ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${highlightText(esc(saveTierWords(st.tiers[`t${n}`])))}</span></div>`).join("")}</div>` : "";
   const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
   // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices, the notes
@@ -188,7 +188,7 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     const r = await this.st.retarget?.();
     this.st.vs = r?.names ? r : null;
     this.rst.noTargetDc = r?.dc ?? this.st.baseDc ?? this.rst.noTargetDc;
-    this.st.mods = [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "A Check against several creatures: the highest DC, and 1 Bane for each creature past the first." }] : [])];
+    this.st.mods = [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "" }] : [])];
     this.render();
   }
 

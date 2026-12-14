@@ -42,7 +42,7 @@ the held damage (no halving Reaction): {"half":false,"halfBy":"","id":"id9","gai
 --- v0.0.273: the order, the clock, Move back, the Action's link
 resolves: 0,1,2 | 2 sooner (v0.0.638: order 1 resolves first): true 0,2,1 | the first can't go sooner: false | the last can't go later: false
 who manages: true false true | time left paused: 41000 3000
-Move back (v0.0.275: on the base slab): Move Orc back to the square it left (4 sq.), the movement refunded | used: Orc went back to where its movement started; its movement is refunded
+Move back (v0.0.275: on the base slab): Move Orc back 4 sq., refunded | used: Orc went back to where its movement started; its movement is refunded
 the Action's name opens it: true | the item sheet's section: true
 the move's movement kept before it (refunded on Move back): true
 v0.0.310: the Initiative button: the GM opens the Initiative window, a player rolls their own: true | no chip on the strip any more: true

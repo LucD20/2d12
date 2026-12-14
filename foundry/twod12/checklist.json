@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "ai-hints-rolls",
+     "v": "v0.0.768",
+     "title": "No grey explanations in the roll and damage windows and the chat cards",
+     "do": "In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add \"+ Extra damage\" and type \"abc\"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Steel Rebound).",
+     "expect": "No grey subtitles or explaining lines (no \"what Tier 2 deals\", \"what you can add to this damage\", \"Nothing is spent\", \"top resolves first\"); warnings (\"no AP left\", \"Not dice … not rolled\") and \"Doesn't apply: …\" reasons still show; no empty gap; no console error.",
+     "rev": 1
+    },
+    {
      "id": "ai-hints-gone",
      "v": "v0.0.761",
      "title": "No grey explanations on the item sheets' Details",

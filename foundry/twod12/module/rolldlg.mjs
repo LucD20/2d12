@@ -81,7 +81,7 @@ export function manualChips(st, scope) {
     if (!v) continue;
     const n = v === true ? 1 : Number(v) || 0;
     out.push({ id: `man:${scope}:${kind}`, scope, row: MANUAL[kind].row, kind, n, label: MANUAL[kind].label(n), start: "on", manual: true,
-      tip: kind === "fav" ? "Added by hand: roll 3d12 and keep the two highest (any pair is Doubles)" : kind === "doom" ? "Added by hand: roll 3d12 and keep the two lowest" : kind === "boon" || kind === "bane" ? "Added by hand: no name, so it always adds up" : "Added by hand" });
+      tip: "By hand" });
   }
   return out;
 }
@@ -373,7 +373,7 @@ export const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt=
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
   if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
-  if (!live.length) return `<div class="rd-none">${inp.area && !inp.area.placed ? "Place the area to choose the creatures." : "No target. Target a creature on the map, then press Target."}</div>`;
+  if (!live.length) return '<div class="rd-none">No target.</div>';
   if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
   // v0.0.647 (option D, step 3): no creature lines: what counts against each target is the ledger's "Each target" ("Their Saves"), its sum the result box
   return "";
@@ -553,10 +553,10 @@ export function theirSave(inp, st, uuid) {
   const nl = chipsOf(inp, st, "shared").some(c => c.special === "nl" && chipOn(c, st));
   const name = inp.creatures?.find(c => c.uuid === uuid)?.name ?? "it";
   const src = [], lines = [{ id: `sv:${uuid}:attr`, state: "fixed", amount: `${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, cls: "", name: T.attr, where: `${name}'s`, lasts: "", text: "" }];
-  if (nl) { src.push({ boons: 1 }); lines.push({ id: `sv:${uuid}:nl`, state: "fixed", amount: "▲1", cls: "up", name: "Nonlethal", where: "your choice", lasts: "", text: "You switched the damage: every creature gains 1 Boon on its Save." }); }
-  if (you.boons) { src.push({ boons: you.boons }); lines.push({ id: `sv:${uuid}:ub`, state: "fixed", amount: `▲${you.boons}`, cls: "up", name: "Your Banes, turned around", where: "your side", lasts: "", text: "Each Bane you have left gives every target 1 Boon on its Save." }); }
+  if (nl) { src.push({ boons: 1 }); lines.push({ id: `sv:${uuid}:nl`, state: "fixed", amount: "▲1", cls: "up", name: "Nonlethal", where: "your choice", lasts: "", text: "" }); }
+  if (you.boons) { src.push({ boons: you.boons }); lines.push({ id: `sv:${uuid}:ub`, state: "fixed", amount: `▲${you.boons}`, cls: "up", name: "Your Banes, turned around", where: "your side", lasts: "", text: "" }); }
   let fav = you.favored, doom = false;
-  if (you.favored) lines.push({ id: `sv:${uuid}:ud`, state: "fixed", amount: "Favored", cls: "up", name: "Your roll would be Doomed", where: "your side", lasts: "", text: "If your roll would be Doomed, their Saves are Favored." });
+  if (you.favored) lines.push({ id: `sv:${uuid}:ud`, state: "fixed", amount: "Favored", cls: "up", name: "Your roll would be Doomed", where: "your side", lasts: "", text: "" });
   for (const m of T.mods ?? []) {
     if (m.favored && !m.boons && !m.banes) fav = true;
     if (m.doomed && !m.boons && !m.banes) doom = true;
@@ -610,7 +610,7 @@ export function lineOf(c, st, less = {}, save = false) {
   const name0 = String(c.special === "nl" ? c.label.split(":")[0] : (c.srcName ?? c.label)).replace(/ ×\d+$/, "").replace(/ [−+]\d+$/, "");
   const name = c.kind === "boon" || c.kind === "bane" ? nameLessCount(name0, c.n) : name0;   // v0.0.748 (Lucas: "It shows 'Vulnerable 2 2'"): a valued condition's number is the amount (▼2), not repeated in its name
   const forced = on && c.start === "na", why = String(c.why || "not this time").replace(/[.]$/, "");
-  const l = less[c.id], text = na ? `Doesn't apply: ${why}.${c.force ? " Click to count it anyway." : ""}` : [forced ? `On by hand (on its own it doesn't apply: ${why}).` : "", String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
+  const l = less[c.id], text = na ? `Doesn't apply: ${why}.` : [forced ? `On by hand; doesn't apply: ${why}.` : "", String(c.text || c.tip || "").replace(/([^.!?:])$/, "$1."), l ? (l.kept ? `Counted for ${l.kept} of ${l.n}: ${l.why}.` : `Counts for nothing: ${l.why}.`) : ""].filter(Boolean).join(" ");
   return { id: c.id, state, amount, cls, name, where: c.where ?? "", lasts: c.lasts ?? "", text, force: !!c.force && c.start === "na" };
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
@@ -639,7 +639,7 @@ export function ledger(inp, st) {
   const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
   const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
   const dice = (multi && anyThree(inp, st)) || k.state ? "3d12" : "2d12";
-  if (save) out.push({ id: "roll", title: "Your side", openText: "your Boons don't count; each Bane left is 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
+  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
     add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
     foldText: `${multi ? "on every target: " : ""}${bbShort(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
@@ -647,7 +647,7 @@ export function ledger(inp, st) {
   if (multi && named.length && !save) {
     const subs = named.map(c => { const mine = chipsOf(inp, st, c.uuid), lc = lessOf([...shared, ...mine], st);
       return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` }; });
-    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "what only counts against it", foldText: subs.map(s => s.fold).join(" · "), lines: [], subs });
+    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "", foldText: subs.map(s => s.fold).join(" · "), lines: [], subs });
   } else if (save && named.length) {
     // v0.0.650 (step 6): each target's Save before it rolls: its Attribute, what your side gives it, its own Effects, Vulnerable and Cover
     const subs = named.map(c => { const t = theirSave(inp, st, c.uuid);
@@ -658,7 +658,7 @@ export function ledger(inp, st) {
   // v0.0.648 (step 4): a dice rule that really changes the dice here (actions.mjs partsFor compares them): a fixed line, and a tag on its Tiers
   const by = v?.diceBy;
   if (by) dmg.unshift({ id: "dice:by", state: "fixed", amount: "d8 dice", cls: "dmg", name: by.name, where: `on ${by.target}`, lasts: "",
-    text: `${by.name === "Judged" ? `You Judged ${by.target}: it counts as Profane for you, so` : `${by.target} is Profane, so`} this Action's d6s are d8s against it (${tierWords(by.tiers)}).` });
+    text: `d6s are d8s (${tierWords(by.tiers)}).` });
   const dmgOn = dmg.filter(l => l.state === "on" || l.state === "fixed").map(l => (l.id === "dice:by" ? `${l.amount} (${l.name})` : `${l.amount ? `${l.amount} ` : ""}${l.name}`));
   out.push({ id: "dmg", title: "The damage", openText: "", foldText: [...dmgOn, ...(emp ? ["Empowered, by hand"] : [])].join(", ") || "nothing changes it", add: addRow(st, "shared", ["emp"]), lines: dmg, empty: "Nothing changes the damage." });
   // v0.0.648 (step 4): the Defense's parts (defense.mjs computeDC), fixed lines; the Effects that change it apart, so the fold says which
@@ -735,10 +735,10 @@ export function dialogHtml(inp, st) {
     : inp.multi && others.length > 1 ? `${anyThree(inp, st) ? "3d12" : "2d12"}, one roll for ${others.length} targets`
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
-  const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Player view · enemy Defenses hidden by the GM</div>' : ""}`;
+  const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
   const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
-  const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement comes after the roll. Range, Cover and Flanking update when you move.</span></div>' : "";
+  const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement after the roll.</span></div>' : "";
   const subCur = st.weaponSub || inp.weaponSubs?.[0]?.key || "";
   const wsub = (inp.weaponSubs ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Damage subtype">${inp.weaponSubs.map(x => `<button type="button" data-act="wsub" data-sub="${esc(x.key)}" aria-pressed="${x.key === subCur}">${esc(x.label)}</button>`).join("")}</div>` : "";
   return `<div class="rd-body rd-cardbody">${cardHtml(inp, st, v, { versHtml: `${vers}${wsub}` })}${panel}</div>${designer}${setupNote}${warnHtml}${bar}`;

@@ -7,7 +7,7 @@ Daunted counted, a Boon and +1 by hand, DC 15, Doomed off, GM roll: {"dc":"15","
 sum row then: 2d12 + 3 Body + 1 by hand + 1 by hand − 2 Sickened 1, Daunted = +3 vs DC [15]
 folded: The roll · 1 Boon − 2 Banes = −1, Flat +1
 --- Tumble's Check against two creatures: the named Bane, Against, Target; a note as a line; the card's Modifier
-Against: Against Goblin Sneak, Orc Warrior: the highest Instinct DC, 1 Bane for each creature past the first | Target: true | no roll mode: true
+Against: Against Goblin Sneak, Orc Warrior: the highest Instinct DC, 1 Bane per creature past the first | Target: true | no roll mode: true
 lines: +1 Tumble (on), ▼1 A second creature (on), Note Smite (note)
 result: {"dc":"14","mod":"1","boons":"0","banes":"0","adjLabel":"Tumble","adjDefault":"1","fx":["syn:vs"],"bonusOn":[],"removed":[],"rollMode":"publicroll","vs":{"names":"Goblin Sneak, Orc Warrior","dc":14,"banes":1,"count":2},"extraMods":[{"id":"syn:vs","name":"A second creature","banes":1,"boons":0,"match":true}]}
 the creatures past the first are a named source: true | Target reads them again: true

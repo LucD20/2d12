@@ -52,7 +52,7 @@ const far = CC.renderCard({ ...base, effectHtml: NR.inlineUse(oaText, { off: "Ba
 console.log("out of reach: no button, the reason:", !/data-twod12-inline="Use"/.test(far), "|", (far.match(/data-tooltip="([^"]*)"/) ?? [])[1]);
 const bw = CC.renderCard({ kind: "noroll", name: "Bulwark of Faith", freq: "encounter", cost: "1R", tline: { targets: "The triggering creature", names: ["Nari"] }, triggerHtml: "A [Strike] Action would damage an ally within 5 squares.", triggerLabel: "Interrupt",
   effectHtml: "The target gains Guard equal to what one of their Rally Points heals, before the damage. After the damage, they are Slid 1.", steps, afterDone: ["0|"], afterWait: { actor: "Actor.ally" } }, CC.viewOf({ gm: true, author: true }));
-console.log("Bulwark's steps:", [...bw.matchAll(/<div class="cc-step (\w+)">([\s\S]*?)<\/div>/g)].map(x => `${x[1]}: ${txt(x[2])}`).join(" | "), "| step 2 disabled with why:", /data-step="1"[^>]*disabled aria-disabled="true" data-tooltip="After the damage: it hasn't been applied yet"/.test(bw));
+console.log("Bulwark's steps:", [...bw.matchAll(/<div class="cc-step (\w+)">([\s\S]*?)<\/div>/g)].map(x => `${x[1]}: ${txt(x[2])}`).join(" | "), "| step 2 disabled with why:", /data-step="1"[^>]*disabled aria-disabled="true" data-tooltip="Damage not applied yet"/.test(bw));
 console.log("a player who isn't the author sees no buttons:", !/data-twod12="applyAfter"/.test(CC.renderCard({ kind: "noroll", name: "B", steps, afterDone: [] }, CC.viewOf({ gm: false }))));
 
 console.log("--- the Save card: the Trigger above the Tier rows (section 12)");

@@ -1,7 +1,7 @@
 --- an Effect that doesn't apply, counted by hand
 rollinput marks every non-matching Effect chip: 2
-at first: na | Doesn't apply: you don't see Ogre Chieftain now. Click to count it anyway. | a button: true | sent: false | Banes: 0
-switched on: on | On by hand (on its own it doesn't apply: you don't see Ogre Chieftain now). | sent: true | Banes: 1
+at first: na | Doesn't apply: you don't see Ogre Chieftain now. | a button: true | sent: false | Banes: 0
+switched on: on | On by hand; doesn't apply: you don't see Ogre Chieftain now. | sent: true | Banes: 1
 off again: na | sent: false
 no AP: stays off: false | not a button: true
 --- each target's block folds

@@ -87,7 +87,7 @@ export async function chooseEmpowered(comps = []) {
   if (kinds.length <= 1) return kinds[0] ?? null;
   try {
     const { pickBar } = await import("./pickbar.mjs");
-    const id = await pickBar({ icon: "fa-burst", cancel: false, text: "<b>Empowered</b>: the 1d6! deals one of this Action's damages (Chapter 8). Which one?", options: kinds.map((c, i) => ({ id: String(i), label: empoweredKindLabel(c) })) });
+    const id = await pickBar({ icon: "fa-burst", cancel: false, text: "<b>Empowered</b>: its damage type", options: kinds.map((c, i) => ({ id: String(i), label: empoweredKindLabel(c) })) });
     return kinds[Number(id)] ?? kinds[0];
   } catch (e) { console.warn("twod12 | Empowered's damage", e); return kinds[0]; }
 }
