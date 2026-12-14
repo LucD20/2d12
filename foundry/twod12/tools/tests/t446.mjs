@@ -31,7 +31,7 @@ console.log("--- E8, Low Blow");
 const names = new Set(["dirty fighting"]);
 for (const [w, o] of [["another target, Strained", { targetUuid: "B", targetHurt: true, firstTargets: ["A"] }], ["the first target again", { targetUuid: "A", targetHurt: true, firstTargets: ["A"] }], ["another target, unhurt", { targetUuid: "B", targetHurt: false, firstTargets: ["A"] }], ["the second use spent", { targetUuid: "B", targetHurt: true, firstTargets: ["A"], secondUsed: true }], ["another Feature", { name: "Smite", targetUuid: "B", targetHurt: true }]])
   console.log(`  ${w}:`, A.againAllowed({ againNames: names, name: "Dirty Fighting", ...o }));
-const lb = R.normRule({ ruleType: "changesAction", what: "basicActionLine", cardLine: "eitherBefore", line: "You can use Dirty Fighting a second time this round on this Action.", secondUseOf: "Dirty Fighting", when: ["action:name:basic-attack"] });
+const lb = R.normRule({ ruleType: "changesAction", what: "actionLine", cardLine: "eitherBefore", line: "You can use Dirty Fighting a second time this round on this Action.", secondUseOf: "Dirty Fighting", when: ["action:name:basic-attack"] });
 console.log("  the rule:", lb.secondUseOf, "| its card line:", lb.cardLine, "| summary:", R.sentence(lb));
 console.log("--- E9, Bloodied/Strained");
 console.log("  states:", R.TARGET_STATES.either, "/", R.TARGET_STATES.eitherBefore);

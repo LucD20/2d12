@@ -42,7 +42,7 @@ const samples = [
   D("atMoment", { moment: "dealsDamage", does: "givesEffect", effect: { uuid: "FX3" }, when: ["damage:pool:vigor", "damage:subtype:holy", "target:tag:undead"] }),
   D("atMoment", { moment: "markedGoesDown", does: "postsMessage", message: { to: "ownersAndGm", text: "Mark fell!" } }),
   D("grants", { action: { uuid: "ACT1" }, actionAs: "uses", useCount: 1, apCost: 0, askOnHud: true }),
-  D("changesAction", { what: "basicActionLine", cardLine: "strained", extraDice: 1, extraDiceTier: 3, when: ["action:name:weapon-attack"] }),
+  D("changesAction", { what: "actionLine", cardLine: "strained", extraDice: 1, extraDiceTier: 3, when: ["action:name:weapon-attack"] }),
   D("changesAction", { what: "apCost", toAp: 0, when: ["action:name:mark"] }),
   D("changesAction", { what: "evadeSquares", squares: 2 }),
   D("changesAction", { what: "actionText", criticalText: "Push 1", when: ["action:trait:strike", { not: "self:own-turn" }] }),

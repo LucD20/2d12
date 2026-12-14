@@ -4,7 +4,7 @@ import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { basicLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { actionLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
@@ -1031,7 +1031,7 @@ export async function useAction(actor, item, opts = {}) {
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
   // core rework batch 3: class lines on Basic Attack (Sworn Blade, Steady Draw)
-  const basicLineHooks = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
+  const basicLineHooks = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
   // v0.0.678 (E8, Low Blow): a basicLine rule's againOf: that Feature's once-a-round damage again on this Basic Action, on another target that was
   // Bloodied or Strained before the roll (its state now: the damage isn't dealt yet)
   const againNames = new Set(basicLineHooks.map(h => String(h.rule.secondUseOf ?? "").toLowerCase()).filter(Boolean));
@@ -1505,7 +1505,7 @@ export async function useAction(actor, item, opts = {}) {
     const steadyApplied = rowsM.some(r => r.tier === 3 && preStrained.includes(r.uuid)) ? basicLineHooks.filter(h => Number(h.rule?.extraDice) > 0 && lineState(h.rule) === "strainedBefore").map(h => ({ name: h.item.name, uuid: h.item.uuid ?? "" })) : [];
     // v0.0.748 (Lucas on v0.0.747: "lets do the functionality like the Dirty Fighting from rogue"; the card: "when this Action gets a Tier 2 or 3,
     // you can spend 1 AP"): Steady Draw's dE are chosen after the roll, from the card's extra button (steadyOffer), and paid when that button rolls the damage
-    const steadyX = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !version.noTiers ? steadyOffer(actor, mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0]) : null;
+    const steadyX = !version.noTiers ? steadyOffer(actor, mres ? mres.map(r => Number(r.chk?.tier) || 0) : [Number(chk?.tier) || 0], item) : null;
     ccModel = {
       v: 1, kind: "attack", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
       tline: { targets: it.targets ?? "", dist: mk.dist, area: mk.areaHtml, names: shownTargets.map(t => t.name) },
@@ -2169,9 +2169,9 @@ export function mergeBasicStateLines(base, hooks = []) {
  * when the roll got one of its Spend tiers and it wasn't used this encounter: { once: "steady:<name>", effect, label }, or null. Its AP are paid
  * when the button rolls the damage (rollDamage).
  */
-export function steadyOffer(actor, tiers = []) {
+export function steadyOffer(actor, tiers = [], item = null) {
   try {
-    const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0);
+    const h = actionLineRules(actor, item).find(x => spendDeCount(x.rule) > 0);
     if (!h || !steadyPays(tiers, h.rule.spendTiers)) return null;
     const key = h.item?.name ?? "deMore";
     if (game.combat?.started && (actor.getFlag?.("twod12", "onceUsed") ?? {})[key] === game.combat.id) return null;
@@ -2230,7 +2230,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   extras = (extras ?? []).filter(k => !String(k).startsWith("steady:"));
   let steadyN = Number(f.steadyDE) || 0;
   if (steadyKey && !(again || fresh) && !steadyN) {
-    const h = basicLineRules(actor).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
+    const h = actionLineRules(actor, item).find(x => spendDeCount(x.rule) > 0), key = h?.item?.name ?? "deMore";
     const n = h ? spendDeCount(h.rule) : 0, cost = Number(h?.rule?.spendAp) || 1;
     if (!h || !n) return;
     if (game.combat?.started && (actor.getFlag("twod12", "onceUsed") ?? {})[key] === game.combat.id) return ui.notifications.warn(`${key} was already used this encounter.`);
@@ -2255,7 +2255,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const hadEmp = again && (message.getFlag("twod12", "ccDmg")?.groups ?? []).some(g => (g.comps ?? []).some(c => c.kind === "E"));
   const empOn = hadEmp || (stepOf(f.empowered) > 0 && empoweredNow(actor));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs)
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
-  const basicLines = item.getFlag?.("twod12", "basic") === "basicWeaponAttack" ? basicLineRules(actor) : [];
+  const basicLines = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
   const mergedStateLines = mergeBasicStateLines(item.system.stateLines, basicLines);
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature

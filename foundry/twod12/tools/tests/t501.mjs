@@ -118,7 +118,7 @@ for (const u of UNITS) {
     put("ignoredBy", u.key, `${rk}|${rule}`, (l => [...l, l.all ? "ALL" : ""])(AU.ignoredBy(me, rule, c.set)));
   if (has(u, r => r.ruleType === "changesAction")) {
     // basicLineRules: the item names (the line's own fields are renamed: cardLine, what)
-    for (const b of ["basicWeaponAttack", "shove", "breakFree"]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("basicLineRules", u.key, `${b}|${ak}`, HK.basicLineRules(a, b).map(x => x.item.name));
+    for (const b of ["basicWeaponAttack", "shove", "breakFree"]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("basicLineRules", u.key, `${b}|${ak}`, HK.actionLineRules(a, { system: {}, flags: { twod12: { basic: b } } }).map(x => x.item.name));
     for (const [ik, it] of [["leaning", { system: {}, flags: { twod12: { basic: "leaning" } } }], ["judge", { name: "Judge", system: { markKind: "judge" }, flags: { twod12: { basic: "" } } }], ["shove", { system: {}, flags: { twod12: { basic: "shove" } } }]])
       for (const ap of [1, 2]) for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("effectiveAp", u.key, `${ik}|${ap}|${ak}`, HK.effectiveAp(a, it, { ap }));
   }

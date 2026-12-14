@@ -20,6 +20,14 @@
      "rev": 1
     },
     {
+     "id": "card-line-any",
+     "v": "v0.0.763",
+     "title": "A card line on any Action, and the dice off by default",
+     "do": "(1) Open **Aveline (level 1)**'s Sworn Blade, its rule: the kind reads \"an Action's card line\"; change \"their Basic Attack\" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.",
+     "expect": "(1) Smite's card shows \"Strained: You can Slide the target 1.\" and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) After the reload, rolls show no fly-to-bar animation and no 3D dice; Configure Settings: \"Roll animation\" is off, Dice So Nice's \"Enable 3D dice\" is off; switching one back on stays on after another reload.",
+     "rev": 1
+    },
+    {
      "id": "fx6-editor-rest",
      "v": "v0.0.762",
      "title": "The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)",
@@ -107,7 +115,7 @@
      "id": "dsn-effects-wait",
      "v": "v0.0.756",
      "title": "Blood Bloom with Dice So Nice (was also fx-save-vulnerable)",
-     "do": "When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (a Vulnerable target if there is one).",
+     "do": "When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, \"Enable 3D dice\"; a Vulnerable target if there is one).",
      "expect": "No dice roll on use; the target's Save rolls only the Save's dice and its Effects appear after they land; the damage dice roll only on the card's Damage button. A Vulnerable target's \"Their Saves\" and the Save card's sum read \"Vulnerable ▼N\" once.",
      "rev": 2
     },

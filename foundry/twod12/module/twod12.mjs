@@ -296,7 +296,8 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
   game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
-  game.settings.register("twod12", "rollAnim", { name: "Roll animation", hint: "The dice fly to a bar at the bottom. Click or Space skips it.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register("twod12", "rollAnim", { name: "Roll animation", hint: "The dice fly to a bar at the bottom. Click or Space skips it.", scope: "client", config: true, type: Boolean, default: false });   // v0.0.763 (Lucas: "disable dice so nice and the animation by default, just so tests are faster"): off until switched on
+  game.settings.register("twod12", "fastDiceDefaults", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.763: the two switched off once per client
   game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "A card at the left edge and a ping on the token when a Reaction, a Passive or Escalation triggers.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep system compendiums unlocked", hint: "On: the system's compendiums stay unlocked. An update rebuilds them.", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
@@ -676,6 +677,16 @@ Hooks.on("preCreateScene", (scene, data) => {
   if (foundry.utils.getProperty(data, "environment.globalLight.enabled") === undefined) scene.updateSource({ "environment.globalLight.enabled": true });
   // v0.0.681 (the darkness audit): it goes off by itself where the rules' Darkness starts (the Darkness slider past 1 - "Darkness below", 0.6)
   if (foundry.utils.getProperty(data, "environment.globalLight.darkness.max") === undefined) scene.updateSource({ "environment.globalLight.darkness.max": globalLightMax() });
+});
+// v0.0.763 (Lucas: "disable dice so nice and the animation by default, just so tests are faster. Dont remove the funcionality"): once per client,
+// the Roll animation and Dice So Nice's own "Enable 3D dice" are switched off; turning either back on later (Configure Settings) is respected.
+Hooks.once("ready", async () => {
+  try {
+    if (game.settings.get("twod12", "fastDiceDefaults")) return;
+    await game.settings.set("twod12", "rollAnim", false);
+    if (game.settings.settings.has("dice-so-nice.enabled")) await game.settings.set("dice-so-nice", "enabled", false);
+    await game.settings.set("twod12", "fastDiceDefaults", true);
+  } catch (e) { console.warn("twod12 | dice defaults", e); }
 });
 Hooks.once("ready", async () => {
   if (!game.user.isActiveGM) return;

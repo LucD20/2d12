@@ -55,7 +55,11 @@ const sb = byName("Sworn Blade", "feature"), sd = byName("Steady Draw", "feature
 const dr = byName("Drifting", "feature"), co = byName("Cornered", "feature"), sa = byName("Shifting Aim", "feature"), kw = byName("Kindled Wrath", "feature"), tk = byName("Thrill of the Kill", "feature");
 console.log("effectiveAp Roving Judgment (Judge 1 AP -> 0):", HK.effectiveAp(mkActor([rv]), { name: "Judge", system: { markKind: "judge" }, getFlag: () => "" }, { ap: 1 }),
   "| Lean and Loose (Leaning 1 AP -> 0):", HK.effectiveAp(mkActor([ll]), { system: {}, getFlag: () => "leaning" }, { ap: 1 }));
-console.log("basicLineRules Sworn Blade + Steady Draw:", HK.basicLineRules(mkActor([sb, sd])).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
+console.log("basicLineRules Sworn Blade + Steady Draw:", HK.actionLineRules(mkActor([sb, sd]), { system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }).map(x => `${x.item.name}:${HK.lineState(x.rule)}:${HK.spendDeCount(x.rule)}`).join(", "));
+// v0.0.763 (Lucas: "Build it so a card line works on any Action"): a card line whose `when` names Smite is on Smite's card, not the Basic Attack's
+const sbSmite = { ...sb, system: { ...sb.system, rules: (sb.system.rules ?? []).map(r => ({ ...r, when: ["action:name:smite"] })) } };
+const onCard = it => HK.actionLineRules(mkActor([sbSmite]), it).length;
+console.log("actionLineRules on Smite:", onCard({ name: "Smite", system: {}, flags: { twod12: { basic: "" } } }), "| on the Basic Attack:", onCard({ name: "Basic Attack", system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }));
 console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
 // v0.0.750 (stage 5): Cornered is a rule with a `when` (stateBoonChips is gone; modifierList reads it)
 { const RQ = await import(ROOTURL + "module/rulequery.mjs"); const cr = (co.system.rules ?? [])[0]; const h = b => RQ.ruleHolds(cr, RQ.rollFacts(mkActor([co], { bloodied: b }), new Set(["body", "__action"]), { name: "Shove" }));

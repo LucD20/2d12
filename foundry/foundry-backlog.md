@@ -18,7 +18,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE CHECKLIST ON v0.0.760 (Lucas, 2026-12-14; 1 passed, 2 failed)
 - [x] **(v0.0.762: `combat.mjs apSlowedTaken`, flag `apSlowed` written at the regain)** No dashed squares after Slowed: a card's Slowed ends once it took its AP, and the strip, HUD and sheet read the live Slowed.
-- [ ] **Sworn Blade's rule (fx6-editor-pass):** "a Basic Action's card line" and "their Basic Attack" read as the same thing, and the line can't go on Smite. The kind only works on the Basic Weapon Attack (`hooks.mjs basicLineRules`; a `when` naming another Action does nothing). Waits for Lucas: any Action's card line, or Basic only with the Action line fixed.
+- [x] **(v0.0.763: Lucas, "Build it so a card line works on any Action": the key `actionLine` (was basicActionLine), `hooks.mjs actionLineRules(actor, item)` on every Action's card)** **Sworn Blade's rule (fx6-editor-pass):** "a Basic Action's card line" and "their Basic Attack" read as the same thing, and the line can't go on Smite. The kind only works on the Basic Weapon Attack (`hooks.mjs basicLineRules`; a `when` naming another Action does nothing). Waits for Lucas: any Action's card line, or Basic only with the Action line fixed.
 
 ## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
 - [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.

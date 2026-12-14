@@ -123,7 +123,7 @@
     "rules": [
      {
       "ruleType": "changesAction",
-      "what": "basicActionLine",
+      "what": "actionLine",
       "cardLine": "strainedBefore",
       "line": "Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal 2dE more to the target, as the weapon's damage (its pool and subtype).",
       "extraDice": 1,

@@ -174,7 +174,7 @@
     "rules": [
      {
       "ruleType": "changesAction",
-      "what": "basicActionLine",
+      "what": "actionLine",
       "cardLine": "strained",
       "line": "You can @Move[slid|distance:1]{Slide the target 1}.",
       "when": [

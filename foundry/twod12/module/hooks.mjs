@@ -1,5 +1,5 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
-// Queries rules via rulequery.mjs (changesAction: apCost, basicActionLine, evadeSquares) and keeps turn/move state tracking.
+// Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
 import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds } from "./rulequery.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
 export const lineState = r => r?.cardLine ?? "";
@@ -16,14 +16,17 @@ export function effectiveAp(actor, item, v) {
     && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: item?.name ?? "", ap }), e, ["roll", "target"]));
   return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
 }
-/** The `changesAction` (what: basicActionLine) rules on a Basic Action (default: basicWeaponAttack): their `when` names it. */
-export function basicLineRules(actor, basicKey = "basicWeaponAttack") {
-  const f = useFacts(actor, [], { basicKey });
+/** v0.0.763 (Lucas: "Build it so a card line works on any Action"): the `changesAction` (what: actionLine) rules on this Action's card: their
+ *  `when` names it (its name, its Basic Action, its traits); a rule with no `when` is on every Action's card. */
+export function actionLineRules(actor, item) {
+  if (!actor || !item) return [];
+  const basicKey = item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic ?? "";
+  const f = useFacts(actor, item.system?.traits ?? [], { basicKey, name: item.name ?? "" });
   return rulesOfType(actor, "changesAction")
-    .filter(({ rule: r, effect: e }) => r.what === "basicActionLine" && ruleHolds(r, f, e, ["roll"]))
+    .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(r, f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));
 }
-/** Parse `spendForDice` (e.g. "2dE") count on a basicActionLine rule. */
+/** Parse `spendForDice` (e.g. "2dE") count on a actionLine rule. */
 export const spendDeCount = rule => {
   const m = String(rule?.spendForDice ?? "").match(/^\s*(\d+)\s*dE\b/i);
   return m ? Math.max(1, Number(m[1]) || 0) : 0;

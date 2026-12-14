@@ -135,8 +135,8 @@ export const SYNTH_RULES = [
   ["block-empty", null],   // an empty block was nothing: no rule
   ["apcost-basic", { ruleType: "changesAction", what: "apCost", toAp: 0, when: ["action:name:lean", { equals: ["action:ap", 1] }] }],
   ["apcost-mark", { ruleType: "changesAction", what: "apCost", toAp: 0, when: ["action:name:judge", { equals: ["action:ap", 1] }, { atLeast: ["self:escalation", 2] }] }],
-  ["line-any", { ruleType: "changesAction", what: "basicActionLine", cardLine: "either", line: "a line", when: ["action:name:basic-attack"] }],
-  ["line-shove", { ruleType: "changesAction", what: "basicActionLine", line: "a line", when: ["action:name:shove"] }],
+  ["line-any", { ruleType: "changesAction", what: "actionLine", cardLine: "either", line: "a line", when: ["action:name:basic-attack"] }],
+  ["line-shove", { ruleType: "changesAction", what: "actionLine", line: "a line", when: ["action:name:shove"] }],
   ["grant-offers", { ruleType: "grants", action: { uuid: "C.actions.Stand", name: "Stand" }, actionAs: "offer" }],
   ["grant-offers-gated", { ruleType: "grants", action: { name: "Crawl" }, actionAs: "offer", when: ["self:bloodied"] }]
 ];

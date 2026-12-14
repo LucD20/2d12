@@ -11,7 +11,7 @@ import { distanceShort } from "./sheetmodel.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { tierLabel } from "./cardview.mjs";
 import { tierOfLabel } from "./util.mjs";
-import { basicLineRules, lineState } from "./hooks.mjs";
+import { actionLineRules, lineState } from "./hooks.mjs";
 
 export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
 const ROLL_WORDS = ["signature", "arms", "power", "body", "mind", "appeal", "instinct"];   // v0.0.541: Arms is the roll (Weapon only needs a weapon)
@@ -101,7 +101,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   for (const l of it.lines ?? []) top.push(L(l.label || "Note", l.text, "rich"));
   // the core rework batch 2 & 3 (book, Chapter 2, Effect Timing): a Bloodied / Strained line written above the roll (plus class basicLine rules on Basic Attack)
   const SL = { ...(it.stateLines ?? {}) };
-  const bLines = actor && (item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic) === "basicWeaponAttack" ? basicLineRules(actor) : [];
+  const bLines = actionLineRules(actor, item);   // v0.0.763: any Action's card, not only the Basic Attack
   for (const { rule: r } of bLines) {
     const st = lineState(r); if (st && r.line && !r.spendForDice) SL[st] = SL[st] ? `${SL[st]} ${r.line}` : r.line;
     if (Number(r.extraDice) > 0 && (st === "strainedBefore" || st === "bloodiedBefore")) {

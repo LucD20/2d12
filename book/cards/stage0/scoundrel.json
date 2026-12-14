@@ -93,7 +93,7 @@
     "rules": [
      {
       "ruleType": "changesAction",
-      "what": "basicActionLine",
+      "what": "actionLine",
       "cardLine": "eitherBefore",
       "line": "You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first.",
       "secondUseOf": "Dirty Fighting",

@@ -248,7 +248,7 @@ const NORMALIZE = {
     part(x, "message", msgOf);
   },
   changesAction(x) {
-    x.what = oneOf(x.what, ["basicActionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText"], "startingMastery");
+    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText"], "startingMastery");
     if (x.cardLine !== undefined) { if (TARGET_STATES[x.cardLine]) x.cardLine = String(x.cardLine); else delete x.cardLine; }
     for (const k of ["line", "secondUseOf", "spendForDice", "criticalText", "effectsText", "property"]) if (x[k] !== undefined) x[k] = String(x[k]);
     if (x.extraDice !== undefined) { x.extraDice = clamp(x.extraDice, 0, 4); x.extraDiceTier = clamp(x.extraDiceTier || 3, 1, 3); }
@@ -681,9 +681,9 @@ function afterSaid(r, ctx, who) {
   return `${head}: ${act}${r.oncePer === "turn" ? ", once a turn" : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz)}.`;
 }
 const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied-before", strainedBefore: "Strained-before", either: "Bloodied-or-Strained", eitherBefore: "Bloodied-or-Strained-before" };
-const lineName = r => { const t = whenGroups(whenOf(r)).filter.find(x => famOf(x) === "action:name"); return t ? nameW(valOf(t)) : "Basic Attack"; };
+const lineName = r => { const t = whenGroups(whenOf(r)).filter.find(x => famOf(x) === "action:name"); return t ? nameW(valOf(t)) : "every Action"; };   // v0.0.763: any Action's card; no name: all of them
 const plainLine = r => String(r.line ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
-/** A Basic Action's card line (`changesAction` basicActionLine) with its slot: "Their Basic Attack, on its Strained line: You can Slide the target 1." */
+/** An Action's card line (`changesAction` actionLine; v0.0.763: any Action) with its slot: "Their Basic Attack, on its Strained line: You can Slide the target 1." */
 function lineSaid(r, ctx, who) {
   const st = r.cardLine, nmz = wordNames(ctx, r, who), line = plainLine(r);
   const body = r.secondUseOf ? `a second use of ⟦a:${r.secondUseOf}⟧`
@@ -705,7 +705,7 @@ export function saidFromTermsOk(r) {
   if (!r || typeof r !== "object") return false;
   const w = whenOf(r).length;
   if (r.ruleType === "limits") return !!(w || r.blocksActions || r.chosenWhenApplied || r.cantWillinglyMove);
-  if (r.ruleType === "changesAction") return r.what === "basicActionLine" && !!r.cardLine;
+  if (r.ruleType === "changesAction") return r.what === "actionLine" && !!r.cardLine;
   if (r.ruleType === "atMoment") return r.moment === "afterAction" && !!w;
   if (r.ruleType === "stats") return ["resistance", "weakness", "immunity"].includes(r.stat) && whenGroups(whenOf(r)).from.length + whenOf(r).filter(t => t === "user:is:self").length > 0;
   if (r.ruleType === "rolls") return !!w;
@@ -1165,7 +1165,7 @@ export const TYPES = {
     heads: ["what"],
     parts: {},
     keys: { cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
-    point: r => ({ basicActionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1" }[r.what] ?? "S"),
+    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
@@ -1173,7 +1173,7 @@ export const TYPES = {
       else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.what === "apCost") { const from = g.filter.find(t => t?.equals?.[0] === "action:ap"); s = `⟦a:${name || "an Action"}⟧ costs ${r.toAp} AP${from ? ` instead of ${from.equals[1]} AP` : ""}`; }
-      else if (r.what === "basicActionLine") {
+      else if (r.what === "actionLine") {
         const line = plainLine(r);
         const bits = [line, r.secondUseOf && !line ? `${r.secondUseOf} a second time this round, against another target` : "", r.extraDice ? `+${r.extraDice}[D] on T${r.extraDiceTier}` : "", r.spendAp ? `spend ${r.spendAp} AP (1/encounter) for +${r.spendForDice || "dice"}` : ""].filter(Boolean);
         s = `Adds to ⟦a:${lineName(r)}⟧: ${bits.join("; ") || "…"}`;
@@ -1189,7 +1189,7 @@ export const TYPES = {
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
-      if (r.what === "basicActionLine") return `${lineName(r)}${r.cardLine ? ` (${TARGET_STATES[r.cardLine]})` : ""}`;
+      if (r.what === "actionLine") return `${lineName(r)}${r.cardLine ? ` (${TARGET_STATES[r.cardLine]})` : ""}`;
       return `Modify ${name || "Action"}`;
     },
     isEmpty: () => false,

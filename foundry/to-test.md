@@ -31,6 +31,10 @@ Expect: No explanatory grey lines ("Works while this … is on the sheet", "No r
 Do: Open **Aveline (level 1)**'s PC sheet: Actions, Build, Skills, Mastery, Inventory, Effects, Notes. Then the **Orc Warrior**'s NPC sheet: Actions, its Builder tab, Loot.
 Expect: No rule explanations under the headings (Mastery's long rules paragraph, "Granted"'s and "Features"' subtitles, "Levels 1 and 3", "not written yet" are gone); empty lists read "No armor." / "No favorites."; the Loot tab's note reads "Loot only"; the HP bars' hover is unchanged. No console error.
 
+### card-line-any · v0.0.763 · A card line on any Action, and the dice off by default
+Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
+Expect: (1) Smite's card shows "Strained: You can Slide the target 1." and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) After the reload, rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off, Dice So Nice's "Enable 3D dice" is off; switching one back on stays on after another reload.
+
 ### fx6-editor-rest · v0.0.762 · The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)
 Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it" (don't change the rule); pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
 (3) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, "+ Add an ending", a Body Save (Shake Off); close and hover it in the dock.
@@ -78,7 +82,7 @@ Rev: 2
 ## Playtest: Kaela
 
 ### dsn-effects-wait · v0.0.756 · Blood Bloom with Dice So Nice (was also fx-save-vulnerable)
-Do: When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (a Vulnerable target if there is one).
+Do: When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, "Enable 3D dice"; a Vulnerable target if there is one).
 Expect: No dice roll on use; the target's Save rolls only the Save's dice and its Effects appear after they land; the damage dice roll only on the card's Damage button. A Vulnerable target's "Their Saves" and the Save card's sum read "Vulnerable ▼N" once.
 Rev: 2
 
