@@ -88,6 +88,14 @@
      "rev": 1
     },
     {
+     "id": "fx6-vtabs-ink",
+     "v": "v0.0.758",
+     "title": "The Action sheet's Version tabs and the Rally window's count in the bronze button",
+     "do": "In the dark theme, open **Aveline (level 1)**'s Smite, Details: look at its Version tabs (2 AP, 3 AP, + Version); click the other tab, hover each, press Tab to reach them with the keyboard. Switch Foundry's Applications theme to light and look again. Then give **Durgan (level 1)** some damage and use Steel Yourself at 2 AP (\"You use 2 Rally Points\"): in the Rally window click 1, then 2, hover Cancel and Use; again in light.",
+     "expect": "The selected Version tab is the filled bronze button with light text, its damage line light too; the others are outlined with the page's ink (no filled box), a faint wash on hover, a gold ring with the keyboard; the tab line under them bronze. In the Rally window the chosen count and \"Use\" are the same bronze button with light text (never a cream box with black text); Cancel and the other counts are outlined. The same in light.",
+     "rev": 1
+    },
+    {
      "id": "fx6-button-ink",
      "v": "v0.0.757",
      "title": "The rule editor's selected buttons keep a light ink",

@@ -9,7 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE CHECKLIST ON v0.0.756 (Lucas, 2026-12-14; 7 passed, stopped midway: "I found some likely big problems"; built in v0.0.757, not tried in Foundry)
 - [x] **(v0.0.757: `fxtry.mjs` a line on an Action not picked, or on the roll / source / damage Try it never picks, is unknown; `namedActions` + `tryContext` pick the named Action; t514 runs Try it over every shipped rule)** "Sworn Blade 'try it' fails. Same with Low Blow." Opened, it read "Doesn't apply. Line 2 fails: Any Action but Basic Attack" (no Action picked was a fail); no throw found in Node.
 - [x] **(v0.0.757: one state block in `items-dialogs.css`, above the theme's scoped rules)** "Selected boxes the text turns black while selected, like +New Rule when clicked becomes black": theme.css's `@scope` rules tied the buttons' specificity and won by scope proximity, so a pressed button got its dark ink on the theme's dark field.
-- [ ] The Action sheet's Version tabs (`as-vtab.on`) are still a cream box with dark text in the dark theme (theme.css); outside the rule editor, left for Lucas.
+- [x] **(v0.0.758: one state block in `items-dialogs.css` above the theme's scoped rules, t515; the Rally and Heal window's count and Use in the same pass; not tried in Foundry)** The Action sheet's Version tabs (`as-vtab.on`) are still a cream box with dark text in the dark theme (theme.css); outside the rule editor, left for Lucas.
 
 ## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
 - [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.

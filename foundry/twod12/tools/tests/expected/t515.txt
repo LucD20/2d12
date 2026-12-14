@@ -1,0 +1,14 @@
+--- 1. the Action sheet's Version tabs
+one block colors every state (rest, hover/pressed, keyboard, selected, selected hovered, disabled): true 
+selected: the filled bronze button and its light ink, the damage line in the same ink: true 
+at rest: no fill, the page's ink (outlined, not a filled box): true 
+  selected 0,8,1 over the theme's 0,7,1 (.twod12-type .application.twod12-styled .sk .as-tab button.as-vtab.on); damage line 0,8,2 over 0,7,2; at rest 0,7,1 over 0,5,1
+the block is above every theme rule on the tabs (selected, its damage line, at rest): true 
+no !important group names the Version tabs any more: true 
+--- 2. the Rally and Heal window: its count and Use
+one block colors every state: true 
+chosen count and Use: the filled bronze button and its light ink: true 
+  selected 0,4,1 over 0,3,1 (.twod12-healwin .hw2-seg button.on); at rest 0,3,1 over 0,2,1
+the block is above system.css's inverted rules: true 
+--- 3. no selected button of the system's own sheets is drawn in the page's dark ink
+none (ink var(--ui-bg) or fill var(--ui-ink) on a selected button): true 

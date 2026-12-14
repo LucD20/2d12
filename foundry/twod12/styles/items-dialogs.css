@@ -824,7 +824,6 @@
   border-bottom: 1px solid var(--ui-rule-gold) !important;
 }
 
-.twod12-type .application.twod12-styled .sk .as-tab button.as-vtab.on,
 .twod12-type .application.twod12-styled .sk .bb-foot button.bb-go {
   background: var(--ui-btn-primary-bg) !important;
   border-color: var(--ui-btn-primary-bg) !important;
@@ -833,11 +832,25 @@
   box-shadow: none !important;
 }
 .twod12-type .application.twod12-styled .sk .as-tab button.as-fill,
-.twod12-type .application.twod12-styled .sk .as-tab button.as-vtab.add,
 .twod12-type .application.twod12-styled .sk button:not(.tabbtn):not(.on):not(.bb-go):not(.st-use) {
   color: var(--ui-ink) !important;
   border-color: var(--ui-border) !important;
 }
+
+/* v0.0.758 (Lucas, checklist v0.0.756: "fix the Version tabs too"): the Action sheet's Version tabs (actionsheet.mjs versionsSec). The theme's
+   scoped rules (theme.css @scope: the selected tab a cream box with dark ink, its damage line dark) tied the old rule and won by scope proximity;
+   this block is one class above them and colors every state: at rest the ink on nothing (outlined), hovered or pressed a faint wash, keyboard
+   focus a gold ring, selected (on, aria-selected) the filled bronze button with its light ink and its damage line in the same ink (STYLE-3: one
+   filled button for the thing chosen), the tab line under them bronze. "+ Version" keeps its dashed outline. Tokens only. */
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs { border-bottom-color: var(--ui-btn-primary-bg); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab { background: transparent; color: var(--ui-ink); box-shadow: none; text-shadow: none; outline: none; }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab small { color: var(--ui-mute); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:is(.on, [aria-selected="true"]) { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:is(.on, [aria-selected="true"]):is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:is(.on, [aria-selected="true"]) small { color: var(--ui-btn-primary-ink); }
+.twod12-type .application.twod12-styled .sk .as-tab .as-vtabs button.as-vtab:disabled:not(.on) { background: transparent; color: var(--ui-faint); cursor: default; }
 
 /* 4a. The rule editor as a listing (v0.0.752, the Effect redesign stage 6; module/fxsheet.mjs whatHtml, module/fxlines.mjs; the approved mockup
    foundry/mockups/fx-editor/): each rule closed as its sentence, the opened one as lines (a keyword, the words, the stored name in grey); a clicked
@@ -1093,6 +1106,17 @@
   border-radius: var(--ui-radius-sm) !important;
   box-shadow: none !important;
 }
+
+/* v0.0.758 (the Version tabs' pass, Lucas: "fix the Version tabs too"): the Rally and Heal window (healwin.mjs) drew its chosen count
+   ("Rally Points to use") and its Use button inverted (system.css: a cream box with near-black ink in the dark theme, a dark box in the light).
+   Every state here, tokens only: at rest the ink on nothing, hovered or pressed a faint wash, keyboard focus a gold ring (system.css's
+   "all: unset" took Foundry's away), the chosen count and Use the filled bronze button with its light ink (STYLE-3), disabled faint. */
+.twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b) { background: transparent; color: var(--ui-ink); border-color: var(--ui-btn-secondary-border); }
+.twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }
+.twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12-healwin :is(.hw2-seg button:is(.on, [aria-pressed="true"]), .hw2-b.go) { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .twod12-healwin :is(.hw2-seg button:is(.on, [aria-pressed="true"]), .hw2-b.go):is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
+.twod12-type .twod12-healwin :is(.hw2-seg button, .hw2-b):disabled { background: transparent; color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
 
 .twod12-type .twod12.iwin .iw-ttl h1,
 .twod12-type .twod12.enclog-app .el-round,
