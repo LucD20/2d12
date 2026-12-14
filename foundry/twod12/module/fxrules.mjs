@@ -78,6 +78,8 @@ export const OWN_MOMENTS = ["turnStart", "turnEnd", "actionUse", "damage"];
 export const MOMENT_POINT = Object.fromEntries(Object.entries(MOMENT_LIST).map(([k, m]) => [k, m.point]));
 /** v0.0.771: who a Reaction is used on (`reactsTo`): the creature that does it, the one it is done to, yourself, one you pick, you and your allies. */
 export const REACTS_TO = { user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" };
+/** v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds at effectGain (`heldEffects`): one of them (its user chooses) or all. */
+export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", lands: "It lands even if its creature goes Down" };
 /** v0.0.771 (stage 7b): a Reaction's trigger in words: its moment as an Interrupt or a Trigger, then each term of its `when` (the dictionary's clauses). */
@@ -1435,6 +1437,7 @@ export function itemIssues(sys, ctx = {}) {
     if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
   }
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
+  if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
   const e = sys?.ends ?? {};
   if (isObj(e.theyUseAction)) out.push(...whenProblems(e.theyUseAction.when, ["U2"], { ...ctx, where: "ending theyUseAction" }));
   if (isObj(e.theyRoll)) out.push(...whenProblems(e.theyRoll.when, ["R2"], { ...ctx, where: "ending theyRoll" }));

@@ -43,8 +43,11 @@
    "foundry": {
     "img": "icons/svg/upgrade.svg",
     "folder": "Folk",
-    "automation": "bronze",
-    "automationNote": "text only: no Reaction prompt; remove the condition by hand."
+    "automation": "gold",
+    "automationNote": "offered by itself in the Reactions message before you would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1 lasting 1 round at most (not a Zone's or an Aura's); Use: that condition isn't put on (several at once: you choose one).",
+    "trigger": {"moment":"effectGain","when":["target:is:self",{"or":["applied:condition:daunted",{"equals":["applied:condition:dazed",1]},{"equals":["applied:condition:exhausted",1]},{"equals":["applied:condition:slowed",1]}]},{"atMost":["applied:rounds",1]}]},
+    "reactsTo": "self",
+    "heldEffects": "preventOne"
    }
   },
   {

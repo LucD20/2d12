@@ -126,7 +126,7 @@ Text first (the plan's phase 3): each is raised one card at a time through EFFEC
 | Card | Rating | What is by hand |
 |---|---|---|
 | Quick Study (Human) | Bronze | the Assess without its AP; the next roll against the lowest Defense |
-| Push Through (Human) | Bronze | no Reaction prompt; the condition removed by hand |
+| Push Through (Human) | Gold | offered by itself before the condition is put on; Use keeps it off (several at once: you choose one) (v0.0.772) |
 | Never the Same Way Twice (Human) | Gold | v0.0.736: its Effect blocks the enemies' Reactions to your next Action and ends by itself once that Action is over (`ends.action.after`) |
 | Stone Blood (Dwarf) | Bronze | no Reaction prompt when you become Bloodied; its Guard 6 is a chip on the card |
 | Rooted Line (Dwarf) | Gold | v0.0.736: 0R Interrupt offered when you or an ally within your Reach would be Pushed, Pulled or Slid (`wouldForcedMove`); used on you and each ally within your Reach (`momentTarget: "group"`): +2 Steadiness for 1 round, read after |

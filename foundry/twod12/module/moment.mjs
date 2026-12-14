@@ -436,7 +436,9 @@ export async function collectTriggered(ev) {
     }
   }
   rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));
-  return { rows, blocked, misses };
+  // v0.0.772 (stage 7c): several events of one moment (the Effects one Action gives: effectGain) offer a Reaction once
+  const once = list => { const seen = new Set(); return list.filter(r => { const k = `${r.actor.uuid}|${r.item.id}|${r.moment}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
+  return { rows: once(rows), blocked: once(blocked), misses };
 }
 
 /* ------------------------------------------------------------------ the message and the stack (the client that holds the moment) */
@@ -1366,6 +1368,44 @@ export async function saveMoment(actor, { fromUuid: by = "", traits = [], label 
   const plain = `<b>${nameOf(target)}</b> would make a ${esc(label)}${user ? ` against <b>${nameOf(user)}</b>` : ""}`;
   const base = { kind: "use", label, face: faceOf(user ?? target), target: faceOf(target) };
   return openMoment({ moment: "save", point: "interrupt", hold: true, user, targets: [target], source: { traits: Array.isArray(traits) ? traits : [...(traits ?? [])], direct: true }, plain, lead: plain, base });
+}
+/**
+ * v0.0.772 (stage 7c; proposal section 4.3, decision 81 "A"): a creature would gain these Effects (createEffect, applyEffects: one Action's at
+ * once), before any is put on: the Interrupts of the moment effectGain (Push Through), held until answered. gains: effects.mjs gainView each.
+ * A used one does its heldEffects: preventOne (one of those its trigger holds for; several: its user picks) or preventAll. Returns the indices kept off.
+ */
+export async function effectGainMoment(actor, gains, { by = "", traits = [], direct = true } = {}) {
+  const out = new Set();
+  if (!actor || !game.combat?.started || !(gains ?? []).length) return out;
+  const target = party(actor);
+  if (!target) return out;
+  const src = by ? await sourceOf({ uuid: by }) : null;
+  const user = src?.actor && src.actor.uuid !== actor.uuid ? src : null;
+  const names = gains.map(g => g.name).filter(Boolean).join(", ");
+  const plain = `<b>${nameOf(target)}</b> would gain <b>${esc(names)}</b>${user ? ` from <b>${nameOf(user)}</b>` : ""}`;
+  const base = { kind: "use", label: "Effect", face: faceOf(user ?? target), target: faceOf(target) };
+  const source = { traits: Array.isArray(traits) ? traits : [...(traits ?? [])], direct };
+  const res = await openMoment({ events: gains.map(g => ({ moment: "effectGain", applied: g })), point: "interrupt", hold: true, user, targets: [target], source, plain, lead: plain, base });
+  const RQ = await import("./rulequery.mjs");
+  for (const u of (res?.used ?? []).filter(x => x.ok)) {
+    let d = null; try { d = await fromUuid(u.actorUuid); } catch (e) { d = null; }
+    const who = d?.documentName === "Actor" ? d : d?.actor, it = who?.items?.get?.(u.itemId) ?? null, h = it?.system?.heldEffects;
+    if (!it || !h) continue;
+    const side = sideOf(tokenOf(who)?.document?.disposition, dispOf(target), who.uuid === actor.uuid);
+    const held = gains.map((g, k) => k).filter(k => RQ.triggerTest(it.system.trigger?.when ?? [], RQ.momentFacts("effectGain", { self: who, user, targets: [{ ...target, side, distance: 0 }], source, applied: gains[k] })).answer === "holds");
+    if (h === "preventAll") { for (const k of held) out.add(k); continue; }
+    let k = held[0];
+    if (held.length > 1) {
+      const { pickOne } = await import("./pickwindow.mjs");
+      const pick = await pickOne({ title: it.name, name: it.name, sub: cleanName(who.name), icon: "fa-hand", text: "", options: held.map(i => ({ k: String(i), l: gains[i].name })) });
+      if (pick !== null && pick !== undefined) k = Number(pick);
+    }
+    if (k !== undefined) out.add(k);
+  }
+  if (out.size) {
+    try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ content: sysLine("fa-hand", `<b>${nameOf(target)}</b> doesn't gain <b>${esc([...out].map(k => gains[k].name).join(", "))}</b>`) }); } catch (e) { /* no chat (tests) */ }
+  }
+  return out;
 }
 /** v0.0.633 (I4 slice 2): the creature a marker marked went Down (mark.mjs, the active GM, after the mark ended): its Reactions whose trigger names
  *  the creature it marked (Judge's 0R: stateChange, "target:mark:judge"), offered to that marker alone (a Trigger), in the Down's stack. */

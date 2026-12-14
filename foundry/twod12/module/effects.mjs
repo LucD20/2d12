@@ -421,8 +421,32 @@ export function causeFrom(origin) {
 }
 /** v0.0.750 (stage 5): does an Effect's rule or ending name its aim (the creature it is aimed at: flags.twod12.aimUuid)? */
 export const namesAim = (rules, ends = {}) => JSON.stringify([rules ?? [], ends ?? {}]).includes(":aim\"");
+/**
+ * v0.0.772 (stage 7c; proposal section 4.3): what an Effect being put on is, for the moment effectGain (the `applied` subject): its Condition (a
+ * slug, with its value on a valued one), its Effect slug, and how long it lasts in rounds (until the end of a turn, 1 round or none of its own: 1;
+ * a Zone's or an Aura's (while inside, Q6), the encounter's or a Save's: 99).
+ */
+export function gainView(item, over = null, extra = {}) {
+  const s = item?.system ?? {}, ends = itemEnds(s);
+  const d = over?.duration ?? ends.duration ?? null;
+  const inside = !!(extra.zoneFrom || extra.auraFrom);
+  const rounds = inside || d?.until === "endOfEncounter" || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
+  const slug = slugOf(shortName(item?.name ?? "")), value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : true;
+  const cond = s.isCondition ? toSlug("condition", slug) : "";
+  return { name: s.hasValue ? `${item.name} ${value}` : item?.name ?? "", condition: c => (cond && c === cond ? value : false), effect: e => e === slug, rounds };
+}
+/** v0.0.772: the Interrupts of effectGain on these Effects (Push Through), before any is put on; the indices of those that aren't put on. */
+async function askGain(actor, list, origin) {
+  if (!globalThis.game?.combat?.started || !list.length) return new Set();
+  try {
+    const M = await import("./moment.mjs");
+    return await M.effectGainMoment(actor, list.map(x => gainView(x.item, x.over, x.extra)), { by: origin?.actorUuid ?? "", traits: origin?.cause?.traits ?? [], direct: !list[0].extra?.zoneFrom && !list[0].extra?.auraFrom && !list[0].extra?.turnStart });
+  } catch (e) { console.warn("twod12 | effectGain", e); return new Set(); }
+}
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  // v0.0.772 (stage 7c): asked once before it is put on (applyEffects asks for all of an Action's at once: gainAsked); a linked one is its parent's
+  if (!over?.gainAsked && !extra.linkedTo && (await askGain(actor, [{ item, over, extra }], origin)).size) return;
   let rules = itemRules(s, "effect");
   let ends = itemEnds(s);
   const again = normIfAppliedAgain(s.ifAppliedAgain);
@@ -683,20 +707,25 @@ async function createLinked(actor, item, parent, origin, duration, rulesIn = nul
 export const isMapEffect = item => item?.type === "effect" && item?.system?.where === "onMap";
 export async function applyEffects(effectUuids, targetUuids, origin, over = null) {
   const toActor = async uuid => { const d = await fromUuid(uuid); return d?.documentName === "Actor" ? d : d?.actor; };
+  // v0.0.772 (stage 7c): grouped by target, so the Effects one Action gives a creature are held together at effectGain (Push Through: one of them)
+  const byTarget = new Map();
   for (const eu of effectUuids) {
     const item = await fromUuid(eu);
     if (!item) continue;
     // v0.0.613 (playtest 24, B12: Crack the Ground's floor landed on Durgan): an Effect placed on the map is the area's (its Zone), never a creature's
     if (isMapEffect(item)) continue;
     const targets = item.system.appliedToUser ? (origin?.actorUuid ? [origin.actorUuid] : []) : targetUuids;
+    let o = over;
     // v0.0.678 (E10; v0.0.750: its aim): an Effect applied to its user is aimed at the Action's (first) target
-    if (item.system.appliedToUser && targetUuids?.length && !over?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) over = { ...(over ?? {}), aim: t0.uuid }; }
-    for (const tu of targets) {
-      const actor = await toActor(tu);
-      if (!actor) continue;
-      if (actor.isOwner) await createEffect(actor, item, origin, over);
-      else game.socket.emit(SOCKET, { type: "applyEffects", effectUuids: [eu], targetUuids: [tu], origin, over });
-    }
+    if (item.system.appliedToUser && targetUuids?.length && !o?.aim) { const t0 = await toActor(targetUuids[0]).catch(() => null); if (t0?.uuid && t0.uuid !== origin?.actorUuid) o = { ...(o ?? {}), aim: t0.uuid }; }
+    for (const tu of targets) { if (!byTarget.has(tu)) byTarget.set(tu, []); byTarget.get(tu).push({ eu, item, over: o }); }
+  }
+  for (const [tu, list] of byTarget) {
+    const actor = await toActor(tu);
+    if (!actor) continue;
+    if (!actor.isOwner) { game.socket.emit(SOCKET, { type: "applyEffects", effectUuids: list.map(x => x.eu), targetUuids: [tu], origin, over }); continue; }
+    const prevented = await askGain(actor, list.map(x => ({ item: x.item, over: x.over, extra: {} })), origin);
+    for (const [k, x] of list.entries()) if (!prevented.has(k)) await createEffect(actor, x.item, origin, { ...(x.over ?? {}), gainAsked: true });
   }
 }
 

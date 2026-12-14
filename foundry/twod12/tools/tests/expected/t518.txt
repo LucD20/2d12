@@ -1,4 +1,5 @@
-shipped Reactions: 21 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Catch the Blade, Drop & Absorb, Dying Flare, Goblin Shriek, Heckle, Judge, Rebuke, Rooted Line, Shield of Faith, Shield Wall, Slip Aside, Slip Away, Snap Shot, Steel Rebound, Stone Blood, Take the Opening, Unbound Mind
+shipped Reactions: 22 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Catch the Blade, Drop & Absorb, Dying Flare, Goblin Shriek, Heckle, Judge, Push Through, Rebuke, Rooted Line, Shield of Faith, Shield Wall, Slip Aside, Slip Away, Snap Shot, Steel Rebound, Stone Blood, Take the Opening, Unbound Mind
+  new since the freeze: Push Through (v0.0.772, effectGain (t520))
 answers frozen (v0.0.769's code): 1260 | offered somewhere: 43
 the shipped triggers are the parity's: true 21
 the shipped triggers read by the fact engine: answers: 1260

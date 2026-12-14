@@ -44,7 +44,7 @@ console.log("--- 2. the registry (section 3)");
 const fams = [...FA.REGISTRY.values()];
 check(`${fams.length} families, each with subjects, a class, points and words`, fams.every(f => FA.SUBJECTS.includes(f.subject) && ["flag", "number", "relation"].includes(f.type) && typeof f.words?.clause === "function" && typeof f.words?.not === "function" && (f.points === null || Array.isArray(f.points))),
   fams.filter(f => typeof f.words?.clause !== "function").map(f => f.key));
-check("the ten subjects, each one word", FA.SUBJECTS.length === 10 && FA.SUBJECTS.every(s => /^[a-z]+$/.test(s)));
+check("the eleven subjects, each one word (v0.0.772: applied)", FA.SUBJECTS.length === 11 && FA.SUBJECTS.every(s => /^[a-z]+$/.test(s)));
 check("no subject or number property holds a hyphen (2.3 rule 4)", fams.every(f => !f.subject.includes("-") && (f.type !== "number" || !f.property.includes("-"))));
 const sample = f => (f.values === null ? "" : f.values === "roles" ? (f.only ?? FA.ROLES)[0] : f.values === "closed" ? f.closed[0] : f.values === "open" ? "x" : f.values === "condition" ? "prone" : [...FA.slugTable(f.values).toKey.keys()][0]);
 const factOf = f => [f.subject, f.property, sample(f)].filter(Boolean).join(":");

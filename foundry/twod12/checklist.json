@@ -49,6 +49,14 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "rx7c-push",
+     "v": "v0.0.772",
+     "title": "Push Through keeps a short condition off",
+     "do": "When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).",
+     "expect": "Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).",
+     "rev": 1
+    },
+    {
      "id": "rx7b-shield-wall",
      "v": "v0.0.771",
      "title": "Shield Wall before the roll",

@@ -74,6 +74,7 @@ function whenSec(m) {
     tr.moment ? ["Only when", terms.length ? terms.map(t => `<div class="fr-m">${esc(R.factWordsOf(t))}</div>`).join("") : '<span class="fr-m">always</span>'] : null,
     ["Used on", seg("system.reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w")],
     ["Held", sel('name="system.heldDamage"', s.heldDamage ?? "", [["", "The damage as it is"], ...Object.entries(R.HELD_DAMAGE)], "Held damage")],
+    ...(s.trigger?.moment === "effectGain" || s.heldEffects ? [["Held Effects", sel('name="system.heldEffects"', s.heldEffects ?? "", [["", "They are put on"], ...Object.entries(R.HELD_EFFECTS)], "Held Effects")]] : []),
     ["Card line", named("system.triggerText", s.triggerText, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")]
   ]);
   // the Bestiary's rebuild (2026-11-25): a Requirement as a setting ("it flanks the target": a warning when it doesn't)

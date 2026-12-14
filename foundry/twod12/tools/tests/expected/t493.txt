@@ -8,7 +8,7 @@ no key is on two lines: true
 a line owns only its type's keys: true 
 every control is a line's: true 
 every control writes a path of its line: true 
-pairs of a part and a family: 1437 offered, 2739 not
+pairs of a part and a family: 1437 offered, 2955 not
 each family is offered only where it is read: true 
 every family has its slot, its words and its picker: true 
 every moment has its pairs: true 

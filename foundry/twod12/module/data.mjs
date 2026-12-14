@@ -451,6 +451,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       // over the moment's facts) }; {} none. Who it is used on (fxrules.mjs REACTS_TO) and what a used Interrupt does to the damage it holds (HELD_DAMAGE)
       trigger: new ObjectField(), reactsTo: choice({ user: "The triggering creature", target: "The creature it is done to", self: "You", pick: "A creature you pick", group: "You and each ally" }, "user"),
       heldDamage: choice({ "": "None", halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", lands: "It lands even if its creature goes Down" }, ""),
+      heldEffects: choice({ "": "None", preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" }, ""),   // v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds (effectGain)
       reactionUse: bool(),   // v0.0.633 (I4 slice 2, Judge's 0R): not a Reaction, but its cheapest Version is used as one at its trigger
       engagedOk: bool(),   // v0.0.520 (the cleanup audit, B3-025): its [Ranged] roll isn't Doomed for being Engaged (the card says so: Drawing Light)
       reqFlank: bool(),   // the Bestiary's rebuild: its Requirement "it flanks the target" (actions.mjs; flanking.mjs flankingFor)

@@ -45,6 +45,10 @@ Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both i
 
 ## Playtest: Aveline
 
+### rx7c-push · v0.0.772 · Push Through keeps a short condition off
+Do: When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).
+Expect: Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).
+
 ### rx7b-shield-wall · v0.0.771 · Shield Wall before the roll
 Do: When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).
 Expect: Shield Wall is offered before the roll; with no shield raised it is not.

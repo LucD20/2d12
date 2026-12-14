@@ -1,0 +1,23 @@
+--- 1. the facts
+applied:condition, applied:effect, applied:rounds read at G only: true 
+   words: that would give them Dazed | that would last 1 round at most | that would give them Slowed 1
+Push Through: interrupt encounter self preventOne gold | its trigger has no issue: [] | the item: []
+--- 2. what it holds for (effects.mjs gainView, the trigger over the moment's facts)
+   Daunted (EoT): Daunted 1 -> holds
+   Dazed 1 (none of its own): Dazed 1 1 -> holds
+   Slowed 1, 1 round: Slowed 1 1 -> holds
+   Slowed 1, 2 rounds: Slowed 1 2 -> fails
+   Slowed 2: Slowed 2 1 -> fails
+   a Zone's Slowed 1: Slowed 1 99 -> fails
+   Dazed 1 for the encounter: Dazed 1 99 -> fails
+offered on its conditions lasting 1 round at most; not 2 rounds, Slowed 2, a Zone's or the encounter's: true 
+an Exhausted 1 until the end of a turn holds too: true 
+--- 3. the moment (moment.mjs effectGainMoment through collectTriggered)
+two at once: offered once: true (1)
+a 2-round Slowed: not offered: true (that would last 1 round at most)
+--- 4. the wiring
+createEffect asks before it puts anything on (the Interrupt resolves before the Effect exists): true 
+applyEffects asks once for an Action's Effects on one creature: true 
+a used one keeps one off (several: its user picks) or all: true 
+the sheet and the data: true 
+all ok
