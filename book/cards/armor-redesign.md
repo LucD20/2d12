@@ -83,3 +83,5 @@
 **A2 (later, its own decision):** does armor grow by Stage (Lucas's "or just do it a choice per stage"), against Decision 2's scope "no parallel Armor Mastery track; growth from Talents, Special Materials and 1 Bind Enchantment"? A1 works either way.
 
 **A1's steps, one at a time:** (1) what a category stands for (power and drawbacks); (2) each category's fixed drawbacks; (3) how many passives a list holds; (4) the rule for a passive; (5) the passives, a few at a time.
+
+**A1 step 1, DECIDED 2026-12-14 (Lucas: "C"):** a heavier category has bigger passives and bigger drawbacks, and the worth after drawbacks is even; each category's passives keep to one kind of play (Claude's example themes, to confirm with the lists: Light moving and slipping away; Medium answering specific threats, such as Resistances or Criticals; Heavy holding ground, such as Steadiness, Prone, being hard to move). Open from step 1: wearing no armor against Light with no drawback (settled with step 2).
