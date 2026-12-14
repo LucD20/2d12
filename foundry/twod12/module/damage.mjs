@@ -101,7 +101,7 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.272: the Guard and the reduction this damage used are written first, so a Guard a "would go Down" Reaction gives is not overwritten
   if (Object.keys(early).length) await writeDamage(actor, early);
   // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
-  // the Interrupts whose terms ask it are offered now (Dying Flare); nothing is saved by them (the old "would go Down" stop left with its moment)
+  // the Interrupts whose terms ask it are offered now (v0.0.775: not the creature's own fall, a Last Gasp Trigger once it lands); nothing is saved by them (the old "would go Down" stop left with its moment)
   let downing = false;
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
   const tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, opts).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};

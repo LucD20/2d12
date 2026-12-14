@@ -110,7 +110,7 @@
    },
    {
     "label": "Special",
-    "text": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost). A group already known can't be picked again (Danger gives the next card). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
+    "text": "The groups: Hurts (its Resistances, Weaknesses and Immunities), Guard (its Armor Defense and Ward Defense), Weak spot (its lowest Attribute DC, which one and its number), Danger (one Action or Reaction it hasn't used yet: its strongest, an Encounter Action first, then the highest AP cost), Last Gasp (its Last Gasp Reaction, or that it has none). A group already known can't be picked again (Danger gives the next card). What you learn holds for every creature of the same name in the encounter, and you tell the whole table."
    }
   ],
   "blocks": [],
@@ -1915,17 +1915,14 @@
   "traits": [
    "power",
    "save",
-   "area"
+   "area",
+   "lastgasp"
   ],
   "cost": "0R",
   "body": [
    {
-    "label": "Interrupt",
-    "text": "The wisp's damage would reach its Health Pool."
-   },
-   {
-    "label": "Special",
-    "text": "The damage that triggered it lands even if the Flare takes the triggering creature Down first."
+    "label": "Trigger",
+    "text": "The wisp goes Down."
    },
    {
     "label": "Save",

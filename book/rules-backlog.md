@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE LAST GASP TRAIT (Lucas, 2026-12-14; the book and Foundry v0.0.775)
+
+- [x] **(Chapter 7, Last Gasp; Chapter 2, Your own fall, the example, A Reaction's Target; Chapter 14, Dying Flare, Assess)** A Reaction to its user's own fall is a **Trigger**, not an Interrupt (Lucas: "shouldnt it be trigger instead of interrupt?" then "Ok"): "Trigger: You go Down", used while Down. A trait, not a rule hidden in Chapter 2 (Lucas: "I think making it a trait would be best"): Last Gasp (the name is Claude's; Lucas wanted "Death Throe or something more fitting, not Death"). It needs no sight of who downed you; creature extras go on the creature's card. Dying Flare's Special (the killing blow lands) left. Assess's groups gain Last Gasp.
+
 ## STAGE 7, REACTIONS: THE BOOK (Lucas, 2026-12-14: "1.5. Triggering enemy. Yes to all default"; `foundry/mockups/fx-redesign/stage7-proposal.md` section 7)
 
 - [x] **(Chapter 2, What a Reaction Responds To)** The moments as a table, each with its Interrupt point (before) and its Trigger point (after); a feature's "when" waits for the second. Gaining a condition is a moment (decision 81, "A", 2026-11-19: before it is applied, the target never has it), written at last.

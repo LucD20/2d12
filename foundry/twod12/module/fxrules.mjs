@@ -81,7 +81,7 @@ export const REACTS_TO = { user: "The triggering creature", target: "The creatur
 /** v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds at effectGain (`heldEffects`): one of them (its user chooses) or all. */
 export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
-export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", lands: "It lands even if its creature goes Down" };
+export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /** A term in the dictionary's words (facts.mjs termWords), for the sheets. */
 export const factWordsOf = t => factWords(t);
 /* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),

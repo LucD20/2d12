@@ -13,6 +13,7 @@ const actionTraits = sortObj({
   firearm: "Firearm",   // v0.0.594: the key is firearm (was gun); the same word as the weapon property, another namespace   // v0.0.208 (D2): needs a Firearm weapon
   handle: "Handle",
   instinct: "Instinct",
+  lastgasp: "Last Gasp",   // v0.0.775 (Lucas, 2026-12-14; the book, Chapter 7, Last Gasp): a Reaction to its user's own fall, used while Down
   power: "Power",   // v0.0.594: the key is power (was magic; the label since v0.0.117)
   magical: "Magical",   // v0.0.494 (Playtest 8 Pass 1): Keyword trait marking a magical Action/attack
   subtle: "Subtle",   // v0.0.513 (the Hide package): it doesn't end Hide
@@ -176,6 +177,7 @@ export const TWOD12 = {
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     fire: "A spell's Path (Chapter 10): its magic is made of fire. Not the damage: a Fire spell can deal another subtype.",
     evocation: "A spell's School (Chapter 10): its main effect is damage.",
+    lastgasp: "A Reaction to your own fall (Trigger: You go Down): you use it as you go Down, even if you die or fall Unconscious, and needn't perceive the creature that took you Down. Assess reveals it.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
@@ -257,7 +259,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below

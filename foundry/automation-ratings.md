@@ -192,7 +192,7 @@ for the book).
 | Slipping Touch | Gold | (the Tier 1's Evade 1 is a button) |
 | Guttering Glance | Gold | |
 | Pass Through | Silver | the Setup's straight line and the targets (up to two enemies whose space it passed): the GM's |
-| Dying Flare | Gold | (v0.0.535: offered by itself as a Trigger, the moment selfDowned, to the Down wisp; 0R) |
+| Dying Flare | Gold | (v0.0.775: a Last Gasp Trigger, offered by itself to the Down wisp once the damage lands, in the Down's stack, without perceiving its attacker; 0R) |
 
 ### Orc Warrior (Standard; `book/cards/orc-warrior-redesign.md`)
 | Card | Rating | What is by hand |

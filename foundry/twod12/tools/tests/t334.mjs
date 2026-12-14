@@ -42,7 +42,7 @@ console.log("the moments:", ["turnEnd", "stateChange"].map(k => `${k} ${JSON.str
 const mo = src("module/moment.mjs");
 console.log("standing up is not moving:", mo.includes("if (stand) return;"), "| 'moves within N' is measured on the squares it left:", mo.includes('{ moment: "movement", user: { actor, token: tok, at: left } }'));
 console.log("the triggering creature you marked is a term (user:mark:judge):", src("module/rulequery.mjs").includes("if (p.marks instanceof Set) v.mark = slug => p.marks.has(slug);"), "| halve halves the held damage:", mo.includes('if (h === "halve" && !halfBy) halfBy = it.name;'));
-console.log("a Down creature is offered no Reaction:", mo.includes("if (isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated) continue;"), "| the end of a turn opens turnEnd:", mo.includes('await openMoment({ moment: "turnEnd", point: "trigger"'));
+console.log("a Down creature is offered no Reaction (v0.0.775: but a Last Gasp one):", mo.includes("if (down && !isLastGasp(item)) continue;"), "| the end of a turn opens turnEnd:", mo.includes('await openMoment({ moment: "turnEnd", point: "trigger"'));
 const held = { B: { l: 15, n: 0 }, M: { l: 0, n: 1 } };
 console.log("halving 15 Vigor and 1 Resolve (the half taken rounded up):", M.halveHeld(held), "off ->", JSON.stringify(held));
 

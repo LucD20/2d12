@@ -106,6 +106,14 @@
      "do": "In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then \"+ Add\".",
      "expect": "As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.",
      "rev": 1
+    },
+    {
+     "id": "last-gasp",
+     "v": "v0.0.775",
+     "title": "Last Gasp: Dying Flare after the wisp goes Down",
+     "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.",
+     "expect": "No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.",
+     "rev": 1
     }
    ]
   },
@@ -308,11 +316,11 @@
    "name": "Playtest: Grave Wisp",
    "items": [
     {
-     "id": "rx7b-flare",
-     "v": "v0.0.771",
-     "title": "Dying Flare",
-     "do": "When a PC's damage would put the **Grave Wisp** Down.",
-     "expect": "Dying Flare is offered before it lands, needs no sight of the attacker, and the killing blow lands even if the Flare drops the attacker.",
+     "id": "last-gasp-play",
+     "v": "v0.0.775",
+     "title": "Dying Flare, a Last Gasp",
+     "do": "When a PC's damage puts the **Grave Wisp** Down.",
+     "expect": "The damage lands and the wisp goes Down first; then Dying Flare is offered in the Down's stack (with any \"goes Down\" Triggers of others), even from an attacker it can't perceive.",
      "rev": 1
     }
    ]

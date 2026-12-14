@@ -4,7 +4,8 @@
 // group, Tier 3 two: Hurts (its Resistances, Weaknesses and Immunities), Guard (its AD and WD), Weak spot (its lowest Attribute DC) and Danger (one
 // Action or Reaction it hasn't used yet, its strongest: an Encounter Action first, then the highest AP cost). A group already known can't be picked
 // again (Danger gives the next card). What is learned holds for every creature of the same name in the encounter and is told to the whole table
-// (a card in the chat; the encounter keeps what is known: flags.twod12.assess.<name>).
+// (a card in the chat; the encounter keeps what is known: flags.twod12.assess.<name>). v0.0.775 (Lucas, 2026-12-14; book, Chapter 7 and 14): a fifth
+// group, Last Gasp (its Last Gasp Reactions, or none).
 import { TWOD12 } from "./config.mjs";
 import { esc } from "./util.mjs";
 
@@ -12,7 +13,8 @@ export const GROUPS = [
   { k: "hurts", l: "Hurts", sub: "its Resistances, Weaknesses and Immunities" },
   { k: "guard", l: "Guard", sub: "its Armor Defense and Ward Defense" },
   { k: "weak", l: "Weak spot", sub: "its lowest Attribute DC" },
-  { k: "danger", l: "Danger", sub: "its strongest Action or Reaction it hasn't used yet" }
+  { k: "danger", l: "Danger", sub: "its strongest Action or Reaction it hasn't used yet" },
+  { k: "gasp", l: "Last Gasp", sub: "its Reaction to its own fall, or that it has none" }   // v0.0.775 (Lucas, 2026-12-14; book, Chapter 14)
 ];
 const ROLL_ATTRS = ["mind", "instinct"];
 
@@ -81,7 +83,12 @@ export function assessLines(s) {
 
 const F = "twod12";
 const actionList = a => (a?.itemTypes?.action ?? []).filter(i => !i.getFlag?.(F, "basic")).map(i => ({ name: i.name, uuid: i.uuid, frequency: i.system?.frequency ?? "",
-  ap: Math.max(0, ...[...(i.system?.versions ?? [])].map(v => Number(v.ap) || 0)), reaction: !!i.system?.reaction }));
+  ap: Math.max(0, ...[...(i.system?.versions ?? [])].map(v => Number(v.ap) || 0)), reaction: !!i.system?.reaction, lastGasp: [...(i.system?.traits ?? [])].includes("lastgasp") }));
+/** Pure (v0.0.775): the Last Gasp group's line from the creature's Actions ([{ name, uuid, lastGasp }]): its Last Gasp Reactions, linked, or none. */
+export function lastGaspText(actions = []) {
+  const list = actions.filter(a => a.lastGasp);
+  return `<b>Last Gasp:</b> ${list.length ? list.map(a => (a.uuid ? `@UUID[${a.uuid}]{${esc(a.name)}}` : esc(a.name))).join(", ") : "none"}.`;
+}
 /** The Actions the creatures of this name have used in this encounter (the Encounter Log's lines). */
 async function usedNames(combat, name) {
   try { const { logOf } = await import("./enclog.mjs"); return [...new Set(logOf(combat).filter(e => e.k === "act" && kindName(e.who?.name) === kindName(name)).map(e => e.d?.name).filter(Boolean))]; }
@@ -101,6 +108,7 @@ async function groupText(g, t, known, used) {
   if (g === "hurts") { const { dmgModsOf } = await import("./ccdamage.mjs"); return `<b>Hurts:</b> ${esc(hurtsText(dmgModsOf(t)))}.`; }
   if (g === "guard") return `<b>Guard:</b> Armor Defense ${Number(t.system?.armorDC) || 0}, Ward Defense ${Number(t.system?.wardDC) || 0}.`;
   if (g === "weak") return `<b>Weak spot:</b> ${esc(weakSpot(await attrDcs(t)).text)}.`;
+  if (g === "gasp") return lastGaspText(actionList(t));
   const next = dangerNext(actionList(t), [...used, ...known.danger]);
   if (!next) return "<b>Danger:</b> nothing it hasn't shown already.";
   known.danger.push(next.name);

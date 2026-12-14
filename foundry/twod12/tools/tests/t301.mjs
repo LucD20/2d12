@@ -29,8 +29,8 @@ console.log("moveInStack refuses Trigger over Interrupt:", M.moveInStack(mix, 0,
 console.log("setStackOrder refuses Trigger before Interrupt:", M.setStackOrder(mix, [0, 1]), "| allows Interrupt before Trigger:", M.setStackOrder(mix, [1, 0]));
 console.log("rxoverlay pinNumbers keeps Interrupt #1:", JSON.stringify([...RX.pinNumbers({ rows: mix }).entries()]));
 const mo = src("module/moment.mjs");
-console.log("collectReactions skips defeated/down & sorts Interrupt first:",
-  mo.includes("if (isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated) continue;")
+console.log("collectReactions skips defeated/down (v0.0.775: but a Last Gasp Reaction) & sorts Interrupt first:",
+  mo.includes("const down = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;") && mo.includes("if (down && !isLastGasp(item)) continue;")
   && mo.includes("rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));"));
 
 // 2. rally.mjs + damage.mjs: Lay On Hands @Rally targets card target / prompts

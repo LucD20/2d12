@@ -274,12 +274,15 @@ export const faceOf = p => {
   return { name, ini: initials(name), img: d?.texture?.src ?? p.actor?.img ?? "", disp: Number(d?.disposition ?? 0), uuid: d?.uuid ?? p.actor?.uuid ?? "", actorUuid: p.actor?.uuid ?? "" };
 };
 const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));
+/** v0.0.775 (Lucas, 2026-12-14; book, Chapter 7, Last Gasp): pure: a Reaction with the Last Gasp trait answers its user's own fall: used while Down
+ *  (dying, Unconscious, dead), and its user needn't perceive the creature that took it Down. */
+export const isLastGasp = item => { const t = item?.system?.traits; return !!(t && (typeof t.has === "function" ? t.has("lastgasp") : [...t].includes("lastgasp"))); };
 
 /** Why this creature can't use this Reaction now ("" when it can): spent, Down, no AP left. */
 export async function blockedWhy(actor, item, { downOk = false } = {}) {
   const f = isFaded(actor, item);
   if (f?.faded) return f.why || "spent";
-  if (isDown(actor) && !downOk) return "Down";
+  if (isDown(actor) && !downOk && !isLastGasp(item)) return "Down";
   { const why = reactionsOffWhy(actor); if (why) return why; }   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"
   { const why = useBlockedWhy(actor, { traits: item.system?.traits ?? new Set(), name: item.name, freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
     if (why) return why; }
@@ -387,11 +390,13 @@ export async function collectTriggered(ev) {
     for (const tk of globalThis.canvas?.tokens?.placeables ?? []) {
       const actor = tk.actor;
       if (!actor || !reactsIn(combat, tk)) continue;
-      if (isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated) continue;   // a Down creature can't use a Reaction (book, Chapter 2, Your own fall)
+      // a Down creature can't use a Reaction, but a Last Gasp one (book, Chapter 2, Your own fall; Chapter 7, Last Gasp: v0.0.775)
+      const down = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;
       if (e.user?.actor && actor.uuid === e.user.actor.uuid) continue;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
       for (const item of actor.itemTypes?.action ?? []) {
         const tr = item.system?.trigger;
         if (!tr || typeof tr !== "object" || tr.moment !== e.moment || !(item.system.reaction || item.system.reactionUse)) continue;
+        if (down && !isLastGasp(item)) continue;
         const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;
         if (e.filter && !e.filter.has(`${actor.uuid}|${item.id}`)) continue;
@@ -427,8 +432,8 @@ export async function collectTriggered(ev) {
         const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
         const quiet = e.moment !== "turnEnd" && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
-        // a reaction to its own fall (Dying Flare: target:is:self and target:becomes:down) needs no sight of who downed it
-        const ownFall = when.includes("target:is:self") && FC.whenNames(when, "target:becomes");
+        // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
+        const ownFall = isLastGasp(item);
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
           || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);
@@ -543,7 +548,7 @@ function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   return {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", lands: r.item.system.heldDamage === "lands", fall: !!r.fall,
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", fall: !!r.fall,
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
     sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
@@ -649,10 +654,6 @@ const sourceDown = st => { const u = st.base?.face?.actorUuid; return !!u && isD
 /** v0.0.638 (Lucas, 2026-12-03, idea A, default 10): pure: is this row spent because the triggering creature dropped (or its held damage never
  *  lands)? Only a Reaction aimed at the triggering creature of an Action that creature is still making (a Strike or a damage held, a movement,
  *  a Strike made); never one about a creature that went Down (selfDowned, markedDown, a landed damage, a turn's end). */
-/** v0.0.640 (Lucas, 2026-12-03: "The killing blow should land anyway. Exception of the rule so it should be noted down in the Dying Flare"): pure:
- *  a Reaction used whose Damage setting is "lands" (momentSplit "lands": Dying Flare) lets the held damage land even if the triggering creature
- *  went Down before it (the book's "if it still can" does not stop it). */
-export const landsAnyway = st => (st?.rows ?? []).some(r => r.state === "use" && r.lands);
 export const STILL_MAKING = ["strike", "damage", "down", "move", "stand", "against"];
 export function spentByDrop(st, r, srcDown) {
   const b = st?.base ?? {};
@@ -685,7 +686,7 @@ async function resolveStack(L) {
     // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
     // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
     if (spentByDrop(st, r, sourceDown(st))) {
-      if (st.hold && !landsAnyway(st)) st.base.never = true;
+      if (st.hold) st.base.never = true;
       let res = { ok: false }; try { res = who === game.user.id ? await runHere({ ...data, spend: true }) : await runRemote(who, { ...data, spend: true }); } catch (e) { console.warn("twod12 | Reaction", e); }
       r.result = "spent"; r.out = { spent: true, paid: !!res.ok };
       used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: false, spent: true });
@@ -711,7 +712,7 @@ async function resolveStack(L) {
     r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt) };
     used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok });
   }
-  if (st.hold && st.base?.face?.actorUuid && sourceDown(st) && !landsAnyway(st)) st.base.never = true;
+  if (st.hold && st.base?.face?.actorUuid && sourceDown(st)) st.base.never = true;
   st.resolving = false; st.done = true; st.resolvedAt = Date.now(); st.at = -1;
   if (st.parent) tellParent(st, "done");
   freezePositions(st);
@@ -1270,7 +1271,7 @@ async function heldOf(res) {
 }
 /**
  * v0.0.771 (stage 7b): the damage, once the Guard is counted, would make the creature Bloodied, Strained or Down (becomes): the Interrupts of the
- * moment damage whose terms ask that (Dying Flare: "target:becomes:down"). Nothing is saved by it (the old "would go Down" stop left with the old moments).
+ * moment damage whose terms ask that (an ally's damage that would put it Down; v0.0.775: its own fall is a Last Gasp Trigger, after it). Nothing is saved by it (the old "would go Down" stop left with the old moments).
  */
 export async function becomesMoment(actor, a, from, becomes) {
   if (!becomes?.size) return {};

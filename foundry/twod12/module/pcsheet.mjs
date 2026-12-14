@@ -640,7 +640,7 @@ export async function npcBuilderTab(a, ck = "") {
   const list = [...(a.itemTypes?.action ?? []).filter(i => !i.getFlag?.("twod12", "basic")), ...(a.itemTypes?.feature ?? [])];
   const items = list.map(i => {
     const x = i.system ?? {}, ap = Math.max(0, ...[...(x.versions ?? [])].map(v => Number(v.ap) || 0)), f = i.type === "action" ? effectiveFrequency(x) : "";
-    return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : x.reaction ? `${ap}R` : `${ap} AP` };
+    return { id: i.id, name: i.name, kind: i.type === "feature" ? "feature" : x.reaction ? "reaction" : x.basicAttack ? "basic" : "action", lastGasp: [...(x.traits ?? [])].includes("lastgasp"), frequency: f, freqLabel: f ? TWOD12.frequencies?.[f] ?? "" : "", ap, cost: i.type === "feature" ? "" : x.reaction ? `${ap}R` : `${ap} AP` };
   });
   const m = nbModel(s, { name: a.name, items, cards: await Promise.all(list.map(i => buildSoloCard(i, { actor: a }))), parsed,
     rw: dmgModLines(parsed, SUBS, rwLook), rwTypes: Object.entries(SUBS).map(([key, v]) => ({ key, label: v[0] })),

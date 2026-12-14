@@ -75,6 +75,10 @@ Expect: The stored trigger shows one term a line; with "within" Save is off and 
 Do: In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then "+ Add".
 Expect: As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.
 
+### last-gasp · v0.0.775 · Last Gasp: Dying Flare after the wisp goes Down
+Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
+Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
+
 ## Playtest: Aveline
 
 ### rx7c-push · v0.0.772 · Push Through keeps a short condition off
@@ -174,9 +178,9 @@ Expect: Goblin Shriek is offered in the Down's stack, on the creature that downe
 
 ## Playtest: Grave Wisp
 
-### rx7b-flare · v0.0.771 · Dying Flare
-Do: When a PC's damage would put the **Grave Wisp** Down.
-Expect: Dying Flare is offered before it lands, needs no sight of the attacker, and the killing blow lands even if the Flare drops the attacker.
+### last-gasp-play · v0.0.775 · Dying Flare, a Last Gasp
+Do: When a PC's damage puts the **Grave Wisp** Down.
+Expect: The damage lands and the wisp goes Down first; then Dying Flare is offered in the Down's stack (with any "goes Down" Triggers of others), even from an attacker it can't perceive.
 
 ## Playtest: Ogre Chieftain
 

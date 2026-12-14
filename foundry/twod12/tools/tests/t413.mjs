@@ -83,14 +83,14 @@ h = SP.stackPanelHtml([{ st: down, msgId: "m" }], { userId: "gm", isGM: true });
 console.log("the row:", h.includes("Its damage next"), "| footer:", txt(h.match(/<div class="st-foot">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>$/)?.[1]));
 console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" && res.ok && Number(res.tier) !== 1 && !r.landed) { r.waitLand = true;') && mo.includes("sourceLanded(s.actor.uuid)") && mo.includes('if (kid.op === "landed") { r.landed = true;'));
 
-console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare is an Interrupt");
+console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare (v0.0.775: a Trigger)");
 console.log("missedOn:", M.missedOn({ results: [{ uuid: "T.a", tier: 1 }] }, "T.a"), M.missedOn({ results: [{ uuid: "T.a", tier: 2 }] }, "T.a"), M.missedOn({ tier: 1 }, "T.x"), M.missedOn({ results: [{ uuid: "T.b", tier: 1 }] }, "T.a"));
 console.log("a reaction to its own fall is never spent by a drop:", M.spentByDrop({ base: { kind: "down", face: { actorUuid: "A.orc" } } }, { moment: "damage", fall: true, targetActorUuid: "A.orc" }, true));
 const wisp = JSON.parse(src("packs/_source/npcs/grave-wisp.npc.json")), flare = (wisp.items ?? []).find(i => i.name === "Dying Flare");
 console.log("Dying Flare:", flare?.system?.reactionKind, JSON.stringify(flare?.system?.trigger));
 
-console.log("--- 9. v0.0.640: Dying Flare's exception: the killing blow lands even if the Flare drops the attacker (the Damage setting \"lands\")");
-console.log("landsAnyway:", M.landsAnyway({ rows: [{ state: "use", lands: true }] }), M.landsAnyway({ rows: [{ state: "pass", lands: true }, { state: "use" }] }), "| the wisp's card:", flare?.system?.heldDamage,
-  "| its Special:", /lands even if the Flare takes the triggering creature Down first/.test(JSON.stringify(flare?.system ?? {})));
-console.log("the wiring:", mo.includes("sourceDown(st) && !landsAnyway(st)) st.base.never = true;") && mo.includes("if (st.hold && !landsAnyway(st)) st.base.never = true;") && mo.includes('lands: r.item.system.heldDamage === "lands",'),
-  "| the sheet:", src("module/fxreaction.mjs").includes('sel("heldDamage"') && src("module/fxrules.mjs").includes('lands: "It lands even if its creature goes Down"'));
+console.log("--- 9. v0.0.775 (Lucas, 2026-12-14): Dying Flare is a Last Gasp Trigger after the damage: v0.0.640's \"lands\" setting left with its Interrupt");
+console.log("landsAnyway left:", !("landsAnyway" in M), "| the wisp's card: heldDamage", flare?.system?.heldDamage ?? "none", "| Last Gasp:", (flare?.system?.traits ?? []).includes("lastgasp"),
+  "| its Special left:", !/lands even if the Flare/.test(JSON.stringify(flare?.system ?? {})));
+console.log("the wiring:", mo.includes("sourceDown(st)) st.base.never = true;") && mo.includes("if (st.hold) st.base.never = true;") && !mo.includes('heldDamage === "lands"'),
+  "| the sheet:", src("module/fxreaction.mjs").includes('sel("heldDamage"') && !src("module/fxrules.mjs").includes('lands: "It lands even if its creature goes Down"'));

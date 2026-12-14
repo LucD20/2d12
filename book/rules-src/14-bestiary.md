@@ -198,7 +198,7 @@ Every stat block has two more lines, for the players' side of the table:
 - **Common knowledge:** what everyone knows of the creature without rolling ("Orcs fight harder once they bleed."). The GM can strike or move a fact for their table.
 - **Assess:** the skill (or skills) an [[Assess]] of it uses, **each with its own DC**: 13, or **16 where the creature is rare** or strange to that skill, never by its level or rank ("Assess: Survival DC 13, Arcana DC 16": common to a hunter, strange to a scholar). With no skill, Assess is a plain Mind or Instinct Check against DC 13, or 16 for a creature marked rare.
 
-Without a roll, the players see what the eye sees, its health state, whether it is a Minion, its Common knowledge, and what it has done in front of them (an Action it has used, a Resistance shown when damage hits it). The rest is Assess's: its Hurts, Guard, Weak spot and Danger.
+Without a roll, the players see what the eye sees, its health state, whether it is a Minion, its Common knowledge, and what it has done in front of them (an Action it has used, a Resistance shown when damage hits it). The rest is Assess's: its Hurts, Guard, Weak spot, Danger and [[Last Gasp]].
 
 ### NPCs and Health
 
@@ -359,7 +359,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 - **Slipping Touch** (Basic attack; At-will, 1 AP; [Power, Melee, Strike]; Reach (1); one creature; Power vs. Ward Defense). *It reaches for you and is already somewhere else.* Tier 1: the wisp can Evade 1. Tier 2: [R] 1d10 Co. Tier 3: [R] 1 + 1d12 Co. Critical: [R] 1d10! Co.
 - **Guttering Glance** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *The light goes out behind your eyes.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
 - **Pass Through** (Round, 2 AP; [Power, Move, Strike]; up to two enemies; Power vs. Ward Defense). *It drifts straight through you, and the cold stays.* Setup: the wisp Advances in a straight line; the targets are enemies whose space it passed through. Tier 2: [R] 1d10 Co. Tier 3: [R] 3 + 1d12 Co.
-- **Dying Flare** (Reaction; Encounter, 0R; [Power, Save, Area]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *It goes out the way a lamp does when it is dropped.* Interrupt: the wisp's damage would reach its Health Pool. Special: the damage that triggered it lands even if the Flare takes the triggering creature Down first. Tier 1: [R] 1d10 Co; Hindered (EoT). Tier 2: [R] 1d10 Co. Tier 3: no effect.
+- **Dying Flare** (Reaction; Encounter, 0R; [Power, Save, Area, Last Gasp]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *It goes out the way a lamp does when it is dropped.* Trigger: the wisp goes Down. Tier 1: [R] 1d10 Co; Hindered (EoT). Tier 2: [R] 1d10 Co. Tier 3: no effect.
 
 ### Orc Warrior
 

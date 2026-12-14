@@ -30,7 +30,8 @@ const NAMED = {
   "Take the Opening|ld-allystrike-t3-guard": "Q1: a Tier 3 wholly on Guard",
   "Heckle|use-enemy-round-deaf": "hearing is a term of its trigger: not offered (the console line says why), no longer a \"No Reactions\" note",
   "Rooted Line|fm-enemy-pushes-ally-3": "within your Reach, as the card (the frozen answer had no Reach: the data model worked its formula out, these stand-ins don't)",
-  "Goblin Shriek|ld-goblin-down-far": "Q5: the 6 squares are to the triggering creature, not the fallen goblin"
+  "Goblin Shriek|ld-goblin-down-far": "Q5: the 6 squares are to the triggering creature, not the fallen goblin",
+  "Dying Flare|down-self": "v0.0.775 (Lucas, 2026-12-14): a Last Gasp Trigger once the wisp is Down, not an Interrupt before the damage (t525)"
 };
 
 const P = t => ({ actor: t.actor, token: t, at: t });
