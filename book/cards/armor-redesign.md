@@ -141,3 +141,27 @@
 **Named armors, the shape DECIDED 2026-12-14 (Lucas: "I like those"):** each pick is a named armor; Light / Medium / Heavy is a tag that sets the drawbacks; Medium's Resistance becomes two armors (Medium 6). The names proposed: Light: Buff Coat (Speed), Arming Doublet (Stand or Break Free, Evade 1), Hunting Leathers (Evade into Difficult Terrain), Gambeson (Shake Off). Medium: Brigandine (Pierce), Lamellar (Blunt), Almain Rivet (Flanking), Coat of Plates (Feint or Tumble), Reiver's Jack (Hide), Hauberk (holds). Heavy: Field Harness (Steadiness), Gothic Harness (Prone), White Harness (no passing), Foot Combat Harness (Size Rank), Lancer's Harness (Charge), Maximilian Harness (Fists). A quick historical check on the names is running ("with an open margin for artistic view"): `research/armor-names.md`.
 
 **Names, DECIDED 2026-12-14 (Lucas: "Yes"; `research/armor-names.md`):** Hunting Leathers → **Cuir Bouilli**; White Harness → **Milanese Harness**; Lancer's Harness kept (clear at a glance). The wrong brackets are fixed in the Flavor lines (Gambeson: no fire; Hauberk: a mail coif, not a gorget; Almain Rivet: no pauldrons; Foot Combat Harness: the pollaxe and the barrier).
+
+**Step 2, the entries (DRAFT 2026-12-14, Claude; Flavor lines Claude's):**
+
+*Light (no drawback)*
+- **Buff Coat.** *Thick oil-tanned hide, worn by scouts and riders who need to be gone before the fight finds them.* Passive: while you aren't [[Engaged]], your [[Speed]] is 1 higher.
+- **Arming Doublet.** *A padded doublet cut for movement, made to be fought in, not just worn under steel.* Passive: when you [[Stand]] or [[Break Free]], you [[Evade]] 1.
+- **Cuir Bouilli.** *Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.* Passive: your [[Evade]] Action can enter [[Difficult Terrain]].
+- **Gambeson.** *Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.* Passive: your [[Shake Off]] gains 2 Boons.
+
+*Medium (Surge −1 to start; 1 Bane on Stealth)*
+- **Brigandine.** *Small steel plates riveted inside heavy cloth, each one ready to catch a point.* Passive: [[Resistance, Weakness and Immunity|Resistance]] Pierce 1.
+- **Lamellar.** *Hundreds of small plates laced into a rigid shell that spreads a blow across the body.* Passive: Resistance Blunt 1.
+- **Almain Rivet.** *Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.* Passive: [[Flanking]] gives creatures 1 Field Boon less against you.
+- **Coat of Plates.** *Large plates under a cloth cover: a torso that doesn't twist after a feint.* Passive: a [[Feint]] or a [[Tumble]] against you takes 1 Bane.
+- **Reiver's Jack.** *Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.* Passive: your armor's Stealth Bane doesn't apply to [[Hide]].
+- **Hauberk.** *A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck.* Passive: your [[Break Free]] gains 1 Boon, and while you're [[Grabbed]], Actions against you from creatures other than the holder gain no Boon from your [[Vulnerable]].
+
+*Heavy (Surge −1 to start, +1 on your first spell each turn; Speed −1; 1 Bane on Stealth; 1 Bane on Athletics to climb and swim; every Heavy armor: Resistance Slash 2)*
+- **Field Harness.** *Full plate for the field, built for a man who means to be standing where he started.* Passive: [[Steadiness]] +1.
+- **Gothic Harness.** *Fluted steel shaped for the armored fight, where the last of it happens on the ground.* Passive: while you're [[Prone]], [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.
+- **Milanese Harness.** *Smooth, rounded Italian plate: a wall of polished steel at the front of the line.* Passive: enemies can't move through your space, even while you're [[Bloodied]], and a [[Tumble]] roll whose path crosses your space is Doomed.
+- **Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.* Passive: for [[Grab]], [[Trip]], [[Haul]] and [[Relocate]], you count as 1 Size Rank higher (a willing creature can choose not to count it).
+- **Lancer's Harness.** *Plate with a lance rest and the weight forward, made for the moment of impact.* Passive: your Bulky doesn't apply when you [[Charge]].
+- **Maximilian Harness.** *Fluted plate down to heavy gauntlets that can close on a blade or a face.* Passive: your [[Fists]] need no free hand, and you [[Flanking|threaten]] every enemy within 1 square as if your Fists were a Melee weapon.
