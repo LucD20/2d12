@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "rx7a-load",
+     "v": "v0.0.770",
+     "title": "Stage 7a: nothing changes",
+     "do": "In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.",
+     "expect": "The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.",
+     "rev": 1
+    },
+    {
      "id": "ai-hints-rolls",
      "v": "v0.0.768",
      "title": "No grey explanations in the roll and damage windows and the chat cards",

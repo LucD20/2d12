@@ -541,6 +541,97 @@ export async function collectReactions(ev) {
   return { rows, blocked };
 }
 
+/* ------------------------------------------------------------------ v0.0.770 (stage 7): a Reaction's trigger, read with the facts */
+/**
+ * Pure: how far a Reaction's Distance line reaches, as for any Action (stage7-proposal.md section 3): a number of squares, Reach (the creature's),
+ * Weapon (for a [Melee] Action its threat: threatProfile's { min, max }). null: no limit here ("", self, a ranged Weapon: its range is read when used).
+ */
+export function distanceReach(item, actor, { threat = threatProfile } = {}) {
+  const d = String(item?.system?.distance ?? "").trim().toLowerCase();
+  const n = d.match(/^(\d+)/);
+  if (n) return { min: 0, max: Number(n[1]) };
+  if (d === "reach") return { min: 0, max: Math.max(1, Number(actor?.system?.reach) || 1) };
+  const tr = item?.system?.traits, melee = !!(tr?.has?.("melee") || (Array.isArray(tr) && tr.includes("melee")));
+  if (d === "weapon" && melee) { const t = threat(actor); return t ? { min: Number(t.min) || 0, max: Number(t.max) || 0 } : null; }
+  return null;
+}
+/** Pure: a creature's side as seen from the reactor (dispositions): "ally", "enemy" or null (itself, a neutral one). */
+export const sideOf = (myDisp, theirDisp, same = false) => { if (same) return null; const o = Number(myDisp ?? 0), s = Number(theirDisp ?? 0); return o && s ? (o === s ? "ally" : o * s < 0 ? "enemy" : null) : null; };
+const dispOf = p => Number(p?.token?.document?.disposition ?? p?.token?.disposition ?? p?.disposition ?? 0);
+/** The squares to measure a party from (a token, a place, or a movement's squares). */
+const placesOf = p => { const w = p?.at ?? p?.token; return Array.isArray(w) ? w : w ? [w] : []; };
+/**
+ * v0.0.770 (the Effect redesign, stage 7): the Reactions a moment triggers, each Action's `trigger` ({ moment, when }) read over the moment's facts
+ * (rulequery.mjs momentFacts, triggerTest), seen by each creature of the combat. ev: { moment, point ("interrupt" | "trigger" | "any"), user (who
+ * does it), targets (each creature it is done to), source { traits, direct, tier }, action { traits, frequency, reaction, name }, damage { pools },
+ * onlyBecomes (the damage once Guard is counted: only the Reactions that ask what it makes of the creature), filter }; several moments at once:
+ * ev.events. A party: { actor, token, at (a token, a place, a movement's squares), becomes, marks, tier }. What stays code (spec section 5): the
+ * Distance line, Line of Effect, perceiving the target and the triggering creature, a Sneak's Hide, who may react at all.
+ * Returns { rows, blocked, misses } (misses: each watching Reaction left out, with the first term that failed: the console line).
+ */
+export async function collectTriggered(ev) {
+  const rows = [], blocked = [], misses = [];
+  const combat = globalThis.game?.combat ?? null;
+  if (!combat?.started) return { rows, blocked, misses };
+  const events = Array.isArray(ev.events) ? ev.events.map(e => ({ ...ev, ...e, events: undefined })) : [ev];
+  const RQ = await import("./rulequery.mjs"), FC = await import("./facts.mjs");
+  let SN = null; try { SN = await import("./senses.mjs"); } catch (e) { SN = null; }
+  for (const e0 of events) {
+    const inUse = (e0.user ? partyIn(combat, e0.user) : true) && (!(e0.targets ?? []).length || (e0.targets ?? []).some(t => partyIn(combat, t)));
+    if (!inUse) continue;
+    const e = { ...e0, targets: (e0.targets ?? []).filter(t => t?.actor && partyIn(combat, t)) };
+    for (const tk of globalThis.canvas?.tokens?.placeables ?? []) {
+      const actor = tk.actor;
+      if (!actor || !reactsIn(combat, tk)) continue;
+      if (isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated) continue;   // a Down creature can't use a Reaction (book, Chapter 2, Your own fall)
+      if (e.user?.actor && actor.uuid === e.user.actor.uuid) continue;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
+      for (const item of actor.itemTypes?.action ?? []) {
+        const tr = item.system?.trigger;
+        if (!tr || typeof tr !== "object" || tr.moment !== e.moment || !(item.system.reaction || item.system.reactionUse)) continue;
+        const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
+        if (e.point && e.point !== "any" && kind !== e.point) continue;
+        if (e.filter && !e.filter.has(`${actor.uuid}|${item.id}`)) continue;
+        const when = Array.isArray(tr.when) ? tr.when : [];
+        if (e.onlyBecomes && !FC.whenNames(when, "target:becomes")) continue;
+        const me = tk.document?.disposition;
+        const dist = p => (p?.actor?.uuid === actor.uuid ? 0 : Math.min(Infinity, ...placesOf(p).map(w => tokenDistance(tk, w))));
+        const party = p => (p?.actor ? { ...p, side: sideOf(me, dispOf(p), p.actor.uuid === actor.uuid), distance: Number.isFinite(dist(p)) ? dist(p) : null } : null);
+        const user = party(e.user), targets = e.targets.map(party).filter(Boolean).sort((x, y) => (x.distance ?? 99) - (y.distance ?? 99));
+        const userTok = e.user?.token ?? null;
+        const rel = { "user:hears:self": () => (userTok && SN?.hears ? !!SN.hears(userTok, tk) : null) };
+        const mf = RQ.momentFacts(e.moment, { self: actor, user, targets, action: e.action, source: e.source, damage: e.damage, applied: e.applied, rel, formula: raw => RQ.numberOf(raw, { actor }) });
+        const hurt = t => ({ "self:damaged:target": () => { const h = t.actor?.getFlag?.("twod12", "hurtBy"); return !!h && (h.by ?? []).includes(actor.uuid); } });
+        const res = RQ.triggerTest(when, mf, { rel: hurt });
+        if (res.answer !== "holds") { misses.push({ actor, item, why: res.miss?.words ?? res.answer }); continue; }
+        const self = { actor, token: tk, at: tk, side: null, distance: 0 };
+        const held = res.target ? (res.target.party ?? (res.target.uuid === actor.uuid ? self : null)) : null;
+        const to = item.system.reactsTo ?? "user";
+        // pick (Judge) and group (Rooted Line) are aimed when used (runHere); the row shows the creature its trigger held for
+        const target = to === "target" ? held : to === "user" ? (user ?? null) : to === "self" ? self : (held ?? user ?? self);
+        if (!target?.actor) { misses.push({ actor, item, why: `no creature to use it on (${to})` }); continue; }
+        // v0.0.513 (book, Sneak): a Sneak's movement triggers no Reaction from a creature it is Hidden (or Unsensed) to from Hide
+        if ((e.moment === "movement" || e.moment === "entering") && e.user && sneakHidden(e.user, tk)) continue;
+        // the Distance line, read as for any Action (the creature it is used on)
+        const reach = to === "user" || to === "target" ? distanceReach(item, actor) : null;
+        const tDist = target.actor.uuid === actor.uuid ? 0 : (to === "user" && user ? user.distance : dist(target));
+        if (reach && !(tDist <= reach.max && tDist >= reach.min)) { misses.push({ actor, item, why: `${cleanName(target.token?.name ?? target.actor.name)} is farther than its Distance` }); continue; }
+        const row = { actor, token: tk, item, kind, moment: e.moment, subject: held ?? user ?? target, target, dist: held?.distance ?? user?.distance ?? 0, fall: e.moment === "stateChange" || FC.whenNames(when, "target:becomes"),
+          role: item.system?.traits?.has?.("strike") || target.side === "enemy" ? "attack" : target.side === "ally" ? "protect" : "other" };
+        // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
+        const trig = e.user?.actor ?? null;
+        const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
+        const quiet = e.moment !== "turnEnd" && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
+        // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names)
+        const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
+          || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), userTok)) || await blockedWhy(actor, item);
+        if (why) blocked.push({ ...row, why }); else rows.push(row);
+      }
+    }
+  }
+  rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));
+  return { rows, blocked, misses };
+}
+
 /* ------------------------------------------------------------------ the message and the stack (the client that holds the moment) */
 const live = new Map();   // moment id -> { st, msg, resolve, timer }
 const finished = new Map();   // v0.0.275: moment id -> { st, msg } once resolved (the damage that lands afterwards is written into it)

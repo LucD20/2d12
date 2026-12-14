@@ -23,6 +23,10 @@ differ):
 
 ## Now
 
+### rx7a-load · v0.0.770 · Stage 7a: nothing changes
+Do: In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.
+Expect: The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.
+
 ### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
 Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Steel Rebound).
 Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.

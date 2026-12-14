@@ -64,7 +64,12 @@ const BUILD = {
   U1: () => RQ.useFacts(me, new Set(["strike"]), { strict: true }),
   U2: () => RQ.useFacts(me, new Set(["strike"]), { strict: true, point: "U2", paid: 2, targets: ["Actor.g"] }),
   T: () => RQ.standingFacts(me, "T", { strict: true }), N: () => RQ.standingFacts(me, "N", { strict: true }), S: () => RQ.standingFacts(me, "S", { strict: true }), A: () => RQ.standingFacts(me, "A", { strict: true }),
-  Z: () => RQ.rowFacts({ ap: 3 }, gob, { strict: true, origin: "Actor.g" })
+  Z: () => RQ.rowFacts({ ap: 3 }, gob, { strict: true, origin: "Actor.g" }),
+  // v0.0.770 (stage 7): the moments' own points (rulequery.mjs momentFacts), with their target
+  M: () => RQ.momentFacts("movement", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 2 } }).facts,
+  F: () => RQ.forTarget(RQ.momentFacts("forcedMovement", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 1 }, source: { traits: ["fire"] } }).facts, gob),
+  V: () => RQ.forTarget(RQ.momentFacts("save", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 3 }, source: { traits: ["magical"] } }).facts, gob),
+  G: () => RQ.forTarget(RQ.momentFacts("effectGain", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 3 }, source: { traits: ["fire"], direct: true } }).facts, gob)
 };
 const filled = (p, f) => { const host = p === "Z" ? f : RQ.hostFacts(f, eff, null); return FA.POINTS[p].filter(s => { try { host.get(s); return true; } catch { return false; } }); };
 bad = [];

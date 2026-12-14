@@ -1,0 +1,26 @@
+--- the moments
+12 moments: encounterStart, turnStart, turnEnd, actionUse, actionRoll, damage, stateChange, movement, entering, forcedMovement, save, effectGain
+encounterStart: point N, Interrupt no | its point reads its roles: true | its facts fill them: true
+turnStart: point T, Interrupt no | its point reads its roles: true | its facts fill them: true
+turnEnd: point T, Interrupt no | its point reads its roles: true | its facts fill them: true
+actionUse: point U2, Interrupt yes | its point reads its roles: true | its facts fill them: true
+actionRoll: point R2, Interrupt no | its point reads its roles: true | its facts fill them: true
+damage: point D, Interrupt yes | its point reads its roles: true | its facts fill them: true
+stateChange: point C, Interrupt no | its point reads its roles: true | its facts fill them: true
+movement: point M, Interrupt yes | its point reads its roles: true | its facts fill them: true
+entering: point M, Interrupt yes | its point reads its roles: true | its facts fill them: true
+forcedMovement: point F, Interrupt yes | its point reads its roles: true | its facts fill them: true
+save: point V, Interrupt yes | its point reads its roles: true | its facts fill them: true
+effectGain: point G, Interrupt yes | its point reads its roles: true | its facts fill them: true
+--- the check
+a target term at a movement: split this rule: "target:ally" can't be read when a creature moves
+a damage term at the end of a turn: split this rule: "damage:pool:vigor" can't be read at a turn's start or end
+an Interrupt before a turn ends: an Interrupt can't come before "turnEnd" (a Trigger only)
+an unknown moment: "enemyMoves" isn't a moment | a stray key: "range" isn't a key of a trigger
+the 21 Reactions' triggers have no issue: true 
+--- the new facts
+source:direct: the Action's own damage holds | a Lingering's fails
+self:damaged:target: they damaged it holds | they didn't fails
+the R facts read at their moment: user:enemy holds | target:ally fails | within 2 holds | source:tier 3 holds
+target:becomes on the bearer itself reads (Dying Flare): holds
+whenNames finds a family inside a compound: true false

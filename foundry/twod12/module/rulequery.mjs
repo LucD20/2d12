@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST } from "./fxrules.mjs";
 import { allEffects, isBaseSource } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -441,7 +441,8 @@ export function againstFacts(bearer, roller, traits, opts = {}) {
 /** U1 / U2: an Action's use (no roll). opts as eventOf, with use: true; U2 also knows what the use cost (paid) and its targets. */
 export function useFacts(actor, traits, opts = {}) {
   const ev = eventOf(traits, { ...opts, use: true }), me = creatureView(actor, { bearer: actor });
-  return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon }, { fills: ["self", "user", "action", "weapon"], strict: !!opts.strict });
+  const u2 = opts.point === "U2";   // v0.0.770: U2 names the use's targets (a Reaction's trigger); a rule of the bearer's own use reads none
+  return new FactSet(opts.point ?? "U1", { self: me, user: me, action: ev.action, weapon: ev.weapon, ...(u2 ? { target: null } : {}) }, { fills: ["self", "user", "action", "weapon", ...(u2 ? ["target"] : [])], strict: !!opts.strict });
 }
 /** D (and C, with point "C": a state change damage caused): damage the bearer takes. src: { originUuid (who deals it), traits (the Action behind it), pools, subtypes }. */
 export function damageFacts(actor, src = null, opts = {}) {
@@ -451,8 +452,63 @@ export function damageFacts(actor, src = null, opts = {}) {
   const damage = src && (src.pools || src.subtypes) ? { pools: new Set(listOf(src.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(src.subtypes).map(p => toSlug("subtype", p))) } : null;
   return new FactSet(opts.point ?? "D", { self: me, target: src ? me : null, user, source, damage }, { fills: ["self", "target", "user", "source", "damage"], strict: !!opts.strict });
 }
+/**
+ * v0.0.770 (the Effect redesign, stage 7): a moment's facts (fxrules.mjs MOMENT_LIST) seen by one creature, `self` (a Reaction's owner, a rule's
+ * bearer). The caller measures (this layer stays pure): each party { actor, side ("ally" | "enemy" | null: itself or no side), distance (squares
+ * from self; for a mover the square it leaves or enters), becomes (a Set: bloodied, strained, down; null: not known yet), marks (a Set of mark slugs:
+ * a snapshot read before the mark ended; none: read live), tier (an Action's roll on that target) }. ctx: { self, user, targets: [party],
+ * action { traits, name, frequency, reaction, ap, paid }, source { traits, direct, tier }, damage { pools }, applied, rel { fact: () => bool },
+ * formula }. Returns { facts, targets: [view] } (a target term is tested once for each target: triggerTest).
+ */
+export function momentFacts(moment, ctx = {}) {
+  const m = MOMENT_LIST[moment], me = ctx.self ? creatureView(ctx.self, { bearer: ctx.self }) : null;
+  if (me) me.distance = 0;
+  const view = p => {
+    if (!p?.actor) return null;
+    const mine = !!ctx.self && p.actor.uuid === ctx.self.uuid;
+    if (mine && !p.becomes && !p.tier && !p.marks) return me;
+    const v = mine ? Object.create(me) : creatureView(p.actor, { bearer: ctx.self ?? null });
+    v.ally = p.side === "ally" ? true : p.side === "enemy" ? false : null;
+    v.enemy = p.side === "enemy" ? true : p.side === "ally" ? false : null;
+    v.distance = Number.isFinite(Number(p.distance)) && p.distance !== null ? Number(p.distance) : null;
+    v.becomes = p.becomes instanceof Set ? p.becomes : null;
+    if (p.marks instanceof Set) v.mark = slug => p.marks.has(slug);
+    v.party = p;
+    return v;
+  };
+  const roles = new Set(m?.roles ?? []);
+  const slugs = (list, fam) => new Set(listOf(list).filter(k => k && !String(k).startsWith("__")).map(k => toSlug(fam, String(k))));
+  const a = ctx.action;
+  const action = roles.has("action") && a ? { traits: slugs(a.traits, "trait"), name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null } : null;
+  const sc = ctx.source;
+  const source = roles.has("source") && sc ? { traits: slugs(sc.traits, "trait"), direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
+  const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) } : null;
+  const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
+    ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: null } : {}), ...(roles.has("roll") ? { roll: null } : {}),
+    ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };
+  const facts = new FactSet(m?.point ?? "S", subjects, { fills: Object.keys(subjects), rel: ctx.rel ?? {}, formula: ctx.formula ?? null, strict: !!ctx.strict });
+  return { facts, targets: (ctx.targets ?? []).map(view).filter(Boolean) };
+}
+/**
+ * v0.0.770: a trigger's test over a moment's facts. A target term is tested once for each target (in the order given: nearest first); the first
+ * target its `when` holds for is kept. { answer, miss, target (the view; null: the moment names none) }.
+ */
+export function triggerTest(when, mf, { rel = null } = {}) {
+  const list = Array.isArray(when) ? when : [];
+  if (!mf.targets.length) return { ...testWhen(list, mf.facts), target: null };
+  let last = null;
+  for (const t of mf.targets) {
+    const act = mf.facts.get("action");
+    const f = mf.facts.with({ target: t, ...(act && t.party?.tier ? { action: { ...act, tier: Number(t.party.tier) } } : {}) }, { rel: rel ? rel(t) : {} });
+    const r = testWhen(list, f);
+    if (r.answer === "holds") return { ...r, target: t };
+    last ??= { ...r, target: null };
+  }
+  return last;
+}
 /** S, T, N, A: the bearer alone (the sheet's number, a turn's start or end, an encounter's start, an Effect applied). */
-export const standingFacts = (actor, point = "S", opts = {}) => new FactSet(point, { self: creatureView(actor, { bearer: actor, turn: opts.turn ?? null }) }, { fills: ["self"], strict: !!opts.strict });
+// v0.0.770: at T (a turn's start or end) the user is whose turn it is: a rule's bearer's own (its readers run on that turn)
+export const standingFacts = (actor, point = "S", opts = {}) => { const me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null }); return new FactSet(point, { self: me, ...(point === "T" ? { user: me } : {}) }, { fills: ["self", ...(point === "T" ? ["user"] : [])], strict: !!opts.strict }); };
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
 /** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
 export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });

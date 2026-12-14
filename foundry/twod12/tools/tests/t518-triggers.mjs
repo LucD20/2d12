@@ -1,0 +1,25 @@
+// v0.0.770 (stage 7a): the triggers the 21 shipped Reactions get (stage7-proposal.md section 3, with Lucas's answers), shared by t518 and t519.
+/** The triggers the 21 Reactions get (the proposal's section 3, with Lucas's answers): [moment, when, reactsTo, heldDamage]. */
+export const TRIGGERS = {
+  "Backhand": ["turnEnd", ["user:enemy", { atMost: ["user:distance", 1] }], "user"],
+  "Slip Away": ["turnEnd", ["user:enemy", { atMost: ["user:distance", 1] }], "user"],
+  "Rebuke": ["movement", ["user:enemy", { atMost: ["user:distance", 2] }], "user"],
+  "Snap Shot": ["entering", ["user:enemy", { atMost: ["user:distance", 1] }], "user"],
+  "Heckle": ["actionUse", [{ or: ["action:frequency:round", "action:frequency:encounter"] }, { not: "action:reaction" }, "user:enemy", "user:hears:self"], "user"],
+  "Shield Wall": ["actionUse", ["action:trait:strike", "target:ally", "self:effect:raised-shield"], "target"],
+  "Slip Aside": ["actionRoll", ["action:trait:strike", { atMost: ["action:tier", 2] }, "target:is:self"], "self"],
+  "Catch the Blade": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "user"],
+  "Steel Rebound": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "user"],
+  "Stone Blood": ["damage", ["source:trait:melee", "source:trait:strike", "source:direct", "target:is:self"], "self"],
+  "Bulwark of Faith": ["damage", ["source:trait:strike", "source:direct", "user:enemy", "target:ally"], "target"],
+  "Shield of Faith": ["damage", ["source:trait:strike", "source:direct", "user:mark:judge", "target:ally"], "target", "halve"],
+  "Bear the Blow": ["damage", ["source:direct", "target:mark:bound", { atMost: ["target:distance", 1] }], "target", "shareHalf"],
+  "Drop & Absorb": ["damage", ["source:trait:strike", "source:direct", "target:is:self", "damage:pool:vigor", { not: "self:condition:prone" }], "self", "halveVigor"],
+  "Dying Flare": ["damage", ["target:is:self", "target:becomes:down"], "self", "lands"],
+  "Blood for Blood": ["damage", ["target:is:self", "damage:pool:vigor", "self:bloodied"], "user"],
+  "Take the Opening": ["damage", ["source:trait:strike", "source:direct", "user:ally", "target:enemy", { or: ["target:becomes:bloodied", "target:becomes:strained", { equals: ["source:tier", 3] }] }], "target"],
+  "Goblin Shriek": ["stateChange", ["target:ally", "target:tag:goblin", "target:becomes:down"], "user"],
+  "Judge": ["stateChange", ["target:mark:judge", "target:becomes:down"], "pick"],
+  "Rooted Line": ["forcedMovement", [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", "reach"] }] }] }], "group"],
+  "Unbound Mind": ["save", ["source:trait:magical", "target:is:self"], "self"]
+};

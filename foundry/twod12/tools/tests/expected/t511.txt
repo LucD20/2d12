@@ -24,7 +24,7 @@ an unknown key is refused, with its line: true
    an unknown slug: [{"line":8,"text":"nothing answers to \"cinder-blast\" (action:name:cinder-blast). It saves as written and matches nothing until one does."}]
 an unknown slug warns and saves: true 
 an unfinished text is refused, with its line: true 
-   a term the rule can't read: [{"line":6,"text":"split this rule: \"target:bloodied\" can't be read after an Action"}]
+   a term the rule can't read: [{"line":6,"text":"split this rule: \"damage:pool:vigor\" can't be read after an Action"}]
 a term the rule can't read is refused: true 
 the editor keeps the id: true 
    a type changed: [{"line":0,"text":"its head whoseRolls isn't written"},{"line":3,"text":"\"stat\" isn't a key of rolls"},{"line":4,"text":"\"amount\" isn't a key of rolls"},{"line":5,"text":"\"countsAs\" isn't a key of rolls"}]

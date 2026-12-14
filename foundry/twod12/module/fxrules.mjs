@@ -54,6 +54,37 @@ export const MOMENTS = ["turnStart", "turnEnd", "encounterStart", "afterAction",
 export const GRANT_MOMENTS = ["turnStart", "encounterStart", "dealsDamage", "markedGoesDown"];
 /** The point each moment is read at (2.5). */
 export const MOMENT_POINT = { turnStart: "T", turnEnd: "T", encounterStart: "N", afterAction: "U2", dealsDamage: "D", markedGoesDown: "C", allyBloodiedOrDown: "C", damagedEnemyGoesDown: "C", enemyMissesStrike: "C" };
+/**
+ * v0.0.770 (the Effect redesign, stage 7: one list of moments; stage7-proposal.md section 2). Each moment: its reading point (facts.mjs POINTS),
+ * whether a Reaction can be an Interrupt at it (before it) or only a Trigger (after it), the roles its event names, its label, and its words as an
+ * Interrupt ("would …") and as a Trigger. A Reaction's trigger ({ moment, when }), an atMoment rule and a grant's moment use this one list (7b).
+ */
+export const MOMENT_LIST = {
+  encounterStart: { point: "N", interrupt: false, roles: [], label: "An encounter starts", trig: "an encounter starts" },
+  turnStart: { point: "T", interrupt: false, roles: ["user"], label: "A turn starts", trig: "a creature starts its turn" },
+  turnEnd: { point: "T", interrupt: false, roles: ["user"], label: "A turn ends", trig: "a creature ends its turn" },
+  actionUse: { point: "U2", interrupt: true, roles: ["user", "target", "action", "weapon"], label: "An Action is used", inter: "a creature would use an Action", trig: "a creature uses an Action" },
+  actionRoll: { point: "R2", interrupt: false, roles: ["user", "target", "action", "roll", "weapon"], label: "An Action's roll", trig: "an Action's roll gets its Tier" },
+  damage: { point: "D", interrupt: true, roles: ["user", "target", "source", "damage"], label: "Damage", inter: "a creature would deal damage", trig: "a creature deals damage" },
+  stateChange: { point: "C", interrupt: false, roles: ["user", "target", "source", "damage"], label: "Bloodied, Strained or Down", trig: "a creature becomes Bloodied or Strained, or goes Down" },
+  movement: { point: "M", interrupt: true, roles: ["user"], label: "Movement", inter: "a creature would leave a square", trig: "a creature moves" },
+  entering: { point: "M", interrupt: true, roles: ["user"], label: "Entering a square", inter: "a creature would enter a square", trig: "a creature enters a square" },
+  forcedMovement: { point: "F", interrupt: true, roles: ["user", "target", "source"], label: "Forced Movement", inter: "a creature would be moved by Forced Movement", trig: "a creature is moved by Forced Movement" },
+  save: { point: "V", interrupt: true, roles: ["user", "target", "source"], label: "A Save", inter: "a creature would make a Save", trig: "a creature makes a Save" },
+  effectGain: { point: "G", interrupt: true, roles: ["user", "target", "source", "applied"], label: "Gaining an Effect", inter: "a creature would gain an Effect", trig: "a creature gains an Effect" }
+};
+/** v0.0.770: the issues of a Reaction's trigger ({ moment, when }; kind "interrupt" | "trigger"), [] when it has none (ruleIssues' `when` check at its moment's point). */
+export function triggerIssues(tr, { kind = "trigger", host = "action", known = null } = {}) {
+  if (!isObj(tr)) return ["a trigger is an object { moment, when }"];
+  const m = MOMENT_LIST[tr.moment];
+  if (!m) return [`"${tr.moment}" isn't a moment`];
+  const out = [];
+  for (const k of Object.keys(tr)) if (k !== "moment" && k !== "when") out.push(`"${k}" isn't a key of a trigger`);
+  if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
+  if (Array.isArray(tr.when) && !tr.when.length) out.push("an empty when is never stored");
+  out.push(...whenProblems(tr.when, [m.point], { host, known }));
+  return out;
+}
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], dealsDamage: ["givesEffect"], markedGoesDown: ["raisesEscalation", "postsMessage"],
@@ -1312,7 +1343,7 @@ const HOST_SUBJECTS = ["origin", "cause", "aim"];
 const OPEN_KNOWN = { "action:name": "name", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect", "target:tag": "tag", "user:tag": "tag" };
 const factsIn = (t, out = []) => { if (typeof t === "string") out.push(t); else if (t && typeof t === "object") { if (t.not !== undefined) factsIn(t.not, out); for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(x => factsIn(x, out)); for (const k of ["atLeast", "atMost", "equals"]) if (Array.isArray(t[k])) out.push(t[k][0]); } return out; };
 /** A reading point in words (2.5), for the "split this rule" issue. */
-const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature goes Down or Bloodied", U1: "when an Action is chosen", U2: "after an Action", T: "at a turn's start or end", N: "at an encounter's start", A: "when it is applied", S: "all the time (the sheet's numbers, limits, senses)", Z: "on a creature inside an area" };
+const POINT_WORDS = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature goes Down or Bloodied", U1: "when an Action is chosen", U2: "after an Action", T: "at a turn's start or end", N: "at an encounter's start", A: "when it is applied", S: "all the time (the sheet's numbers, limits, senses)", Z: "on a creature inside an area", M: "when a creature moves", F: "at a Forced Movement", V: "at a Save", G: "when an Effect is applied" };
 /** The issues of one `when` read at these points. */
 function whenProblems(when, points, { host = "effect", known = null, where = "" } = {}) {
   const out = [], at = where ? `${where}: ` : "";

@@ -62,10 +62,16 @@ export const POINTS = {
   D: ["self", "target", "user", "source", "damage", ...HOST],
   C: ["self", "target", "user", "source", "damage", ...HOST],
   U1: ["self", "user", "action", "weapon", ...HOST],
-  U2: ["self", "user", "action", "weapon", ...HOST],
-  T: ["self", ...HOST], N: ["self", ...HOST], S: ["self", ...HOST], A: ["self", ...HOST],
-  Z: ["target", ...HOST]
+  U2: ["self", "user", "target", "action", "weapon", ...HOST],   // v0.0.770 (stage 7): an Action's use names its targets (Shield Wall)
+  T: ["self", "user", ...HOST], N: ["self", ...HOST], S: ["self", ...HOST], A: ["self", ...HOST],   // v0.0.770: a turn names whose it is
+  Z: ["target", ...HOST],
+  // v0.0.770 (stage 7, the moments: fxrules.mjs MOMENT_LIST): a movement or the square it enters (M), a Forced Movement (F), a Save (V), an Effect
+  // being applied (G)
+  M: ["self", "user", ...HOST], F: ["self", "user", "target", "source", ...HOST], V: ["self", "user", "target", "source", ...HOST],
+  G: ["self", "user", "target", "source", ...HOST]
 };
+/** v0.0.770: the points of the moments that name another creature (a Reaction's trigger reads its R facts there). */
+const MOMENT_PTS = ["T", "U2", "R2", "D", "C", "M", "F", "V", "G"];
 export const CLASS_ORDER = ["now", "roll", "target"];
 const classOfSubject = s => (s === "self" || s === "origin" || s === "cause" ? "now" : s === "target" || s === "user" || s === "aim" ? "target" : "roll");
 
@@ -97,19 +103,19 @@ fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
 fam("self", "left-square", { marks: "E", words: W(() => "once they have left their square this turn", () => "while they haven't left their square this turn") });
 fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => "outside their own turn") });
-fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
-fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C"], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
+fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", "U2", "F", "V", "G"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
+fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
 fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W((v, nm) => `whose targets include ${roleW(v, nm)}`, (v, nm) => `unless the Action's targets include ${roleW(v, nm)}`) });   // v0.0.749: the table's "unless" (Provoked)
 for (const X of ["target", "user"]) {
-  fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C"], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
-  fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C"], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
-  fam(X, "distance", { type: "number", points: ["C"], marks: "W E R", words: W((op, n) => (op === "atMost" && n === 1 ? "adjacent to them" : `within ${n} squares`), (op, n) => `farther than ${n} squares`) });
-  fam(X, "ally", { points: [], marks: "R", words: W(() => "an ally", () => "not an ally") });
-  fam(X, "enemy", { points: [], marks: "R", words: W(() => "an enemy", () => "not an enemy") });
+  fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
+  fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
+  fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => (op === "atMost" && n === 1 ? "adjacent to them" : `within ${n} squares`), (op, n) => `farther than ${n} squares`) });
+  fam(X, "ally", { points: MOMENT_PTS, marks: "R", words: W(() => "an ally", () => "not an ally") });
+  fam(X, "enemy", { points: MOMENT_PTS, marks: "R", words: W(() => "an enemy", () => "not an enemy") });
 }
-fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points: [], marks: "R", words: W(() => "that can hear them", () => "that can't hear them") });
+fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points: MOMENT_PTS, marks: "R", words: W(() => "that can hear them", () => "that can't hear them") });
 fam("self", "threatens", { type: "relation", values: "roles", only: ["target"], points: [], marks: "R", words: W(() => "they threaten", () => "they don't threaten") });
-fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
+fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D", "C"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
 fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a [${slugLabel("trait", v)}] Action`, v => `, not [${slugLabel("trait", v)}]`) });
 fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
 fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${n} AP or more`), (op, n) => `not of ${n} AP`) });
@@ -117,9 +123,13 @@ fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op
 fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
 fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
 fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
-fam("action", "tier", { type: "number", points: [], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
-fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
+fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
+fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
 fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
+// v0.0.770 (stage 7, proposal section 4): the Action itself deals it or gives it (its Tier lines, its Effect line), not a Zone, an Aura or a
+// Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it this encounter" (Thrill of the Kill; mark.mjs hurtBy)
+fam("source", "direct", { points: ["D", "C", "G"], class: "target", marks: "R", words: W(() => "from the Action itself", () => "not from the Action itself") });
+fam("self", "damaged", { type: "relation", values: "roles", only: ["target"], points: ["D", "C"], marks: "R", words: W(() => "they have damaged", () => "they haven't damaged") });
 fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Saves", () => "rolls that aren't Saves") });
 fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
 fam("roll", "attribute", { values: "attribute", points: ["R1", "R2"], marks: "E", words: W(v => `their ${slugLabel("attribute", v)} rolls`, v => `rolls not made with ${slugLabel("attribute", v)}`) });
@@ -153,7 +163,8 @@ const MENU = {
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
   "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
-  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…"
+  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…",
+  "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target"
 };
 const SEARCH = { "action:name": "action", "self:effect": "effect", "target:effect": "effect", "user:effect": "effect", "origin:effect": "effect" };
 for (const f of R) {
@@ -263,6 +274,12 @@ export function termClass(t) {
   for (const k of NUM_OPS) if (Array.isArray(t[k])) { const f = parseFact(t[k][0]); return f ? factClass(f) : "now"; }
   return "now";
 }
+/** v0.0.770 (stage 7): does a `when` hold a fact of this family ("target:becomes") anywhere, a compound's inside included? */
+export function whenNames(when, famKey) {
+  const hit = t => (typeof t === "string" ? parseFact(t)?.family?.key === famKey : !t || typeof t !== "object" ? false : t.not !== undefined ? hit(t.not)
+    : Array.isArray(t.or) ? t.or.some(hit) : Array.isArray(t.and) ? t.and.some(hit) : NUM_OPS.some(k => Array.isArray(t[k]) && hit(t[k][0])));
+  return (Array.isArray(when) ? when : []).some(hit);
+}
 /** Does a term name this subject (or role)? */
 export const termNames = (t, subject) => termSubjects(t).has(subject);
 /** Every top-level term of a list split by class (now, roll, target). */
@@ -357,7 +374,8 @@ function testFact(s, facts) {
   const v = facts.get(f.subject);
   if (!v) return CREATURES.has(f.subject) ? U : THING_FLAG[f.subject] ? FA : U;
   // a property test on a role the bearer itself holds is unknown (2.4): ask it with self:
-  if (CREATURES.has(f.subject) && f.subject !== "self") { const me = facts.get("self"); if (me?.uuid && v.uuid === me.uuid) return U; }
+  // v0.0.770: what the event makes of a creature (target:becomes) is the event's, not a standing property: it reads on the bearer too (Dying Flare)
+  if (CREATURES.has(f.subject) && f.subject !== "self" && F.property !== "becomes") { const me = facts.get("self"); if (me?.uuid && v.uuid === me.uuid) return U; }
   const val = f.value;
   switch (F.key.replace(/^(self|target|user|origin):/, "X:")) {
     case "X:bloodied": return yes(v.bloodied);
@@ -386,6 +404,7 @@ function testFact(s, facts) {
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
+    case "source:direct": return yes(v.direct === undefined ? null : !!v.direct);
     default: return U;
   }
 }
