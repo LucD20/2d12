@@ -366,6 +366,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
       if (e?.disabled || !e?.name || listOf(e.statuses).length) continue;
       const n = shortName(e.name);
       fx.add(slugOf(n)); fx.add(slugOf(n.replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+\d+\s*$/, "")));
+      const sl = flagOf(e, "slug"); if (sl) fx.add(String(sl));   // v0.0.771 (P1, C9): a renamed Effect keeps its slug (effects.mjs createEffect)
     }
     return fx;
   };
@@ -393,12 +394,14 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
 }
 /**
  * The event's things from a roll's or a use's trait set (rollsource.mjs rollTraits, a Save's or a Check's markers): { action, roll, weapon, source }.
- * A Save, or a Check that is no Action's, has no `action`; a use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
+ * A Save or a Check that names no Action has no `action`; v0.0.771 (P1, C4): one that names its Action (a chip's roll: `__name:` and the card's
+ * traits, rollsource.mjs chipTraits) has one (its name and traits; no weapon, no AP). A use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
  * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids).
  */
 export function eventOf(traits, { basicKey = "", name = "", from = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
-  const save = set.has("__save"), check = set.has("__check"), isAction = set.has("__action") || (!save && !check);
+  const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
+  const isAction = set.has("__action") || (!save && !check) || chip;
   const attrs = ATTR_KEYS(), aT = TWOD12.actionTraits ?? {}, wT = TWOD12.weaponTraits ?? {};
   const atr = new Set(), props = new Set(), attributes = new Set();
   let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "";
@@ -415,7 +418,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, ap = nu
     else atr.add(slugOf(s));
   }
   const action = isAction ? { traits: atr, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null } : null;
-  const weapon = isAction && (set.has("weapon") || props.size) ? { properties: props } : null;
+  const weapon = isAction && !chip && (set.has("weapon") || props.size) ? { properties: props } : null;
   const roll = use ? null : { save, check, attributes, skill };
   const source = from ? { traits: new Set(listOf(from).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", k))) } : null;
   return { action, roll, weapon, source };

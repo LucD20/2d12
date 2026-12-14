@@ -47,6 +47,18 @@ export function rollTraits(useTraits, src, name = "") {
   return out;
 }
 
+/**
+ * v0.0.771 (P1, C3): the traits of a chip's roll (inline.mjs doCheck, handleShakeOff): its own traits, its Attribute, what kind of roll it is
+ * (a Save, a roll:action Attribute Action roll, a Check) and, when the chip belongs to an Action (cfg.action, inline.mjs stampChip), that Action's
+ * name and its traits but the Attributes (cfg.actionOf), so a rule can name it. A @Save chip never carries a name (the Action is its source).
+ */
+export function chipTraits(kind, cfg, key) {
+  const save = kind === "Save" || kind === "ShakeOff";
+  const out = new Set([...(kind === "ShakeOff" ? [] : cfg?.traits ?? []), key, save ? "__save" : cfg?.rollKind === "action" ? "__attr" : "__check"]);
+  if (cfg?.action && kind !== "Save") { out.add(nameKey(cfg.action)); for (const t of cfg.actionOf ?? []) out.add(t); }
+  return out;
+}
+
 /** The DC of a Save an Action makes creatures roll (Saves in the rules): 11 + the Weapon, Power or Signature Modifier that sets it,
  *  11 + (half the Attribute, rounded up, + 1) for an Attribute Action, and 13 for an Action that rolls nothing. src: rollSource(). */
 export function saveDcOf(src, attrs = null) {

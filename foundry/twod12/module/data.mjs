@@ -388,6 +388,7 @@ export class FeatureData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(), hover: str(), flavor: str(), actions: new ArrayField(str()),
+      slug: str(),   // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know it by (action:name:, self:effect:); blank: its name (facts.mjs actionSlugOf)
       // A choice: when the item is granted, the player picks "choiceCount" of these (Actions, Features or Talents).
       choiceLabel: str(), choiceCount: int(1, 1), choiceOptions: new ArrayField(str()),
       category: str(), level: int(1, 0),
@@ -446,6 +447,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(),
+      slug: str(),   // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know it by (action:name:, self:effect:); blank: its name (facts.mjs actionSlugOf)
       category: str(),
       level: int(0, 0),
       traits: traitsField(TWOD12.actionTraits),
@@ -606,6 +608,7 @@ export class TalentData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       description: new HTMLField(), hover: str(), flavor: str(), category: str(), level: int(1, 0), frequency: choice(TWOD12.frequencies),
+      slug: str(),   // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know it by (action:name:, self:effect:); blank: its name (facts.mjs actionSlugOf)
       traits: traitsField(TWOD12.actionTraits), requirements: str(), actions: new ArrayField(str()),
       // A choice: when the item is granted, the player picks "choiceCount" of these (Actions, Features or Talents).
       choiceLabel: str(), choiceCount: int(1, 1), choiceOptions: new ArrayField(str()),
@@ -633,6 +636,7 @@ export class EffectData extends foundry.abstract.TypeDataModel {
     // v0.0.750 (the Effect redesign, stage 5): the fields' new names (final-spec 2.2); old worlds don't read
     return {
       description: new HTMLField(),
+      slug: str(),   // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know it by (action:name:, self:effect:); blank: its name (facts.mjs actionSlugOf)
       hoverText: str(),   // short text shown on the chip of this effect in a roll (empty: autoHover / description)
       isCondition: bool(),
       hasValue: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature

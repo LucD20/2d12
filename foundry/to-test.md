@@ -23,6 +23,34 @@ differ):
 
 ## Now
 
+### p1-tumble-boon · v0.0.771 · Tumble's roll counts the Buff Coat
+Do: Give **Sylwen (level 1)** the Buff Coat (worn). She uses Tumble past the **Orc Warrior**, then clicks the Appeal roll chip on the card.
+Expect: The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against; no console error.
+
+### p1-sheet-check · v0.0.771 · A plain Check doesn't count it
+Do: **Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.
+Expect: No Buff Coat line.
+
+### p1-against-tumble · v0.0.771 · A rule on the creature Tumbled past
+Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Sylwen (level 1)** targets the Orc Warrior and **Durgan**, uses Tumble, clicks the Appeal roll; then targets Durgan alone and presses Target in the window.
+Expect: The Bane is listed once, on the Orc Warrior's line ("A second creature" beside it); after Target with Durgan alone, the Orc Warrior's Bane is gone.
+
+### p1-shake-off · v0.0.771 · Shake Off's Save names Shake Off
+Do: Give **Kaela (level 1)** an Effect "their rolls, 2 Boons, only Shake Off" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.
+Expect: Kaela's Shake Off Save lists the 2 Boons; the Body Save from the sheet does not.
+
+### p1-renamed-grab · v0.0.771 · A renamed Grab is still Grab
+Do: Rename the **Orc Warrior**'s Grab "Iron Grip"; give **Durgan (level 1)** an Effect "rolls against them, 1 Bane, only Grab". The Orc Warrior uses Iron Grip on Durgan.
+Expect: The roll window lists Durgan's 1 Bane.
+
+### p1-no-change · v0.0.771 · Card rolls as before
+Do: **Aveline (level 1)**: Basic Attack, Break Free, Smite on the Orc Warrior.
+Expect: The same Boons, Banes and lines as before this version; no console error.
+
+### p1-slug · v0.0.771 · A renamed Action keeps its rules name
+Do: In a new world (compendiums of this version), open **Aveline (level 1)**'s Smite: its Details show "Rules name" with smite. Rename it "God's Light"; give her an Effect "their rolls, 1 Boon, only Smite" (action:name:smite); use God's Light on the Orc Warrior.
+Expect: The roll window lists the 1 Boon. Clear the Rules name field: the Boon is gone (the name god-s-light is used).
+
 ### rx7a-load · v0.0.770 · Stage 7a: nothing changes
 Do: In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.
 Expect: The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.

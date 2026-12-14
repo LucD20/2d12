@@ -1356,8 +1356,7 @@ function whenProblems(when, points, { host = "effect", known = null, where = "" 
     if (host !== "effect" && host !== "zone" && [...termSubjects(t)].some(s => HOST_SUBJECTS.includes(s))) out.push(`${at}${JSON.stringify(t)} names its origin, its cause or its aim: a ${host} has none`);
     if (known) for (const f of factsIn(t)) { const fam = famOf(f), k = OPEN_KNOWN[fam]; if (k && known[k] && !known[k].has(valOf(f))) out.push(`warning: ${at}nothing answers to "${valOf(f)}" (${f})`); }
   }
-  const top = when.filter(t => typeof t === "string");
-  if (top.includes("roll:save") && top.some(t => t.startsWith("action:"))) out.push(`${at}this can never hold: a Save has no Action (roll:save with an action term)`);
+  // v0.0.771 (P1, C5): a Save can carry its Action (Shake Off's Save is `action:name:shake-off`), so roll:save beside an action term is no issue
   return out;
 }
 /**

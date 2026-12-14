@@ -185,10 +185,11 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
 
   async _retarget() {
     // Lucas (2026-12-04, question 9: "Yes, it need a target"): the creatures targeted now give the DC and the Banes again (inline.mjs targetsCheckDc)
-    const r = await this.st.retarget?.();
+    const { mods, ...r } = (await this.st.retarget?.()) ?? {};
     this.st.vs = r?.names ? r : null;
     this.rst.noTargetDc = r?.dc ?? this.st.baseDc ?? this.rst.noTargetDc;
-    this.st.mods = [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "" }] : [])];
+    // v0.0.771 (P1, C6): the caller rebuilt the list for the creatures now (their rules on rolls against them); else only the "second creature" Bane moves
+    this.st.mods = Array.isArray(mods) ? mods : [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "" }] : [])];
     this.render();
   }
 

@@ -1,5 +1,6 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
+import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds } from "./rulequery.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
 export const lineState = r => r?.cardLine ?? "";
@@ -13,7 +14,7 @@ export function effectiveAp(actor, item, v) {
   const basic = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
   let f = null;
   const hit = rulesOfType(actor, "changesAction").find(({ rule: r, effect: e }) => r.what === "apCost" && (r.when ?? []).length
-    && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: item?.name ?? "", ap }), e, ["roll", "target"]));
+    && ruleHolds(r, f ??= useFacts(actor, item?.system?.traits ?? [], { basicKey: basic, name: actionSlugOf(item), ap }), e, ["roll", "target"]));
   return hit ? Math.max(0, Number(hit.rule.toAp) || 0) : ap;
 }
 /** v0.0.763 (Lucas: "Build it so a card line works on any Action"): the `changesAction` (what: actionLine) rules on this Action's card: their
@@ -21,7 +22,7 @@ export function effectiveAp(actor, item, v) {
 export function actionLineRules(actor, item) {
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic ?? "";
-  const f = useFacts(actor, item.system?.traits ?? [], { basicKey, name: item.name ?? "" });
+  const f = useFacts(actor, item.system?.traits ?? [], { basicKey, name: actionSlugOf(item) });
   return rulesOfType(actor, "changesAction")
     .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(r, f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));

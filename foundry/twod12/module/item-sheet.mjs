@@ -32,6 +32,7 @@ import { classModel, classHtml, pairClick, addGroup, removeGroup, renameGroup, s
 import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
+import { slugOf } from "./facts.mjs";   // v0.0.771: the slug field's default
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
@@ -112,6 +113,8 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       actionTab: t === "action" ? await this._actionTab() : "",
       fxHeadLine: t === "effect" ? (this._fxExtra?.()?.headLine ?? "") : "",
       isPassiveHost: isPassive,
+      // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know an Action, Feature, Talent or Effect by; blank: its name
+      hasSlug: ["action", "feature", "talent", "effect"].includes(t), slugDefault: slugOf(it.name ?? ""),
       freqChoices: TWOD12.frequencies,
       reactionKinds: { interrupt: "Interrupt", trigger: "Trigger" },
       moments: TWOD12.moments,   // v0.0.261

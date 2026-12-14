@@ -1,4 +1,5 @@
 import { triggerNotices } from "./triggers.mjs";
+import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
 import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
@@ -154,7 +155,7 @@ export function isOutOfTurn(actor) {
 export function talentModsFor(actor, item) {
   let f = null;
   return rulesOfType(actor, "changesAction")
-    .filter(({ rule: r, effect: e }) => r.what === "actionText" && (r.when ?? []).length && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { name: item.name, basicKey: item.getFlag?.("twod12", "basic") ?? "" }), e, ["roll", "target"]))
+    .filter(({ rule: r, effect: e }) => r.what === "actionText" && (r.when ?? []).length && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { name: actionSlugOf(item), basicKey: item.getFlag?.("twod12", "basic") ?? "" }), e, ["roll", "target"]))
     .map(({ rule: r, effect: e }) => ({ when: (r.when ?? []).some(t => t?.not === "self:own-turn") ? "outOfTurn" : "always", critical: r.criticalText || "", effects: r.effectsText || "", talent: e.name }));
 }
 
@@ -667,7 +668,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.747 (final-spec 4.6 row 12): a block sees the use's traits, the weapon's mode too (its linked or first held weapon, as the card shows it)
   const blockTraits = (() => { if (!it.traits.has("weapon")) return it.traits; const w = (linkedWeaponId(item) && actor.items.get(linkedWeaponId(item))) || heldFirst(weaponsFor(actor, item)).find(x => x.system?.wielded) || null; const u = w ? weaponUse(w, it.traits, s.reach ?? 1, null) : null; return u?.mode ? new Set([...it.traits, u.mode]) : it.traits; })();
-  { const why = useBlockedWhy(actor, { traits: blockTraits, basicKey, name: item.name, freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
+  { const why = useBlockedWhy(actor, { traits: blockTraits, basicKey, name: actionSlugOf(item), freq: it.frequency });   // E1: a trait, a Basic Action or a Frequency
     if (why && refuse(`${actor.name} can't use ${item.name}. ${why}.`)) return; }   // v0.0.749 (stage 4): "Immobilized: they can't use [Move] Actions or Evade"
   if ((basicKey === "rally" && (s.atZero || actor.statuses?.has?.("unconscious"))) && refuse(`${actor.name} can't use Steel Yourself while Down or Unconscious.`)) return;
   if (basicKey === "interact") await offerWake(actor, [...game.user.targets]);   // v0.0.176: waking an Unconscious creature (not one that is Down)
@@ -1026,7 +1027,7 @@ export async function useAction(actor, item, opts = {}) {
   // What makes the roll Doomed or Empowered, shown on the option itself ("Target is Hidden (Doomed)") (the tests' old dialog)
   const doomReason = doomStatus(actor) || (seen === "hidden" ? "Target is Hidden" : seen === "unsensed" ? "Target is Unsensed" : "");
   // Empowered and Enfeebled: what gives them, and the one value that counts (the highest of each; the Enfeebled value is taken from the Empowered one).
-  const steps = damageSteps(actor, rollTraits(rollUse, src, item.name), rollsAtOthers ? (aimed[0]?.actor ?? null) : null);   // v0.0.186: the target, for "only against my marked target"
+  const steps = damageSteps(actor, rollTraits(rollUse, src, actionSlugOf(item)), rollsAtOthers ? (aimed[0]?.actor ?? null) : null);   // v0.0.186: the target, for "only against my marked target"
   if (opts.empowered) steps.empowered.push({ name: opts.label ?? "this Action", n: stepOf(opts.empowered) });
   const stepSources = [...steps.empowered.map(x => `${x.name}: Empowered ${x.n}`), ...steps.enfeebled.map(x => `${x.name}: Enfeebled ${x.n}`)];
   // What will add to this roll's damage or trigger when it lands, shown in the dialog so the player knows: effects with bonus damage ("Divine Surge: +1d8 Holy") and abilities that trigger ("Profane Judgment").
@@ -1038,7 +1039,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.686 (the audit, A4): the target's state each rule asks (its gate's target state: Low Blow's "Bloodied or Strained before"), not a fixed one
   const againState = new Map(basicLineHooks.filter(h => h.rule.secondUseOf).map(h => [String(h.rule.secondUseOf).toLowerCase(), lineState(h.rule)]));
   const againFor = ta => (againNames.size && ta ? (once, name) => againAllowed({ againNames, name, targetUuid: ta.uuid, targetHurt: stateMet(againState.get(String(name ?? "").toLowerCase()), ta.system ?? {}), firstTargets: onceTargets(actor, once), secondUsed: onceBlocked(actor, `${once}#2`) }) : null);
-  const dlgTraits = rollTraits(rollUse, src, item.name), bonusSeen = new Map();
+  const dlgTraits = rollTraits(rollUse, src, actionSlugOf(item)), bonusSeen = new Map();
   for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, again: againFor(rollsAtOthers ? aimed[0]?.actor : null) })) { const bk = `${b.effect}|${b.dmgKey ?? b.dmg}|${b.sub}|${b.text}`; if (!bonusSeen.has(bk)) bonusSeen.set(bk, { b, tiers: [] }); bonusSeen.get(bk).tiers.push(t); }
   const dmgSubs = new Set();
   for (const v of versions) for (const tk of ["t1", "t2", "t3"]) for (const inst of v[tk] ?? []) { if ((inst.useW || inst.useD) && previewWeapon?.system?.subtype) dmgSubs.add(previewWeapon.system.subtype); if (inst.subtype) dmgSubs.add(inst.subtype); }
@@ -1167,7 +1168,7 @@ export async function useAction(actor, item, opts = {}) {
   const data = quick ? { ap: String(opts.quickAp), fx: [], bonusOn: [], boons: 0, banes: 0, mod: 0, dc: 13, empowered: 0, enfeebled: 0 } : rdData ? rdData : await askRoll(actor, {   // v0.0.439: only the tests reach this (no ApplicationV2.render): the old dialog, now without its preview
     title: item.name,
     attrKey: preAttr,
-    traits: rollTraits(rollUse, src, item.name),
+    traits: rollTraits(rollUse, src, actionSlugOf(item)),
     versions,
     defaults: {
       doomedLabel: doomReason ? `${doomReason} (Doomed)` : undefined,
@@ -1265,7 +1266,7 @@ export async function useAction(actor, item, opts = {}) {
       const M = await import("./moment.mjs");
       const heldToks = (multi ? perT.map(p => p.token) : aimed).filter(t => t && (t.actor?.uuid ?? "") !== actor.uuid);
       const heldTargets = heldToks.map(t => ({ uuid: t.document?.uuid ?? t.uuid, actorUuid: t.actor?.uuid ?? "", name: t.name }));
-      const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, item.name);
+      const tActors = heldToks.map(t => t.actor).filter(Boolean), mtraits = rollTraits(rollUse, src, actionSlugOf(item));
       const idsNow = () => new Set(modifierList(actor, mtraits, tActors).filter(m => m.match).map(m => String(m.id)));
       const before = idsNow();
       await M.useMoment(actor, item, { freq: effectiveFrequency(it), heldTargets });
@@ -1379,7 +1380,7 @@ export async function useAction(actor, item, opts = {}) {
   // Effects waiting for this kind of action (bonus damage, added text); then the ones that end when it is used.
   // v0.0.186: effects' and passives' Bonus Damage, each with its own target (only against my marked target) and the Action's Modifier ([Mod]).
   // A "once per round" bonus (Killer's Focus, Radiant Zeal) only lands on a Tier that deals damage, and is then used for this turn-cycle.
-  const rt = rollTraits(rollUse, src, item.name);
+  const rt = rollTraits(rollUse, src, actionSlugOf(item));
   // v0.0.678 (Lucas, S12a; book, Chapter 2, "More damage": an extra damage is dealt on every Tier unless it names its Tiers, a Tier with no damage of
   // its own included): a once-a-round bonus lands on any landed Tier (was: only a Tier that deals damage)
   // v0.0.710 (Lucas, 2026-12-07, "After the roll, proceed"; book, Dirty Fighting, record S14): a once-a-round bonus is chosen after the roll, before
@@ -1403,7 +1404,7 @@ export async function useAction(actor, item, opts = {}) {
   const targetActorUuids = targetObjs.map(t => t?.actor?.uuid ?? t?.document?.actor?.uuid ?? "").filter(Boolean);
   // An effect whose Bonus Damage was unticked stays (it wasn't used).
   { const kept = new Set(); for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, rt, t, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod })) if (bonusOff.has(bonusKey(b))) kept.add(b.effectId);
-    await expireOnUse(actor, rollTraits(rollUse, src, item.name), kept, { rolled: !!(chk || mres), targetUuids: targetActorUuids, use: true }); }
+    await expireOnUse(actor, rollTraits(rollUse, src, actionSlugOf(item)), kept, { rolled: !!(chk || mres), targetUuids: targetActorUuids, use: true }); }
   const targets = targetObjs.map(t => ({ uuid: t.document?.uuid ?? t.uuid, name: t.name, disposition: t.document?.disposition ?? t.disposition }));   // v0.0.250: the side, for the Apply buttons
   // v0.0.731 (Lucas on v0.0.729: "I dont think 'target: you' actions should have a target", "Tumble is always targeting the user instead of the
   // target"): a card on its user names no target (its user isn't listed as one, no Retarget)

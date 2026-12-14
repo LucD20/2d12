@@ -8,6 +8,7 @@
 // The moments are settings of each Reaction (Moment, Within, You too, Used on): no code here names a card.
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
+import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
@@ -356,7 +357,7 @@ export async function blockedWhy(actor, item, { downOk = false } = {}) {
   if (f?.faded) return f.why || "spent";
   if (isDown(actor) && !downOk) return "Down";
   { const why = reactionsOffWhy(actor); if (why) return why; }   // v0.0.314 (book, Ch. 8, Staggered (Reactions)); v0.0.749: "Staggered: they can't use a Reaction"
-  { const why = useBlockedWhy(actor, { traits: item.system?.traits ?? new Set(), name: item.name, freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
+  { const why = useBlockedWhy(actor, { traits: item.system?.traits ?? new Set(), name: actionSlugOf(item), freq: item.system?.frequency ?? "" });   // E1: Staggered (Round) blocks a Round Reaction
     if (why) return why; }
   try {
     const C = await import("./combat.mjs"), c = game.combat?.started ? C.combatantOf(actor, game.combat) : null;

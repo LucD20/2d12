@@ -170,6 +170,12 @@
     {{/if}}
     {{{fxTab}}}
     {{/if}}
+
+    {{#if hasSlug}}
+    {{!-- v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know this item by (action:name:, self:effect:); a renamed item keeps it --}}
+    <label>Rules name <input type="text" name="system.slug" value="{{system.slug}}" placeholder="{{slugDefault}}"></label>
+    <p class="hint">Rules name this item by it; leave blank to use the name.</p>
+    {{/if}}
   </section>
 </div>
 {{/if}}

@@ -1,9 +1,11 @@
 // Inline rolls for chat, descriptions and card text:
 import { expireOnUse } from "./bonus.mjs";   // v0.0.458
+import { slugOf, actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1): a chip's Action
+import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
-import { rollSource, saveDcOf } from "./rollsource.mjs";
+import { rollSource, saveDcOf, chipTraits } from "./rollsource.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -150,6 +152,9 @@ export function parseInline(kind, inner) {
     if (k < 0) continue;
     const key = s.slice(0, k).trim().toLowerCase(), val = s.slice(k + 1).trim();
     if (key === "roll") { cfg.rollKind = val.toLowerCase(); continue; }   // v0.0.670: roll:action, an Attribute Action roll (Tumble, Aid), not a Check
+    // v0.0.771 (P1, C1): action:<name> names the Action this chip's roll belongs to (its slug: action:Shake Off is shake-off); a chip in an Action's
+    // text gets it from its card (stampChip)
+    if (key === "action") { const a = slugOf(val); if (a) cfg.action = a; continue; }
     if (key === "dc" && /^targets$/i.test(val)) { cfg.dcTargets = true; cfg.dcSet = true; continue; }   // v0.0.510 (Tumble): the targeted creatures' Attribute DC
     // v0.0.751 (Lucas, 2026-12-12: "you dont roll against your own dc"): dc:@weapon / @power / @body... (the DC its creature sets) is a Save's only;
     // a Check rolls against a number or a target's Attribute DC (vs:)
@@ -231,6 +236,21 @@ export function parseInline(kind, inner) {
   // A button always has the traits of what it is: Advance and Charge are Move. (Evade and Pushed have none.) A Save has its Attribute.
   if (kind === "Move") cfg.traits = [...new Set([...(cfg.kind === "advance" || cfg.kind === "charge" ? ["move"] : []), ...(cfg.traits ?? [])])];
   if (kind === "Boon" && /\brounds?\s*:\s*eot\b/i.test(inner)) cfg.rounds = "eot";
+  // v0.0.771 (P1, C2): @ShakeOff is Shake Off's own Save: it names that Action wherever it is written
+  if (kind === "ShakeOff" && !cfg.action) Object.assign(cfg, { action: actionSlugOf({ flags: { twod12: { basic: "shakeOff" } } }), actionOf: nonAttrTraits(BASIC_ACTIONS.shakeOff?.traits) });
+  return cfg;
+}
+/** The traits of an Action that aren't one of the four Attributes (a chip's roll keeps its own Attribute only). */
+const nonAttrTraits = traits => [...(traits ?? [])].map(t => String(t).toLowerCase()).filter(t => !(t in (TWOD12.attributes ?? {})));
+/**
+ * v0.0.771 (P1, C2; plan section 2): a @Check, @ShakeOff or @Move chip in an Action's text belongs to that Action: when it names none (action:),
+ * it gets the card's (facts.mjs actionSlugOf: the Basic key, the slug field, the name) and the card's traits but the Attributes (actionOf). A @Save
+ * chip keeps the Action as its source (a Save against an Action is not the saver's Action). Pure; returns cfg.
+ */
+export function stampChip(kind, cfg, doc) {
+  if (!cfg || cfg.action || !["Check", "ShakeOff", "Move"].includes(kind) || doc?.type !== "action" || doc?.documentName === "ChatMessage") return cfg;
+  const action = actionSlugOf(doc);
+  if (action) Object.assign(cfg, { action, actionOf: nonAttrTraits(doc.system?.traits) });
   return cfg;
 }
 
@@ -348,7 +368,7 @@ export function registerInline() {
     pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
     enricher: async (match, options) => {
       const kind = match[1];
-      const cfg = parseInline(kind, match[2]);
+      const cfg = stampChip(kind, parseInline(kind, match[2]), options?.relativeTo);   // v0.0.771 (P1): its card's Action
       // v0.0.246: "[Mod]" in a chip's words becomes the number of the creature the text belongs to (the tooltip says whose). v0.0.250: "Pow" too (the Power Modifier), and a Stage formula.
       const modN = modForDoc(options?.relativeTo), powN = powForDoc(options?.relativeTo), stageN = stageForDoc(options?.relativeTo);
       // v0.0.420 (the tooltip review): the calculation is kept in data-calc, no longer shown on hover.
@@ -580,6 +600,12 @@ export function targetsEachDc(key, creatures = [], bonusOf = null) {
   const each = list.map(a => ({ name: a.name ?? "?", uuid: a.uuid ?? "", dc: attrDcOf(a, key, bonusOf) }));
   return { dc: Math.max(...each.map(e => e.dc)), banes: 0, names: each.map(e => e.name).join(", "), count: each.length, attr: key, each };
 }
+/**
+ * Pure (v0.0.771, P1, C6): the creatures a chip's Check is rolled against are its roll's targets (their "rolls against them" rules count): dc:targets
+ * and vs: against one creature. A vs: Check against several creatures (one roll, each its own Tier) has none yet: a rule of one would count for all
+ * (P1b, foundry-backlog.md).
+ */
+export const chipRollTargets = (cfg, list) => (!cfg?.dcTargets || (cfg.vsAttr && (list ?? []).filter(Boolean).length > 1) ? [] : (list ?? []).filter(Boolean));
 /** v0.0.751: an Effect's bonus to a creature's Attribute DC (defense.mjs defenseBonus, as an Action's roll counts it), or null when it can't be read. */
 async function defenseBonusOf() {
   try { const { defenseBonus } = await import("./defense.mjs"); return (a, k) => Number(defenseBonus(a, k, new Set())?.total) || 0; } catch (e) { return null; }
@@ -613,27 +639,31 @@ async function doCheck(kind, cfg, ctx = {}) {
     const cardTargets = () => (fa?.self ? [] : (fa?.targets ?? [])).map(t => { try { const d = t?.uuid ? fromUuidSync(t.uuid) : null; return d?.documentName === "Actor" ? d : (d?.actor ?? null); } catch (e) { return null; } });
     // v0.0.751: vs:<attribute>: each creature's DC of that Attribute (targetsEachDc); an Effect's bonus to that Defense counts (as an Action's)
     const vsKey = cfg.vsAttr || key, bonusOf = await defenseBonusOf();
-    const vsOf = () => {
-      if (!cfg.dcTargets) return null;
+    const listNow = () => {
+      if (!cfg.dcTargets) return [];
       const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(notMe);
-      const list = now.length ? now : cardTargets().filter(notMe);
-      return cfg.vsAttr ? targetsEachDc(vsKey, list, bonusOf) : targetsCheckDc(key, list, bonusOf);
+      return now.length ? now : cardTargets().filter(notMe);
     };
-    let vs0 = vsOf();
-    if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
+    const vsFor = list => (!cfg.dcTargets ? null : cfg.vsAttr ? targetsEachDc(vsKey, list, bonusOf) : targetsCheckDc(key, list, bonusOf));
+    let list0 = listNow(), vs0 = vsFor(list0);
+    if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; list0 = [a]; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
-    // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (vsOf again)
+    // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
+    const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
     const data = await askRoll(actor, {
       title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}`,
       heading: label,
       attrKey: key,
-      traits: new Set([...(cfg.traits ?? []), key, kind === "Save" ? "__save" : cfg.rollKind === "action" ? "__attr" : "__check"]),   // v0.0.670: roll:action counts as an Attribute Action roll
-      from: fromList.length ? new Set(fromList) : null,
+      traits: rollTr,   // v0.0.670: roll:action counts as an Attribute Action roll; v0.0.771 (P1, C3): and the chip's Action
+      from: fromSet,
       tiers: tierPreview,
       extraMods: vsMod(vs0),
       vs: vs0,
-      retarget: cfg.dcTargets ? async () => vsOf() : null,
+      // v0.0.771 (P1, C6): the creatures it rolls against are its roll's targets, so their rules on rolls against them count (chipRollTargets);
+      // the Target button reads them again and rebuilds the list (mods)
+      targetActors: chipRollTargets(cfg, list0),
+      retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l); return { ...(v ?? {}), mods: [...modifierList(actor, rollTr, chipRollTargets(cfg, l), fromSet, { withDropped: true }), ...vsMod(v)] }; } : null,
       defaults: {
         dc: vs0?.dc ?? cfg.dc,
         mod: cfg.adj,
@@ -996,7 +1026,7 @@ async function handleShakeOff(cfg, ctx) {
         title: `${label}: ${actor.name}`,
         heading: label, noRollMode: onCard,   // v0.0.654: its result goes on the Shake Off card: no roll mode
         attrKey: key,
-        traits: new Set([key, "__save"]),
+        traits: chipTraits("ShakeOff", cfg, key),   // v0.0.771 (P1, C3): Shake Off's Save names Shake Off
         tiers: { t1: "No effect (Lingering continues).", t2: "Half damage at end of turn, then ends.", t3: "Lingering ends immediately." },
         defaults: {
           dc,

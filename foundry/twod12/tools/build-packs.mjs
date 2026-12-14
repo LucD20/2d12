@@ -12,6 +12,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const version = JSON.parse(fs.readFileSync(path.join(root, "system.json"), "utf8")).version;
 const stats = { systemId: SYSTEM, systemVersion: version, coreVersion: "14", createdTime: null, modifiedTime: null, lastModifiedBy: null };
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// v0.0.771 (P1, C9; Lucas: "We take the original name as the default [...] so you can have Smite always be 'action:smite', even if you rename it"):
+// every shipped Action, Feature, Talent and Effect carries its original name's slug (system.slug), so a renamed copy keeps it for the rules
+const SLUGGED = new Set(["action", "feature", "talent", "effect"]);
+const withSlug = (type, name, system) => (system && SLUGGED.has(type) && !system.slug ? { ...system, slug: slug(String(name ?? "")) } : system);
 
 
 // v0.0.728: the compendiums' folders. A class's, a Folk's, a spell's School, a weapon's Group (the book's weapon table, Chapter 15), each under
@@ -68,7 +72,7 @@ for (const [pack, def] of Object.entries(PACKS)) {
   mine.forEach((d, i) => {
     const _id = idOf("Item", d.name);
     const folder = d._fp.length ? idOf("Folder", `${pack}:${d._fp.join("/")}`) : null;
-    const doc = { _id, _key: `!items!${_id}`, name: d.name, type: d.type, img: d.img, folder, sort: (i + 1) * 100000, system: sparseSystem(d.system), effects: [], flags: d.flags ?? {}, ownership: { default: 0 }, _stats: stats };
+    const doc = { _id, _key: `!items!${_id}`, name: d.name, type: d.type, img: d.img, folder, sort: (i + 1) * 100000, system: sparseSystem(withSlug(d.type, d.name, d.system)), effects: [], flags: d.flags ?? {}, ownership: { default: 0 }, _stats: stats };
     fs.writeFileSync(path.join(dir, `${slug(d.name)}.${d.type}.json`), JSON.stringify(doc, null, 2));
   });
   counts[pack] = mine.length;
@@ -76,7 +80,7 @@ for (const [pack, def] of Object.entries(PACKS)) {
   if (people) {
     people.forEach((a, i) => {
       const _id = idOf("Actor", a.name);
-      const items = a.items.map((it, k) => ({ ...it, ...(it.system ? { system: sparseSystem(it.system) } : {}), _key: `!actors.items!${_id}.${it._id}`, sort: (k + 1) * 100000, _stats: stats }));
+      const items = a.items.map((it, k) => ({ ...it, ...(it.system ? { system: sparseSystem(withSlug(it.type, it.name, it.system)) } : {}), _key: `!actors.items!${_id}.${it._id}`, sort: (k + 1) * 100000, _stats: stats }));
       const isPc = pack === "pcs";
       const token = isPc
         ? { name: a.token || a.name, texture: { src: a.img }, disposition: 1, actorLink: true, sight: { enabled: true }, detectionModes: [{ id: "hearing", enabled: true, range: null }], displayBars: 50, lockRotation: true }

@@ -37,7 +37,8 @@ console.log("Against:", txt(h.match(/<div class="rdc-l"><b>Against[\s\S]*?<\/div
 console.log("lines:", [...h.matchAll(/<div class="rd-line (\w+)(?: live)?">[\s\S]*?<span class="rd-amt[^"]*">([^<]*)<\/span>[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} ${m[3]} (${m[1]})`).join(", "));
 console.log("result:", JSON.stringify(CW.checkResult(d, rst)));
 const I = src("module/inline.mjs"), W = src("module/checkwindow.mjs");
-console.log("the creatures past the first are a named source:", I.includes('const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature"') && I.includes("banes: cfg.bane,\n"), "| Target reads them again:", I.includes("retarget: cfg.dcTargets ? async () => vsOf() : null") && W.includes("const r = await this.st.retarget?.();"));
+// v0.0.771 (P1, C6): Target reads the creatures again and rebuilds the list (their rules on rolls against them)
+console.log("the creatures past the first are a named source:", I.includes('const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature"') && I.includes("banes: cfg.bane,\n"), "| Target reads them again:", I.includes("retarget: cfg.dcTargets ? async () => { const l = listNow(), v = vsFor(l);") && W.includes("const { mods, ...r } = (await this.st.retarget?.()) ?? {};"));
 console.log("the roll mode reaches the chat: the sheet", src("module/actor-sheets.mjs").includes('rollMode: data.rollMode ?? ""'), "| the card's Check and Save", (I.match(/\.\.\.mode\b/g) ?? []).length, "| Shake Off", I.includes("rolls: chk.rolls, ...rollModeData(data.rollMode)"), "| the Save card has none:", I.includes("noRollMode: true"));
 
 console.log("--- Smite's light: its Hide Bane is a rule");

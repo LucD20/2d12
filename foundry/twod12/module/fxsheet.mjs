@@ -11,7 +11,7 @@ import * as X from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
 import { tryRule, namedActions } from "./fxtry.mjs";
 import { PART_NEW } from "./fxlines.mjs";
-import { slugOf } from "./facts.mjs";
+import { slugOf, actionSlugOf } from "./facts.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const get = (o, path) => String(path).split(".").reduce((a, k) => (a == null ? a : a[k]), o);
@@ -794,7 +794,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   const acts = [...(me?.items ?? [])].filter(i => i.type === "action");
   const use = acts.map(i => [i.uuid, `${i.name} · ${Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0} AP`]);
   // v0.0.757 (Lucas: "Sworn Blade 'try it' fails"): a rule that names its Action (Sworn Blade, Low Blow: action:name:basic-attack) starts with it picked
-  const slugOfAct = i => RQ.eventOf(i.system?.traits ?? [], { name: i.name, basicKey: i.getFlag?.("twod12", "basic") ?? "", use: true }).action?.name ?? "";
+  const slugOfAct = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", use: true }).action?.name ?? "";
   if (!t.use) for (const slug of namedActions(rule)) { const hit = acts.find(i => slugOfAct(i) === slug); if (hit) { t.use = hit.uuid; break; } }
   const toks = [...(canvas?.ready ? canvas.tokens?.placeables ?? [] : [])].filter(tk => tk.actor && tk.actor !== me);
   const other = [...toks.map(tk => [tk.document.uuid, `${tk.name} (on the scene)`]), ...actors.filter(a => a !== me).map(a => [a.uuid, a.name])];
@@ -804,7 +804,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   const subjects = {};
   if (me) subjects.self = RQ.creatureView(me, { bearer: me });
   const ap = item2 ? Number(item2.system?.versions?.[0]?.ap ?? item2.system?.ap) || 0 : null;
-  if (item2) { const ev = RQ.eventOf(item2.system?.traits ?? [], { name: item2.name, basicKey: item2.getFlag?.("twod12", "basic") ?? "", ap, freq: item2.system?.frequency ?? "", reaction: !!item2.system?.reactionKind, use: true }); subjects.action = { ...ev.action, display: item2.name }; if (ev.weapon) subjects.weapon = ev.weapon; }
+  if (item2) { const ev = RQ.eventOf(item2.system?.traits ?? [], { name: actionSlugOf(item2), basicKey: item2.getFlag?.("twod12", "basic") ?? "", ap, freq: item2.system?.frequency ?? "", reaction: !!item2.system?.reactionKind, use: true }); subjects.action = { ...ev.action, display: item2.name }; if (ev.weapon) subjects.weapon = ev.weapon; }
   if (otherActor) {
     const v = RQ.creatureView(otherActor, { bearer: me });
     const view = Object.create(v);

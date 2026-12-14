@@ -12,9 +12,9 @@
 // is an Effect on the creature, the one the releasing Action's Version gives (Stoke: "Stoked", its `fx.all`; card data, no name in the code); the
 // turn it was readied in is the Effect's own appliedRound / appliedTurn. It replaces the actor flag flags.twod12.blood (v0.0.604 to v0.0.615).
 import { rulesOfType, flagOf, useFacts, ruleHolds } from "./rulequery.mjs";
-import { slugLabel } from "./facts.mjs";
+import { slugLabel, actionSlugOf } from "./facts.mjs";
 /** v0.0.750: does the stacks' rule answer this Action (the Action terms of its `when`; its AP and release terms are the gain's own)? */
-const answers = (actor, sr, item) => ruleHolds({ ...sr.rule, when: (sr.rule.when ?? []).filter(t => typeof t === "string" && t.startsWith("action:")) }, useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "" }), sr.effect, ["roll"]);
+const answers = (actor, sr, item) => ruleHolds({ ...sr.rule, when: (sr.rule.when ?? []).filter(t => typeof t === "string" && t.startsWith("action:")) }, useFacts(actor, new Set(item?.system?.traits ?? []), { basicKey: item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "", name: actionSlugOf(item) }), sr.effect, ["roll"]);
 /** v0.0.750: "[Fire, Spell] Action": the traits a rule's `when` names. */
 const traitsWords = r => { const t = (r?.when ?? []).filter(x => typeof x === "string" && x.startsWith("action:trait:")).map(x => slugLabel("trait", x.slice(13))); return t.length ? `[${t.join(", ")}] Action` : "Action"; };
 

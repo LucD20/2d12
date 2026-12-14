@@ -1,6 +1,7 @@
 // The Actions tab of the new sheet (v0.0.131), kept pure so the tests can check it:
 //   what changes an Action right now (green and red chips), whether its weapon is Unloaded, its cost / range / Frequency labels,
 //   and the groups (Cost, Source, Frequency, None) and orders (Custom, Usage, Name, Cost) of the table.
+import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { isBaseSource } from "./passives.mjs";
 import { matches, derivedMods, shortName } from "./effects.mjs";
 import { rollSource, rollTraits } from "./rollsource.mjs";
@@ -12,7 +13,7 @@ const tiersText = list => (list?.length && list.length < 3 ? ` (Tier ${list.map(
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /** The traits effects see when this creature uses this Action (as the roll does). */
-export const traitsFor = (actor, item) => rollTraits(item.system.traits ?? new Set(), rollSource(actor?.system ?? {}, item.system), item.name);
+export const traitsFor = (actor, item) => rollTraits(item.system.traits ?? new Set(), rollSource(actor?.system ?? {}, item.system), actionSlugOf(item));
 
 /**
  * What changes this Action right now, against the creature's base (gear and always-on passives are the base and never show):
@@ -34,7 +35,7 @@ export function actionChanges(actor, item) {
   let facts = null;
   for (const { rule: r, effect: e, isBase } of rulesOfType(actor, "rolls")) {
     if (isBase || r.whoseRolls !== "theirs") continue;
-    if (!ruleHolds(r, facts ??= rollFacts(actor, traits, { name: item.name }), e, ["roll"])) continue;   // v0.0.750: the rule's roll terms over this Action
+    if (!ruleHolds(r, facts ??= rollFacts(actor, traits, { name: actionSlugOf(item) }), e, ["roll"])) continue;   // v0.0.750: the rule's roll terms over this Action
     const name = shortName(e.name);
     const bb = r.boonsAndBanes;
     if (bb) {

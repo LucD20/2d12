@@ -45,6 +45,15 @@ export function slugTable(family) {
 }
 /** A config key to its slug ("safeMovement" -> "evade", "bleed" -> "lingering", "Fi" -> "fire"); an unknown key: its own slug. */
 export const toSlug = (family, key) => slugTable(family)?.toSlug.get(key) ?? slugOf(key);
+/**
+ * v0.0.771 (P1, C8 + C9; book, Chapter 2: "A renamed Action keeps its original name for these rules"): the slug a rule names an Action item by
+ * (`action:name:<slug>`): its Basic Action's key first ("safeMovement" -> "evade"), else its slug field (system.slug: the original name, kept when
+ * the item is renamed), else its name. Every roll, use and chip of an item reads it.
+ */
+export const actionSlugOf = item => {
+  const basic = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
+  return basic ? toSlug("name", basic) : slugOf(item?.system?.slug || item?.name || "");
+};
 /** A slug back to the config's key, or "" when the family has none. */
 export const toKey = (family, slug) => slugTable(family)?.toKey.get(slug) ?? "";
 /** The book's name of a slug ("two-handed" -> "Two-handed"); an unknown slug: its words capitalized. */

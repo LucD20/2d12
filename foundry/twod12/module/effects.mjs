@@ -503,7 +503,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
-      ...extra, effectUuid: item.uuid, slug: slugOf(shortName(item.name)), ...(chosen.label ? { chosenLabel: chosen.label } : {}),
+      ...extra, effectUuid: item.uuid, slug: slugOf(item.system?.slug || shortName(item.name)),   /* v0.0.771 (C9): its slug field first */ ...(chosen.label ? { chosenLabel: chosen.label } : {}),
       duration: { until: d.until, rounds: d.rounds }, remaining: d.rounds,
       ...(value !== undefined ? { value, baseName: item.name, ...(Number(s.maxValue) > 0 ? { maxValue: Math.trunc(Number(s.maxValue)) } : {}) } : {}),
       ...(guardLeft !== undefined ? { guardLeft, guardMax: guardLeft } : {}),

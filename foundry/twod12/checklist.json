@@ -4,6 +4,62 @@
    "name": "Now",
    "items": [
     {
+     "id": "p1-tumble-boon",
+     "v": "v0.0.771",
+     "title": "Tumble's roll counts the Buff Coat",
+     "do": "Give **Sylwen (level 1)** the Buff Coat (worn). She uses Tumble past the **Orc Warrior**, then clicks the Appeal roll chip on the card.",
+     "expect": "The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against; no console error.",
+     "rev": 1
+    },
+    {
+     "id": "p1-sheet-check",
+     "v": "v0.0.771",
+     "title": "A plain Check doesn't count it",
+     "do": "**Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.",
+     "expect": "No Buff Coat line.",
+     "rev": 1
+    },
+    {
+     "id": "p1-against-tumble",
+     "v": "v0.0.771",
+     "title": "A rule on the creature Tumbled past",
+     "do": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). **Sylwen (level 1)** targets the Orc Warrior and **Durgan**, uses Tumble, clicks the Appeal roll; then targets Durgan alone and presses Target in the window.",
+     "expect": "The Bane is listed once, on the Orc Warrior's line (\"A second creature\" beside it); after Target with Durgan alone, the Orc Warrior's Bane is gone.",
+     "rev": 1
+    },
+    {
+     "id": "p1-shake-off",
+     "v": "v0.0.771",
+     "title": "Shake Off's Save names Shake Off",
+     "do": "Give **Kaela (level 1)** an Effect \"their rolls, 2 Boons, only Shake Off\" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.",
+     "expect": "Kaela's Shake Off Save lists the 2 Boons; the Body Save from the sheet does not.",
+     "rev": 1
+    },
+    {
+     "id": "p1-renamed-grab",
+     "v": "v0.0.771",
+     "title": "A renamed Grab is still Grab",
+     "do": "Rename the **Orc Warrior**'s Grab \"Iron Grip\"; give **Durgan (level 1)** an Effect \"rolls against them, 1 Bane, only Grab\". The Orc Warrior uses Iron Grip on Durgan.",
+     "expect": "The roll window lists Durgan's 1 Bane.",
+     "rev": 1
+    },
+    {
+     "id": "p1-no-change",
+     "v": "v0.0.771",
+     "title": "Card rolls as before",
+     "do": "**Aveline (level 1)**: Basic Attack, Break Free, Smite on the Orc Warrior.",
+     "expect": "The same Boons, Banes and lines as before this version; no console error.",
+     "rev": 1
+    },
+    {
+     "id": "p1-slug",
+     "v": "v0.0.771",
+     "title": "A renamed Action keeps its rules name",
+     "do": "In a new world (compendiums of this version), open **Aveline (level 1)**'s Smite: its Details show \"Rules name\" with smite. Rename it \"God's Light\"; give her an Effect \"their rolls, 1 Boon, only Smite\" (action:name:smite); use God's Light on the Orc Warrior.",
+     "expect": "The roll window lists the 1 Boon. Clear the Rules name field: the Boon is gone (the name god-s-light is used).",
+     "rev": 1
+    },
+    {
      "id": "rx7a-load",
      "v": "v0.0.770",
      "title": "Stage 7a: nothing changes",
