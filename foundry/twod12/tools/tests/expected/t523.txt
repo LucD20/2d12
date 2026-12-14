@@ -1,0 +1,26 @@
+--- map text: walls through a square, walls on a grid line, solid Tiles, Difficult Terrain (mapexport.mjs mapText)
+#######
+#..#.~#
+#..#.~#
+##....#
+#######
+a border of # around 5 x 3 squares: true
+a wall through the middle of column 2 fills rows 0 and 1, not row 2: true
+a wall wins over Difficult Terrain in the same square: true
+a solid Tile is #: true
+Difficult Terrain is ~: true
+a wall on a grid line fills no square and stays in walls: true
+the SIM's file: a title line, then the grid: true
+no squares: no file: true
+segDist: a point on the segment is 0, beside its end is the distance to the end: true
+--- the JSON carries the map only when there is one (enclog.mjs exportJson)
+with a map: map.grid as the text rows: true
+without one: no map key: true
+an empty map is left out: true
+--- wired: the archive, the copied JSON and the preview carry it
+the archive reads the map when the fight ends, and keeps an earlier one: true
+Copy JSON passes the archive's map or the live one: true
+the preview passes it too: true
+only the fight's own scene, when it is on the canvas: true
+square grids only; walls that block movement; Foundry's movement-cost regions and the system's Difficult Terrain Zones: true
+all pass
