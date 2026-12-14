@@ -187,3 +187,17 @@ Each step ends with the tests (`cd foundry/twod12 && node tools/tests/run.mjs`),
 - **Positional passives stay partly by hand:** Tumble's crossed creatures are the player's targets (Coat of Plates, Milanese); Stiff can't tell a climb from a door. Rated Silver, named on the card.
 - **Nothing here was tried in Foundry.** The tests are headless; the map parts (flanking, blocking, Engaged) need Lucas's own run.
 - **t476 and t479 were written by another tool's pass** (v0.0.721, v0.0.724): read them whole before updating, they assert strings of the old design.
+
+---
+
+## Lucas's answers and the brainstorm (2026-12-14; nothing built)
+
+**Questions:** (1) Almain Rivet: "Do you think this is too strong, looking at how often flanking was on the playtest?" (answered in chat: priced 0.3 to 0.5 H/r, about a third of +1 AD; the wording kept as negating the Boon, not the flank). (2) Unconscious Favored: "Ok". (3) Gambeson's Boons on your own Shake Off: "Yes". (4) "Yes". (5) Cuir Bouilli: "It kinda needs to ignore it, because otherwise you cant really evade unless you evade 2ap. Maybe ignore the first difficult terrain only?"
+
+**The extensions (his letters A to K are E0, E1, ... in order; his 10 and 11 answer E10 and E11, so E9 is unanswered):**
+- E0: "light/medium/heavy have default drawbacks, we can likely hardcode this and then classes and talents can be set to ignore those or we make them to be editable".
+- E1: "Any rule on an Action should be configured, like Pf2e does 'action:shove' [...] any @Check[reflex|dc:10|action:shove] does it as well [...] anything that grants Boon/Bane can simply get the addition of 'action:' right?" (Checked: `action:name` exists, `module/facts.mjs:394`, `fxrules.mjs:156`; the missing half is the chip roll's context.)
+- E2: "ok". E3: "Yes, dont we already have things that ignore difficult terrain? We can reutilize" (`fxrules.mjs:314` LIMIT_FLAGS has `ignoresDifficultTerrain`). E4: "I dont think stopping flanking is what it is doing, it is negating the boon, it is different."
+- E5: "Similar to E1, but something like 'origin:action:feint', Action rolls need to read the flags that apply to their 'action:'. A simple filter, or like in 2e called predicate, solves most of these without creating new properties."
+- E6: "Yeah, this one is very specific." E7: "ok". E8: "ok". E10: "again another predicate stuff, like '+2 Speed when action:charge'". E11: "Lets dive deep into this one, explaining more about fists in 2d12."
+- **His direction:** "Review things first, organize and lets brainstorm before applying."
