@@ -295,7 +295,8 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "tagList", { name: "Creature tags list", hint: "The Tags a creature can have, separated by commas.", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
-  game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
+  game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });
+  game.settings.register("twod12", "diceSoNiceOff", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.766: Dice So Nice switched off once per world   // v0.0.696: Dice So Nice switched on once per world alongside Quick Insert
   game.settings.register("twod12", "rollAnim", { name: "Roll animation", hint: "The dice fly to a bar at the bottom. Click or Space skips it.", scope: "client", config: true, type: Boolean, default: false });   // v0.0.763 (Lucas: "disable dice so nice and the animation by default, just so tests are faster"): off until switched on
   game.settings.register("twod12", "fastDiceDefaults2", { scope: "client", config: false, type: Boolean, default: false });   // v0.0.763: the two switched off once per client
   game.settings.register("twod12", "triggerCallouts", { name: "Trigger callouts", hint: "A card at the left edge and a ping on the token when a Reaction, a Passive or Escalation triggers.", scope: "client", config: true, type: Boolean, default: true });
@@ -681,11 +682,9 @@ Hooks.on("preCreateScene", (scene, data) => {
 // the Roll animation and Dice So Nice's own "Enable 3D dice" are switched off; turning either back on later (Configure Settings) is respected.
 Hooks.once("ready", async () => {
   try {
-    // v0.0.765 (Lucas on v0.0.763: "Dice animation didnt turn off"): Dice So Nice has no "enabled" setting; its switch is the user flag
-    // dice-so-nice.settings.visibility ("none": no 3D dice), as its own settings window writes it. A second key, so it runs once more.
+    // v0.0.766: Dice So Nice itself is switched off as a module, once per world (below, with the recommended modules)
     if (game.settings.get("twod12", "fastDiceDefaults2")) return;
     await game.settings.set("twod12", "rollAnim", false);
-    if (game.modules.get("dice-so-nice")?.active) await game.user.setFlag("dice-so-nice", "settings", { ...(game.user.getFlag("dice-so-nice", "settings") ?? {}), visibility: "none" });
     await game.settings.set("twod12", "fastDiceDefaults2", true);
   } catch (e) { console.warn("twod12 | dice defaults", e); }
 });
@@ -701,9 +700,8 @@ Hooks.once("ready", async () => {
   // Recommended modules (system.json): switched on once per world when installed, with the modules they need. Switching them off later is respected.
   try {
     const recommended = [
-      { id: "quick-insert", flag: "quickInsertOffered", label: "Quick Insert (Ctrl + Space)" },
-      { id: "dice-so-nice", flag: "diceSoNiceOffered", label: "Dice So Nice!" }
-    ];
+      { id: "quick-insert", flag: "quickInsertOffered", label: "Quick Insert (Ctrl + Space)" }
+    ];   // v0.0.766 (Lucas: "just make the module disabled by default"): Dice So Nice is no longer switched on
     const toEnable = [];
     for (const r of recommended) {
       if (game.settings.get("twod12", r.flag)) continue;
@@ -712,15 +710,19 @@ Hooks.once("ready", async () => {
       await game.settings.set("twod12", r.flag, true);
       if (!mod.active) toEnable.push({ ...r, mod });
     }
-    if (toEnable.length) {
+    // v0.0.766: Dice So Nice switched off once per world (playtests are faster); switching it back on in Manage Modules is respected
+    const dsnOff = !game.settings.get("twod12", "diceSoNiceOff") && !!game.modules.get("dice-so-nice")?.active;
+    if (!game.settings.get("twod12", "diceSoNiceOff")) await game.settings.set("twod12", "diceSoNiceOff", true);
+    if (toEnable.length || dsnOff) {
       const config = foundry.utils.deepClone(game.settings.get("core", "moduleConfiguration") ?? {});
+      if (dsnOff) config["dice-so-nice"] = false;
       for (const { id, mod } of toEnable) {
         const needs = [...(mod.relationships?.requires ?? [])].map(r => r.id).filter(dep => game.modules.get(dep));
         for (const dep of [id, ...needs]) config[dep] = true;
       }
       await game.settings.set("core", "moduleConfiguration", config);
       const names = toEnable.map(x => x.label).join(" and ");
-      ui.notifications.info(`2d12: ${names} ${toEnable.length > 1 ? "are" : "is"} now on for this world. Reloading...`);
+      ui.notifications.info(`2d12: ${[names ? `${names} ${toEnable.length > 1 ? "are" : "is"} now on` : "", dsnOff ? "Dice So Nice is now off" : ""].filter(Boolean).join("; ")} for this world. Reloading...`);
       foundry.utils.debouncedReload();
     }
   } catch (e) { console.warn("twod12 | recommended modules", e); }

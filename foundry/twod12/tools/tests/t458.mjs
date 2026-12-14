@@ -13,7 +13,9 @@ const recIds = (sys.relationships?.recommends ?? []).map(r => r.id);
 assert.ok(recIds.includes("quick-insert"), "quick-insert recommended");
 assert.ok(recIds.includes("dice-so-nice"), "dice-so-nice recommended");
 assert.ok(twod12Src.includes('"diceSoNiceOffered"'), "diceSoNiceOffered world flag registered");
-assert.ok(twod12Src.includes('id: "dice-so-nice"'), "dice-so-nice auto-enabled with quick-insert");
+// v0.0.766 (Lucas: "just make the module disabled by default"): Dice So Nice is switched off once per world, no longer on
+assert.ok(!twod12Src.includes('id: "dice-so-nice"'), "dice-so-nice no longer auto-enabled");
+assert.ok(twod12Src.includes('config["dice-so-nice"] = false') && twod12Src.includes('"diceSoNiceOff"'), "dice-so-nice switched off once per world");
 assert.ok(twod12Src.includes("registerRollAnim()"), "registerRollAnim hooked in twod12.mjs");
 assert.ok(animSrc.includes("msg.blind && !game.user?.isGM"), "blind GM rolls guarded");
 
