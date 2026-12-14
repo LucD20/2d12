@@ -83,3 +83,5 @@ Every line starts with the pool's mark (heart: Vigor, brain: Resolve) and ends i
 ## Lucas's answers (2026-12-14)
 
 "Yes, but one thing: It needs to allow multiple damage additions and never prevent a toggle, just a warning like 'used this round already' is enough". All ten questions: the recommendations. Changes to the mockup: "+ Extra damage" adds any number of lines; no extra is ever off: one already used this round, or Steady Draw with no AP, can still be ticked and shows its warning on the line ("used this round already", "no AP left"). Replaces B3; built when his next checklist arrives.
+
+Steady Draw ticked with no AP left: its 2dE are rolled and no AP is spent (Lucas, 2026-12-14: "Yes, no AP spent is fine, since the warning is enough").
