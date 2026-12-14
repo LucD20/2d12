@@ -82,15 +82,67 @@ export const REACTS_TO = { user: "The triggering creature", target: "The creatur
 export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)", lands: "It lands even if its creature goes Down" };
-/** v0.0.771 (stage 7b): a Reaction's trigger in words: its moment as an Interrupt or a Trigger, then each term of its `when` (the dictionary's clauses). */
 /** A term in the dictionary's words (facts.mjs termWords), for the sheets. */
 export const factWordsOf = t => factWords(t);
-export function triggerSentence(tr, kind = "trigger") {
+/* v0.0.774 (stage 7d): a Reaction's trigger in words. A term on the creature (`user`) or the target says whose it is ("the creature is an enemy"),
+   since its family's words ("an enemy") don't; a trait of the Action behind it reads "with a [Strike] Action". mode "line" (the listing's line)
+   or "said" (the sentence's tail). The words are frozen by t524. */
+const ROLE_N = { user: "the creature", target: "the target" };
+const distW = (op, n) => (n === "reach" ? (op === "atLeast" ? "outside their Reach" : "within their Reach") : op === "atMost" && Number(n) === 1 ? "adjacent to them"
+  : op === "atMost" ? `within ${n} squares` : op === "atLeast" ? `${n} or more squares away` : `exactly ${n} squares away`);
+const joinW = (l, w) => (l.length < 2 ? l[0] ?? "" : `${l.slice(0, -1).join(", ")} ${w} ${l.at(-1)}`);
+const leafOf = t => (typeof t === "string" ? { fact: t, op: "", n: null } : isObj(t) ? (k => (k ? { fact: t[k][0], op: k, n: t[k][1] } : null))(["atLeast", "atMost", "equals"].find(k => Array.isArray(t[k]))) : null);
+/** One term of a trigger in words (an `or`, an `and` and a `not` included). */
+export function triggerTermWords(t, { names = null, neg = false, mode = "line" } = {}) {
+  if (isObj(t) && t.not !== undefined) return triggerTermWords(t.not, { names, neg: !neg, mode });
+  if (isObj(t) && (Array.isArray(t.or) || Array.isArray(t.and))) return joinW((t.or ?? t.and).map(x => triggerTermWords(x, { names, neg, mode })), Array.isArray(t.or) !== neg ? "or" : "and");
+  const lf = leafOf(t), p = lf ? parseFact(lf.fact) : null, F = p?.family;
+  if (!F) return factWords(t, neg, names);
+  const sub = F.subject, prop = F.property, who = ROLE_N[sub], line = mode === "line";
+  if (F.key === "action:tier" || F.key === "source:tier") return `${neg ? "not " : ""}${F.key === "source:tier" ? "from" : "on"} a Tier ${lf.n}${lf.op === "atLeast" ? " or higher" : lf.op === "atMost" ? " or lower" : ""}`;
+  if (F.key === "action:trait" || F.key === "source:trait") return neg ? `not with a [${slugLabel("trait", p.value)}] Action` : `with a [${slugLabel("trait", p.value)}] Action`;
+  if (!who) return factWords(t, neg, names);
+  const is = neg ? "isn't" : "is";
+  if (prop === "ally" || prop === "enemy") return line ? `${who} ${is} an ${prop}` : sub === "target" ? `against ${neg ? "a creature that isn't " : ""}an ${prop}` : `by ${neg ? "a creature that isn't " : ""}an ${prop}`;
+  if (prop === "distance") { const d = neg ? `not ${distW(lf.op, lf.n)}` : distW(lf.op, lf.n); return line ? `${who} is ${d}` : d; }
+  if (prop === "hears") return line ? `${who} can${neg ? "'t" : ""} hear them` : `that can${neg ? "'t" : ""} hear them`;
+  if (prop === "mark") { const m = p.value === "marked" ? "marked" : `${cap(p.value)}${String(p.value).endsWith("e") ? "d" : ""}`; return line ? `${who} ${is} the creature they ${m}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature they didn't mark" : `the creature they ${m}`}`; }
+  if (prop === "tag") return line ? `${who} ${is} a ${slugLabel("", p.value)}` : `${sub === "target" ? "against" : "by"} ${neg ? "a creature that isn't" : "a"} ${slugLabel("", p.value)}`;
+  return factWords(t, neg, names);
+}
+/** The role a moment's opening words ("a creature would …") stand for. */
+const HEAD_ROLE = { turnStart: "user", turnEnd: "user", actionUse: "user", damage: "user", movement: "user", entering: "user", forcedMovement: "target", save: "target", effectGain: "target", stateChange: "target" };
+/**
+ * v0.0.774 (stage 7d; v0.0.771 its first form): a Reaction's trigger as one sentence: its moment as an Interrupt ("would …") or a Trigger, the
+ * creature its words open with named by its terms ("An enemy within 2 squares moves"), the Action's traits after it, then the other terms.
+ */
+export function triggerSentence(tr, kind = "trigger", names = null) {
   const m = MOMENT_LIST[tr?.moment];
-  if (!m) return "Used by hand";
-  const head = kind === "interrupt" && m.interrupt ? m.inter : m.trig;
-  const terms = (Array.isArray(tr.when) ? tr.when : []).map(t => factWords(t)).filter(Boolean);
-  return `${head.charAt(0).toUpperCase()}${head.slice(1)}${terms.length ? `: ${terms.join("; ")}` : ""}`;
+  if (!m) return "Used by hand.";
+  const would = kind === "interrupt" && m.interrupt;
+  let head = would ? m.inter : m.trig;
+  const rest = [...(Array.isArray(tr.when) ? tr.when : [])], role = HEAD_ROLE[tr.moment], take = fn => { const i = rest.findIndex(fn); return i < 0 ? null : rest.splice(i, 1)[0]; };
+  const fam = k => t => typeof leafOf(t)?.fact === "string" && (leafOf(t).fact === k || leafOf(t).fact.startsWith(`${k}:`)) && !(isObj(t) && t.not !== undefined);
+  if (role && head.startsWith("a creature")) {
+    const side = take(t => t === `${role}:enemy` || t === `${role}:ally`), mark = take(fam(`${role}:mark`)), tag = take(fam(`${role}:tag`));
+    const me = role === "target" && would ? take(t => t === "target:is:self") : null;
+    const kindW = side ? side.split(":")[1] : "creature";
+    let noun = me ? "they" : mark ? `the creature they ${(v => (v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`))(mark.split(":")[2])}` : tag ? `a ${slugLabel("", tag.split(":")[2])} ${kindW}` : `${kindW === "ally" || kindW === "enemy" ? "an" : "a"} ${kindW}`;
+    const post = (me ? [] : [tr.moment === "entering" ? null : take(fam(`${role}:distance`)), take(t => t === `${role}:hears:self`)]).filter(Boolean).map(t => triggerTermWords(t, { names, mode: "said" }));
+    if (me) head = head.replace(/^a creature would (\w+)/, (x, v) => `they would ${v}`);
+    else head = head.replace(/^a creature/, `${noun}${post.length ? ` ${post.join(" ")}` : ""}`);
+  }
+  // entering: its distance is the square it enters ("would enter a square adjacent to them")
+  if (tr.moment === "entering") { const d = take(fam("user:distance")); if (d) head = head.replace(/a square$/, `a square ${triggerTermWords(d, { names, mode: "said" })}`); }
+  // stateChange: the state its terms name is the verb ("The creature they Judged goes Down")
+  if (tr.moment === "stateChange") { const b = rest.filter(t => typeof t === "string" && t.startsWith("target:becomes:")); if (b.length === 1) { rest.splice(rest.indexOf(b[0]), 1); const v = b[0].split(":")[2]; head = head.replace(/becomes Bloodied or Strained, or goes Down$/, v === "down" ? "goes Down" : `becomes ${cap(v)}`); } }
+  const traits = []; for (let t; (t = take(x => typeof x === "string" && /^(action|source):trait:/.test(x)));) traits.push(slugLabel("trait", t.split(":")[2]));
+  // the Action's traits name the Action its words say ("would use a [Strike] Action"), else follow them ("with", or "against" for a Save)
+  const tA = `a [${traits.join(", ")}] Action`;
+  let withW = "";
+  if (traits.length && /\ban Action\b/.test(head)) head = head.replace(/\ban Action\b/, tA); else if (traits.length) withW = ` ${tr.moment === "save" ? "against" : "with"} ${tA}`;
+  const tail = rest.map(t => triggerTermWords(t, { names, mode: "said" })).filter(Boolean);
+  return `${cap(head)}${withW}${tail.length ? `, ${tail.join(", ")}` : ""}.`;
 }
 /** v0.0.770: the issues of a Reaction's trigger ({ moment, when }; kind "interrupt" | "trigger"), [] when it has none (ruleIssues' `when` check at its moment's point). */
 export function triggerIssues(tr, { kind = "trigger", host = "action", known = null } = {}) {

@@ -60,6 +60,6 @@ const ce = ef.slice(ef.indexOf("export async function createEffect("));
 check("createEffect asks before it puts anything on (the Interrupt resolves before the Effect exists)", ce.indexOf("askGain(actor, [{ item, over, extra }], origin)") > 0 && ce.indexOf("askGain(") < ce.indexOf('createEmbeddedDocuments("ActiveEffect"'));
 check("applyEffects asks once for an Action's Effects on one creature", ef.includes("const prevented = await askGain(actor, list.map(x => ({ item: x.item, over: x.over, extra: {} })), origin);") && ef.includes("gainAsked: true"));
 check("a used one keeps one off (several: its user picks) or all", mo.includes('if (h === "preventAll")') && mo.includes('await import("./pickwindow.mjs")'));
-check("the sheet and the data", src("module/actionsheet.mjs").includes('"system.heldEffects"') && src("module/data.mjs").includes("heldEffects: choice(") && src("tools/cardgen.mjs").includes('"heldEffects"'));
+check("the sheet and the data", src("module/fxreaction.mjs").includes('sel("heldEffects"') && src("module/data.mjs").includes("heldEffects: choice(") && src("tools/cardgen.mjs").includes('"heldEffects"'));
 console.log(bad.length ? `FAILED: ${bad.join("; ")}` : "all ok");
 if (bad.length) process.exit(1);

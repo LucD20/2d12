@@ -21,7 +21,7 @@ const FR = await import(ROOTURL + "module/fxrules.mjs");   // v0.0.771 (stage 7b
 console.log("the moments:", Object.keys(FR.MOMENT_LIST).join(", "), "| each has its point:", Object.values(FR.MOMENT_LIST).every(m => !!m.point));
 console.log("used on:", Object.keys(FR.REACTS_TO).join(", "), "| the data model:", src("module/data.mjs").includes("trigger: new ObjectField(), reactsTo: choice("));
 const hbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("the item sheet: Moment, Used on, Held, Card line:", ['name="@moment"', '"system.reactsTo"', 'name="system.heldDamage"', '"system.triggerText"'].every(n => hbs.includes(n)));
+console.log("the item sheet: Moment, Used on, Held, Card line:", ['sel("trigger.moment"', 'seg("reactsTo"', 'sel("heldDamage"', 'text("triggerText"'].every(n => fs.readFileSync(ROOT + "module/fxreaction.mjs", "utf8").includes(n)));   // v0.0.774 (stage 7d): the listing's fields
 
 console.log("--- pure pieces");
 console.log("the side of a creature: an ally", M.sideOf(1, 1), "| an enemy", M.sideOf(1, -1), "| itself", M.sideOf(1, 1, true), "| a neutral one", M.sideOf(1, 0));

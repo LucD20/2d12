@@ -8,6 +8,10 @@ no key is on two lines: true
 a line owns only its type's keys: true 
 every control is a line's: true 
 every control writes a path of its line: true 
+a Reaction: every key on one line, none on two: true 
+a Reaction: every control is a line's and writes its paths: true 
+a Reaction: each moment offers only what it reads: true 
+a Reaction with no moment offers no term: true 
 pairs of a part and a family: 1437 offered, 2955 not
 each family is offered only where it is read: true 
 every family has its slot, its words and its picker: true 

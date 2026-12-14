@@ -35,4 +35,4 @@ const pal = JSON.parse(fs.readFileSync(ROOT + "../../book/cards/stage0/paladin.j
 console.log("Judge:", JSON.stringify({ reactionUse: pal.reactionUse, trigger: pal.trigger, reactsTo: pal.reactsTo, rules: pal.rules.map(r => `${r.ruleType}:${r.moment ?? ""}:${r.action?.name ?? ""}:${r.apCost ?? 0}`) }));
 ok(pal.reactionUse && pal.trigger?.moment === "stateChange" && pal.rules.every(r => r.ruleType === "grants"), "Judge");
 const sheet = src("module/actionsheet.mjs");
-console.log("editor: the part:", sheet.includes('"Its cheapest Version as a Reaction"'), "| Used on, pick:", sheet.includes('Object.entries(R.REACTS_TO)') && FRM.REACTS_TO.pick === "A creature you pick");
+console.log("editor: the part:", sheet.includes('"Its cheapest Version as a Reaction"'), "| Used on, pick:", (sheet + fs.readFileSync(new URL("../../module/fxreaction.mjs", import.meta.url), "utf8")).includes('Object.entries(R.REACTS_TO)') && FRM.REACTS_TO.pick === "A creature you pick");

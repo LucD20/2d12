@@ -271,7 +271,7 @@ function zoneHtml(zIn, m) {
 // "What it does": each rule closed as its sentence; one opened as its listing (a line for each thing it holds: its keyword, its words from the
 // sentence's clause, its stored name in grey). A click on a line opens its fields under it (and "or…", "make it unless", "remove" for a term).
 // The footer: "+ Add" (the parts it can have, then "Only when…" by slot: only the families this rule can read), "Delete".
-const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}${l.content ? " content" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"${extra}><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
+export const ln = (l, open, extra = "") => `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}${l.content ? " content" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"${extra}><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
 /** v0.0.755 (Try it): a line with its mark (holds, fails, unknown: a word beside its sign) and what was read; a hand switch or the AP stepper. */
 const MARK = { holds: ["ok", "✓", "holds"], fails: ["no", "✕", "fails"], unknown: ["un", "–", "unknown"], invalid: ["no", "✕", "off"] };
 function triedLn(l, open, t) {
@@ -284,9 +284,9 @@ function triedLn(l, open, t) {
   }
   return `<div class="fl-ln${open ? " sel" : ""}${l.neg ? " neg" : ""}${l.sub ? " sub" : ""}" data-fr="line" data-ln="${esc(l.id)}" role="button" tabindex="0"><span class="fl-mk${mk ? ` ${mk[0]}` : ""}">${mk ? `<i aria-hidden="true">${mk[1]}</i> ${mk[2]}` : ""}</span><span class="fl-kw">${l.showKw ? esc(l.kw) : ""}</span><span class="fl-wd">${esc(l.words)}</span><span class="fl-rd">${rd}</span><code class="fl-hint">${esc(l.stored)}</code></div>`;
 }
-const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
+export const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="fl-b${cls ? ` ${cls}` : ""}" data-fr="${fr}"${attrs}>${label}</button>`;
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
-function termFields(l, m) {
+export function termFields(l, m) {
   const ij = ` data-i="${l.i}" data-j="${l.j}"${l.ws ? ` data-ws="${esc(l.ws)}"` : ""}`;
   if (l.content) return `<div class="fl-orow"><span class="fl-ol">Code only</span>${btn("wrm", "remove", ij)}</div>`;
   const t = l.term, neg = t && typeof t === "object" && t.not !== undefined, inner = neg ? t.not : t;
@@ -309,7 +309,7 @@ function addMenuHtml(r, m, host) {
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a part, a trait, Bloodied, a Condition…" aria-label="Search what to add">${parts}${famsHtml(X.familiesFor(r, { host }), "")}</div>`;
 }
 /** "Only when…" by slot (decision 5: the full list), then what isn't offered here. ws: where the `when` is held ("" the rule). */
-function famsHtml(fam, ws) {
+export function famsHtml(fam, ws) {
   const HINT = { list: "list ›", roles: "list ›", closed: "list ›", search: "search ›", text: "type ›", number: "number ›", flag: "" }, wa = ws ? ` data-ws="${esc(ws)}"` : "";
   const slots = fam.slots.map(s => `<div class="fl-ag"><div class="fl-agh"><b>${esc(s.title)}</b> <span>${esc(s.sub)}</span></div>${s.fams.map(f => `<div class="fl-al" data-fr="addfam" data-fam="${f.key}"${wa} role="button" tabindex="0"><span>${esc(f.menu)}</span><i>${HINT[f.picker]}</i><code class="fl-hint">${esc(f.key)}${f.picker === "flag" ? "" : ":…"}</code></div>`).join("")}</div>`).join("");
   return slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : "";
@@ -321,7 +321,7 @@ function whenMenuHtml(ws, holder, m) {
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a trait, Bloodied, a Condition…" aria-label="Search what to add">${famsHtml(fam, ws)}</div>`;
 }
 /** The picker of one family (after "+ Add › …"): a list, a search, a typed name, a number. pick: { fam, mode, i, j, op, n, roles }. */
-function pickerHtml(p, m) {
+export function pickerHtml(p, m) {
   const F = X.familyOf(p.fam);
   if (!F) return "";
   let body = "";
@@ -459,7 +459,9 @@ export async function dropInfo(doc) {
   if (doc.type === "action") {
     const aps = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
     const strip = h => String(h ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const line = strip(s.triggerText) ? `${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${strip(s.triggerText)}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
+    // v0.0.774 (stage 7d): a Reaction with no card line says its trigger's sentence
+    const kindW = s.reactionKind === "interrupt" ? "Interrupt" : "Trigger", said = strip(s.triggerText) || (R.MOMENT_LIST[s.trigger?.moment] ? R.triggerSentence(s.trigger, s.reactionKind) : "");
+    const line = said ? `${kindW}: ${said}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
     return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${s.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
   }
   if (doc.type === "effect") {
@@ -771,7 +773,7 @@ export function wireFxTab(sheet, root) {
 }
 
 /** The names an Action or an Effect search finds: the world's items, every compendium's, every actor's own (one entry for each place). */
-async function nameIndex(kind) {
+export async function nameIndex(kind) {
   const out = [], take = (name, type, place) => { if (type === kind && name) out.push({ name, place }); };
   for (const it of game.items ?? []) take(it.name, it.type, "World items");
   for (const a of game.actors ?? []) for (const it of a.items ?? []) take(it.name, it.type, a.name);
@@ -821,7 +823,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   return { opts: { who, use, other, otherIsToken: !!otherTok }, subjects, ap };
 }
 /** The slugs names answer to (the code view's warnings, ruleIssues' known): every Action's and Effect's name in the world, the compendiums and on actors. */
-async function knownSlugs() {
+export async function knownSlugs() {
   const [a, e] = await Promise.all([nameIndex("action"), nameIndex("effect")]);
   return { name: new Set(a.map(x => slugOf(x.name))), effect: new Set(e.map(x => slugOf(x.name))) };
 }

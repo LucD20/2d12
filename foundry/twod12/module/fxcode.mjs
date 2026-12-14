@@ -42,6 +42,34 @@ export function ruleToCode(rIn) {
   return lines.join("\n");
 }
 
+/** v0.0.774 (stage 7d): a Reaction's trigger as the code view writes it: { moment, when }, a `when` one term a line. */
+export function triggerToCode(trIn) {
+  const tr = X.sparseTrigger(trIn) ?? {}, keys = Object.keys(tr), lines = ["{"];
+  keys.forEach((k, n) => {
+    const end = n === keys.length - 1 ? "" : ",";
+    if (k === "when") { lines.push(`  "when": [`); tr.when.forEach((t, i) => lines.push(`    ${one(t)}${i === tr.when.length - 1 ? "" : ","}`)); lines.push(`  ]${end}`); }
+    else lines.push(`  ${JSON.stringify(k)}: ${one(tr[k])}${end}`);
+  });
+  lines.push("}");
+  return lines.join("\n");
+}
+/**
+ * v0.0.774: the check of a trigger's text as typed (fxrules triggerIssues: a key that isn't a trigger's, a moment that isn't one, a term its moment
+ * can't read): { trigger (null when refused), errors, warnings, changed }. ctx: kind ("interrupt" | "trigger"), known, stored.
+ */
+export function checkTrigger(text, ctx = {}) {
+  const out = { trigger: null, errors: [], warnings: [], changed: ctx.stored !== undefined && text.trim() !== String(ctx.stored).trim() };
+  let v;
+  try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a trigger yet." }); return out; }
+  if (!isObj(v)) { out.errors.push({ line: 1, text: "a trigger is an object: { moment, when }" }); return out; }
+  for (const x of R.triggerIssues(v, { kind: ctx.kind ?? "trigger", host: "action", known: ctx.known ?? null })) {
+    const warn = /^warning: /.test(x), t = x.replace(/^warning: /, "");
+    (warn ? out.warnings : out.errors).push({ line: issueLine(text, t), text: warn ? `${t}. It saves as written and matches nothing until one does.` : t });
+  }
+  if (!out.errors.length) out.trigger = X.sparseTrigger(v);
+  return out;
+}
+
 /** The line (1-based) a position in the text is on. */
 const lineAt = (text, pos) => text.slice(0, Math.max(0, pos)).split("\n").length;
 /** The first line that holds this text ("ruleType", a term), or 0. */

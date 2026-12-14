@@ -9,7 +9,7 @@
 import { TWOD12, poolIcon } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as A from "./aftersteps.mjs";
-import { unset } from "./util.mjs";
+import { reactionHtml } from "./fxreaction.mjs";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -64,19 +64,9 @@ function cardSec(m) {
 /* ------------------------------------------------------------------ when and where */
 function whenSec(m) {
   const s = m.sys, a = s.areaCfg ?? {}, areaOn = (Number(a.size) || 0) > 0, zone = m.zoneName;
-  // v0.0.771 (stage 7b): the Reaction's trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), who it is used on, what it does to the damage it holds;
-  // its "Only when…" terms are read here and edited in the next version (7d: the listing)
-  const tr = s.trigger ?? {}, moments = [["", "None (used by hand)"], ...Object.entries(R.MOMENT_LIST).map(([k, x]) => [k, x.label])];
-  const terms = Array.isArray(tr.when) ? tr.when : [];
-  const rx = grid([
-    ["Kind", seg("system.reactionKind", s.reactionKind ?? "trigger", [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w")],
-    ["Moment", sel('name="@moment"', tr.moment ?? "", moments, "Moment")],
-    tr.moment ? ["Only when", terms.length ? terms.map(t => `<div class="fr-m">${esc(R.factWordsOf(t))}</div>`).join("") : '<span class="fr-m">always</span>'] : null,
-    ["Used on", seg("system.reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w")],
-    ["Held", sel('name="system.heldDamage"', s.heldDamage ?? "", [["", "The damage as it is"], ...Object.entries(R.HELD_DAMAGE)], "Held damage")],
-    ...(s.trigger?.moment === "effectGain" || s.heldEffects ? [["Held Effects", sel('name="system.heldEffects"', s.heldEffects ?? "", [["", "They are put on"], ...Object.entries(R.HELD_EFFECTS)], "Held Effects")]] : []),
-    ["Card line", named("system.triggerText", s.triggerText, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")]
-  ]);
+  // v0.0.774 (stage 7d): the Reaction's trigger as a listing (fxreaction.mjs: Interrupt or Trigger, the moment, its "Only when…" lines, Used on,
+  // Held, the card line), like a rule in the rule editor
+  const rx = reactionHtml(s, m.rx ?? {});
   // the Bestiary's rebuild (2026-11-25): a Requirement as a setting ("it flanks the target": a warning when it doesn't)
   const req = grid([["Flanking", tog("system.reqFlank", s.reqFlank, "Requirement: you flank the target (a warning when you don't)")]]);
   const where = a.withinRange ? "weapon" : Number(a.within) > 0 ? "sq" : "self";
@@ -229,8 +219,6 @@ export function wireActionTab(sheet, root) {
   const change = async (f, fn) => {
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
-    // v0.0.771 (stage 7b): the trigger's moment; its terms stay (an issue says one its new moment can't read); none: used by hand
-    if (f === "@moment") { const v = String(fn("") ?? ""), w = sys().trigger?.when; return upd(v ? { "system.trigger": { moment: v, ...(Array.isArray(w) && w.length ? { when: w } : {}) } } : unset("system.trigger")); }
     if (f.startsWith("system.")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }
     if (f.startsWith("v.")) {
       const k = f.slice(2);

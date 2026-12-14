@@ -63,6 +63,18 @@ Expect: No explanatory grey lines ("Works while this … is on the sheet", "No r
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
 Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both its 2 AP and 3 AP Versions and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) On load Foundry says "Dice So Nice is now off" and reloads once; then rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Manage Modules: Dice So Nice unticked. Switching either back on stays on after another reload.
 
+### rx7d-editor · v0.0.774 · The Reaction section as a listing: Rebuke within 3
+Do: Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line "the creature is within 2 squares", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.
+Expect: The section reads like a rule: "is a Trigger", "on a creature moves", "if the creature is an enemy" then the distance line (its "if" shown once), "used on", "card"; above it "An enemy within 2 squares moves." becomes "An enemy within 3 squares moves."; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.
+
+### rx7d-code · v0.0.774 · The trigger's code view
+Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
+Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
+
+### rx7d-light · v0.0.774 · The Reaction listing in the light theme
+Do: In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then "+ Add".
+Expect: As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.
+
 ## Playtest: Aveline
 
 ### rx7c-push · v0.0.772 · Push Through keeps a short condition off

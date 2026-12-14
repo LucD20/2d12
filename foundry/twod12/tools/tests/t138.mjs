@@ -7,11 +7,12 @@ const src = f => fs.readFileSync(ROOT + f, "utf8");
 const tpl = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs")), sh = src("module/actor-sheets.mjs"), css = src("styles/system.css"), isj = src("module/item-sheet.mjs");
 // v0.0.355 (PACK ACTION-SHEET): the Action's tab is actionsheet.mjs (mockup A2): the card's lines in the book's order, then Reaction and Area as part rows
 const asrc = src("module/actionsheet.mjs"), a = asrc.indexOf("function cardSec"), b = asrc.indexOf("function versionsSec"), act = asrc.slice(a, b);
-const order = ['["Traits"', '["Flavor"', '["Category"', "Level", '["Frequency"', '["Escalation"', '["Targets"', '["Distance"', '["Vs."', "Requirements", "Setup", '["Kind"', '["Moment"', '["Card line"', '"A Reaction"', '"An Area"'];
+// v0.0.774 (stage 7d): the Reaction's Kind, Moment and Card line are lines of its listing (fxreaction.mjs), drawn in "A Reaction"
+const order = ['["Traits"', '["Flavor"', '["Category"', "Level", '["Frequency"', '["Escalation"', '["Targets"', '["Distance"', '["Vs."', "Requirements", "Setup", "reactionHtml(s", '"A Reaction"', '"An Area"'];
 const at = order.map(k => act.indexOf(k));
 console.log("Action Details order:", order.map((k, i) => `${k.replace(/[\["]/g, "")}@${at[i] > -1 ? "ok" : "MISSING"}`).join(" "), "| in Lucas's order:", at.every((x, i) => x > -1 && (i === 0 || x > at[i - 1])));
 console.log("\"Shown as\" gone:", !act.includes("Shown as"), "| \"costs written as 1R\" gone:", !act.includes("costs written as 1R"),
-  "| Kind and the Trigger line folded until Reaction (a part row):", /part\("system\.reaction", s\.reaction, "A Reaction"/.test(act) && act.indexOf('seg("system.reactionKind"') < act.indexOf('part("system.reaction"') && act.includes('named("system.triggerText"'));
+  "| Kind and the Trigger line folded until Reaction (a part row):", /part\("system\.reaction", s\.reaction, "A Reaction"/.test(act) && act.indexOf("reactionHtml(s") < act.indexOf('part("system.reaction"') && /kind: s => seg\("reactionKind"/.test(src("module/fxreaction.mjs")) && /triggerText: s => text\("triggerText"/.test(src("module/fxreaction.mjs")));
 console.log("item sheets styled (every type since v0.0.657: Folk its book look):", isj.includes('styled: true,') && isj.includes('classList.add("twod12-styled")') && tpl.includes('<div class="twod12 sheet item{{#if styled}} sk{{/if}}">') && tpl.includes('<div class="twod12 sheet item is-sheet'),
   "| Versions window styled:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");
 console.log("Tiers in their own colored boxes:", "retired in v0.0.415 (pack CL: the Versions editor; the Action sheet edits the Versions)");

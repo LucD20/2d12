@@ -93,4 +93,4 @@ console.log("--- 9. v0.0.640: Dying Flare's exception: the killing blow lands ev
 console.log("landsAnyway:", M.landsAnyway({ rows: [{ state: "use", lands: true }] }), M.landsAnyway({ rows: [{ state: "pass", lands: true }, { state: "use" }] }), "| the wisp's card:", flare?.system?.heldDamage,
   "| its Special:", /lands even if the Flare takes the triggering creature Down first/.test(JSON.stringify(flare?.system ?? {})));
 console.log("the wiring:", mo.includes("sourceDown(st) && !landsAnyway(st)) st.base.never = true;") && mo.includes("if (st.hold && !landsAnyway(st)) st.base.never = true;") && mo.includes('lands: r.item.system.heldDamage === "lands",'),
-  "| the sheet:", src("module/actionsheet.mjs").includes('"system.heldDamage"') && src("module/fxrules.mjs").includes('lands: "It lands even if its creature goes Down"'));
+  "| the sheet:", src("module/fxreaction.mjs").includes('sel("heldDamage"') && src("module/fxrules.mjs").includes('lands: "It lands even if its creature goes Down"'));
