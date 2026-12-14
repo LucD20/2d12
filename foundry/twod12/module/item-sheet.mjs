@@ -232,7 +232,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this._fr.zoneAction = zoneAction;
     // v0.0.755 (Try it): the creatures and the Action picked, as facts
     let tryC = null;
-    if (this._fr.try) { try { const { tryContext } = await import("./fxsheet.mjs"); tryC = await tryContext(it, this._fr.try, rules.find(r => r.id === this._fr.try.rid) ?? this._fr.draft); this._tryAp = tryC.ap; } catch (e) { console.warn("twod12 | Try it", e); } }
+    if (this._fr.try) { try { const { tryContext } = await import("./fxsheet.mjs"); tryC = await tryContext(it, this._fr.try, rules.find(r => r.id === this._fr.try.rid) ?? this._fr.draft, { bearer: this.fx?.parent ?? null }); this._tryAp = tryC.ap; this._fr.try.err = ""; } catch (e) { console.warn("twod12 | Try it", e); this._fr.try.err = String(e?.message ?? e); } }
     return fxTabHtml({
       where: onMap ? "onMap" : "onCreature", zone, zoneAction, canPlace: onMap && !!canvas?.ready && game.user.isGM,
       host, name: it.name, rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: this._fr.add || false, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", try: this._fr.try ?? null, tryOpts: tryC?.opts ?? null, trySubjects: tryC?.subjects ?? null, codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,

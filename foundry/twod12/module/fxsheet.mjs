@@ -9,7 +9,7 @@ import { TWOD12 } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
-import { tryRule } from "./fxtry.mjs";
+import { tryRule, namedActions } from "./fxtry.mjs";
 import { PART_NEW } from "./fxlines.mjs";
 import { slugOf } from "./facts.mjs";
 
@@ -375,7 +375,7 @@ function codeHtml(r, m, host) {
 /** Try it's strip: who has it, the Action they use, the other creature (only what the rule reads); its × closes it. o: m.tryOpts. */
 function tryStrip(t, o, needs) {
   const sel2 = (k, list, cur, ph) => `<select class="fr-sel" data-fl-try="${k}" aria-label="${esc(ph)}">${cur ? "" : `<option value="">${esc(ph)}</option>`}${list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
-  return `<div class="fl-try"><b>Try it</b><span class="fl-tp"><i>Who has it</i>${sel2("who", o.who ?? [], t.who, "pick a creature")}</span>${needs.action ? `<span class="fl-tp"><i>They use</i>${sel2("use", o.use ?? [], t.use, "pick an Action")}</span>` : ""}${needs.other ? `<span class="fl-tp"><i>The creature</i>${sel2("other", o.other ?? [], t.other, "pick a creature")}<em>${t.other ? (o.otherIsToken ? "a token on the scene" : "no token") : ""}</em></span>` : ""}<span class="fl-sp"></span><button type="button" class="fl-x" data-fr="tryx" aria-label="Close Try it">×</button></div>`;
+  return `<div class="fl-try"><b>Try it</b><span class="fl-tp"><i>Who has it</i>${sel2("who", o.who ?? [], t.who, "pick a creature")}</span>${needs.action ? `<span class="fl-tp"><i>They use</i>${sel2("use", o.use ?? [], t.use, "pick an Action")}</span>` : ""}${needs.other ? `<span class="fl-tp"><i>The creature</i>${sel2("other", o.other ?? [], t.other, "pick a creature")}<em>${t.other ? (o.otherIsToken ? "a token on the scene" : "no token") : ""}</em></span>` : ""}<span class="fl-sp"></span><button type="button" class="fl-x" data-fr="tryx" aria-label="Close Try it">×</button></div>${t.err ? `<p class="fl-issue"><b>Try it</b> couldn't read the creatures: ${esc(t.err)}</p>` : ""}`;
 }
 /** One rule: closed, its sentence; opened, its listing. */
 function ruleHtml(r, i, m, ctx, host) {
@@ -810,15 +810,18 @@ async function nameIndex(kind) {
  * subjects, ap }. Who has it: the item's actor first, then the world's; the other creature: the scene's tokens first, then the world's actors.
  * A creature with no token on the scene has no side: ally / enemy, distance and the like stay unknown (decision 11.4).
  */
-export async function tryContext(item, t, rule) {
+export async function tryContext(item, t, rule, { bearer = null } = {}) {
   const RQ = await import("./rulequery.mjs");
   const actors = [...(game.actors ?? [])].filter(a => ["character", "npc"].includes(a.type)).slice(0, 200);
-  const owner = item?.parent?.documentName === "Actor" ? item.parent : null;
+  const owner = bearer ?? (item?.parent?.documentName === "Actor" ? item.parent : null);   // v0.0.757: the applied-Effect window passes its bearer
   const who = [...(owner ? [[owner.uuid, owner.name]] : []), ...actors.filter(a => a !== owner).map(a => [a.uuid, a.name])];
   if (!t.who && who.length) t.who = who[0][0];
   const me = t.who ? await fromUuid(t.who) : null;
   const acts = [...(me?.items ?? [])].filter(i => i.type === "action");
   const use = acts.map(i => [i.uuid, `${i.name} · ${Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0} AP`]);
+  // v0.0.757 (Lucas: "Sworn Blade 'try it' fails"): a rule that names its Action (Sworn Blade, Low Blow: action:name:basic-attack) starts with it picked
+  const slugOfAct = i => RQ.eventOf(i.system?.traits ?? [], { name: i.name, basicKey: i.getFlag?.("twod12", "basic") ?? "", use: true }).action?.name ?? "";
+  if (!t.use) for (const slug of namedActions(rule)) { const hit = acts.find(i => slugOfAct(i) === slug); if (hit) { t.use = hit.uuid; break; } }
   const toks = [...(canvas?.ready ? canvas.tokens?.placeables ?? [] : [])].filter(tk => tk.actor && tk.actor !== me);
   const other = [...toks.map(tk => [tk.document.uuid, `${tk.name} (on the scene)`]), ...actors.filter(a => a !== me).map(a => [a.uuid, a.name])];
   const item2 = t.use ? await fromUuid(t.use) : null, od = t.other ? await fromUuid(t.other) : null;

@@ -2,9 +2,14 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.736**. Tests: `node tools/tests/run.mjs` (478 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.757**. Tests: `node tools/tests/run.mjs` (500 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE CHECKLIST ON v0.0.756 (Lucas, 2026-12-14; 7 passed, stopped midway: "I found some likely big problems"; built in v0.0.757, not tried in Foundry)
+- [x] **(v0.0.757: `fxtry.mjs` a line on an Action not picked, or on the roll / source / damage Try it never picks, is unknown; `namedActions` + `tryContext` pick the named Action; t514 runs Try it over every shipped rule)** "Sworn Blade 'try it' fails. Same with Low Blow." Opened, it read "Doesn't apply. Line 2 fails: Any Action but Basic Attack" (no Action picked was a fail); no throw found in Node.
+- [x] **(v0.0.757: one state block in `items-dialogs.css`, above the theme's scoped rules)** "Selected boxes the text turns black while selected, like +New Rule when clicked becomes black": theme.css's `@scope` rules tied the buttons' specificity and won by scope proximity, so a pressed button got its dark ink on the theme's dark field.
+- [ ] The Action sheet's Version tabs (`as-vtab.on`) are still a cream box with dark text in the dark theme (theme.css); outside the rule editor, left for Lucas.
 
 ## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
 - [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.

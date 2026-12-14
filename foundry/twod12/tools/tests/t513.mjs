@@ -54,7 +54,7 @@ check("the sheet passes add as it is", src("module/item-sheet.mjs").includes("ad
 const V = await import(ROOTURL + "module/fxsheet.mjs");
 check("with add \"@ends\" the listing shows \"It ends…\"", V.fxTabHtml({ host: "effect", name: "Vulnerable", rules: [], ends: {}, add: "@ends" }).includes("It ends…"));
 const css = src("styles/items-dialogs.css");
-check("the editor's buttons keep their ink on focus and when pressed", css.includes(".fr-tab button.fl-b:is(:hover, :focus, :focus-visible, :active) { color: var(--ui-ink);") && css.includes(".fr-tab button.fl-b.on:is(:hover, :focus, :focus-visible, :active) { background: var(--ui-ink); color: var(--ui-bg);"));
+check("the editor's buttons keep their ink on focus and when pressed", css.includes(".twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }"));   // v0.0.757: one block for every state (t514)
 
 console.log("--- dsn-effects-wait: the Save card's damage waits for its Damage button (inline.mjs)");
 const I = await import(ROOTURL + "module/inline.mjs");

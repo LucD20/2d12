@@ -6,7 +6,7 @@ Doesn't apply names the first line that fails: true
 the AP changed by hand: it applies: true 
 Cinder Stride applies; every line holds: true 
 what was read is said: true 
-no Action picked: an Action's lines fail (there is no Action): true 
+no Action picked: an Action's lines are unknown (v0.0.757), the verdict asks for one: true 
 --- 2. a roll against a creature: a token, no token, by hand
    w:0 holds: An enemy | w:1.0 fails: Against a target that isn't Bloodied | w:1.1 holds: Against a Strained target | w:2 holds: Within 5 squares
    Applies. Every line holds (an “or” needs one of its lines).

@@ -1,0 +1,18 @@
+--- 1. Try it over every shipped rule
+  116 rules on 77 items; in the default situation: 96 apply, 4 don't, 16 unknown
+every shipped rule: no throw, no invalid line, the strip and its verdict drawn: true 
+--- 2. Sworn Blade (Aveline) and Low Blow (Tobin), through the sheet's own context
+  Sworn Blade: who Aveline (level 1), they use Basic Attack; Applies. Every line holds. | holds: they use Basic Attack
+Sworn Blade: Basic Attack picked by itself, it applies: true 
+Sworn Blade: another Strike (Smite) doesn't apply, and says why: true (Smite isn't Basic Attack)
+Sworn Blade: nothing picked: unknown, never "fails": true 
+  Low Blow: who Tobin (level 1), they use Basic Attack; Applies. Every line holds. | holds: they use Basic Attack
+Low Blow: Basic Attack picked by itself, it applies: true 
+Low Blow: another Strike (Needling Word) doesn't apply, and says why: true (Needling Word isn't Basic Attack)
+Low Blow: nothing picked: unknown, never "fails": true 
+a context that can't be read says so in the strip: true 
+--- 3. the editor's buttons in every state
+one block colors every state (rest, hover/active, keyboard, selected, disabled): true 
+selected: the filled bronze button and its light ink, never the page's dark ink: true 
+  the selected rule's specificity 0,6,1; the theme's highest on these buttons 0,5,1 (:scope .application .fr-tab .fr-seg button.on)
+the block is more specific than every theme rule on these buttons (a tie loses to the theme's @scope): true 

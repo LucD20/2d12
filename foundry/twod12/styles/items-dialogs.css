@@ -873,18 +873,20 @@
 .twod12-type .fr-tab .fl-ol a { color: var(--ui-gold); text-decoration: underline; cursor: pointer; }
 .twod12-type .fr-tab .fl-vals { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .twod12-type .fr-tab button.fl-b { flex: none; width: auto; min-height: 0; height: auto; padding: 1px 10px; border: 1px solid var(--ui-btn-secondary-border); border-radius: 0; background: transparent; color: var(--ui-ink); font-size: 13.5px; line-height: 1.5; box-shadow: none; }
-.twod12-type .fr-tab button.fl-b:hover { background: var(--ui-hover); }
-.twod12-type .fr-tab button.fl-b.on { background: var(--ui-ink); color: var(--ui-bg); border-color: var(--ui-ink); }
-.twod12-type .fr-tab button.fl-b.prim { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
-.twod12-type .fr-tab button.fl-b.quiet { border-color: transparent; color: var(--ui-mute); }
-/* v0.0.756 (Lucas, checklist v0.0.755 fx5-applied-edit: "clicking on buttons make the text black and hard to read"): Foundry's own button
-   :focus / :active / :hover colors no longer reach the editor's buttons; each keeps its ink in every state, a gold ring for the keyboard */
-.twod12-type .fr-tab button.fl-b:is(:hover, :focus, :focus-visible, :active) { color: var(--ui-ink); box-shadow: none; outline: none; text-shadow: none; }
-.twod12-type .fr-tab button.fl-b:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
-.twod12-type .fr-tab button.fl-b.on:is(:hover, :focus, :focus-visible, :active) { background: var(--ui-ink); color: var(--ui-bg); border-color: var(--ui-ink); }
-.twod12-type .fr-tab button.fl-b.prim:is(:hover, :focus, :focus-visible, :active) { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
-.twod12-type .fr-tab button.fl-b.quiet:is(:hover, :focus, :focus-visible, :active) { color: var(--ui-mute); }
-.twod12-type .fr-tab :is(.fr-seg, .fr-step) button:not(.on):is(:focus, :focus-visible, :active), .twod12-type .fr-tab button.fr-addd:is(:focus, :focus-visible, :active) { color: var(--ui-ink); box-shadow: none; text-shadow: none; }
+/* v0.0.757 (Lucas, checklist v0.0.756: "Selected boxes the text turns black while selected, like +New Rule when clicked becomes black"): the
+   theme's scoped rules (theme.css @scope, and system.css) tie these buttons' specificity and win it by scope proximity, so a pressed button
+   kept its dark ink (var(--ui-bg)) over the theme's dark field; a selected segment was a cream box with black text. Every button of the rule
+   editor (an item's Details tab, the applied-Effect window) takes its colors here, one specificity above them, in every state: at rest its
+   ink on nothing, hovered or pressed a faint wash, keyboard focus a gold ring, selected (on, aria-pressed, aria-expanded) the filled bronze
+   button with its light ink (STYLE-3: one filled button for the thing chosen), disabled faint. Foundry's own button colors (layer elements)
+   never reach them. Tokens only. */
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button) { background: transparent; color: var(--ui-ink); box-shadow: none; text-shadow: none; outline: none; }
+.twod12-type .application.twod12-styled .fr-tab :is(.fl-hsw button, button.fl-b.quiet) { color: var(--ui-mute); }
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):is(.on, [aria-pressed="true"], [aria-expanded="true"]), .twod12-type .application.twod12-styled .fr-tab button.fl-b.prim { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); }
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):is(.on, [aria-pressed="true"], [aria-expanded="true"]):is(:hover, :active), .twod12-type .application.twod12-styled .fr-tab button.fl-b.prim:is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
+.twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):disabled { background: transparent; color: var(--ui-faint); border-color: var(--ui-hairline); cursor: default; }
 .twod12-type .fr-tab .fl-issue { margin: 8px 0 0; padding-left: 8px; border-left: 2px solid var(--ui-bane); color: var(--ui-bane); font-size: 13.5px; }
 .twod12-type .fr-tab .fl-issue.warn { border-left-color: var(--ui-warn-border); color: var(--ui-warn-ink); }
 .twod12-type .fr-tab .fl-foot-b { display: flex; align-items: center; gap: 8px; padding-top: 8px; }
@@ -948,7 +950,6 @@
 .twod12-type .fr-tab .fl-hsw { display: inline-flex; border: 1px solid var(--ui-btn-secondary-border); vertical-align: 1px; }
 .twod12-type .fr-tab .fl-hsw button { width: auto; min-height: 0; height: auto; padding: 0 6px; border: 0; border-radius: 0; background: transparent; color: var(--ui-mute); font-size: 12px; line-height: 1.5; }
 .twod12-type .fr-tab .fl-hsw button + button { border-left: 1px solid var(--ui-btn-secondary-border); }
-.twod12-type .fr-tab .fl-hsw button.on { background: var(--ui-ink); color: var(--ui-bg); }
 .twod12-type .fr-tab .fl-verdict { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--ui-warn-ink); background: var(--ui-panel-2); }
 .twod12-type .fr-tab .fl-verdict.ok { border-left-color: var(--ui-ok-ink); }
 .twod12-type .fr-tab .fl-verdict.no { border-left-color: var(--ui-bane); }

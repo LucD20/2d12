@@ -3,7 +3,9 @@
 //   - each `when` line answered over the facts of the creature and the Action picked: holds, fails or unknown, with what was read;
 //   - a line that can't be read here can be set by hand (holds, fails, unknown); "the AP it cost" is the printed AP, changeable by hand;
 //   - the verdict: "Applies", "Doesn't apply" (the first line that fails), "Unknown: it doesn't apply" (a rule works only when every line holds).
-import { FactSet, testTerm, termWords, whyWords, termSubjects, parseFact } from "./facts.mjs";
+// v0.0.757 (Lucas on v0.0.756: "Sworn Blade 'try it' fails. Same with Low Blow"): with no Action picked yet, a line on the Action is unknown
+//   ("no Action picked"), never "fails" (it read "Any Action but Basic Attack"); the sheet picks the Action a rule names (action:name:x) itself.
+import { FactSet, testTerm, termWords, whyWords, termSubjects, parseFact, slugLabel } from "./facts.mjs";
 import * as X from "./fxlines.mjs";
 
 const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -17,11 +19,28 @@ export function tryNeeds(rIn) {
   for (const t of Array.isArray(rIn?.when) ? rIn.when : []) for (const x of termSubjects(t)) s.add(x);
   return { action: s.has("action") || s.has("weapon"), other: s.has("target") || s.has("user") };
 }
+/** The Actions a rule's `when` names (action:name:<slug>, not under a "not"): Try it picks the first the creature has. */
+export function namedActions(rIn) {
+  const out = [];
+  const walk = t => {
+    if (typeof t === "string") { const m = /^action:name:(.+)$/.exec(t); if (m && !out.includes(m[1])) out.push(m[1]); }
+    else if (isObj(t) && t.not === undefined) for (const k of ["or", "and"]) if (Array.isArray(t[k])) t[k].forEach(walk);
+  };
+  (Array.isArray(rIn?.when) ? rIn.when : []).forEach(walk);
+  return out;
+}
+const ON_ACTION = new Set(["action", "weapon"]);
+// v0.0.757 (the same class: Gothic Harness, Unbound Mind, Unburnt read "fails"): what Try it never picks (the roll, what it comes from, the
+// damage, what gave the Effect) is unknown, set by hand, never "fails"
+const NOT_PICKED = { roll: "the roll", source: "what the roll or the damage comes from", damage: "the damage", cause: "what gave the Effect" };
 /** What was read for one term, in words. */
 function readWords(t, answer, facts, { other = "" } = {}) {
   const f = leaf(t), p = f ? parseFact(f) : null, A = facts.get("action");
+  if (answer === "unknown" && p && ON_ACTION.has(p.subject) && !A) return "no Action picked: pick the one they use";
+  if (answer === "unknown" && p && NOT_PICKED[p.subject] && !facts.get(p.subject)) return `Try it doesn't pick ${NOT_PICKED[p.subject]}: set it by hand`;
   if (answer === "unknown") return p && ["target", "user"].includes(p.subject) && !facts.get(p.subject) ? "no creature picked: it can't be read" : p && ["target", "user"].includes(p.subject) && !other ? "no token: it isn't known" : "it can't be known here";
   if (p?.family?.key === "action:trait" && A) return `${A.display || "the Action"} has [${[...(A.traits ?? [])].map(cap).join(", ")}]`;
+  if (p?.family?.key === "action:name" && A) return A.name === p.value ? `they use ${A.display || slugLabel("name", p.value)}` : `${A.display || "the Action"} isn't ${slugLabel("name", p.value)}`;
   if (p?.family?.key === "action:ap" && A) return `printed ${A.ap ?? "?"} AP`;
   if (p?.family?.key === "action:frequency" && A) return `it is ${A.frequency ? `a ${cap(A.frequency)}` : "no"} Action`;
   if (p?.family?.key === "action:with-release" && A) return A.withRelease ? "a release went into it" : "no release is readied";
@@ -40,8 +59,9 @@ export function tryRule(rIn, { subjects = {}, hand = {}, paid = null, other = ""
   const facts = new FactSet(pts[0], sub, { fills: Object.keys(sub) });
   const lines = {}, listed = X.ruleListing(r, { names }).lines, numOf = id => listed.findIndex(l => l.id === id) + 1;
   const answerOf = (t, id) => {
-    const h = hand[id], a = testTerm(t, facts);
-    const f = leaf(t), isPaid = f === "action:paid";
+    const f = leaf(t), isPaid = f === "action:paid", p = f ? parseFact(f) : null;
+    const notPicked = p && ((ON_ACTION.has(p.subject) && !sub.action) || (NOT_PICKED[p.subject] && !sub[p.subject]));
+    const h = hand[id], a = notPicked ? "unknown" : testTerm(t, facts);
     lines[id] = { answer: h ?? a, read: readWords(t, a, facts, { other }), hand: !!h, canHand: !!h || a === "unknown", paid: isPaid && sub.action ? sub.action.paid : null };
     return h ?? a;
   };
@@ -55,7 +75,11 @@ export function tryRule(rIn, { subjects = {}, hand = {}, paid = null, other = ""
   const bad = tops.find(x => x.answer === "fails" || x.answer === "invalid"), unk = tops.filter(x => x.answer === "unknown");
   let verdict;
   if (bad) verdict = { answer: "fails", head: "Doesn't apply.", words: `Line ${numOf(bad.id)} fails: ${lines[bad.id]?.read ?? "it can't be read"}.` };
-  else if (unk.length) verdict = { answer: "unknown", head: "Unknown: it doesn't apply.", words: `${unk.length === 1 ? "One line" : `${cap(["", "one", "two", "three", "four", "five"][unk.length] ?? String(unk.length))} lines`} can't be read here. Set ${unk.length === 1 ? "it" : "them"} by hand to finish the test${other ? "" : ", or pick a token on the scene"}.` };
+  else if (unk.length) {
+    const many = `${unk.length === 1 ? "One line" : `${cap(["", "one", "two", "three", "four", "five"][unk.length] ?? String(unk.length))} lines`} can't be read here.`, it = unk.length === 1 ? "it" : "them";
+    const noAct = !sub.action && unk.some(x => /^no Action picked/.test(lines[x.id]?.read ?? ""));
+    verdict = { answer: "unknown", head: "Unknown: it doesn't apply.", words: noAct ? `${many} Pick the Action they use, or set ${it} by hand.` : `${many} Set ${it} by hand to finish the test${other || !unk.some(x => /^no (token|creature)/.test(lines[x.id]?.read ?? "")) ? "" : ", or pick a token on the scene"}.` };
+  }
   else verdict = { answer: "holds", head: "Applies.", words: tops.length ? `Every line holds${tops.some(x => x.id.endsWith(".0")) ? " (an “or” needs one of its lines)" : ""}.` : "It has no test: it always applies." };
   return { lines, verdict, needs: tryNeeds(r) };
 }

@@ -27,7 +27,7 @@ const stride = T.tryRule(fire, { subjects: { self: kaela, user: kaela, action: a
 check("Cinder Stride applies; every line holds", stride.verdict.head === "Applies." && Object.values(stride.lines).every(l => l.answer === "holds"));
 check("what was read is said", bolt.lines["w:0"].read === "Fire Bolt has [Fire, Spell]" && bolt.lines["w:3"].read === "no release is readied");
 const none = T.tryRule(fire, { subjects: { self: kaela, user: kaela } });
-check("no Action picked: an Action's lines fail (there is no Action)", none.lines["w:0"].answer === "fails");
+check("no Action picked: an Action's lines are unknown (v0.0.757), the verdict asks for one", none.lines["w:0"].answer === "unknown" && none.lines["w:0"].read === "no Action picked: pick the one they use" && /Pick the Action they use/.test(none.verdict.words));
 
 console.log("--- 2. a roll against a creature: a token, no token, by hand");
 const heck = { id: "h", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:enemy", { or: ["target:bloodied", "target:strained"] }, { atMost: ["target:distance", 5] }] };

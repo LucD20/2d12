@@ -23,10 +23,6 @@ differ):
 
 ## Characters and sheets
 
-### fx5-new-world · v0.0.750 · A new world: every rule reads in its new names
-Do: Make a new world (v0.0.750 breaks old ones) and import **Kaela (level 1)**, **Aveline (level 1)**, **Tobin (level 1)** and the **Goblin Sneak**; open each one's Features and armor, Details tab. Start a combat with all four.
-Expect: Every rule shows its sentence (Unburnt: "Immune to Fire damage" from her own fire spells; Gambeson: Resist 2 Bludgeoning); the conditions of a rule are a read-only sentence. Kaela starts the encounter with Fireblood's Effect. No console error at load or at the combat's start.
-
 ### folk-gold · v0.0.756 · Stone Blood, Steel Rebound and Catch the Blade are offered on a melee Strike's damage; each answered on its own
 Do: In a combat, an **Orc Warrior** hits **Durgan (level 1)** (Stone Blood; Gothic Harness worn: Steel Rebound) with its Hamstringing Axe (melee Strike) that damages him; Pass on Steel Rebound, then Use Stone Blood. Then its Barbed Javelin (ranged) damages him. Repeat the axe on **Tobin (level 1)** (Brigandine worn: Catch the Blade).
 Expect: The axe's damage offers Durgan Stone Blood and Steel Rebound, Tobin Catch the Blade, each reading "A [Melee, Strike] Action damages you". Passing Steel Rebound leaves Stone Blood waiting (Use on one passes the other: once per triggering Action). Used, Steel Rebound's Push 1 and Winded 1 and Catch the Blade's Pressed 1 go on the Orc. The Javelin offers none of them.
@@ -83,10 +79,14 @@ Expect: The placed area takes the new rows at once (its squares, origin and roun
 
 ## Windows
 
-### fx6-try-it · v0.0.755 · Try it: Fireblood with two Actions, a roll rule with and without a token
-Do: Open **Kaela (level 1)**'s Fireblood (on her sheet), Details; open its second rule, "Try it"; pick Fire Bolt, then a 2-AP fire spell; on Fire Bolt press + on "it cost". Then on **Tobin (level 1)**'s Heckle-like rule with an enemy test (or any rule with "an enemy"), Try it with the **Goblin Sneak** as a token on the scene, then from the sidebar.
-Expect: Fire Bolt: the AP line fails, "Doesn't apply. Line 4 fails". The 2-AP spell, or Fire Bolt set to 2: "Applies." With a token: the enemy and distance lines are read. From the sidebar: they are unknown ("no token"), with a holds / fails / unknown switch; set by hand, the verdict follows. × closes the strip.
+### fx6-try-it · v0.0.757 · Try it: Sworn Blade, Low Blow, Fireblood, a roll rule with and without a token
+Do: Open **Aveline (level 1)**'s Sworn Blade (on her sheet), Details; open its rule, "Try it"; then pick Smite in "They use", then Basic Attack again. Do the same with **Tobin (level 1)**'s Low Blow. Open **Kaela (level 1)**'s Fireblood, its second rule, Try it; pick Fire Bolt, then a 2-AP fire spell; on Fire Bolt press + on "it cost". Open Aveline's Gothic Harness, Try it. Then a rule with "an enemy" (Heckle's), Try it with the **Goblin Sneak** as a token on the scene, then from the sidebar.
+Expect: Sworn Blade and Low Blow open with Basic Attack already picked: "✓ holds · they use Basic Attack", "Applies." Smite: "Smite isn't Basic Attack", "Doesn't apply." Before an Action is picked a line on it is "unknown · no Action picked", never fails. Fire Bolt: "Doesn't apply. Line 4 fails"; the 2-AP spell or Fire Bolt set to 2: "Applies." Gothic Harness: its Stealth line is unknown ("Try it doesn't pick the roll"), with the switch. With a token the enemy and distance lines are read; from the sidebar they are unknown with a holds / fails / unknown switch. No red "couldn't read the creatures" line. × closes the strip.
+Rev: 1
 
+### fx6-button-ink · v0.0.757 · The rule editor's selected buttons keep a light ink
+Do: In the dark theme, open **Kaela (level 1)**'s Fireblood, Details. Click "+ New rule"; click it again; open the second rule, click its line "that costs 2 AP or more" and pick "or less", then "or more"; click "+ Add", then "Try it". Hover and click each. Then switch Foundry's Applications theme to light and look again. Then start a combat and open the Fireblood Effect Kaela gains from her dock: click "+ New rule" and a segment of one of its rules.
+Expect: A selected or pressed button ("+ New rule" while its list is open, "+ Add", "Try it", the chosen segment, a holds / fails / unknown switch) is the filled bronze button with light text, hovered a little lighter; never black text, never a cream box. Others are outlined with the page's ink, a faint wash on hover, a gold ring with the keyboard (Tab). The same in light, and in the applied-Effect window.
 ### fx6-code-view · v0.0.754 · A rule as code: checked as typed, completion, Save
 Do: Open **Kaela (level 1)**'s Feature Fireblood (a world copy), Details; open its second rule and press "{ }". In the `when`, start a new line `"action:` and use the list (↑ ↓, Tab); add `"bogus": 1,` above `oncePer`; then remove it and change a term to `"action:name:cinder-blast"`; Save.
 Expect: The text has one key a line in the listing's order and no id. Completion lists only Action facts this rule can read, with their words. `bogus` shows "Line N … isn't a key" and Save and Listing stay off; the unknown name is a Warning and Save works; after Save the listing shows the new line. Revert puts the stored text back; Esc in the text doesn't close the window.
@@ -102,27 +102,3 @@ Expect: Each row is a line "for enemies: Hazardous Terrain, …"; a click opens 
 ### fx6-listing · v0.0.752 · A rule opens as its lines; a line opens its fields
 Do: Open **Kaela (level 1)**'s Feature Fireblood, Details tab. Click its second rule; click the line "that costs 2 AP or more"; then the line "does gives Heat".
 Expect: Each rule closed is its sentence; the opened one lists "on", "if" (once, for three lines), "unless", "does", "value", "limit", each with the stored name in grey at the right. The number line opens −/+ and "or more / or less / exactly"; "does" opens the old fields (Gives an Effect, the dropped Heat). A change saves at once and the rule stays open. Esc closes what is open.
-
-### fx6-when-edit · v0.0.752 · Editing a rule's `when` from "+ Add"
-Do: On a copy of **Aveline (level 1)**'s Feature in the world's Items, open a rule, "+ Add", type "blood" in the search; pick "are Bloodied"; then on its line "make it “unless”", then "or…" and a Condition.
-Expect: The menu lists the rule's parts, then "Only when…" by slot (only what this rule can read; a footer says what isn't offered and why). Each pick adds a line where the sentence puts it, and the sentence above changes with it. "remove" takes the line away; the last one gone, the rule has no `when` (the JSON tab).
-
-### fx6-new-rule · v0.0.752 · A new rule waits until it holds what it needs
-Do: On a new world Effect item, Details, "+ New rule", pick "Grants"; then drop the **Goblin Sneak**'s Effect or any Effect from the Effects compendium on the tab.
-Expect: The ten types are listed with what each does. Grants opens marked "Not saved yet. A Grants rule needs an Effect or an Action to give"; nothing is in the JSON tab until the drop, then it is saved. "Delete" on the unsaved rule just closes it.
-
-### fx6-name-search · v0.0.752 · Searching an Action by name
-Do: On **Tobin (level 1)**'s copy of a Feature, open a rolls rule, "+ Add", "is a named Action…" (under Which Action), type "sh".
-Expect: A note says a trait is usually better, with a link to pick a trait. Results list each name once with every place it is found (World items, a compendium, an actor); a click adds `action:name:<slug>`. Under 2 letters nothing is listed.
-
-### builder-dc · v0.0.751 · The button builder's DC choices
-Do: As GM, open Create Button (Lucas's GM view); pick the Check kind, Mind; try DC "A number" (13, then 15) and "The target's DC" with Instinct picked; then the Save kind, "The Action's DC" and "A number". Send one of each to the chat and use the Check vs. Instinct with **Aveline (level 1)** against the **Goblin Sneak**.
-Expect: Check: two DC choices only ("A number", "The target's DC" with Body / Mind / Appeal / Instinct, the Check's own Attribute lit by default); no "The user's Power DC" or "Arms DC". The text reads `@Check[mind|dc:13]`, `@Check[mind|vs:instinct]`. Save: "The Action's DC" or "A number". Buttons as in chk-dc-label.
-
-### fx5-save-item · v0.0.750 · Saving a rule on an item, on an actor's item and on a world Effect
-Do: On **Kaela (level 1)**, open her Gambeson, Details tab, change its Resist from 2 to 3 and close; reopen it. Then drag the Effect **Vulnerable** from the Conditions compendium into the world's Items, open it, change a number of its rule, close and reopen. Then on **Tobin (level 1)** open Dirty Fighting and delete its rule's extra damage, close and reopen.
-Expect: Each change is kept after reopening, and a deleted part stays deleted (it doesn't come back with its old value). Kaela's sheet shows Resist 3 Bludgeoning. No console error on any save.
-
-### checklist-copy · v0.0.748 · The checklist bar's text can be copied
-Do: As GM, with **Durgan (level 1)** in the world, open the Test checklist bar; select some of a test's Do text with the mouse and copy it; press the bar's "Copy Do".
-Expect: The text can be selected and copied; "Copy Do" puts the test's Do in the clipboard (a notice says so). Dragging the bar by its head still works.
