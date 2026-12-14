@@ -263,24 +263,27 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 - On an Action with several targets, a Buff or a Debuff is rolled once per Tier, not per creature (see [[Several Targets]]).
 
-**Raising Defenses.** "+1 Defense" raises **every** Defense of the creature: Armor Defense, Ward Defense and every Attribute DC. "+1 AD", "+1 WD" or "+1 Body DC" raises only that one. A feature can narrow it further, such as "+1 Defense vs Actions that Push". These bonuses don't add up with each other (see [[Stacking]]).
+**Raising Defenses.** "+1 Defense" raises **every** Defense of the creature: Armor Defense, Ward Defense and every Attribute DC. "+1 AD", "+1 WD" or "+1 Body DC" raises only that one. A feature can narrow it further, such as "+1 Defense vs Actions that Push". Bonuses from different effects add up (see [[Stacking]]).
 
 #### Stacking
 
-Unless a card says otherwise, the same effect never stacks with itself, and bonuses from different effects don't add up either: for each value (Vulnerable, Slowed, a Defense, [[Guard]]...), a creature uses only the **highest bonus** and the **highest penalty** that apply. If a creature gets the same effect again, it keeps the higher value and the longer duration: two effects that make it Vulnerable 1 do not make it Vulnerable 2. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
+**The same effect doesn't stack.** A condition, a Resistance or a Weakness of one subtype, and the effect of one card are each one effect, whatever gives them. While a creature has the same effect more than once, only the **highest value** applies. Each one keeps its own duration: when the higher one ends, the lower one is still there, its time still running. Lingerings of different subtypes are different effects (see [[Lingering]]). A condition with a source, such as Daunted of a creature, comes from one source at a time (see [[Chapter 8: Conditions]]).
 
-Four things do add up:
+> [!example]
+> Krysta has Resistance Slash 1 for 1 minute, and a spell gives her Resistance Slash 2 for 1 round. For that round she has Resistance Slash 2; when it ends, she has Resistance Slash 1, with 1 round less on it. Two Actions that make an Orc Vulnerable 1 leave it Vulnerable 1.
 
-- An effect that says it **increases** a value: "increase your Slowed value by 1" adds to the Slowed you have.
-- **Boons and Banes**, up to the limit of their name (see [[Named Boons and Banes]]).
-- **Named bonuses.** A bonus to a value such as a Defense or a Speed can have a name, as Boons and Banes do: Field, Pressure or Support. Bonuses with different names add up; with the same name, only the highest counts. An unnamed bonus never adds to another bonus: it counts only when it is higher than the named ones together.
-- **Damage reductions** from different effects (see [[Guard]]).
+**Different effects add up.** Bonuses and penalties to a value (a Defense, your Speed...) from different effects all count. An effect that says it **increases** a value adds to it too: "increase your Slowed value by 1" adds to the Slowed you have.
 
-For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A second +1 Support bonus changes nothing, and an unnamed +1 bonus doesn't add to them either: he keeps +2.
+> [!example]
+> Drak wears Heavy armor, which is Bulky (Speed −1), and a spell lowers his Speed by 1: his Speed is 2 lower. A shield's +1 AD and a spell's +1 AD raise his Armor Defense by 2.
+
+**Named bonuses add up to 2.** A bonus to a value can have a name, as Boons and Banes do: Field, Pressure or Support. Bonuses with the same name add up to +2 at most; bonuses with different names, and unnamed ones, add up as usual. [[Named Boons and Banes|Boons and Banes]] follow their own limits.
+
+For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A second +1 Support bonus raises it to 3; a third changes nothing.
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 
-**Equipment is not a bonus.** Your armor gives your Armor value and your charm your Ward value; effects add to those. With +1 AD and +1 Defense, your Armor Defense rises by 1 (not 2) and every other Defense by 1.
+**Equipment is not a bonus.** Your armor gives your Armor value and your charm your Ward value; effects add to those. With +1 AD and +1 Defense, your Armor Defense rises by 2 and every other Defense by 1.
 
 > [!example]
 > Hindered halves a creature's Speed. If two Actions make the same creature Hindered, its Speed is still halved once, not twice: it is the same effect.

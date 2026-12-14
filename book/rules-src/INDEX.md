@@ -5,13 +5,13 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.1 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 42.2 | 419 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 42.5 | 422 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 55.0 | 554 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 6.4 | 103 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.8 | 127 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 42.4 | 274 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.4 | 82 |
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
@@ -84,27 +84,27 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 251:   ### Effect Timing
 - 260:   ### Buffs
 - 268:     #### Stacking
-- 288:   ### Frequency
-- 294:     #### At-will
-- 302:     #### Turn
-- 306:     #### Round
-- 310:     #### Encounter
-- 314:     #### Daily
-- 318: ## Versus
-- 322:   ### Defenses
-- 337: ## Rounds and Durations
-- 341:   ### Until
-- 345:   ### Your Next Action
-- 351:   ### Rounds
-- 360:   ### Fading
-- 369:   ### End of Turn
-- 375:   ### End of Encounter
-- 381:   ### When a Creature Dies
-- 385: ## Escalation
-- 401:     #### Escalation Die
-- 405:   ### Momentum
+- 291:   ### Frequency
+- 297:     #### At-will
+- 305:     #### Turn
+- 309:     #### Round
+- 313:     #### Encounter
+- 317:     #### Daily
+- 321: ## Versus
+- 325:   ### Defenses
+- 340: ## Rounds and Durations
+- 344:   ### Until
+- 348:   ### Your Next Action
+- 354:   ### Rounds
+- 363:   ### Fading
+- 372:   ### End of Turn
+- 378:   ### End of Encounter
+- 384:   ### When a Creature Dies
+- 388: ## Escalation
+- 404:     #### Escalation Die
+- 408:   ### Momentum
 
-Open (to be decided) boxes: 362: "A trial rule (Lucas, 2026-12-01), for the next playtests."
+Open (to be decided) boxes: 365: "A trial rule (Lucas, 2026-12-01), for the next playtests."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 
