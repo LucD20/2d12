@@ -306,6 +306,9 @@ export function placeCarousel() {
   const sb = document.getElementById("sidebar");
   const sbParts = [sb, document.getElementById("sidebar-tabs"), document.getElementById("sidebar-content")].filter(Boolean);
   const rightCandidates = sbParts.map(x => x.getBoundingClientRect?.()).filter(r => r && r.width > 0 && r.left > window.innerWidth * 0.5).map(r => r.left);
+  const fxTray = document.getElementById("twod12-effects");
+  const fxR = fxTray && fxTray.childElementCount > 0 ? fxTray.getBoundingClientRect?.() : null;
+  if (fxR && fxR.width > 0 && fxR.height > 0 && fxR.top < 120 && fxR.left > window.innerWidth * 0.5) rightCandidates.push(fxR.left);
   const right = rightCandidates.length ? Math.min(...rightCandidates) : window.innerWidth;
   // the left column: Foundry's scene controls (the tools under them included), not the players list below
   const ctl = document.getElementById("scene-controls") ?? document.getElementById("controls");

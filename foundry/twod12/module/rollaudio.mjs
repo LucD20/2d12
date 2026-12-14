@@ -144,3 +144,8 @@ export function playRollCue(cue, { step = 0, pool = "body" } = {}) {
     }
   } catch (e) { /* audio failure never breaks gameplay */ }
 }
+
+/** Shared WebAudio context for 2d12 cues (respects twod12.combatSfx; reused instead of spawning a new context per sound). */
+export function sharedAudioContext() {
+  return getCtx();
+}

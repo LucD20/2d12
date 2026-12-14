@@ -206,8 +206,20 @@ export async function pickBar(o) {
     // v0.0.613 (I5): the caller can close the question from outside (o.ctl.close(value): the start of the encounter is over)
     if (o.ctl) o.ctl.close = v => { if (bar.isConnected) finish(v ?? null); };
     const key = ev => {
-      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); finish(null); }
-      if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) { ev.preventDefault(); finish(o.done ? "done" : (o.options?.find?.(x => !x.mapOnly && !x.off)?.id ?? null)); }   // v0.0.476: never a map-only square
+      if (!bar.isConnected || bar.classList.contains("ask-wait")) return;
+      if (ev.key === "Escape") {
+        if (document.querySelector(".twod12-hudcard, #twod12-toolbox, .twod12-hud.has-pop")) return;
+        ev.preventDefault(); ev.stopImmediatePropagation(); finish(null);
+      }
+      if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        const focused = document.activeElement?.closest?.("button[data-id]");
+        if (focused && bar.contains(focused) && !focused.disabled) {
+          const fid = focused.dataset.id;
+          return finish(fid === "__cancel" ? null : fid === "__done" ? "done" : fid);
+        }
+        finish(o.done ? "done" : (o.options?.find?.(x => !x.mapOnly && !x.off)?.id ?? null));   // v0.0.476: never a map-only square
+      }
     };
     bar.addEventListener("click", ev => {
       const b = ev.target.closest("button[data-id]");

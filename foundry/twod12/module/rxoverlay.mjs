@@ -54,10 +54,16 @@ export function arcBend(index, gs = 100, oppose = false) {
 
 export function queue() { if (queued) return; queued = true; (globalThis.requestAnimationFrame ?? (f => setTimeout(f, 16)))(() => { queued = false; try { draw(); } catch (e) { console.warn("twod12 | Reaction overlay", e); } }); }
 export function registerOverlayHooks() {
-  Hooks.on("canvasTearDown", () => { layer = null; clearPlateSpots("rx"); });
-  Hooks.on("canvasReady", () => { layer = null; shown.clear(); for (const m of game.messages?.contents?.slice(-40) ?? []) { const st = m.getFlag?.(F, "rx"); if (st?.v === 2 && !st.done) shown.set(st.id, st); } queue(); });
+  let lastZoom = null;
+  Hooks.on("canvasTearDown", () => { layer = null; lastZoom = null; clearPlateSpots("rx"); });
+  Hooks.on("canvasReady", () => { layer = null; lastZoom = Number(canvas.stage?.scale?.x) || 1; shown.clear(); for (const m of game.messages?.contents?.slice(-40) ?? []) { const st = m.getFlag?.(F, "rx"); if (st?.v === 2 && !st.done) shown.set(st.id, st); } queue(); });
   for (const h of ["refreshToken", "updateToken", "deleteToken"]) Hooks.on(h, () => { if (shown.size) queue(); });
-  Hooks.on("canvasPan", () => { if (shown.size || replays.size) queue(); });
+  Hooks.on("canvasPan", () => {
+    const z = Number(canvas.stage?.scale?.x) || 1;
+    if (lastZoom !== null && Math.abs(z - lastZoom) < 1e-3) return;
+    lastZoom = z;
+    if (shown.size || replays.size) queue();
+  });
   Hooks.on("deleteChatMessage", m => { const st = m.getFlag?.(F, "rx"); if (st?.id) dropOverlay(st.id); });
   // hovering a token lights its slab in the Reaction Stack panel (and legacy resolved cards) and focuses its line
   Hooks.on("hoverToken", (tk, on) => {

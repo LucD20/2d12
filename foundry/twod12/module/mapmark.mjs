@@ -275,19 +275,30 @@ const lineFades = new Map();   // key -> { obj, until, t }
 let lineShowUntil = 0;
 /** Pure: is a line still shown at `now`? */
 export const lineShown = (until, now = Date.now()) => Number(until) > now;
-function lineFadeOut(o) {
+function lineFadeOut(e) {
+  const o = e?.obj;
   if (!o || o.destroyed) return;
   if (!motionOn()) { o.alpha = 0; return; }
-  const t0 = performance.now(), step = () => { if (o.destroyed) return; const k = (performance.now() - t0) / 400; o.alpha = Math.max(0, 1 - k); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
+  const gen = e.gen;
+  const t0 = performance.now();
+  const step = () => {
+    if (e.gen !== gen || o.destroyed) { e.raf = 0; return; }
+    const k = (performance.now() - t0) / 400;
+    o.alpha = Math.max(0, 1 - k);
+    if (k < 1) e.raf = requestAnimationFrame(step);
+    else e.raf = 0;
+  };
+  e.raf = requestAnimationFrame(step);
 }
 function lineReveal(e) {
   if (!e?.obj || e.obj.destroyed) return;
   clearTimeout(e.t);
+  if (e.raf) { try { cancelAnimationFrame(e.raf); } catch (err) { /* gone */ } e.raf = 0; }
+  e.gen = (e.gen || 0) + 1;
   const left = e.until - Date.now();
   if (!lineShown(e.until)) { e.obj.alpha = 0; return; }
   e.obj.alpha = 1;
-  e.t = setTimeout(() => lineFadeOut(e.obj), left);
+  e.t = setTimeout(() => lineFadeOut(e), left);
 }
 /** Show every overlay's lines again for 5 seconds (a selection, a hover, a target, an overlay turned on). */
 export function showLines() {
@@ -296,15 +307,25 @@ export function showLines() {
 }
 /** An overlay drew its lines in `obj`: it shows for the time left (a new key shows for 5 seconds). */
 export function trackLines(key, obj) {
-  const e = lineFades.get(key) ?? { until: Math.max(lineShowUntil, Date.now() + LINE_SHOW_MS) };
+  const e = lineFades.get(key) ?? { until: Math.max(lineShowUntil, Date.now() + LINE_SHOW_MS), gen: 0, raf: 0 };
   e.obj = obj; lineFades.set(key, e); lineReveal(e);
 }
 /** The overlay was turned off: forget its key (the next time it is on, it shows for 5 seconds). */
-export const untrackLines = key => { const e = lineFades.get(key); if (e) clearTimeout(e.t); lineFades.delete(key); };
+export const untrackLines = key => {
+  const e = lineFades.get(key);
+  if (e) { clearTimeout(e.t); if (e.raf) try { cancelAnimationFrame(e.raf); } catch (err) { /* gone */ } e.gen = (e.gen || 0) + 1; }
+  lineFades.delete(key);
+};
 let lineHooks = false;
 export function registerLineFade() {
   if (lineHooks) return; lineHooks = true;
   Hooks.on("controlToken", (t, on) => { if (on) showLines(); });
   Hooks.on("hoverToken", (t, on) => { if (on) showLines(); });
   Hooks.on("targetToken", user => { if (user === game.user) showLines(); });
+  Hooks.on("canvasTearDown", () => {
+    for (const key of [...lineFades.keys()]) untrackLines(key);
+    ripples.clear();
+    rippleOrigins.clear();
+    stopTicker();
+  });
 }

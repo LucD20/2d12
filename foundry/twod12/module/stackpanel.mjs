@@ -231,13 +231,44 @@ export function clampStackPos({ left, top, w = 340, h = 120, W = 1920, H = 1080 
 }
 const savedPos = () => { try { const p = globalThis.game?.settings?.get?.("twod12", "stackPos"); return p && Number.isFinite(p.left) && Number.isFinite(p.top) ? p : null; } catch (e) { return null; } };
 const savePos = async p => { try { await globalThis.game?.settings?.set?.("twod12", "stackPos", p ?? {}); } catch (e) { /* not registered */ } };
-/** The saved place (none: the default, at the right above the HUD, from the stylesheet). */
+/** Pure: default right/bottom offsets for the Reaction Stack so it tracks the sidebar edge and sits above the HUD and floating Turn Dock. */
+export function defaultStackAnchor({ W = 1920, H = 1080, sidebarLeft = null, hudTop = null, dockTop = null } = {}) {
+  const rightEdge = Number.isFinite(sidebarLeft) && sidebarLeft > W * 0.5 ? sidebarLeft : W;
+  const right = Math.max(12, Math.round(W - rightEdge + 8));
+  const tops = [hudTop, dockTop].filter(v => Number.isFinite(v) && v > 0);
+  const floor = tops.length ? Math.min(...tops) : H - 182;
+  const bottom = Math.max(12, Math.round(H - floor + 8));
+  return { right, bottom };
+}
+/** The saved place (none: the default, at the right above the HUD and floating Turn Dock). */
 function placeHost(host) {
   const p = savedPos();
-  if (!p) { host.classList.remove("moved"); host.style.left = ""; host.style.top = ""; return; }
+  if (!p) {
+    host.classList.remove("moved");
+    host.style.left = "";
+    host.style.top = "";
+    try {
+      const W = window.innerWidth, H = window.innerHeight;
+      const sbParts = [document.getElementById("sidebar"), document.getElementById("sidebar-tabs"), document.getElementById("sidebar-content")].filter(Boolean);
+      const sbLefts = sbParts.map(x => x.getBoundingClientRect?.()).filter(r => r && r.width > 0 && r.left > W * 0.5).map(r => r.left);
+      const sidebarLeft = sbLefts.length ? Math.min(...sbLefts) : W;
+      const hud = document.querySelector(".twod12-hud:not([hidden])");
+      const hr = hud?.getBoundingClientRect?.();
+      const hudTop = hr && hr.width > 0 && hr.height > 0 ? hr.top : null;
+      const dock = document.querySelector("#twod12-dock.floating:not([hidden])");
+      const dr = dock && getComputedStyle(dock).display !== "none" ? dock.getBoundingClientRect?.() : null;
+      const dockTop = dr && dr.width > 0 && dr.height > 0 ? dr.top : null;
+      const { right, bottom } = defaultStackAnchor({ W, H, sidebarLeft, hudTop, dockTop });
+      host.style.right = `${right}px`;
+      host.style.bottom = `${bottom}px`;
+    } catch (e) { /* headless */ }
+    return;
+  }
   const r = host.getBoundingClientRect();
   const c = clampStackPos({ left: p.left, top: p.top, w: r.width || 340, h: r.height || 120, W: window.innerWidth, H: window.innerHeight });
   host.classList.add("moved");
+  host.style.right = "";
+  host.style.bottom = "";
   host.style.left = `${c.left}px`;
   host.style.top = `${c.top}px`;
 }

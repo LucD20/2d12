@@ -203,6 +203,30 @@
      "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
      "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
      "rev": 1
+    },
+    {
+     "id": "batch-a-ui-stability",
+     "v": "v0.0.726",
+     "title": "Buffed stats green, HUD popovers Escape & right-edge chrome clear",
+     "do": "On **Durgan (level 1)** with **Raised Shield** active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.",
+     "expect": "Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.",
+     "rev": 1
+    },
+    {
+     "id": "batch-a-pixi-stability",
+     "v": "v0.0.726",
+     "title": "Overlapping hits/slams keep camera and token art aligned",
+     "do": "Have **Aveline (level 1)** land a two-pool **Smite** (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.",
+     "expect": "Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.",
+     "rev": 1
+    },
+    {
+     "id": "batch-b-motion-perf",
+     "v": "v0.0.727",
+     "title": "Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime",
+     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the **Light levels** overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle **Combat & roll sounds** off and trigger a Reaction.",
+     "expect": "Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when **Combat & roll sounds** is off.",
+     "rev": 1
     }
    ]
   },
