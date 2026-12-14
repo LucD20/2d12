@@ -60,6 +60,13 @@ console.log("basicLineRules Sworn Blade + Steady Draw:", HK.actionLineRules(mkAc
 const sbSmite = { ...sb, system: { ...sb.system, rules: (sb.system.rules ?? []).map(r => ({ ...r, when: ["action:name:smite"] })) } };
 const onCard = it => HK.actionLineRules(mkActor([sbSmite]), it).length;
 console.log("actionLineRules on Smite:", onCard({ name: "Smite", system: {}, flags: { twod12: { basic: "" } } }), "| on the Basic Attack:", onCard({ name: "Basic Attack", system: {}, flags: { twod12: { basic: "basicWeaponAttack" } } }));
+// v0.0.767 (Lucas on v0.0.765: the line didn't show on Smite): a Feature's after-Tier line is on every Version's block (Smite's 2 AP and 3 AP)
+{
+  const CM = await import(ROOTURL + "module/cardmodel.mjs");
+  const sm = byName("Smite", "action"), smItem = { id: "Smite", name: "Smite", type: "action", getFlag: () => "", flags: { twod12: { basic: "" } }, system: { ...sm.system, traits: new Set(sm.system.traits ?? []), versions: sm.system.versions ?? [] } };
+  const m = CM.cardModel(smItem, { actor: mkActor([sbSmite]) });
+  console.log("Smite's Versions with the Strained line:", m.versions.map(v => `${v.ap} AP ${(v.resolved ?? v.lines).filter(l => l.label === "Strained").length}`).join(", "));
+}
 console.log("evadeBonus Fleet:", HK.evadeBonus(mkActor([fl])), "| isDrifting:", MV.isDrifting(mkActor([dr])), "| non-drifting:", MV.isDrifting(mkActor([])));
 // v0.0.750 (stage 5): Cornered is a rule with a `when` (stateBoonChips is gone; modifierList reads it)
 { const RQ = await import(ROOTURL + "module/rulequery.mjs"); const cr = (co.system.rules ?? [])[0]; const h = b => RQ.ruleHolds(cr, RQ.rollFacts(mkActor([co], { bloodied: b }), new Set(["body", "__action"]), { name: "Shove" }));

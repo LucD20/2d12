@@ -101,9 +101,13 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   for (const l of it.lines ?? []) top.push(L(l.label || "Note", l.text, "rich"));
   // the core rework batch 2 & 3 (book, Chapter 2, Effect Timing): a Bloodied / Strained line written above the roll (plus class basicLine rules on Basic Attack)
   const SL = { ...(it.stateLines ?? {}) };
+  // v0.0.767 (Lucas on v0.0.765: Sworn Blade's line on Smite didn't show): a Feature's line after the Tiers (RL) is the whole Action's, so it is
+  // drawn on every Version's block (Smite's 2 AP too), not only on the last one as the card's own Bloodied / Strained line is
+  const RL = {};
   const bLines = actionLineRules(actor, item);   // v0.0.763: any Action's card, not only the Basic Attack
   for (const { rule: r } of bLines) {
-    const st = lineState(r); if (st && r.line && !r.spendForDice) SL[st] = SL[st] ? `${SL[st]} ${r.line}` : r.line;
+    const st = lineState(r), to = /Before$/.test(st) ? SL : RL;
+    if (st && r.line && !r.spendForDice) to[st] = to[st] ? `${to[st]} ${r.line}` : r.line;
     if (Number(r.extraDice) > 0 && (st === "strainedBefore" || st === "bloodiedBefore")) {
       const txt = `On a Tier ${Number(r.extraDiceTier) || 3}, this Action deals ${Math.max(1, Number(r.extraDice) || 1)}[D] more.`;
       SL[st] = SL[st] ? `${SL[st]} ${txt}` : txt;
@@ -131,7 +135,11 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     // the core rework batch 2: a Bloodied / Strained line after the Tiers (this Action's damage counts); on the last Version's block when there are several
     // v0.0.678 (Get Under Its Skin): a line its block writes itself (ownState) is drawn in that block, not on the last one
     const ownedBy = k => versions.find(o => (o.ownState ?? []).includes(k));
-    for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"], ["either", "Bloodied/Strained"]]) { const own = ownedBy(k) ?? versions[versions.length - 1]; if (String(SL[k] ?? "").trim() && (v === own || (String(v.adds ?? "").trim() && Number(v.base) === Number(own.ap)))) lines.push(L(label, SL[k], "rich")); }   // v0.0.688 (playtest 26): a Version built on the owner shows it too, in full (its face says "As the 2 AP Version")
+    for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"], ["either", "Bloodied/Strained"]]) {
+      const own = ownedBy(k) ?? versions[versions.length - 1], mine = String(SL[k] ?? "").trim() && (v === own || (String(v.adds ?? "").trim() && Number(v.base) === Number(own.ap)));
+      const txt = [mine ? SL[k] : "", RL[k] ?? ""].filter(x => String(x).trim()).join(" ");
+      if (txt) lines.push(L(label, txt, "rich"));
+    }   // v0.0.688 (playtest 26): a Version built on the owner shows it too, in full (its face says "As the 2 AP Version")
     for (const x of v.extraLines ?? []) lines.push(L(x.label, x.text, "rich"));   // v0.0.613: a block's own labeled line (Smite's Afterglow)
     // v0.0.613 (card-structure part 3 revised, I9 C): a costlier Version that writes what it adds: the card draws its face (the book's lines:
     // "As the 2 AP Version, with ..." and its own lines); `resolved` keeps its lines in full for the faces that show a chosen Version (the roll

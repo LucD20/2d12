@@ -4,6 +4,7 @@ all 15 canonical Stage 0 / class cards carry rules[] and zero hooks/settings: tr
 effectiveAp Roving Judgment (Judge 1 AP -> 0): 0 | Lean and Loose (Leaning 1 AP -> 0): 0
 basicLineRules Sworn Blade + Steady Draw: Sworn Blade:strained:0, Steady Draw:strainedBefore:2
 actionLineRules on Smite: 1 | on the Basic Attack: 0
+Smite's Versions with the Strained line: 2 AP 1, 3 AP 1
 evadeBonus Fleet: 1 | isDrifting: true | non-drifting: false
 Cornered's when (bloodied Shove / healthy): true / false
 startMasteryOf Shifting Aim: Shifting Aim:projectile:5 | escHooksOf Kindled Wrath + Thrill: allyBloodiedOrDown,damagedEnemyGoesDown
