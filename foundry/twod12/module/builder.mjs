@@ -177,7 +177,7 @@ function traitsRow(traits) {
   const have = new Set(traits);
   const chips = traits.map(k => `<span class="fr-chip g-${R.traitGroup(k)}">${esc(R.traitLabel(k))}<button type="button" data-bb="untrait" data-v="${esc(k)}" aria-label="Remove">×</button></span>`).join("");
   const opts = (TWOD12.traitGroups ?? []).map(g => `<optgroup label="${esc(g.label)}">${g.traits.filter(k => k in (TWOD12.actionTraits ?? {}) && !have.has(k)).map(k => `<option value="${esc(k)}">${esc(TWOD12.actionTraits[k])}</option>`).join("")}</optgroup>`).join("");
-  return `<select class="fr-sel fr-tsel" data-bb-trait aria-label="Add a trait"><option value="">+ trait</option>${opts}</select>${chips} <span class="fr-m">so Effects on those rolls count ("a Boon on [Fear] Saves")</span>`;
+  return `<select class="fr-sel fr-tsel" data-bb-trait aria-label="Add a trait"><option value="">+ trait</option>${opts}</select>${chips}`;
 }
 function fieldsHtml(s) {
   const roll = [["", seg("attr", s.attr, ATTR(), "w")],
@@ -186,10 +186,10 @@ function fieldsHtml(s) {
       : ["DC", `${seg("dcMode", s.dcMode === "set" ? "set" : "card", [["card", "The Action's DC"], ["set", "A number"]], "w")}${s.dcMode === "set" ? step("dc", s.dc, 5, 30) : ""}`],
     ["Modifier", `${step("adj", s.adj, -9, 9)} <span class="fr-m">Boons</span> ${step("boon", s.boon, 0, 5, "boon")} <span class="fr-m">Banes</span> ${step("bane", s.bane, 0, 5, "bane")}`],
     ["Matches", traitsRow(s.traits)]];
-  if (s.type === "check") return grid(roll) + help("DC \"The target's DC\": the targeted creature's DC of that Attribute (11 + it), each one's with several: \"Mind Check vs. Instinct\". No Action DC choice: a button can't tell which effect it escapes.");
+  if (s.type === "check") return grid(roll);
   if (s.type === "save") {
     const tier = n => { const r = tierFromCard(s[`t${n}`]); return `<div class="as-tier t${n}"><span class="as-tl">Tier ${n}</span><div class="as-tb">${text(`t${n}`, s[`t${n}`], n === 3 ? "No effect." : "[R] 1d8 Ho; Pushed 2", "as-dmg")}${r.text && r.text !== "0" ? `<span class="as-under"><span class="as-dc">${esc(r.text)}</span>${r.skipped.length ? `<span class="as-dc bb-warn">not on a loose button: ${esc(r.skipped.join(", "))}</span>` : ""}</span>` : ""}</div></div>`; };
-    return `${grid(roll)}<div class="as-tiers">${[1, 2, 3].map(tier).join("")}</div>${help("Each Tier is written like the card: the damage, then <code>;</code> and its words. Tier 1 is the worst Save. The chip under a Tier shows what was understood.")}`;
+    return `${grid(roll)}<div class="as-tiers">${[1, 2, 3].map(tier).join("")}</div>${help("<code>[R] 1d8 Ho; Pushed 2</code>: damage <code>;</code> words. Tier 1: the worst Save")}`;
   }
   if (s.type === "damage") { const n = Math.max(1, Math.min(4, Number(s.drows) || 1, 4)); return `${Array.from({ length: n }, (x, k) => k + 1).map(i => `<div class="bb-drow">${text(`f${i}`, s[`f${i}`], "1d6+2", "amt")}${seg(`p${i}`, s[`p${i}`], [["vigor", "Vigor"], ["resolve", "Resolve"], ["choice", "Choice"]])}${sel(`s${i}`, s[`s${i}`], SUBS())}${tog(`n${i}`, s[`n${i}`], "Nonlethal")}${i > 1 && i === n ? `<button type="button" class="fr-x" data-bb="deldmg" aria-label="Remove this damage">×</button>` : ""}</div>`).join("")}<div class="bb-drow">${n < 4 ? `<button type="button" class="as-fill" data-bb="adddmg">+ Another damage</button>` : ""}${tog("nlAll", s.nlAll, "All of it Nonlethal")}</div>`; }
   if (s.type === "move") return grid([["Kind", seg("mkind", s.mkind, [["pushed", "Pushed"], ["pulled", "Pulled"], ["slid", "Slid"], ["reposition", "Reposition"], ["advance", "Advance"], ["evade", "Evade"]], "w")], ["Distance", `${text("mdistance", s.mdistance, "2, or speed/2", "amt")} <span class="fr-m">squares</span> ${tog("more", s.more, "More")}`],
@@ -197,26 +197,25 @@ function fieldsHtml(s) {
     s.more ? ["Who", `${tog("mpick", s.mpick, "The others around the target, one by one")}${s.mpick ? ` ${step("marea", s.marea, 1, 9)} <span class="fr-m">Emanation</span>` : ""}`] : null,
     s.more ? ["Terrain", tog("mterrain", s.mterrain, "Through creatures and Difficult Terrain")] : null]);
   if (s.type === "template") return grid([["Shape", seg("shape", s.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line (from you)"]], "w")], ["Size", step("distance", s.distance, 1, 30)],
-    ["Targets", `${seg("targets", s.targets, [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${s.shape === "line" ? "" : tog("self", s.self, "and the creature it is around")}`], ["Rounds", `${step("rounds", s.rounds, 0, 20)} <span class="fr-m">0: placed and removed by hand</span>`]])
-    + help("An area that stays and does something inside is a Zone: drop its Effect (the Effect kind). The old \"Keep the area\" and Difficult terrain options are still read on old buttons.");
-  if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")} <span class="fr-m">its name in the Conditions compendium</span>`], ["Value", `${step("cvalue", s.cvalue, 0, 9)} <span class="fr-m">0: none (Vulnerable 2, Empowered 1)</span>`],
+    ["Targets", `${seg("targets", s.targets, [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${s.shape === "line" ? "" : tog("self", s.self, "and the creature it is around")}`], ["Rounds", `${step("rounds", s.rounds, 0, 20)}${Number(s.rounds) ? "" : ' <span class="fr-m">removed by hand</span>'}`]]);
+  if (s.type === "condition") return grid([["Condition", `${text("cname", s.cname, "prone")}`], ["Value", `${step("cvalue", s.cvalue, 0, 9)}`],
     ["Lasts", `${seg("cdur", s.cdur, [["", "As the condition says"], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${s.cdur === "rounds" ? step("crounds", s.crounds, 1, 20) : ""}`]]);
   if (s.type === "effect") return `${s.fxUuid ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(s.fxName)}</b><button type="button" class="fr-x" data-bb="clrfx" aria-label="Remove">×</button></div>` : `<div class="fr-drop" data-bb-drop>Drop an Effect here</div>`}`;
   if (["guard", "heal", "reduce"].includes(s.type)) return grid([["Amount", `${text("aformula", s.aformula, "1d8+mod", "amt")} <span class="fr-m">mod, pow, wpn, rally, rp</span>`],
     ["Who", seg("awho", s.awho, s.type === "guard" ? [["", "You"], ["pick", "You or one ally (a pick)"], ["all", "You and every ally"]] : [["", "The target"], ["pick", "You or one ally (a pick)"], ["all", "Every ally"]], "w")],
-    s.awho ? ["Within", `${step("anear", s.anear, 0, 30)} <span class="fr-m">squares of you (0: anywhere)</span>`] : null]);
+    s.awho ? ["Within", `${step("anear", s.anear, 0, 30)} <span class="fr-m">${Number(s.anear) ? "squares of you" : "anywhere"}</span>`] : null]);
   if (s.type === "rally") return grid([["Rally Points", step("rn", s.rn, 1, 9)]]);
-  if (s.type === "use") return grid([["Action", `${text("uname", s.uname, "Basic Attack", "wide")}`], ["For", `${step("uap", s.uap, 0, 5)} <span class="fr-m">AP (a free use: no Frequency)</span>`]]);
+  if (s.type === "use") return grid([["Action", `${text("uname", s.uname, "Basic Attack", "wide")}`], ["For", `${step("uap", s.uap, 0, 5)} <span class="fr-m">AP, no Frequency</span>`]]);
   return "";
 }
 /** The window's HTML. s: the state; read: wordsToButtons(s.words); look: { cmd, html (the button enriched), problem }; recent: [cmd]. */
 export function builderHtml(s, read, look, recent = []) {
   const kinds = `<div class="bb-kinds">${KINDS.map(([g, ks]) => `<div class="bb-kg"><span>${g}</span>${ks.map(([k, t, c, l]) => `<button type="button" class="bb-kind${k === s.type ? " on" : ""}" data-bb="set" data-f="type" data-v="${k}" aria-pressed="${k === s.type}"><span class="fr-kind k-${c}">${t}</span>${l}</button>`).join("")}</div>`).join("")}</div>`;
-  const table = read.length ? `<table class="bb-read"><thead><tr><th>You wrote</th><th>Its text</th></tr></thead><tbody>${read.map(r => `<tr class="${r.ok ? "" : "no"}"><td><span class="bb-tick">${r.ok ? "✓" : "?"}</span>${esc(r.words)}</td><td>${r.ok ? `<code>${esc(r.cmd)}</code>` : `<span class="fr-m">not understood: left out. Pick its kind below.</span>`}</td></tr>`).join("")}</tbody></table>` : "";
+  const table = read.length ? `<table class="bb-read"><thead><tr><th>You wrote</th><th>Its text</th></tr></thead><tbody>${read.map(r => `<tr class="${r.ok ? "" : "no"}"><td><span class="bb-tick">${r.ok ? "✓" : "?"}</span>${esc(r.words)}</td><td>${r.ok ? `<code>${esc(r.cmd)}</code>` : `<span class="fr-m">not understood</span>`}</td></tr>`).join("")}</tbody></table>` : "";
   const top = `<section class="bb-words${s.src === "words" ? " on" : ""}"><label class="bb-typel" for="bb-words">Write it like a card (<code>;</code> between several)</label>
     <textarea id="bb-words" class="fr-ta bb-type" rows="2" data-bb-in="words" placeholder="Pushed 2; Vulnerable 2 (EoT); Appeal Save, DC 15; [R] 2d6 Ho">${esc(s.words)}</textarea>
     <div class="bb-quick"><span class="fr-m">Common</span>${QUICK.map(q => `<button type="button" data-bb="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>${table}</section>`;
-  const fields = `<section class="bb-fields${s.src === "fields" ? " on" : ""}"><h3>Or pick a kind</h3>${kinds}<div class="bb-kindbody">${fieldsHtml(s)}${["effect", "use"].includes(s.type) ? "" : grid([["Label", text("label", s.label, "optional: the button's own words", "wide")]])}</div></section>`;
+  const fields = `<section class="bb-fields${s.src === "fields" ? " on" : ""}"><h3>Or pick a kind</h3>${kinds}<div class="bb-kindbody">${fieldsHtml(s)}${["effect", "use"].includes(s.type) ? "" : grid([["Label", text("label", s.label, "optional", "wide")]])}</div></section>`;
   const out = `<section class="bb-out"><div><span class="bb-cap">${s.src === "words" ? "The buttons you wrote" : "The button"}</span><div class="bb-chips">${look.problem ? `<span class="fr-m">${esc(look.problem)}</span>` : look.html}</div></div><div><span class="bb-cap">Its text</span><code class="bb-cmd" data-bb-cmd>${esc(look.cmd)}</code></div></section>`;
   const rec = recent.length ? `<details class="bb-recent" open><summary>Recent</summary><div class="bb-chips">${recent.map((c, i) => `<button type="button" class="bb-rec" data-bb="recent" data-i="${i}">${esc(c.length > 46 ? `${c.slice(0, 44)}…` : c)}</button>`).join("")}</div></details>` : "";
   return `<div class="twod12 sheet item sk bb-win"><div class="fr-tab as-tab${s.help ? " fr-helpon" : ""} bb-tab">${top}${fields}${out}${rec}</div>

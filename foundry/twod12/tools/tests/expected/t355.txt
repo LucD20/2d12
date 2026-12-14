@@ -41,7 +41,7 @@ summaries: Allies · Blessed | Enemies · Consecrated | Everyone · Hindered | A
 --- 7. Details tab rendering (10 types, 8 hosts, Aura & Zone parity, ifAppliedAgain, data.mjs)
 all 10 types render pane: true
 all 8 hosts render: true
-weapon/armor/gear/folk hints: true true true true
+weapon/armor/gear/folk: no host hint (v0.0.761): true
 Guard & repeated rows on BOTH Aura & Zone: true true
 Effect tab has If it's applied again: true
 saveUpdate writes ifAppliedAgain and Ends: {"stacking":"onePerSubtype","exclusiveGroup":"grab"} {"duration":{"until":"fading"},"save":{"attribute":"betterOfBodyInstinct","dc":13,"rolled":"withShakeOff","onTier2":"halvedAndEnds"},"originBecomes":["down","bloodied"],"theyLeaveSquare":true,"originStopsThreatening":true}

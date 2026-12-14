@@ -113,7 +113,7 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
   const top = `<div class="inv-top"><span class="inv-coins"><label>Coins <input type="number" min="0" name="system.coins" value="${Number(s.coins) || 0}" aria-label="Coins"></label> <i>·</i> Weight <b>${weight}</b></span><span class="ps2-links">${LINK.gen}${LINK.browse}${LINK.add}</span></div>`;
   return `<div class="inv">${top}
     <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Mastery", "Where"], "w")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id))).join("") || '<div class="inv-empty">No weapons.</div>'}</div></div>
-    <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "", "Where"], "a")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id))).join("") || '<div class="inv-empty">No armor: you are Unarmored (Armor 11). Drag an armor onto the sheet.</div>'}</div>${untrained ? '<div class="inv-warnl">Untrained: all your Rolls Doomed; Actions against your AD and WD Favored.</div>' : ""}</div>
+    <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "", "Where"], "a")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id))).join("") || '<div class="inv-empty">No armor.</div>'}</div>${untrained ? '<div class="inv-warnl">Untrained: all your Rolls Doomed; Actions against your AD and WD Favored.</div>' : ""}</div>
     <div class="ps2-sec inv-sec">${band("Gear", ["Qty", "Weight"], "g")}<div class="olist" data-order-flag="itemOrder">${gear.map(g => gearRow(g, open.has(g.id))).join("") || '<div class="inv-empty">No gear.</div>'}</div></div>
   </div>`;
 }
@@ -129,6 +129,6 @@ export function lootHtml(a, { open = new Set() } = {}) {
       <span class="inv-lq">${i.type === "gear" ? qtyHtml(i, qn) : '<span class="inv-q1">1</span>'}</span><button type="button" class="inv-give" data-action="giveLoot">Give…</button></div>${detail}</div>`;
   };
   return `<div class="inv inv-loot"><div class="inv-top"><span></span><span class="ps2-links">${LINK.browse}${LINK.add}</span></div>
-    <div class="inv-note">Loot only: an NPC's items never change its Health, Defenses or damage.</div>
+    <div class="inv-note">Loot only</div>
     <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${rows.map(row).join("") || '<div class="inv-empty">No loot.</div>'}</div></div></div>`;
 }

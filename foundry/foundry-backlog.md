@@ -14,6 +14,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.759: `--ui-btn-primary-hover` #916a24 to #6b4e1a, 6.5:1 dark, 6.8:1 light; the rest bronze kept; t515)** The bronze hover pair was 4.2 to 4.3:1 in both themes (every bronze button's hover).
 - [x] **(v0.0.759: no module writes `nb-vsb`; its three dead rules removed from system.css, theme.css rebuilt; t515)** The NPC Builder's `nb-vsb` toggles (white on pale orange or purple, 2.1 to 2.4:1).
 - [x] **(v0.0.759: applied; the skipped ones and why in its report)** The AI-footprints text audit (`foundry/mockups/ai-footprints/findings.md`): sentence case, no spaced capitals, the book's words, plain settings hints.
+- [x] **(v0.0.761: the strict pass, default delete)** The grey hint lines and notes of the item sheets, the button builder, the generator, the PC and NPC sheets cut (Lucas: "I see so many on the details tab still"); kept: formula and damage syntax as fragments.
 
 ## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
 - [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.

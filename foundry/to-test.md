@@ -23,6 +23,14 @@ differ):
 
 ## Now
 
+### ai-hints-gone · v0.0.761 · No grey explanations on the item sheets' Details
+Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
+Expect: No explanatory grey lines ("Works while this … is on the sheet", "No rule yet…", "0: none. 1 to 6…", "Effects applied with…" are gone); only formula and damage syntax notes remain; Escalation reads "an Apex" only when above 0. No empty box, no console error.
+
+### ai-hints-sheets · v0.0.761 · No grey explanations on the PC and NPC sheets
+Do: Open **Aveline (level 1)**'s PC sheet: Actions, Build, Skills, Mastery, Inventory, Effects, Notes. Then the **Orc Warrior**'s NPC sheet: Actions, its Builder tab, Loot.
+Expect: No rule explanations under the headings (Mastery's long rules paragraph, "Granted"'s and "Features"' subtitles, "Levels 1 and 3", "not written yet" are gone); empty lists read "No armor." / "No favorites."; the Loot tab's note reads "Loot only"; the HP bars' hover is unchanged. No console error.
+
 ### fx6-editor-pass · v0.0.760 · The rule editor in one pass (was fx6-try-it, fx6-button-ink, fx6-code-view, fx5-applied-edit)
 Do: Dark theme. (1) Open **Kaela (level 1)**'s Fireblood, Details: click "+ New rule" twice, open the second rule, click a line's segment ("or less"), "+ Add"; switch to the light theme and look once. (2) On that rule press "{ }", add `"bogus": 1,` above `oncePer`, then remove it and Save. (3) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it"; pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (4) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
 (5) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, "+ Add an ending", a Body Save (Shake Off); close and hover it in the dock.

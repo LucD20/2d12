@@ -89,7 +89,7 @@ export function nbFormHtml(m) {
     + `<button type="button" class="nb-btn" data-action="addDmgMod" data-kind="resist">Resistance</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="weak">Weakness</button><button type="button" class="nb-btn" data-action="addDmgMod" data-kind="immune">Immunity</button></div>`;
   const KIND = { action: "Action", reaction: "Reaction", feature: "Feature", basic: "Basic attack" };
   const acts = m.items.map(i => `<div class="nb-arow"><span class="cost">${esc(i.kind === "feature" ? "" : i.cost)}</span><b>${esc(i.name)}</b><span class="mu">${KIND[i.kind] ?? ""}${i.freqLabel ? ` &middot; ${esc(i.freqLabel)}` : ""}</span><span class="r"><button type="button" class="nb-btn quiet" data-action="nbOpen" data-id="${i.id}">Open</button><button type="button" class="nb-x" data-action="nbDel" data-id="${i.id}" aria-label="Remove ${esc(i.name)}">&times;</button></span></div>`).join("")
-    || `<p class="mu nb-none">No Actions yet.</p>`;
+    || "";
   return `${top}${ln}${fights}<h2 class="nb-h">Ratings</h2>${table}<h2 class="nb-h">Attributes and frame</h2>${band}${notes}`
     + `<h2 class="nb-h">Tags, Immunity, Resistance, Weakness</h2>${rw}<h2 class="nb-h">Actions<button type="button" class="nb-btn aside" data-action="nbAdd">+ Add</button></h2>${acts}<div class="nb-drop">Drop an Action, a Reaction or a Feature here</div>`;
 }

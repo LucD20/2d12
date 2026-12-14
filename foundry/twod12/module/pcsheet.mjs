@@ -363,8 +363,8 @@ export async function pcModel(sheet, ctx) {
       bar: { ...(base.bar ?? actionBar({})), stamps: [{ ap: 0, label: g.inline ? String(g.cost ?? "") || "Use" : (g.free ? "0 AP" : `${String(g.cost).replace(/\s*AP$/, "")} AP`), off: false, why: "" }], weaponId: "", hands: null } });
   }
   const SEC_META = {
-    granted: { title: "Granted", sub: "from other effects · gone when spent or expired", cls: "granted" },
-    apex: { title: `Escalation ${apexAt || TWOD12.escalation.max}`, sub: "in combat only", cls: "escal" },
+    granted: { title: "Granted", cls: "granted" },
+    apex: { title: `Escalation ${apexAt || TWOD12.escalation.max}`, cls: "escal" },
     round: { title: SHEET_FREQ.round.label }, turn: { title: SHEET_FREQ.turn.label },
     encounter: { title: SHEET_FREQ.encounter.label }, daily: { title: SHEET_FREQ.daily.label },
     atwill: { title: SHEET_FREQ.atwill.label }, reaction: { title: SHEET_FREQ.reaction.label }
@@ -527,7 +527,7 @@ export async function pcModel(sheet, ctx) {
     const marks = [[TECHNIQUE_AT, "Technique"], [20, ""], [30, ""], [45, ""], [60, ""]].map(([v, t]) => ({ at: Math.round((v / 60) * 1000) / 10, l: `${v}${t ? ` ${t}` : ""}`, t: `${v}: ${t || "to be decided"}` }));
     const nextV = [TECHNIQUE_AT, 20, 30, 45, 60].find(v => v > m.value) ?? 60;
     const one = name => ({ name, value: m.value, next: nextV, pct: Math.min(100, Math.round((m.value / 60) * 1000) / 10), marks, muted: false });
-    return { key: m.key, name: m.name, note: "never lower than half your best Mastery in its Weapon Group (counted for you)", rows: owned.length ? owned.map(w => one(w.name)) : [{ ...one(m.name), muted: true }] };
+    return { key: m.key, name: m.name, rows: owned.length ? owned.map(w => one(w.name)) : [{ ...one(m.name), muted: true }] };
   });
 
   // ---- Upkeep tab

@@ -14,6 +14,6 @@ console.log("type folk in the manifest:", "folk" in (sys.documentTypes?.Item ?? 
 const src = f => fs.readFileSync(path.join(root, f), "utf8");
 console.log("FolkData registered:", /folk: FolkData/.test(src("module/twod12.mjs")), "| its fields:", /vigor: sint\(\), resolve: sint\(\), pickHealth/.test(src("module/data.mjs")),
   "| the character reads them:", /ssys\?\.vigor \?\? 0/.test(src("module/data.mjs")) && /ssys\?\.resolve \?\? 0/.test(src("module/data.mjs")));
-console.log("the window:", fs.existsSync(path.join(root, "module/folkwindow.mjs")), !fs.existsSync(path.join(root, "module/specieswindow.mjs")), "| the rule host:", /t\.folk \?\? \[\]/.test(src("module/passives.mjs")), /folk: "Works as part of this Folk"/.test(src("module/fxsheet.mjs")));
+console.log("the window:", fs.existsSync(path.join(root, "module/folkwindow.mjs")), !fs.existsSync(path.join(root, "module/specieswindow.mjs")), "| the rule host:", /t\.folk \?\? \[\]/.test(src("module/passives.mjs")), /PASSIVE_HOSTS = \[[^\]]*"folk"/.test(src("module/item-sheet.mjs")));
 const C = src("tools/content.mjs");
 console.log("the three Folk in content:", ["Human", "Dwarf", "Elf"].map(n => new RegExp(`sp\\("${n}"`).test(C)).join(" "), "| PCs name their folk:", (C.match(/folk: "(Human|Dwarf|Elf)"/g) ?? []).length);

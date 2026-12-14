@@ -31,7 +31,7 @@ export function genHtml({ text, target, help }) {
   return `<div class="twod12 sheet item sk gc-win"><div class="fr-tab gc-tab${help ? " fr-helpon" : ""}"><div class="gc-cols"><div class="gc-left">
       <label class="bb-typel" for="gc-text">The card, as text</label>
       <textarea id="gc-text" class="fr-ta gc-text" rows="14" spellcheck="false" data-gc-text placeholder="${esc(SAMPLE)}">${esc(text)}</textarea>
-      <p class="fr-help">Line 1: the name, then two spaces and <code>Category 1 · Round · 1/2/3 AP</code> (<code>1R</code>: a Reaction). Line 2: the traits, <code>[Power] [Save]</code>. Then <code>Trigger:</code> or <code>Interrupt:</code>, <code>Requirements:</code>, <code>Targets:</code>, <code>Area: 2 Emanation</code>, <code>Distance: 5 sq. · Vs. Appeal Save</code>. For each Version, <code>2 AP</code> on its own line, then <code>Tier 1:</code>, <code>Tier 2:</code>, <code>Tier 3:</code>, <code>Critical:</code>, <code>Effects:</code>. A Tier: the damage like the card (<code>[V] 1[W] + [R] 1d6 Ho</code>), then <code>;</code> and its words (<code>Pushed 2</code>, <code>Vulnerable 2 (EoT)</code>). The last line without a label is the Flavor.</p>
+      <p class="fr-help">Line 1: name, two spaces, <code>Category 1 · Round · 1/2/3 AP</code> (<code>1R</code> Reaction). Line 2: <code>[Power] [Save]</code>. Labels: <code>Trigger:</code> / <code>Interrupt:</code>, <code>Requirements:</code>, <code>Targets:</code>, <code>Area: 2 Emanation</code>, <code>Distance: 5 sq. · Vs. Appeal Save</code>. Per Version: <code>2 AP</code>, then <code>Tier 1:</code> to <code>Tier 3:</code>, <code>Critical:</code>, <code>Effects:</code>. A Tier: <code>[V] 1[W] + [R] 1d6 Ho; Pushed 2</code>. Last unlabeled line: Flavor.</p>
       <h4 class="gc-h">What was read</h4><div class="gc-read" data-gc-read aria-live="polite"></div>
     </div><aside class="gc-right"><span class="bb-cap">The card it makes</span><div class="gc-card" data-gc-card></div></aside></div></div>
     <footer class="bb-foot"><a class="fr-q${help ? " on" : ""}" data-gc="help" role="button" tabindex="0" aria-pressed="${!!help}" aria-label="Show how to write it">?</a><a class="as-link" data-gc="sample" role="button" tabindex="0">Show an example</a><button type="button" data-gc="close">Cancel</button><button type="button" class="bb-go" data-gc="ok">${esc(target)}</button></footer></div>`;
@@ -57,7 +57,7 @@ class CardGenerator extends (ApplicationV2 ?? class {}) {
     const read = el.querySelector("[data-gc-read]"), box = el.querySelector("[data-gc-card]");
     if (read) read.innerHTML = readHtml(card, this.text.trim() ? system : null, notes);
     if (!box) return;
-    if (!this.text.trim()) { box.innerHTML = '<p class="fr-m">No card yet.</p>'; return; }
+    if (!this.text.trim()) { box.innerHTML = ""; return; }
     try {
       const { buildActionCard } = await import("./actioncard.mjs");
       const temp = new CONFIG.Item.documentClass({ name: card.name || "New Action", type: "action", system: { ...(this.old ?? {}), ...system } });

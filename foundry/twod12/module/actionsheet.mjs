@@ -45,20 +45,19 @@ function cardSec(m) {
     ["Flavor", named("system.flavor", s.flavor, "Your weapon blazes with holy light.", "wide")],
     ["Category", `${named("system.category", s.category, "Paladin Feature")} <span class="fr-m">Level</span> ${step("system.level", s.level ?? 0, 0, 20)}`],
     ["Frequency", seg("system.frequency", s.frequency ?? "", FREQ(), "w")],
-    ["Escalation", `${step("system.escalation", s.escalation ?? 0, 0, max)} <span class="fr-m">${Number(s.escalation) > 0 ? `an Apex: it needs Escalation ${s.escalation} (nothing is spent)` : `0: none. 1 to ${max}: an Apex, used only at that Escalation`}</span>`],
+    ["Escalation", `${step("system.escalation", s.escalation ?? 0, 0, max)} ${Number(s.escalation) > 0 ? ' <span class="fr-m">an Apex</span>' : ""}`],
     ["Targets", named("system.targets", s.targets, "One creature", "wide")],
     ["Distance", named("system.distance", s.distance, "reach, self, weapon, 5 sq., 10/20/40")],
-    ["Vs.", `${sel('name="system.vs"', s.vs ?? "", Object.entries(TWOD12.vsChoices ?? {}), "Vs.")}${weapon ? ' <span class="fr-m">an [Arms] Action rolls the Arms Modifier against AD</span>' : ""}`],
+    ["Vs.", `${sel('name="system.vs"', s.vs ?? "", Object.entries(TWOD12.vsChoices ?? {}), "Vs.")}`],
     s.requirements || m.show.requirements ? ["Requirements", named("system.requirements", s.requirements, "You have at least Speed 3", "wide")] : (more.push(["requirements", "+ Requirements"]), null),
-    s.setup || m.show.setup ? ["Setup", named("system.setup", s.setup, "What happens before the dice are rolled (buttons allowed)", "wide")] : (more.push(["setup", "+ Setup"]), null),
-    s.prerequisites ? ["Prerequisites", `${named("system.prerequisites", s.prerequisites, "", "wide")}<span class="fr-m">move it to Requirements</span>`] : null
+    s.setup || m.show.setup ? ["Setup", named("system.setup", s.setup, "Before the roll", "wide")] : (more.push(["setup", "+ Setup"]), null),
+    s.prerequisites ? ["Prerequisites", `${named("system.prerequisites", s.prerequisites, "", "wide")}`] : null
   ];
   const extra = `<div class="as-more">${tog("system.marksTarget", s.marksTarget, "Marks the target")}${s.marksTarget ? ` <span class="fr-m">mark</span> ${sel('name="system.markKind"', s.markKind ?? "", [["", "Marked"], ["judge", "Judged"], ["bound", "Bound Ally"]], "Mark")}` : ""}${tog("system.basicAttack", s.basicAttack, "Basic attack")}
     ${s.basicAttack ? `<span class="fr-m">rating</span> ${sel('name="system.basicRating"', s.basicRating ?? "medium", m.basicRatings ?? [], "Basic attack rating")}` : ""}${m.basicSuggest ? ` <span class="fr-m">suggested ${esc(m.basicSuggest)}</span>` : ""}
     ${weapon ? `<span class="fr-m">Weapon used</span> ${sel('name="system.weaponUse"', s.weaponUse ?? "", Object.entries(TWOD12.weaponUses ?? {}), "Weapon used")} <span class="fr-m">Weapon needs</span> ${sel('name="system.weaponNeeds"', s.weaponNeeds ?? "", Object.entries(TWOD12.weaponNeeds ?? {}), "Weapon needs")}` : ""}
     ${more.map(([k, l]) => `<a class="as-link" data-as="show" data-v="${k}" role="button" tabindex="0">${l}</a>`).join("")}</div>`;
-  return sec("card", "The card", "", grid(rows) + extra
-    + help("Level 0 hides the number. Distance: <code>reach</code>, <code>self</code>, <code>weapon</code> or any text. Marks the target: rules \"against the marked one\" read the mark."));
+  return sec("card", "The card", "", grid(rows) + extra);
 }
 
 /* ------------------------------------------------------------------ when and where */
@@ -69,10 +68,10 @@ function whenSec(m) {
     ["Kind", seg("system.reactionKind", s.reactionKind ?? "trigger", [["interrupt", "Interrupt (before it)"], ["trigger", "Trigger (after it)"]], "w")],
     ["Moment", sel('name="system.moment"', s.moment ?? "", moments, "Moment")],
     // v0.0.359 (Lucas): a number or a formula
-    ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares to the creature of the moment; a number or a formula (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>, <code>reach</code>); 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ""}, or anywhere</span>`],
+    ["Within", `${field("@within", s.momentRangeExpr || String(s.momentRange ?? 0), "0", "amt")} <span class="fr-m">squares (<code>pow+2</code>, <code>stage</code>, <code>speed/2</code>, <code>reach</code>)${(s.momentRangeExpr || String(s.momentRange ?? 0)) === "0" ? `; 0: the Action's Distance${s.distance ? ` (${esc(s.distance)})` : ", or anywhere"}` : ""}</span>`],
     ["Counts", `${tog("system.momentSelf", s.momentSelf, "You too (\"you or an ally\")")}${tog("system.momentHears", s.momentHears, "Its target must hear you")}`],
     // v0.0.684 (E7, Heckle): the Frequencies of the Action a "would use an Action" moment answers (none ticked: any)
-    s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")} <span class="fr-m">the held Action's Frequency; none: any</span>`] : null,
+    s.moment === "wouldUse" ? ["Of", `${["atwill", "turn", "round", "encounter", "daily"].map(k => tog(`@freq.${k}`, (s.momentFreq ?? []).includes(k), TWOD12.frequencies[k])).join("")}${(s.momentFreq ?? []).length ? "" : ' <span class="fr-m">none: any</span>'}`] : null,
     // the Bestiary's rebuild (2026-11-25): what the moment needs (a pool of the damage, your state after it, the creature's Tag)
     ["Needs", `${sel('name="system.momentPool"', s.momentPool ?? "", [["", "Any damage"], ["B", "Vigor damage"], ["M", "Resolve damage"]], "Pool")}${sel('name="system.momentState"', s.momentState ?? "", [["", "In any state"], ["bloodied", "While you are Bloodied"], ["strained", "While you are Strained"]], "State")}${field("system.momentTag", s.momentTag ?? "", "Tag (goblin)", "amt")}${field("system.momentTraits", (s.momentTraits ?? []).join(", "), "Traits (melee, strike)", "amt")}`],
     // pack TALENTS-PT (Bear the Blow): used, the held damage is split with you (share.mjs)
@@ -82,16 +81,16 @@ function whenSec(m) {
     ["Used on", seg("system.momentTarget", s.momentTarget ?? "subject", [["subject", "The creature of the moment"], ["source", "The one that caused it"], ["pick", "A creature you pick"], ["group", "You and each ally within N"]], "w")],
     ["Card line", named("system.trigger", s.trigger, "An enemy within 5 squares makes a [Strike] Action against an ally.", "wide")],
     s.momentThreat ? ["Old", tog("system.momentThreat", true, "Only a creature you threaten (turn it off: any creature within the range)")] : null
-  ]) + help("When the moment comes, the Reactions message offers it (Use / Pass). An Interrupt holds the damage until answered; a Trigger is offered after. Moment None: used by hand.");
+  ]);
   // the Bestiary's rebuild (2026-11-25): a Requirement as a setting ("it flanks the target": a warning when it doesn't)
   const req = grid([["Flanking", tog("system.reqFlank", s.reqFlank, "Requirement: you flank the target (a warning when you don't)")]]);
   const where = a.withinRange ? "weapon" : Number(a.within) > 0 ? "sq" : "self";
   const ar = grid([
     ["Shape", seg("system.areaCfg.shape", a.shape ?? "emanation", [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"]], "w")],
     a.shape === "line" ? null : ["Placed", `${seg("@placed", where, [["self", "Around you"], ["sq", "Within N sq."], ["weapon", "The weapon's range"]], "w")}${where === "weapon" ? sel('name="system.areaCfg.withinRange"', a.withinRange, [["normal", "normal"], ["far", "far"], ["maximum", "maximum"]], "Range") : where === "sq" ? step("system.areaCfg.within", a.within ?? 1, 1, 60) : ""}`],
-    a.keep && zone ? ["Who", `<span class="as-auto">set by the Zone <small>${esc(zone)}: each of its rows has its own Who</small></span>`] : ["Targets", `${seg("system.areaCfg.targets", a.targets ?? "all", [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${a.shape === "line" ? "" : tog("system.areaCfg.center", a.center, "and the creature it is around")}`],
+    a.keep && zone ? ["Who", `<span class="as-auto">set by the Zone <small>${esc(zone)}</small></span>`] : ["Targets", `${seg("system.areaCfg.targets", a.targets ?? "all", [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${a.shape === "line" ? "" : tog("system.areaCfg.center", a.center, "and the creature it is around")}`],
     ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")]
-  ]) + help("The size and the rounds are set on each Version. A Zone's Effect decides who it affects and what it does inside.");
+  ]);
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
   return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reaction || !s.reactionUse ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${(TWOD12.moments?.[s.moment] ?? "by hand").replace(" within N", "")}`, s.reactionUse ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
 }
@@ -114,10 +113,10 @@ export function dmgChips(list) {
   return `<span class="as-under">${[...groups].map(([pool, parts]) => `<span class="as-dmg1 ${pool === "M" ? "r" : pool === "B" ? "v" : ""}">${poolIcon(pool)} ${parts.join(" + ")} <small>${NAME[pool]}</small></span>`).join('<span class="as-bar" aria-hidden="true">|</span>')}</span>`;
 }
 /** v0.0.358: "On" is four switches (the Tiers it runs on, or a Critical alone); none lit can't be: it means every Tier. */
-const onChips = (st, i, isSave) => { const lit = A.stepTiers(st, isSave); return `<span class="as-on">${[["t1", "Tier 1"], ["t2", "Tier 2"], ["t3", "Tier 3"], ...(isSave ? [] : [["crit", "A Critical"]])].map(([k, l]) => `<button type="button" class="as-onb ${k}${lit.includes(k) ? " on" : ""}" data-as="tiertog" data-i="${i}" data-v="${k}" aria-pressed="${lit.includes(k)}">${l}</button>`).join("")}</span><span class="fr-m">${lit.length === 3 ? "any result" : lit.includes("crit") ? "only on a Critical" : `only on ${lit.map(k => `Tier ${k[1]}`).join(" and ")}`}</span>`; };
+const onChips = (st, i, isSave) => { const lit = A.stepTiers(st, isSave); return `<span class="as-on">${[["t1", "Tier 1"], ["t2", "Tier 2"], ["t3", "Tier 3"], ...(isSave ? [] : [["crit", "A Critical"]])].map(([k, l]) => `<button type="button" class="as-onb ${k}${lit.includes(k) ? " on" : ""}" data-as="tiertog" data-i="${i}" data-v="${k}" aria-pressed="${lit.includes(k)}">${l}</button>`).join("")}</span>`; };
 function stepPane(st, i, m) {
   const k = A.STEP_KINDS[st.kind], isSave = m.isSave, o = key => A.optGet(st, key);
-  if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}${help("Plain text does nothing.")}`;
+  if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}`;
   const rows = [];
   const byTier = A.moveByTier(st);
   if (!byTier) rows.push(["On", onChips(st, i, isSave)]);
@@ -125,15 +124,15 @@ function stepPane(st, i, m) {
   if (st.kind === "Move") {
     const lit = A.stepTiers(st, isSave);
     rows.push(["Moves", seg(`step.${i}.head`, String(st.head).toLowerCase(), [["pushed", "Pushed"], ["pulled", "Pulled"], ["slid", "Slid"], ["evade", "Evade (you)"]], "w")],
-      ["Squares", byTier ? `${tog(`step.${i}.@bytier`, true, "By Tier")} ${["t1", "t2", "t3"].map(t => `<span class="as-bt ${t}">Tier ${t[1]} ${field(`step.${i}.opt.${t}`, A.optGet(st, t) || (lit.includes(t) ? o("distance") : ""), "0", "as-n2")}</span>`).join("")}<span class="fr-m">empty: no movement on that Tier</span>`
+      ["Squares", byTier ? `${tog(`step.${i}.@bytier`, true, "By Tier")} ${["t1", "t2", "t3"].map(t => `<span class="as-bt ${t}">Tier ${t[1]} ${field(`step.${i}.opt.${t}`, A.optGet(st, t) || (lit.includes(t) ? o("distance") : ""), "0", "as-n2")}</span>`).join("")}`
         : `${field(`step.${i}.opt.distance`, o("distance") || "1", "1", "as-n2")} ${tog(`step.${i}.@bytier`, false, "By Tier")}`],
       ["Who", seg(`step.${i}.@movewho`, /^(yes|true|1|y)$/i.test(o("pick")) ? (o("area") ? "area" : "all") : "target", [["target", "The target"], ["area", "The others around it"], ["all", "Each target"]], "w")],
-      o("area") ? ["Around it", `${field(`step.${i}.opt.area`, o("area"), "2", "as-n2")} <span class="fr-m">Emanation around the target</span>`] : null,
+      o("area") ? ["Around it", `${field(`step.${i}.opt.area`, o("area"), "2", "as-n2")} <span class="fr-m">Emanation</span>`] : null,
       ["Away from", seg(`step.${i}.opt.from`, String(o("from")).toLowerCase(), [["", "You"], ["target", "The target"], ["area", "The area's center"]], "w")]);
   } else if (st.kind === "Condition") {
     const r = o("rounds") || o("duration"), bare = st.opts.find(([key, v]) => v == null && /^(eot|\d+)$/i.test(key))?.[0] ?? "";
     const dur = /^eot$/i.test(r) || /^eot$/i.test(bare) ? "eot" : Number(r || bare) ? "rounds" : "";
-    rows.push(["Condition", `${field(`step.${i}.head`, st.head, "prone", "", "conds")}<span class="fr-m">its name in the Conditions compendium</span>`], ["Value", `${field(`step.${i}.opt.value`, o("value"), "none", "as-n2")} <span class="fr-m">for a valued condition (Vulnerable 2)</span>`],
+    rows.push(["Condition", `${field(`step.${i}.head`, st.head, "prone", "", "conds")}`], ["Value", `${field(`step.${i}.opt.value`, o("value"), "none", "as-n2")}`],
       ["Lasts", `${seg(`step.${i}.@dur`, dur, [["", "As the condition says"], ["eot", "EoT"], ["rounds", "Rounds"]], "w")}${dur === "rounds" ? field(`step.${i}.@rounds`, Number(r || bare) || 1, "1", "as-n2") : ""}`],
       ["Who", seg(`step.${i}.opt.side`, String(o("side")).toLowerCase(), [["", "The target"], ["enemies", "Its enemies"], ["allies", "Its allies"]], "w")]);
   } else if (["Guard", "Heal", "Reduce"].includes(st.kind)) {
@@ -141,7 +140,7 @@ function stepPane(st, i, m) {
     rows.push(["Amount", `${field(`step.${i}.head`, st.head, "1d8+mod", "amt")} ${tog(`step.${i}.@stages`, by, "By Stage")}<span class="fr-m">mod, pow, wpn, rally, rp</span>`],
       by ? ["", `<div class="as-stages" role="group" aria-label="By Stage">${(TWOD12.stages ?? []).map((x, j) => `<label><span>Stage ${x.n}<small>levels ${x.from}-${x.to}</small></span>${j === 0 ? `<input type="text" class="fr-in" value="${esc(st.head)}" disabled aria-label="Stage ${x.n}">` : field(`step.${i}.opt.s${x.n}`, A.optGet(st, `s${x.n}`), "as the Stage before", "")}</label>`).join("")}</div>`] : null,
       ["Who", seg(`step.${i}.opt.who`, String(o("who")).toLowerCase(), st.kind === "Guard" ? [["", "You"], ["pick", "You or an ally"], ["all", "You and allies"]] : [["", "The target"], ["pick", "You or an ally"], ["all", "Every ally"], ["targets", "The targets"]], "w")],
-      ["Found", `<span class="fr-m">within</span> ${field(`step.${i}.opt.near`, o("near"), "any", "as-n2")} <span class="fr-m">squares of you, or in a</span> ${field(`step.${i}.opt.area`, o("area"), "none", "as-n2")} <span class="fr-m">Emanation around the target</span>`]);
+      ["Found", `<span class="fr-m">within</span> ${field(`step.${i}.opt.near`, o("near"), "any", "as-n2")} <span class="fr-m">squares of you, or in a</span> ${field(`step.${i}.opt.area`, o("area"), "none", "as-n2")} <span class="fr-m">Emanation</span>`]);
     void stages;
   } else if (st.kind === "Effect") {
     rows.push(["Effect", m.names[st.head] ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(m.names[st.head])}</b></div>` : `<div class="fr-drop" data-as-drop="step.${i}">Drop an Effect here</div>`],
@@ -152,37 +151,37 @@ function stepPane(st, i, m) {
   const other = st.opts.filter(([key]) => !known.has(String(key).toLowerCase())).map(([key, v]) => (v == null ? key : `${key}:${v}`)).join("|");
   rows.push(["Other", `${field(`step.${i}.@other`, other, "option:value|option:value", "wide")}`]);
   const ordBtns = `<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span>`;
-  return `<h4>${esc(k?.title ?? st.kind)}${ordBtns}</h4><div class="fr-says">${esc(A.stepSentence(st, isSave))}</div>${grid(rows)}${help("A number field also takes a formula for the creature that uses it: <code>pow</code>, <code>wpn</code>, <code>sig</code>, <code>stage</code>, <code>level</code>, <code>speed/2</code>, <code>body+1</code>. Other: options of the chip this pane has no control for, as <code>name:value</code> separated by <code>|</code>; they are kept as written.")}`;
+  return `<h4>${esc(k?.title ?? st.kind)}${ordBtns}</h4><div class="fr-says">${esc(A.stepSentence(st, isSave))}</div>${grid(rows)}${help("Formulas: <code>pow</code>, <code>wpn</code>, <code>sig</code>, <code>stage</code>, <code>level</code>, <code>speed/2</code>, <code>body+1</code>")}`;
 }
 const ADD_STEP = () => `<select class="fr-sel fr-addsel" data-as-addstep aria-label="Add a step"><option value="">+ Add a step</option>${A.STEP_MENU.map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map(k => `<option value="${k}">${esc(A.STEP_KINDS[k].title)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 function afterBlock(v, m) {
   const steps = A.parseAfter(v.after), cur = Math.min(Math.max(0, m.step), steps.length - 1);
   const item = (st, i) => { const k = A.STEP_KINDS[st.kind] ?? { tile: "…", cls: "rule" }; return `<div class="fr-it as-step${i === cur ? " on" : ""}" data-as="stepsel" data-i="${i}" role="button" tabindex="0"><span class="as-n">${i + 1}</span>${kindTile(k.tile, k.cls)}<span class="fr-itxt">${esc(st.kind === "Effect" ? (m.names[st.head] || A.stepLabel(st)) : A.stepLabel(st, m.isSave))}${st.kind === "text" ? "" : ` <em class="fr-m">${esc(A.tiersShort(A.stepTiers(st, m.isSave)))} · ${esc(A.stepWho(st))}</em>`}</span></div>`; };
-  const fill = `<div class="as-empty"><button type="button" class="as-fill" data-as="fill">Fill from the Tier text</button><span class="fr-m">reads "Pushed 2", "Vulnerable 2 (EoT)", "Frightened of you for 1 round" in the Tiers and the Critical, and proposes the steps</span></div>`;
+  const fill = `<div class="as-empty"><button type="button" class="as-fill" data-as="fill">Fill from the Tier text</button></div>`;
   if (!steps.length) return `<div class="as-empty">${ADD_STEP()}</div>${fill}`;
-  return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}${help("Run in this order after the damage.")}`;
+  return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}`;
 }
 function fxBlock(v, m) {
   const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· ${x.mode === "down" ? "only when the target goes Down" : "by hand (the Effects button)"}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="all" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}</div>`).join("");
-  const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b> <span class="fr-m">· an older slot: with that Tier's damage</span><button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
-  return `${list}${old}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}<br><small>${v.noTiers ? "applied when the Action is used" : "applied on a Tier 2 or 3"}: on the target, on you (the Effect's own "Placed on"), or on the map (a Zone)</small></div>`;
+  const old = ["t1", "t2", "t3"].flatMap(t => (v.fx?.[t] ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Tier ${t[1]}</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b><button type="button" class="fr-x" data-as="fxdel" data-t="${t}" data-i="${i}" aria-label="Remove">×</button></div>`)).join("");
+  return `${list}${old}<div class="fr-drop" data-as-drop="fx.all">${list ? "Drop another Effect here" : "Drop an Effect here"}</div>`;
 }
 function versionBody(v, vi, m) {
   const s = m.sys, a = s.areaCfg ?? {}, areaOn = (Number(a.size) || 0) > 0, calc = m.calc?.[vi];
-  const tierRow = (t, i) => `<div class="as-tier ${t}" ${i === 0 ? 'data-as-anchor="tiers"' : ""}><span class="as-tl">Tier ${i + 1}</span><div class="as-tb"><input type="text" class="fr-in as-dmg" data-as-dmg="${t}" value="${esc(m.dmgText(v[t]))}" placeholder="${i ? "[V] 1[W] + [R] 1d6 Ho" : "[V] 1[W]"}" aria-label="Tier ${i + 1} damage">${dmgChips(v[t])}${calc?.tiers?.[i] ? `<span class="as-calc">Avg ${esc(calc.tiers[i].avg)}${calc.tiers[i].exp != null ? ` · Exp ${esc(calc.tiers[i].exp)}` : ""}</span>` : ""}${field(`v.x${i + 1}`, v[`x${i + 1}`], m.isSave && i === 2 ? "No effect." : "Text of this Tier (the book's words)", "wide as-tx")}</div></div>`;
-  const tiers = v.noTiers ? "" : `<div class="as-tiers">${TIERC.map(tierRow).join("")}<div class="as-tier crit"><span class="as-tl">Critical</span><div class="as-tb">${field("v.critical", v.critical, "Only on Doubles with a Tier 3 (empty: none)", "wide as-tx")}</div></div></div>${help("Write the damage like the card: <code>[V] 1[W] + [R] 1d6 Ho</code> ([V] Vigor, [R] Resolve; <code>1[W]</code> the weapon's damage; <code>[Mod]</code> the Modifier; a subtype's two letters). The chips under the field show what was understood.")}`;
-  return `${grid([["Cost", `${step("v.ap", v.ap, 0, 5)} <span class="fr-m">AP${s.reaction ? " (the Reaction Point)" : ""}</span> ${tog("v.@tiers", !v.noTiers, "It has Tiers")}${calc && !v.noTiers ? ` <span class="as-calc">${calc.hasExp ? `Exp ${esc(calc.total)} · ` : ""}Avg ${esc(calc.meanAvg)}</span>` : ""}${m.hasModes ? ` <span class="fr-m">Split</span> ${sel('data-as-in="v.mode"', v.mode ?? "", [["", "(not a Split Action)"], ["weapon", "Weapon mode"], ["power", "Power mode"]], "Mode")}` : ""}`]])}
+  const tierRow = (t, i) => `<div class="as-tier ${t}" ${i === 0 ? 'data-as-anchor="tiers"' : ""}><span class="as-tl">Tier ${i + 1}</span><div class="as-tb"><input type="text" class="fr-in as-dmg" data-as-dmg="${t}" value="${esc(m.dmgText(v[t]))}" placeholder="${i ? "[V] 1[W] + [R] 1d6 Ho" : "[V] 1[W]"}" aria-label="Tier ${i + 1} damage">${dmgChips(v[t])}${calc?.tiers?.[i] ? `<span class="as-calc">Avg ${esc(calc.tiers[i].avg)}${calc.tiers[i].exp != null ? ` · Exp ${esc(calc.tiers[i].exp)}` : ""}</span>` : ""}${field(`v.x${i + 1}`, v[`x${i + 1}`], m.isSave && i === 2 ? "No effect." : "Tier text", "wide as-tx")}</div></div>`;
+  const tiers = v.noTiers ? "" : `<div class="as-tiers">${TIERC.map(tierRow).join("")}<div class="as-tier crit"><span class="as-tl">Critical</span><div class="as-tb">${field("v.critical", v.critical, "Critical", "wide as-tx")}</div></div></div>${help("<code>[V]</code> Vigor, <code>[R]</code> Resolve, <code>1[W]</code> weapon, <code>[Mod]</code> Modifier, <code>Ho</code> a subtype's two letters")}`;
+  return `${grid([["Cost", `${step("v.ap", v.ap, 0, 5)} <span class="fr-m">AP</span> ${tog("v.@tiers", !v.noTiers, "It has Tiers")}${calc && !v.noTiers ? ` <span class="as-calc">${calc.hasExp ? `Exp ${esc(calc.total)} · ` : ""}Avg ${esc(calc.meanAvg)}</span>` : ""}${m.hasModes ? ` <span class="fr-m">Split</span> ${sel('data-as-in="v.mode"', v.mode ?? "", [["", "(not a Split Action)"], ["weapon", "Weapon mode"], ["power", "Power mode"]], "Mode")}` : ""}`]])}
     ${tiers}
-    ${grid([["Effects", `<textarea class="fr-ta" rows="3" data-as-in="v.effects" placeholder="The card's Effects line (the book's words)" aria-label="Effects">${esc(v.effects)}</textarea><a class="as-link" data-as="button" role="button" tabindex="0">+ a button in this text</a>`],
-      areaOn ? ["Area", `<span class="fr-m">Size</span> ${step("v.@size", v.areaSize || a.size, 1, 30)}${a.keep ? ` <span class="fr-m">Rounds</span> ${step("v.@rounds", v.areaRounds || a.rounds || 0, 0, 20)} <span class="fr-m">0: until removed</span>` : ""}`] : null])}
-    <h4 class="as-h4" data-as-anchor="use">On use <small>${v.noTiers ? "Effects applied when the Action is used" : "Effects applied with the card's Effects line (whatever the roll)"}</small></h4>${fxBlock(v, m)}
+    ${grid([["Effects", `<textarea class="fr-ta" rows="3" data-as-in="v.effects" placeholder="Effects line" aria-label="Effects">${esc(v.effects)}</textarea><a class="as-link" data-as="button" role="button" tabindex="0">+ a button in this text</a>`],
+      areaOn ? ["Area", `<span class="fr-m">Size</span> ${step("v.@size", v.areaSize || a.size, 1, 30)}${a.keep ? ` <span class="fr-m">Rounds</span> ${step("v.@rounds", v.areaRounds || a.rounds || 0, 0, 20)}${Number(v.areaRounds || a.rounds || 0) ? "" : ' <span class="fr-m">until removed</span>'}` : ""}`] : null])}
+    <h4 class="as-h4" data-as-anchor="use">On use</h4>${fxBlock(v, m)}
     <h4 class="as-h4" data-as-anchor="after">After the damage <small>${A.parseAfter(v.after).filter(x => x.kind !== "text").length} step(s)</small></h4>${afterBlock(v, m)}`;
 }
 function versionsSec(m) {
   const vs = m.sys.versions ?? [], cur = m.v;
-  if (!vs.length) return sec("vers", "Versions", "", `<div class="as-empty"><button type="button" class="as-fill" data-as="vadd">+ Version</button><span class="fr-m">No Version yet.</span></div>`);
+  if (!vs.length) return sec("vers", "Versions", "", `<div class="as-empty"><button type="button" class="as-fill" data-as="vadd">+ Version</button></div>`);
   const tabs = `<div class="as-vtabs" role="tablist">${vs.map((v, i) => `<button type="button" role="tab" class="as-vtab${i === cur ? " on" : ""}" data-as="vsel" data-v="${i}" aria-selected="${i === cur}">${v.mode ? `${v.mode === "weapon" ? "Weapon" : v.mode === "power" ? "Power" : esc(v.mode)}: ` : ""}${v.ap} AP${m.sys.reaction ? " (R)" : ""}<small>${v.noTiers ? "no Tiers" : esc(m.dmgText(v.t3) || "")}</small></button>`).join("")}<button type="button" class="as-vtab add" data-as="vadd">+ Version</button><span class="as-vtools"><button type="button" data-as="vmove" data-d="-1" aria-label="Earlier">←</button><button type="button" data-as="vmove" data-d="1" aria-label="Later">→</button><button type="button" data-as="vdup">Duplicate</button><button type="button" data-as="vdel">Delete</button></span></div>`;
-  return sec("vers", "Versions", `${vs.length} · one tab per AP cost`, `${tabs}<div class="as-vbody">${versionBody(vs[cur], cur, m)}</div>`);
+  return sec("vers", "Versions", "", `${tabs}<div class="as-vbody">${versionBody(vs[cur], cur, m)}</div>`);
 }
 
 /* ------------------------------------------------------------------ the order of events */
@@ -193,7 +192,7 @@ function rail(m) {
   let sep = false;
   const li = (e, i) => { const s = e.after && !sep ? ((sep = true), `<li class="as-evsep">after the damage lands</li>`) : ""; return `${s}<li><a class="as-ev" data-as="goto" data-to="${e.to}"${e.step != null ? ` data-i="${e.step}"` : ""} role="button" tabindex="0"><span class="as-evn">${i + 1}</span>${kindTile(e.tile, e.cls)}<span class="as-evt"><b>${esc(e.title)}</b>${e.sub ? `<em class="${e.mono ? "mono" : ""}">${esc(e.sub)}</em>` : ""}</span></a></li>`; };
   const always = m.ruleLabels?.length ? `<div class="as-always"><span class="as-railh">Always, while you have it</span>${m.ruleLabels.map(r => `<a class="as-ev" data-as="goto" data-to="rules" role="button" tabindex="0">${kindTile(r.tile, r.cls)}<span class="as-evt"><b>${esc(r.label)}</b></span></a>`).join("")}</div>` : "";
-  return `<aside class="as-flow"><span class="as-railh">Order of events <small>the ${m.sys.versions.length > 1 ? `${v.ap} AP ` : ""}Version</small></span><ol class="as-rail">${ev.map(li).join("")}</ol>${always}</aside>`;
+  return `<aside class="as-flow"><span class="as-railh">Order of events</span><ol class="as-rail">${ev.map(li).join("")}</ol>${always}</aside>`;
 }
 
 /* ------------------------------------------------------------------ the tab */
@@ -208,7 +207,7 @@ export function actionTabHtml(m0) {
   const ranks = Object.entries(TWOD12.automationRanks ?? {});
   const auto = `<details class="fr-auto" data-as-open="auto"${m.open.has("auto") ? " open" : ""}><summary><span class="fr-dia ${sys.automationNote ? "half" : "full"}" aria-hidden="true"></span>${sys.automationNote ? "Partly automated" : "Automated"} <span class="fr-m">· ${esc(TWOD12.automationRanks?.[sys.automation] ?? "(not set)")}</span></summary>
     ${grid([["Rank", sel('name="system.automation"', sys.automation ?? "", ranks, "Automation rank")], ["Players do", `<textarea class="fr-ta" rows="3" name="system.automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(sys.automationNote)}</textarea>`]])}</details>`;
-  const rules = sec("rules", "While you have this Action", `${(sys.rules ?? []).length} rule${(sys.rules ?? []).length === 1 ? "" : "s"}`, `<div class="as-rules">${m.rulesTab ?? ""}</div>${help("Rules that work while the creature has this Action. What using it does goes in a Version's Effect.")}`);
+  const rules = sec("rules", "While you have this Action", `${(sys.rules ?? []).length} rule${(sys.rules ?? []).length === 1 ? "" : "s"}`, `<div class="as-rules">${m.rulesTab ?? ""}</div>`);
   const card = m.card ? `<details class="as-prev" data-as-open="card"${m.open.has("card") ? " open" : ""}><summary>The card</summary><div class="as-card">${m.card}</div></details>` : "";
   return `<div class="fr-tab as-tab${m.help ? " fr-helpon" : ""}" data-host="action"><div class="as-flowcols${(sys.versions ?? []).length ? "" : " as-norail"}">${rail(m)}<div class="as-page">${card}${cardSec(m)}${whenSec(m)}${versionsSec(m)}${rules}${auto}
     <div class="as-foot"><button type="button" data-action="openGenerator">Generate Action</button></div></div></div></div>`;

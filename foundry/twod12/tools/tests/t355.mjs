@@ -81,11 +81,7 @@ const all10 = canonical.map(k => D(k));
 console.log("all 10 types render pane:", all10.every(r => V.fxTabHtml({ host: "effect", name: "Test", rules: all10, sel: r.id }).includes(`data-rid="${r.id}"`)));
 const hosts = ["effect", "feature", "talent", "action", "weapon", "armor", "gear", "folk"];
 console.log("all 8 hosts render:", hosts.every(h => V.fxTabHtml({ host: h, name: "Item", rules: [D("stats")] }).includes(`data-host="${h}"`)));
-console.log("weapon/armor/gear/folk hints:",
-  V.fxTabHtml({ host: "weapon", rules: [] }).includes("while this Weapon is wielded"),
-  V.fxTabHtml({ host: "armor", rules: [] }).includes("while this Armor is worn"),
-  V.fxTabHtml({ host: "gear", rules: [] }).includes("while this Gear is carried"),
-  V.fxTabHtml({ host: "folk", rules: [] }).includes("part of this Folk"));
+console.log("weapon/armor/gear/folk: no host hint (v0.0.761):", ["weapon", "armor", "gear", "folk"].every(h => !/Works (while|as part)/.test(V.fxTabHtml({ host: h, rules: [] }))));
 const aur = { ...D("aura", { inside: ins3 }), id: "au1" }, auraHtml = V.fxTabHtml({ host: "effect", name: "A", rules: [aur], sel: "au1", line: "row:inside.3" });   // v0.0.752: the rows open under their line
 const zoneHtml = V.fxTabHtml({ host: "effect", name: "Z", where: "onMap", zone: { area: "setHere", inside: ins3 }, rules: [], line: "row:zone.inside.3" });
 console.log("Guard & repeated rows on BOTH Aura & Zone:",

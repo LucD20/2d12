@@ -53,7 +53,7 @@ check("a flag already in the list isn't offered again", !fam(R.normRule({ ruleTy
 const fx = X.familiesFor(R.normRule({ ruleType: "stats", stat: "speed", amount: 1 }));
 console.log("   a standing rule:", fx.slots.map(s => `${s.title} ${s.fams.length}`).join(", "), "| not offered:", fx.left.length);
 const menu = V.fxTabHtml({ host: "effect", name: "T", rules: [{ ...R.defaultRule("stats", { stat: "speed", amount: 1 }), id: "s" }], sel: "s", add: true });
-check("the menu lists the parts, the slots and what isn't offered", menu.includes('data-fr="addpart"') && menu.includes('data-fr="addfam"') && menu.includes("Not offered here."));
+check("the menu lists the parts and the slots (v0.0.761: no \"Not offered here\" note)", menu.includes('data-fr="addpart"') && menu.includes('data-fr="addfam"') && !menu.includes("Not offered here."));
 check("the menu offers no family the rule can't read", [...menu.matchAll(/data-fam="([^"]+)"/g)].every(m => stat.has(m[1])));
 
 console.log("--- 4. the editor's markup");

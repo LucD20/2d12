@@ -20,7 +20,7 @@ a duration type of the Effect's data: Fading
 Ends keeps it: fading | the summary: Fading | the sentence: Lasts Fading (its value falls by 1 each round, ending at 0).
 a Zone's Ends reads it as Rounds: Lasts 1 round.
 the Lasts choice (EoT, Rounds, Fading, EoE): endOfTurn, rounds, fading (on), endOfEncounter | no Rounds stepper with Fading: true
-its help, valued: Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0. | without a value: Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.
+its note (v0.0.761: only without a value), valued: false | without a value: No value: lasts 1 round
 the Details line: Fading | Lasts Fading (its value falls by 1 each round, ending at 0).
 an applied Effect edited to Fading (value 3): its duration and rounds left: {"until":"fading","rounds":1} 3
 without a value: 1 round: {"until":"rounds","rounds":1}

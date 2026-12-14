@@ -124,7 +124,7 @@
       <div class="tab" data-tab="favorites">
         {{#if pc.favRows.length}}
         <div class="ps-block"><div class="atable" data-list="favorites">{{#each pc.favRows}}{{> srow}}{{/each}}</div></div>
-        {{else}}<div class="ps-empty"><i class="fa-regular fa-star"></i> No favorites. Right-click an Action to add one.</div>{{/if}}
+        {{else}}<div class="ps-empty"><i class="fa-regular fa-star"></i> No favorites.</div>{{/if}}
       </div>
 
       <div class="tab" data-tab="actions">
@@ -132,7 +132,7 @@
         <div class="ps-stack">
           {{#each pc.sections}}{{> sect list="actions"}}{{else}}<div class="ps-empty">No Actions.</div>{{/each}}
           {{!-- v0.0.530 (bst-cornered): an NPC's Features (it has no Build tab), each a Build row that opens its card --}}
-          {{#if pc.npcFeats.length}}<div class="ps-block ps2-sec npcfeat"><div class="ps2-band"><b>Features</b><span class="ps2-bsub">always on</span></div>{{#each pc.npcFeats}}{{> brow}}{{/each}}</div>{{/if}}
+          {{#if pc.npcFeats.length}}<div class="ps-block ps2-sec npcfeat"><div class="ps2-band"><b>Features</b></div>{{#each pc.npcFeats}}{{> brow}}{{/each}}</div>{{/if}}
         </div>
         {{!-- v0.0.441: the Basic Actions' four columns kept, each Action one line (its Frequency's muted strip, a Strike's second strip; its cost; its
               reason when it can't be used); the legend is gone --}}
@@ -220,7 +220,7 @@
           </div>
           {{/if}}
           {{#if pc.build.other.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b><span class="ps-bsub">given by hand</span></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b></div>
             {{#each pc.build.other}}{{> brow}}{{/each}}
           </div>
           {{/if}}
@@ -246,7 +246,7 @@
           <div class="ps-ih"><span class="ps-h2">Weapon Mastery</span></div>
           {{#each startMastery}}<div class="ps-note"><i class="fa-solid fa-bullseye"></i> <b>{{from}}:</b> {{#if chosen}}{{chosen}} ({{value}} Mastery from the start){{else}}<a data-action="chooseStartMastery" data-item="{{itemId}}">choose your {{traitName}} weapon</a> to start with {{value}} Mastery with it{{/if}}</div>{{/each}}
           {{#each pc.mastery}}
-          <div class="ps-block"><div class="ps-bh"><b>{{name}}</b><span class="ps-bsub">{{note}}</span>{{#if @root.isGMUser}}<span class="ps-gmstep"><a data-action="masteryStep" data-key="{{key}}" data-d="-1" aria-label="1 less"><i class="fa-solid fa-minus"></i></a><a data-action="masteryStep" data-key="{{key}}" data-d="1" aria-label="1 more"><i class="fa-solid fa-plus"></i></a></span>{{/if}}</div>
+          <div class="ps-block"><div class="ps-bh"><b>{{name}}</b>{{#if note}}<span class="ps-bsub">{{note}}</span>{{/if}}{{#if @root.isGMUser}}<span class="ps-gmstep"><a data-action="masteryStep" data-key="{{key}}" data-d="-1" aria-label="1 less"><i class="fa-solid fa-minus"></i></a><a data-action="masteryStep" data-key="{{key}}" data-d="1" aria-label="1 more"><i class="fa-solid fa-plus"></i></a></span>{{/if}}</div>
             {{#each rows}}
             <div class="ps-mrow{{#if muted}} muted{{/if}}"><b>{{name}}</b>
               <div class="ps-mbar"><div class="ps-mtrack"><span style="width:{{pct}}%"></span>{{#each marks}}<i style="left:{{at}}%"></i>{{/each}}</div><div class="ps-mlab">{{#each marks}}<span style="left:{{at}}%">{{l}}</span>{{/each}}</div></div>
@@ -255,7 +255,6 @@
             {{/each}}
           </div>
           {{else}}<div class="ps-empty">No Mastery.</div>{{/each}}
-          <div class="ps-mut">A Tier 3 with a weapon in an encounter: +1 Mastery with its kind. Technique (3): the weapon's Weapon Technique, used only with that weapon while you wield it. Expert (8): once each turn, draw, stow or change the grip of the weapon without Interact. Master (15): from level 8, one more [W] with the weapon.</div>
         </div>
       </div>
 

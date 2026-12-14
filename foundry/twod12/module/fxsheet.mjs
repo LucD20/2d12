@@ -58,15 +58,6 @@ function dropped(m, f, ref, label = "Drop an Effect or an Action here", small = 
 /* ------------------------------------------------------------------ the fields under a line (v0.0.752: the listing; each line's controls) */
 // A line of the listing (fxlines.mjs TYPE_LINES) opens its fields under it. Each control writes a path of its line (t493 checks every one).
 const COMMON_CONDS = ["daunted", "hindered", "rattled", "pressed", "provoked", "riled", "slowed", "staggered", "vulnerable", "winded", "prone", "blinded", "half-blinded", "dazed", "grabbed", "immobilized", "exhausted", "empowered", "quickened"];
-export const HOST_HINTS = {
-  feature: "Works while this Feature is on the sheet",
-  talent: "Works while this Talent is on the sheet",
-  action: "Works while this Action is on the sheet",
-  weapon: "Works while this Weapon is wielded",
-  armor: "Works while this Armor is worn",
-  gear: "Works while this Gear is carried",
-  folk: "Works as part of this Folk"
-};
 const chipRow = (f, list, opts, addLabel = "+ add") => {
   const used = new Set(list ?? []);
   const chips = (list ?? []).map(k => `<span class="fr-chip g-keywords">${esc(opts.find(([v]) => v === k)?.[1] ?? k)}<button type="button" data-fr="untrait" data-f="${f}" data-v="${esc(k)}" aria-label="Remove ${esc(k)}">×</button></span>`).join("");
@@ -95,7 +86,7 @@ export const FIELDS = {
       ["Boons", step("boonsAndBanes.boons", b.boons ?? 0, 0, 5, "boon")], ["Banes", step("boonsAndBanes.banes", b.banes ?? 0, 0, 5, "bane")],
       ["Always", tog("boonsAndBanes.favored", b.favored, "Favored") + tog("boonsAndBanes.doomed", b.doomed, "Doomed")],
       ["Named", seg("boonsAndBanes.named", b.named ?? "", NAMES, "w")],
-      (m.valuedHost || b.timesValue) ? ["Value", tog("boonsAndBanes.timesValue", b.timesValue, "Times its value")] : null]) + help("Five or more Boons or Banes left after the limits and cancelling make the Roll Favored or Doomed (Chapter 1). A name (Field, Pressure, Support) caps that name at 2."); },
+      (m.valuedHost || b.timesValue) ? ["Value", tog("boonsAndBanes.timesValue", b.timesValue, "Times its value")] : null]); },
     empowered: r => grid([["Empowered", step("empowered.amount", r.empowered.amount ?? 1, 1, 5)]]),
     ignores: r => { const ig = r.ignores; return grid([
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
@@ -105,8 +96,8 @@ export const FIELDS = {
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
       ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
       ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
-      + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("A number, dice or a formula (<code>@origin.pow</code>, <code>[Mod]</code> the Action's Modifier)."); },
-    showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Shown in the roll dialog of matching Rolls")]])
+      + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("Formulas: <code>@origin.pow</code>, <code>[Mod]</code>"); },
+    showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Text")]])
   },
   stats: {
     stat: r => seg("stat", r.stat, STATS, "g"),
@@ -114,8 +105,8 @@ export const FIELDS = {
     subtype: r => sel("subtype", r.subtype ?? "", SUBS().map(([k, v]) => [k, k ? v : "Choose a type"]), "Damage type"),
     attributes: r => chipRow("attributes", r.attributes ?? [], Object.entries(TWOD12.attributes ?? {}), "+ Attribute"),
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
-    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -6 : -4, r.stat === "speed" ? 6 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("A number or a formula (<code>@origin.pow</code> the origin's Power Modifier, <code>@value</code> its value)."),
-    countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w") + help(r.countsAs === "bonus" ? "Named bonuses work as named Boons and Banes: different names add, the same name keeps the highest, an unnamed one never adds to another." : r.countsAs === "increase" ? "An increase adds to everything else." : "Set to replaces the value."),
+    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -6 : -4, r.stat === "speed" ? 6 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
+    countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),
     alliesWithin: r => step("alliesWithin", r.alliesWithin ?? 2, 1, 99)
@@ -140,8 +131,7 @@ export const FIELDS = {
   },
   grants: {
     moment: r => seg("moment", r.moment ?? NONE, GRANT_WHEN, "g"),
-    grant: (r, m) => (r.action ? dropped(m, "action", r.action) + (r.moment ? "" : seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w")) : dropped(m, "effect", r.effect))
-      + help(r.action ? (r.actionAs === "offer" ? "The Situational tab shows the Action's buttons while this effect lasts (an Action the creature already has)." : r.actionAs === "known" && !r.moment ? "The creature has the Action while this effect lasts." : "Granted uses don't count toward the Action's Frequency or the 3 Strikes; 0 AP is free.") : !r.moment ? "This creature has it; it ends with this effect." : "This creature gains it each time, with its own duration."),
+    grant: (r, m) => (r.action ? dropped(m, "action", r.action) + (r.moment ? "" : seg("actionAs", r.actionAs ?? "known", [["known", "The Action"], ["uses", "Uses of it"], ["offer", "Offers it"]], "w")) : dropped(m, "effect", r.effect)),
     effectValue: r => { const v = r.effectValue; return `${seg("effectValue.how", v.how, [["raiseTo", "The highest counts"], ["raiseBy", "Raise the value"], ["halfLevel", "Half its level"]], "w")}${v.how !== "halfLevel" ? step("effectValue.amount", v.amount ?? 1, 1, 20) : ""}`; },
     uses: r => `${step("useCount", r.useCount ?? 1, 1, 9)} <span class="fr-m">uses for</span> ${step("apCost", r.apCost ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     boonsAndBanes: r => { const bb = r.boonsAndBanes ?? {}, k = bb.banes ? "banes" : "boons"; return step(`boonsAndBanes.${k}`, bb[k] ?? 0, 0, 5, k === "boons" ? "boon" : "bane"); },
@@ -154,12 +144,12 @@ export const FIELDS = {
   changesAction: {
     what: r => seg("what", r.what, WHAT, "g"),
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
-    squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">extra square(s) on Evade</span>`,
+    squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
     weaponProperty: r => `${sel("weapons", r.weapons ?? "fists", [["fists", "Fists"], ["all", "All its weapons"]], "Weapon")} ${seg("gainsOrLoses", r.gainsOrLoses ?? "loses", [["loses", "Loses"], ["gains", "Gains"]])} ${sel("property", r.property ?? "", ALL_WPROPS(), "Property")}`,
-    startingMastery: r => `<span class="fr-m">the player chooses one with</span> ${sel("masteryProperty", r.masteryProperty, Object.entries(TWOD12.weaponTraits ?? {}), "Property")} <span class="fr-m">at</span> ${step("masteryValue", r.masteryValue ?? 3, 0, 15)} <span class="fr-m">Mastery</span>`,
+    startingMastery: r => `${sel("masteryProperty", r.masteryProperty, Object.entries(TWOD12.weaponTraits ?? {}), "Property")} <span class="fr-m">at</span> ${step("masteryValue", r.masteryValue ?? 3, 0, 15)} <span class="fr-m">Mastery</span>`,
     cardLine: r => sel("cardLine", r.cardLine ?? "bloodied", Object.entries(R.TARGET_STATES), "Card line"),
     line: r => text("line", r.line ?? "", "Shown on the Basic Action card", "wide"),
-    secondUseOf: r => text("secondUseOf", r.secondUseOf ?? "", "A Feature's name: its once-a-round extra damage again, on another target", "wide"),
+    secondUseOf: r => text("secondUseOf", r.secondUseOf ?? "", "A Feature's name", "wide"),
     extraDice: r => `<span class="fr-m">Extra [D]</span> ${step("extraDice", r.extraDice ?? 1, 0, 4)} <span class="fr-m">on a Tier</span> ${step("extraDiceTier", r.extraDiceTier ?? 3, 1, 3)}`,
     spendAp: r => `${step("spendAp", r.spendAp ?? 1, 0, 4)} <span class="fr-m">AP, once an encounter, for</span> ${text("spendForDice", r.spendForDice ?? "", "2dE", "dice")} <span class="fr-m">on</span> ${tiersRow("spendTiers", r.spendTiers)}`,
     criticalText: r => text("criticalText", r.criticalText ?? "", "Extra Critical text", "wide"),
@@ -173,7 +163,7 @@ export const FIELDS = {
     sight: r => seg("sight", r.sight, [["obscured", "Sees all as Obscured"], ["cantSee", "Can't see (Blinded)"]], "w"),
     perceived: r => grid([["Perceived", seg("perceivedShift", r.perceivedShift, [[-1, "1 step harder"], [1, "1 step easier"]], "w")], ["By", seg("perceivedBy", r.perceivedBy ?? "enemies", WHO_OPTS, "w")], ["Origin", has("exceptOrigin", r.exceptOrigin, "Not its origin")]]),
     light: (r, m) => { const lt = r.light, an = lt.animation; return grid([
-      ["Bright", `${step("light.bright", lt.bright, 0, 12)} <span class="fr-m">squares</span>`], ["Dim", `${step("light.dim", lt.dim, 0, 12)} <span class="fr-m">squares beyond the Bright light</span>`],
+      ["Bright", `${step("light.bright", lt.bright, 0, 12)} <span class="fr-m">squares</span>`], ["Dim", `${step("light.dim", lt.dim, 0, 12)} <span class="fr-m">squares</span>`],
       ["Color", colorRow("light.color", lt.color, SWL)],
       ["Intensity", `<input type="range" min="0" max="1" step="0.05" data-fr-in="light.alpha" value="${lt.alpha}" aria-label="Intensity"> <span class="fr-m">${lt.alpha}</span>`],
       ["Animation", `${sel("light.animation.type", an?.type ?? "", m.lightAnims ?? [["", "None"]], "Animation")}${an?.type ? ` <span class="fr-m">speed</span>${step("light.animation.speed", an.speed ?? 5, 1, 10)}<span class="fr-m">strength</span>${step("light.animation.intensity", an.intensity ?? 5, 1, 10)}` : ""}`]]); },
@@ -181,12 +171,12 @@ export const FIELDS = {
       ["Perceives as", seg("givesSense.perceivesAs", g.perceivesAs, [["clear", "Clear"], ["obscured", "Obscured"], ["hidden", "Hidden"]], "w")]]); }
   },
   aura: {
-    size: r => `${text("size", r.size, "2 or @origin.pow", "dice")} <span class="fr-m">squares, counted from every square it occupies</span>`,
+    size: r => `${text("size", r.size, "2 or @origin.pow", "dice")} <span class="fr-m">squares</span>`,
     inside: (r, m) => rowsHtml("inside", r.inside, m, "And this creature itself"),
     map: r => mapBody("", r, r.size)
   },
   coreBehavior: {
-    behavior: r => sel("behavior", r.behavior, Object.entries(R.CORE_BEHAVIORS).map(([k, v]) => [k, v.label]), "Behavior") + help(R.CORE_BEHAVIORS[r.behavior]?.help ?? "")
+    behavior: r => sel("behavior", r.behavior, Object.entries(R.CORE_BEHAVIORS).map(([k, v]) => [k, v.label]), "Behavior")
   }
 };
 
@@ -197,15 +187,14 @@ const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data
 function rowFields(p, i, row, m, selfLabel) {
   const b = `${p}.${i}`, g = [["Who", seg(`${b}.affects`, row.affects, WHO_OPTS, "w")], ["", has(`${b}.alsoOrigin`, row.alsoOrigin, selfLabel)]];
   let body = "";
-  if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside") + help("Gained on entering, lost on leaving or when the area ends. While carried, its own Ends are not used.");
-  else if (row.row === "heals" || row.row === "gainsGuard") g.push([row.row === "heals" ? "Heal" : "Guard", `${text(`${b}.amount`, row.amount, row.row === "heals" ? "1d4" : "@origin.pow", "dice")} <span class="fr-m">at the start of each of their turns inside</span>`]);
+  if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside");
+  else if (row.row === "heals" || row.row === "gainsGuard") g.push([row.row === "heals" ? "Heal" : "Guard", `${text(`${b}.amount`, row.amount, row.row === "heals" ? "1d4" : "@origin.pow", "dice")} <span class="fr-m">at the start of their turn</span>`]);
   else if (row.row === "hazardousTerrain") {
     g.push(["Triggers", ["entering", "turn", "movement"].map(k => `<span class="fr-tog${row.patterns.includes(k) ? " on" : ""}" data-fr="listtog" data-f="${b}.patterns" data-v="${k}" role="switch" aria-checked="${row.patterns.includes(k)}" tabindex="0"><span class="box"></span>${cap(k)}</span>`).join("")]);
     row.damage.forEach((d, j) => g.push([j ? "" : "Damage", `${text(`${b}.damage.${j}.dice`, d.dice, "1d6", "dice")}${seg(`${b}.damage.${j}.pool`, d.pool, [["B", "[V]"], ["M", "[R]"]])}${sel(`${b}.damage.${j}.subtype`, d.subtype ?? "", SUBS(), "Subtype")}${row.damage.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="${b}.damage" data-i="${j}">Remove</button>` : ""}`]));
     g.push(["", `<button type="button" class="fr-addd" data-fr="push" data-f="${b}.damage">+ Another damage</button>`]);
-    body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional, with its own Ends)")
-      + help("Entering: enters the area (a creature inside when it appears counts). Turn: ends its turn there. Entering and Turn share one hit per turn-cycle; Movement hits once per Movement (Chapter 3).");
-  } else body = help("Its squares count double for movement, for the creatures it affects. Forced Movement ignores it.");
+    body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional)");
+  }
   return `<div class="fl-orow fl-fields">${grid(g)}${body}</div><div class="fl-orow">${btn("addmenu", "+ Only when…", ` data-ws="${b}"`)}${btn("splice", "remove", ` data-f="${p}" data-i="${i}"`)}</div>`;
 }
 function rowsHtml(p, list, m, selfLabel) {
@@ -219,32 +208,26 @@ function rowsHtml(p, list, m, selfLabel) {
   const pick = m.pick?.ws?.startsWith(`${p}.`) ? pickerHtml(m.pick, m) : "";
   const orMenu = typeof m.add === "string" && m.add.startsWith(`${p}.`) && !lines.includes("fl-add") ? whenMenuHtml(m.add, rows[Number(m.add.split(".").pop())] ?? {}, m) : "";
   const kinds = m.add === `@rows:${p}` ? `<div class="fl-add"><div class="fl-agh"><b>What it does inside</b></div>${Object.entries(R.ROW_KINDS).map(([k, t]) => `<div class="fl-al" data-fr="addrow" data-p="${p}" data-v="${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">row: ${k}</code></div>`).join("")}</div>` : "";
-  return `<div class="fl-lst fl-rows" data-p="${p}">${lines || `<p class="fl-none">Nothing inside yet.</p>`}</div>${pick}${orMenu}${kinds}<div class="fl-foot-b">${btn("addmenu", "+ Add a row", ` data-ws="@rows:${p}" aria-expanded="${m.add === `@rows:${p}`}"`, m.add === `@rows:${p}` ? "on" : "")}</div>`;
+  return `<div class="fl-lst fl-rows" data-p="${p}">${lines || ``}</div>${pick}${orMenu}${kinds}<div class="fl-foot-b">${btn("addmenu", "+ Add a row", ` data-ws="@rows:${p}" aria-expanded="${m.add === `@rows:${p}`}"`, m.add === `@rows:${p}` ? "on" : "")}</div>`;
 }
 const ROW_NEW = { givesEffect: () => ({ row: "givesEffect", affects: "enemies", effect: {} }), heals: () => ({ row: "heals", affects: "allies", amount: "1d4" }), hazardousTerrain: () => ({ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn"], damage: [{ dice: "1d6", pool: "B" }] }), difficultTerrain: () => ({ row: "difficultTerrain", affects: "enemies" }), gainsGuard: () => ({ row: "gainsGuard", affects: "allies", amount: "@origin.pow" }) };
 /** The "Shown on the map" row (the Aura's and the Zone's). p: "" (a rule) or "zone.". */
 const mapBody = (p, o, n) => `${tog(`${p}drawn`, o.drawn !== false, "Shown on the map")}${grid([["Outline", colorRow(`${p}outlineColor`, o.outlineColor ?? "", ASW)], ["Squares", colorRow(`${p}fillColor`, o.fillColor ?? "", ASW)]])}<div class="fr-aurapv" style="--o:${esc(o.outlineColor || "#e8a33a")};--f:${esc(o.fillColor || "#e8a33a")};--n:${Math.min(4, Math.max(1, Number(n) || 2))}"><span class="tok">Y</span></div>`;
 const mapRow = (p, o, n) => `<div class="fr-part${o.drawn === false ? " off" : ""}"><header>${tog(`${p}drawn`, o.drawn !== false, "Shown on the map")}<span class="fr-psum">${o.drawn === false ? "off" : "outline and squares"}</span></header><div class="fr-pb">${grid([["Outline", colorRow(`${p}outlineColor`, o.outlineColor ?? "", ASW)], ["Squares", colorRow(`${p}fillColor`, o.fillColor ?? "", ASW)]])}
-  <div class="fr-aurapv" style="--o:${esc(o.outlineColor || "#e8a33a")};--f:${esc(o.fillColor || "#e8a33a")};--n:${Math.min(4, Math.max(1, Number(n) || 2))}"><span class="tok">Y</span></div>${help("Off: the area still works, it isn't drawn.")}</div></div>`;
+  <div class="fr-aurapv" style="--o:${esc(o.outlineColor || "#e8a33a")};--f:${esc(o.fillColor || "#e8a33a")};--n:${Math.min(4, Math.max(1, Number(n) || 2))}"><span class="tok">Y</span></div></div></div>`;
 /* ------------------------------------------------------------------ Ends */
-/** v0.0.602 (playtest 22, Lucas: "make the effect item works as a picked duration"): the Fading row's help (Chapter 2, Fading). */
-const fadingHelp = valued => (valued ? "Fading (Chapter 2): its value is the rounds left; it counts down like Rounds, the value −1 at each count, and ends at 0." : "Fading (Chapter 2) needs a value to fade: without one (Advanced: It has a value), it lasts 1 round.");
 const ATTR_OPTS = [["body", "Body"], ["mind", "Mind"], ["appeal", "Appeal"], ["instinct", "Instinct"], ["betterOfBodyInstinct", "Better of Body / Instinct"], ["betterOfMindAppeal", "Better of Mind / Appeal"]];
 const originStates = e => [["down", "Goes Down"], ["bloodied", "Becomes Bloodied"], ["strained", "Becomes Strained"]].map(([k, l]) => `<span class="fr-tog${(e.originBecomes ?? []).includes(k) ? " on" : ""}" data-fr="listtog" data-f="ends.originBecomes" data-v="${k}" role="switch" aria-checked="${(e.originBecomes ?? []).includes(k)}" tabindex="0"><span class="box"></span>${l}</span>`).join("");
 /* v0.0.753 (stage 6): the Ends as a listing: each ending a line ("lasts", "until"), an ending's own `when` lines under it; a click opens its fields. */
 const END_FIELDS = {
-  duration: (e, m) => { const d = e.duration; if (m.zoneMode) { const until = d.until === "endOfEncounter" ? "endOfEncounter" : "rounds"; return grid([["Lasts", seg("ends.duration.until", until, [["rounds", "Rounds"], ["endOfEncounter", "EoE"]], "w")], until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + help("Counts down at the end of the slot in which it was placed (Chapter 2). No EoT: a placed area has no turn of its own. An Action that sets its own rounds (its Version) keeps them."); }
-    return grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + help(d.until === "fading" ? fadingHelp(m.adv?.hasValue) : "Rounds count down at the end of the origin's turn. EoT ends at the end of the affected creature's turn."); },
+  duration: (e, m) => { const d = e.duration; if (m.zoneMode) { const until = d.until === "endOfEncounter" ? "endOfEncounter" : "rounds"; return grid([["Lasts", seg("ends.duration.until", until, [["rounds", "Rounds"], ["endOfEncounter", "EoE"]], "w")], until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]); }
+    return grid([["Lasts", seg("ends.duration.until", d.until, [["endOfTurn", "EoT"], ["rounds", "Rounds"], ["fading", "Fading"], ["endOfEncounter", "EoE"]], "w")], d.until === "rounds" ? ["Rounds", step("ends.duration.rounds", d.rounds ?? 1, 1, 20)] : null]) + (d.until === "fading" && !m.adv?.hasValue ? help("No value: lasts 1 round") : ""); },
   save: e => { const s = e.save; return grid([["Save", sel("ends.save.attribute", s.attribute, ATTR_OPTS, "Save")], ["DC", `${seg("ends.save.dc", s.dc === "origin" ? "origin" : "number", [["number", "A number"], ["origin", "The origin's"]], "w")}${s.dc !== "origin" ? step("ends.save.dc", s.dc, 5, 30) : ""}`],
-    ["Rolled", seg("ends.save.rolled", s.rolled, [["endOfTurn", "End of their turn"], ["withShakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.onTier2", s.onTier2, [["nothing", "Nothing"], ["ends", "Ends"], ["halvedAndEnds", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: it ends."); },
-  originBecomes: e => grid([["Ends when", originStates(e)]]) + help("Unconscious or leaving the scene count as Down."),
+    ["Rolled", seg("ends.save.rolled", s.rolled, [["endOfTurn", "End of their turn"], ["withShakeOff", "Shake Off (1 AP)"]], "w")], ["Tier 2", seg("ends.save.onTier2", s.onTier2, [["nothing", "Nothing"], ["ends", "Ends"], ["halvedAndEnds", "Halved & ends"]], "w")]]) + help("Tier 1: nothing. Tier 3: ends."); },
+  originBecomes: e => grid([["Ends when", originStates(e)]]),
   theyUseAction: e => `${has("ends.theyUseAction.lastsThroughIt", !!e.theyUseAction?.lastsThroughIt, "It lasts through that Action (ends when they start another, or their turn ends)")} ${btn("addmenu", "+ Only when…", ' data-ws="ends.theyUseAction"')}`,
   theyRoll: () => btn("addmenu", "+ Only when…", ' data-ws="ends.theyRoll"'),
-  theyLeaveSquare: () => help("Ends as soon as the affected creature leaves its current square."),
-  originStopsThreatening: () => help("Ends when the origin no longer threatens this creature."),
-  theyGainHigherGuard: () => help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."),
-  someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]) + help("Dismissing it (the origin) or putting it out (anyone in Reach): the Zone's card in the chat has the button."); },
-  originPlacesAgain: () => help("When its origin places this Zone again, the earlier one ends: one of it at a time for each origin.")
+  someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]); }
 };
 function endsListHtml(eIn, m) {
   const e = R.normEnds(eIn), zone = !!m.zoneMode, ctx = { names: m.names ?? {}, originName: m.originName || "its origin" };
@@ -253,7 +236,7 @@ function endsListHtml(eIn, m) {
   const html = lines.map(l => {
     const open = m.line === l.id;
     let fields = "";
-    if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${help("Effects measured in turns or rounds, Guard and Lingering end with the encounter.")}${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
+    if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
       : `<div class="fl-orow fl-fields">${END_FIELDS[l.key]?.(e, m) ?? ""}</div><div class="fl-orow">${btn("has", "remove", ` data-f="ends.${l.key}"`)}</div>`;
     const menu = !l.ws && m.add === `ends.${l.key}` ? whenMenuHtml(`ends.${l.key}`, e[l.key], m) : "";
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
@@ -262,7 +245,7 @@ function endsListHtml(eIn, m) {
   const orMenu = typeof m.add === "string" && m.add.startsWith("ends.") && !html.includes("fl-add") ? whenMenuHtml(m.add, e[m.add.slice(5)], m) : "";
   const left = (zone ? X.ZONE_ENDS_LIST : X.ENDS_LIST).filter(([k]) => e[k] === undefined);
   const menu = m.add === "@ends" ? `<div class="fl-add">${left.map(([k, t]) => `<div class="fl-al" data-fr="has" data-f="ends.${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">${k}</code></div>`).join("")}${!zone && !m.adv?.keepsAfterEncounter ? `<div class="fl-al" data-fr="tog" data-f="@keepsAfterEncounter" role="button" tabindex="0"><span>Doesn't end at the end of the encounter</span><i></i><code class="fl-hint">keepsAfterEncounter</code></div>` : ""}</div>` : "";
-  return `<div class="fl-lst fl-ends">${html || `<p class="fl-none">Lasts until removed.</p>`}</div>${pick}${orMenu}${menu}<div class="fl-foot-b">${btn("addmenu", "+ Add an ending", ` data-ws="@ends" aria-expanded="${m.add === "@ends"}"`, m.add === "@ends" ? "on" : "")}</div>${zone ? help("A placed area has no bearer: no Save, and no Action of its own, ends it.") : ""}`;
+  return `<div class="fl-lst fl-ends">${html || `<p class="fl-none">Lasts until removed.</p>`}</div>${pick}${orMenu}${menu}<div class="fl-foot-b">${btn("addmenu", "+ Add an ending", ` data-ws="@ends" aria-expanded="${m.add === "@ends"}"`, m.add === "@ends" ? "on" : "")}</div>`;
 }
 
 /** v0.0.327 (PACK ZONE): the Zone layout (Where it is: On the map): The area, What it does inside, On the map. m.zoneAction: the Action that places it. */
@@ -272,15 +255,12 @@ function zoneHtml(zIn, m) {
   // v0.0.329 (Lucas: "effects can't be placed on the map"): Place on the map with either choice; no Action found: the shape set here is used
   const place = m.canPlace ? `<button type="button" class="fr-place" data-fr="placeZone"><i class="fa-solid fa-vector-square"></i> Place on the map</button>` : "";
   if (z.area === "fromAction" && a) {
-    area += `<div class="fr-dropped is-a"><span class="fr-dk">Action</span><b>${esc(a.name)}</b>${a.cost ? `<span class="fr-cost">${esc(a.cost)}</span>` : ""}${a.freq ? ` <span class="fr-m">· ${esc(a.freq)}</span>` : ""}<div class="fr-m2">Area: ${esc(a.area || "?")} · Distance: ${esc(String(a.dist || "?").replace(/\.$/, ""))}${a.more ? ` · and ${a.more} more Action${a.more === 1 ? "" : "s"}` : ""}. Its Place Area button keeps the area on the map.</div></div>` + place;
-    area += help("The shape comes from the Action's Area line.");
+    area += `<div class="fr-dropped is-a"><span class="fr-dk">Action</span><b>${esc(a.name)}</b>${a.cost ? `<span class="fr-cost">${esc(a.cost)}</span>` : ""}${a.freq ? ` <span class="fr-m">· ${esc(a.freq)}</span>` : ""}<div class="fr-m2">Area: ${esc(a.area || "?")} · Distance: ${esc(String(a.dist || "?").replace(/\.$/, ""))}${a.more ? ` · and ${a.more} more Action${a.more === 1 ? "" : "s"}` : ""}.</div></div>` + place;
   } else {
     const pv = R.previewCells(z.shape, z.size), N = pv.N;
-    if (z.area === "fromAction") area += `<p class="fr-m">No Action applies it yet: the area below is used.</p>`;
     area += grid([["Shape", seg("zone.shape", z.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"], ["trail", "Trail"]], "w")], ["Size", `${text("zone.size", z.size, "2 or @origin.pow", "dice")} <span class="fr-m">${z.shape === "line" ? "squares long" : "squares"}</span>`]])
       + `<div class="fr-zpv" style="--o:${esc(z.outlineColor || "#e8a33a")};--f:${esc(z.fillColor || "#e8a33a")};grid-template-columns:repeat(${N},12px)">${Array.from({ length: N * N }, (_, i) => `<i class="${pv.cells.has(`${i % N},${Math.floor(i / N)}`) ? "in" : ""}${i === Math.floor(N * N / 2) ? " c" : ""}"></i>`).join("")}</div>`
-      + place
-      + help("Press Place on the map, or drag the Effect onto the map. For an area that follows a creature, use an Aura rule.");
+      + place;
   }
   return `<section class="fr-sec"><h3>The area</h3>${area}</section>
     <section class="fr-sec"><h3>Inside the area</h3>${rowsHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`)}</section>
@@ -308,7 +288,7 @@ const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="f
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
 function termFields(l, m) {
   const ij = ` data-i="${l.i}" data-j="${l.j}"${l.ws ? ` data-ws="${esc(l.ws)}"` : ""}`;
-  if (l.content) return `<div class="fl-orow"><span class="fl-ol">This “or” can only be changed in the code.</span>${btn("wrm", "remove", ij)}</div>`;
+  if (l.content) return `<div class="fl-orow"><span class="fl-ol">Code only</span>${btn("wrm", "remove", ij)}</div>`;
   const t = l.term, neg = t && typeof t === "object" && t.not !== undefined, inner = neg ? t.not : t;
   let body = "";
   if (typeof inner === "string") {
@@ -332,8 +312,7 @@ function addMenuHtml(r, m, host) {
 function famsHtml(fam, ws) {
   const HINT = { list: "list ›", roles: "list ›", closed: "list ›", search: "search ›", text: "type ›", number: "number ›", flag: "" }, wa = ws ? ` data-ws="${esc(ws)}"` : "";
   const slots = fam.slots.map(s => `<div class="fl-ag"><div class="fl-agh"><b>${esc(s.title)}</b> <span>${esc(s.sub)}</span></div>${s.fams.map(f => `<div class="fl-al" data-fr="addfam" data-fam="${f.key}"${wa} role="button" tabindex="0"><span>${esc(f.menu)}</span><i>${HINT[f.picker]}</i><code class="fl-hint">${esc(f.key)}${f.picker === "flag" ? "" : ":…"}</code></div>`).join("")}</div>`).join("");
-  const left = fam.left.length ? `<p class="fl-foot"><b>Not offered here.</b> It is read ${esc(fam.points.map(p => POINT_W[p] ?? p).join(" and "))}, where these can't be known: ${esc([...new Set(fam.left.map(F => X.slotTitle(F.slot)))].join(", "))} (${fam.left.length} kinds of test).</p>` : "";
-  return `${slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : ""}${left}`;
+  return slots ? `<div class="fl-agh fl-only"><b>Only when…</b></div>${slots}` : "";
 }
 /** The "Only when…" menu of an ending's or an area row's own `when` (ws: "ends.theyUseAction", "inside.2", "zone.inside.2"). */
 function whenMenuHtml(ws, holder, m) {
@@ -341,7 +320,6 @@ function whenMenuHtml(ws, holder, m) {
   const fam = X.familiesFor({ when: holder?.when }, { host: wr.host, points: wr.points });
   return `<div class="fl-add"><input type="text" class="fl-srch" data-fl-q placeholder="Search: a trait, Bloodied, a Condition…" aria-label="Search what to add">${famsHtml(fam, ws)}</div>`;
 }
-const POINT_W = { R1: "when a roll is built", R2: "when a roll is resolved", D: "when damage is dealt", C: "when a creature's state changes", U1: "when an Action is chosen", U2: "after an Action is used", T: "at a turn's start or end", N: "at the start of an encounter", A: "when it is applied", S: "all the time", Z: "on a creature inside an area" };
 /** The picker of one family (after "+ Add › …"): a list, a search, a typed name, a number. pick: { fam, mode, i, j, op, n, roles }. */
 function pickerHtml(p, m) {
   const F = X.familyOf(p.fam);
@@ -406,10 +384,9 @@ function ruleHtml(r, i, m, ctx, host) {
 /** "What it does": the rules, "+ New rule" and its type list (decision: no wizard; the ten types whatever the host). */
 function whatHtml(rules, m, ctx, host) {
   const all = m.draft ? [...rules, R.normRule(m.draft)] : rules;
-  const list = all.map((r, i) => ruleHtml(r, i, m, ctx, host)).join("") || `<p class="fl-none">No rule yet. Add one, or drop an Effect or an Action here.</p>`;
+  const list = all.map((r, i) => ruleHtml(r, i, m, ctx, host)).join("");
   const types = m.newType ? `<div class="fl-add fl-types"><div class="fl-agh"><b>New rule</b></div>${X.TYPE_LIST.map(([k, n, d]) => `<div class="fl-al" data-fr="newtype" data-v="${k}" role="button" tabindex="0"><span>${esc(n)}</span><i>${esc(d)}</i><code class="fl-hint">ruleType: ${k}</code></div>`).join("")}</div>` : "";
-  const hostNote = HOST_HINTS[host] ? `<p class="fr-m">${HOST_HINTS[host]}</p>` : "";
-  return `<section class="fr-sec fl-what"><h3>Rules (${rules.length})</h3>${hostNote}<div class="fl-rules">${list}</div><div class="fl-newr">${btn("newrule", "+ New rule", ` aria-expanded="${!!m.newType}"`, m.newType ? "on" : "")}</div>${types}</section>`;
+  return `<section class="fr-sec fl-what"><h3>Rules (${rules.length})</h3><div class="fl-rules">${list}</div><div class="fl-newr">${btn("newrule", "+ New rule", ` aria-expanded="${!!m.newType}"`, m.newType ? "on" : "")}</div>${types}</section>`;
 }
 
 /* ------------------------------------------------------------------ the tab */
@@ -431,21 +408,20 @@ export function fxTabHtml(m) {
   const what = whatHtml(rules, m, ctx, host);
   if (host !== "effect") return `<div class="fr-tab${m.help ? " fr-helpon" : ""}" data-host="${host}">${host === "action" ? "" : tip}${what}</div>`;   // v0.0.355: an Action's card is its preview
   const endsSec = `<section class="fr-sec"><h3>Ends at the first of:</h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
-  const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}
-    ${help("On the map, the Effect is a Zone: the area and what it does to creatures inside.")}</section>`;
+  const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
   const againOpen = !!again.stacking || !!again.exclusiveGroup;
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
     ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Keep the higher and longer"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
-    ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "e.g. grab, woven, summon (optional)", "wide")],
+    ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "grab, woven, summon", "wide")],
     again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null
-  ])}${help("Which copy stays when the same Effect is applied again.")}</details>`;
+  ])}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
     ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Players do", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(a.note ?? "")}</textarea>`]])}</details>`;
   const d = m.adv ?? {};
-  const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition (a named state of the book)")], ["", tog("@hasValue", d.hasValue, "It has a value (like Vulnerable 2)")],
-    d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} <span class="fr-m">(0 = no cap)</span>`] : null,   // v0.0.616: its value's cap
+  const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition")], ["", tog("@hasValue", d.hasValue, "It has a value")],
+    d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} ${d.maxValue ? "" : ' <span class="fr-m">no cap</span>'}`] : null,   // v0.0.616: its value's cap
     ["Placed on", seg("@appliedToUser", String(!!d.appliedToUser), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}</details>`;
   // v0.0.324 (Lucas): no "Origin: the creature that used the Action" switch: with an Action behind it, the origin is always its user; without one, it asks
   return `<div class="fr-tab${m.help ? " fr-helpon" : ""}" data-host="effect">${tip}${whereSec}${body}${endsSec}${againSec}${autoSec}${advSec}</div>`;

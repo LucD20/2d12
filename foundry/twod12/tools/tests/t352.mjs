@@ -71,7 +71,7 @@ const tab = h => FS.fxTabHtml({ host: "effect", name: "Shaken", rules: [], ends:
 const tv = tab(true), tn = tab(false);
 console.log("the Lasts choice (EoT, Rounds, Fading, EoE):", [...tv.matchAll(/data-f="ends\.duration\.until" data-v="(\w+)" class="(on)?"/g)].map(m => `${m[1]}${m[2] ? " (on)" : ""}`).join(", "),
   "| no Rounds stepper with Fading:", !tv.includes('data-f="ends.duration.rounds"'));
-console.log("its help, valued:", txt(tv.match(/Fading \(Chapter 2\)[^<]*/)?.[0]), "| without a value:", txt(tn.match(/Fading \(Chapter 2\)[^<]*/)?.[0]));
+console.log("its note (v0.0.761: only without a value), valued:", tv.includes("No value: lasts 1 round"), "| without a value:", txt(tn.match(/No value: lasts 1 round/)?.[0]));
 console.log("the Details line:", R.endsSummaries(R.normEnds({ duration: { until: "fading" } })).duration, "|", R.endsSentence(R.normEnds({ duration: { until: "fading" } })));
 const { appliedUpdate } = await import(ROOTURL + "module/fxsync.mjs");
 const fxOf = (flags, value) => ({ flags: { twod12: flags }, getFlag: (s, k) => (k === "value" ? value : flags[k]), name: "Shaken" });
