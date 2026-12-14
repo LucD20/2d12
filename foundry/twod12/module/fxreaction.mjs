@@ -197,11 +197,22 @@ export function wireReaction(sheet, root) {
   box.addEventListener("keydown", ev => {
     if (ev.target.matches?.("[data-fl-code]")) {
       if (ev.key === "Tab") { ev.preventDefault(); const el = ev.target, at = el.selectionStart; el.value = `${el.value.slice(0, at)}  ${el.value.slice(el.selectionEnd)}`; el.selectionStart = el.selectionEnd = at + 2; el.dispatchEvent(new Event("input", { bubbles: true })); }
-      if (ev.key === "Escape") ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault(); ev.stopPropagation();
+        const rev = box.querySelector('[data-fr="revert"]'), lst = box.querySelector('[data-fr="listing"]');
+        if (rev?.disabled && lst && !lst.disabled) lst.click();
+      }
+      return;
+    }
+    if (ev.key === "Escape" && ev.target.closest?.(".fl-code")) {
+      ev.preventDefault(); ev.stopPropagation();
+      const rev = box.querySelector('[data-fr="revert"]'), lst = box.querySelector('[data-fr="listing"]');
+      if (rev?.disabled && lst && !lst.disabled) lst.click();
       return;
     }
     if (ev.key === "Escape" && (st.add || st.pick || st.line)) { ev.preventDefault(); ev.stopPropagation(); closeMenus(st); st.line = ""; return sheet.render(); }
     if (ev.key === "Enter" && ev.target.matches?.("[data-fl-pickin]")) { ev.preventDefault(); return go(reactionEdit(sysNow(), { fr: "pickv", v: slugOf(ev.target.value) }, st)); }
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("[data-fr][tabindex]")) { ev.preventDefault(); ev.target.click(); }
   });
+  if (st.add || st.pick) queueMicrotask(() => box.querySelector("[data-fl-q], [data-fl-pickin], [data-fl-search]")?.focus({ preventScroll: true }));
 }

@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "batch-1-editors-and-dmgwin",
+     "v": "v0.0.776",
+     "title": "Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size",
+     "do": "In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click \"+ Extra damage\", type \"abc\" and press `Enter`, then type \"1d6\". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.",
+     "expect": "Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on \"+ Extra damage\", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads \"Standard · Medium\" (not \"Standard · 3\").",
+     "rev": 1
+    },
+    {
      "id": "batch-a-ui-stability",
      "v": "v0.0.773",
      "title": "Buffed stats green, HUD popovers Escape & right-edge chrome clear",

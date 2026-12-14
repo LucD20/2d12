@@ -68,30 +68,81 @@ function settleMesh(token, rel) {
   m.position.set(p.x, p.y);
   try { token.renderFlags?.set?.({ refreshPosition: true, refreshMesh: true }); } catch (e) { /* an old canvas */ }
 }
-export const _test = { meshRel, settleMesh };
+export const _test = { meshRel, settleMesh, microShake, activeMeshFx: null };
 
 function runTicker(fn) {
   const tk = globalThis.canvas?.app?.ticker;
-  if (!tk) return;
+  if (!tk) return () => {};
   const t0 = performance.now();
+  let stopped = false;
+  const stop = () => { if (stopped) return; stopped = true; try { tk.remove(step); } catch (e) { /* gone */ } };
   const step = () => {
+    if (stopped) return;
     try {
-      if (fn(performance.now() - t0) === false) tk.remove(step);
-    } catch (e) { tk.remove(step); }
+      if (fn(performance.now() - t0) === false) stop();
+    } catch (e) { stop(); }
   };
   tk.add(step);
+  return stop;
 }
 
+let activeShake = null;
 function microShake(amp = 4, ms = 120) {
   const stage = globalThis.canvas?.stage;
-  if (!stage || !motionOn()) return;
-  const x0 = stage.pivot.x, y0 = stage.pivot.y;
-  runTicker(el => {
-    if (el >= ms) { stage.pivot.set(x0, y0); return false; }
-    const k = 1 - el / ms;
-    stage.pivot.set(x0 + (Math.random() - 0.5) * amp * 2 * k, y0 + (Math.random() - 0.5) * amp * 2 * k);
+  if (!stage || stage.destroyed || !motionOn()) return;
+  const now = performance.now();
+  if (activeShake) {
+    activeShake.amp = Math.max(activeShake.amp, amp);
+    activeShake.endAt = Math.max(activeShake.endAt, now + ms);
+    activeShake.ms = Math.max(activeShake.ms, ms);
+    return;
+  }
+  const s = { stage, amp, ms, endAt: now + ms, lastDx: 0, lastDy: 0, stop: null };
+  activeShake = s;
+  s.stop = runTicker(() => {
+    if (!s.stage || s.stage.destroyed) { activeShake = null; return false; }
+    const rem = s.endAt - performance.now();
+    const baseX = s.stage.pivot.x - s.lastDx, baseY = s.stage.pivot.y - s.lastDy;
+    if (rem <= 0) {
+      s.stage.pivot.set(baseX, baseY);
+      s.lastDx = 0; s.lastDy = 0;
+      if (activeShake === s) activeShake = null;
+      return false;
+    }
+    const k = Math.min(1, rem / s.ms);
+    const dx = (Math.random() - 0.5) * s.amp * 2 * k;
+    const dy = (Math.random() - 0.5) * s.amp * 2 * k;
+    s.stage.pivot.set(baseX + dx, baseY + dy);
+    s.lastDx = dx; s.lastDy = dy;
     return true;
   });
+}
+
+const activeMeshFx = new Map();
+_test.activeMeshFx = activeMeshFx;
+function claimMeshFx(token) {
+  const id = token?.id;
+  const prev = id ? activeMeshFx.get(id) : null;
+  if (prev) prev.restore();
+  const mesh = token?.mesh;
+  const rel = meshRel(token);
+  const sx0 = mesh?.scale?.x ?? 1, sy0 = mesh?.scale?.y ?? 1;
+  let done = false;
+  const entry = {
+    rel, sx0, sy0, stop: null,
+    restore() {
+      if (done) return;
+      done = true;
+      entry.stop?.();
+      if (id && activeMeshFx.get(id) === entry) activeMeshFx.delete(id);
+      if (mesh && !mesh.destroyed) {
+        try { mesh.scale?.set?.(sx0, sy0); } catch (e) { /* gone */ }
+      }
+      settleMesh(token, rel);
+    }
+  };
+  if (id) activeMeshFx.set(id, entry);
+  return entry;
 }
 
 function spawnDustBurst(x, y, nx, ny, gs = 100) {
@@ -110,6 +161,7 @@ function spawnDustBurst(x, y, nx, ny, gs = 100) {
     if (g.destroyed) return false;
     const dt = Math.min(0.05, Math.max(0.001, (el - last) / 1000));
     last = el;
+    const damp = Math.pow(0.9, dt * 60);
     g.clear();
     let alive = false;
     if (el < 220) {
@@ -120,7 +172,7 @@ function spawnDustBurst(x, y, nx, ny, gs = 100) {
     for (const p of parts) {
       if (el >= p.life) continue;
       alive = true;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.9; p.vy *= 0.9;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= damp; p.vy *= damp;
       const u = el / p.life;
       g.lineStyle(0).beginFill(p.chip ? 0xd6c8b0 : 0xb8a890, (1 - u) * (p.chip ? 0.92 : 0.44)).drawCircle(p.x, p.y, p.r * (p.chip ? 1 - u * 0.35 : 0.8 + u * 0.8)).endFill();
     }
@@ -134,27 +186,28 @@ export function playHitSlash(token, { color = 0xe0968f, crit = false } = {}) {
   if (!token || token.destroyed || !motionOn()) return;
   const host = hostLayer();
   if (!host) return;
-  const c = token.center ?? { x: token.x + (token.w ?? 100) / 2, y: token.y + (token.h ?? 100) / 2 };
   const rad = Math.min(token.w ?? 100, token.h ?? 100) * 0.44;
   const col = hexNum(color);
   const g = new PIXI.Graphics();
   g.eventMode = "none";
   addOnTop(g, Z.FLOAT);   // v0.0.613 (B2)
-  const mesh = token.mesh, rel = meshRel(token);
+  const mesh = token.mesh;
+  const fx = claimMeshFx(token);
   let settled = false;
-  runTicker(el => {
-    if (g.destroyed) return false;
+  fx.stop = runTicker(el => {
+    if (g.destroyed || token.destroyed) { fx.restore(); if (!g.destroyed) { g.parent?.removeChild(g); g.destroy(); } return false; }
     const dur = crit ? 280 : 220;
     if (el >= dur) {
-      if (!settled) settleMesh(token, rel);
+      if (!settled) { settled = true; fx.restore(); }
       g.parent?.removeChild(g); g.destroy();
       return false;
     }
     const u = el / dur;
     if (mesh && !mesh.destroyed && el < 160) {
-      const ju = el / 160, p = joltAt(token.x ?? 0, token.y ?? 0, rel, Math.sin(ju * Math.PI * 2) * (crit ? 7 : 5) * (1 - ju), 0);
+      const ju = el / 160, p = joltAt(token.x ?? 0, token.y ?? 0, fx.rel, Math.sin(ju * Math.PI * 2) * (crit ? 7 : 5) * (1 - ju), 0);
       mesh.position.set(p.x, p.y);
-    } else if (mesh && !mesh.destroyed && !settled) { settled = true; settleMesh(token, rel); }
+    } else if (mesh && !mesh.destroyed && !settled) { settled = true; fx.restore(); }
+    const c = token.center ?? { x: (token.x ?? 0) + (token.w ?? 100) / 2, y: (token.y ?? 0) + (token.h ?? 100) / 2 };
     g.clear();
     const alpha = Math.sin(u * Math.PI);
     const len = rad * (crit ? 1.05 : 0.8) * Math.min(1, u * 2.4);
@@ -178,17 +231,17 @@ export function playWallSlam(token, { dx = 1, dy = 0, heavy = true } = {}) {
   microShake(heavy ? 4.5 : 3, heavy ? 130 : 100);
   const mesh = token.mesh;
   if (!mesh || mesh.destroyed) return;
-  const rel = meshRel(token), sx0 = mesh.scale.x, sy0 = mesh.scale.y;
+  const fx = claimMeshFx(token);
   const push = gs * 0.16;
-  runTicker(el => {
-    if (mesh.destroyed) return false;
-    if (el >= 220) { mesh.scale.set(sx0, sy0); settleMesh(token, rel); return false; }
+  fx.stop = runTicker(el => {
+    if (mesh.destroyed || token.destroyed) { fx.restore(); return false; }
+    if (el >= 220) { fx.restore(); return false; }
     const u = el / 220;
     const bounce = Math.sin(u * Math.PI) * (1 - u);
-    const p = joltAt(token.x ?? 0, token.y ?? 0, rel, ux * push * bounce, uy * push * bounce);
+    const p = joltAt(token.x ?? 0, token.y ?? 0, fx.rel, ux * push * bounce, uy * push * bounce);
     mesh.position.set(p.x, p.y);
     const sq = el < 70 ? Math.sin((el / 70) * Math.PI) * 0.16 : 0;
-    mesh.scale.set(sx0 * (1 - Math.abs(ux) * sq + Math.abs(uy) * sq * 0.7), sy0 * (1 - Math.abs(uy) * sq + Math.abs(ux) * sq * 0.7));
+    mesh.scale.set(fx.sx0 * (1 - Math.abs(ux) * sq + Math.abs(uy) * sq * 0.7), fx.sy0 * (1 - Math.abs(uy) * sq + Math.abs(ux) * sq * 0.7));
     return true;
   });
 }
@@ -201,13 +254,13 @@ export function playCreatureSlam(mover, hitToken, { dx = 1, dy = 0 } = {}) {
   const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
   const mesh = hitToken.mesh;
   if (!mesh || mesh.destroyed) return;
-  const rel = meshRel(hitToken);
-  runTicker(el => {
-    if (mesh.destroyed) return false;
-    if (el >= 180) { settleMesh(hitToken, rel); return false; }
+  const fx = claimMeshFx(hitToken);
+  fx.stop = runTicker(el => {
+    if (mesh.destroyed || hitToken.destroyed) { fx.restore(); return false; }
+    if (el >= 180) { fx.restore(); return false; }
     const u = el / 180;
     const jolt = Math.sin(u * Math.PI) * (1 - u) * gs * 0.12;
-    const p = joltAt(hitToken.x ?? 0, hitToken.y ?? 0, rel, ux * jolt, uy * jolt);
+    const p = joltAt(hitToken.x ?? 0, hitToken.y ?? 0, fx.rel, ux * jolt, uy * jolt);
     mesh.position.set(p.x, p.y);
     return true;
   });

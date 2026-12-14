@@ -197,7 +197,7 @@ export function toggleRangeRings(v) {
 export const rangeRingsShown = () => on;
 
 export function registerRangeOverlay() {
-  for (const h of ["controlToken", "refreshToken", "updateToken", "deleteToken", "updateItem", "createItem", "deleteItem", "canvasReady", "canvasPan"]) Hooks.on(h, redraw);
+  for (const h of ["controlToken", "refreshToken", "updateToken", "deleteToken", "updateItem", "createItem", "deleteItem", "canvasReady"]) Hooks.on(h, redraw);
   Hooks.on("targetToken", user => { if (user === game.user) redraw(); });
   Hooks.on("canvasTearDown", clear);
 }

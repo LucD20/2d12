@@ -444,7 +444,8 @@ async function barModel(actor, token = null) {
       }
     } catch (e) { dist = ""; }
     const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.folk?.[0];
-    const tSub = ta.type === "npc" ? [rankLabel(ta), ts.size ? String(ts.size).charAt(0).toUpperCase() + String(ts.size).slice(1) : ""].filter(Boolean).join(" · ") : [tSp?.name, tCls?.name, ts.level ?? 1].filter(Boolean).join(" ");
+    const tSizeLabel = ts.size ? (SIZE_NAME[Number(ts.size)] ?? (String(ts.size).charAt(0).toUpperCase() + String(ts.size).slice(1))) : "";
+    const tSub = ta.type === "npc" ? [rankLabel(ta), tSizeLabel].filter(Boolean).join(" · ") : [tSp?.name, tCls?.name, ts.level ?? 1].filter(Boolean).join(" ");
     targetGlance = {
       name: tt.name ?? ta.name,
       img: tt.document?.texture?.src || ta.prototypeToken?.texture?.src || ta.img,

@@ -1790,7 +1790,9 @@
   border-color: var(--ui-rule-gold) !important;
   background: var(--ui-panel-2) !important;
 }
-.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot:hover { border-color: var(--ui-gold) !important; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot:hover,
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot.drag-over { border-color: var(--ui-gold) !important; }
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot:focus-visible { outline: 1px solid var(--ui-gold) !important; outline-offset: 1px !important; }
 .twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot img { width: 100%; height: 100%; object-fit: cover; border: 0; }
 .twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot { cursor: pointer; }
 .twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot .key {
@@ -1800,6 +1802,12 @@
   top: 1px !important;
   left: 2px !important;
   line-height: 1 !important;
+}
+.twod12-hud :is(.h3-hot, .hud-hot) .twod12-hotbar li.slot.full .key {
+  background: color-mix(in srgb, var(--ui-bg) 80%, transparent) !important;
+  color: var(--ui-ink) !important;
+  padding: 1px 3px !important;
+  border-radius: var(--ui-radius-sm) !important;
 }
 
 /* ---- UPWARD POPOVERS (HANDS MENU, CONDITIONS POPOVER, SURGE EDITOR) ---- */

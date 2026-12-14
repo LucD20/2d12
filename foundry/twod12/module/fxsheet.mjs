@@ -352,7 +352,7 @@ function codeHtml(r, m, host) {
 }
 /** Try it's strip: who has it, the Action they use, the other creature (only what the rule reads); its × closes it. o: m.tryOpts. */
 function tryStrip(t, o, needs) {
-  const sel2 = (k, list, cur, ph) => `<select class="fr-sel" data-fl-try="${k}" aria-label="${esc(ph)}">${cur ? "" : `<option value="">${esc(ph)}</option>`}${list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  const sel2 = (k, list, cur, ph) => `<select class="fr-sel" data-fl-try="${k}" aria-label="${esc(ph)}"><option value="">${esc(ph)}</option>${list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
   return `<div class="fl-try"><b>Try it</b><span class="fl-tp"><i>Who has it</i>${sel2("who", o.who ?? [], t.who, "pick a creature")}</span>${needs.action ? `<span class="fl-tp"><i>They use</i>${sel2("use", o.use ?? [], t.use, "pick an Action")}</span>` : ""}${needs.other ? `<span class="fl-tp"><i>The creature</i>${sel2("other", o.other ?? [], t.other, "pick a creature")}<em>${t.other ? (o.otherIsToken ? "a token on the scene" : "no token") : ""}</em></span>` : ""}<span class="fl-sp"></span><button type="button" class="fl-x" data-fr="tryx" aria-label="Close Try it">×</button></div>${t.err ? `<p class="fl-issue"><b>Try it</b> couldn't read the creatures: ${esc(t.err)}</p>` : ""}`;
 }
 /** One rule: closed, its sentence; opened, its listing. */
@@ -699,13 +699,24 @@ export function wireFxTab(sheet, root) {
         if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); pe.hidden = true; pop = []; return; }
       }
       if (ev.key === "Tab") { ev.preventDefault(); const at = el.selectionStart; el.value = `${el.value.slice(0, at)}  ${el.value.slice(el.selectionEnd)}`; el.selectionStart = el.selectionEnd = at + 2; return codeTyped(el); }
-      if (ev.key === "Escape") ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault(); ev.stopPropagation();
+        const box = codeBox(el), rev = box.querySelector('[data-fr="revert"]'), lst = box.querySelector('[data-fr="listing"]');
+        if (rev?.disabled && lst && !lst.disabled) lst.click();
+      }
       return;
     }
-    if (ev.key === "Escape" && (st.add || st.pick || st.newType || st.line)) { ev.preventDefault(); ev.stopPropagation(); closeMenus(); st.newType = false; st.line = ""; return sheet.render(); }
+    if (ev.key === "Escape" && ev.target.closest?.(".fl-code")) {
+      ev.preventDefault(); ev.stopPropagation();
+      const box = ev.target.closest(".fl-code"), rev = box.querySelector('[data-fr="revert"]'), lst = box.querySelector('[data-fr="listing"]');
+      if (rev?.disabled && lst && !lst.disabled) lst.click();
+      return;
+    }
+    if (ev.key === "Escape" && (st.add || st.pick || st.newType || st.line || st.try)) { ev.preventDefault(); ev.stopPropagation(); closeMenus(); st.newType = false; st.line = ""; st.try = null; return sheet.render(); }
     if (ev.key === "Enter" && ev.target.matches?.("[data-fl-pickin]")) { ev.preventDefault(); return pickValue(slugOf(ev.target.value)); }
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.("[data-fr][tabindex]")) { ev.preventDefault(); ev.target.click(); }
   });
+  if (st.add || st.pick) queueMicrotask(() => tab.querySelector("[data-fl-q], [data-fl-pickin], [data-fl-search]")?.focus({ preventScroll: true }));
   // "+ Add"'s search filters its lines in place; an Action's or an Effect's name is searched in the world, the compendiums and the actors.
   let names = null, timer = 0;
   tab.addEventListener("input", ev => {

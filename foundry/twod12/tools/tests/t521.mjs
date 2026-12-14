@@ -81,3 +81,4 @@ export default async function run() {
 
   return { ok: true };
 }
+await run();
