@@ -1419,9 +1419,11 @@ export async function useAction(actor, item, opts = {}) {
   const dbl = !!chk?.doubles && !chk?.crit;
   const rolledTier = chk ? (chk.forced ? tier : chk.base) : 0;
   // v0.0.253 (Lucas): each effect's name on the card carries its hover card (the description, the duration, how it is applied)
-  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", tip: it ? fxTipHtml({ name: it.name, dur: d?.until === "endOfTurn" ? "EoT" : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
+  const fxName = async k => Promise.all((version.fx?.[k] ?? []).map(async x => { const it = await fromUuid(x.uuid); const d = itemEnds(it?.system).duration; return { name: it?.name ?? "?", what: it ? effectWhat(it) : "", tip: it ? fxTipHtml({ name: it.name, dur: d?.until === "endOfTurn" ? "EoT" : d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : "until removed", text: hoverOf(it.system?.hoverText, it.system?.description), what: effectWhat(it), controls: x.mode === "auto" ? "Applied with the damage." : "Applied with the Effects button." }) : "" }; }));
   const fxn = { all: await fxName("all"), t1: await fxName("t1"), t2: await fxName("t2"), t3: await fxName("t3") };
-  const fxNames = list => list.map(x => `<span class="fxname"${x.tip ? ` ${tipAttrs(x.tip)}` : ""}>${esc(x.name)}</span>`).join(", ");
+  // v0.0.769 (Lucas on v0.0.767: "the chat just says 'afterglow' after the dice number, I dont know what is supposed to say"): the Effect's name, then
+  // what it does (its rules in words, as its hover card writes them): "Afterglow: Sheds Bright light … Is Vulnerable 1. Lasts 1 round."
+  const fxNames = list => list.map(x => `<span class="fxname"${x.tip ? ` ${tipAttrs(x.tip)}` : ""}>${esc(x.name)}</span>${x.what ? `: ${esc(x.what)}.` : ""}`).join(list.some(x => x.what) ? " " : ", ");
   const cardCtx = { item, weapon: weapon ?? previewWeapon ?? null, isWeapon: modOnWeapon(src, useTraits) && !saveAct, attrMode: saveAct ? "none" : src.attrMode, attrVal: src.kind ? (Number(src.mod) || 0) : 0,
     attrLabel: src.kind === "attribute" ? (TWOD12.attributes[src.attrKey] ?? "") : (src.chip ?? "") };
   const rowParts = [];

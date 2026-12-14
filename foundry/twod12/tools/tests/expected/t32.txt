@@ -1,4 +1,4 @@
-button flow: HEAL > CARD | Paladin heals 9 1 Rally Point · 2 left9 Vigor
-action flow (card already posted): HEAL > CARD | Paladin heals 9 1 Rally Point · 2 left9 Vigor
+button flow: HEAL > CARD | Paladin heals 9 Vigor 1 Rally Point · 2 left
+action flow (card already posted): HEAL > CARD | Paladin heals 9 Vigor 1 Rally Point · 2 left
 up to 2, asked: HEAL > CARD
 windows opened for 3 clicks: 1

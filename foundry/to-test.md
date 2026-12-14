@@ -35,68 +35,17 @@ Expect: No explanatory grey lines ("Works while this … is on the sheet", "No r
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
 Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both its 2 AP and 3 AP Versions and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) On load Foundry says "Dice So Nice is now off" and reloads once; then rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Manage Modules: Dice So Nice unticked. Switching either back on stays on after another reload.
 
-### fx6-editor-rest · v0.0.762 · The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)
-Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it" (don't change the rule); pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
-(3) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, "+ Add an ending", a Body Save (Shake Off); close and hover it in the dock.
-Expect: (1) Basic Attack is already picked: "Applies."; Smite: "Doesn't apply." Smite's selected Version tab is bronze with light text. (2) The enemy and distance lines are read, no red "couldn't read the creatures" line.
-(3) "+ Add an ending" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.
-### dmgwin-open · v0.0.764 · The Damage button opens the damage window
-Do: **Sylwen (level 1)** in combat: Basic Attack (Hunting Bow) on the **Orc Warrior** until a Tier 2 or 3; click the card's Damage. Look at it in the dark theme, then switch Foundry to the light theme and open it again.
-Expect: The card's foot is only the target and Damage (no "+ Steady Draw" button). A window "Damage · Basic Attack" opens: the head (Basic Attack, Sylwen, the Tier line with the Orc), "The damage" (Hunting Bow and Modifier, grey boxes), "Extras" (Empowered, "+ Extra damage", Steady Draw unticked with "1 AP · once an encounter" at the right), the result box (Vigor Pierce, its terms over their names), the footer "Nothing is spent" and a bronze "Roll damage". Readable in both themes, no hover text, no console error. Closing it spends nothing and Damage still works.
-
-### dmgwin-steady · v0.0.764 · Steady Draw in the window, with and without AP
-Do: **Sylwen (level 1)**: Basic Attack, Tier 2 or 3; Damage, tick Steady Draw, Roll damage. Next encounter, spend all her AP first (a Tier 2 or 3 with her last AP), then Damage, tick Steady Draw.
-Expect: Ticked, the button reads "Roll damage · 1 AP" and the footer "Uses Steady Draw · pays 1 AP"; the damage card has its 2dE and 1 AP is spent. With no AP the line still ticks, shows "No AP left." in the warning color, the button has no AP; its dice are rolled and no AP is spent. Used a second time in the same encounter: "Used this encounter already." and it still ticks.
-
-### dmgwin-extras · v0.0.764 · Once-a-round extras, automatic Effects and typed lines
-Do: **Tobin (level 1)** with a Boon on the roll (Flanking): Basic Attack on the **Goblin Sneak**, Tier 2 or 3; Damage. Tick Dirty Fighting; "+ Extra damage" twice: type 1d6, Vigor, Fire, "Lamp oil" in one and 1d4, Resolve, Psychic in the other; remove one with its cross, add it again. If an Effect adds damage (Sylwen's Open Season on the Goblin), untick it. Roll damage. Later in the same round, his Basic Attack on another creature: Damage.
-Expect: The result box has one line a pool and type (Pierce to Vigor, Fire to Vigor, Psychic to Resolve), each term over its name ("Lamp oil, by hand"); the footer names Dirty Fighting. The damage card has those dice, the typed ones named "(by hand)", without the unticked Effect. The next roll's window shows Dirty Fighting with "Used this round already." (still tickable), or its second use (Low Blow) when he has it and the target fits.
-
-### dmgwin-multi · v0.0.764 · Several targets, Empowered and Resistance
-Do: **Kaela (level 1)**: Fire Bolt on the **Orc Warrior** and the **Goblin Sneak** (Carry, or any several-target use), with Empowered on in the roll window. Damage. Pick which creature the Empowered die goes to. Then **Aveline (level 1)**'s Smite on the Orc Warrior: Damage, tick Empowered, pick Holy. Give the Orc a Resistance (its sheet) and open a Damage window on it as GM, then as a player with "Hide enemy Defenses" on.
-Expect: Kaela: "Each target" has a block a creature with its Tier and lines; one result line a target; the Empowered die lands only on the creature picked, no pick bar after the click. Smite: two result lines (Vigor Slash, Resolve Holy); the 1d6! joins Holy. The Resistance shows as a note line (not added to the sum) for the GM and is hidden from the player.
-
-### dmgwin-straight · v0.0.764 · Shift-click and "Skip the roll and damage windows"
-Do: **Sylwen (level 1)**: a Basic Attack that lands; Shift-click Damage. Then turn on the client setting "Skip the roll and damage windows" and click Damage on another card (no Shift), then Shift-click one. As GM, "Roll the damage again" on a card whose window had a typed line.
-Expect: Shift-click (setting off) rolls at once: everything automatic in, no extra, the Critical's and Empowered's pick bars ask as before. With the setting on a plain click rolls straight and Shift-click opens the window. "Roll the damage again" rolls straight and keeps the typed line, nothing spent twice.
-
 ## Playtest: Aveline
 
-### ai-pc-sheet · v0.0.759 · Bloodied and Strained in the book's words; the health hint
-Do: When **Aveline (level 1)** becomes Bloodied (then Strained): read her bar's tag and the Effects tab's line; hover her health bars once.
-Expect: The tags read "Bloodied" / "Strained" (not capitals); Bloodied says Steadiness −1 and that any creature can pass through her space, Strained says Speed −2. The bars' hover ends "Click a number to type it." and "Darker: Nonlethal. Lighter or striped: damage past its threshold, spilled into the other part."
-Rev: 2
-
-### smite-light · v0.0.750 · Smite's light
-Do: When **Aveline (level 1)** Smites.
-Expect: Her token gains Smite's light, and it goes out when the Effect ends.
+### smite-light · v0.0.769 · Smite's light and its chat line
+Do: When **Aveline (level 1)** uses the 3 AP Smite.
+Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
 
 ## Playtest: Durgan
 
-### ai-rx-tags · v0.0.759 · The Reactions card's tags
-Do: When the **Orc Warrior**'s Strike offers **Durgan (level 1)** Stone Blood: read the Reactions card and the callout at the left edge.
-Expect: "Can react", "Stack" and the tag "Interrupt" in their own case; the callout has no spaced capitals.
-Rev: 2
-
-### fx6-vtabs-ink · v0.0.758 · The Rally window in the bronze button
-Do: When **Durgan (level 1)** uses Steel Yourself at 2 AP: look at the Rally window.
-Expect: The chosen count and "Use" are bronze with light text, never a cream box with black text; Cancel and the other counts are outlined.
-Rev: 2
-
-### charge-speed · v0.0.756 · Charge moves Speed
-Do: When **Durgan (level 1)** Charges.
-Expect: He moves his Speed, at least 3.
-
-## Playtest: Sylwen
-
-### ai-hud-labels · v0.0.759 · The HUD's small labels
-Do: When **Sylwen (level 1)**'s turn starts: glance at her HUD (bars, AD / WD / Spd, Surge, the Action columns); on a Favored roll, read the roll animation's tag.
-Expect: The small labels are in their own case, nothing cut or overflowing its box; the tag reads "Favored: keep the 2 highest".
-Rev: 2
-
-### ai-dmg-button · v0.0.759 · The damage card's Damage button (was also ai-bronze-hover)
-Do: When **Sylwen (level 1)** deals damage with auto-apply off: look at the damage card; hover "Damage". Once in the light theme.
-Expect: "Damage" is filled bronze with light text, a darker bronze on hover, never a cream box with black text; Half, Double and Block are outlined.
+### fx6-vtabs-ink · v0.0.769 · The Rally card without repeats
+Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.
+Expect: One pool: "Durgan heals N Vigor · 1 Rally Point · X left", no second "N Vigor" line; two pools: "Durgan heals N" then "A Vigor, B Resolve".
 Rev: 2
 
 ## Playtest: Kaela

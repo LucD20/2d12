@@ -125,7 +125,12 @@ export function healLinesHtml(name, plan, parts = [], { rally = null, npc = fals
   const what = HEAL_ORDER.filter(([k]) => plan?.[k]).map(([k, l]) => `${plan[k]} ${l}`).join(", ");
   const note = rally ? ` <small>${npc ? "an NPC: no Rally Point spent" : `${rally.n} Rally Point${rally.n === 1 ? "" : "s"} \u00b7 ${rally.left} left`}</small>` : "";
   const sum = (parts ?? []).filter(p => Number(p[0])).length > 1 ? `<span class="hl-l q">${parts.filter(p => Number(p[0])).map(p => `${p[0]}${p[1] ? ` ${esc(p[1])}` : ""}`).join(" + ")}</span>` : "";
-  return `<b>${esc(name)}</b> heals <b>${healed}</b>${note}${what ? `<span class="hl-l">${what}</span>` : '<span class="hl-l">no damage to remove</span>'}${sum}`;
+  // v0.0.769 (Lucas on v0.0.767: "repeated parts: 'Aveline heals 17 1 Rally Point · 6 left 17 Vigor'"): one pool healed is named on the first line
+  // ("Aveline heals 17 Vigor"); its own line is only for several pools
+  const pools = HEAL_ORDER.filter(([k]) => plan?.[k]);
+  const head = pools.length === 1 ? `<b>${healed}</b> ${pools[0][1]}` : `<b>${healed}</b>`;
+  const body = !pools.length ? '<span class="hl-l">no damage to remove</span>' : pools.length > 1 ? `<span class="hl-l">${what}</span>` : "";
+  return `<b>${esc(name)}</b> heals ${head}${note}${body}${sum}`;
 }
 const HEAL_ORDER = [["bodyLethal", "Vigor"], ["mindLethal", "Resolve"], ["bodyNonlethal", "Vigor Nonlethal"], ["mindNonlethal", "Resolve Nonlethal"]];
 /**
