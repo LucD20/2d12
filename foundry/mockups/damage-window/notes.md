@@ -79,3 +79,7 @@ Every line starts with the pool's mark (heart: Vigor, brain: Resolve) and ends i
 8. **Several targets and a once-a-round extra (Dirty Fighting, "against each target, its own Boons"):** one tick for every target it can count on, or one a target? *Recommendation: one tick in Extras, its amount written in each target's block (they differ by Boons); Low Blow's second use is its own line.*
 9. **"Roll the damage again" (GM):** rolls straight with what was chosen, or opens the window with those ticks? *Recommendation: straight, as today.*
 10. **The name on the button when something is paid:** "Roll damage · 1 AP", as the roll window's "Roll · 2 AP"? *Recommendation: yes (not drawn: no screen has a paid extra ticked).*
+
+## Lucas's answers (2026-12-14)
+
+"Yes, but one thing: It needs to allow multiple damage additions and never prevent a toggle, just a warning like 'used this round already' is enough". All ten questions: the recommendations. Changes to the mockup: "+ Extra damage" adds any number of lines; no extra is ever off: one already used this round, or Steady Draw with no AP, can still be ticked and shows its warning on the line ("used this round already", "no AP left"). Replaces B3; built when his next checklist arrives.
