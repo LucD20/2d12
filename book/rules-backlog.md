@@ -24,6 +24,10 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 
 **Not priced:** how long PCs themselves spend Bloodied or Strained. **Seen in passing:** the Ruler's card price prints implausible numbers for Cheap Distraction (41.64), Quick Shots (102.52) and Volley (203.27): check before the next pricing.
 
+## WILLING TARGETS (Lucas, 2026-12-14, during the armor pass: "I feel autom apply shouldnt work but maybe being favored if you want to be hit or want to attempt failing at something"; his "Yes" to the wording)
+
+- [ ] **(Chapter 2, Willing and Unwilling; to apply with the armor pass, `cards/armor-redesign.md` Pass 2)** An Action that rolls against a willing creature is **Favored** (never automatic: its Tiers still count). A Save or a Check you want to fail is **Doomed**. Being willing is chosen once, when the roll is made, not after seeing the dice.
+
 ## STAGE 7, REACTIONS: THE BOOK (Lucas, 2026-12-14: "1.5. Triggering enemy. Yes to all default"; `foundry/mockups/fx-redesign/stage7-proposal.md` section 7)
 
 - [x] **(Chapter 2, What a Reaction Responds To)** The moments as a table, each with its Interrupt point (before) and its Trigger point (after); a feature's "when" waits for the second. Gaining a condition is a moment (decision 81, "A", 2026-11-19: before it is applied, the target never has it), written at last.
