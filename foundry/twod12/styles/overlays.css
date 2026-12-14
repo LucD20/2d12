@@ -703,11 +703,12 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -32%;
+  left: 0;
   width: 32%;
+  transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(209, 173, 98, 0.24), transparent);
   pointer-events: none;
-  animation: raScan 260ms ease-out forwards;
+  animation: raScan var(--ui-dur-slow) ease-out forwards;
 }
 .twod12-rollanim-layer .ra-scan.doomed {
   background: linear-gradient(90deg, transparent, rgba(158, 66, 60, 0.3), transparent);
@@ -882,7 +883,7 @@
   font-size: 26px;
   color: var(--ui-ink);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 12px rgba(209, 173, 98, 0.55);
-  will-change: transform, left, top;
+  will-change: transform;
 }
 
 .twod12-rollanim-layer .ra-glow-ring {
@@ -910,8 +911,8 @@
   100% { background-color: transparent; }
 }
 @keyframes raScan {
-  0% { left: -32%; }
-  100% { left: 108%; }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(420%); }
 }
 @keyframes raFlip11 {
   0% { transform: scale(1.22); color: var(--ui-ink); }
@@ -1226,5 +1227,12 @@
 }
 .twod12-unconscious-veil.is-on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .twod12-unconscious-veil { transition: none; }
+  .twod12-unconscious-veil,
+  .twod12-rollanim-layer,
+  .twod12-rollanim-layer *,
+  .twod12-trig-feed *,
+  .twod12-trig-fx * {
+    animation: none;
+    transition: none;
+  }
 }

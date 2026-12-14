@@ -116,6 +116,10 @@
   --ui-space-2: 8px;
   --ui-space-3: 12px;
   --ui-space-4: 16px;
+  --ui-dur-fast: 120ms;
+  --ui-dur-mid: 180ms;
+  --ui-dur-slow: 260ms;
+  --ui-ease-tactical: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Global --s-* -> --ui-* Bridge (unifies legacy theme.css surfaces automatically) */
   --s-pg: var(--ui-panel);

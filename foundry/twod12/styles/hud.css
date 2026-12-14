@@ -475,6 +475,7 @@
   inset: -1px;
   border-radius: inherit;
   border: 1px solid var(--ui-gold);
+  box-shadow: 0 0 0 2px var(--ui-gold);
   opacity: 0;
   pointer-events: none;
 }
@@ -483,9 +484,9 @@
 .twod12-hud .h3-surge.go b { animation: twod12-surge-pos 1.9s ease-out var(--surge-t, 0ms) both; }
 .twod12-hud .h3-surge.go.neg b { animation-name: twod12-surge-neg; }
 @keyframes twod12-surge-blink {
-  0% { opacity: 0; box-shadow: 0 0 0 0 var(--ui-gold); }
-  18% { opacity: 1; box-shadow: 0 0 0 2px var(--ui-gold); }
-  100% { opacity: 0; box-shadow: 0 0 0 2px transparent; }
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes twod12-surge-hold { 0% { opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes twod12-surge-pos { 0%, 60% { color: var(--ui-ok-ink); } 100% { color: var(--ui-ink); } }

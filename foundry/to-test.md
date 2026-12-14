@@ -64,6 +64,10 @@ Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; c
 Do: Have **Aveline (level 1)** land a two-pool **Smite** (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.
 Expect: Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.
 
+### batch-b-motion-perf · v0.0.727 · Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime
+Do: Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the **Light levels** overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle **Combat & roll sounds** off and trigger a Reaction.
+Expect: Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when **Combat & roll sounds** is off.
+
 ## Starting a combat
 
 ### encounter-builder · v0.0.725 · The Encounter Builder opens without a combat

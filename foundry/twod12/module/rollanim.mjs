@@ -221,7 +221,8 @@ const settledDsnPositions = new Map();
 let currentRun = null;
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
-const isEnabled = () => !!setting("rollAnim", true);
+const reducedMotion = () => { try { return !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches; } catch (e) { return false; } };
+const isEnabled = () => !!setting("rollAnim", true) && !reducedMotion();
 
 function revealMessage(messageId) {
   if (!messageId) return;
@@ -320,44 +321,6 @@ function meshFaceValue(mesh) {
   return null;
 }
 
-/**
- * Track a Dice So Nice 3D mesh's actual frame-to-frame motion (position + quaternion).
- * Works across both live-physics and pre-simulated playback (where mesh.body is absent or static).
- */
-function updateMeshMotion(mesh, motionMap, now) {
-  const p = mesh?.position;
-  const q = mesh?.quaternion;
-  if (!p) return { settled: false };
-  let st = motionMap.get(mesh);
-  if (!st) {
-    st = {
-      firstSeen: now,
-      px: p.x, py: p.y, pz: p.z,
-      qx: q?.x ?? 0, qy: q?.y ?? 0, qz: q?.z ?? 0, qw: q?.w ?? 1,
-      moved: false,
-      stillFrames: 0
-    };
-    motionMap.set(mesh, st);
-    return { settled: false };
-  }
-  const dx = p.x - st.px, dy = p.y - st.py, dz = p.z - st.pz;
-  const posDelta = Math.hypot(dx, dy, dz);
-  const quatDelta = q
-    ? Math.abs(q.x - st.qx) + Math.abs(q.y - st.qy) + Math.abs(q.z - st.qz) + Math.abs(q.w - st.qw)
-    : 0;
-  st.px = p.x; st.py = p.y; st.pz = p.z;
-  if (q) { st.qx = q.x; st.qy = q.y; st.qz = q.z; st.qw = q.w; }
-
-  if (posDelta > 0.015 || quatDelta > 0.008) {
-    st.moved = true;
-    st.stillFrames = 0;
-  } else if (st.moved || now - st.firstSeen > 1200) {
-    st.stillFrames++;
-  }
-  const elapsed = now - st.firstSeen;
-  return { settled: st.moved ? (elapsed >= 450 && st.stillFrames >= 10) : (elapsed >= 1500 && st.stillFrames >= 10) };
-}
-
 /** Measure the live bottom HUD height so the tally bar always floats cleanly above it. */
 function computeAnchorBottom() {
   try {
@@ -431,16 +394,24 @@ function spawnFlyingNumber(fromPt, toRect, text, run) {
   });
 }
 
-function sleep(ms, run) {
-  if (run.skip || run.cancelled) return Promise.resolve();
+function waitUntil(pred, maxWaitMs) {
+  if (pred()) return Promise.resolve();
   return new Promise((resolve) => {
-    const start = performance.now();
-    function tick(now) {
-      if (run.skip || run.cancelled || now - start >= ms) return resolve();
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(tm);
+      clearInterval(iv);
+      resolve();
+    };
+    const tm = setTimeout(finish, Math.max(0, maxWaitMs));
+    const iv = setInterval(() => { if (pred()) finish(); }, 35);
   });
+}
+
+function sleep(ms, run) {
+  return waitUntil(() => run.skip || run.cancelled, ms);
 }
 
 /**
@@ -579,15 +550,8 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   }
 
   function waitForDsnFinish(maxWaitMs = 10000) {
-    if (!waitForDsn || run.dsnComplete || run.skip || run.cancelled) return Promise.resolve();
-    return new Promise((resolve) => {
-      const started = performance.now();
-      function check(now) {
-        if (run.dsnComplete || run.skip || run.cancelled || now - started > maxWaitMs) return resolve();
-        requestAnimationFrame(check);
-      }
-      requestAnimationFrame(check);
-    });
+    if (!waitForDsn) return Promise.resolve();
+    return waitUntil(() => run.dsnComplete || run.skip || run.cancelled, maxWaitMs);
   }
 
   // Wait for Dice So Nice to finish rolling completely before ANY number detaches
@@ -796,6 +760,8 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   function cleanup() {
     window.removeEventListener("pointerdown", onSkipClick, { capture: true });
     window.removeEventListener("keydown", onSkipKey, { capture: true });
+    if (messageId) activeWatchers.delete(messageId);
+    if (currentRun === run) currentRun = null;
     revealMessage(messageId);
   }
 }
@@ -911,14 +877,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   }
 
   if (waitForDsn && !run.dsnComplete && !run.skip && !run.cancelled) {
-    await new Promise((resolve) => {
-      const started = performance.now();
-      function check(now) {
-        if (run.dsnComplete || run.skip || run.cancelled || now - started > 9000) return resolve();
-        requestAnimationFrame(check);
-      }
-      requestAnimationFrame(check);
-    });
+    await waitUntil(() => run.dsnComplete || run.skip || run.cancelled, 9000);
   }
   if (run.cancelled) {
     window.removeEventListener("pointerdown", onSkipClick, { capture: true });

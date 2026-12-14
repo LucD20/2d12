@@ -89,6 +89,14 @@
      "do": "Have **Aveline (level 1)** land a two-pool **Smite** (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.",
      "expect": "Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.",
      "rev": 1
+    },
+    {
+     "id": "batch-b-motion-perf",
+     "v": "v0.0.727",
+     "title": "Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime",
+     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the **Light levels** overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle **Combat & roll sounds** off and trigger a Reaction.",
+     "expect": "Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when **Combat & roll sounds** is off.",
+     "rev": 1
     }
    ]
   },

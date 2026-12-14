@@ -1182,23 +1182,24 @@ export function waitingFor(stx, userId, isGM = false) {
   // v0.0.592 (R8): itemUuid (its name opens its card) and src (the triggering creature, whose name in the sentence pings its token)
   return (stx.rows ?? []).filter(r => r.state === "wait" && (r.answerer === userId || (isGM && !r.answerer))).map(r => ({ row: r.i, actorUuid: r.actorUuid, itemId: r.itemId, itemUuid: r.actorUuid && r.itemId ? `${r.actorUuid}.Item.${r.itemId}` : "", src: r.sourceUuid ?? "", name: r.itemName, cost: `${Number(r.ap) || 0}R`, lead: String(stx.lead ?? "").replace(/<[^>]+>/g, "") }));
 }
-/** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume. */
+/** A soft two-note chime, made by the browser (no sound file), at Foundry's interface volume via the shared rollaudio AudioContext. */
 export function chime() {
-  try {
-    const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext; if (!AC) return;
-    let vol = 0.5; try { vol = Number(game.settings.get("core", "globalInterfaceVolume")) || 0.5; } catch (e) { vol = 0.5; }
-    // v0.0.392 (Lucas: "sounds too tech, we need some more medieval like"): a small bronze hand bell struck twice: a bell's inharmonic partials
-    // (hum, prime, minor third, fifth, nominal), each fading at its own pace, a soft strike and a long ring
-    const ctx = new AC(), t = ctx.currentTime, base = 392;
-    const out = ctx.createGain(); out.gain.value = 0.16 * vol; out.connect(ctx.destination);
-    const strike = (at, k) => [[0.5, 0.35, 2.4], [1, 0.6, 1.8], [1.2, 0.3, 1.4], [1.5, 0.22, 1.1], [2, 0.4, 0.9], [2.74, 0.12, 0.5], [4.2, 0.06, 0.3]].forEach(([r, a, d]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = base * k * r;
-      g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(a, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
-      o.connect(g).connect(out); o.start(t + at); o.stop(t + at + d + 0.05);
-    });
-    strike(0, 1); strike(0.32, 1.335);
-    setTimeout(() => ctx.close?.(), 3200);
-  } catch (e) { /* no sound */ }
+  import("./rollaudio.mjs").then(({ sharedAudioContext }) => {
+    try {
+      const ctx = sharedAudioContext(); if (!ctx) return;
+      let vol = 0.5; try { vol = Number(game.settings.get("core", "globalInterfaceVolume")) || 0.5; } catch (e) { vol = 0.5; }
+      if (vol <= 0) return;
+      // v0.0.392 (Lucas: "sounds too tech, we need some more medieval like"): a small bronze hand bell struck twice
+      const t = ctx.currentTime, base = 392;
+      const out = ctx.createGain(); out.gain.value = 0.16 * vol; out.connect(ctx.destination);
+      const strike = (at, k) => [[0.5, 0.35, 2.4], [1, 0.6, 1.8], [1.2, 0.3, 1.4], [1.5, 0.22, 1.1], [2, 0.4, 0.9], [2.74, 0.12, 0.5], [4.2, 0.06, 0.3]].forEach(([r, a, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = base * k * r;
+        g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(a, t + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d);
+        o.connect(g).connect(out); o.start(t + at); o.stop(t + at + d + 0.05);
+      });
+      strike(0, 1); strike(0.32, 1.335);
+    } catch (e) { /* no sound */ }
+  }).catch(() => {});
 }
 function syncRxHead() {
   const all = [...st.rxs.values()].flat();

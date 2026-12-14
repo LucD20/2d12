@@ -291,8 +291,8 @@ export function onImpactSocket(data) {
 export function registerImpactFx() {
   try {
     game.settings.register(F, "combatSfx", {
-      name: "Combat hit & collision sounds",
-      hint: "Procedural slash, healing swell, and stone wall collision sounds (follows Foundry's interface volume).",
+      name: "Combat & roll sounds",
+      hint: "Procedural roll, damage tally, trigger, and Reaction chime cues (follows Foundry's interface volume).",
       scope: "client", config: true, type: Boolean, default: true
     });
   } catch (e) { /* already registered */ }
