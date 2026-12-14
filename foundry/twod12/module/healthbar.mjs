@@ -68,12 +68,12 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
 
   let downState = null;
   if (down) {
-    if (has("dying")) downState = "DYING";
-    else if (has("shattered")) downState = "SHATTERED";
-    else if (has("desperate")) downState = "DESPERATE";
-    else if (has("unconscious")) downState = "UNCONSCIOUS";
-    else if ((vN + rN) >= pool / 2) downState = "UNCONSCIOUS";
-    else downState = vTot >= rTot ? "DYING" : "SHATTERED";
+    if (has("dying")) downState = "Dying";
+    else if (has("shattered")) downState = "Shattered";
+    else if (has("desperate")) downState = "Desperate";
+    else if (has("unconscious")) downState = "Unconscious";
+    else if ((vN + rN) >= pool / 2) downState = "Unconscious";
+    else downState = vTot >= rTot ? "Dying" : "Shattered";
   }
 
   const px = v => Math.max(0, Math.min(w, (v / pool) * w));
@@ -111,11 +111,11 @@ export function planHealthBar(sys = {}, statuses = new Set(), w = 100) {
     : strained ? "strained" : "normal";
 
   let overlay = null;
-  if (dead) overlay = { kind: "dead", label: "DEAD" };
+  if (dead) overlay = { kind: "dead", label: "Dead" };
   else if (down) overlay = { kind: downState.toLowerCase(), label: downState };
-  else if (bloodied && strained) overlay = { kind: "both", label: "BLOODIED · STRAINED" };
-  else if (bloodied) overlay = { kind: "bloodied", label: "BLOODIED" };
-  else if (strained) overlay = { kind: "strained", label: "STRAINED" };
+  else if (bloodied && strained) overlay = { kind: "both", label: "Bloodied · Strained" };
+  else if (bloodied) overlay = { kind: "bloodied", label: "Bloodied" };
+  else if (strained) overlay = { kind: "strained", label: "Strained" };
 
   return {
     pool, bdt, mdt, vCur, rCur, hpLeft, guard,

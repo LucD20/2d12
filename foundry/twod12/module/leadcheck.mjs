@@ -41,7 +41,7 @@ export async function openLeadCheck() {
   const { pickWith } = await import("./pickwindow.mjs");
   const sg = n => (n >= 0 ? `+${n}` : `−${-n}`);
   const result = await pickWith({
-    title: "Lead / Group Check",
+    title: "Lead or Group Check",
     model: () => {
       const info = pickLeadPc(pool, st.skill, st.attr, st.dc);
       const skillOpts = [...skills.map(([k, v]) => `<option value="${k}"${k === st.skill ? " selected" : ""}>${esc(v.label)}</option>`), `<option value="knowledge"${st.skill === "knowledge" ? " selected" : ""}>Knowledge</option>`, `<option value="general"${st.skill === "general" ? " selected" : ""}>General knowledge</option>`].join("");
@@ -51,7 +51,7 @@ export async function openLeadCheck() {
         ? info.rows.map(r => `<div class="cw-attr"><span><b>${esc(r.name)}</b>${info.leaders.some(l => l.id === r.id) ? " · <em>Lead</em>" : ""}${r.routine ? " · Routine OK" : ""}</span><span><b>${sg(r.total)}</b></span></div>`).join("")
         : `<p>No player characters found in this world.</p>`;
       return {
-        name: "Lead / Group Check", sub: "Ch. 18 Out-of-Combat", icon: "fa-users",
+        name: "Lead or Group Check", sub: "Chapter 11", icon: "fa-users",
         sections: [
           { title: "Check", html: `<div class="cw-attr"><span>Skill</span><select data-lc="skill">${skillOpts}</select></div><div class="cw-attr"><span>Attribute</span><select data-lc="attr">${attrOpts}</select></div><div class="cw-attr"><span>DC</span><select data-lc="dc">${dcOpts}</select></div>` },
           { title: "Mode", choiceKey: "mode", choices: [

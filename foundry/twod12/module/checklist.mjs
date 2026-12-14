@@ -147,7 +147,7 @@ const setStrip = patch => game.settings.set(F, "testStrip", { ...stripState(), .
 /** init: the settings and the shortcut. */
 export function registerChecklist() {
   installErrorCapture();
-  game.settings.register(F, "testChecklist", { name: "Playtest QA checklist bar (GM)", hint: "Shows the version's interactive Pass / Fail / Skip bar (toggle with Shift+K) for playtesting releases.", scope: "world", config: true, type: Boolean, default: true, onChange: v => (v ? startChecklist() : removeStrip()) });
+  game.settings.register(F, "testChecklist", { name: "Test checklist", hint: "The version's Pass / Fail / Skip bar for the GM (Shift+K).", scope: "world", config: true, type: Boolean, default: true, onChange: v => (v ? startChecklist() : removeStrip()) });
   game.settings.register(F, "testResults", { scope: "world", config: false, type: Object, default: {} });
   game.settings.register(F, "testStrip", { scope: "client", config: false, type: Object, default: {} });
   game.keybindings.register(F, "testChecklist", { name: "Test checklist: show or hide", hint: "Shows or hides the test bar (the world setting Test checklist must be on; GM only).", editable: [{ key: "KeyK", modifiers: ["Shift"] }],

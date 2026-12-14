@@ -21,7 +21,7 @@ who sees Use / Pass: the owner true | another player false | the GM, for a playe
 the subtitle: true | grips: 2 | numbers: 1,2 | Resolve (GM only): true
 the pins:  row 0: 1, row 1: 2 | while the GM drags the Paladin on top: row 1: 1, row 0: 2 | a wrong list is ignored: 0:1,1:2
 the drop: the order set true Covering Shot then Shield of Faith | a wrong list refused: false false
-the overlay's setting: ["reactionOverlay",{"name":"Reaction map overlay","hint":"Draws trigger highlights, waiting rings, and numbered Stack arcs on the canvas while a Reaction window is open.","scope":"client","config":true,"default":true}] (registered with the Reactions settings: true )
+the overlay's setting: ["reactionOverlay",{"name":"Reaction map overlay","hint":"Marks on the map while a Reaction waits.","scope":"client","config":true,"default":true}] (registered with the Reactions settings: true )
 --- the movement moment's base slab
 the base: BT Moves 4 sq. | Move back on it: true | no footer button any more: true
 --- the flow on the map: answers, Resolve, the results, the message edited in place

@@ -235,8 +235,8 @@
   display: block;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ui-mute);
 }
 #twod12-carousel .tp-bk-rnd b {
@@ -657,8 +657,8 @@
 #twod12-apfloat .af-lbl {
   font: 700 10px/1 var(--ui-font-body);
   color: var(--ui-mute);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 #twod12-apfloat .af-sep {
   width: 1px;
@@ -1184,14 +1184,6 @@
   border-color: transparent;
   color: var(--ui-btn-ink-light);
 }
-.t12-set-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--ui-mute);
-}
 .t12-set-groups {
   display: flex;
   flex-direction: column;
@@ -1284,19 +1276,17 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 1px 6px;
-  font-size: 10px;
+  padding: 0;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
-  border-radius: 999px;
-  border: 1px solid var(--ui-border);
+  border: 0;
+  background: none;
   white-space: nowrap;
 }
-.t12-sb-instant { color: var(--ui-ok-ink); border-color: var(--ui-ok-ink); }
-.t12-sb-next { color: var(--ui-gold); border-color: var(--ui-gold); }
-.t12-sb-reload { color: var(--ui-warn-ink); border-color: var(--ui-warn-ink); }
-.t12-sb-world { color: var(--ui-ink); background: var(--ui-panel); }
-.t12-sb-client { color: var(--ui-mute); background: transparent; }
+.t12-sb-reload { color: var(--ui-warn-ink); }
+.t12-sb-world { color: var(--ui-mute); }
+.t12-sb-client { color: var(--ui-mute); }
 .t12-set-empty {
   padding: 16px 8px;
   text-align: center;

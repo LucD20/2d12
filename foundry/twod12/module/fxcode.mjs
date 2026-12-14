@@ -65,7 +65,7 @@ function issueLine(text, msg) {
 export function checkCode(text, ctx = {}) {
   const out = { rule: null, errors: [], warnings: [], changed: ctx.stored !== undefined && text.trim() !== String(ctx.stored).trim() };
   let v;
-  try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "not finished: the text doesn't read as a rule yet. Save is off until it does." }); return out; }
+  try { v = JSON.parse(text); } catch (e) { out.errors.push({ line: parseLine(text, e), text: "Not a rule yet." }); return out; }
   if (!isObj(v)) { out.errors.push({ line: 1, text: "a rule is an object: { … }" }); return out; }
   if ("id" in v) { out.errors.push({ line: lineOf(text, `"id"`), text: "the editor keeps the rule's id: leave it out" }); }
   for (const x of R.ruleIssues(v, { host: ctx.host ?? "effect", known: ctx.known ?? null })) {

@@ -78,7 +78,7 @@ const idx = [{ name: "Fire Bolt", place: "World items" }, { name: "Fire Bolt", p
 const res = V.searchNames(idx, "fire", "action");
 console.log("  ", res.list.map(x => `${x.name} (${x.places.join("; ")}) ${x.fact}`).join(" | "));
 check("one result for each name, its places listed", res.list.length === 2 && res.list[0].places.length === 2 && res.list[0].fact === "action:name:fire-bolt");
-check("fewer than 2 letters list nothing", V.searchResultsHtml(null).includes("Nothing is listed"));
+check("fewer than 2 letters list nothing", V.searchResultsHtml(null) === "");
 check("no Dialog in the editor", !/DialogV2|new Dialog\(/.test(fs.readFileSync(new URL("module/fxsheet.mjs", ROOTURL), "utf8")));
 console.log("--- 7. (v0.0.753) the Ends and an area's rows as listings, each with its own `when`");
 const ends = { duration: { until: "rounds", rounds: 2 }, theyUseAction: { when: ["action:trait:attack", { not: "action:trait:move" }] }, save: { attribute: "body", dc: 13 } };

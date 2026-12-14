@@ -102,7 +102,7 @@ export function nbAssessHtml(m) {
   const plain = m.skills.length ? "" : `<label class="nb-fld">DC ${num("system.assess.dc", m.dc, "Assess DC")}</label>`;
   return `<div><dt>Assess</dt><dd class="flds">${sk}${plain}`
     + `<select class="nb-skilladd" aria-label="Add a skill">${opt("", m.skills.length ? "Add a skill" : "No skill (Mind or Instinct)", true)}${m.skillAdd.map(x => opt(x.k, x.label, false)).join("")}</select>`
-    + `<span class="mu">13; 16 where it is rare</span></dd></div>`;
+    + `<span class="mu">DC 13; 16 for a rare creature</span></dd></div>`;
 }
 
 /** Pure: the stat block as the players' side reads it (read only), the Actions' cards under it. ck: Common knowledge, enriched. */

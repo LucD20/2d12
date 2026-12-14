@@ -521,8 +521,8 @@
   gap: 5px;
   font-size: 11.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: 0;
   color: var(--ui-mute);
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-dmgvals {
@@ -758,8 +758,8 @@
   border-radius: var(--ui-radius-sm);
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  text-transform: none;
+  letter-spacing: 0;
   flex: none;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-state.bloodied { background: color-mix(in srgb, var(--ui-vig) 22%, transparent); color: var(--ui-vig-ink); border: 1px solid color-mix(in srgb, var(--ui-vig) 45%, transparent); }
@@ -924,7 +924,7 @@
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-shl,
 .twod12-type .twod12.chat.cc .cc-card .cc-shr { display: inline-flex; align-items: center; gap: 5px; }
-.twod12-type .twod12.chat.cc .cc-card .cc-bl { font-size: 11px; font-weight: 700; color: var(--ui-mute); text-transform: uppercase; letter-spacing: 0.03em; }
+.twod12-type .twod12.chat.cc .cc-card .cc-bl { font-size: 11px; font-weight: 700; color: var(--ui-mute); text-transform: none; letter-spacing: 0; }
 .twod12-type .twod12.chat.cc .cc-card .cc-shmod { font-size: 12px; font-weight: 600; color: var(--ui-mute); }
 /* v0.0.588 (playtest 19: "The dice icon and numbers are also a bit too small"): the shared roll's dice on a card of several targets, larger */
 .twod12-type .twod12.chat.cc .cc-card .cc-shared .cc-die,
@@ -1153,7 +1153,7 @@
   justify-content: center;
   font-size: 8.5px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-dg { display: inline-flex; align-items: center; gap: 2px; }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-t { min-width: 0; overflow-wrap: break-word; }
@@ -1499,3 +1499,11 @@
   width: 100%;
   justify-content: center;
 }
+
+/* v0.0.759 (Lucas: "fix the damage button too"): the damage card's main button (dmgcard.mjs: Damage, the first of .dbtns; the multi card's rows
+   and its All line too) is STYLE-3's filled bronze button with its light ink in both themes, every state from this one block. Its selectors
+   (0,6,1) are above theme.css's @scope rule on .dbtns button:first-child (0,5,1), which drew a cream box with near-black ink in the dark theme. */
+.twod12-type .twod12.chat .dbtns > button:first-child:not(.blk) { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-bg); box-shadow: none; text-shadow: none; outline: none; }
+.twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
+.twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):disabled { background: transparent; color: var(--ui-faint); border-color: var(--ui-border); cursor: default; }

@@ -33,7 +33,7 @@ console.log("an Effect on the map (Set here):", /<h3>The area/.test((await tab("
 // v0.0.329 (Lucas: "effects can't be placed on the map"): Place on the map with no Action (From the Action reads the shape set here), and with one;
 // an Effect on a tier (t1, t2, t3) of an Action's Version is a Zone too.
 const noAct = (await tab("effect", "Trap", { rules: [], ends: {}, where: "onMap", zone: { area: "fromAction", shape: "burst", size: 2, inside: [{ row: "givesEffect", affects: "enemies", effect: {} }] } })).html ?? "";
-console.log("From the Action, no Action: the shape set here and Place on the map:", /fr-zpv/.test(noAct) && /data-fr="placeZone"/.test(noAct) && /No Action applies this effect yet, so its area is the one below/.test(noAct));
+console.log("From the Action, no Action: the shape set here and Place on the map:", /fr-zpv/.test(noAct) && /data-fr="placeZone"/.test(noAct) && /No Action applies it yet: the area below is used/.test(noAct));
 const V = await import(ROOTURL + "module/fxsheet.mjs");
 const withAct = V.fxTabHtml({ host: "effect", name: "CG", rules: [], where: "onMap", canPlace: true, zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "givesEffect", affects: "enemies", effect: {} }] }, ends: {}, zoneAction: { name: "Consecrated Ground", area: "2 / 3 Emanation", dist: "10 sq." } });
 console.log("From the Action, with one: its card and Place on the map:", /Area: 2 \/ 3 Emanation/.test(withAct) && /data-fr="placeZone"/.test(withAct));

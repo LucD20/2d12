@@ -1,4 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t515.mjs)
+// v0.0.759: 4. the damage card's Damage button; 5. the bronze rest and hover pair at 4.5:1 or more; 6. the NPC Builder's dead nb-vsb rules gone.
 // v0.0.758 (Lucas on v0.0.757: "fix the Version tabs too"): the Action sheet's Version tabs (actionsheet.mjs versionsSec) and the Rally and
 // Heal window's count and Use button (healwin.mjs) take every state's colors from one block each in items-dialogs.css (as t514 checks the rule
 // editor's buttons):
@@ -53,4 +54,30 @@ console.log("--- 3. no selected button of the system's own sheets is drawn in th
 const mods = ["primitives.css", "items-dialogs.css", "actor-sheets.css", "hud.css", "chrome.css", "overlays.css"].map(css);
 const inv = mods.flatMap(rules).filter(r => /\bcolor: var\(--ui-bg\)|background: var\(--ui-ink\)/.test(r.dec)).flatMap(r => r.sels).filter(s => /button|\.tab|seg/.test(s) && /\.on\b|\.active\b|aria-(pressed|selected)="true"/.test(s));
 check("none (ink var(--ui-bg) or fill var(--ui-ink) on a selected button)", inv.length === 0, inv.join(" | "));
+
+// v0.0.759 (Lucas: "fix the damage button too"; "Fix the rest too"): the damage card's main button, the bronze hover pair, the NPC Builder's toggles
+console.log("--- 4. the damage card's Damage button (dmgcard.mjs, .dbtns button:first-child)");
+const CC = css("cards-chat.css"), DB = ".twod12-type .twod12.chat .dbtns > button:first-child:not(.blk)";
+const db = rules(CC).filter(r => r.sels.some(x => x.startsWith(DB)));
+const dRest = db.find(r => r.sels[0] === DB);
+check("one block in cards-chat.css colors every state (rest, hover/pressed, keyboard, disabled)", db.length === 4 && states(db));
+check("at rest: the filled bronze button and its light ink", /background: var\(--ui-btn-primary-bg\); color: var\(--ui-btn-primary-ink\)/.test(dRest?.dec ?? ""));
+const tDb = highest([TH, SY], x => /\.dbtns button:first-child$/.test(x));
+console.log(`  ${spec(DB).join(",")} over the theme's ${tDb[1].join(",")} (${tDb[0].slice(0, 80)})`);
+check("the block is above the theme's cream rule on it", above(spec(DB), tDb[1]) > 0);
+
+console.log("--- 5. the bronze pair: rest and hover against their ink, both themes (tokens.css)");
+const TK = css("tokens.css");
+const tok = (blk, k) => (TK.match(new RegExp(`${blk}[^{]*\\{[^}]*--${k}:\\s*(#[0-9a-f]{6})`, "i")) ?? [])[1];
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+for (const [name, blk] of [["dark", "\\.theme-dark"], ["light", "\\.theme-light"]]) {
+  const bg = tok(blk, "ui-btn-primary-bg"), hv = tok(blk, "ui-btn-primary-hover"), ink = tok(blk, "ui-btn-primary-ink");
+  console.log(`  ${name}: rest ${bg} ${cr(bg, ink).toFixed(2)}:1, hover ${hv} ${cr(hv, ink).toFixed(2)}:1 with ${ink}`);
+  check(`${name}: rest and hover at least 4.5:1, rest bronze kept (#7d5b1f)`, cr(bg, ink) >= 4.5 && cr(hv, ink) >= 4.5 && bg.toLowerCase() === "#7d5b1f" && hv.toLowerCase() !== bg.toLowerCase());
+}
+
+console.log("--- 6. the NPC Builder's old Vs toggles (nb-vsb): no markup writes them, so no rule colors them");
+const mod = fs.readdirSync(ROOT + "module").filter(f => f.endsWith(".mjs")).map(f => fs.readFileSync(ROOT + "module/" + f, "utf8")).join("\n");
+check("no module writes nb-vsb and no stylesheet keeps its white-on-pale fills", !/nb-vsb/.test(mod) && ![TH, SY, ...mods].some(t => /nb-vsb/.test(t)));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

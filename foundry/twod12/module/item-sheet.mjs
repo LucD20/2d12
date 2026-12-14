@@ -36,14 +36,6 @@ const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
 const PASSIVE_HOSTS = ["feature", "talent", "weapon", "armor", "gear", "folk"];
-const PASSIVE_HOST_HINTS = {
-  feature: "Active while owned. Each rule can also set when it works.",
-  talent: "Active while owned. Each rule can also set when it works.",
-  weapon: "Active while this weapon is wielded. Each rule can also set when it works.",
-  armor: "Active while this armor is worn. Each rule can also set when it works.",
-  gear: "Active while carried (quantity > 0). Each rule can also set when it works.",
-  folk: "Active for creatures of this folk. Each rule can also set when it works."
-};
 
 export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _activeTab = "description";
@@ -120,7 +112,6 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       actionTab: t === "action" ? await this._actionTab() : "",
       fxHeadLine: t === "effect" ? (this._fxExtra?.()?.headLine ?? "") : "",
       isPassiveHost: isPassive,
-      passiveHostHint: PASSIVE_HOST_HINTS[t] ?? "",
       freqChoices: TWOD12.frequencies,
       reactionKinds: { interrupt: "Interrupt", trigger: "Trigger" },
       moments: TWOD12.moments,   // v0.0.261
@@ -197,7 +188,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const m0 = folkModel(s, { name: this.item.name, edit: this._edit, canEdit, tab: this._tab ?? "features", sel: this._sel ?? 0, feats: feats.map(f => f.info), arts: arts.map(a => a.info) });
     const open = m0.sel >= 0 ? feats[m0.sel]?.doc : null;
     const m = folkModel(s, { name: m0.name, feats: m0.feats, arts: m0.arts, tab: m0.tab, sel: m0.sel, edit: m0.edit, canEdit,
-      card: m0.tab === "features" && open ? await buildSoloCard(open) : "", rules: m0.edit && m0.tab === "rules" ? await this._fxTab() : "", hint: PASSIVE_HOST_HINTS.folk });
+      card: m0.tab === "features" && open ? await buildSoloCard(open) : "", rules: m0.edit && m0.tab === "rules" ? await this._fxTab() : "" });
     return { bookSheet: folkHtml(m), bookDesc: m.tab === "description", bookEdit: m.edit };
   }
 
@@ -304,7 +295,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         if (!uuid) return;
         const arr = foundry.utils.deepClone(this.item.toObject().system[list] ?? []), from = arr.indexOf(uuid);
         if (from < 0) {
-          if (!doc || !["action", "feature"].includes(doc.type)) return ui.notifications.warn("Drop a Feature or an Action here.");
+          if (!doc || !["action", "feature"].includes(doc.type)) return ui.notifications.warn("Drop an Action or a Feature here");
           if (list === "features" && this.item.type === "folk" && arr.length >= FOLK_FEATURES) return ui.notifications.warn(`A folk has ${FOLK_FEATURES} features: remove one first.`);
           arr.splice(at, 0, uuid);
         } else { arr.splice(from, 1); arr.splice(at, 0, uuid); }
@@ -369,7 +360,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         const data = dragData(ev);
         const doc = data?.uuid ? await fromUuid(data.uuid) : null;
         if (!doc || !zone.dataset.accept.split(",").includes(doc.type))
-          return ui.notifications.warn(`Drop a ${zone.dataset.accept.replace(/,/g, " or ")} here.`);
+          return ui.notifications.warn(`Drop a ${zone.dataset.accept.replace(/,/g, " or ")} here`);
         const list = zone.dataset.list === "escalation" ? (doc.type === "feature" ? "escPassives" : "escActives") : zone.dataset.list;
         const arr = foundry.utils.deepClone(this.item.toObject().system[list]);
         const folk = this.item.type === "folk";
@@ -391,7 +382,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const el = this.element, n = this._level ?? 1, levels = () => this.item.toObject().system.levels ?? [], save = lv => this.item.update({ "system.levels": lv });
     const cardOf = async ev => {
       const data = dragData(ev), doc = data?.uuid ? await fromUuid(data.uuid).catch(() => null) : null;
-      if (!doc || !["action", "feature", "talent"].includes(doc.type)) { ui.notifications.warn("Drop an Action or a Feature here."); return null; }
+      if (!doc || !["action", "feature", "talent"].includes(doc.type)) { ui.notifications.warn("Drop an Action, a Feature or a Talent here"); return null; }
       return doc.uuid;
     };
     el.querySelectorAll("input[data-grp-title]").forEach(i => i.addEventListener("change", ev => { ev.stopPropagation(); save(renameGroup(levels(), n, i.dataset.grpTitle, i.value)); }));

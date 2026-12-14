@@ -4,6 +4,22 @@
    "name": "Characters and sheets",
    "items": [
     {
+     "id": "ai-pc-sheet",
+     "v": "v0.0.759",
+     "title": "The PC sheet's words: no capitals, no placeholders, the book's Bloodied",
+     "do": "Open **Aveline (level 1)**'s sheet in the dark theme. Give her Vigor damage past her Vigor, then Resolve damage past her Resolve; look at the bars, the Effects tab (hover nothing: read the Bloodied line), the Actions tab's Favorites with none, the Items tab, the Skills tab, the Upkeep part (Recovery, Sleep, Rest) and GM notes. Damage her to 0 and read the Down box. Again in light.",
+     "expect": "The bars' tags read \"Bloodied\" and \"Strained\" (not capitals); Bloodied says Steadiness −1 and that any creature can pass through her space, Strained says Speed −2 (the book's words). Empty lists read \"No favorites. Right-click an Action to add one.\", \"No Conditions.\", \"No Effects.\", \"No Mastery.\", \"No weapons.\"; Upkeep reads \"Upkeep: not written yet.\"; Sleep and Rest read the same sentence on the sheet and in their windows; the Down box reads \"Down · …\". No heading in spaced capitals.",
+     "rev": 1
+    },
+    {
+     "id": "ai-npc-sheet",
+     "v": "v0.0.759",
+     "title": "The NPC sheet and its Builder tab",
+     "do": "As GM, open the **Orc Warrior**'s sheet: its Actions tab with \"New Action\", its Items tab (\"New item\", the loot note) and its Builder tab (Assess, the role, Tags, Immunity, Resistance, Weakness). Hover AD and WD. Click each toggle and button of the Builder tab in the dark theme, then in light.",
+     "expect": "\"New item\" (no capital I); the loot note reads \"Loot only: it changes none of its numbers.\"; Assess shows \"DC 13; 16 for a rare creature\"; AD's and WD's card read \"AD: its rating + bonuses\". Every Builder toggle and button reads clearly in both themes (no white text on a pale fill).",
+     "rev": 1
+    },
+    {
      "id": "folk-gold",
      "v": "v0.0.756",
      "title": "Stone Blood, Steel Rebound and Catch the Blade are offered on a melee Strike's damage; each answered on its own",
@@ -14,8 +30,37 @@
    ]
   },
   {
+   "name": "The HUD",
+   "items": [
+    {
+     "id": "ai-hud-labels",
+     "v": "v0.0.759",
+     "title": "The HUD's small labels without spaced capitals",
+     "do": "Select **Sylwen (level 1)**'s token in a combat: look at the HUD's bars, stat keys (AD, WD, Spd), Surge (click it: its Changes list), the Action columns, the Basic Actions groups and a hand tile; deselect to see the party strip (Momentum). Then roll a Favored attack with the roll animation on.",
+     "expect": "The small labels are in their own case (Vigor, Resolve, Surge, Changes, Momentum, the Frequency columns), not in spaced capitals; nothing overflows its box. The roll animation's tag reads \"Favored: keep the 2 highest\".",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "The roll dialog",
    "items": [
+    {
+     "id": "ai-dmg-button",
+     "v": "v0.0.759",
+     "title": "The damage card's Damage button is the bronze button in both themes",
+     "do": "In the dark theme, use **Sylwen (level 1)**'s Basic Attack on the **Goblin Sneak** and roll its damage with auto-apply off: on the damage card hover, click and Tab to \"Damage\", then look at Half, Double, Block and the Lethal menu. Target two creatures for a second damage card (one row each, and All). Again in light. On the Action card, look at its own Damage button.",
+     "expect": "\"Damage\" is the filled bronze button with light text at rest, darker bronze on hover and pressed, a gold ring with the keyboard; never a cream box with black text. Half, Double and Block are outlined with the page's ink; Block, pressed, keeps its mark. The Action card's Damage button is the same bronze. The same in light.",
+     "rev": 1
+    },
+    {
+     "id": "ai-roll-window",
+     "v": "v0.0.759",
+     "title": "The roll window's notes",
+     "do": "Use **Aveline (level 1)**'s Charge (a Setup movement) on the **Orc Warrior**: read the note in the roll window. Then roll a Strike as GM and read the line under the Tier preview.",
+     "expect": "\"Setup movement comes after the roll. Range, Cover and Flanking update when you move.\" (no bold lead, no dash); \"Click a Tier to force it.\"",
+     "rev": 1
+    },
     {
      "id": "fx5-behavior",
      "v": "v0.0.756",
@@ -64,6 +109,19 @@
    ]
   },
   {
+   "name": "Reactions and Judge",
+   "items": [
+    {
+     "id": "ai-rx-tags",
+     "v": "v0.0.759",
+     "title": "The Reactions card's tags and the trigger callout",
+     "do": "In a combat, have the **Orc Warrior** strike **Durgan (level 1)** so Stone Blood (Interrupt) is offered; then let a Trigger Reaction be offered (**Sylwen (level 1)**). Watch the callout at the left edge. After a Reaction during a move, read the bar.",
+     "expect": "The card reads \"Can react\" and \"Stack\" in their own case, the tag \"Interrupt\" or \"Trigger\" (not capitals); the callout's small line and title are not spaced capitals; the movement bar reads \"Finish your movement, or change it?\".",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Areas, light and Cover",
    "items": [
     {
@@ -77,8 +135,74 @@
    ]
   },
   {
+   "name": "Ending an encounter and resting",
+   "items": [
+    {
+     "id": "ai-rest-words",
+     "v": "v0.0.759",
+     "title": "Sleep, Rough Rest and Rest say one sentence each",
+     "do": "On **Durgan (level 1)**'s sheet, open the Upkeep part and click Sleep, then Rest; as GM, open the rest picker for the party (Sleep, Rough Rest, Rest).",
+     "expect": "Each says the book's verbs, the same sentence on the sheet, in the picker and in its confirm window: Sleep \"You remove all your Nonlethal damage, use your Daily Actions again and reduce Exhausted by 2…\"; Rest \"You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep.\"",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "The Encounter Log",
+   "items": [
+    {
+     "id": "ai-enclog",
+     "v": "v0.0.759",
+     "title": "The Encounter Log's tiles and heads in plain words",
+     "do": "As GM, after a short fight of **Aveline (level 1)** against the **Goblin Sneak**, open the Encounter Log (2d12 tools, GM: \"Encounter log\") and the Damage report.",
+     "expect": "The tiles read \"Damage the party took\", \"Damage prevented\", \"PC damage a round\", \"Reactions used / offered\", \"Watchlist\"; heads and table heads in their own case, no spaced capitals.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Windows",
    "items": [
+    {
+     "id": "ai-rule-editor",
+     "v": "v0.0.759",
+     "title": "The rule editor's headings and lines",
+     "do": "Open **Kaela (level 1)**'s Fireblood Effect sheet, Details (dark, then light): read the headings, click \"+ New rule\", open a rule, a moment (\"Start of each of their turns\"), \"+ Add an ending\", the Hover text line, \"If it's applied again\", Automated, Advanced; switch Where to \"On the map (a Zone)\". Then open her Fire Bolt Action sheet: The card, Versions, While you have this Action.",
+     "expect": "Headings in their own case, no spaced capitals and no subtitle: \"Where\", \"Rules (N)\", \"New rule\", \"Ends at the first of:\", \"Inside the area\". No \"bearer\", no \"exclusivity group\", no version numbers; the moments say \"their\"; a status line reads \"Not saved.\" or \"No changes.\"; the drop boxes read one line (\"Drop an Effect here\").",
+     "rev": 1
+    },
+    {
+     "id": "ai-item-sheets",
+     "v": "v0.0.759",
+     "title": "The item sheets' words",
+     "do": "From the compendiums, open a Talent, a class Feature, a weapon (the Dagger), an armor, a gear item and the Dwarf folk (Arts tab); on each read the headings and the grey help with the Show help box on.",
+     "expect": "\"Rules\" (not \"Passive Rules\"), \"Vigor damage\", \"Players do\" with \"What Foundry leaves to the players\"; the help lines are one short sentence each; \"Extra Armor\", \"Extra Reach\"; the folk's Arts read \"Not written yet. No Art lists yet.\"; drop boxes read \"Drop an Action here\" or \"Drop an Action, a Feature or a Talent here\".",
+     "rev": 1
+    },
+    {
+     "id": "ai-settings",
+     "v": "v0.0.759",
+     "title": "The settings window in plain words",
+     "do": "As GM, open Configure Settings, the 2d12 part: read the group names, the filter, each setting's name and hint, and the Damage numbers style and Area animations choices.",
+     "expect": "Groups \"Combat\", \"Reactions\", \"What players see\", \"HUD and Combat Strip\", \"Map, effects and sound\", \"World data\", with no list under them; the filter reads \"Filter\"; no legend and no pills (only \"Reload\" and World / Client in plain text); hints in the \"On: … Off: …\" form or one short line; no \"Subtle\", \"Codex\", \"Direction 3\", \"Editorial\", \"&\".",
+     "rev": 1
+    },
+    {
+     "id": "ai-tools-windows",
+     "v": "v0.0.759",
+     "title": "The 2d12 tools, the Encounter builder and the small windows",
+     "do": "As GM, open the 2d12 tools button (token controls), then its Encounter builder: add the **Orc Warrior** twice. Open the Initiative window's squad menu with **Aveline (level 1)** and **Durgan (level 1)**, the Lead or Group Check window, the Button Builder, the Generate Action window and the class window (Aveline).",
+     "expect": "The drawer's groups \"Map\", \"Height and time\", \"GM\", its entries in sentence case with no subtitle but Light levels'; the builder titled \"Encounter builder\", \"Enemies (2)\", \"By rank\", \"This world's NPCs\", \"PCs\", \"T (the CVs added up) … · Q (their squares added up) …\", the band in its own case; the squad menu \"Add to squad N\", \"Join a squad\", \"Start a squad with…\"; the Lead or Group Check's line \"Chapter 11\"; no reassuring lines (\"Nothing is created until you click.\").",
+     "rev": 1
+    },
+    {
+     "id": "ai-bronze-hover",
+     "v": "v0.0.759",
+     "title": "The bronze button's hover is darker, readable in both themes",
+     "do": "In the dark theme, hover **Aveline (level 1)**'s Smite Version tabs (the selected one), the Rally window's Use (**Durgan (level 1)**, Steel Yourself), the rule editor's \"+ New rule\" (**Kaela (level 1)**'s Fireblood) and the HUD's Action buttons. Again in light.",
+     "expect": "Hovered, each bronze button turns a darker bronze and its light text stays clear (no paler bronze, no cream).",
+     "rev": 1
+    },
     {
      "id": "fx6-try-it",
      "v": "v0.0.757",
@@ -100,8 +224,8 @@
      "v": "v0.0.757",
      "title": "The rule editor's selected buttons keep a light ink",
      "do": "In the dark theme, open **Kaela (level 1)**'s Fireblood, Details. Click \"+ New rule\"; click it again; open the second rule, click its line \"that costs 2 AP or more\" and pick \"or less\", then \"or more\"; click \"+ Add\", then \"Try it\". Hover and click each. Then switch Foundry's Applications theme to light and look again. Then start a combat and open the Fireblood Effect Kaela gains from her dock: click \"+ New rule\" and a segment of one of its rules.",
-     "expect": "A selected or pressed button (\"+ New rule\" while its list is open, \"+ Add\", \"Try it\", the chosen segment, a holds / fails / unknown switch) is the filled bronze button with light text, hovered a little lighter; never black text, never a cream box. Others are outlined with the page's ink, a faint wash on hover, a gold ring with the keyboard (Tab). The same in light, and in the applied-Effect window.",
-     "rev": 1
+     "expect": "A selected or pressed button (\"+ New rule\" while its list is open, \"+ Add\", \"Try it\", the chosen segment, a holds / fails / unknown switch) is the filled bronze button with light text, hovered a darker bronze; never black text, never a cream box. Others are outlined with the page's ink, a faint wash on hover, a gold ring with the keyboard (Tab). The same in light, and in the applied-Effect window.",
+     "rev": 2
     },
     {
      "id": "fx6-code-view",

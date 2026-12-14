@@ -80,7 +80,7 @@ export function ladderModel(r, hide = false) {
 /** The ladder: a button (it opens the breakdown below it). thin: the small ladder of a creature's row. */
 export function ladderHtml(r, { hide = false, thin = false, id = "", open = false } = {}) {
   const m = ladderModel(r, hide);
-  const segs = m.segs.map(s => `<span class="cc-seg s${s.tier}${s.lit ? " lit" : ""}">${s.tier === 3 && m.critZone ? `<span class="cc-czone ${m.critZone}" aria-hidden="true">CRIT</span>` : ""}<span class="cc-sl">${esc(s.label)}</span></span>`).join("");
+  const segs = m.segs.map(s => `<span class="cc-seg s${s.tier}${s.lit ? " lit" : ""}">${s.tier === 3 && m.critZone ? `<span class="cc-czone ${m.critZone}" aria-hidden="true">Crit</span>` : ""}<span class="cc-sl">${esc(s.label)}</span></span>`).join("");
   const arrow = `<span class="cc-arrow${m.arrow.faded ? " faded" : ""}" style="left:${m.arrow.pos.toFixed(1)}%" aria-hidden="true"><b>${m.arrow.total}</b><i></i></span>`;
   const up = m.up !== null ? `<span class="cc-arrow up" style="left:${m.up.toFixed(1)}%" aria-hidden="true"><b>↑</b><i></i></span>` : "";
   const lbl = `Total ${r.total}, ${r.crit ? "Critical" : `Tier ${r.tier}`}${m.up !== null ? " (raised by Doubles)" : ""}. Show the roll`;

@@ -18,7 +18,7 @@ Tobin (level 1, Cheap Distraction): skills {"intimidation":2,"stealth":1} | Know
   Stealth: 0 | Instinct 1, Appeal -1
   Survival: 0 | Body 2, Instinct 1
   Knowledge: 2 Mind 4, Instinct 3 | Stonework and mines · Dwarven clans | general knowledge: Mind 2
-totals are Check buttons: 27 | read mode has no stepper or field: true | no hover text: true | no hex: true | arts: 3 7 11 15 | no Skill Talent yet: true
+totals are Check buttons: 27 | read mode has no stepper or field: true | no hover text: true | no hex: true | arts: 3 7 11 15 | no Skill Talent: true
 --- Edit: steppers 26 | + off with every point spent: 13 of 13 | subjects as fields: 2 | Done: true
 Edit refused when locked: true | no Edit button when locked: true
 --- points and cap by level: 1: 3 pts, cap +2 | 2: 3 pts, cap +2 | 3: 4 pts, cap +2 | 4: 4 pts, cap +3 | 5: 5 pts, cap +3 | 11: 8 pts, cap +3 | 12: 8 pts, cap +4 | 15: 10 pts, cap +4

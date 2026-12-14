@@ -83,7 +83,7 @@
   {{#*inline "downcell"}}
     {{#with pc.health.down}}
     <div class="ps2-cell ps-downbox">
-      <div class="ps-dt"><b>DOWN &middot; {{title}}</b>{{#if tableRolled}}<span>{{tableRolled}}</span>{{/if}}</div>
+      <div class="ps-dt"><b>Down &middot; {{title}}</b>{{#if tableRolled}}<span>{{tableRolled}}</span>{{/if}}</div>
       {{#if kind}}
       <div class="ps-dbtns">
         <button type="button" class="ps-dkeep" data-action="downChoice" data-choice="fight" {{#if keepOff}}aria-disabled="true" data-tooltip="{{keepOff}}"{{/if}}>Keep fighting</button>
@@ -124,13 +124,13 @@
       <div class="tab" data-tab="favorites">
         {{#if pc.favRows.length}}
         <div class="ps-block"><div class="atable" data-list="favorites">{{#each pc.favRows}}{{> srow}}{{/each}}</div></div>
-        {{else}}<div class="ps-empty"><i class="fa-regular fa-star"></i> Right-click an Action on the Actions tab and choose Favorite to keep it here. Drag the rows to put them in your order.</div>{{/if}}
+        {{else}}<div class="ps-empty"><i class="fa-regular fa-star"></i> No favorites. Right-click an Action to add one.</div>{{/if}}
       </div>
 
       <div class="tab" data-tab="actions">
         {{#if pc.npc}}<div class="ps2-links"><a data-action="generateAction" role="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Action</a><a data-action="browseCompendium" role="button"><i class="fa-solid fa-book-open"></i> Browse compendium</a><a data-action="newAction" role="button"><i class="fa-solid fa-plus"></i> New Action</a></div>{{/if}}
         <div class="ps-stack">
-          {{#each pc.sections}}{{> sect list="actions"}}{{else}}<div class="ps-empty">No Actions yet. Drag Actions, Features, Talents or Weapons onto this sheet.</div>{{/each}}
+          {{#each pc.sections}}{{> sect list="actions"}}{{else}}<div class="ps-empty">No Actions.</div>{{/each}}
           {{!-- v0.0.530 (bst-cornered): an NPC's Features (it has no Build tab), each a Build row that opens its card --}}
           {{#if pc.npcFeats.length}}<div class="ps-block ps2-sec npcfeat"><div class="ps2-band"><b>Features</b><span class="ps2-bsub">always on</span></div>{{#each pc.npcFeats}}{{> brow}}{{/each}}</div>{{/if}}
         </div>
@@ -167,7 +167,7 @@
               <span class="ps-epill">{{pill}}</span>
               <span class="ps-ectl">{{#if valued}}<a data-action="bumpConditionValue" data-delta="-1" aria-label="{{name}} −1">&minus;</a><a data-action="bumpConditionValue" data-delta="1" aria-label="{{name}} +1">+</a>{{/if}}{{#if id}}<a data-action="deleteEffect" aria-label="Remove {{name}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
             </div>
-            {{else}}<div class="ps-erow none">No conditions.</div>{{/each}}
+            {{else}}<div class="ps-erow none">No Conditions.</div>{{/each}}
           </div>
           <div class="ps-block"><div class="ps-bh"><span class="ps-dot fx"></span><b>Effects</b></div>
             {{#each pc.effects.effects}}
@@ -178,7 +178,7 @@
               <span class="ps-epill">{{pill}}</span>
               <span class="ps-ectl"><a data-action="deleteEffect" aria-label="Remove {{name}}"><i class="fa-solid fa-xmark"></i></a></span>
             </div>
-            {{else}}<div class="ps-erow none">No effects on you.</div>{{/each}}
+            {{else}}<div class="ps-erow none">No Effects.</div>{{/each}}
           </div>
           <div class="ps-drop edrop">Drop an effect or a condition here to apply it</div>
         </div>
@@ -220,7 +220,7 @@
           </div>
           {{/if}}
           {{#if pc.build.other.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b><span class="ps-bsub">given by hand (not from your class table)</span></div>
+          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b><span class="ps-bsub">given by hand</span></div>
             {{#each pc.build.other}}{{> brow}}{{/each}}
           </div>
           {{/if}}
@@ -243,7 +243,7 @@
 
       <div class="tab" data-tab="mastery">
         <div class="ps-stack">
-          <div class="ps-ih"><span class="ps-h2">Weapon Mastery</span><span class="ps-mut">A Tier 3 with a weapon in an encounter: +1 Mastery with its kind</span></div>
+          <div class="ps-ih"><span class="ps-h2">Weapon Mastery</span></div>
           {{#each startMastery}}<div class="ps-note"><i class="fa-solid fa-bullseye"></i> <b>{{from}}:</b> {{#if chosen}}{{chosen}} ({{value}} Mastery from the start){{else}}<a data-action="chooseStartMastery" data-item="{{itemId}}">choose your {{traitName}} weapon</a> to start with {{value}} Mastery with it{{/if}}</div>{{/each}}
           {{#each pc.mastery}}
           <div class="ps-block"><div class="ps-bh"><b>{{name}}</b><span class="ps-bsub">{{note}}</span>{{#if @root.isGMUser}}<span class="ps-gmstep"><a data-action="masteryStep" data-key="{{key}}" data-d="-1" aria-label="1 less"><i class="fa-solid fa-minus"></i></a><a data-action="masteryStep" data-key="{{key}}" data-d="1" aria-label="1 more"><i class="fa-solid fa-plus"></i></a></span>{{/if}}</div>
@@ -254,14 +254,14 @@
             </div>
             {{/each}}
           </div>
-          {{else}}<div class="ps-empty">No Mastery yet: add a weapon to this character and it shows here.</div>{{/each}}
-          <div class="ps-mut">Technique (3): the weapon's Weapon Technique, used only with that weapon while you wield it. Expert (8): once each turn, draw, stow or change the grip of the weapon without Interact. Master (15): from level 8, one more [W] with the weapon.</div>
+          {{else}}<div class="ps-empty">No Mastery.</div>{{/each}}
+          <div class="ps-mut">A Tier 3 with a weapon in an encounter: +1 Mastery with its kind. Technique (3): the weapon's Weapon Technique, used only with that weapon while you wield it. Expert (8): once each turn, draw, stow or change the grip of the weapon without Interact. Master (15): from level 8, one more [W] with the weapon.</div>
         </div>
       </div>
 
       <div class="tab" data-tab="upkeep">
         <div class="ps-stack">
-          <div class="ps-ih"><span class="ps-h2">Recovery</span><span class="ps-mut">each button asks to confirm and posts a chat line</span><span class="ps-right">Exhausted <b>{{pc.upkeep.exhausted}}</b> &middot; last Sleep <b>{{pc.upkeep.lastSleep}}</b></span></div>
+          <div class="ps-ih"><span class="ps-h2">Recovery</span><span class="ps-right">Exhausted <b>{{pc.upkeep.exhausted}}</b> &middot; last Sleep <b>{{pc.upkeep.lastSleep}}</b></span></div>
           <div class="ps-g3">
             {{#each pc.upkeep.cards}}
             <div class="ps-rcard rc-{{k}}">
@@ -273,7 +273,7 @@
             {{/each}}
           </div>
           <span class="ps-h2">Upkeep</span>
-          <div class="ps-placeholder"><b>[Upkeep mechanics: placeholder]</b><span>Space reserved for the coming Upkeep rules.</span></div>
+          <div class="ps-placeholder"><b>Upkeep:</b><span>not written yet.</span></div>
           <span class="ps-h2">Wounds</span>
           <div class="ps-g2 wide">
             {{#each pc.wounds}}
@@ -315,7 +315,7 @@
           <span class="ps-h2">Notes</span>
           <div class="nbox">{{formInput notesFields.notes enriched=notesEnriched.notes value=system.notes name="system.notes" toggled=true}}</div>
           {{#if isGM}}
-          <span class="ps-h2">GM notes <small class="ps-mut"><i class="fa-solid fa-eye-slash"></i> only the GM sees them</small></span>
+          <span class="ps-h2">GM notes</span>
           <div class="nbox gm">{{formInput notesFields.gmNotes enriched=notesEnriched.gmNotes value=system.gmNotes name="system.gmNotes" toggled=true}}</div>
           {{/if}}
         </div>

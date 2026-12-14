@@ -72,10 +72,10 @@ export function checkInput(st) {
   // what the roll was asked with: Doomed (Unconscious, untrained armor) and Favored with their reason; the card's Boons, Banes and Modifier
   if (st.doomed) chips.push({ id: "def:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: stateName(st.doomedLabel) || "Doomed", where: "on you", text: st.doomedWhy ?? "", start: "on" });
   if (st.favored) chips.push({ id: "def:fav", scope: "shared", row: "boons", kind: "fav", n: 1, label: stateName(st.favoredLabel) || "Favored", text: st.favoredWhy ?? "", start: "on" });
-  if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", text: "Written on what asked for this roll.", start: "on" });
-  if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", text: "Written on what asked for this roll.", start: "on" });
+  if (Number(st.boons) > 0) chips.push({ id: "def:boon", scope: "shared", row: "boons", kind: "boon", n: Number(st.boons), label: st.bbSource || "The card", text: "From the card that asked for the roll.", start: "on" });
+  if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", text: "From the card that asked for the roll.", start: "on" });
   const adj = Math.trunc(Number(st.adj) || 0);
-  if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", text: "Written on what asked for this roll.", start: "on" });
+  if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", text: "From the card that asked for the roll.", start: "on" });
   for (const m of st.mods ?? []) {
     if (m.info || !(m.boons || m.banes || m.favored || m.doomed)) continue;
     const [kind, n] = kindOf(m);

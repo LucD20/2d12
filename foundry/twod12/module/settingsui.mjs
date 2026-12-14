@@ -7,9 +7,9 @@ const F = "twod12";
 export const SETTINGS_GROUPS = [
   {
     id: "combat",
-    label: "Combat & Automation",
+    label: "Combat",
     icon: "fa-solid fa-swords",
-    desc: "Damage application, Initiative, movement rules, and optional campaign rules.",
+    desc: "",
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
@@ -29,7 +29,7 @@ export const SETTINGS_GROUPS = [
     id: "reactions",
     label: "Reactions",
     icon: "fa-solid fa-bolt",
-    desc: "Auto-skip timers, chat notices, map overlays, HUD prompts, and chime.",
+    desc: "",
     defaultOpen: true,
     keys: [
       "reactionTimerOn",
@@ -44,9 +44,9 @@ export const SETTINGS_GROUPS = [
   },
   {
     id: "visibility",
-    label: "Information & Roll Display",
+    label: "What players see",
     icon: "fa-solid fa-eye",
-    desc: "What players see on roll dialogs, damage cards, and rules text.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "hideEnemyDefenses",
@@ -58,9 +58,9 @@ export const SETTINGS_GROUPS = [
   },
   {
     id: "hud",
-    label: "HUD & Combat Strip",
+    label: "HUD and Combat Strip",
     icon: "fa-solid fa-sliders",
-    desc: "Action HUD, party strip, Combat Strip, group colors, and quick tools.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "hudShow",
@@ -79,9 +79,9 @@ export const SETTINGS_GROUPS = [
   },
   {
     id: "fx",
-    label: "Canvas, Effects & Audio",
+    label: "Map, effects and sound",
     icon: "fa-solid fa-sparkles",
-    desc: "Area FX, floating damage, collision sounds, aura outlines, and scene lighting.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "areaFx",
@@ -99,9 +99,9 @@ export const SETTINGS_GROUPS = [
   },
   {
     id: "world",
-    label: "World Data & Maintenance",
+    label: "World data",
     icon: "fa-solid fa-screwdriver-wrench",
-    desc: "Compendium updates, unlock state, custom creature tags, and QA checklist.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "refreshMenu",
@@ -190,8 +190,7 @@ function scopeOfKey(key) {
 
 function reloadBadgeHtml(reload) {
   if (reload === "reload") return '<span class="t12-sb t12-sb-reload"><i class="fa-solid fa-rotate"></i> Reload</span>';
-  if (reload === "next") return '<span class="t12-sb t12-sb-next">Next roll / card</span>';
-  return '<span class="t12-sb t12-sb-instant">Instant</span>';
+  return "";
 }
 
 function scopeBadgeHtml(scope) {
@@ -254,18 +253,13 @@ function organizeSettingsSection(root) {
   toolbar.className = "t12-set-bar";
   toolbar.innerHTML = `
     <div class="t12-set-bar-row">
-      <input type="search" class="t12-set-search" placeholder="Filter 2d12 settings (e.g. damage, hud, reload, reaction)..." aria-label="Filter 2d12 settings" />
+      <input type="search" class="t12-set-search" placeholder="Filter" aria-label="Filter 2d12 settings" />
       <div class="t12-set-pills" role="group" aria-label="Scope filter">
         <button type="button" class="t12-set-pill on" data-scope="all">All</button>
         <button type="button" class="t12-set-pill" data-scope="world">World</button>
         <button type="button" class="t12-set-pill" data-scope="client">Client</button>
       </div>
       <button type="button" class="t12-set-pill t12-set-reload-btn" data-reload="1"><i class="fa-solid fa-rotate"></i> Reload (${reloadCount})</button>
-    </div>
-    <div class="t12-set-legend">
-      <span><span class="t12-sb t12-sb-instant">Instant</span> applies right away</span>
-      <span><span class="t12-sb t12-sb-next">Next roll / card</span> applies to new rolls</span>
-      <span><span class="t12-sb t12-sb-reload"><i class="fa-solid fa-rotate"></i> Reload</span> requires refresh</span>
     </div>
   `;
 
@@ -295,7 +289,7 @@ function organizeSettingsSection(root) {
         <span class="t12-set-count">(${items.length})</span>
         ${grpReload ? `<span class="t12-sb t12-sb-reload">${grpReload} reload</span>` : ""}
       </span>
-      <span class="t12-set-desc">${g.desc}</span>
+      ${g.desc ? `<span class="t12-set-desc">${g.desc}</span>` : ""}
     `;
 
     const body = document.createElement("div");
@@ -366,7 +360,7 @@ export function registerSettingsUi() {
   if (typeof game !== "undefined" && game.settings?.register) {
     game.settings.register(F, "autoApplyDamage", {
       name: "Auto-apply rolled damage",
-      hint: "Automatically apply rolled damage to targeted creatures when a damage roll completes (rows requiring a Vigor/Resolve choice stay ready to apply manually). Off: click Apply on the damage card.",
+      hint: "On: rolled damage is applied to the targets (a Vigor or Resolve choice still waits). Off: click Apply.",
       scope: "world",
       config: true,
       type: Boolean,

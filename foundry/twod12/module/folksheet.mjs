@@ -75,7 +75,7 @@ function featuresPane(m) {
 
 function artsPane(m) {
   const rows = m.arts.map((a, i) => rowHtml(a, { index: i, edit: m.edit, list: "arts" })).join("");
-  return `<div class="is-pane">${tbdHtml("To be decided.", "The folk Art lists are not written yet. Each folk will have three or four Arts of its own, picked at an Art level (3, 7, 11 and 15) in place of a skill's Art. Dim-light Sight is on the Dwarf's list and the Elf's.")}`
+  return `<div class="is-pane">${tbdHtml("Not written yet.", "No Art lists yet.")}`
     + `<h2 class="is-h">This folk's Arts</h2>${rows ? `<ul class="is-list">${rows}</ul>` : `<p class="is-none">No Art yet.</p>`}${m.edit ? dropHtml("arts", "action,feature", "Drop an Art here") : ""}</div>`;
 }
 

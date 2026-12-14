@@ -35,7 +35,7 @@ const sl = C.checkCode(text.replace("action:with-release", "action:name:cinder-b
 console.log("   an unknown slug:", JSON.stringify(sl.warnings));
 check("an unknown slug warns and saves", !!sl.rule && sl.warnings.length === 1 && sl.warnings[0].line === 8 && sl.changed);
 const un = C.checkCode(text.replace('"action:trait:spell",', '"action:'), {});
-check("an unfinished text is refused, with its line", !un.rule && un.errors[0].line === 6 && /not finished/.test(un.errors[0].text));
+check("an unfinished text is refused, with its line", !un.rule && un.errors[0].line === 6 && /Not a rule yet/.test(un.errors[0].text));
 const tgt = C.checkCode(text.replace('"action:trait:spell"', '"target:bloodied"'), {});
 console.log("   a term the rule can't read:", JSON.stringify(tgt.errors));
 check("a term the rule can't read is refused", !tgt.rule && /split this rule/.test(tgt.errors[0]?.text ?? ""));

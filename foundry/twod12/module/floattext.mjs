@@ -161,14 +161,13 @@ export function silenceCoreText() {
 }
 
 export function registerFloatText() {
-  game.settings.register(F, "floatText", { name: "Floating damage & status numbers", hint: "Displays damage, healing, and status callouts over tokens on the canvas.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "floatText", { name: "Floating damage numbers", hint: "Damage, healing and conditions over the tokens.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(F, "floatStyle", {
     name: "Damage numbers style",
-    hint: "Subtle Slash + Editorial: crisp Direction 3 numbers with a brief hit slash and recoil. Foundry Plain: default scrolling text.",
     scope: "client",
     config: true,
     type: String,
-    choices: { slash: "Subtle Slash + Editorial", plain: "Foundry Plain" },
+    choices: { slash: "With a slash", plain: "Foundry's" },
     default: "slash"
   });
   silenceCoreText();

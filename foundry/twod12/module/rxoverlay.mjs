@@ -19,7 +19,7 @@ let layer = null, queued = false;
 
 export const overlayOn = () => { try { return game.settings.get(F, "reactionOverlay") !== false; } catch (e) { return true; } };
 export function registerOverlaySetting() {
-  game.settings.register(F, "reactionOverlay", { name: "Reaction map overlay", hint: "Draws trigger highlights, waiting rings, and numbered Stack arcs on the canvas while a Reaction window is open.", scope: "client", config: true, type: Boolean, default: true, onChange: () => queue() });
+  game.settings.register(F, "reactionOverlay", { name: "Reaction map overlay", hint: "Marks on the map while a Reaction waits.", scope: "client", config: true, type: Boolean, default: true, onChange: () => queue() });
 }
 /** The message was drawn or changed: show it while it is open, clear it once resolved or skipped. */
 export function syncOverlay(st) {

@@ -48,9 +48,9 @@ const cap = s => String(s ?? "").replace(/^./, c => c.toUpperCase());
 
 /* ------------------------------------------------------------------ drop zones */
 /** A dropped Effect or Action ({ uuid, name }) at a path. */
-function dropped(m, f, ref, label = "Drop an Effect or an Action here", small = "Effects from the Effects and Conditions compendiums, Actions from any card") {
+function dropped(m, f, ref, label = "Drop an Effect or an Action here", small = "") {
   const info = m.items?.[ref?.uuid] ?? m.items?.[`name:${ref?.name}`] ?? null, name = info?.name || ref?.name || "";
-  if (!ref?.uuid && !name) return `<div class="fr-drop" data-fr-drop="${f}">${label}<br><small>${small}</small></div>`;
+  if (!ref?.uuid && !name) return `<div class="fr-drop" data-fr-drop="${f}">${label}${small ? `<br><small>${small}</small>` : ""}</div>`;
   const isA = info?.type === "action" || /(^|\.)action$/.test(f);
   return `<div class="fr-dropped${isA ? " is-a" : ""}" data-fr-drop="${f}"><span class="fr-dk">${isA ? "Action" : "Effect"}</span><b>${esc(name || "?")}</b>${isA && info?.cost ? `<span class="fr-cost">${esc(info.cost)}</span>` : ""}${info?.line ? `<div class="fr-m2">${esc(info.line)}</div>` : ""}<button type="button" class="fr-x" data-fr="has" data-f="${f}" aria-label="Remove">×</button></div>`;
 }
@@ -77,7 +77,7 @@ const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
 const STATS = [["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
-const MOMENT_LABELS = { turnStart: "Start of each of its turns", turnEnd: "End of each of its turns", encounterStart: "Start of each encounter", dealsDamage: "When it deals damage", markedGoesDown: "When the creature it marked goes Down", allyBloodiedOrDown: "When an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "When an enemy it damaged goes Down", afterAction: "After it uses an Action", enemyMissesStrike: "When an enemy misses it with a Strike" };
+const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", dealsDamage: "When they deal damage", markedGoesDown: "When the creature they marked goes Down", allyBloodiedOrDown: "When an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "When an enemy they damaged goes Down", afterAction: "After they use an Action", enemyMissesStrike: "When an enemy misses them with a Strike" };
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
@@ -104,7 +104,7 @@ export const FIELDS = {
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
       ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
-      ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)", "from the Effects and Conditions compendiums")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
+      ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
       + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("A number, dice or a formula (<code>@origin.pow</code>, <code>[Mod]</code> the Action's Modifier)."); },
     showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Shown in the roll dialog of matching Rolls")]])
   },
@@ -131,7 +131,7 @@ export const FIELDS = {
       if (!ok.includes(r.does)) dos.push([r.does, `${DOES_LABELS[r.does] ?? r.does} (does nothing here)`]);
       let x = seg("does", r.does, dos, "g");
       if (r.does === "damage") x += grid([["Damage", `${text("dice", r.dice ?? "", "1d6", "dice")}${seg("pool", r.pool ?? NONE, [[NONE, "By Attr"], ["B", "[V]"], ["M", "[R]"]])}${sel("subtype", r.subtype ?? "", SUBS(), "Subtype")}`]]);
-      else if (r.does === "givesEffect") x += dropped(m, "effect", r.effect, "Drop the Effect it gives", "from the Effects and Conditions compendiums");
+      else if (r.does === "givesEffect") x += dropped(m, "effect", r.effect, "Drop the Effect it gives");
       else if (r.does === "postsMessage") x += grid([["Post to", seg("message.to", r.message?.to ?? "ownersAndGm", TO_OPTS, "w")], ["Text", text("message.text", r.message?.text ?? "", "What the chat message says", "wide")]]);
       return x;
     },
@@ -186,7 +186,7 @@ export const FIELDS = {
     map: r => mapBody("", r, r.size)
   },
   coreBehavior: {
-    behavior: r => sel("behavior", r.behavior, Object.entries(R.CORE_BEHAVIORS).map(([k, v]) => [k, v.label]), "Core engine behavior") + help(R.CORE_BEHAVIORS[r.behavior]?.help ?? "")
+    behavior: r => sel("behavior", r.behavior, Object.entries(R.CORE_BEHAVIORS).map(([k, v]) => [k, v.label]), "Behavior") + help(R.CORE_BEHAVIORS[r.behavior]?.help ?? "")
   }
 };
 
@@ -197,13 +197,13 @@ const colorRow = (f, v, sw) => `<span class="fr-colors"><input type="color" data
 function rowFields(p, i, row, m, selfLabel) {
   const b = `${p}.${i}`, g = [["Who", seg(`${b}.affects`, row.affects, WHO_OPTS, "w")], ["", has(`${b}.alsoOrigin`, row.alsoOrigin, selfLabel)]];
   let body = "";
-  if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside", "from the Effects and Conditions compendiums") + help("Gained on entering, lost on leaving or when the area ends. While carried, its own Ends are not used.");
+  if (row.row === "givesEffect") body = dropped(m, `${b}.effect`, row.effect, "Drop the Effect they have while inside") + help("Gained on entering, lost on leaving or when the area ends. While carried, its own Ends are not used.");
   else if (row.row === "heals" || row.row === "gainsGuard") g.push([row.row === "heals" ? "Heal" : "Guard", `${text(`${b}.amount`, row.amount, row.row === "heals" ? "1d4" : "@origin.pow", "dice")} <span class="fr-m">at the start of each of their turns inside</span>`]);
   else if (row.row === "hazardousTerrain") {
     g.push(["Triggers", ["entering", "turn", "movement"].map(k => `<span class="fr-tog${row.patterns.includes(k) ? " on" : ""}" data-fr="listtog" data-f="${b}.patterns" data-v="${k}" role="switch" aria-checked="${row.patterns.includes(k)}" tabindex="0"><span class="box"></span>${cap(k)}</span>`).join("")]);
     row.damage.forEach((d, j) => g.push([j ? "" : "Damage", `${text(`${b}.damage.${j}.dice`, d.dice, "1d6", "dice")}${seg(`${b}.damage.${j}.pool`, d.pool, [["B", "[V]"], ["M", "[R]"]])}${sel(`${b}.damage.${j}.subtype`, d.subtype ?? "", SUBS(), "Subtype")}${row.damage.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="${b}.damage" data-i="${j}">Remove</button>` : ""}`]));
     g.push(["", `<button type="button" class="fr-addd" data-fr="push" data-f="${b}.damage">+ Another damage</button>`]);
-    body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional, with its own Ends)", "from the Effects and Conditions compendiums")
+    body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional, with its own Ends)")
       + help("Entering: enters the area (a creature inside when it appears counts). Turn: ends its turn there. Entering and Turn share one hit per turn-cycle; Movement hits once per Movement (Chapter 3).");
   } else body = help("Its squares count double for movement, for the creatures it affects. Forced Movement ignores it.");
   return `<div class="fl-orow fl-fields">${grid(g)}${body}</div><div class="fl-orow">${btn("addmenu", "+ Only when…", ` data-ws="${b}"`)}${btn("splice", "remove", ` data-f="${p}" data-i="${i}"`)}</div>`;
@@ -243,8 +243,8 @@ const END_FIELDS = {
   theyLeaveSquare: () => help("Ends as soon as the affected creature leaves its current square."),
   originStopsThreatening: () => help("Ends when the origin no longer threatens this creature."),
   theyGainHigherGuard: () => help("Ends if the creature gains a Guard strictly higher than this Effect's remaining Guard (including unspent-AP Guard)."),
-  someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]) + help("Dismissing it (the origin) or putting it out (stamping on embers, anyone in Reach): the Zone's card in the chat has the button."); },
-  originPlacesAgain: () => help("When its origin places this Zone again, the earlier one ends (Burning Ground's Special): one of it at a time for each origin.")
+  someoneEndsIt: e => { const so = e.someoneEndsIt; return grid([["Who", seg("ends.someoneEndsIt.who", so.who, [["origin", "The origin"], ["originOrCreatureInReach", "Anyone within Reach of it"]], "w")], ["Cost", `${step("ends.someoneEndsIt.ap", so.ap, 0, 3)} <span class="fr-m">AP, an Interact</span>`]]) + help("Dismissing it (the origin) or putting it out (anyone in Reach): the Zone's card in the chat has the button."); },
+  originPlacesAgain: () => help("When its origin places this Zone again, the earlier one ends: one of it at a time for each origin.")
 };
 function endsListHtml(eIn, m) {
   const e = R.normEnds(eIn), zone = !!m.zoneMode, ctx = { names: m.names ?? {}, originName: m.originName || "its origin" };
@@ -253,7 +253,7 @@ function endsListHtml(eIn, m) {
   const html = lines.map(l => {
     const open = m.line === l.id;
     let fields = "";
-    if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${help("By default, effects measured in turns or rounds, Guard and Lingering end when an encounter ends.")}${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
+    if (open) fields = l.ws ? termFields(l, m) : l.key === "@keeps" ? `<div class="fl-orow">${help("Effects measured in turns or rounds, Guard and Lingering end with the encounter.")}${btn("tog", "remove", ' data-f="@keepsAfterEncounter"')}</div>`
       : `<div class="fl-orow fl-fields">${END_FIELDS[l.key]?.(e, m) ?? ""}</div><div class="fl-orow">${btn("has", "remove", ` data-f="ends.${l.key}"`)}</div>`;
     const menu = !l.ws && m.add === `ends.${l.key}` ? whenMenuHtml(`ends.${l.key}`, e[l.key], m) : "";
     return ln(l, open) + (open ? `<div class="fl-open">${fields}</div>` : "") + menu;
@@ -261,7 +261,7 @@ function endsListHtml(eIn, m) {
   const pick = m.pick?.ws?.startsWith("ends.") ? pickerHtml(m.pick, m) : "";
   const orMenu = typeof m.add === "string" && m.add.startsWith("ends.") && !html.includes("fl-add") ? whenMenuHtml(m.add, e[m.add.slice(5)], m) : "";
   const left = (zone ? X.ZONE_ENDS_LIST : X.ENDS_LIST).filter(([k]) => e[k] === undefined);
-  const menu = m.add === "@ends" ? `<div class="fl-add"><div class="fl-agh"><b>It ends…</b> <span>at the first of its endings</span></div>${left.map(([k, t]) => `<div class="fl-al" data-fr="has" data-f="ends.${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">${k}</code></div>`).join("")}${!zone && !m.adv?.keepsAfterEncounter ? `<div class="fl-al" data-fr="tog" data-f="@keepsAfterEncounter" role="button" tabindex="0"><span>Doesn't end at the end of the encounter</span><i></i><code class="fl-hint">keepsAfterEncounter</code></div>` : ""}</div>` : "";
+  const menu = m.add === "@ends" ? `<div class="fl-add">${left.map(([k, t]) => `<div class="fl-al" data-fr="has" data-f="ends.${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">${k}</code></div>`).join("")}${!zone && !m.adv?.keepsAfterEncounter ? `<div class="fl-al" data-fr="tog" data-f="@keepsAfterEncounter" role="button" tabindex="0"><span>Doesn't end at the end of the encounter</span><i></i><code class="fl-hint">keepsAfterEncounter</code></div>` : ""}</div>` : "";
   return `<div class="fl-lst fl-ends">${html || `<p class="fl-none">Lasts until removed.</p>`}</div>${pick}${orMenu}${menu}<div class="fl-foot-b">${btn("addmenu", "+ Add an ending", ` data-ws="@ends" aria-expanded="${m.add === "@ends"}"`, m.add === "@ends" ? "on" : "")}</div>${zone ? help("A placed area has no bearer: no Save, and no Action of its own, ends it.") : ""}`;
 }
 
@@ -273,17 +273,17 @@ function zoneHtml(zIn, m) {
   const place = m.canPlace ? `<button type="button" class="fr-place" data-fr="placeZone"><i class="fa-solid fa-vector-square"></i> Place on the map</button>` : "";
   if (z.area === "fromAction" && a) {
     area += `<div class="fr-dropped is-a"><span class="fr-dk">Action</span><b>${esc(a.name)}</b>${a.cost ? `<span class="fr-cost">${esc(a.cost)}</span>` : ""}${a.freq ? ` <span class="fr-m">· ${esc(a.freq)}</span>` : ""}<div class="fr-m2">Area: ${esc(a.area || "?")} · Distance: ${esc(String(a.dist || "?").replace(/\.$/, ""))}${a.more ? ` · and ${a.more} more Action${a.more === 1 ? "" : "s"}` : ""}. Its Place Area button keeps the area on the map.</div></div>` + place;
-    area += help("The card's Area line is the only place the shape is written: change the card, and every Zone it places changes with it. Every area spreads from its Point of Origin (Chapter 3, Areas).");
+    area += help("The shape comes from the Action's Area line.");
   } else {
     const pv = R.previewCells(z.shape, z.size), N = pv.N;
-    if (z.area === "fromAction") area += `<p class="fr-m">No Action applies this effect yet, so its area is the one below. Put it in an Action's effects for the Action's own area.</p>`;
+    if (z.area === "fromAction") area += `<p class="fr-m">No Action applies it yet: the area below is used.</p>`;
     area += grid([["Shape", seg("zone.shape", z.shape, [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"], ["trail", "Trail"]], "w")], ["Size", `${text("zone.size", z.size, "2 or @origin.pow", "dice")} <span class="fr-m">${z.shape === "line" ? "squares long" : "squares"}</span>`]])
       + `<div class="fr-zpv" style="--o:${esc(z.outlineColor || "#e8a33a")};--f:${esc(z.fillColor || "#e8a33a")};grid-template-columns:repeat(${N},12px)">${Array.from({ length: N * N }, (_, i) => `<i class="${pv.cells.has(`${i % N},${Math.floor(i / N)}`) ? "in" : ""}${i === Math.floor(N * N / 2) ? " c" : ""}"></i>`).join("")}</div>`
       + place
-      + help("Placed by hand (a GM's trap): press Place on the map, or drag the Effect onto the map, and draw it where you want. An Emanation stays where it is placed; for an area that follows a creature, use an Aura rule instead.");
+      + help("Press Place on the map, or drag the Effect onto the map. For an area that follows a creature, use an Aura rule.");
   }
   return `<section class="fr-sec"><h3>The area</h3>${area}</section>
-    <section class="fr-sec"><h3>What it does inside <small>shared with the Aura</small></h3>${rowsHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`)}</section>
+    <section class="fr-sec"><h3>Inside the area</h3>${rowsHtml("zone.inside", z.inside, m, `And the origin${m.originName ? ` (${esc(m.originName)})` : ""}`)}</section>
     <section class="fr-sec"><h3>On the map</h3>${mapRow("zone.", z, z.size)}</section>`;
 }
 
@@ -308,13 +308,13 @@ const btn = (fr, label, attrs = "", cls = "") => `<button type="button" class="f
 /** A term's fields: its value (a list, a name, a number), then or… / make it unless / remove. */
 function termFields(l, m) {
   const ij = ` data-i="${l.i}" data-j="${l.j}"${l.ws ? ` data-ws="${esc(l.ws)}"` : ""}`;
-  if (l.content) return `<div class="fl-orow"><span class="fl-ol">Written in content: an “or” across two parts of the sentence. Change it in the code.</span>${btn("wrm", "remove", ij)}</div>`;
+  if (l.content) return `<div class="fl-orow"><span class="fl-ol">This “or” can only be changed in the code.</span>${btn("wrm", "remove", ij)}</div>`;
   const t = l.term, neg = t && typeof t === "object" && t.not !== undefined, inner = neg ? t.not : t;
   let body = "";
   if (typeof inner === "string") {
     const p = inner.split(":"), F = X.familyOf(`${p[0]}:${p[1]}`);
     if (F && ["list", "roles", "closed"].includes(F.picker)) body = `<span class="fl-ol">${esc(F.menu.replace(/…$/, ""))}</span> ${valueButtons(X.valuesFor(F.key, { roles: F.only }), p[2], "wset", ij)}`;
-    else if (F && (F.picker === "text" || F.picker === "search")) body = `<span class="fl-ol">${esc(F.menu.replace(/…$/, ""))}</span> <input type="text" class="fr-in" data-fl-wval${ij} value="${esc(p[2] ?? "")}" aria-label="Its name, as a slug">`;
+    else if (F && (F.picker === "text" || F.picker === "search")) body = `<span class="fl-ol">${esc(F.menu.replace(/…$/, ""))}</span> <input type="text" class="fr-in" data-fl-wval${ij} value="${esc(p[2] ?? "")}" aria-label="Its key">`;
   } else if (inner && typeof inner === "object") {
     const op = ["atLeast", "atMost", "equals"].find(k => Array.isArray(inner[k]));
     if (op) { const n = inner[op][1]; body = `<span class="fl-ol">${esc(X.familyOf(inner[op][0])?.menu.replace(/…$/, "") ?? inner[op][0])}</span> ${typeof n === "number" ? `<span class="fr-step"><button type="button" data-fr="wnum" data-d="-1"${ij} aria-label="Less">−</button><span class="v">${n}</span><button type="button" data-fr="wnum" data-d="1"${ij} aria-label="More">+</button></span>` : `<code>${esc(n)}</code>`} <span class="fr-seg">${X.NUM_WORDS.map(([k, w]) => `<button type="button" data-fr="wop" data-v="${k}"${ij} class="${k === op ? "on" : ""}" aria-pressed="${k === op}">${w}</button>`).join("")}</span>`; }
@@ -347,15 +347,15 @@ function pickerHtml(p, m) {
   const F = X.familyOf(p.fam);
   if (!F) return "";
   let body = "";
-  if (["list", "roles", "closed"].includes(F.picker)) { const opts = X.valuesFor(F.key, { roles: p.roles }); body = opts.length ? valueButtons(opts, "", "pickv", "") : `<input type="text" class="fr-in" data-fl-pickin aria-label="Its slug"> ${btn("pickt", "Add")}`; }
-  else if (F.picker === "search") body = `${F.key === "action:name" ? `<p class="fl-ol"><b>A trait is usually better than a name.</b> It also covers the Actions written later, and no name has to be kept in step. <a data-fr="addfam" data-fam="action:trait"${p.ws ? ` data-ws="${esc(p.ws)}"` : ""} role="button" tabindex="0">Pick a trait instead</a></p>` : ""}<input type="text" class="fl-srch typed" data-fl-search="${F.key === "action:name" ? "action" : "effect"}" placeholder="Type 2 letters or more" aria-label="Search by name"><div class="fl-res">${searchResultsHtml(m.searchRes ?? null)}</div>`;
+  if (["list", "roles", "closed"].includes(F.picker)) { const opts = X.valuesFor(F.key, { roles: p.roles }); body = opts.length ? valueButtons(opts, "", "pickv", "") : `<input type="text" class="fr-in" data-fl-pickin aria-label="Its key"> ${btn("pickt", "Add")}`; }
+  else if (F.picker === "search") body = `${F.key === "action:name" ? `<p class="fl-ol"><a data-fr="addfam" data-fam="action:trait"${p.ws ? ` data-ws="${esc(p.ws)}"` : ""} role="button" tabindex="0">Pick a trait instead</a></p>` : ""}<input type="text" class="fl-srch typed" data-fl-search="${F.key === "action:name" ? "action" : "effect"}" placeholder="Type 2 letters or more" aria-label="Search by name"><div class="fl-res">${searchResultsHtml(m.searchRes ?? null)}</div>`;
   else if (F.picker === "text") body = `<input type="text" class="fr-in" data-fl-pickin placeholder="The name" aria-label="The name"> ${btn("pickt", "Add")}`;
   else if (F.picker === "number") { const op = p.op ?? "atLeast", n = p.n ?? 2; body = `<span class="fr-step"><button type="button" data-fr="pickn" data-d="-1" aria-label="Less">−</button><span class="v">${n}</span><button type="button" data-fr="pickn" data-d="1" aria-label="More">+</button></span> <span class="fr-seg">${X.NUM_WORDS.map(([k, w]) => `<button type="button" data-fr="pickop" data-v="${k}" class="${k === op ? "on" : ""}" aria-pressed="${k === op}">${w}</button>`).join("")}</span> ${btn("pickgo", "Add", "", "prim")}`; }
   return `<div class="fl-add fl-pick"><div class="fl-agh"><b>${esc(cap(F.menu.replace(/…$/, "")))}…</b> <span>${p.mode === "or" ? "an alternative (or)" : esc(X.slotTitle(F.slot))}</span><button type="button" class="fl-x" data-fr="pickx" aria-label="Close">×</button></div><div class="fl-pbody">${body}</div></div>`;
 }
 /** The search's results (an Action or an Effect by name; one result for each name, with every place it is found). */
 export function searchResultsHtml(res) {
-  if (!res) return `<p class="fl-ol">Nothing is listed until 2 letters are typed. One Action found in several places is one result.</p>`;
+  if (!res) return "";
   if (!res.list.length) return `<p class="fl-ol">Nothing matches “${esc(res.q)}”.</p>`;
   return `<p class="fl-ol">${res.list.length} that match “${esc(res.q)}”</p>${res.list.map(x => `<div class="fl-al" data-fr="pickv" data-v="${esc(x.slug)}" role="button" tabindex="0"><span>${esc(x.name)}</span><i>${x.places.length > 1 ? `${x.places.length} places: ` : ""}${esc(x.places.join("; "))}</i><code class="fl-hint">${esc(x.fact)}</code></div>`).join("")}`;
 }
@@ -364,7 +364,7 @@ export function codeMsgsHtml(res) {
   const li = (x, warn) => `<li class="${warn ? "warn" : "err"}"><b>${warn ? "Warning" : "Line"}${x.line ? `${warn ? " · line " : " "}${x.line}` : ""}</b><span>${esc(x.text)}</span></li>`;
   return [...res.warnings.map(x => li(x, true)), ...res.errors.map(x => li(x, false))].join("");
 }
-export const codeSaid = res => (res.errors.length ? "Changed, not saved. The rule keeps what it had." : res.changed ? "Changed, not saved: Save writes it in the listing's order." : "No changes. The same lines as the listing, in its order.");
+export const codeSaid = res => (res.errors.length || res.changed ? "Not saved." : "No changes.");
 /** The code view of one rule (decisions 7 and 10 of the mockup): its stored text, editable, checked as typed; Listing, { }, Revert, Save. */
 function codeHtml(r, m, host) {
   const stored = C.ruleToCode(r), text = m.codeText ?? stored, res = C.checkCode(text, { host, known: m.known ?? null, id: r.id, stored });
@@ -407,9 +407,9 @@ function ruleHtml(r, i, m, ctx, host) {
 function whatHtml(rules, m, ctx, host) {
   const all = m.draft ? [...rules, R.normRule(m.draft)] : rules;
   const list = all.map((r, i) => ruleHtml(r, i, m, ctx, host)).join("") || `<p class="fl-none">No rule yet. Add one, or drop an Effect or an Action here.</p>`;
-  const types = m.newType ? `<div class="fl-add fl-types"><div class="fl-agh"><b>What kind of rule?</b> <span>the type decides the lines it can have</span></div>${X.TYPE_LIST.map(([k, n, d]) => `<div class="fl-al" data-fr="newtype" data-v="${k}" role="button" tabindex="0"><span>${esc(n)}</span><i>${esc(d)}</i><code class="fl-hint">ruleType: ${k}</code></div>`).join("")}</div>` : "";
-  const hostNote = HOST_HINTS[host] ? ` · ${HOST_HINTS[host]}` : "";
-  return `<section class="fr-sec fl-what"><h3>What it does <small>${rules.length} rule${rules.length === 1 ? "" : "s"}${hostNote}</small></h3><div class="fl-rules">${list}</div><div class="fl-newr">${btn("newrule", "+ New rule", ` aria-expanded="${!!m.newType}"`, m.newType ? "on" : "")}</div>${types}</section>`;
+  const types = m.newType ? `<div class="fl-add fl-types"><div class="fl-agh"><b>New rule</b></div>${X.TYPE_LIST.map(([k, n, d]) => `<div class="fl-al" data-fr="newtype" data-v="${k}" role="button" tabindex="0"><span>${esc(n)}</span><i>${esc(d)}</i><code class="fl-hint">ruleType: ${k}</code></div>`).join("")}</div>` : "";
+  const hostNote = HOST_HINTS[host] ? `<p class="fr-m">${HOST_HINTS[host]}</p>` : "";
+  return `<section class="fr-sec fl-what"><h3>Rules (${rules.length})</h3>${hostNote}<div class="fl-rules">${list}</div><div class="fl-newr">${btn("newrule", "+ New rule", ` aria-expanded="${!!m.newType}"`, m.newType ? "on" : "")}</div>${types}</section>`;
 }
 
 /* ------------------------------------------------------------------ the tab */
@@ -427,28 +427,26 @@ export function fxTabHtml(m) {
     : host === "effect" ? R.hoverCardText(rules, ends, ctx) : R.hoverCardText(rules, {}, ctx).replace(/\s*Lasts until removed\.$/, "");
   const own = String(m.hover ?? "").trim(), hoverKey = host === "effect" ? "@hoverText" : "@hover";
   const tip = `<div class="fr-tip" aria-live="polite"><b>${esc(m.name || "Effect")}</b> ${esc(own || built || "Does nothing yet.")}</div>
-    <p class="fr-own">This is what players see on hover. <a data-fr="own" role="button" tabindex="0">${own ? "Your own text (empty it to go back)" : "Write it yourself"}</a>${m.own || own ? text(hoverKey, own, "Leave empty to keep the text built from the rules", "wide fr-ownin") : ""}</p>`;
+    <p class="fr-own">Hover text <a data-fr="own" role="button" tabindex="0">${own ? "Your own" : "Write your own"}</a>${m.own || own ? text(hoverKey, own, "Empty: built from the rules", "wide fr-ownin") : ""}</p>`;
   const what = whatHtml(rules, m, ctx, host);
   if (host !== "effect") return `<div class="fr-tab${m.help ? " fr-helpon" : ""}" data-host="${host}">${host === "action" ? "" : tip}${what}</div>`;   // v0.0.355: an Action's card is its preview
-  const endsSec = `<section class="fr-sec"><h3>Ends <small>at the first of these</small></h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
-  const whereSec = `<section class="fr-sec"><h3>Where it is <small>an effect is worn or placed</small></h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}
-    ${help("On a creature: the rules below need a bearer. On the map: the effect has no bearer; it is the area, and what it does to creatures inside. Switching keeps both sides' settings.")}</section>`;
+  const endsSec = `<section class="fr-sec"><h3>Ends at the first of:</h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
+  const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}
+    ${help("On the map, the Effect is a Zone: the area and what it does to creatures inside.")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
   const againOpen = !!again.stacking || !!again.exclusiveGroup;
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
     ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Keep the higher and longer"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
     ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "e.g. grab, woven, summon (optional)", "wide")],
     again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null
-  ])}${help("Controls how multiple copies of this effect stack and whether applying it replaces older effects in the same exclusivity group.")}</details>`;
+  ])}${help("Which copy stays when the same Effect is applied again.")}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
-    ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Players do", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What the players do themselves" aria-label="Players do">${esc(a.note ?? "")}</textarea>`]])}
-    ${help("The rank is the diamond chip the cards show (Bronze to Gold). Automated when nothing is left to the players; Players do: what Foundry doesn't do yet (the diamond's tooltip).")}</details>`;
+    ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Players do", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(a.note ?? "")}</textarea>`]])}</details>`;
   const d = m.adv ?? {};
   const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition (a named state of the book)")], ["", tog("@hasValue", d.hasValue, "It has a value (like Vulnerable 2)")],
     d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} <span class="fr-m">(0 = no cap)</span>`] : null,   // v0.0.616: its value's cap
-    ["Placed on", seg("@appliedToUser", String(!!d.appliedToUser), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}
-    ${help("These are the effect's own fields, as before. The JSON tab shows everything.")}</details>`;
+    ["Placed on", seg("@appliedToUser", String(!!d.appliedToUser), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}</details>`;
   // v0.0.324 (Lucas): no "Origin: the creature that used the Action" switch: with an Action behind it, the origin is always its user; without one, it asks
   return `<div class="fr-tab${m.help ? " fr-helpon" : ""}" data-host="effect">${tip}${whereSec}${body}${endsSec}${againSec}${autoSec}${advSec}</div>`;
 }

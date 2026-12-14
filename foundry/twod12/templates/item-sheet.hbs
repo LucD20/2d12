@@ -35,7 +35,7 @@
       <label>Theme <input type="text" name="system.theme" value="{{system.theme}}" placeholder="Unarmed"></label>
     </div>
     <label>Flavor <input type="text" name="system.flavor" value="{{system.flavor}}" placeholder="A small gift from the god you follow."></label>
-    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">By hand <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What the players do themselves"></label>
+    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Players do <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
     <div class="prereqs">
       <div class="pq-line"><span class="pq-lead">Prerequisites:</span>
         {{#each prereqRows}}
@@ -50,21 +50,21 @@
         {{else}}<span class="pq-none">none: any character can take it</span>{{/each}}
         <select class="pq-add" data-prereqadd aria-label="Add a Prerequisite"><option value="">+ Add…</option>{{selectOptions prereqKinds}}</select>
       </div>
-      {{#if system.requirements}}{{#unless prereqRows.length}}<p class="hint">Old text: <i>{{system.requirements}}</i> (add it as Prerequisites so the picker can check it).</p>{{/unless}}{{/if}}
+      {{#if system.requirements}}{{#unless prereqRows.length}}<p class="hint">Requirements as text: <i>{{system.requirements}}</i>. Add them as Prerequisites so the picker checks them.</p>{{/unless}}{{/if}}
       <datalist id="twod12-talent-names">{{#each talentNames}}<option value="{{this}}"></option>{{/each}}</datalist>
     </div>
-    <p class="hint">Level is the character level needed to choose the Talent. Shown as {{categoryShown}}{{#if prereqShown}}; Prerequisites: {{prereqShown}}{{/if}}. The class window's Talent picker checks the Level and every Prerequisite but Other.</p>
+    <p class="hint">Level: the character level needed. Shown as {{categoryShown}}{{#if prereqShown}}; Prerequisites: {{prereqShown}}{{/if}}. The picker checks the Level and every Prerequisite but Other.</p>
     <label>Traits {{formInput fields.traits value=system.traits name="system.traits" options=traitPicker.options groups=traitPicker.groups}}</label>
     {{/if}}
 
     {{#if isTalent}}
     <h3>Choice</h3>
-    <p class="hint">When this Talent is granted, a window asks which of these the character gets (Actions, Features or Talents). With no more options than the number to pick, they are all granted. They show under the Talent on the sheet.</p>
+    <p class="hint">The character picks this many of the options. With no more options than picks, all are granted.</p>
     <div class="grid3">
       <label>Label <input type="text" name="system.choiceLabel" value="{{system.choiceLabel}}" placeholder="Choose a blessing"></label>
       <label>Pick <input type="number" min="1" name="system.choiceCount" value="{{system.choiceCount}}"></label>
     </div>
-    <div class="drop-zone" data-list="choiceOptions" data-accept="action,feature,talent">Drop the options here</div>
+    <div class="drop-zone" data-list="choiceOptions" data-accept="action,feature,talent">Drop an Action, a Feature or a Talent here</div>
     <ul class="items">
       {{#each choiceList}}
       <li draggable="true" data-uuid="{{uuid}}"><a data-action="openLinked" data-uuid="{{uuid}}">{{name}}</a><span class="spacer"></span>
@@ -73,7 +73,7 @@
     </ul>
     <h3>Actions granted</h3>
     <button type="button" data-action="createLinkedAction"><i class="fa-solid fa-plus"></i> Generate Action</button>
-    <div class="drop-zone" data-list="actions" data-accept="action">Drop Actions here</div>
+    <div class="drop-zone" data-list="actions" data-accept="action">Drop an Action here</div>
     <ul class="items">
       {{#each actionsList}}
       <li draggable="true" data-uuid="{{uuid}}"><a data-action="openLinked" data-uuid="{{uuid}}">{{name}}</a><span class="spacer"></span>
@@ -90,14 +90,14 @@
       <div class="ro"><span>Shown as</span><b>{{categoryShown}}</b></div>
     </div>
     <label>Flavor <input type="text" name="system.flavor" value="{{system.flavor}}" placeholder="Your bond with your god opens new paths."></label>
-    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">By hand <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What the players do themselves"></label>
+    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Players do <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
     <label class="inline">
       <input type="checkbox" name="system.escalationPassive" {{#if system.escalationPassive}}checked{{/if}}> Escalation Passive</label>
     <label>Talents granted <input type="number" min="0" name="system.talents" value="{{system.talents}}"></label>
-    <p class="hint">Level is the class level at which the Feature is gained (0 counts as 1). Each Talent granted becomes a Talent slot on the character sheet ("Drop a Talent here (Feature name)").</p>
+    <p class="hint">Level: the class level that gives the Feature (0 counts as 1). Each Talent granted adds a Talent slot to the sheet.</p>
     <h3>Actions granted</h3>
     <button type="button" data-action="createLinkedAction"><i class="fa-solid fa-plus"></i> Generate Action</button>
-    <div class="drop-zone" data-list="actions" data-accept="action">Drop Actions here</div>
+    <div class="drop-zone" data-list="actions" data-accept="action">Drop an Action here</div>
     <ul class="items">
       {{#each actionsList}}
       <li draggable="true" data-uuid="{{uuid}}"><a data-action="openLinked" data-uuid="{{uuid}}">{{name}}</a><span class="spacer"></span>
@@ -115,11 +115,11 @@
     {{#if isArmor}}
     <div class="grid3">
       <label>Category <select name="system.category">{{selectOptions armorCategories selected=system.category}}</select></label>
-      <label>Extra Armor (rare) <input type="number" name="system.bonus" value="{{system.bonus}}"></label>
+      <label>Extra Armor <input type="number" name="system.bonus" value="{{system.bonus}}"></label>
       <label>Ward <input type="number" min="0" name="system.ward" value="{{system.ward}}"></label>
     </div>
     <label class="inline"><input type="checkbox" name="system.worn" {{#if system.worn}}checked{{/if}}> Worn</label>
-    <p class="hint">The wearer's Armor is 11 + the category's value (Light 1, Medium 2, Heavy 3) + the extra; Ward adds to the wearer's Ward. Only one armor is worn at a time. Wearing armor beyond your class's Armor Training makes your Rolls Doomed and Actions against your Armor or Ward Favored.</p>
+    <p class="hint">Armor: 11 + Light 1, Medium 2 or Heavy 3 + the extra. Ward adds to the creature's Ward. One armor is worn at a time.</p>
     {{/if}}
 
     {{#if isGear}}
@@ -128,7 +128,6 @@
       <label>Weight (each) <input type="number" min="0" step="any" name="system.weight" value="{{system.weight}}"></label>
       <label>Cost (each, coins) <input type="number" min="0" step="any" name="system.cost" value="{{system.cost}}"></label>
     </div>
-    <p class="hint">Gear and loot: anything carried that is not a weapon or armor. The Items tab lists it with its quantity and adds up the weight.</p>
     {{/if}}
 
     {{#if isWeapon}}
@@ -139,12 +138,12 @@
       {{#if weaponThrown}}<label>Thrown Range <input type="text" name="system.thrownRange" value="{{system.thrownRange}}" placeholder="4/8/12"></label>{{/if}}
       <label>Weapon Group <select name="system.weaponGroup">{{selectOptions weaponGroupChoices selected=system.weaponGroup}}</select></label>
       <label>Mastery group <input type="text" name="system.masteryGroup" value="{{system.masteryGroup}}" placeholder="{{item.name}}"></label>
-      {{#if system.reach}}<label>Old extra Reach <input type="number" min="0" name="system.reach" value="{{system.reach}}"></label>{{/if}}
+      {{#if system.reach}}<label>Extra Reach <input type="number" min="0" name="system.reach" value="{{system.reach}}"></label>{{/if}}
     </div>
-    <p class="hint">Every weapon has a Range, melee weapons included: normal / far (1 Bane) / maximum (2 Banes); one number has no far or maximum range (most melee weapons: 1). Reach above 1 adds to every number of a melee weapon's Range. Long: 1 bane against adjacent creatures, and it doesn't threaten them. Thrown: used in hand with its Range, thrown with its Thrown Range (a Ranged Action). A melee weapon without a Range uses 1 + its old extra Reach.</p>
+    <p class="hint">Range: normal / far (1 Bane) / maximum (2 Banes). One number: no far or maximum range.</p>
     <label>Damage Subtype <select name="system.subtype">{{selectOptions subtypeChoices selected=system.subtype}}</select></label>
     {{#each weaponTiers}}
-    <h3>{{label}} Damage</h3>
+    <h3>{{label}} damage</h3>
     <div class="grid4">
       <label>Damage to <select name="system.damage.{{key}}.pool">{{selectOptions ../poolChoices selected=d.pool}}</select></label>
       <label>Dice <input type="number" min="0" name="system.damage.{{key}}.count" value="{{d.count}}"></label>
@@ -152,10 +151,10 @@
       <label>Modifier <input type="number" name="system.damage.{{key}}.mod" value="{{d.mod}}"></label>
     </div>
     {{/each}}
-    <p class="hint">Die "None" gives flat damage (modifier only); 0 modifier and no die is 0 damage.</p>
+    <p class="hint">Die "None": the Modifier only.</p>
     <h3>Weapon Techniques</h3>
     <div class="opts"><button type="button" data-action="createTechnique"><i class="fa-solid fa-plus"></i> Create Weapon Technique</button><span class="ihint">or drop an Action here</span></div>
-    <div class="drop-zone" data-list="actions" data-accept="action">Drop Actions here</div>
+    <div class="drop-zone" data-list="actions" data-accept="action">Drop an Action here</div>
     <ul class="items">
       {{#each actionsList}}
       <li draggable="true" data-uuid="{{uuid}}"><a data-action="openLinked" data-uuid="{{uuid}}">{{name}}</a><span class="spacer"></span>
@@ -166,7 +165,7 @@
 
     {{#if isPassiveHost}}
     {{!-- Pack 3 (v0.0.607): unified canonical rules editor on Feature, Talent, Weapon, Armor, Gear, and Folk --}}
-    <div class="fr-passive"><h3>Passive Rules</h3><p class="hint">{{passiveHostHint}}</p>{{{fxTab}}}</div>
+    <div class="fr-passive"><h3>Rules</h3>{{{fxTab}}}</div>
     {{/if}}
 
     {{#if isEffect}}

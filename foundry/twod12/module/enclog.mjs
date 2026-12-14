@@ -1001,10 +1001,10 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
       const rxUsed = st.rows.reduce((a, x) => a + x.rxUsed, 0), rxOff = st.rows.reduce((a, x) => a + x.rxOff, 0);
       const mitPct = st.party.raw ? Math.round((st.party.red / st.party.raw) * 100) : 0;
       const kpis = `<div class="el-kpis">
-        <div class="el-kpi"><div class="el-kl">Party Net Taken %</div><div class="el-kv">${Math.round(st.party.takenPct)}%</div><div class="el-ks">${st.party.net} / ${st.party.maxHp} Max HP · Attempted ${Math.round(st.party.attemptedPct)}%</div></div>
-        <div class="el-kpi"><div class="el-kl">Mitigation Absorbed</div><div class="el-kv">${st.party.red} HP</div><div class="el-ks">${mitPct}% of raw enemy damage prevented</div></div>
-        <div class="el-kpi"><div class="el-kl">PC Output / Round</div><div class="el-kv">${(st.party.dealt / st.rounds).toFixed(1)}</div><div class="el-ks">${st.party.dealt} total · ${(st.party.dealt / st.rounds / Math.max(1, st.pcs.length)).toFixed(1)} / PC-turn</div></div>
-        <div class="el-kpi"><div class="el-kl">Reactions Used / Off</div><div class="el-kv">${rxUsed} / ${rxOff}</div><div class="el-ks">${rxOff ? Math.round((rxUsed / rxOff) * 100) : 0}% used · ${st.party.rp} RP healed</div></div>
+        <div class="el-kpi"><div class="el-kl">Damage the party took</div><div class="el-kv">${Math.round(st.party.takenPct)}%</div><div class="el-ks">${st.party.net} / ${st.party.maxHp} Max HP · Attempted ${Math.round(st.party.attemptedPct)}%</div></div>
+        <div class="el-kpi"><div class="el-kl">Damage prevented</div><div class="el-kv">${st.party.red} HP</div><div class="el-ks">${mitPct}% of raw enemy damage prevented</div></div>
+        <div class="el-kpi"><div class="el-kl">PC damage a round</div><div class="el-kv">${(st.party.dealt / st.rounds).toFixed(1)}</div><div class="el-ks">${st.party.dealt} total · ${(st.party.dealt / st.rounds / Math.max(1, st.pcs.length)).toFixed(1)} / PC-turn</div></div>
+        <div class="el-kpi"><div class="el-kl">Reactions used / offered</div><div class="el-kv">${rxUsed} / ${rxOff}</div><div class="el-ks">${rxOff ? Math.round((rxUsed / rxOff) * 100) : 0}% used · ${st.party.rp} RP healed</div></div>
       </div>`;
 
       const hRow = c => {
@@ -1034,11 +1034,11 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
       </tr>`;
 
       const healthTbl = `<div class="el-sec">
-        <div class="el-shd"><span>Incoming Damage &amp; Health Pressure (% of Max HP)</span><small>${esc(DIFFICULTY_LEGEND)}</small></div>
+        <div class="el-shd"><span>Damage taken (% of the Health Pool)</span><small>${esc(DIFFICULTY_LEGEND)}</small></div>
         <div class="el-tblwrap"><table class="el-tbl"><thead><tr>
           <th>Creature</th><th class="c">Raw</th><th class="c">Reduced</th><th class="c">Self/Ally</th><th class="c">Adjust</th>
-          <th class="c">Net ([V]/[R])</th><th class="c">Max HP</th><th class="c">Heal (RP)</th><th class="c">Current</th>
-          <th class="c">Taken %</th><th class="c">Attempted %</th><th>HP Bar</th>
+          <th class="c">Net ([V]/[R])</th><th class="c">Health Pool</th><th class="c">Heal (RP)</th><th class="c">Current</th>
+          <th class="c">Taken %</th><th class="c">Attempted %</th><th>Health</th>
         </tr></thead><tbody>
           ${st.pcs.map(hRow).join("")}${st.pcs.length ? subRow("Party Total", st.party) : ""}
           ${st.npcs.map(hRow).join("")}${st.npcs.length ? subRow("Enemies Total", st.enemies) : ""}
@@ -1067,14 +1067,14 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
         </tr>`;
       };
       const offTbl = `<div class="el-sec">
-        <div class="el-shd"><span>Offense, Mitigation &amp; Rolls</span><small>Prevented credits the protector (Shield of Faith)</small></div>
+        <div class="el-shd"><span>Damage dealt, prevented and rolls</span><small>Prevented credits the protector (Shield of Faith)</small></div>
         <div class="el-tblwrap"><table class="el-tbl"><thead><tr>
           <th>Creature</th><th class="c">Dealt ([V]/[R])</th><th class="c">/Rd</th><th class="c">Allies</th><th class="c">Prevented</th>
-          <th class="c">Heal Given</th><th class="c">T1/T2/T3/Crit</th><th class="c">Rx Used/Off</th><th class="c">AP Kept</th><th>States</th>
+          <th class="c">Heal given</th><th class="c">T1/T2/T3/Crit</th><th class="c">Reactions used / offered</th><th class="c">AP kept</th><th>States</th>
         </tr></thead><tbody>${[...st.pcs, ...st.npcs].map(offRow).join("")}</tbody></table></div></div>`;
 
       const sr = st.sectionR;
-      const watch = `<div class="el-watch"><div class="el-wt">Core Rework Watchlist (Section R)</div><div class="el-wg">
+      const watch = `<div class="el-watch"><div class="el-wt">Watchlist</div><div class="el-wg">
         <div><b>Criticals (1d10!):</b> <span>${esc(sr.crits.join(" · ")) || "None"}</span></div>
         <div><b>States &amp; Lines:</b> <span>${esc(sr.states.join(" · ")) || "None"}</span></div>
         <div><b>Reactions on Collision:</b> <span>${esc(sr.rxCollision.join(" · ")) || "None"}</span></div>
@@ -1136,12 +1136,12 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
         const tail = this.metric === "taken" ? (c.maxHp ? `<b>${Math.round(c.takenPct)}%</b> <span class="el-mut">(att ${Math.round(c.attemptedPct)}%)</span>` : "—") : (tot / st.rounds).toFixed(1);
         return `<tr><td class="el-nm">${esc(c.name)}</td>${vals.map(v => `<td class="c${v ? "" : " mut"}">${v || "—"}</td>`).join("")}<td class="c b">${tot}</td><td class="c">${tail}</td></tr>`;
       };
-      body = `<div class="el-pane"><div class="el-shd"><span>Per-Creature × Round Matrix</span><div class="el-seg">
+      body = `<div class="el-pane"><div class="el-shd"><span>Each creature, each round</span><div class="el-seg">
         <button type="button" class="el-btn sm${this.metric === "taken" ? " primary" : ""}" data-metric="taken">Taken (% HP)</button>
         <button type="button" class="el-btn sm${this.metric === "dealt" ? " primary" : ""}" data-metric="dealt">Dealt</button>
         <button type="button" class="el-btn sm${this.metric === "ap" ? " primary" : ""}" data-metric="ap">AP Spent/Kept</button>
       </div></div>
-      <div class="el-tblwrap"><table class="el-tbl"><thead><tr><th>Creature</th>${rNums.map(r => `<th class="c">R${r}</th>`).join("")}<th class="c">Total</th><th class="c">${this.metric === "taken" ? "% Max HP" : "Avg / Rd"}</th></tr></thead>
+      <div class="el-tblwrap"><table class="el-tbl"><thead><tr><th>Creature</th>${rNums.map(r => `<th class="c">R${r}</th>`).join("")}<th class="c">Total</th><th class="c">${this.metric === "taken" ? "% of the Health Pool" : "A round"}</th></tr></thead>
       <tbody>${[...st.pcs, ...st.npcs].map(mRow).join("")}</tbody></table></div></div>`;
     } else {
       const preview = this.fmt === "json"

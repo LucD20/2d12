@@ -507,7 +507,7 @@ async function playRollAnim(anim, messageId, { waitForDsn = false, sequentialExp
   if (anim.state) {
     const tag = document.createElement("div");
     tag.className = `ra-state-tag ${anim.state}`;
-    tag.textContent = anim.state === "favored" ? "Favored · Keep 2 Highest" : "Doomed · Keep 2 Lowest";
+    tag.textContent = anim.state === "favored" ? "Favored: keep the 2 highest" : "Doomed: keep the 2 lowest";
     anchor.appendChild(tag);
   }
 

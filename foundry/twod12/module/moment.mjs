@@ -185,7 +185,7 @@ export const ICON = {
 const roleIcon = role => (role === "attack" ? ICON.arrow() : role === "protect" ? ICON.shield() : ICON.hand());
 /** Pure: a face (the token's image in a circle, the initials under it; the name on hover). size: "" (22 px), "s" (16 px), "m" (20 px). */
 export const faceHtml = (f, size = "") => `<span class="rx-av${size ? ` rx-av-${size}` : ""}" style="background:${FACE_BG[String(f?.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(f?.name ?? "")}"><b>${esc(f?.ini ?? initials(f?.name))}</b>${f?.img ? `<img src="${esc(f.img)}" alt="">` : ""}</span>`;
-const kindTag = k => `<span class="rx-tag">${k === "interrupt" ? "INTERRUPT" : "TRIGGER"}</span>`;
+const kindTag = k => `<span class="rx-tag">${k === "interrupt" ? "Interrupt" : "Trigger"}</span>`;
 const pill = (cls, html) => `<span class="rx-out ${cls}">${html}</span>`;
 const faceOfRow = r => ({ name: r.name, img: r.img, ini: r.ini, disp: r.disp });
 
@@ -549,11 +549,11 @@ export const timerMinutes = () => {
   try { if (!game.settings.get(F, "reactionTimerOn")) return 0; return Math.max(1, Number(game.settings.get(F, "reactionTimer")) || 1); } catch (e) { return 1; }
 };
 export function registerReactionSettings() {
-  game.settings.register(F, "reactionTimerOn", { name: "Auto-skip unanswered Reactions", hint: "When enabled, unanswered Reaction rows are automatically skipped when the countdown expires. Off: waits until answered or GM skips.", scope: "world", config: true, type: Boolean, default: false });
-  game.settings.register(F, "reactionTimer", { name: "Auto-skip delay (minutes)", hint: "Minutes before unanswered Reactions are skipped when the timer is enabled (anyone can pause the clock on the card).", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
+  game.settings.register(F, "reactionTimerOn", { name: "Auto-skip unanswered Reactions", hint: "On: a Reaction nobody answers is skipped when the time runs out. Off: it waits for an answer or the GM.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "reactionTimer", { name: "Auto-skip delay (minutes)", hint: "Anyone can pause the clock on the card.", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
   // v0.0.347 (Lucas, playtest 4): the "No Reactions" line: on or off, and how long it stays (0: it stays)
-  game.settings.register(F, "rxNobodyLine", { name: "Show \"No Reactions\" notice in chat", hint: "Posts a brief notice when a trigger had eligible Reactions that couldn't be used (out of AP or already spent).", scope: "world", config: true, type: Boolean, default: true });
-  game.settings.register(F, "rxNobodySeconds", { name: "\"No Reactions\" notice duration (seconds)", hint: "Seconds before the \"No Reactions\" chat line disappears. Set to 0 to keep it permanently in chat.", scope: "world", config: true, type: Number, default: 5 });
+  game.settings.register(F, "rxNobodyLine", { name: "Show \"No Reactions\" notice in chat", hint: "A chat line when nobody could react (no AP, or the Reaction spent).", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxNobodySeconds", { name: "\"No Reactions\" notice duration (seconds)", hint: "0: it stays.", scope: "world", config: true, type: Number, default: 5 });
   try { O.registerOverlaySetting(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: "Reaction map overlay" (client)
 }
 
@@ -1169,7 +1169,7 @@ async function offerMoveResume(st) {
     const { pickBar } = await import("./pickbar.mjs");
     const choice = await pickBar({
       icon: "fa-shoe-prints",
-      text: `<b>${esc(res.name || doc.name)}</b> <span class="lb-tag">${res.steps} sq left</span>Reaction resolved — finish your planned movement or change course?`,
+      text: `<b>${esc(res.name || doc.name)}</b> <span class="lb-tag">${res.steps} sq left</span>Finish your movement, or change it?`,
       options: [
         { id: "continue", label: `Continue (${res.steps} sq)` },
         { id: "change", label: "Change movement" }

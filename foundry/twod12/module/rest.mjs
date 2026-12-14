@@ -9,7 +9,7 @@ export async function completeRest(actor) {
   const s = actor.system;
   // v0.0.289 (PACK SHEET): the confirmation in the system's window; the chat as a system card
   const ok = await pickConfirm({ title: `Rest: ${actor.name}`, name: "Rest", sub: "24 hours, safe place", icon: "fa-campground", confirm: "Rest",
-    text: "A Rest is a day (24 hours) in a safe place. Remove all damage, regain all Rally Points, and roll a Body Check and a Mind Check for your Wounds. A Rest includes a Sleep. Complete the Rest?" });
+    text: "A Rest is a day (24 hours) in a safe place. You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep. Complete the Rest?" });
   if (!ok) return false;
   const upd = { "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": 0 };
   const rolls = [], blocks = [];
@@ -48,7 +48,7 @@ export function roughRestRallyUsed(rallyMax, rallyUsed) {
 export async function completeRoughRest(actor) {
   const s = actor.system;
   const ok = await pickConfirm({ title: `Rough Rest: ${actor.name}`, name: "Rough Rest", sub: "24 hours, undisturbed", icon: "fa-tent", confirm: "Rough Rest",
-    text: "A Rough Rest is 24 undisturbed hours outside a safe place (includes a Sleep). Remove all damage, restore Rally Points up to half your maximum (rounded down), keep all Wounds, and clear party Momentum. Complete the Rough Rest?" });
+    text: "A Rough Rest is 24 undisturbed hours outside a safe place. You remove all your damage, regain Rally Points up to half your maximum (rounded down) and keep your Wounds; party Momentum is cleared. Includes a Sleep. Complete the Rough Rest?" });
   if (!ok) return false;
   const maxR = Number(s.rallyMax) || 0, prevUsed = Number(s.rallyUsed) || 0, nextUsed = roughRestRallyUsed(maxR, prevUsed);
   await actor.update({ "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": nextUsed });
@@ -75,9 +75,9 @@ export async function chooseRecovery(actor) {
       sections: [
         { title: "", html: `<div class="cw-attr">${pwStepHtml("exhausted", setTo, "Exhausted")}</div>` },
         { title: "", choiceKey: "how", choices: [
-          { k: "sleep", l: "Sleep", sub: "Remove all Nonlethal damage · renew Daily Actions · Exhausted −2 (max once per 16h)", tag: "8 hours", icon: "fa-moon" },
-          { k: "rough", l: "Rough Rest", sub: "Clear all damage, Rally Points up to half, keep Wounds (includes Sleep)", tag: "24 hours", icon: "fa-tent" },
-          { k: "rest", l: "Rest", sub: "Clear all damage, restore Rally Points, roll Wounds (includes Sleep)", tag: "24 hours", icon: "fa-campground" },
+          { k: "sleep", l: "Sleep", sub: "You remove all your Nonlethal damage, use your Daily Actions again and reduce Exhausted by 2. At most once every 16 hours.", tag: "8 hours", icon: "fa-moon" },
+          { k: "rough", l: "Rough Rest", sub: "You remove all your damage, regain Rally Points up to half your maximum (rounded down) and keep your Wounds; party Momentum is cleared. Includes a Sleep.", tag: "24 hours", icon: "fa-tent" },
+          { k: "rest", l: "Rest", sub: "You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep.", tag: "24 hours", icon: "fa-campground" },
           { k: "none", l: "Only update Exhausted", sub: "Apply the Exhausted value above without resting", tag: "Save", icon: "fa-check" }
         ] }
       ],

@@ -32,7 +32,7 @@
 
   /* Flat Semantic Buttons — Consistent Crisp Light Ink, Zero Bevel/Gradient */
   --ui-btn-primary-bg: #7d5b1f;
-  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-hover: #6b4e1a;
   --ui-btn-primary-ink: #f5ecd8;
   --ui-btn-secondary-bg: #32271e;
   --ui-btn-secondary-hover: #3f3126;
@@ -176,7 +176,7 @@
 
   /* Flat Semantic Buttons — Light */
   --ui-btn-primary-bg: #7d5b1f;
-  --ui-btn-primary-hover: #916a24;
+  --ui-btn-primary-hover: #6b4e1a;
   --ui-btn-primary-ink: #f7f0e0;
   --ui-btn-secondary-bg: #e7d9ba;
   --ui-btn-secondary-hover: #dacaa1;

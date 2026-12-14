@@ -98,7 +98,7 @@ export const ROLE_PRESETS = {
   soldier: { label: "Soldier", tip: "Holds a line and protects its allies", ratings: { ad: "high", bodyHm: "low", mindHm: "low" } },
   skirmisher: { label: "Skirmisher", tip: "Moves, strikes and gets away (Speed 6 or 7)", ratings: { bodyHm: "low", mindHm: "low" }, mods: { weapon: "high" }, speed: 6 },
   artillery: { label: "Artillery", tip: "Attacks from far away (each ranged attack pays a rating for the range)", ratings: { ad: "low" }, mods: { weapon: "high" } },
-  controller: { label: "Controller", tip: "Changes the fight with conditions and areas (often Power Actions Vs. WD)", ratings: { wd: "high", ad: "low" } },
+  controller: { label: "Controller", tip: "Changes the fight with Conditions and areas", ratings: { wd: "high", ad: "low" } },
   leader: { label: "Leader", tip: "Makes its allies better; one in a fight", ratings: {} }
 };
 /** Pure: the ratings a role preset sets (every Health, Defense and damage rating it doesn't name back to Medium; the Attributes are kept). */

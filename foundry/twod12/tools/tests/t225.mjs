@@ -54,7 +54,7 @@ console.log("--- the view");
 const m = { host: "effect", name: "Consecrated Ground", rules: [R.defaultRule("senses", { light: { bright: 1, dim: 2 } })], where: "onMap", originName: "Nari", canPlace: true, zone: cg, ends: { duration: { until: "rounds", rounds: 3 } },
   zoneAction: { name: "Consecrated Ground", cost: "2/3 AP", freq: "Daily", area: "2 / 3 Emanation", dist: "10 sq." }, items: { C: { name: "Consecrated Ground (1 Bane)", type: "effect" } } };
 const h = V.fxTabHtml(m), hc = V.fxTabHtml({ ...m, where: "onCreature" });
-console.log("on the map: the sections:", ["Where it is", "The area", "What it does inside", "On the map", "Ends"].every(t => h.includes(`<h3>${t}`)), "| no rule list:", !h.includes("fl-what"), "| the Action's card:", /Area: 2 \/ 3 Emanation · Distance: 10 sq\./.test(h));
+console.log("on the map: the sections:", ["Where", "The area", "Inside the area", "On the map", "Ends"].every(t => h.includes(`<h3>${t}`)), "| no rule list:", !h.includes("fl-what"), "| the Action's card:", /Area: 2 \/ 3 Emanation · Distance: 10 sq\./.test(h));
 const hE = V.fxTabHtml({ ...m, add: "@ends" });   // v0.0.753: a Zone's "+ Add an ending" offers its four, no Save and no Action of its own
 console.log("the Zone's Ends: no Save and no They use an Action offered:", !hE.includes('data-f="ends.save"') && !hE.includes('data-f="ends.theyUseAction"'), "| Someone uses an Action:", hE.includes('data-f="ends.someoneEndsIt"'), "| no EoT:", !h.includes('data-v="endOfTurn"'));
 console.log("the tip:", /<b>Consecrated Ground<\/b> 2 \/ 3 Emanation\. Enemies inside gain Consecrated Ground \(1 Bane\)\. Allies inside heal 1d4 at the start of each of their turns\. Lasts 3 rounds\./.test(h));

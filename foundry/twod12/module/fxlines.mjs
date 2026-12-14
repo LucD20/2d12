@@ -20,7 +20,7 @@ export const TYPE_LIST = [
   ["actionPoints", "Action Points", "more, fewer or lost AP"], ["atMoment", "At a moment", "damage, an Effect or a message when something happens"],
   ["grants", "Grants", "an Effect or an Action while it lasts, or at a moment"], ["changesAction", "Changes an Action", "a card line, a cost, a weapon property"],
   ["limits", "Limits", "what they can't do, how they move"], ["senses", "Senses", "sight, light, how they are perceived"],
-  ["aura", "An Aura", "an area around them, with rows"], ["coreBehavior", "A core behavior", "one of the five the engine owns"]
+  ["aura", "An Aura", "an area around them, with rows"], ["coreBehavior", "A core behavior", ""]
 ];
 export const TYPE_NAME = Object.fromEntries(TYPE_LIST.map(([k, n]) => [k, n]));
 

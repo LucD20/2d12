@@ -49,7 +49,7 @@ const R = (i, a, name, item, extra = {}) => ({ i, actorUuid: `Actor.${a}`, name,
 const r3 = [R(0, "arc", "Archer 1", "Covering Shot", { role: "attack", targetName: "Bandit Thug", targetUuid: "Scene.s.Token.Bandit Thug" }), R(1, "pal", "Paladin 1", "Shield of Faith"), R(2, "pal", "Paladin 1", "Bulwark of Faith")];
 let h = M.rxCardHtml(live(r3));
 console.log("header: Reactions, the clock, Skip all others:", h.includes('<span class="rx-ttl">Reactions</span>'), h.match(/rx-left">([^<]*)/)?.[1], h.includes('data-twod12="rxSkip"'));
-console.log("one kind tag on the section:", h.includes('Can react <span class="rx-tag">INTERRUPT</span>'), "| none on the rows:", (h.match(/rx-tag/g) ?? []).length === 1);
+console.log("one kind tag on the section:", h.includes('Can react <span class="rx-tag">Interrupt</span>'), "| none on the rows:", (h.match(/rx-tag/g) ?? []).length === 1);
 console.log("the Archer's row:", txt(h.match(/<div class="rx-dl"[\s\S]*?<\/div>/)?.[0]), "| no build in parentheses:", !/\(\w+\)/.test(txt(h)));
 console.log("the Paladin's group:", txt(h.match(/<div class="rx-grp"[\s\S]*?<\/div><\/div>/)?.[0]), "| options:", (h.match(/class="rx-ch"/g) ?? []).length, "| a single Pass for it:", (h.match(/rx-grp[\s\S]*?data-twod12="rxPassAll"/g) ?? []).length === 1);
 console.log("the stack: only the base slab:", (h.match(/class="rx-it[ "]/g) ?? []).length, "|", txt(h.match(/<div class="rx-it rx-base"[\s\S]*?<\/div>/)?.[0]));

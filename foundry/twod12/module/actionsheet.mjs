@@ -51,14 +51,14 @@ function cardSec(m) {
     ["Vs.", `${sel('name="system.vs"', s.vs ?? "", Object.entries(TWOD12.vsChoices ?? {}), "Vs.")}${weapon ? ' <span class="fr-m">an [Arms] Action rolls the Arms Modifier against AD</span>' : ""}`],
     s.requirements || m.show.requirements ? ["Requirements", named("system.requirements", s.requirements, "You have at least Speed 3", "wide")] : (more.push(["requirements", "+ Requirements"]), null),
     s.setup || m.show.setup ? ["Setup", named("system.setup", s.setup, "What happens before the dice are rolled (buttons allowed)", "wide")] : (more.push(["setup", "+ Setup"]), null),
-    s.prerequisites ? ["Prerequisites", `${named("system.prerequisites", s.prerequisites, "", "wide")}<span class="fr-m">an old Talent field: move it to Requirements</span>`] : null
+    s.prerequisites ? ["Prerequisites", `${named("system.prerequisites", s.prerequisites, "", "wide")}<span class="fr-m">move it to Requirements</span>`] : null
   ];
   const extra = `<div class="as-more">${tog("system.marksTarget", s.marksTarget, "Marks the target")}${s.marksTarget ? ` <span class="fr-m">mark</span> ${sel('name="system.markKind"', s.markKind ?? "", [["", "Marked"], ["judge", "Judged"], ["bound", "Bound Ally"]], "Mark")}` : ""}${tog("system.basicAttack", s.basicAttack, "Basic attack")}
     ${s.basicAttack ? `<span class="fr-m">rating</span> ${sel('name="system.basicRating"', s.basicRating ?? "medium", m.basicRatings ?? [], "Basic attack rating")}` : ""}${m.basicSuggest ? ` <span class="fr-m">suggested ${esc(m.basicSuggest)}</span>` : ""}
     ${weapon ? `<span class="fr-m">Weapon used</span> ${sel('name="system.weaponUse"', s.weaponUse ?? "", Object.entries(TWOD12.weaponUses ?? {}), "Weapon used")} <span class="fr-m">Weapon needs</span> ${sel('name="system.weaponNeeds"', s.weaponNeeds ?? "", Object.entries(TWOD12.weaponNeeds ?? {}), "Weapon needs")}` : ""}
     ${more.map(([k, l]) => `<a class="as-link" data-as="show" data-v="${k}" role="button" tabindex="0">${l}</a>`).join("")}</div>`;
-  return sec("card", "The card", "its lines, in the order players read them", grid(rows) + extra
-    + help("Category and Level show at the right of the card's title (Level 0 hides the number). Distance: <code>reach</code>, <code>self</code>, <code>weapon</code> or any text. Marks the target: using it marks the targeted creature; rules \"against the marked one\" read the mark."));
+  return sec("card", "The card", "", grid(rows) + extra
+    + help("Level 0 hides the number. Distance: <code>reach</code>, <code>self</code>, <code>weapon</code> or any text. Marks the target: rules \"against the marked one\" read the mark."));
 }
 
 /* ------------------------------------------------------------------ when and where */
@@ -117,7 +117,7 @@ export function dmgChips(list) {
 const onChips = (st, i, isSave) => { const lit = A.stepTiers(st, isSave); return `<span class="as-on">${[["t1", "Tier 1"], ["t2", "Tier 2"], ["t3", "Tier 3"], ...(isSave ? [] : [["crit", "A Critical"]])].map(([k, l]) => `<button type="button" class="as-onb ${k}${lit.includes(k) ? " on" : ""}" data-as="tiertog" data-i="${i}" data-v="${k}" aria-pressed="${lit.includes(k)}">${l}</button>`).join("")}</span><span class="fr-m">${lit.length === 3 ? "any result" : lit.includes("crit") ? "only on a Critical" : `only on ${lit.map(k => `Tier ${k[1]}`).join(" and ")}`}</span>`; };
 function stepPane(st, i, m) {
   const k = A.STEP_KINDS[st.kind], isSave = m.isSave, o = key => A.optGet(st, key);
-  if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}${help("Text between chips is kept as it is; it does nothing.")}`;
+  if (st.kind === "text") return `<h4>Plain text<span class="as-ord"><button type="button" data-as="stepmove" data-i="${i}" data-d="-1">↑ Earlier</button><button type="button" data-as="stepmove" data-i="${i}" data-d="1">↓ Later</button><button type="button" data-as="stepdel" data-i="${i}">× Remove</button></span></h4>${grid([["Text", field(`step.${i}.text`, st.text, "", "wide")]])}${help("Plain text does nothing.")}`;
   const rows = [];
   const byTier = A.moveByTier(st);
   if (!byTier) rows.push(["On", onChips(st, i, isSave)]);
@@ -144,7 +144,7 @@ function stepPane(st, i, m) {
       ["Found", `<span class="fr-m">within</span> ${field(`step.${i}.opt.near`, o("near"), "any", "as-n2")} <span class="fr-m">squares of you, or in a</span> ${field(`step.${i}.opt.area`, o("area"), "none", "as-n2")} <span class="fr-m">Emanation around the target</span>`]);
     void stages;
   } else if (st.kind === "Effect") {
-    rows.push(["Effect", m.names[st.head] ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(m.names[st.head])}</b></div>` : `<div class="fr-drop" data-as-drop="step.${i}">Drop an Effect here<br><small>from the Effects and Conditions compendiums</small></div>`],
+    rows.push(["Effect", m.names[st.head] ? `<div class="fr-dropped"><span class="fr-dk">Effect</span><b>${esc(m.names[st.head])}</b></div>` : `<div class="fr-drop" data-as-drop="step.${i}">Drop an Effect here</div>`],
       ["Who", seg(`step.${i}.opt.who`, String(o("who")).toLowerCase(), [["", "The target"], ["targets", "The targets"], ["self", "You"]], "w")]);
   } else if (st.kind === "EndEffect") rows.push(["Ends", seg(`step.${i}.head`, /^any$/i.test(st.head) ? "any" : "eot1", [["eot1", "One EoT / 1 round effect"], ["any", "Any one effect"]], "w")]);
   else if (st.kind === "Pause") rows.push(["Button", field(`step.${i}.head`, st.head, "After the damage", "wide")]);
@@ -160,7 +160,7 @@ function afterBlock(v, m) {
   const item = (st, i) => { const k = A.STEP_KINDS[st.kind] ?? { tile: "…", cls: "rule" }; return `<div class="fr-it as-step${i === cur ? " on" : ""}" data-as="stepsel" data-i="${i}" role="button" tabindex="0"><span class="as-n">${i + 1}</span>${kindTile(k.tile, k.cls)}<span class="fr-itxt">${esc(st.kind === "Effect" ? (m.names[st.head] || A.stepLabel(st)) : A.stepLabel(st, m.isSave))}${st.kind === "text" ? "" : ` <em class="fr-m">${esc(A.tiersShort(A.stepTiers(st, m.isSave)))} · ${esc(A.stepWho(st))}</em>`}</span></div>`; };
   const fill = `<div class="as-empty"><button type="button" class="as-fill" data-as="fill">Fill from the Tier text</button><span class="fr-m">reads "Pushed 2", "Vulnerable 2 (EoT)", "Frightened of you for 1 round" in the Tiers and the Critical, and proposes the steps</span></div>`;
   if (!steps.length) return `<div class="as-empty">${ADD_STEP()}</div>${fill}`;
-  return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}${help("The steps run in this order once the damage is applied and lands. The Tier text stays the book's words.")}`;
+  return `<div class="fr-md as-after"><div class="fr-lst">${steps.map(item).join("")}<div class="fr-adds">${ADD_STEP()}</div></div><div class="fr-pane">${stepPane(steps[cur], cur, m)}</div></div>${fill}${help("Run in this order after the damage.")}`;
 }
 function fxBlock(v, m) {
   const list = (v.fx?.all ?? []).map((x, i) => `<div class="fr-dropped"><span class="fr-dk">Effect</span><b data-as="openfx" data-v="${esc(x.uuid)}" role="button" tabindex="0">${esc(m.names[x.uuid] || "(missing)")}</b>${x.mode && x.mode !== "auto" ? ` <span class="fr-m">· ${x.mode === "down" ? "only when the target goes Down" : "by hand (the Effects button)"}</span>` : ""}<button type="button" class="fr-x" data-as="fxdel" data-t="all" data-i="${i}" aria-label="Remove">×</button>${m.lines[x.uuid] ? `<div class="fr-m2">${esc(m.lines[x.uuid])}</div>` : ""}</div>`).join("");
@@ -180,7 +180,7 @@ function versionBody(v, vi, m) {
 }
 function versionsSec(m) {
   const vs = m.sys.versions ?? [], cur = m.v;
-  if (!vs.length) return sec("vers", "Versions", "none yet", `<div class="as-empty"><button type="button" class="as-fill" data-as="vadd">+ Version</button><span class="fr-m">an Action needs at least one Version (its AP cost and what it does)</span></div>`);
+  if (!vs.length) return sec("vers", "Versions", "", `<div class="as-empty"><button type="button" class="as-fill" data-as="vadd">+ Version</button><span class="fr-m">No Version yet.</span></div>`);
   const tabs = `<div class="as-vtabs" role="tablist">${vs.map((v, i) => `<button type="button" role="tab" class="as-vtab${i === cur ? " on" : ""}" data-as="vsel" data-v="${i}" aria-selected="${i === cur}">${v.mode ? `${v.mode === "weapon" ? "Weapon" : v.mode === "power" ? "Power" : esc(v.mode)}: ` : ""}${v.ap} AP${m.sys.reaction ? " (R)" : ""}<small>${v.noTiers ? "no Tiers" : esc(m.dmgText(v.t3) || "")}</small></button>`).join("")}<button type="button" class="as-vtab add" data-as="vadd">+ Version</button><span class="as-vtools"><button type="button" data-as="vmove" data-d="-1" aria-label="Earlier">←</button><button type="button" data-as="vmove" data-d="1" aria-label="Later">→</button><button type="button" data-as="vdup">Duplicate</button><button type="button" data-as="vdel">Delete</button></span></div>`;
   return sec("vers", "Versions", `${vs.length} · one tab per AP cost`, `${tabs}<div class="as-vbody">${versionBody(vs[cur], cur, m)}</div>`);
 }
@@ -207,12 +207,11 @@ export function actionTabHtml(m0) {
   m.v = Math.min(Math.max(0, Number(m.v) || 0), Math.max(0, (sys.versions ?? []).length - 1));
   const ranks = Object.entries(TWOD12.automationRanks ?? {});
   const auto = `<details class="fr-auto" data-as-open="auto"${m.open.has("auto") ? " open" : ""}><summary><span class="fr-dia ${sys.automationNote ? "half" : "full"}" aria-hidden="true"></span>${sys.automationNote ? "Partly automated" : "Automated"} <span class="fr-m">· ${esc(TWOD12.automationRanks?.[sys.automation] ?? "(not set)")}</span></summary>
-    ${grid([["Rank", sel('name="system.automation"', sys.automation ?? "", ranks, "Automation rank")], ["Players do", `<textarea class="fr-ta" rows="3" name="system.automationNote" placeholder="What the players do themselves" aria-label="Players do">${esc(sys.automationNote)}</textarea>`]])}
-    ${help("The rank is the diamond chip the cards show. Players do: what Foundry doesn't do yet (the diamond's tooltip).")}</details>`;
-  const rules = sec("rules", "While you have this Action", `${(sys.rules ?? []).length} rule${(sys.rules ?? []).length === 1 ? "" : "s"}`, `<div class="as-rules">${m.rulesTab ?? ""}</div>${help("What its owner has by itself, as on a Feature, about this Action only: its own roll, when it is offered. What using it does is an Effect its Version applies (v0.0.734). Each rule has its own \"Works\".")}`);
-  const card = m.card ? `<details class="as-prev" data-as-open="card"${m.open.has("card") ? " open" : ""}><summary>The card <span class="fr-m">what players read</span></summary><div class="as-card">${m.card}</div></details>` : "";
+    ${grid([["Rank", sel('name="system.automation"', sys.automation ?? "", ranks, "Automation rank")], ["Players do", `<textarea class="fr-ta" rows="3" name="system.automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(sys.automationNote)}</textarea>`]])}</details>`;
+  const rules = sec("rules", "While you have this Action", `${(sys.rules ?? []).length} rule${(sys.rules ?? []).length === 1 ? "" : "s"}`, `<div class="as-rules">${m.rulesTab ?? ""}</div>${help("Rules that work while the creature has this Action. What using it does goes in a Version's Effect.")}`);
+  const card = m.card ? `<details class="as-prev" data-as-open="card"${m.open.has("card") ? " open" : ""}><summary>The card</summary><div class="as-card">${m.card}</div></details>` : "";
   return `<div class="fr-tab as-tab${m.help ? " fr-helpon" : ""}" data-host="action"><div class="as-flowcols${(sys.versions ?? []).length ? "" : " as-norail"}">${rail(m)}<div class="as-page">${card}${cardSec(m)}${whenSec(m)}${versionsSec(m)}${rules}${auto}
-    <div class="as-foot"><button type="button" data-action="openGenerator">Generate Action</button><span class="fr-m">fill the whole Action from one window, written like the card</span></div></div></div></div>`;
+    <div class="as-foot"><button type="button" data-action="openGenerator">Generate Action</button></div></div></div></div>`;
 }
 
 /* ------------------------------------------------------------------ the events */
@@ -336,7 +335,7 @@ export function wireActionTab(sheet, root) {
     if (!fresh.length) return ui.notifications.info(left.length ? `Nothing to add. Not said as a step: ${left.join("; ")}.` : "Nothing in the Tier text or the Critical reads as a step (or the steps are there already).");
     const { pickConfirm } = await import("./pickwindow.mjs");
     const ok = await pickConfirm({ name: "Fill from the Tier text", sub: `${item.name} · ${v.ap} AP`, icon: "fa-wand-magic-sparkles", confirm: `Add ${fresh.length} step${fresh.length === 1 ? "" : "s"}`,
-      text: `<p>These run by themselves once the damage is applied and lands:</p><ul>${fresh.map(s => `<li>${esc(A.stepSentence(s, isSave()))}</li>`).join("")}</ul>${left.length ? `<p>Left as text (a chip can't say it): ${esc(left.join("; "))}.</p>` : ""}<p>The Tier text keeps the book's words (its buttons become plain words, so nothing happens twice).</p>` });
+      text: `<p>Steps to add:</p><ul>${fresh.map(s => `<li>${esc(A.stepSentence(s, isSave()))}</li>`).join("")}</ul>${left.length ? `<p>Left as text (a chip can't say it): ${esc(left.join("; "))}.</p>` : ""}<p>The Tier text's buttons become plain words.</p>` });
     if (!ok) return;
     return mutV(ver => { ver.after = A.writeAfter([...A.parseAfter(ver.after), ...fresh]); for (const k of ["x1", "x2", "x3", "critical"]) if (String(ver[k] ?? "").includes("@")) ver[k] = humanize(ver[k]); });
   }

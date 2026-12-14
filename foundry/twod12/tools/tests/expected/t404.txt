@@ -7,7 +7,7 @@ the Action's name: Smite | Burning Ground | ""
 kept on the Effect: true | given by the Action, the damage cards and the areas: true
 the dock shows it on hover: true | its look: true
 --- Show Conditions: a row of the 2d12 Tools drawer beside Show Flanking (v0.0.625, Lucas: "Do the flank overlay one")
-the Map Overlays rows: Line of Effect & Cover | Weapon Range & Reach | Show Flanking | Show Conditions (on) | Light Levels Overlay | no button of its own: true | off at first: false
+the Map Overlays rows: Line of Effect and Cover | Weapon Range and Reach | Flanking | Conditions under tokens (on) | Light levels | no button of its own: true | off at first: false
 Alt no longer draws it: true | the drag preview keeps Alt: true
 --- v0.0.625 (the checklist on v0.0.624): the HUD's Distance on its own label, the Lingering window's first name, the settings window's width
 <div class="hb-ln" data-item-id="j" data-hud="line" draggable="true"><b>Judge</b><span class="h3-dist">6 sq.</span>…

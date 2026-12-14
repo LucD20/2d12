@@ -112,7 +112,7 @@ const md = EL.exportAnalysis(log, crs, { title: "Test" });
 const turnLine = md.split("\n").find(l => l.startsWith("- OW:")) || "";
 console.log("10. Export turn line:", turnLine);
 console.log("11. EncLog HP Bar & ccUndo void:",
-  fs.readFileSync(ROOT + "module/enclog.mjs", "utf8").includes("<th>HP Bar</th>") &&
+  fs.readFileSync(ROOT + "module/enclog.mjs", "utf8").includes("<th>Health</th>") &&
   !fs.readFileSync(ROOT + "module/enclog.mjs", "utf8").includes("<th>Pressure</th>") &&
   fs.readFileSync(ROOT + "module/ccdamage.mjs", "utf8").includes('patchLine(r.applied.logId, { off: true, why: kind === "ccUndo" ? "undone" : "adjusted" })'));
 

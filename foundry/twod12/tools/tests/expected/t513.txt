@@ -19,7 +19,7 @@ the card's written sum: "−2 Vulnerable": true
 the dialog's own line strips it too: true
 --- fx5-applied-edit: "+ Add an ending" opens its menu (item-sheet.mjs passes the menu's name, not true)
 the sheet passes add as it is: true
-with add "@ends" the listing shows "It ends…": true
+with add "@ends" the listing shows the endings to add: true
 the editor's buttons keep their ink on focus and when pressed: true
 --- dsn-effects-wait: the Save card's damage waits for its Damage button (inline.mjs)
 a Tier's damage named, not rolled: true

@@ -2,7 +2,7 @@
 // PC's Inventory tab (was Items) and the NPC's Loot tab in one look. Three sections (Weapons, Armor, Gear), each a heading on a rule with its column
 // words; every item one ruled line (a second only for a warning); a click on a name opens its detail under the line (the rest of what it is, Send to
 // chat · Edit · Remove); where a weapon or an armor is: one word on a button that opens the HUD hand tile's menu (pcsheet.mjs handMenuModel) or the
-// place menu below; the top line: Coins and Weight, then Generate Weapon · Browse compendium · New Item (the NPC sheet's links). Pure HTML from the
+// place menu below; the top line: Coins and Weight, then Generate Weapon · Browse compendium · New item (the NPC sheet's links). Pure HTML from the
 // actor (the sheet wires the clicks: actor-sheets.mjs).
 import { esc } from "./util.mjs";
 import { TWOD12, weaponSubtypes } from "./config.mjs";
@@ -100,7 +100,7 @@ const band = (title, cols, cls) => `<div class="ps2-band inv-band ${cls}"><b>${t
 const LINK = {
   gen: `<a data-action="generateWeapon" role="button"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Generate Weapon</a>`,
   browse: `<a data-action="browseItems" role="button"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Browse compendium</a>`,
-  add: `<a data-action="newGear" role="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Item</a>`
+  add: `<a data-action="newGear" role="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> New item</a>`
 };
 
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
@@ -112,9 +112,9 @@ export function inventoryHtml(a, { weapons = null, open = new Set() } = {}) {
   const untrained = false;
   const top = `<div class="inv-top"><span class="inv-coins"><label>Coins <input type="number" min="0" name="system.coins" value="${Number(s.coins) || 0}" aria-label="Coins"></label> <i>·</i> Weight <b>${weight}</b></span><span class="ps2-links">${LINK.gen}${LINK.browse}${LINK.add}</span></div>`;
   return `<div class="inv">${top}
-    <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Mastery", "Where"], "w")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id))).join("") || '<div class="inv-empty">No weapons. Drag one onto the sheet, or Generate Weapon.</div>'}</div></div>
+    <div class="ps2-sec inv-sec">${band("Weapons", ["Damage", "Mastery", "Where"], "w")}<div class="olist" data-order-flag="itemOrder">${ws.map(w => weaponRow(a, all, w, open.has(w.id))).join("") || '<div class="inv-empty">No weapons.</div>'}</div></div>
     <div class="ps2-sec inv-sec">${band("Armor", ["Defense", "", "Where"], "a")}<div class="olist" data-order-flag="itemOrder">${armor.map(ar => armorRow(a, ar, open.has(ar.id))).join("") || '<div class="inv-empty">No armor: you are Unarmored (Armor 11). Drag an armor onto the sheet.</div>'}</div>${untrained ? '<div class="inv-warnl">Untrained: all your Rolls Doomed; Actions against your AD and WD Favored.</div>' : ""}</div>
-    <div class="ps2-sec inv-sec">${band("Gear", ["Qty", "Weight"], "g")}<div class="olist" data-order-flag="itemOrder">${gear.map(g => gearRow(g, open.has(g.id))).join("") || '<div class="inv-empty">No gear. Drag items onto the sheet, or New Item.</div>'}</div></div>
+    <div class="ps2-sec inv-sec">${band("Gear", ["Qty", "Weight"], "g")}<div class="olist" data-order-flag="itemOrder">${gear.map(g => gearRow(g, open.has(g.id))).join("") || '<div class="inv-empty">No gear.</div>'}</div></div>
   </div>`;
 }
 
@@ -129,6 +129,6 @@ export function lootHtml(a, { open = new Set() } = {}) {
       <span class="inv-lq">${i.type === "gear" ? qtyHtml(i, qn) : '<span class="inv-q1">1</span>'}</span><button type="button" class="inv-give" data-action="giveLoot">Give…</button></div>${detail}</div>`;
   };
   return `<div class="inv inv-loot"><div class="inv-top"><span></span><span class="ps2-links">${LINK.browse}${LINK.add}</span></div>
-    <div class="inv-note">An NPC's items are flavor and loot: they never change its Health, Defenses or damage.</div>
-    <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${rows.map(row).join("") || '<div class="inv-empty">No loot. Drag items onto the sheet, or New Item.</div>'}</div></div></div>`;
+    <div class="inv-note">Loot only: it changes none of its numbers.</div>
+    <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${rows.map(row).join("") || '<div class="inv-empty">No loot.</div>'}</div></div></div>`;
 }

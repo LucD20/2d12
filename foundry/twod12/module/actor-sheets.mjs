@@ -397,7 +397,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Health (v0.0.130): the Donut or the Classic bars, a choice of each user. The tooltip has the Lethal and Nonlethal numbers.
     const d = s.damage, pool = Math.max(1, (s.bdt || 0) + (s.mdt || 0));
     const healthMode = game.user.getFlag("twod12", "healthView") === "classic" ? "classic" : "donut";
-    const tip = `<div class="twod12 hptip"><div><b>Body</b> ${d.bodyLethal} Lethal &middot; ${d.bodyNonlethal} Nonlethal</div><div><b>Mind</b> ${d.mindLethal} Lethal &middot; ${d.mindNonlethal} Nonlethal</div><div>Bloodied at ${s.bdt} &middot; Strained at ${s.mdt} &middot; Down at ${pool}</div><div class="hint">Click a slice or bar to add damage, right-click to remove. Shift: Nonlethal. Ctrl: 5 at a time. Click a number to type it.</div><div class="hint">Darker: Nonlethal. Lighter or striped: damage past its threshold, spilled into the other part.</div></div>`;
+    const tip = `<div class="twod12 hptip"><div><b>Body</b> ${d.bodyLethal} Lethal &middot; ${d.bodyNonlethal} Nonlethal</div><div><b>Mind</b> ${d.mindLethal} Lethal &middot; ${d.mindNonlethal} Nonlethal</div><div>Bloodied at ${s.bdt} &middot; Strained at ${s.mdt} &middot; Down at ${pool}</div><div class="hint">Click: +1. Right-click: −1. Shift: Nonlethal. Ctrl: 5.</div></div>`;
     let down = null;
     if (s.atZero) {
       const st = k => a.statuses?.has(k);
@@ -423,7 +423,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const counter = isExhaustedFx(e) && a.type === "character", valued = counter || isValued(e), by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
         const linkedTo = e.getFlag?.("twod12", "linkedTo") ?? "", parent = linkedTo ? a.effects.get(linkedTo) : null;   // v0.0.255 (Lucas): a condition another effect brought is shown chained to it
         conditions.push({ id: e.id, name: e.name.replace(/\s*\(.*\)\s*$/, ""), img: e.img ?? "icons/svg/aura.svg", dur: durationText(e), counter, valued, linkedTo, linkedName: parent?.name?.replace(/\s*\(.*\)\s*$/, "") ?? "",
-          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "", controls: valued ? "−/+: change value · Click the name: open · ×: remove" : "Click the name: open · ×: remove" }) });
+          tip: fxTipHtml({ name: e.name, dur: durationText(e) || "until removed", text: fxText(e), what: effectWhat(e), source: by ? `From ${by}` : "" }) });
         continue;
       }
       const by = e.origin && e.origin !== a.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
@@ -552,10 +552,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const modTile = (label, attr, mod, tip) => ({ label, value: attr || vals ? sgnTxt(mod) : "\u2014", tip: attr || vals ? tip : "" });
         return [
           { key: "defs", title: "Defenses", cols: 2, tiles: [
-            npc ? tile("AD", armorNow, armorRef, { tip: "Armor Defense (AD), against Weapon Actions and Fists: from its rating (Builder tab) + bonuses. Its armor items are loot" })
+            npc ? tile("AD", armorNow, armorRef, { tip: "AD: its rating + bonuses" })
               : tile(armorType.value ? `AD \u00b7 ${armorType.label[0]}` : "AD", armorNow, armorRef, { base: s.armorDC ?? 11,
                 tip: `Armor Defense (AD): 11 + Armor value + bonuses. ${armorType.label} armor${wornName ? `: ${wornName}` : ""}. Against Weapon Actions and Fists (from the armor you wear, Items tab)` }),
-            npc ? tile("WD", wardNow, wardRef, { tip: "Ward Defense (WD), against Power Actions: from its rating (Builder tab) + bonuses" })
+            npc ? tile("WD", wardNow, wardRef, { tip: "WD: its rating + bonuses" })
               : tile("WD", wardNow, wardRef, { tip: `Ward Defense (WD), against Power Actions: 11 + Power Modifier (${sgnTxt(s.powerMod ?? 0)}) + Ward value (charms, holy symbols, features; a worn Warded armor adds its own) + bonuses` })
           ], warn: s.armorUntrained ? "Untrained armor" : "",
           warnTip: `Your armor is beyond your Armor Training (${TWOD12.armorTrainings[s.armorTraining] ?? ""}): all your Rolls are Doomed, and Actions against your Armor Defense or Ward Defense are Favored.` },
@@ -1494,8 +1494,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const weapons = this._weaponsInOrder(), others = weapons.filter(x => x.id !== w.id);
       const otherFull = handSlots(weapons).some(s => !s.free && s.id !== w.id);
       const buttons = otherFull
-        ? releaseOptions({ itemTypes: { weapon: others } }).filter(o => o.action.startsWith("drop:")).map(o => ({ action: `rel|${o.action}`, label: `${o.label}, then Regrip`, sub: "Release (0 AP) drops weapon, then hold in both hands", tag: "1 AP", icon: "fa-solid fa-hands" }))
-        : [{ action: "regrip", label: `Regrip ${w.name} in both hands`, sub: "Shift grip before attacking (0 Banes)", tag: "1 AP", icon: "fa-solid fa-hands" }];
+        ? releaseOptions({ itemTypes: { weapon: others } }).filter(o => o.action.startsWith("drop:")).map(o => ({ action: `rel|${o.action}`, label: `${o.label}, then Regrip`, sub: "Drop the other weapon (Release, 0 AP) and hold it in both hands", tag: "1 AP", icon: "fa-solid fa-hands" }))
+        : [{ action: "regrip", label: `Regrip ${w.name} in both hands`, sub: "Regrip first (no Banes)", tag: "1 AP", icon: "fa-solid fa-hands" }];
       buttons.push({ action: "anyway", label: "Use in one hand anyway", sub: "Two-handed weapon in one hand", tag: "3 Banes", icon: "fa-solid fa-hand", cls: "warn" }, { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" });
       const { pickOne } = await import("./pickwindow.mjs");   // v0.0.289: the system's window (no DialogV2)
       const pick = await pickOne({ title: `${w.name}: one hand`, name: w.name, sub: "Held in one hand", icon: "fa-hand", compact: true, text: `${w.name} is Two-handed and held in one hand: 3 Banes on [Strike, Weapon] Actions.`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "", icon: b.icon ?? "", cls: b.cls ?? "" })), confirm: "Go" });
@@ -1513,7 +1513,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async handBlocked(event, target) {
     const item = this._item(target), fistsUse = item?.system?.weaponUse === "fists" || item?.getFlag?.("twod12", "basic") === "fists";
     if (!fistsUse) return ui.notifications.info(target.dataset.tooltip || "That hand's weapon can't be used for this Action.");
-    const buttons = [...releaseOptions(this.actor).map(o => ({ ...o, sub: o.action.startsWith("one:") ? "Keep in one hand · free the other" : o.action.startsWith("ungrab:") ? "Ends Grabbed · frees your hand" : "Drops to the ground in your square", tag: "0 AP" })), { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }];
+    const buttons = [...releaseOptions(this.actor).map(o => ({ ...o, sub: o.action.startsWith("one:") ? "Keep it in one hand and free the other" : o.action.startsWith("ungrab:") ? "End Grabbed and free your hand" : "Drops to the ground in your square", tag: "0 AP" })), { action: "cancel", label: "Cancel", icon: "fa-solid fa-xmark" }];
     const { pickOne } = await import("./pickwindow.mjs");   // v0.0.289: the system's window (no DialogV2)
     const pick = await pickOne({ title: `${item.name}: no free hand`, name: item.name, sub: "No free hand", icon: "fa-hand", compact: true, text: `${this.actor.name} needs a free hand for ${item.name}. Release one first (0 AP)?`, options: buttons.filter(b => b.action !== "cancel").map(b => ({ k: b.action, l: b.label, sub: b.sub ?? "", tag: b.tag ?? "", icon: b.icon ?? "" })), confirm: "Release" });
     if (!pick || pick === "cancel") return;
@@ -1563,7 +1563,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const rows = ids.map(id => this.actor.items.get(id)).filter(Boolean).map(i => ({ key: i.id, label: i.name }));
     if (!rows.length) return;
     const gone = await pickKeepRemove({ title: `Review: ${this.actor.name}`, name: "Cards that fill no slot", icon: "fa-list-check",
-      text: "Each card must fill a slot: the folk, the class's level table, a Talent slot or the GM's extra Talent. Remove the leftovers (a card from an older version, a pick changed later).", rows });
+      text: "These cards fill no slot. Remove them.", rows });
     if (gone?.length) await this.actor.deleteEmbeddedDocuments("Item", gone.filter(id => this.actor.items.has(id)));
   }
   /**

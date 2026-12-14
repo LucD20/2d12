@@ -175,11 +175,11 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
       return out.replace(/ data-s2="/g, ' disabled data-s2="'); };
     const secsAll = lockHtml((modPlaced ? "" : modSec) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
     // The card being read.
-    let detail = '<p class="cw-empty">Click a name to read it.</p>';
+    let detail = "";
     if (this.view) {
       const x = m.sections.find(y => y.s.id === this.view.sec);
       const on = !!x?.chosen?.includes(this.view.uuid);
-      const foot = !x ? "" : x.kind === "granted" ? '<p class="cw-note">Granted. You don\'t need to choose this.</p>'
+      const foot = !x ? "" : x.kind === "granted" ? '<p class="cw-note">Granted.</p>'
         : `<button type="button" class="cw-choose big" data-key="dpick" data-pick="${x.s.id}" data-uuid="${this.view.uuid}" aria-pressed="${on}">${on ? `${CHECK} Chosen` : "Choose"}</button>`;
       detail = `${await this._card(this.view.uuid)}${on ? await this._choiceBlock(this.view.uuid) : ""}<div class="cw-dfoot">${foot}</div>`;
     }

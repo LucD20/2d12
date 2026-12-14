@@ -167,8 +167,8 @@
   display: inline-block;
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  text-transform: none;
+  letter-spacing: 0;
   padding: 0 5px;
   border-radius: var(--ui-radius-sm);
   margin-bottom: 2px;
@@ -649,8 +649,8 @@
   padding: 2px 8px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
   border-left: 2px solid var(--ui-rule-gold);
   color: var(--ui-mute);
@@ -828,8 +828,8 @@
   line-height: 1.1;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ui-faint);
   transition: opacity 200ms ease;
 }
@@ -864,8 +864,8 @@
   border-left: 3px solid var(--ui-faint);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: #d9ccb6;
   animation: raKillFeed 900ms cubic-bezier(.16, 1, .3, 1) forwards;
   white-space: nowrap;
@@ -982,8 +982,8 @@
   gap: 5px;
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--dc, var(--ui-mute));
   white-space: nowrap;
 }
@@ -1013,8 +1013,8 @@
   border-left: 2.5px solid var(--ui-rule-gold);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ui-ink);
   white-space: nowrap;
   animation: raKillFeed 780ms cubic-bezier(.16, 1, .3, 1) forwards;
@@ -1097,8 +1097,8 @@
 .twod12-trig-feed .tf-kicker {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ui-faint);
   line-height: 1.1;
   white-space: nowrap;
@@ -1108,8 +1108,8 @@
 .twod12-trig-feed .tf-title {
   font-size: 14px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--ui-ink);
   line-height: 1.2;
   margin-top: 1px;

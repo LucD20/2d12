@@ -64,11 +64,11 @@ export function skillsHtml(m) {
   const rows = m.rows.map(r => `<div class="sk-r${r.pts ? " has" : ""}"><span class="sk-n">${esc(r.label)}</span><span class="sk-p">${pts(r.k, r.pts, r.up, r.down, r.label)}</span>${r.totals.map(t => total(r.k, t, r.label)).join("")}</div>`).join("");
   const k = m.knowledge;
   const subj = m.edit ? `<span class="sk-subj e">${k.subjects.map((s, i) => `<input type="text" data-subject="${i}" value="${esc(s)}" aria-label="Knowledge subject ${i + 1}">`).join("")}</span>`
-    : `<span class="sk-subj">${k.subjects.filter(Boolean).map(esc).join("<i>&middot;</i>") || "<em>No subjects written yet.</em>"}</span>`;
+    : `<span class="sk-subj">${k.subjects.filter(Boolean).map(esc).join("<i>&middot;</i>") || "<em>No subjects.</em>"}</span>`;
   const kn = `<div class="sk-r sk-kn has"><span class="sk-n">Knowledge</span><span class="sk-p">${pts("knowledge", k.v, k.up, k.down, "Knowledge")}</span>${k.totals.map(t => total("knowledge", t, "Knowledge")).join("")}${subj}</div>`;
   const gk = `<div class="sk-r sk-gk"><span class="sk-n">General knowledge</span><span class="sk-p"></span>${total("general", m.general, "general knowledge")}<span></span></div>`;
   const table = `<div class="sk-tbl skA"><div class="sk-r sk-hd"><span>Skill</span><span class="sk-p">Points</span><span class="sk-c">Check</span></div>${rows}${kn}${gk}</div>`;
-  const tal = `<div class="ps2-band"><b>Skill Talent${m.talents.length > 1 ? "s" : ""}</b><span class="ps2-bsub">${m.level >= 3 ? "Levels 1 & 3" : "Level 1"}</span></div>${m.talents.length ? m.talents.join("") : `<p class="sk-none">No Skill Talent yet.</p>`}`;
-  const arts = `<div class="ps2-band"><b>Arts</b><span class="ps2-bsub">to be decided</span></div><div class="sk-arts">${m.arts.map(a => `<div class="sk-art"><b>Level ${a.level}</b><span>${esc(a.name)}</span></div>`).join("")}</div>`;
+  const tal = `<div class="ps2-band"><b>Skill Talent${m.talents.length > 1 ? "s" : ""}</b><span class="ps2-bsub">${m.level >= 3 ? "Levels 1 and 3" : "Level 1"}</span></div>${m.talents.length ? m.talents.join("") : `<p class="sk-none">No Skill Talent.</p>`}`;
+  const arts = `<div class="ps2-band"><b>Arts</b><span class="ps2-bsub">not written yet</span></div><div class="sk-arts">${m.arts.map(a => `<div class="sk-art"><b>Level ${a.level}</b><span>${esc(a.name)}</span></div>`).join("")}</div>`;
   return `<div class="skt${m.edit ? " editing" : ""}">${head}${table}${tal}${arts}</div>`;
 }

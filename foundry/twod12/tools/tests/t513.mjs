@@ -52,7 +52,7 @@ check("the dialog's own line strips it too", RD.lineOf({ id: "x", kind: "bane", 
 console.log("--- fx5-applied-edit: \"+ Add an ending\" opens its menu (item-sheet.mjs passes the menu's name, not true)");
 check("the sheet passes add as it is", src("module/item-sheet.mjs").includes("add: this._fr.add || false,") && !src("module/item-sheet.mjs").includes("add: !!this._fr.add"));
 const V = await import(ROOTURL + "module/fxsheet.mjs");
-check("with add \"@ends\" the listing shows \"It ends…\"", V.fxTabHtml({ host: "effect", name: "Vulnerable", rules: [], ends: {}, add: "@ends" }).includes("It ends…"));
+check("with add \"@ends\" the listing shows the endings to add", V.fxTabHtml({ host: "effect", name: "Vulnerable", rules: [], ends: {}, add: "@ends" }).includes('data-f="ends.'));
 const css = src("styles/items-dialogs.css");
 check("the editor's buttons keep their ink on focus and when pressed", css.includes(".twod12-type .application.twod12-styled .fr-tab :is(button.fl-b, button.fr-addd, .fr-seg button, .fr-step button, .fl-hsw button):is(:hover, :active) { background: var(--ui-hover); color: var(--ui-ink); }"));   // v0.0.757: one block for every state (t514)
 

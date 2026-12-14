@@ -15,7 +15,7 @@ Done: true | tabs: features, arts, description, rules | grips: 2 | remove: Remov
 drop line (two of three): true | Open its sheet: true
 three: no drop line: true
 Rules tab (edit): true
-Folk Arts: To be decided. The folk Art lists are not written yet. Each folk will have three or four Arts of its own, picked at an Art level (3, 7, 11 and 15) in place of a skill's Art. Dim-light Sight is on the Dwarf's list and the Elf's. This folk's Arts No Art yet.
+Folk Arts: Not written yet. No Art lists yet. This folk's Arts No Art yet.
 Folk Arts edit drop line: true
 --- the rules of the look
 no hover text: true | no hex: true | icon-only buttons labelled: true

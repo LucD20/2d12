@@ -379,7 +379,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
     `<div class="rf-row"><span class="rf-label">Roll</span>${state("favored", defaults.favored && defaults.favoredLabel ? defaults.favoredLabel : "Favored", "boon", "up")}${state("doomed", defaults.doomed && defaults.doomedLabel ? defaults.doomedLabel : "Doomed", "bane", "down")}<span class="bbgroup">${bb("boons", "Boons", "up", defaults.boons ?? 0)}${bb("banes", "Banes", "down", defaults.banes ?? 0)}</span></div>` +
     effectsRows + bonusRow +
     (special ? `<div class="rf-row special"><span class="rf-label">Damage</span>${special}</div>` : "") +
-    `<input type="hidden" name="forceTier" value="">${withDamage ? `<p class="hint forcehint">For testing: click a Tier in the preview to force that result.</p>` : ""}`;
+    `<input type="hidden" name="forceTier" value="">${withDamage ? `<p class="hint forcehint">Click a Tier to force it.</p>` : ""}`;
   return DialogV2.prompt({
     window: { title },
     position: { width: notes.length || preview ? 580 : 380 },

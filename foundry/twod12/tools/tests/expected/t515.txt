@@ -12,3 +12,15 @@ chosen count and Use: the filled bronze button and its light ink: true
 the block is above system.css's inverted rules: true 
 --- 3. no selected button of the system's own sheets is drawn in the page's dark ink
 none (ink var(--ui-bg) or fill var(--ui-ink) on a selected button): true 
+--- 4. the damage card's Damage button (dmgcard.mjs, .dbtns button:first-child)
+one block in cards-chat.css colors every state (rest, hover/pressed, keyboard, disabled): true 
+at rest: the filled bronze button and its light ink: true 
+  0,6,1 over the theme's 0,5,1 (.twod12-type .twod12.chat .dbtns button:first-child)
+the block is above the theme's cream rule on it: true 
+--- 5. the bronze pair: rest and hover against their ink, both themes (tokens.css)
+  dark: rest #7d5b1f 5.27:1, hover #6b4e1a 6.55:1 with #f5ecd8
+dark: rest and hover at least 4.5:1, rest bronze kept (#7d5b1f): true 
+  light: rest #7d5b1f 5.46:1, hover #6b4e1a 6.78:1 with #f7f0e0
+light: rest and hover at least 4.5:1, rest bronze kept (#7d5b1f): true 
+--- 6. the NPC Builder's old Vs toggles (nb-vsb): no markup writes them, so no rule colors them
+no module writes nb-vsb and no stylesheet keeps its white-on-pale fills: true 

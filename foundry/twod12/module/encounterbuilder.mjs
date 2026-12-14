@@ -46,7 +46,7 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = {
     id: "twod12-encounter-builder",
     classes: ["twod12", "twod12-styled", "pickwin", "twod12-eb"],
-    window: { title: "2d12 Encounter Builder", resizable: true },
+    window: { title: "Encounter builder", resizable: true },
     position: { width: 680, height: "auto" }
   };
 
@@ -67,11 +67,11 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
     const hero = `<div class="eb-hero">
       <div class="eb-score">
         <span class="eb-num">${sc ? sc.score : "&mdash;"}</span>
-        ${sc ? `<span class="eb-band is-${esc(sc.cls)}">${esc(sc.band)}</span>` : `<span class="eb-empty-note">Add creatures to score</span>`}
-        ${sc ? `<span class="eb-meta">T=${sc.T.toFixed(2)} &middot; Q=${sc.Q.toFixed(2)}${sum.halfPriceMinions ? ` &middot; ${sum.halfPriceMinions} half-price Minion${sum.halfPriceMinions === 1 ? "" : "s"}` : ""}</span>` : ""}
+        ${sc ? `<span class="eb-band is-${esc(sc.cls)}">${esc(sc.band)}</span>` : `<span class="eb-empty-note">No enemies yet.</span>`}
+        ${sc ? `<span class="eb-meta">T (the CVs added up) ${sc.T.toFixed(2)} &middot; Q (their squares added up) ${sc.Q.toFixed(2)}${sum.halfPriceMinions ? ` &middot; ${sum.halfPriceMinions} half-price Minion${sum.halfPriceMinions === 1 ? "" : "s"}` : ""}</span>` : ""}
       </div>
       <div class="eb-party">
-        <span>Party (PCs)</span>
+        <span>PCs</span>
         <span class="eb-step"><button type="button" data-eb="pc-dec" aria-label="Remove PC">&minus;</button><b>${this.nPcs}</b><button type="button" data-eb="pc-inc" aria-label="Add PC">+</button></span>
       </div>
     </div>
@@ -103,13 +103,13 @@ export class EncounterBuilderWindow extends (ApplicationV2 ?? class {}) {
     div.innerHTML = `${hero}
       <div class="eb-cols">
         <div class="eb-col">
-          <h4>Encounter Roster (${sum.totalEnemies})</h4>
+          <h4>Enemies (${sum.totalEnemies})</h4>
           <div class="eb-roster">${rosterRows}</div>
         </div>
         <div class="eb-col eb-add-col">
-          <h4>Generic Ranks</h4>
+          <h4>By rank</h4>
           <div class="eb-ranks">${genericBtns}</div>
-          <h4>World NPCs</h4>
+          <h4>This world's NPCs</h4>
           <div class="eb-npcs">${npcList}</div>
         </div>
       </div>

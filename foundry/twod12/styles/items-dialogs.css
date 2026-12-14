@@ -1882,7 +1882,7 @@
 .twod12-type .application.twod12-eb .eb-meta { font-size: 11.5px; color: var(--ui-mute); }
 .twod12-type .application.twod12-eb .eb-band {
   padding: 2px 8px; border-radius: var(--ui-radius-sm); font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em; color: var(--ui-btn-ink-light); background: var(--ui-t3-bg);
+  text-transform: none; letter-spacing: 0; color: var(--ui-btn-ink-light); background: var(--ui-t3-bg);
 }
 .twod12-type .application.twod12-eb .eb-band.is-easy { background: var(--ui-t2-bg); }
 .twod12-type .application.twod12-eb .eb-band.is-normal { background: var(--ui-t3-bg); }
@@ -1912,7 +1912,7 @@
 .twod12-type .application.twod12-eb .eb-col { padding: 10px 14px; min-width: 0; }
 .twod12-type .application.twod12-eb .eb-add-col { border-left: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-panel-2) 45%, transparent); }
 .twod12-type .application.twod12-eb .eb-col h4 {
-  margin: 0 0 7px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ui-mute);
+  margin: 0 0 7px; font-size: 10.5px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ui-mute);
 }
 .twod12-type .application.twod12-eb .eb-roster,
 .twod12-type .application.twod12-eb .eb-npcs { display: flex; flex-direction: column; gap: 5px; max-height: 250px; overflow-y: auto; }

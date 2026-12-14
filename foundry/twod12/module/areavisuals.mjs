@@ -264,10 +264,10 @@ export function playAreaCast(cells, opts = {}) {
 export function registerAreaVisuals() {
   try {
     game.settings.register(F, "areaFx", {
-      name: "Area effect animations",
-      hint: "Codex-style square-grid outlines and subtle particles for Zones, Auras, and Area Actions.",
+      name: "Area animations",
+      hint: "Outlines and particles on Zones, Auras and areas.",
       scope: "client", config: true, type: String,
-      choices: { subtle: "Subtle (Codex)", normal: "Normal", static: "Static outlines only", off: "Off" },
+      choices: { subtle: "Light", normal: "Full", static: "Outlines only", off: "Off" },
       default: "subtle"
     });
   } catch (e) { /* already registered */ }

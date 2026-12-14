@@ -18,33 +18,33 @@ let open = false, panel = null;
 export function toolboxGroups({ isGM = false, active = {} } = {}) {
   const groups = [
     {
-      title: "Map Overlays",
+      title: "Map",
       items: [
-        { id: "loe", label: "Line of Effect & Cover", sub: "Cover lines & 3D distance to targets", icon: "fa-bezier-curve", toggle: true, on: !!active.loe },
-        { id: "range", label: "Weapon Range & Reach", sub: "Normal / Far / Max & melee threat", icon: "fa-bullseye", toggle: true, on: !!active.range },
-        { id: "flank", label: "Show Flanking", sub: "Flankers, Field Boons & cancels", icon: "fa-people-arrows", toggle: true, on: !!active.flank },
-        { id: "cond", label: "Show Conditions", sub: "Each token's conditions, under its name", icon: "fa-tags", toggle: true, on: !!active.cond },
-        { id: "light", label: "Light Levels Overlay", sub: "Bright clear, yellow Dim, red Dark", icon: "fa-lightbulb", toggle: true, on: !!active.light }
+        { id: "loe", label: "Line of Effect and Cover", sub: "", icon: "fa-bezier-curve", toggle: true, on: !!active.loe },
+        { id: "range", label: "Weapon Range and Reach", sub: "", icon: "fa-bullseye", toggle: true, on: !!active.range },
+        { id: "flank", label: "Flanking", sub: "", icon: "fa-people-arrows", toggle: true, on: !!active.flank },
+        { id: "cond", label: "Conditions under tokens", sub: "", icon: "fa-tags", toggle: true, on: !!active.cond },
+        { id: "light", label: "Light levels", sub: "Bright clear, Dim yellow, Dark red", icon: "fa-lightbulb", toggle: true, on: !!active.light }
       ]
     },
     {
-      title: "3D & Rules Tools",
+      title: "Height and time",
       items: [
-        { id: "height", label: "Cover Height (3D)", sub: "Side view between token & target", icon: "fa-mountain" },
-        { id: "areaheight", label: "Area Height (3D)", sub: "Burst, Emanation & Line heights", icon: "fa-cube" },
-        { id: "clock", label: "World Clock", sub: "In-world time, light & rest", icon: "fa-clock" }
+        { id: "height", label: "Cover height", sub: "", icon: "fa-mountain" },
+        { id: "areaheight", label: "Area height", sub: "", icon: "fa-cube" },
+        { id: "clock", label: "Clock", sub: "", icon: "fa-clock" }
       ]
     }
   ];
   if (isGM) {
     groups.push({
-      title: "GM Tools",
+      title: "GM",
       items: [
         // v0.0.725 (Lucas on v0.0.724: "allow it to be opened without needing a combat started"): the Encounter Builder from the drawer too
-        { id: "ebuilder", label: "Encounter Builder", sub: "Plan an encounter's difficulty", icon: "fa-scale-balanced" },
-        { id: "enclog", label: "Encounter Log", sub: "Turn-by-turn encounter history", icon: "fa-book-open" },
-        { id: "report", label: "Damage Report", sub: "Per-creature damage totals", icon: "fa-chart-column" },
-        { id: "button", label: "Create Chat Button", sub: "Build inline check/save/move chip", icon: "fa-square-plus" }
+        { id: "ebuilder", label: "Encounter builder", sub: "", icon: "fa-scale-balanced" },
+        { id: "enclog", label: "Encounter log", sub: "", icon: "fa-book-open" },
+        { id: "report", label: "Damage report", sub: "", icon: "fa-chart-column" },
+        { id: "button", label: "Chat button", sub: "", icon: "fa-square-plus" }
       ]
     });
   }
@@ -58,7 +58,7 @@ export function toolboxHtml(opts = {}) {
   const body = groups.map(g => `<section class="tbx-sec"><h4>${esc(g.title)}</h4><div class="tbx-list">${g.items.map(it =>
     `<button type="button" class="tbx-btn${it.toggle ? " is-tog" : ""}${it.on ? " on" : ""}" data-tool="${esc(it.id)}"${it.toggle ? ` aria-pressed="${it.on}"` : ""}>` +
     `<span class="tbx-ic"><i class="fa-solid ${esc(it.icon)}" aria-hidden="true"></i></span>` +
-    `<span class="tbx-txt"><span class="tbx-lbl">${esc(it.label)}</span><span class="tbx-sub">${esc(it.sub)}</span></span>` +
+    `<span class="tbx-txt"><span class="tbx-lbl">${esc(it.label)}</span>${it.sub ? `<span class="tbx-sub">${esc(it.sub)}</span>` : ""}</span>` +
     `${it.toggle ? `<span class="tbx-pill${it.on ? " on" : ""}">${it.on ? "ON" : "OFF"}</span>` : '<span class="tbx-go"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>'}` +
     `</button>`).join("")}</div></section>`).join("");
   return `<div class="tbx-head"><span class="tbx-ttl"><i class="fa-solid fa-compass-drafting" aria-hidden="true"></i> 2d12 Tools${activeCount ? ` <span class="tbx-cnt">${activeCount} on</span>` : ""}</span><button type="button" class="tbx-close" data-tool="close" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="tbx-body">${body}</div>`;
@@ -146,7 +146,7 @@ export function toggleToolbox(force = null) {
 export function addToolboxControl(controls) {
   const tool = {
     name: "twod12-tools",
-    title: "2d12 Tools: overlays, 3D height calculators, clock, and GM tools",
+    title: "2d12 tools",
     icon: "fa-solid fa-compass-drafting",
     button: true,
     visible: true,

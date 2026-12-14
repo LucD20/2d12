@@ -210,16 +210,16 @@ export async function pcModel(sheet, ctx) {
   const health = {
     pool: s.pool, toDown: toDown(s.pool, s.totalDamage), damage: s.totalDamage, down, dominant: dom, poolLabel: s.isMinion ? "Ticks" : "Health",   // v0.0.588 (checklist bp-log: a Minion's header read "Health 3 / 3")
     bars: [
-      { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "BLOODIED" : "",
+      { name: "Vigor", pool: "body", value: vLeft, max: s.bdt, neg: vLeft < 0, tag: tags.bloodied ? "Bloodied" : "",
         seg: barRemainingSegments(d.bodyLethal, d.bodyNonlethal, s.bdt), tip: barTip("Vigor", d.bodyLethal, d.bodyNonlethal, s.bdt, "Bloodied at 0") },
-      { name: "Resolve", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "STRAINED" : "",
+      { name: "Resolve", pool: "mind", value: rLeft, max: s.mdt, neg: rLeft < 0, tag: tags.strained ? "Strained" : "",
         seg: barRemainingSegments(d.mindLethal, d.mindNonlethal, s.mdt), tip: barTip("Resolve", d.mindLethal, d.mindNonlethal, s.mdt, `Strained at 0${s.exhausted ? ` (Exhausted ${s.exhausted}: −${4 * s.exhausted})` : ""}`) }
     ]
   };
   // the Bestiary's rebuild (2026-11-25; book, Bestiary, Ticks): a Minion's one bar is its ticks (a click removes one, a right-click restores one)
   if (s.isMinion) {
     const lt = (d.bodyLethal ?? 0) + (d.mindLethal ?? 0), nt = (d.bodyNonlethal ?? 0) + (d.mindNonlethal ?? 0), mx = s.ticksMax ?? s.pool;
-    health.bars = [{ name: "Ticks", pool: "body", value: s.ticksLeft ?? 0, max: mx, neg: false, tag: tags.bloodied && tags.strained ? "BLOODIED · STRAINED" : tags.bloodied ? "BLOODIED" : tags.strained ? "STRAINED" : "",
+    health.bars = [{ name: "Ticks", pool: "body", value: s.ticksLeft ?? 0, max: mx, neg: false, tag: tags.bloodied && tags.strained ? "Bloodied · Strained" : tags.bloodied ? "Bloodied" : tags.strained ? "Strained" : "",
       seg: barRemainingSegments(lt, nt, mx), tip: `<b>Ticks</b> ${s.ticksLeft ?? 0} / ${mx} · a Minion (no Health): an Action removes its Tier's ticks once, damage with no Tier 1, a heal restores 1<br>Left click: −1 tick; Right click: +1 tick`, ticks: true,
       cells: tickCells(s.ticksLeft, mx) }];   // v0.0.597 (checklist bp-log FAIL: "It still looks like a single bar"): each tick its own box
   }
@@ -416,7 +416,7 @@ export async function pcModel(sheet, ctx) {
     if (e?.getFlag?.(F, "wound")) continue;
     const base = String(c.name ?? "").replace(/\s+\d+$/, "").toLowerCase();
     const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
-    const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. No effect by itself: Actions and features use it." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. No effect by itself: Actions and features use it." : "");
+    const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there)." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 2 (to a minimum of 1)." : "");
     const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
     conditions.push({ id: c.id ?? "", name: c.name, img: c.img, glyph: isCondGlyph(c.img), initial: c.name[0], text, pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }
@@ -537,9 +537,9 @@ export async function pcModel(sheet, ctx) {
   const upkeep = {
     exhausted: s.exhausted ?? 0, lastSleep: since === null ? "not recorded" : `${hoursText(since)} ago`,
     cards: [
-      { k: "sleep", name: "Sleep", time: "8 hours", text: "Removes all your Nonlethal damage. Daily Actions return. Exhausted −2. Once every 16 hours.", button: "Sleep",   // v0.0.582: the Breather is deleted, a Sleep removes Nonlethal
+      { k: "sleep", name: "Sleep", time: "8 hours", text: "You remove all your Nonlethal damage, use your Daily Actions again and reduce Exhausted by 2. At most once every 16 hours.", button: "Sleep",   // v0.0.582: the Breather is deleted, a Sleep removes Nonlethal
         now: lockLeft ? `Available in ${Math.ceil(lockLeft / 3600)} h` : (nlV + nlR ? `Now: removes ${nlV + nlR} Nonlethal` : ""), nowCls: lockLeft ? "bad" : "", off: lockLeft && !game.user.isGM ? `Available in ${Math.ceil(lockLeft / 3600)} h (once every 16 hours; the GM can still confirm one)` : "" },
-      { k: "rest", name: "Rest", time: "24 h, safe place", text: "Removes all damage, restores all Rally Points, includes a Sleep, then a Body Check and a Mind Check for Wounds.", button: "Rest" }
+      { k: "rest", name: "Rest", time: "24 h, safe place", text: "You remove all your damage, regain all your Rally Points and roll a Body Check and a Mind Check for your Wounds. Includes a Sleep.", button: "Rest" }
     ]
   };
 

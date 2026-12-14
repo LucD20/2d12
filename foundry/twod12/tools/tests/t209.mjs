@@ -129,7 +129,7 @@ globalThis.fromUuid = async u => ({ "Actor.ban": bandit.actor }[u] ?? null);
 const dm = M.damageMoment(ally.actor, { B: { l: 9, n: 0 }, M: { l: 0, n: 0 } }, { uuid: "Actor.ban", strike: true }, true);
 await new Promise(r => setTimeout(r, 20));
 const rx3 = created.at(-1).flags.twod12.rx;
-console.log("the damage moment's message: the base slab", created.at(-1).content.match(/rx-bw">(.*?)<\/span><span class="rx-out dmg">([^<]*)/)?.slice(1).map(s => s.replace(/<[^>]+>/g, "")).join(" | "), "| its face:", rx3.base.face.name, "| the Interrupt tag:", created.at(-1).content.includes('Can react <span class="rx-tag">INTERRUPT</span>'));
+console.log("the damage moment's message: the base slab", created.at(-1).content.match(/rx-bw">(.*?)<\/span><span class="rx-out dmg">([^<]*)/)?.slice(1).map(s => s.replace(/<[^>]+>/g, "")).join(" | "), "| its face:", rx3.base.face.name, "| the Interrupt tag:", created.at(-1).content.includes('Can react <span class="rx-tag">Interrupt</span>'));
 emitted.length = 0;
 await M.hostAnswer(rx3.id, 0, "pass", "p1");
 M.hostAnswer(rx3.id, 1, "use", "p2");

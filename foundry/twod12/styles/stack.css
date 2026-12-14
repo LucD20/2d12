@@ -299,10 +299,10 @@
 .twod12.chat.rx2 .rx-sec {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--ui-mute);
   padding: 7px 10px 3px;
-  text-transform: uppercase;
+  text-transform: none;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -311,12 +311,12 @@
 .twod12.chat.rx2 .rx-tag {
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   padding: 1px 4px;
   border-radius: var(--ui-radius-sm);
   background: var(--ui-btn-danger-bg);
   color: var(--ui-btn-ink-light);
-  text-transform: uppercase;
+  text-transform: none;
 }
 .twod12.chat.rx2 .rx-av {
   position: relative;

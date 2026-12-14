@@ -67,12 +67,12 @@ export async function momentumEvent(ev, why = "") {
 export function momentumRequest(ev, why = "") { try { game.socket.emit("system.twod12", { type: "momentum", ev, why, userId: game.user.id }); } catch (e) { /* no socket */ } }
 export function registerMomentumSetting() {
   // v0.0.407 (Stage 0 in Foundry): a number from 0 to 4 (it was an on / off switch: an old true reads 1)
-  game.settings.register(F, "momentum", { name: "Party Momentum (0–4)", hint: "PCs start encounters at Escalation 1 + Momentum. Updated automatically on victories, Downs, Sleeps, Retreats, and Rests.",
+  game.settings.register(F, "momentum", { name: "Party Momentum", hint: "0 to 4. PCs start an encounter at Escalation 1 + Momentum. Victories, Downs, Sleeps, Retreats and Rests change it.",
     scope: "world", config: true, type: Number, range: { min: 0, max: MOMENTUM_MAX, step: 1 }, default: 0,
     // v0.0.405 (Lucas: "Momentum isn't showing in the combat strip"): the strip and the HUD redraw when it changes
     onChange: () => { import("./carousel.mjs").then(m => m.renderCarousel?.()).catch(() => null); import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); } });
   // v0.0.407 (book, Chapter 5, Swapping on a Rest, optional rule): on a Rest a PC may also change its class's Attribute choices and which Health value is Vigor
-  game.settings.register(F, "restSwapAttributes", { name: "Allow Attribute swaps on a Rest (optional rule)", hint: "Lets characters also change class Attribute choices and which Health pool is Vigor during a Rest (Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "restSwapAttributes", { name: "Attribute swaps on a Rest", hint: "An optional rule. On: on a Rest, a character can also change its class's Attribute choices and which Health value is Vigor (Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
   // the last Sleep that took Momentum (world time, seconds): the party's other Sleeps that night take none
   game.settings.register(F, "momentumSleepAt", { scope: "world", config: false, type: Number, default: -1e12 });
 }
@@ -268,7 +268,7 @@ export async function askEncounterEnd(combat) {
     options: [
       { k: "overcome", l: "Overcome", sub: `Winning a fight, negotiation, sneak, or Challenge → Momentum ${nextUp}`, tag: nextUp > now ? "+1" : "Max 4", icon: "fa-trophy", cls: "good" },
       { k: "retreat", l: "Retreat", sub: "The party withdraws and loses all its Momentum", tag: "→ 0", icon: "fa-person-running", cls: "warn" },
-      { k: "none", l: "Neither", sub: "No change — a test, or the encounter pauses for later", tag: `Stay ${now}`, icon: "fa-pause" }
+      { k: "none", l: "Neither", sub: "No change (a test, or the encounter pauses)", tag: `Stay ${now}`, icon: "fa-pause" }
     ]
   });
   const outLabel = k === "overcome" ? "Overcome" : k === "retreat" ? "Retreat" : k === "none" ? "Neither" : "";

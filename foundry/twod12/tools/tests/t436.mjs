@@ -17,7 +17,7 @@ const m = K.skillsModel(sys), h = K.skillsHtml(m), t = strip(h);
 console.log("--- Durgan, read:", t.slice(0, t.indexOf("Athletics")));
 for (const r of m.rows) console.log(`  ${r.label}: ${r.pts} | ${r.totals.map(x => `${x.l} ${x.v}`).join(", ")}`);
 console.log("  Knowledge:", m.knowledge.v, m.knowledge.totals.map(x => `${x.l} ${x.v}`).join(", "), "|", m.knowledge.subjects.join(" · "), "| general knowledge: Mind", m.general.v);
-console.log("totals are Check buttons:", (h.match(/data-action="rollSkill"/g) ?? []).length, "| read mode has no stepper or field:", !/stepSkill|<input/.test(h), "| no hover text:", !/data-tooltip|\stitle="/.test(h), "| no hex:", !/#[0-9a-f]{3,6}\b/i.test(h), "| arts:", m.arts.map(a => a.level).join(" "), "| no Skill Talent yet:", t.includes("No Skill Talent yet."));
+console.log("totals are Check buttons:", (h.match(/data-action="rollSkill"/g) ?? []).length, "| read mode has no stepper or field:", !/stepSkill|<input/.test(h), "| no hover text:", !/data-tooltip|\stitle="/.test(h), "| no hex:", !/#[0-9a-f]{3,6}\b/i.test(h), "| arts:", m.arts.map(a => a.level).join(" "), "| no Skill Talent:", t.includes("No Skill Talent."));
 const e = K.skillsHtml(K.skillsModel(sys, { edit: true }));
 console.log("--- Edit: steppers", (e.match(/data-action="stepSkill"/g) ?? []).length, "| + off with every point spent:", (e.match(/data-d="1" disabled/g) ?? []).length, "of 13 | subjects as fields:", (e.match(/data-subject=/g) ?? []).length, "| Done:", e.includes(">Done<"));
 console.log("Edit refused when locked:", !K.skillsHtml(K.skillsModel(sys, { edit: true, lock: "x" })).includes("stepSkill"), "| no Edit button when locked:", !K.skillsHtml(K.skillsModel(sys, { lock: "x" })).includes("toggleSkills"));
