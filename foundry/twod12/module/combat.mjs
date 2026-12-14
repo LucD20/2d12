@@ -54,6 +54,11 @@ export const apMax = combatant => turnAP(baseAP(combatant?.actor), { quickened: 
 /** v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2, Action Points): the AP a creature regains at the END of its turn: 4 (a Minion 3)
  *  - Slowed. Quickened no longer counts here: it gives its AP when the turn starts (quickenAtTurnStart). */
 export const apPerTurn = combatant => regainAP(baseAP(combatant?.actor), slowedOf(combatant?.actor, combatant));
+/** v0.0.762 (Lucas, checklist v0.0.760 slowed-squares: "No dashed diamonds"): the AP Slowed took at the creature's last regain (flag apSlowed). A card's
+ *  Slowed ends once it has cost its AP, so the struck squares are drawn from this, not from the live Slowed: none before the regain, N after it. */
+export const apSlowedTaken = combatant => Math.max(0, Math.trunc(Number(combatant?.getFlag?.(F, "apSlowed"))) || 0);
+/** The squares the strip draws as the creature's AP: its turn's AP less what Slowed took at the last regain (the live Slowed takes nothing yet). */
+export const apShownMax = combatant => turnAP(baseAP(combatant?.actor), { quickened: quickenedOf(combatant?.actor), slowed: apSlowedTaken(combatant) });
 /** The Reaction Point a creature has (0 or 1): regained with its AP, spent only on Reactions. */
 /** v0.0.407 (the Bestiary): a creature's Reaction Point (1; a Minion none: its data's reactionApMax). */
 const rapMaxBase = c => { const v = c?.actor?.system?.reactionApMax; return v === undefined || v === null || !Number.isFinite(Number(v)) ? REACTION_AP : Math.max(0, Number(v)); };
@@ -384,7 +389,7 @@ export async function regainAtTurnEnd(combat, c, prior = null) {
   if (!key || c.getFlag(F, "apRegained") === key) return false;
   const slowed = slowedOf(c.actor);
   // v0.0.595: the line says the Slowed and the round of the turn that ended (the next turn's "4 regained at the end of round 1"); the turn's log is kept
-  await setAP(c, apPerTurn(c), "end of turn", { rap: { b: getRAP(c), a: rapAtRegain(c) }, patch: { [`flags.${F}.apRegained`]: key, [`flags.${F}.rap`]: rapAtRegain(c) },
+  await setAP(c, apPerTurn(c), "end of turn", { rap: { b: getRAP(c), a: rapAtRegain(c) }, patch: { [`flags.${F}.apRegained`]: key, [`flags.${F}.rap`]: rapAtRegain(c), [`flags.${F}.apSlowed`]: slowed },
     extra: { rd: parseInt(String(key), 10) || prior?.round || combat.round, ...(slowed ? { sl: slowed } : {}), full: baseAP(c.actor) }, archive: key });
   try { const { dazeAtTurnStart } = await import("./conditions.mjs"); await dazeAtTurnStart(c); } catch (e) { console.warn("twod12 | Dazed", e); }   // the rest of a Dazed
   const a = c.actor;

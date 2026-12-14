@@ -31,16 +31,11 @@ Expect: No explanatory grey lines ("Works while this … is on the sheet", "No r
 Do: Open **Aveline (level 1)**'s PC sheet: Actions, Build, Skills, Mastery, Inventory, Effects, Notes. Then the **Orc Warrior**'s NPC sheet: Actions, its Builder tab, Loot.
 Expect: No rule explanations under the headings (Mastery's long rules paragraph, "Granted"'s and "Features"' subtitles, "Levels 1 and 3", "not written yet" are gone); empty lists read "No armor." / "No favorites."; the Loot tab's note reads "Loot only"; the HP bars' hover is unchanged. No console error.
 
-### fx6-editor-pass · v0.0.760 · The rule editor in one pass (was fx6-try-it, fx6-button-ink, fx6-code-view, fx5-applied-edit)
-Do: Dark theme. (1) Open **Kaela (level 1)**'s Fireblood, Details: click "+ New rule" twice, open the second rule, click a line's segment ("or less"), "+ Add"; switch to the light theme and look once. (2) On that rule press "{ }", add `"bogus": 1,` above `oncePer`, then remove it and Save. (3) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it"; pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (4) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
-(5) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, "+ Add an ending", a Body Save (Shake Off); close and hover it in the dock.
-Expect: (1) A selected or pressed button is filled bronze with light text in both themes, never black text or a cream box. (2) `bogus` shows "Line N … isn't a key" and Save is off; removed, Save works and the listing comes back. (3) Basic Attack is already picked: "Applies."; Smite: "Doesn't apply." Smite's selected Version tab is bronze with light text. (4) The enemy and distance lines are read, no red "couldn't read the creatures" line.
-(5) "+ Add an ending" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.
-
-### ai-windows-smoke · v0.0.759 · The windows v0.0.759 reworded, opened once each (was ai-rule-editor, ai-item-sheets, ai-settings, ai-tools-windows)
-Do: As GM, in the dark theme, open once each: Configure Settings (2d12), **Kaela (level 1)**'s Fireblood Effect sheet (Details, "+ New rule", "+ Add an ending"), her Fire Bolt Action sheet, the Dagger, the Dwarf folk, the 2d12 tools drawer and its Encounter builder.
-Expect: Each opens with no console error; headings are in their own case and still read as headings (not lost in the body text); no empty box, no "undefined"; the settings show only "Reload" and World / Client in plain text, and Area animations offers Low, Full, Outlines only, Off.
-
+### fx6-editor-rest · v0.0.762 · The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)
+Do: (1) Open **Aveline (level 1)**'s Sworn Blade, its rule, "Try it" (don't change the rule); pick Smite in "They use". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, "Try it" on the rule of **Tobin (level 1)**'s Heckle.
+(3) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, "+ Add an ending", a Body Save (Shake Off); close and hover it in the dock.
+Expect: (1) Basic Attack is already picked: "Applies."; Smite: "Doesn't apply." Smite's selected Version tab is bronze with light text. (2) The enemy and distance lines are read, no red "couldn't read the creatures" line.
+(3) "+ Add an ending" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.
 ## Playtest: Aveline
 
 ### ai-pc-sheet · v0.0.759 · Bloodied and Strained in the book's words; the health hint
@@ -117,10 +112,9 @@ Do: When a fight ends: open the Encounter log.
 Expect: The tiles read "Damage the party took", "Damage prevented", "PC damage a round", "Reactions used / offered"; their small lines say "Health Pool", "before reductions", "per PC a round", "Rally Points spent" (no "Max HP", "HP", "raw", "PC-turn"); heads in their own case, no column cut.
 Rev: 2
 
-### slowed-squares · v0.0.756 · Slowed's AP squares
-Do: When a creature is Slowed N (if none is, give the **Orc Warrior** Slowed 2 from the token HUD): look at its AP squares on the combat strip and on its sheet, before and after its turn ends.
-Expect: No squares added; after its turn N are struck, the sheet's the same dashed diamond as the strip's (no ×); its Speed is halved.
-
+### slowed-squares · v0.0.762 · Slowed's AP squares, kept after its Slowed ends
+Do: Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again; then through its next turn and end that one.
+Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.
 ### fx5-zone-light · v0.0.750 · Once: a placed Zone and an applied light follow their edits
 Do: Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.
 Expect: The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.

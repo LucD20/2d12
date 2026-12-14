@@ -1,6 +1,6 @@
 // A strip of portraits across the top of the screen while there is a combat (also while it is being prepared):
 // turn order, the creature whose turn it is, and its Action Points as dots under the portrait.
-import { getAP, setAP, apMax, getRAP, setRAP, rapMaxOf, slowedOf, endTurnFor, swapCandidates, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
+import { getAP, setAP, apShownMax, apSlowedTaken, getRAP, setRAP, rapMaxOf, endTurnFor, swapCandidates, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
 import { stripMove, endMoveFor, evadeToAdvance, showRange, clearRange } from "./move.mjs";
 import { groupColor } from "./config.mjs";
 import { esc, perFrame, logOnlyChange } from "./util.mjs";
@@ -43,10 +43,10 @@ function card(combat, c, st) {
   const pipKind = frozen ? "frozen" : (current ? "turn" : "react");
   // v0.0.390 (PACK HUD2, Lucas: "All your picks"): the HUD's marks, the same shapes on every turn (book/research/ui-marks-and-state.md): AP squares,
   // the Reaction Point a diamond, the Strikes left as slashes, a hairline between them; frozen keeps its dashed look (CSS) and its tooltip
-  const slowed = (() => { try { return slowedOf(c.actor); } catch (e) { return 0; } })();
+  const slowed = apSlowedTaken(c);   // v0.0.762: what Slowed took at the last regain (a card's Slowed is gone by then)
   const rapMax = rapMaxOf(c);   // v0.0.535: 0 but with Tireless Vigil (no Reaction Point)
-  const dense = Math.max(ap, apMax(c)) >= 6 || rapMax > 1;
-  const marks = marksHtml({ ap, max: Math.max(apMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: combat.started });
+  const dense = Math.max(ap, apShownMax(c) + slowed) >= 6 || rapMax > 1;
+  const marks = marksHtml({ ap, max: Math.max(apShownMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: combat.started });
   const pips = `<div class="tp-marks ${pipKind}${dense ? " dense" : ""}">${marks}</div>`;
   const strikes = "";   // v0.0.390: the Strikes are in the marks
   const htag = "";   // v0.0.453 (Lucas, playtest 6: "Remove the 'Bloodied' 'Dying' from the combat strip"): no state tag under the name

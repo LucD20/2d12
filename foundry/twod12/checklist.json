@@ -20,19 +20,11 @@
      "rev": 1
     },
     {
-     "id": "fx6-editor-pass",
-     "v": "v0.0.760",
-     "title": "The rule editor in one pass (was fx6-try-it, fx6-button-ink, fx6-code-view, fx5-applied-edit)",
-     "do": "Dark theme. (1) Open **Kaela (level 1)**'s Fireblood, Details: click \"+ New rule\" twice, open the second rule, click a line's segment (\"or less\"), \"+ Add\"; switch to the light theme and look once. (2) On that rule press \"{ }\", add `\"bogus\": 1,` above `oncePer`, then remove it and Save. (3) Open **Aveline (level 1)**'s Sworn Blade, its rule, \"Try it\"; pick Smite in \"They use\". Then open her Smite, Details, and look at its selected Version tab. (4) With the **Goblin Sneak**'s token on the scene, \"Try it\" on the rule of **Tobin (level 1)**'s Heckle. (5) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, \"+ Add an ending\", a Body Save (Shake Off); close and hover it in the dock.",
-     "expect": "(1) A selected or pressed button is filled bronze with light text in both themes, never black text or a cream box. (2) `bogus` shows \"Line N … isn't a key\" and Save is off; removed, Save works and the listing comes back. (3) Basic Attack is already picked: \"Applies.\"; Smite: \"Doesn't apply.\" Smite's selected Version tab is bronze with light text. (4) The enemy and distance lines are read, no red \"couldn't read the creatures\" line. (5) \"+ Add an ending\" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.",
-     "rev": 1
-    },
-    {
-     "id": "ai-windows-smoke",
-     "v": "v0.0.759",
-     "title": "The windows v0.0.759 reworded, opened once each (was ai-rule-editor, ai-item-sheets, ai-settings, ai-tools-windows)",
-     "do": "As GM, in the dark theme, open once each: Configure Settings (2d12), **Kaela (level 1)**'s Fireblood Effect sheet (Details, \"+ New rule\", \"+ Add an ending\"), her Fire Bolt Action sheet, the Dagger, the Dwarf folk, the 2d12 tools drawer and its Encounter builder.",
-     "expect": "Each opens with no console error; headings are in their own case and still read as headings (not lost in the body text); no empty box, no \"undefined\"; the settings show only \"Reload\" and World / Client in plain text, and Area animations offers Low, Full, Outlines only, Off.",
+     "id": "fx6-editor-rest",
+     "v": "v0.0.762",
+     "title": "The rule editor's untried steps (was fx6-editor-pass: steps 1 and 2 passed)",
+     "do": "(1) Open **Aveline (level 1)**'s Sworn Blade, its rule, \"Try it\" (don't change the rule); pick Smite in \"They use\". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, \"Try it\" on the rule of **Tobin (level 1)**'s Heckle. (3) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, \"+ Add an ending\", a Body Save (Shake Off); close and hover it in the dock.",
+     "expect": "(1) Basic Attack is already picked: \"Applies.\"; Smite: \"Doesn't apply.\" Smite's selected Version tab is bronze with light text. (2) The enemy and distance lines are read, no red \"couldn't read the creatures\" line. (3) \"+ Add an ending\" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.",
      "rev": 1
     }
    ]
@@ -179,10 +171,10 @@
     },
     {
      "id": "slowed-squares",
-     "v": "v0.0.756",
-     "title": "Slowed's AP squares",
-     "do": "When a creature is Slowed N (if none is, give the **Orc Warrior** Slowed 2 from the token HUD): look at its AP squares on the combat strip and on its sheet, before and after its turn ends.",
-     "expect": "No squares added; after its turn N are struck, the sheet's the same dashed diamond as the strip's (no ×); its Speed is halved.",
+     "v": "v0.0.762",
+     "title": "Slowed's AP squares, kept after its Slowed ends",
+     "do": "Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again; then through its next turn and end that one.",
+     "expect": "Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.",
      "rev": 1
     },
     {

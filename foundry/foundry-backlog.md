@@ -16,6 +16,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.759: applied; the skipped ones and why in its report)** The AI-footprints text audit (`foundry/mockups/ai-footprints/findings.md`): sentence case, no spaced capitals, the book's words, plain settings hints.
 - [x] **(v0.0.761: the strict pass, default delete)** The grey hint lines and notes of the item sheets, the button builder, the generator, the PC and NPC sheets cut (Lucas: "I see so many on the details tab still"); kept: formula and damage syntax as fragments.
 
+## THE CHECKLIST ON v0.0.760 (Lucas, 2026-12-14; 1 passed, 2 failed)
+- [x] **(v0.0.762: `combat.mjs apSlowedTaken`, flag `apSlowed` written at the regain)** No dashed squares after Slowed: a card's Slowed ends once it took its AP, and the strip, HUD and sheet read the live Slowed.
+- [ ] **Sworn Blade's rule (fx6-editor-pass):** "a Basic Action's card line" and "their Basic Attack" read as the same thing, and the line can't go on Smite. The kind only works on the Basic Weapon Attack (`hooks.mjs basicLineRules`; a `when` naming another Action does nothing). Waits for Lucas: any Action's card line, or Basic only with the Action line fixed.
+
 ## THE CHECKLIST ON v0.0.755 (Lucas, 2026-12-12; 11 passed, 7 failed; built in v0.0.756, not tried in Foundry)
 - [x] **(v0.0.756: `moment.mjs answerGroup`, Pass answers one row; the old card's group header is "passAll")** Passing Steel Rebound passed Stone Blood too.
 - [x] **(v0.0.756: `move.mjs dragBlockedBy`)** Prone let a token be dragged off its turn and after a mid-turn Prone (the Advance's squares left); out of combat it never refuses now.

@@ -8,7 +8,7 @@ import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuilderta
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
-import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apPerTurn, quickenedOf, baseAP } from "./combat.mjs";
+import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
 import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
 import { isEscPassive, passiveThreshold } from "./escblock.mjs";
@@ -152,8 +152,10 @@ export async function pcModel(sheet, ctx) {
   };
 
   // ---- combat strip
-  const ap = cbt ? getAP(cbt) : 0, rap = cbt ? getRAP(cbt) : 0, slowed = slowedOf(a), regained = cbt ? apPerTurn(cbt) : 0;
-  const pips = apPips(ap, regained, slowed).map((p, k) => ({ ...p, n: k + 1 }));
+  const ap = cbt ? getAP(cbt) : 0, rap = cbt ? getRAP(cbt) : 0, slowed = slowedOf(a);
+  // v0.0.762: the struck pips are what Slowed took at the last regain (a card's Slowed is gone by then), not the live Slowed
+  const took = cbt ? apSlowedTaken(cbt) : 0;
+  const pips = apPips(ap, Math.max(0, baseAP(a) - took), took).map((p, k) => ({ ...p, n: k + 1 }));
   const escNow = Number(s.escalation) || 0;
   const passives = a.itemTypes.feature.filter(f => isEscPassive(f, cls));
   const rungNames = {};   // v0.0.407: by the Passive's own Escalation (2 / 4 / 6 on the book's ladder; 1 / 2 / 3 on a card from before)
@@ -164,8 +166,8 @@ export async function pcModel(sheet, ctx) {
   const strip = {
     inCombat,
     // v0.0.535 (the action economy, Lucas 2026-11-27): no Reaction Point: the AP are regained at the end of the turn and pay for the Reactions until the next turn
-    ap: { pips, rap: !!rap, rapShow: cbt ? rapMaxOf(cbt) > 0 : false, text: `${ap} AP${rap ? " · Divine Reaction ready" : ""}`, slowedTip: `Slowed ${slowed}: ${slowed} fewer AP regained at the end of the turn`,
-      tip: `${ap} AP: the ones regained at the end of the last turn (${baseAP(a)}${slowed ? ` − Slowed ${slowed}` : ""}${quickenedOf(a) ? `, + Quickened ${quickenedOf(a)} when the turn starts` : ""}), less what Reactions spent since. Click a pip to correct the AP (the chat says so).` },
+    ap: { pips, rap: !!rap, rapShow: cbt ? rapMaxOf(cbt) > 0 : false, text: `${ap} AP${rap ? " · Divine Reaction ready" : ""}`, slowedTip: `Slowed ${took}: ${took} fewer AP regained at the end of the turn`,
+      tip: `${ap} AP: the ones regained at the end of the last turn (${baseAP(a)}${took ? ` − Slowed ${took}` : ""}${quickenedOf(a) ? `, + Quickened ${quickenedOf(a)} when the turn starts` : ""}), less what Reactions spent since. Click a pip to correct the AP (the chat says so).` },
     guard: { total: Number(s.guard) || 0,
       tip: `Guard ${Number(s.guard) || 0}. It takes damage before your Health, can't be healed and ends with the encounter. Click +1, right-click −1, Ctrl: 5.` },
     esc: { n: escNow, pips: Array.from({ length: Math.max(1, Number(TWOD12.escalation?.max) || 6) }, (_, k) => k < escNow), rungs: escRungs(escNow, rungNames, apex, apexAt), hooks: hooksLeft(hookNames, { crit: !!combat && used.crit === combat.id, hook: !!combat && used.hook === combat.id }).join(" · "),
