@@ -9,7 +9,7 @@ a when in its words: with a [Melee] Action, with a [Strike] Action, not [Divine]
 list labels: (empty) | Grants (empty) | Aura 2: (empty) | +1 bonus to every Defense | Turn end: 1d6 | Starting Mastery 3 | (empty) | (empty)
 part summaries: 1 Boon | off | Low cover and one range Bane
 --- 5.2 to 5.8
-+1 Support bonus to every Defense.
++1 bonus to every Defense (Support).
 Increase Ward Defense by 1.
 Every Speed becomes 4.
 +2 bonus to every Speed.

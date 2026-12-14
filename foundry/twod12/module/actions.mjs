@@ -923,7 +923,7 @@ export async function useAction(actor, item, opts = {}) {
         if (seenT === "hidden") { row.doomed = true; row.note.push({ text: "Hidden", cls: "bane" }); }
         const pm = perceive(tk, selfToken, { loe: !coverBetween(tk, selfToken)?.noLoE }), mineT = pm.level === "clear" ? "" : pm.level;
         const gain = youGain(seenT, mineT);   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it
-        if (gain === "boon") extraMods.push({ id: `syn:obscured-you|${a.uuid}`, name: `Obscured by ${tk.name} (1 Field Boon)`, boons: 1, banes: 0, bb: "field", match: true, predicate: `${tk.name} perceives you as Obscured: ${pm.why}` });
+        if (gain === "boon") extraMods.push({ id: `syn:obscured-you|${a.uuid}`, name: `Obscured by ${tk.name}`, boons: 1, banes: 0, bb: "field", match: true, predicate: `${tk.name} perceives you as Obscured: ${pm.why}` });
         if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); }
       }
       if (wUse?.range && selfToken && !isAreaAction) {
@@ -931,13 +931,13 @@ export async function useAction(actor, item, opts = {}) {
         if (band?.out && !withSetup) { skipped.push(`${tk.name}: out of range (${band.squares} squares, maximum ${band.max})`); continue; }
         const rb = band?.banes ? Math.max(0, band.banes - (lessRange.all ? band.banes : lessRange.length ? 1 : 0)) : 0;   // "Ignore a Bane: one range Bane less" (Long Draw): far range 0, maximum range 1
         if (rb) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` });
-        if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Field Bane against adjacent creatures` });
+        if (wUse.long && band?.squares <= 1) extraMods.push({ id: `syn:long|${a.uuid}`, name: `Long weapon, adjacent (${tk.name})`, boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
       }
       if (useTraits.has("melee") && selfToken) { const fm = flankingMod(selfToken, tk, { tag: a.uuid, na: true }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
       if (useTraits.has("ranged") && !isAreaAction && !noEngagedTarget.length && engagedWithOther(tk, selfToken))   // v0.0.584 (Lucas): an Area Action takes no Bane for a target Engaged with another
         extraMods.push({
           id: `syn:engaged-target|${a.uuid}`,
-          name: `Engaged with ${engagedWith(tk).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"} (${tk.name}, 1 Field Bane)`,
+          name: `Engaged with ${engagedWith(tk).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"} (${tk.name})`,
           boons: 0,
           banes: 1,
           bb: "field",
@@ -974,7 +974,7 @@ export async function useAction(actor, item, opts = {}) {
     else { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }), lv = pv.level === "clear" ? "" : pv.level;   // v0.0.292: an Area ignores Senses (n/a)
       if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
     if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (the roll is Doomed)`);   // v0.0.453 (R3)
-    if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured (1 Field Bane)", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
+    if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
     if (aimed.length > 1 && !noLoENeeded) {
       for (const tk of aimed.slice(1)) {
         const c2 = areaOutcome?.cover?.[tk.id] ?? coverBetween(selfToken, tk);
@@ -988,7 +988,7 @@ export async function useAction(actor, item, opts = {}) {
     if (selfToken) { const pv = perceive(targetToken, selfToken, { loe: !coverBetween(targetToken, selfToken)?.noLoE }); mine = pv.level === "clear" ? "" : pv.level; mineWhy = pv.why; }
     else mine = perceptionOf(actor);
   }
-  if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured (1 Field Boon)", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
+  if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
   const unseenYou = youGain(seen, mine) === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
   const untrainedTarget = !multi && rollsAtOthers && !!dcInfo.untrained;   // the target wears armor beyond its training: Favored
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
@@ -996,7 +996,7 @@ export async function useAction(actor, item, opts = {}) {
     if (band?.out && withSetup) setupNotices.push({ text: `Out of range now: the Setup first`, icon: "fa-person-walking-arrow-right", why: `${targetToken.name} is ${band.squares} squares away (the maximum is ${band.max}). The Distance is checked after the Setup: if no valid target is in range then, the rest of the Action doesn't happen and its cost is still paid.` });
     else if (band?.out) { outOfRange = `out of range (${band.squares} sq., the maximum is ${band.max}${wUse.thrown ? ", thrown" : ""})`; ui.notifications.warn(`${targetToken.name} is out of range: ${band.squares} squares away, the maximum is ${band.max}${wUse.thrown ? " (thrown)" : ""}.`); }
     else if (band?.banes) { const rb = Math.max(0, band.banes - (lessRange.all ? band.banes : lessRange.length ? 1 : 0)); if (rb) extraMods.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` }); }
-    if (wUse.long && band && band.squares <= 1) extraMods.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Field Bane against adjacent creatures` });
+    if (wUse.long && band && band.squares <= 1) extraMods.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
   }
   // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 3): while you are Engaged it is Doomed (roundrules.mjs ENGAGED_RANGED_DOOMED); "Ignore a Bane" (the Engaged Banes) still takes it away.
@@ -1014,7 +1014,7 @@ export async function useAction(actor, item, opts = {}) {
       extraMods.push({
         id: "syn:engaged-target",
         // v0.0.478 (Lucas's checklist, doomed-counts-five: it read as a second "Engaged" beside "You are Engaged"): it names whom the target is Engaged with
-        name: `Engaged with ${engagedWith(targetToken).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"} (1 Field Bane)`,
+        name: `Engaged with ${engagedWith(targetToken).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"}`,
         boons: 0,
         banes: 1,
         bb: "field",

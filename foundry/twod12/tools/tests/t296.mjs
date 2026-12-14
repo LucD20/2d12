@@ -30,7 +30,7 @@ const tooks = [...dmgHtml.matchAll(/<span class="cc-took">([\s\S]*?)<\/span>(?=<
 console.log("took lines (no Resist/Weak tag):", tooks.join(" | "), "| Resist still in breakdown:", dmgHtml.includes("Resist Slash"));
 
 console.log("--- 2. Dirty Trick @Boon tier rider + Circling Shot / Thwart Cut / Darting Blade inline parsing");
-console.log("tierConditionChips @Boon:", JSON.stringify(IN.tierConditionChips("@Boon[-1|bb:pressure|next:roll]{1 Pressure Bane} on its next roll.")));
+console.log("tierConditionChips @Boon:", JSON.stringify(IN.tierConditionChips("@Boon[-1|bb:pressure|next:roll]{1 Bane (Pressure)} on its next roll.")));
 console.log("parseInline threaten:", IN.parseInline("Condition", "pressed|value:2|eot|threaten:yes").threaten,
   "| stow:", IN.parseInline("Move", "evade|distance:2|stow:drawn").stow,
   "| nofarther:", IN.parseInline("Move", "evade|distance:1|nofarther:target").noFarther);

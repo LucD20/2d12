@@ -141,5 +141,5 @@ export function flankingMod(attacker, target, { tag = "", na = false } = {}) {
   const n = f.boons, c = f.cancelledBy;
   return { id: tag ? `syn:flanking|${tag}` : "syn:flanking", name: `Flanking${tag ? ` (${target.name})` : ""}`, boons: n,   // batch 4: a flat 1 (was "Flanking 2"); the chip's Field tag says the rest
     banes: 0, bb: "field", match: true,
-    predicate: `${f.flankers.join(", ")} threaten${f.flankers.length === 1 ? "s" : ""} ${target.name} from its opposite side: 1 Field Boon (more flankers add nothing)${c.length ? `; ${c.join(", ")} (${target.name}'s side) threaten${c.length === 1 ? "s" : ""} you` : ""}` };
+    predicate: `${f.flankers.join(", ")} threaten${f.flankers.length === 1 ? "s" : ""} ${target.name} from its opposite side: 1 Boon (Field) (more flankers add nothing)${c.length ? `; ${c.join(", ")} (${target.name}'s side) threaten${c.length === 1 ? "s" : ""} you` : ""}` };
 }

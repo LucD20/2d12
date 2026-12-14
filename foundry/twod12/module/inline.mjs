@@ -10,7 +10,7 @@ import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
 import { buildRollAnim, emitRollAnim } from "./rollanim.mjs";
-import { tierOf } from "./calc.mjs";   // v0.0.751: a vs: Check's Tier against each creature
+import { tierOf, bbAmount } from "./calc.mjs";   // v0.0.751: a vs: Check's Tier against each creature; v0.0.780: bbAmount ("1 Bane (Pressure)")
 import { traitChevrons } from "./config.mjs";
 import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
@@ -431,8 +431,7 @@ export function registerInline() {
       if (kind === "Boon") {
         if (match[3]) cfg.name = match[3];
         const n = Math.abs(cfg.n), what = cfg.traits.length ? cfg.traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
-        const nm = ({ field: "Field ", pressure: "Pressure ", support: "Support " })[cfg.bb] ?? "";
-        return inlineEl("Boon", cfg, cfg.label ?? match[3] ?? `${n} ${nm}${cfg.n < 0 ? "Bane" : "Boon"}${n === 1 ? "" : "s"} on the next ${what}`, cfg.n < 0 ? "fa-chevron-down" : "fa-chevron-up");
+        return inlineEl("Boon", cfg, cfg.label ?? match[3] ?? `${bbAmount(n, cfg.bb, cfg.n < 0 ? "Bane" : "Boon")} on the next ${what}`, cfg.n < 0 ? "fa-chevron-down" : "fa-chevron-up");   // v0.0.780: "1 Bane (Pressure)"
       }
       if (kind === "Rally") return inlineEl("Rally", cfg, cfg.label ?? match[3] ?? `${cfg.n} Rally Point${cfg.n === 1 ? "" : "s"}${cfg.extra ? ` (+${healText(cfg.extra)})` : ""}`, "fa-heart-pulse");
       if (kind === "Effect") return inlineEl("Effect", cfg, cfg.label ?? match[3] ?? "Apply the effect", "fa-shield-halved");
@@ -1459,16 +1458,16 @@ export function saveRowMods(tokenDoc, point, exclude = [], use = {}) {
   const a = tokenDoc?.actor;
   for (const m of saveTurnAround(a, use.user ?? null, use.actionTraits ?? [])) {
     out.boon += m.boons; out.bane += m.banes; if (m.favored) out.favored = true; if (m.doomed) out.doomed = true;
-    const bits = [m.boons ? `${m.boons} ${m.bb ? `${m.bb[0].toUpperCase()}${m.bb.slice(1)} ` : ""}Boon${m.boons === 1 ? "" : "s"}` : "", m.banes ? `${m.banes} ${m.bb ? `${m.bb[0].toUpperCase()}${m.bb.slice(1)} ` : ""}Bane${m.banes === 1 ? "" : "s"}` : "", m.favored ? "Favored" : "", m.doomed ? "Doomed" : ""].filter(Boolean);
-    out.why.push(m.bb || m.favored || m.doomed ? `${m.name} (${bits.join(", ")})` : m.name); out.mods.push(m);
+    const bits = [m.boons ? bbAmount(m.boons, m.bb, "Boon") : "", m.banes ? bbAmount(m.banes, m.bb, "Bane") : "", m.favored ? "Favored" : "", m.doomed ? "Doomed" : ""].filter(Boolean);
+    out.why.push(m.bb || m.favored || m.doomed ? `${m.name}: ${bits.join(", ")}` : m.name); out.mods.push(m);   // v0.0.780 (Lucas, Q5): "Prone: 1 Bane (Field)"
   }
   try {
     if (point && tokenDoc?.object && canvas?.grid) {
       // v0.0.419 (book, Chapter 3, Cover against an area): the creatures inside the area (the Save's creatures) never give Cover against it
       const c0 = coverFromPoint(point, tokenDoc.object, { exclude });   // counted from the center of the area (its Point of Origin)
       const c = adjustCover(c0, { higher: a ? ignoredBy(a, "coverHigher", new Set()).length : 0 });
-      if (c?.level >= 3 && !c.noLoE) { out.favored = true; out.why.push(`${c.label} (Favored)`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true, match: true }); }
-      else if (c?.level > 0 && !c.noLoE) { const n = Math.min(2, c.level); out.boon += n; out.why.push(`${c.label} (${n} Field Boon${n === 1 ? "" : "s"})`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: n, banes: 0, bb: "field", match: true }); }
+      if (c?.level >= 3 && !c.noLoE) { out.favored = true; out.why.push(`${c.label}: Favored`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: 0, banes: 0, favored: true, match: true }); }
+      else if (c?.level > 0 && !c.noLoE) { const n = Math.min(2, c.level); out.boon += n; out.why.push(`${c.label}: ${bbAmount(n, "field", "Boon")}`); out.mods.push({ id: "syn:save:cover", name: c.label, boons: n, banes: 0, bb: "field", match: true }); }
     }
   } catch (e) { console.warn("twod12 | cover from the area", e); }
   return out;

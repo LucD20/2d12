@@ -8,7 +8,7 @@ const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(RO
 globalThis.Hooks = { on() {}, once() {} }; globalThis.game = { settings: { get: () => false }, user: {} }; globalThis.CONFIG = { statusEffects: [], TextEditor: { enrichers: [] } };
 const G = await import(ROOTURL + "module/gen.mjs");
 console.log("--- the Boons as buttons");
-for (const t of ["[V] 1d4 Pi; 1 Pressure Bane on its next roll.", "Allies within 5 squares gain 1 Support Boon on their next [Weapon] Action.", "2 Field Boons on your next roll.", "a Support Boon on the roll (no number: words)"]) console.log(" ", G.convertEffects(t));
+for (const t of ["[V] 1d4 Pi; 1 Bane (Pressure) on its next roll.", "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action.", "2 Boons (Field) on your next roll.", "2 Field Boons on your next roll. (the old order, still read)", "a Support Boon on the roll (no number: words)"]) console.log(" ", G.convertEffects(t));
 const C = await import(ROOTURL + "tools/content.mjs");
 // the Bestiary's rebuild (2026-11-25): the old Goblin Sneak's and Ogre Chieftain's cards left the packs; OLD_CLASS_DOCS keeps them for this machinery
 const act = (npc, n) => (C.actors.find(a => a.name === npc).items.find(i => i.name === n) ?? C.OLD_CLASS_DOCS.find(i => i.name === n)).system.versions[0];

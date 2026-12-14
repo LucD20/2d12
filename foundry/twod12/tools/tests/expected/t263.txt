@@ -9,7 +9,7 @@ Darting Blade | lines above the roll: [{"label":"Special","text":"You make this 
 Smite | lines above the roll: [{"label":"Smite dice","text":"[R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s."}] | Special at the end: ""
 --- (4) The Bestiary
 Orc Warrior: Hamstringing Axe | Tier 2  | Tier 3 @Condition[hindered|eot] | Effect "" | after -
-(old) Dirty Trick | Tier 2 @Boon[-1|bb:pressure|next:roll]{1 Pressure Bane} on its next roll. | Tier 3 @Boon[-1|bb:pressure|next:roll]{1 Pressure Bane} on its next roll. | Effect "" | after -
+(old) Dirty Trick | Tier 2 @Boon[-1|bb:pressure|next:roll]{1 Bane (Pressure)} on its next roll. | Tier 3 @Boon[-1|bb:pressure|next:roll]{1 Bane (Pressure)} on its next roll. | Effect "" | after -
 (old) Club | Tier 2 @Move[pushed|distance:1] | Tier 3 @Move[pushed|distance:1] | Effect "" | after -
 (old) Overhead Smash | Tier 2 @Move[pushed|distance:2] | Tier 3 @Move[pushed|distance:2] | Effect "" | after -
 the book's bullets: 3 Pushed (archived) | 10 Reach (X)

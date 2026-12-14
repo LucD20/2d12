@@ -27,7 +27,7 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 ## NAMED AMOUNTS IN PARENTHESES (Lucas, 2026-12-14: "Should we just do parenthesis for all?", then "Yes, adopt it" and "Apply as recommended"; plan `foundry/names-plan.md`)
 
 - [x] **(the chapters)** The name goes in parentheses after the amount it limits: 1 Boon (Support), 2 Banes (Field), +1 Speed (Field), −1 AD (Pressure); "that many Banes (Pressure)"; unnamed stays bare. Prose about the kind keeps the noun ("Field Banes add up to 2", "no Field Banes"). Chapters 1, 2, 3, 8, 15, the glossary and the conventions file.
-- [ ] **The cards and Foundry (one version):** the 7 card amounts, Foundry's 9 word generators and 12 strings, the card parser that makes Boon buttons, the frozen tests; names carry no amount ("Prone: 1 Bane (Field)").
+- [x] **(v0.0.780: built; new t533 guards the old order) The cards and Foundry (one version):** the 7 card amounts, Foundry's 9 word generators and 12 strings, the card parser that makes Boon buttons, the frozen tests; names carry no amount ("Prone: 1 Bane (Field)").
 
 ## STACKING: SAME EFFECTS ONLY (Lucas, 2026-12-14; decided, not applied: three questions on its reach first)
 

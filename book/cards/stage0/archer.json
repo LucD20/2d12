@@ -11,7 +11,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Your [Ranged, Strike] Actions gain 1 Field Boon if you have left your square this turn and have made no [Strike] Action since."
+     "text": "Your [Ranged, Strike] Actions gain 1 Boon (Field) if you have left your square this turn and have made no [Strike] Action since."
     }
    ],
    "foundry": {

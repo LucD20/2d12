@@ -35,6 +35,13 @@ export const BB_LIMIT = 2;
 export const BB_NAMES = { field: "Field", pressure: "Pressure", support: "Support" };
 export const bbKey = v => { const k = String(v ?? "").trim().toLowerCase(); return Object.hasOwn(BB_NAMES, k) ? k : ""; };
 /**
+ * v0.0.780 (book, Chapter 1, Named Boons and Banes: "the name in parentheses after the amount it limits"): "1 Boon", "2 Banes (Field)".
+ * word "Boon" | "Bane"; key a name key ("field") or any casing of one; no name: bare.
+ */
+export const bbAmount = (n, key, word) => { const k = bbKey(key); return `${n} ${word}${Number(n) === 1 ? "" : "s"}${k ? ` (${BB_NAMES[k]})` : ""}`; };
+/** v0.0.780: " (Field)" after a named amount, "" for none. */
+export const bbTag = key => { const k = bbKey(key); return k ? ` (${BB_NAMES[k]})` : ""; };
+/**
  * v0.0.756 (Lucas, checklist v0.0.755 fx-save-vulnerable: "Still says 'Vulnerabe 2 2'"): a valued condition's name without its number when that
  * number is the count shown beside it ("Vulnerable 2" with ▼2 is "Vulnerable"). Pure; another number stays ("Vulnerable 2" counted 1).
  */

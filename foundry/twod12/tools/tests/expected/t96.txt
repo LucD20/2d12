@@ -44,9 +44,9 @@ hostile creatures flank a hero                                   Orc1: 1  Orc2: 
 --- an attacker that does not threaten gets nothing
 two flank, an archer 2 squares away (a Melee Action it cannot make) Kai: 1  Archer: 0
 --- the roll modifier
-{"id":"syn:flanking","name":"Flanking","boons":1,"banes":0,"bb":"field","match":true,"predicate":"Nari threatens Goblin from its opposite side: 1 Field Boon (more flankers add nothing)"}
-{"id":"syn:flanking|Scene.s.Token.7","name":"Flanking (Goblin)","boons":1,"banes":0,"bb":"field","match":true,"predicate":"Nari threatens Goblin from its opposite side: 1 Field Boon (more flankers add nothing)"}
-goblin A, across from goblin C: Flanking | Goblin C threatens Kai from its opposite side: 1 Field Boon (more flankers add nothing) | goblin C (Nari threatens it: cancelled): null | goblin B (no one across): null
+{"id":"syn:flanking","name":"Flanking","boons":1,"banes":0,"bb":"field","match":true,"predicate":"Nari threatens Goblin from its opposite side: 1 Boon (Field) (more flankers add nothing)"}
+{"id":"syn:flanking|Scene.s.Token.7","name":"Flanking (Goblin)","boons":1,"banes":0,"bb":"field","match":true,"predicate":"Nari threatens Goblin from its opposite side: 1 Boon (Field) (more flankers add nothing)"}
+goblin A, across from goblin C: Flanking | Goblin C threatens Kai from its opposite side: 1 Boon (Field) (more flankers add nothing) | goblin C (Nari threatens it: cancelled): null | goblin B (no one across): null
 a lone attacker next to a defender gets no chip: null
 a boon that is fully cancelled gives no chip (Kai at goblin B): null
 --- the roll dialog

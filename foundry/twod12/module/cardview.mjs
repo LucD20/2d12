@@ -27,7 +27,9 @@ const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export const cleanLabel = (name, targetName = "") => {
   let s = String(name ?? "");
   if (targetName) s = s.replace(new RegExp(`\\s*\\(${reEsc(targetName)}(,[^)]*)?\\)`), "");
-  return s.replace(/\s*\(\d+\s+(?:(?:Field|Pressure|Support)\s+)?(?:Boons?|Banes?)\)\s*$/i, "").trim();   // v0.0.303: "(1 Field Bane)" too: the chip's name tag says it
+  // v0.0.303: "(1 Field Bane)" too: the chip's name tag says it; v0.0.780: "(1 Bane (Field))" and ": 1 Bane (Field)", the name after the amount
+  return s.replace(/\s*\(\d+\s+(?:(?:Field|Pressure|Support)\s+)?(?:Boons?|Banes?)(?:\s+\((?:Field|Pressure|Support)\))?\)\s*$/i, "")
+    .replace(/:\s*\d+\s+(?:Boons?|Banes?)(?:\s+\((?:Field|Pressure|Support)\))?\s*$/i, "").trim();
 };
 
 /** "Word of Radiance is not a Strike" (bonus.mjs bonusesNotNow) → "Not this Action: not a Strike". */

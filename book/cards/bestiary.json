@@ -55,8 +55,8 @@
      "ap": 1,
      "tiers": [
       "0",
-      "[V] 1d4 Pi; 1 Pressure Bane on its next roll.",
-      "[V] 1 + 1d4 Pi; 1 Pressure Bane on its next roll."
+      "[V] 1d4 Pi; 1 Bane (Pressure) on its next roll.",
+      "[V] 1 + 1d4 Pi; 1 Bane (Pressure) on its next roll."
      ]
     }
    ],
@@ -64,7 +64,7 @@
     "img": "icons/svg/combat.svg",
     "npcWeapon": "Rusty Knife",
     "automation": "gold",
-    "automationNote": "the Strike and 1 Pressure Bane on its next roll applied automatically when Tier 2 or 3 lands."
+    "automationNote": "the Strike and 1 Bane (Pressure) on its next roll applied automatically when Tier 2 or 3 lands."
    },
    "ruler": false,
    "_note": "20 points (1 AP Round), a Mild rider 3."
@@ -429,7 +429,7 @@
    "versions": [
     {
      "ap": 1,
-     "effects": "Allies within 5 squares gain 1 Support Boon on their next [Weapon] Action.",
+     "effects": "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action.",
      "foundry": {
       "fx": {
        "all": [
@@ -446,7 +446,7 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "5 Emanation around the Ogre targeting allies and applying 1 Support Boon on their next [Weapon] Action."
+    "automationNote": "5 Emanation around the Ogre targeting allies and applying 1 Boon (Support) on their next [Weapon] Action."
    },
    "ruler": false,
    "_note": "Escalation 4 since Stage 0 (Lucas, 2026-11-12)."

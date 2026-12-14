@@ -12,7 +12,7 @@ ok   two Vulnerables: the highest only (3 Banes)
 ok   Favored against them: the Save is Doomed
 ok   Doomed against them: the Save is Favored
 ok   a rule on the saver's own rolls is not turned around
-  the Save card's row, Prone against a [Melee] Save Action: bane 1, why "Prone (1 Field Bane)"
+  the Save card's row, Prone against a [Melee] Save Action: bane 1, why "Prone: 1 Bane (Field)"
 ok   the Save card's row reads it (saveRowMods)
 --- 2. each target tested alone (rows 2 and 8)
   Feint (Boon) aimed at the Goblin, targets Goblin + Ogre: Feint (Boon) (Goblin Sneak)

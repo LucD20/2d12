@@ -18,9 +18,9 @@ const pc = r => r.map(x => (x * 100).toFixed(1)).join(" / ");
 
 console.log("--- the count (calc.mjs bbCount): the limit of 2 per name and side, before cancelling");
 const cnt = list => { const n = C.bbCount(list); return `${n.boons} Boons, ${n.banes} Banes (raw ${n.rawBoons} / ${n.rawBanes})`; };
-console.log("3 Field Banes + 1 Field Boon (the book's example):", cnt([{ banes: 3, bb: "field" }, { boons: 1, bb: "field" }]), "| net", C.bbFive(1, 2).net);
+console.log("3 Banes (Field) + 1 Boon (Field) (the book's example):", cnt([{ banes: 3, bb: "field" }, { boons: 1, bb: "field" }]), "| net", C.bbFive(1, 2).net);
 console.log("Flanking 2 + Prone 1 (both Field) + 1 unnamed Boon:", cnt([{ boons: 2, bb: "field" }, { boons: 1, bb: "field" }, { boons: 1 }]));
-console.log("2 Pressure + 2 Support + 2 Field Banes + Engaged 2 (unnamed):", cnt([{ banes: 2, bb: "pressure" }, { banes: 2, bb: "support" }, { banes: 2, bb: "field" }, { banes: 2 }]));
+console.log("2 Banes (Pressure) + 2 Banes (Support) + 2 Banes (Field) + Engaged 2 (unnamed):", cnt([{ banes: 2, bb: "pressure" }, { banes: 2, bb: "support" }, { banes: 2, bb: "field" }, { banes: 2 }]));
 console.log("a name nobody knows counts as none:", cnt([{ boons: 3, bb: "magic" }]), "| Vulnerable 3 (unnamed) stays 3:", cnt([{ boons: 3 }]));
 
 console.log("--- five b/b (calc.mjs bbFive, rollState)");
@@ -74,7 +74,7 @@ const me = { uuid: "Actor.me", name: "Kai", effects: mkEffects([{ id: "z", name:
 globalThis.fromUuidSync = u => (u === "Actor.t" ? target : null);
 const list = ef.modifierList(me, new Set(["strike", "melee"]), [target]);
 console.log("chips:", list.map(m => `${m.name} +${m.boons}/-${m.banes} ${m.bb || "(no name)"}`).join(" | "));
-const flank = { id: "syn:flanking", name: "Flanking (2 Field Boons)", boons: 2, banes: 0, bb: "field", match: true };
+const flank = { id: "syn:flanking", name: "Flanking", boons: 2, banes: 0, bb: "field", match: true };
 const hi = { id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true, bb: "field", match: true };
 const res = ef.resolveModifiers(me, [...list.map(m => m.id), "syn:flanking", "syn:cover"], [flank, hi]);
 console.log("resolved: Boons", res.boons, "(Prone 1 + Flanking 2 Field: 2, + 1 unnamed) | Banes", res.banes, "(3 Pressure: 2) | Doomed", res.doomed, res.doomBy.join(", "));
@@ -87,7 +87,7 @@ const inp = { name: "Shot", versions: [{ ap: 1, traits: [], meta: {}, tiers: {} 
   creatures: [{ uuid: "orc", name: "Orc", def: "AD", dc: 13 }] };
 const st = D.newState(inp);
 let dl = D.diceLine(inp, st), calc = D.creatureCalc(inp, st, "orc");
-console.log("3 Field Banes + range + Frightened: ▼", dl.banes, "| notes:", dl.bbNotes.join(" · "), "| odds = +2 - 4:", D.oddsOf(calc).join("/") === [0, 1, 2].map(i => Math.round(C.tierProbs(-2, 13, 0, 0)[i] * 100)).join("/"));
+console.log("3 Banes (Field) + range + Frightened: ▼", dl.banes, "| notes:", dl.bbNotes.join(" · "), "| odds = +2 - 4:", D.oddsOf(calc).join("/") === [0, 1, 2].map(i => Math.round(C.tierProbs(-2, 13, 0, 0)[i] * 100)).join("/"));
 D.addManual(st, "shared", "bane"); D.addManual(st, "shared", "bane");
 dl = D.diceLine(inp, st); calc = D.creatureCalc(inp, st, "orc");
 console.log("two more by hand (6 left, v0.0.536: 4 count, not Doomed): ", dl.dice, "| state", JSON.stringify(calc.state), "| notes:", dl.bbNotes.join(" · "), "| odds = +2 - 4:", D.oddsOf(calc).join("/") === [0, 1, 2].map(i => Math.round(C.tierProbs(-2, 13, 0, 0)[i] * 100)).join("/"));
@@ -140,7 +140,7 @@ console.log("the sheet's rows have their color again (v0.0.298 had it in a comme
 
 console.log("--- v0.0.303 (Lucas tested v0.0.302)");
 const CV = await import(ROOTURL + "module/cardview.mjs");
-console.log("chip names, the tag says the rest:", ["Flanking 2", "Target is Engaged (1 Field Bane)", "Obscured by Orc (1 Field Boon)", "Medium cover (2 Banes)"].map(n => CV.cleanLabel(n)).join(" | "));
+console.log("chip names, the tag says the rest:", ["Flanking 2", "Target is Engaged (1 Field Bane)", "Target is Engaged (1 Bane (Field))", "Obscured by Orc: 1 Boon (Field)", "Medium cover (2 Banes)"].map(n => CV.cleanLabel(n)).join(" | "));
 const BD = await import(ROOTURL + "module/basic-data.mjs"), oa = (await import("./oa-card.mjs")).OA;   // v0.0.407: the set-aside card
 console.log("Opportunity Attack:", JSON.stringify(oa.traits), "|", oa.triggerText, "| (set aside: no stored trigger since v0.0.771)", JSON.stringify(oa.trigger ?? null));
 // v0.0.771 (stage 7b): "a creature you threaten" is the card's Distance (Weapon, a [Melee] Action: the weapon's threat, a Long weapon's min too)

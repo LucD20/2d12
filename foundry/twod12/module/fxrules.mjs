@@ -5,6 +5,7 @@
 // on. This file holds the ten types (their heads, parts and the point each part is read at), the normalizers (numbers clamped, nothing reordered
 // or dropped), the sparse form an item stores, the sentences, Ends, a Zone's and an Aura's rows, and ruleIssues (the check of 2.5).
 import { TWOD12 } from "./config.mjs";
+import { bbAmount, bbTag, BB_NAMES } from "./calc.mjs";   // v0.0.780: the name after the amount ("1 Bane (Pressure)")
 import { SUBS as SUB_INK } from "./chatcards.mjs";
 import { SENSE_NEEDS } from "./senseneeds.mjs";
 import { REFERENCES, resolve, diceText, valuesOf } from "./formula.mjs";
@@ -507,7 +508,7 @@ export const replaceWhole = v => {
 const SUB = s => (s === "W" ? "(the weapon's subtype)" : T().subtypes?.[s] ?? s);
 const POOL = p => (p === "M" ? "R" : "V");
 const tiersT = t => (t.length === 3 || !t.length ? "" : ` on ${t.map(x => `T${x}`).join("/")}`);
-const bbWord = (n, name, w) => `${n} ${name ? `${cap(name)} ` : ""}${w}${n === 1 ? "" : "s"}`;
+const bbWord = (n, name, w) => bbAmount(n, name, w);   // v0.0.780: "1 Bane (Pressure)", the name after the amount
 const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
 const dmgPhrase = d => (!String(d.dice).trim() ? "" : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
@@ -676,7 +677,7 @@ function rollHead(o, { why = false } = {}) {
 }
 const sourceW = from => (from.length ? ` against ${orJoin(from.flatMap(listOf).map(t => traitBr([valOf(t)])))} Actions` : "");
 const withsW = (o, nmz) => o.withs.map(t => ` ${factWords(t, false, nmz)}`).join("") + o.other.map(t => ` ${factWords(t, false, nmz)}`).join("");
-/** The new payload of a roll rule: "1 Pressure Bane times its value", "+[Boons]d4! [R] Psychic damage" (one entry a part). */
+/** The new payload of a roll rule: "1 Bane (Pressure) times its value", "+[Boons]d4! [R] Psychic damage" (one entry a part). */
 function payloadSaid(r) {
   const p = [], b = r.boonsAndBanes;
   if (b) {
@@ -1167,10 +1168,10 @@ export const TYPES = {
         return typeof amount === "number" ? `Has ⟦a:${w} ${amount} ${SUB(r.subtype)}⟧${gc}${esc0}.` : `Has ⟦a:${w} N ${SUB(r.subtype)}⟧, N equal to ${formulaWords(amount)}${gc}${esc0}.`;
       }
       const what = r.stat === "defense" ? (DEF_W[r.defense] ?? `Defense ${T().defenseKinds?.[r.defense] ?? r.defense}`) : "every Speed";
-      const numeric = typeof amount === "number", amt = formulaWords(String(amount)), n = Number(amount), named = r.named ? `${cap(r.named)} ` : "";
+      const numeric = typeof amount === "number", amt = formulaWords(String(amount)), n = Number(amount), named = bbTag(r.named);   // v0.0.780 (Lucas, Q4): "+1 bonus to every Defense (Support)"
       let s = r.countsAs === "setTo" ? `${cap(what)} becomes ${amt}` : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
-        : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} ${named}bonus⟧ to ${what}` : `⟦o:A ${named}bonus⟧ to ${what} equal to ${formulaWords(amount)}`;
-      if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} ${named}penalty⟧ to ${what}`;
+        : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} bonus⟧ to ${what}${named}` : `⟦o:A bonus⟧ to ${what}${named} equal to ${formulaWords(amount)}`;
+      if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} penalty⟧ to ${what}${named}`;
       if (r.stat === "speed" && r.timesValue) s += " (times its value)";
       if (r.stat === "speed" && r.minimum !== undefined) s += ` (minimum ${r.minimum})`;
       if (r.stat === "speed") { const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); if (nms.length) s += ` for their ${orJoin(nms)}`; }   // v0.0.772 (P2, C12): a Speed for one Action's use
@@ -1558,7 +1559,6 @@ export const allSpent = (rules, spent = []) => { const s = (rules ?? []).filter(
 export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin" ? after > before : after < before);
 
 /* ------------------------------------------------------------------ named bonuses (the book's Stacking) */
-const NAME_W = { field: "Field", pressure: "Pressure", support: "Support" };
 /**
  * v0.0.778 (the new Stacking; book, Chapter 2: "Different effects add up", "Named bonuses add up to 2", "At most 4 on one value"): the total of a
  * value's bonuses and penalties, { name, n } each ("" = unnamed), after the same effect was skipped (rulequery.mjs sameOnce). Unnamed ones all add;
@@ -1577,7 +1577,7 @@ export function bonusTotal(list = [], cap = 4) {
   let total = raw;
   for (const [k, n] of sums) {
     const [name] = k.split("|"), over = n > 2 ? n - 2 : n < -2 ? n + 2 : 0;
-    if (over) { total -= over; cut.push({ name: `limit of 2 (${NAME_W[name] ?? name})`, n: -over }); }
+    if (over) { total -= over; cut.push({ name: `limit of 2 (${BB_NAMES[name] ?? name})`, n: -over }); }
   }
   if (Math.abs(total) > cap) { const c = total > 0 ? cap - total : -cap - total; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
   return { total, cut };

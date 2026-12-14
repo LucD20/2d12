@@ -57,7 +57,7 @@ cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. 
   { ruleType: "grants", action: { uuid: uuidOf("actions", "Break Free"), name: "Break Free" }, actionAs: "offer" }
 ]);
 cond("Leaning", CI("leaning"), "<p>You calculate cover from one of your corners instead of the center, and your own cover is reduced by 1 level (Total → High → Medium → Low → none: leaning out of Total cover, you can be targeted). Click a corner of your square on the map to lean toward it: your token peeks out a little past it, unless a wall is in the way. It ends at the end of your turn, or when you stop Leaning (at any time on your turn, at no cost).</p>", [{ ruleType: "coreBehavior", behavior: "cornerPeek" }], { ends: { theyLeaveSquare: true } });
-cond("Prone", CI("prone"), "<p>Your [Melee] Actions take 1 Field Bane. Melee Actions against you gain 1 Field Boon, and Ranged Actions against you suffer 1 Field Bane. You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [
+cond("Prone", CI("prone"), "<p>Your [Melee] Actions take 1 Bane (Field). Melee Actions against you gain 1 Boon (Field), and Ranged Actions against you suffer 1 Bane (Field). You can't Evade. The only [Move] Actions you can use are Crawl and Stand.</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "field" }, when: ["action:trait:melee"] },
   { ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { boons: 1, named: "field" }, when: ["action:trait:melee"] },
   { ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["action:trait:ranged"] },
@@ -131,7 +131,7 @@ cond("Daunted", CI("daunted"), "<p>Daunted is always <b>of</b> a source (the cre
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["self:sees:origin"] },
   { ruleType: "limits", movement: { direction: "closerToOrigin", is: "difficultTerrain" }, when: ["self:sees:origin"] }
 ], { ends: { originBecomes: ["down"] }, userIsOrigin: true });
-cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1. Your [Strike] Actions take that many Pressure Banes (with your other Pressure Banes, at most 2).</p>", [
+cond("Pressed", CI("pressed"), "<p>Pressed always has a value, such as Pressed 1. Your [Strike] Actions take that many Banes (Pressure) (with your other Pressure Banes, at most 2).</p>", [
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1, named: "pressure", timesValue: true }, when: ["action:trait:strike"] }
 ], { hasValue: true });
 cond("Half-Blinded", CI("half-blinded"), "<p>Your Sight perceives no creature better than Obscured: a creature that would be Clear to you is Obscured (see Senses). Your other senses aren't affected.</p>", [{ ruleType: "senses", sight: "obscured" }]);

@@ -1649,11 +1649,11 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d4 Pi; 1 Pressure Bane on its next roll."
+    "text": "[V] 1d4 Pi; 1 Bane (Pressure) on its next roll."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1 + 1d4 Pi; 1 Pressure Bane on its next roll."
+    "text": "[V] 1 + 1d4 Pi; 1 Bane (Pressure) on its next roll."
    }
   ],
   "blocks": [],
@@ -4433,7 +4433,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Allies within 5 squares gain 1 Support Boon on their next [Weapon] Action."
+    "text": "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action."
    }
   ],
   "blocks": [],
@@ -5238,7 +5238,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your [Ranged, Strike] Actions gain 1 Field Boon if you have left your square this turn and have made no [Strike] Action since."
+    "text": "Your [Ranged, Strike] Actions gain 1 Boon (Field) if you have left your square this turn and have made no [Strike] Action since."
    }
   ],
   "blocks": [],

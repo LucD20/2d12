@@ -256,7 +256,15 @@ Rev: 8
 Do: When the **Orc Warrior**'s Trip gets a Tier 2 on a PC: watch the dice; then drag that PC on the Orc's turn and on its own, try its Advance, then Crawl. After the combat, drag it while still Prone.
 Expect: Prone appears after the dice land. In combat every drag is refused ("… can't move (Prone)"), Advance is refused, the Crawl's square moves it. Out of combat the drag moves it.
 
+### names-prone-words · v0.0.780 · Prone's words: the name after the amount
+Do: When the **Orc Warrior** is Prone: hover its Prone icon, open the Prone Effect's sheet; then **Kaela (level 1)** makes it Save against one of her area spells.
+Expect: The hover card, the description and the rule sentences read "1 Bane (Field)" and "1 Boon (Field)"; the Save card's row reads "Prone: 1 Boon (Field)" (or "1 Bane (Field)" against a [Melee] Save Action); no "1 Field Bane" anywhere.
+
 ## Playtest: Sylwen
+
+### names-roll-window · v0.0.780 · Shifting Aim and Cover: the name after the amount
+Do: When **Sylwen (level 1)** Evades a square, then shoots the **Orc Warrior** behind another creature (Medium cover, or two Field Banes from another source on top).
+Expect: The roll window lists Shifting Aim and the cover each tagged Field; with 3 Field Banes its note reads "3 Banes (Field), 2 count"; the chat card's breakdown reads "+1 Shifting Aim (Field)"; Shifting Aim's sheet reads "1 Boon (Field)".
 
 ### rx7b-slip · v0.0.771 · Slip Away, Slip Aside, Snap Shot
 Do: When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy's Strike on her rolls; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).

@@ -1,7 +1,7 @@
 --- the count (calc.mjs bbCount): the limit of 2 per name and side, before cancelling
-3 Field Banes + 1 Field Boon (the book's example): 1 Boons, 2 Banes (raw 1 / 3) | net -1
+3 Banes (Field) + 1 Boon (Field) (the book's example): 1 Boons, 2 Banes (raw 1 / 3) | net -1
 Flanking 2 + Prone 1 (both Field) + 1 unnamed Boon: 3 Boons, 0 Banes (raw 4 / 0)
-2 Pressure + 2 Support + 2 Field Banes + Engaged 2 (unnamed): 0 Boons, 8 Banes (raw 0 / 8)
+2 Banes (Pressure) + 2 Banes (Support) + 2 Banes (Field) + Engaged 2 (unnamed): 0 Boons, 8 Banes (raw 0 / 8)
 a name nobody knows counts as none: 3 Boons, 0 Banes (raw 3 / 0) | Vulnerable 3 (unnamed) stays 3: 3 Boons, 0 Banes (raw 3 / 0)
 --- five b/b (calc.mjs bbFive, rollState)
 8 Boons, 3 Banes: {"net":5,"add":0,"five":"favored"} | 6 Boons, 2 Banes: {"net":4,"add":4,"five":""} | 1 Boon, 6 Banes: {"net":-5,"add":0,"five":"doomed"}
@@ -31,8 +31,8 @@ the old card shows counts, not dice: true Weapon Attack 6 + 7 + 2 + Boons 3 &min
 chips: Zone +0/-3 pressure | Zone +1/-0 (no name) | Prone (Orc) +1/-0 field
 resolved: Boons 3 (Prone 1 + Flanking 2 Field: 2, + 1 unnamed) | Banes 2 (3 Pressure: 2) | Doomed true High cover (Doomed)
 --- the roll dialog (rolldlg.mjs)
-3 Field Banes + range + Frightened: ▼ 4 | notes: Field Banes 3, limit 2 | odds = +2 - 4: true
-two more by hand (6 left, v0.0.536: 4 count, not Doomed):  2d12 | state "" | notes: Field Banes 3, limit 2 · 6 Banes left: 4 count | odds = +2 - 4: true
+3 Banes (Field) + range + Frightened: ▼ 4 | notes: 3 Banes (Field), 2 count | odds = +2 - 4: true
+two more by hand (6 left, v0.0.536: 4 count, not Doomed):  2d12 | state "" | notes: 3 Banes (Field), 2 count · 6 Banes left: 4 count | odds = +2 - 4: true
 the ledger names the limit: ["Field Banes count 2 at most"]
 --- the chat card's lines (chatcards.mjs)
 boon 1 Situational | bane -1 Low cover [Field] | bane -1 Obscured [Field] | bane 0 Long weapon [Field] over
@@ -55,7 +55,7 @@ its label:  |  |  |
 the 2d12 Tools drawer: Line of Effect, Cover height, Show flanking: true | no HUD buttons any more: true
 the sheet's rows have their color again (v0.0.298 had it in a comment): true | Use's tooltip and the open card: true | every row's Frequency line (v0.0.370; v0.0.302 only a Reaction's): true
 --- v0.0.303 (Lucas tested v0.0.302)
-chip names, the tag says the rest: Flanking 2 | Target is Engaged | Obscured by Orc | Medium cover
+chip names, the tag says the rest: Flanking 2 | Target is Engaged | Target is Engaged | Obscured by Orc | Medium cover
 Opportunity Attack: ["strike"] | An enemy adjacent to you would leave a square during a Move Action or uses the Stand Action. | (set aside: no stored trigger since v0.0.771) null
 the Reactions message checks the threat (a Long weapon's min too): {"min":2,"max":2} | a square at 1 is out: true
 NPC rows: no "back once at Escalation 3": true | the Basic attack strip: true | an NPC's Escalation Actions listed out of combat: true

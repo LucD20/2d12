@@ -1,0 +1,16 @@
+--- bbAmount
+ok   1 Boon, 2 Banes (Field), 1 Bane (Pressure), 3 Boons (Support), a bad name bare
+--- the sentences
+ok   a named bonus: "+1 bonus to every Defense (Support)."
+ok   a named penalty: "-1 penalty to every Speed (Field)."
+ok   an unnamed bonus stays bare: "+1 bonus to every Defense."
+ok   a roll rule: "Their Rolls: 2 Banes (Pressure)."
+ok   the roll window's note
+--- the Boon buttons read both orders
+ok   the same button: [V] 1d4 Pi; @Boon[-1|bb:pressure|next:roll]{1 Bane (Pressure)} on its next roll.
+--- cleanLabel
+ok   the old tag, the new tag, the colon
+--- the guard: no old order left
+ok   every shipped rule's sentence
+ok   every pack document (descriptions, cards, Effect names)
+ok   every card file (an {{fx:...}} identifier aside)

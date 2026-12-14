@@ -8,7 +8,7 @@ import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from 
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
-import { bbCount, bbKey } from "./calc.mjs";
+import { bbCount, bbKey, bbAmount, BB_NAMES } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
 import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
@@ -120,8 +120,8 @@ export async function applyBoonEffect(actor, cfg, origin) {
   if (!n) return;
   const traits = cfg.traits ?? [];
   const what = traits.length ? traits.map(t => TWOD12.traits[t] ?? t).join(" ") : "Roll";
-  const bb = bbKey(cfg.bb), nm = bb ? `${BBW[bb]} ` : "";   // v0.0.301 (PACK BB): a named one ("1 Pressure Bane")
-  const name = cfg.name || `${Math.abs(n)} ${nm}${n < 0 ? "Bane" : "Boon"}${Math.abs(n) === 1 ? "" : "s"} on the next ${what}`;
+  const bb = bbKey(cfg.bb);   // v0.0.301 (PACK BB): a named one; v0.0.780: "1 Bane (Pressure)", the name after the amount
+  const name = cfg.name || `${bbAmount(Math.abs(n), bb, n < 0 ? "Bane" : "Boon")} on the next ${what}`;
   const d = Number(cfg.rounds) > 0 ? { until: "rounds", rounds: Number(cfg.rounds) } : { until: "endOfTurn", rounds: 1 };
   const own = combatantOf(actor);
   // v0.0.750 (stage 5): the new shapes (a `when` of its traits; Ends: theyRoll, their next roll of any kind, or theyUseAction with its traits)
@@ -157,8 +157,7 @@ export function derivedMods(actor) {
 
 const onceText = r => (r.oncePer === "round" ? " (once a round)" : "");
 export const bbOf = m => bbKey(m?.boonsAndBanes?.named ?? m?.bb?.name ?? m?.bb);   // v0.0.741: Prone's rules name their b/b Field (no name check)
-const BBW = { field: "Field", pressure: "Pressure", support: "Support" };
-const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BBW[k]})` : ""; };
+const bbText = (m, e) => { const k = bbOf(m, e); return k ? ` (${BB_NAMES[k]})` : ""; };
 const kOf = (byValue, e) => (byValue ? effectValue(e) : 1);
 /**
  * v0.0.747 (final-spec decision 5b, 4.6 row 7; book, Chapter 1): a saver's "rolls against them" rules at a Save Action, turned around. Each rule

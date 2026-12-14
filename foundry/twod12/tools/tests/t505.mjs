@@ -56,7 +56,7 @@ const byOnly = actor("by", "Tobin", [fx("Blessed", [{ ruleType: "rolls", whoseRo
 check("a rule on the saver's own rolls is not turned around", FX.saveTurnAround(byOnly, kaela, ["spell"]).length === 0);
 const row = IN.saveRowMods({ actor: prone }, null, [], { actionTraits: ["melee", "spell"], user: kaela });
 console.log(`  the Save card's row, Prone against a [Melee] Save Action: bane ${row.bane}, why "${row.why.join(", ")}"`);
-check("the Save card's row reads it (saveRowMods)", row.bane === 1 && row.boon === 0 && /^Prone \(1 Field Bane\)$/.test(row.why[0] ?? ""), row);
+check("the Save card's row reads it (saveRowMods)", row.bane === 1 && row.boon === 0 && /^Prone: 1 Bane \(Field\)$/.test(row.why[0] ?? ""), row);
 
 console.log("--- 2. each target tested alone (rows 2 and 8)");
 const feint = actor("k2", "Kaela", [fx("Feint (Boon)", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:is:aim"] }], { aim: "Actor.goblin" })]);
