@@ -5,6 +5,25 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## LEVEL 1 LOAD AND THE HURT STATES (Lucas, 2026-12-14; discussion, nothing applied; one decision at a time)
+
+Lucas: "I feel like action bloat at level 1 is coming back with one from folk, one from armor. Also, a research said that there is no reason to pursue strained or bloodied since their bonuses are negligible." Four researches (2026-12-14): `research/level1-load.md` (the count), `research/level1-load-other-games.md`, `research/triggers-not-buttons.md`, `research/hurt-states-worth-chasing.md`.
+
+**What they found:**
+- **The load is back where the Arts cut left it.** Aveline: 9 named things before the cut, 6 after, 9 today. With Folk and armor, a level 1 PC has 6 to 8 decisions (Paladin and Archer 6 to 7, Scoundrel 5 to 6, Sorcerer 7 to 8); Encounter uses went from 0 or 1 to 2 or 3 in a fight of about 3 rounds (4 at level 2).
+- **0R Reactions compete for the moment, not AP** (Reactions are paid from the next turn's 4 AP since 2026-11-27): five of the eight Folk and armor 0R answer a Strike that hits you; Catch the Blade and Steel Rebound share Stone Blood's Trigger word for word, so a Dwarf in Brigandine or a Gothic Harness is asked twice at the first hit; an Archer in a Buff Coat can Evade three times on one enemy turn.
+- **A free once-a-fight trigger is barely a decision** (playtests 8 to 10: used 9 or 10 times of 10 or 11 offers). The own-turn 0 AP Folk features (Quick Study, Never the Same Way Twice, Light Step) and the rare triggers (Push Through, Rooted Line, Unbound Mind) are the likeliest to be forgotten; no playtest log names a Folk feature or an armor Reaction.
+- **Other games:** no game read gives a level 1 character a button from class, ancestry and gear at once; armor is never a button (a number, a passive, or a change to an action everyone has); an ancestry button is the only one outside the class (13th Age, 4e); games with many sources cap triggered actions (Draw Steel: one a round).
+- **Bloodied and Strained:** 11% of PC cards carry a line on them (Draw Steel 3%, 4e 1.4% of powers but 33% of monsters change at Bloodied); each line is worth about 0.5 to 2 damage on a turn of about 17 [Ruler]; chasing Strained loses damage (Power Basics 5.4 to 5.7 against the Basic Attack's 6.41). Elsewhere the state is a clock and its weight is on the monster's card; only executes and big bonuses get chased, and those feed focus fire. Lines after the Tiers and either-state lines hold up. A trigger on your own Bloodied makes chasing it worse.
+
+**The direction proposed (Claude's reading; each point for Lucas to decide):**
+- [ ] **(1) Armor stops being a button:** its Reaction becomes a passive, or a line on a Basic Action or the basic Reaction (or moves to a later level). Options and costs: `level1-load-other-games.md`.
+- [ ] **(2) Folk keeps at most one button;** the free once-a-fight features that answer a moment happen by themselves (Foundry's stage 7 already supports it: text work, not engine work). Options: `triggers-not-buttons.md`.
+- [ ] **(3) Bloodied and Strained pay the attacker or change the creature, not more small lines:** for example "the first time you make a creature Bloodied", or a creature card that changes when it becomes Bloodied; prefer lines after the Tiers and either-state lines. The 14 levers: `hurt-states-worth-chasing.md`.
+- [ ] **(4) A stated budget for level 1** (how many decisions and Encounter uses a PC has), checked on every new card.
+
+**Not priced:** how long PCs themselves spend Bloodied or Strained. **Seen in passing:** the Ruler's card price prints implausible numbers for Cheap Distraction (41.64), Quick Shots (102.52) and Volley (203.27): check before the next pricing.
+
 ## STAGE 7, REACTIONS: THE BOOK (Lucas, 2026-12-14: "1.5. Triggering enemy. Yes to all default"; `foundry/mockups/fx-redesign/stage7-proposal.md` section 7)
 
 - [x] **(Chapter 2, What a Reaction Responds To)** The moments as a table, each with its Interrupt point (before) and its Trigger point (after); a feature's "when" waits for the second. Gaining a condition is a moment (decision 81, "A", 2026-11-19: before it is applied, the target never has it), written at last.
