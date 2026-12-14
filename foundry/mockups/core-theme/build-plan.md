@@ -176,3 +176,7 @@ Read off V13.351; each needs a look in V14's DOM.
 5. **Headings in core windows:** h1 / h2 in Source Serif 4, everything else Source Sans 3? **Recommendation: yes** (the "big title only" rule).
 6. **The hotbar page number's small panel** (the mockup's one size exception)? **Recommendation: drop it**, so the test can forbid every size property.
 7. **Before the build, send `foundry2.css`** (section 7)? **Recommendation: yes**: it turns every "V13.351" in 3.3 into "seen in V14" and settles the layer order (risk 6) in one read.
+
+## Lucas's answers (2026-12-14)
+
+"Yes to all default": the plan as written, with the world setting "Style Foundry's interface", on by default. Waits on `foundry2.css` from Lucas's install to confirm the V14 variable names.

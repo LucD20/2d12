@@ -170,3 +170,7 @@ Version numbers assume nothing else lands first; each version has its bump, its 
 - Rules on `turnStart`, `turnEnd`, `actionUse` and `damage` that mean the bearer's own write `user:is:self` (no default).
 - The stage 0 words table's section 4 was a draft; the trigger's generated words are approved with this file and frozen in 7d (t506).
 - Memory notes: none used beyond CLAUDE.md (judge against the whole game).
+
+## Lucas's answers (2026-12-14)
+
+"1.5. Triggering enemy. Yes to all default". Questions 1-4 and 6: the recommendations. Question 5, read as: the Reaction's user must perceive the triggering enemy, not every creature the Trigger names (to confirm with Lucas). The build waits for his checklist on v0.0.756.

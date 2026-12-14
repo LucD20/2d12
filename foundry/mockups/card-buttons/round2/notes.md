@@ -59,3 +59,7 @@ One extra and four extras in B1, B2, B3 (B3 closed and open) with the light toke
 ## Decision (Lucas, 2026-12-12)
 
 B3 chosen: "B3. Build it when I send the next checklist". Short labels ("+ Steady Draw"), one extra shown by name, two or more fold into "+ N", which opens the in-card list with each cost at the right.
+
+## Lucas, 2026-12-14: a damage window instead
+
+On the B3 plan: "do you think we should do a damage dialog like pf2 does? You click, opens a dialog with each instance of damage and what each thing is adding to the roll, you can add extra damage rolls etc. Which we can then mostly discard this and mockup a damage roll window". B3 is on hold; the damage window is mocked in `foundry/mockups/damage-window/`.
