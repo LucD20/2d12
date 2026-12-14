@@ -415,7 +415,7 @@ export function fxTabHtml(m) {
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
   const againOpen = !!again.stacking || !!again.exclusiveGroup;
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
-    ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Keep the higher and longer"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
+    ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Each keeps its own time; the highest applies"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
     ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "grab, woven, summon", "wide")],
     again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null
   ])}</details>`;

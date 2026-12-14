@@ -39,4 +39,4 @@ const run = async (originUuid, rounds) => {
 };
 const a = await run("Actor.paladin", 1), b = await run("Actor.ogre", 1);
 console.log("of the Paladin for 1 round: the Paladin's, 1 round, the old one deleted:", a.origin === "Actor.paladin" && a.rounds === 1 && a.deleted === "e1", JSON.stringify(a));
-console.log("of the Ogre again for 1 round: the longer duration kept (3):", b.origin === "Actor.ogre" && b.rounds === 3, JSON.stringify(b));
+console.log("of the Ogre again for 1 round: its 3 rounds cover it, nothing is made (v0.0.779, own durations):", b.rounds === undefined && !b.deleted, JSON.stringify(b));

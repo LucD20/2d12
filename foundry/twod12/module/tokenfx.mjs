@@ -12,6 +12,7 @@
 // the next down its right side (never across the face); past what both sides hold, the last plate reads "+N". A condition with a value shows it in
 // a small square on the plate's corner.
 import { UI_HEX } from "./config.mjs";
+import { shadowed } from "./rulequery.mjs";
 
 const LAYER = "twod12-fxicons";
 /** v0.0.629 (Lucas: "the discs as an optional setting, on by default"): the client setting conditionDiscs; on, tokenhalo.mjs draws the icons as
@@ -52,9 +53,13 @@ export function tokenIcons(effects) {
  *  temporaryEffects when it lists any, else its applied Effects that ask for an icon (showIcon 2, the system's; 1 a temporary one or a status). */
 export function shownEffects(actor) {
   const list = v => { try { return v ? [...(typeof v[Symbol.iterator] === "function" ? v : Object.values(v))] : []; } catch (e) { return []; } };
+  // v0.0.779 (the new Stacking; Lucas, Q6): one icon an effect: an instance that doesn't apply (rulequery.mjs shadowed) isn't drawn
+  let off = null;
+  try { off = shadowed(actor); } catch (e) { off = null; }
+  const shown = e => !off?.has?.(e?.id);
   const temp = list(actor?.temporaryEffects);
-  if (temp.length) return temp;
-  return list(actor?.appliedEffects ?? actor?.effects).filter(e => e?.active !== false && !e?.disabled
+  if (temp.length) return temp.filter(shown);
+  return list(actor?.appliedEffects ?? actor?.effects).filter(e => e?.active !== false && !e?.disabled && shown(e)
     && (e?.showIcon === 2 || ((e?.showIcon ?? 1) === 1 && (e?.isTemporary || (e?.statuses?.size ?? e?.statuses?.length ?? 0) > 0))));
 }
 

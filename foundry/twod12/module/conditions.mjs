@@ -7,7 +7,7 @@
 // The pure parts are in condrules.mjs & rulequery.mjs.
 import { setSeenGate } from "./escalation.mjs";
 import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, needsOrigin, hasBleed } from "./condrules.mjs";
-import { effectRules, effectEnds, itemRules, itemEnds, numberOf } from "./rulequery.mjs";
+import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed } from "./rulequery.mjs";
 import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
 import { esc } from "./roll.mjs";
@@ -109,7 +109,8 @@ export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } =
  */
 export async function saveEndAtTurnEnd(actor) {
   const ATTR = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct", betterOfBodyInstinct: "the better of Body / Instinct", betterOfMindAppeal: "the better of Mind / Appeal" };
-  for (const e of fxList(actor).filter(x => !x.disabled)) {
+  const off = shadowed(actor);   // v0.0.779 (the new Stacking; Lucas, Q7): a Save ends the instance that applies; the others wait their turn
+  for (const e of fxList(actor).filter(x => !x.disabled && !off.has(x.id))) {
     const s = effectEnds(e).save;
     if (!s || s.rolled !== "endOfTurn") continue;
     let dc = Number(s.dc) || 13;

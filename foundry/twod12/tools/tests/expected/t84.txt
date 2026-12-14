@@ -13,7 +13,7 @@ two rounds pass: rounds 1
 applied again for 2 rounds (longer than the 1 left): rounds 2 | effects: 1
 applied again for 1 round (shorter than the 2 left): rounds 2 | effects: 1
 applied again for 5 rounds: rounds 5 | effects: 1
-applied again until the end of the turn (another kind of duration): endOfTurn 1
+applied again until the end of the turn (v0.0.779: its 5 rounds cover it, nothing is made): rounds 5
 --- Empowered and Enfeebled values on an effect
 Rage (Empowered 2): empowered 2
 Dread (no Empowered): empowered 0
@@ -34,7 +34,7 @@ the effect ends, the rider goes with it: none
 an effect with two riders (one valued, one not): Battle Fervor, Empowered 1 1 (rider) [empowered], Prone (rider) [prone], Hindered (rider) [hindered]
 Empowered 3 is already there: the rider (1) adds no copy: Empowered 3 3 [empowered], Battle Fervor, Prone (rider) [prone], Hindered (rider) [hindered]
 Empowered 1 is there, a rider of 1: stays 1: Empowered 1 1 [empowered], Dreadful Presence, Enfeebled 2 2 (rider) [enfeebled], Battle Fervor, Prone (rider) [prone], Hindered (rider) [hindered]
-Empowered 1 is there, a rider of 3: raised to 3: Empowered 3 3 [empowered], Great Fervor
+Empowered 1 is there, a rider of 3 (v0.0.779: the rider's 3 covers it, the 1 goes): Great Fervor, Empowered 3 3 (rider) [empowered]
 a rider that doesn't exist, itself, or empty is harmless: Broken Link
 --- the Token HUD
 the HUD applies a valued condition at 1: apply Item.Empowered with {"value":1,"duration":{"until":"","rounds":1}} | apply Item.Enfeebled with {"value":1,"duration":{"until":"","rounds":1}}

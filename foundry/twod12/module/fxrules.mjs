@@ -441,7 +441,7 @@ export function normEnds(e = {}) {
   if (isObj(x.someoneEndsIt)) o.someoneEndsIt = { who: x.someoneEndsIt.who === "originOrCreatureInReach" ? "originOrCreatureInReach" : "origin", ap: clamp(x.someoneEndsIt.ap ?? 1, 0, 3) };
   return o;
 }
-/** If it's applied again (was lifecycle): stacking (absent: keep the higher and longer), an exclusive group and its most. */
+/** If it's applied again (was lifecycle): stacking (absent, v0.0.779: each keeps its own time, the highest applies), an exclusive group and its most. */
 export function normIfAppliedAgain(a = {}) {
   const x = isObj(a) ? a : {}, o = {};
   if (STACKING_MODES[x.stacking]) o.stacking = x.stacking;

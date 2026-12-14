@@ -40,7 +40,7 @@ show("Vulnerable 2 (Fading) on a Vulnerable 1 (1 round)", { type: "fading", valu
 show("Vulnerable 1 (1 round) on a Vulnerable 2 (Fading): kept", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2 }]);
 show("Vulnerable 1 (1 round) on a Fading at 1: the new one, its duration fresh", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 1, remaining: 1 }]);
 show("Vulnerable 2 (Fading) again on a Fading at 1", { type: "fading", value: 2, rounds: 2 }, [{ type: "fading", value: 1, remaining: 1 }]);
-show("without Fading, the old rule (the higher value and the longer duration)", { type: "rounds", value: 1, rounds: 1 }, [{ type: "rounds", value: 2, remaining: 3 }]);
+show("without Fading (v0.0.779, own durations): Vulnerable 2 for 3 rounds covers a new 1 for 1 round, nothing to make", { type: "rounds", value: 1, rounds: 1 }, [{ type: "rounds", value: 2, remaining: 3 }]);
 show("from another source (Daunted's kind): not the same one", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2, keeps: false }]);
 const ef = src("module/effects.mjs");
 console.log("createEffect uses it:", ef.includes("const st = stackValued({ type: d.until, value, rounds: d.rounds }"), "| leaves the creature's one:", ef.includes("if (st.skip) return;"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));

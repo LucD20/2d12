@@ -28,7 +28,7 @@ import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
-import { effectPolarity, effectWhat, hasCore } from "./rulequery.mjs";
+import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
@@ -412,7 +412,8 @@ export async function pcModel(sheet, ctx) {
   const favRows = favs.map(id => a.items.get(id)).filter(i => i?.type === "action").map(i => ({ ...rowOf(i), showFq: true }));
 
   // ---- Effects tab (strict 2-block Conditions / Effects layout; Pack 4: unified -/+ on all valued conditions, rule-driven tone & live text fallback)
-  const conditions = [], ctexts = await conditionTexts();
+  const conditions = [], ctexts = await conditionTexts(), offFx = shadowed(a);   // v0.0.779 (the new Stacking, Q6): an instance that doesn't apply is drawn off, with why
+  const offNote = id => (offFx.has(id) ? ` <span class="ps-mut">Off: ${esc(offFx.get(id))}.</span>` : "");
   for (const c of ctx.conditions ?? []) {
     const e = c.id ? a.effects.get(c.id) : null;
     if (e?.getFlag?.(F, "wound")) continue;
@@ -420,7 +421,7 @@ export async function pcModel(sheet, ctx) {
     const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
     const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there)." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 2 (to a minimum of 1)." : "");
     const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
-    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, glyph: isCondGlyph(c.img), initial: c.name[0], text, pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
+    conditions.push({ id: c.id ?? "", name: c.name, img: c.img, glyph: isCondGlyph(c.img), initial: c.name[0], text: text + offNote(c.id), off: offFx.has(c.id), pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }
   for (const w of wounds) for (const n of w.named) {
     const e = a.effects.get(n.id);
@@ -433,7 +434,7 @@ export async function pcModel(sheet, ctx) {
     const raw = e?.getFlag?.(F, "description") || e?.description || e?.getFlag?.(F, "hover") || (e ? effectWhat(e) : "") || "";
     const gl = Math.trunc(Number(e?.getFlag?.(F, "guardLeft")) || 0);
     const label = gl > 0 && !/\s\d+$/.test(String(x.name ?? "")) ? `${x.name} ${gl}` : x.name;
-    effects.push({ id: x.id, name: label, img: x.img, glyph: isCondGlyph(x.img), off: x.off, source: x.source, pill: x.dur, tone, text: await enrich(raw, a) });
+    effects.push({ id: x.id, name: label, img: x.img, glyph: isCondGlyph(x.img), off: x.off || offFx.has(x.id), source: x.source, pill: x.dur, tone, text: (await enrich(raw, a)) + offNote(x.id) });
   }
 
   // ---- Items tab

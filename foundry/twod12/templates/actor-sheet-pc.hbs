@@ -160,7 +160,7 @@
         <div class="ps-stack">
           <div class="ps-block"><div class="ps-bh"><span class="ps-dot cond"></span><b>Conditions</b></div>
             {{#each pc.effects.conditions}}
-            <div class="ps-erow" {{#if id}}data-effect-id="{{id}}"{{/if}}{{#if counter}} data-counter="1"{{/if}}>
+            <div class="ps-erow{{#if off}} offfx{{/if}}" {{#if id}}data-effect-id="{{id}}"{{/if}}{{#if counter}} data-counter="1"{{/if}}>
               <span class="ps-eic {{tone}}">{{#if glyph}}<span class="ui-glyph" style="-webkit-mask-image:url('{{img}}');mask-image:url('{{img}}')" aria-hidden="true"></span>{{else if img}}<img src="{{img}}" alt="">{{else}}{{initial}}{{/if}}</span>
               <b>{{#if id}}<a data-action="openEffect">{{name}}</a>{{else}}{{name}}{{/if}}</b>
               <span class="ps-etext">{{{text}}}</span>

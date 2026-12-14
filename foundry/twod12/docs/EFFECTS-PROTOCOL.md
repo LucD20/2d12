@@ -69,7 +69,7 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 - `originBecomes` (down / bloodied / strained), `theyUseAction` (true, or `{ when }`; `lastsThroughIt`: it lasts through that Action and ends once it is over: `inProgress`, set by `bonus.mjs expireOnUse`), `theyRoll` (true or `{ when }`), `theyLeaveSquare`, `originStopsThreatening`, `theyGainHigherGuard`, `originPlacesAgain` (a Zone placed again ends the earlier one), `someoneEndsIt` (`who`, `ap`). An ending's `when` is read by `bonus.mjs actionEndHolds`.
 
 ### 4. If it's applied again (`ifAppliedAgain` in `fxrules.mjs`)
-- `stacking`: none (keep the higher and longer), `onePerSubtype` (Lingering), `stackSeparately`, `replace`
+- `stacking`: none (v0.0.779: each instance keeps its own time and the highest applies; one that another covers, a value at least as high ending no sooner, is never made or goes; an Aura's, a Zone's or a linked instance is never covered), `onePerSubtype` (Lingering), `stackSeparately`, `replace`
 - `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`)
 
 ### 5. Zones and Auras (`system.zone` on an Effect, an `aura` rule; `areafx.mjs` / `zone.mjs`)

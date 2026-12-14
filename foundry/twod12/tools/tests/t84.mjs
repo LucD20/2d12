@@ -47,7 +47,7 @@ kai.effects[0].flags.twod12.remaining = 1; console.log("two rounds pass:", remai
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "rounds", rounds: 2 } }); console.log("applied again for 2 rounds (longer than the 1 left):", remainingOf(), "| effects:", kai.effects.length);
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "rounds", rounds: 1 } }); console.log("applied again for 1 round (shorter than the 2 left):", remainingOf(), "| effects:", kai.effects.length);
 await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "rounds", rounds: 5 } }); console.log("applied again for 5 rounds:", remainingOf(), "| effects:", kai.effects.length);
-await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "endOfTurn", rounds: 1 } }); console.log("applied again until the end of the turn (another kind of duration):", remainingOf());
+await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin, { duration: { until: "endOfTurn", rounds: 1 } }); console.log("applied again until the end of the turn (v0.0.779: its 5 rounds cover it, nothing is made):", remainingOf());
 console.log("--- Empowered and Enfeebled values on an effect");
 const mod = e => { const r = e.flags.twod12.rules[0]; return `empowered ${JSON.stringify(r?.empowered?.amount ?? 0)}`; };   // v0.0.750: Enfeebled is gone (v0.0.407), and so is a rule's emp.enf
 kai = mkActor(); await E.applyEffects(["Item.Rage"], ["Actor.kai"], origin); console.log("Rage (Empowered 2):", mod(kai.effects[0]));
@@ -81,7 +81,7 @@ kai = mkActor(); await E.applyEffects(["Item.Battle Fervor"], ["Actor.kai"], ori
 kai = mkActor(); await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin, { value: 3 }); await E.applyEffects(["Item.Battle Fervor"], ["Actor.kai"], origin); console.log("Empowered 3 is already there: the rider (1) adds no copy:", valuesOf());
 kai = mkActor(); await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin, { value: 1 }); await E.applyEffects(["Item.Dreadful Presence", "Item.Battle Fervor"], ["Actor.kai"], origin); console.log("Empowered 1 is there, a rider of 1: stays 1:", valuesOf());
 const rider3 = rider("Great Fervor", [{ uuid: "Item.Empowered", name: "Empowered", value: 3, valued: true }]);
-kai = mkActor(); await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin, { value: 1 }); await E.applyEffects(["Item.Great Fervor"], ["Actor.kai"], origin); console.log("Empowered 1 is there, a rider of 3: raised to 3:", valuesOf());
+kai = mkActor(); await E.applyEffects(["Item.Empowered"], ["Actor.kai"], origin, { value: 1 }); await E.applyEffects(["Item.Great Fervor"], ["Actor.kai"], origin); console.log("Empowered 1 is there, a rider of 3 (v0.0.779: the rider's 3 covers it, the 1 goes):", valuesOf());
 kai = mkActor(); await E.applyEffects(["Item.Broken Link"], ["Actor.kai"], origin); console.log("a rider that doesn't exist, itself, or empty is harmless:", valuesOf());
 console.log("--- the Token HUD");
 const protoCalls = []; const proto = { statuses: new Set(), effects: [], uuid: "Actor.kai", async toggleStatusEffect(id, o) { protoCalls.push(`own ${id}`); return null; } };

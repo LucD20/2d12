@@ -143,6 +143,26 @@ Expect: One Boon line counts; the other copy shows as n/a, "the same effect coun
 Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Orc Warrior** Hindered (apply Hindered from each, or by hand twice); then give it a hand-made Effect "Speed becomes floor(speed/2), set to" with another name too.
 Expect: Its Speed is halved once (Speed 5: 2), never quartered.
 
+### stack-own-durations · v0.0.779 · Each instance keeps its own duration
+Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.
+Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Off: Vulnerable 2 applies" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).
+
+### stack-resist-timers · v0.0.779 · A higher Resistance for less time
+Do: Give **Aveline (level 1)** (Gothic Harness: Resist 2 Slash) a hand-made Effect "Resistance Slash 3" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.
+Expect: 3 off the damage now, 2 next round.
+
+### stack-two-auras · v0.0.779 · Two allies' same aura count once, without a flicker
+Do: Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.
+Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.
+
+### stack-prone-twice · v0.0.779 · Prone twice, then Stand
+Do: The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.
+Expect: One Prone in the dock; Stand ends it (and anything it brought).
+
+### stack-daunted-source · v0.0.779 · A condition with a source is replaced
+Do: The **Grave Wisp** and then the **Ogre Chieftain** each make **Tobin (level 1)** Daunted.
+Expect: One Daunted, of the Ogre Chieftain, with its own duration.
+
 ## Playtest: Aveline
 
 ### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2

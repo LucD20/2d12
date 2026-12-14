@@ -1,7 +1,7 @@
 import { allEffects } from "./passives.mjs";
 import { effectOff } from "./escalation.mjs";
 import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, namesOf } from "./rulequery.mjs";   // v0.0.750 (the Effect redesign, stage 5): the readers on the stored `when`
-import { numberOf, rulesOfType, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
+import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
 import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
@@ -23,7 +23,7 @@ export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until ==
  * v0.0.601 (book, Chapter 2, Fading, a trial): a condition with a value applied again. Pure. now: the new one { type, value, rounds }; olds: the
  * same condition on the creature [{ type, value, remaining, keeps }] (keeps: the same source, sameSourceKeeps). When the new one or one it has is
  * Fading, the higher value stays with its own duration (a tie: the new one, its duration fresh): { skip: true } leaves the creature's one, else the
- * new one replaces it as it is. Otherwise the old rule (Chapter 8): the higher value and the longer duration, each kept on its own.
+ * new one replaces it as it is. Otherwise (v0.0.779, the new Stacking) each keeps its own: skip when one it has covers the new one (covers).
  * Returns { skip, value, rounds }.
  */
 export function stackValued(now, olds = []) {
@@ -33,10 +33,13 @@ export function stackValued(now, olds = []) {
     const best = Math.max(0, ...same.map(o => Number(o.value) || 0));
     return best > value ? { skip: true, value: best, rounds: 0 } : { skip: false, value, rounds: now?.type === "fading" ? value : rounds };
   }
-  if (now?.type === "rounds") for (const o of same) if (o.type === "rounds") rounds = Math.max(rounds, Number(o.remaining) || 0);
-  for (const o of same) value = Math.max(value, Number(o.value) || 0);
-  return { skip: false, value, rounds };
+  // v0.0.779 (the new Stacking): otherwise each keeps its own duration: an instance that covers the new one leaves nothing to make (createEffect)
+  return { skip: same.some(o => covers({ value: o.value, until: o.type, rounds: o.remaining }, { value, until: now?.type, rounds })), value, rounds };
 }
+/** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
+const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
+/** Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply. */
+export const covers = (a, b) => (Number(a?.value) || 1) >= (Number(b?.value) || 1) && endRank(a) >= endRank(b);
 
 /** Pure (v0.0.621): the name of what gave an Effect, from a card's title ("Smite: Critical" -> "Smite"; "Burning Ground [HT: Turn]" -> "Burning Ground"). */
 export const srcNameOf = n => String(n ?? "").replace(/:\s*Critical$/i, "").replace(/\s*\[HT:[^\]]*\]\s*$/, "").trim();
@@ -448,24 +451,40 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const newBleed = isBleed ? bleedOf({ flags: { [F]: { rules, ends } } }) : null;
   if (newBleed && (again.stacking === "onePerSubtype" || isBleed)) olds = olds.filter(e => sameLingeringKind(bleedOf(e), newBleed));
   if (again.stacking === "stackSeparately") olds = [];
-  const old = olds.map(e => e.id);
+  // v0.0.779 (the new Stacking, C11, C12): an instance tied to its source (an Aura's or a Zone's, while inside; a linked one, while its parent lasts)
+  // is never covered and covers nothing: each source keeps its own, rulesOfType counts one (two allies' same aura no longer delete each other's,
+  // and a second parent's linked condition no longer leaves with the first parent). A new linked one is still covered by an untied one.
+  const tied = e => !!(e.getFlag(F, "auraFrom") || e.getFlag(F, "zoneFrom") || e.getFlag(F, "linkedTo"));
+  olds = extra.auraFrom || extra.zoneFrom ? [] : olds.filter(e => !tied(e));
 
   // v0.0.750 (stage 5): the applied duration { until, rounds } (final-spec 2.2), the same words as ends.duration
   const d = over?.duration ? { until: over.duration.until, rounds: over.duration.rounds ?? 1 }
     : (ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 });
   if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
+  const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
 
   let value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
-  if (s.hasValue) {
+  if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
+  let old = olds.map(e => e.id);
+  if (s.hasValue && (d.until === "fading" || olds.some(e => keeps(e) && e.getFlag(F, "duration")?.until === "fading"))) {
+    // Fading (a trial): the higher value stays with its own duration, as before
     const st = stackValued({ type: d.until, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.until ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
     if (st.skip) return;
-    value = capValue(st.value, s.maxValue); if (d.until === "rounds" || d.until === "fading") d.rounds = st.rounds;   // v0.0.616: its cap
-  } else if (d.until === "rounds") for (const e of olds) if (keeps(e) && e.getFlag(F, "duration")?.until === "rounds") d.rounds = Math.max(d.rounds, Number(e.getFlag(F, "remaining")) || 0);
-  if (olds.length && newBleed) {
-    const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
-    const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);
-    if (next !== null && now >= next) return;
+    value = capValue(st.value, s.maxValue); if (d.until === "rounds" || d.until === "fading") d.rounds = st.rounds;
+  } else if (newBleed) {
+    if (olds.length) {
+      const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
+      const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);
+      if (next !== null && now >= next) return;
+    }
+  } else {
+    // v0.0.779 (the new Stacking, C10; book, Chapter 2: each keeps its own duration, the highest applies): an instance it has that covers the new one
+    // (a value at least as high, ending no sooner): nothing is made; the ones the new one covers go; the others stay, each with its own clock. A
+    // condition with a source from another source, or "Always replace": the new one replaces them.
+    const now = { value: value ?? 1, until: d.until, rounds: d.rounds }, same = olds.filter(keeps);
+    if (same.some(e => covers(instOf(e), now))) return;
+    old = olds.filter(e => !keeps(e) || covers(now, instOf(e))).map(e => e.id);
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);
@@ -657,11 +676,11 @@ export async function createRiders(actor, item, parent, origin, duration, rulesI
     const cond = await fromUuid(r.effect.uuid).catch(() => null);
     if (!cond || cond.uuid === item.uuid) continue;
     const value = grantValue(r, actor);
-    const have = actor.effects.find(x => x.getFlag(F, "effectUuid") === cond.uuid);
-    if (have && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
-      const now = Number(have.getFlag(F, "value")) || 0;
-      if (value !== undefined && r.effectValue?.how === "raiseBy") await setValued(have, now + value);
-      else if (value !== undefined && value > now) await setValued(have, value);
+    // v0.0.779 (the new Stacking, C12): "increase your Slowed value by 1" raises the instance that applies; any other is made through createEffect
+    // (each keeps its own duration, tied to its parent)
+    const have = appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled));
+    if (have && value !== undefined && r.effectValue?.how === "raiseBy" && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
+      await setValued(have, (Number(have.getFlag(F, "value")) || 0) + value);
       continue;
     }
     await createEffect(actor, cond, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
@@ -675,9 +694,7 @@ async function createLinked(actor, item, parent, origin, duration, rulesIn = nul
     if (r.ruleType !== "grants" || !r.effect || r.effect.uuid || !r.effect.name || r.moment) continue;
     const linked = await conditionItem(r.effect.name);
     if (!linked || linked.uuid === item.uuid) continue;
-    const id = shortName(linked.name).trim().toLowerCase();
-    const had = actor.effects.find(x => shortName(x.name).trim().toLowerCase() === id || x.statuses?.has?.(id));
-    if (had && sameSourceKeeps(linked.system, had, origin?.actorUuid)) continue;
+    // v0.0.779 (the new Stacking, C12): each parent brings its own (it was skipped when the creature had one: it lost it when the first parent ended)
     const value = grantValue(r, actor);
     await createEffect(actor, linked, origin, { duration, ...(value !== undefined ? { value } : {}) }, { linkedTo: parent.id });
   }
@@ -934,13 +951,14 @@ export function panelCardHtml(e, actor, { dur = "", note = "" } = {}) {
 }
 /**
  * Pure (v0.0.621, Lucas picked mockup effect-dock-tip B; he asked for this hover text): the Effect dock's hover card, a small stat block.
- * f: { name, left (the short time left), text, guard ("4 of 6 left"), ends, from, act (the Action), withName (the Effect that brought it), controls }.
+ * f: { name, left (the short time left), text, off (v0.0.779: why it doesn't apply, "Vulnerable 2 applies"), guard ("4 of 6 left"), ends, from, act
+ * (the Action), withName (the Effect that brought it), controls }.
  */
 export function dockTipHtml(f = {}) {
   const ln = (k, w, muted = "") => (w ? `<div class="ft-ln"><span class="k">${esc(k)}</span><span class="w">${esc(w)}${muted ? ` <span>· ${esc(muted)}</span>` : ""}</span></div>` : "");
   return `<div class="ft-hd"><span class="nm">${esc(f.name ?? "")}</span>${f.left ? `<span class="left">${esc(f.left)}</span>` : ""}</div>`
     + (f.text ? `<div class="ft-tx">${esc(f.text)}</div>` : "")
-    + ln("Guard", f.guard) + ln("Ends", f.ends) + ln("From", f.from, f.act) + ln("With", f.withName, f.withName ? "leaves with it" : "")
+    + (f.off ? ln("Off", f.off) : "") + ln("Guard", f.guard) + ln("Ends", f.ends) + ln("From", f.from, f.act) + ln("With", f.withName, f.withName ? "leaves with it" : "")
     + (f.controls ? `<div class="ft-ctl">${esc(f.controls)}</div>` : "");
 }
 /** Pure (v0.0.621): "Lasts 1 round, or until ..." -> "1 round, or until ..." for the card's Ends line; "" when it lasts until removed. */
@@ -965,7 +983,7 @@ function dockTipOf(e, actor) {
   try { const en = effectEnds(e); ends = endsLine(endsSentence(en, { originName: by && by !== "Yourself" ? by : "", aimName: e?.getFlag?.(F, "aimUuid") ? aimName(e.getFlag(F, "aimUuid")) : "" })); } catch (err) { ends = ""; }   // v0.0.749: "whose targets include Goblin A"
   // v0.0.635 (the checklist on v0.0.634, hindered-ends-line: "on the tooltip is still there"): the text's own "Lasts ..." sentence goes; the Ends line says it
   const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
-  return dockTipHtml({ name, left, text, guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
+  return dockTipHtml({ name, left, text, off: shadowed(actor).get(e.id) ?? "", guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
     ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: actOf(e), withName: parent?.name ?? "",
     controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
@@ -995,7 +1013,7 @@ function renderPanel() {
   panel.innerHTML = "";
   if (actor) {
     // v0.0.258 (Lucas): a condition another effect brought (linkedTo) sits right under that effect, a chain between the two icons
-    const shown = actor.effects.filter(e => !e.disabled), order = [];
+    const shown = actor.effects.filter(e => !e.disabled), order = [], off = shadowed(actor);   // v0.0.779 (Q6): an instance that doesn't apply is drawn off
     for (const e of shown) if (!e.getFlag(F, "linkedTo") || !shown.some(p => p.id === e.getFlag(F, "linkedTo"))) order.push(e, ...shown.filter(c => c.getFlag(F, "linkedTo") === e.id));
     for (const e of order) {
       if (e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo"))) {
@@ -1006,7 +1024,7 @@ function renderPanel() {
         panel.appendChild(link);
       }
       const el = document.createElement("div");
-      el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}`;
+      el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}${off.has(e.id) ? " fx-off" : ""}`;
       el.dataset.effectId = e.id;
       const img = e.img;
       el.innerHTML = `${condGlyphHtml(img)}${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
@@ -1154,7 +1172,7 @@ export function wrapConditions(proto, deps = {}) {
     if (statusId === "exhausted" || options?.twod12Raw) return inner.call(this, statusId, options);
     if (statusId === "dead" && options?.overlay) return inner.call(this, statusId, { ...options, overlay: false });
     // A condition with a value that is already on (Empowered 2): a click is +1 (Shift: settings, Ctrl: remove) and a right-click (Foundry passes overlay: true) is -1, whatever `active` says.
-    const valued = this.effects?.find?.(x => x.statuses?.has?.(statusId) && isValued(x));
+    const valued = appliesOf([...(this.effects ?? [])].filter(x => x.statuses?.has?.(statusId) && isValued(x) && !x.disabled));   // v0.0.779 (C14): the instance that applies
     if (valued) {
       if (this.isOwner) { if (options?.overlay) await bumpValued(valued, -1); else await valuedClick(valued, heldModifiers()); }
       try { globalThis.canvas?.hud?.token?.render?.(); } catch (e) { /* no HUD open */ }

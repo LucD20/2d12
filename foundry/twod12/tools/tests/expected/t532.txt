@@ -1,0 +1,44 @@
+--- covers (pure)
+2 for 3 rounds over 1 for 1: true | 2 for 1 over 1 for 10: false | equal: true | the encounter over 5 rounds: true | the end of a turn over 1 round: false
+ok   covers: a value at least as high that ends no sooner
+--- Krysta: Resistance Slash 1 for 10 rounds, then 2 for 1 round (the book's example)
+instances: Stone Skin 1 (rounds 10), Stone Skin 2 (rounds 1) | counts: Stone Skin 2: 2 | off: [["fx1","Stone Skin 2 applies"]]
+ok   two instances, the 2 applies, the 1 shows off
+a round later (the 2 ended): Stone Skin 1 (rounds 9) | counts: Stone Skin 1: 1
+ok   the 1 applies, with 9 rounds left
+--- Vulnerable
+Vulnerable 1 twice, until the end of the same turn: Vulnerable 1 (endOfTurn)
+ok   one instance
+then Vulnerable 1 for the encounter (it covers the end-of-turn one) and Vulnerable 2 for 1 round: Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 1) | off: ["Vulnerable 2 applies"] | applies: Vulnerable 2
+ok   Vulnerable 1 (encounter) and 2 (1 round); 2 applies
+Vulnerable 2 for 1 round again: Vulnerable 1 (endOfEncounter), Vulnerable 2 (rounds 1)
+ok   equal values: one instance
+--- a condition with a source; Rage again; a Lingering
+Daunted of the Grave Wisp (3 rounds), then of the Ogre Chieftain (1 round): Daunted (rounds 1) | from Actor.ogre
+ok   another source replaces
+Rage 3 rounds, then 5: Daunted (rounds 1), Rage (rounds 5)
+ok   equal values: lasts until the last ends (one instance, 5)
+Lingering 1d4, then 1d8, then 1d6: Lingering [V] 1d8 (Bo/In)
+ok   a Lingering keeps the higher average
+--- two allies' same aura (aura.mjs: one Effect a source)
+Sylwen in Aveline's and Durgan's: Actor.aveline|a|0, Actor.durgan|d|0 | AD + 1
+ok   two instances (the second no longer deletes the first: no flip), +1 once
+the same Effect given directly too: 3 instances | AD + 1
+Aveline walks away: Actor.durgan|d|0, direct | AD + 1
+ok   the auras untouched by a direct one; leaving one keeps the other
+--- a linked condition: each parent its own
+Prone (1 round) and Tripwire (3 rounds), each bringing Hindered: Prone, Hindered (with Prone), Tripwire, Hindered (with Tripwire)
+Prone ends: Tripwire, Hindered
+ok   each parent brings its own; the second keeps its Hindered
+--- a next-roll rule spent on every instance; once a round by the effect
+two instances: 2 | Boon lines: 1
+the first spent: instances left 0 | Boon lines: 0
+ok   one Boon line; spending it spends both
+onceKey of the two: fx:feint-edge|||~m0 / fx:feint-edge|||~m0
+ok   once a round: one key for the effect
+--- the readers of one condition
+Stand ends every Prone (every lowPosture Effect): true
+the end-of-turn Save skips an instance that doesn't apply: true | the token draws one icon: true | the dock and the sheet draw it off: true
+the HUD's +1 and the rider's raise act on the instance that applies: true
+the editor's default: true
+all ok

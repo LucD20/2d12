@@ -9,14 +9,15 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds } from "./rulequery.mjs";
+import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds, sameKey } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
 const ownIndex = (c, actor) => c.turns.findIndex(x => x.actor === actor || (actor?.isToken && x.tokenId === actor.token?.id));
 /** The key a setting's use is remembered under: the effect (or passive) id, the kind (m: modifier, b: bonus) and its index. */
-export const onceKey = (e, kind, i) => `${String(e.id).replace(/\./g, "_")}~${kind}${i}`;
+// v0.0.779 (the new Stacking, C13): the key is the effect's (sameKey), not the instance's: two instances of one card are used once a round together
+export const onceKey = (e, kind, i) => `${String(sameKey(e) || e.id).replace(/\./g, "_")}~${kind}${i}`;
 /** Was this setting already used in the creature's current turn-cycle? (Out of combat: never.) */
 export function onceBlocked(actor, key) {
   const c = globalThis.game?.combat;
@@ -63,6 +64,12 @@ export async function markSpent(actor, keys) {
   if (!actor.isOwner) return game.socket?.emit("system.twod12", { type: "markSpent", actorUuid: actor.uuid, keys: list });
   const byFx = new Map();
   for (const k of list) { const [eid, rid] = String(k).split("|"); if (!byFx.has(eid)) byFx.set(eid, []); byFx.get(eid).push(rid); }
+  // v0.0.779 (the new Stacking, C13; Lucas, Q8): a rule spent on one instance is spent on every instance of the same effect (the same card used twice
+  // gives its next-roll Boon once: the highest instance counted, rulesOfType)
+  for (const [eid, rids] of [...byFx]) {
+    const e = actor.effects?.get?.(eid), k = e ? sameKey(e) : "";
+    if (k) for (const x of actor.effects ?? []) if (x.id !== eid && sameKey(x) === k) byFx.set(x.id, [...new Set([...(byFx.get(x.id) ?? []), ...rids])]);
+  }
   for (const [eid, rids] of byFx) {
     const e = actor.effects?.get?.(eid);
     if (!e) continue;   // a Feature's passive: nothing to spend

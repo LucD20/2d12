@@ -1360,7 +1360,7 @@ async function handleCondition(cfg, ctx = {}) {
 /** Pure (v0.0.685): a condition's value raised by add, at most max (0: no cap); 0 when the creature doesn't have it (cur 0), cur when it can't rise. */
 export const raisedValue = (cur, add, max = 0) => { const c = Math.max(0, Math.trunc(Number(cur)) || 0); if (!c) return 0; const n = c + Math.max(0, Number(add) || 0); return max > 0 ? Math.max(c, Math.min(max, n)) : n; };
 /** v0.0.685: @Condition[provoked|add:1|max:3]: the condition each creature has from src (or from anyone, for one that needs no origin) gets a higher
- *  value, its duration kept (applied again: effects.mjs stackValued keeps the higher value and the longer duration; a Fading one's value is its time). */
+ *  value, its duration kept (applied again, v0.0.779: each instance keeps its own duration, the highest applies (effects.mjs covers); a Fading one's value is its time). */
 async function raiseCondition(cfg, actors, src) {
   const done = [];
   for (const a of actors) {

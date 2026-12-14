@@ -247,7 +247,7 @@ console.log("=== 3. ACTIVE FEATURES & JUDGE PARITY ===");
 }
 
 console.log("=== 4. STACKING & DURATION CLOCKS ===");
-console.log("stackValued normal:", JSON.stringify(FX.stackValued({ type: "rounds", value: 2, rounds: 1 }, [{ type: "rounds", value: 1, remaining: 3 }])));
+console.log("stackValued normal (v0.0.779: each keeps its own; the new 2 for 1 round is not covered by a 1 for 3):", JSON.stringify(FX.stackValued({ type: "rounds", value: 2, rounds: 1 }, [{ type: "rounds", value: 1, remaining: 3 }])));
 console.log("stackValued fading higher/lower:", JSON.stringify(FX.stackValued({ type: "fading", value: 2 }, [{ type: "fading", value: 3 }])), JSON.stringify(FX.stackValued({ type: "fading", value: 3 }, [{ type: "fading", value: 2 }])));
 const fadingFl = { duration: { until: "fading", rounds: 2 }, value: 2, remaining: 2, anchorSlot: 15, appliedRound: 1, appliedTurn: 0, baseName: "Vulnerable" };
 const step = FX.durationStep(fadingFl, { id: "c1", initiative: 15, lastOfSlot: true, shared: false }, { round: 2, turn: 0 }, {});

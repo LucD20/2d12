@@ -40,6 +40,28 @@ const endsAt = e => {
   if (d.until === "endOfTurn") return 0.5;
   return Infinity;
 };
+/** v0.0.779 (the new Stacking): is instance a of an effect the one that applies over b? Its value is higher, or equal and it ends later. Pure. */
+const applies = (a, b) => effectValue(a) > effectValue(b) || (effectValue(a) === effectValue(b) && endsAt(a) > endsAt(b));
+/** v0.0.779 (C14): of several instances of one effect, the one that applies (the first on a tie); null for none. Pure. */
+export const appliesOf = list => (list ?? []).reduce((b, e) => (!b || applies(e, b) ? e : b), null);
+/**
+ * v0.0.779 (C15; Lucas, Q6): the applied Effects of a creature that don't apply because another instance of the same effect does: Map(id -> the
+ * reason, "Vulnerable 2 applies"). The dock draws them off, the token shows one icon, the end-of-turn Save is rolled for the one that applies. Pure.
+ */
+export function shadowed(actor) {
+  const out = new Map(), groups = new Map();
+  for (const e of activeEntries(actor)) {
+    if (e.passive) continue;
+    const k = sameKey(e);
+    if (k) groups.set(k, [...(groups.get(k) ?? []), e]);
+  }
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const b = appliesOf(list);
+    for (const e of list) if (e !== b) out.set(e.id, b.name === e.name ? `the other ${b.name} applies` : `${b.name} applies`);
+  }
+  return out;
+}
 /**
  * v0.0.778 (the new Stacking): "the same effect counts once". Among the active entries of one effect (sameKey) and one rule (its index on its
  * card: the copies share it), the instance with the highest value counts (a tie: the one that ends last, then the first); the others are dropped,
@@ -53,8 +75,7 @@ export function sameOnce(out, withInactive = false) {
     if (!key) { best.set(i, i); return; }
     const k = `${key}#${x.index}`, b = best.get(k);
     if (b === undefined) { best.set(k, i); return; }
-    const y = out[b], better = x.value > y.value || (x.value === y.value && endsAt(x.effect) > endsAt(y.effect));
-    if (better) best.set(k, i);
+    if (applies(x.effect, out[b].effect)) best.set(k, i);
   });
   if (best.size === out.length) return out;
   const keep = new Set(best.values()), res = [];

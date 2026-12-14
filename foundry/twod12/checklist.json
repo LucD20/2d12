@@ -242,6 +242,46 @@
      "do": "In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Orc Warrior** Hindered (apply Hindered from each, or by hand twice); then give it a hand-made Effect \"Speed becomes floor(speed/2), set to\" with another name too.",
      "expect": "Its Speed is halved once (Speed 5: 2), never quartered.",
      "rev": 1
+    },
+    {
+     "id": "stack-own-durations",
+     "v": "v0.0.779",
+     "title": "Each instance keeps its own duration",
+     "do": "In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.",
+     "expect": "First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an \"Off: Vulnerable 2 applies\" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).",
+     "rev": 1
+    },
+    {
+     "id": "stack-resist-timers",
+     "v": "v0.0.779",
+     "title": "A higher Resistance for less time",
+     "do": "Give **Aveline (level 1)** (Gothic Harness: Resist 2 Slash) a hand-made Effect \"Resistance Slash 3\" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.",
+     "expect": "3 off the damage now, 2 next round.",
+     "rev": 1
+    },
+    {
+     "id": "stack-two-auras",
+     "v": "v0.0.779",
+     "title": "Two allies' same aura count once, without a flicker",
+     "do": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.",
+     "expect": "Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.",
+     "rev": 1
+    },
+    {
+     "id": "stack-prone-twice",
+     "v": "v0.0.779",
+     "title": "Prone twice, then Stand",
+     "do": "The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.",
+     "expect": "One Prone in the dock; Stand ends it (and anything it brought).",
+     "rev": 1
+    },
+    {
+     "id": "stack-daunted-source",
+     "v": "v0.0.779",
+     "title": "A condition with a source is replaced",
+     "do": "The **Grave Wisp** and then the **Ogre Chieftain** each make **Tobin (level 1)** Daunted.",
+     "expect": "One Daunted, of the Ogre Chieftain, with its own duration.",
+     "rev": 1
     }
    ]
   },

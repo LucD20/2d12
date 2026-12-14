@@ -13,7 +13,7 @@ Vulnerable 2 (Fading) on a Vulnerable 1 (1 round): {"skip":false,"value":2,"roun
 Vulnerable 1 (1 round) on a Vulnerable 2 (Fading): kept: {"skip":true,"value":2,"rounds":0}
 Vulnerable 1 (1 round) on a Fading at 1: the new one, its duration fresh: {"skip":false,"value":1,"rounds":1}
 Vulnerable 2 (Fading) again on a Fading at 1: {"skip":false,"value":2,"rounds":2}
-without Fading, the old rule (the higher value and the longer duration): {"skip":false,"value":2,"rounds":3}
+without Fading (v0.0.779, own durations): Vulnerable 2 for 3 rounds covers a new 1 for 1 round, nothing to make: {"skip":true,"value":1,"rounds":1}
 from another source (Daunted's kind): not the same one: {"skip":false,"value":1,"rounds":1}
 createEffect uses it: true | leaves the creature's one: true | Fading without a value is 1 round: true
 --- 3. The card text and the button
