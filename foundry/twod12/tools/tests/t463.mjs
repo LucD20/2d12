@@ -41,17 +41,21 @@ assert.equal(senses[0].range, 4);
 
 // 3. Swing and a Miss canonical enemyStrikeMiss escalation hook (once per encounter)
 const scoundrel = {
+  uuid: "Actor.sc", name: "Scoundrel", system: {},   // v0.0.771: the roll's target is the bearer (target:is:self)
   effects: [],
   items: [{
     id: "sw1", type: "feature", name: "Swing and a Miss",
-    system: { rules: [{ ruleType: "atMoment", moment: "enemyMissesStrike", does: "raisesEscalation", oncePer: "encounter" }] }
+    system: { rules: [{ ruleType: "atMoment", moment: "actionRoll", when: ["action:trait:strike", "user:enemy", { equals: ["action:tier", 1] }, "target:is:self"], does: "raisesEscalation", oncePer: "encounter" }] }
   }],
   getFlag: (_ns, k) => (k === "onceUsed" ? {} : null)
 };
-const hooks = enemyStrikeMissHooks(scoundrel, "c1");
+const ROLL = { user: { uuid: "Actor.orc", name: "Orc" }, side: "enemy", traits: ["strike", "melee"], tier: 1 };   // v0.0.771: the roll's facts
+assert.equal(enemyStrikeMissHooks(scoundrel, "c1", { ...ROLL, side: "ally" }).length, 0);   // an ally's miss: not the hook
+assert.equal(enemyStrikeMissHooks(scoundrel, "c1", { ...ROLL, tier: 2 }).length, 0);   // a Tier 2: not a miss
+const hooks = enemyStrikeMissHooks(scoundrel, "c1", ROLL);
 assert.equal(hooks.length, 1);
 scoundrel.getFlag = (_ns, k) => (k === "onceUsed" ? { [hooks[0].key]: "c1" } : null);
-assert.equal(enemyStrikeMissHooks(scoundrel, "c1").length, 0);
+assert.equal(enemyStrikeMissHooks(scoundrel, "c1", ROLL).length, 0);
 
 // 4. Surge spending check
 assert.equal(surgeSpend(2, 1), 1);

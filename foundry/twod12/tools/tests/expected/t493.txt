@@ -12,7 +12,7 @@ pairs of a part and a family: 1437 offered, 2739 not
 each family is offered only where it is read: true 
 every family has its slot, its words and its picker: true 
 every moment has its pairs: true 
-the Does list per moment: turnStart: givesEffect/postsMessage | turnEnd: damage | encounterStart: givesEffect/postsMessage | afterAction: givesEffect | dealsDamage: givesEffect | markedGoesDown: raisesEscalation/postsMessage | allyBloodiedOrDown: raisesEscalation | damagedEnemyGoesDown: raisesEscalation | enemyMissesStrike: raisesEscalation
+the Does list per moment: turnStart: givesEffect/postsMessage | turnEnd: damage | encounterStart: givesEffect/postsMessage | actionUse: givesEffect | actionRoll: raisesEscalation | damage: givesEffect | stateChange: raisesEscalation/postsMessage
 the Does list offers only handled pairs: true 
 an unhandled pair shows, marked: true 
 AP amount ranges: regainsLess 0..4 | moreAtTurnStart 0..4 | losesNow 0..4

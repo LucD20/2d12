@@ -1,7 +1,7 @@
 shipped Reactions: 21 Backhand, Bear the Blow, Blood for Blood, Bulwark of Faith, Catch the Blade, Drop & Absorb, Dying Flare, Goblin Shriek, Heckle, Judge, Rebuke, Rooted Line, Shield of Faith, Shield Wall, Slip Aside, Slip Away, Snap Shot, Steel Rebound, Stone Blood, Take the Opening, Unbound Mind
-answers frozen: 1260 | offered somewhere: 43
-v0.0.769's readers still answer as frozen: true
-triggers read by the fact engine: every Reaction: true | answers: 1260
+answers frozen (v0.0.769's code): 1260 | offered somewhere: 43
+the shipped triggers are the parity's: true 21
+the shipped triggers read by the fact engine: answers: 1260
 the named changes only: true | each named change happens: true
   named Bear the Blow|dw-lingering-bound: offered on Ally -> no (Q2)
   named Bulwark of Faith|dw-strike-ally-guarded: offered on Ally -> no (Q1: not when Guard and reductions take all of it)

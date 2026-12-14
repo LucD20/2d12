@@ -1,14 +1,14 @@
 --- a pasted card (Rebuke, as the mockup writes it)
-every line read: true 9 | the name / the traits / a Reaction (a Trigger), the moment: A Strike is made against an ally / the Targets / the Distance and Vs. / Tier 1 / Tier 2 / Tier 3 / the Flavor
-name: Rebuke | category: Divine Power 1 | frequency: turn | traits: power,save,divine | a Reaction: true trigger | moment: strikeAgainst
-system: vs appeal | distance 5 sq. | used on source | flavor: Strike my friends, and feel why you should not have.
+every line read: true 9 | the name / the traits / a Reaction (a Trigger), the moment: An Action is used / the Targets / the Distance and Vs. / Tier 1 / Tier 2 / Tier 3 / the Flavor
+name: Rebuke | category: Divine Power 1 | frequency: turn | traits: power,save,divine | a Reaction: true trigger | trigger: {"moment":"actionUse","when":["action:trait:strike","user:enemy","target:ally",{"atMost":["target:distance",5]}]}
+system: vs appeal | distance 5 sq. | used on user {"moment":"actionUse","when":["action:trait:strike","user:enemy","target:ally",{"atMost":["target:distance",5]}]} | flavor: Strike my friends, and feel why you should not have.
 its Version: 1 AP | tiers: M 1d8 Ho / M 1d6 Ho / none | the steps: @Move[pushed|t1:2|t2:1] @Condition[daunted|rounds:1|tier:1]
 the Tier text stays words (no button twice): Pushed 2, and Daunted of you for 1 round. | Pushed 1. | No effect.
 --- several Versions, and a line that isn't read
 3 Versions from 1/2/3 AP: 1,2,3 | a row across them: B 1W + M 1d8 Ho / B 1W + M 2d10 Ho / B 1W + M 3d8 Ho | Effects (3 AP): --yes
 the unread line: something the reader doesn't know | the Flavor: Your weapon blazes with holy light.
 a block per Version: 1: B 1d4 Sl / B 1d8 Sl [@Condition[prone|tier:3]] | 2: - / B 2d8 Sl crit [@Condition[immobilized|eot|crit:yes]]
-an Area line: {"size":2,"shape":"emanation"} {"size":10,"shape":"line"} null | moments: wouldDown, strikeDamage, enemyCloser, allyDamage
+an Area line: {"size":2,"shape":"emanation"} {"size":10,"shape":"line"} null | moments: {"moment":"damage","when":["target:ally","target:becomes:down",{"atMost":["target:distance",5]}]}, {"moment":"damage","when":["source:trait:strike","source:direct","target:ally",{"atMost":["target:distance",5]}]}, {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",10]}]}, {"moment":"damage","when":["target:ally"]}
 --- every Action of the compendium, written as text and read back
 84 of 91 the same | not: Rime Strike (versions); Lantern of Faith (versions); Hold the Line (versions); Commandment (versions); Footwork (versions); Trick Shots (versions); Spotter (versions)
   (Divine Retribution is a Split Action: two Versions per cost; Hide has no Version and gets one; v0.0.409: an Art's Modes are not in the text format yet)

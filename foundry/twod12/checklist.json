@@ -4,11 +4,19 @@
    "name": "Now",
    "items": [
     {
-     "id": "rx7a-load",
-     "v": "v0.0.770",
-     "title": "Stage 7a: nothing changes",
-     "do": "In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.",
-     "expect": "The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.",
+     "id": "rx7b-load",
+     "v": "v0.0.771",
+     "title": "Stage 7b: Reactions read their stored trigger (a new world)",
+     "do": "In a **new world**, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.",
+     "expect": "The sheet shows Moment \"Damage\", the terms in words (\"with a [Strike] Action, …\"), Used on, Held \"half\", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a \"[twod12 Reactions] damage: offered …\" line.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-guard",
+     "v": "v0.0.771",
+     "title": "Q1: no offer when Guard takes it all",
+     "do": "Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.",
+     "expect": "No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.",
      "rev": 1
     },
     {
@@ -41,6 +49,22 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "rx7b-shield-wall",
+     "v": "v0.0.771",
+     "title": "Shield Wall before the roll",
+     "do": "When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).",
+     "expect": "Shield Wall is offered before the roll; with no shield raised it is not.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-judge",
+     "v": "v0.0.771",
+     "title": "Judge's 0R when the mark goes Down",
+     "do": "When the creature **Aveline (level 1)** Judged goes Down.",
+     "expect": "Judge's 0R is offered in the same stack as the Down (one card), to a creature she picks.",
+     "rev": 1
+    },
+    {
      "id": "smite-light",
      "v": "v0.0.769",
      "title": "Smite's light and its chat line",
@@ -54,6 +78,22 @@
    "name": "Playtest: Durgan",
    "items": [
     {
+     "id": "rx7b-rebuke",
+     "v": "v0.0.771",
+     "title": "Rebuke on a movement within 2",
+     "do": "When an enemy within 2 squares of **Durgan (level 1)** moves.",
+     "expect": "Rebuke is offered on the squares it leaves; standing up offers nothing; Move back goes to the last square where it held.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-rooted",
+     "v": "v0.0.771",
+     "title": "Rooted Line on a Forced Movement",
+     "do": "When **Durgan (level 1)** (Rooted Line dragged onto him) or an ally within his Reach would be pushed.",
+     "expect": "Rooted Line is offered before the push; Use reaches him and each ally within his Reach.",
+     "rev": 1
+    },
+    {
      "id": "fx6-vtabs-ink",
      "v": "v0.0.769",
      "title": "The Rally card without repeats",
@@ -66,6 +106,14 @@
   {
    "name": "Playtest: Kaela",
    "items": [
+    {
+     "id": "rx7b-drop",
+     "v": "v0.0.771",
+     "title": "Drop & Absorb halves the Vigor",
+     "do": "When an enemy's Strike would damage **Kaela (level 1)**.",
+     "expect": "Drop & Absorb is offered before it lands; Use halves the Vigor part (rounded up) and the chat says so.",
+     "rev": 1
+    },
     {
      "id": "dsn-effects-wait",
      "v": "v0.0.756",
@@ -104,12 +152,20 @@
    "name": "Playtest: Orc Warrior",
    "items": [
     {
+     "id": "rx7b-blood",
+     "v": "v0.0.771",
+     "title": "Blood for Blood",
+     "do": "When a PC deals Vigor damage to the Bloodied **Orc Warrior** (the blow that makes it Bloodied counts).",
+     "expect": "Blood for Blood is offered after the damage, on that PC.",
+     "rev": 1
+    },
+    {
      "id": "folk-gold",
      "v": "v0.0.756",
      "title": "Stone Blood, Steel Rebound and Catch the Blade on a melee Strike",
      "do": "When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**: Pass on Steel Rebound, then Use Stone Blood. When it damages **Tobin (level 1)**; when its Javelin hits.",
      "expect": "Durgan is offered both (\"A [Melee, Strike] Action damages you\"), and passing one leaves the other; Tobin is offered Catch the Blade; the Javelin offers none.",
-     "rev": 7
+     "rev": 8
     },
     {
      "id": "trip-prone",
@@ -117,6 +173,87 @@
      "title": "Trip: Prone after the dice; a Prone token can't be dragged in combat",
      "do": "When the **Orc Warrior**'s Trip gets a Tier 2 on a PC: watch the dice; then drag that PC on the Orc's turn and on its own, try its Advance, then Crawl. After the combat, drag it while still Prone.",
      "expect": "Prone appears after the dice land. In combat every drag is refused (\"… can't move (Prone)\"), Advance is refused, the Crawl's square moves it. Out of combat the drag moves it.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Sylwen",
+   "items": [
+    {
+     "id": "rx7b-slip",
+     "v": "v0.0.771",
+     "title": "Slip Away, Slip Aside, Snap Shot",
+     "do": "When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy's Strike on her rolls; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).",
+     "expect": "Slip Away after its turn; Slip Aside on the roll's Tier; Snap Shot before it enters, and its Move back is the square before.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-unbound",
+     "v": "v0.0.771",
+     "title": "Unbound Mind on a [Magical] Save",
+     "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
+     "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Tobin",
+   "items": [
+    {
+     "id": "rx7b-heckle",
+     "v": "v0.0.771",
+     "title": "Heckle before an enemy's Round or Encounter Action",
+     "do": "When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.",
+     "expect": "Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-opening",
+     "v": "v0.0.771",
+     "title": "Take the Opening",
+     "do": "When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.",
+     "expect": "Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Goblin Sneak",
+   "items": [
+    {
+     "id": "rx7b-shriek",
+     "v": "v0.0.771",
+     "title": "Goblin Shriek",
+     "do": "When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).",
+     "expect": "Goblin Shriek is offered in the Down's stack, on the creature that downed it.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Grave Wisp",
+   "items": [
+    {
+     "id": "rx7b-flare",
+     "v": "v0.0.771",
+     "title": "Dying Flare",
+     "do": "When a PC's damage would put the **Grave Wisp** Down.",
+     "expect": "Dying Flare is offered before it lands, needs no sight of the attacker, and the killing blow lands even if the Flare drops the attacker.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Ogre Chieftain",
+   "items": [
+    {
+     "id": "rx7b-backhand",
+     "v": "v0.0.771",
+     "title": "Backhand",
+     "do": "When a PC ends its turn adjacent to the **Ogre Chieftain**.",
+     "expect": "Backhand is offered after the turn ends, on that PC.",
      "rev": 1
     }
    ]

@@ -7,7 +7,7 @@ actionLineRules on Smite: 1 | on the Basic Attack: 0
 Smite's Versions with the Strained line: 2 AP 1, 3 AP 1
 evadeBonus Fleet: 1 | isDrifting: true | non-drifting: false
 Cornered's when (bloodied Shove / healthy): true / false
-startMasteryOf Shifting Aim: Shifting Aim:projectile:5 | escHooksOf Kindled Wrath + Thrill: allyBloodiedOrDown,damagedEnemyGoesDown
+startMasteryOf Shifting Aim: Shifting Aim:projectile:5 | escHooksOf Kindled Wrath + Thrill: state:Kindled Wrath,damaged:Thrill of the Kill
 --- 2. Unified Details tab across all 8 item hosts & clean data.mjs / saveUpdate
 data.mjs rulesFields() on all 8 hosts: true | legacy fields gone: true
 _fxTab renders for all 7 non-action hosts: effect:true feature:true talent:true weapon:true armor:true gear:true folk:true | Action mounts rulesTab: true

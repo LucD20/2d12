@@ -31,10 +31,10 @@ export function matchingTriggers(source, target, comps) {
     out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
   };
   for (const { rule: r, effect: e } of rulesOfType(source, "atMoment", { target })) {
-    if (r.moment === "dealsDamage" && r.does === "givesEffect") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
+    if (r.moment === "damage" && r.does === "givesEffect") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
   }
   for (const { rule: r, effect: e } of rulesOfType(source, "grants", { target })) {
-    if (r.effect && r.moment === "dealsDamage") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
+    if (r.effect && r.moment === "damage") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
   }
   return [...out.values()];
 }

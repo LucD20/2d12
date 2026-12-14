@@ -16,7 +16,7 @@
       "effect": {
        "uuid": "{{fx:Divine Power (1 Bane)}}"
       },
-      "moment": "dealsDamage",
+      "moment": "damage",
       "when": [
        "target:tag:profane",
        "damage:subtype:holy"
@@ -38,9 +38,11 @@
     "rules": [
      {
       "ruleType": "atMoment",
-      "moment": "allyBloodiedOrDown",
+      "moment": "stateChange",
       "does": "raisesEscalation",
       "when": [
+       "target:ally",
+       {"or": ["target:becomes:bloodied", "target:becomes:down"]},
        {
         "atMost": [
          "target:distance",

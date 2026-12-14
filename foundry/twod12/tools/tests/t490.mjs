@@ -28,10 +28,10 @@ console.log("Unbound Mind: a Save from a [Magical] Action", um1(["magical", "sav
 
 console.log("--- the reader: a quiet enemy triggers no Reactions");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
-const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "trigger", momentRange: 0, momentSelf: false, momentTarget: "subject", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 0 }], ...sys } });
+const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "trigger", reactsTo: "user", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 0 }], ...sys } });
 const mkTok = (id, name, x, disp, items, effects = []) => { const t = { id, name, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false }, setTarget() {} }; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), effects, itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: u => u.id === "gm" }; return t; };
 const fx = (name, rule) => ({ id: name, name, disabled: false, flags: { twod12: { rules: [R.normRule({ id: "r1", ...rule })] } } });
-const ogre = mkTok("ogr", "Ogre", 2, -1, [mkItem("bh", "Backhand", { moment: "enemyEnters", momentRange: 1 }), mkItem("hk", "Heckle", { moment: "wouldUse", momentRange: 5 }), mkItem("sa", "Slip", { moment: "enemyEndsTurn", momentRange: 1 })]);
+const ogre = mkTok("ogr", "Ogre", 2, -1, [mkItem("bh", "Backhand", { trigger: { moment: "entering", when: ["user:enemy", { atMost: ["user:distance", 1] }] } }), mkItem("hk", "Heckle", { trigger: { moment: "actionUse", when: ["user:enemy", { atMost: ["user:distance", 5] }] } }), mkItem("sa", "Slip", { trigger: { moment: "turnEnd", when: ["user:enemy", { atMost: ["user:distance", 1] }] } })]);
 const plain = mkTok("syl", "Sylwen", 1, 1, []);
 const light = mkTok("sy2", "Sylwen 2", 1, 1, [], [fx("Light Step", { ruleType: "limits", ignoresDifficultTerrain: true, movementTriggersNoReactions: true })]);
 const ntswt = mkTok("kae", "Kaela", 1, 1, [], [fx("Never the Same Way Twice", { ruleType: "limits", actionsTriggerNoReactions: true })]);
@@ -40,9 +40,9 @@ globalThis.game.combat = { started: true, get combatants() { return canvas.token
 const P = t => ({ actor: t.actor, token: t, at: t });
 const show = o => `offered ${o.rows.map(r => r.item.name).join(",") || "none"}; blocked ${o.blocked.map(b => `${b.item.name} (${b.why})`).join(",") || "none"}`;
 for (const t of [plain, light, ntswt]) {
-  console.log(`${t.name} moves next to the Ogre:`, show(await M.collectReactions({ kinds: ["enemyEnters"], subjects: [P(t)], source: null })));
-  console.log(`${t.name} would use an Action:`, show(await M.collectReactions({ kinds: ["wouldUse"], subjects: [P(t)], source: P(t) })));
-  console.log(`${t.name} ends its turn next to it:`, show(await M.collectReactions({ kinds: ["enemyEndsTurn"], subjects: [P(t)], source: null })));
+  console.log(`${t.name} moves next to the Ogre:`, show(await M.collectTriggered({ moment: "entering", point: "any", user: P(t) })));
+  console.log(`${t.name} would use an Action:`, show(await M.collectTriggered({ moment: "actionUse", point: "any", user: P(t), targets: [], action: { traits: [], name: "Strike" } })));
+  console.log(`${t.name} ends its turn next to it:`, show(await M.collectTriggered({ moment: "turnEnd", point: "any", user: P(t) })));
 }
 const { quietBy } = await import(ROOTURL + "module/condrules.mjs");
 console.log("quietBy: Light Step moving", quietBy(light.actor, true)?.name ?? null, "| not moving", quietBy(light.actor, false)?.name ?? null, "| Never the Same Way Twice", quietBy(ntswt.actor, false)?.name ?? null, "| no Effect", quietBy(plain.actor, true));

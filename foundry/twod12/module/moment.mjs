@@ -22,71 +22,14 @@ import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, 
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 const F = "twod12", SOCKET = "system.twod12";
 
-/** The moments. who: the side of the creature the moment is about, seen from the Reaction's owner. */
-export const MOMENTS = {
-  wouldDown: { who: "ally", damage: true },
-  strikeDamage: { who: "ally", damage: true },
-  strikeAgainst: { who: "ally" },
-  enemyCloser: { who: "enemy", move: true, closer: true },
-  enemyMoves: { who: "enemy", move: true },
-  enemyAway: { who: "enemy", move: true, away: true },
-  enemyAdjacent: { who: "enemy", move: true, adjacent: true },   // v0.0.411 (pack F3, Slip Away, Snap Shot): it would enter a square adjacent to the owner   // v0.0.409 (pack F2, Rebuke): the mover ends a step farther from the Reaction's owner
-  allyDamage: { who: "ally", damage: true },
-  // pack TALENTS-PT (Bear the Blow: "An Action would damage your Bound Ally"): an Action's damage would land on the creature this one marked with
-  // that kind (mark.mjs markOf: the Bound Ally), whether or not it reaches its Health
-  boundDamage: { who: "ally", damage: true, mark: "bound" },
-  // the Bestiary's rebuild (2026-11-25; general settings, never a card's name):
-  //   selfDamage: the Reaction's owner takes damage (a Trigger); its settings momentPool ("B" Vigor / "M" Resolve: that pool must take some) and
-  //     momentState ("bloodied" / "strained": the owner must be in it once the damage is written, the blow that puts it there counting): Blood for Blood
-  selfDamage: { who: "self", damage: true },
-  //   selfDown: the owner itself would go Down (an Interrupt; the damage then lands: nothing is saved): Dying Flare
-  selfDown: { who: "self", damage: true },
-  //   allyDown: an ally goes Down (a Trigger), within momentRange, with the Tag momentTag when it names one: Shriek and Scatter
-  allyDown: { who: "ally", tag: true },
-  //   enemyEnters: an enemy entered a square adjacent to the owner (a Trigger that never moves it back: the mover goes on with what it has left): Backhand
-  enemyEnters: { who: "enemy", move: true, adjacent: true, noBack: true },
-  // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27; book, Chapter 2, Ends Its Turn): an enemy ends its turn within momentRange (1: adjacent), after
-  // everything at the end of that turn (its AP regained: combat.mjs regainAtTurnEnd calls endTurnMoment): Slip Away, Backhand
-  enemyEndsTurn: { who: "enemy", turnEnd: true },   // v0.0.734: turnEnd, a turn ending is no Action (Never the Same Way Twice can't silence it)
-  // v0.0.535 (Dying Flare: "Trigger: The wisp's damage reaches its Health Pool"): the owner's own damage reached its Pool (a Trigger, after the
-  // damage); the owner is Down then, and still offered it (downOk)
-  selfDowned: { who: "self", downOk: true },
-  // v0.0.633 (I4 slice 2, Lucas's step 4: Judge's 0R "Trigger: the creature you Judged goes Down"): the creature this one marked goes Down (a Trigger;
-  // mark.mjs opens it for the marker alone, after the mark ended); on either side
-  markedDown: { who: "any" },
-  // v0.0.683 (E6, the Scoundrel's Take the Opening: "An ally's [Strike] Action makes the target Bloodied or Strained"): an enemy within N takes damage
-  // from an ally's [Strike] and this damage makes it Bloodied or Strained (it wasn't before: becameState); momentState says which ("" either). A
-  // Trigger; the subject is the enemy, the source the ally (sourceSide)
-  allyStrikeState: { who: "enemy", damage: true, sourceSide: "ally", became: true },
-  // v0.0.684 (E7, the Scoundrel's Heckle: "The target would use a Round or Encounter Action (not a Reaction)"): an enemy within N would use an
-  // Action (an Interrupt: actions.mjs useAction holds it after its AP are paid, before its roll). The Reaction's momentFreq lists the Frequencies
-  // it answers (none: any); the held Action's targets go to the Reaction's use (heldTargets: an @Effect chip's vs:held)
-  wouldUse: { who: "enemy", use: true },
-  // v0.0.724 (Armor pass audit): Armor Reactions triggered by Strike outcome on the wearer (Buff Coat: Slip Aside; Brigandine: Catch the Blade; Gothic Harness: Steel Rebound)
-  strikeTier12: { who: "self" },
-  meleeStrikeHit: { who: "self" },
-  // v0.0.736 (Lucas: Rooted Line's "Interrupt: A target would be moved by Forced Movement"): an ally within N (momentSelf: you too) would be Pushed,
-  // Pulled or Slid (move.mjs pushOne holds it before its Steadiness is read; a Reposition is no Forced Movement). The source is the creature moving it
-  wouldForcedMove: { who: "ally" },
-  // v0.0.736 (Lucas: Unbound Mind's "Interrupt: You would make a Save against a [Magical] Action"): the owner would roll a Save against an Action
-  // (inline.mjs, the Save card, before the roll); momentTraits are the Action's traits; the source is its user
-  wouldSave: { who: "self" },
-  // v0.0.748 (Lucas on v0.0.747, Shield Wall: "says 'target', meaning would be before the roll, best to say: A creature uses a Strike Action..."):
-  // a creature uses a [Strike] Action against an ally within N (an Interrupt: actions.mjs useAction holds it with the would-use moment, its AP paid,
-  // before its roll); the subject is the ally, the source the Strike's user
-  wouldStrike: { who: "ally" }
-};
-/** Pure (v0.0.684, E7): does a Reaction that lists these Frequencies (momentFreq; empty: any) answer an Action of this one? */
-/** Pure (v0.0.729, Stone Blood): does the triggering Action have every trait the Reaction lists (momentTraits; empty: any)? An event that
- *  names no traits (null: not an Action's damage) meets no list. */
-export const traitsOk = (list, traits) => !(Array.isArray(list) && list.filter(Boolean).length) || (Array.isArray(traits) && list.filter(Boolean).every(t => traits.includes(t)));
-export const freqOk = (list, freq) => !(Array.isArray(list) && list.length) || list.includes(String(freq ?? ""));
-/** Pure (v0.0.683, E6): did this damage make the creature Bloodied / Strained? before, after: { bloodied, strained } (damage.mjs); which: "bloodied",
- *  "strained", "either" or "" (either). A creature with no state (a Minion: null) never becomes one. */
-export function becameState(before, after, which = "") {
-  if (!before || !after) return false;
-  const b = k => !before[k] && !!after[k];
-  return which === "bloodied" ? b("bloodied") : which === "strained" ? b("strained") : b("bloodied") || b("strained");
+/** v0.0.771 (the Effect redesign, stage 7b): a Reaction is offered at its trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), read over the moment's
+ *  facts (collectTriggered); the old moments (MOMENTS, collectReactions and their settings) left. */
+/** Pure (v0.0.683, E6): what this damage made of the creature (before, after: { bloodied, strained }; a Minion's: null), and Down: a Set. */
+export function becameSet(before, after, down = false) {
+  const out = new Set();
+  if (before && after) for (const k of ["bloodied", "strained"]) if (!before[k] && after[k]) out.add(k);
+  if (down) out.add("down");
+  return out;
 }
 
 /* ------------------------------------------------------------------ pure pieces (tests) */
@@ -96,31 +39,12 @@ export function wouldGoDown(actor, a) {
   const incoming = (a?.B?.l ?? 0) + (a?.B?.n ?? 0) + (a?.M?.l ?? 0) + (a?.M?.n ?? 0);
   return pool > 0 && incoming > 0 && now < pool && now + incoming >= pool;
 }
-/** Pure: the damage is cut so the total stops 1 under the Pool (lethal first, then nonlethal); returns what was cut. */
-export function capAtPool(actor, a) {
-  const s = actor?.system ?? {}, pool = Number(s.pool) || 0, now = Number(s.totalDamage) || 0;
-  const incoming = a.B.l + a.B.n + a.M.l + a.M.n;
-  let cut = Math.max(0, now + incoming - (pool - 1)), left = cut;
-  for (const [p, k] of [["B", "l"], ["M", "l"], ["B", "n"], ["M", "n"]]) { const take = Math.min(a[p][k], left); a[p][k] -= take; left -= take; if (!left) break; }
-  a.momentCut = cut;
-  return cut;
-}
-/** Pure: halve the held damage (rounded up, as the Half button does); returns what was taken off. */
-export function halveHeld(a) {
+/** Pure: halve the held damage (rounded up, as the Half button does); returns what was taken off. pools: which (v0.0.771: ["B"] for halveVigor). */
+export function halveHeld(a, pools = ["B", "M"]) {
   let off = 0;
-  for (const p of ["B", "M"]) for (const k of ["l", "n"]) { const h = Math.ceil(a[p][k] / 2); off += a[p][k] - h; a[p][k] = h; }
+  for (const p of pools) for (const k of ["l", "n"]) { const h = Math.ceil(a[p][k] / 2); off += a[p][k] - h; a[p][k] = h; }
   return off;
 }
-/** Pure: is the subject on the side the moment wants, seen from the Reaction's owner? (you count only with "You too") */
-export function sideOk(who, ownerDisp, subjectDisp, isSelf, self) {
-  if (who === "self") return !!isSelf;   // the Bestiary's rebuild: a moment about the owner itself
-  if (who === "any") return !isSelf;   // v0.0.633: markedDown
-  if (isSelf) return who === "ally" && !!self;
-  const o = Number(ownerDisp ?? 0), s = Number(subjectDisp ?? 0);
-  return who === "ally" ? o === s : o * s < 0;
-}
-/** Pure: a Reaction's Distance in squares ("5"), or 0 (Weapon, Reach, none: not checked here). */
-export const squaresOf = d => (/^\d+$/.test(String(d ?? "").trim()) ? Number(d) : 0);
 /** Pure: Interrupts always resolve before Triggers (0 vs 1). v0.0.638: the order lives in stackorder.mjs (the turn order, then the GM's drag). */
 const kindRank = KR;
 /** Pure: the order the used rows resolve in: Interrupts before Triggers, then the GM's order, else the turn order (v0.0.638; was last in, first out). */
@@ -167,11 +91,12 @@ export const colorFor = n => PALETTE[((n % PALETTE.length) + PALETTE.length) % P
 export const cleanName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(n ?? "");
 export const initials = name => { const w = String(name ?? "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase(); };
 const FACE_BG = { "-1": UI_HEX.vig, "0": UI_HEX.border, "1": UI_HEX.ap, "-2": UI_HEX.rx };
-/** Pure: what a Reaction does, from its own data: an attack (a Strike, or used on the attacker or an enemy), a protection (used on an ally), else a hand. */
-export function roleOf(item, def) {
+/** Pure: what a Reaction does, from its own data: an attack (a Strike, or used on an enemy), a protection (used on an ally), else a hand. side: the
+ *  side of the creature it is used on, seen from its owner. */
+export function roleOf(item, side) {
   const traits = item?.system?.traits, strike = !!(traits?.has?.("strike") || (Array.isArray(traits) && traits.includes("strike")));
-  if (strike || item?.system?.momentTarget === "source" || def?.who === "enemy") return "attack";
-  if (def?.who === "ally") return "protect";
+  if (strike || side === "enemy") return "attack";
+  if (side === "ally") return "protect";
   return "other";
 }
 // v0.0.276 (Lucas: the icon buttons were empty): Foundry cleans a chat message's content and drops <svg>, so the icons are Font Awesome
@@ -394,10 +319,6 @@ async function reactionSight(tk, targetTok, sourceTok) {
 }
 
 /**
- * The Reactions a moment triggers. ev: { kinds, subjects: [{ actor, token, at }] (nearest first wins), source: { actor, token } | null,
- * closer: (ownerToken) => bool (an enemy that moved closer to that creature's side), only: "interrupt" | "trigger" | "" }.
- * Returns { rows: [{ actor, token, item, kind, subject, target, dist }], blocked: [the same, with why] }.
- */
 /** v0.0.513 (Sneak): is the subject sneaking, and Hidden or Unsensed from Hide to this reactor? */
 const sneakHidden = (sj, tk) => {
   try {
@@ -424,123 +345,6 @@ export function partyIn(combat, p) {
   if (p.token && (p.token.id ?? p.token.document?.id)) return false;
   return !!p.actor && list.some(c => c.actor === p.actor || (c.actorId && c.actorId === p.actor.id));
 }
-/** v0.0.616. Pure: the event's subjects that are in the combat, or null when its source or every subject is outside it (no Reaction at all). */
-export function eventSubjectsIn(combat, ev) {
-  if (ev?.source && !partyIn(combat, ev.source)) return null;
-  const all = (ev?.subjects ?? []).filter(Boolean);
-  const kept = all.filter(sj => partyIn(combat, sj));
-  return all.length && !kept.length ? null : kept;
-}
-export async function collectReactions(ev) {
-  const rows = [], blocked = [];
-  // v0.0.588 (Lucas, playtest 19: "Make it so out of combat creatures dont trigger reactions", then "both"): no Reactions without a started combat,
-  // and only from creatures in it (reactsIn)
-  const combat = globalThis.game?.combat ?? null;
-  if (!combat?.started) return { rows, blocked };
-  const inSubjects = eventSubjectsIn(combat, ev);
-  if (!inSubjects) return { rows, blocked };
-  ev = { ...ev, subjects: inSubjects };
-  for (const tk of globalThis.canvas?.tokens?.placeables ?? []) {
-    const actor = tk.actor;
-    if (!actor) continue;
-    if (!reactsIn(combat, tk)) continue;
-    // v0.0.535: a moment about the owner going Down (selfDowned: Dying Flare) is offered to a creature that is Down, and only that one
-    const downNow = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;
-    if (downNow && !ev.kinds.some(k => MOMENTS[k]?.downOk)) continue;   // v0.0.493: defeated/down tokens never trigger Reactions; v0.0.343: a token the GM hid on the map reacts too
-    if (ev.source?.actor && actor.uuid === ev.source.actor.uuid) continue;   // never a Reaction to your own Strike or move
-    for (const item of actor.itemTypes?.action ?? []) {
-      const k = item.system?.moment, def = MOMENTS[k];
-      if (!def || !(item.system.reaction || item.system.reactionUse) || !ev.kinds.includes(k)) continue;   // v0.0.633: or its cheapest Version as a Reaction (Judge 0R)
-      if (downNow && !def.downOk) continue;
-      const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
-      if (ev.only && kind !== ev.only) continue;
-      if (ev.filter && !ev.filter.has(`${actor.uuid}|${item.id}`)) continue;
-      if (def.closer && ev.closer && !ev.closer(tk)) continue;
-      if (def.away && ev.away && !ev.away(tk)) continue;
-      // the Bestiary's rebuild (2026-11-25): the pool that took damage, the owner's state after it, the subject's Tag (settings on the Reaction)
-      const P = item.system.momentPool, S = item.system.momentState, T = String(item.system.momentTag ?? "").trim();
-      if (P && !((Number(ev.pools?.[P]) || 0) > 0)) continue;
-      // v0.0.683 (E6), v0.0.719 (Take the Opening): a moment that asks that the damage made its subject Bloodied/Strained, or was a Tier 3 Strike
-      if (def.became) { if (!becameState(ev.before, ev.state, S) && !(Number(ev.tier) >= 3)) continue; }
-      else if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;
-      if (T && def.tag) { const { hasTag } = await import("./config.mjs"); if (!(ev.subjects ?? []).some(sj => hasTag(sj?.actor, T))) continue; }
-      if (def.use && !freqOk(item.system.momentFreq, ev.freq)) continue;
-      if (!traitsOk(item.system.momentTraits, ev.traits)) continue;   // v0.0.729 (Stone Blood: "A [Melee, Strike] Action damages you")   // v0.0.684 (E7): a Round or Encounter Action only (Heckle)
-      if (def.adjacent && ev.adjacent && !ev.adjacent(tk)) continue;   // v0.0.411: entered a square adjacent to this creature   // v0.0.409: moved away from this creature
-      // v0.0.339 (the review of the Mithril cards, section 2): a Reaction an effect with an Aura brings (Beacon's Step) reaches as far as that Aura
-      const auraOf = await (async () => {
-        const e = item.getFlag?.("twod12", "inlineOf") ? actor.effects?.get?.(item.getFlag("twod12", "inlineOf")) : null;
-        if (!e) return 0;
-        const { effectRules } = await import("./rulequery.mjs");
-        const ar = effectRules(e).find(r => r.ruleType === "aura");
-        if (!ar) return 0;
-        const n = Number(ar.size);
-        if (Number.isFinite(n) && n > 0) return Math.trunc(n);
-        const { numberOf } = await import("./rulequery.mjs");
-        return Math.max(0, numberOf(ar.size || "0", { actor, origin: actor }));
-      })();
-      const range = auraOf || Number(item.system.momentRange) || 0;
-      // v0.0.303 (Lucas; book, Opportunity Attack): "a creature you threaten": within your threat (your melee weapon's Range, not the adjacent squares of a Long one)
-      const thr = item.system.momentThreat ? threatProfile(actor) : null;
-      if (thr && thr.max <= 0) continue;
-      let hit = null;
-      let marked = null;
-      if (def.mark) { try { marked = (await import("./mark.mjs")).markOf(actor, def.mark)?.uuid ?? ""; } catch (e) { marked = ""; } if (!marked) continue; }
-      for (const sj of ev.subjects ?? []) {
-        if (!sj?.actor) continue;
-        if (marked !== null && ![sj.token?.document?.uuid, sj.token?.uuid, sj.actor?.uuid].includes(marked)) continue;   // pack TALENTS-PT: only the creature it marked
-        const isSelf = sj.actor.uuid === actor.uuid;
-        if (!sideOk(def.who, tk.document?.disposition, sj.token?.document?.disposition ?? sj.disposition, isSelf, item.system.momentSelf)) continue;
-        // v0.0.513 (the Hide package; book, Sneak): a Sneak's movement triggers no Reaction from a creature it is Hidden (or Unsensed) to from Hide
-        if (def.move && !isSelf && sneakHidden(sj, tk)) continue;
-        const where = (def.move && ev.at?.[k]) || sj.at || sj.token;
-        // v0.0.277 (Lucas: a movement's Reaction sometimes wasn't offered): a movement is measured on every square of its path (an array)
-        const dist = isSelf ? 0 : Array.isArray(where) ? Math.min(Infinity, ...where.map(w => tokenDistance(tk, w))) : where ? tokenDistance(tk, where) : Infinity;
-        if (range && dist > range) continue;
-        if (thr) { const ds = isSelf ? [] : (Array.isArray(where) ? where : where ? [where] : []).map(w => tokenDistance(tk, w)).filter(d => d >= thr.min && d <= thr.max); if (!ds.length) continue; }
-        if (!hit || dist < hit.dist) hit = { sj, dist };
-      }
-      if (!hit) continue;
-      // v0.0.426 (the audit; book, Shield of Faith, Bulwark of Faith: "An enemy's [Strike] Action would damage the target"): not an ally's Strike
-      if (k === "strikeDamage" && ev.source?.actor && !sideOk("enemy", tk.document?.disposition, ev.source.token?.document?.disposition ?? ev.source.disposition, false)) continue;
-      // v0.0.683 (E6, Take the Opening: "An ally's [Strike] Action"): the source must be on that side of the owner (never the owner: skipped above)
-      if (def.sourceSide && !(ev.source?.actor && sideOk(def.sourceSide, tk.document?.disposition, ev.source.token?.document?.disposition ?? ev.source.disposition, false))) continue;
-      // v0.0.535 (Shield of Faith: "The creature you Judged would damage the target"): the triggering creature must be the one this creature marked
-      const MK = String(item.system.momentMarked ?? "").trim();
-      if (MK) {
-        const trigC = def.move || def.who === "enemy" && !ev.source?.actor ? hit.sj : ev.source;
-        let m = ""; try { m = (await import("./mark.mjs")).markOf(actor, MK)?.uuid ?? ""; } catch (e) { m = ""; }
-        if (!m || !trigC || ![trigC.token?.document?.uuid, trigC.token?.uuid, trigC.actor?.uuid].includes(m)) continue;
-      }
-      const target = item.system.momentTarget === "source" && ev.source?.actor ? ev.source : hit.sj;
-      const sq = squaresOf(item.system.distance);   // a Distance in squares limits how far the target can be (Rebuke: 5 sq.)
-      // v0.0.426 (the audit: Rebuke wasn't offered when the enemy ended its move more than 3 squares away): a movement's target is measured on the
-      // squares the movement used (hit.dist), not where it stopped
-      const tDist = def.move && target === hit.sj ? hit.dist : (target.token ? tokenDistance(tk, target.token) : 0);
-      if (sq && target.token && target.token !== tk && tDist > sq && item.system.momentTarget !== "pick") continue;   // v0.0.633: a creature picked later
-      const row = { actor, token: tk, item, kind, moment: k, subject: hit.sj, target, dist: hit.dist, role: roleOf(item, def) };
-      // v0.0.498 (Pass 3): Feint Critical blocks the target from using Reactions against the feinter until end of feinter's turn
-      // v0.0.520 (the cleanup audit, B2-019; book, Feint's Critical): only a Reaction for which the feinter is the triggering creature (the mover of a
-      // movement, the source of a Strike or a damage)
-      const trig = def.move || !ev.source?.actor ? hit.sj?.actor : ev.source.actor;
-      const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
-      // v0.0.734 (the Effects audit): an enemy whose Effect makes it trigger no Reactions (Light Step: its movement; Never the Same Way Twice: its
-      // Actions); a turn ending is no Action. The row is blocked with the reason, as Feint's
-      const trigSide = def.move || !ev.source?.actor ? hit.sj : ev.source;
-      const quiet = !def.turnEnd && trig?.uuid && trig.uuid !== actor.uuid && sideOk("enemy", tk.document?.disposition, trigSide?.token?.document?.disposition ?? trigSide?.disposition, false) ? quietBy(trig, !!def.move) : null;
-      // v0.0.410 (book, A Reaction's Target): Line of Effect to the target, and the target and the triggering creature perceived (Hidden is enough)
-      const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "") || (await reactionSight(tk, item.system.momentTarget === "pick" ? null : (target.token ?? null), def.downOk ? null : (ev.source?.token ?? null))) || await blockedWhy(actor, item, { downOk: !!def.downOk });
-      // v0.0.684 (E7, Heckle's "One creature that can hear you"): the Reaction's target must hear its user (senses.mjs hears: its Hearing range, not
-      // Deaf, no thick wall); a setting of the Reaction (momentHears), never its name
-      let deafWhy = "";
-      if (!why && item.system.momentHears && target.token && target.token !== tk) { try { if (!(await import("./senses.mjs")).hears(target.token, tk)) deafWhy = `${cleanName(target.token.name)} can't hear you`; } catch (e) { deafWhy = ""; } }
-      if (why || deafWhy) blocked.push({ ...row, why: why || deafWhy }); else rows.push(row);
-    }
-  }
-  rows.sort((x, y) => (kindRank(x) - kindRank(y)) || (x.dist - y.dist));
-  return { rows, blocked };
-}
-
 /* ------------------------------------------------------------------ v0.0.770 (stage 7): a Reaction's trigger, read with the facts */
 /**
  * Pure: how far a Reaction's Distance line reaches, as for any Action (stage7-proposal.md section 3): a number of squares, Reach (the creature's),
@@ -564,7 +368,7 @@ const placesOf = p => { const w = p?.at ?? p?.token; return Array.isArray(w) ? w
  * v0.0.770 (the Effect redesign, stage 7): the Reactions a moment triggers, each Action's `trigger` ({ moment, when }) read over the moment's facts
  * (rulequery.mjs momentFacts, triggerTest), seen by each creature of the combat. ev: { moment, point ("interrupt" | "trigger" | "any"), user (who
  * does it), targets (each creature it is done to), source { traits, direct, tier }, action { traits, frequency, reaction, name }, damage { pools },
- * onlyBecomes (the damage once Guard is counted: only the Reactions that ask what it makes of the creature), filter }; several moments at once:
+ * onlyBecomes (the damage once Guard is counted: only the Reactions that ask what it makes of the creature), noBecomes (the others), filter }; several moments at once:
  * ev.events. A party: { actor, token, at (a token, a place, a movement's squares), becomes, marks, tier }. What stays code (spec section 5): the
  * Distance line, Line of Effect, perceiving the target and the triggering creature, a Sneak's Hide, who may react at all.
  * Returns { rows, blocked, misses } (misses: each watching Reaction left out, with the first term that failed: the console line).
@@ -593,6 +397,7 @@ export async function collectTriggered(ev) {
         if (e.filter && !e.filter.has(`${actor.uuid}|${item.id}`)) continue;
         const when = Array.isArray(tr.when) ? tr.when : [];
         if (e.onlyBecomes && !FC.whenNames(when, "target:becomes")) continue;
+        if (e.noBecomes && FC.whenNames(when, "target:becomes")) continue;   // asked once Guard is counted (applyToActor: the second Interrupt)
         const me = tk.document?.disposition;
         const dist = p => (p?.actor?.uuid === actor.uuid ? 0 : Math.min(Infinity, ...placesOf(p).map(w => tokenDistance(tk, w))));
         const party = p => (p?.actor ? { ...p, side: sideOf(me, dispOf(p), p.actor.uuid === actor.uuid), distance: Number.isFinite(dist(p)) ? dist(p) : null } : null);
@@ -616,14 +421,16 @@ export async function collectTriggered(ev) {
         const tDist = target.actor.uuid === actor.uuid ? 0 : (to === "user" && user ? user.distance : dist(target));
         if (reach && !(tDist <= reach.max && tDist >= reach.min)) { misses.push({ actor, item, why: `${cleanName(target.token?.name ?? target.actor.name)} is farther than its Distance` }); continue; }
         const row = { actor, token: tk, item, kind, moment: e.moment, subject: held ?? user ?? target, target, dist: held?.distance ?? user?.distance ?? 0, fall: e.moment === "stateChange" || FC.whenNames(when, "target:becomes"),
-          role: item.system?.traits?.has?.("strike") || target.side === "enemy" ? "attack" : target.side === "ally" ? "protect" : "other" };
+          role: roleOf(item, target.side), ev: e };
         // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
         const trig = e.user?.actor ?? null;
         const feintBy = trig?.uuid && reactionsOffVs(actor, trig.uuid) ? trig : null;
         const quiet = e.moment !== "turnEnd" && trig?.uuid && user?.side === "enemy" ? quietBy(trig, e.moment === "movement" || e.moment === "entering") : null;
-        // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names)
+        // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
+        // a reaction to its own fall (Dying Flare: target:is:self and target:becomes:down) needs no sight of who downed it
+        const ownFall = when.includes("target:is:self") && FC.whenNames(when, "target:becomes");
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
-          || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), userTok)) || await blockedWhy(actor, item);
+          || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);
       }
     }
@@ -681,13 +488,15 @@ export async function openMoment(ev) {
     if (prev) await prev;
   }
   try {
-    const { rows, blocked } = await collectReactions(ev);
+    const found = await collectTriggered(ev), { rows, blocked } = found;
+    // v0.0.771 (stage 7b; proposal section 5, item 10): one console line for every moment: what it offered and why each watching Reaction was left out
+    if (rows.length || blocked.length || found.misses.length) console.log(`[twod12 Reactions] ${[ev.moment, ...(ev.events ?? []).map(x => x.moment)].filter(Boolean).join(" + ")}: offered ${rows.map(r => `${r.item.name} (${r.actor.name})`).join(", ") || "none"}${blocked.length ? `; blocked: ${blocked.map(b => `${b.item.name} (${b.actor.name}: ${b.why})`).join(", ")}` : ""}${found.misses.length ? `; left out: ${found.misses.map(m => `${m.item.name} (${m.actor.name}: ${m.why})`).join(", ")}` : ""}`);
     if (!rows.length) { if (blocked.length) await postNobody(ev.plain ?? ev.lead, blocked); return { used: [] }; }
     const into = ev.key ? [...live.values()].find(L => L.st.key === ev.key && !L.st.done && !L.st.resolving) : null;
     if (into) return joinMoment(into, ev, rows);
     const minutes = timerMinutes(), id = foundry.utils.randomID();
     // v0.0.638 (idea A: an Interrupt goes on top of the Reaction it answers): a moment brought by a Reaction that is resolving is that row's child
-    const srcU = ev.source?.actor?.uuid ?? "";
+    const srcU = ev.user?.actor?.uuid ?? "";
     const here = srcU ? [...live.values()].map(L => ({ st: L.st, r: L.st.rows.find(x => x.result === "run" && x.actorUuid === srcU) })).find(x => x.r) : null;
     const parent = here ? { id: here.st.id, row: here.r.i, host: here.st.host } : srcU ? runningRowOf(srcU) : null;
     const st = {
@@ -727,14 +536,14 @@ export function turnIndex(turns, tokenUuid, actorUuid) {
   const k = (turns ?? []).findIndex(c => (tokenUuid && (c?.token?.uuid === tokenUuid || c?.tokenUuid === tokenUuid)) || (!!actorUuid && c?.actor?.uuid === actorUuid));
   return k < 0 ? 999 : k;
 }
-/** A row of the stack from a Reaction found by collectReactions. */
+/** A row of the stack from a Reaction found by collectTriggered. */
 function rowState(r, i, ev) {
   const f = faceOf({ actor: r.actor, token: r.token }) ?? {}, tf = faceOf(r.target) ?? {};
   return {
     i, moment: r.moment, actorUuid: r.actor.uuid, name: f.name ?? r.actor.name, img: f.img ?? "", ini: f.ini ?? initials(r.actor.name), disp: f.disp ?? 0, tokenUuid: f.uuid ?? "",
-    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.trigger ?? ""), kind: r.kind, role: r.role ?? "other", lands: r.item.system.momentSplit === "lands",
+    itemId: r.item.id, itemName: r.item.name, trigger: String(r.item.system.triggerText ?? ""), kind: r.kind, role: r.role ?? "other", lands: r.item.system.heldDamage === "lands", fall: !!r.fall,
     ap: Math.min(...(r.item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)),
-    sourceUuid: ev.source?.token?.document?.uuid ?? ev.source?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
+    sourceUuid: (r.ev ?? ev).user?.token?.document?.uuid ?? (r.ev ?? ev).user?.actor?.uuid ?? "",   // v0.0.409: the triggering creature (Shield of Faith's Provoked)
     targetUuid: r.target.token?.document?.uuid ?? r.target.actor.uuid, targetActorUuid: r.target.actor?.uuid ?? "", targetName: cleanName(r.target.token?.name ?? r.target.actor.name), targetImg: tf.img ?? "", targetDisp: tf.disp ?? 0,
     turn: turnIndex(globalThis.game?.combat?.turns, f.uuid ?? r.token?.document?.uuid, r.actor.uuid),   // v0.0.638: the turn order
     heldTargets: ev.heldTargets ?? [],   // v0.0.684 (E7): the held Action's targets ({ uuid, actorUuid, name }), for the Reaction's vs:held chip
@@ -744,8 +553,9 @@ function rowState(r, i, ev) {
 /** v0.0.638: a later moment of the same event joins the live stack: its rows are added (waiting), the stack waits for them, and its caller
  *  gets the stack's result when the whole stack resolves. */
 function joinMoment(L, ev, rows) {
-  const st = L.st, n = st.rows.length;
-  for (const [k, r] of rows.entries()) st.rows.push(rowState(r, n + k, ev));
+  const st = L.st, have = new Set(st.rows.map(r => `${r.actorUuid}|${r.itemId}`));
+  // v0.0.771: a Reaction already in the stack (Judge's 0R from the Down and from its mark ending) isn't added twice
+  for (const r of rows) { const k = `${r.actor.uuid}|${r.item.id}`; if (have.has(k)) continue; have.add(k); st.rows.push(rowState(r, st.rows.length, ev)); }
   st.ready = false;
   if (ev.base?.keepDown) st.base.keepDown = true;
   const before = L.resolve;
@@ -844,7 +654,7 @@ export const landsAnyway = st => (st?.rows ?? []).some(r => r.state === "use" &&
 export const STILL_MAKING = ["strike", "damage", "down", "move", "stand", "against"];
 export function spentByDrop(st, r, srcDown) {
   const b = st?.base ?? {};
-  if (!r || b.keepDown || ["selfDown", "selfDowned", "markedDown"].includes(r.moment) || !STILL_MAKING.includes(b.kind)) return false;
+  if (!r || b.keepDown || r.fall || !STILL_MAKING.includes(b.kind)) return false;   // v0.0.771: a Reaction to a creature going Down (its trigger names it)
   const src = b.face?.actorUuid;
   if (!src) return false;
   const aimed = r.targetActorUuid ? r.targetActorUuid === src : [b.face?.uuid, src].includes(r.targetUuid);
@@ -868,7 +678,7 @@ async function resolveStack(L) {
     const who = game.users.get(r.answerer)?.active ? r.answerer : (answererFor(fromUuidSync(r.actorUuid))?.id ?? game.user.id);
     // v0.0.428 (the audit: a Snap Shot rolled before Move back was Doomed by the mover itself): "would enter a square adjacent to you" is answered
     // before the mover enters, so the mover doesn't Engage the reactor for that roll
-    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "enemyAdjacent" ? r.targetUuid : "", heldTargets: r.heldTargets ?? [] };
+    const data = { actorUuid: r.actorUuid, itemId: r.itemId, targetUuid: r.targetUuid, targetName: r.targetName, sourceUuid: r.sourceUuid ?? "", notEngagedBy: r.moment === "entering" ? r.targetUuid : "", heldTargets: r.heldTargets ?? [] };
     // v0.0.275 (the book, Chapter 2): the triggering creature dropped before this one resolved: its Reaction is spent (the AP lost), nothing is rolled
     // v0.0.637 (Fable's reading of the stack, 2026-12-03): not when the moment is about a creature that went Down on purpose (base.keepDown: the mark
     // fell, Judge's 0R; a Dying Flare with no attacker): its "triggering creature" is the fallen one, and the Reaction was spent with nothing asked
@@ -1072,7 +882,7 @@ export async function runHere(data) {
   // v0.0.633 (I4 slice 2, Judge's 0R): an Action whose cheapest Version is its Reaction use; "Used on: a creature you pick": an Action that marks
   // asks "Which creature?" in the Situational tab (encstart.mjs), any other is used with the user's own targets
   const rxUse = !item.system.reaction && !!item.system.reactionUse, ap0 = Math.min(...(item.system.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0));
-  if (item.system.momentTarget === "pick") {
+  if (item.system.reactsTo === "pick") {
     if (item.system.marksTarget) { const { askMarkAtStart } = await import("./encstart.mjs"); return { ok: !!(await askMarkAtStart(actor, item, { when: "down", ap: ap0, asR: true })) }; }
     const { useAction } = await import("./actions.mjs");
     return { ok: (await useAction(actor, item, rxUse ? { asReaction: true, free: ap0 === 0, ap: ap0 } : {})) === true };
@@ -1080,11 +890,11 @@ export async function runHere(data) {
   // v0.0.543 (Lucas, playtest 13: Dying Flare "glitched, targeting the Wisp"): a Reaction about its owner (the triggering creature is itself) is not
   // aimed at its owner: its targets are its Area's (or none), so the user's targets are cleared instead
   // v0.0.736 (Rooted Line: "You and each ally within your Reach"): "Used on: you and each ally within N": the user's targets become its owner and
-  // every creature of its side within its Within (momentRange), whoever the moment is about
-  const group = item.system.momentTarget === "group";
+  // every creature of its side within N, whoever the moment is about (v0.0.771: N is the distance its trigger says: groupRange)
+  const group = item.system.reactsTo === "group";
   if (group) {
     try {
-      const me = tokenOf(actor), toks = groupTargets(me, globalThis.canvas?.tokens?.placeables ?? [], Number(item.system.momentRange) || 0, tokenDistance);
+      const me = tokenOf(actor), toks = groupTargets(me, globalThis.canvas?.tokens?.placeables ?? [], await groupRange(item, actor), tokenDistance);
       for (const t of [...(game.user.targets ?? [])]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: false });
       for (const t of toks) t.setTarget(true, { user: game.user, releaseOthers: false, groupSelection: false });
     } catch (e) { console.warn("twod12 | a group Reaction's targets", e); }
@@ -1129,6 +939,14 @@ export async function runHere(data) {
   const { tier, crit } = tierFromCards(fresh, actor.uuid, tdoc?.uuid ?? "");
   return { ok, tier, crit };
 }
+/** v0.0.771 (stage 7b): how far a "you and each ally" Reaction reaches: the distance its trigger says of the ally (an atMost on target:distance, a
+ *  number or a formula: "reach"), else its Distance line; 0: none. */
+export async function groupRange(item, actor) {
+  const find = t => (Array.isArray(t) ? t.map(find).find(x => x !== undefined) : t && typeof t === "object" ? (t.atMost?.[0] === "target:distance" ? t.atMost[1] : find(t.or ?? t.and ?? (t.not !== undefined ? [t.not] : []))) : undefined);
+  const raw = find(item?.system?.trigger?.when ?? []);
+  if (raw !== undefined) { if (typeof raw === "number") return raw; try { return Math.max(0, Number((await import("./rulequery.mjs")).numberOf(String(raw), { actor })) || 0); } catch (e) { return 0; } }
+  return distanceReach(item, actor)?.max ?? 0;
+}
 /** v0.0.736. Pure: the creatures a "you and each ally within N" Reaction is used on: its owner's token first, then each other token of the same side
  *  (disposition) with a creature, within range of it (dist(a, b) in squares). */
 export function groupTargets(me, toks, range, dist) {
@@ -1142,7 +960,7 @@ export async function onSocket(data) {
   if (data.type === "rxAnswer") return hostAnswer(data.id, data.row, data.choice, data.from, { ids: data.ids });
   if (data.type === "rxBackMark") return markBack(data.msgId, data.resume ?? null);
   if (data.type === "rxKid") return noteKid(data.id, data.row, data.kid ?? {});   // v0.0.638: a child moment opened or resolved
-  if (data.type === "rxMarkDown") { const m = actorOf(await fromUuid(data.markerUuid)), f = actorOf(await fromUuid(data.fallenUuid)); if (m && f) await markedDownMoment(m, f, { here: true }); return; }
+  if (data.type === "rxMarkDown") { const m = actorOf(await fromUuid(data.markerUuid)), f = actorOf(await fromUuid(data.fallenUuid)); if (m && f) await markedDownMoment(m, f, { here: true, kind: data.kind ?? "" }); return; }
   if (data.type === "rxRun") { let res = { ok: false }; try { res = await runHere(data.data); } catch (e) { console.warn("twod12 | Reaction", e); } game.socket.emit(SOCKET, { type: "rxRunDone", userId: data.from, reqId: data.reqId, ok: res.ok, tier: res.tier ?? 0, crit: !!res.crit }); return; }
   if (data.type === "rxRunDone") { const r = pendingRuns.get(data.reqId); if (r) { pendingRuns.delete(data.reqId); r({ ok: !!data.ok, tier: Number(data.tier) || 0, crit: !!data.crit }); } }
 }
@@ -1415,39 +1233,53 @@ async function sourceOf(from) {
 /** v0.0.275: what is waiting on a creature to take damage first (a reduction, a Guard): a Reaction that adds to it shows here. */
 export const protectionOf = actor => { const s = actor?.system ?? {}; return (Number(s.reduceNext) || 0) + (Number(s.guard) || 0); };
 /**
- * The damage is about to land (applyToActor): "a Strike would damage an ally" (a Strike's damage card) and "an ally takes damage" (when some of
- * it would reach the Health: the Guard and a reduction are counted). The Interrupts hold it; the answer may halve it (momentSplit "halve").
- * from: { uuid (the creature dealing it), strike }. Resolves to { half, halfBy, id, gained (what the Reactions added to the protection), never }.
+ * Pure (v0.0.771, stage 7b): the source of a damage, as the facts read it: the Action's traits (a Strike's "strike"), "direct" (the Action itself
+ * deals it: not a Zone, an Aura, a Lingering it left, nor the part a Reaction shared off: Q2) and its Tier. from: { uuid, strike, tier, traits, direct }.
+ */
+export const damageSource = (from, shared = false) => ({ traits: [...new Set([...(from?.traits ?? []), ...(from?.strike ? ["strike"] : [])])], direct: !!from && !shared && from.direct !== false, tier: Number(from?.tier) || 0 });
+/** Pure (v0.0.771): the pools a damage takes (B Vigor, M Resolve). */
+export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.M.n > 0 ? ["M"] : [])];
+/**
+ * The damage is about to land (applyToActor): the Interrupts of the moment damage (stage 7b), held until answered. Q1 (Lucas, 2026-12-14): only when
+ * some of it would reach the Health (the Guard and a reduction counted: reaches); the Reactions that ask what it would make of the creature are
+ * asked once Guard is counted (becomesMoment). What a used one does to it is its heldDamage (halve, halveVigor, shareHalf). from: { uuid (the
+ * creature dealing it), strike, tier, traits, direct }. Resolves to { half, halfBy, vigorHalf, vigorBy, id, gained, never, split }.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false } = {}) {
-  // pack TALENTS-PT: an Action's damage (it has a creature dealing it) brings "would damage your Bound Ally"; not a part already split off (shared)
-  const kinds = [...(from?.strike ? ["strikeDamage"] : []), ...(reaches ? ["allyDamage"] : []), ...(from?.uuid && !shared ? ["boundDamage"] : [])];
-  if (!kinds.length) return {};
-  const source = await sourceOf(from), subject = party(actor), before = protectionOf(actor);
-  const plain = source ? `<b>${nameOf(source)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
-  const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), held: bTotal(a) };
-  const res = await openMoment({ kinds, subjects: [subject], source, only: "interrupt", hold: true, plain, lead: plain, base });
-  // pack TALENTS-PT: a Reaction used whose setting momentSplit is "half" (Bear the Blow) splits the held damage with its user (share.mjs)
-  // v0.0.535 (Shield of Faith: "The target takes half of that damage"): momentSplit "halve": the held damage is halved, rounded up (damage.mjs halveHeld,
-  // before the reductions and the Guard; the Resistance is already counted in it)
-  let split = null, halveBy = "";
-  for (const u of (res.used ?? []).filter(x => x.ok)) {
+  if (!reaches) return {};
+  const user = await sourceOf(from), subject = party(actor), before = protectionOf(actor);
+  if (!subject) return {};
+  const plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
+  const base = { kind: from?.strike ? "strike" : "damage", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a) };
+  const res = await openMoment({ moment: "damage", point: "interrupt", noBecomes: true, user, targets: [subject], source: damageSource(from, shared), damage: { pools: poolsOf(a) }, hold: true, plain, lead: plain, base });
+  return { ...(await heldOf(res)), id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never };
+}
+/** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
+async function heldOf(res) {
+  let split = null, halfBy = "", vigorBy = "";
+  for (const u of (res?.used ?? []).filter(x => x.ok)) {
     let it = null; try { const d = await fromUuid(u.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(u.itemId) ?? null; } catch (e) { it = null; }
-    if (it?.system?.momentSplit === "halve" && !halveBy) halveBy = it.name;
-    if (it?.system?.momentSplit === "half" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
+    const h = it?.system?.heldDamage;
+    if (h === "halve" && !halfBy) halfBy = it.name;
+    if (h === "halveVigor" && !vigorBy) vigorBy = it.name;
+    if (h === "shareHalf" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
   }
-  return { half: !!halveBy, halfBy: halveBy, id: res.id ?? "", gained: res.id ? Math.max(0, protectionOf(actor) - before) : 0, never: !!res.never, split };
+  return { half: !!halfBy, halfBy, vigorHalf: !!vigorBy, vigorBy, split };
 }
-/** The damage would take the creature to its Pool: the "would go Down" Interrupts. Resolves to { saved (one was used: the damage stops 1 under the Pool), id, never }. */
-export async function downMoment(actor, a, from) {
-  const source = await sourceOf(from), subject = party(actor);
-  const plain = `<b>${nameOf(subject)}</b> would go Down`;
-  const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), held: bTotal(a) };
-  // the Bestiary's rebuild: and the owner's own "would go Down" (selfDown: Dying Flare), which saves nothing
-  const res = await openMoment({ kinds: ["wouldDown", "selfDown"], subjects: [subject], source, only: "interrupt", hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
-  return { saved: (res.used ?? []).some(u => u.ok && u.moment === "wouldDown"), id: res.id ?? "", never: !!res.never };
+/**
+ * v0.0.771 (stage 7b): the damage, once the Guard is counted, would make the creature Bloodied, Strained or Down (becomes): the Interrupts of the
+ * moment damage whose terms ask that (Dying Flare: "target:becomes:down"). Nothing is saved by it (the old "would go Down" stop left with the old moments).
+ */
+export async function becomesMoment(actor, a, from, becomes) {
+  if (!becomes?.size) return {};
+  const user = await sourceOf(from), subject = party(actor);
+  if (!subject) return {};
+  const words = [...becomes].map(w => (w === "down" ? "go Down" : `become ${w[0].toUpperCase()}${w.slice(1)}`)).join(" and ");
+  const plain = `<b>${nameOf(subject)}</b> would ${words}`;
+  const base = { kind: "down", label: from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), held: bTotal(a) };
+  const res = await openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user, targets: [{ ...subject, becomes }], source: damageSource(from), damage: { pools: poolsOf(a) }, hold: true, plain, lead: `${plain} (${bTotal(a)} damage)`, base });
+  return { id: res.id ?? "", never: !!res.never };
 }
-/** The damage landed: the Triggers of the damage moments (they hold nothing). */
 /** v0.0.347: the id of the latest of the last few messages that matches (the card a Trigger answers), or "". */
 function lastCardId(test) { const list = game.messages?.contents ?? []; for (let k = list.length - 1; k >= Math.max(0, list.length - 8); k--) { try { if (test(list[k])) return list[k].id; } catch (e) { /* next */ } } return ""; }
 /** UI Overhaul Phase 2 (Option A): appends/updates a resolved Reaction chain block in-place on the triggering Chat card (zero repost churn). */
@@ -1472,151 +1304,120 @@ export function sourceLanded(actorUuid) {
   const p = runningRowOf(actorUuid);
   if (p?.host && p.host !== game.user.id && game.users.get(p.host)?.active) game.socket.emit(SOCKET, { type: "rxKid", userId: p.host, id: p.id, row: p.row, kid: { op: "landed" } });
 }
+/**
+ * The damage landed (applyToActor): the Triggers of the moment damage (some of it reached the Health: dealt > 0; Q1) and of stateChange (it made
+ * the creature Bloodied or Strained, or put it Down), one stack (v0.0.771, stage 7b: one event, its moments together). extra: { pools, state, before }.
+ */
 export function landedMoment(actor, dealt, from, wentDown, extra = {}) {
-  // the Bestiary's rebuild (2026-11-25): "you take damage" (selfDamage, with the pools it took and the state after: extra.pools, extra.state) and
-  // "an ally goes Down" (allyDown)
-  const tier = Number(from?.tier) || 0;
-  const kinds = [...(dealt > 0 && from?.strike ? ["strikeDamage"] : []), ...(dealt > 0 ? ["allyDamage", "selfDamage"] : []), ...(wentDown ? ["wouldDown", "allyDown"] : []),
-    ...(from?.strike && ((dealt > 0 && becameState(extra.before, extra.state)) || tier >= 3) ? ["allyStrikeState"] : [])];   // v0.0.683 (E6), v0.0.719 (Take the Opening): made Bloodied/Strained or Tier 3
   (async () => { try { const s = await sourceOf(from); if (s?.actor?.uuid) sourceLanded(s.actor.uuid); } catch (e) { /* no source */ } })();   // v0.0.639: even 0 (all of it stopped)
-  if (!kinds.length) return;
-  // v0.0.638: a Down opens one stack (selfDowned and the landed Triggers share its key); any other damage opens the landed Triggers alone.
+  const becomes = becameSet(extra.before, extra.state, !!wentDown);
+  if (!(dealt > 0) && !becomes.size) return;
   (async () => {
-    const source = await sourceOf(from), subject = party(actor);
+    const user = await sourceOf(from), subject = party(actor);
+    if (!subject) return;
     const dmgMsgId = lastCardId(m => !!(m.getFlag?.(F, "ccDmg") || m.getFlag?.(F, "dmgCard")));
-    if (wentDown) {
-      const downPlain = `<b>${nameOf(subject)}</b>'s damage reaches its Health Pool`;
-      const downBase = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId, ...(source ? {} : { keepDown: true }) };
-      // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): its own Reactions (Dying Flare) and everyone's "goes Down" Triggers (and Judge's
-      // 0R on a fallen mark, markedDownMoment) are one stack: the same key; they open together, the later ones join (they no longer wait in turn)
-      const key = `down:${subject?.actor?.uuid ?? ""}`;
-      const plain = `<b>${nameOf(subject)}</b> goes Down`;
-      const base = { kind: "landed", label: "Down", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
-      await Promise.all([
-        openMoment({ kinds: ["selfDowned"], subjects: [subject], source, only: "trigger", plain: downPlain, lead: downPlain, base: downBase, key }),
-        openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, traits: from?.traits ?? null, tier, key })
-      ]);
-      return;
-    }
-    const plain = `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${source ? ` from <b>${nameOf(source)}</b>` : ""}`;
-    const base = { kind: "landed", label: from?.strike ? "Strike" : "Damage", face: faceOf(source ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId };
-    await openMoment({ kinds, subjects: [subject], source, only: "trigger", plain, lead: plain, base, pools: extra.pools ?? null, state: extra.state ?? null, before: extra.before ?? null, traits: from?.traits ?? null, tier });
+    const target = { ...subject, becomes };
+    const pools = Object.entries(extra.pools ?? {}).filter(([, n]) => Number(n) > 0).map(([k]) => k);
+    const events = [...(dealt > 0 ? [{ moment: "damage", damage: { pools } }] : []), ...(becomes.size ? [{ moment: "stateChange", damage: { pools } }] : [])];
+    const plain = wentDown ? `<b>${nameOf(subject)}</b> goes Down` : `<b>${nameOf(subject)}</b> takes <b>${dealt}</b> damage${user ? ` from <b>${nameOf(user)}</b>` : ""}`;
+    const base = { kind: "landed", label: wentDown ? "Down" : from?.strike ? "Strike" : "Damage", face: faceOf(user ?? subject), target: faceOf(subject), dealt, msgId: dmgMsgId, ...(wentDown && !user ? { keepDown: true } : {}) };
+    // v0.0.638 (Lucas, 2026-12-03, idea A: "one stack per event"): a Down's stack has its key (Judge's 0R on a fallen mark joins it: markedDownMoment)
+    await openMoment({ events, point: "trigger", user, targets: [target], source: damageSource(from), plain, lead: plain, base, ...(wentDown ? { key: `down:${subject.actor?.uuid ?? ""}` } : {}) });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
 /**
- * v0.0.535 (the Reactions rebuilt; book, Chapter 2, Ends Its Turn): a creature ended its turn, after everything at its end (combat.mjs calls it once
- * the AP are regained): the Triggers "an enemy ends its turn within N" (Slip Away, Backhand: N 1, adjacent). Nothing waits on it.
+ * v0.0.535 (book, Chapter 2, Ends Its Turn): a creature ended its turn, after everything at its end (combat.mjs calls it once the AP are regained):
+ * the Triggers of the moment turnEnd (Slip Away, Backhand: an enemy within 1). Nothing waits on it.
  */
 export async function endTurnMoment(actor) {
   if (!actor) return;
-  const subject = party(actor);
-  if (!subject?.token) return;
-  const plain = `<b>${nameOf(subject)}</b> ends its turn`;
-  const base = { kind: "turnend", label: "Ends its turn", face: faceOf(subject) };
-  await openMoment({ kinds: ["enemyEndsTurn"], subjects: [subject], source: subject, only: "trigger", plain, lead: plain, base });
+  const user = party(actor);
+  if (!user?.token) return;
+  const plain = `<b>${nameOf(user)}</b> ends its turn`;
+  const base = { kind: "turnend", label: "Ends its turn", face: faceOf(user) };
+  await openMoment({ moment: "turnEnd", point: "trigger", user, targets: [], plain, lead: plain, base });
 }
 /**
  * v0.0.736 (Rooted Line): a creature would be moved by Forced Movement (move.mjs pushOne, before its Steadiness is read, so an Effect a Reaction puts
- * on it counts): the "would be moved by Forced Movement" Interrupts. by: the token moving it (none, itself or an area: no source); label "Pushed";
- * msg: the card of the Action that moves it (its traits).
+ * on it counts): the Interrupts of the moment forcedMovement. by: the token moving it (none, itself or an area: no user); msg: the card of the
+ * Action that moves it (its traits).
  */
 export async function forcedMoveMoment(token, { by = null, label = "Moved", n = 0, msg = null } = {}) {
   const actor = token?.actor;
   if (!actor || !game.combat?.started) return { used: [] };
-  const subject = { actor, token, at: token };
-  const source = by?.actor && by.actor.uuid !== actor.uuid ? { actor: by.actor, token: by, at: by } : null;
+  const target = { actor, token, at: token };
+  const user = by?.actor && by.actor.uuid !== actor.uuid ? { actor: by.actor, token: by, at: by } : null;
   const what = `${label}${n ? ` ${n}` : ""}`;
-  const plain = `<b>${nameOf(subject)}</b> would be ${esc(what)}${source ? ` by <b>${nameOf(source)}</b>` : ""}`;
-  const base = { kind: "use", label: what, face: faceOf(source ?? subject), target: faceOf(subject) };
-  const traits = msg?.getFlag?.(F, "action")?.traits ?? null;
-  // v0.0.748 (Lucas on v0.0.747, rooted-line: "It didnt trigger"; not reproduced from the code): a console line names what was found and why
-  // each Reaction that watches this moment was left out, as Judge's (markedDownMoment)
-  try {
-    const found = await collectReactions({ kinds: ["wouldForcedMove"], subjects: [subject], source, only: "interrupt", traits: Array.isArray(traits) ? traits : null });
-    const watching = (globalThis.canvas?.tokens?.placeables ?? []).flatMap(t => (t.actor?.itemTypes?.action ?? []).filter(i => i.system?.moment === "wouldForcedMove").map(i => `${t.name}: ${i.name} (in the combat: ${reactsIn(game.combat, t)}, Within ${Number(i.system.momentRange) || 0}, distance ${t === token ? 0 : tokenDistance(t, token)})`));
-    console.log(`[twod12 wouldForcedMove] ${actor.name} would be ${what}: offered ${found.rows.map(r => `${r.item.name} (${r.actor.name})`).join(", ") || "none"}${found.blocked.length ? `; blocked: ${found.blocked.map(b => `${b.item.name} (${b.why})`).join(", ")}` : ""}; watching: ${watching.join("; ") || "none"}`);
-  } catch (e) { console.warn("twod12 | wouldForcedMove diagnostic", e); }
-  return openMoment({ kinds: ["wouldForcedMove"], subjects: [subject], source, only: "interrupt", hold: true, traits: Array.isArray(traits) ? traits : null, plain, lead: plain, base });
+  const plain = `<b>${nameOf(target)}</b> would be ${esc(what)}${user ? ` by <b>${nameOf(user)}</b>` : ""}`;
+  const base = { kind: "use", label: what, face: faceOf(user ?? target), target: faceOf(target) };
+  const traits = msg?.getFlag?.(F, "action")?.traits ?? [];
+  return openMoment({ moment: "forcedMovement", point: "interrupt", hold: true, user, targets: [target], source: { traits: Array.isArray(traits) ? traits : [], direct: true }, plain, lead: plain, base });
 }
 /**
  * v0.0.736 (Unbound Mind): a creature would make a Save against an Action (inline.mjs, the Save card's two rolls, before the modifiers are read): the
- * "you would make a Save" Interrupts. fromUuid: the Action's user; traits: the Action's traits; label: "Mind Save".
+ * Interrupts of the moment save. fromUuid: the Action's user; traits: the Action's traits; label: "Mind Save".
  */
 export async function saveMoment(actor, { fromUuid: by = "", traits = [], label = "Save" } = {}) {
   if (!actor || !game.combat?.started) return { used: [] };
-  const subject = party(actor);
-  if (!subject) return { used: [] };
-  const source = by ? await sourceOf({ uuid: by }) : null;
-  const src = source?.actor && source.actor.uuid !== actor.uuid ? source : null;
-  const plain = `<b>${nameOf(subject)}</b> would make a ${esc(label)}${src ? ` against <b>${nameOf(src)}</b>` : ""}`;
-  const base = { kind: "use", label, face: faceOf(src ?? subject), target: faceOf(subject) };
-  return openMoment({ kinds: ["wouldSave"], subjects: [subject], source: src, only: "interrupt", hold: true, traits: Array.isArray(traits) ? traits : [...(traits ?? [])], plain, lead: plain, base });
+  const target = party(actor);
+  if (!target) return { used: [] };
+  const src = by ? await sourceOf({ uuid: by }) : null;
+  const user = src?.actor && src.actor.uuid !== actor.uuid ? src : null;
+  const plain = `<b>${nameOf(target)}</b> would make a ${esc(label)}${user ? ` against <b>${nameOf(user)}</b>` : ""}`;
+  const base = { kind: "use", label, face: faceOf(user ?? target), target: faceOf(target) };
+  return openMoment({ moment: "save", point: "interrupt", hold: true, user, targets: [target], source: { traits: Array.isArray(traits) ? traits : [...(traits ?? [])], direct: true }, plain, lead: plain, base });
 }
-/** v0.0.633 (I4 slice 2): the creature a marker marked went Down (mark.mjs, the active GM, after the mark ended): its Reactions to "the creature you
- *  marked goes Down" (Judge's 0R), offered to that marker alone (a Trigger). */
-export async function markedDownMoment(marker, fallen, { here = false } = {}) {
-  const subject = party(fallen), me = party(marker);
-  if (!subject || !me) return;
+/** v0.0.633 (I4 slice 2): the creature a marker marked went Down (mark.mjs, the active GM, after the mark ended): its Reactions whose trigger names
+ *  the creature it marked (Judge's 0R: stateChange, "target:mark:judge"), offered to that marker alone (a Trigger), in the Down's stack. */
+export async function markedDownMoment(marker, fallen, { here = false, kind = "" } = {}) {
+  const target = party(fallen), me = party(marker);
+  if (!target || !me) return;
   // v0.0.638 (idea A: "one stack per event"): the Down's stack may be held by another client (the one that applied the damage): it is asked there
   if (!here) {
     await new Promise(ok => setTimeout(ok, 400));
-    const other = liveKeyed(`down:${subject.actor?.uuid ?? ""}`);
-    if (other && other.host !== game.user.id && game.users.get(other.host)?.active) { game.socket.emit(SOCKET, { type: "rxMarkDown", userId: other.host, markerUuid: marker.uuid, fallenUuid: fallen.uuid }); return; }
+    const other = liveKeyed(`down:${target.actor?.uuid ?? ""}`);
+    if (other && other.host !== game.user.id && game.users.get(other.host)?.active) { game.socket.emit(SOCKET, { type: "rxMarkDown", userId: other.host, markerUuid: marker.uuid, fallenUuid: fallen.uuid, kind }); return; }
   }
-  const keys = new Set((marker.itemTypes?.action ?? []).filter(i => i.system?.moment === "markedDown" && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
+  const { whenNames } = await import("./facts.mjs");
+  const keys = new Set((marker.itemTypes?.action ?? []).filter(i => i.system?.trigger?.moment === "stateChange" && whenNames(i.system.trigger.when ?? [], "target:mark") && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
   if (!keys.size) return;
-  const plain = `<b>${nameOf(subject)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
-  const base = { kind: "markdown", label: "Mark fell", face: faceOf(subject), keepDown: true };
-  // v0.0.635 (the checklist on v0.0.634, rejudge-situational: "it didnt trigger the judge"): the picked creature's Reaction is not checked against
-  // the fallen one (its sight, its Distance); a console line names what was found, and the token's "Mark fell" nudge goes when nothing is used
-  let found = { rows: [], blocked: [] };
-  try { found = await collectReactions({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys }); } catch (e) { /* reported below */ }
-  console.log(`[twod12 markedDown] ${marker.name}: ${found.rows.map(r => r.item.name).join(", ") || "no Reaction"}${found.blocked.length ? `; blocked: ${found.blocked.map(b => `${b.item.name} (${b.why})`).join(", ")}` : ""}`);
-  const res = await openMoment({ kinds: ["markedDown"], subjects: [subject], source: null, only: "trigger", filter: keys, plain, lead: plain, base, key: `down:${subject.actor?.uuid ?? ""}` });   // v0.0.638: the Down's stack
+  const plain = `<b>${nameOf(target)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
+  const base = { kind: "markdown", label: "Mark fell", face: faceOf(target), keepDown: true };
+  // the mark just ended: its kinds are given (the creature it marked, as the facts read it)
+  const marks = new Set(["marked", ...(kind ? [String(kind)] : [])]);
+  const res = await openMoment({ moment: "stateChange", point: "trigger", user: null, targets: [{ ...target, becomes: new Set(["down"]), marks }], filter: keys, plain, lead: plain, base, key: `down:${target.actor?.uuid ?? ""}` });   // v0.0.638: the Down's stack
   if (!(res?.used ?? []).some(u => u.ok)) { try { (await import("./mark.mjs")).clearMarkNudge(marker.uuid); } catch (e) { /* no canvas */ } }
 }
-/** A Strike was made (useAction, after its card): "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit). A Trigger: nothing waits. */
-export function strikeMoment(actor, targets, { melee = false, tiers = {} } = {}) {
+/** An Action's roll got its Tiers (useAction, after its card): the Triggers of the moment actionRoll (Slip Aside: a [Strike] gets a Tier 1 or 2
+ *  against you). tiers: each target's Tier (by token or actor uuid); traits: the Action's. A Trigger: nothing waits. */
+export function strikeMoment(actor, targets, { traits = [], tiers = {}, name = "" } = {}) {
   (async () => {
-    const subjects = [], t12 = [], meleeHit = [];
+    const list = [];
     for (const t of targets ?? []) {
       let d = null; try { d = await fromUuid(t.uuid); } catch (e) { d = null; }
       const p = party(actorOf(d));
       if (!p || p.actor.uuid === actor.uuid) continue;
-      subjects.push(p);
-      const tr = Number(tiers[t.uuid] ?? tiers[p.actor.uuid] ?? 0);
-      if (tr === 1 || tr === 2) t12.push(p);
-      if (melee && (tr === 2 || tr === 3)) meleeHit.push(p);
+      list.push({ ...p, tier: Number(tiers[t.uuid] ?? tiers[p.actor.uuid] ?? 0) || null });
     }
-    if (!subjects.length) return;
-    const source = party(actor), plain = `<b>${nameOf(source)}</b> makes a Strike against <b>${subjects.map(nameOf).join(", ")}</b>`;
-    const tf = faceOf(subjects[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: "Strike", face: faceOf(source), target: subjects.length > 1 ? { ...tf, name: subjects.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
-    await openMoment({ kinds: ["strikeAgainst"], subjects, source, plain, lead: plain, base });
-    if (t12.length) await openMoment({ kinds: ["strikeTier12"], subjects: t12, source, plain, lead: plain, base });
-    if (meleeHit.length) await openMoment({ kinds: ["meleeStrikeHit"], subjects: meleeHit, source, plain, lead: plain, base });
+    if (!list.length) return;
+    const user = party(actor), plain = `<b>${nameOf(user)}</b> rolls ${esc(name || "an Action")} against <b>${list.map(nameOf).join(", ")}</b>`;
+    const tf = faceOf(list[0]), base = { kind: "against", msgId: lastCardId(m => m.getFlag?.(F, "action")?.actorUuid === actor.uuid), label: name || "Strike", face: faceOf(user), target: list.length > 1 ? { ...tf, name: list.map(s => cleanName(s.token?.name ?? s.actor.name)).join(", ") } : tf };
+    await openMoment({ moment: "actionRoll", point: "trigger", user, targets: list, action: { traits: [...traits], name }, plain, lead: plain, base });
   })().catch(e => console.warn("twod12 | Reactions", e));
 }
-/** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the "would use an Action" Interrupts of
- *  the creatures around its user (wouldUse), held until answered. freq: the Action's Frequency (a Reaction's momentFreq filters on it);
- *  heldTargets: its targets ({ uuid, actorUuid, name }), carried to the Reaction's use. Resolves to openMoment's result ({ used: [] } with none). */
+/** v0.0.684 (E7, Heckle): an Action would be used (actions.mjs useAction, its AP paid, before its roll): the Interrupts of the moment actionUse
+ *  (Heckle; v0.0.748 Shield Wall: a [Strike] against an ally), held until answered. heldTargets: its targets ({ uuid, actorUuid, name }), carried
+ *  to the Reaction's use. Resolves to openMoment's result ({ used: [] } with none). */
 export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {}) {
-  const subject = party(actor);
-  if (!subject) return { used: [] };
-  const plain = `<b>${nameOf(subject)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>`;
-  const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(subject), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
-  const res = await openMoment({ kinds: ["wouldUse"], subjects: [subject], source: subject, only: "interrupt", hold: true, freq, heldTargets, plain, lead: plain, base });
-  // v0.0.748 (Shield Wall: "A creature uses a [Strike] Action against the target"): a Strike is held once more for the Interrupts of its targets' allies
-  if (item?.system?.traits?.has?.("strike") && heldTargets.length) {
-    const subjects = [];
-    for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) subjects.push(p); }
-    if (subjects.length) {
-      const sp = `<b>${nameOf(subject)}</b> uses <b>${esc(item.name)}</b> against <b>${subjects.map(nameOf).join(", ")}</b>`;
-      const sb = { kind: "use", label: item.name, face: faceOf(subject), target: faceOf(subjects[0]) };
-      const r2 = await openMoment({ kinds: ["wouldStrike"], subjects, source: subject, only: "interrupt", hold: true, plain: sp, lead: sp, base: sb });
-      return { ...res, used: [...(res?.used ?? []), ...(r2?.used ?? [])] };
-    }
-  }
-  return res;
+  const user = party(actor);
+  if (!user) return { used: [] };
+  const targets = [];
+  for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) targets.push(p); }
+  const plain = `<b>${nameOf(user)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>${targets.length ? ` against <b>${targets.map(nameOf).join(", ")}</b>` : ""}`;
+  const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
+  const s = item?.system ?? {};
+  const action = { traits: [...(s.traits ?? [])], name: item?.name ?? "", frequency: freq || s.frequency || "", reaction: !!s.reaction, ap: Math.min(...(s.versions ?? [{ ap: 0 }]).map(v => Number(v.ap) || 0)) };
+  return openMoment({ moment: "actionUse", point: "interrupt", hold: true, user, targets, action, heldTargets, plain, lead: plain, base });
 }
 /** Pure: did the mover come closer to any of these creatures (each { from, to }: its distance before and after)? */
 export const cameCloser = pairs => pairs.some(p => p.to < p.from);
@@ -1638,30 +1439,25 @@ export function pathSquares(points, gs, w = 1, h = 1) {
 export const movePlaces = (points, gs, size = {}) => pathSquares(points, gs, size.width || 1, size.height || 1).map(p => ({ x: p.x, y: p.y, width: size.width || 1, height: size.height || 1, elevation: size.elevation ?? 0 }));
 /**
  * v0.0.279 (Lucas: "if I refuse a reaction after one square, it doesn't trigger again on other squares"; "make it trigger on the last possible
- * square"): pure: the square of the path where the Reaction comes, the last one it could: an "enemy moves" Reaction (would leave a square) on
- * the last square the mover left within its reach, a "moves closer" one on the last square it entered that is within reach and nearer.
- * rows: [{ moment, range (0: any) }]; dist(row, square), nearer(row, square). Returns an index into path (0: where it started).
+ * square"): pure: the square of the path where the Reaction comes, the last one it could. v0.0.771 (stage 7b): rows: [{ moment ("movement": it
+ * leaves the square; "entering": it would enter it), holds (square => does the Reaction's trigger hold with the mover there), name }]. A movement
+ * Reaction comes on a square the mover leaves; an entering one on the square before the first one it would enter. Returns an index into path.
  */
-export function backSquareIndex(path, rows, dist, nearer = () => true) {
-  return Math.max(0, ...backSquareIndices(path, rows, dist, nearer));
+export function backSquareIndex(path, rows) {
+  return Math.max(0, ...backSquareIndices(path, rows));
 }
 /** v0.0.280 (Lucas: pick the square in the bottom bar): pure: every square of the path where one of the Reactions could come (path indices, last first). */
-export function backSquareIndices(path, rows, dist, nearer = () => true) {
-  return [...backSquareBy(path, rows, dist, nearer).keys()].sort((a, b) => b - a);
+export function backSquareIndices(path, rows) {
+  return [...backSquareBy(path, rows).keys()].sort((a, b) => b - a);
 }
 /** v0.0.591 (the Situational tab, G5 Move back, Lucas's batch 3): the same squares, each with the names of the Reactions that could come there
  *  (a row's name), as a Map: index -> [names]. Pure. */
-export function backSquareBy(path, rows, dist, nearer = () => true) {
+export function backSquareBy(path, rows) {
   const by = new Map(), add = (i, r) => { if (!by.has(i)) by.set(i, []); const nm = String(r.name ?? ""); if (nm && !by.get(i).includes(nm)) by.get(i).push(nm); };
   for (const r of rows) {
-    const out = { add: i => add(i, r) };
-    const range = Number(r.range) || Infinity, min = Number(r.min) || 0;   // v0.0.303: min, a threat that doesn't reach adjacent squares (a Long weapon)
-    if (r.moment === "enemyMoves") for (let i = 0; i < path.length - 1; i++) { const d = dist(r, path[i]); if (d <= range && d >= min) out.add(i); }
-    if (r.moment === "enemyCloser") for (let i = 1; i < path.length; i++) { if (dist(r, path[i]) <= range && nearer(r, path[i])) out.add(i); }
-    // v0.0.409 (Rebuke): "moves away from you": the step that took it farther, from a square within reach (it comes back to that square)
-    // v0.0.411 (Slip Away, Snap Shot): "would enter a square adjacent to you": it comes back to the square before the first adjacent one
-    if (r.moment === "enemyAdjacent") { const i = path.findIndex((p, k) => k > 0 && dist(r, p) <= 1); if (i > 0) out.add(i - 1); }
-    if (r.moment === "enemyAway") for (let i = 1; i < path.length; i++) { const d0 = dist(r, path[i - 1]); if (d0 <= range && dist(r, path[i]) > d0) out.add(i - 1); }
+    const holds = typeof r.holds === "function" ? r.holds : () => false;
+    if (r.moment === "movement") for (let i = 0; i < path.length - 1; i++) { if (holds(path[i])) add(i, r); }
+    if (r.moment === "entering") { const i = path.findIndex((p, k) => k > 0 && holds(p)); if (i > 0) add(i - 1, r); }
   }
   return by;
 }
@@ -1695,9 +1491,10 @@ const usedOn = new Set();    // v0.0.279: once per triggering Action means once 
 const pendingOn = new Set(); // v0.0.279: a Reaction already waiting on an open message isn't offered twice   // once per Move Action: a Reaction is offered once for each Move Action of the same mover
 /** Pure (v0.0.495, fix-rx-order-dead): is this creature dead, defeated, or Unconscious (moving its body should not trigger combat Reactions)? */
 export const isInertMover = (actor, cbt = null, doc = null) => !!(cbt?.isDefeated || cbt?.defeated || actor?.statuses?.has?.("dead") || actor?.statuses?.has?.("unconscious") || doc?.hasStatusEffect?.("dead") || (actor?.type === "npc" && isDown(actor)));
-/** A creature moved (not an Evade, not a Forced Movement): "an enemy moves closer" and "an enemy moves (or stands up)". */
-// v0.0.535 (book, Chapter 2, Moving Within N Squares): standing up leaves no square, so it triggers no movement moment (kinds [] when stand)
+/** A creature moved (not an Evade, not a Forced Movement): the moments movement (the squares it left) and entering (the squares it entered). */
+// v0.0.535 (book, Chapter 2, Moving Within N Squares): standing up leaves no square, so it triggers no movement moment
 export function moveMoment(doc, origin, dest, { stand = false, before = null, waypoints = null } = {}) {
+  if (stand) return;
   (async () => {
     const actor = doc?.actor;
     if (!actor || !game.combat?.started) return;
@@ -1707,46 +1504,47 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
     const fromAt = { ...size, x: origin?.x ?? doc.x, y: origin?.y ?? doc.y }, toAt = { ...size, x: dest?.x ?? doc.x, y: dest?.y ?? doc.y };
     // v0.0.274 (Lucas; the book: "You can react only once to the same Action"): once per Reaction for each Move Action (a new Advance offers again)
     const turn = `${doc.id}|${game.combat.round}|${game.combat.turn}|${moveActionOf(cbt?.id)}`;
-    const sideToks = disp => (canvas.tokens?.placeables ?? []).filter(t => t.actor && Number(t.document.disposition ?? 0) === Number(disp ?? 0) && t.document.id !== doc.id);
-    // v0.0.277 (Lucas: the trigger "didn't happen" when the mover walked past and away): the squares it left (Opportunity Attack: "would leave a
-    // square") and the squares it entered (Overwatch: "moves closer": any square nearer than where it started) along its whole path, not only
-    // where it started and stopped
+    // v0.0.277 (Lucas: the trigger "didn't happen" when the mover walked past and away): the squares it left and the squares it entered along its
+    // whole path, not only where it started and stopped
     const gsz = globalThis.canvas?.grid?.size ?? 100;
     const sqs = movePlaces(waypoints?.length ? waypoints : [fromAt, toAt], gsz, size);
-    const left = stand ? [fromAt] : (sqs.length > 1 ? sqs.slice(0, -1) : [fromAt]), entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
-    const ev = {
-      kinds: stand ? [] : ["enemyCloser", "enemyMoves", "enemyAway", "enemyAdjacent", "enemyEnters"], subjects: [party(actor, toAt)], source: null, at: { enemyMoves: left, enemyCloser: entered, enemyAway: left, enemyAdjacent: entered, enemyEnters: entered },
-      adjacent: tk => entered.some(e => tokenDistance(e, tk) <= 1),
-      closer: tk => sideToks(tk.document.disposition).some(s => closerStep(sqs.length > 1 ? sqs : [fromAt, toAt], q => tokenDistance(q, s))),   // v0.0.520 (B1-038): square by square
-      // v0.0.409 (Rebuke): a step of its path that ends farther from this creature than the square it left
-      away: tk => sqs.length > 1 ? sqs.some((q, i) => i > 0 && tokenDistance(q, tk) > tokenDistance(sqs[i - 1], tk)) : tokenDistance(toAt, tk) > tokenDistance(fromAt, tk)
-    };
-    const { rows, blocked } = await collectReactions(ev);
+    const left = sqs.length > 1 ? sqs.slice(0, -1) : [fromAt], entered = sqs.length > 1 ? sqs.slice(1) : [toAt];
+    const tok = doc.object ?? tokenOf(actor);
+    const ev = { events: [{ moment: "movement", user: { actor, token: tok, at: left } }, { moment: "entering", user: { actor, token: tok, at: entered } }], point: "any" };
+    const { rows, blocked } = await collectTriggered(ev);
     const keyOf = r => `${turn}|${r.actor.uuid}|${r.item.id}`;
-    const fresh = r => { const k = keyOf(r); if (!stand && (usedOn.has(k) || pendingOn.has(k))) return false; pendingOn.add(k); return true; };
-    const freshBlocked = r => { const k = keyOf(r); if (!stand && (usedOn.has(k) || offered.has(k))) return false; offered.add(k); return true; };
+    const fresh = r => { const k = keyOf(r); if (usedOn.has(k) || pendingOn.has(k)) return false; pendingOn.add(k); return true; };
+    const freshBlocked = r => { const k = keyOf(r); if (usedOn.has(k) || offered.has(k)) return false; offered.add(k); return true; };
     const open = rows.filter(fresh), keep = new Set([...open, ...blocked.filter(freshBlocked)].map(r => `${r.actor.uuid}|${r.item.id}`));
     if (!keep.size) { for (const r of open) pendingOn.delete(keyOf(r)); return; }
-    const name = esc(cleanName(doc.name ?? actor.name)), plain = stand ? `<b>${name}</b> stands up` : `<b>${name}</b> moves`;
+    const name = esc(cleanName(doc.name ?? actor.name)), plain = `<b>${name}</b> moves`;
     // v0.0.273 (Lucas): Move back: to where this movement started, with the movement it had then (the squares since are refunded)
     // v0.0.279 (Lucas): to the last square where a Reaction offered could come (Shift+click: where this movement started), its share refunded
-    const nearer = (r, sq) => { const i = sqs.indexOf(sq), prev = i > 0 ? sqs[i - 1] : fromAt; return sideToks(r.token.document.disposition).some(s => tokenDistance(sq, s) < tokenDistance(prev, s)); };   // v0.0.520 (B1-038): nearer than the square it came from
-    const byIdx = stand || sqs.length < 2 ? new Map() : backSquareBy(sqs, open.map(r => { const t = r.item.system.momentThreat ? threatProfile(r.actor) : null; return { moment: r.moment, range: t ? t.max : (Number(r.item.system.momentRange) || 0), min: t ? t.min : 0, token: r.token, name: r.item?.name ?? "" }; }), (r, sq) => tokenDistance(r.token, sq), nearer);
+    // v0.0.771 (stage 7b): a square is one where the Reaction's trigger holds with the mover on it (squareHolds)
+    const RQ = await import("./rulequery.mjs");
+    const holdsAt = r => sq => squareHolds(RQ, r, actor, tok, sq);
+    const byIdx = sqs.length < 2 ? new Map() : backSquareBy(sqs, open.map(r => ({ moment: r.moment, holds: holdsAt(r), name: r.item?.name ?? "" })));
     const idxs = [...byIdx.keys()].sort((a, b) => b - a);
     const idx = idxs[0] ?? 0;
     const at = sqs[idx] ?? fromAt, steps = Math.max(0, sqs.length - 1 - idx), total = Math.max(1, sqs.length - 1);
-    // the Bestiary's rebuild: a movement whose Reactions all leave the mover where it is (enemyEnters: Backhand) has no Move back
-    const noBack = open.length > 0 && open.every(r => MOMENTS[r.moment]?.noBack);
-    const back = !stand && origin && !noBack ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 12).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })), name: cleanName(doc.name ?? actor.name), used: false } : null;
+    const back = origin ? { tokenUuid: doc.uuid, x: at.x, y: at.y, start: { x: fromAt.x, y: fromAt.y }, steps, total, combatantId: before?.combatantId ?? "", flags: before?.flags ?? null, movementId: before?.movementId ?? "", histLen: Number(before?.histLen) || 0, squares: idx ? steps : tokenDistance(fromAt, toAt), squaresAt: idxs.slice(0, 8).map(i => ({ idx: i, x: sqs[i].x, y: sqs[i].y, by: (byIdx.get(i) ?? []).join(", ") })) } : null;
     // v0.0.275: the base slab ("Moves N sq.", Move back on it) and the path for the map overlay (the squares, the ghost where it started)
-    const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: doc.object ?? tokenOf(actor) }) ?? {};
-    const base = stand ? { kind: "stand", face } : { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };
+    const gs = globalThis.canvas?.grid?.size ?? 100, face = faceOf({ actor, token: tok }) ?? {};
+    const base = { kind: "move", face: { ...face, uuid: doc.uuid }, squares: tokenDistance(fromAt, toAt), path: pathSquares(waypoints?.length ? waypoints : [fromAt, toAt], gs, doc.width || 1, doc.height || 1), start: { x: fromAt.x, y: fromAt.y, w: doc.width || 1, h: doc.height || 1 } };
     if (back && idx) base.backAt = { x: at.x, y: at.y, w: (doc.width || 1) * gs, h: (doc.height || 1) * gs };
     let res = { used: [] };
     try { res = await openMoment({ ...ev, filter: keep, back, plain, lead: plain, base }); }
     finally { for (const r of open) pendingOn.delete(keyOf(r)); }
     for (const u of res.used ?? []) if (u.ok || u.spent) usedOn.add(`${turn}|${u.actorUuid}|${u.itemId}`);
   })().catch(e => console.warn("twod12 | Reactions", e));
+}
+/** v0.0.771: does a movement Reaction's trigger hold with the mover on this square (its distance from the reactor there; the rest as found)? */
+function squareHolds(RQ, r, actor, tok, sq) {
+  try {
+    const user = { actor, token: tok, side: sideOf(r.token?.document?.disposition, dispOf({ token: tok }), false), distance: tokenDistance(r.token, sq) };
+    const mf = RQ.momentFacts(r.moment, { self: r.actor, user, formula: raw => RQ.numberOf(raw, { actor: r.actor }) });
+    return RQ.triggerTest(r.item.system?.trigger?.when ?? [], mf).answer === "holds";
+  } catch (e) { return false; }
 }
 const moving = new Map();   // token id -> { forced, evading }, on the client that moves it
 export function registerMomentHooks() {

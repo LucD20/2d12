@@ -10,6 +10,7 @@ import { oneAtATime } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds } from "./rulequery.mjs";
+import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
 /* ------------------------------------------------------------------ once per round */
@@ -324,7 +325,9 @@ export const endsWithEncounter = e => {
   return !en.duration && !!flagOf(e, "effectUuid") && st.length > 0 && !st.some(s => HEALTH.has(s)) && !flagOf(e, "linkedTo") && !en.save;
 };
 /* ------------------------------------------------------------------ v0.0.207: Chat message */
-const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "markedGoesDown" };
+const MSG_MOMENT = { encounter: "encounterStart", enc: "encounterStart", turn: "turnStart", markDown: "stateChange" };
+// v0.0.771 (stage 7b): "the creature it marked goes Down" is the stateChange moment with a mark term (fxrules.mjs momentTerms)
+const atMsgMoment = (r, when, mom) => r.moment === mom && (when !== "markDown" || whenNames(r.when ?? [], "target:mark"));
 const TO_OLD = { ownersAndGm: "owners", everyone: "all" };   // the chat's recipients (messageHtml's callers)
 /**
  * The "Chat message" settings of a creature's Features, Talents and effects that work now, for one moment (TWOD12.messageMoments; was messageWhen until v0.0.745):
@@ -333,12 +336,12 @@ const TO_OLD = { ownersAndGm: "owners", everyone: "all" };   // the chat's recip
 export function messagesFor(actor, when) {
   const out = [], mom = MSG_MOMENT[when] ?? when;
   for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
-    if (r.does !== "postsMessage" || r.moment !== mom) continue;
+    if (r.does !== "postsMessage" || !atMsgMoment(r, when, mom)) continue;
     if (!String(r.message?.text ?? "").trim()) continue;   // v0.0.634 (I4 slice 3): a message is text only
     out.push({ when, to: TO_OLD[r.message.to] ?? "owners", text: r.message.text || "", action: "", ap: 0, reaction: false, source: shortName(e.name) });
   }
   for (const { rule: r, effect: e } of rulesOfType(actor, "grants")) {
-    if (r.moment !== mom) continue;
+    if (!atMsgMoment(r, when, mom)) continue;
     // v0.0.633 (I4 slice 2, Lucas's step 5): a grant of an Action at a moment asks its question in the creature's Situational tab, at the cost of its
     // Uses fields (apCost, asReaction), with or without a message
     if (r.action?.name && r.actionAs !== "offer") { out.push({ when, to: "owners", text: r.message?.text || "", action: r.action.name, ap: Number(r.apCost) || 0, reaction: !!r.asReaction, source: shortName(e.name), ask: true }); continue; }

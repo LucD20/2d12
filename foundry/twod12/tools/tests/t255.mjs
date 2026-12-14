@@ -44,9 +44,10 @@ console.log("works at its rung:", H.hookOn(2, 1), H.hookOn(2, 2), H.hookOn(6, 5)
 
 console.log("--- Rebuke: moves away (moment.mjs)");
 const M = await import(ROOTURL + "module/moment.mjs");
-console.log("the moment:", JSON.stringify(M.MOMENTS.enemyAway));
-const path = [{ x: 1 }, { x: 2 }, { x: 3 }, { x: 4 }], dist = (r, p) => Math.abs(p.x - 0);
-console.log("the squares a Reaction could come back to (range 3, from 0):", JSON.stringify(M.backSquareIndices(path, [{ moment: "enemyAway", range: 3 }], dist)), "| closer, by contrast:", JSON.stringify(M.backSquareIndices([{ x: 4 }, { x: 3 }, { x: 2 }], [{ moment: "enemyCloser", range: 3 }], dist)));
+// v0.0.771 (stage 7b): Rebuke's trigger is stored: a movement by an enemy within 2 (each square it leaves)
+console.log("the trigger:", JSON.stringify(by("Rebuke").foundry?.trigger), "| used on:", by("Rebuke").foundry?.reactsTo);
+const path = [{ x: 1 }, { x: 2 }, { x: 3 }, { x: 4 }], row = (moment, range) => ({ moment, name: "", holds: p => Math.abs(p.x - 0) <= range });
+console.log("the squares a Reaction could come back to (within 3 of 0):", JSON.stringify(M.backSquareIndices(path, [row("movement", 3)])), "| entering, by contrast:", JSON.stringify(M.backSquareIndices([{ x: 4 }, { x: 3 }, { x: 2 }], [row("entering", 3)])));
 
 console.log("--- the buttons (gen.mjs)");
 const G = await import(ROOTURL + "module/gen.mjs");

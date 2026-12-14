@@ -142,9 +142,9 @@ check(`${book.length} book/cards rules hold valid terms only`, !book.flatMap(([k
 const ex = (n2, f) => (K.ruleHosts().find(h => h.name === n2).system.rules.find(f) ?? {}).when;
 check("Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)", JSON.stringify(ex("Prone", r => r.blocksActions))
   === JSON.stringify([{ or: ["action:trait:move", "action:name:evade"] }, { not: { or: ["action:name:crawl", "action:name:stand", "action:name:break-free"] } }]));
-check("Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release; Unburnt: user:is:self (in sentence order)",
+check("Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release, its own (v0.0.771); Unburnt: user:is:self (in sentence order)",
   JSON.stringify(ex("Unbound Mind", r => r.when)) === JSON.stringify(["roll:save", "source:trait:magical"]) && JSON.stringify(ex("Cornered", r => r.when)) === JSON.stringify(["action:name:shove", "self:bloodied"])
-  && JSON.stringify(ex("Fireblood", r => r.when)) === JSON.stringify(["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }]) && JSON.stringify(ex("Unburnt", r => r.when)) === JSON.stringify(["source:trait:fire", "source:trait:spell", "user:is:self"]), [ex("Unbound Mind", r => r.when), ex("Cornered", r => r.when), ex("Fireblood", r => r.when), ex("Unburnt", r => r.when)]);
+  && JSON.stringify(ex("Fireblood", r => r.when)) === JSON.stringify(["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"]) && JSON.stringify(ex("Unburnt", r => r.when)) === JSON.stringify(["source:trait:fire", "source:trait:spell", "user:is:self"]), [ex("Unbound Mind", r => r.when), ex("Cornered", r => r.when), ex("Fireblood", r => r.when), ex("Unburnt", r => r.when)]);
 const bg = K.zoneHosts().find(h => /Burning Ground/.test(h.name));
 check("Burning Ground's row: { equals: [cause:ap, 3] }", !bg || JSON.stringify(bg.system.zone.inside.map(r => r.when).filter(Boolean)).includes(JSON.stringify({ equals: ["cause:ap", 3] })), bg?.system.zone.inside);
 

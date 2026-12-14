@@ -190,12 +190,12 @@ export function offersOf(actor, opts = {}) {
 }
 
 /**
- * v0.0.612 (Sorcerer S31): the active `atMoment` rules of the moment afterAction that answer this use of an Action (use: { traits, ap (paid),
+ * v0.0.612 (Sorcerer S31): the active `atMoment` rules of the moment actionUse (v0.0.771; was afterAction) that answer this use of an Action (use: { traits, ap (paid),
  * basicKey, released }), their `when` over the use's facts (U2: what it paid). Returns rulesOfType's entries.
  */
 export function afterActionRules(actor, use = {}) {
   let f = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "afterAction" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
+  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
 }
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**

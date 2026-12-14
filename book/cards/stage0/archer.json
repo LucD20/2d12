@@ -339,11 +339,10 @@
    "foundry": {
     "img": "icons/svg/wing.svg",
     "folder": "Archer",
-    "moment": "enemyEndsTurn",
+    "trigger": {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]},
+    "reactsTo": "user",
     "automationNote": "offered by itself in the Reactions message when an enemy ends its turn adjacent to you (after everything at the end of its turn); Use: the Evade 1 starts by itself, and the Interact to swap weapons waits on your HUD as a granted use (free; Cancel skips it).",
     "automation": "gold",
-    "momentRange": 1,
-    "momentTarget": "source",
     "version": {
      "fx": {
       "all": [
@@ -399,9 +398,8 @@
    "foundry": {
     "img": "icons/svg/target.svg",
     "folder": "Archer",
-    "moment": "enemyAdjacent",
-    "momentRange": 0,
-    "momentTarget": "subject",
+    "trigger": {"moment":"entering","when":["user:enemy",{"atMost":["user:distance",1]}]},
+    "reactsTo": "user",
     "automationNote": "offered by itself in the Reactions message when an enemy would enter a square adjacent to you (Move back: it stops before that square), once a round; Use: the Setup's Evade 1 (the bottom bar, optional), then the shot (Tier 1 [V] [Mod], Tier 2 [V] 1[W], Tier 3 [V] 1[W] + [Mod]).",
     "automation": "silver"
    }
@@ -682,7 +680,8 @@
     "rules": [
      {
       "ruleType": "atMoment",
-      "moment": "damagedEnemyGoesDown",
+      "moment": "stateChange",
+      "when": ["target:enemy","target:becomes:down","self:damaged:target"],
       "does": "raisesEscalation"
      }
     ],

@@ -8,30 +8,33 @@ import { TWOD12 } from "./config.mjs";
 import { convertEffects } from "./gen.mjs";
 import { parseCardTier, humanize, tierCardText } from "./genaction.mjs";
 import * as A from "./aftersteps.mjs";
+import { MOMENT_LIST } from "./fxrules.mjs";
 
 const norm = s => String(s ?? "").trim().toLowerCase();
 const traitKey = word => { const w = norm(word).replace(/[\[\]]/g, ""); return Object.entries(TWOD12.actionTraits ?? {}).find(([k, l]) => norm(l) === w || k === w)?.[0] ?? ""; };
 const FREQ = { "at-will": "atwill", atwill: "atwill", turn: "turn", round: "round", encounter: "encounter", daily: "daily", none: "none" };
 const ATTRS = ["body", "mind", "appeal", "instinct"];
-/** The moment a Trigger's words name (config.mjs moments), or "". */
+/**
+ * v0.0.771 (stage 7b): the trigger a Reaction's words name ({ moment, when }: fxrules.mjs MOMENT_LIST), or null (used by hand). A guess from the
+ * card's words, to edit on the sheet: "within N squares" becomes the creature's distance term.
+ */
 export function momentOf(text) {
-  const t = norm(text);
-  if (/would (go|be reduced to) down|would go unconscious/.test(t)) return "wouldDown";
-  if (/strike\]? action makes .*(bloodied|strained)/.test(t)) return "allyStrikeState";   // v0.0.683 (E6): Take the Opening
-  if (/strike\]? action against|makes? a .*strike.* against|attacks? (you or )?an ally/.test(t)) return /would (deal )?damage|damage(s)? (you or )?an ally/.test(t) ? "strikeDamage" : "strikeAgainst";
-  if (/would (deal )?damage|would be damaged|strike would damage/.test(t)) return "strikeDamage";
-  if (/takes? damage/.test(t)) return "allyDamage";
-  if (/moves? closer/.test(t)) return "enemyCloser";
-  if (/moves? away/.test(t)) return "enemyAway";   // v0.0.409 (Rebuke)
-  if (/enter a square adjacent/.test(t)) return "enemyAdjacent";   // v0.0.411 (Slip Away, Snap Shot)
-  if (/moves?|stands? up|leaves? a square/.test(t)) return "enemyMoves";
-  return "";
+  const t = norm(text), n = Number(t.match(/within\s+(\d+)\s+squares?/)?.[1]) || 0;
+  const near = role => (n ? [{ atMost: [`${role}:distance`, n] }] : []);
+  if (/would (go|be reduced to) down|would go unconscious/.test(t)) return { moment: "damage", when: ["target:ally", "target:becomes:down", ...near("target")] };
+  if (/strike\]? action makes .*(bloodied|strained)/.test(t)) return { moment: "damage", when: ["source:trait:strike", "source:direct", "user:ally", "target:enemy", { or: ["target:becomes:bloodied", "target:becomes:strained"] }, ...near("target")] };
+  if (/strike\]? action against|makes? a .*strike.* against|attacks? (you or )?an ally/.test(t)) return /would (deal )?damage|damage(s)? (you or )?an ally/.test(t) ? { moment: "damage", when: ["source:trait:strike", "source:direct", "user:enemy", "target:ally", ...near("target")] } : { moment: "actionUse", when: ["action:trait:strike", "user:enemy", "target:ally", ...near("target")] };
+  if (/would (deal )?damage|would be damaged|strike would damage/.test(t)) return { moment: "damage", when: ["source:trait:strike", "source:direct", "target:ally", ...near("target")] };
+  if (/takes? damage/.test(t)) return { moment: "damage", when: ["target:ally", ...near("target")] };
+  if (/enter a square adjacent/.test(t)) return { moment: "entering", when: ["user:enemy", { atMost: ["user:distance", 1] }] };
+  if (/moves?|stands? up|leaves? a square/.test(t)) return { moment: "movement", when: ["user:enemy", ...near("user")] };
+  return null;
 }
 const blankV = ap => ({ ap, t1: "", t2: "", t3: "", critical: "", effects: "" });
 
 /** Read a card's text. Every line is kept in `lines` with ok (read or not) and what it was read as. */
 export function parseCard(text) {
-  const card = { name: "", category: "", level: 0, frequency: "", reaction: false, reactionKind: "trigger", trigger: "", moment: "", traits: [], targets: "", distance: "", vs: "", area: "", requirements: "", flavor: "", versions: [], lines: [] };
+  const card = { name: "", category: "", level: 0, frequency: "", reaction: false, reactionKind: "trigger", triggerText: "", trig: null, traits: [], targets: "", distance: "", vs: "", area: "", requirements: "", flavor: "", versions: [], lines: [] };
   const raw = String(text ?? "").split(/\r?\n/).map(l => l.replace(/\s+$/, "")), rows = raw.filter(l => l.trim());
   let cur = null;   // the Version the next Tier lines go to
   const version = ap => { let v = card.versions.find(x => x.ap === ap); if (!v) { v = blankV(ap); card.versions.push(v); } return v; };
@@ -75,7 +78,7 @@ export function parseCard(text) {
       if (tier) return each(`t${tier[1]}`, `Tier ${tier[1]}${pv ? ` of the ${pv[1]} AP Version` : ""}`);
       if (key === "critical" || key === "crit") return each("critical", "the Critical");
       if (key === "effects" || key === "effect") return each("effects", `the Effects${pv ? ` of the ${pv[1]} AP Version` : ""}`);
-      if (key === "trigger" || key === "interrupt") { card.reaction = true; card.reactionKind = key; card.trigger = val; card.moment = momentOf(val); const w = val.match(/within\s+(\d+)\s+squares?/i); card.within = w ? Number(w[1]) : 0; return mark(true, `a Reaction (${key === "interrupt" ? "an Interrupt" : "a Trigger"})${card.moment ? `, the moment: ${String(TWOD12.moments?.[card.moment] ?? card.moment).replace(" within N", "")}` : ", used by hand (the moment wasn't recognized)"}`); }
+      if (key === "trigger" || key === "interrupt") { card.reaction = true; card.reactionKind = key; card.triggerText = val; card.trig = momentOf(val); return mark(true, `a Reaction (${key === "interrupt" ? "an Interrupt" : "a Trigger"})${card.trig ? `, the moment: ${MOMENT_LIST[card.trig.moment]?.label ?? card.trig.moment}` : ", used by hand (the moment wasn't recognized)"}`); }
       if (key === "targets" || key === "target") { card.targets = val; return mark(true, "the Targets"); }
       if (key === "distance" || key === "range") {
         const [d, vs] = val.split(/\s*[·•✦|]\s*(?=vs\.?)/i);
@@ -139,10 +142,10 @@ export function cardSystem(card, old = null) {
       critical: words("critical"), effects: convertEffects(v.effects ?? ""), after: A.writeAfter(steps), areaSize: keep?.areaSize ?? 0, areaRounds: keep?.areaRounds ?? 0,
       fx: keep?.fx ? JSON.parse(JSON.stringify(keep.fx)) : { all: [], t1: [], t2: [], t3: [] } };
   });
-  const system = { traits: [...card.traits], frequency: card.frequency || (old?.frequency ?? ""), reaction: !!card.reaction, reactionKind: card.reactionKind === "interrupt" ? "interrupt" : "trigger", trigger: card.trigger,
+  const system = { traits: [...card.traits], frequency: card.frequency || (old?.frequency ?? ""), reaction: !!card.reaction, reactionKind: card.reactionKind === "interrupt" ? "interrupt" : "trigger", triggerText: card.triggerText,
     targets: card.targets, distance: card.distance, vs: card.vsKey, flavor: card.flavor, requirements: card.requirements, versions };
   if (card.category) { system.category = card.category; system.level = card.level; }
-  if (card.reaction && card.moment) { system.moment = card.moment; if (card.within && !/\d/.test(card.distance)) system.momentRange = card.within; system.momentTarget = /triggering creature|the attacker|that enemy/i.test(card.targets) && ["strikeAgainst", "strikeDamage"].includes(card.moment) ? "source" : (old?.momentTarget ?? "subject"); }
+  if (card.reaction && card.trig) { system.trigger = card.trig; system.reactsTo = /triggering creature|the attacker|that enemy/i.test(card.targets) ? "user" : card.trig.when.includes("target:ally") ? "target" : (old?.reactsTo ?? "user"); }   // v0.0.771 (stage 7b)
   const area = areaOf(card.area);
   if (area) { system.areaCfg = { ...(old?.areaCfg ?? {}), size: area.size, shape: area.shape }; if (!system.traits.includes("area") && "area" in (TWOD12.actionTraits ?? {})) system.traits.push("area"); }
   return { system, notes };
@@ -162,7 +165,7 @@ export function cardText(name, sys) {
   const headBits = [[s.category, Number(s.level) > 0 ? s.level : ""].filter(Boolean).join(" "), freq === "Default" ? "" : freq, cost].filter(Boolean);
   const out = [`${name}${headBits.length ? `    ${headBits.join(" · ")}` : ""}`];
   if (traits.length) out.push([...order, ...traits.filter(k => !order.includes(k))].map(k => `[${lab(k)}]`).join(" "));
-  if (s.reaction && s.trigger) out.push(`${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${plain(s.trigger)}`);
+  if (s.reaction && s.triggerText) out.push(`${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${plain(s.triggerText)}`);
   if (s.requirements) out.push(`Requirements: ${plain(s.requirements)}`);
   if (s.targets) out.push(`Targets: ${plain(s.targets)}`);
   if (s.area) out.push(`Area: ${s.area}`);

@@ -1,5 +1,5 @@
 --- 1. a rule as its listing
-   on after they use an Action  [moment: afterAction]
+   on after they use an Action  [moment: actionUse]
    if with a [Fire] Action  [action:trait:fire]
    · with a [Spell] Action  [action:trait:spell]
    · that costs 2 AP or more  [atLeast: [action:paid, 2]]

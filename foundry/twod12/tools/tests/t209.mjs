@@ -17,14 +17,15 @@ const M = await import(ROOTURL + "module/moment.mjs");
 const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
 
 console.log("--- the moments are settings");
-console.log("the moments:", Object.keys(TWOD12.moments).filter(Boolean).join(", "), "| each has its rules:", Object.keys(TWOD12.moments).filter(Boolean).every(k => M.MOMENTS[k]));
-console.log("used on:", Object.keys(TWOD12.momentTargets).join(", "), "| the data model:", src("module/data.mjs").includes('momentSelf: bool(), momentTarget: choice(TWOD12.momentTargets, "subject"),'));
+const FR = await import(ROOTURL + "module/fxrules.mjs");   // v0.0.771 (stage 7b): the one list of moments (fxrules.mjs MOMENT_LIST); a Reaction's trigger
+console.log("the moments:", Object.keys(FR.MOMENT_LIST).join(", "), "| each has its point:", Object.values(FR.MOMENT_LIST).every(m => !!m.point));
+console.log("used on:", Object.keys(FR.REACTS_TO).join(", "), "| the data model:", src("module/data.mjs").includes("trigger: new ObjectField(), reactsTo: choice("));
 const hbs = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs"));
-console.log("the item sheet: Moment, Within, You too, Used on:", ["system.moment", "system.momentRange", "system.momentSelf", "system.momentTarget"].every(n => hbs.includes(`"${n}"`) || hbs.includes(`name="${n}"`)));
+console.log("the item sheet: Moment, Used on, Held, Card line:", ['name="@moment"', '"system.reactsTo"', 'name="system.heldDamage"', '"system.triggerText"'].every(n => hbs.includes(n)));
 
 console.log("--- pure pieces");
-console.log("sides: an ally", M.sideOk("ally", 1, 1, false, false), "| an enemy as an ally", M.sideOk("ally", 1, -1, false, false), "| you without You too", M.sideOk("ally", 1, 1, true, false), "| with", M.sideOk("ally", 1, 1, true, true), "| an enemy", M.sideOk("enemy", 1, -1, false, false), "| a neutral is no enemy", M.sideOk("enemy", 1, 0, false, false), "| you are never the enemy", M.sideOk("enemy", 1, -1, true, true));
-console.log("a Distance in squares:", M.squaresOf("5"), M.squaresOf("weapon"), M.squaresOf(""), "| the clock:", M.clockText(600000), M.clockText(61001), M.clockText(-5));
+console.log("the side of a creature: an ally", M.sideOf(1, 1), "| an enemy", M.sideOf(1, -1), "| itself", M.sideOf(1, 1, true), "| a neutral one", M.sideOf(1, 0));
+console.log("the clock:", M.clockText(600000), M.clockText(61001), M.clockText(-5));
 const rows = [0, 1, 2].map(i => ({ i, state: "wait", order: 0, answerer: ["p1", "p2", "gm"][i] }));
 M.answerRow(rows, 1, "use"); M.answerRow(rows, 0, "use");
 console.log("Use twice (row 1 then row 0): resolves", M.stackOrder(rows).map(r => r.i).join(" then "), "| a second answer refused:", M.answerRow(rows, 1, "pass") === false, "| all answered:", M.allAnswered(rows));
@@ -48,34 +49,34 @@ console.log("answered: no buttons, no timer:", !/rxUse|rxSkip|rx-tm/.test(done),
 
 console.log("--- who is offered (tokens on the map)");
 globalThis.canvas = { ready: true, grid: { size: 100, isSquare: true }, tokens: { placeables: [] } };
-const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "interrupt", momentRange: 0, momentSelf: false, momentTarget: "subject", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 1 }], ...sys } });
+const mkItem = (id, name, sys) => ({ id, name, type: "action", getFlag: () => undefined, system: { reaction: true, reactionKind: "interrupt", reactsTo: "target", distance: "", frequency: "atwill", traits: new Set(), versions: [{ ap: 1 }], ...sys } });
 const mkTok = (id, name, x, disp, items, more = {}) => { const t = { id, name, document: { id, uuid: `Scene.s.Token.${id}`, x: x * 100, y: 0, width: 1, height: 1, disposition: disp, hidden: false }, setTarget() {} }; t.actor = { documentName: "Actor", uuid: `Actor.${id}`, name, type: "character", system: {}, statuses: new Set(), itemTypes: { action: items }, items: { get: i => items.find(x => x.id === i) }, getFlag: () => undefined, getActiveTokens: () => [t], testUserPermission: (u) => u.id === (more.owner ?? "gm"), ...more.actor }; return t; };
-const paladin = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield", { moment: "strikeDamage", momentRange: 5, momentSelf: true }), mkItem("rbk", "Rebuke", { moment: "strikeAgainst", momentTarget: "source", reactionKind: "trigger", distance: "5" }), mkItem("di", "Interv", { moment: "wouldDown", momentRange: 5, momentSelf: true, frequency: "daily" })], { owner: "p1" });
-const archer = mkTok("arc", "Lana", 9, 1, [mkItem("cs", "Shot", { moment: "strikeDamage", momentRange: 10, momentTarget: "source" })], { owner: "p2" });
+const paladin = mkTok("pal", "Nari", 2, 1, [mkItem("sof", "Shield", { trigger: { moment: "damage", when: ["source:trait:strike", { or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }] } }), mkItem("rbk", "Rebuke", { trigger: { moment: "actionRoll", when: ["action:trait:strike", "target:ally"] }, reactsTo: "user", reactionKind: "trigger", distance: "5" }), mkItem("di", "Interv", { trigger: { moment: "damage", when: [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", 5] }] }] }, "target:becomes:down"] }, frequency: "daily" })], { owner: "p1" });
+const archer = mkTok("arc", "Lana", 9, 1, [mkItem("cs", "Shot", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 10] }] }, reactsTo: "user" })], { owner: "p2" });
 const ally = mkTok("kry", "Krysta", 0, 1, []);
-const bandit = mkTok("ban", "Bandit", 1, -1, [mkItem("bw", "Bulwark", { moment: "strikeDamage", momentRange: 5 })]);
+const bandit = mkTok("ban", "Bandit", 1, -1, [mkItem("bw", "Bulwark", { trigger: { moment: "damage", when: ["source:trait:strike", "target:ally", { atMost: ["target:distance", 5] }] } })]);
 const farBandit = mkTok("ban2", "Bandit 2", 30, -1, []);
 canvas.tokens.placeables = [paladin, archer, ally, bandit, farBandit];
 const P = t => ({ actor: t.actor, token: t, at: t });
 globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
-let out = await M.collectReactions({ kinds: ["strikeDamage"], subjects: [P(ally)], source: P(bandit), only: "interrupt" });
+let out = await M.collectTriggered({ moment: "damage", point: "interrupt", user: P(bandit), targets: [P(ally)], source: { traits: ["strike"], direct: true } });
 console.log("a Strike would damage Krysta:", out.rows.map(r => `${r.actor.name}'s ${r.item.name} on ${r.target.token.name} (${r.dist} sq)`).join("; "), "| the enemy's own Reaction is not offered:", !out.rows.some(r => r.actor.name === "Bandit"));
-out = await M.collectReactions({ kinds: ["strikeDamage"], subjects: [P(paladin)], source: P(bandit), only: "interrupt" });
+out = await M.collectTriggered({ moment: "damage", point: "interrupt", user: P(bandit), targets: [P(paladin)], source: { traits: ["strike"], direct: true } });
 console.log("a Strike would damage Nari herself: You too", out.rows.map(r => `${r.actor.name}'s ${r.item.name}`).join("; "));
-out = await M.collectReactions({ kinds: ["strikeAgainst"], subjects: [P(ally)], source: P(bandit) });
-console.log("a Strike against Krysta: Rebuke on", out.rows.map(r => r.target.token.name).join(", "), "| from far away (its Distance 5 sq.):", (await M.collectReactions({ kinds: ["strikeAgainst"], subjects: [P(ally)], source: P(farBandit) })).rows.length);
+out = await M.collectTriggered({ moment: "actionRoll", point: "trigger", user: P(bandit), targets: [P(ally)], action: { traits: ["strike"] } });
+console.log("a Strike against Krysta: Rebuke on", out.rows.map(r => r.target.token.name).join(", "), "| from far away (its Distance 5 sq.):", (await M.collectTriggered({ moment: "actionRoll", point: "trigger", user: P(farBandit), targets: [P(ally)], action: { traits: ["strike"] } })).rows.length);
 game.settings.get = (ns, k) => ({ reactionTimerOn: true, reactionTimer: 1 }[k] ?? true);
 paladin.actor.getFlag = (ns, k) => (k === "dailyUsed" ? ["di"] : undefined);
-out = await M.collectReactions({ kinds: ["wouldDown"], subjects: [P(ally)], source: null, only: "interrupt" });
+out = await M.collectTriggered({ moment: "damage", point: "interrupt", onlyBecomes: true, user: null, targets: [{ ...P(ally), becomes: new Set(["down"]) }], source: { traits: [] } });
 console.log("Krysta would go Down, the Reaction used today: rows", out.rows.length, "| blocked:", out.blocked.map(b => `${b.item.name} (${b.why})`).join(", "));
-await M.openMoment({ kinds: ["wouldDown"], subjects: [P(ally)], source: null, only: "interrupt", hold: true, plain: "<b>Krysta</b> would go Down", lead: "x" });
+await M.openMoment({ moment: "damage", point: "interrupt", onlyBecomes: true, user: null, targets: [{ ...P(ally), becomes: new Set(["down"]) }], source: { traits: [] }, hold: true, plain: "<b>Krysta</b> would go Down", lead: "x" });
 const note = created.at(-1);
 console.log("nobody can react: one line", note.content.startsWith('<div class="twod12 chat sysline rxnote"'), "|", note.content.replace(/<[^>]+>/g, ""), "| whispered to", note.whisper?.join(", ") ?? "nobody (v0.0.347: for everyone)");
 paladin.actor.getFlag = () => undefined;
 
 console.log("--- the flow: answers, the stack, the held damage");
 emitted.length = 0;
-const wait = M.openMoment({ kinds: ["strikeDamage"], subjects: [P(ally)], source: P(bandit), only: "interrupt", hold: true, plain: "p", lead: "<b>Bandit</b>'s Strike would damage <b>Krysta</b>", text: "Interrupt" });
+const wait = M.openMoment({ moment: "damage", point: "interrupt", user: P(bandit), targets: [P(ally)], source: { traits: ["strike"], direct: true }, hold: true, plain: "p", lead: "<b>Bandit</b>'s Strike would damage <b>Krysta</b>", text: "Interrupt" });
 await new Promise(r => setTimeout(r, 20));
 const msg = created.at(-1), rx = msg.flags.twod12.rx;
 console.log("the message: rows", rx.rows.map(r => `${r.name}/${r.itemName}/${r.answerer}/${r.targetName}`).join(" ; "), "| the timer at 1 minute:", Math.round((rx.deadline - Date.now()) / 60000));
@@ -114,7 +115,7 @@ const res = await wait;
 console.log("resolved:", res.used.map(u => `${u.itemId} ${u.ok ? "used" : "failed"}`).join(", "), "| the message is resolved in place:", msg.content.includes("rx2 rx-done"));
 console.log("v0.0.275: not posted again (edited in place):", created.at(-1) === msg);
 // the GM's Skip all others and the Pass
-const wait2 = M.openMoment({ kinds: ["strikeDamage"], subjects: [P(ally)], source: P(bandit), only: "interrupt", hold: true, plain: "p", lead: "l", text: "t" });
+const wait2 = M.openMoment({ moment: "damage", point: "interrupt", user: P(bandit), targets: [P(ally)], source: { traits: ["strike"], direct: true }, hold: true, plain: "p", lead: "l", text: "t" });
 await new Promise(r => setTimeout(r, 20));
 const rx2 = created.at(-1).flags.twod12.rx;
 await M.hostAnswer(rx2.id, 0, "pass", "gm");
@@ -158,17 +159,18 @@ console.log("--- the eight cards' moments (book texts unchanged)");
 const CG = await import(ROOTURL + "tools/cardgen.mjs");
 const cards = f => JSON.parse(fs.readFileSync(ROOT + "../../book/cards/" + f, "utf8")).cards;
 const all = [...cards("paladin.json"), ...cards("archer.json"), ...cards("basic-actions.json"), ...cards("set-aside/talents.json")];   // Opportunity Attack: set-aside/talents.json since the cleanup audit
-const show = (name, sys) => `${name}: ${sys.moment} ${sys.momentRange ?? 0}${sys.momentSelf ? " +you" : ""}${sys.momentTarget === "source" ? " on the attacker" : ""} (${sys.reactionKind})`;
+// v0.0.771 (stage 7b): the old cards (book/cards/paladin.json, archer.json, set aside) carry no trigger: only the stage 0 cards were rewritten (t518)
+const show = (name, sys) => `${name}: ${JSON.stringify(sys.trigger ?? null)} on ${sys.reactsTo ?? "-"} (${sys.reactionKind})`;
 for (const n of ["Divine Intervention", "Shield of Faith", "Bulwark of Faith", "Covering Shot", "Rebuke", "Overwatch", "Opportunity Attack"]) console.log(show(n, CG.cardSystem(all.find(c => c.name === n), x => x)));
 const step = CG.inlineCards(all.find(c => c.name === "Beacon")).find(c => c.name === "Beacon's Step");
 console.log(show("Beacon's Step", CG.cardSystem(step, x => x)));
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic-data.mjs");
 const { OA, OA_IS_BASIC } = await import("./oa-card.mjs");   // v0.0.407: set aside
-console.log("the card (set aside) carries it:", OA.moment, OA.momentRange, "| no longer a Basic Action:", !OA_IS_BASIC);
+console.log("the card (set aside) carries no trigger (v0.0.771):", JSON.stringify(OA.trigger ?? null), "| no longer a Basic Action:", !OA_IS_BASIC);
 
 console.log("--- wired");
 const dmg = src("module/damage.mjs"), act = src("module/actions.mjs"), tw = src("module/twod12.mjs"), mo = src("module/moment.mjs");
 console.log("the damage waits for the Interrupts:", dmg.includes("const r = await M.damageMoment(actor, a, from, reachesHealth(actor, a), { shared: !!opts.shared });"), "| a Strike's damage card says so:", dmg.includes("from: { uuid: f.originUuid ?? \"\", strike: !!f.strike, traits: f.traits ?? [] }"), "| the Triggers after it lands:", dmg.includes("M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore });")   /* the Bestiary's rebuild (2026-11-25): the pools and the state ride along (selfDamage) */, "| no second click while held:", dmg.includes("holding.has(msg.id)"));
-console.log("a Strike and a Stand bring their moments:", act.includes("M.strikeMoment(actor, targets)") && act.includes("M.moveMoment(selfToken.document, null, null, { stand: true })"), "| a Reaction's step after a @Pause stays a button:", act.includes("applyAfterHtml(version, targets, selfToken, it.moment ? 1 : 0)"));
+console.log("a Strike and a Stand bring their moments:", act.includes("M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name })") && act.includes("M.moveMoment(selfToken.document, null, null, { stand: true })"), "| a Reaction's step after a @Pause stays a button:", act.includes("applyAfterHtml(version, targets, selfToken, it.trigger?.moment ? 1 : 0)"));
 console.log("the chat and the socket:", tw.includes("else if (/^rx[A-Z]/.test(b.dataset.twod12)) await rxClick(msg, b, ev);") && tw.includes('Hooks.on("renderChatMessageHTML", rxRender)') && dmg.includes('String(data.type).startsWith("rx")'), "| the settings at init:", tw.includes("registerReactionSettings();"), "| no Foundry window and no pick window in it:", !/DialogV2|pickWith|Dialog\./.test(mo));
 console.log("the timer setting: off by default (v0.0.282), 1 minute when on (v0.0.273):", /reactionTimerOn", \{[^}]*default: false/.test(mo) && /"reactionTimer", \{[^}]*default: 1,/.test(mo));

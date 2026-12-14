@@ -1,12 +1,13 @@
 --- 1. the text
 {
   "ruleType": "atMoment",
-  "moment": "afterAction",
+  "moment": "actionUse",
   "when": [
     "action:trait:fire",
     "action:trait:spell",
     { "atLeast": ["action:paid", 2] },
-    { "not": "action:with-release" }
+    { "not": "action:with-release" },
+    "user:is:self"
   ],
   "does": "givesEffect",
   "effect": { "uuid": "Item.heat", "name": "Heat" },
@@ -14,12 +15,12 @@
   "oncePer": "turn"
 }
 no id; ruleType first; one term a line: true 
-   the listing: moment w0 w1 w2 w3 does effectValue oncePer | the text: ruleType moment when t t t t does effect effectValue oncePer
+   the listing: moment w0 w1 w2 w3 w4 does effectValue oncePer | the text: ruleType moment when t t t t t does effect effectValue oncePer
 the text's lines follow the listing's lines: true 
 the keys are in the listing's order: true 
 --- 2. checked as typed
 the stored text: no change, no message, the id kept: true 
-   an unknown key: [{"line":13,"text":"\"bogus\" isn't a key of atMoment"}]
+   an unknown key: [{"line":14,"text":"\"bogus\" isn't a key of atMoment"}]
 an unknown key is refused, with its line: true 
    an unknown slug: [{"line":8,"text":"nothing answers to \"cinder-blast\" (action:name:cinder-blast). It saves as written and matches nothing until one does."}]
 an unknown slug warns and saves: true 

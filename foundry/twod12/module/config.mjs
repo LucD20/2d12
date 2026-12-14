@@ -193,23 +193,7 @@ export const TWOD12 = {
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
     move: "You must have a Speed of at least 1."
   },
-  // v0.0.261 (Lucas, Divine Intervention): the moment a Reaction watches for by itself ("would go Down": asked before the damage lands)
-  // v0.0.272 (pack RX, Lucas): the first set of moments. "Within N" is measured to the creature the moment is about (the ally, the enemy who moves).
-  moments: { "": "None", wouldDown: "A creature would go Down", strikeDamage: "A Strike would damage an ally within N", strikeAgainst: "A Strike is made against an ally within N", enemyCloser: "An enemy within N moves closer (to you or an ally)", allyDamage: "An ally within N takes damage", enemyMoves: "An enemy within N moves (it leaves a square within N; standing up is not moving)", enemyAway: "An enemy within N moves away from you", enemyAdjacent: "An enemy within N would enter a square adjacent to you", boundDamage: "An Action would damage the creature you marked (your Bound Ally) within N", markedDown: "The creature you marked goes Down",
-    // the Bestiary's rebuild (2026-11-25): four moments the playtest creatures need (moment.mjs MOMENTS)
-    selfDamage: "You take damage (of a pool, while in a state)", selfDown: "You would go Down", allyDown: "An ally within N goes Down (with a Tag)", enemyEnters: "An enemy within N enters a square adjacent to you (it isn't moved back)",
-    // v0.0.535 (the Reactions rebuilt, Lucas 2026-11-27): Slip Away and Backhand; Dying Flare as a Trigger
-    enemyEndsTurn: "An enemy within N ends its turn (after everything at its end)", selfDowned: "Your damage reaches your Health Pool (you go Down)",
-    allyStrikeState: "An ally's [Strike] makes an enemy within N Bloodied or Strained (this blow), or is a Tier 3",
-    wouldUse: "An enemy within N would use an Action (held before its roll; Of: which Frequencies)",
-    strikeTier12: "A [Strike] Action against you gets a Tier 1 or Tier 2",
-    meleeStrikeHit: "A Melee [Strike] Action hits you",
-    wouldStrike: "A creature uses a [Strike] Action against an ally within N (held before its roll)",   // v0.0.748: Shield Wall
-    // v0.0.736 (Lucas: Rooted Line and Unbound Mind as Reactions): two Interrupts
-    wouldForcedMove: "An ally within N would be moved by Forced Movement (held before its Steadiness)",
-    wouldSave: "You would make a Save against an Action (held before the roll; Needs: its traits)" },
-  // v0.0.272: whom the Reaction is used on when its moment comes ("the triggering creature" of the card)
-  momentTargets: { subject: "The creature of the moment (the ally, the enemy who moves)", source: "The creature that caused it (the attacker)", pick: "A creature you pick (an Action that marks one: Judge)", group: "You and each ally within N (Rooted Line)" },   // v0.0.633: pick; v0.0.736: group
+  // v0.0.771 (stage 7b): a Reaction's moment and who it is used on are its trigger (fxrules.mjs MOMENT_LIST, REACTS_TO): the old moments left
   // v0.0.264 (Lucas): a Grant's "On [a result], [what happens]": the result, and the line it adds to the card
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels

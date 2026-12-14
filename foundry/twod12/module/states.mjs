@@ -2,7 +2,8 @@
 // creature it perceives becomes one, so the system says so in the chat (a system line), and the class's Escalation hooks read them: an "Escalation hook"
 // setting on a Feature (Kindled Wrath: an ally within 5 squares becomes Bloodied or goes Down; Thrill of the Kill: the mark goes Down, mark.mjs).
 // The active GM's client does it after a damage update.
-import { rulesOfType, shortName } from "./rulequery.mjs";
+import { rulesOfType, shortName, momentFacts, triggerTest } from "./rulequery.mjs";
+import { whenNames } from "./facts.mjs";
 import { raiseEscalation, escalationOf, elitePhases } from "./escalation.mjs";
 import { tokenDistance } from "./light.mjs";
 import { areEnemies } from "./engaged.mjs";
@@ -17,30 +18,43 @@ export function stateChanges(before, after) {
   return out;
 }
 
-/** The Escalation hooks of a creature's Features, Talents and effects that work now: [{ when, range, source }]. */
+/** The Escalation hooks of a creature's Features, Talents and effects that work now: its atMoment rules at stateChange that raise it, [{ rule, when, source }].
+ *  v0.0.771 (stage 7b): one moment; each hook's `when` says whose state change (an ally's, the creature it marked, an enemy it damaged). */
 export function escHooksOf(actor) {
   const out = [];
   for (const { rule: r, effect: e } of rulesOfType(actor, "atMoment")) {
-    if (r.does !== "raisesEscalation") continue;
-    // v0.0.750 (stage 5): the ally's distance is a term of the `when` ("within N squares")
-    const near = (r.when ?? []).find(t => Array.isArray(t?.atMost) && t.atMost[0] === "target:distance");
-    out.push({ when: r.moment || "allyBloodiedOrDown", range: Number(near?.atMost?.[1]) || 0, source: shortName(e.name) });
+    if (r.does !== "raisesEscalation" || r.moment !== "stateChange") continue;
+    out.push({ rule: r, when: r.when ?? [], source: shortName(e.name) });
   }
   return out;
 }
+/**
+ * v0.0.771 (stage 7b): does a hook hold for a creature's state change, seen by the hook's bearer (rulequery.mjs momentFacts, triggerTest)? target:
+ * { actor, side ("ally" | "enemy" | null), distance, becomes (a Set: bloodied, strained, down), marks (a Set of mark slugs, when the caller knows
+ * them) }; rel: the relations the caller knows ({ "self:damaged:target": () => bool }). Pure over its arguments.
+ */
+export function hookHolds(hook, bearer, target, rel = {}) {
+  const mf = momentFacts("stateChange", { self: bearer, targets: [target] });
+  return triggerTest(hook.when, mf, { rel: () => rel }).answer === "holds";
+}
+/** v0.0.771: where a hook is asked: the creature it marked (mark.mjs, when the mark ends), an enemy it damaged (mark.mjs, the hurtBy record), any other (here). */
+export const hookSite = h => (whenNames(h.when, "target:mark") ? "mark" : whenNames(h.when, "self:damaged") ? "damaged" : "state");
 
 const tokensOf = a => (a?.isToken && a.token ? [a.token.object ?? a.token] : (a?.getActiveTokens?.() ?? []));
-/** Are these two creatures allies (the same side by token disposition), and the nearest of their tokens within range squares? */
-function allyWithin(hooked, other, range) {
-  if (hooked === other) return false;
+/** How the hooked creature sees the other: its side (token dispositions) and the nearest of their tokens' distance; null without tokens. */
+function seenBy(hooked, other) {
+  if (hooked === other) return null;
   const A = tokensOf(hooked), B = tokensOf(other);
-  if (!A.length || !B.length) return false;
+  if (!A.length || !B.length) return null;
+  let side = null, distance = Infinity;
   for (const a of A) for (const b of B) {
     const da = a.document?.disposition ?? 0, db = b.document?.disposition ?? 0;
-    if (da === 0 || db === 0 || areEnemies(a, b)) continue;
-    if (!range || tokenDistance(a, b) <= range) return true;   // v0.0.409 (pack F2, Kindled Wrath): range 0 = any ally
+    if (da === 0 || db === 0) continue;
+    const s = areEnemies(a, b) ? "enemy" : da === db ? "ally" : null;
+    if (s && !side) side = s;
+    distance = Math.min(distance, tokenDistance(a, b));
   }
-  return false;
+  return side ? { side, distance: Number.isFinite(distance) ? distance : null } : null;
 }
 
 /** A creature became Bloodied or Strained, or went Down: run origin-state expiries and Escalation hooks. */
@@ -75,16 +89,18 @@ export async function onStateChange(actor, words) {
   if (!combat?.started) return;
   // v0.0.314 (pack AU; book, Elite Escalation): an Elite's phases, +1 Escalation when it becomes Bloodied and when it becomes Strained (once each)
   if (actor.type === "npc" && escalationOf(actor) !== null) for (const ph of elitePhases(words)) await raiseEscalation(actor, ph, { combat, label: `${actor.name} becomes ${ph === "bloodied" ? "Bloodied" : "Strained"} (Elite phase)` });
-  // v0.0.426 (the audit): "An ally within N squares becomes Bloodied or goes Down" (Kindled Wrath): not Strained; the name is the ally's (v0.0.418
-  // removed the line's own name, and the label read "( is Strained)")
-  const ally = words.filter(w => w === "Bloodied" || w === "Down");
-  for (const c of ally.length ? combat.combatants : []) {
+  // v0.0.426 (the audit): "An ally within N squares becomes Bloodied or goes Down" (Kindled Wrath): not Strained; the name is the ally's
+  // v0.0.771 (stage 7b): each hook's `when` over the state change's facts (the creature it marked and an enemy it damaged: mark.mjs)
+  const becomes = new Set(words.map(w => w.toLowerCase()));
+  for (const c of combat.combatants) {
     const a = c.actor;
     if (!a || a === actor) continue;
     for (const h of escHooksOf(a)) {
-      if (h.when !== "allyBloodiedOrDown") continue;
-      if (!allyWithin(a, actor, h.range)) continue;
-      await raiseEscalation(a, "hook", { combat, label: `${h.source} (${actor.name} is ${ally.join(" and ")})` });
+      if (hookSite(h) !== "state") continue;
+      const seen = seenBy(a, actor);
+      if (!seen || !hookHolds(h, a, { actor, ...seen, becomes }, { "self:damaged:target": () => false })) continue;
+      const named = words.filter(w => JSON.stringify(h.when).includes(`target:becomes:${w.toLowerCase()}`));   // the words its trigger names (Bloodied or Down)
+      await raiseEscalation(a, "hook", { combat, label: `${h.source} (${actor.name} is ${(named.length ? named : words).join(" and ")})` });
     }
   }
 }

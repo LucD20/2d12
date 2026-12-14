@@ -31,7 +31,7 @@ console.log("the module wires hooks and keeps the effects it made:", fs.readFile
 console.log("--- On damage (Tags)");
 const T = await import(ROOTURL + "module/triggers.mjs");
 const feature = (rules, min = 0) => ({ id: "pj", name: "Profane Judgment", type: "feature", system: { rules: rules.map(r => (min ? { ...r, when: [...(r.when ?? []), { atLeast: ["self:escalation", min] }] } : r)) } });
-const trig = { ruleType: "grants", effect: { uuid: "Compendium.twod12.effects.Item.enf" }, moment: "dealsDamage", when: ["target:tag:profane", "damage:subtype:holy"] };
+const trig = { ruleType: "grants", effect: { uuid: "Compendium.twod12.effects.Item.enf" }, moment: "damage", when: ["target:tag:profane", "damage:subtype:holy"] };
 const paladin = (esc, min = 0) => ({ name: "Kai", type: "character", system: { escalation: esc }, effects: [], itemTypes: { feature: [feature([trig], min)], talent: [] } });
 const target = tags => ({ name: "Wight", system: { tags: S(tags) } });
 const hit = (src, tgt, comps) => T.matchingTriggers(src, tgt, comps).map(t => t.fxUuid.split(".").pop()).join(",") || "nothing";
@@ -40,7 +40,7 @@ console.log("an Escalation passive trigger (from 2): at 1:", hit(paladin(1, 2), 
 const dmg = fs.readFileSync(ROOT + "module/damage.mjs", "utf8");
 console.log("applied when the damage is applied:", dmg.includes("await runDamageTriggers(src, actor, row.uuid, row.comps ?? []);"));
 const FX = await import(ROOTURL + "module/fxrules.mjs"), RQ = await import(ROOTURL + "module/rulequery.mjs");
-const st = [{ ruleType: "aura", size: 3, inside: [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: "Compendium.x.Item.vigil" } }] }, { ruleType: "grants", effect: { uuid: "Compendium.x.Item.enf" }, moment: "dealsDamage", when: ["target:tag:profane", "damage:subtype:holy"] }];
+const st = [{ ruleType: "aura", size: 3, inside: [{ row: "givesEffect", affects: "allies", alsoOrigin: true, effect: { uuid: "Compendium.x.Item.vigil" } }] }, { ruleType: "grants", effect: { uuid: "Compendium.x.Item.enf" }, moment: "damage", when: ["target:tag:profane", "damage:subtype:holy"] }];
 const stRules = RQ.itemRules({ rules: st });
 console.log(stRules.map(r => FX.plainText(FX.sentence(r))).join(" | "));
 console.log("rules:", JSON.stringify(stRules.map(r => r.ruleType === "aura" ? { ruleType: r.ruleType, size: r.size, inside: r.inside } : { ruleType: r.ruleType, moment: r.moment, when: r.when, effect: r.effect })));
@@ -56,7 +56,7 @@ console.log("the dialog lists bonus damage effects and triggers:", acts2.include
 console.log("--- v0.0.128: hover texts live on the items; chips are short; per creature; the Aura's squares");
 const { hoverOf } = await import(ROOTURL + "module/util.mjs");
 console.log("hover of an item:", JSON.stringify(hoverOf("", "<p>When you deal <b>Holy</b> damage&nbsp;to a Profane creature, it is <i>Enfeebled 1</i> (EoT).</p>")), "| its own hover text wins:", JSON.stringify(hoverOf("Holy hurts the profane", "<p>long text</p>")), "| long descriptions are cut at:", hoverOf("", "x ".repeat(500)).length);
-const featH = { id: "pj2", name: "Profane Judgment", type: "feature", system: { description: "<p>Holy damage makes the Profane Enfeebled 1 (EoT).</p>", hover: "", rules: [{ ruleType: "grants", effect: { uuid: "Compendium.x.Item.enf" }, moment: "dealsDamage", when: ["target:tag:profane", "damage:subtype:holy"] }] } };
+const featH = { id: "pj2", name: "Profane Judgment", type: "feature", system: { description: "<p>Holy damage makes the Profane Enfeebled 1 (EoT).</p>", hover: "", rules: [{ ruleType: "grants", effect: { uuid: "Compendium.x.Item.enf" }, moment: "damage", when: ["target:tag:profane", "damage:subtype:holy"] }] } };
 const palH = { name: "Kai", type: "character", system: { escalation: 0 }, effects: [], itemTypes: { feature: [featH], talent: [] } };
 const w1 = { uuid: "Actor.wight", name: "Wight", system: { tags: S(["profane"]) } }, w2 = { uuid: "Actor.ghoul", name: "Ghoul", system: { tags: S(["profane"]) } };
 const nn = T.triggerNotices(palH, [w1, w2], S(["Ho"]));

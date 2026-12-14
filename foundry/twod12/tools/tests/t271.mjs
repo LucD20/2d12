@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL), src = f => fs.readFileSync(ROOT + f, "utf8");
 const A = src("module/actions.mjs"), I = src("module/inline.mjs"), M = src("module/moment.mjs");
 
-console.log("Snap Shot (an Interrupt on 'would enter a square adjacent to you') isn't Doomed by the mover:", M.includes('notEngagedBy: r.moment === "enemyAdjacent" ? r.targetUuid : ""') && A.includes("engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy)"));
+console.log("Snap Shot (an Interrupt on 'would enter a square adjacent to you') isn't Doomed by the mover:", M.includes('notEngagedBy: r.moment === "entering" ? r.targetUuid : ""') && A.includes("engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy)"));
 console.log("Word of Radiance's d8s: a Profane creature's own roll on the Save card:", I.includes('diceRule: version.diceRule ?? ""') && I.includes('if (cfg.diceRule === "profane")') && I.includes('replace(/(\\d+)d6(!?)/g, "$1d8$2")'));
 console.log("dead Hallowed Stance setupAdvance hook retired:", !A.includes("setupAdvance"));
 const { EMPOWERED_AVG } = await import(ROOTURL + "module/preview.mjs");

@@ -52,7 +52,7 @@ function rollLine(actor, item) {
     if (it.traits?.has?.("strike")) bits.push("Strike");
     const uses = game.combat?.started ? RL.atWillUses(actor, item) : 0;
     if (uses > 0 && /atwill|at-will/i.test(String(it.frequency ?? ""))) bits.push(`next: +${uses} Bane`);
-    if (it.reaction && it.trigger) bits.push(String(it.trigger).replace(/<[^>]+>/g, ""));
+    if (it.reaction && it.triggerText) bits.push(String(it.triggerText).replace(/<[^>]+>/g, ""));
     return bits.join(" · ");
   } catch (e) { return ""; }
 }

@@ -60,7 +60,10 @@ const STAT_W = { defense: "Defense", speed: "Speed", guard: "Guard", rally: "Ral
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
-export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", afterAction: "after they use an Action", dealsDamage: "when they deal damage", markedGoesDown: "when the creature they marked goes Down", allyBloodiedOrDown: "when an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "when an enemy they damaged goes Down", enemyMissesStrike: "when an enemy misses them with a Strike" };
+export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier" };
+// v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
+const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
+const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
 const WHAT_W = { actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
@@ -103,13 +106,13 @@ export const TYPE_LINES = {
     L("restFromNextRegain", "limit", "The rest comes off their next regain", { applies: r => r.how === "losesNow", words: () => "what they can't lose now comes off their next regain" })
   ],
   atMoment: [
-    L("moment", "on", "The moment", { pre: true, head: true, words: r => MOMENT_W[r.moment] ?? r.moment }),
+    L("moment", "on", "The moment", { pre: true, head: true, words: momentW }),
     L("does", "does", "What it does", { head: true, paths: ["does", "effect", "dice", "pool", "subtype", "message"], words: doesW }),
-    L("effectValue", "value", "Sets or raises its value", { applies: r => r.moment === "afterAction" && r.does === "givesEffect", words: r => `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
+    L("effectValue", "value", "Sets or raises its value", { applies: r => r.moment === "actionUse" && r.does === "givesEffect", words: r => `${r.effectValue.how === "raiseBy" ? "rises by" : "becomes at least"} ${r.effectValue.amount ?? 1}${r.effectValue.max ? `, ${r.effectValue.max} at most` : ""}` }),
     L("oncePer", "limit", "Once a turn or an encounter", { seed: () => ({ oncePer: "turn" }), words: r => `once per ${r.oncePer}` })
   ],
   grants: [
-    L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? MOMENT_W[r.moment] : "while this lasts") }),
+    L("moment", "on", "The moment", { pre: true, head: true, words: r => (r.moment ? momentW(r) : "while this lasts") }),
     L("grant", "gives", "What it gives", { head: true, paths: ["effect", "action", "actionAs"], words: (r, ctx) => (r.action ? `the Action ${refN(r.action, ctx, "(drop one)")}${r.actionAs === "offer" ? ", offered" : r.actionAs === "uses" ? ", as uses" : ""}` : `the Effect ${refN(r.effect, ctx, "(drop one)")}`) }),
     L("effectValue", "value", "Its value", { applies: r => !!r.effect, words: r => (r.effectValue.how === "halfLevel" ? "half their level" : `${r.effectValue.how === "raiseBy" ? "raised by" : "at least"} ${r.effectValue.amount ?? 1}`) }),
     L("uses", "uses", "Uses and their AP", { paths: ["useCount", "apCost"], applies: usesLine, seed: () => ({ useCount: 1, apCost: 0 }), words: r => `${r.useCount ?? 1} use${(r.useCount ?? 1) === 1 ? "" : "s"} for ${r.apCost ?? 0} AP` }),

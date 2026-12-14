@@ -59,8 +59,8 @@ console.log("Move back, a 2 x 2 grid:", bands(mb).join(" > "), "| its cells:", [
 const M = await import(ROOTURL + "module/moment.mjs").catch(e => ({ err: e }));
 if (M.backChoices) {
   console.log("its labels name the Reaction:", M.backChoices({ total: 4, start: { x: 0, y: 0 }, squaresAt: [{ idx: 1, x: 1, y: 0, by: "Rebuke" }, { idx: 3, x: 3, y: 0, by: "" }] }).map(c => c.label).join(" / "));
-  const line = [0, 1, 2, 3, 4].map(x => ({ x })), by = M.backSquareBy(line, [{ moment: "enemyMoves", range: 1, name: "Rebuke" }, { moment: "enemyAdjacent", name: "Snap Shot" }], (r, sq) => Math.abs(sq.x - (r.name === "Rebuke" ? 0 : 4)));
-  console.log("backSquareBy (names by square):", JSON.stringify([...by.entries()]), "| backSquareIndices unchanged:", JSON.stringify(M.backSquareIndices(line, [{ moment: "enemyMoves", range: 1 }, { moment: "enemyAdjacent" }], (r, sq) => Math.abs(sq.x - (r.moment === "enemyMoves" ? 0 : 4)))));
+  const line = [0, 1, 2, 3, 4].map(x => ({ x })), by = M.backSquareBy(line, [{ moment: "movement", name: "Rebuke", holds: sq => Math.abs(sq.x - 0) <= 1 }, { moment: "entering", name: "Snap Shot", holds: sq => Math.abs(sq.x - 4) <= 1 }]);   // v0.0.771: a row says where its trigger holds
+  console.log("backSquareBy (names by square):", JSON.stringify([...by.entries()]), "| backSquareIndices unchanged:", JSON.stringify(M.backSquareIndices(line, [{ moment: "movement", holds: sq => Math.abs(sq.x - 0) <= 1 }, { moment: "entering", holds: sq => Math.abs(sq.x - 4) <= 1 }])));
 } else console.log("moment.mjs not read in the tests:", String(M.err?.message ?? "").slice(0, 60));
 
 console.log("--- (6) the other trims (R6)");

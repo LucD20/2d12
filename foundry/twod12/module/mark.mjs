@@ -275,12 +275,14 @@ export function registerMarkHooks() {
       await marker.unsetFlag(F, "quarry");
       await postMessages(marker, "markDown", { mark: q.name });
       // v0.0.633 (I4 slice 2, Lucas's step 4): its Reactions to "the creature you marked goes Down" (Judge's 0R: the Reaction prompt, timer, stack)
-      try { const { markedDownMoment } = await import("./moment.mjs"); markedDownMoment(marker, a).catch(e => console.warn("twod12 | mark fell", e)); } catch (e) { console.warn("twod12 | mark fell", e); }
+      try { const { markedDownMoment } = await import("./moment.mjs"); markedDownMoment(marker, a, { kind: q.kind ?? "" }).catch(e => console.warn("twod12 | mark fell", e)); } catch (e) { console.warn("twod12 | mark fell", e); }
       showMarkNudge(marker.uuid, { title: q.kind === "judge" ? "Mark fell · Judge (0R)?" : "Mark fell · Re-Mark?", subtitle: `${q.name} went Down`, fromTokenUuid: q.uuid });
       // v0.0.243 (pack R): the class hook "the creature it marked goes Down" (Thrill of the Kill): once an encounter, +1 Escalation.
       try {
-        const { escHooksOf } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
-        for (const h of escHooksOf(marker)) if (h.when === "markedGoesDown" && game.combat?.started) await raiseEscalation(marker, "hook", { label: `${h.source} (${q.name} goes Down)` });
+        const { escHooksOf, hookHolds, hookSite } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
+        // v0.0.771 (stage 7b): the hooks whose `when` names the creature it marked, over this one (the mark just ended: its kinds are given)
+        const marks = new Set(["marked", ...(q.kind ? [String(q.kind)] : [])]);
+        for (const h of escHooksOf(marker)) if (hookSite(h) === "mark" && game.combat?.started && hookHolds(h, marker, { actor: a, side: null, distance: null, becomes: new Set(["down"]), marks })) await raiseEscalation(marker, "hook", { label: `${h.source} (${q.name} goes Down)` });
       } catch (e) { console.warn("twod12 | Escalation hook (mark)", e); }
     }
   });
@@ -294,14 +296,15 @@ export function registerMarkHooks() {
     const h = a.getFlag?.(F, "hurtBy");
     if (!h || h.combat !== game.combat.id) return;
     try {
-      const { escHooksOf } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
+      const { escHooksOf, hookHolds, hookSite } = await import("./states.mjs"), { raiseEscalation } = await import("./escalation.mjs");
       for (const u of h.by ?? []) {
         let who = null; try { who = await fromUuid(u); } catch (e) { who = null; }
         if (!who) continue;
         // v0.0.426 (the audit): an enemy of the one who damaged it (an ally hit by a Volley that later goes Down doesn't count)
         const wa = who.documentName === "Actor" ? who : who.actor, dw = Number(wa?.getActiveTokens?.()[0]?.document?.disposition ?? wa?.prototypeToken?.disposition), da = Number(a.getActiveTokens?.()[0]?.document?.disposition ?? a.prototypeToken?.disposition);
         if (Number.isFinite(dw) && Number.isFinite(da) && !(dw * da < 0)) continue;
-        for (const x of escHooksOf(who)) if (x.when === "damagedEnemyGoesDown") await raiseEscalation(who, "hook", { label: `${x.source} (${a.name} goes Down)` });
+        // v0.0.771 (stage 7b): the hooks whose `when` names an enemy it damaged, over this one (an enemy: the dispositions above)
+        for (const x of escHooksOf(wa)) if (hookSite(x) === "damaged" && hookHolds(x, wa, { actor: a, side: "enemy", distance: null, becomes: new Set(["down"]) }, { "self:damaged:target": () => true })) await raiseEscalation(wa, "hook", { label: `${x.source} (${a.name} goes Down)` });
       }
     } catch (e) { console.warn("twod12 | Escalation hook (damaged)", e); }
   });

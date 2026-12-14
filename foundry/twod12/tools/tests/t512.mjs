@@ -11,7 +11,7 @@ const bad = [];
 const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${why})` : ""); if (!ok) bad.push(label); };
 const say = res => Object.entries(res.lines).map(([k, v]) => `${k} ${v.answer}${v.hand ? " (by hand)" : ""}: ${v.read}`).join(" | ");
 
-const fire = { id: "f2", ruleType: "atMoment", moment: "afterAction", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, oncePer: "turn",
+const fire = { id: "f2", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, oncePer: "turn",
   when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] };
 const kaela = { uuid: "Actor.kaela", bloodied: false, strained: false, condition: () => 0, effect: () => false };
 const act = (display, ap) => ({ display, traits: new Set(["fire", "spell"]), name: display.toLowerCase().replace(/ /g, "-"), ap, frequency: "round", reaction: false, withRelease: false });

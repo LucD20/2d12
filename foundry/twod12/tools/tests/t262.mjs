@@ -30,7 +30,7 @@ console.log("dragged onto a token (G1):", inl.includes('if (kind === "Condition"
 console.log("--- G8 Rebuke's Hindered: a Save Action with no damage runs its chain on use");
 const rb = C.docs.find(d => d.name === "Rebuke").system;
 console.log("Rebuke:", rb.traits.includes("save"), JSON.stringify(rb.versions[0].after), "| no damage in its Tiers:", !["t1", "t2", "t3"].some(t => rb.versions[0][t].length),
-  "| wired:", act.includes("const saveNoDamage = saveAct && !version.noTiers && !") && act.includes("if ((it.moment && version.noTiers || saveNoDamage) &&"));
+  "| wired:", act.includes("const saveNoDamage = saveAct && !version.noTiers && !") && act.includes("if ((it.trigger?.moment && version.noTiers || saveNoDamage) &&"));
 
 console.log("--- G6 a Reaction's movement off its turn is tracked");
 const MV = await import(ROOTURL + "module/move.mjs");

@@ -125,6 +125,7 @@ for (const u of UNITS) {
   for (const [ak, a] of [["esc1", me], ["esc3-bloodied", bloodied]]) put("offersOf", u.key, ak, RQ.offersOf(a).map(o => `${o.name}|${o.uuid}|${o.causes.map(c => `${c.name}:${c.kind}`).join(",")}`));
 }
 // the Reactions' moment fields, as data (stage 7 reads them; frozen so a rename is seen)
+// v0.0.771: they are gone (a stored trigger now); t518 measures it
 for (const h of K.reactionHosts()) put("reactionFields", h.key, "-", K.momentFields(h.system));
 
 /* ---------------------------------------------------------------- intern, freeze or compare */
@@ -180,6 +181,7 @@ const meantSeen = new Set();
 console.log("--- parity with v0.0.744's readers (frozen)");
 for (const fn of [...new Set([...Object.keys(frozen.answers), ...Object.keys(packed)])]) {
   if (WORDS.has(fn)) { console.log(`--   ${fn}: replaced by the words table (t506; 4.6 row 9)`); continue; }
+  if (fn === "reactionFields") { console.log(`--   ${fn}: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)`); continue; }
   if (MOVED.includes(fn)) { console.log(`--   ${fn}: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)`); continue; }
   const F = frozen.answers[fn], N = packed[fn];
   if (!F || !N) { check(`${fn}: in both`, false, { frozen: !!F, now: !!N }); continue; }

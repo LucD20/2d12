@@ -58,11 +58,13 @@ console.log("written back:", SM.dmgModsText(CC.parseDmgMods("Resist 5 Fire, Weak
 
 console.log("--- the general settings");
 const M = await import(ROOTURL + "module/moment.mjs");
-console.log("new moments:", ["selfDamage", "selfDown", "allyDown", "enemyEnters"].map(k => `${k} ${JSON.stringify(M.MOMENTS[k])}`).join(" | "));
-console.log("self only:", M.sideOk("self", 1, 1, true), M.sideOk("self", 1, 1, false), "| an ally (not you):", M.sideOk("ally", 1, 1, false), M.sideOk("ally", 1, 1, true, false));
+// v0.0.771 (stage 7b): the named moments became twelve moments and the terms of each Reaction's trigger (fxrules.mjs MOMENT_LIST)
+const FRM = await import(ROOTURL + "module/fxrules.mjs");
+console.log("the moments:", ["damage", "stateChange", "entering"].map(k => `${k} ${JSON.stringify(FRM.MOMENT_LIST[k])}`).join(" | "));
+console.log("sides: yourself", M.sideOf(1, 1, true), "| an ally", M.sideOf(1, 1), "| an enemy", M.sideOf(1, -1), "| a neutral", M.sideOf(1, 0));
 const MS = src("module/moment.mjs");
-console.log("a Reaction's pool, state and Tag are read:", MS.includes("if (P && !((Number(ev.pools?.[P]) || 0) > 0)) continue;") && MS.includes("if (S && !(ev.state ? ev.state[S] : actor.system?.[S])) continue;") && MS.includes("hasTag(sj?.actor, T)"),
-  "| selfDown saves nothing:", MS.includes('kinds: ["wouldDown", "selfDown"]') && MS.includes('u.moment === "wouldDown"'), "| enemyEnters has no Move back:", MS.includes("const noBack = open.length > 0 && open.every(r => MOMENTS[r.moment]?.noBack);"));
+console.log("a Reaction's trigger is tested on the moment's facts:", MS.includes("const res = RQ.triggerTest(when, mf, { rel: hurt });"),
+  "| becoming Down is asked once Guard is counted:", MS.includes("if (e.onlyBecomes && !FC.whenNames(when, \"target:becomes\")) continue;"), "| entering comes back to the square before:", MS.includes('if (r.moment === "entering")'));
 console.log("the state after the damage, for 'you take damage':", src("module/damage.mjs").includes("const stateAfter = sys0.isMinion ? null : { bloodied: sys0.bdt > 0 && nowOf(\"bodyLethal\") + nowOf(\"bodyNonlethal\") >= sys0.bdt"));
 const HK = await import(ROOTURL + "module/hooks.mjs");
 const orc = b => ({ system: { bloodied: b }, items: [{ id: "c1", type: "feature", name: "Cornered", system: { rulesOn: true, rules: [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:shove", "self:bloodied"] }] } }] });
@@ -85,6 +87,6 @@ const C = await import(ROOTURL + "tools/content.mjs");
 for (const n of ["Goblin Sneak", "Grave Wisp", "Orc Warrior", "Ogre Chieftain"]) {
   const x = C.actors.find(a => a.name === n), s = x.system;
   console.log(`${n}: ${s.role} | Vigor ${s.vigor} Resolve ${s.resolve} | Arms ${s.arms} Power ${s.power} | Attributes ${JSON.stringify(s.attributes)} | AD ${s.armorDef} WD ${s.wardDef} | Speed ${s.speed} | ${s.ticks ? `ticks ${s.ticks}` : ""} ${s.tags ? `tags ${JSON.stringify(s.tags)}` : ""} ${s.dmgMods ? s.dmgMods : ""} ${s.reachBase ? `Reach ${s.reachBase} Steadiness ${s.steadiness} Size ${s.size}` : ""} | ${x.img.replace(/^.*\//, "")}`);
-  console.log("   ", x.items.filter(i => !i.flags?.twod12?.basic && i.type !== "weapon").map(i => `${i.name}:${i.system.automation}${i.system.moment ? `(${i.system.moment})` : ""}`).join(", "));
+  console.log("   ", x.items.filter(i => !i.flags?.twod12?.basic && i.type !== "weapon").map(i => `${i.name}:${i.system.automation}${i.system.trigger?.moment ? `(${i.system.trigger.moment})` : ""}`).join(", "));
 }
 console.log("the old cards out of the packs, kept as fixtures:", ["Rusty Knife", "Dirty Trick", "Chilling Touch", "Dread Whisper", "Club", "Overhead Smash", "Ground Slam", "Rally the Tribe"].every(n => !C.actors.some(a => a.items.some(i => i.name === n && i.type === "action")) && C.OLD_CLASS_DOCS.some(i => i.name === n)));

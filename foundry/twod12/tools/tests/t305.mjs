@@ -118,7 +118,7 @@ console.log("Feint T3 (v0.0.527: 2 Boons, not Favored):", `${mT3[0]?.name}:+${mT
 await applyFeintCrit(orcA, syl);
 console.log("reactionsOffVs (vs Sylwen / vs Orc B):", CR.reactionsOffVs(orcA, syl.uuid), "/", CR.reactionsOffVs(orcA, orcB.uuid));
 
-const oa = { id: "oa1", name: "Opportunity Attack", system: { reaction: true, reactionKind: "interrupt", moment: "enemyAway", momentRange: 1, versions: [{ ap: 1 }] } };
+const oa = { id: "oa1", name: "Opportunity Attack", system: { reaction: true, reactionKind: "interrupt", trigger: { moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 1] }] }, reactsTo: "user", versions: [{ ap: 1 }] } };
 const orcWithRx = makeActor("Actor.orcRx", "Orc Warrior", [oa]);
 await applyFeintCrit(orcWithRx, syl);
 const kaela = makeActor("Actor.kaela", "Kaela");
@@ -128,8 +128,8 @@ const tkSyl = mkTok("tSyl", syl, 200, 100, 1);
 const tkKae = mkTok("tKae", kaela, 200, 100, 1);
 globalThis.canvas.tokens.placeables = [tkOrc, tkSyl, tkKae];
 globalThis.game.combat ??= { started: true, get combatants() { return (globalThis.canvas?.tokens?.placeables ?? []).map(t => ({ tokenId: t.id ?? t.document?.id })); } };   // v0.0.588: Reactions only in a started combat, from its creatures
-const rxVsSyl = await MM.collectReactions({ kinds: ["enemyAway"], subjects: [{ actor: syl, token: tkSyl, at: tkSyl }] });
-const rxVsKae = await MM.collectReactions({ kinds: ["enemyAway"], subjects: [{ actor: kaela, token: tkKae, at: tkKae }] });
+const rxVsSyl = await MM.collectTriggered({ moment: "movement", point: "any", user: { actor: syl, token: tkSyl, at: tkSyl } });
+const rxVsKae = await MM.collectTriggered({ moment: "movement", point: "any", user: { actor: kaela, token: tkKae, at: tkKae } });
 console.log("collectReactions Feint Critical (vs Sylwen open/blocked | vs Kaela open/blocked):",
   `${rxVsSyl.rows.length}/${rxVsSyl.blocked.length} (${rxVsSyl.blocked[0]?.why ?? ""})`,
   "|", `${rxVsKae.rows.length}/${rxVsKae.blocked.length}`);

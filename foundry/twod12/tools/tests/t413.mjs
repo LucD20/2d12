@@ -35,8 +35,9 @@ const at = (o) => ({ moment: "strikeDamage", targetActorUuid: "A.orc", ...o });
 console.log("aimed at the attacker, it dropped:", M.spentByDrop(strike, at(), true), "| standing:", M.spentByDrop(strike, at(), false),
   "| aimed at an ally:", M.spentByDrop(strike, at({ targetActorUuid: "A.syl" }), true),
   "| the damage never lands:", M.spentByDrop({ base: { ...strike.base, never: true } }, at(), false));
-console.log("never for a Down: selfDowned", M.spentByDrop(strike, at({ moment: "selfDowned" }), true), "| markedDown", M.spentByDrop(strike, at({ moment: "markedDown" }), true),
-  "| a landed damage", M.spentByDrop({ base: { kind: "landed", face: strike.base.face } }, at({ moment: "allyDown" }), true),
+// v0.0.771 (stage 7b): a row's fall: its trigger names a creature going Down (target:becomes:down; a stateChange)
+console.log("never for a Down: its own fall", M.spentByDrop(strike, at({ moment: "damage", fall: true }), true), "| the mark fell", M.spentByDrop(strike, at({ moment: "stateChange", fall: true }), true),
+  "| a landed damage", M.spentByDrop({ base: { kind: "landed", face: strike.base.face } }, at({ moment: "stateChange", fall: true }), true),
   "| keepDown", M.spentByDrop({ base: { ...strike.base, keepDown: true } }, at(), true));
 
 console.log("--- 3. the panel: one line per Reaction, numbered from the first to resolve");
@@ -70,8 +71,8 @@ console.log("lines:", [...rec.matchAll(/<div class="rxc-row( kid)?">([\s\S]*?)<\
 
 console.log("--- 6. the wiring");
 const mo = src("module/moment.mjs");
-console.log("one stack per event (a key, the later ones join):", mo.includes("if (into) return joinMoment(into, ev, rows);") && mo.includes("key: `down:${subject.actor?.uuid ?? \"\"}`") && (mo.match(/, key \}\)/g) ?? []).length === 2);
-console.log("the Down's moments open together:", mo.includes("await Promise.all([\n        openMoment({ kinds: [\"selfDowned\"]"));
+console.log("one stack per event (a key, the later ones join):", mo.includes("if (into) return joinMoment(into, ev, rows);") && mo.includes("key: `down:${subject.actor?.uuid ?? \"\"}`") && (mo.match(/key: `down:/g) ?? []).length === 2);
+console.log("the Down's moments open together (one landed stack: damage and stateChange):", mo.includes('const events = [...(dealt > 0 ? [{ moment: "damage", damage: { pools } }] : []), ...(becomes.size ? [{ moment: "stateChange", damage: { pools } }] : [])];'));
 console.log("the timer never resolves two or more:", mo.includes('if (stackOrder(st.rows).length > 1 && !st.ready && choice !== "resolve") {'));
 console.log("a row waits for its Interrupts:", mo.includes("if (!res.skipped) res = { ...res, ...(await waitKids(L, r, skipped)) };"), "| the socket:", mo.includes('if (data.type === "rxKid")') && mo.includes('if (data.type === "rxMarkDown")'));
 console.log("every reader uses one order:", ["module/moment.mjs", "module/stackpanel.mjs", "module/rxoverlay.mjs"].every(f => src(f).includes('from "./stackorder.mjs"')), "| no LIFO sort left:", !["module/moment.mjs", "module/stackpanel.mjs", "module/rxoverlay.mjs"].some(f => src(f).includes("(y.order - x.order)") || src(f).includes("(b.order || 0) - (a.order || 0)")));
@@ -84,12 +85,12 @@ console.log("the wiring:", mo.includes('if (!res.skipped && r.role === "attack" 
 
 console.log("--- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare is an Interrupt");
 console.log("missedOn:", M.missedOn({ results: [{ uuid: "T.a", tier: 1 }] }, "T.a"), M.missedOn({ results: [{ uuid: "T.a", tier: 2 }] }, "T.a"), M.missedOn({ tier: 1 }, "T.x"), M.missedOn({ results: [{ uuid: "T.b", tier: 1 }] }, "T.a"));
-console.log("a reaction to its own fall is never spent by a drop:", M.spentByDrop({ base: { kind: "down", face: { actorUuid: "A.orc" } } }, { moment: "selfDown", targetActorUuid: "A.orc" }, true));
+console.log("a reaction to its own fall is never spent by a drop:", M.spentByDrop({ base: { kind: "down", face: { actorUuid: "A.orc" } } }, { moment: "damage", fall: true, targetActorUuid: "A.orc" }, true));
 const wisp = JSON.parse(src("packs/_source/npcs/grave-wisp.npc.json")), flare = (wisp.items ?? []).find(i => i.name === "Dying Flare");
-console.log("Dying Flare:", flare?.system?.reactionKind, flare?.system?.moment);
+console.log("Dying Flare:", flare?.system?.reactionKind, JSON.stringify(flare?.system?.trigger));
 
 console.log("--- 9. v0.0.640: Dying Flare's exception: the killing blow lands even if the Flare drops the attacker (the Damage setting \"lands\")");
-console.log("landsAnyway:", M.landsAnyway({ rows: [{ state: "use", lands: true }] }), M.landsAnyway({ rows: [{ state: "pass", lands: true }, { state: "use" }] }), "| the wisp's card:", flare?.system?.momentSplit,
+console.log("landsAnyway:", M.landsAnyway({ rows: [{ state: "use", lands: true }] }), M.landsAnyway({ rows: [{ state: "pass", lands: true }, { state: "use" }] }), "| the wisp's card:", flare?.system?.heldDamage,
   "| its Special:", /lands even if the Flare takes the triggering creature Down first/.test(JSON.stringify(flare?.system ?? {})));
-console.log("the wiring:", mo.includes("sourceDown(st) && !landsAnyway(st)) st.base.never = true;") && mo.includes("if (st.hold && !landsAnyway(st)) st.base.never = true;") && mo.includes('lands: r.item.system.momentSplit === "lands",'),
-  "| the sheet:", src("module/actionsheet.mjs").includes('["lands", "It lands even if the triggering creature goes Down first"]'));
+console.log("the wiring:", mo.includes("sourceDown(st) && !landsAnyway(st)) st.base.never = true;") && mo.includes("if (st.hold && !landsAnyway(st)) st.base.never = true;") && mo.includes('lands: r.item.system.heldDamage === "lands",'),
+  "| the sheet:", src("module/actionsheet.mjs").includes('"system.heldDamage"') && src("module/fxrules.mjs").includes('lands: "It lands even if its creature goes Down"'));

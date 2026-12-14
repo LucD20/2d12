@@ -5,7 +5,7 @@ a Use no longer takes a place (it keeps the turn order): 1,0
 the turn index: 1 0 999
 --- 2. "the triggering creature dropped" (default 10)
 aimed at the attacker, it dropped: true | standing: false | aimed at an ally: false | the damage never lands: true
-never for a Down: selfDowned false | markedDown false | a landed damage false | keepDown false
+never for a Down: its own fall false | the mark fell false | a landed damage false | keepDown false
 --- 3. the panel: one line per Reaction, numbered from the first to resolve
 the event: Grave Wisp goes Down | rows: 2 | Use and Pass on each: 2 | no numbers yet: true | footer: Waiting for 2 Skip the rest Cancel
 a player: the wisp deciding, Aveline's buttons, no GM buttons: true 1 true
@@ -20,7 +20,7 @@ the GM's Skip passes the row being resolved: true
 lines: 1 Dying Flare Grave Wisp Tier 2 |   Shield of Faith Aveline done | 2 Judge Aveline done
 --- 6. the wiring
 one stack per event (a key, the later ones join): true
-the Down's moments open together: true
+the Down's moments open together (one landed stack: damage and stateChange): true
 the timer never resolves two or more: true
 a row waits for its Interrupts: false | the socket: true
 every reader uses one order: true | no LIFO sort left: true
@@ -30,7 +30,7 @@ the wiring: true
 --- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare is an Interrupt
 missedOn: true false true false
 a reaction to its own fall is never spent by a drop: false
-Dying Flare: interrupt selfDown
+Dying Flare: interrupt {"moment":"damage","when":["target:is:self","target:becomes:down"]}
 --- 9. v0.0.640: Dying Flare's exception: the killing blow lands even if the Flare drops the attacker (the Damage setting "lands")
 landsAnyway: true false | the wisp's card: lands | its Special: true
 the wiring: true | the sheet: true

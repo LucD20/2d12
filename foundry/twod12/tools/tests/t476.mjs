@@ -51,5 +51,5 @@ for (const p of pcs) {
 const buckler = byName("weapon", "Buckler"), rshield = byName("weapon", "Round Shield");
 const boss = byName("action", "Boss Punch"), swall = byName("action", "Shield Wall");
 console.log("shields:", buckler?.name, "shieldValue:", buckler?.system?.shieldValue, "|", rshield?.name, "shieldValue:", rshield?.system?.shieldValue);
-console.log("shield techniques:", boss?.name, "noOffhandBane:", !!boss?.system?.noOffhandBane, "|", swall?.name, "moment:", swall?.system?.moment);
+console.log("shield techniques:", boss?.name, "noOffhandBane:", !!boss?.system?.noOffhandBane, "|", swall?.name, "trigger:", JSON.stringify(swall?.system?.trigger));
 console.log("Raise Shield basic:", !!BASIC_ACTIONS.raiseShield, BASIC_ACTIONS.raiseShield?.name, "| parsed shield:", weaponSystemData(parseWeaponText("buckler: light, melee, shield 1, blunt, 0/1d4/1d4+1")).shieldValue, "| subtypes:", weaponSubtypes(dirk).join("/"));

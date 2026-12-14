@@ -28,4 +28,4 @@ console.log("EncounterBuilder classes & meter:", eb.includes('"twod12-eb"') && e
 console.log("--- Rebuke (book & compendium): 2 sq, 2 + 1d6!, Pressed 1 (EoT)");
 const pal = JSON.parse(fs.readFileSync(path.join(ROOT, "../../book/cards/stage0/paladin.json"), "utf8"));
 const reb = pal.cards.find(c => c.name === "Rebuke");
-console.log("Rebuke trigger:", reb.body[0].text, "| effect:", reb.body[1].text, "| momentRange:", reb.foundry.momentRange);
+console.log("Rebuke trigger:", reb.body[0].text, "| effect:", reb.body[1].text, "| its trigger:", JSON.stringify(reb.foundry.trigger));

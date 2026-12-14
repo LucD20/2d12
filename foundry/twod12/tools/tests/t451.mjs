@@ -18,12 +18,13 @@ const { TWOD12 } = await import(ROOTURL + "module/config.mjs");
 CONFIG.TWOD12 = TWOD12;
 const M = await import(ROOTURL + "module/moment.mjs"), I = await import(ROOTURL + "module/inline.mjs");
 console.log("--- the moment");
-console.log("  wouldUse:", JSON.stringify(M.MOMENTS.wouldUse), "| its words:", TWOD12.moments.wouldUse);
-console.log("  Frequencies [round, encounter]: round", M.freqOk(["round", "encounter"], "round"), "| encounter", M.freqOk(["round", "encounter"], "encounter"), "| at-will", M.freqOk(["round", "encounter"], "atwill"), "| none set", M.freqOk(["round", "encounter"], ""), "| no list: any", M.freqOk([], "atwill"), M.freqOk(undefined, ""));
+// v0.0.771 (stage 7b): the moment is actionUse (an Interrupt, before it is rolled); its Frequency and hearing are terms of the trigger
+const FRM = await import(ROOTURL + "module/fxrules.mjs"), FA = await import(ROOTURL + "module/facts.mjs");
+console.log("  actionUse:", JSON.stringify(FRM.MOMENT_LIST.actionUse));
 const has = (text, ...bits) => { let i = 0; for (const b of bits) { i = text.indexOf(b, i); if (i < 0) return false; i += b.length; } return true; };   // v0.0.686 (the audit, E1): key names in order, not exact lines
 const mo = src("module/moment.mjs"), ac = src("module/actions.mjs"), il = src("module/inline.mjs");
-console.log("  the Reaction filters on it:", has(mo, "def.use", "freqOk(item.system.momentFreq, ev.freq)"), "| hears you:", has(mo, "item.system.momentHears", "hears(", "can't hear you"),
-  "| an Interrupt held:", has(mo, "export async function useMoment", 'kinds: ["wouldUse"]', 'only: "interrupt"', "hold: true", "heldTargets"));
+console.log("  the Reaction filters on its trigger:", has(mo, "const mf = RQ.momentFacts(e.moment", "action: e.action", "RQ.triggerTest(when, mf"), "| hears you:", has(mo, '"user:hears:self"', "SN.hears(userTok, tk)"),
+  "| an Interrupt held:", has(mo, "export async function useMoment", 'moment: "actionUse"', 'point: "interrupt"', "hold: true", "heldTargets"));
 console.log("  the targets carried: the row", has(mo, "function rowState", "heldTargets: ev.heldTargets"), "| the run", has(mo, "async function resolveStack", "heldTargets: r.heldTargets"), "| the use", has(mo, "export async function runHere", "heldTargets: data.heldTargets"), "| the card's flag", has(ac, "triggerUuid: opts.triggerUuid", "heldTargets: opts.heldTargets"), "| the chain", has(ac, "runAfter(", "heldTargets: opts.heldTargets"));
 const hold = ac.indexOf("await M.useMoment(actor, item,"), spend = ac.indexOf("if (apCost > 0 && !(await spendAP("), roll = ac.indexOf("const fxm = resolveModifiers(actor, data.fx");
 console.log("  useAction holds after the AP and before the roll:", spend > 0 && hold > spend && roll > hold, "| not a Reaction:", has(ac, "game.combat?.started", "!it.reaction", "!opts.asReaction", "M.useMoment("), "| what it gained joins the roll:", has(ac, "M.useMoment(", "gained", "data.fx = ["));
@@ -34,7 +35,7 @@ console.log("  vs:held picks one of the held targets:", has(il, 'cfg.vs === "hel
 console.log("--- the cards");
 const hk = JSON.parse(src("packs/_source/actions/heckle.action.json")).system, hd0 = JSON.parse(src("packs/_source/effects/heckle-doomed.effect.json")).system;
 const FXR = await import(ROOTURL + "module/fxrules.mjs"), hd = { ...hd0, rules: hd0.rules.map(FXR.normRule), ends: FXR.normEnds(hd0.ends) };   // v0.0.738: stored sparse
-console.log("  Heckle:", hk.reactionKind, hk.moment, "within", hk.momentRange, "| of", hk.momentFreq.join(), "| hears", hk.momentHears, "| on", hk.momentTarget, "| automation", hk.automation);
+console.log("  Heckle:", hk.reactionKind, JSON.stringify(hk.trigger), "| on", hk.reactsTo, "| target", hk.targets, "| automation", hk.automation);
 console.log("  its chain:", hk.versions[0].after.replace(/Compendium\.[\w.]+/, "…"));
 console.log("  Heckle (Doomed): doomed", hd.rules[0].boonsAndBanes.doomed, "| when", JSON.stringify(hd.rules[0].when), "| ends", hd.ends.duration?.until, JSON.stringify(hd.ends.theyRoll), "| self", !!hd.appliedToUser);
 const fb = JSON.parse(src("packs/_source/actions/feint.action.json")).system.versions[0];

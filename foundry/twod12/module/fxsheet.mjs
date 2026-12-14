@@ -68,7 +68,7 @@ const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
 const STATS = [["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
-const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", dealsDamage: "When they deal damage", markedGoesDown: "When the creature they marked goes Down", allyBloodiedOrDown: "When an ally becomes Bloodied or goes Down", damagedEnemyGoesDown: "When an enemy they damaged goes Down", afterAction: "After they use an Action", enemyMissesStrike: "When an enemy misses them with a Strike" };
+const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
@@ -459,7 +459,7 @@ export async function dropInfo(doc) {
   if (doc.type === "action") {
     const aps = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
     const strip = h => String(h ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const line = strip(s.trigger) ? `${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${strip(s.trigger)}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
+    const line = strip(s.triggerText) ? `${s.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${strip(s.triggerText)}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
     return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${s.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
   }
   if (doc.type === "effect") {
@@ -492,6 +492,8 @@ export function wireFxTab(sheet, root) {
   });
   /** Save. A new rule (the draft) is kept out of the item until it holds what its type needs (the mockup's choice 10). */
   const save = async (w, extra = {}) => {
+    // v0.0.771 (stage 7b): a rule at a moment that names who does it is about the bearer's own (its readers run on the bearer's): the term says so
+    for (const r of [...w.rules, ...(w.draft ? [w.draft] : [])]) if (r?.ruleType === "atMoment" && R.OWN_MOMENTS.includes(r.moment) && !(r.when ?? []).includes("user:is:self")) r.when = ownFirst(r.when ?? []);
     if (w.draft) {
       if (X.draftNeeds(w.draft)) { st.draft = w.draft; if (!Object.keys(extra).length) return sheet.render(); }
       else { w.rules.push(X.tidyRule(w.draft)); st.draft = null; }
@@ -762,7 +764,7 @@ export function wireFxTab(sheet, root) {
     if (r?.ruleType === "atMoment" && info.type === "effect") { r.does = "givesEffect"; r.effect = ref; return save(w); }
     if (!(r?.ruleType === "grants")) { r = R.defaultRule("grants"); w.rules.push(r); st.sel = r.id; }
     delete r.effect; delete r.action;
-    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "dealsDamage") delete r.moment; delete r.effectValue; }
+    if (info.type === "action") { r.action = ref; r.actionAs ??= "known"; if (r.moment === "damage") delete r.moment; delete r.effectValue; }
     else { r.effect = ref; delete r.actionAs; }
     return save(w);
   });
@@ -834,4 +836,11 @@ export function searchNames(index, q, kind = "action") {
     if (!e.places.includes(x.place)) e.places.push(x.place);
   }
   return { q, list: [...by.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 30) };
+}
+
+/** v0.0.771 (stage 7b): "user:is:self" put in its place in the sentence's order: after what is used or rolled (action, source, roll, weapon; t509). */
+function ownFirst(when) {
+  const thing = t => /^(action|source|roll|weapon):/.test(typeof t === "string" ? t : JSON.stringify(t).replace(/^[^"]*"(?:not|or|and|atLeast|atMost|equals)"[^"]*"/, ""));
+  const i = when.findIndex(t => !thing(t));
+  return i < 0 ? [...when, "user:is:self"] : [...when.slice(0, i), "user:is:self", ...when.slice(i)];
 }

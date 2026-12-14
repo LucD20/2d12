@@ -12,16 +12,16 @@ const V = await import(ROOTURL + "module/fxsheet.mjs");
 const bad = [];
 const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${why})` : ""); if (!ok) bad.push(label); };
 
-const fire = { id: "f2", ruleType: "atMoment", oncePer: "turn", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 5 }, moment: "afterAction",
-  when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] };
+const fire = { id: "f2", ruleType: "atMoment", oncePer: "turn", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 5 }, moment: "actionUse",
+  when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"] };   // v0.0.771: at actionUse a rule says whose (the bearer's own)
 console.log("--- 1. the text");
 const text = C.ruleToCode(fire);
 console.log(text);
 const lines = text.split("\n");
-check("no id; ruleType first; one term a line", !text.includes('"id"') && lines[1].includes('"ruleType"') && lines.filter(l => /^ {4}/.test(l)).length === 4);
+check("no id; ruleType first; one term a line", !text.includes('"id"') && lines[1].includes('"ruleType"') && lines.filter(l => /^ {4}/.test(l)).length === 5);
 const listed = X.ruleListing(fire).lines.map(l => (l.id.startsWith("w:") ? `w${l.i}` : l.key)), keys = lines.map(l => /^ {2}"(\w+)"/.exec(l)?.[1] ?? (/^ {4}/.test(l) ? "t" : null)).filter(Boolean);
 console.log("   the listing:", listed.join(" "), "| the text:", keys.join(" "));
-check("the text's lines follow the listing's lines", keys.join(" ") === "ruleType moment when t t t t does effect effectValue oncePer" && listed.join(" ") === "moment w0 w1 w2 w3 does effectValue oncePer");
+check("the text's lines follow the listing's lines", keys.join(" ") === "ruleType moment when t t t t t does effect effectValue oncePer" && listed.join(" ") === "moment w0 w1 w2 w3 w4 does effectValue oncePer");
 check("the keys are in the listing's order", JSON.stringify(Object.keys(C.ordered(fire))) === JSON.stringify(["id", "ruleType", "moment", "when", "does", "effect", "effectValue", "oncePer"]));
 
 console.log("--- 2. checked as typed");
@@ -29,7 +29,7 @@ const ok = C.checkCode(text, { id: "f2", stored: text });
 check("the stored text: no change, no message, the id kept", !ok.changed && !ok.errors.length && !ok.warnings.length && ok.rule.id === "f2");
 const k = C.checkCode(text.replace('"oncePer"', '"bogus": 1,\n  "oncePer"'), { stored: text });
 console.log("   an unknown key:", JSON.stringify(k.errors));
-check("an unknown key is refused, with its line", !k.rule && k.errors[0].line === 13 && /"bogus" isn't a key of atMoment/.test(k.errors[0].text));
+check("an unknown key is refused, with its line", !k.rule && k.errors[0].line === 14 && /"bogus" isn't a key of atMoment/.test(k.errors[0].text));
 const known = { name: new Set(["fire-bolt"]), effect: new Set(["heat"]) };
 const sl = C.checkCode(text.replace("action:with-release", "action:name:cinder-blast"), { stored: text, known });
 console.log("   an unknown slug:", JSON.stringify(sl.warnings));
@@ -63,7 +63,7 @@ console.log("--- 4. the view");
 const h = V.fxTabHtml({ host: "feature", name: "Fireblood", rules: [fire], sel: "f2", code: "f2", names: { "Item.heat": "Heat" } });
 check("the code view replaces the listing: its text, Listing, Revert and Save off", h.includes("data-fl-code") && !h.includes('data-fr="line"') && /data-fr="revert" disabled/.test(h) && /data-fr="codesave" disabled/.test(h));
 const h2 = V.fxTabHtml({ host: "feature", name: "Fireblood", rules: [fire], sel: "f2", code: "f2", codeText: text.replace('"oncePer"', '"bogus": 1,\n  "oncePer"') });
-check("typed with an error: Save and Listing off, the line named", /data-fr="codesave" disabled/.test(h2) && /data-fr="listing" disabled/.test(h2) && h2.includes("<b>Line 13</b>"));
+check("typed with an error: Save and Listing off, the line named", /data-fr="codesave" disabled/.test(h2) && /data-fr="listing" disabled/.test(h2) && h2.includes("<b>Line 14</b>"));
 check("the listing has the { } button", V.fxTabHtml({ host: "feature", rules: [fire], sel: "f2" }).includes('data-fr="code"'));
 check("the stored text holds no tooltip", !/data-tooltip|title="/.test(h));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

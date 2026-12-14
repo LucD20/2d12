@@ -59,9 +59,11 @@
     "rules": [
      {
       "ruleType": "atMoment",
-      "moment": "markedGoesDown",
+      "moment": "stateChange",
       "does": "raisesEscalation",
       "when": [
+       "target:mark:marked",
+       "target:becomes:down",
        {
         "atMost": [
          "target:distance",
@@ -823,7 +825,8 @@
       "action": {
        "name": "Mark Quarry"
       },
-      "moment": "markedGoesDown",
+      "moment": "stateChange",
+      "when": ["target:mark:marked", "target:becomes:down"],
       "actionAs": "uses",
       "message": {
        "to": "ownersAndGm",

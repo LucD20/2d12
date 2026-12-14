@@ -1,5 +1,5 @@
 --- the conditions pass's eight, as items (tools/content.mjs, the conditions pack)
-Lingering   item | hasValue: false | flags: - | linked: - | rules: atMoment
+Lingering   item | hasValue: false | flags: - | linked: - | rules: atMoment["user:is:self"]
 Blinded     item | hasValue: false | flags: - | linked: - | rules: senses, limits
 Dazed       item | hasValue: true | flags: loseAp | linked: - | rules: actionPoints
 Daunted     item | hasValue: false | flags: whileSeen, endsWithOrigin | linked: - | rules: rolls["self:sees:origin"], limits["self:sees:origin"]

@@ -1,7 +1,6 @@
 --- the moments
-wouldForcedMove: {"who":"ally"} | wouldSave: {"who":"self"}
-labels: An ally within N would be moved by Forced Movement (held before its Steadiness) | You would make a Save against an Action (held before the roll; Needs: its traits)
-used on: You and each ally within N (Rooted Line)
+forcedMovement: {"point":"F","interrupt":true,"roles":["user","target","source"],"label":"Forced Movement","inter":"a creature would be moved by Forced Movement","trig":"a creature is moved by Forced Movement"} | save: {"point":"V","interrupt":true,"roles":["user","target","source"],"label":"A Save","inter":"a creature would make a Save","trig":"a creature makes a Save"}
+used on: You and each ally
 --- a Forced Movement: Rooted Line
 Durgan pushed by the Ogre: offered Rooted Line (Durgan); blocked none
 Sylwen (1 sq.) pushed: offered Rooted Line (Durgan); blocked none
@@ -23,5 +22,5 @@ reach: 2 1 | label: Reach
 pushOne holds it before its Steadiness: true | not a Reposition: true
 Roll all: before its modifiers: true | one row: before the dialog: true
 runHere targets the group: true
-Rooted Line: interrupt wouldForcedMove reach true group gold
-Unbound Mind: interrupt wouldSave ["magical"] gold
+Rooted Line: interrupt {"moment":"forcedMovement","when":[{"or":["target:is:self",{"and":["target:ally",{"atMost":["target:distance","reach"]}]}]}]} group gold
+Unbound Mind: interrupt {"moment":"save","when":["source:trait:magical","target:is:self"]} self gold

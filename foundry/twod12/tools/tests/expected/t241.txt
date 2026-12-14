@@ -42,7 +42,7 @@ a line's names: <b>Aveline</b> keeps Guard 10. <b>Ogre</b> is Pushed 1. | two Og
 a system line uses them: Aveline keeps Guard 10 | its message shows no header: true | the flanking overlay shares the rule: true
 the step's buttons in its pane, not on its row: true | four Tier switches: 4 | the + trait picker first: true | no hover underline on buttons: true | the area tooltip hides over a window: true
 --- v0.0.359 (Lucas on v0.0.358)
-a Reaction's Within takes a formula: the field: true | stored beside the number: true | worked out for the creature when read: true | pow+2 with Power 3: 5 | the order of events shows it: true
+a trigger's distance term takes a formula: true | pow+2 with Power 3: 5
 the area tooltip asks what is under the mouse: true
 --- v0.0.360 (Lucas: "fix those 3 from this pack before merging")
 Mark Quarry (the old card) holds the mark's rules: action  | not in the compendium: true | the Archer no longer grants it: true

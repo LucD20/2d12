@@ -390,7 +390,7 @@ export function applyBleedOverride(rules, ends, b) {
     }
     return r;
   });
-  if (!patched) nextRules.push(normRule({ id: "ling", ruleType: "atMoment", moment: "turnEnd", does: "damage", dice: String(b.dmg || "1"), ...(b.pool ? { pool: b.pool } : {}), ...(b.sub ? { subtype: b.sub } : {}) }));
+  if (!patched) nextRules.push(normRule({ id: "ling", ruleType: "atMoment", moment: "turnEnd", when: ["user:is:self"], does: "damage", dice: String(b.dmg || "1"), ...(b.pool ? { pool: b.pool } : {}), ...(b.sub ? { subtype: b.sub } : {}) }));
   const sv = ends.save ?? {};
   const nextEnds = normEnds({
     ...ends,

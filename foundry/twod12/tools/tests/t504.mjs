@@ -88,8 +88,12 @@ const asBool = (fn, v) => (fn === "gateWhyNot" ? v === "" : fn === "insideFor" ?
 // The book's cards that the spec takes out of rules (4.7: Armor of Faith and Blade and Bow are by hand now); an empty block (nothing) is no rule.
 const GONE = /^(book:[^:]+:(Armor of Faith|Blade and Bow)#|synth:block-empty#)/;
 const NAMES_AN_ACTION = /^(npcs:Cornered|npcs-item:Cornered|book:stage0\/bestiary\.json:Cornered|synth:act-basic-shove(-strike)?)#/;
+// v0.0.771 (stage 7b): the old named moments became a moment and terms (Thrill, Kindled Wrath, Mark Quarry: stateChange with whose mark and what it
+// becomes; Swing and a Miss: actionRoll with the enemy's Tier 1 Strike at the bearer): those terms are the moment's, read when it opens, not a roll's
+const MOVED = /:(Thrill( of the Kill)?|Kindled Wrath|Mark Quarry|Swing and a Miss)#/;
 const MEANT = {
-  "*": (k, c, old, now) => (now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule" : ""),
+  "*": (k, c, old, now) => (now === undefined && GONE.test(k) ? "4.7: Armor of Faith and Blade and Bow are by hand (automationNote); an empty block was nothing, so it is no rule"
+    : MOVED.test(k) && old && !now ? "7b: a moment's terms (who, whose mark, what it becomes) are read when the moment opens, not on a roll" : ""),
   filterMatches: (k, c, old, now) => (k === "synth:act-roll#0" && !old && now ? "2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)"
     : /^synth:act-attrs-/.test(k) && old && !now ? "2.2: the attribute is a term of the `when` now (the old filterMatches left `attrs` to a later step)" : ""),
   matches: (k, c, old, now) => (k === "synth:act-roll#0" && !old && now ? "2.2: a rule with no term holds on every roll (the frozen contexts lacked the old `__roll` marker the roller added)" : NAMES_AN_ACTION.test(k) ? "4.6 row 8 (decision 8b): a rule that names an Action (Cornered's Shove) is tested on every roll's list: the other rolls don't hold it" : ""),

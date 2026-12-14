@@ -30,12 +30,17 @@ import { markUsed, activeGrants, atWillUses, demoralizedTarget, markDemoralized 
 import { tierProbs, topStep, bbCount, saveTurned } from "./calc.mjs";
 import { ENGAGED_RANGED_DOOMED, ENGAGED_RANGED_BANES, THROWN_LESS, escalationDie, atWillRepeat, surgeSpend } from "./roundrules.mjs";
 import { bloodOnUse, bloodPreview, bloodStacks, releaseDice, heatDice, bloodTiers, tierSubtype } from "./blood.mjs";   // v0.0.604 (the Sorcerer: Fire Bloodline): Fireblood stacks, Stoke, Heartfire's heat dice   // v0.0.407: the Doomed shot while Engaged; v0.0.510: escalationDie (Steady Draw's dE)
-/** Pure (v0.0.703): the `atMoment` rules of the moment enemyMissesStrike that raise the Escalation, not yet used this combat. */
-export function enemyStrikeMissHooks(targetActor, combatId = "") {
+/**
+ * Pure (v0.0.703): the `atMoment` rules of the target that raise the Escalation at this roll, not yet used this combat. v0.0.771 (stage 7b): the
+ * moment actionRoll, each rule's `when` over the roll's facts (Swing and a Miss: an enemy's [Strike] gets a Tier 1 against it). roll: { user (the
+ * Action's user), side (the user seen from the target: "ally" | "enemy" | null), traits, tier }.
+ */
+export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
   if (!targetActor) return [];
   const used = targetActor.getFlag?.("twod12", "onceUsed") ?? {};
+  const mf = momentFacts("actionRoll", { self: targetActor, user: roll.user ? { actor: roll.user, side: roll.side ?? null } : null, targets: [{ actor: targetActor, tier: Number(roll.tier) || null }], action: { traits: [...(roll.traits ?? [])] } });
   return rulesOfType(targetActor, "atMoment")
-    .filter(x => x.rule?.moment === "enemyMissesStrike" && x.rule?.does === "raisesEscalation")
+    .filter(x => x.rule?.moment === "actionRoll" && x.rule?.does === "raisesEscalation" && triggerTest(x.rule.when ?? [], mf).answer === "holds")
     .map(x => ({ ...x, key: `missEsc:${x.effect?.id ?? x.rule?.id ?? "hook"}` }))
     .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
 }
@@ -44,7 +49,7 @@ import { squaresBetween, rangeBand } from "./move.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds } from "./rulequery.mjs";
+import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -1486,7 +1491,7 @@ export async function useAction(actor, item, opts = {}) {
   const btn = (mres ? mres.some(r => dmgNeeded(r.chk.tier, [...r.bonuses, ...(r.held ?? [])])) : dmgNeeded(tier, [...bonuses, ...held]))
     ? `<div class="dmgbtn"><button type="button" data-twod12="rollDamage"><i class="fa-solid fa-dice"></i> Roll Damage${mres ? " (per Tier)" : ""}</button></div>` : "";
   const color = cardColorFor(it);
-  const trow = metaRowHtml({ escalation: it.escalation ?? 0, frequency: effectiveFrequency(it), targetText: it.targets, distance: distanceText(it, weapon), distanceTip: distanceNote(it, weapon), area: areaText(it), vs: vsText(it, { src, fists: item.getFlag?.("twod12", "basic") === "fists", rolls: !version.noTiers }), requirements: it.requirements, trigger: it.trigger, reactionKind: it.reactionKind, self: isSelf });
+  const trow = metaRowHtml({ escalation: it.escalation ?? 0, frequency: effectiveFrequency(it), targetText: it.targets, distance: distanceText(it, weapon), distanceTip: distanceNote(it, weapon), area: areaText(it), vs: vsText(it, { src, fists: item.getFlag?.("twod12", "basic") === "fists", rolls: !version.noTiers }), requirements: it.requirements, trigger: it.triggerText, reactionKind: it.reactionKind, self: isSelf });
   const areaRow = areaButton(it) ? `<div class="trow arearow">${await enrich(areaButton(it), item)}</div>` : "";   // v0.0.249 (Lucas): on the chat card even once placed, to place it again and retarget
   const setupText = it.setup || "";
   const setupInner = setupText ? await enrich(setupFor(setupText, setupDone), item) : "";
@@ -1534,7 +1539,7 @@ export async function useAction(actor, item, opts = {}) {
     const vHtml = vText ? await enrich(vText, item) : "", use = NR.splitUse(vHtml);
     const tActor = u => { try { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
     const first = targets[0] ? tActor(targets[0].uuid) : null;
-    const after = String(version.after ?? "").trim(), from = it.moment && after && targets.length ? 1 : 0;
+    const after = String(version.after ?? "").trim(), from = it.trigger?.moment && after && targets.length ? 1 : 0;
     const steps = after ? NR.stepsOf(after, { guard: /@Guard\[rally/i.test(after) && first ? (Number(first.system?.rallyHeal) || null) : null }) : [];
     // the granted Action: a PC's weapon must reach the triggering creature (Opportunity Attack); an NPC makes its Basic attack
     let useOff = "", useName = use.name;
@@ -1546,8 +1551,8 @@ export async function useAction(actor, item, opts = {}) {
     }
     ccModel = {
       v: 1, kind: "noroll", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction || opts.asReaction ? `${version.ap}R` : `${version.ap} AP`,   /* v0.0.525: asReaction */ traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
-      tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)) || (it.reaction && Number(it.momentRange) > 0 ? `${Number(it.momentRange)} sq.` : ""), area: "", names: shownTargets.map(t => t.name) },
-      triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
+      tline: { distTip: distanceNote(it, weapon ?? previewWeapon ?? null), targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: shownTargets.map(t => t.name) },
+      triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger",
       // v0.0.613 (playtest 24, I7): the granted Action's button stays in the text (no "Granted Action" row of its own: one button for one thing)
       effectHtml: NR.inlineUse(vHtml, { off: useOff, name: useName }), useHtml: "", useName, useOff, card: cardLines,
       steps, afterDone: from ? steps.filter(x => x.k === 0).map(x => `0|${x.side}`) : [],
@@ -1563,7 +1568,7 @@ export async function useAction(actor, item, opts = {}) {
       const I = await import("./inline.mjs"), cfg0 = I.saveActionCfg(actor, item, version, src);
       ccModel = { v: 1, kind: "save", name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction ? `${version.ap}R` : `${version.ap} AP`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
         tline: { targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: targets.map(t => t.name), retargetKind: "retargetSave" },
-        triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
+        triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
         saveName: `${TWOD12.attributes[cfg0.attr] ?? cfg0.attr} Save`, dc: cfg0.dc, tiers: await I.saveTierOutcomes(cfg0), creatures: targets.map(t => ({ uuid: t.uuid, name: t.name, result: null, damageDone: false, hasDamage: false })),
         designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}` : "" } };
     } catch (e) { console.warn("twod12 | the Save card's first look", e); ccModel = null; }
@@ -1583,7 +1588,7 @@ export async function useAction(actor, item, opts = {}) {
     ${bonusRows}
     ${critHtml}${effectsHtml}
     ${fxn.all.length && !effectsOff ? `<div class="fxrow">&#10022; ${fxNames(fxn.all)}</div>` : ""}
-    ${btn}${isSelf && !String(it.area ?? "").trim() ? "" : targetsRowHtml(targetEntries(targets, selfToken?.document?.disposition ?? 1), { retarget: true })}${applyAfterHtml(version, targets, selfToken, it.moment ? 1 : 0)}</div>`;
+    ${btn}${isSelf && !String(it.area ?? "").trim() ? "" : targetsRowHtml(targetEntries(targets, selfToken?.document?.disposition ?? 1), { retarget: true })}${applyAfterHtml(version, targets, selfToken, it.trigger?.moment ? 1 : 0)}</div>`;
   // v0.0.195 (Lucas): a movement-only Action (Advance, Evade, Crawl) in combat starts its movement with the banner (squares left, Done) and
   // posts one short line when it ends, instead of a card whose button then posted the movement (two messages for one step).
   const mvInner = pureMove(it, version, basicKey);
@@ -1670,7 +1675,8 @@ export async function useAction(actor, item, opts = {}) {
           const doc = await fromUuid(u).catch(() => null);
           const tActor = doc?.documentName === "Actor" ? doc : doc?.actor;
           if (!tActor || tActor.uuid === actor.uuid) continue;
-          const hooks = enemyStrikeMissHooks(tActor, game.combat.id);
+          const dT = Number((doc?.documentName === "Token" ? doc : tActor.getActiveTokens?.()[0]?.document)?.disposition ?? 0), dU = Number((actor.isToken ? actor.token : actor.getActiveTokens?.()[0]?.document)?.disposition ?? 0);
+          const hooks = enemyStrikeMissHooks(tActor, game.combat.id, { user: actor, side: dT && dU ? (dT === dU ? "ally" : dT * dU < 0 ? "enemy" : null) : null, traits: [...useTraits], tier: 1 });
           for (const h of hooks) {
             if (h.rule?.oncePer === "encounter") await tActor.setFlag("twod12", "onceUsed", { ...(tActor.getFlag("twod12", "onceUsed") ?? {}), [h.key]: game.combat.id });
             await raiseEscalation(tActor, "hook", { combat: game.combat, label: `${tActor.name}: ${h.effect?.name ?? "Miss hook"}` });
@@ -1764,7 +1770,7 @@ export async function useAction(actor, item, opts = {}) {
         const { ccSaveOnCard } = await import("./inline.mjs");
         const model = { name: item.name, auto: autoChip(it.automation, it.automationNote), freq: effectiveFrequency(it), cost: it.reaction ? `${version.ap}R` : `${version.ap} AP`, traitsHtml: useTraits.size ? traitsHtml(useTraits) : "",
           tline: { targets: it.targets ?? "", dist: sqText(distanceText(it, weapon ?? previewWeapon ?? null)), area: "", names: targets.length ? [targets[0].name] : [] },
-          triggerHtml: it.trigger ? await enrich(esc(it.trigger), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
+          triggerHtml: it.triggerText ? await enrich(esc(it.triggerText), item) : "", triggerLabel: it.reactionKind === "interrupt" ? "Interrupt" : "Trigger", flavor: it.flavor ?? "", card: cardLines,
           designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}` : "" } };
         await ccSaveOnCard(cmsg, cfg, targets, { model, point, chain: useChain ? { chips: useChain, attrVal: src.kind ? (Number(src.mod) || 0) : null, source: item.name, done: targets.map(t => t.uuid) } : null });
       } else await postSaveFor(cfg, targets, { point, source: item.name });
@@ -1787,7 +1793,7 @@ export async function useAction(actor, item, opts = {}) {
   }
   // v0.0.440 (Lucas, checklist: Reckoning "sends a very old chat version of it, asks creatures to be pushed" before its Save card): the chain run
   // on use comes after the card has become the Save card
-  if ((it.moment && version.noTiers || saveNoDamage) && String(version.after ?? "").trim() && targets.length) {
+  if ((it.trigger?.moment && version.noTiers || saveNoDamage) && String(version.after ?? "").trim() && targets.length) {
     const { runAfter } = await import("./inline.mjs");
     // v0.0.272 (pack RX): only its first step: the steps after a @Pause ("After the damage") stay buttons on the card (applyAfterHtml from step 1)
     // v0.0.421 (the audit: Reckoning gave every target Frightened before the Save): a chip that is also written in a Tier is that Tier's (it applies
@@ -2034,11 +2040,12 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
   try {
     const M = await import("./moment.mjs");
-    if (useTraits.has("strike") && targets.length && rollsAtOthers) {
+    // v0.0.771 (stage 7b): every Action that rolls against others opens the moment actionRoll (its Reactions' terms say which: a [Strike])
+    if (targets.length && rollsAtOthers) {
       const tiers = {};
       if (mres) for (const r of mres) tiers[r.uuid] = Number(r.chk?.tier) || 0;
       else if (targets[0]?.uuid) tiers[targets[0].uuid] = Number(tier) || 0;
-      M.strikeMoment(actor, targets, { melee: useTraits.has("melee"), tiers });
+      M.strikeMoment(actor, targets, { traits: [...useTraits], tiers, name: item.name });
     }
     if (basicKey === "stand" && selfToken?.document) M.moveMoment(selfToken.document, null, null, { stand: true });
   } catch (e) { console.warn("twod12 | Reactions", e); }

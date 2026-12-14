@@ -19,7 +19,7 @@ mk("action", "smite", "Smite", { traits: T("strike", "weapon"), frequency: "roun
 mk("feature", "ep", "Paladin Encounter Pick", { choiceOptions: ["a", "b", "c"], choiceCount: 1 }, { grantedBy: "class", choices: ["a"] });
 mk("action", "dr", "Divine Retribution", { reaction: true, frequency: "encounter", versions: [ver(2), ver(3)] }, { talentId: "ep", choice: true });
 mk("feature", "dpk", "Paladin Daily Pick", { choiceOptions: ["d1", "d2"] }, { grantedBy: "class" });
-mk("feature", "pj", "Profane Judgment", { rules: [{ ruleType: "grants", effect: {}, moment: "dealsDamage" }], hover: "Holy damage to a Profane creature: it is Enfeebled 1 (EoT)." }, { grantedBy: "class" });
+mk("feature", "pj", "Profane Judgment", { rules: [{ ruleType: "grants", effect: {}, moment: "damage" }], hover: "Holy damage to a Profane creature: it is Enfeebled 1 (EoT)." }, { grantedBy: "class" });
 mk("feature", "xp", "Escalation Passive", { choiceOptions: ["v", "w", "z"] }, { grantedBy: "class", choices: ["v"] });
 mk("feature", "dv", "Divine Vigil", { rules: [{ ruleType: "aura", size: 3, inside: [], when: [{ atLeast: ["self:escalation", 2] }] }] }, { grantedBy: "choice", talentId: "xp", choice: true });
 mk("feature", "ft", "Field Training", { talents: 1 }, { grantedBy: "class" });

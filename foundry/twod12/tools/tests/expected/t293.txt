@@ -35,7 +35,7 @@ its square blocks Line of Effect, its walls only movement; a line to it isn't bl
 --- Shared Burden
 Oath of Burden marks: true bound | words: is the Bound Ally of | ring gold: d2a75a judge red: b3261e
 its own place: T1 | Judge's: Q
-Bear the Blow: true interrupt boundDamage 1 half | 0R: 0 | its chain: @Guard[1|self:yes] | the moment: {"who":"ally","damage":true,"mark":"bound"}
+Bear the Blow: true interrupt {"moment":"damage","when":["source:direct","target:mark:bound",{"atMost":["target:distance",1]}]} target shareHalf | 0R: 0 | its chain: @Guard[1|self:yes]
 split by type (9 Sl, 5 Ho, 1): [["B","Sl",5],["M","H",3],["B","",1]] [["B","Sl",4],["M","H",2]] | nothing made or lost: true
 with Half first: [3,2,1] | buckets: {"first":{"B":{"l":3,"n":0},"M":{"l":0,"n":2}},"rest":{"B":{"l":2,"n":0},"M":{"l":0,"n":1}}} | no Resistance or Immunity on yours: {"resist":{},"immune":[],"weak":{"Co":2}}
 buckets keep Nonlethal: {"B":{"l":4,"n":4},"M":{"l":0,"n":0}}

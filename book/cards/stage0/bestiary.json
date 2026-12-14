@@ -174,10 +174,8 @@
       ]
      ]
     },
-    "moment": "selfDamage",
-    "momentPool": "B",
-    "momentState": "bloodied",
-    "momentTarget": "source"
+    "trigger": {"moment":"damage","when":["target:is:self","damage:pool:vigor","self:bloodied"]},
+    "reactsTo": "user"
    }
   },
   {
@@ -362,9 +360,8 @@
    ],
    "foundry": {
     "img": "icons/svg/terror.svg",
-    "moment": "allyDown",
-    "momentRange": 6,
-    "momentTag": "goblin",
+    "trigger": {"moment":"stateChange","when":["target:ally","target:tag:goblin","target:becomes:down"]},
+    "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Jeer is rolled at once against that creature (v0.0.613).",
     "version": {
@@ -374,8 +371,7 @@
        "uses @Use[Jeer|label:Jeer]"
       ]
      ]
-    },
-    "momentTarget": "source"
+    }
    }
   },
   {
@@ -573,8 +569,9 @@
    ],
    "foundry": {
     "img": "icons/svg/explosion.svg",
-    "moment": "selfDown",
-    "momentSplit": "lands",
+    "trigger": {"moment":"damage","when":["target:is:self","target:becomes:down"]},
+    "reactsTo": "self",
+    "heldDamage": "lands",
     "areaCfg": {
      "targets": "all",
      "center": false
@@ -829,7 +826,8 @@
    ],
    "foundry": {
     "img": "icons/svg/hand.svg",
-    "moment": "enemyEndsTurn",
+    "trigger": {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]},
+    "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an enemy ends its turn adjacent to the ogre (after everything at the end of its turn); Use: the 1d6 Blunt damage button and the Pushed 2 button.",
     "version": {
@@ -839,9 +837,7 @@
        "@Damage[1d6[body,blunt]]{[V] 1d6 Bl}"
       ]
      ]
-    },
-    "momentRange": 1,
-    "momentTarget": "source"
+    }
    }
   }
  ]

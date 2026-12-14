@@ -23,7 +23,7 @@ const FS = ["power", "ranged", "strike", "fire", "spell", "evocation"];
 
 // Kaela as the system sees her: her Features carry their rules; the compendium's Fireblood Effect answers their uuid
 const fbFeature = doc("feature", "Fireblood"), ubFeature = doc("feature", "Unburnt"), fbEffect = doc("effect", "Fireblood");
-const fbUuid = fbFeature.system.rules.find(r => r.ruleType === "atMoment" && r.moment === "afterAction").effect.uuid;
+const fbUuid = fbFeature.system.rules.find(r => r.ruleType === "atMoment" && r.moment === "actionUse").effect.uuid;
 const fbItem = { uuid: fbUuid, name: fbEffect.name, img: fbEffect.img, type: "effect", system: fbEffect.system };
 globalThis.fromUuid = async u => (u === fbUuid ? fbItem : null);
 const mkActor = (name, feats) => {

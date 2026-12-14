@@ -38,7 +38,7 @@ ok   the words of a not
 ok   84 shipped rules hold valid terms only
 ok   38 book/cards rules hold valid terms only
 ok   Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)
-ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release; Unburnt: user:is:self (in sentence order)
+ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release, its own (v0.0.771); Unburnt: user:is:self (in sentence order)
 ok   Burning Ground's row: { equals: [cause:ap, 3] }
 --- 8. the resolver of a rule's own Effect: lazy, kept for one use
 ok   nothing is resolved before it is asked

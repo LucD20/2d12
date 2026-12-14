@@ -1,7 +1,6 @@
 --- C1: a creature out of the combat triggers no Reaction (moment.mjs partyIn / eventSubjectsIn)
 Kai in: true | Lana out: false | an actor with no token, in: true | nothing: false
-Lana (out) moves past the Orc: null | the Orc hits Lana (out): null | the Orc hits Kai and Lana: kept 1 | no subject: []
-wired: collectReactions reads it: true
+wired: collectTriggered reads it: true | the targets kept are in: true
 --- C2: the release's dice before rolling (blood.mjs releaseTiers / bloodTiers)
 released 3 into a 2-Tier Version: {"1":["3d8! Fi Stoke (3d8!)"],"2":["3d8! Fi Stoke (3d8!)"]} | none: {} | heat 2 + no release: {"2":["2d6! Fi Heat dice"],"3":["2d6!  Heat dice"]} | both: {"1":["2d8! Fi Stoke (2d8!)"],"2":["2d8! Fi Stoke (2d8!)"]}
 actions.mjs passes them to the dialog and the card: 3

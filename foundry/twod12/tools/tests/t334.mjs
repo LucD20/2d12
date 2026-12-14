@@ -36,11 +36,13 @@ const combat = mine => ({ combatant: { actor: mine ? me : other } });
 console.log("a Reaction in another creature's turn counts toward no repeats:", U.offTurnReaction(me, rx, combat(false)), "| on your own turn it counts:", !U.offTurnReaction(me, rx, combat(true)), "| an Action that isn't a Reaction:", !U.offTurnReaction(me, act, combat(false)));
 
 console.log("--- (3) the moments (moment.mjs)");
-console.log("new moments:", ["enemyEndsTurn", "selfDowned"].map(k => `${k} ${JSON.stringify(M.MOMENTS[k])} "${TWOD12.moments[k]}"`).join(" | "));
+// v0.0.771 (stage 7b): the moments are fxrules.mjs MOMENT_LIST; a Reaction's trigger, its terms
+const FRM = await import(ROOTURL + "module/fxrules.mjs");
+console.log("the moments:", ["turnEnd", "stateChange"].map(k => `${k} ${JSON.stringify(FRM.MOMENT_LIST[k])}`).join(" | "));
 const mo = src("module/moment.mjs");
-console.log("standing up is not moving:", mo.includes('kinds: stand ? [] : ["enemyCloser", "enemyMoves"'), "| 'moves within N' is measured on the squares it left:", mo.includes("at: { enemyMoves: left,"));
-console.log("the triggering creature must be the one you marked (momentMarked):", mo.includes("const MK = String(item.system.momentMarked ?? \"\").trim();"), "| momentSplit halve halves the held damage:", mo.includes('if (it?.system?.momentSplit === "halve" && !halveBy) halveBy = it.name;'));
-console.log("a Down creature is offered only its own 'reaches its Health Pool':", mo.includes("if (downNow && !ev.kinds.some(k => MOMENTS[k]?.downOk)) continue;"), "| the end of a turn opens 'ends its turn':", mo.includes('await openMoment({ kinds: ["enemyEndsTurn"]'));
+console.log("standing up is not moving:", mo.includes("if (stand) return;"), "| 'moves within N' is measured on the squares it left:", mo.includes('{ moment: "movement", user: { actor, token: tok, at: left } }'));
+console.log("the triggering creature you marked is a term (user:mark:judge):", src("module/rulequery.mjs").includes("if (p.marks instanceof Set) v.mark = slug => p.marks.has(slug);"), "| halve halves the held damage:", mo.includes('if (h === "halve" && !halfBy) halfBy = it.name;'));
+console.log("a Down creature is offered no Reaction:", mo.includes("if (isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated) continue;"), "| the end of a turn opens turnEnd:", mo.includes('await openMoment({ moment: "turnEnd", point: "trigger"'));
 const held = { B: { l: 15, n: 0 }, M: { l: 0, n: 1 } };
 console.log("halving 15 Vigor and 1 Resolve (the half taken rounded up):", M.halveHeld(held), "off ->", JSON.stringify(held));
 
@@ -52,7 +54,7 @@ console.log("Speed -2 from Strained (not Bloodied), PC and NPC:", dm.includes("(
 console.log("--- (5) the cards");
 const all = [...C.docs, ...C.pcs.flatMap(a => a.items ?? []), ...C.actors.flatMap(a => a.items ?? [])];
 const card = n => all.find(x => x.name === n && x.type === "action");
-const show = n => { const s = card(n)?.system; return s ? `${n}: ${s.frequency} ${s.reaction ? s.reactionKind : "action"} ${s.moment || "(by hand)"} ${s.momentRange ?? ""}${s.momentMarked ? ` marked:${s.momentMarked}` : ""}${s.momentSplit ? ` ${s.momentSplit}` : ""}${s.momentTarget && s.momentTarget !== "subject" ? ` on:${s.momentTarget}` : ""} | ${s.versions.map(v => v.ap).join("/")}R | ${s.trigger}` : `${n}: missing`; };
+const show = n => { const s = card(n)?.system; return s ? `${n}: ${s.frequency} ${s.reaction ? s.reactionKind : "action"} ${s.trigger?.moment ? JSON.stringify(s.trigger) : "(by hand)"} on:${s.reactsTo}${s.heldDamage ? ` ${s.heldDamage}` : ""} | ${s.versions.map(v => v.ap).join("/")}R | ${s.triggerText}` : `${n}: missing`; };
 for (const n of ["Shield of Faith", "Rebuke", "Snap Shot", "Slip Away", "Backhand", "Blood for Blood", "Dying Flare", "Goblin Shriek"]) console.log(show(n));
 console.log("Rebuke's chain:", card("Rebuke").system.versions[0].after, "| Shield of Faith's:", card("Shield of Faith").system.versions[0].after);
 console.log("Hit and Run is gone from the compendium and the pregens:", !all.some(x => x.name === "Hit and Run"), "| Shriek and Scatter renamed:", !all.some(x => x.name === "Shriek and Scatter"));

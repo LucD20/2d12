@@ -309,7 +309,7 @@ export async function pcModel(sheet, ctx) {
     const gripOf = h => (h === "both" ? "2H" : "1H"), handWord = h => (h === "both" ? "two hands" : h === "main" ? "main hand" : "off hand");
     let handBtns = r.hands?.map(h => ({ ...h, grip: gripOf(h.hand), tip: h.off ? h.tip : `Use with ${h.name} (${handWord(h.hand)})${h.warn ? ": a Two-handed weapon in one hand, 3 Banes" : ""}` })) ?? null;
     if (!handBtns && r.solo) handBtns = [{ id: r.solo.id, name: r.solo.name, hand: r.solo.hand, grip: gripOf(r.solo.hand), tip: `Use with ${r.solo.name}${r.solo.hand ? ` (${handWord(r.solo.hand)})` : ""}` }];
-    const area = areaText(it), dist = distanceText(it, r.weapon) || (reaction && Number(it.momentRange) > 0 ? String(it.momentRange) : "");   // a Reaction with no Distance: its moment's range (Opportunity Attack: 1)
+    const area = areaText(it), dist = distanceText(it, r.weapon);   // v0.0.771: a Reaction's Distance line is its own (the old moment's range left with stage 7b); was: its moment's range (Opportunity Attack: 1)
     const sec = extra.section ?? actionSection({ basic: !!i.getFlag(F, "basic"), basicKey: i.getFlag(F, "basic"), reaction, escalation: esc, frequency: effectiveFrequency(it) });
     const fists = it.weaponUse === "fists" || i.getFlag(F, "basic") === "fists";
     const subs = [];

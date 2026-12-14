@@ -12,6 +12,6 @@ const tto = sc.cards.find(c => c.name === "Take the Opening");
 console.log("Take the Opening trigger:", tto.body[0].text);
 console.log("ccdamage passes tier:", src("module/ccdamage.mjs").includes("strike: !!s.strike, tier: Number(r.tier) || 0"));
 const mom = src("module/moment.mjs");
+// v0.0.771 (stage 7b): the Tier is the source's (source:tier, a term of Take the Opening's trigger); the card's damage carries it
 console.log("moment.mjs allows tier >= 3 on allyStrikeState:",
-  mom.includes("if (!becameState(ev.before, ev.state, S) && !(Number(ev.tier) >= 3)) continue;") &&
-  mom.includes("((dealt > 0 && becameState(extra.before, extra.state)) || tier >= 3)"));
+  mom.includes("tier: Number(from?.tier) || 0 });") && src("module/ccdamage.mjs").includes("tier: Number(r.tier) || 0, traits:"));

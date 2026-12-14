@@ -6,5 +6,5 @@ Bulwark of Faith effects: The target gains @Guard[rally]{Guard RP}, before the d
 Open Season effects: Make a [Ranged, Projectile] Weapon Attack (1A) against your @Book[Marked Quarry]{Marked Quarry}. For 1 round, they are @Condition[vulnerable|value:2], and [Strike] Actions your allies make against them deal an extra [V] 1d6 Pi. | its chain: @Condition[vulnerable|value:2|rounds:1] @Effect[Compendium.twod12.effects.Item.dA2NWETFGabgFNlC|who:targets]
 no chain marker left: true | no state module: true
 the per-card text overrides left (only Lock & Loose's: its Hindered is an Effect by Tier, not a chain): x2: For 1 round, the creature is Hindered un
-a Reaction an Aura brings reaches as far as the Aura: true | 'only a creature you threaten' only while on: true
+no Within or threat field left: true
 ranks: Word of Radiance gold, Bulwark of Faith gold, Rebuke gold, Heartseeker diamond, Open Season diamond

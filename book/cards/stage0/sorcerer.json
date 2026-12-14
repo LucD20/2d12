@@ -30,7 +30,7 @@
      },
      {
       "ruleType": "atMoment",
-      "moment": "afterAction",
+      "moment": "actionUse",
       "does": "givesEffect",
       "effect": {
        "uuid": "{{fx:Fireblood}}",
@@ -53,7 +53,8 @@
        },
        {
         "not": "action:with-release"
-       }
+       },
+       "user:is:self"
       ]
      }
     ],

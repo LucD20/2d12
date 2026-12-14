@@ -66,6 +66,8 @@ export async function applyToActor(actor, a, opts = {}) {
       if (r.never) { for (const p of ["B", "M"]) for (const k of ["l", "n"]) a[p][k] = 0; await M.noteLanded(rxIds, { never: true, final: 0 }); return 0; }
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
       if (r.split) { try { await (await import("./share.mjs")).applySplit(actor, a, r.split, opts); } catch (e) { console.warn("twod12 | the split", e); } }
+      // v0.0.771 (stage 7b, Drop & Absorb): heldDamage halveVigor halves the Vigor part only
+      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the Vigor damage${r.vigorBy ? ` (${esc(r.vigorBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
       if (r.half) { const off = M.halveHeld(a); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the damage${r.halfBy ? ` (${esc(r.halfBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
     } catch (e) { console.warn("twod12 | moment", e); }
   }
@@ -98,16 +100,19 @@ export async function applyToActor(actor, a, opts = {}) {
   }
   // v0.0.272: the Guard and the reduction this damage used are written first, so a Guard a "would go Down" Reaction gives is not overwritten
   if (Object.keys(early).length) await writeDamage(actor, early);
-  // v0.0.261 (Lucas, Divine Intervention): a creature that would go Down: the Reactions that watch for that moment are offered first (v0.0.272:
-  // the Reactions message); used, the damage stops 1 under the Health Pool. Nothing is applied until the answers come.
+  // v0.0.771 (the Effect redesign, stage 7b): what the damage would make of the creature once the Guard is counted (Bloodied, Strained, Down):
+  // the Interrupts whose terms ask it are offered now (Dying Flare); nothing is saved by them (the old "would go Down" stop left with its moment)
   let downing = false;
   // the Bestiary's rebuild: a Minion's ticks are counted before its "would go Down" moment (its Pool is its ticks)
   const tickUpd = actor.system?.isMinion ? await minionTicksOf(actor, a, opts).catch(e => { console.warn("twod12 | a Minion's ticks", e); return {}; }) : {};
   try {
     downing = !!M?.wouldGoDown(actor, a);
-    const dm = downing ? await M.downMoment(actor, a, from) : null;
+    const s0 = actor.system ?? {}, dd = actor.system.damage ?? {}, sum = (x, y) => (Number(dd[x]) || 0) + (Number(dd[y]) || 0);
+    const will = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") + a.B.l + a.B.n >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") + a.M.l + a.M.n >= s0.mdt };
+    const now = s0.isMinion ? null : { bloodied: s0.bdt > 0 && sum("bodyLethal", "bodyNonlethal") >= s0.bdt, strained: s0.mdt > 0 && sum("mindLethal", "mindNonlethal") >= s0.mdt };
+    const becomes = M ? M.becameSet(now, will, downing) : new Set();
+    const dm = becomes.size ? await M.becomesMoment(actor, a, from, becomes) : null;
     if (dm?.id) rxIds[1] = dm.id;
-    if (dm?.saved) { downing = false; const cut = M.capAtPool(actor, a); if (cut && announce !== null) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-hand-holding-heart", `<b>${esc(actor.name)}</b> stays up: <b>${cut}</b> damage turned away, 1 under the Health Pool.`, "fxm") }); }
   } catch (e) { console.warn("twod12 | moment", e); }
   Object.assign(upd, tickUpd);   // the Bestiary's rebuild: a Minion's tickBy and the Actions that ticked it
   const add = (k, amt) => { if (amt) upd[`system.damage.${k}`] = (upd[`system.damage.${k}`] ?? d[k]) + amt; };
@@ -135,7 +140,7 @@ export async function applyToActor(actor, a, opts = {}) {
   if (Object.keys(upd).length && from?.uuid && game.combat?.started) { try { const s = await fromUuid(from.uuid), by = (s?.documentName === "Actor" ? s : s?.actor)?.uuid; if (by && by !== actor.uuid) await noteHurtBy(actor, by); } catch (e) { /* not kept */ } }
   if (Object.keys(upd).length) await writeDamage(actor, upd);
   // v0.0.275: the result into the Reactions message(s): the final damage, and what the Reactions' protection took off (a reduction, a Guard)
-  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (Number(a.reduced) || 0) + (Number(g.taken) || 0)) }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final, cut: a.momentCut || 0 }); } catch (e) { console.warn("twod12 | moment", e); } }
+  if (rxIds.some(Boolean)) { try { const final = a.B.l + a.B.n + a.M.l + a.M.n; await M.noteLanded(rxIds[0], { final, blocked: Math.min(rxGained, (Number(a.reduced) || 0) + (Number(g.taken) || 0)) }); if (rxIds[1]) await M.noteLanded(rxIds[1], { final }); } catch (e) { console.warn("twod12 | moment", e); } }
   // v0.0.272: the damage landed: the Triggers of these moments are offered now (they hold nothing)
   try { M?.landedMoment(actor, a.B.l + a.B.n + a.M.l + a.M.n, from, downing, { pools: poolsDealt, state: stateAfter, before: stateBefore }); } catch (e) { console.warn("twod12 | moment", e); }
   // v0.0.294 (brief section 13): a held damage landed: the Reactions' cards on this creature unlock their "After the damage" step (Bulwark of Faith's Slide)

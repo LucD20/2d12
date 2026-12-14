@@ -10,7 +10,7 @@ globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } 
 globalThis.Hooks = { on() {}, once() {} };
 const R = await import(ROOTURL + "module/fxrules.mjs");
 const ok = (c, m) => { if (!c) throw new Error(m); };
-const m = R.normRule({ ruleType: "atMoment", moment: "markedGoesDown", does: "postsMessage", message: { to: "ownersAndGm", text: "Mark fell!" } });
+const m = R.normRule({ ruleType: "atMoment", moment: "stateChange", when: ["target:mark:marked", "target:becomes:down"], does: "postsMessage", message: { to: "ownersAndGm", text: "Mark fell!" } });
 console.log("a message keeps:", JSON.stringify(m.message), "|", R.plainText(R.sentence(m, { originName: "Aveline" })));
 ok(!("action" in m.message) && !("asReaction" in m.message), "message");
 const ed = src("module/fxsheet.mjs");
