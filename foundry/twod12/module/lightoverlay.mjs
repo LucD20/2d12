@@ -3,9 +3,11 @@
 // tokens or the scene change. Players only see it on squares they can currently see.
 import { lightAt } from "./light.mjs";
 import { Z, addOnTop } from "./mapmark.mjs";
+import { UI_HEX } from "./config.mjs";
 
 let gfx = null, on = false;
-const COLORS = { dim: [0xd8b02a, 0.3], dark: [0xc0392b, 0.3] };
+const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? UI_HEX.gold).replace("#", ""), 16) || 0xd1ad62);
+const COLORS = { dim: [hex(UI_HEX.gold), 0.3], dark: [hex(UI_HEX.vig), 0.3] };
 const TITLE = "Light levels (2d12): clear Bright, yellow Dim, red Darkness";
 
 export const lightOverlayShown = () => on;
@@ -19,7 +21,16 @@ export function registerLightOverlay() {
 
 export function toggle(v) {
   on = !!v;
-  if (on) { draw(); ui.notifications?.info?.(TITLE); } else gfx?.clear?.();
+  if (on) {
+    if (!canvas?.grid?.isSquare) {
+      ui.notifications?.warn?.("Light levels overlay is drawn on square grids only.");
+      on = false;
+      return false;
+    }
+    draw();
+    ui.notifications?.info?.(TITLE);
+  } else gfx?.clear?.();
+  return on;
 }
 
 const fillRect = (g, x, y, w, h, color, alpha) => {

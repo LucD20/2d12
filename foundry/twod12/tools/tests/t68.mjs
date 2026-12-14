@@ -9,14 +9,16 @@ const fills = [];
 globalThis.PIXI = { Graphics: class { clear() { fills.length = 0; } beginFill(c) { this.c = c; } drawRect(x, y) { fills.push([x, y, this.c]); } endFill() {} } };
 const light = { active: true, data: { x: 450, y: 450, bright: 200, dim: 400 }, shape: { contains: () => true } };   // center of square (4,4): Bright 2, Dim 4
 globalThis.canvas = { ready: true, grid: { size: GS, isSquare: true }, dimensions: { sceneRect: { x: 0, y: 0, width: 900, height: 900 } }, environment: { darknessLevel: 1 }, effects: { lightSources: [light], darknessSources: [] }, interface: { addChild() {} } };
+const { UI_HEX } = await import(ROOTURL + "module/config.mjs");
+const DIM_COL = parseInt(UI_HEX.gold.slice(1), 16), DARK_COL = parseInt(UI_HEX.vig.slice(1), 16);
 const ov = await import(ROOTURL + "module/lightoverlay.mjs");
 ov.registerLightOverlay();
 ov.toggle(true);
 const grid = Array.from({ length: 9 }, () => Array(9).fill(" ."));
-for (const [x, y, c] of fills) grid[Math.floor(y / GS)][Math.floor(x / GS)] = c === 0xc0392b ? " X" : " d";
+for (const [x, y, c] of fills) grid[Math.floor(y / GS)][Math.floor(x / GS)] = c === DARK_COL ? " X" : " d";
 console.log(". Bright (clear), d Dim (yellow), X Darkness (red); light at the center: Bright 2, Dim 4");
 console.log(grid.map(r => r.join("")).join("\n"));
-console.log("Dim squares:", fills.filter(f => f[2] === 0xd8b02a).length, "| Darkness squares:", fills.filter(f => f[2] === 0xc0392b).length, "| Bright (no tint):", 81 - fills.length);
+console.log("Dim squares:", fills.filter(f => f[2] === DIM_COL).length, "| Darkness squares:", fills.filter(f => f[2] === DARK_COL).length, "| Bright (no tint):", 81 - fills.length);
 // v0.0.487: Light Levels Overlay moved into the consolidated 2d12 Tools drawer (toolbox.mjs)
 const tb = await import(ROOTURL + "module/toolbox.mjs");
 const lightItem = tb.toolboxGroups({ isGM: true }).flatMap(g => g.items).find(i => i.id === "light");

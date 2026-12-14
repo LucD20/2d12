@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "batch-3-ergonomics-and-css",
+     "v": "v0.0.778",
+     "title": "Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts",
+     "do": "Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.",
+     "expect": "Target Glance shows distance + weapon range band (warn color if out of range/max/dead-zone), live Cover level, and clicking the name pings the token; Party Strip reflects modified AD/WD/Speed with up/down colors; Combat Strip Shift+click toggles targeting, Swap changes to Cancel while active, and `#twod12-apfloat` sits above chrome with no dangling separator; Tools drawer repositions on resize and `Escape` closes it without pausing Foundry; Range Rings stay legible with dark halos; plain right-click on a non-valued effect warns to Shift+right-click; narrow sheets wrap cleanly without horizontal clipping.",
+     "rev": 1
+    },
+    {
      "id": "batch-2-audio-and-feedback",
      "v": "v0.0.777",
      "title": "Default-play B2 micro-audio, Guard float & tactical feedback beats",

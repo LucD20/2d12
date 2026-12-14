@@ -1617,7 +1617,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.twod12-hud .tg-name .lk {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  border-bottom: 1px dashed transparent;
+}
+.twod12-hud .tg-name .lk:hover,
+.twod12-hud .tg-name .lk:focus-visible { color: var(--ui-gold); border-bottom-color: var(--ui-rule-gold); }
 .twod12-hud .tg-meta { font-size: 10.5px; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .tg-rng {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
 .twod12-hud .tg-dist {
   font-size: 11px;
   font-weight: 700;
@@ -1628,6 +1643,14 @@
   padding: 1px 6px;
   flex: none;
 }
+.twod12-hud .tg-band {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--ui-mute);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.twod12-hud .tg-band.warn { color: var(--ui-bane); }
 .twod12-hud .tg-states {
   display: flex;
   flex-wrap: wrap;
@@ -2123,9 +2146,38 @@
 .twod12-hud .hb-pc .st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; text-align: center; }
 .twod12-hud .hb-pc .st > div { display: flex; flex-direction: column; line-height: 1.1; }
 .twod12-hud .hb-pc .st b { font-size: 11px; color: var(--ui-ink); }
+.twod12-hud .hb-pc .st b.is-up { color: var(--ui-ok-ink); }
+.twod12-hud .hb-pc .st b.is-dn { color: var(--ui-bane); }
 .twod12-hud .hb-pc .st small { font-size: 9px; color: var(--ui-faint); text-transform: none; }
 .twod12-hud .hb-pc .row { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 14px; }
 .twod12-hud .hb-pc .cond { font-size: 10px; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Action card popped out of the HUD (migrated from system.css) */
+.twod12-hudcard {
+  position: fixed;
+  z-index: 1000;
+  width: 360px;
+  max-height: 70vh;
+  overflow: auto;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ui-bg) 75%, transparent);
+}
+.twod12-hudcard > .hc-x {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  line-height: 16px;
+  padding: 0;
+  font-size: 16px;
+  border: 1px solid var(--ui-hairline);
+  border-radius: 0;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  cursor: pointer;
+}
+.twod12-hudcard > .hc-x:hover { border-color: var(--ui-gold); }
 
 /* AP / RP Diamonds, Upright Crimson Strike Bars & Gold Stepped Escalation Bars (matches actor-sheets.css) */
 .twod12-hud .hm { display: inline-flex; align-items: center; gap: 4px; }

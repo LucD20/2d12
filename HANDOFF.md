@@ -6,9 +6,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-14)
 
-- **Foundry v0.0.777** (`pack-776`, off `main` v0.0.775): Batch 1 (`v0.0.776`, `t526`) + Batch 2 (`v0.0.777`, `t527`: default-play B2 audio, `±N Guard` float/audio, vertical Trigger Feed & matte pings, reduced-motion, <=200ms Stack/Healthbar/Carousel/HUD/Damage Window beats). Prior: Stage 7 Reactions (770–775; 771, 775 broke old worlds).
+- **Foundry v0.0.778** (`pack-776`, off `main` v0.0.775): Batches 1–3 (`v0.0.776`–`778`, `t526`–`528`): editors/dmgwin, B2 audio/Guard floats/beats, Target Glance range/cover/ping, Combat Strip/Toolbox, overlays/Effects Tray guard, narrow `@container` & CSS cleanup. Prior: Stage 7 Reactions (770–775; 771, 775 broke old worlds).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** checklist "Now" (with `v0.0.776`–`777` Batch 1–2 + damage window tests); Batch 3 or core theme (`mockups/core-theme/`).
+- **Next:** checklist "Now" (`v0.0.776`–`778` Batches 1–3 + damage window tests); core theme (`mockups/core-theme/`).
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (Fire Bloodline, level 1 only), the Scoundrel, 14 Bestiary, 15 Gear (the Knives, Armor and Shields passes applied 2026-12-07 to 12-08). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 

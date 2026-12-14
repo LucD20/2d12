@@ -971,6 +971,13 @@
 .twod12-type .fr-tab .fl-verdict.ok { border-left-color: var(--ui-ok-ink); }
 .twod12-type .fr-tab .fl-verdict.no { border-left-color: var(--ui-bane); }
 .twod12-type .fr-tab .fl-verdict i { font-style: normal; }
+.twod12-type .fr-tab { container-type: inline-size; }
+@container (max-width: 560px) {
+  .twod12-type .fr-tab .fl-types .fl-al { grid-template-columns: minmax(100px, 34%) minmax(0, 1fr) minmax(0, 32%); }
+  .twod12-type .fr-tab .fl-pr { grid-template-columns: minmax(110px, 42%) minmax(0, 1fr) auto; white-space: normal; }
+  .twod12-type .fr-tab .fl-lst.tried .fl-ln { grid-template-columns: 60px 44px minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .twod12-type .fr-tab .fl-tp select { max-width: 100%; }
+}
 
 /* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
    foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */

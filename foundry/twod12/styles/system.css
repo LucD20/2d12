@@ -3092,7 +3092,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
   
   
   
-.twod12-hudcard { position: fixed; z-index: 100; width: 360px; max-height: 70vh; overflow: auto; box-shadow: 0 6px 20px rgba(0, 0, 0, .6); }
+
    
 /* ==== v0.0.377 (Lucas on v0.0.376) ==== */
 /* the HUD never sets the width of Foundry's bottom area (a long row made it push over the sidebar on a smaller window, whose buttons then took no clicks):
@@ -3177,8 +3177,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
  
 
 /* ==== v0.0.382 (Lucas on v0.0.381) ==== */
-/* the Action card opened from the HUD sits over Foundry's interface */
-.twod12-hudcard { z-index: 1000; }
+
 
 /* a clicked button doesn't stay colored (Foundry's focus look) */
 
@@ -3337,10 +3336,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 
 
 
-/* the HUD's Action card: an x in its corner */
-.twod12-hudcard { position: fixed; }
-.twod12-hudcard > .hc-x { position: absolute; top: 2px; right: 2px; z-index: 2; width: 20px; height: 20px; line-height: 16px; padding: 0; font-size: 16px; border: 1px solid var(--s-hair, #4a4132); border-radius: 0; background: var(--s-pg, #1f1c18); color: var(--s-ink, #ece3cf); cursor: pointer; }
-.twod12-hudcard > .hc-x:hover { border-color: var(--s-gold, #d2a75a); }
+
 /* the granted uses, top right, in the accent */
 
 
@@ -3384,7 +3380,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .application.pickwin .tc-lrow .tc-ln { display: block; font-style: italic; }
 .application.pickwin .tc-lrow.fail .tc-ln { color: var(--s-bad, #8a1c13); }
 .application.pickwin .tc-lrow .cw-seg { flex: none; }
-.application.pickwin .tc-groups .cw-seg { flex-wrap: wrap; }   /* v0.0.760: the List's row of groups (Now, then one per creature) wraps */
+
 
 /* v0.0.437 (CARD-ONE step 4): a stat block card that writes a merged Tier line ("Tier 1 or 2") gets a wider label column */
 .twod12-sb .sb-tiers.wide .sb-t { grid-template-columns: 92px minmax(0, 1fr); }

@@ -144,12 +144,14 @@ function condsOf(actor, durationText) {
 async function partyCard(actor, token = null) {
   const s = actor.system ?? {}, h = await healthOf(actor), cb = await combatOf(actor), e = await escOf(actor);
   const { durationText } = await import("./sheet-common.mjs");
+  const { statBreakdowns } = await import("./statbreak.mjs");
+  const sb = statBreakdowns(actor);
   const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.folk?.[0];
-  const speed = nn(s.moveSpeed ?? s.speed), base = nn(s.speed);
+  const speed = sb.speed.total, base = sb.speed.baseRef;
   return {
     key: token?.id ? `t:${token.id}` : `a:${actor.id}`, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
     sub: actor.type === "npc" ? rankLabel(actor) : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
-    ad: nn(s.armorDC ?? 11), wd: nn(s.wardDC ?? 11), speed, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : "",
+    ad: sb.ad.total, adCls: sb.ad.cls, wd: sb.wd.total, wdCls: sb.wd.cls, speed, speedCls: sb.speed.cls, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : "",
     rally: actor.type === "npc" ? "—" : `${nn(s.rallyLeft)}/${nn(s.rallyMax)}`, guard: h.guard, tag: h.tag?.cls === "hurt" ? null : h.tag, bars: h.bars,   // v0.0.418 (Lucas, playtest 5, F2): Bloodied / Strained off the strip (Down stays)
     marks: cb ? marksHtml({ ...cb, showStrikes: false }) : "",   // v0.0.539: back as it was (Lucas meant the combat strip at the top, v0.0.539)
     esc: e && cb ? escHtml(e.n, e.max) : "",
@@ -432,7 +434,7 @@ async function barModel(actor, token = null) {
       if (demoralizedTarget(actor, tt.document?.uuid ?? ta.uuid)) pushPill("Immune to Demoralize", "bane");
     } catch (e) { /* no usage */ }
     for (const c of condsOf(ta, durationText).slice(0, 6)) pushPill(c.name, c.pol === "buff" ? "boon" : c.pol === "debuff" ? "bane" : "");
-    let dist = "";
+    let dist = "", band = null, cover = "";
     try {
       const selfTok = token ?? actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
       // v0.0.601 (playtest 21, Lucas: "shows the squares between you and the enemy, not the distance"; book, Chapter 3): the squares from one
@@ -440,7 +442,20 @@ async function barModel(actor, token = null) {
       // the same count as the Range bands and the Reach (move.mjs squaresBetween); it was the gap between the tokens' corners
       if (selfTok && tt && globalThis.canvas?.grid) {
         const { squaresBetween } = await import("./move.mjs"), n = squaresBetween(selfTok, tt);
-        dist = Number.isFinite(n) ? `${n} sq` : "";
+        if (Number.isFinite(n)) {
+          dist = `${n} sq`;
+          try {
+            const { describeRangeBand } = await import("./rangeoverlay.mjs");
+            band = describeRangeBand(actor, n);
+          } catch (e) { /* no rangeoverlay */ }
+        }
+        if (globalThis.canvas.grid.isSquare) {
+          try {
+            const { coverBetween } = await import("./cover.mjs");
+            const cov = coverBetween(selfTok, tt);
+            if (cov?.level > 0) cover = String(cov.label ?? "").replace(/\s+cover$/i, "");
+          } catch (e) { /* no cover */ }
+        }
       }
     } catch (e) { dist = ""; }
     const tCls = ta.itemTypes?.class?.[0], tSp = ta.itemTypes?.folk?.[0];
@@ -448,11 +463,13 @@ async function barModel(actor, token = null) {
     const tSub = ta.type === "npc" ? [rankLabel(ta), tSizeLabel].filter(Boolean).join(" · ") : [tSp?.name, tCls?.name, ts.level ?? 1].filter(Boolean).join(" ");
     targetGlance = {
       name: tt.name ?? ta.name,
+      uuid: tt.document?.uuid ?? tt.id ?? "",
       img: tt.document?.texture?.src || ta.prototypeToken?.texture?.src || ta.img,
       sub: tSub,
       dist,
+      band,
       pills,
-      cover: "",
+      cover,
       extra: targets.length > 1 ? `+${targets.length - 1} more (${idx + 1}/${targets.length})` : ""
     };
   }

@@ -92,7 +92,7 @@ function syncControlButton() {
   } catch (e) { /* no DOM */ }
 }
 
-let awayHandler = null;
+let awayHandler = null, resizeHandler = null;
 function positionPanel() {
   if (!panel) return;
   try {
@@ -122,11 +122,16 @@ function renderToolbox() {
 }
 
 export function closeToolbox() {
+  const restoreFocus = !!(panel && document.activeElement && panel.contains(document.activeElement));
   open = false;
   if (awayHandler) { document.removeEventListener("pointerdown", awayHandler, true); awayHandler = null; }
+  if (resizeHandler) { window.removeEventListener("resize", resizeHandler); resizeHandler = null; }
   panel?.remove();
   panel = null;
   syncControlButton();
+  if (restoreFocus) {
+    try { document.querySelector('#controls [data-tool="twod12-tools"], #scene-controls [data-tool="twod12-tools"], button[data-tool="twod12-tools"]')?.focus?.({ preventScroll: true }); } catch (e) { /* no focus */ }
+  }
 }
 
 export function toggleToolbox(force = null) {
@@ -151,9 +156,12 @@ export function toggleToolbox(force = null) {
       closeToolbox();
     };
     document.addEventListener("pointerdown", awayHandler, true);
+    resizeHandler = () => positionPanel();
+    window.addEventListener("resize", resizeHandler);
   }
   renderToolbox();
   syncControlButton();
+  try { panel?.querySelector("button[data-tool]")?.focus?.({ preventScroll: true }); } catch (e) { /* no focus */ }
 }
 
 /** Add the single 2d12 Tools button to Foundry's Token Controls (V12 array or V13+/V14 keyed object). */
@@ -179,5 +187,5 @@ export function addToolboxControl(controls) {
 export function registerToolbox() {
   Hooks.on("getSceneControlButtons", controls => { try { addToolboxControl(controls); } catch (e) { console.warn("twod12 | toolbox control", e); } });
   Hooks.on("canvasTearDown", () => closeToolbox());
-  globalThis.window?.addEventListener?.("keydown", ev => { if (ev.key === "Escape" && open) { ev.preventDefault(); closeToolbox(); } });
+  globalThis.window?.addEventListener?.("keydown", ev => { if (ev.key === "Escape" && open) { ev.preventDefault(); ev.stopPropagation(); closeToolbox(); } });
 }

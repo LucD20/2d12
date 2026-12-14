@@ -7,12 +7,14 @@
 import { weaponRanges } from "./weaponrange.mjs";
 import { tokenDistance, verticalSquares } from "./light.mjs";
 import { tokenCells, emanationCells } from "./template.mjs";
+import { UI_HEX } from "./config.mjs";
 import * as MK from "./mapmark.mjs";
 
 const NAME_RINGS = "twod12-range-rings";
 const NAME_TAGS = "twod12-range-tags";
 const MAX_DRAW_SQ = 24;
-const AMBER = 0xe5a93c, SKY = 0x7cc4f2;
+const hex = c => (typeof c === "number" ? c : parseInt(String(c ?? UI_HEX.gold).replace("#", ""), 16) || MK.GOLD);
+const FAR_COL = hex(UI_HEX.t1), MELEE_COL = hex(UI_HEX.res);
 
 let on = false, queued = false, loeActiveFn = null;
 
@@ -88,9 +90,13 @@ function drawPerimeter(g, cells, { color, width, alpha = 0.9, dash = 0, gap = 0,
     if (!set.has(`${c.i},${c.j - 1}`)) segs.push([{ x: p.x, y: p.y }, { x: p.x, y: p.y + gs }]);
     if (!set.has(`${c.i},${c.j + 1}`)) segs.push([{ x: p.x + gs, y: p.y }, { x: p.x + gs, y: p.y + gs }]);
   }
+  // Dark halo casing underneath so range bands stay readable on both bright parchment and dark maps
   if (dash > 0) {
+    for (const [a, b] of segs) MK.dashLine(g, a, b, { dash, gap: gap || dash, color: MK.PLATE_BG, alpha: alpha * 0.65, width: width + 2 });
     for (const [a, b] of segs) MK.dashLine(g, a, b, { dash, gap: gap || dash, color, alpha, width });
   } else {
+    g.lineStyle(width + 2, MK.PLATE_BG, alpha * 0.65);
+    for (const [a, b] of segs) g.moveTo(a.x, a.y).lineTo(b.x, b.y);
     g.lineStyle(width, color, alpha);
     for (const [a, b] of segs) g.moveTo(a.x, a.y).lineTo(b.x, b.y);
   }
@@ -141,12 +147,12 @@ function draw() {
   const [rNorm, rFar, rMax] = prof.ranged;
   // Draw from outermost to innermost so inner lines stay crisp on top
   if (rMax && rMax <= MAX_DRAW_SQ) drawPerimeter(g, clipToScene(emanationCells(origin, rMax)), { color: MK.RED, width: 2, alpha: 0.72, dash: 4, gap: 6 });
-  if (rFar && rFar <= MAX_DRAW_SQ) drawPerimeter(g, clipToScene(emanationCells(origin, rFar)), { color: AMBER, width: 2.2, alpha: 0.85, dash: 8, gap: 6 });
+  if (rFar && rFar <= MAX_DRAW_SQ) drawPerimeter(g, clipToScene(emanationCells(origin, rFar)), { color: FAR_COL, width: 2.2, alpha: 0.85, dash: 8, gap: 6 });
   if (rNorm && rNorm <= MAX_DRAW_SQ) drawPerimeter(g, clipToScene(emanationCells(origin, rNorm)), { color: MK.GOLD, width: 2.8, alpha: 0.92, fill: MK.GOLD, fillAlpha: 0.06 });
 
   if (prof.meleeMax && prof.meleeMax <= MAX_DRAW_SQ) {
     const mCells = clipToScene(emanationCells(origin, prof.meleeMax));
-    const col = prof.ranged.length ? SKY : MK.GOLD;
+    const col = prof.ranged.length ? MELEE_COL : MK.GOLD;
     drawPerimeter(g, mCells, { color: col, width: 3, alpha: 0.95, fill: col, fillAlpha: prof.ranged.length ? 0.1 : 0.12 });
   }
   if (prof.meleeLong) {

@@ -54,10 +54,13 @@ const tagHtml = t => (t ? `<span class="hb-tag ${esc(t.cls ?? "")}">${esc(t.text
 
 /** A party card. c = { key, name, img, ini, sub, ad, wd, speed, speedTip, rally, marks (html or ""), esc (html or ""), guard, tag, bars, cond } */
 export function partyCardHtml(c) {
-  const stat = (v, l, tip = "") => `<div><b${tip ? ' class="chg"' : ""}>${esc(v)}</b><small>${esc(l)}</small></div>`;
+  const stat = (v, l, tip = "", cls = "") => {
+    const k = cls ? `is-${esc(cls)}` : (tip ? "chg" : "");
+    return `<div><b${k ? ` class="${k}"` : ""}>${esc(v)}</b><small>${esc(l)}</small></div>`;
+  };
   return `<div class="hb-pc" data-hud="party" data-key="${esc(c.key)}" role="button" tabindex="0">`
     + `<div class="top">${c.img ? `<img class="av" src="${esc(c.img)}" alt="">` : `<span class="av">${esc(c.ini ?? "")}</span>`}<div><div class="nm">${esc(c.name)}</div><div class="cl">${esc(c.sub ?? "")}</div></div></div>`
-    + `<div class="st">${stat(c.ad, "AD")}${stat(c.wd, "WD")}${stat(c.speed, "Speed", c.speedTip)}${stat(c.rally ?? "—", "Rally")}</div>`
+    + `<div class="st">${stat(c.ad, "AD", "", c.adCls)}${stat(c.wd, "WD", "", c.wdCls)}${stat(c.speed, "Speed", c.speedTip, c.speedCls)}${stat(c.rally ?? "—", "Rally")}</div>`
     + `<div class="row">${c.marks ?? ""}${c.esc ?? ""}${tagHtml(c.tag) || (c.guard ? `<span class="hb-tag">Guard ${n0(c.guard)}</span>` : "<span></span>")}</div>`
     + `${barsHtml(c.bars)}<div class="cond">${esc(c.cond || "")}&nbsp;</div></div>`;
 }
@@ -197,7 +200,10 @@ export function targetGlanceHtml(t) {
     : "";
   const coverHtml = t.cover ? `<span>Cover: <b>${esc(t.cover)}</b></span>` : "";
   const extraHtml = t.extra ? `<button type="button" class="tg-next" data-hud="nexttarget">${esc(t.extra)} \u25b8</button>` : "";
-  return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${esc(t.name)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${t.dist ? `<span class="tg-dist">${esc(t.dist)}</span>` : ""}</div>${pills}<div class="tg-foot"><span class="tg-fl">${coverHtml}${extraHtml}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
+  const rngHtml = t.dist
+    ? `<div class="tg-rng"><span class="tg-dist">${esc(t.dist)}</span>${t.band?.label ? `<span class="tg-band${t.band.warn ? " warn" : ""}">${esc(t.band.label)}</span>` : ""}</div>`
+    : "";
+  return `<div class="tg-card"><div class="tg-head"><div class="tg-port">${por}</div><div class="tg-who"><div class="tg-name">${pingLink(t.name, t.uuid)}</div>${t.sub ? `<div class="tg-meta">${esc(t.sub)}</div>` : ""}</div>${rngHtml}</div>${pills}<div class="tg-foot"><span class="tg-fl">${coverHtml}${extraHtml}</span><button type="button" class="tg-clr" data-hud="cleartarget">Clear \u00d7</button></div></div>`;
 }
 
 /**

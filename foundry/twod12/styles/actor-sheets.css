@@ -891,3 +891,11 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band select { width: 100%; min-width: 0; height: 24px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two dl.nb-rl.ed > div { grid-template-columns: 6.4rem minmax(0, 1fr); min-height: 30px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two table.nb-rt tr.under .nb-fld input.nb-f { width: 2.3rem; }
+
+/* v0.0.778: Narrow-window container protection for Skills, Arts, and NPC Builder */
+@container (max-width: 560px) {
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-r { grid-template-columns: minmax(0, 1fr) 56px 92px 92px; column-gap: 4px; }
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-arts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band { grid-template-columns: repeat(4, minmax(2.2rem, 1fr)) minmax(2.2rem, 1fr) 1px minmax(4.2rem, 1.3fr) 2.4rem 3.4rem; column-gap: 6px; }
+}
