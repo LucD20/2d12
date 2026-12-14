@@ -281,7 +281,7 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 For example, Jacob has a +1 Support bonus to every Defense and a +1 Field bonus to Armor Defense: his Armor Defense rises by 2. A +1 Support bonus from another card raises it to 3; a third changes nothing.
 
-**At most 4 on one value.** After the name limits, bonuses and penalties to one value (a Defense, your Speed...) change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. A condition's own value and your equipment's values are not bonuses.
+**At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. A condition's own value and your equipment's values are not bonuses, and neither is wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
 
 > [!example]
 > Nick has +1 AD from his shield's Action, +1 from a spell, +2 Support from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
