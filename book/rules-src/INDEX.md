@@ -5,7 +5,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.1 | 327 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 42.0 | 417 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 42.2 | 419 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 55.0 | 554 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
@@ -18,7 +18,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |
 | 13-archer.md | Archer | archer |  | 4.1 | 95 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.1 | 384 |
-| 15-gear.md | Gear | gear |  | 21.1 | 317 |
+| 15-gear.md | Gear | gear |  | 21.4 | 321 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.5 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.4 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
@@ -81,30 +81,30 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 221:   ### 0 AP Actions
 - 225:   ### Linked Actions
 - 241:   ### Targets of Effects
-- 249:   ### Effect Timing
-- 258:   ### Buffs
-- 266:     #### Stacking
-- 286:   ### Frequency
-- 292:     #### At-will
-- 300:     #### Turn
-- 304:     #### Round
-- 308:     #### Encounter
-- 312:     #### Daily
-- 316: ## Versus
-- 320:   ### Defenses
-- 335: ## Rounds and Durations
-- 339:   ### Until
-- 343:   ### Your Next Action
-- 349:   ### Rounds
-- 358:   ### Fading
-- 367:   ### End of Turn
-- 373:   ### End of Encounter
-- 379:   ### When a Creature Dies
-- 383: ## Escalation
-- 399:     #### Escalation Die
-- 403:   ### Momentum
+- 251:   ### Effect Timing
+- 260:   ### Buffs
+- 268:     #### Stacking
+- 288:   ### Frequency
+- 294:     #### At-will
+- 302:     #### Turn
+- 306:     #### Round
+- 310:     #### Encounter
+- 314:     #### Daily
+- 318: ## Versus
+- 322:   ### Defenses
+- 337: ## Rounds and Durations
+- 341:   ### Until
+- 345:   ### Your Next Action
+- 351:   ### Rounds
+- 360:   ### Fading
+- 369:   ### End of Turn
+- 375:   ### End of Encounter
+- 381:   ### When a Creature Dies
+- 385: ## Escalation
+- 401:     #### Escalation Die
+- 405:   ### Momentum
 
-Open (to be decided) boxes: 360: "A trial rule (Lucas, 2026-12-01), for the next playtests."
+Open (to be decided) boxes: 362: "A trial rule (Lucas, 2026-12-01), for the next playtests."
 
 ## 03-movement.md: Chapter 3: Movement and the Environment
 
@@ -392,9 +392,9 @@ Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss
 - 222: ## Armor
 - 231:   ### Armor Categories and Drawbacks
 - 243:   ### The Armors
-- 264:     #### Light Armor
-- 278:     #### Medium Armor
-- 298:     #### Heavy Armor
+- 265:     #### Light Armor
+- 279:     #### Medium Armor
+- 302:     #### Heavy Armor
 
 Action cards: Seizing Cut (54, Weapon Technique, Round); Thwart Cut (58, Weapon Technique, Round); Hacking Draw (64, Weapon Technique, Round); Gap Thrust (68, Weapon Technique, Round); Boss Punch (74, Weapon Technique, Round); Shield Wall (78, Weapon Technique, Round); Wounding Shot (97, Weapon Technique, Round); Circling Shot (101, Weapon Technique, Round)
 

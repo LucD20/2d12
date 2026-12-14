@@ -247,17 +247,18 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 | **Buff Coat** | Light | Speed +1 while you aren't Engaged |
 | **Arming Doublet** | Light | When you Stand or Break Free, you Evade 1 |
 | **Cuir Bouilli** | Light | Your Evade Action can enter Difficult Terrain |
-| **Gambeson** | Light | Your Shake Off gains 2 Boons |
+| **Gambeson** | Light | Saves to end Lingering gain 2 Boons |
 | **Brigandine** | Medium | Resistance Pierce 1 |
 | **Lamellar** | Medium | Resistance Blunt 1 |
 | **Almain Rivet** | Medium | Flanking gives no Boon against you |
-| **Coat of Plates** | Medium | A Feint or a Tumble against you takes 1 Bane |
-| **Reiver's Jack** | Medium | Noisy doesn't apply to Hide |
+| **Coat of Plates** | Medium | A Feint or a Tumble against you takes 2 Banes |
+| **Reiver's Jack** | Medium | Quiet, and harder to find |
 | **Hauberk** | Medium | Harder to hold |
+| **Corslet** | Medium | A Shove or a Trip against you takes 1 Bane |
 | **Field Harness** | Heavy | Steadiness +1 |
 | **Gothic Harness** | Heavy | Melee Strikes are Doomed while you're Prone |
 | **Milanese Harness** | Heavy | No creature passes through you |
-| **Foot Combat Harness** | Heavy | 1 Size Rank higher against holds and moves |
+| **Foot Combat Harness** | Heavy | Larger and steadier against holds and moves |
 | **Lancer's Harness** | Heavy | No Bulky when you Charge |
 | **Maximilian Harness** | Heavy | Fists in gauntlets |
 
@@ -273,7 +274,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]], and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.
 
 **Gambeson.** *Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.*
-- **Passive:** your [[Shake Off]] gains 2 Boons.
+- **Passive:** a Save to end a [[Lingering]] on you gains 2 Boons.
 
 #### Medium Armor
 
@@ -287,13 +288,16 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** creatures [[Flanking|flanking]] you gain no Field Boon from it. You are still flanked for every other rule.
 
 **Coat of Plates.** *Large plates under a cloth cover: a torso that doesn't twist after a feint.*
-- **Passive:** a [[Feint]] or a [[Tumble]] against you takes 1 Bane.
+- **Passive:** a [[Feint]] or a [[Tumble]] against you takes 2 Banes.
 
 **Reiver's Jack.** *Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.*
-- **Passive:** Noisy doesn't apply to your [[Hide]].
+- **Passive:** Noisy doesn't apply to you, and a [[Seek]] or a [[Point Out]] against you takes 1 Bane.
 
 **Hauberk.** *A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck.*
 - **Passive:** your [[Break Free]] gains 1 Boon, and a [[Grab]] against you takes 1 Bane.
+
+**Corslet.** *Breast, back and tassets to the knee: a foot soldier's steel, worn to plant a heel and take the charge.*
+- **Passive:** a [[Shove]] or a [[Trip]] against you takes 1 Bane.
 
 #### Heavy Armor
 
@@ -307,7 +311,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** no enemy can move through your space, even while you're [[Bloodied]], and a [[Tumble]] roll whose path crosses your space is Doomed.
 
 **Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.*
-- **Passive:** for the Requirements of [[Grab]], [[Trip]], [[Haul]] and [[Relocate]] against you, you count as 1 Size Rank higher. When you are willing, you can choose not to count it.
+- **Passive:** a [[Grab]], a [[Trip]], a [[Shove]], a [[Haul]] or a [[Relocate]] against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.
 
 **Lancer's Harness.** *Plate with a lance rest and the weight forward, made for the moment of impact.*
 - **Passive:** Bulky doesn't apply to your [[Charge]].

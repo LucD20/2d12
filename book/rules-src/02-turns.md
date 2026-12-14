@@ -242,6 +242,8 @@ By default, you can't change the target of a Linked Action. For example, if a pl
 
 Unless something says otherwise, the effects of an Action, and the Actions it lets you use (Linked Actions), affect the **target of the Action**. If you use Shove on an enemy, the enemy is the one who is Pushed.
 
+**A named Action means that Action.** When a card or a feature names an Action ("a Grab against you", "your Shake Off"), it means that Action only, not another card that does something similar: a creature's own card that grabs isn't a Grab. A renamed Action keeps its original name for these rules.
+
 **Line of Effect, always.** Whatever a card or a feature does to a creature (damages it, moves it, heals it, gives it a condition, Guard, a Boon or a Bane, or lets it act), you need [[Line of Effect]] to that creature at that moment, whether the creature is on the Target line or named in the text. In an Area, the line is from the Point of Origin. A creature you have no Line of Effect to isn't affected; the rest of the card still happens. A card that works without it says so: "(no Line of Effect needed)".
 
 An effect on one creature that others gain or lose from (Vulnerable, Provoked, a creature made easier to perceive) is done to that creature alone: you need no Line of Effect to the others.
