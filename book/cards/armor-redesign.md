@@ -91,3 +91,5 @@
 **A1, no armor, DECIDED 2026-12-14 (Lucas: "Yes"):** while you wear no armor, your Armor Defense is lowered by 2 (Ward Defense unchanged). "You wear no armor when you wear no suit of Light, Medium or Heavy armor; clothes and robes are no armor" (the Bind Enchantment on robes stays). **Amends Decision 1** ("Base AD always applies, even Unarmored"). A PC rule: creatures' cards write their Armor Defense. Why: being caught without armor has stakes, and a future unarmored fighter gets a limit a Talent can lift (T1's "lifts a limit").
 
 **A1 step 3, DECIDED 2026-12-14 (Lucas: "D"):** 3 passives per category for now (9 in all, a Folk's shape), the lists open to grow (Special Materials, or A2).
+
+**A1 step 4, DECIDED 2026-12-14 (Lucas: "All four"):** the rule for an armor passive: (1) no button: no AP cost, no Frequency, no "you can"; (2) three shapes only: always on; while you are in a state the rules define; when a defined moment happens, an effect that always happens (each one Foundry can check and apply); (3) at most one bare number per list (a Resistance, Steadiness, Speed), the others change a rule; (4) its state or moment is a word the rules already define.
