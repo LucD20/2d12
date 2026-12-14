@@ -24,6 +24,11 @@ Lucas: "I feel like action bloat at level 1 is coming back with one from folk, o
 
 **Not priced:** how long PCs themselves spend Bloodied or Strained. **Seen in passing:** the Ruler's card price prints implausible numbers for Cheap Distraction (41.64), Quick Shots (102.52) and Volley (203.27): check before the next pricing.
 
+## NAMED AMOUNTS IN PARENTHESES (Lucas, 2026-12-14: "Should we just do parenthesis for all?", then "Yes, adopt it" and "Apply as recommended"; plan `foundry/names-plan.md`)
+
+- [x] **(the chapters)** The name goes in parentheses after the amount it limits: 1 Boon (Support), 2 Banes (Field), +1 Speed (Field), −1 AD (Pressure); "that many Banes (Pressure)"; unnamed stays bare. Prose about the kind keeps the noun ("Field Banes add up to 2", "no Field Banes"). Chapters 1, 2, 3, 8, 15, the glossary and the conventions file.
+- [ ] **The cards and Foundry (one version):** the 7 card amounts, Foundry's 9 word generators and 12 strings, the card parser that makes Boon buttons, the frozen tests; names carry no amount ("Prone: 1 Bane (Field)").
+
 ## STACKING: SAME EFFECTS ONLY (Lucas, 2026-12-14; decided, not applied: three questions on its reach first)
 
 - [x] **(Applied to the book, 2026-12-14; Lucas: "Apply the draft")** Chapter 2's Stacking rewritten (the same effect: highest value, each its own duration; different effects add up; named bonuses add up to +2 per name), Raising Defenses, "Equipment is not a bonus" (+1 AD and +1 Defense give +2), Chapter 8's intro (the same condition: own durations, highest value), the glossary. Guard keeps "the higher value" (a pool). +2 per name is Claude's reading of "limit of 2".
