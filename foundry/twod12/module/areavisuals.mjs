@@ -267,7 +267,7 @@ export function registerAreaVisuals() {
       name: "Area animations",
       hint: "Outlines and particles on Zones, Auras and areas.",
       scope: "client", config: true, type: String,
-      choices: { subtle: "Light", normal: "Full", static: "Outlines only", off: "Off" },
+      choices: { subtle: "Low", normal: "Full", static: "Outlines only", off: "Off" },
       default: "subtle"
     });
   } catch (e) { /* already registered */ }

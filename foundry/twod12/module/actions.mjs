@@ -379,7 +379,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
     `<div class="rf-row"><span class="rf-label">Roll</span>${state("favored", defaults.favored && defaults.favoredLabel ? defaults.favoredLabel : "Favored", "boon", "up")}${state("doomed", defaults.doomed && defaults.doomedLabel ? defaults.doomedLabel : "Doomed", "bane", "down")}<span class="bbgroup">${bb("boons", "Boons", "up", defaults.boons ?? 0)}${bb("banes", "Banes", "down", defaults.banes ?? 0)}</span></div>` +
     effectsRows + bonusRow +
     (special ? `<div class="rf-row special"><span class="rf-label">Damage</span>${special}</div>` : "") +
-    `<input type="hidden" name="forceTier" value="">${withDamage ? `<p class="hint forcehint">Click a Tier to force it.</p>` : ""}`;
+    `<input type="hidden" name="forceTier" value="">${withDamage && game.user?.isGM ? `<p class="hint forcehint">For testing (GM): click a Tier to force it.</p>` : ""}`;   // v0.0.760: the GM only, as the roll window's canForce
   return DialogV2.prompt({
     window: { title },
     position: { width: notes.length || preview ? 580 : 380 },
@@ -500,7 +500,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
       dialog.element.addEventListener("click", ev => {
         const tr = ev.target.closest(".usepreview tr[data-t]");
         const inp = dialog.element.querySelector("[name=forceTier]");
-        if (!tr || !inp) return;
+        if (!tr || !inp || !game.user?.isGM) return;
         inp.value = inp.value === tr.dataset.t ? "" : tr.dataset.t;
         dialog.element.querySelectorAll(".usepreview tr[data-t]").forEach(r => r.classList.toggle("forced", r.dataset.t === inp.value));
       });

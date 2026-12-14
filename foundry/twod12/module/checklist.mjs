@@ -87,7 +87,7 @@ export function stripHtml(m) {
 }
 
 /** Pure: the List window's model (the pick window's format; each test a row with Pass / Fail / Skip and Show). */
-export function listModel(list, res, version) {
+export function listModel(list, res, version, cursor = "") {
   const c = counts(list, res);
   const row = it => {
     const st = stateOf(it, res), r = res?.[it.id];
@@ -100,6 +100,14 @@ export function listModel(list, res, version) {
     const ans = g.items.filter(it => stateOf(it, res) !== "open").length;
     return { title: g.name, pill: `${ans} / ${g.items.length}`, done: ans === g.items.length, html: g.items.map(row).join("") };
   });
+  // v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
+  // then "Playtest: <name>") on top; a click shows that group's first open test in the bar. The bar's Next then goes on in the list's order.
+  const cur = currentItem(list, res, cursor), gs = list?.groups ?? [];
+  if (gs.length > 1) {
+    const gb = (g, i) => { const open = g.items.filter(it => stateOf(it, res) === "open").length, on = cur?.group === g.name;
+      return `<button type="button" data-row="__grp" data-k="${i}" aria-pressed="${on}">${on ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${esc(g.name.replace(/^Playtest:\s*/, ""))} (${open})</span></button>`; };
+    sections.unshift({ title: "Show a group", html: `<div class="cw-attr tc-groups"><div class="cw-seg">${gs.map(gb).join("")}</div></div>` });
+  }
   sections.push({ title: "", html: `<div class="cw-attr"><span>Start again: every answer is cleared.</span><div class="cw-seg"><button type="button" data-row="__all" data-k="clear"><span>Clear the answers</span></button></div></div>` });
   return { name: "Test checklist", sub: version ? `v${version}` : "", icon: "fa-list-check", stats: [["Pass", c.pass], ["Fail", c.fail], ["Skipped", c.skip], ["Open", c.open]],
     sections, message: `${c.total - c.open} of ${c.total} answered`, cancel: "Close", confirm: "Copy report" };
@@ -240,7 +248,7 @@ export async function openList() {
   const { PickWindow } = await import("./pickwindow.mjs");
   listApp = new PickWindow({
     title: "Test checklist",
-    model: () => listModel(LIST, results(), game.system.version),
+    model: () => listModel(LIST, results(), game.system.version, stripState().cursor),
     pick: (id, k) => { void onList(id, k); },
     result: () => { void copyReport(); return true; },
     resolve: () => { listApp = null; }
@@ -252,6 +260,9 @@ async function onList(id, k) {
   if (id === "__all" && k === "clear") {
     const { pickConfirm } = await import("./pickwindow.mjs");
     if (await pickConfirm({ name: "Clear the answers", icon: "fa-rotate-left", text: "Every Pass, Fail and Skip of this world's test list is cleared.", confirm: "Clear" })) await game.settings.set(F, "testResults", {});
+  } else if (id === "__grp") {
+    const g = LIST.groups?.[Number(k)]; if (!g?.items.length) return;
+    await setStrip({ cursor: (g.items.find(x => stateOf(x, results()) === "open") ?? g.items[0]).id, hidden: false, folded: false });
   } else {
     const it = flatItems(LIST).find(x => x.id === id); if (!it) return;
     if (k === "show") await setStrip({ cursor: id, hidden: false, folded: false });

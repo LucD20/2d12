@@ -129,6 +129,6 @@ export function lootHtml(a, { open = new Set() } = {}) {
       <span class="inv-lq">${i.type === "gear" ? qtyHtml(i, qn) : '<span class="inv-q1">1</span>'}</span><button type="button" class="inv-give" data-action="giveLoot">Give…</button></div>${detail}</div>`;
   };
   return `<div class="inv inv-loot"><div class="inv-top"><span></span><span class="ps2-links">${LINK.browse}${LINK.add}</span></div>
-    <div class="inv-note">Loot only: it changes none of its numbers.</div>
+    <div class="inv-note">Loot only: an NPC's items never change its Health, Defenses or damage.</div>
     <div class="ps2-sec inv-sec">${band("Loot", ["Qty", ""], "l")}<div class="olist" data-order-flag="itemOrder">${rows.map(row).join("") || '<div class="inv-empty">No loot.</div>'}</div></div></div>`;
 }

@@ -980,7 +980,7 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
     const topBar = `<div class="el-top">
       <div class="el-top-l">
         <select class="el-sel" data-el-src aria-label="Select encounter">${srcOpts}</select>
-        <span class="el-g9 is-${st.difficulty.cls}">Party: ${Math.round(st.party.takenPct)}% HP · ${esc(st.difficulty.text)}</span>
+        <span class="el-g9 is-${st.difficulty.cls}">Party: ${Math.round(st.party.takenPct)}% of its Health Pool · ${esc(st.difficulty.text)}</span>
       </div>
       <div class="el-top-r">
         <button type="button" class="el-btn primary" data-el="copy-analysis"><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy for Analysis</button>
@@ -1001,10 +1001,10 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
       const rxUsed = st.rows.reduce((a, x) => a + x.rxUsed, 0), rxOff = st.rows.reduce((a, x) => a + x.rxOff, 0);
       const mitPct = st.party.raw ? Math.round((st.party.red / st.party.raw) * 100) : 0;
       const kpis = `<div class="el-kpis">
-        <div class="el-kpi"><div class="el-kl">Damage the party took</div><div class="el-kv">${Math.round(st.party.takenPct)}%</div><div class="el-ks">${st.party.net} / ${st.party.maxHp} Max HP · Attempted ${Math.round(st.party.attemptedPct)}%</div></div>
-        <div class="el-kpi"><div class="el-kl">Damage prevented</div><div class="el-kv">${st.party.red} HP</div><div class="el-ks">${mitPct}% of raw enemy damage prevented</div></div>
-        <div class="el-kpi"><div class="el-kl">PC damage a round</div><div class="el-kv">${(st.party.dealt / st.rounds).toFixed(1)}</div><div class="el-ks">${st.party.dealt} total · ${(st.party.dealt / st.rounds / Math.max(1, st.pcs.length)).toFixed(1)} / PC-turn</div></div>
-        <div class="el-kpi"><div class="el-kl">Reactions used / offered</div><div class="el-kv">${rxUsed} / ${rxOff}</div><div class="el-ks">${rxOff ? Math.round((rxUsed / rxOff) * 100) : 0}% used · ${st.party.rp} RP healed</div></div>
+        <div class="el-kpi"><div class="el-kl">Damage the party took</div><div class="el-kv">${Math.round(st.party.takenPct)}%</div><div class="el-ks">${st.party.net} of ${st.party.maxHp} Health Pool · ${Math.round(st.party.attemptedPct)}% before reductions</div></div>
+        <div class="el-kpi"><div class="el-kl">Damage prevented</div><div class="el-kv">${st.party.red}</div><div class="el-ks">${mitPct}% of the enemies' damage before reductions</div></div>
+        <div class="el-kpi"><div class="el-kl">PC damage a round</div><div class="el-kv">${(st.party.dealt / st.rounds).toFixed(1)}</div><div class="el-ks">${st.party.dealt} total · ${(st.party.dealt / st.rounds / Math.max(1, st.pcs.length)).toFixed(1)} per PC a round</div></div>
+        <div class="el-kpi"><div class="el-kl">Reactions used / offered</div><div class="el-kv">${rxUsed} / ${rxOff}</div><div class="el-ks">${rxOff ? Math.round((rxUsed / rxOff) * 100) : 0}% used · ${st.party.rp} Rally Points spent</div></div>
       </div>`;
 
       const hRow = c => {
@@ -1137,7 +1137,7 @@ export class EncounterLog extends (ApplicationV2 ?? class {}) {
         return `<tr><td class="el-nm">${esc(c.name)}</td>${vals.map(v => `<td class="c${v ? "" : " mut"}">${v || "—"}</td>`).join("")}<td class="c b">${tot}</td><td class="c">${tail}</td></tr>`;
       };
       body = `<div class="el-pane"><div class="el-shd"><span>Each creature, each round</span><div class="el-seg">
-        <button type="button" class="el-btn sm${this.metric === "taken" ? " primary" : ""}" data-metric="taken">Taken (% HP)</button>
+        <button type="button" class="el-btn sm${this.metric === "taken" ? " primary" : ""}" data-metric="taken">Taken (% of the Health Pool)</button>
         <button type="button" class="el-btn sm${this.metric === "dealt" ? " primary" : ""}" data-metric="dealt">Dealt</button>
         <button type="button" class="el-btn sm${this.metric === "ap" ? " primary" : ""}" data-metric="ap">AP Spent/Kept</button>
       </div></div>

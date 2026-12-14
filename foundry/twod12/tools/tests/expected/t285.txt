@@ -9,4 +9,4 @@ Coins · Weight 2 Generate Weapon Browse compendium New item Weapons Damage Mast
 the Where words: On you, Both hands | the links: true | the open detail: true
 the Dagger's menu (on you, no AP): Stow the Hunting Bow, draw this [1 AP struck] || Drop []
 --- the Loot tab
-Browse compendium New item Loot only: it changes none of its numbers. Loot Qty Coins 1 each &minus; + Give… Send to chat Edit Remove | Give asks How many: true
+Browse compendium New item Loot only: an NPC's items never change its Health, Defenses or damage. Loot Qty Coins 1 each &minus; + Give… Send to chat Edit Remove | Give asks How many: true

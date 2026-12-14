@@ -13,7 +13,8 @@ let check = "";
 try { check = execFileSync(process.execPath, [ROOT + "tools/build-checklist.mjs", "--check"], { encoding: "utf8" }).trim(); } catch (e) { check = String(e.stdout ?? e.message).trim(); }
 console.log("checklist.json follows foundry/to-test.md:", check.startsWith("checklist.json is up to date"));
 const list = JSON.parse(src("checklist.json")), all = C.flatItems(list);
-console.log("the first group is the bar's own test:", list.groups[0]?.name === "The test bar" && all[0]?.id === "bar-works");
+// v0.0.760 (Lucas: by PC / NPC name): "Now" first (what to check before more work), then a "Playtest: <name>" group per creature (and GM)
+console.log("the first group is Now; every other group is Playtest: <name>:", list.groups[0]?.name === "Now" && list.groups.slice(1).every(g => /^Playtest: \S/.test(g.name)));
 console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.0\.\d+$/.test(x.v) && x.do && x.expect));
 console.log("the release ships it (the zip takes the system folder but tools/tests):", src("../../.github/workflows/release.yml").includes("--exclude 'tools/tests'") && fs.existsSync(ROOT + "checklist.json"));
 
@@ -40,7 +41,14 @@ console.log("**bold** in a test's text, the rest escaped:", C.testText("a **b** 
 
 console.log("--- the List window and the report");
 const lm = C.listModel(p, res, "0.0.425");
-console.log("stats, a section per group plus Clear, Close and Copy report:", JSON.stringify(lm.stats), lm.sections.length, lm.cancel, lm.confirm, lm.sections[0].html.includes('data-row="b-2" data-k="show"'));
+console.log("stats, a section per group plus Clear, Close and Copy report:", JSON.stringify(lm.stats), lm.sections.length, lm.cancel, lm.confirm, lm.sections.some(x => x.html.includes('data-row="b-2" data-k="show"')));
+// v0.0.760: with two groups or more, a row of them on top; a click shows the group's first open test in the bar
+const p2 = C.parseChecklist("## Now\n### n-1 · v0.0.760 · N\nDo: a\nExpect: b\n## Playtest: Kaela\n### k-1 · v0.0.760 · K\nDo: When Kaela x\nExpect: y\n### k-2 · v0.0.760 · K2\nDo: z\nExpect: w\n");
+const lm2 = C.listModel(p2, { "k-1": { r: "pass", rev: 1, ver: "0.0.760" } }, "0.0.760", "k-2"), gsec = lm2.sections[0];
+console.log("the groups' row:", gsec.title, gsec.html.includes('data-row="__grp" data-k="1" aria-pressed="true"') && gsec.html.includes(">Kaela (1)<") && gsec.html.includes(">Now (1)<") && !/data-tooltip|title=/.test(gsec.html));
+console.log("one group: no row:", C.listModel(p, res, "0.0.425").sections[0].title === "G1");
+const CM = src("module/checklist.mjs");
+console.log("a group's click shows its first open test:", CM.includes('id === "__grp"') && CM.includes("g.items.find(x => stateOf(x, results()) === \"open\") ?? g.items[0]"));
 const rep = C.reportText(p, { ...res, "b-2": { r: "fail", rev: 3, note: "the Orc wasn't Prone", ver: "0.0.425", errors: [{ t: "[12:00] TypeError: x" }] } }, { version: "0.0.425", date: "D", loose: [{ t: "[12:01] other" }] });
 console.log(rep);
 console.log("the pick window's Cancel takes a word:", src("module/pickwindow.mjs").includes('${esc(m.cancel ?? "Cancel")}'));

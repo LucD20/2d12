@@ -6,9 +6,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-14)
 
-- **Foundry v0.0.759** (2026-12-14, `pack-effects-engine`): the Effect redesign (`fx-redesign/final-spec.md` 6) is through stage 6, the editor (v0.0.752-755); v0.0.756-759 fix his checklists and apply the text audit. v0.0.750 broke old worlds.
+- **Foundry v0.0.760** (2026-12-14, `pack-effects-engine`): the Effect redesign (`fx-redesign/final-spec.md` 6) is through stage 6, the editor (v0.0.752-755); v0.0.756-760 fix his checklists and apply the text audit; v0.0.760 groups the checklist by creature. v0.0.750 broke old worlds.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md is a short core plus `.claude/rules/*.md`; finished backlogs in `archive/backlogs/`; the doc-budget test keeps the sizes.
-- **Next:** Lucas's checklist (`foundry/to-test.md`, new world); then the card buttons B3 (`mockups/card-buttons/round2/`), stage 7 (needs approval), the core theme (`mockups/core-theme/`).
+- **Next:** checklist "Now" (2 tests), then the card buttons B3 (`mockups/card-buttons/round2/`), stage 7 (needs approval), the core theme (`mockups/core-theme/`).
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (Fire Bloodline, level 1 only), the Scoundrel, 14 Bestiary, 15 Gear (the Knives, Armor and Shields passes applied 2026-12-07 to 12-08). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 

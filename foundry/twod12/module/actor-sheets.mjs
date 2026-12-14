@@ -397,7 +397,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Health (v0.0.130): the Donut or the Classic bars, a choice of each user. The tooltip has the Lethal and Nonlethal numbers.
     const d = s.damage, pool = Math.max(1, (s.bdt || 0) + (s.mdt || 0));
     const healthMode = game.user.getFlag("twod12", "healthView") === "classic" ? "classic" : "donut";
-    const tip = `<div class="twod12 hptip"><div><b>Body</b> ${d.bodyLethal} Lethal &middot; ${d.bodyNonlethal} Nonlethal</div><div><b>Mind</b> ${d.mindLethal} Lethal &middot; ${d.mindNonlethal} Nonlethal</div><div>Bloodied at ${s.bdt} &middot; Strained at ${s.mdt} &middot; Down at ${pool}</div><div class="hint">Click: +1. Right-click: −1. Shift: Nonlethal. Ctrl: 5.</div></div>`;
+    const tip = `<div class="twod12 hptip"><div><b>Body</b> ${d.bodyLethal} Lethal &middot; ${d.bodyNonlethal} Nonlethal</div><div><b>Mind</b> ${d.mindLethal} Lethal &middot; ${d.mindNonlethal} Nonlethal</div><div>Bloodied at ${s.bdt} &middot; Strained at ${s.mdt} &middot; Down at ${pool}</div><div class="hint">Click: +1. Right-click: −1. Shift: Nonlethal. Ctrl: 5. Click a number to type it.</div><div class="hint">Darker: Nonlethal. Lighter or striped: damage past its threshold, spilled into the other part.</div></div>`;
     let down = null;
     if (s.atZero) {
       const st = k => a.statuses?.has(k);
