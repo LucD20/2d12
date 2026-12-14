@@ -24,7 +24,7 @@ console.log("the open row's options:", CR.critOptions("[V] 1d10!", "[V] 1d10!", 
 console.log("the open die takes the kind:", JSON.stringify(CR.critDieFor(CR.critRowDice("[V] 1d10!")[0], { pool: "M", sub: "Ho" })), "| a typed one keeps its own:", JSON.stringify(CR.critDieFor(CR.critRowDice("[R] 1d10! Ps.")[0], { pool: "B", sub: "Pi" })));
 console.log("a Critical row's dice:", JSON.stringify(CR.critRowDice("[V] 1d6! Bl.")), "| none:", JSON.stringify(CR.critRowDice("@Condition[prone]")));
 console.log("Trip's Critical:", BASIC_ACTIONS.trip.versions.map(v => v.critical).join(" | "), "|| Shove's:", BASIC_ACTIONS.shove.versions.map(v => v.critical).join(" | "));
-console.log("wired: asked before the damage roll, a Tier with no damage too:", src("module/actions.mjs").includes("const ans = await C.askCritical({ actor, item, comps, rowText });") && src("module/actions.mjs").includes("const ans = await C.askCritical({ actor, item, rowText });") && src("module/actions.mjs").includes("C.critComponent(C.critDieFor(d, ans.kind), rolls)"));
+console.log("wired: asked before the damage roll, a Tier with no damage too:", src("module/actions.mjs").includes(": { apply: false }) : await C.askCritical({ actor, item, comps, rowText });") && src("module/actions.mjs").includes("const ans = await C.askCritical({ actor, item, rowText });") && src("module/actions.mjs").includes("C.critComponent(C.critDieFor(d, ans.kind), rolls)"));
 
 console.log("--- Bloodied: Steadiness below 0 (move.mjs steadyValue), Speed −2 (data.mjs)");
 console.log("Pushed 2 vs Steadiness 1:", MV.steadyValue(2, 1), "| vs -1:", MV.steadyValue(2, -1), "| a Reposition 2 vs -1:", MV.steadyValue(2, -1, "reposition"), "| Pushed 1 vs 2:", MV.steadyValue(1, 2));

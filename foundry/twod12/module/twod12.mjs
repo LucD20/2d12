@@ -52,7 +52,7 @@ import { CharacterSheet, NpcSheet, TwoD12ItemSheet, registerSheetHooks } from ".
 import { registerHandSetting } from "./hands.mjs";
 import { grantClassFeatures } from "./grants.mjs";
 import { classLevelChange } from "./classwindow.mjs";
-import { rollDamage, retargetAction } from "./actions.mjs";
+import { rollDamage, openDamage, retargetAction } from "./actions.mjs";
 import { damageButton, registerSocket } from "./damage.mjs";
 import { TWOD12 } from "./config.mjs";
 import { TwoD12Combat, registerCombatHooks } from "./combat.mjs";
@@ -508,8 +508,7 @@ function bindDocumentHandlers(doc) {
     else if (b.dataset.twod12 === "retargetAction") await retargetAction(msg);
     else if (b.dataset.twod12 === "useGrant") await useGrant(msg, b.dataset.effectId, Number(b.dataset.index) || 0, b.dataset.target ?? "");
     else if (b.dataset.twod12 === "cancelGrant") await (await import("./freeuse.mjs")).cancelGrant(msg, b.dataset.effectId);
-    else if (b.dataset.twod12 === "rollDamage") await rollDamage(msg);
-    else if (b.dataset.twod12 === "rollDamageExtra") await rollDamage(msg, { extras: [b.dataset.once].filter(Boolean) });   // v0.0.710: the card's extra damage button
+    else if (b.dataset.twod12 === "rollDamage") await openDamage(msg, { shift: !!ev.shiftKey });   // v0.0.764: the damage window (Shift: the other of "Skip roll dialog")
     else if (/^cc(Apply|ApplyAll|Undo|Adjust|DmgTarget)$/.test(b.dataset.twod12)) await (await import("./ccdamage.mjs")).ccDamageClick(b.dataset.twod12, b, msg);
     else if (b.dataset.twod12 === "ccCard") await (await import("./ccdamage.mjs")).openCardWindow(msg);
     else if (b.dataset.twod12 === "zoneEnd") await (await import("./areafx.mjs")).zoneEndClick(b);

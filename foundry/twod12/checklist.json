@@ -34,6 +34,46 @@
      "do": "(1) Open **Aveline (level 1)**'s Sworn Blade, its rule, \"Try it\" (don't change the rule); pick Smite in \"They use\". Then open her Smite, Details, and look at its selected Version tab. (2) With the **Goblin Sneak**'s token on the scene, \"Try it\" on the rule of **Tobin (level 1)**'s Heckle. (3) Give Kaela Vulnerable 2 for 2 rounds (token HUD), open it from her dock, set the value to 3, \"+ Add an ending\", a Body Save (Shake Off); close and hover it in the dock.",
      "expect": "(1) Basic Attack is already picked: \"Applies.\"; Smite: \"Doesn't apply.\" Smite's selected Version tab is bronze with light text. (2) The enemy and distance lines are read, no red \"couldn't read the creatures\" line. (3) \"+ Add an ending\" opens its list of endings; the dock shows Vulnerable 3, the hover card names the Body Save with Shake Off, and Shake Off is in Kaela's Situational tab. No console error.",
      "rev": 1
+    },
+    {
+     "id": "dmgwin-open",
+     "v": "v0.0.764",
+     "title": "The Damage button opens the damage window",
+     "do": "**Sylwen (level 1)** in combat: Basic Attack (Hunting Bow) on the **Orc Warrior** until a Tier 2 or 3; click the card's Damage. Look at it in the dark theme, then switch Foundry to the light theme and open it again.",
+     "expect": "The card's foot is only the target and Damage (no \"+ Steady Draw\" button). A window \"Damage · Basic Attack\" opens: the head (Basic Attack, Sylwen, the Tier line with the Orc), \"The damage\" (Hunting Bow and Modifier, grey boxes), \"Extras\" (Empowered, \"+ Extra damage\", Steady Draw unticked with \"1 AP · once an encounter\" at the right), the result box (Vigor Pierce, its terms over their names), the footer \"Nothing is spent\" and a bronze \"Roll damage\". Readable in both themes, no hover text, no console error. Closing it spends nothing and Damage still works.",
+     "rev": 1
+    },
+    {
+     "id": "dmgwin-steady",
+     "v": "v0.0.764",
+     "title": "Steady Draw in the window, with and without AP",
+     "do": "**Sylwen (level 1)**: Basic Attack, Tier 2 or 3; Damage, tick Steady Draw, Roll damage. Next encounter, spend all her AP first (a Tier 2 or 3 with her last AP), then Damage, tick Steady Draw.",
+     "expect": "Ticked, the button reads \"Roll damage · 1 AP\" and the footer \"Uses Steady Draw · pays 1 AP\"; the damage card has its 2dE and 1 AP is spent. With no AP the line still ticks, shows \"No AP left.\" in the warning color, the button has no AP; its dice are rolled and no AP is spent. Used a second time in the same encounter: \"Used this encounter already.\" and it still ticks.",
+     "rev": 1
+    },
+    {
+     "id": "dmgwin-extras",
+     "v": "v0.0.764",
+     "title": "Once-a-round extras, automatic Effects and typed lines",
+     "do": "**Tobin (level 1)** with a Boon on the roll (Flanking): Basic Attack on the **Goblin Sneak**, Tier 2 or 3; Damage. Tick Dirty Fighting; \"+ Extra damage\" twice: type 1d6, Vigor, Fire, \"Lamp oil\" in one and 1d4, Resolve, Psychic in the other; remove one with its cross, add it again. If an Effect adds damage (Sylwen's Open Season on the Goblin), untick it. Roll damage. Later in the same round, his Basic Attack on another creature: Damage.",
+     "expect": "The result box has one line a pool and type (Pierce to Vigor, Fire to Vigor, Psychic to Resolve), each term over its name (\"Lamp oil, by hand\"); the footer names Dirty Fighting. The damage card has those dice, the typed ones named \"(by hand)\", without the unticked Effect. The next roll's window shows Dirty Fighting with \"Used this round already.\" (still tickable), or its second use (Low Blow) when he has it and the target fits.",
+     "rev": 1
+    },
+    {
+     "id": "dmgwin-multi",
+     "v": "v0.0.764",
+     "title": "Several targets, Empowered and Resistance",
+     "do": "**Kaela (level 1)**: Fire Bolt on the **Orc Warrior** and the **Goblin Sneak** (Carry, or any several-target use), with Empowered on in the roll window. Damage. Pick which creature the Empowered die goes to. Then **Aveline (level 1)**'s Smite on the Orc Warrior: Damage, tick Empowered, pick Holy. Give the Orc a Resistance (its sheet) and open a Damage window on it as GM, then as a player with \"Hide enemy Defenses\" on.",
+     "expect": "Kaela: \"Each target\" has a block a creature with its Tier and lines; one result line a target; the Empowered die lands only on the creature picked, no pick bar after the click. Smite: two result lines (Vigor Slash, Resolve Holy); the 1d6! joins Holy. The Resistance shows as a note line (not added to the sum) for the GM and is hidden from the player.",
+     "rev": 1
+    },
+    {
+     "id": "dmgwin-straight",
+     "v": "v0.0.764",
+     "title": "Shift-click and \"Skip the roll and damage windows\"",
+     "do": "**Sylwen (level 1)**: a Basic Attack that lands; Shift-click Damage. Then turn on the client setting \"Skip the roll and damage windows\" and click Damage on another card (no Shift), then Shift-click one. As GM, \"Roll the damage again\" on a card whose window had a typed line.",
+     "expect": "Shift-click (setting off) rolls at once: everything automatic in, no extra, the Critical's and Empowered's pick bars ask as before. With the setting on a plain click rolls straight and Shift-click opens the window. \"Roll the damage again\" rolls straight and keeps the typed line, nothing spent twice.",
+     "rev": 1
     }
    ]
   },

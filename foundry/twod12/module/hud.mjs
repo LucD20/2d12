@@ -20,7 +20,7 @@ const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { 
 export function registerHudSettings() {
   const redraw = () => renderHud();
   game.settings.register(F, "hudShow", { name: "Show Action HUD", hint: "The bar at the bottom for your selected token.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
-  game.settings.register(F, "hudSkipDialog", { name: "Skip the roll window from the HUD", hint: "On: a Version clicked in the HUD rolls at once. Shift-click does the other.", scope: "client", config: true, type: Boolean, default: false });
+  game.settings.register(F, "hudSkipDialog", { name: "Skip the roll and damage windows", hint: "On: a Version clicked in the HUD rolls at once, and a card's Damage rolls without its window. Shift-click does the other.", scope: "client", config: true, type: Boolean, default: false });
   game.settings.register(F, "hudHotbar", { name: "Dock macro hotbar inside HUD", hint: "Places Foundry's macro hotbar at the right end of the Action HUD. Turning this off requires a page reload to restore the default hotbar position.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true, onChange: redraw });
   // v0.0.390 (PACK HUD2): the party strip, the fold, and the Reaction alert (Lucas: "it can pass unnoticed"), each its own setting
   game.settings.register(F, "hudParty", { name: "Show party strip when no token selected", hint: "A card for each PC when no token is selected.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });

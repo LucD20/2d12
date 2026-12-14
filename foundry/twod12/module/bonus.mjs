@@ -23,7 +23,9 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
     if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
     let once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
-    if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else continue; }
+    // v0.0.764 (Lucas, the damage window: "never prevent a toggle, just a warning"): opts.keepUsed keeps one already used, marked used (held apart)
+    let used = false;
+    if (once && onceBlocked(actor, once)) { if (opts.again?.(once, shortName(e.name))) once = `${once}#2`; else if (opts.keepUsed) used = true; else continue; }
     for (const d of r.extraDamage) {
       if (!tierList(d.tiers).includes(tier)) continue;
       const perBoon = hasBoonsToken(d.dice);
@@ -33,7 +35,7 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
         effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.subtype || "", text: d.text || "", fxUuid: d.effect?.uuid || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
-        ...(once ? { once } : {})
+        ...(once ? { once } : {}), ...(used ? { used: true } : {})
       });
     }
   }
@@ -118,7 +120,7 @@ export function splitOnce(list) {
  */
 export function extraChoices(results, spent = () => false) {
   const out = new Map();
-  for (const r of results ?? []) for (const b of r?.held ?? []) if (b?.once && !out.has(b.once) && !spent(b.once)) out.set(b.once, { once: b.once, effect: b.effect, label: `+ ${b.effect}` });
+  for (const r of results ?? []) for (const b of r?.held ?? []) if (b?.once && !b.used && !out.has(b.once) && !spent(b.once)) out.set(b.once, { once: b.once, effect: b.effect, label: `+ ${b.effect}` });
   return [...out.values()];
 }
 /** Pure: one target's bonuses for a damage roll made with the extras chosen (the once keys picked). */

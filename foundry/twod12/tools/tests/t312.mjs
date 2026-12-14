@@ -12,7 +12,7 @@ console.log("2dE at 3:", R.withEscalationDie("2dE", 3), "| dE at 6:", R.withEsca
 // v0.0.510 (Lucas on v0.0.509: "the roll dialog should likely have a button like the Smite"): the chip, paid on a Tier 2 or 3 only (actions.mjs steadyPays, steadyDice)
 const A = await import(ROOTURL + "module/actions.mjs");
 console.log("pays on:", JSON.stringify([[1], [2], [3], [1, 1], [1, 2]].map(t => A.steadyPays(t))), "| the dice: Tier 2 at Escalation 3:", JSON.stringify(A.steadyDice(2, 2, 3)), "| Tier 1:", A.steadyDice(2, 1, 3).length, "| off:", A.steadyDice(0, 3, 3).length);
-// v0.0.748 (Lucas on v0.0.747: "Steady Draw should work like Dirty Fighting"): a button on the card after the roll (actions.mjs steadyOffer), no roll-dialog chip
+// v0.0.748 (Lucas on v0.0.747: "Steady Draw should work like Dirty Fighting"): chosen after the roll (actions.mjs steadyOffer; v0.0.764: a line of the damage window), no roll-dialog chip
 console.log("the card's button, no chip:", /export function steadyOffer/.test(src("module/actions.mjs")) && !/special: "steadyde"/.test(src("module/rollinput.mjs")), "| on the Tiers:", src("module/rolldlg.mjs").includes('c.special === "steadyde"'), "| paid after the roll, once an encounter:", /steadyPays\(tiers[,)][\s\S]*setAP\(cb, C\.getAP\(cb\) - cost[\s\S]*onceUsed/.test(src("module/actions.mjs")), "| no chat button any more:", !src("module/inline.mjs").includes("pricedDamagePlan"));
 // v0.0.510 (Lucas on v0.0.508: Tumble's Check "should roll against their attribute"): dc:targets (inline.mjs targetsCheckDc)
 console.log("targetsCheckDc:", JSON.stringify(I.targetsCheckDc("appeal", [{ name: "Goblin", system: { attributes: { appeal: 1 } } }, { name: "Orc", system: { attributes: { appeal: 3 } } }])), "| none:", I.targetsCheckDc("appeal", []));

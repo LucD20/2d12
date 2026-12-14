@@ -1,0 +1,16 @@
+sums: 1d4! + 2d6 + 4 | 3d6! + 2d8! | 1d8 − 1 | 1d4! a Boon
+typed dice: ["1d6","2d4!","1d8 + 2","","","3"]
+first state: only the Critical ticked: {"crit":true,"x:fx1~b0":false,"steady":false} | Empowered off: false
+result: B/Pi: 1d4!+2 (Dirk) + 2 (Modifier) + 1d6 (Open Season) + 1d10! (Critical) = 1d4! + 1d6 + 1d10! + 4
+spends: {"names":[],"ap":0} | Roll damage
+ticked with warnings: Critical on, Dirty Fighting on (used this round already), Steady Draw on (no AP left)
+spends now: {"names":["Dirty Fighting","Steady Draw"],"ap":0} | Roll damage
+result now: B/Pi: 1d4!+2 (Dirk) + 2 (Modifier) + 2d6 (Steady Draw) + 1d6! (Empowered) = 1d4! + 2d6 + 1d6! + 4 | M/Ps: 1d10! (Critical) + 2d4! (Dirty Fighting) = 1d10! + 2d4! | B/Fi: 1d6 (Lamp oil, by hand) = 1d6 | M/Fi: 1d4 (Extra damage, by hand) = 1d4
+the roll gets: {"off":["Open Season"],"extras":["fx1~b0"],"steady":true,"crit":{"apply":true,"kind":{"pool":"M","sub":"Ps"}},"emp":{"on":true,"to":"g","kind":{"pool":"B","sub":"Pi"}},"hand":[{"dice":"1d6","pool":"B","sub":"Fi","name":"Lamp oil"},{"dice":"1d4","pool":"M","sub":"Fi","name":"Extra damage"}]}
+a typed line taken away: 2
+html: groups 2 | the warning: true | the cost in AP: true | a note line: true | no hover text: true | the cross has a label: true | the button: true
+two targets: Orc B/Fi = 2d6! | Orc M/Ps = 2d4! | Goblin B/Fi = 1d8! + 1d6! | Goblin M/Ps = 1d4!
+  each block names its amount: Orc: 2d6! Fire Bolt, +2d4! Dirty Fighting / Goblin: 1d8! Fire Bolt, +1d4! Dirty Fighting, +1d6! Empowered
+  the roll gets: {"off":[],"extras":["k"],"steady":false,"crit":null,"emp":{"on":true,"to":"g","kind":{"pool":"B","sub":"Fi"}},"hand":[]}
+card: no extra buttons: true | no extras in the model: true | Damage opens the window: true
+Shift inverts the setting: true | no AP: rolled, nothing paid: true | the window is an ApplicationV2: true
