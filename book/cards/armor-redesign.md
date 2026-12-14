@@ -93,3 +93,13 @@
 **A1 step 3, DECIDED 2026-12-14 (Lucas: "D"):** 3 passives per category for now (9 in all, a Folk's shape), the lists open to grow (Special Materials, or A2).
 
 **A1 step 4, DECIDED 2026-12-14 (Lucas: "All four"):** the rule for an armor passive: (1) no button: no AP cost, no Frequency, no "you can"; (2) three shapes only: always on; while you are in a state the rules define; when a defined moment happens, an effect that always happens (each one Foundry can check and apply); (3) at most one bare number per list (a Resistance, Steadiness, Speed), the others change a rule; (4) its state or moment is a word the rules already define.
+
+**A1 step 5, Heavy, Lucas's answers on the candidates (2026-12-14):**
+- Steadiness +1: "Good". Resistance 1 (Slash, Pierce or Blunt): "Good".
+- His Prone line ("While you're Prone, Strikes against you are Doomed, and so are yours"): "Good". **Going Prone by choice:** "Yes, write drop prone as a 0AP (no Move trait)": a new Basic Action (draft below; to the book with the pass).
+- "Enemies can't move through your space, even when you're Bloodied, and can't Tumble past you": "Cant tumble is too strong, add doomed instead" → a Tumble roll whose path crosses your space is Doomed.
+- Adjacent squares Difficult Terrain for enemies: "too strong". No Collision damage: "No". Steadiness not lowered while Bloodied: "No". Winded 1 lower: "No". A Tier 3 against you becomes Tier 2: "Too strong".
+- "A smaller creature can't Grab you": "Can just be you count was 1 SR higher for grab" → for Grab, you count as 1 Size Rank higher.
+- "Your Bulky doesn't apply when you Charge": "I think it is alright".
+
+**Draft: Drop Prone** (Basic Action, At-will, 0 AP, no [Move] trait; Target: You). *Flavor:* "You throw yourself flat behind the steel." *Effect:* You fall [[Prone]]. (It leaves no square, so it isn't moving, as Stand.) Claude's note: at 0 AP every PC can end a turn Prone against archers (Ranged Actions against you take 1 Field Bane, Melee ones gain 1 Field Boon) and pay 1 AP to Stand next turn: a new general tactic, by design of the cost.
