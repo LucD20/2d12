@@ -110,7 +110,7 @@ const stRun = stIcons(SS.stackHtml({ rows: stRows.map(r => (r.i === 0 ? { ...r, 
 /* ------------------------------------------------------------------ the proposal's CSS (what styles/cards-chat.css would gain) */
 const C = ".twod12-type .twod12.chat.cc .cc-card";
 const CHAIN_CSS = `/* The [Chain] block of a chat card (mockup, 2026-12-15): the Save card's rows (cc-savehead, cc-crow) and these few of its own. */
-${C}.chn .chn-head { border-top: 1px solid var(--ui-hairline); margin-top: 5px; }
+${C}.chn .chn-head { margin-top: 0; }   /* 2026-12-15 (Lucas: "double horizontal line"): no top line: the block above draws the rule */
 ${C}.chn.cc-save .chn-head { border-top: 0; margin-top: 0; }
 ${C} .chn-rule { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 11.5px; color: var(--ui-mute); border-bottom: 1px solid var(--ui-hairline); }
 ${C} .chn-rule svg { color: var(--ui-faint); }
