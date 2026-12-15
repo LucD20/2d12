@@ -4,14 +4,15 @@
 //   Power (trait key "power"): the Power Modifier, nothing added.
 //   Otherwise, an Attribute Action: the Attribute Modifier of its Body, Mind, Appeal or Instinct trait (or its check), nothing added.
 // [Mod] on a card is always the Modifier used on the roll (src.mod).
-import { TWOD12, checkAttr } from "./config.mjs";
+import { TWOD12, checkAttr, parseSpellRanks } from "./config.mjs";
 
 /** s: the actor's system; it: the Action's system. { kind, attrKey, mod, label, attrMode: "all" | "t2" | "none" } (kind null: no roll). */
 export function rollSource(s, it, pref = "") {   // pref (v0.0.520, B2-046): the Attribute the player chose, for an Action with two
   const src = rollSourceOf(s, it, pref);
   // v0.0.426 (the audit): a Structure card writes its [Mod] where it counts (cardgen keeps it), so nothing is added by the kind of roll; an NPC's
   // damage is written whole (the Bestiary; actions.mjs rollDamage adds nothing for an NPC), so its roll dialog and card show no Modifier either
-  return (it?.structure || s?.modSource === "role" || s?.modSource === "typed") && src.kind ? { ...src, attrMode: "none" } : src;
+  const out = (it?.structure || s?.modSource === "role" || s?.modSource === "typed") && src.kind ? { ...src, attrMode: "none" } : src;
+  return it?.ranks ? { ...out, ranks: it.ranks } : out;
 }
 function rollSourceOf(s, it, pref = "") {
   const traits = it?.traits ?? new Set(), has = k => traits.has?.(k) ?? false;
@@ -39,9 +40,15 @@ export const attrFromTier = ctx => (ctx?.attrMode === "all" ? 1 : ctx?.attrMode 
 /** The traits effects see for a roll: the Action's traits, the Attribute it rolls ("Body Rolls": Checks, Saves and Attribute Actions; pack MOD: not a Weapon,
  *  Power or Signature roll, which has no attrKey), and what kind of roll it is. */
 export const nameKey = name => `__name:${String(name ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`;
-export function rollTraits(useTraits, src, name = "") {
+export function rollTraits(useTraits, src, name = "", ranks = "") {
   const out = new Set([...useTraits, "__action"]);
   if (name) out.add(nameKey(name));   // effects can ask for an Action by name ("your next Smite")
+  const rk = ranks || src?.ranks || "";
+  if (rk) {
+    const { paths, schools } = parseSpellRanks(rk);
+    for (const p of paths) out.add(`__path:${p}`);
+    for (const sc of schools) out.add(`__school:${sc}`);
+  }
   if (src?.attrKey) out.add(src.attrKey);
   if (src?.kind === "attribute") out.add(src.check ? "__check" : "__attr");
   return out;

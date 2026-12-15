@@ -55,11 +55,11 @@ check("each family's words read", fams.every(f => FA.termWords(termOf(f)) && FA.
 console.log("--- 3. each point and each fact");
 const me = { id: "kaela", uuid: "Actor.kaela", name: "Kaela", type: "character", effects: [], statuses: new Set(["prone"]), system: { escalation: 2, bloodied: true }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; }, getActiveTokens: () => [] };
 const gob = { ...me, id: "g", uuid: "Actor.g", statuses: new Set(), system: { escalation: 1 } };
-const eff = { id: "e1", uuid: "x", origin: "Actor.g", flags: { twod12: { cause: { originUuid: "Actor.g", ap: 2, tier: 3, traits: ["fire"] }, aimUuid: "Actor.g" } }, getFlag(s, k) { return this.flags.twod12[k]; } };
+const eff = { id: "e1", uuid: "x", origin: "Actor.g", flags: { twod12: { cause: { originUuid: "Actor.g", ap: 2, tier: 3, traits: ["__path:fire"] }, aimUuid: "Actor.g" } }, getFlag(s, k) { return this.flags.twod12[k]; } };
 const BUILD = {
   R1: () => RQ.forTarget(RQ.rollFacts(me, new Set(["__action", "strike", "melee", "weapon"]), { strict: true, targets: ["Actor.g"] }), gob),
   R2: () => RQ.forTarget(RQ.rollFacts(me, new Set(["__action", "strike"]), { strict: true, point: "R2", targets: ["Actor.g"] }), gob),
-  D: () => RQ.damageFacts(me, { originUuid: "Actor.g", traits: ["fire"], pools: ["B"], subtypes: ["Fi"] }, { strict: true }),
+  D: () => RQ.damageFacts(me, { originUuid: "Actor.g", traits: ["__path:fire"], pools: ["B"], subtypes: ["Fi"] }, { strict: true }),
   C: () => RQ.damageFacts(me, { originUuid: "Actor.g", traits: [], pools: ["B"] }, { strict: true, point: "C" }),
   U1: () => RQ.useFacts(me, new Set(["strike"]), { strict: true }),
   U2: () => RQ.useFacts(me, new Set(["strike"]), { strict: true, point: "U2", paid: 2, targets: ["Actor.g"] }),
@@ -67,9 +67,9 @@ const BUILD = {
   Z: () => RQ.rowFacts({ ap: 3 }, gob, { strict: true, origin: "Actor.g" }),
   // v0.0.770 (stage 7): the moments' own points (rulequery.mjs momentFacts), with their target
   M: () => RQ.momentFacts("movement", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 2 } }).facts,
-  F: () => RQ.forTarget(RQ.momentFacts("forcedMovement", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 1 }, source: { traits: ["fire"] } }).facts, gob),
+  F: () => RQ.forTarget(RQ.momentFacts("forcedMovement", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 1 }, source: { traits: ["__path:fire"] } }).facts, gob),
   V: () => RQ.forTarget(RQ.momentFacts("save", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 3 }, source: { traits: ["magical"] } }).facts, gob),
-  G: () => RQ.forTarget(RQ.momentFacts("effectGain", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 3 }, source: { traits: ["fire"], direct: true } }).facts, gob)
+  G: () => RQ.forTarget(RQ.momentFacts("effectGain", { strict: true, self: me, user: { actor: gob, side: "enemy", distance: 3 }, source: { traits: ["__path:fire"], direct: true } }).facts, gob)
 };
 const filled = (p, f) => { const host = p === "Z" ? f : RQ.hostFacts(f, eff, null); return FA.POINTS[p].filter(s => { try { host.get(s); return true; } catch { return false; } }); };
 bad = [];
@@ -94,13 +94,13 @@ check("a subject the builder claims and left out throws (in the tests)", /claims
 const loose = new FA.FactSet("R1", {}, { fills: ["target"] });
 check("in play it answers unknown (its rule closes) instead", FA.testTerm("target:bloodied", loose) === "unknown");
 const R1 = BUILD.R1(), hostR1 = RQ.hostFacts(R1, eff, null);
-check("R1 reads its own roll: action:trait:melee, weapon, target:is:aim, action:targets:origin, cause:trait:fire, {equals cause:ap 2}",
-  ["action:trait:melee", "target:is:aim", "action:targets:origin", "cause:trait:fire", { equals: ["cause:ap", 2] }, { atLeast: ["self:escalation", 2] }, "self:condition:prone", "self:bloodied"].every(t => FA.testTerm(t, hostR1) === "holds"));
+check("R1 reads its own roll: action:trait:melee, weapon, target:is:aim, action:targets:origin, cause:path:fire, {equals cause:ap 2}",
+  ["action:trait:melee", "target:is:aim", "action:targets:origin", "cause:path:fire", { equals: ["cause:ap", 2] }, { atLeast: ["self:escalation", 2] }, "self:condition:prone", "self:bloodied"].every(t => FA.testTerm(t, hostR1) === "holds"));
 const sv = RQ.againstFacts(me, gob, new Set(["__save", "mind"]), { from: ["spell", "magical"] });
 check("a Save: roll:save, source:trait:magical, roll:attribute:mind; no action (action:trait fails)", ["roll:save", "source:trait:magical", "roll:attribute:mind"].every(t => FA.testTerm(t, sv) === "holds") && FA.testTerm("action:trait:melee", sv) === "fails");
 check("a property test on a role the bearer holds is unknown; target:is:self holds", FA.testTerm("target:strained", sv) === "unknown" && FA.testTerm("target:is:self", sv) === "holds");
 const dmg = BUILD.D();
-check("damage: damage:pool:vigor, damage:subtype:fire, source:trait:fire, user:is:self fails (another's)", ["damage:pool:vigor", "damage:subtype:fire", "source:trait:fire"].every(t => FA.testTerm(t, dmg) === "holds") && FA.testTerm("user:is:self", dmg) === "fails");
+check("damage: damage:pool:vigor, damage:subtype:fire, source:path:fire, user:is:self fails (another's)", ["damage:pool:vigor", "damage:subtype:fire", "source:path:fire"].every(t => FA.testTerm(t, dmg) === "holds") && FA.testTerm("user:is:self", dmg) === "fails");
 
 console.log("--- 4. the slug table (2.3 rule 6)");
 bad = [];
@@ -144,7 +144,7 @@ check("Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)"
   === JSON.stringify([{ or: ["action:trait:move", "action:name:evade"] }, { not: { or: ["action:name:crawl", "action:name:stand", "action:name:break-free"] } }]));
 check("Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release, its own (v0.0.771); Unburnt: user:is:self (in sentence order)",
   JSON.stringify(ex("Unbound Mind", r => r.when)) === JSON.stringify(["roll:save", "source:trait:magical"]) && JSON.stringify(ex("Cornered", r => r.when)) === JSON.stringify(["action:name:shove", "self:bloodied"])
-  && JSON.stringify(ex("Fireblood", r => r.when)) === JSON.stringify(["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"]) && JSON.stringify(ex("Unburnt", r => r.when)) === JSON.stringify(["source:trait:fire", "source:trait:spell", "user:is:self"]), [ex("Unbound Mind", r => r.when), ex("Cornered", r => r.when), ex("Fireblood", r => r.when), ex("Unburnt", r => r.when)]);
+  && JSON.stringify(ex("Fireblood", r => r.when)) === JSON.stringify(["action:path:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"]) && JSON.stringify(ex("Unburnt", r => r.when)) === JSON.stringify(["source:path:fire", "source:trait:spell", "user:is:self"]), [ex("Unbound Mind", r => r.when), ex("Cornered", r => r.when), ex("Fireblood", r => r.when), ex("Unburnt", r => r.when)]);
 const bg = K.zoneHosts().find(h => /Burning Ground/.test(h.name));
 check("Burning Ground's row: { equals: [cause:ap, 3] }", !bg || JSON.stringify(bg.system.zone.inside.map(r => r.when).filter(Boolean)).includes(JSON.stringify({ equals: ["cause:ap", 3] })), bg?.system.zone.inside);
 

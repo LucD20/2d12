@@ -8,7 +8,7 @@ import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
 import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, parseSpellRanks, effectiveActionTraits } from "./config.mjs";
 
 const F = "twod12";
 
@@ -291,7 +291,7 @@ export function offersOf(actor, opts = {}) {
  */
 export function afterActionRules(actor, use = {}) {
   let f = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
+  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", ranks: use.ranks ?? "", paths: use.paths ?? null, schools: use.schools ?? null, paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
 }
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
@@ -494,7 +494,27 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
  * traits, rollsource.mjs chipTraits) has one (its name and traits; no weapon, no AP). A use with no roll (use: true) has no `roll`. opts: basicKey, name (the Action's),
  * from (the traits of the Action a Save comes from), ap (printed), paid, freq, reaction, released, targets (uuids).
  */
-export function eventOf(traits, { basicKey = "", name = "", from = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false } = {}) {
+function extractSpellMeta(list, ranks = "", extraPaths = null, extraSchools = null) {
+  const paths = new Set(), schools = new Set();
+  for (const k of listOf(list)) {
+    const s = String(k);
+    if (s.startsWith("__path:")) paths.add(toSlug("path", s.slice(7)));
+    else if (s.startsWith("__school:")) schools.add(toSlug("school", s.slice(9)));
+  }
+  if (ranks) {
+    const r = parseSpellRanks(ranks);
+    for (const p of r.paths) paths.add(toSlug("path", p));
+    for (const sc of r.schools) schools.add(toSlug("school", sc));
+  }
+  for (const p of listOf(extraPaths)) if (p) paths.add(toSlug("path", String(p)));
+  for (const sc of listOf(extraSchools)) if (sc) schools.add(toSlug("school", String(sc)));
+  return { paths, schools };
+}
+function addImpliedSpellTraits(set) {
+  for (const t of effectiveActionTraits(set)) set.add(toSlug("trait", t));
+  return set;
+}
+export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
   const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
   const isAction = set.has("__action") || (!save && !check) || chip;
@@ -513,10 +533,17 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, ap = nu
     else if (s in wT) props.add(toSlug("property", s));
     else atr.add(slugOf(s));
   }
-  const action = isAction ? { traits: atr, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null } : null;
+  addImpliedSpellTraits(atr);
+  const am = extractSpellMeta(set, ranks, paths, schools);
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null } : null;
   const weapon = isAction && !chip && (set.has("weapon") || props.size) ? { properties: props } : null;
   const roll = use ? null : { save, check, attributes, skill };
-  const source = from ? { traits: new Set(listOf(from).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", k))) } : null;
+  let source = null;
+  if (from) {
+    const str = addImpliedSpellTraits(new Set(listOf(from).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", k))));
+    const sm = extractSpellMeta(from, fromRanks);
+    source = { traits: str, paths: sm.paths, schools: sm.schools };
+  }
   return { action, roll, weapon, source };
 }
 /**
@@ -547,7 +574,12 @@ export function useFacts(actor, traits, opts = {}) {
 export function damageFacts(actor, src = null, opts = {}) {
   const me = creatureView(actor, { bearer: actor });
   const user = src?.originUuid ? (src.originUuid === actor?.uuid ? me : { uuid: src.originUuid }) : null;
-  const source = src ? { traits: new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))) } : null;
+  let source = null;
+  if (src) {
+    const str = addImpliedSpellTraits(new Set(listOf(src.traits).filter(k => !String(k).startsWith("__")).map(k => toSlug("trait", String(k).toLowerCase()))));
+    const sm = extractSpellMeta(src.traits, src.ranks ?? "", src.paths ?? null, src.schools ?? null);
+    source = { traits: str, paths: sm.paths, schools: sm.schools };
+  }
   const damage = src && (src.pools || src.subtypes) ? { pools: new Set(listOf(src.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(src.subtypes).map(p => toSlug("subtype", p))) } : null;
   return new FactSet(opts.point ?? "D", { self: me, target: src ? me : null, user, source, damage }, { fills: ["self", "target", "user", "source", "damage"], strict: !!opts.strict });
 }
@@ -578,9 +610,11 @@ export function momentFacts(moment, ctx = {}) {
   const roles = new Set(m?.roles ?? []);
   const slugs = (list, fam) => new Set(listOf(list).filter(k => k && !String(k).startsWith("__")).map(k => toSlug(fam, String(k))));
   const a = ctx.action;
-  const action = roles.has("action") && a ? { traits: slugs(a.traits, "trait"), name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null } : null;
+  const am = a ? extractSpellMeta(a.traits, a.ranks ?? "", a.paths ?? null, a.schools ?? null) : null;
+  const action = roles.has("action") && a ? { traits: addImpliedSpellTraits(slugs(a.traits, "trait")), paths: am.paths, schools: am.schools, name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null } : null;
   const sc = ctx.source;
-  const source = roles.has("source") && sc ? { traits: slugs(sc.traits, "trait"), direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
+  const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
+  const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
   const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) } : null;
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
     ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: null } : {}), ...(roles.has("roll") ? { roll: ctx.roll ?? null } : {}),

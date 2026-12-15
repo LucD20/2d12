@@ -19,6 +19,6 @@ ok   a lower cost, never below 0
 --- the words and the check
 Starting Surge in each encounter is 1 lower (minimum 0). | Starting Surge −1 | issues: [] | point: N
 The first [Spell] Action on each of their turns costs 1 more Surge. | Surge +1 (first each turn) | issues: [] | point: U1
-A [Fire] Action costs 1 less Surge (minimum 0). | Surge −1 | issues: [] | point: U1
+A Action costs 1 less Surge (minimum 0). | Surge −1 | issues: [] | point: U1
 normRule: surgeCost amount 2.7 -> 2 | oncePer round dropped: true | oncePer on apCost dropped: true
 ok   no module line holds heavySpellTurn or category === "heavy"

@@ -152,6 +152,7 @@
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
+| [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an Action, or the Point of Origin of an Area. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, its own): each needs a rank above the spell's own and costs Surge. A playtest trial. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |

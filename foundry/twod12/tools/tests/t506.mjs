@@ -15,6 +15,9 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const ES = await import(ROOTURL + "module/escalation.mjs");
 
+/** The hosts the table has (t501-corpus.mjs AFTER_FREEZE: Party 1's playtest hosts came after it). */
+const tabled = hs => hs.filter(h => !K.AFTER_FREEZE.has(h.name));
+const ruleHosts = () => tabled(K.ruleHosts()), endHosts = () => tabled(K.endHosts()), zoneHosts = () => tabled(K.zoneHosts());
 let fails = 0;
 const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 600)}` : ""}`); };
 
@@ -33,14 +36,14 @@ const ruleWords = (h, i) => { const t = tableRule(h, i), c = row.get(t.key); if 
 
 console.log("--- sentences (83 rules on 56 hosts)");
 let n = 0, bad = [];
-for (const h of K.ruleHosts()) h.system.rules.forEach((raw, i) => {
+for (const h of ruleHosts()) h.system.rules.forEach((raw, i) => {
   const want = ruleWords(h, i); n++;
   if (want === null) { bad.push(`${h.name} r${i + 1}: not in the table`); return; }
   const got = FR.plainText(FR.sentence(FR.normRule(raw), ctxOf(h)));
   if (got !== want) bad.push({ rule: `${h.name} r${i + 1}`, got, want });
 });
 check(`${n} rules say the table's words`, !bad.length, bad.slice(0, 3));
-console.log(`  of them said from their terms: ${K.ruleHosts().reduce((t, h) => t + h.system.rules.filter(r => FR.saidFromTermsOk(FR.normRule(r))).length, 0)} (the table's proposals: ${rows.filter(l => cells(l).length === 6 && cells(l)[4].startsWith(PROP)).length})`);
+console.log(`  of them said from their terms: ${ruleHosts().reduce((t, h) => t + h.system.rules.filter(r => FR.saidFromTermsOk(FR.normRule(r))).length, 0)} (the table's proposals: ${rows.filter(l => cells(l).length === 6 && cells(l)[4].startsWith(PROP)).length})`);
 
 console.log("--- endings (39 parts on 28 hosts)");
 const ORDER = ["time", "save", "originState", "action", "leave", "unthreatened", "higherGuard"];
@@ -48,7 +51,7 @@ const partKey = p => (K.OLD_PART[p] === "originState" ? "down / originState" : K
 const partWords = (h, p) => { const c = row.get(`${h.name} · ${partKey(p)}`); return c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1].replace(/^Lasts /, "").replace(/\.$/, ""); };
 const endWords = h => K.endParts(h.system.ends).map(([p]) => p).sort((a, b) => ORDER.indexOf(K.OLD_PART[a]) - ORDER.indexOf(K.OLD_PART[b])).map(p => partWords(h, p));
 n = 0; bad = [];
-for (const h of K.endHosts()) {
+for (const h of endHosts()) {
   const all = FR.normEnds(h.system.ends);
   for (const [part] of K.endParts(h.system.ends)) {
     const one = { [part]: all[part] }; n++;
@@ -58,13 +61,13 @@ for (const h of K.endHosts()) {
 }
 check(`${n} ending parts say the table's words`, !bad.length, bad.slice(0, 3));
 // an applied Effect holds its creature on the ending (effects.mjs createEffect): the same words from it
-const feint = K.ruleHosts().find(h => h.name === "Feint (Boon)");
+const feint = ruleHosts().find(h => h.name === "Feint (Boon)");
 const applied = FR.normEnds(feint.system.ends), aimCtx = { aimName: "Goblin A" };
 check("an applied Feint (Boon)'s ending names its creature", FR.endsSentence(applied, aimCtx) === "Lasts until the end of their turn, or until they use a [Strike] Action whose targets include Goblin A.", FR.endsSentence(applied, aimCtx));
 
 console.log("--- Zone rows (8 on 5 Zones)");
 n = 0; bad = [];
-for (const h of K.zoneHosts()) {
+for (const h of zoneHosts()) {
   for (const [key, one] of K.zoneRowsOf(h.system.zone.inside)) {
     n++;
     const c = row.get(`${h.name} · ${key}`), got = FR.plainText(FR.insideSentences([one], { originName: "Nari" }).join(" ")), want = c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1];
@@ -75,7 +78,7 @@ check(`${n} rows say the table's words`, !bad.length, bad.slice(0, 3));
 
 console.log("--- hover texts (the host's whole card)");
 n = 0; bad = [];
-for (const h of K.ruleHosts()) {
+for (const h of ruleHosts()) {
   n++;
   const said = h.system.rules.map((raw, i) => [raw, ruleWords(h, i)]).filter(([raw]) => !FR.isEmptyRule(raw)).map(x => x[1]);
   const want = [...said, K.endParts(h.system.ends).length ? `Lasts ${endWords(h).join(", or ")}.` : "Lasts until removed."].join(" ");
@@ -88,7 +91,7 @@ check(`${n} hover texts are the table's sentences and endings`, !bad.length, bad
 console.log("--- why not (the table's last column, from the reader that says it)");
 const NAMES = { "Actor.ogre": "Nari", "Actor.goblin": "Goblin A", "Actor.orc": "Orc Warrior" };
 globalThis.fromUuidSync = u => (NAMES[u] ? { name: NAMES[u] } : null);
-const host = name => K.ruleHosts().find(h => h.name === name);
+const host = name => ruleHosts().find(h => h.name === name);
 let seq = 0;
 const VALUED = new Set(["Pressed", "Provoked"]);
 const asEffect = (h, { origin = "Actor.ogre", aim = "" } = {}) => {

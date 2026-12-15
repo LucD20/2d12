@@ -13,11 +13,14 @@ const actionTraits = sortObj({
   focus: "Focus",
   firearm: "Firearm",   // v0.0.594: the key is firearm (was gun); the same word as the weapon property, another namespace   // v0.0.208 (D2): needs a Firearm weapon
   handle: "Handle",
+  incanted: "Incanted",   // 2026-12-15 (Chapter 7): you must be able to speak; implied on every [Spell] unless Subtle / Subtle (I)
   instinct: "Instinct",
   lastgasp: "Last Gasp",   // v0.0.775 (Lucas, 2026-12-14; the book, Chapter 7, Last Gasp): a Reaction to its user's own fall, used while Down
   power: "Power",   // v0.0.594: the key is power (was magic; the label since v0.0.117)
   magical: "Magical",   // v0.0.494 (Playtest 8 Pass 1): Keyword trait marking a magical Action/attack
-  subtle: "Subtle",   // v0.0.513 (the Hide package): it doesn't end Hide
+  subtle: "Subtle",   // v0.0.513 (the Hide package): it doesn't end Hide; on a [Spell], removes Handle and Incanted
+  subtleh: "Subtle (H)",   // 2026-12-15 (Chapter 7): on a [Spell], removes Handle only
+  subtlei: "Subtle (I)",   // 2026-12-15 (Chapter 7): on a [Spell], removes Incanted only
   melee: "Melee",
   mind: "Mind",
   move: "Move",
@@ -31,13 +34,15 @@ const actionTraits = sortObj({
   strike: "Strike",
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
-  // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer): keys only for now; the Sorcerer's Foundry version uses them
-  evocation: "Evocation", fire: "Fire", innate: "Innate", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell"
+  // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
+  innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", witch: "Witch", woven: "Woven"
 });
 const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
+  paths: sortObj({ air: "Air", astral: "Astral", death: "Death", earth: "Earth", fire: "Fire", glamour: "Glamour", nature: "Nature", water: "Water" }),
+  schools: sortObj({ abjuration: "Abjuration", alteration: "Alteration", conjuration: "Conjuration", enchantment: "Enchantment", evocation: "Evocation", thaumaturgy: "Thaumaturgy" }),
   // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills); v0.0.713 (D3): sorted alphabetically
   skills: {
     arcana: { label: "Arcana", attrs: ["mind", "instinct"] },
@@ -58,7 +63,7 @@ export const TWOD12 = {
   // v0.0.343 (book, Chapter 15, Weapon Groups): the groups, and each weapon of the book's tables in its group (Mastery: 1 per group an encounter)
   // v0.0.412: Swords and Daggers in the place of Blades; v0.0.721 (Knives & Shields passes): Knives replaces Daggers (old "daggers" reads Knives) and Shields added
   weaponGroups: { swords: "Swords", knives: "Knives", daggers: "Knives", blades: "Swords", shields: "Shields", axes: "Axes", hammers: "Hammers", polearms: "Polearms", bows: "Bows", crossbows: "Crossbows", firearms: "Firearms", unarmed: "Unarmed" },
-  weaponGroupOf: { "arming sword": "swords", kukri: "knives", dirk: "knives", dagger: "knives", buckler: "shields", "round shield": "shields", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
+  weaponGroupOf: { "arming sword": "swords", kukri: "knives", dirk: "knives", dagger: "knives", buckler: "shields", "round shield": "shields", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", greatpick: "hammers", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
   traits: { ...actionTraits, ...weaponTraits },
   dice: { "": "None", d4: "d4", d6: "d6", d8: "d8", d10: "d10", d12: "d12", d20: "d20" },
   // Damage subtypes use two letters, so they never look like the pools [B] [M] [C].
@@ -166,7 +171,9 @@ export const TWOD12 = {
     instinct: "Rolls Instinct.",
     power: "Power: rolls your Power Modifier. Its damage is what the card writes: your Modifier only where it writes [Mod] (on a Save Action, the Modifier its DC uses). Needs no weapon.",   // v0.0.604 (the Fire Sorcerer's Hallmarks write [Mod]; the book, Chapter 1)
     magical: "Marks a magical Action or attack for other rules and features.",
-    subtle: "Doesn't draw attention: it doesn't end Hide. An Action without it ends Hide against every creature once it is resolved.",
+    subtle: "Doesn't draw attention: it doesn't end Hide. On a [Spell], removes both Handle and Incanted.",
+    subtleh: "On a [Spell], removes Handle only.",
+    subtlei: "On a [Spell], removes Incanted only.",
     signature: "Rolls your Signature Modifier (the higher of Weapon and Power). On every Tier, Tier 1 included, your Signature Attribute is added to the first damage instance. Never needs a weapon.",
     split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's trait and is an Action of that mode for every rule (a Weapon Action needs a weapon; a Power Action doesn't). Frequency, target, trigger and Critical are shared; the damage and traits are the mode's.",
     fear: "No rules of its own: other features refer to it.",
@@ -174,10 +181,11 @@ export const TWOD12 = {
     paladin: "A class trait: a Paladin Action, one the Paladin class gives. No rules of its own: other rules, Features and Talents refer to it.",
     scoundrel: "A class trait: a Scoundrel Action, one the Scoundrel class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-05 (a playtest trial)
     sorcerer: "A class trait: a Sorcerer Action, one the Sorcerer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-01 (a playtest trial)
-    spell: "A spell (Chapter 10, a playtest trial): a Power Action with a Path and a School; its bar writes the ranks it needs.",
+    witch: "A class trait: a Witch Action, one the Witch class gives. No rules of its own: other rules, Features and Talents refer to it.",
+    kineticist: "A class trait: a Kineticist Action, one the Kineticist class gives. No rules of its own: other rules, Features and Talents refer to it.",
+    woven: "Held magic: lasts until its duration ends or you go Down, Bloodied, or Strained.",
+    spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
-    fire: "A spell's Path (Chapter 10): its magic is made of fire. Not the damage: a Fire spell can deal another subtype.",
-    evocation: "A spell's School (Chapter 10): its main effect is damage.",
     lastgasp: "A Reaction to your own fall (Trigger: You go Down): you use it as you go Down, even if you die or fall Unconscious, and needn't perceive the creature that took you Down. Assess reveals it.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
@@ -185,6 +193,7 @@ export const TWOD12 = {
       "Requires a weapon you wield: the Action deals its damage ([W]) and uses its properties, Mastery and Techniques. It doesn't decide the roll: Arms, Power or Signature does.",   // v0.0.541
     arms: "Rolls your Arms Modifier: a blow, a shot, a throw, a grip, with a weapon or without (the Weapon trait says when it needs one).",
     handle: "You must be able to use your hands and have a hand free. Releasing an object costs no AP (Release).",
+    incanted: "You must be able to speak.",
     melee: "These Actions target creatures in close combat. Normally uses your Reach as the Distance.",   // pack TALENTS-PT (book, Chapter 7, 2026-11-19): [Melee] no longer asks for a weapon (the [Weapon] trait does)
     ranged: "Requires a Ranged weapon. The weapon defines the Distance.",
     barehanded: "Can't be disarmed and uses no hand, but you need a free hand to use it.",
@@ -259,10 +268,10 @@ export const TWOD12 = {
   // Their colors are CSS variables (--g-roll...), light on parchment and dark on the dark sheets (system.css). Weapon properties have no group and no color.
   traitGroups: [
     { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"] },
-    { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
+    { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below
@@ -459,6 +468,29 @@ export const prettyDamage = html => String(html ?? "")
 /** The optional flavor line, under the title bar. */
 export const flavorHtml = d => (d?.flavor ? `<div class="flavor">${escAttr(d.flavor)}</div>` : "");
 
+/** Parse a spell's bar string ("Fire 1 • Evocation 1") into lowercase Path and School keys ({ paths, schools }). */
+export function parseSpellRanks(ranks) {
+  const paths = [], schools = [];
+  for (const part of String(ranks ?? "").split(/[•·,|]+/)) {
+    const m = part.trim().match(/^([A-Za-z]+)(?:\s+\d+)?$/);
+    if (!m) continue;
+    const k = m[1].toLowerCase();
+    if (TWOD12.paths[k] && !paths.includes(k)) paths.push(k);
+    if (TWOD12.schools[k] && !schools.includes(k)) schools.push(k);
+  }
+  return { paths, schools };
+}
+
+/** Expand implied [Spell] traits for rule matching: every [Spell] has Handle and Incanted unless Subtle / Subtle (H) / Subtle (I) removes them. */
+export function effectiveActionTraits(traits) {
+  const s = new Set([...(traits ?? [])].map(k => String(k).toLowerCase()));
+  if (s.has("spell")) {
+    if (!s.has("subtle") && !s.has("subtleh") && !s.has("subtle-h")) s.add("handle");
+    if (!s.has("subtle") && !s.has("subtlei") && !s.has("subtle-i")) s.add("incanted");
+  }
+  return s;
+}
+
 /** AP cost as one of the five Action Icons (falls back to text above 5). Colored by the surrounding text color. */
 /** The cost of an Action as one badge: "2AP", "1/2/3AP" when it has several Versions, or "1R" for a Reaction. */
 export const apLabel = (aps, reaction = false) => {
@@ -544,6 +576,7 @@ const TOKEN_RE = new RegExp([
   // v0.0.451 (Lucas, g3-res: "the '!' and 'Ho' arent colored"): a damage code after a die, a number or a ] in its type's color, as the book does
   String.raw`(?<dcode>(?<=[\d\]!E]\s)(?:Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un)\b)`,
   String.raw`(?<ht>\[HT(?::[^\]]*)?\])`,                                      // "[HT: Entering, Turn]"
+  String.raw`(?<ot>\[OT(?::[^\]]*)?\])`,                                      // "[OT: Obscured]", "[OT: Hidden, In]"
   // v0.0.192: a bracketed list of traits, "[Ranged, Projectile]" or "[Strike]", colored as one group (each trait in its group's color).
   String.raw`(?<tgrp>\[(?:${TRAIT_KEYS})(?:,\s*(?:${TRAIT_KEYS}))*\])`,
   String.raw`(?<mod>\b(?:Weapon|Power|Signature)\s(?:Modifier|Attribute)s?\b)`,
@@ -561,7 +594,7 @@ function colorToken(m, g) {
   if (g.slash) return `<span class="pool-${POOL_CSS[g.sp]}">${m}</span>`;
   if (g.tag) return `<span class="pool-${POOL_CSS[g.tp]}">${m}</span>`;
   if (g.dcode) return inkOf(m) ? `<span class="dtamt dcode" style="color:${inkOf(m)};--sc-d:${brightOf(m) || inkOf(m)}">${m}</span>` : m;
-  if (g.ht) return `<span class="kw-ht">${m}</span>`;
+  if (g.ht || g.ot) return `<span class="kw-ht">${m}</span>`;
   // v0.0.261 (Lucas, Rolling Shot): a trait in a text carries its tooltip, like the chips of the Traits line
   if (g.tgrp) return `<span class="trgrp">[${m.slice(1, -1).split(/,\s*/).map(w => `<span class="trhl" style="--tc:${famColor(TRAIT_KEY_OF[w.toLowerCase()])}"${traitTip(TRAIT_KEY_OF[w.toLowerCase()])}>${w}</span>`).join(", ")}]</span>`;
   if (g.mod) return `<span class="mod-${m.split(/\s/)[0].toLowerCase()}">${m}</span>`;

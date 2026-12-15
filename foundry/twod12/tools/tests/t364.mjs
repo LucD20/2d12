@@ -20,7 +20,7 @@ const CCD = await import(ROOTURL + "module/ccdamage.mjs");
 const C = await import(ROOTURL + "tools/content.mjs");
 const doc = (t, n) => C.docs.find(d => d.type === t && d.name === n);
 Object.assign(globalThis.game, { user: { id: "u", isActiveGM: true, isGM: true }, users: [], socket: { emit() {} }, settings: { get: () => false } });   // content.mjs sets its own game
-const FS = ["power", "ranged", "strike", "fire", "spell", "evocation"];
+const FS = ["power", "ranged", "strike", "spell"];
 
 // Kaela as the system sees her: her Features carry their rules; the compendium's Fireblood Effect answers their uuid
 const fbFeature = doc("feature", "Fireblood"), ubFeature = doc("feature", "Unburnt"), fbEffect = doc("effect", "Fireblood");
@@ -42,7 +42,7 @@ const kaela = mkActor("Kaela", [fbFeature, ubFeature]);
 globalThis.fromUuidSync = u => (u === kaela.uuid ? kaela : null);
 const fight = { started: true, id: "c1", round: 1, turn: 0, combatant: null, combatants: Object.assign([{ id: "k", actor: kaela }], { get: id => (id === "k" ? { actor: kaela } : null) }) };
 globalThis.game.combat = fight;
-const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...extra }, getFlag: () => undefined });
+const spell = (name, ap, traits = FS, extra = {}) => ({ name, system: { traits: new Set(traits), ...(traits === FS ? { ranks: "Fire 1 • Evocation 1" } : {}), ...extra }, getFlag: () => undefined });
 const STOKED = "Compendium.twod12.effects.Item.stoked";   // v0.0.616: the release readied is the Stoked Effect its Version gives (fx.all), as actions.mjs applies it
 const giveVersionFx = async item => { for (const v of item.system.versions ?? []) for (const x of v.fx?.all ?? []) await kaela.createEmbeddedDocuments("ActiveEffect", [{ name: "Stoked", flags: { twod12: { effectUuid: x.uuid, appliedRound: fight.round, appliedTurn: fight.turn } } }]); };
 const use = async (item, ap) => { const blood = await B.bloodOnUse(kaela, item, ap, fight); if (item.system.bloodRelease && B.bloodStacks(kaela) > 0) await giveVersionFx(item); const got = await AU.applyAfterActionMoments(kaela, item, ap, { released: Number(blood?.release) > 0, combat: fight }); return { release: blood?.release ?? 0, heat: blood?.heat ?? 0, gained: got.length > 0, source: blood?.source ?? "" }; };
@@ -95,9 +95,9 @@ console.log("Heartfire's heat dice: Tier 1", B.heatDice(2, 1).length, "| Tier 2"
 
 console.log("--- Unburnt (Immunity to your own [Fire, Spell] damage)");
 const imm = src => CCD.dmgModsOf(kaela, src).immune.join(",") || "none";
-console.log("own Fire spell:", imm({ originUuid: kaela.uuid, traits: FS }), "| another's Fire spell:", imm({ originUuid: "Actor.Orc", traits: FS }), "| own weapon:", imm({ originUuid: kaela.uuid, traits: ["arms", "weapon"] }), "| no damage in hand (the sheet's lines):", imm(null), "| without the Feature:", CCD.dmgModsOf(durgan, { originUuid: durgan.uuid, traits: FS }).immune.length);
+console.log("own Fire spell:", imm({ originUuid: kaela.uuid, traits: FS, ranks: "Fire 1 • Evocation 1" }), "| another's Fire spell:", imm({ originUuid: "Actor.Orc", traits: FS, ranks: "Fire 1 • Evocation 1" }), "| own weapon:", imm({ originUuid: kaela.uuid, traits: ["arms", "weapon"] }), "| no damage in hand (the sheet's lines):", imm(null), "| without the Feature:", CCD.dmgModsOf(durgan, { originUuid: durgan.uuid, traits: FS, ranks: "Fire 1 • Evocation 1" }).immune.length);
 const comps = [{ pool: "B", sub: "Fi", total: 7 }];
-console.log("her own Burning Ground on her (7 Fi): the row's mods", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: kaela.uuid, traits: ["area", "evocation", "fire", "focus", "spell"] }).mods.map(m => [m.kind, m.v])), "| an Orc's fire:", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: "Actor.Orc", traits: ["fire"] }).mods));
+console.log("her own Burning Ground on her (7 Fi): the row's mods", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: kaela.uuid, traits: ["area", "focus", "spell"], ranks: "Fire 1 • Evocation 1" }).mods.map(m => [m.kind, m.v])), "| an Orc's fire:", JSON.stringify(CCD.rowPreview(comps, kaela, { originUuid: "Actor.Orc", ranks: "Fire 1" }).mods));
 
 globalThis.game.combat = null;
 console.log("--- Surge (Chapter 10: your Escalation at the start, +1 each round after the first, +1 a raise, gone at the end)");

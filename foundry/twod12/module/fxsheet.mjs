@@ -198,6 +198,10 @@ function rowFields(p, i, row, m, selfLabel) {
     g.push(["", `<button type="button" class="fr-addd" data-fr="push" data-f="${b}.damage">+ Another damage</button>`]);
     body = dropped(m, `${b}.effect`, row.effect, "Drop an Effect a creature it affects gains (optional)");
   }
+  else if (row.row === "obscuringTerrain") {
+    g.push(["Level", seg(`${b}.level`, row.level, [["obscured", "Obscured"], ["hidden", "Hidden"]], "w")]);
+    g.push(["Directions", ["in", "out", "through"].map(k => `<span class="fr-tog${row.directions.includes(k) ? " on" : ""}" data-fr="listtog" data-f="${b}.directions" data-v="${k}" role="switch" aria-checked="${row.directions.includes(k)}" tabindex="0"><span class="box"></span>${cap(k)}</span>`).join("")]);
+  }
   return `<div class="fl-orow fl-fields">${grid(g)}${body}</div><div class="fl-orow">${btn("addmenu", "+ Only when…", ` data-ws="${b}"`)}${btn("splice", "remove", ` data-f="${p}" data-i="${i}"`)}</div>`;
 }
 function rowsHtml(p, list, m, selfLabel) {
@@ -213,7 +217,7 @@ function rowsHtml(p, list, m, selfLabel) {
   const kinds = m.add === `@rows:${p}` ? `<div class="fl-add"><div class="fl-agh"><b>What it does inside</b></div>${Object.entries(R.ROW_KINDS).map(([k, t]) => `<div class="fl-al" data-fr="addrow" data-p="${p}" data-v="${k}" role="button" tabindex="0"><span>${esc(t)}</span><i></i><code class="fl-hint">row: ${k}</code></div>`).join("")}</div>` : "";
   return `<div class="fl-lst fl-rows" data-p="${p}">${lines || ``}</div>${pick}${orMenu}${kinds}<div class="fl-foot-b">${btn("addmenu", "+ Add a row", ` data-ws="@rows:${p}" aria-expanded="${m.add === `@rows:${p}`}"`, m.add === `@rows:${p}` ? "on" : "")}</div>`;
 }
-const ROW_NEW = { givesEffect: () => ({ row: "givesEffect", affects: "enemies", effect: {} }), heals: () => ({ row: "heals", affects: "allies", amount: "1d4" }), hazardousTerrain: () => ({ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn"], damage: [{ dice: "1d6", pool: "B" }] }), difficultTerrain: () => ({ row: "difficultTerrain", affects: "enemies" }), gainsGuard: () => ({ row: "gainsGuard", affects: "allies", amount: "@origin.pow" }) };
+const ROW_NEW = { givesEffect: () => ({ row: "givesEffect", affects: "enemies", effect: {} }), heals: () => ({ row: "heals", affects: "allies", amount: "1d4" }), hazardousTerrain: () => ({ row: "hazardousTerrain", affects: "enemies", patterns: ["entering", "turn"], damage: [{ dice: "1d6", pool: "B" }] }), difficultTerrain: () => ({ row: "difficultTerrain", affects: "enemies" }), obscuringTerrain: () => ({ row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] }), gainsGuard: () => ({ row: "gainsGuard", affects: "allies", amount: "@origin.pow" }) };
 /** The "Shown on the map" row (the Aura's and the Zone's). p: "" (a rule) or "zone.". */
 const mapBody = (p, o, n) => `${tog(`${p}drawn`, o.drawn !== false, "Shown on the map")}${grid([["Outline", colorRow(`${p}outlineColor`, o.outlineColor ?? "", ASW)], ["Squares", colorRow(`${p}fillColor`, o.fillColor ?? "", ASW)]])}<div class="fr-aurapv" style="--o:${esc(o.outlineColor || "#e8a33a")};--f:${esc(o.fillColor || "#e8a33a")};--n:${Math.min(4, Math.max(1, Number(n) || 2))}"><span class="tok">Y</span></div>`;
 const mapRow = (p, o, n) => `<div class="fr-part${o.drawn === false ? " off" : ""}"><header>${tog(`${p}drawn`, o.drawn !== false, "Shown on the map")}<span class="fr-psum">${o.drawn === false ? "off" : "outline and squares"}</span></header><div class="fr-pb">${grid([["Outline", colorRow(`${p}outlineColor`, o.outlineColor ?? "", ASW)], ["Squares", colorRow(`${p}fillColor`, o.fillColor ?? "", ASW)]])}

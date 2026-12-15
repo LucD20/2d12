@@ -15,8 +15,8 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok 
 const armorItem = name => { const d = docs.find(x => x.type === "armor" && x.name === name); return { id: "arm", uuid: "Item.arm", name, type: "armor", system: { ...structuredClone(d.system), worn: true }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; } }; };
 const fxOf = (id, name, rules) => { const fl = { rules: rules.map(r => FR.normRule(r)) }; return { id, name, disabled: false, statuses: new Set(), origin: "", flags: { twod12: fl }, getFlag: (s, k) => fl[k] }; };
 const pc = (name, armor = null, effects = []) => ({ id: name, uuid: `Actor.${name}`, name, type: "character", effects, statuses: new Set(), items: armor ? [armor] : [], itemTypes: { armor: armor ? [armor] : [] }, system: { escalation: 0, surge: 3 }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; } });
-const spell = (traits, surge = 1) => ({ name: "Fire Bolt", type: "action", system: { traits: new Set(traits), surgeCost: surge, slug: "" }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; } });
-const fireBolt = spell(["spell", "fire", "ranged"]), strike = spell(["strike", "melee", "weapon"], 0), freeSpell = spell(["spell", "fire"], 0);
+const spell = (traits, surge = 1, ranks = "") => ({ name: "Fire Bolt", type: "action", system: { traits: new Set(traits), ranks, surgeCost: surge, slug: "" }, flags: { twod12: {} }, getFlag(s, k) { return this.flags.twod12[k]; } });
+const fireBolt = spell(["spell", "ranged"], 1, "Fire 1 • Evocation 1"), strike = spell(["strike", "melee", "weapon"], 0), freeSpell = spell(["spell"], 0, "Fire 1 • Evocation 1");
 
 console.log("--- X2: surgeStart (the encounter's starting Surge)");
 const start = (a, base) => { const r = H.startSurgeOf(a, base); return `${r.surge} (${r.why})`; };
@@ -51,7 +51,7 @@ globalThis.game.combat = null;
 const outside = cost(kaela, fireBolt, null);
 console.log("out of an encounter:", say(outside));
 check("first spell +1, second not, next turn +1 (a 0-Surge one costs 1), other turns and outside never, a non-spell never", first.cost === 2 && second.cost === 1 && nextFb.cost === 2 && nextFree.cost === 1 && nextStrike.cost === 0 && off.cost === 1 && !Object.keys(off.stamps).length && outside.cost === 1);
-const cheap = fxOf("ch", "Ember Focus", [{ ruleType: "changesAction", what: "surgeCost", amount: -1, when: ["action:trait:fire"] }]);
+const cheap = fxOf("ch", "Ember Focus", [{ ruleType: "changesAction", what: "surgeCost", amount: -1, when: ["action:path:fire"] }]);
 const sylwen = pc("Sylwen", armorItem("Gambeson"), [cheap]);
 console.log("Ember Focus (a [Fire] Action costs 1 less Surge): Fire Bolt", say(cost(sylwen, fireBolt, null)), "| a 0-Surge [Fire] spell", say(cost(sylwen, freeSpell, null)), "| a Strike", say(cost(sylwen, strike, null)));
 check("a lower cost, never below 0", cost(sylwen, fireBolt, null).cost === 0 && cost(sylwen, freeSpell, null).cost === 0);

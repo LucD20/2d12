@@ -287,7 +287,7 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
   // v0.0.747 (final-spec 4.6 row 12): the use's traits (the weapon's mode too) when the caller has them, else the item's
-  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, name: actionSlugOf(item) }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
+  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
   if (!hits.length) return [];
   const now = turnNow(combat), out = [];
   let once = null;

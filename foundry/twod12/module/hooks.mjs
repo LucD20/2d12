@@ -34,7 +34,7 @@ export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?
   const once = actor?.getFlag?.("twod12", "afterOnce") ?? actor?.flags?.twod12?.afterOnce ?? {};
   const turn = turnNowKey(combat), enc = combat?.started ? String(combat.id ?? "") : "";
   const out = { cost: base, base, changes: [], stamps: {} };
-  const f = useFacts(actor, item?.system?.traits ?? [], { basicKey, name: actionSlugOf(item), ap: Number(version?.ap ?? 0) || 0 });
+  const f = useFacts(actor, item?.system?.traits ?? [], { basicKey, name: actionSlugOf(item), ranks: item?.system?.ranks ?? "", ap: Number(version?.ap ?? 0) || 0 });
   for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
     if (r.what !== "surgeCost" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
     if (r.oncePer) {

@@ -80,10 +80,10 @@ console.log("  @cause.tier on the Feint:", RQ.numberOf("@cause.tier", { actor: t
 console.log("--- a rule with when: [{ equals: [\"cause:tier\", 3] }] opens only from a Tier 3");
 const gated = structuredClone(feint);
 gated.name = "Test (Tier 3 only)"; gated.uuid = "Compendium.twod12.effects.Item.testT3"; gated.system.appliedToUser = false;
-gated.system.rules = [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ equals: ["cause:tier", 3] }] }, { id: "r2", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ not: "cause:trait:fire" }] }];
-for (const [a, tier, traits] of [[a2, 2, ["fire"]], [a3, 3, ["mind"]]]) {
+gated.system.rules = [{ id: "r1", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ equals: ["cause:tier", 3] }] }, { id: "r2", ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ not: "cause:path:fire" }] }];
+for (const [a, tier, traits] of [[a2, 2, ["__path:fire"]], [a3, 3, ["mind"]]]) {
   await FX.createEffect(a, gated, { actorUuid: tob.uuid, cause: { actionName: "Test", tier, ap: 2, traits } });
   const on = RQ.rulesOfType(a, "rolls").map(x => x.rule.id), all = RQ.rulesOfType(a, "rolls", { withInactive: true }).filter(x => x.inactive).map(x => `${x.rule.id}: ${x.why}`);
   console.log(`  ${a.name}, Tier ${tier} [${traits}]: on [${on.join(", ")}]; off: ${all.join(" | ") || "none"}`);
 }
-console.log("  the words:", F.whenText([{ equals: ["cause:tier", 3] }]), "/", F.whenText([{ equals: ["cause:ap", 2] }]), "/", F.whenText([{ not: "cause:trait:fire" }]));
+console.log("  the words:", F.whenText([{ equals: ["cause:tier", 3] }]), "/", F.whenText([{ equals: ["cause:ap", 2] }]), "/", F.whenText([{ not: "cause:path:fire" }]));

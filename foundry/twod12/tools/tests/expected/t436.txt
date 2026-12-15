@@ -1,7 +1,11 @@
 Aveline (level 1): skills {"religion":2,"persuasion":1} | Knowledge +2 (Her order's history; Noble courts)
 Durgan (level 1): skills {"medicine":2,"craft":1} | Knowledge +2 (Stonework and mines; Dwarven clans)
+Durnik Hearthguard (level 1): skills {"medicine":2,"religion":1} | Knowledge +2 (Oaths and wards; Dwarven clans)
 Kaela (level 1): skills {"arcana":2,"intimidation":1} | Knowledge +2 (Fire and its spirits; City streets)
+Ragde (level 1): skills {"athletics":2,"survival":1} | Knowledge +2 (Elemental planes; Volcanic stone)
 Sylwen (level 1): skills {"survival":2,"perception":1} | Knowledge +2 (The old forests; Beasts of the wild)
+Thaugrim (level 1): skills {"athletics":2,"craft":1} | Knowledge +2 (Mining and stonework; Weaponcraft)
+Tirza (level 1): skills {"arcana":2,"insight":1} | Knowledge +2 (Curses and hexes; Old folklore)
 Tobin (level 1): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
 Tobin (level 1, Cheap Distraction): skills {"intimidation":2,"stealth":1} | Knowledge +2 (Taverns and gambling dens; City streets)
 --- Durgan, read: Skills Skill points 3 / 3 · Cap +2 Edit Skill Points Check Arcana 0 Mind +2 Instinct +1 

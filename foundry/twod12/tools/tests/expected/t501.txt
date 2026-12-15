@@ -1,6 +1,6 @@
 --- lists
-corpus: 155 hosts and shapes, 186 rules, 39 endings, 10 row sets, 0 Reactions | 26 roll contexts | 35990 answers, 149 distinct
-shipped: 56 hosts with 81 rules; 39 ending parts on 28 hosts; 8 rows on 5 Zones
+corpus: 156 hosts and shapes, 188 rules, 43 endings, 13 row sets, 0 Reactions | 26 roll contexts | 35992 answers, 149 distinct
+shipped: 57 hosts with 83 rules; 43 ending parts on 32 hosts; 11 rows on 8 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -43,5 +43,6 @@ ok   effectiveAp: 19 keys x 12 contexts answer as frozen
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
+  offersOf: v0.0.786: Party 1's playtest hosts (Heat Shimmer, Heat Haze, Fault Line, Living Stone (Earth Gate)) came after the freeze: no frozen answer (t501-corpus.mjs AFTER_FREEZE)
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
 all ok

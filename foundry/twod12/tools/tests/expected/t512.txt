@@ -1,5 +1,5 @@
 --- 1. Fireblood: Kaela uses Fire Bolt (1 AP), then Cinder Stride (2 AP)
-   w:0 holds: Fire Bolt has [Fire, Spell] | w:1 holds: Fire Bolt has [Fire, Spell] | w:2 fails: Costs less than 2 AP | w:3 holds: no release is readied
+   w:0 holds: Fire Bolt has Path Fire | w:1 holds: Fire Bolt has [Spell] | w:2 fails: Costs less than 2 AP | w:3 holds: no release is readied
    Doesn't apply. Line 4 fails: Costs less than 2 AP.
 the AP it cost is the printed AP: true 
 Doesn't apply names the first line that fails: true 

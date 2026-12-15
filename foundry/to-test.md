@@ -19,9 +19,18 @@ differ):
   the merge ("All works except momentum").
 - **Each test's Do names the creature to test it with** (Lucas, 2026-11-18: "When asking for an action on the checklist, write which PC has it").
 - The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
-  she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
+  she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, no armor: Durnik Hearthguard, Paladin;
+  Thaugrim, Fighter; Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
 
 ## Now
+
+### merge-party1-open · v0.0.786 · Party 1's PCs open and their spell cards show Path and School on the bar
+Do: In a new world, import **Tirza (level 1)** and **Ragde (level 1)** from the compendium; open each sheet, then Tirza's Frays of Sleep card.
+Expect: Both sheets open with their class (Witch, Kineticist), no console error. Frays of Sleep's bar reads "Astral 1 • Thaumaturgy 1"; its traits have no Path or School chip.
+
+### merge-ot-zone · v0.0.786 · Heat Shimmer places an [OT: Obscured] Zone that Sight reads
+Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.
+Expect: A 2 Burst Zone for 1 round whose card says "Everyone: [OT: Obscured]"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.
 
 ### p2-armor-on-off · v0.0.772 · The category's drawbacks follow the worn armor
 Do: Open **Durgan (level 1)**'s Inventory; take his Gothic Harness off, then put it on again. Open his Gothic Harness's sheet.

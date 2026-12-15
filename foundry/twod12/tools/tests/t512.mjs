@@ -12,9 +12,9 @@ const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${
 const say = res => Object.entries(res.lines).map(([k, v]) => `${k} ${v.answer}${v.hand ? " (by hand)" : ""}: ${v.read}`).join(" | ");
 
 const fire = { id: "f2", ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, oncePer: "turn",
-  when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] };
+  when: ["action:path:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }] };
 const kaela = { uuid: "Actor.kaela", bloodied: false, strained: false, condition: () => 0, effect: () => false };
-const act = (display, ap) => ({ display, traits: new Set(["fire", "spell"]), name: display.toLowerCase().replace(/ /g, "-"), ap, frequency: "round", reaction: false, withRelease: false });
+const act = (display, ap) => ({ display, traits: new Set(["spell"]), paths: new Set(["fire"]), schools: new Set(["evocation"]), name: display.toLowerCase().replace(/ /g, "-"), ap, frequency: "round", reaction: false, withRelease: false });
 
 console.log("--- 1. Fireblood: Kaela uses Fire Bolt (1 AP), then Cinder Stride (2 AP)");
 const bolt = T.tryRule(fire, { subjects: { self: kaela, user: kaela, action: act("Fire Bolt", 1) } });
@@ -25,7 +25,7 @@ const byHand = T.tryRule(fire, { subjects: { self: kaela, user: kaela, action: a
 check("the AP changed by hand: it applies", byHand.verdict.answer === "holds" && byHand.lines["w:2"].paid === 2);
 const stride = T.tryRule(fire, { subjects: { self: kaela, user: kaela, action: act("Cinder Stride", 2) } });
 check("Cinder Stride applies; every line holds", stride.verdict.head === "Applies." && Object.values(stride.lines).every(l => l.answer === "holds"));
-check("what was read is said", bolt.lines["w:0"].read === "Fire Bolt has [Fire, Spell]" && bolt.lines["w:3"].read === "no release is readied");
+check("what was read is said", bolt.lines["w:0"].read === "Fire Bolt has Path Fire" && bolt.lines["w:3"].read === "no release is readied");
 const none = T.tryRule(fire, { subjects: { self: kaela, user: kaela } });
 check("no Action picked: an Action's lines are unknown (v0.0.757), the verdict asks for one", none.lines["w:0"].answer === "unknown" && none.lines["w:0"].read === "no Action picked: pick the one they use" && /Pick the Action they use/.test(none.verdict.words));
 

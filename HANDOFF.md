@@ -4,12 +4,12 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-14)
+## Now (2026-12-15)
 
-- **Foundry v0.0.785** (`pack-armor-passives` + `pack-loh-distance`): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (every roll knows its Action), P2 (drawbacks as category rules, Draining); Stacking, audit fixes (778-781); [Chain] (783-785, Save kind). Old worlds break.
+- **Foundry v0.0.786** (`pack-armor-passives`; `pack-spell-cards` merged: spell cards, [OT], Party 1's PCs, draft Fighter, Witch, Kineticist): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (every roll knows its Action), P2 (drawbacks as category rules, Draining); Stacking, audit fixes (778-781); [Chain] (783-785, Save kind). Old worlds break.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** checklist "Now"; the armor pass (P1b, P3-P5, the 17 armors); the core theme (`mockups/core-theme/`).
-- **The book:** Chapters 1 to 9 (Core Rules; Stacking rewritten 2026-12-14), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.
+- **Next:** checklist "Now"; the armor pass (P1b, P3-P5, the 17 armors); the core theme.
+- **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; Talents set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas

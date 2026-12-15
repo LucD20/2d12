@@ -61,15 +61,15 @@ held lines: an Interrupt's, at its moment: true
    encounterStart: 8 families
    turnStart: 19 families
    turnEnd: 19 families
-   actionUse: 37 families
-   actionRoll: 40 families
-   damage: 36 families
-   stateChange: 36 families
+   actionUse: 39 families
+   actionRoll: 44 families
+   damage: 38 families
+   stateChange: 38 families
    movement: 19 families
    entering: 19 families
-   forcedMovement: 30 families
-   save: 30 families
-   effectGain: 34 families
+   forcedMovement: 32 families
+   save: 32 families
+   effectGain: 36 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}

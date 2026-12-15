@@ -21,16 +21,16 @@ RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 # Trait groups (Lucas, 2026-10-23): Roll, Requires, Kind, Damage, Keywords. A card's traits are listed by group, in this order, alphabetical inside a group.
 # Weapon properties (Barehanded, Long, Reload, Two-handed...) are not traits and have no color.
 GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"]),   # 2026-11-28 (Lucas): Arms is the roll; Weapon only needs a weapon
-          ("requires", "Requires", ["firearm", "handle", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
+          ("requires", "Requires", ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
           ("kind", "Kind", ["area", "chain", "move", "strike"]),   # chain: 2026-12-15 (Lucas: "[Chain] in Kind")
           ("damage", "Damage", ["nonlethal"]),
-          ("keywords", "Keywords", ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer: the class traits (Lucas, 2026-11-26; scoundrel 2026-12-05); spell, innate, a Path (fire) and a School (evocation): magic's trial (2026-12-01)
+          ("keywords", "Keywords", ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "witch", "woven", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer, witch, kineticist: class traits; Path and School live on the bar (2026-12-15)
 def group_of(k):
     if k.startswith('ht:'): return 'kind'
     return next((g for g, _, ks in GROUPS if k in ks), 'keywords')
 RULES = {"strike", "weapon", "arms", "power", "signature", "split"}
-LABEL = {"twohanded": "Two-handed", "lastgasp": "Last Gasp"}   # lastgasp: Lucas, 2026-12-14 (Chapter 7)
-TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
+LABEL = {"twohanded": "Two-handed", "lastgasp": "Last Gasp", "subtlei": "Subtle (I)", "subtleh": "Subtle (H)"}   # lastgasp: Lucas, 2026-12-14 (Chapter 7); subtlei/subtleh: 2026-12-15
+TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Incanted": "incanted", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
 
 ASSETS = 'rules-assets'
 ICONS = json.load(open(os.path.join(ASSETS, 'dtype-icons.json')))   # Font Awesome Free (CC BY 4.0), see rules-assets/FONTAWESOME-LICENSE.txt

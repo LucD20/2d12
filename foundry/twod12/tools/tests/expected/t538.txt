@@ -1,0 +1,12 @@
+--- 1. parseSpellRanks and Path / School fact matching
+ok   parseSpellRanks extracts path and school
+ok   action:path and action:school hold for matching spell
+ok   non-matching path/school fail
+ok   source:path and source:school hold on damage
+ok   causeOf extracts paths and schools
+--- 2. implied [Handle] and [Incanted] on [Spell] + Subtle variants
+ok   plain [Spell] implies Handle and Incanted
+ok   [Spell, Subtle] removes both Handle and Incanted
+ok   [Spell, Subtle (I)] removes Incanted only
+ok   [Spell, Subtle (H)] removes Handle only
+ok   non-spell [Strike] does not imply Handle or Incanted

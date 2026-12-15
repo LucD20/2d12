@@ -35,8 +35,9 @@ for (const { where, d } of docs) {
     n++;
     const terms = (Array.isArray(r.when) ? r.when : []).flatMap(leaves);
     const named = T.namedActions(r)[0] ?? "basic-attack", traits = new Set(terms.filter(t => t.startsWith("action:trait:")).map(t => t.slice(13)));
+    const paths = new Set(terms.filter(t => t.startsWith("action:path:")).map(t => t.slice(12))), schools = new Set(terms.filter(t => t.startsWith("action:school:")).map(t => t.slice(14)));
     const me = view({ uuid: "Actor.me" }), them = view({ uuid: "Actor.them", enemy: true, ally: false, distance: 1 });
-    const act = { display: "The Action", name: named, traits, ap: 2, frequency: "round", reaction: false, withRelease: false };
+    const act = { display: "The Action", name: named, traits, paths, schools, ap: 2, frequency: "round", reaction: false, withRelease: false };
     const needs = T.tryNeeds(r);
     const subjects = { self: me, user: me, ...(needs.action ? { action: act, weapon: { properties: new Set() } } : {}), ...(needs.other ? { target: them } : {}) };
     for (const [label, sub] of [["default", subjects], ["nothing picked", { self: me, user: me }]]) {

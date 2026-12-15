@@ -423,8 +423,6 @@
    "save",
    "ranged",
    "area",
-   "evocation",
-   "fire",
    "focus",
    "innate",
    "magical",
@@ -644,8 +642,6 @@
   "traits": [
    "power",
    "area",
-   "evocation",
-   "fire",
    "focus",
    "magical",
    "spell"
@@ -866,8 +862,6 @@
   "area": null,
   "target": "You",
   "traits": [
-   "evocation",
-   "fire",
    "focus",
    "magical",
    "move",
@@ -2119,8 +2113,6 @@
    "power",
    "ranged",
    "strike",
-   "evocation",
-   "fire",
    "focus",
    "magical",
    "spell"
@@ -2948,8 +2940,6 @@
    "power",
    "ranged",
    "strike",
-   "evocation",
-   "fire",
    "focus",
    "innate",
    "magical",

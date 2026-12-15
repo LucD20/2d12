@@ -6,7 +6,9 @@
 
 ## Spells
 
-A **spell** is a Power Action with the **Spell** trait, one **Path** trait and one **School** trait. Its card writes the **ranks** it needs in both, on its bar: **Fire 1 • Evocation 1**. You can use a spell you know when your rank in its Path and your rank in its School are at least the ones it writes.
+A **spell** is a Power Action with the **Spell** trait, one **Path** and one **School**. Its card writes its Path and School with the **ranks** it needs on its bar, before its Frequency and cost: **Fire 1 • Evocation 1 · Round · 2 AP** (they are not repeated on the traits line). You can use a spell you know when your rank in its Path and your rank in its School are at least the ones it writes.
+
+Every **[Spell]** Action counts as having the **[[Handle]]** and **[[Incanted]]** traits by default, unless **[[Subtle]]** removes them (**Subtle** removes both; **Subtle (I)** removes only Incanted; **Subtle (H)** removes only Handle).
 
 Like every Power Action, a spell rolls your Power Modifier, and its Save DC is your Power DC (see [[Save Actions]]). It deals the damage its card writes (see [[Damage on a Card]]).
 

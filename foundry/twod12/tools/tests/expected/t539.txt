@@ -1,0 +1,11 @@
+default tag: OT: Obscured | dirs: in,out,through | bush tag: OT: Hidden, In
+default sentence: ⟦h:OT: Obscured⟧ Sight is Obscured for every creature.
+bush sentence: ⟦h:OT: Hidden, In⟧ Sight is blocked (Hidden) for every creature.
+tooltip: Everyone: [OT: Obscured]
+highlight [OT]: true
+In (out->in): true | In (in->in): true
+Out (in->out): true
+Through (crosses): true | Through (diag corner touch): false | Through (miss): false
+Bush [In only] out->in: true | in->out: false | through: false
+perceive [OT: Obscured] in/out/through: obscured obscured obscured | youGain(both Obscured): 
+perceive [OT: Hidden, In] quiet/heard/lookOut: unsensed hidden clear
