@@ -264,12 +264,28 @@ class StageContext {
     return el;
   }
 
-  /** Applies a compendium Effect or Condition by name onto a staged actor. */
-  async applyEffect(actor, effectName) {
-    const item = await findCompendiumDoc([`${F}.effects`, `${F}.conditions`], effectName);
+  /** Applies a compendium Effect or Condition by name or predicate onto a staged actor. */
+  async applyEffect(actor, effectNameOrPred) {
+    let item = null;
+    if (typeof effectNameOrPred === "function") {
+      for (const pid of [`${F}.effects`, `${F}.conditions`]) {
+        const pack = game.packs?.get?.(pid);
+        if (!pack) continue;
+        const docs = await pack.getDocuments();
+        item = docs.find(effectNameOrPred) ?? null;
+        if (item) break;
+      }
+    } else {
+      item = await findCompendiumDoc([`${F}.effects`, `${F}.conditions`], effectNameOrPred);
+    }
     if (!item) return null;
     const { createEffect } = await import("./effects.mjs");
     return createEffect(actor, item, actor);
+  }
+
+  /** Applies the first compendium shield/AD defense buff effect onto a staged actor. */
+  async applyAdBuff(actor) {
+    return this.applyEffect(actor, d => Array.isArray(d.system?.rules) && d.system.rules.some(r => r.ruleType === "stats" && r.stat === "defense" && r.defense === "ad" && Number(r.amount) > 0));
   }
 
   /** Grants Guard to a staged actor. */
@@ -414,7 +430,7 @@ export const RECIPES = {
       const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 4, row: 0 });
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: -2, row: 2 });
       await ctx.spawn("Goblin Sneak", { col: 2, row: 2 });
-      await ctx.applyEffect(durgan, "Raised Shield");
+      await ctx.applyAdBuff(durgan);
       await ctx.startCombat();
       await ctx.select("Sylwen (level 1)");
       await ctx.target("Orc Warrior");
@@ -428,7 +444,7 @@ export const RECIPES = {
     summary: "Verifies Durgan buffed AD green class, HUD popover Escape & Tools drawer outside-click close",
     async run(ctx, a) {
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
-      await ctx.applyEffect(durgan, "Raised Shield");
+      await ctx.applyAdBuff(durgan);
       await sleep(120);
 
       // 1. Sheet buffed AD has up/green class
@@ -473,7 +489,7 @@ export const RECIPES = {
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: -1, row: 0 });
       await ctx.spawn("Aveline (level 1)", { col: -1, row: 1 });
       await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
-      await ctx.applyEffect(durgan, "Raised Shield");
+      await ctx.applyAdBuff(durgan);
       await ctx.startCombat();
       await ctx.select("Durgan (level 1)");
       await ctx.openSheet(durgan);
@@ -482,14 +498,14 @@ export const RECIPES = {
 
   "ai-hints-gone": {
     mode: "auto",
-    summary: "Verifies Smite Action sheet and Fireblood Effect sheet show zero banned grey hint lines",
+    summary: "Verifies Action and Effect Details sheets show zero banned grey hint lines",
     async run(ctx, a) {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
-      const smite = aveline.items.find(i => i.type === "action" && /^smite$/i.test(i.name));
-      const fireblood = kaela.items.find(i => i.type === "effect" && /fireblood/i.test(i.name));
-      a.check("Found Smite and Fireblood", Boolean(smite && fireblood));
-      for (const [label, doc] of [["Smite", smite], ["Fireblood", fireblood]]) {
+      const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
+      const fxDoc = kaela.items.find(i => i.type === "effect" && (i.system?.rules?.length ?? 0) > 0) ?? kaela.items.find(i => i.type === "effect");
+      a.check("Found sample Action and Effect items", Boolean(actDoc && fxDoc));
+      for (const [label, doc] of [["Action", actDoc], ["Effect", fxDoc]]) {
         if (!doc) continue;
         const el = await ctx.openSheet(doc, { tab: "details" });
         a.check(`${label} Details rendered`, Boolean(el));
@@ -504,10 +520,10 @@ export const RECIPES = {
     async stage(ctx) {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
-      const smite = aveline.items.find(i => i.type === "action" && /^smite$/i.test(i.name));
-      const fireblood = kaela.items.find(i => i.type === "effect" && /fireblood/i.test(i.name));
-      if (smite) await ctx.openSheet(smite, { tab: "details" });
-      if (fireblood) await ctx.openSheet(fireblood, { tab: "details" });
+      const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
+      const fxDoc = kaela.items.find(i => i.type === "effect" && (i.system?.rules?.length ?? 0) > 0) ?? kaela.items.find(i => i.type === "effect");
+      if (actDoc) await ctx.openSheet(actDoc, { tab: "details" });
+      if (fxDoc) await ctx.openSheet(fxDoc, { tab: "details" });
     }
   },
 
