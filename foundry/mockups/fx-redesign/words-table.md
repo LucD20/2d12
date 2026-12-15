@@ -91,10 +91,10 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Gothic Harness r4 | Their Rolls with Actions that are [Stealth Checks]: 1 Bane. | (same card) | n/a chip: any of Stealth Checks | **proposal:** Their Stealth Checks: 1 Bane. | **proposal:** n/a: "only their Stealth Checks" |
 | Drifting r1 | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. Lasts until removed. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Cornered r1 | Their Rolls with Shove, while Bloodied: 1 Boon. | Their Rolls with Shove, while Bloodied: 1 Boon. Lasts until removed. | gate: it works while you are Bloodied | **proposal:** Their Shove: 1 Boon, while they're Bloodied. | **proposal:** n/a: "only their Shove"; "they aren't Bloodied" |
-| Living Stone (Earth Gate) r1 | Increase Armor Defense by 1. | Increase Armor Defense by 1. Increase Steadiness by 1. Lasts until EoE. | none (it works or does nothing, silently) | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) | as today |
+| Living Stone (Earth Gate) r1 | Increase Armor Defense by 1. | Increase Armor Defense by 1. Increase Steadiness by 1. Lasts until EoE, or until they use Channel Elements. | none (it works or does nothing, silently) | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) | as today |
 | Living Stone (Earth Gate) r2 | Increase Steadiness by 1. | (same card) | none (it works or does nothing, silently) | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) | as today |
 
-## 2. Endings (43 parts on 32 hosts)
+## 2. Endings (44 parts on 32 hosts)
 
 Today's sentence is the part alone (`endsSentence`); today's hover is its Ends row (`endsSummaries`). An ending that misses does nothing, silently (no why not).
 
@@ -143,6 +143,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Heat Haze · time | Lasts 1 round. | 1 round | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Heat Shimmer · time | Lasts 1 round. | 1 round | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Living Stone (Earth Gate) · time | Lasts until EoE. | EoE | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Living Stone (Earth Gate) · action | Lasts until they use Channel Elements. | Channel Elements | as today (v0.0.787: the Gate switched, Lucas 2026-12-15 "Fix the mismatches") |
 
 ## 3. Zone rows (11 on 8 Zones)
 
@@ -159,7 +160,7 @@ Today's sentence is the row's (`insideSentences`); today's hover is its row summ
 | Covering Fire · diff | Its squares are Difficult Terrain for enemies. | Enemies | as today (renames only) |
 | Crack the Ground · diff | Its squares are Difficult Terrain for every creature. | Everyone | as today (renames only) |
 | Fault Line · diff | Its squares are Difficult Terrain for every creature. | Everyone | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
-| Heat Haze · ht | [HT: Turn] Creatures inside, and Nari, take 1d4! [V] Fire damage. | Everyone · Turn · 1d4! Fire | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Heat Haze · ht | [HT: Turn] Creatures inside take 1d4! [V] Fire damage. | Everyone · Turn · 1d4! Fire | as today (v0.0.787: its origin left out, book Chapter 3, Emanation: the origin decides; Lucas 2026-12-15 "Fix the mismatches") |
 | Heat Shimmer · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature. | Everyone · OT: Obscured | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 
 ## 4. Reaction Triggers (21; stage 7, shown so the facts are proven)

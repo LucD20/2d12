@@ -8,6 +8,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE MERGE OF pack-spell-cards (v0.0.786, 2026-12-15; not tried in Foundry)
 
+- [x] **(v0.0.787: Heat Haze's Zone row without `alsoOrigin`; Living Stone (Earth Gate) also ends on `theyUseAction` Channel Elements; Lucas: "Fix the mismatches")** Party 1's Foundry rules against their cards (`book/playtest-drafts/party-1.md`).
+- [ ] **(Lucas to decide; by hand meanwhile) Living Stone's conditions need facts:** "wearing no Heavy armor" (proposal: a family `self:armor`, values the `config.mjs armorCategories` keys, read from the worn armor like `categorySources`) and "on solid ground" (no fact and no book definition: proposal in the v0.0.787 report).
+- [ ] **(Lucas to decide; by hand meanwhile) Heat Shimmer's 2 Fire after a non-moving Action:** `MOMENT_PAIRS.actionUse` has no `damage` and no fact says an Action moved its user (Evade has no [Move]). Proposal: the pair actionUse + damage, and a fact `action:moved-user` given at U2.
+- [ ] **(Lucas to decide) A Zone around its user and "You too":** the toggle decides the Save only; the Zone's rows keep their stored `alsoOrigin` (Heat Haze: off). Proposal: the toggle's choice sets the placed Zone's `alsoOrigin`.
 - [x] **(2026-12-15, no version: test data only) Party 1's hosts are in the words table:** Heat Shimmer, Heat Haze, Fault Line and Living Stone (Earth Gate) have their rows in `foundry/mockups/fx-redesign/words-table.md` (Lucas: "Add the rows") and Living Stone's offersOf answer in `t501-frozen.json`; `AFTER_FREEZE` is gone, t501 and t506 read them.
 - [x] **(v0.0.786: Lucas confirmed both, 2026-12-15: "Confirm both"; logged in `book/rules-backlog.md`)** **Engine extensions that came in without a logged approval:** the `obscuringTerrain` Zone row and the `path` / `school` fact families (action, source, cause). Neither the spell cards (Option A) nor [OT] has an entry in `book/rules-backlog.md`: Lucas to confirm, then log them.
 

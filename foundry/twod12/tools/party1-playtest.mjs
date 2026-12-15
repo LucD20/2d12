@@ -312,7 +312,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Track +1 AD / +1 Steadiness while Earth Gate is active and apply 4 Guard + Difficult Terrain on 1R Interrupt." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Living Stone (Earth Gate) Effect: put it on when you channel Earth; it ends at EoE or when you use Channel Elements. Solid ground and Heavy armor by hand (no fact for them yet). Apply 4 Guard + Difficult Terrain on the 1R Interrupt by hand." }
   },
   {
     name: "Heat Haze",
@@ -340,7 +340,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; toggle Medium Cover by hand." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone spares you (if you chose You too, take its damage by hand); toggle Medium Cover by hand." }
   },
   {
     name: "Fault Line",
@@ -420,7 +420,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves." },
       { label: "Overcast", text: "Carry, Echo." }
     ],
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; apply [V] 2 Fi after any non-moving Action inside it by hand." }
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; apply [V] 2 Fi after any non-moving Action inside it by hand (the engine has no damage after an Action yet)." }
   },
   {
     name: "Weapon Infusion",
@@ -556,9 +556,9 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   add("effects", "effect", "Heat Haze", "icons/svg/explosion.svg", {
-    description: "<p>Blazing haze (1 round): Hazardous Terrain for every creature [HT: Turn]: [V] 1d4! Fi.</p>",
+    description: "<p>Blazing haze (1 round): Hazardous Terrain for every creature but you [HT: Turn]: [V] 1d4! Fi (Chapter 3, Emanation: you decide whether you are affected; if you chose to be, take it by hand).</p>",
     where: "onMap",
-    zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["turn"], damage: [{ dice: "1d4!", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" },
+    zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "everyone", patterns: ["turn"], damage: [{ dice: "1d4!", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" },
     ends: { duration: { until: "rounds", rounds: 1 } }
   }, "Kineticist (Playtest)");
   track();
@@ -572,12 +572,12 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   add("effects", "effect", "Living Stone (Earth Gate)", "icons/svg/mountain.svg", fxSys(
-    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness (EoE).</p>",
+    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness. Put it on when you channel your Earth Gate; it ends at the end of the encounter or when you use Channel Elements (switching your Gate). Not on solid ground, or in Heavy armor: switch it off by hand.</p>",
     [
       { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "increase" },
       { ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }
     ],
-    { ends: { duration: { until: "endOfEncounter" } }, appliedToUser: true }
+    { ends: { duration: { until: "endOfEncounter" }, theyUseAction: { when: ["action:name:channel-elements"] } }, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
 }

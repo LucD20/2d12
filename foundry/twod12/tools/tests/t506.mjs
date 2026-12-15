@@ -44,7 +44,7 @@ for (const h of ruleHosts()) h.system.rules.forEach((raw, i) => {
 check(`${n} rules say the table's words`, !bad.length, bad.slice(0, 3));
 console.log(`  of them said from their terms: ${ruleHosts().reduce((t, h) => t + h.system.rules.filter(r => FR.saidFromTermsOk(FR.normRule(r))).length, 0)} (the table's proposals: ${rows.filter(l => cells(l).length === 6 && cells(l)[4].startsWith(PROP)).length})`);
 
-console.log("--- endings (43 parts on 32 hosts)");
+console.log("--- endings (44 parts on 32 hosts)");
 const ORDER = ["time", "save", "originState", "action", "leave", "unthreatened", "higherGuard"];
 const partKey = p => (K.OLD_PART[p] === "originState" ? "down / originState" : K.OLD_PART[p] ?? p);
 const partWords = (h, p) => { const c = row.get(`${h.name} · ${partKey(p)}`); return c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1].replace(/^Lasts /, "").replace(/\.$/, ""); };

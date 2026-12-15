@@ -369,6 +369,16 @@ Expect: The damage lands and the wisp goes Down first; then Dying Flare is offer
 Do: When a PC ends its turn adjacent to the **Ogre Chieftain**.
 Expect: Backhand is offered after the turn ends, on that PC.
 
+## Playtest: Ragde
+
+### fix-living-stone-gate · v0.0.787 · Living Stone ends when the Gate switches
+Do: When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.
+Expect: Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.
+
+### fix-heat-haze-self · v0.0.787 · Heat Haze's [HT] spares Ragde
+Do: When **Ragde (level 1)** uses Heat Haze (1 AP) with "You too" off and ends his next turn inside the area beside an enemy.
+Expect: The enemy takes 1d4! Fire at the end of its turn inside; Ragde takes none; the area's card says "Creatures inside", not "and Ragde".
+
 ## Playtest: GM
 
 ### chain-save · v0.0.785 · A Save chain: one list, one Save at a time, in order

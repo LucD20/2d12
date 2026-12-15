@@ -699,6 +699,27 @@
    ]
   },
   {
+   "name": "Playtest: Ragde",
+   "items": [
+    {
+     "id": "fix-living-stone-gate",
+     "v": "v0.0.787",
+     "title": "Living Stone ends when the Gate switches",
+     "do": "When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.",
+     "expect": "Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.",
+     "rev": 1
+    },
+    {
+     "id": "fix-heat-haze-self",
+     "v": "v0.0.787",
+     "title": "Heat Haze's [HT] spares Ragde",
+     "do": "When **Ragde (level 1)** uses Heat Haze (1 AP) with \"You too\" off and ends his next turn inside the area beside an enemy.",
+     "expect": "The enemy takes 1d4! Fire at the end of its turn inside; Ragde takes none; the area's card says \"Creatures inside\", not \"and Ragde\".",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Playtest: GM",
    "items": [
     {
