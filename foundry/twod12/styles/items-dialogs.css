@@ -832,7 +832,7 @@
   box-shadow: none !important;
 }
 .twod12-type .application.twod12-styled .sk .as-tab button.as-fill,
-.twod12-type .application.twod12-styled .sk button:not(.tabbtn):not(.on):not(.bb-go):not(.st-use) {
+.twod12-type .application.twod12-styled .sk button:not(.tabbtn):not(.on):not(.bb-go):not(.st-use):not(.fl-b):not(.fl-x):not(:disabled) {
   color: var(--ui-ink) !important;
   border-color: var(--ui-border) !important;
 }
@@ -971,6 +971,13 @@
 .twod12-type .fr-tab .fl-verdict.ok { border-left-color: var(--ui-ok-ink); }
 .twod12-type .fr-tab .fl-verdict.no { border-left-color: var(--ui-bane); }
 .twod12-type .fr-tab .fl-verdict i { font-style: normal; }
+.twod12-type .fr-tab { container-type: inline-size; }
+@container (max-width: 560px) {
+  .twod12-type .fr-tab .fl-types .fl-al { grid-template-columns: minmax(100px, 34%) minmax(0, 1fr) minmax(0, 32%); }
+  .twod12-type .fr-tab .fl-pr { grid-template-columns: minmax(110px, 42%) minmax(0, 1fr) auto; white-space: normal; }
+  .twod12-type .fr-tab .fl-lst.tried .fl-ln { grid-template-columns: 60px 44px minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .twod12-type .fr-tab .fl-tp select { max-width: 100%; }
+}
 
 /* 4b. The book-look item sheets (v0.0.657, the sheets pass: the Folk sheet now, the Class sheet next; module/itemview.mjs, module/folksheet.mjs;
    foundry/mockups/folk-class-sheets/). STYLE-3's printed stat block: a name plate, ruled lines of text, a bar a card, the card the system's own. */
@@ -1972,12 +1979,13 @@
 
 /* 8. The damage window (v0.0.764; module/dmgwindow.mjs, module/dmgdlg.mjs; the mockup foundry/mockups/damage-window/, Lucas 2026-12-14): the roll
    window's sibling, so every .twod12.rolldlg rule above applies; these are its own few (the mockup's, tokens only). */
-.twod12-type .twod12.rolldlg.dmgwin .rd-ltog { grid-template-columns: 16px 108px minmax(0, 1fr); }
+.twod12-type .twod12.rolldlg.dmgwin { min-width: 460px; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-ltog { grid-template-columns: 16px minmax(108px, auto) minmax(0, 1fr); }
 .twod12-type .twod12.rolldlg.dmgwin .rd-amt.dmg { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-ink); overflow: visible; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-amt .ic { width: 11px; height: 11px; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-amt .rd-sym { width: 11px; height: 11px; color: var(--ui-gold); }
-.twod12-type .twod12.rolldlg.dmgwin .rd-line.choice .rd-amt, .twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-amt { color: var(--ui-mute); }
-.twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-amt { text-decoration: line-through; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-line.choice .rd-amt { color: var(--ui-mute); text-decoration: none; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-amt { color: var(--ui-mute); text-decoration: line-through; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-line.choice .rd-amt .rd-sub, .twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-amt .rd-sub, .twod12-type .twod12.rolldlg.dmgwin .rd-line.choice .rd-amt i, .twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-amt i { opacity: 0.55; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-l1 { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-lname { font-weight: 600; white-space: nowrap; }
@@ -1986,27 +1994,29 @@
 .twod12-type .twod12.rolldlg.dmgwin .dw-cost { margin-left: auto; padding-left: 10px; flex: none; font-size: 12px; color: var(--ui-mute); white-space: nowrap; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-cost b { color: var(--ui-ink); font-weight: 700; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-l2 { margin-left: 140px; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-l2in { max-height: none; overflow: visible; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-line.na .rd-l2 { color: var(--ui-bane); }
 /* Resistance and Weakness: not part of the roll, so no box and a muted number */
 .twod12-type .twod12.rolldlg.dmgwin .rd-line.note .rd-box { border: 0; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-line.note .rd-amt { color: var(--ui-mute); padding-left: 15px; }
 /* a pick inside a line (which creature, which damage): the roll window's Version buttons */
-.twod12-type .twod12.rolldlg.dmgwin .dw-pick { display: flex; align-items: center; gap: 8px; padding: 3px 0 1px 140px; font-size: 12px; color: var(--ui-mute); }
-.twod12-type .twod12.rolldlg.dmgwin .dw-pick .rd-vers { margin: 0; }
+.twod12-type .twod12.rolldlg.dmgwin .dw-pick { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; padding: 3px 0 1px 140px; font-size: 12px; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg.dmgwin .dw-pick .rd-vers { margin: 0; flex-wrap: wrap; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-pick .rd-vers button { height: 22px; min-height: 0; padding: 0 8px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-pick .ic { width: 10px; height: 10px; }
 /* an extra damage typed by hand */
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-ltog { align-items: center; }
-.twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-l1 { align-items: center; gap: 6px; }
+.twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-l1 { align-items: center; flex-wrap: wrap; gap: 4px 6px; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand input, .twod12-type .twod12.rolldlg.dmgwin .dw-hand select { height: 24px; min-height: 0; padding: 0 6px; background: var(--ui-bg); color: var(--ui-ink); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); font: inherit; font-size: 12.5px; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-amt input { width: 72px; font-weight: 700; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-vers { margin: 0; flex: none; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-vers button { height: 24px; min-height: 0; padding: 0 7px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand .rd-vers .ic { width: 10px; height: 10px; }
 .twod12-type .twod12.rolldlg.dmgwin .dw-hand select { width: 76px; flex: none; }
-.twod12-type .twod12.rolldlg.dmgwin .dw-hand .dw-name { flex: 1 1 0; min-width: 0; width: 0; }
-.twod12-type .twod12.rolldlg.dmgwin .dw-x { all: unset; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; color: var(--ui-mute); cursor: pointer; font-size: 12px; }
+.twod12-type .twod12.rolldlg.dmgwin .dw-hand .dw-name { flex: 1 1 80px; min-width: 80px; width: auto; }
+.twod12-type .twod12.rolldlg.dmgwin .dw-x { all: unset; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; flex: none; color: var(--ui-mute); cursor: pointer; font-size: 12px; border-radius: var(--ui-radius-sm); }
 .twod12-type .twod12.rolldlg.dmgwin .dw-x:hover { color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg.dmgwin .dw-x:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
 /* the head: who rolls, and the Tier each target got (the card's own Tier line) */
 .twod12-type .twod12.rolldlg.dmgwin .rdc-cost { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ui-ink); }
 .twod12-type .twod12.rolldlg.dmgwin .dw-by { width: 20px; height: 20px; object-fit: cover; border-radius: 50%; border: 1px solid var(--ui-border); }
@@ -2026,6 +2036,26 @@
 .twod12-type .twod12.rolldlg.dmgwin .dw-pickl { flex: none; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-line.fixed .rd-amt { color: var(--ui-ink); }
 .twod12-type .twod12.rolldlg.dmgwin .rd-gsubh { cursor: default; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-gsubh:hover { background: none; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline + .rd-rline { margin-top: 6px; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick { position: relative; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--ui-gold);
+  pointer-events: none;
+  animation: twod12-res-tick 150ms var(--ui-ease-tactical) forwards;
+}
+@keyframes twod12-res-tick {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twod12-type .twod12.rolldlg.dmgwin .rd-res.rd-res-tick::before { animation: none; }
+}
 .twod12-type .twod12.rolldlg.dmgwin .rd-sum { flex-wrap: wrap; row-gap: 4px; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-term.tot b { white-space: normal; text-align: right; }

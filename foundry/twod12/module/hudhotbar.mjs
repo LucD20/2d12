@@ -18,7 +18,7 @@ export function hotbarModel(entries = [], page = 1) {
 }
 /** Pure: its HTML (the page row ▲ N ▼ over two columns of five). */
 export function hotbarHtml(model) {
-  const li = s => `<li class="slot${s.macro ? " full" : ""}" data-thb-slot="${s.n}"${s.macro ? ` data-macro-id="${esc(s.macro.id)}" draggable="true"` : ""} aria-label="${esc(s.macro?.name || `Slot ${s.key}`)}">${s.macro?.img ? `<img src="${esc(s.macro.img)}" alt="">` : ""}<span class="key">${s.key}</span></li>`;
+  const li = s => `<li class="slot${s.macro ? " full" : ""}" data-thb-slot="${s.n}"${s.macro ? ` data-macro-id="${esc(s.macro.id)}" draggable="true"` : ""} role="button" tabindex="0" aria-label="${esc(s.macro?.name || `Slot ${s.key}`)}">${s.macro?.img ? `<img src="${esc(s.macro.img)}" alt="">` : ""}<span class="key">${s.key}</span></li>`;
   return `<div class="thb-page"><button type="button" data-thb="prev" aria-label="Previous page">▲</button><span class="page-number">${model.page}</span><button type="button" data-thb="next" aria-label="Next page">▼</button></div><ol class="thb-slots">${model.slots.map(li).join("")}</ol>`;
 }
 
@@ -56,6 +56,12 @@ function bind(el) {
     const made = await Macro.implementation.create({ name: game.i18n?.localize?.("DOCUMENT.New")?.replace?.("{type}", "Macro") || "New Macro", type: "script", scope: "global" }, { renderSheet: true });
     if (made) await game.user.assignHotbarMacro(made, Number(li.dataset.thbSlot));
   });
+  el.addEventListener("keydown", ev => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const li = ev.target.closest?.("li[data-thb-slot]"); if (!li) return;
+    ev.preventDefault();
+    li.click();
+  });
   el.addEventListener("contextmenu", async ev => {
     const li = ev.target.closest("li[data-thb-slot]"); if (!li) return;
     ev.preventDefault();
@@ -67,9 +73,12 @@ function bind(el) {
     const li = ev.target.closest("li[data-thb-slot]"), m = macroOf(li); if (!m) return;
     ev.dataTransfer?.setData("text/plain", JSON.stringify({ type: "Macro", uuid: m.uuid, slot: Number(li.dataset.thbSlot) }));
   });
+  el.addEventListener("dragenter", ev => { const li = ev.target.closest("li[data-thb-slot]"); if (li) li.classList.add("drag-over"); });
+  el.addEventListener("dragleave", ev => { const li = ev.target.closest("li[data-thb-slot]"); if (li && !li.contains(ev.relatedTarget)) li.classList.remove("drag-over"); });
   el.addEventListener("dragover", ev => { if (ev.target.closest("li[data-thb-slot]")) ev.preventDefault(); });
   el.addEventListener("drop", async ev => {
     const li = ev.target.closest("li[data-thb-slot]"); if (!li) return;
+    li.classList.remove("drag-over");
     ev.preventDefault();
     let data = null;
     try { data = JSON.parse(ev.dataTransfer?.getData("text/plain") || "null"); } catch (e) { data = null; }

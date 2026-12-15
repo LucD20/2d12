@@ -1060,12 +1060,12 @@
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  animation: tfSlideIn 210ms cubic-bezier(.16, 1, .3, 1);
-  transition: opacity 240ms ease, transform 240ms ease;
+  animation: tfSlideIn var(--ui-dur-mid) var(--ui-ease-tactical);
+  transition: opacity var(--ui-dur-mid) ease, transform var(--ui-dur-mid) var(--ui-ease-tactical);
 }
 .twod12-trig-feed .tf-card.leaving {
   opacity: 0;
-  transform: translateX(-18px);
+  transform: translateY(-6px);
 }
 .twod12-trig-feed .tf-card.boon { border-left-color: var(--ui-res); }
 .twod12-trig-feed .tf-card.bane { border-left-color: var(--ui-vig); }
@@ -1182,18 +1182,18 @@
   position: fixed;
   border-radius: 50%;
   transform: translate(-50%, -50%) scale(0.85);
-  border: 2.5px solid var(--ui-gold);
-  box-shadow: 0 0 18px rgba(209, 173, 98, 0.55), inset 0 0 12px rgba(209, 173, 98, 0.22);
+  border: 2px solid var(--ui-gold);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-gold) 28%, transparent);
   pointer-events: none;
-  animation: tfPing 940ms cubic-bezier(.16, 1, .3, 1) forwards;
+  animation: tfPing 940ms var(--ui-ease-tactical) forwards;
 }
-.twod12-trig-fx .tf-ping.boon { border-color: var(--ui-boon); box-shadow: 0 0 18px rgba(158, 190, 232, 0.55); }
-.twod12-trig-fx .tf-ping.bane { border-color: var(--ui-bane); box-shadow: 0 0 18px rgba(224, 150, 143, 0.55); }
-.twod12-trig-fx .tf-ping.rx   { border-color: var(--ui-rx-accent); box-shadow: 0 0 20px rgba(180, 140, 212, 0.6); }
+.twod12-trig-fx .tf-ping.boon { border-color: var(--ui-boon); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-boon) 28%, transparent); }
+.twod12-trig-fx .tf-ping.bane { border-color: var(--ui-bane); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-bane) 28%, transparent); }
+.twod12-trig-fx .tf-ping.rx   { border-color: var(--ui-rx-accent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-rx-accent) 28%, transparent); }
 
 @keyframes tfSlideIn {
-  0% { transform: translateX(-28px); opacity: 0; }
-  100% { transform: translateX(0); opacity: 1; }
+  0% { transform: translateY(8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }
 @keyframes tfBarDrain {
   0% { transform: scaleX(1); }

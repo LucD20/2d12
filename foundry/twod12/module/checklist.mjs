@@ -7,6 +7,7 @@
 // Shift+K shows or hides the bar.
 import { esc } from "./util.mjs";
 import { debugSnapshot } from "./trace.mjs";
+import { capabilitiesFor, autoPlan, countStaged, cleanupStaged, runAutoTest, stageTest, runAutoBatch } from "./checkauto.mjs";
 const F = "twod12";
 const ITEM = /^###\s+(\S+)\s+·\s+(v[\d.]+)\s+·\s+(.+?)\s*$/;
 
@@ -65,7 +66,7 @@ const WORD = { pass: "Passed", fail: "Failed", skip: "Skipped" };
 /** v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the bar shows a
  *  note's start only (the whole note stays in the report and the List). Pure. */
 export const shortNote = (n, max = 220) => { const t = String(n ?? "").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max)}… (${t.length - max} more characters, in the report)` : t; };
-/** Pure: the bar's HTML. m: { list, res, cursor, folded, version } */
+/** Pure: the bar's HTML. m: { list, res, cursor, folded, version, busy, staged } */
 export function stripHtml(m) {
   const all = flatItems(m.list), c = counts(m.list, m.res), it = currentItem(m.list, m.res, m.cursor);
   const n = it ? all.findIndex(x => x.id === it.id) + 1 : 0, st = it ? stateOf(it, m.res) : "open", r = it ? m.res?.[it.id] : null;
@@ -76,10 +77,21 @@ export function stripHtml(m) {
   if (!it) return `${head}<div class="tc-body"><p>The list is empty.</p></div>`;
   const btn = (k, l) => `<button type="button" data-tc="${k}" class="tc-btn${st === k ? " on" : ""}${k === "fail" ? " neg" : ""}" aria-pressed="${st === k}">${l}</button>`;
   const done = c.open === 0 ? `<p class="tc-done">Every test is answered. <button type="button" class="tc-btn" data-tc="copy">Copy report</button></p>` : "";
+  const cap = capabilitiesFor(it), plan = autoPlan(m.list, m.res), busy = String(m.busy ?? ""), staged = Number(m.staged) || 0;
+  const dis = busy ? " disabled" : "";
+  const autoBtns = [
+    cap.canAuto ? `<button type="button" class="tc-btn tc-auto" data-tc="run"${dis}>Run auto</button>` : "",
+    cap.canStage ? `<button type="button" class="tc-btn" data-tc="stage"${dis}>Stage</button>` : "",
+    cap.canStage ? `<button type="button" class="tc-btn" data-tc="stageact"${dis}>Stage &amp; Use</button>` : "",
+    plan.openAutoIds.length ? `<button type="button" class="tc-btn" data-tc="runall"${dis}>Run all (${plan.openAutoIds.length})</button>` : "",
+    staged > 0 ? `<button type="button" class="tc-btn neg" data-tc="clean"${dis}>Clean</button>` : ""
+  ].filter(Boolean).join("");
+  const autoRow = autoBtns ? `<div class="tc-autorow">${autoBtns}</div>` : "";
+  const busyLine = busy ? `<p class="tc-busy">${esc(busy)}</p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
     + `<p class="tc-sel"><b>Do:</b> ${testText(it.do)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
-    + done
+    + busyLine + done + autoRow
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
     + `<button type="button" class="tc-ic" data-tc="prev" aria-label="Previous test"><i class="fa-solid fa-chevron-left"></i></button>`
     + `<button type="button" class="tc-ic" data-tc="next" aria-label="Next test"><i class="fa-solid fa-chevron-right"></i></button>`
@@ -87,19 +99,36 @@ export function stripHtml(m) {
 }
 
 /** Pure: the List window's model (the pick window's format; each test a row with Pass / Fail / Skip and Show). */
-export function listModel(list, res, version, cursor = "") {
-  const c = counts(list, res);
+export function listModel(list, res, version, cursor = "", opts = {}) {
+  const c = counts(list, res), plan = autoPlan(list, res), busy = String(opts.busy ?? ""), staged = Number(opts.staged) || 0;
+  const dis = busy ? " disabled" : "";
   const row = it => {
-    const st = stateOf(it, res), r = res?.[it.id];
+    const st = stateOf(it, res), r = res?.[it.id], cap = capabilitiesFor(it);
     const b = (k, l) => `<button type="button" data-row="${esc(it.id)}" data-k="${k}" aria-pressed="${st === k}">${st === k ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${l}</span></button>`;
-    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small><span class="tc-ld"><b>Do:</b> ${testText(it.do)} <b>Expect:</b> ${testText(it.expect)}</span>`
+    const badge = cap.canAuto ? ' <span class="tc-badge auto">Auto</span>' : (cap.canStage ? ' <span class="tc-badge stage">Stage</span>' : "");
+    const actBtn = (cap.canAuto ? `<button type="button" data-row="${esc(it.id)}" data-k="run"${dis}><span>Run</span></button>` : "")
+      + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button><button type="button" data-row="${esc(it.id)}" data-k="stageact"${dis}><span>Use</span></button>` : "");
+    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do)} <b>Expect:</b> ${testText(it.expect)}</span>`
       + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
-      + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
+      + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}${actBtn}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
   };
   const sections = (list?.groups ?? []).map(g => {
     const ans = g.items.filter(it => stateOf(it, res) !== "open").length;
     return { title: g.name, pill: `${ans} / ${g.items.length}`, done: ans === g.items.length, html: g.items.map(row).join("") };
   });
+  if (plan.autoIds.length > 0 || staged > 0) {
+    const openDis = !plan.openAutoIds.length || busy ? " disabled" : "";
+    const cleanDis = !staged || busy ? " disabled" : "";
+    const status = busy ? `<span class="tc-busy">${esc(busy)}</span>` : `<span>${plan.autoIds.length} automated · ${plan.stageIds.length} stageable${staged ? ` · ${staged} staged` : ""}</span>`;
+    sections.unshift({
+      title: "Auto-test",
+      html: `<div class="cw-attr tc-autobar">${status}<div class="cw-seg">`
+        + `<button type="button" data-row="__auto" data-k="runopen"${openDis}><span>Run open auto (${plan.openAutoIds.length})</span></button>`
+        + `<button type="button" data-row="__auto" data-k="runall"${dis}><span>Re-run all (${plan.autoIds.length})</span></button>`
+        + `<button type="button" data-row="__auto" data-k="clean"${cleanDis}><span>Clean staged${staged ? ` (${staged})` : ""}</span></button>`
+        + `</div></div>`
+    });
+  }
   // v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
   // then "Playtest: <name>") on top; a click shows that group's first open test in the bar. The bar's Next then goes on in the list's order.
   const cur = currentItem(list, res, cursor), gs = list?.groups ?? [];
@@ -146,11 +175,12 @@ export function installErrorCapture() {
   window.addEventListener("unhandledrejection", ev => keep("error", [ev.reason]));
 }
 
-let LIST = null, shownAt = Date.now(), shownId = null, dragging = null;
+let LIST = null, shownAt = Date.now(), shownId = null, dragging = null, busyMsg = "";
 const enabled = () => { try { return !!game.user?.isGM && !!game.settings.get(F, "testChecklist"); } catch (e) { return false; } };
 const results = () => { try { return game.settings.get(F, "testResults") ?? {}; } catch (e) { return {}; } };
 const stripState = () => { try { return game.settings.get(F, "testStrip") ?? {}; } catch (e) { return {}; } };
 const setStrip = patch => game.settings.set(F, "testStrip", { ...stripState(), ...patch });
+const errorsSince = ts => errs.filter(e => e.at >= ts).slice(-8).map(e => ({ t: e.t }));
 
 /** init: the settings and the shortcut. */
 export function registerChecklist() {
@@ -189,7 +219,7 @@ export function drawStrip() {
   const cur = currentItem(LIST, results(), s.cursor)?.id ?? null;
   if (cur !== shownId) { shownId = cur; shownAt = Date.now(); }   // a Fail keeps the console errors seen since its test was shown
   el.classList.toggle("folded", !!s.folded);
-  el.innerHTML = stripHtml({ list: LIST, res: results(), cursor: s.cursor, folded: !!s.folded, version: game.system.version });
+  el.innerHTML = stripHtml({ list: LIST, res: results(), cursor: s.cursor, folded: !!s.folded, version: game.system.version, busy: busyMsg, staged: countStaged() });
   if (Number.isFinite(s.left) && Number.isFinite(s.top)) { el.style.left = `${Math.max(0, Math.min(s.left, innerWidth - 120))}px`; el.style.top = `${Math.max(0, Math.min(s.top, innerHeight - 40))}px`; el.style.right = "auto"; }
 }
 
@@ -203,14 +233,16 @@ function startDrag(ev) {
 }
 
 /** Save an answer (null clears it). A Fail keeps the console errors since the test was shown (or the last three). */
-async function answer(id, r, note = "") {
+async function answer(id, r, note = "", extra = null) {
   const it = flatItems(LIST).find(x => x.id === id); if (!it) return;
   const res = { ...results() };
   if (!r) delete res[id];
   else {
     let errors = [], snapshot = "";
     if (r === "fail") {
-      errors = errs.filter(e => e.at >= shownAt); if (!errors.length) errors = errs.slice(-3); errors = errors.slice(-8).map(e => ({ t: e.t }));
+      errors = Array.isArray(extra?.errors) ? extra.errors : errs.filter(e => e.at >= shownAt);
+      if (!errors.length && !Array.isArray(extra?.errors)) errors = errs.slice(-3);
+      errors = errors.slice(-8).map(e => ({ t: e.t }));
       snapshot = debugSnapshot({ limit: 35 });
     }
     res[id] = { r, rev: it.rev ?? 1, note: String(note ?? "").trim(), ver: game.system.version, at: Date.now(), ...(errors.length ? { errors } : {}), ...(snapshot ? { snapshot } : {}) };
@@ -223,12 +255,96 @@ async function askNote(it, prev = "") {
   return got ? String(got.note ?? "") : null;
 }
 
+async function runOne(id) {
+  if (!LIST || busyMsg) return null;
+  const it = flatItems(LIST).find(x => x.id === id); if (!it) return null;
+  busyMsg = `Running ${it.title}…`; drawStrip(); refreshList();
+  try {
+    const out = await runAutoTest(it, { errorsSince });
+    await answer(it.id, out.ok ? "pass" : "fail", out.note, { errors: out.errors });
+    if (out.ok) {
+      await setStrip({ cursor: nextOpen(LIST, results(), it.id) ?? it.id });
+      ui.notifications?.info?.(`PASS ${it.id}: ${out.note}`);
+    } else {
+      ui.notifications?.warn?.(`FAIL ${it.id}: ${out.note}`);
+    }
+    return out;
+  } finally {
+    busyMsg = ""; drawStrip(); refreshList();
+  }
+}
+
+async function runMany({ openOnly = true } = {}) {
+  if (!LIST || busyMsg) return null;
+  const plan = autoPlan(LIST, results());
+  const ids = openOnly ? plan.openAutoIds : plan.autoIds;
+  const items = ids.map(id => flatItems(LIST).find(x => x.id === id)).filter(Boolean);
+  if (!items.length) { ui.notifications?.info?.("No automated tests to run."); return { passed: 0, failed: 0, total: 0 }; }
+  try {
+    const sum = await runAutoBatch(items, {
+      errorsSince,
+      onProgress: p => { busyMsg = p ? `Running ${p.index}/${p.total}: ${p.item.title}…` : ""; drawStrip(); refreshList(); },
+      onResult: async (it, out) => { await answer(it.id, out.ok ? "pass" : "fail", out.note, { errors: out.errors }); drawStrip(); refreshList(); }
+    });
+    const next = nextOpen(LIST, results(), stripState().cursor);
+    if (next) await setStrip({ cursor: next });
+    ui.notifications?.[sum.failed ? "warn" : "info"]?.(`Auto-checklist: ${sum.passed} passed, ${sum.failed} failed (${sum.total} run).`);
+    return sum;
+  } finally {
+    busyMsg = ""; drawStrip(); refreshList();
+  }
+}
+
+async function stageOne(id, { act = false } = {}) {
+  if (!LIST || busyMsg) return null;
+  const it = flatItems(LIST).find(x => x.id === id); if (!it) return null;
+  busyMsg = `${act ? "Staging & using" : "Staging"} ${it.title}…`; drawStrip(); refreshList();
+  try {
+    const out = await stageTest(it, { act });
+    await setStrip({ cursor: it.id, hidden: false, folded: false });
+    ui.notifications?.[out.ok ? "info" : "warn"]?.(out.message);
+    return out;
+  } finally {
+    busyMsg = ""; drawStrip(); refreshList();
+  }
+}
+
+async function cleanAll() {
+  if (busyMsg) return 0;
+  busyMsg = "Cleaning staged test items…"; drawStrip(); refreshList();
+  try {
+    const n = await cleanupStaged();
+    ui.notifications?.info?.(n ? `Cleaned ${n} staged test item${n === 1 ? "" : "s"}.` : "Nothing staged to clean.");
+    return n;
+  } finally {
+    busyMsg = ""; drawStrip(); refreshList();
+  }
+}
+
+/** Public console/macro API exposed on game.twod12.autoChecklist. */
+export function autoChecklistApi() {
+  return {
+    run: id => runOne(id),
+    runOpen: () => runMany({ openOnly: true }),
+    runAll: () => runMany({ openOnly: false }),
+    stage: id => stageOne(id),
+    stageAndUse: id => stageOne(id, { act: true }),
+    clean: () => cleanAll(),
+    plan: () => (LIST ? autoPlan(LIST, results()) : null)
+  };
+}
+
 async function onStrip(k) {
   const res = results(), s = stripState(), it = currentItem(LIST, res, s.cursor);
   if (k === "fold") return setStrip({ folded: !s.folded }).then(drawStrip);
   if (k === "list") return openList();
   if (k === "copy") return copyReport();
+  if (k === "runall") return runMany({ openOnly: true });
+  if (k === "clean") return cleanAll();
   if (!it) return;
+  if (k === "run") return runOne(it.id);
+  if (k === "stage") return stageOne(it.id);
+  if (k === "stageact") return stageOne(it.id, { act: true });
   // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard, as written
   if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(it.do) ?? navigator.clipboard.writeText(it.do)); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
   if (k === "prev" || k === "next") return setStrip({ cursor: stepItem(LIST, it.id, k === "prev" ? -1 : 1) }).then(drawStrip);
@@ -248,7 +364,7 @@ export async function openList() {
   const { PickWindow } = await import("./pickwindow.mjs");
   listApp = new PickWindow({
     title: "Test checklist",
-    model: () => listModel(LIST, results(), game.system.version, stripState().cursor),
+    model: () => listModel(LIST, results(), game.system.version, stripState().cursor, { busy: busyMsg, staged: countStaged() }),
     pick: (id, k) => { void onList(id, k); },
     result: () => { void copyReport(); return true; },
     resolve: () => { listApp = null; }
@@ -260,11 +376,18 @@ async function onList(id, k) {
   if (id === "__all" && k === "clear") {
     const { pickConfirm } = await import("./pickwindow.mjs");
     if (await pickConfirm({ name: "Clear the answers", icon: "fa-rotate-left", text: "Every Pass, Fail and Skip of this world's test list is cleared.", confirm: "Clear" })) await game.settings.set(F, "testResults", {});
+  } else if (id === "__auto") {
+    if (k === "runopen") return runMany({ openOnly: true });
+    if (k === "runall") return runMany({ openOnly: false });
+    if (k === "clean") return cleanAll();
   } else if (id === "__grp") {
     const g = LIST.groups?.[Number(k)]; if (!g?.items.length) return;
     await setStrip({ cursor: (g.items.find(x => stateOf(x, results()) === "open") ?? g.items[0]).id, hidden: false, folded: false });
   } else {
     const it = flatItems(LIST).find(x => x.id === id); if (!it) return;
+    if (k === "run") return runOne(id);
+    if (k === "stage") return stageOne(id);
+    if (k === "stageact") return stageOne(id, { act: true });
     if (k === "show") await setStrip({ cursor: id, hidden: false, folded: false });
     else if (stateOf(it, results()) === k) await answer(id, null);
     else if (k === "fail") { const note = await askNote(it, results()[id]?.note ?? ""); if (note !== null) await answer(id, "fail", note); }

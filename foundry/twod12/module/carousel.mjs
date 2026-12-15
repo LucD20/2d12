@@ -63,7 +63,7 @@ function card(combat, c, st) {
     const move = m.n > 0
       ? `<div class="tp-move${m.evade ? " evade" : ""}" data-tc="endmove"><span>${m.evade ? "Evade" : "Move"}</span> <b>${m.n}</b> sq${m.evade && st.canAct ? ' <a class="tp-adv" data-tc="evadeadv" aria-label="Use the Evade as an Advance (it can trigger Reactions)"><i class="fa-solid fa-person-running"></i></a>' : ""}</div>`
       : `<div class="tp-move none">No move</div>`;
-    const swap = `<button type="button" class="tp-swap${st.swapping ? " on" : ""}" data-tc="swap"${st.swapWhy ? ` disabled data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"}"`}><i class="fa-solid fa-right-left"></i> Swap</button>`;   // v0.0.394: the cost in the tooltip (it was cut off)
+    const swap = `<button type="button" class="tp-swap${st.swapping ? " on" : ""}" data-tc="swap"${st.swapWhy ? ` disabled data-tooltip="${esc(st.swapWhy)}"` : ` aria-label="${st.swapping ? "Click an ally with the swap badge, or here to cancel" : "Swap initiative with an ally who hasn't had a turn this round (1 AP)"}"`}>${st.swapping ? '<i class="fa-solid fa-xmark"></i> Cancel</button>' : '<i class="fa-solid fa-right-left"></i> Swap</button>'}`;   // v0.0.394: the cost in the tooltip (it was cut off)
     const next = st.canAct ? `<button type="button" class="tp-next" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
     extra = move + `<div class="tp-act-btns">${swap}${next}</div>`;
   }
@@ -188,6 +188,7 @@ export function renderCarousel() {
       // v0.0.190 (Lucas): a creature with no initiative yet (a new encounter, or added later) rolls it when its portrait is clicked.
       if (c && (c.initiative === null || c.initiative === undefined) && (c.isOwner || game.user.isGM)) { combat.rollInitiative([c.id]); return; }
       const tok = c?.token?.object;
+      if (ev.shiftKey && tok) { tok.setTarget(!tok.isTargeted, { releaseOthers: false }); return; }
       if (tok?.isOwner) tok.control({ releaseOthers: true });
       if (tok) canvas.animatePan({ x: tok.center.x, y: tok.center.y });
     });
@@ -248,6 +249,10 @@ export function renderCarousel() {
     const actId = cur?.id ?? null;
     const act = lst.querySelector(".tp.act");
     if (act && actId !== lastActId) {
+      if (lastActId !== null) {
+        act.classList.add("tp-turn-in");
+        if (cur?.actor?.isOwner && !gm) import("./rollaudio.mjs").then(m => m.playRollCue("turnTick")).catch(() => {});
+      }
       const goal = Math.max(0, Math.min(lst.scrollWidth - lst.clientWidth, act.offsetLeft - lst.offsetLeft - (lst.clientWidth - act.offsetWidth) / 2));
       if (Math.abs(goal - lst.scrollLeft) > 2) lst.scrollTo?.({ left: goal, behavior: "smooth" });
     }
@@ -286,8 +291,11 @@ function showApButtons(div, combat) {
   const c = combat?.combatants?.get?.(div.dataset.combatantId);
   const f = ensureFloat(), r = div.getBoundingClientRect();
   f.dataset.id = div.dataset.combatantId;
+  const showR = !!c && rapMaxOf(c) > 0;
   const rBtn = f.querySelector('[data-tc="raptog"]');
-  if (rBtn && c) { rBtn.classList.toggle("on", getRAP(c) > 0); rBtn.hidden = !(rapMaxOf(c) > 0); }   // v0.0.535: only with Tireless Vigil's AP
+  if (rBtn && c) { rBtn.classList.toggle("on", getRAP(c) > 0); rBtn.hidden = !showR; }   // v0.0.535: only with Tireless Vigil's AP
+  const sep = f.querySelector(".af-sep");
+  if (sep && c) sep.hidden = !showR;
   f.style.display = "flex";
   const fw = f.offsetWidth || 100;
   const x = Math.max(8, Math.min(window.innerWidth - fw - 8, r.left + r.width / 2 - fw / 2));

@@ -303,19 +303,39 @@ function applyDeadFilter(token, isDead) {
 
 function drawStateOverlay(token) {
   if (!token || token.destroyed) return;
-  token.children?.filter(c => c.name === "twod12-state-overlay").forEach(c => { token.removeChild(c); c.destroy({ children: true }); });
+  const existing = token.children?.filter(c => c.name === "twod12-state-overlay") ?? [];
   const actor = token.actor;
-  if (!actor?.system?.pool) { applyDeadFilter(token, false); return; }
+  if (!actor?.system?.pool) {
+    existing.forEach(c => { token.removeChild(c); c.destroy({ children: true }); });
+    applyDeadFilter(token, false);
+    return;
+  }
 
   const w = token.w ?? (token.document?.width ?? 1) * (canvas.grid?.size ?? 100);
   const h = token.h ?? (token.document?.height ?? 1) * (canvas.grid?.size ?? 100);
   const p = planHealthBar(actor.system, actor.statuses, w);
 
   applyDeadFilter(token, p.dead);
-  if (!p.overlay) return;
+  if (!p.overlay) {
+    existing.forEach(c => { token.removeChild(c); c.destroy({ children: true }); });
+    return;
+  }
+
+  const key = `${w}|${h}|${p.overlay.kind ?? ""}|${p.overlay.label ?? ""}`;
+  const anchorIndices = [token.effects, token.bars, ...(token.children?.filter(c => c.name === "twod12-quarry") ?? [])]
+    .map(c => (c ? token.children.indexOf(c) : -1))
+    .filter(i => i >= 0);
+  const anchor = anchorIndices.length ? Math.min(...anchorIndices) : -1;
+  if (existing.length === 1 && !existing[0].destroyed && existing[0].__twod12Key === key) {
+    const curIdx = token.children.indexOf(existing[0]);
+    if (anchor >= 0 && curIdx > anchor) token.setChildIndex?.(existing[0], anchor);
+    return;
+  }
+  existing.forEach(c => { token.removeChild(c); c.destroy({ children: true }); });
 
   const box = new PIXI.Container();
   box.name = "twod12-state-overlay";
+  box.__twod12Key = key;
   box.eventMode = "none";
 
   const g = new PIXI.Graphics();
@@ -365,11 +385,35 @@ function drawStateOverlay(token) {
   box.addChild(g, txt);
 
   // Insert below token.effects, token.bars, and marks so overlays never obscure HUD icons or bars
-  const anchorIndices = [token.effects, token.bars, ...(token.children?.filter(c => c.name === "twod12-quarry") ?? [])]
+  const nextAnchors = [token.effects, token.bars, ...(token.children?.filter(c => c.name === "twod12-quarry") ?? [])]
     .map(c => (c ? token.children.indexOf(c) : -1))
     .filter(i => i >= 0);
-  if (anchorIndices.length) token.addChildAt(box, Math.min(...anchorIndices));
+  if (nextAnchors.length) token.addChildAt(box, Math.min(...nextAnchors));
   else token.addChild(box);
+
+  // One-shot 180ms rim settle when crossing into a new state threshold
+  const prevKind = token.__twod12StateKind ?? "";
+  token.__twod12StateKind = p.overlay.kind ?? "";
+  if (prevKind !== p.overlay.kind && globalThis.canvas?.app?.ticker) {
+    if (p.down && !["dying", "shattered", "desperate", "unconscious", "dead"].includes(prevKind)) {
+      import("./rollaudio.mjs").then(m => m.playRollCue("stateDrop")).catch(() => {});
+    }
+    const reduced = !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!reduced) {
+      box.pivot?.set?.(cx, cy);
+      box.position?.set?.(cx, cy);
+      const t0 = performance.now(), dur = 180, tk = canvas.app.ticker;
+      const step = () => {
+        if (box.destroyed) { tk.remove(step); return; }
+        const u = Math.min(1, (performance.now() - t0) / dur);
+        const e = 1 - Math.pow(1 - u, 3);
+        box.scale?.set?.(1.08 - 0.08 * e);
+        box.alpha = 0.4 + 0.6 * e;
+        if (u >= 1) { box.scale?.set?.(1); box.alpha = 1; tk.remove(step); }
+      };
+      tk.add(step);
+    }
+  }
 }
 
 function refreshActorTokens(actor) {

@@ -375,6 +375,8 @@ function bindPanel(host) {
   });
 }
 
+const seenMoments = new Set();
+let lastRunKey = "";
 export function renderStackPanel() {
   if (typeof document === "undefined") return;
   const host = ensureHost();
@@ -386,7 +388,26 @@ export function renderStackPanel() {
   });
   host.innerHTML = html;
   host.hidden = !html;
-  if (html) { bindPanel(host); placeHost(host); }
+  if (html) {
+    const liveIds = new Set(list.map(x => x.st?.id).filter(Boolean));
+    for (const id of [...seenMoments]) if (!liveIds.has(id)) seenMoments.delete(id);
+    for (const m of host.querySelectorAll(".st-moment[data-st-id]")) {
+      const id = m.dataset.stId;
+      if (id && !seenMoments.has(id)) { seenMoments.add(id); m.classList.add("st-in"); }
+    }
+    const runRow = host.querySelector(".st-row.run");
+    const runKey = runRow ? `${runRow.closest(".st-moment")?.dataset.stId ?? ""}:${runRow.dataset.stRow ?? ""}` : "";
+    if (runKey && runKey !== lastRunKey) {
+      runRow.classList.add("st-step");
+      import("./rollaudio.mjs").then(m => m.playRollCue("rxStep")).catch(() => {});
+    }
+    lastRunKey = runKey;
+    bindPanel(host);
+    placeHost(host);
+  } else {
+    seenMoments.clear();
+    lastRunKey = "";
+  }
   // v0.0.641 (Lucas: "The canvas is showing \"Judge?\" and \"Mark fell..\" together"): who has a Reaction waiting here (mark.mjs hides its sign)
   try { globalThis.Hooks?.callAll?.("twod12StackWaiting", waitingActors(list)); } catch (e) { /* no hooks */ }
 }

@@ -624,7 +624,7 @@
 /* GM floating AP / RP adjuster under hovered plate */
 #twod12-apfloat {
   position: fixed;
-  z-index: 26;
+  z-index: 85;
   display: none;
   align-items: center;
   gap: 4px;
@@ -781,8 +781,28 @@
 .twod12.tt .tt-led + .tt-sec { margin-top: 3px; }
 .twod12.tt .tt-live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ui-ok-ink); margin-left: 5px; vertical-align: 1px; animation: twod12-tdpulse 1.2s infinite; }
 @keyframes twod12-tdpulse { 50% { opacity: 0.25; } }
+#twod12-carousel .tp.act.tp-turn-in { position: relative; }
+#twod12-carousel .tp.act.tp-turn-in::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ui-gold);
+  transform-origin: left center;
+  pointer-events: none;
+  animation: twod12-turn-in var(--ui-dur-mid) var(--ui-ease-tactical) forwards;
+}
+@keyframes twod12-turn-in {
+  0% { transform: scaleX(0.35); opacity: 0.95; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .twod12.tt .tt-live { animation: none; }
+  .twod12.tt .tt-live,
+  #twod12-carousel .tp.act.tp-turn-in::before { animation: none; }
+  .twod12.tt .tt-chev,
+  .t12-set-chev { transition: none; }
 }
 
 /* the pips: always the turn's full AP; filled = left, ringed = spent on that line, faded = gone before it (or before the turn) */
@@ -1144,7 +1164,7 @@
   gap: 6px;
   padding: 8px 10px;
   margin-bottom: 10px;
-  border-radius: 6px;
+  border-radius: var(--ui-radius-md);
   border: 1px solid var(--ui-border);
   background: var(--ui-panel);
 }
@@ -1160,7 +1180,7 @@
   height: 28px;
   padding: 0 8px;
   font-size: 12px;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   border: 1px solid var(--ui-border);
   background: var(--ui-bg);
   color: var(--ui-ink);
@@ -1175,7 +1195,7 @@
   padding: 0 9px;
   font-size: 11.5px;
   font-weight: 600;
-  border-radius: 4px;
+  border-radius: var(--ui-radius-sm);
   border: 1px solid var(--ui-btn-secondary-border);
   background: var(--ui-btn-secondary-bg);
   color: var(--ui-mute);
@@ -1194,10 +1214,12 @@
 }
 .t12-set-sec {
   border: 1px solid var(--ui-border);
-  border-radius: 6px;
+  border-radius: var(--ui-radius-md);
   background: var(--ui-bg);
   overflow: hidden;
 }
+/* Checklist picker group row wrapping (migrated from system.css) */
+.application.pickwin .tc-groups .cw-seg { flex-wrap: wrap; }
 .t12-set-sum {
   display: flex;
   align-items: center;
@@ -1303,3 +1325,14 @@
 .twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .twod12-tests .tc-was { overflow-wrap: anywhere; }
 .twod12-tests .tc-sel, .twod12-tests .tc-name, .twod12-tests .tc-ld { user-select: text; -webkit-user-select: text; cursor: text; }   /* v0.0.748: the test's text can be selected and copied */
+/* v0.0.781: auto-checklist controls in the bar and List window */
+.twod12-tests .tc-autorow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ui-border); }
+.twod12-tests .tc-btn.tc-auto { border-color: var(--ui-gold); color: var(--ui-gold); }
+.twod12-tests .tc-btn[disabled] { opacity: .45; cursor: default; }
+.twod12-tests .tc-busy, .application.pickwin .tc-busy { color: var(--ui-gold); font-weight: 600; font-size: 12.5px; }
+.application.pickwin .tc-autobar { flex-wrap: wrap; gap: 8px; }
+.application.pickwin .tc-autobar .cw-seg { flex-wrap: wrap; }
+.application.pickwin .tc-badge { display: inline-block; margin-left: 4px; padding: 1px 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); vertical-align: 1px; }
+.application.pickwin .tc-badge.auto { border-color: var(--ui-gold); color: var(--ui-gold); }
+.application.pickwin .tc-badge.stage { opacity: .75; }
+

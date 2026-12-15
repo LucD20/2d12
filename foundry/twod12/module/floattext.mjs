@@ -7,9 +7,10 @@
 // Retired in v0.0.604: neon Impact/Lilita One spinning JRPG burst fountain (splitDamage, throwParams, throwFrame, spawnJrpg).
 import { playHitSlash, playSlashHit, playHealSwell } from "./impactfx.mjs";
 import { motionOn, Z, addOnTop } from "./mapmark.mjs";
+import { playRollCue } from "./rollaudio.mjs";
 
 const F = "twod12";
-export const COLORS = { body: "#f0a099", mind: "#b2c8ed", heal: "#8fd1a8", crit: "#f0d48a", fx: "#efe6d5" };
+export const COLORS = { body: "#f0a099", mind: "#b2c8ed", heal: "#8fd1a8", crit: "#f0d48a", fx: "#efe6d5", guard: "#74bee8" };
 export const timing = { stagger: 90, fxStagger: 320, dur: 980 };
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
@@ -28,6 +29,15 @@ export function damageTexts(prev, now) {
       : { text: `+${-d}${tag}`, color: COLORS.heal, kind: "heal", pool });
   }
   return out;
+}
+
+/** Pure: the callout for a change in Guard (muted steel-blue). */
+export function guardTexts(prev, now) {
+  const d = (Number(now) || 0) - (Number(prev) || 0);
+  if (!d) return [];
+  return d < 0
+    ? [{ text: `\u2212${-d} Guard`, color: COLORS.guard, kind: "guard", down: true }]
+    : [{ text: `+${d} Guard`, color: COLORS.guard, kind: "guard" }];
 }
 
 const clean = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "").trim();
@@ -126,6 +136,16 @@ export const renderers = { plain: spawnPlain, slash: spawnSlash };
 export function floatOver(actor, texts) {
   if (!texts?.length || !enabled() || !globalThis.canvas?.interface) return;
   const tokens = (actor?.getActiveTokens?.(true) ?? []).filter(t => t && !t.destroyed && ((t.visible !== false && !t.document?.hidden) || game.user?.isGM));
+  if (!tokens.length) return;
+  // Default-play micro-audio (rollAnim OFF since v0.0.763) + Guard absorb/gain cues
+  const animOff = !setting("rollAnim", false);
+  const gEntry = texts.find(t => t.kind === "guard");
+  if (gEntry) playRollCue(gEntry.down ? "guardAbsorb" : "guardGain");
+  else if (animOff) {
+    const dEntry = texts.find(t => t.kind === "damage");
+    if (dEntry) playRollCue("dmgTick", { pool: dEntry.pool });
+    else if (texts.some(t => t.kind === "heal")) playRollCue("healTick");
+  }
   const useSlash = style() === "slash" && !!globalThis.PIXI && !!canvas.app?.ticker;
   const plan = calloutStagger(texts);
   for (const entry of plan) {
@@ -173,8 +193,16 @@ export function registerFloatText() {
   });
   silenceCoreText();
   const has = (changes, path) => foundry.utils.hasProperty?.(changes, path) ?? false;
-  Hooks.on("preUpdateActor", (actor, changes, options) => { if (has(changes, "system.damage")) options.twod12Prev = foundry.utils.deepClone(actor.system?.damage ?? {}); });
-  Hooks.on("updateActor", (actor, changes, options) => { if (options?.twod12Prev && has(changes, "system.damage")) floatOver(actor, damageTexts(options.twod12Prev, actor.system?.damage)); });
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if (has(changes, "system.damage")) options.twod12Prev = foundry.utils.deepClone(actor.system?.damage ?? {});
+    if (has(changes, "system.guard")) options.twod12PrevGuard = Number(actor.system?.guard) || 0;
+  });
+  Hooks.on("updateActor", (actor, changes, options) => {
+    const out = [];
+    if (options?.twod12Prev && has(changes, "system.damage")) out.push(...damageTexts(options.twod12Prev, actor.system?.damage));
+    if (options?.twod12PrevGuard != null && has(changes, "system.guard")) out.push(...guardTexts(options.twod12PrevGuard, actor.system?.guard));
+    if (out.length) floatOver(actor, out);
+  });
   Hooks.on("preUpdateActiveEffect", (fx, changes, options) => { if ("name" in (changes ?? {})) options.twod12PrevName = fx.name; });
   Hooks.on("updateActiveEffect", (fx, changes, options) => {
     if (!fx.parent?.getActiveTokens || !("name" in (changes ?? {})) || options?.twod12PrevName == null) return;

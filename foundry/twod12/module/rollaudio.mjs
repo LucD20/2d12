@@ -141,6 +141,18 @@ export function playRollCue(cue, { step = 0, pool = "body" } = {}) {
     } else if (cue === "trigger") {
       rimClick(c, master, { freq: 1850, dur: 0.022, gain: 0.24 });
       rimClick(c, master, { freq: 2350, dur: 0.024, delay: 0.055, gain: 0.26 });
+    } else if (cue === "guardAbsorb") {
+      rimClick(c, master, { freq: 2100, q: 4.0, dur: 0.026, gain: 0.22 });
+    } else if (cue === "guardGain") {
+      steelStrike(c, master, { base: 760, dur: 0.13, gain: 0.12 });
+    } else if (cue === "healTick") {
+      drumHit(c, master, { f0: 155, f1: 110, dur: 0.09, gain: 0.22, snap: 0.04, snapHz: 1400 });
+    } else if (cue === "rxStep") {
+      rimClick(c, master, { freq: 1900, q: 3.8, dur: 0.02, gain: 0.18 });
+    } else if (cue === "turnTick") {
+      rimClick(c, master, { freq: 1450, q: 3.0, dur: 0.022, gain: 0.14 });
+    } else if (cue === "stateDrop") {
+      drumHit(c, master, { f0: 110, f1: 44, dur: 0.16, gain: 0.28, snap: 0.05, snapHz: 950 });
     }
   } catch (e) { /* audio failure never breaks gameplay */ }
 }

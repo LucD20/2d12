@@ -209,6 +209,8 @@ export function spendText(inp, st) {
   const n = s.names.map(x => `<b>${esc(x)}</b>`), list = n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n.at(-1)}` : n[0];
   return `Uses ${list}${s.ap ? ` · pays <b>${s.ap} AP</b>` : ""}`;
 }
+export const hasBadHand = st => (st.hand ?? []).some(h => String(h.dice ?? "").trim() && !handDice(h.dice));
+export const canRollDmg = (inp, st) => instances(inp, st).length > 0 && !hasBadHand(st);
 export function goLabel(inp, st) { const ap = spends(inp, st).ap; return `Roll damage${ap ? ` · ${ap} AP` : ""}`; }
 export function dmgHtml(inp, st) {
   const groups = dmgLedger(inp, st).map(g => {
@@ -219,7 +221,7 @@ export function dmgHtml(inp, st) {
     const body = `${g.add ? addRowHtml(g.add) : ""}${g.lines.map(dwLineHtml).join("")}${hand}${subs}${!g.lines.length && !subs && !hand && g.empty ? `<div class="rd-lnone">${esc(g.empty)}</div>` : ""}`;
     return `<div class="rd-grp open">${head}${body}</div>`;
   }).join("");
-  const bar = `<footer class="rd-bar"><span class="rd-foot-live" role="status">${spendText(inp, st)}</span><span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll">${esc(goLabel(inp, st))}</button></span></footer>`;
+  const bar = `<footer class="rd-bar"><span class="rd-foot-live" role="status">${spendText(inp, st)}</span><span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll"${canRollDmg(inp, st) ? "" : " disabled"}>${esc(goLabel(inp, st))}</button></span></footer>`;
   return `<div class="rd-body rd-cardbody">${headHtml(inp)}<section class="rd-roll rd-ledger">${groups}</section>${resultBoxHtml(inp, st)}</div>${bar}`;
 }
 
