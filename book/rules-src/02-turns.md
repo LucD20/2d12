@@ -281,14 +281,14 @@ A **Buff** is an effect that modifies another Action, such as the 2 Boons that F
 
 For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armor Defense rises by 2. Another card's +1 to every Defense (Support) raises it to 3; a third changes nothing.
 
-**At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. An armor's passive and its drawbacks are bonuses and penalties (Bulky is a penalty). Not counted in the 4: an effect that **increases** a value, a condition's own value, what your items add to a Defense (the items in its formula) and wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
+**At most 4 on one value.** After the name limits, bonuses and penalties to a Defense, your Speed or your Steadiness change it by at most 4 either way, as at most 4 Boons or Banes count on a roll. An armor's drawbacks are penalties (Bulky is a penalty). Not counted in the 4: **Item** bonuses (below), an effect that **increases** a value, a condition's own value and wearing no armor (its −2 is part of your Armor Defense). Attributes have no such limit.
 
 > [!example]
 > Nick has +1 AD from his shield's Action, +1 from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 
-**Items are not bonuses.** Your class gives your Base Armor Defense and your charm your Ward value, and what your items add to a Defense is part of it; effects add to those. With +1 AD and +1 Defense, your Armor Defense rises by 2 and every other Defense by 1.
+**Item bonuses.** Your class gives your Base Armor Defense and your charm your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
 
 ### Frequency
 

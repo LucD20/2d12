@@ -269,10 +269,10 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** while you aren't [[Engaged]], your [[Speed]] is 1 higher.
 
 **Arming Doublet.** *A padded doublet cut for movement, made to be fought in, not just worn under steel.*
-- **Passive:** when you [[Stand]] or [[Break Free]], you [[Evade]] 1.
+- **Passive:** when you [[Stand]], or end [[Immobilized]] with [[Break Free]], you [[Evade]] 1.
 
 **Cuir Bouilli.** *Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.*
-- **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]], and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.
+- **Passive:** your [[Evade]] Action can enter [[Difficult Terrain]] (not a creature's space), and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.
 
 **Gambeson.** *Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.*
 - **Passive:** a Save to end a [[Lingering]] on you gains 2 Boons.
@@ -318,4 +318,4 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** Bulky doesn't apply to your [[Charge]].
 
 **Maximilian Harness.** *Fluted plate down to heavy gauntlets that can close on a blade or a face.*
-- **Passive:** your [[Fists]] need no free hand: you can use them with both hands full, and they take no Bane for your hands. You [[Flanking|threaten]] every enemy within 1 square as if your Fists were a Melee weapon. Your Fists don't free a hand for anything else (a [Handle] Action still needs one).
+- **Passive:** your [[Fists]] need no free hand: you can use them with both hands full, and they take no Bane for your hands. Your Fists lose the [[Non-threatening]] property. Your Fists don't free a hand for anything else (a [Handle] Action still needs one).

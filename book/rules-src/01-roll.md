@@ -194,7 +194,7 @@ Some creatures take less, or more, damage of a subtype. It is written on the cre
 - Each time you take damage from one Action or effect, add up **all its damage of that subtype**, Vigor and Resolve together, and apply your line **once**: **Resistance N** reduces the total by N (minimum 0), **Weakness N** adds N. "[V] 1d8 Fi + [R] 5 Fi" against Resistance Fire 5 is (1d8 + 5) − 5: one reduction, never one per part.
 - When the damage is split between Vigor and Resolve, the resisting creature chooses which part it reduces first; for a Weakness, the origin chooses where the extra goes.
 - **Immunity** makes that damage 0.
-- Damage that comes back each turn, such as [[Lingering]], counts each time it lands: Resistance Fire 5 stops a Lingering 3 Fi entirely.
+- Damage that comes back each turn, such as [[Lingering]], counts each time it lands: Resistance Fire 5 stops a Lingering 3 Fi entirely. So does damage a rule deals: Resistance Blunt 1 lowers each [[Collision]]'s damage by 1.
 - Two Resistances or two Weaknesses of the same subtype don't add up: the highest applies (see [[Stacking]]). A Resistance or a Weakness that names several subtypes counts as one of each.
 
 ### Riders
