@@ -97,11 +97,16 @@ const builtIn = (id, name, rules, o) => {
   const flags = { passive: true, rules, description: "", hover: "" };
   return { id, uuid: "", name, passive: true, builtIn: true, rules, disabled: false, statuses: new Set(), flags: { [F]: flags }, getFlag: (scope, k) => (scope === F ? flags[k] : undefined), ...o };
 };
+/** v0.0.788: the worn armor (or null) and its category key: a worn armor without one is Light; a PC with none wears "none"; an NPC with no worn
+ *  armor item has no category it can be read by (null: its card's numbers hold its armor). Read by categorySources and the fact self:armor. */
+export function wornArmorOf(actor, types = itemsByType(actor)) {
+  const worn = (types?.armor ?? []).find(a => a.system?.worn) ?? null;
+  return { worn, category: worn ? worn.system?.category ?? "light" : actor?.type === "character" ? "none" : null };
+}
 export function categorySources(actor, types = itemsByType(actor)) {
   if (actor?.type !== "character") return [];
   const T = TWOD12;
-  const worn = (types?.armor ?? []).find(a => a.system?.worn) ?? null;
-  const cat = worn ? worn.system?.category ?? "light" : "none", def = T.armorCategories?.[cat];
+  const { worn, category: cat } = wornArmorOf(actor, types), def = T.armorCategories?.[cat];
   if (!def) return [];
   const srcUuid = worn ? (worn.getFlag?.(F, "sourceUuid") || worn.uuid || "") : "", key = `${cat}|${srcUuid}|${worn?.name ?? ""}`;
   if (catCache.has(key)) return catCache.get(key);

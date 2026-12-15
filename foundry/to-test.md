@@ -379,6 +379,14 @@ Expect: Armor Defense and Steadiness +1 while it lasts; the Effect ends on the s
 Do: When **Ragde (level 1)** uses Heat Haze (1 AP) with "You too" off and ends his next turn inside the area beside an enemy.
 Expect: The enemy takes 1d4! Fire at the end of its turn inside; Ragde takes none; the area's card says "Creatures inside", not "and Ragde".
 
+### living-stone-ground · v0.0.788 · Living Stone's bonus follows solid ground and Heavy armor
+Do: When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (Gothic Harness, dragged from **Durgan**'s sheet).
+Expect: Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: "they aren't on solid ground"). In Heavy armor: no +1 while walking.
+
+### heat-shimmer-damage · v0.0.788 · Heat Shimmer burns a creature that acts without moving
+Do: When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.
+Expect: The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.
+
 ## Playtest: GM
 
 ### chain-save · v0.0.785 · A Save chain: one list, one Save at a time, in order

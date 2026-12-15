@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## SOLID GROUND (Lucas, 2026-12-15: "Approve all", on the v0.0.787 proposals; applied, Foundry v0.0.788)
+
+- [x] **Solid ground** (Chapter 3, Solid Ground; Chapter 9): "**Solid ground:** ground or a floor that bears your weight. You are not on solid ground while flying, swimming, climbing, or standing on a creature or on an area that says so." Living Stone's "while on solid ground" reads it. Foundry: the fact `self:solid-ground` and the Zone row `notSolidGround` (v0.0.788).
+
 ## SPELL CARDS (OPTION A) AND OBSCURING TERRAIN [OT] (Lucas, 2026-12-15: "Confirm both"; built on pack-spell-cards, merged in v0.0.786)
 
 - [x] **Spell cards, Option A:** a spell's Path and School sit on the card's bar, not in its traits (Fire and Evocation left the trait list); a [Spell] implies Handle and Incanted. Foundry reads them as the `path` / `school` fact families (action, source, cause).

@@ -76,6 +76,10 @@ When an Action allows you to Evade, you can use the movement as an Advance inste
 > [!tbd]
 > Flying isn't written yet: going up and down, ending a turn in the air, falling when knocked Prone or Immobilized. Until it is, a creature that flies hovers just above the ground: it moves as on the ground, and the GM rules where flying matters.
 
+### Solid Ground
+
+**Solid ground:** ground or a floor that bears your weight. You are not on solid ground while flying, swimming, climbing, or standing on a creature or on an area that says so.
+
 ### Moving and Leaving Your Square
 
 Rules ask three different questions about movement, and the answers are not the same:

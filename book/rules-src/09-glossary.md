@@ -221,6 +221,7 @@
 | [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |
 | [[Sneak\|**Sneak**]] | A Basic Action (Round, 1 AP, [Subtle]): an Advance of half your Speed that keeps Hide, as its card says. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Scoundrel Action**]] | An Action with the Scoundrel trait: one the Scoundrel class gives you. The trait has no rules of its own: other rules and features refer to it. |
+| [[Solid Ground\|**Solid ground**]] | Ground or a floor that bears your weight; not while flying, swimming, climbing, or standing on a creature or on an area that says so. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Sorcerer Action**]] | An Action with the Sorcerer trait: one the Sorcerer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |

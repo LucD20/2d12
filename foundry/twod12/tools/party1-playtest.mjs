@@ -1,6 +1,7 @@
 // Playtest Party 1 (2026-12-15; book/playtest-drafts/party-1.md):
 // Draft classes (Fighter, Witch, Kineticist), their features/spells/talents in Structure v2,
 // and the 4 converted Level-1 PCs (Durnik Hearthguard, Thaugrim, Tirza, Ragde) — NO armor (armor pass pending).
+import { uuidOf } from "./ids.mjs";
 export const PARTY1_CARDS = [
   /* ------------------------------------------------------------------ Fighter (Thaugrim) */
   {
@@ -312,7 +313,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Living Stone (Earth Gate) Effect: put it on when you channel Earth; it ends at EoE or when you use Channel Elements. Solid ground and Heavy armor by hand (no fact for them yet). Apply 4 Guard + Difficult Terrain on the 1R Interrupt by hand." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "Living Stone (Earth Gate) Effect: put it on when you channel Earth; it ends at EoE or when you use Channel Elements. Its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. Apply 4 Guard + Difficult Terrain on the 1R Interrupt by hand." }
   },
   {
     name: "Heat Haze",
@@ -420,7 +421,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves." },
       { label: "Overcast", text: "Carry, Echo." }
     ],
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; apply [V] 2 Fi after any non-moving Action inside it by hand (the engine has no damage after an Action yet)." }
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; a creature inside it has Shimmering Heat, and after it uses an Action that doesn't move it, a [V] 2 Fi damage card targets it." }
   },
   {
     name: "Weapon Infusion",
@@ -550,9 +551,19 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
     description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it uses an Action that doesn't move it, it takes [V] 2 Fi after the Action resolves.</p>",
     where: "onMap",
-    zone: { area: "fromAction", shape: "burst", size: 2, inside: [{ row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] }], outlineColor: "#d9822b", fillColor: "#d9822b" },
+    zone: { area: "fromAction", shape: "burst", size: 2, inside: [
+      { row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] },
+      { row: "givesEffect", affects: "everyone", alsoOrigin: true, effect: { uuid: uuidOf("effects", "Shimmering Heat"), name: "Shimmering Heat" } }   // v0.0.788
+    ], outlineColor: "#d9822b", fillColor: "#d9822b" },
     ends: { duration: { until: "rounds", rounds: 1 } }
   }, "Spells");
+  track();
+
+  // v0.0.788 (Lucas, "Approve all"): what Heat Shimmer's Zone gives a creature inside it: the actionUse moment's damage after a non-moving Action
+  add("effects", "effect", "Shimmering Heat", "icons/svg/fire.svg", fxSys(
+    "<p>While you are inside Heat Shimmer: whenever you use an Action that doesn't move you, you take [V] 2 Fi after it resolves.</p>",
+    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, "user:is:self"] }]
+  ), "Spells");
   track();
 
   add("effects", "effect", "Heat Haze", "icons/svg/explosion.svg", {
@@ -572,10 +583,10 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   add("effects", "effect", "Living Stone (Earth Gate)", "icons/svg/mountain.svg", fxSys(
-    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness. Put it on when you channel your Earth Gate; it ends at the end of the encounter or when you use Channel Elements (switching your Gate). Not on solid ground, or in Heavy armor: switch it off by hand.</p>",
+    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness. Put it on when you channel your Earth Gate; it ends at the end of the encounter or when you use Channel Elements (switching your Gate). Standing on a creature isn't solid ground: switch it off by hand.</p>",
     [
-      { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "increase" },
-      { ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }
+      { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "increase", when: ["self:solid-ground", { not: "self:armor:heavy" }] },   // v0.0.788
+      { ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase", when: ["self:solid-ground", { not: "self:armor:heavy" }] }
     ],
     { ends: { duration: { until: "endOfEncounter" }, theyUseAction: { when: ["action:name:channel-elements"] } }, appliedToUser: true }
   ), "Kineticist (Playtest)");

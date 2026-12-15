@@ -23,6 +23,15 @@ export const escalationOf = actor => (actor?.type === "character" || (actor?.typ
 // origin; the sight check is Foundry's (the map), set by conditions.mjs, so this file stays pure.
 let seenGate = null;
 export const setSeenGate = fn => { seenGate = typeof fn === "function" ? fn : null; };
+// v0.0.788 (Lucas, "Approve all"; the book, Chapter 3, Solid Ground): whether a creature stands on solid ground is read on the map (its token's
+// movement action, the areas it is in: areafx.mjs solidGroundOf), set by areafx.mjs registerAreaHooks, so this file stays pure. No gate (the tests): unknown.
+let groundGate = null;
+export const setGroundGate = fn => { groundGate = typeof fn === "function" ? fn : null; };
+/** v0.0.788: true / false, or null when it can't be told (no map, no token). */
+export function onSolidGround(actor) {
+  if (!groundGate || !actor) return null;
+  try { const v = groundGate(actor); return v === true || v === false ? v : null; } catch (err) { return null; }
+}
 /** v0.0.323 (PACK EFFECT-SHEET): one rule's own "While they see the origin": false while the creature doesn't see the effect's origin. */
 export function seesOrigin(actor, e) {
   if (!seenGate) return true;

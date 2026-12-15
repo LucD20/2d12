@@ -1,0 +1,38 @@
+--- 1. the facts and their words
+  "self:armor:heavy": "while they wear Heavy armor"
+  {"not":"self:armor:heavy"}: "while they don't wear Heavy armor"
+  "self:armor:none": "while they wear no armor"
+  "self:solid-ground": "while they're on solid ground"
+  {"not":"action:moved-user"}: "that didn't move them"
+ok   the armor slugs are the armorCategories keys
+ok   valid terms; action:moved-user only at U2
+--- 2. self:armor (the worn armor's category)
+  Ragde (no armor) heavy: fails, none: holds | Durnik (Heavy) heavy: holds | Goblin (NPC, none) heavy: unknown
+ok   a PC answers its category (none with none); an NPC with no armor item answers unknown
+--- 3. self:solid-ground
+ok   no gate (no map): unknown
+  walk true | fly false | swim false | climb false | crawl in a notSolidGround area false
+ok   Fly, Swim, Climb and a notSolidGround area say no
+  the row: Its squares aren't solid ground for every creature. | tip: Everyone: not solid ground
+  Ragde on the map: outside true | in the Zone false | flying false
+ok   on the map: the Zone's squares and flying aren't solid ground
+ok   the gate answers the fact
+--- 4. Living Stone (Earth Gate): +1 AD and +1 Steadiness on solid ground, in no Heavy armor
+  on solid ground: no armor 2, Light 2, Heavy 0 | not on solid ground 0 | not known 0
+ok   both rules on with no armor or Light, off in Heavy, off off solid ground or when it can't be told
+  why off (unknown): "they aren't on solid ground"
+ok   the card's rules have no issues
+--- 5. the actionUse moment's damage and action:moved-user (Heat Shimmer)
+ok   actionUse pairs with damage
+  Heat Shimmer's rows: ⟦h:OT: Obscured⟧ Sight is Obscured for every creature. Creatures inside, and Ragde, gain ⟦a:Shimmering Heat⟧.
+ok   Heat Shimmer's Zone gives Shimmering Heat to every creature inside, its origin too
+  Shimmering Heat: After they use an Action that didn't move them: they take ⟦d:V:2 [V]⟧ ⟦s:Fi⟧ damage.
+ok   its rule has no issues
+  a Strike that didn't move it: 1 | an Action that moved it: 0 | not told: 0
+ok   it deals its damage after a non-moving Action only
+--- 6. what moved the user (actions.mjs movesUser) and the damage path
+  [Move] trait: true | Evade: true | a Charge chip: true | Tier 3: you Shift: true | who:self: true | Pushed (a target): false | a spell: false
+ok   moves: [Move], Evade, the user's chips; not a target's push or a spell
+ok   the damage takes the Lingering's path (rollParts, postCcDamage), from its origin, with its cause's traits
+ok   useAction gives the moved fact to both readers
+all ok

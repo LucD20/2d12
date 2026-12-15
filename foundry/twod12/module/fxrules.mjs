@@ -177,7 +177,7 @@ export const chainSentence = (stops, names = null) => (Array.isArray(stops) && s
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], damage: ["givesEffect"], stateChange: ["raisesEscalation", "postsMessage"],
-  actionUse: ["givesEffect"], actionRoll: ["raisesEscalation"]
+  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
 };
 // v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): a card line's slot (`cardLine`: the Action's own stateLines names)
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
@@ -253,7 +253,7 @@ export function whenGroups(when) {
   for (const t of Array.isArray(when) ? when : []) {
     const inner = t && typeof t === "object" && t.not !== undefined ? t.not : t;
     const cmp = inner && typeof inner === "object" && Array.isArray(inner.atLeast ?? inner.atMost ?? inner.equals) ? (inner.atLeast ?? inner.atMost ?? inner.equals)[0] : "";
-    if (cmp === "action:paid") g.minAp.push(t);
+    if (cmp === "action:paid" || famOf(inner) === "action:moved-user") g.minAp.push(t);   // v0.0.788: said after the Action ("an Action that didn't move them")
     else if (cmp === "action:ap") g.filter.push(t);
     else if (/^(target|user):distance$|^(action|source):tier$/.test(cmp)) g.vs.push(t);
     else if (famOf(inner) === "action:with-release") g.release.push(t);
@@ -981,7 +981,7 @@ export function endsSentence(eIn, ctx = {}) {
 // One list (decision 20): { row, affects: allies | enemies | everyone, alsoOrigin, when?, ... }. `affects` is judged from the origin's side (a
 // neutral counts as an enemy); `alsoOrigin` covers a Zone's origin and an Aura's own creature. A row's `when` reads what placed it (cause:*).
 export const AFFECTS = { allies: "Allies", enemies: "Enemies", everyone: "Everyone" };
-export const ROW_KINDS = { givesEffect: "Gives an Effect", heals: "Heals", hazardousTerrain: "Hazardous Terrain", difficultTerrain: "Difficult Terrain", obscuringTerrain: "Obscuring Terrain", gainsGuard: "Gains Guard" };
+export const ROW_KINDS = { givesEffect: "Gives an Effect", heals: "Heals", hazardousTerrain: "Hazardous Terrain", difficultTerrain: "Difficult Terrain", obscuringTerrain: "Obscuring Terrain", notSolidGround: "Not solid ground", gainsGuard: "Gains Guard" };   // v0.0.788: notSolidGround (the book, Chapter 3, Solid Ground: "an area that says so")
 export const OT_DIRS = { in: "In", out: "Out", through: "Through" };
 /** The directions of an Obscuring Terrain row (Chapter 3: default In, Out and Through). */
 export const otDirections = row => (row?.directions?.length ? row.directions : ["in", "out", "through"]);
@@ -1056,6 +1056,7 @@ export function rowSentence(rowIn, ctx = {}) {
   }
   const w = x.affects === "everyone" ? (x.alsoOrigin ? "every creature" : `every creature but ${me}`) : `${x.affects}${x.alsoOrigin ? ` and ${me}` : ""}`;
   if (x.row === "obscuringTerrain") return `⟦h:${otTag(x)}⟧ Sight is ${x.level === "hidden" ? "blocked (Hidden)" : "Obscured"} for ${w}${rowWhen(x)}.`;
+  if (x.row === "notSolidGround") return `Its squares aren't solid ground for ${w}${rowWhen(x)}.`;
   return `Its squares are Difficult Terrain for ${w}${rowWhen(x)}.`;
 }
 /** The rows' sentences (Aura and Zone), in their order. */
@@ -1263,7 +1264,7 @@ export const TYPES = {
   },
   atMoment: {
     heads: ["moment", "does"],
-    parts: { dice: p("", "condrules"), pool: p("", "condrules"), subtype: p("", "condrules"), effect: p("", "automation triggers"), effectValue: p("", "blood"), message: p("", "automation") },
+    parts: { dice: p("", "condrules automation"), pool: p("", "condrules automation"), subtype: p("", "condrules automation"), effect: p("", "automation triggers"), effectValue: p("", "blood"), message: p("", "automation") },
     keys: { oncePer: "automation" },
     point: r => MOMENT_POINT[r.moment] ?? "T",
     pairs: MOMENT_PAIRS,
@@ -1470,6 +1471,7 @@ export const TYPES = {
       for (const x of rows) if (x.row === "hazardousTerrain") bits.push(`HT ${x.damage.map(d => `${d.dice}${d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(" + ")}`);
       for (const x of rows) if (x.row === "obscuringTerrain") bits.push(otTag(x));
       if (rows.some(x => x.row === "difficultTerrain")) bits.push("Difficult");
+      if (rows.some(x => x.row === "notSolidGround")) bits.push("Not solid ground");
       return `Aura ${String(r.size).replace(/@origin\./g, "")}: ${bits.join(" + ") || "(empty)"}`;
     },
     isEmpty: r => !insideActive(r.inside),

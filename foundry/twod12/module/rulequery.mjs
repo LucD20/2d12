@@ -2,8 +2,8 @@
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
 import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST } from "./fxrules.mjs";
-import { allEffects, isBaseSource } from "./passives.mjs";
-import { effectOff, escalationOf, seesOrigin, isSpent } from "./escalation.mjs";
+import { allEffects, isBaseSource, wornArmorOf } from "./passives.mjs";
+import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
@@ -287,11 +287,11 @@ export function offersOf(actor, opts = {}) {
 
 /**
  * v0.0.612 (Sorcerer S31): the active `atMoment` rules of the moment actionUse (v0.0.771; was afterAction) that answer this use of an Action (use: { traits, ap (paid),
- * basicKey, released }), their `when` over the use's facts (U2: what it paid). Returns rulesOfType's entries.
+ * basicKey, released, moved (v0.0.788: action:moved-user) }), their `when` over the use's facts (U2: what it paid). Returns rulesOfType's entries.
  */
 export function afterActionRules(actor, use = {}) {
   let f = null;
-  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", ranks: use.ranks ?? "", paths: use.paths ?? null, schools: use.schools ?? null, paid: Number(use.ap) || 0, released: !!use.released, point: "U2" }), x.effect, ["roll", "target"]));
+  return rulesOfType(actor, "atMoment").filter(x => x.rule.moment === "actionUse" && ruleHolds(x.rule, f ??= useFacts(actor, use.traits ?? [], { name: use.name ?? "", basicKey: use.basicKey ?? "", ranks: use.ranks ?? "", paths: use.paths ?? null, schools: use.schools ?? null, paid: Number(use.ap) || 0, released: !!use.released, moved: use.moved ?? null, point: "U2" }), x.effect, ["roll", "target"]));
 }
 const RW = { resistance: 1, weakness: 1, immunity: 1 };
 /**
@@ -478,6 +478,8 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     get movedSinceStrike() { return turnNow().moved; },
     get leftSquare() { return turnNow().left; },
     get ownTurn() { return turnNow().own; },
+    get armor() { return wornArmorOf(actor).category; },   // v0.0.788: self:armor (passives.mjs wornArmorOf)
+    get solidGround() { return onSolidGround(actor); },   // v0.0.788: self:solid-ground (null: unknown)
     mark: slug => {
       if (!bearer) return null;
       const q = bearer.getFlag?.(F, "quarry") ?? bearer.flags?.[F]?.quarry ?? null;
@@ -514,7 +516,7 @@ function addImpliedSpellTraits(set) {
   for (const t of effectiveActionTraits(set)) set.add(toSlug("trait", t));
   return set;
 }
-export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false } = {}) {
+export function eventOf(traits, { basicKey = "", name = "", from = null, fromRanks = "", ranks = "", paths = null, schools = null, ap = null, paid = null, freq = "", reaction = false, released = false, targets = null, use = false, moved = null } = {}) {
   const set = traits instanceof Set ? traits : new Set(listOf(traits));
   const save = set.has("__save"), check = set.has("__check"), chip = (save || check) && !set.has("__action") && [...set].some(k => String(k).startsWith("__name:"));
   const isAction = set.has("__action") || (!save && !check) || chip;
@@ -535,7 +537,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   }
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null } : null;
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size) ? { properties: props } : null;
   const roll = use ? null : { save, check, attributes, skill };
   let source = null;
@@ -611,7 +613,7 @@ export function momentFacts(moment, ctx = {}) {
   const slugs = (list, fam) => new Set(listOf(list).filter(k => k && !String(k).startsWith("__")).map(k => toSlug(fam, String(k))));
   const a = ctx.action;
   const am = a ? extractSpellMeta(a.traits, a.ranks ?? "", a.paths ?? null, a.schools ?? null) : null;
-  const action = roles.has("action") && a ? { traits: addImpliedSpellTraits(slugs(a.traits, "trait")), paths: am.paths, schools: am.schools, name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null } : null;
+  const action = roles.has("action") && a ? { traits: addImpliedSpellTraits(slugs(a.traits, "trait")), paths: am.paths, schools: am.schools, name: a.name ? slugOf(a.name) : "", ap: a.ap ?? null, paid: a.paid ?? null, frequency: a.frequency ? toSlug("frequency", a.frequency) : "", reaction: !!a.reaction, withRelease: false, targets: null, tier: null, movedUser: a.moved === undefined ? null : a.moved } : null;   // v0.0.788
   const sc = ctx.source;
   const sm = sc ? extractSpellMeta(sc.traits, sc.ranks ?? "", sc.paths ?? null, sc.schools ?? null) : null;
   const source = roles.has("source") && sc ? { traits: addImpliedSpellTraits(slugs(sc.traits, "trait")), paths: sm.paths, schools: sm.schools, direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;

@@ -208,6 +208,19 @@ export function pureMove(it, version, basicKey = "") {
   if (!(traits?.has?.("move") || (Array.isArray(traits) && traits.includes("move")) || basicKey === "safeMovement")) return null;
   return moves[0][1];
 }
+/**
+ * Pure (v0.0.788; Lucas, "Approve all"; the fact action:moved-user, Heat Shimmer's "an Action that doesn't move it"): does this use move its user?
+ * A [Move] trait (or Evade, the Basic safeMovement), or a Move chip of the Version's text or Tier lines that its user makes: Advance (walk, move),
+ * Evade, Charge, Crawl, Shift, Climb, Jump or one written |who:self (Pushed, Pulled, Slid and Reposition move others). The movements an Action
+ * starts by itself (pureMove, autoMoveChain, a Charge, a Trail, an auto-Evade) are such chips. A chip on its card counts, clicked or not.
+ */
+const SELF_MOVES = new Set(["advance", "walk", "move", "evade", "charge", "crawl", "shift", "climb", "jump"]);
+export function movesUser(traits, version, basicKey = "") {
+  const has = k => (traits instanceof Set ? traits.has(k) : Array.isArray(traits) && traits.includes(k));
+  if (has("move") || basicKey === "safeMovement") return true;
+  const txt = ["effects", "x1", "x2", "x3"].map(k => String(version?.[k] ?? "")).join(" ");
+  return [...txt.matchAll(/@Move\[([^\]]+)\]/g)].some(m => { const segs = m[1].split("|").map(x => x.trim().toLowerCase()); return SELF_MOVES.has(segs[0].split(/\s+/)[0]) || segs.includes("who:self"); });
+}
 /** v0.0.189: the name of what a bonus comes from, as a link that opens it (Foundry's content links); plain text when it has no item. */
 export const srcLink = (name, uuid) => (uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(uuid)}">${esc(name)}</a>` : esc(name));
 /** Does this tier need a Damage button? attrFrom: the lowest Tier on which the Attribute is added (0: never; true: Weapon, from Tier 2). */
@@ -1614,7 +1627,8 @@ export async function useAction(actor, item, opts = {}) {
   let blood = null;
   try { blood = await bloodOnUse(actor, item, apCost); } catch (e) { console.warn("twod12 | blood stacks", e); }
   // v0.0.612 (Sorcerer S31; fxrules.mjs, a `moment` rule's trigger "afterAction"): "after you use a [Fire, Spell] Action of 2 AP or more, once a turn"
-  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits }); } catch (e) { console.warn("twod12 | after an Action", e); }
+  const movedUser = movesUser(useTraits, version, basicKey);   // v0.0.788: action:moved-user
+  try { await (await import("./automation.mjs")).applyAfterActionMoments(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | after an Action", e); }
   const logId = foundry.utils?.randomID?.() ?? "";   // v0.0.597: the Encounter Log's line of this use (a retarget renames its targets)
   const animModLabel = String(src?.chip ?? "").replace(/\s*[+\u2212-]\s*\d+$/, "") || "Modifier";
   const rollAnim = mres
@@ -2046,6 +2060,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.748 (Lucas: Release "automatically", "Regrip isnt automated"): what the creature lets go of or how it regrips is asked at once
   if (basicKey === "release" || basicKey === "regrip") { try { await (await import("./inline.mjs")).runHandAction(basicKey, { message: cmsg }); } catch (e) { console.warn("twod12 | Release / Regrip", e); } }
   opts.onUsed?.({ targets });
+  // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
+  try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
   // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
   try {
     const M = await import("./moment.mjs");

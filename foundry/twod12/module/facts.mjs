@@ -25,7 +25,9 @@ const FAMILY_SOURCES = {
   pool: () => Object.fromEntries(Object.entries(TWOD12.pools ?? {}).filter(([k]) => k).map(([k, v]) => [k, noBracket(v)])),
   subtype: () => Object.fromEntries(Object.entries(TWOD12.subtypes ?? {}).filter(([k]) => k)),
   condition: statusNames,
-  mark: () => ({ "": "marked", judge: "judge", bound: "bound" })   // mark.mjs: the plain mark (kind "") is `marked` (2.3 rule 5)
+  mark: () => ({ "": "marked", judge: "judge", bound: "bound" }),   // mark.mjs: the plain mark (kind "") is `marked` (2.3 rule 5)
+  // v0.0.788 (Lucas, "Approve all": Living Stone's "wearing no Heavy armor"): the worn armor's category, its config.mjs armorCategories key as the slug
+  armor: () => Object.fromEntries(Object.keys(TWOD12.armorCategories ?? {}).map(k => [k, k.charAt(0).toUpperCase() + k.slice(1)]))
 };
 export const SLUG_FAMILIES = Object.keys(FAMILY_SOURCES);
 const tables = new Map();
@@ -114,6 +116,12 @@ fam("self", "sees", { type: "relation", values: "roles", only: ["origin"], marks
 fam("self", "moved-since-strike", { marks: "S", words: W(() => "after moving since their last Strike this turn", () => "while they haven't moved since their last Strike this turn") });
 fam("self", "left-square", { marks: "E", words: W(() => "once they have left their square this turn", () => "while they haven't left their square this turn") });
 fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => "outside their own turn") });
+// v0.0.788 (Lucas, "Approve all", on the v0.0.787 proposals; Living Stone): the category of the armor they wear (passives.mjs categorySources' reading:
+// a PC with none wears "none"; an NPC with no worn armor item answers unknown: its card's numbers hold its armor), and whether they stand on solid
+// ground (the book, Chapter 3, Solid Ground: not while flying, swimming or climbing, nor on an area that says so: a Zone or Aura row notSolidGround;
+// standing on a creature is the GM's). Read by the bearer's view (rulequery.mjs creatureView; the ground through escalation.mjs setGroundGate, set by areafx.mjs solidGroundOf)
+fam("self", "armor", { values: "armor", marks: "S", words: W(v => (v === "none" ? "while they wear no armor" : `while they wear ${slugLabel("armor", v)} armor`), v => (v === "none" ? "while they wear armor" : `while they don't wear ${slugLabel("armor", v)} armor`)) });
+fam("self", "solid-ground", { marks: "S", words: W(() => "while they're on solid ground", () => "while they aren't on solid ground") });
 fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", "U2", "F", "V", "G"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
 fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
 fam("action", "targets", { type: "relation", values: "roles", only: ["origin", "aim"], points: ["R1", "R2", "U2"], class: "roll", marks: "S", words: W((v, nm) => `whose targets include ${roleW(v, nm)}`, (v, nm) => `unless the Action's targets include ${roleW(v, nm)}`) });   // v0.0.749: the table's "unless" (Provoked)
@@ -135,6 +143,9 @@ fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "
 fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${n} AP or more`, (op, n) => `that costs less than ${n} AP`) });
 fam("action", "frequency", { values: "frequency", points: ["U1", "U2"], marks: "S R", words: W(v => `${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`, v => `not ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("frequency", v)} Action`) });
 fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "a Reaction", () => "that isn't a Reaction") });
+// v0.0.788 (Lucas, "Approve all"; Heat Shimmer's "an Action that doesn't move it"): the use moved its user: a [Move] trait, a movement it starts by
+// itself (Advance, Evade, a Charge, a Trail, a Reaction's moves) or a Move chip of its card that moves the user (actions.mjs movesUser). Given at U2
+fam("action", "moved-user", { points: ["U2"], marks: "S", words: W(() => "that moved them", () => "that didn't move them") });
 fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
 fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
 fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
@@ -179,14 +190,14 @@ export const SLOTS = [
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
   "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…",
-  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:threatens": "threaten the target",
+  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:solid-ground": "are on solid ground", "self:threatens": "threaten the target",
   "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:is": "the target is…",
   "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
   "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…",
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them",
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
-  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:tier": "the Tier it got is…",
+  "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
@@ -414,6 +425,8 @@ function testFact(s, facts) {
     case "X:moved-since-strike": return yes(v.movedSinceStrike);
     case "X:left-square": return yes(v.leftSquare);
     case "X:own-turn": return yes(v.ownTurn);
+    case "X:armor": return yes(v.armor === null || v.armor === undefined ? null : v.armor === val);   // v0.0.788
+    case "X:solid-ground": return yes(v.solidGround);   // v0.0.788: null (no token, no gate) is unknown
     case "X:mark": return yes(v.mark ? v.mark(val) : null);
     case "X:tag": return yes(v.tag ? v.tag(val) : null);
     case "X:ally": return yes(v.ally);
@@ -426,6 +439,7 @@ function testFact(s, facts) {
     case "action:frequency": return yes(v.frequency === val);
     case "action:reaction": return yes(!!v.reaction);
     case "action:with-release": return yes(!!v.withRelease);
+    case "action:moved-user": return yes(v.movedUser === undefined ? null : v.movedUser);   // v0.0.788: a reader that doesn't say answers unknown
     case "source:trait": return yes(has(v.traits, val));
     case "source:path": return yes(has(v.paths, val));
     case "source:school": return yes(has(v.schools, val));

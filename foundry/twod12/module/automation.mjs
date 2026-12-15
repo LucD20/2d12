@@ -10,7 +10,7 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds, sameKey } from "./rulequery.mjs";
+import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds, sameKey, effectOriginActor } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -283,11 +283,11 @@ export const afterOnceBlocked = (at, turnKey) => !!turnKey && at === turnKey;
  * is already at its most; outside an encounter such a rule waits (there is no turn). released: a release went into this Action (blood.mjs): a rule
  * with "not when a release went into it" doesn't answer, and its once-a-turn isn't spent. Returns [{ name, value }] for what changed.
  */
-export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null } = {}) {
+export async function applyAfterActionMoments(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null, moved = null } = {}) {
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
   // v0.0.747 (final-spec 4.6 row 12): the use's traits (the weapon's mode too) when the caller has them, else the item's
-  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
+  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, moved, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "givesEffect" && x.rule.effect?.uuid);   // the "Gives an Effect" is what this trigger runs
   if (!hits.length) return [];
   const now = turnNow(combat), out = [];
   let once = null;
@@ -320,6 +320,41 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
   }
   if (once && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
   return out;
+}
+
+/**
+ * v0.0.788 (Lucas, "Approve all"; Heat Shimmer): the actionUse moment's damage. Once the Action is used (actions.mjs useAction, after its card),
+ * each active `atMoment` actionUse rule with does "damage" that answers the use (afterActionRules: its `when`, action:moved-user given by
+ * actions.mjs movesUser) deals its damage to the user on the damage path every indirect damage takes (a Lingering's: inline.mjs rollParts and
+ * ccdamage.mjs postCcDamage), from its Effect's origin with the traits of what gave it (its cause). "Once a turn" as the Effect's gain. Returns how many.
+ */
+export async function applyAfterActionDamage(actor, item, ap = 0, { released = false, combat = globalThis.game?.combat, traits = null, moved = null } = {}) {
+  if (!actor || !item) return 0;
+  const basicKey = item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "";
+  const hits = afterActionRules(actor, { traits: traits ?? item.system?.traits ?? [], ap, basicKey, released, moved, name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }).filter(x => x.rule.does === "damage" && String(x.rule.dice ?? "").trim());
+  if (!hits.length) return 0;
+  const now = turnNow(combat), tok = actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+  let once = null, n = 0;
+  for (const { rule: r, effect: e, index } of hits) {
+    if (r.oncePer === "turn") {
+      if (!now) continue;
+      once ??= { ...(actor.getFlag?.(F, "afterOnce") ?? {}) };
+      const key = onceKey(e, "d", index);
+      if (afterOnceBlocked(once[key], now)) continue;
+      once[key] = now;
+    }
+    try {
+      const { parseParts, rollParts } = await import("./inline.mjs"), { postCcDamage } = await import("./ccdamage.mjs");
+      const parts = parseParts(`[${r.pool === "M" ? "R" : "V"}] ${r.dice}${r.subtype ? ` ${r.subtype}` : ""}`);
+      if (!parts.damage.length) continue;
+      const { comps, rolls } = await rollParts(parts.damage, false);
+      const src = shortName(e.name);
+      await postCcDamage({ indirect: true, actor: effectOriginActor(e) ?? actor, title: `${src}: after ${item.name}`, groups: [{ tier: 0, comps, fx: [], riders: [] }], targets: tok ? [{ uuid: tok.document.uuid, name: tok.name, tier: 0, g: 0 }] : [], rolls, originUuid: e.origin ?? "", noNl: true, traits: flagOf(e, "cause")?.traits ?? [] });
+      n++;
+    } catch (err) { console.warn("twod12 | damage after an Action", err); }
+  }
+  if (once && actor.isOwner) await actor.setFlag(F, "afterOnce", once);
+  return n;
 }
 
 /** v0.0.426 (the audit; book, Chapter 8: "a condition written with no duration lasts until the end of the encounter"; Lingering: "the end of the

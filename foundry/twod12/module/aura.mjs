@@ -52,7 +52,7 @@ export function sourcesOf(tokens) {
           out.push({ key, token: t, aura: { ...base, who: WHO[c.affects] ?? "allies", self: !!c.alsoOrigin, fxUuid: c.effect.uuid } });
         });
       } else {
-        const first = ["gainsGuard", "heals", "hazardousTerrain", "difficultTerrain", "obscuringTerrain"].map(k => rows.find(x => x.row === k)).find(Boolean);
+        const first = ["gainsGuard", "heals", "hazardousTerrain", "difficultTerrain", "obscuringTerrain", "notSolidGround"].map(k => rows.find(x => x.row === k)).find(Boolean);
         out.push({ key: `${t.actor.uuid}|${e.id}|${i}`, token: t, aura: { ...base, who: WHO[first?.affects] ?? "allies", self: false, fxUuid: "" } });
       }
     }

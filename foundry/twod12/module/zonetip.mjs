@@ -28,6 +28,7 @@ export function zoneTipLines(z, nameOf = () => null, origin = null) {
     else if (row.row === "hazardousTerrain") lines.push(`${who}: Hazardous Terrain, ${(row.damage ?? []).map(d => `${worked(d.dice, origin)}${d.subtype ? ` ${TWOD12.subtypes?.[d.subtype] ?? d.subtype}` : ""}`).join(" + ") || "damage"}`);
     else if (row.row === "difficultTerrain") lines.push(`${who}: Difficult Terrain`);
     else if (row.row === "obscuringTerrain") lines.push(`${who}: [${otTag(row)}]`);
+    else if (row.row === "notSolidGround") lines.push(`${who}: not solid ground`);
     else if (row.row === "gainsGuard") lines.push(`${who}${row.alsoOrigin ? " and you" : ""}: Guard ${origin ? worked(row.amount, origin) : `equal to ${worked(row.amount, null)}`} at the start of their turns`);
   }
   const t = z?.ends?.duration;

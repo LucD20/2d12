@@ -12,6 +12,7 @@ import { tokenDistance } from "./light.mjs";
 import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
 import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
+import { setGroundGate } from "./escalation.mjs";
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -83,6 +84,26 @@ export function hazardIn(cells, scene = globalThis.canvas?.scene) {
 /** Are these squares Difficult Terrain for this creature because of an area's Difficult Terrain row? (move.mjs hardStep; Forced Movement doesn't ask) */
 export function areaDifficult(tokenDoc, cells) {
   try { return areasNow(tokenDoc?.parent ?? globalThis.canvas?.scene).some(a => isIn(a, cells) && rowsOf(a, "difficultTerrain").some(row => reaches(a, row, tokenDoc))); } catch (e) { return false; }
+}
+
+/* ------------------------------------------------------------------ Solid ground (v0.0.788; the book, Chapter 3, Solid Ground) */
+// "You are not on solid ground while flying, swimming, climbing, or standing on a creature or on an area that says so." Foundry's movement action
+// (Fly, Swim, Climb: senses.mjs's off-ground list) and the areas with a notSolidGround row that reach the creature say no; standing on a creature
+// is the GM's (the fact can't see it). Set as escalation.mjs's ground gate by registerAreaHooks (rulequery.mjs creatureView reads it: self:solid-ground).
+const OFF_GROUND = new Set(["fly", "swim", "climb"]);
+/** Pure: on solid ground? movement: the token's movement action; inNotSolid: an area's notSolidGround row reaches it. */
+export const solidGroundFrom = ({ movement = "walk", inNotSolid = false } = {}) => !OFF_GROUND.has(String(movement ?? "walk")) && !inNotSolid;
+let groundBusy = false;
+/** A creature on the map: true / false; null with no token (or while the areas are being read: an Aura's own `when` asking it). */
+export function solidGroundOf(actor) {
+  const tok = actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null, td = tok?.document ?? null;
+  if (!td || groundBusy) return null;
+  groundBusy = true;
+  try {
+    const cells = tokenCells(td);
+    const inNotSolid = areasNow(td.parent ?? globalThis.canvas?.scene).some(a => isIn(a, cells) && rowsOf(a, "notSolidGround").some(row => reaches(a, row, td)));
+    return solidGroundFrom({ movement: td.movementAction ?? "walk", inNotSolid });
+  } catch (e) { return null; } finally { groundBusy = false; }
 }
 
 /* ------------------------------------------------------------------ Obscuring Terrain [OT] (Chapter 3: Sight only; In, Out, Through) */
@@ -401,6 +422,7 @@ async function zonesFollow(item) {
 
 /* ------------------------------------------------------------------ hooks */
 export function registerAreaHooks() {
+  setGroundGate(solidGroundOf);   // v0.0.788: self:solid-ground reads the map (escalation.mjs onSolidGround)
   Hooks.on("updateItem", item => { zonesFollow(item).catch(e => console.warn("twod12 | Zone edit", e)); });
   // the Region's window (double-click, the Regions list): a Zone opens its Effect; with Shift, Foundry's window
   Hooks.on("renderRegionConfig", app => {
