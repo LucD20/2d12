@@ -468,9 +468,13 @@ export const saveCreatures = m => m.creatures ?? (m.target ? [{ uuid: m.target.u
  * creatures: a row each (its Tier pill and total, a click opens its roll; or its Roll button), then the Tiers rolled as the attack card's groups
  * (the Tier, the names, its words); while one still has to roll, the quiet lines stay under them. A Save Action has no Critical (the book,
  * Chapter 1): its stamp and ladder never show one.
+ * v0.0.784 ([Chain]'s Save kind, plan 4.2 step 4): on a [Chain, Save] card (m.chain) the creatures save one at a time, in the chain's order: no
+ * Roll all, no Roll on its rows (the chain's row that is now has the one Roll), no retarget of its own (the chain's head has it); a row shows
+ * once rolled (its Tier, its damage), and the chain's block follows.
  */
 export function saveCardHtml(m, view = FULL_VIEW) {
-  const cs = saveCreatures(m), one = cs.length <= 1, r = one ? cs[0]?.result ?? null : null;
+  const ch = m.chain?.rows?.length ? m.chain : null;
+  const cs = saveCreatures(m), one = cs.length <= 1 && !ch, r = one ? cs[0]?.result ?? null : null;
   const anyRolled = cs.some(c => c.result), rolled = cs.filter(c => c.result), unrolled = cs.filter(c => !c.result);
   const out = t => outcomeHtml(m.tiers?.[t], { none: "No effect." });
   const words = list => list.filter(Boolean).reduce((a, h) => (a ? `${a}${/[.!?]$/.test(a.replace(/<[^>]+>/g, "").trim()) ? " " : "; "}${h}` : h), "");
@@ -487,10 +491,10 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   const saveDmg = cs.some(c => c.result && c.hasDamage && !c.damageDone);
   const settled = cs.length > 0 && cs.every(c => c.result) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);
   const ownedUnrolled = unrolled.filter(c => view.owns(c.uuid));
-  const reBtn = view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
+  const reBtn = !ch && view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const d = m.dmg ? dmgParts(m.dmg, view, { riders: false, idp: "d" }) : null;
   const pendDmg = d ? d.rows.filter(x => !x.applied).length : 0;
-  const barAct = ownedUnrolled.length > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="saveRollAll">Roll all</button>`
+  const barAct = ownedUnrolled.length > 1 && !ch ? `<button type="button" class="cc-btn small primary" data-twod12="saveRollAll">Roll all</button>`
     : saveDmg ? `<button type="button" class="cc-btn small primary" data-twod12="ccSaveDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`
     : (view.author && !view.hideTgt && pendDmg > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "");
   const saveHead = `<div class="cc-savehead"><span class="cc-sh-l"><b>${esc(m.saveName)}</b><span class="cc-dot" aria-hidden="true"> · </span><span class="cc-sh-dc">DC ${m.dc}</span></span><span class="cc-sh-r">${reBtn}${barAct}</span></div>`;
@@ -516,6 +520,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
       return `<div class="cc-stierw"><div class="cc-stier t${t}${off}">${tierPill(t)}<span class="cc-stxt">${txt}</span></div>${gis.map(gi => d.poolBreakOf(gi)).join("")}</div>`;
     }).join("");
     const crows = cs.map((c, i) => {
+      if (!c.result && ch) return "";   // v0.0.784: a chain's creature waits on the chain's row
       if (!c.result) return `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
       const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false">${tierPill(c.result.tier)}<span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
       const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1;
@@ -548,7 +553,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   const content = settled && !one
     ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum"><span class="cc-foldchips">${foldChips()}</span>${chevSvg}</summary><div class="cc-foldbody">${body}</div></details>`
     : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? "" : after}`;
-  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${des}</div>`;
+  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}${ch ? " chn" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${ch ? chainBlockHtml(ch, view) : ""}${des}</div>`;
 }
 
 /** v0.0.728 (Lucas on v0.0.727: "The skill check on the chat has too horizontal lines at the bottom. I thought we solved this issue overall"):
@@ -650,9 +655,11 @@ function chainRowHtml(r, n, ch, view, canOrder, total) {
     return `<div class="cc-crow chn-it ${r.state}" ${attrs}>${num}${tierPill(Number(r.tier) || 1, !!r.crit)}${face}${name}<span class="cc-cdef">${mark}${res}</span></div>`;
   }
   if (r.state === "now") {
-    const roll = chainCanOrder(ch, view) ? `<button type="button" class="cc-btn small primary" data-chn="roll">Roll</button>` : '<span class="cc-muted">Rolling…</span>';
+    const save = ch.kind === "save", mayRoll = chainCanOrder(ch, view) || (save && !!view.owns?.(r.actorUuid || r.uuid));   // v0.0.784: a Save's own creature's owner too
+    const who = save ? `<b>${esc(r.name)}</b> makes its Save.` : `<b>${esc(ch.userName || "The user")}</b> rolls against the <b>${esc(r.name)}</b>.`;
+    const roll = mayRoll ? `<button type="button" class="cc-btn small primary" data-chn="roll">Roll</button>` : '<span class="cc-muted">Rolling…</span>';
     const skip = view.gm ? chainIconBtn("fa-forward", `Skip ${r.name}`, "skip") : "";
-    return `<div class="cc-crow chn-it now" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef">${roll}${skip}</span><div class="chn-who">${fai("fa-dice")}<span><b>${esc(ch.userName || "The user")}</b> rolls against the <b>${esc(r.name)}</b>.</span></div></div>`;
+    return `<div class="cc-crow chn-it now" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef">${roll}${skip}</span><div class="chn-who">${fai("fa-dice")}<span>${who}</span></div></div>`;
   }
   const word = { skip: "Skipped", gone: "Skipped (gone)", left: "Not reached" }[r.state] ?? "Waiting";
   return `<div class="cc-crow chn-it ${r.state === "wait" ? "wait" : "off"}" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef"><span class="cc-muted">${word}</span></span></div>`;
@@ -670,9 +677,10 @@ export function chainBlockHtml(ch, view = FULL_VIEW) {
   let foot = "";
   if (before) {
     const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
-    foot = canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} roll${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
+    foot = canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} ${ch.kind === "save" ? "Save" : "roll"}${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
       : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then begins.</span></div>`;
   } else if (!over) foot = view.gm ? `<div class="chn-ft"><span class="chn-count">${esc(ch.label ? `${ch.label}, top first` : "top first")}</span><button type="button" class="cc-btn small chn-stop" data-chn="stop">${fai("fa-hand")} Stop the chain</button></div>` : "";
+  else if (stop && ch.kind === "save") foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> ${esc(stop.name)}'s Save is a Tier ${esc(stop.tier)}${stop.crit ? ", a Critical" : ""}.</span></div>`;   // v0.0.784
   else if (stop) foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> Tier ${esc(stop.tier)} against the ${esc(stop.name)}.${ch.move ? ` ${esc(ch.userName || "The user")} stops in the last square before it.` : ""}</span></div>`;
   else if (ch.stoppedBy) foot = `<div class="chn-end stop">${fai("fa-hand")}<span><b>The GM stopped the chain</b> after ${reached} of ${n}.</span></div>`;
   else foot = `<div class="chn-end ok">${fai("fa-check")}<span><b>The chain is complete:</b> ${reached} of ${n}.</span></div>`;

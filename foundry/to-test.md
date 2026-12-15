@@ -362,6 +362,14 @@ Expect: Backhand is offered after the turn ends, on that PC.
 
 ## Playtest: GM
 
+### chain-save · v0.0.784 · A Save chain: one Save at a time, in order
+Do: When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `["roll:critical"]`), target the four, use it, reorder them on its card and click Begin.
+Expect: The card lists the four, "The chain stops on a Critical.", one Begin, no Roll all; each player gets its own Save window in the chosen order, never two at once, the GM gets Kaela's; only the row now has Roll; each Tier's damage is rolled by the first creature on it and reused; one line between blocks.
+
+### chain-save-crit · v0.0.784 · A Critical Save stops it
+Do: When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical).
+Expect: The chain ends at Durgan: "Stops" on his row, "Not reached" after it; the card's last line "The chain stops: Durgan's Save is a Tier 3, a Critical."; the Encounter Log's line for the use says "stopped at Durgan".
+
 ### ai-enclog · v0.0.760 · The Encounter Log in the book's words
 Do: When a fight ends: open the Encounter log.
 Expect: The tiles read "Damage the party took", "Damage prevented", "PC damage a round", "Reactions used / offered"; their small lines say "Health Pool", "before reductions", "per PC a round", "Rally Points spent" (no "Max HP", "HP", "raw", "PC-turn"); heads in their own case, no column cut.

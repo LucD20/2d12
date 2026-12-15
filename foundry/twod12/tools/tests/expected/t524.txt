@@ -62,7 +62,7 @@ held lines: an Interrupt's, at its moment: true
    turnStart: 19 families
    turnEnd: 19 families
    actionUse: 37 families
-   actionRoll: 39 families
+   actionRoll: 40 families
    damage: 36 families
    stateChange: 36 families
    movement: 19 families

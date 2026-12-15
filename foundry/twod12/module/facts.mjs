@@ -148,6 +148,10 @@ fam("roll", "save", { points: ["R1", "R2"], marks: "S", words: W(() => "their Sa
 fam("roll", "check", { points: ["R1", "R2"], marks: "E", words: W(() => "their Checks", () => "rolls that aren't Checks") });
 fam("roll", "attribute", { values: "attribute", points: ["R1", "R2"], marks: "E", words: W(v => `their ${slugLabel("attribute", v)} rolls`, v => `rolls not made with ${slugLabel("attribute", v)}`) });
 fam("roll", "skill", { values: "skill", points: ["R1", "R2"], marks: "S", words: W(v => `their ${slugLabel("skill", v)} Checks`, v => `rolls that aren't ${slugLabel("skill", v)} Checks`) });
+// v0.0.784 ([Chain]'s Save kind; Lucas, Q4: "Add that Save can be critical yes"; the book, Chapter 1, Saves and Critical): the roll is a Critical,
+// as Chapter 1 reaches one (Doubles on a Tier 3, 20 over the DC, three equal dice when Favored: roll.mjs performCheck's crit). A Save's is its
+// roller's own. Given by its reader (rulequery.mjs chainLinkFacts, a chain's link); a reader that doesn't say answers unknown
+fam("roll", "critical", { points: ["R2"], marks: "R", words: W(() => "on a Critical", () => "not on a Critical") });
 fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`, v => `not with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`) });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
@@ -175,7 +179,7 @@ const MENU = {
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:tier": "the Tier it got is…",
-  "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
+  "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
@@ -417,6 +421,7 @@ function testFact(s, facts) {
     case "roll:check": return yes(!!v.check);
     case "roll:attribute": return yes(has(v.attributes, val));
     case "roll:skill": return yes(v.skill === val);
+    case "roll:critical": return yes(v.critical === undefined ? null : !!v.critical);   // v0.0.784
     case "weapon:property": return yes(has(v.properties, val));
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));

@@ -1579,7 +1579,8 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.783 ([Chain], Lucas 2026-12-15): a [Chain] Action used against 2 or more creatures lists them on its card, in order, until Begin
   // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
   let chainRun = null;
-  if (ccModel?.kind === "noroll" && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits }); } catch (e) { console.warn("twod12 | chain", e); } }
+  // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
+  if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
     ${flavorHtml(it)}

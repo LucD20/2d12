@@ -1,0 +1,38 @@
+--- roll:critical, its layers
+family: roll:critical R2 roll is a Critical flag | words: on a Critical / not on a Critical
+ok   a flag of the roll, read at R2; its slot, menu words and picker
+ok   the check: fine at R2, refused where no roll is resolved
+chainIssues: [] | The chain stops on a Critical.
+ok   a Save chain is accepted; its stop's sentence
+ok   a chained card roll is still refused (Q11)
+--- the use: four creatures, a Save chain
+kind: save | rows: 0:Aveline, 1:Durgan, 2:Sylwen, 3:Kaela | chips: 0 | The chain stops on a Critical.
+ok   the links are the Save card's creatures, in its order; no chip (one Begin)
+--- the card
+before Begin: 4 Saves, top first | Begin: 1
+ok   before Begin: no Save Roll, no Roll all, no retarget of the Save card's own; one Begin
+Roll buttons: Sylwen's player 1 | Aveline's player 0 | the GM 1 | chn-who">Sylwen makes its Save.
+ok   running: one Roll, on the row now (Sylwen's), for her player and the GM; Aveline's player waits
+--- the walk: each creature's answerer, in the chain's order
+asked: p3:save, p1:save, p2:save | states: Aveline:done T3 Durgan:stop T3! Sylwen:done T2 Kaela:left | cur -2
+ok   Sylwen (p3), Aveline (p1), Durgan (p2) asked in turn; Tier 3 without a Critical goes on, Durgan's Critical Save stops it
+over: The chain stops: Durgan's Save is a Tier 3, a Critical. | 3 of 4, stopped at Durgan
+ok   the end line names the saver and its Critical
+--- a player offline: the GM's client gets the window; the Save card's row found by its token
+opened here (Save card row idx): 3 | asked: p1:save, p2:save, p3:save | states: Aveline:done Durgan:done Sylwen:done Kaela:done
+ok   Kaela's player is offline: the window opens on the GM's client, on the Save card's row 3 (its idx kept)
+ok   no Critical: the chain goes to the last creature
+ok   the Save card's rows were never re-indexed
+--- the stop's facts (rulequery chainLinkFacts): the saver's Critical
+ok   roll:critical holds on the saver's Critical only; a roll that names none never stops
+ok   roll:save holds on a Save link; on a Tier 3 too (action:tier is the saver's)
+ok   a row's result read as a link's (saveLinkResult): the saver's crit
+ok   saveRowOf: by token, never by place
+--- the Save card's own buttons on a chain
+ok   saveRollAll does nothing on a chain (no creature read)
+ok   a Save on a chain card: only the creature whose link is now (inline.mjs chainLetsSave)
+ok   a stray saveRoll on a row that isn't now does nothing
+--- the link is the creature's own Save: the would-Save moment first
+ok   a Save link opens inline.mjs saveRoll, which runs saveInterrupts (saveMoment) before its window
+ok   the test card lives only here: no shipped item names it
+all ok

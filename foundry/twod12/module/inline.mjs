@@ -1722,6 +1722,7 @@ async function saveInterrupts(msg, actor, cfg, fromList) {
 export async function saveRollAll(msg) {
   const st0 = msg.getFlag("twod12", "saveCard");
   if (!st0?.rows?.length) return;
+  if (Array.isArray(msg.getFlag("twod12", "chainRun")?.order)) return;   // v0.0.784 ([Chain]): a chain's creatures save one at a time, in its order (chainrun.mjs)
   const cfg = st0.cfg, key = cfg.attr;
   const fromList = msg.getFlag?.("twod12", "action")?.traits ?? cfg.fromTraits ?? [];
   const fromSet = fromList.length ? new Set(fromList) : null;
@@ -1771,10 +1772,14 @@ export async function saveRoll(msg, idx) {
   saveRolling.add(rk);
   try { return await saveRollInner(msg, idx); } finally { saveRolling.delete(rk); }
 }
+/** v0.0.784 ([Chain]): on a chain's Save card only the creature whose link is now may save (its window, from chainrun.mjs saveHere). Pure. */
+export const chainLetsSave = (ch, row) => { if (!Array.isArray(ch?.order)) return true; const now = ch.cur >= 0 ? (ch.rows ?? []).find(r => r.i === ch.cur) : null; return !!now && !!row && (now.uuid ? now.uuid === row.uuid : now.name === row.name); };
+/** A creature's Save on a Save card: true once its result is sent to the card (stored here, or through the GM). */
 async function saveRollInner(msg, idx) {
   const st = msg.getFlag("twod12", "saveCard");
   const row = st?.rows[idx];
   if (!row || row.result) return;
+  if (!chainLetsSave(msg.getFlag?.("twod12", "chainRun"), row)) return;
   const actor = (await fromUuid(row.uuid))?.actor;
   if (!actor?.isOwner) return ui.notifications.warn("Only the owner of that token can roll its save.");
   const cfg = st.cfg, key = cfg.attr, mod = actor.system.attributes[key] ?? 0;
@@ -1829,10 +1834,10 @@ async function saveRollInner(msg, idx) {
     if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
       try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { console.warn("twod12 | a Tier's condition", e); }
     }
-    const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
+    const result = { total: chk.total, tier: chk.tier, crit: !!chk.crit, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };   // v0.0.784: crit, the saver's own (Q4)
     if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
     else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
-    return;
+    return true;
   }
   const bits = [], extras = [];
   let amount = null;
@@ -1848,11 +1853,12 @@ async function saveRollInner(msg, idx) {
   }
   const tip = `${TWOD12.attributes[key]} ${sgn(mod)}${chk.adj ? `, modifier ${sgn(chk.adj)}` : ""}: 2d12 ${chk.d1.join("+")} + ${chk.d2.join("+")}${chk.bo ? `, +${chk.bo} Boon${chk.bo === 1 ? "" : "s"}` : ""}${chk.ba ? `, \u2212${chk.ba} Bane${chk.ba === 1 ? "" : "s"}` : ""}${chk.five ? `, 5 b/b: ${chk.five === "favored" ? "Favored" : "Doomed"}` : ""}${chk.doubles ? ", doubles" : ""} = ${chk.total} vs DC ${dc} (${saveLabels(dc)[chk.tier - 1]})${comps.length ? `. Damage: ${comps.map(c => `${c.formula} [${c.dice.map(d => d.results.join("+")).join(" ")}] = ${c.total}`).join("; ")}` : ""}`;
   const result = {
-    total: chk.total, tier: chk.tier, tip, dmg: bits.join("; "), amount, extra: extras.join("; "), tierDmg: shared ? null : comps,
+    total: chk.total, tier: chk.tier, crit: !!chk.crit, tip, dmg: bits.join("; "), amount, extra: extras.join("; "), tierDmg: shared ? null : comps,
     dice: { d1: chk.d1, d2: chk.d2, boon: chk.boonFaces, bane: chk.baneFaces, doubles: chk.doubles, dmg: comps.flatMap(c => c.dice.map(d => ({ d: d.faces, faces: d.results, formula: c.formula, pool: c.pool, sub: c.sub }))) }
   };
   if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
   else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
+  return true;
 }
 
 /** @Boon: put boons or banes on the next matching roll of the card's targets (or of the user, with self:yes). */

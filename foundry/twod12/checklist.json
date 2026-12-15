@@ -686,6 +686,22 @@
    "name": "Playtest: GM",
    "items": [
     {
+     "id": "chain-save",
+     "v": "v0.0.784",
+     "title": "A Save chain: one Save at a time, in order",
+     "do": "When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`), target the four, use it, reorder them on its card and click Begin.",
+     "expect": "The card lists the four, \"The chain stops on a Critical.\", one Begin, no Roll all; each player gets its own Save window in the chosen order, never two at once, the GM gets Kaela's; only the row now has Roll; each Tier's damage is rolled by the first creature on it and reused; one line between blocks.",
+     "rev": 1
+    },
+    {
+     "id": "chain-save-crit",
+     "v": "v0.0.784",
+     "title": "A Critical Save stops it",
+     "do": "When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical).",
+     "expect": "The chain ends at Durgan: \"Stops\" on his row, \"Not reached\" after it; the card's last line \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"; the Encounter Log's line for the use says \"stopped at Durgan\".",
+     "rev": 1
+    },
+    {
      "id": "ai-enclog",
      "v": "v0.0.760",
      "title": "The Encounter Log in the book's words",

@@ -7,8 +7,11 @@
 // a dc:targets Check chip, inline.mjs doCheck with vsCreature), on the user's answerer's client (healwin.mjs answererFor: an active player owner, else the
 // GM). After each link its Tier goes on its row and the card's stop (system.chainStops, `when` terms: rulequery.mjs chainStopHolds) is read; the
 // card is posted again at the bottom. A link whose creature died or left is skipped (gone); a closed window leaves the row current (Roll, and Skip
-// for the GM); the GM can stop the chain. The Save kind (each creature's own Save, v0.0.784) runs on this same walk: rollLink is where it goes.
-// The state is the flag, never memory: a reload mid-chain resumes from the card's Roll.
+// for the GM); the GM can stop the chain. The state is the flag, never memory: a reload mid-chain resumes from the card's Roll.
+// v0.0.784 (the Save kind; plan 4.2 step 4; Lucas: Q4 a saver's own Save can be a Critical, Q12 the damage rolled per Tier as the book says): a
+// [Chain, Save] Action's links are its targets' Saves on its Save card (inline.mjs saveCard, rows never re-indexed: a link finds its row by its
+// token). Each link is that creature's Save window (inline.mjs saveRoll, with its would-Save Interrupts) on the saver's answerer's client; the
+// result goes on the Save card as any Save's (storeSaveResult), then on the link's row, and the stop is read over it (roll:critical, the saver's).
 import { beginOrder, advance, moveRow, setOrder, dragOrder } from "./orderstack.mjs";
 import { chainSentence } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
@@ -91,11 +94,18 @@ function linksNow(actorUuid, selfUuid = "") {
   const tg = [...(game.user?.targets ?? [])].filter(ok);
   return (tg.length ? tg : (canvas?.tokens?.controlled ?? []).filter(ok)).map(tokenLink);
 }
-/** At a use (actions.mjs useAction): a [Chain] Action against 2 or more creatures gets its chain (null otherwise: the card is today's). */
-export function chainAtUse({ actor, item, version, selfToken = null, traits = null } = {}) {
+/** v0.0.784: a link from a creature the card already lists ({ uuid, name }: a Save card's row), never the user itself. */
+function docLink(t) {
+  let d = null; try { d = t?.uuid ? fromUuidSync(t.uuid) : null; } catch (e) { d = null; }
+  const a = d?.documentName === "Actor" ? d : d?.actor ?? null;
+  return { uuid: t?.uuid ?? "", actorUuid: a?.uuid ?? "", name: t?.name ?? d?.name ?? a?.name ?? "?", img: d?.texture?.src ?? a?.img ?? "" };
+}
+/** At a use (actions.mjs useAction): a [Chain] Action against 2 or more creatures gets its chain (null otherwise: the card is today's).
+ *  targets (v0.0.784, a Save Action): the creatures its Save card lists, so that its rows and the links are the same creatures. */
+export function chainAtUse({ actor, item, version, selfToken = null, traits = null, targets = null } = {}) {
   const tr = traits ?? item?.system?.traits ?? new Set();
   if (!(tr.has?.("chain") || (Array.isArray(tr) && tr.includes("chain")))) return null;
-  const links = linksNow(actor?.uuid ?? "", selfToken?.document?.uuid ?? "");
+  const links = Array.isArray(targets) ? targets.map(docLink).filter(l => l.uuid && l.actorUuid !== actor?.uuid && l.uuid !== selfToken?.document?.uuid) : linksNow(actor?.uuid ?? "", selfToken?.document?.uuid ?? "");
   if (links.length < 2) return null;
   const sys = item?.system ?? {}, isSave = tr.has?.("save") || (Array.isArray(tr) && tr.includes("save"));
   const chips = isSave ? [] : chainChipsIn([...(sys.lines ?? []).map(l => l?.text), sys.special, version?.effects], TWOD12.attributes);
@@ -158,14 +168,23 @@ function liveTarget(r) {
   const dead = a.statuses?.has?.("dead") || d?.hasStatusEffect?.("dead") || d?.combatant?.isDefeated;
   return dead ? null : a;
 }
-/** One link rolled on the user's answerer's client: { tier, total, dc, crit }, or null (the window closed, nobody answered). */
-async function rollLink(ch, r) {
-  if (ch.kind !== "roll") { ui.notifications.warn("A Save chain is not built yet (v0.0.784)."); return null; }
-  const user = await actorOfUuid(ch.actorUuid);
-  if (!user) return null;
+/** Pure (v0.0.784): a Save card's row for a link's creature (by its token, else its name); -1 when the card has none. The rows keep their idx. */
+export function saveRowOf(st, r) {
+  const rows = st?.rows ?? [];
+  const k = rows.findIndex(x => x?.uuid && x.uuid === r?.uuid);
+  return k >= 0 ? k : r?.uuid ? -1 : rows.findIndex(x => x?.name === r?.name);
+}
+/** Pure (v0.0.784): a Save card row's result as a link's: the saver's Tier, total, DC and its own Critical (Q4), the Save's Attribute. */
+export const saveLinkResult = (res, cfg = {}) => (res ? { tier: Number(res.tier) || null, total: res.total ?? null, dc: res.row?.dc ?? res.dc ?? cfg?.dc ?? null, crit: !!(res.crit ?? res.row?.crit), attr: cfg?.attr ?? "" } : null);
+/** One link on its answerer's client: { tier, total, dc, crit }, null (the window closed, nobody answered) or { gone } (a Save card with no row
+ *  for it). A roll link is the user's roll: the user's answerer; a Save link (v0.0.784) is the creature's own Save: the saver's answerer. */
+async function rollLink(ch, r, saver = null, opts = {}) {
+  const save = ch.kind === "save";
+  const who0 = save ? (saver ?? await actorOfUuid(r.actorUuid)) : await actorOfUuid(ch.actorUuid);
+  if (!who0) return null;
   const { answererFor } = await import("./healwin.mjs");
-  const who = answererFor(user), data = { id: ch.id, actorUuid: ch.actorUuid, itemId: ch.itemId, src: ch.src, targetUuid: r.uuid || r.actorUuid, link: linkWords(ch, r.i) };
-  if (!who || who.id === game.user.id) return rollHere(data);
+  const who = answererFor(who0), data = { kind: save ? "save" : "roll", id: ch.id, actorUuid: ch.actorUuid, itemId: ch.itemId, src: ch.src, targetUuid: r.uuid || r.actorUuid, link: linkWords(ch, r.i) };
+  if (!who || who.id === game.user.id) return save ? saveHere(data, opts) : rollHere(data);
   const reqId = foundry.utils.randomID();
   return new Promise(resolve => {
     pending.set(reqId, resolve);
@@ -183,9 +202,28 @@ async function rollHere(d) {
   const tier = await IN.handleInline("Check", cfg, { message: chainMsg(d.id), roller: user, vsCreature: target, chainLink: d.link, out });
   return Number(tier) > 0 ? { tier: Number(tier), total: out.total ?? null, dc: out.dc ?? null, crit: !!out.crit } : null;
 }
+/**
+ * v0.0.784: on the saver's answerer's client: that creature's Save window on the chain's Save card (inline.mjs saveRoll: its would-Save
+ * Interrupts, its dialog, its result stored as any Save's), then its result read back from the card. A link whose row is rolled already reads it.
+ * opts.saveRoll: how the window is opened (a test passes its own).
+ */
+export async function saveHere(d, { saveRoll = null } = {}) {
+  const msg = chainMsg(d.id), st = msg?.getFlag?.(F, "saveCard");
+  if (!st) return null;
+  const idx = saveRowOf(st, { uuid: d.targetUuid });
+  if (idx < 0) return { gone: true };
+  const now = () => chainMsg(d.id)?.getFlag?.(F, "saveCard")?.rows?.[idx]?.result ?? null;
+  if (!now()) {
+    const sent = await (saveRoll ?? (await import("./inline.mjs")).saveRoll)(msg, idx);
+    for (let t = 0; sent && t < 50 && !now(); t++) await new Promise(r => setTimeout(r, 100));   // a player's result reaches the card through the GM
+  }
+  return saveLinkResult(now(), st.cfg);
+}
+/** v0.0.784: a link's answer, from the socket (crRunDone) or a test. */
+export function linkReply(reqId, res) { const r = pending.get(reqId); if (r) { pending.delete(reqId); r(res ?? null); } }
 /** Walks the chain from its link now until it ends, a window closes or another client takes it over. Runs on one client at a time per chain.
- *  roll: how a link is rolled (rollLink; a test passes its own). */
-export async function driveChain(id, { roll = rollLink } = {}) {
+ *  roll: how a link is rolled (rollLink; a test passes its own); saveRoll: how a Save link's window opens here (inline.mjs saveRoll; a test's own). */
+export async function driveChain(id, { roll = rollLink, saveRoll = null } = {}) {
   if (driving.has(id)) return;
   driving.add(id);
   try {
@@ -194,14 +232,15 @@ export async function driveChain(id, { roll = rollLink } = {}) {
       const r = ch.rows.find(x => x.i === ch.cur);
       const target = r ? liveTarget(r) : null;
       if (!target) { ch = await saveChain(skipLink(ch, "gone")); continue; }
-      const res = await roll(ch, r);
+      const res = await roll(ch, r, target, saveRoll ? { saveRoll } : {});
       cancel.delete(id);
       if (!res) return;   // the row stays current: Roll opens its window again, the GM can Skip it
+      if (res.gone) { const n0 = stateOf(id); if (!n0 || n0.cur !== r.i) return; ch = await saveChain(skipLink(n0, "gone")); continue; }   // v0.0.784: no Save row for it
       const now = stateOf(id);
       if (!now || now.cur !== r.i) return;   // the GM skipped or stopped it meanwhile
       const { chainLinkFacts, chainStopHolds } = await import("./rulequery.mjs");
       const user = await actorOfUuid(ch.actorUuid), item = user?.items?.get?.(ch.itemId);
-      const facts = chainLinkFacts({ user, target, tier: res.tier, action: { traits: [...(item?.system?.traits ?? [])], name: item?.name ?? "", ap: null } });
+      const facts = chainLinkFacts({ user, target, tier: res.tier, action: { traits: [...(item?.system?.traits ?? [])], name: item?.name ?? "", ap: null }, roll: { kind: ch.kind === "save" ? "save" : "check", attr: res.attr ?? ch.attr ?? "", crit: !!res.crit } });
       ch = await saveChain(linkDone(now, r.i, res, chainStopHolds(ch.stops, facts)), { bottom: true });
     }
     if (ch?.cur === -2) await logEnd(ch);
@@ -212,14 +251,20 @@ export async function driveChain(id, { roll = rollLink } = {}) {
 
 /** Who may order, begin and roll a chain: the card's author, an owner of its creature, the GM. */
 async function mayOrder(msg, ch) { return game.user.isGM || msg.isAuthor || !!(await actorOfUuid(ch.actorUuid))?.isOwner; }
+/** v0.0.784: on a Save chain the owner of the creature whose Save is now may also click its Roll (its window opens again). */
+async function maySave(ch) { const r = ch?.kind === "save" ? ch.rows.find(x => x.i === ch.cur) : null; return !!r && !!(await actorOfUuid(r.actorUuid))?.isOwner; }
 async function act(msg, what, el = null, ids = null) {
   const ch = msg.getFlag(F, "chainRun");
-  if (!ch || !(await mayOrder(msg, ch))) return;
+  if (!ch || !((await mayOrder(msg, ch)) || (what === "roll" && (await maySave(ch))))) return;
   const i = Number(el?.closest?.(".chn-it")?.dataset.i);
   if (what === "up" || what === "down") return saveChain(moveRow(ch, i, what === "up" ? -1 : 1));
   if (what === "rm") return saveChain(removeLink(ch, i));
   if (what === "order") return saveChain(setOrder(ch, ids));
-  if (what === "retarget") { const me = await actorOfUuid(ch.actorUuid); return saveChain(retargetChain(ch, linksNow(ch.actorUuid, me?.getActiveTokens?.()[0]?.document?.uuid ?? ""))); }
+  if (what === "retarget") {
+    const me = await actorOfUuid(ch.actorUuid);
+    if (ch.kind === "save" && ch.cur === -1) await (await import("./inline.mjs")).retargetSave(msg);   // v0.0.784: the Save card's rows follow (found by token, never by place)
+    return saveChain(retargetChain(ch, linksNow(ch.actorUuid, me?.getActiveTokens?.()[0]?.document?.uuid ?? "")));
+  }
   if (what === "begin") {   // one Begin: the second click (or another client's) finds the chain begun and does nothing
     if (ch.cur !== -1) return;
     await saveChain(beginChain(ch, el?.dataset?.k ?? 0, game.user.id));
@@ -247,10 +292,10 @@ export function registerChainSocket() {
   import("./socket.mjs").then(({ registerSocketHandler }) => {
     registerSocketHandler("crRun", async d => {
       if (d.userId !== game.user.id) return;
-      let res = null; try { res = await rollHere(d.data); } catch (e) { console.warn("twod12 | chain", e); }
+      let res = null; try { res = d.data?.kind === "save" ? await saveHere(d.data) : await rollHere(d.data); } catch (e) { console.warn("twod12 | chain", e); }
       game.socket.emit("system.twod12", { type: "crRunDone", userId: d.from, reqId: d.reqId, res });
     });
-    registerSocketHandler("crRunDone", d => { if (d.userId !== game.user.id) return; const r = pending.get(d.reqId); if (r) { pending.delete(d.reqId); r(d.res ?? null); } });
+    registerSocketHandler("crRunDone", d => { if (d.userId === game.user.id) linkReply(d.reqId, d.res); });
     registerSocketHandler("crWrite", async d => { const msg = d?.ch?.id ? chainMsg(d.ch.id) : null; if (msg) await writeHere(msg, d.ch, !!d.bottom); }, { gmOnly: true });
   }).catch(() => {});
 }

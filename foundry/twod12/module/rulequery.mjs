@@ -583,7 +583,7 @@ export function momentFacts(moment, ctx = {}) {
   const source = roles.has("source") && sc ? { traits: slugs(sc.traits, "trait"), direct: !!sc.direct, tier: Number(sc.tier) > 0 ? Number(sc.tier) : null } : null;
   const damage = roles.has("damage") && ctx.damage ? { pools: new Set(listOf(ctx.damage.pools).map(p => toSlug("pool", p))), subtypes: new Set(listOf(ctx.damage.subtypes).map(p => toSlug("subtype", p))) } : null;
   const subjects = { self: me, ...(roles.has("user") ? { user: view(ctx.user) } : {}), ...(roles.has("target") ? { target: null } : {}), ...(action ? { action } : roles.has("action") ? { action: null } : {}),
-    ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: null } : {}), ...(roles.has("roll") ? { roll: null } : {}),
+    ...(roles.has("source") ? { source } : {}), ...(roles.has("damage") ? { damage } : {}), ...(roles.has("weapon") ? { weapon: null } : {}), ...(roles.has("roll") ? { roll: ctx.roll ?? null } : {}),
     ...(roles.has("applied") ? { applied: ctx.applied ?? null } : {}) };
   const facts = new FactSet(m?.point ?? "S", subjects, { fills: Object.keys(subjects), rel: ctx.rel ?? {}, formula: ctx.formula ?? null, strict: !!ctx.strict });
   return { facts, targets: (ctx.targets ?? []).map(view).filter(Boolean) };
@@ -608,8 +608,11 @@ export function triggerTest(when, mf, { rel = null } = {}) {
 /**
  * v0.0.783 ([Chain]; fxrules.mjs chainIssues): the facts of one link of a chain, its roll against its creature (R2, the actionRoll moment's): user,
  * target (with the link's Tier: action:tier) and the Action { traits, name, ap }. Pure over the actors given.
+ * v0.0.784 (the Save kind; Lucas, Q4): roll { kind ("check" | "save"), attr, crit } is the link's roll: roll:critical reads its crit (performCheck's,
+ * the roller's own: on a Save link, the saver's), roll:save / roll:check its kind. On a Save link the Tier is the saver's (Tier 1 the worst for it).
  */
-export const chainLinkFacts = ({ user, target, tier, action = {} }) => momentFacts("actionRoll", { self: user, user: user ? { actor: user } : null, targets: target ? [{ actor: target, tier }] : [], action });
+export const chainLinkFacts = ({ user, target, tier, action = {}, roll = null }) => momentFacts("actionRoll", { self: user, user: user ? { actor: user } : null, targets: target ? [{ actor: target, tier }] : [], action,
+  roll: roll ? { save: roll.kind === "save", check: roll.kind !== "save", critical: !!roll.crit, attributes: new Set(roll.attr ? [toSlug("attribute", roll.attr)] : []), skill: "" } : null });
 let chainWarned = false;
 /** v0.0.783: does a chain stop after this link (its `chainStops` hold over the link's facts)? Empty: never; a term it can't read: no (one warning). */
 export function chainStopHolds(stops, mf) {
