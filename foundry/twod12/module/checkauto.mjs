@@ -285,7 +285,7 @@ class StageContext {
 
   /** Applies the first compendium shield/AD defense buff effect onto a staged actor. */
   async applyAdBuff(actor) {
-    return this.applyEffect(actor, d => Array.isArray(d.system?.rules) && d.system.rules.some(r => r.ruleType === "stats" && r.stat === "defense" && r.defense === "ad" && Number(r.amount) > 0));
+    return this.applyEffect(actor, d => d.type === "effect" && /shield/i.test(d.name ?? ""));
   }
 
   /** Grants Guard to a staged actor. */
@@ -503,7 +503,7 @@ export const RECIPES = {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
       const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
-      const fxDoc = kaela.items.find(i => i.type === "effect" && (i.system?.rules?.length ?? 0) > 0) ?? kaela.items.find(i => i.type === "effect");
+      const fxDoc = kaela.items.find(i => i.type === "effect");
       a.check("Found sample Action and Effect items", Boolean(actDoc && fxDoc));
       for (const [label, doc] of [["Action", actDoc], ["Effect", fxDoc]]) {
         if (!doc) continue;
@@ -521,7 +521,7 @@ export const RECIPES = {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
       const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
-      const fxDoc = kaela.items.find(i => i.type === "effect" && (i.system?.rules?.length ?? 0) > 0) ?? kaela.items.find(i => i.type === "effect");
+      const fxDoc = kaela.items.find(i => i.type === "effect");
       if (actDoc) await ctx.openSheet(actDoc, { tab: "details" });
       if (fxDoc) await ctx.openSheet(fxDoc, { tab: "details" });
     }
