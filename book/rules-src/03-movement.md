@@ -415,6 +415,8 @@ Every area spreads from a **Point of Origin**: for an Emanation, its target (a c
 
 An Emanation, written with a value like **1 Emanation**, extends a number of squares around its **target**: a creature or a square. It affects every creature in its area unless the Action says otherwise. If its target is a creature, the origin decides whether that creature is affected too. For example, a creature that slams the ground in an Emanation around itself decides whether it is affected.
 
+If the Emanation is around the origin and stays on the map for a while (for example, it becomes Hazardous Terrain for 1 round), the origin's choice holds for as long as it lasts: the area affects the origin only if it chose to be affected.
+
 An Emanation around a creature extends that many squares from every square the creature occupies, so it follows the creature's Size. A 1 Emanation around a Medium (3) creature covers 3 × 3 squares (its square and the 8 around it); around a Huge (5) creature, which occupies 3 × 3, it covers 5 × 5. A **Distance** of 10 sq. means the Emanation is placed up to 10 squares from the creature using the Action; with no Distance, it is around that creature.
 
 @@DIAGRAM:emanation@@

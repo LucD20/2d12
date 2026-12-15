@@ -5,6 +5,7 @@ const MOVES = { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "
 const key = c => `${c.i},${c.j}`;
 const size = () => canvas.grid.size;
 import { HT_PATTERNS, parsePatterns, patternText, deadForArea } from "./areafx.mjs";
+import { insideWithOrigin } from "./fxrules.mjs";   // v0.0.789: "You too" covers the placed Zone
 import { homePos } from "./lean.mjs";
 import { tokenDistance } from "./light.mjs";
 import { coverFromPoint, wallBlocks } from "./cover.mjs";
@@ -451,6 +452,9 @@ export async function startTemplate(cfg, ctx = {}) {
     if (res == null) return;
     if (centerTok) tokens = res.you ? [...new Set([...tokens, centerTok])] : tokens.filter(t => t.id !== centerTok.id);
   }
+  // v0.0.789 (Lucas, 2026-12-15, "Yes, zone too"; book, Chapter 3, Emanation): an Emanation around the origin itself, with "You too" on (the
+  // origin among its creatures), puts the origin in the Zone it places too (fxrules.mjs insideWithOrigin); off, the rows keep their own alsoOrigin
+  const youToo = !!(centerTok && origin && centerTok.id === origin.id && tokens.some(t => t.id === centerTok.id));
   // Restart the targeting: release every current target, then target the tokens in the area (unless cfg.auto places a fixed self-zone silently).
   if (!cfg.auto) {
     for (const t of [...game.user.targets]) t.setTarget(false, { releaseOthers: false, groupSelection: true });
@@ -473,7 +477,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // v0.0.744: its AP from the caller (an Action's area is placed before its card) or the card; a row's `when` reads it (fxrules.mjs insideFor)
     const zcause = { originUuid: origin?.actor?.uuid ?? "", actionName: srcItem?.name ?? cfg.source ?? "", ap: ctx?.ap ?? ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null, traits: [...(srcItem?.system?.traits ?? [])] };
     if (srcItem?.system?.ranks) { const r = parseSpellRanks(srcItem.system.ranks); zcause.traits.push(...r.paths.map(p => `__path:${p}`), ...r.schools.map(sc => `__school:${sc}`)); }
-    if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, duration: { until: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), cause: zcause, srcName: srcItem?.name ?? cfg.source ?? "",
+    if (zone) flags.twod12.zone = { ...zone, ...(Array.isArray(zone.inside) ? { inside: insideWithOrigin(zone.inside, youToo) } : {}), ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, duration: { until: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), cause: zcause, srcName: srcItem?.name ?? cfg.source ?? "",
       ...(ctx?.actUuid && !cfg.auto ? { waitCard: true } : {}) };   // v0.0.613: an area placed by itself later (a Trail) comes after its card   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {
       const actName = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"); return fromUuidSync(f?.actorUuid)?.items?.get?.(f?.itemId)?.name ?? ""; } catch (e) { return ""; } })();

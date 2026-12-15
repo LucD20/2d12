@@ -22,14 +22,15 @@ export const worked = (formula, origin) => { const f = String(formula ?? "").tri
 export function zoneTipLines(z, nameOf = () => null, origin = null) {
   const lines = [];
   for (const row of zoneRows(z)) {   // v0.0.750 (stage 5): the rows in their order (fxrules.mjs normRow)
-    const who = WHO[row.affects] ?? "Inside";
+    // v0.0.789 (Lucas, "Yes, zone too"): who it reaches says whether the origin is in it ("Allies and you", "Everyone but you"), as "You too" chose
+    const who = `${WHO[row.affects] ?? "Inside"}${row.affects === "everyone" ? (row.alsoOrigin ? "" : " but you") : row.alsoOrigin ? " and you" : ""}`;
     if (row.row === "givesEffect" && row.effect?.uuid) { const n = nameOf(row.effect.uuid); lines.push(`${who}: ${shortWords(n?.name ?? (z.names?.[row.effect.uuid] || row.effect.name || "an Effect"), n?.summary)}`); }
     else if (row.row === "heals") lines.push(`${who}: heal ${worked(row.amount, origin)} at the start of their turns`);
     else if (row.row === "hazardousTerrain") lines.push(`${who}: Hazardous Terrain, ${(row.damage ?? []).map(d => `${worked(d.dice, origin)}${d.subtype ? ` ${TWOD12.subtypes?.[d.subtype] ?? d.subtype}` : ""}`).join(" + ") || "damage"}`);
     else if (row.row === "difficultTerrain") lines.push(`${who}: Difficult Terrain`);
     else if (row.row === "obscuringTerrain") lines.push(`${who}: [${otTag(row)}]`);
     else if (row.row === "notSolidGround") lines.push(`${who}: not solid ground`);
-    else if (row.row === "gainsGuard") lines.push(`${who}${row.alsoOrigin ? " and you" : ""}: Guard ${origin ? worked(row.amount, origin) : `equal to ${worked(row.amount, null)}`} at the start of their turns`);
+    else if (row.row === "gainsGuard") lines.push(`${who}: Guard ${origin ? worked(row.amount, origin) : `equal to ${worked(row.amount, null)}`} at the start of their turns`);
   }
   const t = z?.ends?.duration;
   if (t) { const n = Number(z.remaining ?? t.rounds) || t.rounds || 1; lines.push(t.until === "endOfEncounter" ? "EoE" : `${n} round${n === 1 ? "" : "s"}`); }
@@ -40,11 +41,11 @@ export function zoneTipLines(z, nameOf = () => null, origin = null) {
 export function zoneTipGroups(lines) {
   const groups = [], foot = [];
   for (const l of lines ?? []) {
-    const m = String(l).match(/^(Enemies|Allies and you|Allies|Everyone|Inside)(?: and you)?: (.*)$/);
+    const m = String(l).match(/^(Enemies|Allies|Everyone|Inside)( and you| but you)?: (.*)$/);
     if (!m) { foot.push(l); continue; }
-    const who = String(l).startsWith(`${m[1]} and you:`) ? `${m[1]} and you` : m[1];
+    const who = `${m[1]}${m[2] ?? ""}`;
     let g = groups.find(x => x.who === who); if (!g) groups.push(g = { who, lines: [] });
-    g.lines.push(m[2]);
+    g.lines.push(m[3]);
   }
   return { groups, foot };
 }

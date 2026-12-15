@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-15)
 
-- **Foundry v0.0.788** (`pack-armor-passives`; `pack-spell-cards` merged: spell cards, [OT], Party 1's PCs, draft Fighter, Witch, Kineticist): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (rolls know their Action), P2 (drawbacks as category rules); Stacking, audits (778-781); [Chain] (783-785); Party 1 fixes (787-788). Old worlds break.
+- **Foundry v0.0.789** (`pack-armor-passives`; `pack-spell-cards` merged: spell cards, [OT], Party 1's PCs, draft Fighter, Witch, Kineticist): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (rolls know their Action), P2 (drawbacks as category rules); Stacking, audits (778-781); [Chain] (783-785); Party 1 fixes (787-789). Old worlds break.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** checklist "Now"; the armor pass (P1b, P3-P5, the 17 armors); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; Talents set aside. The build: 0 unresolved refs.

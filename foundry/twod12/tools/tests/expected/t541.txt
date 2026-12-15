@@ -1,0 +1,23 @@
+--- 1. insideWithOrigin (pure)
+ok   Heat Haze's stored row leaves its origin out (book: the origin decides)
+ok   You too on: every row reaches the origin; the stored rows are not changed
+ok   You too off: the rows as stored
+ok   a row that sets alsoOrigin itself keeps it either way (Fault Line)
+ok   no rows: nothing to change
+--- 2. who it reaches
+  on: Ragde true, a Goblin true | off: Ragde false, a Goblin true
+ok   on: the [HT] reaches Ragde and the Goblin; off: the Goblin only
+--- 3. the words
+  on: ⟦h:HT: Turn⟧ Creatures inside, and Ragde, take ⟦d:V:1d4! [V]⟧ ⟦s:Fi⟧ damage.
+  off: ⟦h:HT: Turn⟧ Creatures inside take ⟦d:V:1d4! [V]⟧ ⟦s:Fi⟧ damage.
+ok   the row's sentence names Ragde only when he is in it
+  the card over the area: on "Everyone: Hazardous Terrain, 1d4! Fire" | off "Everyone but you: Hazardous Terrain, 1d4! Fire"
+ok   the card over the area: Everyone (on), Everyone but you (off)
+  groups: Everyone but you (Hazardous Terrain, 1d4! Fire) / Allies and you (Guard 2 at the start of their turns) / Enemies (Difficult Terrain) | foot: 1 round
+ok   the groups keep "but you" and "and you" in their heads
+ok   an allies row that reaches its origin says "and you" once
+--- 4. where the area is placed (template.mjs)
+ok   You too is the origin's own Emanation with the origin among its creatures (the toggle's final answer)
+ok   it is worked out after the area bar's answer and before the Zone is written
+ok   the placed Zone's rows go through insideWithOrigin
+all ok

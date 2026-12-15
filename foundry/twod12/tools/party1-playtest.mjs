@@ -341,7 +341,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone spares you (if you chose You too, take its damage by hand); toggle Medium Cover by hand." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does); toggle Medium Cover by hand." }
   },
   {
     name: "Fault Line",
@@ -567,7 +567,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   add("effects", "effect", "Heat Haze", "icons/svg/explosion.svg", {
-    description: "<p>Blazing haze (1 round): Hazardous Terrain for every creature but you [HT: Turn]: [V] 1d4! Fi (Chapter 3, Emanation: you decide whether you are affected; if you chose to be, take it by hand).</p>",
+    description: "<p>Blazing haze (1 round): Hazardous Terrain [HT: Turn]: [V] 1d4! Fi for every creature inside, and for you only if you chose to be affected (Chapter 3, Emanation: your choice holds for the area as long as it lasts).</p>",
     where: "onMap",
     zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "everyone", patterns: ["turn"], damage: [{ dice: "1d4!", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" },
     ends: { duration: { until: "rounds", rounds: 1 } }

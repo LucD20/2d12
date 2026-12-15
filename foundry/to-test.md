@@ -375,9 +375,9 @@ Expect: Backhand is offered after the turn ends, on that PC.
 Do: When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.
 Expect: Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.
 
-### fix-heat-haze-self · v0.0.787 · Heat Haze's [HT] spares Ragde
-Do: When **Ragde (level 1)** uses Heat Haze (1 AP) with "You too" off and ends his next turn inside the area beside an enemy.
-Expect: The enemy takes 1d4! Fire at the end of its turn inside; Ragde takes none; the area's card says "Creatures inside", not "and Ragde".
+### you-too-zone · v0.0.789 · Heat Haze's zone follows "You too"
+Do: When **Ragde (level 1)** uses Heat Haze (1 AP) with "You too" on, then later with it off, and each time ends his next turn inside the area beside an enemy; hover the area each time.
+Expect: On: Ragde makes the Save too, and at the end of his turn inside he takes 1d4! Fire like the enemy; the card over the area says "Everyone". Off: no Save for Ragde and no Fire at the end of his turn; the enemy still takes it; the card says "Everyone but you".
 
 ### living-stone-ground · v0.0.788 · Living Stone's bonus follows solid ground and Heavy armor
 Do: When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (Gothic Harness, dragged from **Durgan**'s sheet).

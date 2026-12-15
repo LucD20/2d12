@@ -1070,6 +1070,9 @@ export function rowSummary(rowIn, ctx = {}) {
   if (r.row === "obscuringTerrain") return `${w} · ${otTag(r)}${wn}`;
   return `${w}${wn}`;
 }
+/** Pure. v0.0.789 (Lucas, 2026-12-15, "Yes, zone too"; book, Chapter 3, Emanation): a use's "You too" on an Emanation around its origin also
+ *  covers the Zone that use places: on, every row reaches the origin (alsoOrigin); off, each row keeps its own. */
+export const insideWithOrigin = (inside, youToo) => (youToo && Array.isArray(inside) ? inside.map(r => ({ ...r, alsoOrigin: true })) : inside);
 /** Pure: does a row reach this creature? originDisposition: the origin's side; isOrigin: the origin (the Aura's creature) itself. A neutral counts as an enemy. */
 export function rowReaches(row, { originDisposition = 1, disposition = 0, isOrigin = false } = {}) {
   if (!row) return false;

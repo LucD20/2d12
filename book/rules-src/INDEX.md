@@ -6,7 +6,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 30.7 | 329 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.0 | 424 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 57.8 | 578 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 58.1 | 580 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.0 | 236 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 10.4 | 132 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
@@ -143,22 +143,22 @@ Open (to be decided) boxes: 367: "A trial rule (Lucas, 2026-12-01), for the next
 - 402: ## Areas
 - 410:   ### Cover against an area
 - 414:   ### Emanation
-- 422:   ### Aura
-- 426:   ### Burst
-- 432:   ### Line
-- 457:   ### Trail
-- 464:   ### Other areas
-- 471: ## Light
-- 483:   ### Bright
-- 487:   ### Dim
-- 491:   ### Darkness
-- 495: ## Senses
-- 526:   ### Hiding
-- 543:   ### Sight Senses
-- 550:   ### Other Senses
-- 569:   ### Rules Every Sense Follows
+- 424:   ### Aura
+- 428:   ### Burst
+- 434:   ### Line
+- 459:   ### Trail
+- 466:   ### Other areas
+- 473: ## Light
+- 485:   ### Bright
+- 489:   ### Dim
+- 493:   ### Darkness
+- 497: ## Senses
+- 528:   ### Hiding
+- 545:   ### Sight Senses
+- 552:   ### Other Senses
+- 571:   ### Rules Every Sense Follows
 
-Open (to be decided) boxes: 76: "Flying isn't written yet: going up and down, ending a turn in the air,"; 148: "Falling isn't written yet: what a creature moved over an edge does, an"; 380: "Targeting walls and objects (and the Breach trait, to hit a creature b"; 468: "Cones are not written yet (and Lines wider than 1 square)."
+Open (to be decided) boxes: 76: "Flying isn't written yet: going up and down, ending a turn in the air,"; 148: "Falling isn't written yet: what a creature moved over an edge does, an"; 380: "Targeting walls and objects (and the Breach trait, to hit a creature b"; 470: "Cones are not written yet (and Lines wider than 1 square)."
 
 ## 04-health.md: Chapter 4: Health
 

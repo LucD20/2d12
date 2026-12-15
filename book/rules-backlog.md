@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## AN EMANATION'S "YOU TOO" AND THE AREA IT LEAVES (Lucas, 2026-12-15: "Yes, zone too", to "Should Heat Haze's 'You too' also make its zone burn Ragde?"; applied, Foundry v0.0.789)
+
+- [x] **The origin's choice holds for the whole area** (Chapter 3, Emanation): "If the Emanation is around the origin and stays on the map for a while (for example, it becomes Hazardous Terrain for 1 round), the origin's choice holds for as long as it lasts: the area affects the origin only if it chose to be affected." Foundry: the "You too" toggle sets the placed Zone's rows to reach the origin (v0.0.789).
+
 ## SOLID GROUND (Lucas, 2026-12-15: "Approve all", on the v0.0.787 proposals; applied, Foundry v0.0.788)
 
 - [x] **Solid ground** (Chapter 3, Solid Ground; Chapter 9): "**Solid ground:** ground or a floor that bears your weight. You are not on solid ground while flying, swimming, climbing, or standing on a creature or on an area that says so." Living Stone's "while on solid ground" reads it. Foundry: the fact `self:solid-ground` and the Zone row `notSolidGround` (v0.0.788).
