@@ -87,7 +87,7 @@
      "id": "chain-gm",
      "v": "v0.0.783",
      "title": "The player logged out: the GM rolls",
-     "do": "Repeat **chain-begin** with **Tobin**'s player logged out, the GM clicking Begin: Instinct.",
+     "do": "Repeat the test chain-begin with **Tobin**'s player logged out, the GM clicking Begin: Instinct.",
      "expect": "The GM gets every window, each against that creature's Instinct DC.",
      "rev": 1
     },
@@ -750,7 +750,7 @@
      "id": "chain-save-crit",
      "v": "v0.0.785",
      "title": "A Critical Save stops it, then the card folds",
-     "do": "When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.",
+     "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.",
      "expect": "The head says \"Chain stopped at 2\"; Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\"; the last line \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"; the Encounter Log says \"stopped at Durgan\". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.",
      "rev": 1
     },

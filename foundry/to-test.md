@@ -65,7 +65,7 @@ Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble"
 Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's Appeal DC; the Orc Warrior's has its 1 Bane, the others don't; each roll posts its card and the chain card moves under it with the row's Tier and "total vs DC"; the order can't change any more; Begin can't be clicked twice.
 
 ### chain-gm · v0.0.783 · The player logged out: the GM rolls
-Do: Repeat **chain-begin** with **Tobin**'s player logged out, the GM clicking Begin: Instinct.
+Do: Repeat the test chain-begin with **Tobin**'s player logged out, the GM clicking Begin: Instinct.
 Expect: The GM gets every window, each against that creature's Instinct DC.
 
 ### chain-stop · v0.0.783 · A Tier 1 stops the chain
@@ -395,7 +395,7 @@ Expect: One head "Body Save · DC 14 · Chain 4 creatures" (then "Chain 2 of 4" 
 Rev: 1
 
 ### chain-save-crit · v0.0.785 · A Critical Save stops it, then the card folds
-Do: When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.
+Do: When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.
 Expect: The head says "Chain stopped at 2"; Durgan's row has the gold Critical pill and "Stops", Sylwen's is dimmed "Not reached"; the last line "The chain stops: Durgan's Save is a Tier 3, a Critical."; the Encounter Log says "stopped at Durgan". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.
 Rev: 1
 
