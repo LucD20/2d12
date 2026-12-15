@@ -39,6 +39,7 @@ export function resolveAreaPreset({ traits = [], subtypes = [], rows = null, nam
   const has = k => Array.isArray(rows) && rows.some(r => r?.row === k);   // v0.0.750: a row list (fxrules.mjs normRow)
   if (has("heals") || has("gainsGuard")) return "holy";
   if (has("hazardousTerrain")) return "fire";
+  if (has("obscuringTerrain")) return "smoke";
   if (has("difficultTerrain")) return "ground";   // v0.0.613 (B11): was "nature" (leaves) for every Difficult Terrain zone
   return "smoke";
 }

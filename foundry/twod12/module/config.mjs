@@ -574,6 +574,7 @@ const TOKEN_RE = new RegExp([
   // v0.0.451 (Lucas, g3-res: "the '!' and 'Ho' arent colored"): a damage code after a die, a number or a ] in its type's color, as the book does
   String.raw`(?<dcode>(?<=[\d\]!E]\s)(?:Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un)\b)`,
   String.raw`(?<ht>\[HT(?::[^\]]*)?\])`,                                      // "[HT: Entering, Turn]"
+  String.raw`(?<ot>\[OT(?::[^\]]*)?\])`,                                      // "[OT: Obscured]", "[OT: Hidden, In]"
   // v0.0.192: a bracketed list of traits, "[Ranged, Projectile]" or "[Strike]", colored as one group (each trait in its group's color).
   String.raw`(?<tgrp>\[(?:${TRAIT_KEYS})(?:,\s*(?:${TRAIT_KEYS}))*\])`,
   String.raw`(?<mod>\b(?:Weapon|Power|Signature)\s(?:Modifier|Attribute)s?\b)`,
@@ -591,7 +592,7 @@ function colorToken(m, g) {
   if (g.slash) return `<span class="pool-${POOL_CSS[g.sp]}">${m}</span>`;
   if (g.tag) return `<span class="pool-${POOL_CSS[g.tp]}">${m}</span>`;
   if (g.dcode) return inkOf(m) ? `<span class="dtamt dcode" style="color:${inkOf(m)};--sc-d:${brightOf(m) || inkOf(m)}">${m}</span>` : m;
-  if (g.ht) return `<span class="kw-ht">${m}</span>`;
+  if (g.ht || g.ot) return `<span class="kw-ht">${m}</span>`;
   // v0.0.261 (Lucas, Rolling Shot): a trait in a text carries its tooltip, like the chips of the Traits line
   if (g.tgrp) return `<span class="trgrp">[${m.slice(1, -1).split(/,\s*/).map(w => `<span class="trhl" style="--tc:${famColor(TRAIT_KEY_OF[w.toLowerCase()])}"${traitTip(TRAIT_KEY_OF[w.toLowerCase()])}>${w}</span>`).join(", ")}]</span>`;
   if (g.mod) return `<span class="mod-${m.split(/\s/)[0].toLowerCase()}">${m}</span>`;

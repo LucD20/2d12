@@ -9,7 +9,7 @@ globalThis.CONFIG = {};
 globalThis.game = { settings: { get: () => true } };
 const { parseTierFull, convertEffects, parseWeaponText, weaponSystemData } = await import("../module/gen.mjs");
 const { TWOD12 } = await import("../module/config.mjs");   // v0.0.407: talentsSetAside
-const { PARTY1_CARDS, registerParty1Classes, registerParty1Pcs } = await import("./party1-playtest.mjs");
+const { PARTY1_CARDS, registerParty1Effects, registerParty1Classes, registerParty1Pcs } = await import("./party1-playtest.mjs");
 
 export const SYSTEM = "twod12";
 export const PACKS = {
@@ -823,8 +823,11 @@ for (const c of ALL_CARDS) {
   if (c.armor) { const ar = docs.find(d => d.type === "armor" && d.name.toLowerCase() === c.armor.toLowerCase()); if (ar) (ar.system.actions ??= []).push(uuidOf("actions", c.name)); }   // an Armor Reaction on its armor
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
 }
+const { fromStructure } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
 const PARTY1_DOCS = new Set();
-for (const c of PARTY1_CARDS) {
+registerParty1Effects({ add, fxSys, track: () => PARTY1_DOCS.add(docs[docs.length - 1]) });
+for (const raw of PARTY1_CARDS) {
+  const c = fromStructure(raw.cost ? raw : { ...raw, cost: "Passive" });
   const img = c.foundry?.img ?? "icons/svg/sword.svg", folder = c.foundry?.folder ?? null;
   if (isAction(c)) { add("actions", "action", c.name, img, cardSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
   if (c.talent) { add("features", "talent", c.name, img, talentSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }

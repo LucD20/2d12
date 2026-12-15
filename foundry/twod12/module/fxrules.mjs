@@ -964,7 +964,16 @@ export function endsSentence(eIn, ctx = {}) {
 // One list (decision 20): { row, affects: allies | enemies | everyone, alsoOrigin, when?, ... }. `affects` is judged from the origin's side (a
 // neutral counts as an enemy); `alsoOrigin` covers a Zone's origin and an Aura's own creature. A row's `when` reads what placed it (cause:*).
 export const AFFECTS = { allies: "Allies", enemies: "Enemies", everyone: "Everyone" };
-export const ROW_KINDS = { givesEffect: "Gives an Effect", heals: "Heals", hazardousTerrain: "Hazardous Terrain", difficultTerrain: "Difficult Terrain", gainsGuard: "Gains Guard" };
+export const ROW_KINDS = { givesEffect: "Gives an Effect", heals: "Heals", hazardousTerrain: "Hazardous Terrain", difficultTerrain: "Difficult Terrain", obscuringTerrain: "Obscuring Terrain", gainsGuard: "Gains Guard" };
+export const OT_DIRS = { in: "In", out: "Out", through: "Through" };
+/** The directions of an Obscuring Terrain row (Chapter 3: default In, Out and Through). */
+export const otDirections = row => (row?.directions?.length ? row.directions : ["in", "out", "through"]);
+/** Short bracket label without brackets: "OT: Obscured" (all 3 default dirs) or "OT: Hidden, In". */
+export function otTag(row) {
+  const lv = row?.level === "hidden" ? "Hidden" : "Obscured";
+  const dirs = otDirections(row);
+  return dirs.length === 3 ? `OT: ${lv}` : `OT: ${lv}, ${dirs.map(k => OT_DIRS[k]).join(", ")}`;
+}
 /** One row, checked (runtime keys of an Action's own [HT] area kept: note, save, savePoint, appearHandled). */
 export function normRow(row) {
   const x = isObj(row) ? row : {};
@@ -980,6 +989,11 @@ export function normRow(row) {
     const fx = ref(x.effect); if (fx.uuid || fx.name) o.effect = fx;
     for (const k of ["note", "save", "savePoint"]) if (x[k] !== undefined) o[k] = x[k];
     if (x.appearHandled) o.appearHandled = true;
+  }
+  if (o.row === "obscuringTerrain") {
+    o.level = x.level === "hidden" ? "hidden" : "obscured";
+    const d = [...new Set((Array.isArray(x.directions) ? x.directions : []).filter(k => ["in", "out", "through"].includes(k)))];
+    o.directions = d.length ? ["in", "out", "through"].filter(k => d.includes(k)) : ["in", "out", "through"];
   }
   return o;
 }
@@ -1024,6 +1038,7 @@ export function rowSentence(rowIn, ctx = {}) {
     return `⟦h:HT: ${htPatterns(x).map(k => PAT[k]).join(", ")}⟧ ${whoInside(x, me)} ${andJoin(what) || "…"}${rowWhen(x)}.`;
   }
   const w = x.affects === "everyone" ? (x.alsoOrigin ? "every creature" : `every creature but ${me}`) : `${x.affects}${x.alsoOrigin ? ` and ${me}` : ""}`;
+  if (x.row === "obscuringTerrain") return `⟦h:${otTag(x)}⟧ Sight is ${x.level === "hidden" ? "blocked (Hidden)" : "Obscured"} for ${w}${rowWhen(x)}.`;
   return `Its squares are Difficult Terrain for ${w}${rowWhen(x)}.`;
 }
 /** The rows' sentences (Aura and Zone), in their order. */
@@ -1034,6 +1049,7 @@ export function rowSummary(rowIn, ctx = {}) {
   if (r.row === "givesEffect") return `${w} · ${refName(r.effect, ctx, "(none dropped)")}${wn}`;
   if (r.row === "heals" || r.row === "gainsGuard") { const a = diceAvg(r.amount); return `${w} · ${r.amount}${a !== null ? ` (avg ${a})` : ""} a turn${wn}`; }
   if (r.row === "hazardousTerrain") return `${w} · ${htPatterns(r).map(k => PAT[k]).join(", ")} · ${r.damage.map(d => `${d.dice}${d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(" + ")}${wn}`;
+  if (r.row === "obscuringTerrain") return `${w} · ${otTag(r)}${wn}`;
   return `${w}${wn}`;
 }
 /** Pure: does a row reach this creature? originDisposition: the origin's side; isOrigin: the origin (the Aura's creature) itself. A neutral counts as an enemy. */
@@ -1435,6 +1451,7 @@ export const TYPES = {
       for (const x of rows) if (x.row === "heals") bits.push(`heal ${x.amount}`);
       for (const x of rows) if (x.row === "gainsGuard") bits.push(`guard ${x.amount}`);
       for (const x of rows) if (x.row === "hazardousTerrain") bits.push(`HT ${x.damage.map(d => `${d.dice}${d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(" + ")}`);
+      for (const x of rows) if (x.row === "obscuringTerrain") bits.push(otTag(x));
       if (rows.some(x => x.row === "difficultTerrain")) bits.push("Difficult");
       return `Aura ${String(r.size).replace(/@origin\./g, "")}: ${bits.join(" + ") || "(empty)"}`;
     },

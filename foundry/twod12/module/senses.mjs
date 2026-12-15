@@ -3,6 +3,7 @@ import { registerSightGate, registerSightRefresh } from "./sightgate.mjs";
 import { modeList, withMode } from "./modes.mjs";
 import { rulesOfType, shortName, effectRules } from "./rulequery.mjs";
 import { meetsNeed, needMode } from "./senseneeds.mjs";
+import { obscuringBetween } from "./areafx.mjs";
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
 //   Obscured: Actions against it take 1 bane; its Actions against others gain 1 boon.
@@ -273,11 +274,16 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
   const halfBlindRule = oSense.find(x => x.rule.sight === "obscured");
   const halfBlind = !!halfBlindRule;
   if (loe && !blind && target) {
-    const raw = tokenLight(target), light = seenLight(raw, os);
-    const how = light === raw ? `Sight, ${LIGHT_NAMES[raw]} light` : `Sight (${os.darksight ? "Dark Sight" : "Dim-light Sight"}), ${LIGHT_NAMES[raw]} light`;
-    // v0.0.409 (pack F2; book, Chapter 8, Half-Blinded): its Sight perceives no creature better than Obscured
-    if (light === "bright") options.push(halfBlind ? ["obscured", `${how} (${halfBlindRule ? shortName(halfBlindRule.effect.name) : "Half-Blinded"})`] : ["clear", how]);
-    else if (light === "dim") options.push(["obscured", how]);
+    const ot = obscuringBetween(observer, target);
+    if (ot?.level !== "hidden") {
+      const raw = tokenLight(target), light = seenLight(raw, os);
+      const how = light === raw ? `Sight, ${LIGHT_NAMES[raw]} light` : `Sight (${os.darksight ? "Dark Sight" : "Dim-light Sight"}), ${LIGHT_NAMES[raw]} light`;
+      // v0.0.409 (pack F2; book, Chapter 8, Half-Blinded): its Sight perceives no creature better than Obscured
+      if (light === "bright") {
+        if (ot?.level === "obscured") options.push(["obscured", `${how} (${ot.name} [OT])`]);
+        else options.push(halfBlind ? ["obscured", `${how} (${halfBlindRule ? shortName(halfBlindRule.effect.name) : "Half-Blinded"})`] : ["clear", how]);
+      } else if (light === "dim") options.push(["obscured", ot?.level === "obscured" ? `${how} (${ot.name} [OT])` : how]);
+    }
   }
   if (hears(observer, target)) options.push(["hidden", "Hearing"]);
   else if (t?.statuses?.has?.("hidden")) options.push(["hidden", "the GM's Hidden status"]);   // the GM says it is heard

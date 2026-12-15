@@ -4,11 +4,12 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { insideFor, rowReaches, htPatterns, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
+import { insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
+import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
 import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
 const F = "twod12";
@@ -82,6 +83,64 @@ export function hazardIn(cells, scene = globalThis.canvas?.scene) {
 /** Are these squares Difficult Terrain for this creature because of an area's Difficult Terrain row? (move.mjs hardStep; Forced Movement doesn't ask) */
 export function areaDifficult(tokenDoc, cells) {
   try { return areasNow(tokenDoc?.parent ?? globalThis.canvas?.scene).some(a => isIn(a, cells) && rowsOf(a, "difficultTerrain").some(row => reaches(a, row, tokenDoc))); } catch (e) { return false; }
+}
+
+/* ------------------------------------------------------------------ Obscuring Terrain [OT] (Chapter 3: Sight only; In, Out, Through) */
+/** Pure: does an [OT] area row obscure Sight between observer and target?
+ *  In: target is inside the area (whether observer is outside or inside).
+ *  Out: observer is inside and target is outside.
+ *  Through: both are outside and the center-to-center segment passes through the interior of an area square (corner/edge touch doesn't count). */
+export function obscuringHit(area, row, { obsCells = [], tgtCells = [], obsCenter = null, tgtCenter = null, gs = 100 } = {}) {
+  const dirs = new Set(otDirections(row));
+  const obsIn = isIn(area, obsCells), tgtIn = isIn(area, tgtCells);
+  if (tgtIn && dirs.has("in")) return true;
+  if (obsIn && !tgtIn && dirs.has("out")) return true;
+  if (!obsIn && !tgtIn && dirs.has("through") && obsCenter && tgtCenter) {
+    const eps = Math.max(1, gs * 0.02);
+    for (const k of area.cells ?? []) {
+      const [i, j] = String(k).split(",").map(Number);
+      if (!Number.isFinite(i) || !Number.isFinite(j)) continue;
+      if (segmentHitsRect(obsCenter, tgtCenter, { x: j * gs + eps, y: i * gs + eps, w: gs - 2 * eps, h: gs - 2 * eps })) return true;
+    }
+  }
+  return false;
+}
+/** Worst [OT] level affecting observer's Sight toward target on the scene: { level: "obscured" | "hidden", name } or null. */
+export function obscuringBetween(observer, target, scene = observer?.scene ?? target?.scene ?? globalThis.canvas?.scene) {
+  try {
+    if (!observer || !target || !scene) return null;
+    const areas = areasNow(scene);
+    if (!areas.some(a => rowsOf(a, "obscuringTerrain").length)) return null;
+    const gs = Number(globalThis.canvas?.grid?.size) || Number(scene?.grid?.size) || 100;
+    const cellsOf = tok => {
+      const td = tok.document ?? tok;
+      try { const c = tokenCells(td); if (c?.length) return c; } catch (e) { /* test mock without canvas.grid */ }
+      const x = Number(td.x ?? tok.x ?? 0), y = Number(td.y ?? tok.y ?? 0);
+      const w = Math.max(1, Math.round(Number(td.width ?? 1))), h = Math.max(1, Math.round(Number(td.height ?? 1)));
+      const out = [], i0 = Math.floor(y / gs), j0 = Math.floor(x / gs);
+      for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push({ i: i0 + di, j: j0 + dj });
+      return out;
+    };
+    const centerOf = tok => {
+      if (tok.center && Number.isFinite(tok.center.x) && Number.isFinite(tok.center.y)) return tok.center;
+      const td = tok.document ?? tok;
+      const x = Number(td.x ?? tok.x ?? 0), y = Number(td.y ?? tok.y ?? 0);
+      const w = (Number(td.width ?? 1) || 1) * gs, h = (Number(td.height ?? 1) || 1) * gs;
+      return { x: x + w / 2, y: y + h / 2 };
+    };
+    const obsDoc = observer.document ?? observer, obsCells = cellsOf(observer), tgtCells = cellsOf(target);
+    const obsCenter = centerOf(observer), tgtCenter = centerOf(target);
+    let worst = null;
+    for (const a of areas) {
+      for (const row of rowsOf(a, "obscuringTerrain")) {
+        if (!reaches(a, row, obsDoc)) continue;
+        if (!obscuringHit(a, row, { obsCells, tgtCells, obsCenter, tgtCenter, gs })) continue;
+        if (row.level === "hidden") return { level: "hidden", name: a.name };
+        worst ??= { level: "obscured", name: a.name };
+      }
+    }
+    return worst;
+  } catch (e) { return null; }
 }
 
 /* ------------------------------------------------------------------ Heals & Guard (the start of each of their turns inside) */

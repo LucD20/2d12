@@ -336,10 +336,11 @@ export const PARTY1_CARDS = [
           { label: "Tier 2", text: "[V] 2d6! Fi." },
           { label: "Tier 3", text: "[V] 1d6! Fi." },
           { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
-        ]
+        ],
+        foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save and damage run; toggle Medium Cover and place [HT] zone by hand." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; toggle Medium Cover by hand." }
   },
   {
     name: "Fault Line",
@@ -357,27 +358,29 @@ export const PARTY1_CARDS = [
     blocks: [
       {
         heading: "2 AP",
-        area: "Line 4",
+        area: "4 Line",
         body: [
           { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
           { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
           { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds)." }
-        ]
+        ],
+        foundry: { fx: { all: ["{{fx:Fault Line}}"] } }
       },
       {
         heading: "3 AP",
-        area: "Line 6",
+        area: "6 Line",
         body: [
           { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
           { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
           { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (2 rounds; blocks movement & LoE, gives Cover like a wall; breaks if one Action deals 5+ damage)." }
-        ]
+        ],
+        foundry: { fx: { all: ["{{fx:Fault Line}}"] } }
       }
     ],
     after: [{ label: "Overcast", text: "Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line." }],
-    foundry: { img: "icons/svg/ruins.svg", folder: "Spells", automation: "silver", automationNote: "Body Save and damage run; place Difficult Terrain and Stone Slab(s) by hand." }
+    foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "silver", automationNote: "Body Save, damage, Prone, and 2-round Difficult Terrain Line Zone run automatically; place Stone Slab(s) by hand." }
   },
   {
     name: "Stonebind Grit",
@@ -417,7 +420,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves." },
       { label: "Overcast", text: "Carry, Echo." }
     ],
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", automation: "bronze", automationNote: "Place 2 Burst [OT: Obscured] for 1 round and apply [V] 2 Fi after any non-moving Action inside it." }
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; apply [V] 2 Fi after any non-moving Action inside it by hand." }
   },
   {
     name: "Weapon Infusion",
@@ -541,4 +544,40 @@ export function registerParty1Pcs({ pc }) {
     picks: { 1: { kin1spells: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } },
     talents: ["Weapon Infusion"], weapon: "", armor: ""
   });
+}
+
+export function registerParty1Effects({ add, fxSys, track = () => {} }) {
+  add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
+    description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it uses an Action that doesn't move it, it takes [V] 2 Fi after the Action resolves.</p>",
+    where: "onMap",
+    zone: { area: "fromAction", shape: "burst", size: 2, inside: [{ row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"] }], outlineColor: "#d9822b", fillColor: "#d9822b" },
+    ends: { duration: { until: "rounds", rounds: 1 } }
+  }, "Spells");
+  track();
+
+  add("effects", "effect", "Heat Haze", "icons/svg/explosion.svg", {
+    description: "<p>Blazing haze (1 round): Hazardous Terrain for every creature [HT: Turn]: [V] 1d4! Fi.</p>",
+    where: "onMap",
+    zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["turn"], damage: [{ dice: "1d4!", pool: "B", subtype: "Fi" }] }], outlineColor: "#e8582a", fillColor: "#e8582a" },
+    ends: { duration: { until: "rounds", rounds: 1 } }
+  }, "Kineticist (Playtest)");
+  track();
+
+  add("effects", "effect", "Fault Line", "icons/svg/ruins.svg", {
+    description: "<p>Ruptured earth (2 rounds): Difficult Terrain for every creature.</p>",
+    where: "onMap",
+    zone: { area: "fromAction", shape: "line", size: 4, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }], outlineColor: "#8b6d4b", fillColor: "#8b6d4b" },
+    ends: { duration: { until: "rounds", rounds: 2 } }
+  }, "Spells");
+  track();
+
+  add("effects", "effect", "Living Stone (Earth Gate)", "icons/svg/mountain.svg", fxSys(
+    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness (EoE).</p>",
+    [
+      { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "increase" },
+      { ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }
+    ],
+    { ends: { duration: { until: "endOfEncounter" } }, appliedToUser: true }
+  ), "Kineticist (Playtest)");
+  track();
 }
