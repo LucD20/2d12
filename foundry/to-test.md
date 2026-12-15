@@ -362,13 +362,15 @@ Expect: Backhand is offered after the turn ends, on that PC.
 
 ## Playtest: GM
 
-### chain-save · v0.0.784 · A Save chain: one Save at a time, in order
+### chain-save · v0.0.785 · A Save chain: one list, one Save at a time, in order
 Do: When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `["roll:critical"]`), target the four, use it, reorder them on its card and click Begin.
-Expect: The card lists the four, "The chain stops on a Critical.", one Begin, no Roll all; each player gets its own Save window in the chosen order, never two at once, the GM gets Kaela's; only the row now has Roll; each Tier's damage is rolled by the first creature on it and reused; one line between blocks.
+Expect: One head "Body Save · DC 14 · Chain 4 creatures" (then "Chain 2 of 4" while it runs), the Tier lines, "The chain stops on a Critical.", then one row a creature (no second "Chain" head, nobody twice); "4 Saves, top first" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll ("X makes its Save."), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.
+Rev: 1
 
-### chain-save-crit · v0.0.784 · A Critical Save stops it
-Do: When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical).
-Expect: The chain ends at Durgan: "Stops" on his row, "Not reached" after it; the card's last line "The chain stops: Durgan's Save is a Tier 3, a Critical."; the Encounter Log's line for the use says "stopped at Durgan".
+### chain-save-crit · v0.0.785 · A Critical Save stops it, then the card folds
+Do: When the **Ogre Chieftain** uses the test Save chain of **chain-save** on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.
+Expect: The head says "Chain stopped at 2"; Durgan's row has the gold Critical pill and "Stops", Sylwen's is dimmed "Not reached"; the last line "The chain stops: Durgan's Save is a Tier 3, a Critical."; the Encounter Log says "stopped at Durgan". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.
+Rev: 1
 
 ### ai-enclog · v0.0.760 · The Encounter Log in the book's words
 Do: When a fight ends: open the Encounter log.

@@ -28,6 +28,16 @@ ok   roll:critical holds on the saver's Critical only; a roll that names none ne
 ok   roll:save holds on a Save link; on a Tier 3 too (action:tier is the saver's)
 ok   a row's result read as a link's (saveLinkResult): the saver's crit
 ok   saveRowOf: by token, never by place
+--- one list (v0.0.785, mockup B)
+before: Body Save · DC 14 · Chain 4 creatures | names: Aveline,Durgan,Sylwen,Kaela
+ok   before Begin: one head with the chain's count and its retarget; no Chain head; each creature once
+running: Body Save · DC 14 · Chain 2 of 4 | names: Aveline,Durgan,Sylwen,Kaela | Aveline's row: 1T2Aveline16Apply
+ok   running: Chain 2 of 4; Aveline's own row has her Tier, total and Apply; Durgan's Roll and Skip; the rest Waiting; each creature once
+stopped: Body Save · DC 14 · Chain stopped at 3 | Sylwen's row: 3T3Sylwen34 Stops | Kaela: 4&ndash;KaelaNot reached | end: The chain stops: Sylwen's Save is a Tier 3, a Critical.
+ok   stopped: Chain stopped at 3; the Critical and Stops on Sylwen's one row; Kaela Not reached; the end line; Durgan's damage still to apply: not folded
+settled: Body Save · DC 14 · Chain stopped at 3 | chips: T1 DurganT2 AvelineT3 Sylwen | crit chip: true
+ok   ended and every damage applied: it folds as a settled Save card; its chips the three that rolled, Sylwen's a Critical; Kaela's none
+ok   running is never settled, even with no damage to apply
 --- the Save card's own buttons on a chain
 ok   saveRollAll does nothing on a chain (no creature read)
 ok   a Save on a chain card: only the creature whose link is now (inline.mjs chainLetsSave)

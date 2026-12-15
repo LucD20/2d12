@@ -493,7 +493,7 @@ function bindDocumentHandlers(doc) {
     if (tg) {
       ev.preventDefault();
       const card = tg.closest(".cc-card"), id = tg.dataset.ccToggle;
-      const panel = id !== undefined ? card?.querySelector(`[data-cc-panel="${CSS.escape(id)}"]`) : tg.closest(".cc-trow")?.querySelector(".cc-adjrow");
+      const panel = id !== undefined ? card?.querySelector(`[data-cc-panel="${CSS.escape(id)}"]`) : tg.closest(".cc-trow, .chn-it")?.querySelector(".cc-adjrow");   // v0.0.785: a [Chain] Save row carries its damage ledger
       const open = !panel?.classList.contains("open");
       panel?.classList.toggle("open", open); tg.setAttribute("aria-expanded", String(open));
       return;

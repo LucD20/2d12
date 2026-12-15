@@ -471,9 +471,13 @@ export const saveCreatures = m => m.creatures ?? (m.target ? [{ uuid: m.target.u
  * v0.0.784 ([Chain]'s Save kind, plan 4.2 step 4): on a [Chain, Save] card (m.chain) the creatures save one at a time, in the chain's order: no
  * Roll all, no Roll on its rows (the chain's row that is now has the one Roll), no retarget of its own (the chain's head has it); a row shows
  * once rolled (its Tier, its damage), and the chain's block follows.
+ * v0.0.785 (Lucas, 2026-12-15: mockup B, foundry/mockups/chain/4-save-B.html): ONE list. The Save's head carries where the chain is ("Body Save ·
+ * DC 14 · Chain 2 of 4"), then the Tier lines, the stop's line and one row a creature in the chain's order (chatcards chainParts): before Begin
+ * its order controls, then Waiting, the Roll of the row now, and once rolled its Tier (its Critical too), total and damage controls on that same
+ * row ("Stops" on the row that stopped it); the chain's foot under the list. Ended and every damage applied, it folds as a settled Save card.
  */
 export function saveCardHtml(m, view = FULL_VIEW) {
-  const ch = m.chain?.rows?.length ? m.chain : null;
+  const ch = m.chain?.rows?.length ? m.chain : null, cp = ch ? chainParts(ch, view, { link: "" }) : null;
   const cs = saveCreatures(m), one = cs.length <= 1 && !ch, r = one ? cs[0]?.result ?? null : null;
   const anyRolled = cs.some(c => c.result), rolled = cs.filter(c => c.result), unrolled = cs.filter(c => !c.result);
   const out = t => outcomeHtml(m.tiers?.[t], { none: "No effect." });
@@ -489,7 +493,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   }).join("")}</div>`;
   const rollBtn = i => `<button type="button" class="cc-btn small primary" data-twod12="saveRoll" data-idx="${i}">Roll</button>`;
   const saveDmg = cs.some(c => c.result && c.hasDamage && !c.damageDone);
-  const settled = cs.length > 0 && cs.every(c => c.result) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);
+  const settled = cs.length > 0 && (ch ? cp.over : cs.every(c => c.result)) && ((m.dmg?.rows ?? []).length > 0 ? m.dmg.rows.every(x => x.applied) : !saveDmg);   // v0.0.785: a chain, once it has ended
   const ownedUnrolled = unrolled.filter(c => view.owns(c.uuid));
   const reBtn = !ch && view.author && !anyRolled && m.tline?.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="retargetSave" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const d = m.dmg ? dmgParts(m.dmg, view, { riders: false, idp: "d" }) : null;
@@ -497,7 +501,8 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   const barAct = ownedUnrolled.length > 1 && !ch ? `<button type="button" class="cc-btn small primary" data-twod12="saveRollAll">Roll all</button>`
     : saveDmg ? `<button type="button" class="cc-btn small primary" data-twod12="ccSaveDamage"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`
     : (view.author && !view.hideTgt && pendDmg > 1 ? `<button type="button" class="cc-btn small primary" data-twod12="ccApplyAll">Apply all</button>` : "");
-  const saveHead = `<div class="cc-savehead"><span class="cc-sh-l"><b>${esc(m.saveName)}</b><span class="cc-dot" aria-hidden="true"> · </span><span class="cc-sh-dc">DC ${m.dc}</span></span><span class="cc-sh-r">${reBtn}${barAct}</span></div>`;
+  const chSub = ch ? `<span class="cc-dot" aria-hidden="true"> · </span>Chain ${cp.sub}` : "";   // v0.0.785: where the chain is, in the Save's head
+  const saveHead = `<div class="cc-savehead"><span class="cc-sh-l"><b>${esc(m.saveName)}</b><span class="cc-dot" aria-hidden="true"> · </span><span class="cc-sh-dc">DC ${m.dc}</span>${chSub}</span><span class="cc-sh-r">${cp?.retarget ?? reBtn}${barAct}</span></div>`;
 
   let body = "";
   if (one && r) {
@@ -519,15 +524,28 @@ export function saveCardHtml(m, view = FULL_VIEW) {
       const off = anyRolled && !ts.some(x => hit.has(x)) ? " off" : "";
       return `<div class="cc-stierw"><div class="cc-stier t${t}${off}">${tierPill(t)}<span class="cc-stxt">${txt}</span></div>${gis.map(gi => d.poolBreakOf(gi)).join("")}</div>`;
     }).join("");
-    const crows = cs.map((c, i) => {
-      if (!c.result && ch) return "";   // v0.0.784: a chain's creature waits on the chain's row
+    // v0.0.785: a chain's one list: a rolled link is its creature's Save row (found by its token, the Save card's idx kept), every other the chain's
+    const chainSaveRow = (r, k) => {
+      const i = cs.findIndex(c => (r.uuid && c.uuid === r.uuid) || (!r.uuid && c.name === r.name)), c = cs[i];
+      if (!((r.state === "done" || r.state === "stop") && c?.result)) return cp.rowHtml(r, k);
+      const crit = !!(r.crit ?? c.result.crit);
+      const face = `<span class="chn-av">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`;
+      const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false">${tierPill(c.result.tier, crit)}${face}<span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
+      const mark = r.state === "stop" ? `<span class="chn-stopmark">${fai("fa-ban")} Stops</span>` : "";
+      const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1, a = di >= 0 && !view.hideTgt ? d.actsOf(di) : null;
+      const hid = di >= 0 && view.hideTgt ? `<span class="cc-muted">${d.rows[di].applied ? "✓ Applied" : "Waiting for the GM"}</span>` : "";
+      const acts = a ? `${a.applied ? `<span class="cc-chk" aria-hidden="true">✓</span>${a.chip}` : ""}${a.btns}` : hid;
+      return `<div class="cc-crow chn-it ${r.state}" data-i="${r.i}"><span class="chn-num">${k + 1}</span>${nameBtn}<span class="cc-cdef">${mark}${acts}</span>${a?.adj ?? ""}</div>${breakdownHtml(c.result, { save: true, id: `s${i}` })}`;
+    };
+    const crows = ch ? cp.rows.map(chainSaveRow).join("") : cs.map((c, i) => {
       if (!c.result) return `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(c.name)}</span><span class="cc-cdef">${view.owns(c.uuid) ? rollBtn(i) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
       const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false">${tierPill(c.result.tier)}<span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
       const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1;
       const row = di >= 0 ? d.rowHtml(di, nameBtn) : `<div class="cc-crow cc-svrow">${nameBtn}</div>`;
       return row + breakdownHtml(c.result, { save: true, id: `s${i}` });
     }).join("");
-    body = `<div class="cc-stiers cc-svlines">${lines}</div><div class="cc-crows cc-svrows">${crows}</div>${d?.note ?? ""}`;
+    body = ch ? `<div class="cc-stiers cc-svlines">${lines}</div>${cp.rule}<div class="cc-crows chn-rows">${crows}</div>${cp.foot}${d?.note ?? ""}`
+      : `<div class="cc-stiers cc-svlines">${lines}</div><div class="cc-crows cc-svrows">${crows}</div>${d?.note ?? ""}`;
   } else {
     // Single target waiting (or no target)
     const waitRow = !cs.length ? '<div class="cc-muted cc-wait">No target.</div>'
@@ -543,17 +561,17 @@ export function saveCardHtml(m, view = FULL_VIEW) {
   const mCls = bestTier ? marginClsOf(bestTier, false) : "cc-m-gold";
   const foldChips = () => {
     const stem = n => String(n ?? "").replace(/\s+\d+$/, ""), list = [];
-    for (const c of cs) {
-      const t = c.result?.tier ?? 1, s = stem(c.name), prev = list.find(x => x.t === t && x.s === s);
-      if (prev) prev.n += 1; else list.push({ t, s, n: 1 });
+    for (const c of ch ? cs.filter(x => x.result) : cs) {   // v0.0.785: a chain's creatures that rolled (its Critical shown), never one not reached
+      const t = c.result?.tier ?? 1, k = !!ch && !!c.result?.crit, s = stem(c.name), prev = list.find(x => x.t === t && x.k === k && x.s === s);
+      if (prev) prev.n += 1; else list.push({ t, k, s, n: 1 });
     }
     list.sort((a, b) => a.t - b.t);
-    return list.map(x => `<span class="cc-foldc">${tierPill(x.t)} ${x.n > 1 ? `${x.n}× ` : ""}${esc(x.s)}</span>`).join("");
+    return list.map(x => `<span class="cc-foldc">${tierPill(x.t, x.k)} ${x.n > 1 ? `${x.n}× ` : ""}${esc(x.s)}</span>`).join("");
   };
   const content = settled && !one
     ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum"><span class="cc-foldchips">${foldChips()}</span>${chevSvg}</summary><div class="cc-foldbody">${body}</div></details>`
     : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? "" : after}`;
-  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}${ch ? " chn" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${ch ? chainBlockHtml(ch, view) : ""}${des}</div>`;
+  return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}${ch ? " chn" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${des}</div>`;
 }
 
 /** v0.0.728 (Lucas on v0.0.727: "The skill check on the chat has too horizontal lines at the bottom. I thought we solved this issue overall"):
@@ -664,16 +682,16 @@ function chainRowHtml(r, n, ch, view, canOrder, total) {
   const word = { skip: "Skipped", gone: "Skipped (gone)", left: "Not reached" }[r.state] ?? "Waiting";
   return `<div class="cc-crow chn-it ${r.state === "wait" ? "wait" : "off"}" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef"><span class="cc-muted">${word}</span></span></div>`;
 }
-/** The chain's block on its Action's card: its head, the stop's line, the links in order, then Begin (before), Stop (the GM, while it runs) or how it ended. */
-export function chainBlockHtml(ch, view = FULL_VIEW) {
+/** v0.0.785: the chain's parts for one viewer (its block below, the [Chain] Save card's one list): rows in order, where it is (sub; "link 2 of 4",
+ *  a Save card's head without the word "link"), its retarget button, its stop's line, a row's markup and its foot (Begin, Stop, how it ended). */
+export function chainParts(ch, view = FULL_VIEW, { link = "link " } = {}) {
   const rows = chainRows(ch), n = rows.length, canOrder = chainCanOrder(ch, view), before = ch.cur === -1, over = ch.cur === -2;
   const at = Math.max(0, rows.findIndex(r => r.state === "now" || r.state === "stop")), reached = rows.filter(r => ["done", "stop", "skip", "gone"].includes(r.state)).length;
   const stop = rows.find(r => r.state === "stop");
-  const sub = before ? `${n} creature${n === 1 ? "" : "s"}` : over ? (stop ? `stopped at link ${rows.indexOf(stop) + 1}` : ch.stoppedBy ? `stopped by the GM, ${reached} of ${n}` : `${n} of ${n}`) : `link ${at + 1} of ${n}`;
+  const sub = before ? `${n} creature${n === 1 ? "" : "s"}` : over ? (stop ? `stopped at ${link}${rows.indexOf(stop) + 1}` : ch.stoppedBy ? `stopped by the GM, ${reached} of ${n}` : `${n} of ${n}`) : `${link}${at + 1} of ${n}`;
   const retarget = before && canOrder ? chainIconBtn("fa-crosshairs", "Target the selected tokens", "retarget") : "";
-  const head = `<div class="cc-savehead chn-head"><span class="cc-sh-l"><b>Chain</b><span class="cc-dot" aria-hidden="true"> · </span>${sub}</span><span class="cc-sh-r">${retarget}</span></div>`;
   const rule = `<div class="chn-rule">${fai("fa-list-check")} ${esc(ch.rule || "")}</div>`;
-  const list = `<div class="cc-crows chn-rows">${rows.map((r, k) => chainRowHtml(r, k, ch, view, canOrder, n)).join("")}</div>`;
+  const rowHtml = (r, k) => chainRowHtml(r, k, ch, view, canOrder, n);
   let foot = "";
   if (before) {
     const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
@@ -684,7 +702,15 @@ export function chainBlockHtml(ch, view = FULL_VIEW) {
   else if (stop) foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> Tier ${esc(stop.tier)} against the ${esc(stop.name)}.${ch.move ? ` ${esc(ch.userName || "The user")} stops in the last square before it.` : ""}</span></div>`;
   else if (ch.stoppedBy) foot = `<div class="chn-end stop">${fai("fa-hand")}<span><b>The GM stopped the chain</b> after ${reached} of ${n}.</span></div>`;
   else foot = `<div class="chn-end ok">${fai("fa-check")}<span><b>The chain is complete:</b> ${reached} of ${n}.</span></div>`;
-  return `${head}${rule}${list}${foot}`;
+  return { rows, n, canOrder, before, over, stop, sub, retarget, rule, rowHtml, foot };
+}
+/** The chain's block on its Action's card (the roll kind): its head, the stop's line, the links in order, then Begin (before), Stop (the
+ *  GM, while it runs) or how it ended. A [Chain] Save card draws one list of its own (saveCardHtml, v0.0.785). */
+export function chainBlockHtml(ch, view = FULL_VIEW) {
+  const p = chainParts(ch, view);
+  const head = `<div class="cc-savehead chn-head"><span class="cc-sh-l"><b>Chain</b><span class="cc-dot" aria-hidden="true"> · </span>${p.sub}</span><span class="cc-sh-r">${p.retarget}</span></div>`;
+  const list = `<div class="cc-crows chn-rows">${p.rows.map(p.rowHtml).join("")}</div>`;
+  return `${head}${p.rule}${list}${p.foot}`;
 }
 
 /* ------------------------------------------------------------------ the damage arithmetic */
@@ -959,20 +985,28 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
   const sum = cs => (cs ?? []).reduce((a, c) => a + (Number(c.total) || 0), 0);
   const ht = view.hideTgt;
   const nlTag = m.noNl ? "" : `<span class="cc-nl${m.nl ? " on" : ""}">${m.nl ? "Nonlethal" : "Lethal"}</span>`;
+  // v0.0.785: a row's damage controls, apart (the [Chain] Save card puts them on its chain's row): { applied, chip, btns, adj }
+  const actsOf = (i, afterBtn = "") => {
+    const r = rows[i];
+    if (!r) return null;
+    const gComps = (groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps;
+    const eq = `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button>`;
+    if (r.applied) {
+      const led = ledgerHtml(ledgerModel(gComps, r.applied.mods ?? [], { factor: r.applied.factor ?? 1, took: r.applied.took ?? {} }));
+      return { applied: true, chip: stateChip(r.applied.state), btns: view.author ? `${eq}<button type="button" class="cc-btn small cc-rbtn" data-twod12="ccUndo" data-row="${i}" data-ctx="adjust">Undo</button>${afterBtn}` : afterBtn, adj: view.author ? `<div class="cc-adjrow ondemand">${led}</div>` : "" };
+    }
+    const led = view.author ? ledgerHtml(ledgerModel(gComps, r.mods ?? [])) : "";
+    return { applied: false, chip: "", btns: view.author ? `${eq}<button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}` : afterBtn, adj: view.author ? `<div class="cc-adjrow ondemand">${led}</div>` : "" };
+  };
   const rowHtml = (i, nameHtml = null, afterBtn = "") => {
     const r = rows[i];
     if (!r) return "";
     if (ht) return `<div class="cc-trow"><span class="cc-cname">${esc(r.name)}</span><span class="cc-rmods">${r.applied ? stateChip(r.applied.state) : ""}</span><span class="cc-muted">${r.applied ? "✓ Applied" : "Waiting for the GM"}</span>${afterBtn}</div>`;
-    if (r.applied) {
-      // v0.0.556: State Tag Only 1-line post-apply (✓ Name [State]  [=] [Undo]); exact numbers live in the [=] ledger
-      const f = r.applied.factor ?? 1;
-      const led = ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.applied.mods ?? [], { factor: f, took: r.applied.took ?? {} }));
-      const stTag = stateChip(r.applied.state);
-      return `<div class="cc-trow done"><span class="cc-nblk"><span class="cc-chk" aria-hidden="true">✓</span>${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${stTag}</span>${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small cc-rbtn" data-twod12="ccUndo" data-row="${i}" data-ctx="adjust">Undo</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
-    }
+    const a = actsOf(i, afterBtn);
+    // v0.0.556: State Tag Only 1-line post-apply (✓ Name [State]  [=] [Undo]); exact numbers live in the [=] ledger
+    if (a.applied) return `<div class="cc-trow done"><span class="cc-nblk"><span class="cc-chk" aria-hidden="true">✓</span>${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${a.chip}</span>${a.btns}${a.adj}</div>`;
     const reBtn = retarget && view.author ? `<button type="button" class="cc-icon small" data-twod12="${esc(retarget)}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
-    const led = view.author ? ledgerHtml(ledgerModel((groups.find(g => (g.rows ?? []).includes(i)) ?? top).comps, r.mods ?? [])) : "";
-    return `<div class="cc-trow">${reBtn}${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${view.author ? `<button type="button" class="cc-icon small cc-eq" data-cc-more="${i}" aria-expanded="false" aria-label="Damage breakdown"><i class="fa-solid fa-equals" aria-hidden="true"></i></button><button type="button" class="cc-btn small primary cc-rbtn" data-twod12="ccApply" data-row="${i}" data-factor="1" data-ctx="apply">Apply</button>${afterBtn}<div class="cc-adjrow ondemand">${led}</div>` : afterBtn}</div>`;
+    return `<div class="cc-trow">${reBtn}${nameHtml ?? `<span class="cc-cname">${esc(r.name)}</span>`}${a.btns}${a.adj}</div>`;
   };
   const many = groups.length > 1 || rows.length > 1;
   const poolBtnOf = gi => {
@@ -997,7 +1031,7 @@ function dmgParts(m, view = FULL_VIEW, { riders = true, idp = "g", retarget = ""
   const tagHere = rows.length ? "" : nlTag;
   const all = allBtn || tagHere ? `<div class="cc-applyall">${allBtn}${tagHere}</div>` : "";
   const note = m.note ? `<div class="cc-dnote">${m.note}</div>` : "";
-  return { groups, rows, top, sum, rowHtml, body, all, noTgt, note, poolsOf, poolBtnOf, poolBreakOf, nlTag };
+  return { groups, rows, top, sum, rowHtml, actsOf, body, all, noTgt, note, poolsOf, poolBtnOf, poolBreakOf, nlTag };
 }
 export function damageCardHtml(m, view = FULL_VIEW) {
   const { groups, rows, top, sum, rowHtml, body, all, noTgt, note } = dmgParts(m, view);

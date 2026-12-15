@@ -4,6 +4,9 @@
 // creatures: the fact roll:critical through its layers (registry, menu, picker, words, the check, chainLinkFacts); the card (only the row now has
 // Roll; no Roll all); each creature's answerer asked in order (a player offline: the GM's window); the saver's Critical stops it; the Save card's
 // rows keep their idx when the chain's order changes; saveRollAll and a stray saveRoll do nothing on a chain; the link runs the would-Save moment.
+// v0.0.785 (Lucas, 2026-12-15: mockup B): the card is ONE list: one head (the Save, its DC, where the chain is), one row a creature in the chain's
+// order (a rolled one carries its Tier, its Critical, its total and its damage's Apply on that row), no "Chain" head; an ended chain folds once its
+// damage is applied, its chips the creatures that rolled.
 import fs from "node:fs";
 import * as K from "./t501-corpus.mjs";
 K.stubs();
@@ -123,6 +126,38 @@ check("roll:critical holds on the saver's Critical only; a roll that names none 
 check("roll:save holds on a Save link; on a Tier 3 too (action:tier is the saver's)", RQ.chainStopHolds(["roll:save", { atLeast: ["action:tier", 3] }], facts(false)));
 check("a row's result read as a link's (saveLinkResult): the saver's crit", JSON.stringify(CR.saveLinkResult({ tier: 3, total: 33, crit: true, row: { dc: 13 } }, { attr: "mind", dc: 13 })) === JSON.stringify({ tier: 3, total: 33, dc: 13, crit: true, attr: "mind" }));
 check("saveRowOf: by token, never by place", CR.saveRowOf({ rows: [{ uuid: "a" }, { uuid: "b" }] }, { uuid: "b" }) === 1 && CR.saveRowOf({ rows: [{ uuid: "a" }] }, { uuid: "z" }) === -1);
+
+console.log("--- one list (v0.0.785, mockup B)");
+const GMV = CC.viewOf({ gm: true, owns: () => true });
+const cut = h => h.split(/<div class="(?:cc-adjrow|cc-break|chn-end)/)[0];
+const txt = h => h.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+const headOf = h => txt(h.match(/<div class="cc-savehead"><span class="cc-sh-l">([\s\S]*?)<\/span><span class="cc-sh-r">/)?.[1] ?? "");
+const names = h => (h.match(/class="cc-cname">[^<]*/g) ?? []).map(x => x.slice(17));
+const rowOf = (h, nm) => h.match(new RegExp(`<div class="cc-crow chn-it[^"]*" data-i="\\d"><span class="chn-num">\\d</span>(?:(?!<div class="cc-crow)[\\s\\S])*?${nm}(?:(?!<div class="cc-crow)[\\s\\S])*`))?.[0] ?? "";
+const pc = (n, res) => ({ uuid: pcs[n].uuid, name: pcs[n].name, result: res ?? null, hasDamage: !!res && res.tier < 3, damageDone: !!res && res.tier < 3 });
+const sres = (total, tier, crit = false) => ({ total, tier, crit, dc: 14, base: tier, d1: [6], d2: [6], boonFaces: [], baneFaces: [], sources: [], mods: [] });
+const dmgOf = applied => ({ kind: "dmg", name: item.name, nl: false, groups: [{ tier: 2, comps: [{ pool: "B", sub: "", total: 4, formula: "1d6", dice: [{ faces: 6, results: [4] }] }], riders: [], rows: [0] }, { tier: 1, comps: [{ pool: "B", sub: "", total: 7, formula: "2d6", dice: [{ faces: 6, results: [3, 4] }] }], riders: [], rows: [1] }],
+  rows: [{ uuid: pcs[0].uuid, name: "Aveline", tier: 2, mods: [], applied: applied.includes(0) ? { took: { B: 4 }, state: "", factor: 1, mods: [] } : null }, { uuid: pcs[1].uuid, name: "Durgan", tier: 1, mods: [], applied: applied.includes(1) ? { took: { B: 7 }, state: "", factor: 1, mods: [] } : null }] });
+const cc0 = m1.getFlag("twod12", "cc"), c0 = CR.chainAtUse({ actor: ogre, item, version: testAct.versions[0], traits: item.system.traits, targets });
+const live = (states, cur) => ({ ...c0, cur, rows: c0.rows.map(r => ({ ...r, ...(states[r.i] ?? {}) })) });
+const one = (creatures, ch2, dmg = null) => CC.saveCardHtml({ ...cc0, creatures, ...(dmg ? { dmg } : {}), chain: ch2 }, GMV);
+const B0 = one([0, 1, 2, 3].map(n => pc(n)), c0);
+console.log("before:", headOf(B0), "| names:", names(B0).join(","));
+check("before Begin: one head with the chain's count and its retarget; no Chain head; each creature once", headOf(B0) === "Body Save · DC 14 · Chain 4 creatures" && /cc-savehead[\s\S]*?data-chn="retarget"[\s\S]*?chn-rule/.test(B0) && !B0.includes("chn-head") && names(B0).join() === "Aveline,Durgan,Sylwen,Kaela" && (B0.match(/chn-grip/g) ?? []).length === 4);
+const B1 = one([pc(0, sres(16, 2)), pc(1), pc(2), pc(3)], live({ 0: { state: "done", tier: 2, total: 16, dc: 14 }, 1: { state: "now" }, 2: { state: "wait" }, 3: { state: "wait" } }, 1), dmgOf([]));
+const av1 = rowOf(B1, "Aveline");
+console.log("running:", headOf(B1), "| names:", names(B1).join(","), "| Aveline's row:", txt(cut(av1)));
+check("running: Chain 2 of 4; Aveline's own row has her Tier, total and Apply; Durgan's Roll and Skip; the rest Waiting; each creature once", headOf(B1) === "Body Save · DC 14 · Chain 2 of 4" && /cc-pill t2/.test(av1) && /cc-svtot">16/.test(av1) && /data-twod12="ccApply" data-row="0"/.test(av1) && /data-cc-more="0"/.test(av1) && /cc-adjrow/.test(av1) && /data-chn="roll"[\s\S]*data-chn="skip"/.test(rowOf(B1, "Durgan")) && (B1.match(/>Waiting</g) ?? []).length === 2 && names(B1).join() === "Aveline,Durgan,Sylwen,Kaela" && /Stop the chain/.test(B1) && !B1.includes("chn-head"));
+const stopCh = live({ 0: { state: "done", tier: 2, total: 16, dc: 14 }, 1: { state: "done", tier: 1, total: 9, dc: 14 }, 2: { state: "stop", tier: 3, total: 34, dc: 14, crit: true }, 3: { state: "left" } }, -2);
+const stopCs = [pc(0, sres(16, 2)), pc(1, sres(9, 1)), pc(2, sres(34, 3, true)), pc(3)];
+const B2 = one(stopCs, stopCh, dmgOf([0])), sy = rowOf(B2, "Sylwen");
+console.log("stopped:", headOf(B2), "| Sylwen's row:", txt(cut(sy)), "| Kaela:", txt(cut(rowOf(B2, "Kaela"))), "| end:", txt(B2.match(/<div class="chn-end[\s\S]*?<\/div>/)?.[0] ?? ""));
+check("stopped: Chain stopped at 3; the Critical and Stops on Sylwen's one row; Kaela Not reached; the end line; Durgan's damage still to apply: not folded", headOf(B2) === "Body Save · DC 14 · Chain stopped at 3" && /cc-pill crit/.test(sy) && /Stops/.test(sy) && (B2.match(/cc-pill crit/g) ?? []).length === 1 && /Not reached/.test(rowOf(B2, "Kaela")) && B2.includes("<b>The chain stops:</b> Sylwen's Save is a Tier 3, a Critical.") && !B2.includes("settled") && /data-twod12="ccUndo" data-row="0"/.test(rowOf(B2, "Aveline")) && /data-twod12="ccApply" data-row="1"/.test(rowOf(B2, "Durgan")));
+const B3 = one(stopCs, stopCh, dmgOf([0, 1])), chips = txt(B3.match(/<span class="cc-foldchips">[\s\S]*?<\/summary>/)?.[0] ?? "");
+console.log("settled:", headOf(B3), "| chips:", chips, "| crit chip:", /cc-foldc"><span class="cc-pill crit/.test(B3));
+check("ended and every damage applied: it folds as a settled Save card; its chips the three that rolled, Sylwen's a Critical; Kaela's none", / settled/.test(B3) && B3.includes("cc-fold") && chips.includes("Sylwen") && !chips.includes("Kaela") && /cc-foldc"><span class="cc-pill crit[^>]*>[^<]*<\/span> Sylwen/.test(B3));
+const run1 = { ...live({ 0: { state: "done", tier: 2, total: 16, dc: 14 }, 1: { state: "now" }, 2: { state: "wait" }, 3: { state: "wait" } }, 1) };
+check("running is never settled, even with no damage to apply", !/ settled/.test(one([pc(0, { ...sres(18, 3) }), pc(1), pc(2), pc(3)], run1)));
 
 console.log("--- the Save card's own buttons on a chain");
 const m3 = await post();

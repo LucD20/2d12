@@ -1496,7 +1496,6 @@
 /* 16. v0.0.783: a [Chain] Action's links (chatcards.mjs chainHtml; the approved mockups foundry/mockups/chain/, their chain.css). One line between two
    blocks: the head draws none above it (the block above has its own), the foot's rule is the one exception. */
 .twod12-type .twod12.chat.cc .cc-card.chn .chn-head { margin-top: 0; }   /* no top line: the block above draws the rule (Lucas, 2026-12-15: "double horizontal line") */
-.twod12-type .twod12.chat.cc .cc-card.chn.cc-save .chn-head { border-top: 0; margin-top: 0; }
 .twod12-type .twod12.chat.cc .cc-card .chn-rule { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 11.5px; color: var(--ui-mute); border-bottom: 1px solid var(--ui-hairline); }
 .twod12-type .twod12.chat.cc .cc-card .chn-rule svg { color: var(--ui-faint); }
 .twod12-type .twod12.chat.cc .cc-card .chn-rows { display: flex; flex-direction: column; }
@@ -1536,6 +1535,13 @@
 .twod12-type .twod12.chat.cc .cc-card .chn-begin[disabled] { opacity: 0.45; cursor: default; }
 .twod12-type .twod12.chat.cc .cc-card .chn-stop { display: inline-flex; align-items: center; gap: 5px; }
 .twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon[data-chn="skip"] { margin-left: 2px; }
+/* v0.0.785 (Lucas, 2026-12-15: mockup B, foundry/mockups/chain/4-save-B.html): a [Chain] Save card's one list: a rolled link is its creature's
+   Save row (its Tier, face, name and total open its roll; its damage's controls at the right). */
+.twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it .cc-svbtn { display: flex; gap: 6px; flex: 1 1 0; }
+.twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it .cc-svbtn:focus-visible .cc-cname { color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it .cc-svtot { flex: none; padding: 0 4px; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it.done .cc-cdef, .twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it.stop .cc-cdef { margin-left: 0; flex: none; gap: 3px; }
+.twod12-type .twod12.chat.cc .cc-card.cc-save.chn .chn-it .cc-rbtn { min-width: 46px; }
 
 /* v0.0.759 (Lucas: "fix the damage button too"): the damage card's main button (dmgcard.mjs: Damage, the first of .dbtns; the multi card's rows
    and its All line too) is STYLE-3's filled bronze button with its light ink in both themes, every state from this one block. Its selectors
