@@ -57,22 +57,53 @@ const playItem = C.flatItems(list).find(it => it.id === "smite-light");
 const playCap = A.capabilitiesFor(playItem);
 assert.equal(playCap.canAuto, false, "playtest visual item has no bespoke auto runner");
 assert.equal(playCap.canStage, true, "playtest item with named PC is automatically stageable");
-assert.deepEqual(playCap.actors, ["Aveline (level 1)"]);
+assert.deepEqual(playCap.actors, ["Aveline (level 1)", "Orc Warrior"], "smite-light infers Orc Warrior enemy target for Aveline");
 
-// 4. Checklist bar HTML with auto/stage/clean/busy states (and zero hover tooltips)
-const barIdle = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.779", staged: 2 });
+// 3b. Smart stage plan: enemy/ally/copy inference, spacing, actor/target roles
+const planEnemy = A.extractStagePlan("When an enemy within 2 squares of **Durgan (level 1)** moves.");
+assert.deepEqual(planEnemy.spawns.map(s => s.name), ["Durgan (level 1)", "Orc Warrior"]);
+assert.equal(planEnemy.distance, 2);
+assert.equal(planEnemy.actorKey, "Orc Warrior");
+assert.equal(planEnemy.targetKey, "Durgan (level 1)");
+
+const planAlly = A.extractStagePlan("When the **Orc Warrior** strikes an ally of **Aveline (level 1)**.");
+assert.deepEqual(planAlly.spawns.map(s => s.name), ["Orc Warrior", "Aveline (level 1)", "Durgan (level 1)"]);
+
+const planGob = A.extractStagePlan("When a goblin ally of the **Goblin Sneak** goes Down.");
+assert.equal(planGob.spawns.filter(s => s.name === "Goblin Sneak").length, 2, "goblin ally spawns a second Goblin Sneak");
+
+const planAdj = A.extractStagePlan("When a PC ends its turn adjacent to the **Ogre Chieftain**.");
+assert.equal(planAdj.distance, 1);
+assert.ok(planAdj.spawns.some(s => s.name === "Aveline (level 1)"), "a PC infers Aveline");
+
+// 3c. Dynamic Action matching (zero hardcoded card names)
+const fakeActor = {
+  items: [
+    { type: "action", name: "Shield Wall", system: { reaction: true } },
+    { type: "action", name: "Smite", system: { reaction: false } },
+    { type: "action", name: "Basic Attack", system: { reaction: false } }
+  ]
+};
+const matched = A.matchActionInDo(fakeActor, "When **Aveline (level 1)** uses the 3 AP Smite.");
+assert.equal(matched?.item?.name, "Smite");
+assert.equal(matched?.ap, 3);
+assert.equal(A.matchActionInDo(fakeActor, "No action mentioned here"), null);
+
+// 4. Checklist bar HTML with auto/stage/stageact/clean/busy states (and zero hover tooltips)
+const barIdle = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.782", staged: 2 });
 assert.ok(barIdle.includes('data-tc="run"'), "bar shows Run auto for auto-verifiable test");
 assert.ok(barIdle.includes('data-tc="stage"'), "bar shows Stage for stageable test");
+assert.ok(barIdle.includes('data-tc="stageact"'), "bar shows Stage & Use for stageable test");
 assert.ok(barIdle.includes('data-tc="runall"'), "bar shows Run all (N) when open auto tests exist");
 assert.ok(barIdle.includes('data-tc="clean"'), "bar shows Clean when staged > 0");
 assert.ok(!/data-tooltip|title=/.test(barIdle), "bar HTML has no hover tooltips");
 
-const barBusy = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.779", busy: "Running 1/10…" });
+const barBusy = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.782", busy: "Running 1/10…" });
 assert.ok(barBusy.includes("Running 1/10…"), "bar renders busy progress line");
 assert.ok(barBusy.includes('data-tc="run" disabled'), "bar disables Run auto while busy");
 
 // 5. List window model with Auto-test section and row badges/buttons (and zero hover tooltips)
-const lm = C.listModel(list, {}, "0.0.779", firstAuto.id, { staged: 3 });
+const lm = C.listModel(list, {}, "0.0.782", firstAuto.id, { staged: 3 });
 const autoSec = lm.sections.find(s => s.title === "Auto-test");
 assert.ok(autoSec, "List window includes Auto-test section when automated tests exist");
 assert.ok(autoSec.html.includes('data-row="__auto" data-k="runopen"'), "Auto-test section has Run open auto button");
@@ -82,6 +113,7 @@ const nowSec = lm.sections.find(s => s.title === "Now");
 assert.ok(nowSec.html.includes('class="tc-badge auto">Auto<'), "Now rows show Auto badge");
 assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="run"`), "Auto row has Run button");
 assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="stage"`), "Stageable row has Stage button");
+assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="stageact"`), "Stageable row has Use button");
 assert.ok(!/data-tooltip|title=/.test(lm.sections.map(s => s.html).join("")), "List window has no hover tooltips");
 
 // 6. Wiring checks

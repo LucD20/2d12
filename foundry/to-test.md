@@ -23,9 +23,10 @@ differ):
 
 ## Now
 
-### auto-checklist · v0.0.781 · Auto-checklist Run auto, Run all, Stage & Clean
-Do: On a square-grid scene, open the Test checklist List and click "Run open auto" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on any visual test (e.g. `batch-2-audio-and-feedback` or `smite-light`), click Stage, verify the actors/tokens/sheets appear, and click Clean.
-Expect: "Run open auto" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` actors, tokens, or combats; Stage spawns the test's actors/combat/sheet cleanly, and Clean removes all staged test items without touching your own actors or tokens.
+### auto-checklist · v0.0.782 · Auto-checklist Run auto, Run all, Stage, Stage & Use & Clean
+Do: On a square-grid scene, open the Test checklist List and click "Run open auto" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on `smite-light` (only names **Aveline (level 1)**), click "Stage & Use", and click Clean when done.
+Expect: "Run open auto" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` docs; "Stage & Use" on `smite-light` spawns Aveline plus an inferred Orc Warrior target, selects/targets them, and opens Smite's use flow; Clean removes all staged test items without touching your own actors or tokens.
+Rev: 2
 
 ### batch-3-ergonomics-and-css · v0.0.778 · Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts
 Do: Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.

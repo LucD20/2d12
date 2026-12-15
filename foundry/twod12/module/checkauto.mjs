@@ -14,25 +14,28 @@ const itemState = (it, res) => {
 };
 
 /** Known compendium PC and NPC names (used to smart-stage any checklist item from its Do: text). */
-export const KNOWN_ACTORS = [
+export const KNOWN_PCS = [
   "Aveline (level 1)",
   "Durgan (level 1)",
   "Sylwen (level 1)",
   "Kaela (level 1)",
   "Tobin (level 1, Cheap Distraction)",
-  "Tobin (level 1)",
+  "Tobin (level 1)"
+];
+export const KNOWN_NPCS = [
   "Orc Warrior",
   "Goblin Sneak",
   "Grave Wisp",
   "Ogre Chieftain"
 ];
+export const KNOWN_ACTORS = [...KNOWN_PCS, ...KNOWN_NPCS];
+const isNpcName = n => KNOWN_NPCS.includes(n);
 
 /** Pure: extracts unique known compendium actor names mentioned in a test's Do: text (bolded or plain). */
 export function extractActors(doText = "") {
   const text = String(doText ?? "");
   const found = [];
   const seen = new Set();
-  // First pass: bolded **Name** tokens in order of appearance
   const boldRe = /\*\*(.+?)\*\*/g;
   let m;
   while ((m = boldRe.exec(text)) !== null) {
@@ -40,12 +43,10 @@ export function extractActors(doText = "") {
     const hit = KNOWN_ACTORS.find(n => n.toLowerCase() === raw.toLowerCase());
     if (hit && !seen.has(hit)) { seen.add(hit); found.push(hit); }
   }
-  // Second pass: plain mentions if none were bolded (e.g. short playtest items)
   if (!found.length) {
     const lower = text.toLowerCase();
     for (const n of KNOWN_ACTORS) {
       if (lower.includes(n.toLowerCase()) && !seen.has(n)) {
-        // Avoid matching "Tobin (level 1)" when "Tobin (level 1, Cheap Distraction)" already matched
         if (n === "Tobin (level 1)" && seen.has("Tobin (level 1, Cheap Distraction)")) continue;
         seen.add(n);
         found.push(n);
@@ -53,6 +54,79 @@ export function extractActors(doText = "") {
     }
   }
   return found;
+}
+
+/** Pure: builds a smart staging plan from a test's Do: text, inferring generic enemies/allies/copies, spacing, and actor/target roles. */
+export function extractStagePlan(doText = "") {
+  const text = String(doText ?? "");
+  const lower = text.toLowerCase();
+  const explicit = extractActors(text);
+  const spawns = explicit.map(name => ({ key: name, name, side: isNpcName(name) ? "npc" : "pc" }));
+  const hasName = n => spawns.some(s => s.name === n);
+  const pcs = () => spawns.filter(s => s.side === "pc");
+  const npcs = () => spawns.filter(s => s.side === "npc");
+
+  // Infer a generic enemy (Orc Warrior, or Grave Wisp if "wisp" appears) when Do: mentions enemy/target/creature or an offensive action with no NPC yet
+  const needsEnemy = /\b(an enemy|enemy's|enemies|the target|a creature|someone|uses|hits|strikes|casts|attacks|places)\b/i.test(text);
+  if (!npcs().length && (needsEnemy || pcs().length > 0)) {
+    const pick = /\bwisp\b/i.test(text) ? "Grave Wisp" : (/\bgoblin\b/i.test(text) ? "Goblin Sneak" : "Orc Warrior");
+    spawns.push({ key: pick, name: pick, side: "npc", inferred: true });
+  }
+
+  // Infer a PC when Do: mentions "a PC" / "a creature" with only NPCs, or an ally PC when "an ally" appears with <= 1 PC
+  const needsPc = /\b(a pc|pc's|the pc)\b/i.test(text) || (!pcs().length && npcs().length > 0);
+  if (needsPc && !pcs().length) {
+    spawns.push({ key: "Aveline (level 1)", name: "Aveline (level 1)", side: "pc", inferred: true });
+  }
+  if (/\b(an ally|ally of|ally's)\b/i.test(text) && pcs().length < 2) {
+    const ally = hasName("Aveline (level 1)") ? "Durgan (level 1)" : "Aveline (level 1)";
+    spawns.push({ key: ally, name: ally, side: "pc", inferred: true });
+  }
+
+  // Infer a second goblin ally or second wisp if mentioned
+  if (/\bgoblin ally\b/i.test(text) && hasName("Goblin Sneak")) {
+    spawns.push({ key: "Goblin Sneak #2", name: "Goblin Sneak", side: "npc", inferred: true });
+  } else if (/\bsecond wisp\b/i.test(text) && hasName("Grave Wisp")) {
+    spawns.push({ key: "Grave Wisp #2", name: "Grave Wisp", side: "npc", inferred: true });
+  }
+
+  // Smart distance between sides
+  let distance = 2;
+  const distM = lower.match(/\b(?:within|from)\s+(\d+)\s+squares?\b/) ?? lower.match(/\b(\d+)\s+squares?\s+away\b/);
+  if (/\b(adjacent|next to)\b/i.test(text)) distance = 1;
+  else if (distM) distance = Math.min(8, Math.max(1, Number(distM[1]) || 2));
+
+  // Decide acting token vs target token: if Do: leads with an enemy/NPC acting, select the NPC and target the PC
+  const npcLeads = /^(?:when\s+)?(?:an enemy|the\s+\*\*(?:orc|goblin|grave|ogre))/i.test(text.trim());
+  const pcList = pcs(), npcList = npcs();
+  const actorKey = npcLeads ? (npcList[0]?.key ?? spawns[0]?.key ?? null) : (pcList[0]?.key ?? spawns[0]?.key ?? null);
+  const targetKey = npcLeads ? (pcList[0]?.key ?? spawns[1]?.key ?? null) : (npcList[0]?.key ?? spawns.find(s => s.key !== actorKey)?.key ?? null);
+  const combat = /\b(combat|turn|round|reaction|down|strike|move|bloodied|strained|uses|casts|hits|shoves|trip)\b/i.test(text);
+
+  return { spawns, distance, actorKey, targetKey, combat };
+}
+
+const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Pure: dynamically matches an Action on `actor.items` mentioned in `doText` (zero hardcoded card names). */
+export function matchActionInDo(actor, doText = "") {
+  const text = String(doText ?? "");
+  const items = [...(actor?.items ?? [])].filter(i => i?.type === "action" && i?.name);
+  if (!items.length || !text.trim()) return null;
+  // Prefer non-reaction actions first, then longer names so specific actions win over short words
+  const sorted = items.sort((a, b) => {
+    const ar = a.system?.reaction ? 1 : 0, br = b.system?.reaction ? 1 : 0;
+    if (ar !== br) return ar - br;
+    return String(b.name).length - String(a.name).length;
+  });
+  for (const item of sorted) {
+    const nm = String(item.name).trim();
+    if (nm.length < 3) continue;
+    const re = new RegExp(`(?:(\\d+)\\s*AP\\s+)?\\b${escRe(nm)}\\b`, "i");
+    const m = text.match(re);
+    if (m) return { item, ap: m[1] ? Number(m[1]) : null };
+  }
+  return null;
 }
 
 /** Pure: lightweight assertion collector for automated checklist runs. */
@@ -179,19 +253,20 @@ class StageContext {
   }
 
   /** Imports a compendium PC/NPC as a tagged temporary Actor and places a tagged Token on the active scene. */
-  async spawn(name, { col = 0, row = 0, placeToken = true } = {}) {
-    if (this.actors.has(name)) {
-      return { actor: this.actors.get(name), tokenDoc: this.tokens.get(name) ?? null, token: this.tokens.get(name)?.object ?? null };
+  async spawn(name, { key = name, col = 0, row = 0, placeToken = true } = {}) {
+    if (this.actors.has(key)) {
+      return { actor: this.actors.get(key), tokenDoc: this.tokens.get(key) ?? null, token: this.tokens.get(key)?.object ?? null };
     }
     const src = await findCompendiumDoc([`${F}.pcs`, `${F}.npcs`], name);
     if (!src) throw new Error(`Compendium actor not found: ${name}`);
     const folder = await ensureAutoFolder();
     const data = src.toObject();
     delete data._id;
+    if (key !== name) data.name = key;
     data.folder = folder?.id ?? null;
     data.flags = foundry.utils.mergeObject(data.flags ?? {}, { [F]: { autoTest: true } });
     const actor = await Actor.create(data);
-    this.actors.set(name, actor);
+    this.actors.set(key, actor);
     let tokenDoc = null;
     if (placeToken && canvas?.scene) {
       const { gs, cx, cy } = this.gridOrigin();
@@ -203,7 +278,7 @@ class StageContext {
       });
       const [created] = await canvas.scene.createEmbeddedDocuments("Token", [td.toObject()]);
       tokenDoc = created ?? null;
-      this.tokens.set(name, tokenDoc);
+      this.tokens.set(key, tokenDoc);
       await waitFor(() => tokenDoc?.object && !tokenDoc.object.destroyed, { timeout: 1000 });
     }
     return { actor, tokenDoc, token: tokenDoc?.object ?? null };
@@ -736,9 +811,10 @@ export const recipeFor = id => RECIPES[id] ?? null;
 export function capabilitiesFor(item) {
   if (!item) return { canAuto: false, canStage: false, actors: [], summary: "" };
   const rec = recipeFor(item.id);
-  const actors = extractActors(item.do);
+  const plan = extractStagePlan(item.do);
+  const actors = plan.spawns.map(s => s.name);
   const canAuto = Boolean(rec?.run);
-  const canStage = Boolean(rec?.stage) || actors.length > 0;
+  const canStage = Boolean(rec?.stage) || plan.spawns.length > 0;
   const summary = rec?.summary ?? (actors.length ? `Stage ${actors.join(", ")}` : "");
   return { canAuto, canStage, actors, summary };
 }
@@ -779,28 +855,50 @@ export async function runAutoTest(item, { errorsSince = () => [] } = {}) {
   return { ok: a.allPassed(), note: a.summary(), errors: errs, checks: a.checks };
 }
 
-/** Stages a checklist item on the active scene / UI and leaves it ready for Lucas to inspect. */
-export async function stageTest(item) {
+/** Stages a checklist item on the active scene / UI and leaves it ready for Lucas to inspect (act: also trigger the matched Action). */
+export async function stageTest(item, { act = false } = {}) {
   if (!item) return { ok: false, message: "No test selected." };
   const rec = recipeFor(item.id);
   const ctx = new StageContext();
   await cleanupStaged();
   try {
+    let actingKey = null;
+    let label = item.title;
     if (rec?.stage) {
       await rec.stage(ctx);
-      return { ok: true, message: `Staged ${item.title}. Click Clean when done.` };
+      actingKey = canvas?.tokens?.controlled?.[0]?.actor?.name ?? [...ctx.actors.keys()][0] ?? null;
+    } else {
+      const plan = extractStagePlan(item.do);
+      if (!plan.spawns.length) return { ok: false, message: "No actors found to stage for this test." };
+      const pcRows = plan.spawns.filter(s => s.side === "pc");
+      const npcRows = plan.spawns.filter(s => s.side === "npc");
+      const leftCol = -Math.floor(plan.distance / 2);
+      const rightCol = leftCol + plan.distance;
+      for (let i = 0; i < pcRows.length; i++) {
+        await ctx.spawn(pcRows[i].name, { key: pcRows[i].key, col: leftCol, row: i });
+      }
+      for (let i = 0; i < npcRows.length; i++) {
+        await ctx.spawn(npcRows[i].name, { key: npcRows[i].key, col: rightCol, row: i });
+      }
+      if (plan.combat) await ctx.startCombat();
+      if (plan.actorKey) await ctx.select(plan.actorKey);
+      if (plan.targetKey) await ctx.target(plan.targetKey);
+      actingKey = plan.actorKey;
+      label = plan.spawns.map(s => s.key).join(", ");
     }
-    const actors = extractActors(item.do);
-    if (!actors.length) return { ok: false, message: "No actors found to stage for this test." };
-    const half = Math.floor(actors.length / 2);
-    for (let i = 0; i < actors.length; i++) {
-      const col = (i - half) * 2;
-      await ctx.spawn(actors[i], { col, row: 0 });
+
+    if (act) {
+      const actor = ctx.actors.get(actingKey) ?? [...ctx.actors.values()][0] ?? null;
+      const matched = matchActionInDo(actor, item.do);
+      if (actor && matched?.item) {
+        const { useAction } = await import("./actions.mjs");
+        const opts = matched.ap ? { ap: matched.ap } : {};
+        void useAction(actor, matched.item, opts);
+        return { ok: true, message: `Staged ${label} and opened ${matched.item.name} on ${actor.name}.` };
+      }
+      return { ok: true, message: `Staged ${label} (no matching Action name found in Do: to auto-use).` };
     }
-    if (/\b(combat|turn|round|reaction|down|strike|move)\b/i.test(item.do)) await ctx.startCombat();
-    if (actors[0]) await ctx.select(actors[0]);
-    if (actors[1]) await ctx.target(actors[1]);
-    return { ok: true, message: `Staged ${actors.join(", ")}. Click Clean when done.` };
+    return { ok: true, message: `Staged ${label}. Click Clean when done.` };
   } catch (err) {
     console.warn("twod12 | stageTest failed", err);
     return { ok: false, message: `Stage failed: ${err?.message ?? err}` };

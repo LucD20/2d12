@@ -82,6 +82,7 @@ export function stripHtml(m) {
   const autoBtns = [
     cap.canAuto ? `<button type="button" class="tc-btn tc-auto" data-tc="run"${dis}>Run auto</button>` : "",
     cap.canStage ? `<button type="button" class="tc-btn" data-tc="stage"${dis}>Stage</button>` : "",
+    cap.canStage ? `<button type="button" class="tc-btn" data-tc="stageact"${dis}>Stage &amp; Use</button>` : "",
     plan.openAutoIds.length ? `<button type="button" class="tc-btn" data-tc="runall"${dis}>Run all (${plan.openAutoIds.length})</button>` : "",
     staged > 0 ? `<button type="button" class="tc-btn neg" data-tc="clean"${dis}>Clean</button>` : ""
   ].filter(Boolean).join("");
@@ -106,7 +107,7 @@ export function listModel(list, res, version, cursor = "", opts = {}) {
     const b = (k, l) => `<button type="button" data-row="${esc(it.id)}" data-k="${k}" aria-pressed="${st === k}">${st === k ? '<i class="fa-solid fa-check"></i> ' : ""}<span>${l}</span></button>`;
     const badge = cap.canAuto ? ' <span class="tc-badge auto">Auto</span>' : (cap.canStage ? ' <span class="tc-badge stage">Stage</span>' : "");
     const actBtn = (cap.canAuto ? `<button type="button" data-row="${esc(it.id)}" data-k="run"${dis}><span>Run</span></button>` : "")
-      + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button>` : "");
+      + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button><button type="button" data-row="${esc(it.id)}" data-k="stageact"${dis}><span>Use</span></button>` : "");
     return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do)} <b>Expect:</b> ${testText(it.expect)}</span>`
       + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
       + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}${actBtn}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
@@ -294,12 +295,12 @@ async function runMany({ openOnly = true } = {}) {
   }
 }
 
-async function stageOne(id) {
+async function stageOne(id, { act = false } = {}) {
   if (!LIST || busyMsg) return null;
   const it = flatItems(LIST).find(x => x.id === id); if (!it) return null;
-  busyMsg = `Staging ${it.title}…`; drawStrip(); refreshList();
+  busyMsg = `${act ? "Staging & using" : "Staging"} ${it.title}…`; drawStrip(); refreshList();
   try {
-    const out = await stageTest(it);
+    const out = await stageTest(it, { act });
     await setStrip({ cursor: it.id, hidden: false, folded: false });
     ui.notifications?.[out.ok ? "info" : "warn"]?.(out.message);
     return out;
@@ -327,6 +328,7 @@ export function autoChecklistApi() {
     runOpen: () => runMany({ openOnly: true }),
     runAll: () => runMany({ openOnly: false }),
     stage: id => stageOne(id),
+    stageAndUse: id => stageOne(id, { act: true }),
     clean: () => cleanAll(),
     plan: () => (LIST ? autoPlan(LIST, results()) : null)
   };
@@ -342,6 +344,7 @@ async function onStrip(k) {
   if (!it) return;
   if (k === "run") return runOne(it.id);
   if (k === "stage") return stageOne(it.id);
+  if (k === "stageact") return stageOne(it.id, { act: true });
   // v0.0.748 (Lucas on v0.0.747, probe-p: he couldn't copy its snippet from the bar): the test's Do text to the clipboard, as written
   if (k === "copydo") { try { await (game.clipboard?.copyPlainText?.(it.do) ?? navigator.clipboard.writeText(it.do)); ui.notifications.info("The test's Do text is copied."); } catch (e) { ui.notifications.warn("The clipboard refused: select the text instead."); } return; }
   if (k === "prev" || k === "next") return setStrip({ cursor: stepItem(LIST, it.id, k === "prev" ? -1 : 1) }).then(drawStrip);
@@ -384,6 +387,7 @@ async function onList(id, k) {
     const it = flatItems(LIST).find(x => x.id === id); if (!it) return;
     if (k === "run") return runOne(id);
     if (k === "stage") return stageOne(id);
+    if (k === "stageact") return stageOne(id, { act: true });
     if (k === "show") await setStrip({ cursor: id, hidden: false, folded: false });
     else if (stateOf(it, results()) === k) await answer(id, null);
     else if (k === "fail") { const note = await askNote(it, results()[id]?.note ?? ""); if (note !== null) await answer(id, "fail", note); }

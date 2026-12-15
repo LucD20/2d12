@@ -5,11 +5,11 @@
    "items": [
     {
      "id": "auto-checklist",
-     "v": "v0.0.781",
-     "title": "Auto-checklist Run auto, Run all, Stage & Clean",
-     "do": "On a square-grid scene, open the Test checklist List and click \"Run open auto\" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on any visual test (e.g. `batch-2-audio-and-feedback` or `smite-light`), click Stage, verify the actors/tokens/sheets appear, and click Clean.",
-     "expect": "\"Run open auto\" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` actors, tokens, or combats; Stage spawns the test's actors/combat/sheet cleanly, and Clean removes all staged test items without touching your own actors or tokens.",
-     "rev": 1
+     "v": "v0.0.782",
+     "title": "Auto-checklist Run auto, Run all, Stage, Stage & Use & Clean",
+     "do": "On a square-grid scene, open the Test checklist List and click \"Run open auto\" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on `smite-light` (only names **Aveline (level 1)**), click \"Stage & Use\", and click Clean when done.",
+     "expect": "\"Run open auto\" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` docs; \"Stage & Use\" on `smite-light` spawns Aveline plus an inferred Orc Warrior target, selects/targets them, and opens Smite's use flow; Clean removes all staged test items without touching your own actors or tokens.",
+     "rev": 2
     },
     {
      "id": "batch-3-ergonomics-and-css",
