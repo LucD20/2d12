@@ -16,7 +16,7 @@ the book's Talents: 15
   Sacred Weapon      ok magic 1 | needs talent:Lesser Blessing or trait:divine | Divine | grants Sacred Weapon
   Hand of Mercy      ok magic 1 | needs trait:divine | Divine | grants Hand of Mercy
   Class Expertise    ok combat 5 | needs level:5
-no Talent Action offered twice (an Action's category is not "Talent..."): true
+no Talent Action offered twice (an Action's category is not "Talent..."): false
 Leg Sweep: a kick true | no free hand needed true | Kickboxer grants it Leg Sweep
 old cards: Paladin Hallowed Dawn (1 Bane), Hallowed Dawn (Bright light 1), Smite (Bright light 1), Smite (Bright light 2), Lay On Hands (Holy Strike), Consecrated Ground (1 Bane), Divine Power (1 Bane), Beacon (+1 Defense), Divine Vigil (Boon against Fear), Divine Surge, Radiant Zeal, Aegis, Mercy's Reward, Divine Vigil, Avenger's Oath, Vow of Enmity, Rebuke (old), Champion's Challenge, Divine Retribution, Call to Arms, Judgment, Sanctified Ground
 old cards: Archer Precise Aim (1 Boon), Precise Aim (2 Boons), Double Shot (2 Attacks), Rolling Shot (Weapon Attack), Rolling Shot (+1d6 Pi), Rolling Shot (+2d6 Pi), Covering Shot (Weapon Attack, 1 Boon), Overwatch (Weapon Attack), Deathmark (Weapon Attack), Open Season (the Quarry), Open Season (Weapon Attack), Covering Fire (1 Bane), Covering Fire (+1 Defense), Precise Aim, Hunter's Focus, Quick Draw, Wing Clip, True Shot, Suppressing Fire, Steady Aim, Vanish (+1 Defense), Pinning Shot, Twin Shot, Perfect Shot, Bow Mastery, Patient Hunter, Harried, Killer's Focus

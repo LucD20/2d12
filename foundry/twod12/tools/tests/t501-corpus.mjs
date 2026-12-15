@@ -82,7 +82,7 @@ export const SYNTH_RULES = [
   ["act-roll", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 } }],   // any roll: no term
   ["act-save", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { favored: true }, when: ["roll:save"] }],
   ["act-save-from-magical", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { favored: true }, when: ["roll:save", "source:trait:magical"] }],
-  ["act-from-fire-spell", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ or: ["source:trait:fire", "source:trait:spell"] }] }],
+  ["act-from-fire-spell", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ or: ["source:path:fire", "source:trait:spell"] }] }],
   ["act-check", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["roll:check"] }],
   ["act-attrs-body", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: ["roll:attribute:body"] }],
   ["act-attrs-mind-appeal", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["roll:attribute:mind", "roll:attribute:appeal"] }] }],
@@ -117,15 +117,15 @@ export const SYNTH_RULES = [
   ["gate-when-target-prone", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["target:condition:prone"] }],
   ["gate-when-esc", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ atLeast: ["self:escalation", 2] }] }],
   ["gate-when-bad", { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ invalid: "bad term", why: "\"bad term\" can't be read" }, { invalid: "Prone", why: "\"Prone\" can't be read" }] }],
-  ["moment-minap0", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire"] }],
-  ["moment-minap1", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 1] }] }],
-  ["moment-minap2", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 2] }] }],
-  ["moment-minap3", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 3] }] }],
-  ["moment-minap4", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:trait:fire", { atLeast: ["action:paid", 4] }] }],
+  ["moment-minap0", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:path:fire"] }],
+  ["moment-minap1", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:path:fire", { atLeast: ["action:paid", 1] }] }],
+  ["moment-minap2", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:path:fire", { atLeast: ["action:paid", 2] }] }],
+  ["moment-minap3", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:path:fire", { atLeast: ["action:paid", 3] }] }],
+  ["moment-minap4", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "Compendium.twod12.effects.Item.x", name: "X" }, when: ["action:path:fire", { atLeast: ["action:paid", 4] }] }],
   ["moment-basic-shove", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "x", name: "X" }, when: ["action:name:shove"] }],
   ["moment-nofilter", { ruleType: "atMoment", moment: "actionUse", does: "givesEffect", effect: { uuid: "x", name: "X" } }],
   ["resist-own", { ruleType: "stats", stat: "immunity", subtype: "Fi", when: ["user:is:self"] }],
-  ["resist-own-fire", { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 3, when: ["source:trait:fire", "user:is:self"] }],
+  ["resist-own-fire", { ruleType: "stats", stat: "resistance", subtype: "Fi", amount: 3, when: ["source:path:fire", "user:is:self"] }],
   ["resist-plain", { ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 2 }],
   ["block-traits-move", { ruleType: "limits", blocksActions: true, when: ["action:trait:move"] }],
   ["block-basic", { ruleType: "limits", blocksActions: true, when: [{ or: ["action:name:evade", "action:name:shove"] }] }],
@@ -156,7 +156,7 @@ export const SYNTH_ENDS = [
 export const SYNTH_ROWS = [
   ["row-ap3", [{ row: "difficultTerrain", affects: "everyone", when: [{ equals: ["cause:ap", 3] }] }]],
   ["row-tier3", [{ row: "gainsGuard", affects: "allies", amount: 2, when: [{ equals: ["cause:tier", 3] }] }]],
-  ["row-trait-fire", [{ row: "givesEffect", affects: "enemies", effect: { uuid: "x", name: "X" }, when: ["cause:trait:fire"] }]],
+  ["row-trait-fire", [{ row: "givesEffect", affects: "enemies", effect: { uuid: "x", name: "X" }, when: ["cause:path:fire"] }]],
   ["row-not-ap1", [{ row: "hazardousTerrain", affects: "everyone", patterns: ["entering", "turn"], damage: [{ dice: "1", pool: "B" }], when: [{ not: { equals: ["cause:ap", 1] } }] }]],
   ["row-none", [{ row: "difficultTerrain", affects: "enemies" }]]
 ];
@@ -170,9 +170,9 @@ export const ROLLS = [
   ["melee-strike-2h", { traits: ["__action", "__name:cleave", "strike", "melee", "weapon", "__attack", "__twohanded", "body"], name: "Cleave" }],
   ["ranged-projectile", { traits: ["__action", "__name:aimed-shot", "strike", "ranged", "weapon", "projectile", "__attack", "instinct"], name: "Aimed Shot" }],
   ["ranged-firearm", { traits: ["__action", "__name:fire", "strike", "ranged", "weapon", "firearm", "__attack", "instinct"], name: "Fire" }],
-  ["fire-spell", { traits: ["__action", "__name:fire-bolt", "spell", "fire", "magical", "ranged", "strike", "mind"], name: "Fire Bolt", ap: 2 }],
-  ["fire-spell-1ap", { traits: ["__action", "__name:spark", "spell", "fire", "magical", "mind"], name: "Spark", ap: 1 }],
-  ["fire-spell-3ap", { traits: ["__action", "__name:blaze", "spell", "fire", "magical", "area", "mind"], name: "Blaze", ap: 3 }],
+  ["fire-spell", { traits: ["__action", "__name:fire-bolt", "__path:fire", "__school:evocation", "spell", "magical", "ranged", "strike", "mind"], name: "Fire Bolt", ap: 2 }],
+  ["fire-spell-1ap", { traits: ["__action", "__name:spark", "__path:fire", "__school:evocation", "spell", "magical", "mind"], name: "Spark", ap: 1 }],
+  ["fire-spell-3ap", { traits: ["__action", "__name:blaze", "__path:fire", "__school:evocation", "spell", "magical", "area", "mind"], name: "Blaze", ap: 3 }],
   ["save-mind-magical", { traits: ["__save", "mind"], from: ["__action", "spell", "magical", "mind"] }],
   ["save-body-none", { traits: ["__save", "body"], from: null }],
   ["shake-off", { traits: ["__save"], from: null }],
@@ -208,9 +208,9 @@ export function gateCtxs() {
   return out;
 }
 /** Zone / Aura contexts (zone.ctx, an Effect's context): none, each AP, a Tier, traits. */
-export const ZONE_CTXS = [["none", null], ["ap1", { ap: 1 }], ["ap2", { ap: 2 }], ["ap3", { ap: 3, traits: ["fire", "spell"] }], ["tier3", { tier: 3, ap: 2 }], ["fire-t1", { tier: 1, traits: ["Fire"] }]];
+export const ZONE_CTXS = [["none", null], ["ap1", { ap: 1 }], ["ap2", { ap: 2 }], ["ap3", { ap: 3, traits: ["__path:fire", "spell"] }], ["tier3", { tier: 3, ap: 2 }], ["fire-t1", { tier: 1, traits: ["__path:fire"] }]];
 /** Damage sources for resistApplies: none (the sheet), the bearer's own with traits, another creature's. */
-export const RESIST_SRCS = [["sheet", null], ["own-fire-spell", { own: true, traits: ["fire", "spell"] }], ["own-fire", { own: true, traits: ["fire"] }], ["own-none", { own: true, traits: [] }], ["other-fire-spell", { own: false, traits: ["fire", "spell"] }]];
+export const RESIST_SRCS = [["sheet", null], ["own-fire-spell", { own: true, traits: ["__path:fire", "spell"] }], ["own-fire", { own: true, traits: ["__path:fire"] }], ["own-none", { own: true, traits: [] }], ["other-fire-spell", { own: false, traits: ["__path:fire", "spell"] }]];
 
 /** v0.0.746: Foundry's status list as twod12.mjs registers it ({ id, name }; bleed is named Lingering), for the facts' condition slugs. */
 export function statusEffects() {

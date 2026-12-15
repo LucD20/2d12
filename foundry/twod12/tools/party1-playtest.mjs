@@ -1,0 +1,544 @@
+// Playtest Party 1 (2026-12-15; book/playtest-drafts/party-1.md):
+// Draft classes (Fighter, Witch, Kineticist), their features/spells/talents in Structure v2,
+// and the 4 converted Level-1 PCs (Durnik Hearthguard, Thaugrim, Tirza, Ragde) — NO armor (armor pass pending).
+export const PARTY1_CARDS = [
+  /* ------------------------------------------------------------------ Fighter (Thaugrim) */
+  {
+    name: "Combat Hallmark",
+    category: "Fighter Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You drill one move until your hands find it without thought.",
+    body: [
+      { label: "Passive", text: "When you finish a Rest, choose one of your Combat Talents as your **Combat Hallmark**. You use your **Signature Modifier** for its rolls and DCs." },
+      { label: "Daily", text: "When you use your Combat Hallmark, before rolling, choose one: the Action gains the [Unfailing] trait; or if it costs more than 1 AP, reduce its cost by 1 AP (a Reaction is reduced to 0R)." }
+    ],
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Daily choice (Unfailing or −1 AP / 0R) and Signature Modifier swap are applied by hand." }
+  },
+  {
+    name: "Fundamentals",
+    category: "Fighter Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Every soldier learns the basics; you never stopped sharpening them.",
+    body: [
+      { label: "Passive", text: "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind." }
+    ],
+    foundry: { img: "icons/svg/combat.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Grants your 2 chosen Fundamentals upgrades." }
+  },
+  {
+    name: "Battering Charge (Fighter)",
+    category: "Fighter Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You lower your shoulder and plow straight through the press.",
+    body: [
+      { label: "Passive", text: "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)." }
+    ],
+    foundry: { img: "icons/svg/charge.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "2-square Charge, Difficult Terrain ignore, and Push 1 / Prone rider applied by hand." }
+  },
+  {
+    name: "Brutish Grip",
+    category: "Fighter Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You don't need a free hand when the haft of your weapon hits just as hard.",
+    body: [
+      { label: "Passive", text: "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct." }
+    ],
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "No-free-hand Shove/Trip with weapon Reach and Signature Modifier applied by hand." }
+  },
+  {
+    name: "Opportunity Attack",
+    category: "Talent",
+    level: 1,
+    structure: 2,
+    talent: true,
+    flavor: "You were waiting for them to look away.",
+    frequency: "Round",
+    cost: "1R",
+    traits: ["arms", "melee", "strike", "weapon"],
+    distance: "Weapon",
+    target: "The triggering enemy",
+    body: [
+      { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
+      { label: "Effect", text: "Make a Basic Attack against the target." }
+    ],
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Use when an enemy leaves a square within Reach or uses Stand, then roll Basic Attack." }
+  },
+  {
+    name: "Vicious Swing",
+    category: "Talent",
+    level: 1,
+    structure: 2,
+    talent: true,
+    flavor: "You plant your boots and pour your whole weight into one crushing blow.",
+    frequency: "Round",
+    cost: "2 AP",
+    traits: ["arms", "melee", "strike", "weapon"],
+    distance: "Weapon",
+    target: "One creature",
+    body: [
+      { label: "Attack", text: "Arms vs. Armor Defense" },
+      { label: "Tier 1", text: "[V] [Mod]." },
+      { label: "Tier 2", text: "[V] 1[W] + 1[D] + [Mod]." },
+      { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." },
+      { label: "Special", text: "This Action deals **2 extra damage** if the target has Guard." }
+    ],
+    foundry: { img: "icons/svg/axe.svg", folder: "Fighter (Playtest)", automation: "silver", automationNote: "Attack and Tier damage run; add +2 damage by hand if the target has Guard." }
+  },
+
+  /* ------------------------------------------------------------------ Witch (Tirza) */
+  {
+    name: "Evil Eye",
+    category: "Witch Feature",
+    level: 1,
+    structure: 2,
+    ranks: "Astral 1 • Thaumaturgy 1",
+    flavor: "Your gaze settles on them, and their thoughts turn sour and clumsy.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["witch", "power", "save", "focus", "magical", "spell", "innate"],
+    distance: "6 sq.",
+    target: "One enemy you perceive",
+    body: [
+      { label: "Save", text: "Mind" },
+      { label: "Tier 1", text: "Riled 2 (1 round)." },
+      { label: "Tier 2", text: "Riled 1 (1 round)." },
+      { label: "Tier 3", text: "No effect." }
+    ],
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "Mind Save runs; apply Riled 2 / Riled 1 (1 round) on Tier 1 / Tier 2." }
+  },
+  {
+    name: "Hold the Hex",
+    category: "Witch Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You keep your eye fixed on the crack in their nerve.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["witch", "focus", "magical"],
+    distance: "6 sq.",
+    target: "One enemy you perceive suffering from a condition or ongoing effect from one of your [Witch] Actions",
+    body: [
+      { label: "Effect", text: "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
+    ],
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Extend the condition/effect duration by 1 round by hand; cancel the extension if LoE breaks." }
+  },
+  {
+    name: "Feed on Misery",
+    category: "Witch Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Every bruise and tremor makes the next curse bite deeper.",
+    body: [
+      { label: "Passive", text: "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)." }
+    ],
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Add +1d4! (same pool/subtype) once per round when damaging a conditioned target with a Spell." }
+  },
+  {
+    name: "Mind Needle",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Astral 1 • Evocation 1",
+    flavor: "A splinter of psychic pressure threads straight past shields and low cover.",
+    frequency: "At-will",
+    cost: "1 AP",
+    traits: ["power", "ranged", "strike", "focus", "magical", "spell", "innate"],
+    distance: "8 sq.",
+    target: "One creature",
+    body: [
+      { label: "Special", text: "Ignores Low Cover." },
+      { label: "Attack", text: "Power vs. Ward Defense" },
+      { label: "Tier 1", text: "[R] 1d4! Ps." },
+      { label: "Tier 2", text: "[R] 1d6! Ps." },
+      { label: "Tier 3", text: "[R] 2d6! Ps." },
+      { label: "Critical", text: "Riled 1 (EoT)." },
+      { label: "Strained", text: "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)." },
+      { label: "Overcast", text: "Carry. **+1 Surge:** Also ignores Medium Cover." }
+    ],
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", automation: "silver", automationNote: "Attack and Resolve Psychic damage run; apply Low Cover ignore, Crit Riled 1, Strained Cover drop, and Overcast by hand." }
+  },
+  {
+    name: "Crooked Step",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Astral 1 • Thaumaturgy 1",
+    flavor: "Every stride feels a half-inch too short, and the floor tilts under their heel.",
+    frequency: "Round",
+    cost: "2 AP",
+    traits: ["witch", "power", "save", "focus", "magical", "spell"],
+    distance: "6 sq.",
+    target: "One enemy you perceive",
+    body: [
+      { label: "Save", text: "Instinct" },
+      { label: "Tier 1", text: "Whenever the target leaves a square during a [Move] Action, it falls Prone after its first square unless it spends 1 extra AP to steady itself (once per turn) (2 rounds)." },
+      { label: "Tier 2", text: "The same (1 round)." },
+      { label: "Tier 3", text: "Its next [Move] Action before EoT costs 1 extra square to start." },
+      { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1." }
+    ],
+    foundry: { img: "icons/svg/falling.svg", folder: "Spells", automation: "bronze", automationNote: "Instinct Save runs; track the movement curse and Overcast Slide by hand." }
+  },
+  {
+    name: "Borrowed Pace",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Astral 1 • Enchantment 1",
+    flavor: "You tie their stride to yours, dragging them down to your step.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["power", "save", "focus", "magical", "spell", "woven"],
+    distance: "6 sq.",
+    target: "One enemy you perceive",
+    body: [
+      { label: "Save", text: "Appeal" },
+      { label: "Tier 1", text: "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition (2 rounds)." },
+      { label: "Tier 2", text: "While you hold this spell, the target's Speed can't exceed yours (2 rounds)." },
+      { label: "Tier 3", text: "No effect." },
+      { label: "Special", text: "If the target's Speed is higher than yours, you gain +1 Speed (Support)." },
+      { label: "Overcast", text: "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)." }
+    ],
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", automation: "bronze", automationNote: "Appeal Save runs; track Woven hold, Speed cap, and +1 Speed (Support) by hand." }
+  },
+  {
+    name: "Frays of Sleep",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Astral 1 • Thaumaturgy 1",
+    flavor: "You unspool their wakefulness; their thoughts drag through fog and their arms feel stuffed with wet wool.",
+    frequency: "Round",
+    cost: "2 AP · 1 Surge",
+    traits: ["power", "save", "focus", "magical", "spell"],
+    distance: "6 sq.",
+    target: "One enemy you perceive",
+    body: [
+      { label: "Save", text: "Mind" },
+      { label: "Tier 1", text: "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)." },
+      { label: "Tier 2", text: "[R] 1d8! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) (1 round)." },
+      { label: "Tier 3", text: "[R] 1d4! Ps." },
+      { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts." }
+    ],
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", automation: "silver", automationNote: "Mind Save and Resolve Psychic damage run; spend 1 Surge and track −1d6 Strike damage / Exhausted 1 by hand." }
+  },
+  {
+    name: "Reach Spell",
+    category: "Talent",
+    level: 1,
+    structure: 2,
+    talent: true,
+    flavor: "You stretch your casting across the field.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["focus"],
+    body: [
+      { label: "Effect", text: "Your next [Spell] Action this turn increases its Distance by **+3 squares** (or **+2 squares** to each range band)." }
+    ],
+    foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Apply +3 sq. (or +2 sq. per range band) to your next Spell this turn by hand." }
+  },
+
+  /* ------------------------------------------------------------------ Kineticist (Ragde) */
+  {
+    name: "Channel Elements",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You open yourself to the raw element, and it answers.",
+    frequency: "At-will",
+    cost: "0 or 1 AP",
+    traits: ["kineticist", "focus", "magical"],
+    body: [],
+    blocks: [
+      { heading: "0 AP", body: [{ label: "Special", text: "Usable only at the start of an encounter (or in a stressful situation outside combat). Activate **one** of your open Gates (EoE). Only one Gate can be active at a time." }] },
+      { heading: "1 AP", body: [{ label: "Effect", text: "Switch your active Gate to another open Gate (EoE)." }] }
+    ],
+    foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Track active Gate (Earth or Fire) by hand." }
+  },
+  {
+    name: "Elemental Blast",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+    frequency: "At-will",
+    cost: "1 AP",
+    traits: ["kineticist", "power", "strike"],
+    target: "One creature",
+    body: [],
+    blocks: [
+      {
+        heading: "1 AP · Earth Gate",
+        distance: "3 sq.",
+        body: [
+          { label: "Attack", text: "Power vs. Armor Defense" },
+          { label: "Tier 1", text: "[V] 2 Bl." },
+          { label: "Tier 2", text: "[V] 3 + 1d4! Bl." },
+          { label: "Tier 3", text: "[V] 5 + 1d6! Bl." },
+          { label: "Critical", text: "[V] 1d8! Bl; Pushed 1." },
+          { label: "Bloodied", text: "On Tier 3, Pushed 1." }
+        ]
+      },
+      {
+        heading: "1 AP · Fire Gate",
+        traits: ["ranged"],
+        distance: "4 / 8 / 12 sq.",
+        body: [
+          { label: "Attack", text: "Power vs. Armor Defense" },
+          { label: "Tier 1", text: "[R] 1d4! Fi." },
+          { label: "Tier 2", text: "[R] 1d8! Fi." },
+          { label: "Tier 3", text: "[R] 1d12! Fi." },
+          { label: "Critical", text: "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." },
+          { label: "Bloodied", text: "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)." }
+        ]
+      }
+    ],
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "Earth and Fire Gate versions roll Attack and damage; apply Bloodied/Crit Push or [HT] square by hand." }
+  },
+  {
+    name: "Living Stone",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Stone rises up your shins and locks you to the earth.",
+    frequency: "Encounter",
+    cost: "1R",
+    traits: ["kineticist", "magical"],
+    target: "You",
+    body: [
+      { label: "Passive", text: "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**." },
+      { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
+      { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
+    ],
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Track +1 AD / +1 Steadiness while Earth Gate is active and apply 4 Guard + Difficult Terrain on 1R Interrupt." }
+  },
+  {
+    name: "Heat Haze",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "Shimmering smoke pours from your shoulders, then detonates in a ring of flame.",
+    frequency: "Encounter",
+    cost: "0 or 1 AP",
+    traits: ["kineticist", "power", "area", "save", "magical"],
+    area: "2 Emanation",
+    target: "All creatures in the Area (allies included)",
+    body: [],
+    blocks: [
+      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you." }] },
+      {
+        heading: "1 AP",
+        body: [
+          { label: "Save", text: "Instinct" },
+          { label: "Tier 1", text: "[V] 2d8! Fi." },
+          { label: "Tier 2", text: "[V] 2d6! Fi." },
+          { label: "Tier 3", text: "[V] 1d6! Fi." },
+          { label: "Effect", text: "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)." }
+        ]
+      }
+    ],
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save and damage run; toggle Medium Cover and place [HT] zone by hand." }
+  },
+  {
+    name: "Fault Line",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Earth 1 • Alteration 1",
+    flavor: "The ground splits along a jagged seam and heaves upward.",
+    frequency: "Round",
+    cost: "2 or 3 AP",
+    traits: ["power", "area", "save", "focus", "magical", "spell"],
+    distance: "4 sq.",
+    target: "All creatures in the Area",
+    body: [{ label: "Save", text: "Body" }],
+    blocks: [
+      {
+        heading: "2 AP",
+        area: "Line 4",
+        body: [
+          { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
+          { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
+          { label: "Tier 3", text: "[V] 1d4! Bl." },
+          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds)." }
+        ]
+      },
+      {
+        heading: "3 AP",
+        area: "Line 6",
+        body: [
+          { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
+          { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
+          { label: "Tier 3", text: "[V] 1d4! Bl." },
+          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (2 rounds; blocks movement & LoE, gives Cover like a wall; breaks if one Action deals 5+ damage)." }
+        ]
+      }
+    ],
+    after: [{ label: "Overcast", text: "Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line." }],
+    foundry: { img: "icons/svg/ruins.svg", folder: "Spells", automation: "silver", automationNote: "Body Save and damage run; place Difficult Terrain and Stone Slab(s) by hand." }
+  },
+  {
+    name: "Stonebind Grit",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Earth 1 • Alteration 1",
+    flavor: "Coarse sand crusts around their ankles and drags at their stance.",
+    frequency: "Round",
+    cost: "1 AP",
+    traits: ["power", "save", "focus", "magical", "spell"],
+    distance: "4 sq.",
+    target: "One creature",
+    body: [
+      { label: "Save", text: "Body" },
+      { label: "Tier 1", text: "Hindered (2 rounds) and Steadiness −2 (2 rounds)." },
+      { label: "Tier 2", text: "Hindered (1 round) and Steadiness −1 (1 round)." },
+      { label: "Tier 3", text: "No effect." },
+      { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." },
+      { label: "Overcast", text: "Carry. **+1 Surge:** Also affects one adjacent enemy." }
+    ],
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", automation: "bronze", automationNote: "Body Save runs; apply Hindered, Steadiness penalty, and Difficult Terrain square by hand." }
+  },
+  {
+    name: "Heat Shimmer",
+    category: "Spell",
+    level: 1,
+    structure: 2,
+    ranks: "Fire 1 • Alteration 1",
+    flavor: "The air warps like a desert road at noon; anyone who stops moving starts to blister.",
+    frequency: "Round",
+    cost: "2 AP",
+    traits: ["power", "area", "focus", "magical", "spell"],
+    distance: "6 sq.",
+    area: "2 Burst",
+    body: [
+      { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves." },
+      { label: "Overcast", text: "Carry, Echo." }
+    ],
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", automation: "bronze", automationNote: "Place 2 Burst [OT: Obscured] for 1 round and apply [V] 2 Fi after any non-moving Action inside it." }
+  },
+  {
+    name: "Weapon Infusion",
+    category: "Talent",
+    level: 1,
+    structure: 2,
+    talent: true,
+    flavor: "You shape raw power into a blade, spear, or hurled javelin.",
+    frequency: "Round",
+    cost: "0 AP",
+    traits: ["focus"],
+    body: [
+      { label: "Effect", text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: **Reach** (Distance becomes 2 sq., loses [Ranged] if any, gains [Melee]); or **Thrown** (Distance becomes 4 / 8 / 12 sq. if shorter, and on Tier 3 the target is Pushed 1)." }
+    ],
+    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Apply Reach or Thrown form to your next [Power, Strike] this turn by hand." }
+  }
+];
+
+export function registerParty1Classes({ add, sec, U }) {
+  add("classes", "class", "Fighter", "icons/svg/sword.svg", {
+    description: "<p>A lean, class-light warrior built around sharpened Basic Actions, a flexible Combat Hallmark, and two Combat Talents at level 1. (Playtest draft: level 1 only.)</p>",
+    category: "Class",
+    flavor: "Master the fundamentals and every blow tells.",
+    choiceA: ["body", "instinct"], choiceB: ["body", "instinct"],
+    healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
+    modHigh: 2, modLow: 1, modOrder: "weapon", armorTraining: "heavy", baseAd: 14, speedMod: 0, features: [],
+    repertoire: [], escPassives: [], escActives: [],
+    levels: [
+      {
+        sections: [
+          sec("fig1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["body", "instinct"]] }),
+          sec("fig1core", "Features", "items", { mode: "granted", items: U(["Combat Hallmark", "Fundamentals"]) }),
+          sec("fig1fund", "Fundamentals Upgrades", "items", { pick: 2, items: U(["Battering Charge (Fighter)", "Brutish Grip"]), quick: U(["Battering Charge (Fighter)", "Brutish Grip"]) }),
+          sec("fig1skill", "Skill Talent", "talent")
+        ]
+      },
+      { sections: [] }, { sections: [] }, { sections: [] }
+    ]
+  });
+
+  add("classes", "class", "Witch", "icons/svg/eye.svg", {
+    description: "<p>A hexer and debuff caster who opens one Path and two Schools at rank 1, sustaining curses with Hold the Hex and punishing afflicted foes with Feed on Misery. (Playtest draft: level 1 only.)</p>",
+    category: "Class",
+    flavor: "One crooked look is enough to unravel them.",
+    choiceA: ["mind", "appeal"], choiceB: ["body", "instinct"],
+    healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
+    modHigh: 2, modLow: 1, modOrder: "power", armorTraining: "light", baseAd: 12, speedMod: 0, features: [],
+    repertoire: [], escPassives: [], escActives: [],
+    levels: [
+      {
+        sections: [
+          sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", "appeal"], ["body", "instinct"]] }),
+          sec("wit1core", "Features", "items", { mode: "granted", items: U(["Evil Eye", "Hold the Hex", "Feed on Misery"]) }),
+          sec("wit1spells", "Spells", "items", { pick: 4, items: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
+          sec("wit1skill", "Skill Talent", "talent")
+        ]
+      },
+      { sections: [] }, { sections: [] }, { sections: [] }
+    ]
+  });
+
+  add("classes", "class", "Kineticist", "icons/svg/fire.svg", {
+    description: "<p>A high-Health, low-Defense elemental bender who channels Elemental Gates (Earth, Fire, Air, Water) and casts elemental spells ignoring School requirements. (Playtest draft: level 1 only.)</p>",
+    category: "Class",
+    flavor: "You don't ask the elements for favors—you open the gate.",
+    choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
+    healthHigh: 30, healthLow: 15, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 7,
+    modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", baseAd: 12, speedMod: 0, features: [],
+    repertoire: [], escPassives: [], escActives: [],
+    levels: [
+      {
+        sections: [
+          sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }),
+          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast", "Living Stone", "Heat Haze"]) }),
+          sec("kin1spells", "Elemental Spells", "items", { pick: 3, items: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]), quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
+          sec("kin1skill", "Skill Talent", "talent")
+        ]
+      },
+      { sections: [] }, { sections: [] }, { sections: [] }
+    ]
+  });
+}
+
+export function registerParty1Pcs({ pc }) {
+  // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Shared Burden, NO armor)
+  pc({
+    name: "Durnik Hearthguard (level 1)", token: "Durnik",
+    img: "icons/svg/shield.svg", folk: "Dwarf", folkFeature: "Rooted Line",
+    skills: { medicine: 2, religion: 1 }, knowledge: ["Oaths and wards", "Dwarven clans"],
+    cls: "Paladin", attrs: ["body", "appeal"], lead: "power", health: "vigor",
+    picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Shield of Faith" } },
+    talents: ["Shared Burden"], weapon: "Round Shield", weaponMastery: 10, armor: ""
+  });
+
+  // 2. Thaugrim (Dwarf Fighter, Greatpick "Matilda", Opportunity Attack + Vicious Swing, NO armor)
+  pc({
+    name: "Thaugrim (level 1)", token: "Thaugrim",
+    img: "icons/svg/axe.svg", folk: "Dwarf", folkFeature: "Stone Blood",
+    skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
+    cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
+    picks: { 1: { fig1fund: ["Battering Charge (Fighter)", "Brutish Grip"] } },
+    talents: ["Opportunity Attack", "Vicious Swing"], weapon: "Greatpick", weaponName: 'Greatpick "Matilda"', armor: ""
+  });
+
+  // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Reach Spell, NO armor, NO weapon)
+  pc({
+    name: "Tirza (level 1)", token: "Tirza",
+    img: "icons/svg/eye.svg", folk: "Human", folkFeature: "Quick Study",
+    skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
+    chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve",
+    picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
+    talents: ["Reach Spell"], weapon: "", armor: ""
+  });
+
+  // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Weapon Infusion, NO armor, NO weapon)
+  pc({
+    name: "Ragde (level 1)", token: "Ragde",
+    img: "icons/svg/fire.svg", folk: "Human", folkFeature: "Push Through",
+    skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
+    chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "instinct"], lead: "power", health: "vigor",
+    picks: { 1: { kin1spells: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } },
+    talents: ["Weapon Infusion"], weapon: "", armor: ""
+  });
+}

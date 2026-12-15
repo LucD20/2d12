@@ -40,6 +40,8 @@ function readWords(t, answer, facts, { other = "" } = {}) {
   if (answer === "unknown" && p && NOT_PICKED[p.subject] && !facts.get(p.subject)) return `Try it doesn't pick ${NOT_PICKED[p.subject]}: set it by hand`;
   if (answer === "unknown") return p && ["target", "user"].includes(p.subject) && !facts.get(p.subject) ? "no creature picked: it can't be read" : p && ["target", "user"].includes(p.subject) && !other ? "no token: it isn't known" : "it can't be known here";
   if (p?.family?.key === "action:trait" && A) return `${A.display || "the Action"} has [${[...(A.traits ?? [])].map(cap).join(", ")}]`;
+  if (p?.family?.key === "action:path" && A) return `${A.display || "the Action"} has Path ${[...(A.paths ?? [])].map(cap).join(", ") || "none"}`;
+  if (p?.family?.key === "action:school" && A) return `${A.display || "the Action"} has School ${[...(A.schools ?? [])].map(cap).join(", ") || "none"}`;
   if (p?.family?.key === "action:name" && A) return A.name === p.value ? `they use ${A.display || slugLabel("name", p.value)}` : `${A.display || "the Action"} isn't ${slugLabel("name", p.value)}`;
   if (p?.family?.key === "action:ap" && A) return `printed ${A.ap ?? "?"} AP`;
   if (p?.family?.key === "action:frequency" && A) return `it is ${A.frequency ? `a ${cap(A.frequency)}` : "no"} Action`;

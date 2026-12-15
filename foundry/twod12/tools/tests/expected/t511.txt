@@ -3,7 +3,7 @@
   "ruleType": "atMoment",
   "moment": "actionUse",
   "when": [
-    "action:trait:fire",
+    "action:path:fire",
     "action:trait:spell",
     { "atLeast": ["action:paid", 2] },
     { "not": "action:with-release" },
@@ -31,7 +31,7 @@ the editor keeps the id: true
    a type changed: [{"line":0,"text":"its head whoseRolls isn't written"},{"line":3,"text":"\"stat\" isn't a key of rolls"},{"line":4,"text":"\"amount\" isn't a key of rolls"},{"line":5,"text":"\"countsAs\" isn't a key of rolls"}]
 the type changes here; the keys it doesn't have are errors until removed: true 
 --- 3. the completion
-   after action: action:trait:… (has a trait) | action:name:… (is a named Action) | action:ap (its printed AP is) | action:frequency:… (has a Frequency) | action:reaction (is a Reaction) | action:targets:… (an Action whose targets include)
+   after action: action:trait:… (has a trait) | action:path:… (is of a Path) | action:school:… (is of a School) | action:name:… (is a named Action) | action:ap (its printed AP is) | action:frequency:… (has a Frequency)
 only what the rule can read, with its words: true 
 a standing rule offers no Action: true 
 after a family, its values: true 

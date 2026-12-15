@@ -8,6 +8,7 @@ import { HT_PATTERNS, parsePatterns, patternText, deadForArea } from "./areafx.m
 import { homePos } from "./lean.mjs";
 import { tokenDistance } from "./light.mjs";
 import { coverFromPoint, wallBlocks } from "./cover.mjs";
+import { parseSpellRanks } from "./config.mjs";
 import { lineFromSpace, cutLine, inLineHeight } from "./linearea.mjs";
 import { solidTile } from "./corners.mjs";
 import { shapesForCells } from "./regionshape.mjs";
@@ -471,6 +472,7 @@ export async function startTemplate(cfg, ctx = {}) {
     // v0.0.742 (the Effects engine, Stage 6): the placing Action's context, for the Effects the Zone gives (effects.mjs contextFrom; no Tier);
     // v0.0.744: its AP from the caller (an Action's area is placed before its card) or the card; a row's `when` reads it (fxrules.mjs insideFor)
     const zcause = { originUuid: origin?.actor?.uuid ?? "", actionName: srcItem?.name ?? cfg.source ?? "", ap: ctx?.ap ?? ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null, traits: [...(srcItem?.system?.traits ?? [])] };
+    if (srcItem?.system?.ranks) { const r = parseSpellRanks(srcItem.system.ranks); zcause.traits.push(...r.paths.map(p => `__path:${p}`), ...r.schools.map(sc => `__school:${sc}`)); }
     if (zone) flags.twod12.zone = { ...zone, ...(data.rounds > 0 && zone.ends ? { ends: { ...zone.ends, duration: { until: "rounds", rounds: data.rounds } } } : {}), cells: placed.cells.map(key), originUuid: origin?.actor?.uuid ?? "", originDisposition: Number(origin?.document?.disposition ?? 1), cause: zcause, srcName: srcItem?.name ?? cfg.source ?? "",
       ...(ctx?.actUuid && !cfg.auto ? { waitCard: true } : {}) };   // v0.0.613: an area placed by itself later (a Trail) comes after its card   // v0.0.613 (playtest 24, I8): its [HT] on the creatures inside waits for the Action's card (areafx.mjs)
     else if (hazard) {

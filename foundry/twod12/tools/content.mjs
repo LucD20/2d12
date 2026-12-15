@@ -9,6 +9,7 @@ globalThis.CONFIG = {};
 globalThis.game = { settings: { get: () => true } };
 const { parseTierFull, convertEffects, parseWeaponText, weaponSystemData } = await import("../module/gen.mjs");
 const { TWOD12 } = await import("../module/config.mjs");   // v0.0.407: talentsSetAside
+const { PARTY1_CARDS, registerParty1Classes, registerParty1Pcs } = await import("./party1-playtest.mjs");
 
 export const SYSTEM = "twod12";
 export const PACKS = {
@@ -369,7 +370,7 @@ for (const [text, img] of [
   ["kukri: light, melee, tool, slash, 0/1d4+2/1d6+3", "icons/svg/sword.svg"], ["dirk: light, melee, thrown 4/8/12, concealable, pierce/slash, 0/1d4+2/1d4+4", "icons/svg/sword.svg"],
   ["buckler: light, melee, shield 1, blunt, 0/1d4/1d4+1", "icons/svg/shield.svg"], ["round shield: melee, shield 1, shove, blunt, 0/1d4+1/1d4+2", "icons/svg/shield.svg"],
   ["dagger: light, melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["handaxe: light, melee, slash, thrown 4/8/12, 0/1d4+2/1d8+2", "icons/svg/sword.svg"],
-  ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"],
+  ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"], ["greatpick: melee, two-handed, pierce, 0/1d6+5/1d8+9", "icons/svg/sword.svg"],
   ["spear: melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["pike: long, melee, two-handed, pierce, range 3, 0/1d6+4/1d8+6", "icons/svg/sword.svg"],
   ["knuckle dagger: barehanded, melee, pierce, 0/1d4+2/1d4+3", "icons/svg/combat.svg"],
   ["hunting bow: projectile, strung, pierce, ranges 8/16/24, 0/1d4+1/1d4+2", "icons/svg/target.svg"], ["recurve bow: projectile, strung, pierce, ranges 6/12/18, 0/1d4+1/1d6+1", "icons/svg/target.svg"],
@@ -822,6 +823,14 @@ for (const c of ALL_CARDS) {
   if (c.armor) { const ar = docs.find(d => d.type === "armor" && d.name.toLowerCase() === c.armor.toLowerCase()); if (ar) (ar.system.actions ??= []).push(uuidOf("actions", c.name)); }   // an Armor Reaction on its armor
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
 }
+const PARTY1_DOCS = new Set();
+for (const c of PARTY1_CARDS) {
+  const img = c.foundry?.img ?? "icons/svg/sword.svg", folder = c.foundry?.folder ?? null;
+  if (isAction(c)) { add("actions", "action", c.name, img, cardSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
+  if (c.talent) { add("features", "talent", c.name, img, talentSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
+  else if (!isAction(c)) { add("features", "feature", c.name, img, featureSystem(c, resolveRefs), folder); PARTY1_DOCS.add(docs[docs.length - 1]); }
+}
+registerParty1Classes({ add, sec, U: names => names.map(n => uuidOf(docs.find(d => d.name === n && d.type === "feature") ? "features" : "actions", n)) });
 
 // v0.0.658 (the sheets pass, item 2, phase 3; book, Chapter 11): each folk's three features (book/cards/stage0/folk.json, the order of the chapter)
 const FOLK_FEATURES = { Human: ["Quick Study", "Push Through", "Never the Same Way Twice"], Dwarf: ["Stone Blood", "Rooted Line", "Stone-Sense"], Elf: ["Light Step", "Sharp Eyes", "Unbound Mind"] };
@@ -862,7 +871,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "" }) => {
+const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "" }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -894,9 +903,12 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // showed under "Other"): in its class section's slot, as the class window and the creation window give it
   if (skillTalent) { const sk = lv1.find(x => x.kind === "talent" && /skill/i.test(x.title ?? "")); if (sk) give(skillTalent, sk.id, "talent", 1); else items.push(copyDoc(name, "talent", skillTalent)); }
   for (const n of talents) { const it = copyDoc(name, "talent", n, { playtest: true }); items.push(it); for (const u of (it.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { talentId: it._id })); } }
-  const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
-  items.push(w);
-  for (const u of (w.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { weaponId: w._id })); }
+  if (weapon) {
+    const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
+    if (weaponName) w.name = weaponName;
+    items.push(w);
+    for (const u of (w.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { weaponId: w._id })); }
+  }
   for (const k of Object.keys(BASIC_ACTIONS)) { const d = basicItemData(k); items.push({ _id: idOf("Item", `${name}:basic:${d.name}`), name: d.name, type: "action", img: d.img, system: d.system, flags: d.flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } }); }
   { const f = fistsItemData(); items.push({ _id: idOf("Item", `${name}:Fists`), name: f.name, type: "weapon", img: f.img, system: f.system, flags: f.flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } }); }
   if (armor) {
@@ -905,10 +917,10 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
     for (const u of (ar.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { armorId: ar._id })); }
   }
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
-  const mkey = String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const mkey = weapon ? String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
   const startSys = start ? docOf("feature", start).system : null;
-  const startValue = startSys ? ((startSys.rules ?? []).find(r => r.ruleType === "changesAction" && r.what === "startingMastery")?.masteryValue ?? 0) : 0;
-  const flags = { twod12: { mastery: { [mkey]: { name: weapon, value: startValue } }, ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
+  const startValue = Math.max(Number(weaponMastery) || 0, startSys ? ((startSys.rules ?? []).find(r => r.ruleType === "changesAction" && r.what === "startingMastery")?.masteryValue ?? 0) : 0);
+  const flags = { twod12: { ...(mkey ? { mastery: { [mkey]: { name: weapon, value: startValue } } } : {}), ...(start ? { startMastery: { [idOf("Item", `${name}:feature:${start}`)]: weapon } } : {}) } };
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: folkHigh "")
   // v0.0.662 (the Skills tab; book/skills-design.md, "The PCs' skills, DECIDED"): the 3 skill points and the two Knowledge subjects (placeholders there)
   for (const k of Object.keys(skills)) if (!(k in TWOD12.skills)) throw new Error(`${name}: no skill ${k}`);
@@ -938,6 +950,8 @@ pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: AR
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Brigandine" });
+// Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — no armor yet)
+registerParty1Pcs({ pc });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };
 for (const d of docs) if ((d.pack === "classes" || d.pack === "features") && !d.folder) d.folder = FOLDER_OF[d.type] ?? null;
@@ -994,9 +1008,9 @@ export const DEPRECATED = {
   names: [...REMOVED_B5, "Divine Connection", "Hindered (until Move)", "Dagger", "Light Armor", "Medium Armor", "Heavy Armor", "Handaxe", "Greataxe", "Mace", "Maul", "Spear", "Pike", "Knuckle Dagger", "Hand Crossbow", "Crossbow", "Pistol", "Musket"],
   actors: ["Bandit Thug"]
 };
-// pack TALENTS-PT: the playtest Talents (book/cards/stage0/talents-pt.json) stay; every other Talent is still set aside
+// pack TALENTS-PT: the playtest Talents (book/cards/stage0/talents-pt.json) and Party 1 playtest cards stay; every other Talent is still set aside
 const PT_TALENTS = new Set(CARDS.filter(c => ["stage0/talents-pt.json", "stage0/skill-talents.json"].includes(c._file)).map(c => c.name));   // v0.0.663: the Skill Talents too
-const isDeprecated = d => DEPRECATED.folders.includes(d.folder) || (DEPRECATED.types.includes(d.type) && !PT_TALENTS.has(d.name)) || DEPRECATED.names.includes(d.name);
+const isDeprecated = d => !PARTY1_DOCS.has(d) && (DEPRECATED.folders.includes(d.folder) || (DEPRECATED.types.includes(d.type) && !PT_TALENTS.has(d.name)) || DEPRECATED.names.includes(d.name));
 export const deprecatedDocs = docs.filter(isDeprecated);
 export const deprecatedActors = actors.filter(a => DEPRECATED.actors.includes(a.name));
 for (let i = docs.length - 1; i >= 0; i--) if (isDeprecated(docs[i])) docs.splice(i, 1);

@@ -11,6 +11,10 @@ pregen: Sylwen (level 1) | weapon: Recurve Bow | armor: Buff Coat | reaction: Sl
 pregen: Kaela (level 1) | weapon: Dirk | armor: Gambeson | reaction: Drop & Absorb
 pregen: Tobin (level 1) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
 pregen: Tobin (level 1, Cheap Distraction) | weapon: Dirk | armor: Brigandine | reaction: Catch the Blade
+pregen: Durnik Hearthguard (level 1) | weapon: Round Shield | armor: undefined | reaction: Rooted Line
+pregen: Thaugrim (level 1) | weapon: Greatpick "Matilda" | armor: undefined | reaction: Stone Blood
+pregen: Tirza (level 1) | weapon: undefined | armor: undefined | reaction: Quick Study
+pregen: Ragde (level 1) | weapon: undefined | armor: undefined | reaction: Push Through
 shields: Buckler shieldValue: 1 | Round Shield shieldValue: 1
 shield techniques: Boss Punch noOffhandBane: true | Shield Wall trigger: {"moment":"actionUse","when":["action:trait:strike","target:ally","self:effect:raised-shield"]}
 Raise Shield basic: true Raise Shield | parsed shield: 1 | subtypes: Pi/Sl

@@ -43,7 +43,7 @@
       },
       "oncePer": "turn",
       "when": [
-       "action:trait:fire",
+       "action:path:fire",
        "action:trait:spell",
        {
         "atLeast": [
@@ -118,7 +118,7 @@
       "stat": "immunity",
       "subtype": "Fi",
       "when": [
-       "source:trait:fire",
+       "source:path:fire",
        "source:trait:spell",
        "user:is:self"
       ]
@@ -139,8 +139,6 @@
     "power",
     "ranged",
     "strike",
-    "evocation",
-    "fire",
     "focus",
     "innate",
     "magical",
@@ -203,8 +201,6 @@
     "save",
     "ranged",
     "area",
-    "evocation",
-    "fire",
     "focus",
     "innate",
     "magical",

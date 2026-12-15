@@ -14,8 +14,6 @@
     "power",
     "ranged",
     "strike",
-    "evocation",
-    "fire",
     "focus",
     "magical",
     "spell"
@@ -70,8 +68,6 @@
    "traits": [
     "power",
     "area",
-    "evocation",
-    "fire",
     "focus",
     "magical",
     "spell"
@@ -145,8 +141,6 @@
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
-    "evocation",
-    "fire",
     "focus",
     "magical",
     "move",

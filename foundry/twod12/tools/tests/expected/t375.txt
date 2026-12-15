@@ -1,5 +1,5 @@
 --- 1. the model: an atMoment rule's moment "afterAction" (v0.0.750: the filter, the least AP and the release are terms of its `when`)
-stored: {"id":"a1","ruleType":"atMoment","moment":"actionUse","does":"givesEffect","effect":{"uuid":"Item.heat","name":"Heat"},"effectValue":{"how":"raiseBy","amount":1,"max":20},"oncePer":"turn","when":["user:is:self","action:trait:fire","action:trait:spell",{"atLeast":["action:paid",4]},{"not":"action:with-release"}]}
+stored: {"id":"a1","ruleType":"atMoment","moment":"actionUse","does":"givesEffect","effect":{"uuid":"Item.heat","name":"Heat"},"effectValue":{"how":"raiseBy","amount":1,"max":20},"oncePer":"turn","when":["user:is:self","action:path:fire","action:trait:spell",{"atLeast":["action:paid",4]},{"not":"action:with-release"}]}
 another moment keeps none of its fields: {"id":"t0","ruleType":"atMoment","moment":"turnEnd","does":"damage","dice":"1d6","pool":"B"}
 sentence: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn.
 label: After an Action: Heat +1 | empty with no Effect: true | with one: false | issues: []
@@ -8,7 +8,7 @@ hover card: After they use a [Fire, Spell] Action that costs 2 AP or more, unles
 holds: [Fire, Spell] 2 AP true | 1 AP false | [Fire] only false | a release went into it false
 the value granted: raise from 0/2/3 1 3 3 | a value above the cap stays: 5 | raise to 2 from 0/1/4: 2/2/4 | no cap: 9
 --- 2. the model: a Resistance / Weakness / Immunity limited to the bearer's own Actions (source and user terms)
-stored: {"id":"u1","ruleType":"stats","stat":"immunity","subtype":"Fi","when":["source:trait:fire","source:trait:spell","user:is:self"]} | issues: []
+stored: {"id":"u1","ruleType":"stats","stat":"immunity","subtype":"Fi","when":["source:path:fire","source:trait:spell","user:is:self"]} | issues: []
 sentence: Immune to Fire damage from their own [Fire, Spell] Actions. | label: Immune Fire (own [Fire, Spell] Actions)
 a Resistance, any own Action: Resist 3 Cold damage from their own Actions.
 holds: own [Fire, Spell] true | own [Fire] false | another's false
@@ -30,7 +30,7 @@ dmgModsOf: own Fi | another's none | the sheet's lines: 0 | with the damage in h
 the row: own [Fire, Spell] (6 Fi + 2 Pi) [["immune","Fi",-6]] | only its Fire is spared; another's: []
 wired: the card's state carries the source and its traits: true | the effects it gives keep them: true | a Lingering's own damage reads them: true | a Zone's Hazardous Terrain reads the placing Action's: true
 --- 6. the editor: fxsheet.mjs renders and saves both
-afterAction pane: the value true | cap true | once a turn true | its when lines: if from their own Action / · with a [Fire] Action / · with a [Spell] Action / · that costs 2 AP or more / unless a release went into it
+afterAction pane: the value true | cap true | once a turn true | its when lines: if from their own Action / · with a Fire spell / · with a [Spell] Action / · that costs 2 AP or more / unless a release went into it
 another moment shows no value: true
 immunity pane: the subtype true | clean: true
 save round trip: true | no rulesOn: true | hover: After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Heat (raised by 1, at most 3), once a turn. Immune to Fire damage from their own [Fire, Spell] Actions.

@@ -13,7 +13,7 @@ const bad = [];
 const check = (label, ok, why = "") => { console.log(`${label}:`, ok, why ? `(${why})` : ""); if (!ok) bad.push(label); };
 
 const fire = { id: "f2", ruleType: "atMoment", oncePer: "turn", does: "givesEffect", effect: { uuid: "Item.heat", name: "Heat" }, effectValue: { how: "raiseBy", amount: 1, max: 5 }, moment: "actionUse",
-  when: ["action:trait:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"] };   // v0.0.771: at actionUse a rule says whose (the bearer's own)
+  when: ["action:path:fire", "action:trait:spell", { atLeast: ["action:paid", 2] }, { not: "action:with-release" }, "user:is:self"] };   // v0.0.771: at actionUse a rule says whose (the bearer's own)
 console.log("--- 1. the text");
 const text = C.ruleToCode(fire);
 console.log(text);

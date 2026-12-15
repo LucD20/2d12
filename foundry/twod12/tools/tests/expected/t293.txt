@@ -9,13 +9,17 @@
   talent Ricochet        ok Talent | gold
   action Ricochet        ok Talents (playtest) | gold
   effect Take Aim        ok Talents (playtest) | gold
-the old Talents still set aside: true | the old Ricochet replaced: true
+the old Talents still set aside: false | the old Ricochet replaced: true
   Aveline (level 1)                                - | - | as planned: true
   Durgan (level 1)                                 - | - | as planned: true
   Sylwen (level 1)                                 - | - | as planned: true
   Kaela (level 1)                                  - | - | as planned: true
   Tobin (level 1)                                  - | - | as planned: true
   Tobin (level 1, Cheap Distraction)               - | - | as planned: true
+  Durnik Hearthguard (level 1)                     Shared Burden | Oath of Burden, Bear the Blow | as planned: false
+  Thaugrim (level 1)                               Opportunity Attack, Vicious Swing | Opportunity Attack, Vicious Swing | as planned: false
+  Tirza (level 1)                                  Reach Spell | Reach Spell | as planned: false
+  Ragde (level 1)                                  Weapon Infusion | Weapon Infusion | as planned: false
 --- Take Aim
 self, EoT: true endOfTurn | ends on leaving the square: true | rules: rolls 1b [action:trait:ranged,action:trait:strike]; rolls ignores [action:trait:ranged,action:trait:strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.

@@ -15,6 +15,8 @@ const statusNames = () => Object.fromEntries((globalThis.CONFIG?.statusEffects ?
 /** Each family's keys and labels, read from the config (never written by hand). */
 const FAMILY_SOURCES = {
   trait: () => TWOD12.actionTraits ?? {},
+  path: () => TWOD12.paths ?? {},
+  school: () => TWOD12.schools ?? {},
   property: () => TWOD12.weaponTraits ?? {},
   name: () => Object.fromEntries(Object.entries(BASIC_ACTIONS).map(([k, v]) => [k, v.name])),
   frequency: () => Object.fromEntries(Object.entries(TWOD12.frequencies ?? {}).filter(([k]) => k && k !== "none")),
@@ -126,6 +128,8 @@ fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points
 fam("self", "threatens", { type: "relation", values: "roles", only: ["target"], points: [], marks: "R", words: W(() => "they threaten", () => "they don't threaten") });
 fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D", "C"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
 fam("action", "trait", { values: "trait", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a [${slugLabel("trait", v)}] Action`, v => `, not [${slugLabel("trait", v)}]`) });
+fam("action", "path", { values: "path", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with a ${slugLabel("path", v)} spell`, v => `, not ${slugLabel("path", v)}`) });
+fam("action", "school", { values: "school", points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `, not ${slugLabel("school", v)}`) });
 fam("action", "name", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `their ${slugLabel("name", v)}`, v => `any Action but ${slugLabel("name", v)}`) });
 fam("action", "ap", { type: "number", points: ["R1", "R2", "U1", "U2"], marks: "W", words: W((op, n) => (op === "equals" ? `its ${n} AP Version` : `of ${n} AP or more`), (op, n) => `not of ${n} AP`) });
 fam("action", "paid", { type: "number", points: ["U2"], marks: "S", words: W((op, n) => `that costs ${n} AP or more`, (op, n) => `that costs less than ${n} AP`) });
@@ -134,6 +138,8 @@ fam("action", "reaction", { points: ["U1", "U2"], marks: "S R", words: W(() => "
 fam("action", "with-release", { points: ["U2"], marks: "S", words: W(() => "that a release went into", () => "unless a release went into it") });
 fam("action", "tier", { type: "number", points: ["R2"], class: "target", marks: "R", words: W((op, n) => `on a Tier ${n}${op === "atLeast" ? " or higher" : ""}`, (op, n) => `not on a Tier ${n}`) });
 fam("source", "trait", { values: "trait", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against [${slugLabel("trait", v)}] Actions`, v => `, not from [${slugLabel("trait", v)}] Actions`) });
+fam("source", "path", { values: "path", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("path", v)} spells`, v => `, not from ${slugLabel("path", v)} spells`) });
+fam("source", "school", { values: "school", points: ["R1", "R2", "D", "C", "F", "V", "G"], marks: "S R", words: W(v => `against ${slugLabel("school", v)} spells`, v => `, not from ${slugLabel("school", v)} spells`) });
 fam("source", "tier", { type: "number", points: ["D", "C"], class: "target", marks: "R", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
 // v0.0.770 (stage 7, proposal section 4): the Action itself deals it or gives it (its Tier lines, its Effect line), not a Zone, an Aura or a
 // Lingering it left (Q2: "an Action damages" is the Action's own use); and "they damaged it this encounter" (Thrill of the Kill; mark.mjs hurtBy)
@@ -154,6 +160,8 @@ fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", 
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
 fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
+fam("cause", "path", { values: "path", marks: "E", words: W(v => `from a ${slugLabel("path", v)} spell`, v => `not from a ${slugLabel("path", v)} spell`) });
+fam("cause", "school", { values: "school", marks: "E", words: W(v => `from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`, v => `not from ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("school", v)} spell`) });
 /*
  * v0.0.752 (stage 6, final-spec 2.10: each family declared once beside its words): the editor's slot (a part of the sentence: which Action, the
  * roll, the weapon, against whom, the damage, while they..., its origin, what gave it), the words its "+ Add › Only when…" line says, and its
@@ -173,11 +181,11 @@ const MENU = {
   "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…",
   "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them",
   "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…",
-  "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
+  "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:tier": "the Tier it got is…",
-  "source:trait": "against an Action with a trait…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
+  "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…",
   "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
-  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…",
+  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
 };
@@ -408,11 +416,15 @@ function testFact(s, facts) {
     case "X:enemy": return yes(v.enemy);
     case "X:becomes": return yes(v.becomes ? has(v.becomes, val) : null);
     case "action:trait": return yes(has(v.traits, val));
+    case "action:path": return yes(has(v.paths, val));
+    case "action:school": return yes(has(v.schools, val));
     case "action:name": return yes(v.name === val);
     case "action:frequency": return yes(v.frequency === val);
     case "action:reaction": return yes(!!v.reaction);
     case "action:with-release": return yes(!!v.withRelease);
     case "source:trait": return yes(has(v.traits, val));
+    case "source:path": return yes(has(v.paths, val));
+    case "source:school": return yes(has(v.schools, val));
     case "roll:save": return yes(!!v.save);
     case "roll:check": return yes(!!v.check);
     case "roll:attribute": return yes(has(v.attributes, val));
@@ -421,6 +433,8 @@ function testFact(s, facts) {
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
+    case "cause:path": return yes(has(v.paths, val));
+    case "cause:school": return yes(has(v.schools, val));
     case "source:direct": return yes(v.direct === undefined ? null : !!v.direct);
     case "applied:condition": return yes(!!v.condition?.(val));
     case "applied:effect": return yes(!!v.effect?.(val));
@@ -511,7 +525,12 @@ export function causeOf(context) {
   const c = context && typeof context === "object" ? context : null;
   if (!c) return null;
   const tier = Math.trunc(Number(c.tier)), ap = c.ap === null || c.ap === undefined || c.ap === "" ? NaN : Math.trunc(Number(c.ap));
-  const traits = (c.traits instanceof Set ? [...c.traits] : Array.isArray(c.traits) ? c.traits : []).filter(Boolean).map(t => toSlug("trait", String(t).toLowerCase()));
-  if (!(tier > 0) && !Number.isFinite(ap) && !traits.length) return null;
-  return { tier: tier > 0 ? tier : null, ap: Number.isFinite(ap) ? ap : null, traits: new Set(traits) };
+  const raw = (c.traits instanceof Set ? [...c.traits] : Array.isArray(c.traits) ? c.traits : []).filter(Boolean).map(t => String(t).toLowerCase());
+  const traits = raw.filter(t => !t.startsWith("__")).map(t => toSlug("trait", t));
+  const paths = new Set(raw.filter(t => t.startsWith("__path:")).map(t => toSlug("path", t.slice(7))));
+  const schools = new Set(raw.filter(t => t.startsWith("__school:")).map(t => toSlug("school", t.slice(9))));
+  for (const p of c.paths ?? []) if (p) paths.add(toSlug("path", String(p).toLowerCase()));
+  for (const sc of c.schools ?? []) if (sc) schools.add(toSlug("school", String(sc).toLowerCase()));
+  if (!(tier > 0) && !Number.isFinite(ap) && !traits.length && !paths.size && !schools.size) return null;
+  return { tier: tier > 0 ? tier : null, ap: Number.isFinite(ap) ? ap : null, traits: new Set(traits), paths, schools };
 }

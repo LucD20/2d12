@@ -280,6 +280,23 @@ Some hazards kill at once: a fall into a chasm, a pit of lava, a crushing trap. 
 
 A creature that enters a Deadly Hazard voluntarily (by its own movement, or by choosing not to escape) also chooses: it is either Imperiled or outright killed.
 
+## Obscuring Terrain
+
+**Obscuring Terrain** is any terrain that blurs or blocks Sight — smoke, mist, foliage, shimmering heat. An effect or terrain that creates it is written **[OT]** with a [[Senses|perception]] level (**Obscured** or **Hidden**) and, optionally, which directions it affects: **[OT: Obscured]** or **[OT: Hidden, In]**.
+
+When no directions are listed, an [OT] area affects **In, Out and Through** by default:
+
+- **In:** A creature inside the area is perceived as that level by Sight (whether the viewer is outside the area or inside it).
+- **Out:** A creature outside the area is perceived as that level by Sight to a creature inside the area.
+- **Through:** A creature on the other side of the area is perceived as that level by Sight whenever the line from the center of your square to the center of its space passes **through** a square of the area (touching only a corner or an edge doesn't count).
+
+**Senses, Cover and Line of Effect.** Obscuring Terrain affects **Sight** only: other senses (such as Hearing, Tremorsense or Heatsight) still work normally, so a creature made **Hidden** by [OT: Hidden] is Hidden if you can hear it and Unsensed only if you can't perceive it with any other sense (see [[Senses]]). Obscuring Terrain gives no [[Cover]] and doesn't block [[Line of Effect]].
+
+> [!example]
+> A cloud of heat shimmer is [OT: Obscured] (In, Out and Through by default). Krysta stands outside it and targets a goblin inside: the goblin is Obscured to her (1 Bane (Field)), and she is Obscured to the goblin (1 Bane (Field)), so neither gains a Boon. If another goblin stands behind the cloud and Krysta's line of sight passes through it, that goblin is Obscured to her too.
+>
+> A thick bush is [OT: Hidden, In]: Krysta hiding inside it is Hidden to enemies outside, while she still sees them Clearly.
+
 ## Reach
 
 **Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Folk has a Reach of 1: you can reach 1 square from your position.
@@ -410,15 +427,18 @@ A **Burst**, written with a value like **2 Burst**, is centered on a **corner**,
 
 ### Line
 
-A **Line**, written with a value like **Line 10**, is a row of squares that always starts from you: its Point of Origin is the center of your square, as for an Aura. It has no Distance: its value is how far it reaches.
+A **Line**, written with a value like **Line 10**, is a straight row of squares.
 
-**Aim** it at any square. Draw a segment from the center of your square through the center of that square, and take one square per step along the segment's longer direction: at each step, the square whose center is nearest to the segment. The first square is the one next to you. The Line goes on past the square you aimed at until the next square would be farther from you than its value (counted like any distance: every second diagonal counts 2). Only those squares are the Line, never every square the segment touches. A Line 10 is 10 squares straight, 8 squares at a slope like 2 to 1 or 5 to 2, and 7 squares on a diagonal.
+- **No Distance:** the Line starts from you. Its Point of Origin is the center of your square, as for an Aura, and its value is how far it reaches. The first square of the Line is the one next to you.
+- **With a Distance:** choose any square within that Distance that you have [[Line of Effect]] to as the Line's Point of Origin, and aim it in any direction from there. The Point of Origin is the first square of the Line, and **at least half of the Line's squares (rounded up) must be within the Action's Distance**: you can't place a Line at the edge of your Distance and point it away to extend your reach.
 
-- **Ties.** Where the segment passes exactly between two squares, choose a side before rolling: left or right, seen from above looking from you toward the square you aimed at. Every tie in that Line takes that side. A Line with no ties has nothing to choose. Both sides give the same number of squares, though not always the same shape.
-- **Larger creatures.** A creature bigger than Medium starts the Line from one of the squares of its space on the side it aims toward.
+**Aim** it at any square. Draw a segment from the center of the Point of Origin through the center of that square, and take one square per step along the segment's longer direction: at each step, the square whose center is nearest to the segment. The Line goes on past the square you aimed at until the next square would be farther from the Point of Origin than its value (counted like any distance: every second diagonal counts 2; for a Line with a Distance, the Point of Origin itself is the first square, so a Line 4 has 4 squares straight). Only those squares are the Line, never every square the segment touches. A Line 10 from you is 10 squares straight, 8 squares at a slope like 2 to 1 or 5 to 2, and 7 squares on a diagonal.
+
+- **Ties.** Where the segment passes exactly between two squares, choose a side before rolling: left or right, seen from above looking from the Point of Origin toward the square you aimed at. Every tie in that Line takes that side. A Line with no ties has nothing to choose. Both sides give the same number of squares, though not always the same shape.
+- **Larger creatures.** A creature bigger than Medium starting a Line with no Distance starts it from one of the squares of its space on the side it aims toward.
 - **Walls.** A Line stops at the first square it can't enter (a wall or a solid obstacle): the squares behind it are not part of the Line. This matters for a Line that stays on the map, or Hazardous Terrain.
 - **Height.** A Line is 1 square high unless the Action says otherwise: it doesn't reach a creature flying above its squares.
-- **Targets and cover.** A Line affects every creature in its squares unless the Action says otherwise, and the Action is [[Several Targets|rolled once for all of them]]. [[Line of Effect]] and [[Cover]] are checked from your square, as for any area, and the creatures in the Line give no cover to each other (walls still do; see [[Cover against an area]]).
+- **Targets and cover.** A Line affects every creature in its squares unless the Action says otherwise, and the Action is [[Several Targets|rolled once for all of them]]. [[Line of Effect]] and [[Cover]] are checked from the Point of Origin, as for any area, and the creatures in the Line give no cover to each other (walls still do; see [[Cover against an area]]).
 - **No range Banes.** The Line's value is its reach, so a weapon's far or maximum range adds no Banes inside it. Other Banes still apply: Engaged for a [Ranged] Action, Cover from walls.
 
 > [!example]

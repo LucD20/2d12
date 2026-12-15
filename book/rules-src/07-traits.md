@@ -33,6 +33,10 @@ Firearm Actions need a weapon with the Firearm property (see [[Properties]]) and
 
 To use an Action with the Handle trait, you must be able to use your hands (or similar appendages). You also need a **hand free** to make any Action with this trait. Releasing an object costs no AP (Release). **One exception:** stowing an object you hold, or swapping it for another you carry (Interact), needs no free hand: the hand that holds the object does it. With both hands full you can stow one weapon, or swap it for another.
 
+### Incanted
+
+To use an Action with the Incanted trait, you must be able to speak.
+
 ### Last Gasp
 
 A Reaction with this trait answers its user's own fall: its trigger is "Trigger: You go Down." You use it as you go Down, even if you die or fall Unconscious: it is the one Action a Down creature can use. You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
@@ -75,7 +79,7 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 ### Spell, Paths and Schools
 
-An Action with the **Spell** trait is a spell (see [[Spells]]). It also has one **Path** trait (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and one **School** trait (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy). The Fire trait is the Path, not the damage: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Innate** spells can be used without their ranks (see [[Innate]]).
+An Action with the **Spell** trait is a spell (see [[Spells]]). It has one **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and one **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action has the [[Handle]] and [[Incanted]] traits by default**, unless [[Subtle]] removes them. **Innate** spells can be used without their ranks (see [[Innate]]).
 
 ### Strike
 
@@ -84,6 +88,8 @@ A Strike is an Action with the Strike trait: an attack aimed at a creature. You 
 ### Subtle
 
 A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Hide]], [[Sneak]], [[Seek]] and [[Lean]] are Subtle. [[Interact]] can be: see its card.
+
+On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]** (and hides the casting). **Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**.
 
 ### Unfailing
 

@@ -225,7 +225,7 @@ const famOf = t => (typeof t === "string" ? parseFact(t)?.family?.key ?? "" : ""
 const valOf = t => (typeof t === "string" ? parseFact(t)?.value ?? "" : "");
 const listOf = t => (t && typeof t === "object" && Array.isArray(t.or) ? t.or : [t]);
 const allOf = (t, keys) => listOf(t).every(x => keys.includes(famOf(x)));
-const ACTION_FAMS = ["action:trait", "action:name", "roll:save", "roll:check", "roll:skill", "roll:attribute", "weapon:property", "action:frequency", "action:reaction"];
+const ACTION_FAMS = ["action:trait", "action:path", "action:school", "action:name", "roll:save", "roll:check", "roll:skill", "roll:attribute", "weapon:property", "action:frequency", "action:reaction"];
 const VS_FAMS = ["target:is", "user:is", "target:mark", "user:mark", "target:tag", "user:tag", "action:targets"];
 /**
  * A `when` cut into the groups its sentence says (stage 4's words): filter (which Action or roll), from (the Action a Save or damage comes from),
@@ -241,7 +241,7 @@ export function whenGroups(when) {
     else if (/^(target|user):distance$|^(action|source):tier$/.test(cmp)) g.vs.push(t);
     else if (famOf(inner) === "action:with-release") g.release.push(t);
     else if (allOf(inner, ACTION_FAMS)) g.filter.push(t);
-    else if (allOf(inner, ["source:trait"])) g.from.push(t);
+    else if (allOf(inner, ["source:trait", "source:path", "source:school"])) g.from.push(t);
     else if (allOf(inner, VS_FAMS)) g.vs.push(t);
     else g.gate.push(t);
   }
@@ -629,8 +629,10 @@ const refName = (x, ctx, fallback) => ctx.names?.[x?.uuid] || x?.name || fallbac
 // is said from its terms: the head (whose rolls, which Actions), the joins (against a creature, with a weapon, from their own Actions), the payload,
 // then the clauses (while, unless, once). A rule with no test keeps today's words. Its "why not" is whyNotWords.
 const nameW = v => slugLabel("name", v);
-const traitBr = (vals, x = false) => `[${vals.map(v => `⟦${x ? "x" : "t"}:${slugLabel("trait", v)}⟧`).join(", ")}]`;
+const tagLabel = v => (typeof v === "object" && v ? slugLabel(v.fam, v.val) : slugLabel("trait", v));
+const traitBr = (vals, x = false) => `[${vals.map(v => `⟦${x ? "x" : "t"}:${tagLabel(v)}⟧`).join(", ")}]`;
 const KIND_W = { "roll:save": () => "Saves", "roll:check": () => "Checks", "roll:skill": v => `${slugLabel("skill", v)} Checks`, "roll:attribute": v => `${slugLabel("attribute", v)} rolls` };
+const ACTION_TAG_FAM = { "action:trait": "trait", "action:path": "path", "action:school": "school" };
 /**
  * The head of a roll rule's filter terms, sorted: { traits (all of), orTraits ([[...]]), names, notTraits, kinds, withs (a weapon's property), other }.
  * A Basic Action and an Action's name are both `action:name`.
@@ -639,16 +641,16 @@ function sortTerms(terms) {
   const o = { traits: [], orTraits: [], names: [], notTraits: [], kinds: [], withs: [], other: [], anyOf: [] };
   for (const t of terms ?? []) {
     const k = famOf(t);
-    if (k === "action:trait") o.traits.push(valOf(t));
+    if (ACTION_TAG_FAM[k]) o.traits.push({ fam: ACTION_TAG_FAM[k], val: valOf(t) });
     else if (k === "action:name") o.names.push(valOf(t));
     else if (k === "weapon:property") o.withs.push(t);
     else if (KIND_W[k]) o.kinds.push(t);
     else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:name"])) o.names.push(...t.or.map(valOf));
-    else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:trait"])) o.orTraits.push(t.or.map(valOf));
+    else if (t && typeof t === "object" && Array.isArray(t.or) && allOf(t, ["action:trait", "action:path", "action:school"])) o.orTraits.push(t.or.map(x => ({ fam: ACTION_TAG_FAM[famOf(x)], val: valOf(x) })));
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)])) o.kinds.push(...t.or);
     // v0.0.772 (P2: Noisy, "your Stealth Checks and your Hide; v0.0.781: Sneak, which has no roll, left out"): an `or` of roll kinds and Action names, said in its order
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)] || famOf(x) === "action:name")) o.anyOf.push(t.or.map(x => (famOf(x) === "action:name" ? `⟦a:${nameW(valOf(x))}⟧` : kindW(x))));
-    else if (t && typeof t === "object" && typeof t.not === "string" && famOf(t.not) === "action:trait") o.notTraits.push(valOf(t.not));
+    else if (t && typeof t === "object" && typeof t.not === "string" && ACTION_TAG_FAM[famOf(t.not)]) o.notTraits.push({ fam: ACTION_TAG_FAM[famOf(t.not)], val: valOf(t.not) });
     else o.other.push(t);
   }
   return o;
@@ -726,7 +728,7 @@ function rollsSaid(r, ctx, who) {
     for (const t of c.vs) head += ` ${factWords(t, false, nmz)}`;
     head += withsW(o, nmz);
     const turned = turnedBb(r), sv = [...o.traits, ...o.orTraits.flat()];
-    if (r.boonsAndBanes && turned.length && sv.length) after += ` (on their Save against ${an(slugLabel("trait", sv[0]))} ${traitBr([...sv, "save"])} Action: ${andJoin(turned)})`;
+    if (r.boonsAndBanes && turned.length && sv.length) after += ` (on their Save against ${an(tagLabel(sv[0]))} ${traitBr([...sv, "save"])} Action: ${andJoin(turned)})`;
   } else {
     head = own ? "This Action's roll" : rollHead(o);
     head += sourceW(c.from);
@@ -820,10 +822,11 @@ function lineSaid(r, ctx, who) {
   const g = whenGroups(whenOf(r));
   return `Their ⟦a:${lineName(r)}⟧${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}${nowClauses([...g.vs, ...g.gate], nmz)}.`;
 }
+const SOURCE_TAG_FAM = { "source:trait": "trait", "source:path": "path", "source:school": "school" };
 /** A Resistance with its own Actions (Unburnt): "Immune to Fire damage from their own [Fire, Spell] Actions." */
 function resistSaid(r, ctx, who) {
   if (!r.subtype) return "";
-  const c = whenGroups(whenOf(r)), nmz = wordNames(ctx, r, who), srcs = c.from.filter(t => famOf(t) === "source:trait").map(valOf);
+  const c = whenGroups(whenOf(r)), nmz = wordNames(ctx, r, who), srcs = c.from.filter(t => SOURCE_TAG_FAM[famOf(t)]).map(t => ({ fam: SOURCE_TAG_FAM[famOf(t)], val: valOf(t) }));
   const own = c.vs.includes("user:is:self");
   const from = own ? ` from their own ${srcs.length ? `${traitBr(srcs)} ` : ""}Actions` : srcs.length ? ` from ${traitBr(srcs)} Actions` : "";
   const amt = r.stat === "immunity" ? "Immune to" : `${r.stat === "weakness" ? "Weak" : "Resist"} ${typeof r.amount === "number" ? r.amount : "N"}`;
