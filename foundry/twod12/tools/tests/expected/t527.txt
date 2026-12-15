@@ -2,10 +2,10 @@
 action:shove -> shove | none written: has an action key false | action:Shake Off -> shake-off
 ok   the parse
 @ShakeOff[save] anywhere: shake-off ["handle"]
-Tumble's chip, stamped: tumble ["move"] | written action:aid kept: aid
+Tumble's chip, stamped: tumble ["chain","move"] | written action:aid kept: aid
 not stamped: a @Save chip false | a Feature's text false | no item false
 a @Move chip on Charge's card: charge
-Tumble's Appeal roll: appeal,__attr,__name:tumble,move | Shake Off's Save: body,__save,__name:shake-off,handle | a @Save chip with action: written: body,__save
+Tumble's Appeal roll: appeal,__attr,__name:tumble,chain,move | Shake Off's Save: body,__save,__name:shake-off,handle | a @Save chip with action: written: body,__save
 eventOf: __check + __name:tumble tumble | __save + __name:shake-off shake-off | bare __check null | bare __save null | a named Check has no weapon null
 ok   a named Check or Save has its Action; a bare one none
 an armor's rule roll:save + action:name:shake-off, its issues: []

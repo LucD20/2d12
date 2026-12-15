@@ -208,7 +208,7 @@ function liveHtml(st) {
   // v0.0.282 (Lucas: "a button to cancel the whole thing, just in case"): the GM's Cancel, until it resolves
   const cancel = !st.resolving ? `<button type="button" class="rx-hb rx-gm rx-cancel" data-twod12="rxCancel" aria-label="Cancel the Reactions">${ICON.ban()}</button>` : "";
   const skip = !allAnswered(st.rows) ? `<button type="button" class="rx-hb rx-gm" data-twod12="rxSkip" aria-label="Skip all others">${ICON.skip()}</button>` : "";
-  const foot = ready ? `<div class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxResolve">${ICON.play()} Resolve</button></div>` : st.resolving ? `<div class="rx-ft rx-busy">${ICON.spin()} Resolving…</div>` : "";
+  const foot = ready ? `<div class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxBegin">${ICON.play()} Begin</button></div>` : st.resolving ? `<div class="rx-ft rx-busy">${ICON.spin()} Resolving…</div>` : "";
   return `<div class="twod12 chat rx2" data-rx="${esc(st.id)}"><div class="rx-hd"><span class="rx-ttl">Reactions</span>${clock}${skip}${cancel}</div>${can ? `<div class="rx-sec">Can react${one && waiting.length ? ` ${kindTag(waiting[0].kind)}` : ""}</div>${can}` : ""}<div class="rx-sec">Stack</div><div class="rx-stk">${slabs}${base}</div>${foot}</div>`;
 }
 
@@ -986,7 +986,7 @@ export async function rxClick(msg, b, ev = null) {
   if (k === "rxOpen") return openRowItem(st.rows[row]);
   if (k === "rxBack") return moveBack(msg, st, !!(ev ?? globalThis.event)?.shiftKey);
   if (st.done) return;
-  const choice = { rxCancel: "cancel", rxUse: "use", rxPass: "pass", rxPassAll: "passAll", rxSkip: "skipAll", rxUp: "up", rxDown: "down", rxPause: "pause", rxResolve: "resolve" }[k];
+  const choice = { rxCancel: "cancel", rxUse: "use", rxPass: "pass", rxPassAll: "passAll", rxSkip: "skipAll", rxUp: "up", rxDown: "down", rxPause: "pause", rxBegin: "resolve" }   /* v0.0.783 (Lucas, [Chain] Q8): the button is Begin, was Resolve */[k];
   if (!choice) return;
   await send(st, choice, row);
   if (b.tagName === "BUTTON") b.disabled = true;

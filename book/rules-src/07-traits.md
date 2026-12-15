@@ -21,6 +21,12 @@ An Action with one of these traits rolls that Attribute Modifier. A Body Action 
 
 When an Action has more than one of these traits, you choose which of them to roll. The Action still has all of them: Trip is a Body Action and an Instinct Action, whichever it rolls.
 
+### Chain
+
+You resolve a **Chain Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against it, or its own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
+
+**The card says what stops the chain.** The link that stops it still happens; the targets after it are not affected. You pay the Action once, and it counts as one use, however many links are resolved. A target that is no longer a legal target when its link comes is skipped: the chain goes on.
+
 ### Divine, Fear, Focus and Magical
 
 These traits have no rules of their own. Other rules and features refer to them. **Every [[Spells|spell]] is Magical:** every spell card writes the Magical trait beside the Spell trait.

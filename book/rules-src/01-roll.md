@@ -143,7 +143,7 @@ Some effects make a creature roll a **Save**, written like "Appeal Save: [R] 1d6
 
 A Save Action's DC is 11 + the Modifier or the Attribute its traits name (see [[Save Actions]]). Any other Save rolls against the DC its effect writes; if it writes none, the DC is 13.
 
-The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1d6 Holy Resolve damage on a Tier 1, 1d4 on a Tier 2 and nothing on a Tier 3. Boons, Banes, Doubles, Favored and Doomed work on Saves like on any roll.
+The three values are what happens on its Tier 1 / Tier 2 / Tier 3 result: here 1d6 Holy Resolve damage on a Tier 1, 1d4 on a Tier 2 and nothing on a Tier 3. Boons, Banes, Doubles, Favored and Doomed work on Saves like on any roll. **A Save can be a Critical** for the creature that rolls it, as any roll can (see [[Critical]]): its result is a Tier 3, the best for it, and a rule that names a Critical Save (a [[Chain]] Action's stop, for one) reads it.
 
 ### Save Actions
 
@@ -151,7 +151,7 @@ An Action with the **Save** trait doesn't roll: each target rolls the Save the c
 
 The tiers are the target's result: **Tier 1 is the worst for them**. A line for two Tiers is written **Tier 1 or 2**.
 
-A Save Action has no Critical. Your own Boons don't apply to it, but **your own Banes do, turned around**: after cancelling your Boons and Banes as for a roll, each Bane you have left gives every target **1 Boon** on its Save (no name; at most 4, as always), and if your roll would be Doomed, their Saves are Favored. Effects on the target's Saves apply as well. Effects on rolls against the target apply to its Save, turned around: each Boon is 1 Bane on its Save, each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. **Cover** gives it Field Boons (1 for Low cover, 2 for Medium), and **High cover makes its Save Favored**, counted from the center of the area's Point of Origin to the target (from your square when the Action has no area). Your [[Senses]] don't change a Save Action: the target rolls, so a target that is Obscured or Hidden to you adds no Bane to its Save.
+A Save Action has no Critical for you (a target's own Save can be one: see [[Saves]]). Your own Boons don't apply to it, but **your own Banes do, turned around**: after cancelling your Boons and Banes as for a roll, each Bane you have left gives every target **1 Boon** on its Save (no name; at most 4, as always), and if your roll would be Doomed, their Saves are Favored. Effects on the target's Saves apply as well. Effects on rolls against the target apply to its Save, turned around: each Boon is 1 Bane on its Save, each Bane 1 Boon; Favored against it is Doomed on its Save, and Doomed is Favored. **Cover** gives it Field Boons (1 for Low cover, 2 for Medium), and **High cover makes its Save Favored**, counted from the center of the area's Point of Origin to the target (from your square when the Action has no area). Your [[Senses]] don't change a Save Action: the target rolls, so a target that is Obscured or Hidden to you adds no Bane to its Save.
 
 ## Roll Effects
 
@@ -211,6 +211,8 @@ When one Action affects several creatures (an Area, a Strike on "up to three cre
 - **Damage is rolled per Tier:** once the Action is rolled and you see which creatures landed on which Tier, roll that Tier's damage once and apply it to every creature on that Tier.
 
 For instance, if the Action deals 1d4 / 1d6 / 1d8, and two creatures get Tier 1 and one gets Tier 2, you roll 1d4 once and apply it to the two creatures on Tier 1.
+
+A [[Chain]] Action is the exception: it makes one roll for each target, in order (see Chapter 7).
 
 If the creature that makes the roll or causes the Save is Empowered, its 1d6! goes to the one creature it chooses, for a Save Action before the Saves (see [[Empowered]]).
 

@@ -9,7 +9,7 @@ never for a Down: its own fall false | the mark fell false | a landed damage fal
 --- 3. the panel: one line per Reaction, numbered from the first to resolve
 the event: Grave Wisp goes Down | rows: 2 | Use and Pass on each: 2 | no numbers yet: true | footer: Waiting for 2 Skip the rest Cancel
 a player: the wisp deciding, Aveline's buttons, no GM buttons: true 1 true
-both used: numbers 1,2 | grips (GM): 2 | Resolve: true | footer: 1 resolves first Cancel Resolve
+both used: numbers 1,2 | grips (GM): 2 | Resolve: true | footer: 1 resolves first Cancel Begin
 a player sees no grips and no Resolve: true true
 a passed row: dimmed, last, no number: true 1,- | one used: no Resolve: true
 --- 4. resolving: an Interrupt under the row it answers ("then the stack goes on")

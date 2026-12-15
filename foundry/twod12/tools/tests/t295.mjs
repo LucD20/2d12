@@ -65,7 +65,7 @@ console.log("Aid:", BASIC_ACTIONS.aid.traits.join(","), "|", BASIC_ACTIONS.aid.v
 console.log("Demoralize:", BASIC_ACTIONS.demoralize.traits.join(","), "| vs:", BASIC_ACTIONS.demoralize.vs, "| T2:", BASIC_ACTIONS.demoralize.versions[0].x2, "| T3:", BASIC_ACTIONS.demoralize.versions[0].x3);
 console.log("Feint:", BASIC_ACTIONS.feint.traits.join(","), "| vs:", BASIC_ACTIONS.feint.vs, "| orTiers:", BASIC_ACTIONS.feint.versions[0].orTiers ?? "none", "| T2:", BASIC_ACTIONS.feint.versions[0].x2, "| T3:", BASIC_ACTIONS.feint.versions[0].x3, "| Crit:", BASIC_ACTIONS.feint.versions[0].critical);
 console.log("Heal:", BASIC_ACTIONS.heal.traits.join(","), "| AP:", BASIC_ACTIONS.heal.versions[0].ap, "| T2:", BASIC_ACTIONS.heal.versions[0].x2, "| T3:", BASIC_ACTIONS.heal.versions[0].x3);
-console.log("Tumble:", BASIC_ACTIONS.tumble.traits.join(","), "| AP:", BASIC_ACTIONS.tumble.versions.map(v => v.ap).join("/"), "| special ends:", BASIC_ACTIONS.tumble.lines.some(l => l.text.includes("and your movement ends")));
+console.log("Tumble:", BASIC_ACTIONS.tumble.traits.join(","), "| AP:", BASIC_ACTIONS.tumble.versions.map(v => v.ap).join("/"), "| special ends:", BASIC_ACTIONS.tumble.lines.some(l => l.text.includes("your movement ends")));
 console.log("Trip:", BASIC_ACTIONS.trip.traits.join(","), "| AP:", BASIC_ACTIONS.trip.versions.map(v => v.ap).join("/"));
 console.log("Shove:", BASIC_ACTIONS.shove.traits.join(","), "| AP:", BASIC_ACTIONS.shove.versions.map(v => v.ap).join("/"));
 console.log("Haul:", BASIC_ACTIONS.haul.traits.join(","), "| vs:", BASIC_ACTIONS.haul.vs);

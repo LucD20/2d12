@@ -580,17 +580,18 @@
     {
       "name": "Tumble",
       "category": "Basic Action",
-      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Lucas's shape; Appeal or Instinct; no Difficult Terrain on a Tier 2 (Claude). 2026-12-15 (Lucas: roll \"vs creatures on the way, one at a time\", no Bane per extra creature): one roll a creature, in path order. 2026-12-07 (Lucas, playtest 28: \"Correct\"): an enemy's space a normal square, a Bloodied one's included; its terrain and the diagonals count.",
+      "_note": "2026-11-22 (Lucas, the core rework batch 3; cards/basic-actions-redesign.md): Lucas's shape; Appeal or Instinct; no Difficult Terrain on a Tier 2 (Claude). 2026-12-15 (Lucas: roll \"vs creatures on the way, one at a time\", no Bane per extra creature): one roll a creature, in path order; then [Chain] (Lucas, 2026-12-15: \"For this one, Tier 1 stops the chain\"; the Attribute chosen once). 2026-12-07 (Lucas, playtest 28: \"Correct\"): an enemy's space a normal square, a Bloodied one's included; its terrain and the diagonals count.",
       "flavor": "You duck, roll and slip past them.",
       "traits": [
         "appeal",
         "instinct",
-        "move"
+        "move",
+        "chain"
       ],
       "frequency": "At-will",
       "target": "You",
       "requirements": "Your Speed is at least 4.",
-      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, make an Appeal or Instinct roll against the same Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature and your movement ends; on a Tier 2 or 3 you pass it and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
+      "rules": "You can move through enemies' spaces (never ending in one). An enemy's space you pass this way counts as a normal square for you (its terrain still counts, and diagonals count as usual). Before you move, choose Appeal or Instinct, then roll it against that Attribute's DC of each creature whose space your path crosses, one at a time, in the order you reach them: on a Tier 1 you stop in the last square before that creature, your movement ends and the chain stops; on a Tier 2 or 3 you pass it and roll against the next. Passing diagonally between two enemies corner to corner counts as crossing one creature: one roll, against the higher of their DCs.",
       "versions": [
         {
           "ap": 1,
@@ -606,8 +607,9 @@
       "foundry": {
         "basic": "tumble",
         "checkDc": "targets",
+        "chainStops": [{ "atMost": ["action:tier", 1] }],
         "automation": "silver",
-        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: its Appeal roll and Instinct roll buttons roll against each targeted creature's DC of that Attribute, one roll each in the order they were targeted, stopping at a Tier 1 (no target: DC 13), then its Move button (the stop square is the player's).",
+        "automationNote": "the movement (the Advance or the Evade) passes enemies' spaces and the diagonal between two of them (never ending in one); the card posts first: with two or more creatures targeted it lists them as a chain (reordered by drag or arrows until Begin), and Begin: Appeal or Begin: Instinct rolls against each one's DC of that Attribute in that order, stopping at a Tier 1 (foundry.chainStops); with one, its Appeal roll and Instinct roll buttons roll against it (none: DC 13); then its Move button (the stop square is the player's).",
         "img": "icons/svg/wingfoot.svg"
       }
     },

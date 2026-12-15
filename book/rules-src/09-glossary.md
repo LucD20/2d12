@@ -36,6 +36,7 @@
 | [[Armor Categories and Drawbacks\|**Bulky**]] | A Heavy armor drawback: your Speed is reduced by 1. |
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
 | [[Overcast\|**Carry**]] | An Overcast stretch: +2 squares to a spell's Distance, for 1 Surge and a School rank above the spell's own. |
+| [[Chain\|**Chain**]] | A trait: the Action's targets are resolved one at a time, in an order you choose; the card says what stops the chain. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
 | [[Hallmarks and Picks\|**Class upgrade**]] | A change to one of your class's own cards (a new Version, a wider reach, a second target), chosen two at a time from your class's list at levels 4, 8 and 12; some are spent with Surge. |

@@ -67,7 +67,7 @@ console.log("--- all answered: the GM's drag and the map's pins");
 const two = [R(0, "arc", "Archer 1", "Covering Shot", { state: "use", order: 1, color: "#f0b54a", role: "attack" }), R(1, "pal", "Paladin 1", "Shield of Faith", { state: "use", order: 2, color: "#5fc4c0" })];
 const rs = live(two, { ready: true });
 h = M.rxCardHtml(rs);
-console.log("no subtitle:", !h.includes("top resolves first"), "| grips:", (h.match(/class="rx-grip"/g) ?? []).length, "| numbers:", [...h.matchAll(/rx-num">(\d)/g)].map(m => m[1]).join(","), "| Resolve (GM only):", h.includes('class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxResolve"'));
+console.log("no subtitle:", !h.includes("top resolves first"), "| grips:", (h.match(/class="rx-grip"/g) ?? []).length, "| numbers:", [...h.matchAll(/rx-num">(\d)/g)].map(m => m[1]).join(","), "| Begin (GM only; was Resolve, v0.0.783):", h.includes('class="rx-ft rx-gmonly"><button type="button" class="rx-btn rx-pri" data-twod12="rxBegin"'));
 console.log("the pins: ", [...O.pinNumbers(rs)].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| while the GM drags the Paladin on top:", [...O.pinNumbers(rs, [1, 0])].map(([i, n]) => `row ${i}: ${n}`).join(", "), "| a wrong list is ignored:", [...O.pinNumbers(rs, [0, 7])].map(([i, n]) => `${i}:${n}`).join(","));
 console.log("the drop: the order set", M.setStackOrder(two, [0, 1]), M.stackOrder(two).map(r => r.itemName).join(" then "), "| a wrong list refused:", M.setStackOrder(two, [0, 0]), M.setStackOrder(two, [0]));
 M.registerReactionSettings();

@@ -103,6 +103,8 @@ export function convertEffects(text) {
   // v0.0.670 (book, Chapter 1, Rolls: a roll a card makes with an Attribute is an Attribute Action roll; Tumble, Aid): "make an A or B roll" is a
   // button for each, rolled as an Attribute Action (roll:action: its label "Appeal roll"; it will count Stage increases)
   s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+or\\s+(${ATTRS})\\s+roll\\b(?![\\w\\[])`, "g"), (m, w, a, b) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll} or @Check[${b.toLowerCase()}|roll:action]{${b} roll}`);
+  // v0.0.783 (Lucas, 2026-12-15, [Chain] Q5: Tumble's Attribute "chosen once at Begin"): "choose A or B, then roll it" is a button for each, as above
+  s = s.replace(new RegExp(`\\b(choose)\\s+(${ATTRS})\\s+or\\s+(${ATTRS}),\\s+then roll it\\b`, "g"), (m, w, a, b) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll} or @Check[${b.toLowerCase()}|roll:action]{${b} roll}, then roll it`);
   s = s.replace(new RegExp(`\\b(make an?)\\s+(${ATTRS})\\s+roll\\b(?![\\w\\[])`, "g"), (m, w, a) => `${w} @Check[${a.toLowerCase()}|roll:action]{${a} roll}`);
   s = s.replace(new RegExp(`\\b(${ATTRS})\\s+or\\s+(${ATTRS})\\s+Check\\b(?![\\w\\[])`, "g"), (m, a, b) => `@Check[${a.toLowerCase()}]{${a} Check} or @Check[${b.toLowerCase()}]{${b} Check}`);
   s = s.replace(new RegExp(`(?<!\\{)\\b(${ATTRS})\\s+Check\\b(?![\\w\\[])`, "g"), (m, a) => `@Check[${a.toLowerCase()}]`);   // (?<!{): not inside a label just written

@@ -385,7 +385,8 @@ function ccRender(msg, html) {
   let designer = false, hideDef = false, hideTgt = false;
   try { designer = game.settings.get("twod12", "designerMode") === true; hideDef = game.settings.get("twod12", "hideEnemyDefenses") === true; hideTgt = game.settings.get("twod12", "hideTargetDetails") === true; } catch (e) { /* not registered yet */ }
   if (!designer) el.querySelectorAll(".twod12.chat .autodia").forEach(x => x.remove());
-  const m = msg.getFlag?.("twod12", "cc"), card = el.querySelector(".cc-card");
+  const m0 = msg.getFlag?.("twod12", "cc"), card = el.querySelector(".cc-card"), chainRun = msg.getFlag?.("twod12", "chainRun");
+  const m = m0 && chainRun ? { ...m0, chain: chainRun } : m0;   // v0.0.783 ([Chain]): the links, drawn from the card's live state (chainrun.mjs)
   if (!m || !card) return;
   const owns = uuid => { try { const d = fromUuidSync(uuid); const a = d?.documentName === "Actor" ? d : d?.actor; return !!a?.isOwner; } catch (e) { return game.user.isGM; } };
   const view = CC.viewOf({ gm: game.user.isGM, hideDef, hideTgt, designer, author: msg.isAuthor, owns });
@@ -397,6 +398,7 @@ function ccRender(msg, html) {
   if (slot) el.querySelectorAll(".twod12.chat.cc > .tline.grantrow").forEach(r => slot.append(r));
 }
 Hooks.on("renderChatMessageHTML", ccRender);
+Hooks.on("renderChatMessageHTML", (msg, html) => { if (msg?.getFlag?.("twod12", "chainRun")) import("./chainrun.mjs").then(m => m.bindChainCard(msg, html)).catch(() => {}); });   // v0.0.783: a [Chain] card's controls
 // v0.0.388 (pack ONE): the damage is written into its attack card and the Damage button goes; the GM rolls it again from the message's menu
 // (only while no row is applied: undo first). V13 and V14 call the hook getChatMessageContextOptions (V12: getChatLogEntryContext).
 const rollAgainItem = () => ({
@@ -534,6 +536,7 @@ Hooks.once("ready", async () => {
   });
   registerSocket();
   registerInlineSocket();
+  import("./chainrun.mjs").then(m => m.registerChainSocket()).catch(e => console.warn("twod12 | chain socket", e));   // v0.0.783 ([Chain])
   try { (await import("./encstart.mjs")).registerEncStart(); } catch (e) { console.warn("twod12 | start of the encounter", e); }   // v0.0.613 (I5)
   try { (await import("./ccdamage.mjs")).registerCcSocket(); } catch (e) { console.warn("twod12 | chat cards socket", e); }
   // Default diagonal rule: alternating 1/2/1 (applied once, GM only).

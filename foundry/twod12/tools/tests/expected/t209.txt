@@ -24,7 +24,7 @@ nobody can react: one line true | No Reactions: Nari's [Interv]: Used today: ren
 [twod12 Reactions] damage: offered Shield (Nari), Shot (Lana); left out: Interv (Nari: that makes it Down)
 the message: rows Nari/Shield/p1/Krysta ; Lana/Shot/p2/Bandit | the timer at 1 minute: 1
 someone else's row can't be answered: Lana's row wait
-two on the stack wait for Resolve: true | nothing run yet: 0 | Resolve and the grips on the message: true 2
+two on the stack wait for Resolve: true | nothing run yet: 0 | Begin (was Resolve, v0.0.783) and the grips on the message: true 2
 one who isn't in it can't change the order: first Shield
 v0.0.275: a reactor can't change the order (the GM drags): first Shield
 the GM moved Lana's row up: first Shot | the numbers on the slabs: 1.Shot 2.Shield

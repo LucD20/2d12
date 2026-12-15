@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## [CHAIN]: TARGETS ONE AT A TIME (Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning", "For this one, Tier 1 stops the chain"; decided in `foundry/chain-plan.md`; applied)
+
+- [x] **(book + v0.0.783)** A trait **Chain** in Kind (Chapter 7): the targets resolved one at a time, in an order you choose; each a link resolved whole; the card says what stops it; the link that stops it still happens; paid and used once; a target no longer legal is skipped. Chapter 1, Several Targets: a Chain Action is the exception to "roll once". Glossary row; README and `build_rules.py` GROUPS.
+- [x] **(book + v0.0.783)** Tumble gains [Chain]: "choose Appeal or Instinct, then roll it against that Attribute's DC of each creature..." (Q5: the Attribute chosen once); a Tier 1 stops the chain.
+- [x] **(book)** Lucas: "Add that Save can be critical yes". Chapter 1, Saves: a Save can be a Critical for the creature that rolls it, as any roll; Save Actions: "has no Critical for you (a target's own Save can be one)". Foundry reads it with the Save chain (v0.0.784).
+
 ## THE AUDIT OF THE ARMOR, STACKING AND NAMES PASSES (2026-12-14, Lucas: "Fix all as v0.0.781"; applied)
 
 - [x] **(book + v0.0.781)** Noisy no longer names Sneak (it has no roll): Stealth Checks and Hide. Milanese: no enemy moves through your space except with a Tumble, Doomed when it crosses it. Guard keeps the higher value even from different effects (Chapter 4, its own rule; the link to Stacking dropped).

@@ -5,7 +5,7 @@ Krysta moved first: 1,0,2 | the top can't go up: 1,0,2
 resolving: now 1 | no moving now: 1,0,2
 states: Chris:skip Krysta:done Orc:now | cur 2
 resolved: true | the card says it: true
-before: Resolve and arrows for the GM only: true | combat start posts it: true | @Use names its creature: true
+before: Begin (was Resolve, v0.0.783) and arrows for the GM only: true | combat start posts it: true | @Use names its creature: true
 the rule: limits closerToOrigin difficultTerrain | Moving closer to the Ogre is Difficult Terrain. | label: Closer: Difficult Terrain
 the Daunted condition: {"movement":{"direction":"closerToOrigin","is":"difficultTerrain"},"when":["self:sees:origin"]} | true
 the cost counts it: true | no refusal for it: true

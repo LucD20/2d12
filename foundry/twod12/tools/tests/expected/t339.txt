@@ -1,4 +1,4 @@
-the trait is gone: in the traits false | in Kind area, move, strike
+the trait is gone: in the traits false | in Kind area, chain, move, strike
 no card carries it: the compendium true | the Basic Actions true
 the book: Chapter 7 has no Self true | Chapter 1's Target line: true
 a book card with no Target and no Distance gets Distance Self: self | one with a Target: "" | Self written: self

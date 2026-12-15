@@ -623,8 +623,9 @@ async function doCheck(kind, cfg, ctx = {}) {
   const key = cfg.attr;
   if (!(key in TWOD12.attributes)) return ui.notifications.warn(`Unknown attribute: ${key}`);
   const label = `${TWOD12.attributes[key]} ${kind === "Save" ? "Save" : cfg.rollKind === "action" ? "roll" : "Check"}`;   // v0.0.670: "Appeal roll" (an Attribute Action roll)
-  let lastTier = null;   // v0.0.782: the Tier of the last roll (a Tumble's next creature waits on it)
-  for (const { actor } of rollers()) {
+  let lastTier = null;   // v0.0.782: the Tier of the last roll; v0.0.783: a chain's link reads it (chainrun.mjs), with ctx.out { total, dc, crit }
+  // v0.0.783 ([Chain]): a link is rolled by the card's creature (ctx.roller), never the token selected on the answerer's client
+  for (const { actor } of ctx.roller ? [{ actor: ctx.roller }] : rollers()) {
     const mod = actor.system.attributes[key] ?? 0;
     // v0.0.176 (book 2026-10-25): only the light where the TARGET is matters, so the light where you stand no longer changes a Check
     // (the "requires sight" penalties of Dim light and Darkness are gone; |sight:yes is still read and does nothing).
@@ -641,31 +642,23 @@ async function doCheck(kind, cfg, ctx = {}) {
     const vsKey = cfg.vsAttr || key, bonusOf = await defenseBonusOf();
     const listNow = () => {
       if (!cfg.dcTargets) return [];
-      if (ctx.vsCreature) return [ctx.vsCreature];   // v0.0.782: one creature of a Tumble's path
+      if (ctx.vsCreature) return [ctx.vsCreature];   // v0.0.782: one creature of a Tumble's path; v0.0.783: a [Chain] link's (chainrun.mjs)
       const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(notMe);
       return now.length ? now : cardTargets().filter(notMe);
     };
     const vsFor = list => (!cfg.dcTargets ? null : cfg.vsAttr ? targetsEachDc(vsKey, list, bonusOf) : targetsCheckDc(key, list, bonusOf));
     let list0 = listNow(), vs0 = vsFor(list0);
     if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; list0 = [a]; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
-    // v0.0.782 (Lucas, 2026-12-15: Tumble rolls "vs creatures on the way, one at a time"; book, Tumble): dc:targets against several creatures is one
-    // roll each, in the order they were targeted (the path's), each its own window, DC and rules; a Tier 1 stops it (the mover stops before that one)
-    if (cfg.dcTargets && !cfg.vsAttr && !ctx.vsCreature && list0.length > 1) {
-      for (const a of list0) {
-        const t = await doCheck(kind, cfg, { ...ctx, vsCreature: a });
-        if (t === null) break;
-        lastTier = t;
-        if (t <= 1) { ui.notifications.info(`${actor.name} stops in the last square before ${a.name}.`); break; }
-      }
-      continue;
-    }
+    // v0.0.783 ([Chain]): the v0.0.782 loop over several creatures is gone: a [Chain] Action's card walks its links (chainrun.mjs), one doCheck a
+    // link with ctx.vsCreature; a dc:targets chip on a card without the trait rolls once, against the highest DC (targetsCheckDc)
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
     const rollTr = chipTraits(kind, cfg, key), fromSet = fromList.length ? new Set(fromList) : null;
+    const linkW = ctx.chainLink ? ` (${ctx.chainLink})` : "";   // v0.0.783: "link 2 of 4" in the window and the log
     const data = await askRoll(actor, {
-      title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}`,
-      heading: label,
+      title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}${linkW}`,
+      heading: `${label}${linkW}`,
       attrKey: key,
       traits: rollTr,   // v0.0.670: roll:action counts as an Attribute Action roll; v0.0.771 (P1, C3): and the chip's Action
       from: fromSet,
@@ -693,12 +686,13 @@ async function doCheck(kind, cfg, ctx = {}) {
     const dc = Number(data.dc) || 13, mode = rollModeData(data.rollMode);
     const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
     lastTier = Number(chk.tier) || null;
+    if (ctx.out) Object.assign(ctx.out, { total: Number(chk.total) || 0, dc, crit: !!chk.crit });
     expireOnUse(actor, new Set([kind === "Save" ? "__save" : "__check"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
     const each = vsT?.each?.length ? vsT.each.map(e => ({ ...e, dc: vsT.each.length === 1 ? dc : e.dc })) : null;
     const tierVs = e => ({ ...chk, dc: e.dc, ...tierOf(Number(chk.total) || 0, e.dc, !!chk.doubles, !!chk.triple) });
-    if (kind === "Check") { try { const { logCheck } = await import("./enclog.mjs"); if (each) for (const e of each) logCheck(actor, { label, total: Number(chk.total) || 0, dc: e.dc, tier: tierVs(e).tier, vs: e.name, banes: 0 }); else logCheck(actor, { label, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
+    if (kind === "Check") { try { const { logCheck } = await import("./enclog.mjs"); if (each) for (const e of each) logCheck(actor, { label, total: Number(chk.total) || 0, dc: e.dc, tier: tierVs(e).tier, vs: e.name, banes: 0 }); else logCheck(actor, { label: `${label}${linkW}`, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
     const labels = [`\u2264 ${dc - 1}`, `${dc}\u2013${dc + 6}`, `\u2265 ${dc + 7}`];
     const dbl = chk.doubles;
     const rows = [];

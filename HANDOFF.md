@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-14)
 
-- **Foundry v0.0.781** (`pack-armor-passives` + `pack-loh-distance`): the Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, his checklists, the damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (every roll knows its Action, the slug), P2 (drawbacks as category rules, Draining); Stacking, names, audit fixes (778-781). Old worlds break.
+- **Foundry v0.0.783** (`pack-armor-passives` + `pack-loh-distance`): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. The armor pass (`armor-pass-plan.md`): P1 (every roll knows its Action), P2 (drawbacks as category rules, Draining); Stacking, audit fixes (778-781); [Chain] (783; Save kind next). Old worlds break.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** checklist "Now"; the armor pass (P1b, P3-P5, the 17 armors); the core theme (`mockups/core-theme/`).
 - **The book:** Chapters 1 to 9 (Core Rules; Stacking rewritten 2026-12-14), 10 Magic (a playtest trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; the Talents document is set aside. The build: 0 unresolved refs.

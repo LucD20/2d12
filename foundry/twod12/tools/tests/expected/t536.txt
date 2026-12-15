@@ -1,0 +1,37 @@
+--- one target: no chain (the card is today's)
+ok   one target, none: no chain
+ok   a card without the trait: no chain
+--- three creatures, Tiers 3 then 1
+rows: Goblin Sneak, Orc Warrior, Ogre Chieftain | chips: Appeal (appeal|roll:action|dc:targets), Instinct (instinct|roll:action|dc:targets) | The chain stops on a Tier 1.
+ok   the links in the order targeted; one Begin a chip; the stop's sentence
+ok   Begin: Instinct: the chip is chosen once, the first link is now
+ok   Begin twice is one run; the order and the targets are locked
+asked: Goblin Sneak, Orc Warrior | states: Goblin Sneak:done T3 Orc Warrior:stop T1 Ogre Chieftain:left | cur -2 | messages: 2 | the card last: true
+ok   Tier 3 passes, Tier 1 stops: done, stop, left; over
+ok   the card is posted again at the bottom (the old one deleted)
+the log's patch: {"flags.twod12.encl.L1.d.chain":"2 of 3, stopped at Orc Warrior"}
+ok   the use's line says how it ended
+--- a deleted token is skipped (gone); a closed window leaves the row current
+asked: Goblin Sneak, Ogre Chieftain | states: Goblin Sneak:done Orc Warrior:gone Ogre Chieftain:now | cur 2
+ok   the Orc Warrior's token is gone: skipped, the chain goes on to the Ogre Chieftain
+ok   the Ogre Chieftain's window was closed: its row stays now
+ok   Roll again: the window opens again and the chain ends complete
+--- the GM: Skip, Stop
+ok   Skip: skipped, the next is now
+stopped: skip,left,left | stopped by the GM after 0 of 3; Goblin Sneak skipped
+ok   Stop: the link now and those after are not reached
+--- before Begin: reorder, remove, retarget
+removed, then targeted again: Ogre Chieftain, Orc Warrior
+ok   a retarget keeps the kept ones' places, the new ones go last
+--- the card for each viewer
+author / owner / GM controls: true true true | a stranger: false | chn-busy"> Tobin sets the order, then begins.
+ok   the card's author, an owner, the GM order and begin; anyone else reads it
+ok   icon buttons have an aria-label, no hover text
+ok   running: the row now names who rolls; Roll and Skip for the GM, Stop the chain
+ok   running, a stranger: Rolling…, no buttons
+over: chn-end stop"> The chain stops: Tier 1 against the Orc Warrior. Tobin stops in the last square before it.
+ok   over: Stops on its row, Not reached after, the end line
+the chips on a chain card: <p>choose Appeal roll or not</p><p><a class="twod12-inline" data-twod12-inline="Check" data-cfg="{}">Mind Check</a></p>
+ok   its dc:targets chips are words (Begin rolls them); another chip stays
+ok   the start stack's button is Begin, no Resolve
+all ok

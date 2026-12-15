@@ -605,6 +605,20 @@ export function triggerTest(when, mf, { rel = null } = {}) {
   }
   return last;
 }
+/**
+ * v0.0.783 ([Chain]; fxrules.mjs chainIssues): the facts of one link of a chain, its roll against its creature (R2, the actionRoll moment's): user,
+ * target (with the link's Tier: action:tier) and the Action { traits, name, ap }. Pure over the actors given.
+ */
+export const chainLinkFacts = ({ user, target, tier, action = {} }) => momentFacts("actionRoll", { self: user, user: user ? { actor: user } : null, targets: target ? [{ actor: target, tier }] : [], action });
+let chainWarned = false;
+/** v0.0.783: does a chain stop after this link (its `chainStops` hold over the link's facts)? Empty: never; a term it can't read: no (one warning). */
+export function chainStopHolds(stops, mf) {
+  const list = Array.isArray(stops) ? stops : [];
+  if (!list.length || !mf) return false;
+  const r = triggerTest(list, mf);
+  if (r.answer === "unknown" && !chainWarned) { chainWarned = true; console.warn("twod12 | chainStops: a term can't be read after a link: the chain goes on", list); }
+  return r.answer === "holds";
+}
 /** S, T, N, A: the bearer alone (the sheet's number, a turn's start or end, an encounter's start, an Effect applied). */
 // v0.0.770: at T (a turn's start or end) the user is whose turn it is: a rule's bearer's own (its readers run on that turn)
 export const standingFacts = (actor, point = "S", opts = {}) => { const me = creatureView(actor, { bearer: actor, turn: opts.turn ?? null }); return new FactSet(point, { self: me, ...(point === "T" ? { user: me } : {}) }, { fills: ["self", ...(point === "T" ? ["user"] : [])], strict: !!opts.strict }); };

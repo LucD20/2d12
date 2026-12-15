@@ -1576,7 +1576,11 @@ export async function useAction(actor, item, opts = {}) {
         designer: { mithril: it.automation ? `${TWOD12.automationRanks[it.automation] ?? it.automation}` : "" } };
     } catch (e) { console.warn("twod12 | the Save card's first look", e); ccModel = null; }
   }
-  const html = ccModel ? CC.cardContent(ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
+  // v0.0.783 ([Chain], Lucas 2026-12-15): a [Chain] Action used against 2 or more creatures lists them on its card, in order, until Begin
+  // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
+  let chainRun = null;
+  if (ccModel?.kind === "noroll" && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits }); } catch (e) { console.warn("twod12 | chain", e); } }
+  const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
     ${flavorHtml(it)}
     ${useTraits.size ? `<div class="traits">${traitsHtml(useTraits)}</div>` : ""}
@@ -1623,7 +1627,8 @@ export async function useAction(actor, item, opts = {}) {
     flags: {
       twod12: {
         ...(rollAnim ? { rollAnim } : {}),
-        ...(ccModel ? { cc: ccModel, ccRoll } : {}),   // v0.0.283: the new card's model (drawn for each viewer) and the dice, for the retarget
+        ...(ccModel ? { cc: ccModel, ccRoll } : {}),
+        ...(chainRun ? { chainRun: { ...chainRun, logId } } : {}),   // v0.0.783: a [Chain] Action's links (chainrun.mjs)   // v0.0.283: the new card's model (drawn for each viewer) and the dice, for the retarget
         ...(data.rd ? { rd: data.rd } : {}),   // v0.0.292 (PACK ROLL-DIALOG): the roll dialog's named sources (on chips only), per creature and shared
         action: {
           self: isSelf,

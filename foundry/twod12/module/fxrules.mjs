@@ -157,6 +157,23 @@ export function triggerIssues(tr, { kind = "trigger", host = "action", known = n
   out.push(...whenProblems(tr.when, [m.point], { host, known }));
   return out;
 }
+/**
+ * v0.0.783 ([Chain], Lucas 2026-12-15; the book, Chapter 7, Chain): the issues of a [Chain] Action's stop (`chainStops`, a `when` list read after each
+ * link over that link's roll, R2: rulequery.mjs chainStopHolds). The trait needs the field ([] = it never stops early; absent in a card file: an
+ * issue), the field needs the trait, and a chain's links are chips or (v0.0.784) Saves: a card roll can't be chained yet (Q11). [] when none.
+ */
+export function chainIssues(sys, { host = "action" } = {}) {
+  const tr = sys?.traits, has = k => (tr instanceof Set ? tr.has(k) : Array.isArray(tr) && tr.includes(k));
+  const stops = sys?.chainStops, chain = has("chain"), out = [];
+  if (!chain) { if (Array.isArray(stops) && stops.length) out.push("chainStops without the Chain trait"); return out; }
+  if (stops === undefined) out.push("a Chain Action needs what stops it (chainStops; [] for never)");
+  else if (!Array.isArray(stops)) out.push("chainStops is a list of terms");
+  else out.push(...whenProblems(stops, ["R2"], { host, where: "chainStops" }));
+  if (!has("save") && (sys?.versions ?? []).some(v => v && !v.noTiers)) out.push("a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)");
+  return out;
+}
+/** v0.0.783: the stop's sentence on the card ("The chain stops on a Tier 1."); none: "The chain goes to the last target." */
+export const chainSentence = (stops, names = null) => (Array.isArray(stops) && stops.length ? `The chain stops ${whenText(stops, names)}.` : "The chain goes to the last target.");
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], damage: ["givesEffect"], stateChange: ["raisesEscalation", "postsMessage"],
@@ -1530,6 +1547,7 @@ export function itemIssues(sys, ctx = {}) {
     if (!(sys.reaction || sys.reactionUse)) out.push("trigger: only a Reaction (or an Action used as one) has a trigger");
     if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
   }
+  for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
   const e = sys?.ends ?? {};

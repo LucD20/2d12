@@ -84,7 +84,7 @@ await M.hostAnswer(rx.id, 1, "use", "p1");
 console.log("someone else's row can't be answered: Lana's row", rx.rows[1].state);
 await M.hostAnswer(rx.id, 1, "use", "p2");
 await M.hostAnswer(rx.id, 0, "use", "p1");   // every row answered, two on the stack: it waits for Resolve (v0.0.273)
-console.log("two on the stack wait for Resolve:", rx.ready, "| nothing run yet:", emitted.filter(e => e.type === "rxRun").length, "| Resolve and the grips on the message:", msg.content.includes('data-twod12="rxResolve"'), (msg.content.match(/class="rx-grip"/g) ?? []).length);
+console.log("two on the stack wait for Resolve:", rx.ready, "| nothing run yet:", emitted.filter(e => e.type === "rxRun").length, "| Begin (was Resolve, v0.0.783) and the grips on the message:", msg.content.includes('data-twod12="rxBegin"'), (msg.content.match(/class="rx-grip"/g) ?? []).length);
 await M.hostAnswer(rx.id, 1, "up", "nobody");
 console.log("one who isn't in it can't change the order: first", M.stackOrder(rx.rows)[0].itemName);
 await M.hostAnswer(rx.id, 1, "up", "p2");

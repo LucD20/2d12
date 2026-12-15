@@ -615,9 +615,68 @@ export function nonRollCardHtml(m, view = FULL_VIEW) {
   // v0.0.654 (Lucas on v0.0.653: Shake Off's result "inside the Shake Off message"): the rolls its button made, written on the card (inline.mjs
   // handleShakeOff): one line each, its Tier, the roll and what happened (lead and text are HTML already escaped)
   const results = (m.results ?? []).length ? `<div class="cc-sres">${m.results.map(r => `<div class="cc-stier">${tierPill(r.tier, false, true)}<span class="cc-stxt">${r.lead}${r.text ? `<br>${r.text}` : ""}</span></div>`).join("")}</div>` : "";
-  const mCls = isRxCost(m) ? "cc-m-rx" : "cc-m-gold";
-  const hasFoot = (m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^(self|you)$/i.test(String(m.tline.targets).trim()));   // v0.0.731: Target You, no Retarget
-  return `<div class="cc-card cc-noroll ${mCls}">${headHtml(m)}${metaLineHtml(m)}${m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m)}${effect}${results}${nextHtml(m, view)}${special}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
+  const ch = m.chain?.rows?.length ? m.chain : null;   // v0.0.783 ([Chain]): the links, in place of the plain targets line
+  const mCls = isRxCost(m) ? "cc-m-rx" : ch ? chainMargin(ch) : "cc-m-gold";
+  const hasFoot = !ch && ((m.tline?.names?.length ?? 0) > 0 || (view.author && !m.locked && m.tline?.retarget !== false && m.tline?.targets && !/^(self|you)$/i.test(String(m.tline.targets).trim())));   // v0.0.731: Target You, no Retarget
+  const lines = m.card ? cardLinesHtml(m.card.top, { fade: true }) + cardLinesHtml(m.card.before, { fade: true }) + chipTiers : triggerLineHtml(m);
+  return `<div class="cc-card cc-noroll ${mCls}${ch ? " chn" : ""}">${headHtml(m)}${metaLineHtml(m)}${ch ? unchainChips(lines) : lines}${effect}${results}${nextHtml(m, view)}${ch ? unchainChips(special) : special}${ch ? chainBlockHtml(ch, view) : ""}${hasFoot ? footHtml(m, view, { hasDamage: false }) : ""}${des}</div>`;
+}
+
+/* ------------------------------------------------------------------ v0.0.783: a [Chain] Action's links (foundry/chain-plan.md 4.1, 4.2; the mockups in foundry/mockups/chain/) */
+// Lucas, 2026-12-15: "You target X amount, click to use the Action. It send to the chat, with all targets. GM or player can organize the order. Then
+// click [Begin] and the player (or GM if player isnt on) get the roll dialog, in order." The state is the message's flags.twod12.chainRun
+// (chainrun.mjs, which writes it); this draws it for one viewer. Row states: wait, now, done, stop (the link that stopped it), skip (by the GM),
+// gone (its creature died or left), left (never reached).
+const fai = (c, cls = "") => `<i class="fa-solid ${c}${cls ? ` ${cls}` : ""}" aria-hidden="true"></i>`;
+const chainIconBtn = (icon, label, act, extra = "", off = false) => `<button type="button" class="cc-icon ${extra}" data-chn="${act}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${fai(icon)}</button>`;
+/** Pure: may this viewer change the chain's order and begin it (the card's author, an owner of its creature, the GM)? */
+export const chainCanOrder = (ch, view = FULL_VIEW) => !!(view.gm || view.author || view.owns?.(ch?.actorUuid ?? ""));
+/** Pure: the rows in the chain's order. */
+export const chainRows = ch => { const by = new Map((ch?.rows ?? []).map(r => [r.i, r])); return (ch?.order ?? []).map(i => by.get(i)).filter(Boolean); };
+const chainMargin = ch => { const stop = (ch.rows ?? []).find(r => r.state === "stop"); return ch.cur === -2 && stop ? marginClsOf(Number(stop.tier) || 1, !!stop.crit) : "cc-m-gold"; };
+/** Pure: the Check chips that roll against the targets' DCs (dc:targets) are words on a card that has a chain: its Begin buttons roll them. */
+export const unchainChips = html => String(html ?? "").replace(/<div class="cc-chkrow">([\s\S]*?)<\/div>/g, (d, inner) => (checkChipsOf(inner).every(a => /dcTargets/.test(a)) ? "" : d)).replace(/<a\b[^>]*data-twod12-inline="Check"[^>]*>[\s\S]*?<\/a>/g, a => (/dcTargets/.test(a) ? a.replace(/<[^>]*>/g, "").trim() : a));
+function chainRowHtml(r, n, ch, view, canOrder, total) {
+  const face = `<span class="chn-av">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`, num = `<span class="chn-num">${n + 1}</span>`, name = `<span class="cc-cname">${esc(r.name)}</span>`;
+  const attrs = `data-i="${r.i}"`;
+  if (ch.cur === -1) {
+    const grip = canOrder ? `<span class="chn-grip" role="button" tabindex="0" aria-label="Drag ${esc(r.name)} to change the order">${fai("fa-grip-vertical")}</span>` : "";
+    const ctl = canOrder ? `${chainIconBtn("fa-chevron-up", `Move ${r.name} earlier`, "up", "chn-mv", n === 0)}${chainIconBtn("fa-chevron-down", `Move ${r.name} later`, "down", "chn-mv", n === total - 1)}${chainIconBtn("fa-xmark", `Remove ${r.name} from the chain`, "rm", "chn-rm")}` : "";
+    return `<div class="cc-crow chn-it" ${attrs}>${grip}${num}${face}${name}<span class="cc-cdef">${ctl}</span></div>`;
+  }
+  if (r.state === "done" || r.state === "stop") {
+    const mark = r.state === "stop" ? `<span class="chn-stopmark">${fai("fa-ban")} Stops</span>` : "";
+    const res = r.total != null ? `<span class="chn-res"><b class="cc-svtot">${esc(r.total)}</b>${r.dc != null && !view.hideDef ? ` vs DC ${esc(r.dc)}` : ""}</span>` : "";
+    return `<div class="cc-crow chn-it ${r.state}" ${attrs}>${num}${tierPill(Number(r.tier) || 1, !!r.crit)}${face}${name}<span class="cc-cdef">${mark}${res}</span></div>`;
+  }
+  if (r.state === "now") {
+    const roll = chainCanOrder(ch, view) ? `<button type="button" class="cc-btn small primary" data-chn="roll">Roll</button>` : '<span class="cc-muted">Rolling…</span>';
+    const skip = view.gm ? chainIconBtn("fa-forward", `Skip ${r.name}`, "skip") : "";
+    return `<div class="cc-crow chn-it now" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef">${roll}${skip}</span><div class="chn-who">${fai("fa-dice")}<span><b>${esc(ch.userName || "The user")}</b> rolls against the <b>${esc(r.name)}</b>.</span></div></div>`;
+  }
+  const word = { skip: "Skipped", gone: "Skipped (gone)", left: "Not reached" }[r.state] ?? "Waiting";
+  return `<div class="cc-crow chn-it ${r.state === "wait" ? "wait" : "off"}" ${attrs}>${num}<span class="cc-pill">&ndash;</span>${face}${name}<span class="cc-cdef"><span class="cc-muted">${word}</span></span></div>`;
+}
+/** The chain's block on its Action's card: its head, the stop's line, the links in order, then Begin (before), Stop (the GM, while it runs) or how it ended. */
+export function chainBlockHtml(ch, view = FULL_VIEW) {
+  const rows = chainRows(ch), n = rows.length, canOrder = chainCanOrder(ch, view), before = ch.cur === -1, over = ch.cur === -2;
+  const at = Math.max(0, rows.findIndex(r => r.state === "now" || r.state === "stop")), reached = rows.filter(r => ["done", "stop", "skip", "gone"].includes(r.state)).length;
+  const stop = rows.find(r => r.state === "stop");
+  const sub = before ? `${n} creature${n === 1 ? "" : "s"}` : over ? (stop ? `stopped at link ${rows.indexOf(stop) + 1}` : ch.stoppedBy ? `stopped by the GM, ${reached} of ${n}` : `${n} of ${n}`) : `link ${at + 1} of ${n}`;
+  const retarget = before && canOrder ? chainIconBtn("fa-crosshairs", "Target the selected tokens", "retarget") : "";
+  const head = `<div class="cc-savehead chn-head"><span class="cc-sh-l"><b>Chain</b><span class="cc-dot" aria-hidden="true"> · </span>${sub}</span><span class="cc-sh-r">${retarget}</span></div>`;
+  const rule = `<div class="chn-rule">${fai("fa-list-check")} ${esc(ch.rule || "")}</div>`;
+  const list = `<div class="cc-crows chn-rows">${rows.map((r, k) => chainRowHtml(r, k, ch, view, canOrder, n)).join("")}</div>`;
+  let foot = "";
+  if (before) {
+    const chips = (ch.chips ?? []).length ? ch.chips : [{ label: "" }];
+    foot = canOrder ? `<div class="chn-ft${chips.length > 1 ? " many" : ""}">${chips.length > 1 ? "" : `<span class="chn-count">${n} roll${n === 1 ? "" : "s"}, top first</span>`}<span class="chn-begins">${chips.map((c, k) => `<button type="button" class="cc-btn small primary chn-begin" data-chn="begin" data-k="${k}"${n ? "" : " disabled"}>${fai("fa-play")} Begin${c.label ? `: ${esc(c.label)}` : ""}</button>`).join("")}</span></div>`
+      : `<div class="chn-ft"><span class="chn-busy">${fai("fa-hourglass-half")} ${esc(ch.userName || "Its user")} sets the order, then begins.</span></div>`;
+  } else if (!over) foot = view.gm ? `<div class="chn-ft"><span class="chn-count">${esc(ch.label ? `${ch.label}, top first` : "top first")}</span><button type="button" class="cc-btn small chn-stop" data-chn="stop">${fai("fa-hand")} Stop the chain</button></div>` : "";
+  else if (stop) foot = `<div class="chn-end stop">${fai("fa-ban")}<span><b>The chain stops:</b> Tier ${esc(stop.tier)} against the ${esc(stop.name)}.${ch.move ? ` ${esc(ch.userName || "The user")} stops in the last square before it.` : ""}</span></div>`;
+  else if (ch.stoppedBy) foot = `<div class="chn-end stop">${fai("fa-hand")}<span><b>The GM stopped the chain</b> after ${reached} of ${n}.</span></div>`;
+  else foot = `<div class="chn-end ok">${fai("fa-check")}<span><b>The chain is complete:</b> ${reached} of ${n}.</span></div>`;
+  return `${head}${rule}${list}${foot}`;
 }
 
 /* ------------------------------------------------------------------ the damage arithmetic */

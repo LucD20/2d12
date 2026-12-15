@@ -9,6 +9,7 @@
 // The stack lives on the message's flags (twod12.startStack); the content is rebuilt from it on every change. Only the GM changes the order.
 import { esc } from "./util.mjs";
 import { UI_HEX } from "./config.mjs";
+import { setOrder, beginOrder, nextRow, isOver, dragOrder } from "./orderstack.mjs";
 const F = "twod12";
 const FACE_BG = { "-1": UI_HEX.vig, "0": UI_HEX.border, "1": UI_HEX.ap, "-2": UI_HEX.rx };
 const ini = name => { const w = String(name ?? "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase(); };
@@ -19,30 +20,11 @@ const fa = c => `<i class="${c}" aria-hidden="true"></i>`;
 
 /** A new stack. rows: [{ actorUuid, name, img, disp, source, action, ap, itemId, text }] in the turn order. */
 export const newStack = rows => ({ v: 2, rows: rows.map((r, i) => ({ ...r, i, state: "wait" })), order: rows.map((r, i) => i), cur: -1, first: "" });
-/** Moves a row one place up (-1) or down (+1); only before the stack resolves. */
-export function moveRow(st, i, dir) {
-  if (st.cur >= 0) return st;
-  const o = [...st.order], k = o.indexOf(i), j = k + dir;
-  if (k < 0 || j < 0 || j >= o.length) return st;
-  [o[k], o[j]] = [o[j], o[k]];
-  return { ...st, order: o };
-}
-/** A new order (the ids dragged); only before the stack resolves and only the same rows. */
-export function setOrder(st, ids) {
-  const list = (ids ?? []).map(Number);
-  if (st.cur >= 0 || list.length !== st.order.length || !st.order.every(i => list.includes(i))) return st;
-  return { ...st, order: list };
-}
-/** Resolve: the first row in the order is now. */
-export const startResolve = st => (st.cur >= 0 || !st.order.length ? st : { ...st, cur: st.order[0], rows: st.rows.map(r => (r.i === st.order[0] ? { ...r, state: "now" } : r)) });
-/** The row now is done (or skipped): the next one in the order is now; after the last, the stack is resolved (cur -2). */
-export function nextRow(st, skip = false) {
-  if (st.cur < 0) return st;
-  const k = st.order.indexOf(st.cur), nxt = st.order[k + 1];
-  const rows = st.rows.map(r => (r.i === st.cur ? { ...r, state: skip ? "skip" : "done" } : r.i === nxt ? { ...r, state: "now" } : r));
-  return { ...st, rows, cur: nxt ?? -2 };
-}
-export const resolved = st => st.cur === -2;
+// v0.0.783 ([Chain]): the order and the walk moved to orderstack.mjs (a [Chain] Action's card walks its links the same way); re-exported here
+export { moveRow, setOrder, nextRow } from "./orderstack.mjs";
+/** Begin: the first row in the order is now (orderstack.mjs beginOrder; v0.0.783: the button is Begin, was Resolve). */
+export const startResolve = beginOrder;
+export const resolved = isOver;
 
 /** The card's HTML (Direction 3 Editorial .cc-card; the GM's controls are removed for players when drawn). */
 export function stackHtml(st) {
@@ -59,10 +41,10 @@ export function stackHtml(st) {
       : "";
     return `<div class="ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}"><div class="ss-row">${before ? `<span class="ss-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="ss-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>${desc}</div>`;
   }).join("");
-  const sub = before ? "in turn order, top first" : resolved(st) ? "resolved" : "resolving, top first";
-  const foot = before ? `<div class="ss-ft ss-gm"><button type="button" class="ui-btn ui-btn-primary ss-res" data-ss="resolve">${fa("fa-solid fa-play")} Resolve</button></div>`
+  const sub = before ? "in turn order, top first" : resolved(st) ? "done" : "in progress, top first";   // v0.0.783 (Lucas, [Chain] Q15): was "resolved" / "resolving"
+  const foot = before ? `<div class="ss-ft ss-gm"><button type="button" class="ui-btn ui-btn-primary ss-begin" data-ss="begin">${fa("fa-solid fa-play")} Begin</button></div>`
     : resolved(st) ? `<div class="ss-end">${fa("fa-solid fa-flag-checkered")} ${st.first ? `<b>${esc(st.first)}</b>'s turn begins.` : "The first turn begins."}</div>`
-      : `<div class="ss-ft ss-busy">${fa("fa-solid fa-spinner fa-spin")} Resolving: the top row is used by its creature.</div>`;
+      : `<div class="ss-ft ss-busy">${fa("fa-solid fa-spinner fa-spin")} In progress: the top row is used by its creature.</div>`;
   return `<div class="twod12 chat cc startstack"><div class="cc-card cc-m-gold"><div class="cc-head"><span class="cc-name">Start of the Encounter</span><span class="ss-sub">${sub}</span></div><div class="ss-stk">${slabs}</div>${foot}</div></div>`;
 }
 
@@ -125,7 +107,7 @@ async function gmAct(msg, what, data = {}) {   // msg is reassigned as the card 
     if (running?.msgId === msg.id) return running.finish(what === "done");
     return save(msg, nextRow(st, what === "skip"));
   }
-  if (what !== "resolve" || st.cur !== -1) return;
+  if (what !== "begin" || st.cur !== -1) return;   // v0.0.783 (Lucas, [Chain] Q8 / Q15): Begin, was Resolve
   st = await save(msg, startResolve(st));
   while (st.cur >= 0) {
     const r = st.rows.find(x => x.i === st.cur);
@@ -211,26 +193,7 @@ export function bindStartStack(msg, html) {
   if (game.user.isGM && st.cur === -1) dragRows(msg, el);
 }
 
-/** The GM drags the rows (by the grip or the row) to change the order; the new order is saved on drop. */
+/** The GM drags the rows (by the grip or the row) to change the order; the new order is saved on drop (v0.0.783: orderstack.mjs dragOrder). */
 function dragRows(msg, el) {
-  const box = el.querySelector(".ss-stk");
-  if (!box) return;
-  const rows = () => [...box.querySelectorAll(".ss-it")], ids = () => rows().map(s => Number(s.dataset.i));
-  const renumber = () => rows().forEach((s, k) => { const n = s.querySelector(".ss-num"); if (n) n.textContent = String(k + 1); s.classList.toggle("top", k === 0); });
-  let dragged = null, start = "";
-  for (const s of rows()) {
-    s.draggable = true;
-    s.addEventListener("dragstart", e => { e.stopPropagation(); dragged = s; start = ids().join(","); s.classList.add("ss-drag"); try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "twod12-ss"); } catch (x) { /* */ } });
-    s.addEventListener("dragend", e => { e.stopPropagation(); s.classList.remove("ss-drag"); dragged = null; const now = ids(); if (now.join(",") !== start) gmAct(msg, "order", { ids: now }).catch(() => {}); });
-  }
-  box.addEventListener("dragover", e => {
-    if (!dragged) return;
-    e.preventDefault(); e.stopPropagation();
-    const over = e.target.closest?.(".ss-it");
-    if (!over || over === dragged) return;
-    const rc = over.getBoundingClientRect();
-    box.insertBefore(dragged, e.clientY > rc.top + rc.height / 2 ? over.nextSibling : over);
-    renumber();
-  });
-  box.addEventListener("drop", e => { if (dragged) { e.preventDefault(); e.stopPropagation(); } });
+  dragOrder(el.querySelector(".ss-stk"), { item: ".ss-it", num: ".ss-num", dragCls: "ss-drag", onDrop: ids => gmAct(msg, "order", { ids }).catch(() => {}) });
 }

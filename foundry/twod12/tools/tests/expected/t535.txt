@@ -1,0 +1,31 @@
+--- the order (orderstack.mjs)
+the third up one: 0,2,1 | the top can't go up: 0,2,1 | a drag: 2,1,0 | a wrong drag: 0,2,1
+ok   moveRow and setOrder
+ok   Begin: the first row is now; the order is locked
+states: 0:done 1:stop 2:skip | cur -2
+ok   next, skip, over
+ok   the start stack walks with the same functions (its re-export)
+--- the stop (fxrules.mjs chainIssues, chainSentence)
+Tumble: ["appeal","chain","instinct","move"] [{"atMost":["action:tier",1]}] | The chain stops on a Tier 1.
+ok   Tumble is [Chain], stops on a Tier 1
+ok   Tumble's item has no issue
+the trait without the field: ["a Chain Action needs what stops it (chainStops; [] for never)"]
+never ([]): []
+the field without the trait: ["chainStops without the Chain trait"]
+an invalid term: ["chainStops: \"nonsense\" isn't a subject"]
+a term naming its cause: ["chainStops: {\"atLeast\":[\"cause:tier\",2]} names its origin, its cause or its aim: a action has none"]
+a card roll: ["a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)"]
+a Save chain's card: []
+ok   chainIssues
+ok   itemIssues reports them
+never: The chain goes to the last target.
+--- the stop read after a link (rulequery.mjs)
+Tier 1: true | Tier 2: false | Tier 3: false | empty: false | a Tier 3 stop on a Tier 3: true
+ok   a Tier 1 stops Tumble, a Tier 2 or 3 doesn't; empty never stops; another card's terms need no code
+a term it can't read: false | warned: 0
+ok   a term it can't read doesn't stop it (one warning)
+--- the trait's lists, the data field, no card name
+ok   Chain in Kind (config.mjs), its label and words
+ok   ActionData stores chainStops
+ok   no module names Tumble for its chain (t164)
+all ok

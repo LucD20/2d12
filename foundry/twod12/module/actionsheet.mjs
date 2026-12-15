@@ -38,11 +38,20 @@ function traitsRow(traits) {
 }
 
 /* ------------------------------------------------------------------ the card's lines */
+/**
+ * v0.0.783 ([Chain], Lucas 2026-12-15: the stop as `when` terms): the stop's sentence and its terms as written (`[]` never stops early), checked by
+ * fxrules.mjs chainIssues; saved whole (system.chainStops). Tumble: [{"atMost":["action:tier",1]}].
+ */
+function chainRow(s) {
+  const stops = Array.isArray(s.chainStops) ? s.chainStops : [], bad = R.chainIssues({ ...s, traits: [...(s.traits ?? [])], chainStops: stops }).filter(x => !/^warning: /.test(x));
+  return `<span class="fr-m">${esc(R.chainSentence(stops))}</span> ${field("@chainStops", JSON.stringify(stops), '[{"atMost":["action:tier",1]}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
+}
 function cardSec(m) {
   const s = m.sys, weapon = m.traits.includes("weapon"), max = Number(TWOD12.escalationMax) || 3;
   const more = [];
   const rows = [
     ["Traits", traitsRow(m.traits)],
+    m.traits.includes("chain") ? ["Chain", chainRow(s)] : null,   // v0.0.783 ([Chain]): what stops it, shown when the trait is on
     ["Flavor", named("system.flavor", s.flavor, "Your weapon blazes with holy light.", "wide")],
     ["Category", `${named("system.category", s.category, "Paladin Feature")} <span class="fr-m">Level</span> ${step("system.level", s.level ?? 0, 0, 20)}`],
     ["Frequency", seg("system.frequency", s.frequency ?? "", FREQ(), "w")],
@@ -219,6 +228,12 @@ export function wireActionTab(sheet, root) {
   const change = async (f, fn) => {
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
+    if (f === "@chainStops") {   // v0.0.783 ([Chain]): the stop's terms, saved whole when they read
+      let list = null; try { list = JSON.parse(String(fn("") || "[]")); } catch (e) { list = null; }
+      const bad = Array.isArray(list) ? R.chainIssues({ traits: ["chain"], chainStops: list, versions: [] }).filter(x => !/^warning: /.test(x)) : ["not a list"];
+      if (bad.length) return ui.notifications.warn(`The chain's stop: ${bad[0]}`);
+      return upd({ "system.chainStops": list });
+    }
     if (f.startsWith("system.")) { const cur = getP(item, f); return upd({ [f]: fn(cur) }); }
     if (f.startsWith("v.")) {
       const k = f.slice(2);

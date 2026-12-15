@@ -7,6 +7,7 @@ const actionTraits = sortObj({
   appeal: "Appeal",
   arms: "Arms",   // v0.0.541 (Lucas, 2026-11-28; book, Chapter 7, Arms): the roll that uses the Arms Modifier (was the Weapon trait's job)
   body: "Body",
+  chain: "Chain",   // v0.0.783 (Lucas, 2026-12-15; the book, Chapter 7, Chain): its targets one at a time, in a chosen order, until the card's stop
   divine: "Divine",
   fear: "Fear",
   focus: "Focus",
@@ -193,6 +194,7 @@ export const TWOD12 = {
     shove: "You can use the Shove Basic Action while wielding this weapon without needing a free hand.",
     trip: "You can use the Trip Basic Action while wielding this weapon without needing a free hand.",
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
+    chain: "Its targets are resolved one at a time, in an order you choose before the first roll; the card says what stops the chain (Chapter 7).",
     move: "You must have a Speed of at least 1."
   },
   // v0.0.771 (stage 7b): a Reaction's moment and who it is used on are its trigger (fxrules.mjs MOMENT_LIST, REACTS_TO): the old moments left
@@ -258,7 +260,7 @@ export const TWOD12 = {
   traitGroups: [
     { key: "roll", label: "Roll", traits: ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"] },
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
-    { key: "kind", label: "Kind", traits: ["area", "move", "strike"] },
+    { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
     { key: "keywords", label: "Keywords", traits: ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],

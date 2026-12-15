@@ -125,7 +125,7 @@ function kidsHtml(st, r, kids, opts) {
     const used = stackOrder(c.st.rows ?? []).length;
     if (opts.isGM && !c.st.resolving) {
       const waiting = (c.st.rows ?? []).some(x => x.state === "wait");
-      const btn = waiting ? `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(c.st.id)}">Skip the rest</button>` : c.st.ready && used > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(c.st.id)}">Resolve</button>` : "";
+      const btn = waiting ? `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(c.st.id)}">Skip the rest</button>` : c.st.ready && used > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(c.st.id)}">Begin</button>` : "";
       if (btn) out.push(`<div class="st-held st-kidft">${btn}</div>`);
     }
   }
@@ -165,7 +165,7 @@ export function stackPanelHtml(moments = [], { userId = "", isGM = false, now = 
       if (isGM) btns = `<button type="button" class="st-b" data-st-act="skipAll" data-st-id="${esc(st.id)}">Skip the rest</button><button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>`;
     } else {
       note = order.length > 1 ? "1 resolves first" : "";
-      if (isGM) btns = `<button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>${st.ready && order.length > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(st.id)}">Resolve</button>` : ""}`;
+      if (isGM) btns = `<button type="button" class="st-b quiet" data-st-act="cancel" data-st-id="${esc(st.id)}">Cancel</button>${st.ready && order.length > 1 ? `<button type="button" class="st-b pri" data-st-act="resolve" data-st-id="${esc(st.id)}">Begin</button>` : ""}`;
     }
     return `<div class="st-moment" data-st-id="${esc(st.id)}" data-msg-id="${esc(msgId ?? "")}">
       <div class="st-head${n ? " st-head2" : ""}" data-st-id="${esc(st.id)}" data-rx-hover="base"><b class="st-ttl">Reactions</b><span class="st-ev">${eventText(st)}</span>${clock}${backBtnHtml(st)}</div>

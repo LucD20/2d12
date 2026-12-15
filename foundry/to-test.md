@@ -43,10 +43,37 @@ Expect: The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against
 Do: **Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.
 Expect: No Buff Coat line.
 
-### p1-against-tumble · v0.0.782 · Tumble past two creatures, one roll each
-Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Sylwen (level 1)** targets the **Goblin Sneak** then the Orc Warrior, uses Tumble, clicks the Appeal roll.
-Expect: A window against the Goblin Sneak alone (its DC, no "A second creature" Bane, no Orc Bane); on a Tier 2 or 3, a second window against the Orc Warrior with its 1 Bane; on a Tier 1, no second window and a note "Sylwen stops in the last square before …".
-Rev: 2
+### chain-card · v0.0.783 · Tumble against three creatures: the chain's card
+Do: Make a new world. **Tobin (level 1)** targets the **Goblin Sneak**, then the **Orc Warrior**, then the **Ogre Chieftain**, and uses Tumble (1 AP).
+Expect: The card lists the three in that order, numbered, each with a drag handle, up / down arrows and a cross; the line "The chain stops on a Tier 1."; Begin: Appeal and Begin: Instinct; no roll window yet; the Special's Appeal roll / Instinct roll are plain words; one line between blocks, never two.
+
+### chain-order · v0.0.783 · The order: drag, arrows, remove, target again
+Do: On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.
+Expect: The order changes for everyone each time (the numbers follow); the Orc Warrior comes back last; a player who doesn't own Tobin sees no handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
+
+### chain-begin · v0.0.783 · Begin: one window a creature, in order
+Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). On **Tobin**'s card with his player logged in, click Begin: Appeal; roll each window.
+Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link 2 of 3)", each against that creature's Appeal DC; the Orc Warrior's has its 1 Bane, the others don't; each roll posts its card and the chain card moves under it with the row's Tier and "total vs DC"; the order can't change any more; Begin can't be clicked twice.
+
+### chain-gm · v0.0.783 · The player logged out: the GM rolls
+Do: Repeat **chain-begin** with **Tobin**'s player logged out, the GM clicking Begin: Instinct.
+Expect: The GM gets every window, each against that creature's Instinct DC.
+
+### chain-stop · v0.0.783 · A Tier 1 stops the chain
+Do: Run **Tobin**'s Tumble chain against the **Goblin Sneak** and the **Orc Warrior**; in the first window set the DC to 30.
+Expect: The chain ends at the Goblin Sneak: "Stops" on its row, "Not reached" on the Orc Warrior's, no further window; the card's last line "The chain stops: Tier 1 against the Goblin Sneak. Tobin stops in the last square before it."; the Move button still works.
+
+### chain-gone · v0.0.783 · A deleted token is skipped
+Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
+Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
+
+### chain-closed · v0.0.783 · A closed window, Roll, Skip and Stop
+Do: Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).
+Expect: The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it "Skipped" and opens the next window; Stop marks the rest "Not reached" and the last line says the GM stopped it.
+
+### chain-begin-stack · v0.0.783 · Begin on the start stack and the Reactions card
+Do: Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Aveline (level 1)**'s Rebuke and **Durgan (level 1)**'s Shield Wall against the Orc Warrior's attack).
+Expect: The Start of the Encounter card's button says Begin ("in progress, top first" while it runs, "done" after) and works as before; the Reactions card's and the stack panel's button says Begin.
 
 ### p1-shake-off · v0.0.771 · Shake Off's Save names Shake Off
 Do: Give **Kaela (level 1)** an Effect "their rolls, 2 Boons, only Shake Off" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.
@@ -190,6 +217,10 @@ Expect: The chip reads "Engaged with Goblin Sneak (2)"; the number is kept.
 
 ## Playtest: Aveline
 
+### chain-log · v0.0.783 · A chain in the Encounter Log
+Do: When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.
+Expect: A line a roll, each naming its creature and "(link 1 of 2)" / "(link 2 of 2)"; her Tumble line ends with how the chain ended ("chain: 2 of 2" or "stopped at ...").
+
 ### p2-stiff-slash · v0.0.772 · Stiff and Heavy's Slash 2
 Do: When **Aveline (level 1)** rolls an Athletics Check, then is hit by the **Orc Warrior**'s War Axe (Slash).
 Expect: The Check window lists Stiff, 1 Bane (leave it out when it isn't a climb or a swim); the damage card shows Resist 2 Slash from Heavy armor.
@@ -211,6 +242,10 @@ Do: When **Aveline (level 1)** uses the 3 AP Smite.
 Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
 
 ## Playtest: Durgan
+
+### chain-one · v0.0.783 · Tumble with one target or none: no chain
+Do: When **Durgan (level 1)** uses Tumble with one creature targeted (the **Orc Warrior**), then with none.
+Expect: One target: the Appeal roll / Instinct roll buttons, one roll against its DC. None: DC 13. No chain list either time.
 
 ### p2-lancer-switch · v0.0.772 · A switch limited to Charge
 Do: When **Durgan (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Bulky", only when Charge (action:name:charge), and uses Charge, then Advance.

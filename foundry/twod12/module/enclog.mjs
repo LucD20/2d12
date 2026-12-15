@@ -129,7 +129,7 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
     case "act": {
       const tg = (d.tg ?? []).map(t => `${nm(t)}${t.tier != null && !d.save ? ` T${t.tier}${t.crit ? "!" : ""}` : ""}${t.flank ? " (flanked)" : t.flankCancel ? " (flank cancelled)" : ""}`);
       const vs = tg.length ? ` vs ${tg.join(", ")}${d.save ? ` (${d.save} Save)` : ""}` : "";
-      return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}`;
+      return `${an(d.name)}${d.multiAp ? ` ${d.ap}${d.react ? "R" : "A"}` : ""}${vs}${d.chain ? ` (chain: ${d.chain})` : ""}`;   // v0.0.783: how a [Chain] Action ended
     }
     case "move": return `${d.mode} ${wholeSquares(d.n)}${d.ap > 1 ? ` (${d.ap}A)` : ""}${d.vs ? ` vs ${d.vs}` : ""}${fromTo(d)}`;   // v0.0.631 (playtest 25, B6): a drag that spent 2 AP says so; v0.0.712: its squares
     case "push": return `${nm(d.target)} ${d.mode} ${d.n}${d.note ? ` (${d.note})` : ""}${fromTo(d)}`;

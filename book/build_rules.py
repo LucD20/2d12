@@ -22,7 +22,7 @@ RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 # Weapon properties (Barehanded, Long, Reload, Two-handed...) are not traits and have no color.
 GROUPS = [("roll", "Roll", ["appeal", "arms", "body", "instinct", "mind", "power", "save", "signature", "split"]),   # 2026-11-28 (Lucas): Arms is the roll; Weapon only needs a weapon
           ("requires", "Requires", ["firearm", "handle", "melee", "projectile", "ranged", "weapon"]),   # Foundry's keys since v0.0.594 (test t146 compares the two lists)
-          ("kind", "Kind", ["area", "move", "strike"]),
+          ("kind", "Kind", ["area", "chain", "move", "strike"]),   # chain: 2026-12-15 (Lucas: "[Chain] in Kind")
           ("damage", "Damage", ["nonlethal"]),
           ("keywords", "Keywords", ["archer", "divine", "evocation", "fear", "fire", "focus", "innate", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "unfailing", "lastgasp"])]   # archer, paladin, scoundrel, sorcerer: the class traits (Lucas, 2026-11-26; scoundrel 2026-12-05); spell, innate, a Path (fire) and a School (evocation): magic's trial (2026-12-01)
 def group_of(k):

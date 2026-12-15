@@ -47,7 +47,10 @@ check("a faint instance gets no disc", src("tokenhalo.mjs").includes("return { s
 check("a Boon carries its card's slug; gainView reads the slug field", src("inline.mjs").includes("slug ? { ...cfg, slug } : cfg") && src("effects.mjs").includes("slug: `boon-${cfg.slug}`")
   && src("effects.mjs").includes("slugOf(item?.system?.slug || shortName(item?.name ?? \"\"))"));
 const I = src("inline.mjs");
-check("v0.0.782: Tumble rolls once a creature, a Tier 1 stops it; no Bane for the others", I.includes("if (cfg.dcTargets && !cfg.vsAttr && !ctx.vsCreature && list0.length > 1)") && I.includes("if (t <= 1)")
-  && I.includes("if (ctx.vsCreature) return [ctx.vsCreature];") && I.includes("return { dc: Math.max(...dcs), banes: 0, names:"));
+// v0.0.783 ([Chain]): the v0.0.782 loop inside doCheck is gone; a [Chain] card's runner walks the links, one doCheck a link (ctx.vsCreature)
+const CR = src("chainrun.mjs");
+check("v0.0.783: Tumble's links are walked by the chain's runner (a Tier 1 stops it: its chainStops); no loop in doCheck; no Bane for the others", !I.includes("if (cfg.dcTargets && !cfg.vsAttr && !ctx.vsCreature && list0.length > 1)") && !I.includes("if (t <= 1)")
+  && I.includes("if (ctx.vsCreature) return [ctx.vsCreature];") && I.includes("return { dc: Math.max(...dcs), banes: 0, names:")
+  && CR.includes("vsCreature: target, chainLink: d.link") && CR.includes("chainStopHolds(ch.stops, facts)"));
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exit(1);
