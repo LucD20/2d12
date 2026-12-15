@@ -258,7 +258,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 | **Corslet** | Medium | A Shove or a Trip against you takes 1 Bane |
 | **Field Harness** | Heavy | Steadiness +1 |
 | **Gothic Harness** | Heavy | Melee Strikes are Doomed while you're Prone |
-| **Milanese Harness** | Heavy | No creature passes through you |
+| **Milanese Harness** | Heavy | No enemy passes through you while you're Bloodied |
 | **Foot Combat Harness** | Heavy | Larger and steadier against holds and moves |
 | **Lancer's Harness** | Heavy | No Bulky when you Charge |
 | **Maximilian Harness** | Heavy | Fists in gauntlets |
@@ -309,7 +309,7 @@ Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any char
 - **Passive:** while you're [[Prone]], [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.
 
 **Milanese Harness.** *Smooth, rounded Italian plate: a wall of polished steel at the front of the line.*
-- **Passive:** no enemy can move through your space, even while you're [[Bloodied]], except with a [[Tumble]], whose roll is Doomed when its path crosses your space.
+- **Passive:** no enemy can move through your space, even while you're [[Bloodied]].
 
 **Foot Combat Harness.** *Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.*
 - **Passive:** a [[Grab]], a [[Trip]], a [[Shove]], a [[Haul]] or a [[Relocate]] against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.
