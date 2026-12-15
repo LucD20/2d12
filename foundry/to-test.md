@@ -23,7 +23,7 @@ differ):
 
 ## Now
 
-### auto-checklist · v0.0.779 · Auto-checklist Run auto, Run all, Stage & Clean
+### auto-checklist · v0.0.781 · Auto-checklist Run auto, Run all, Stage & Clean
 Do: On a square-grid scene, open the Test checklist List and click "Run open auto" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on any visual test (e.g. `batch-2-audio-and-feedback` or `smite-light`), click Stage, verify the actors/tokens/sheets appear, and click Clean.
 Expect: "Run open auto" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` actors, tokens, or combats; Stage spawns the test's actors/combat/sheet cleanly, and Clean removes all staged test items without touching your own actors or tokens.
 
