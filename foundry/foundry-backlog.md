@@ -9,7 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE MERGE OF pack-spell-cards (v0.0.786, 2026-12-15; not tried in Foundry)
 
 - [ ] **Party 1's hosts are outside the words table:** Heat Shimmer, Heat Haze, Fault Line and Living Stone (Earth Gate) shipped after the freeze; t501 and t506 failed on `pack-spell-cards`. They are skipped by name (`tools/tests/t501-corpus.mjs AFTER_FREEZE`) until Lucas sees their words and they get rows in `foundry/mockups/fx-redesign/words-table.md`.
-- [ ] **Engine extensions that came in without a logged approval:** the `obscuringTerrain` Zone row and the `path` / `school` fact families (action, source, cause). Neither the spell cards (Option A) nor [OT] has an entry in `book/rules-backlog.md`: Lucas to confirm, then log them.
+- [x] **(v0.0.786: Lucas confirmed both, 2026-12-15: "Confirm both"; logged in `book/rules-backlog.md`)** **Engine extensions that came in without a logged approval:** the `obscuringTerrain` Zone row and the `path` / `school` fact families (action, source, cause). Neither the spell cards (Option A) nor [OT] has an entry in `book/rules-backlog.md`: Lucas to confirm, then log them.
 
 ## THE CHECKLIST ON v0.0.756 (Lucas, 2026-12-14; 7 passed, stopped midway: "I found some likely big problems"; built in v0.0.757, not tried in Foundry)
 - [x] **(v0.0.757: `fxtry.mjs` a line on an Action not picked, or on the roll / source / damage Try it never picks, is unknown; `namedActions` + `tryContext` pick the named Action; t514 runs Try it over every shipped rule)** "Sworn Blade 'try it' fails. Same with Low Blow." Opened, it read "Doesn't apply. Line 2 fails: Any Action but Basic Attack" (no Action picked was a fail); no throw found in Node.

@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## SPELL CARDS (OPTION A) AND OBSCURING TERRAIN [OT] (Lucas, 2026-12-15: "Confirm both"; built on pack-spell-cards, merged in v0.0.786)
+
+- [x] **Spell cards, Option A:** a spell's Path and School sit on the card's bar, not in its traits (Fire and Evocation left the trait list); a [Spell] implies Handle and Incanted. Foundry reads them as the `path` / `school` fact families (action, source, cause).
+- [x] **Obscuring Terrain [OT]** (Chapters 3 and 9): a Zone row `obscuringTerrain`, read by what a creature perceives.
+
 ## [CHAIN]: TARGETS ONE AT A TIME (Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning", "For this one, Tier 1 stops the chain"; decided in `foundry/chain-plan.md`; applied)
 
 - [x] **(book + v0.0.783)** A trait **Chain** in Kind (Chapter 7): the targets resolved one at a time, in an order you choose; each a link resolved whole; the card says what stops it; the link that stops it still happens; paid and used once; a target no longer legal is skipped. Chapter 1, Several Targets: a Chain Action is the exception to "roll once". Glossary row; README and `build_rules.py` GROUPS.
