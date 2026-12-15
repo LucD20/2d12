@@ -2,7 +2,7 @@
 // amount, click to use the Action. It send to the chat, with all targets. GM or player can organize the order. Then click [Begin] and the
 // player (or GM if player isnt on) get the roll dialog, in order. For [Tumble], Tier 1 stops the chain. For future Chain Lightning, Critical
 // on the save (each creature rolls a save) stops the chain."). A MOCKUP: nothing in foundry/twod12 changes.
-//   node foundry/mockups/chain/build.mjs            ->  index.html, 1-before-begin.html, 2-running-stopped.html, 3-start-stack.html, chain.css
+//   node foundry/mockups/chain/build.mjs            ->  index.html, 1-before-begin.html, 2-running-stopped.html, 3-start-stack.html, 4-save-A.html, 4-save-B.html, chain.css
 //   node foundry/mockups/chain/build.mjs --inline   ->  the same pages with the stylesheets and the art inside each file (to send one file)
 // The cards' heads, traits, Tier pills and Save lines are drawn by the system's own chatcards.mjs / config.mjs, the start stack by
 // startstack.mjs stackHtml, all with the system's real stylesheets. What the chain adds is CHAIN_CSS below (chn-* classes, only --ui-* tokens).
@@ -102,9 +102,12 @@ const stRows = [
 ];
 // two of the stack's icons are not in the mockups' icon set: stand-ins of the same meaning (the system draws its own)
 const stIcons = h => h.replace(/fa-regular fa-id-card/g, "fa-solid fa-passport").replace(/fa-solid fa-forward"/g, 'fa-solid fa-forward-step"');
-const stackToday = stIcons(SS.stackHtml({ rows: stRows, order: [0, 1, 2], cur: -1, first: "Sylwen" }));
-const stackBegin = stackToday.replace("> Resolve</button>", "> Begin</button>").replace(/(fa-play"[^>]*><\/i>) Resolve/, "$1 Begin");
-if (stackBegin === stackToday) throw new Error("the stack's Resolve button was not found: stackHtml changed");
+// v0.0.783 built the rename: stackHtml says Begin now. The page keeps its two pictures: "before" is the built card with the old word put back.
+const stackNow = stIcons(SS.stackHtml({ rows: stRows, order: [0, 1, 2], cur: -1, first: "Sylwen" }));
+const stackBuilt = / Begin<\/button>/.test(stackNow);
+const stackToday = stackBuilt ? stackNow.replace(/ Begin<\/button>/, " Resolve</button>") : stackNow;
+const stackBegin = stackBuilt ? stackNow : stackNow.replace("> Resolve</button>", "> Begin</button>").replace(/(fa-play"[^>]*><\/i>) Resolve/, "$1 Begin");
+if (stackBegin === stackToday) throw new Error("the stack's Begin / Resolve button was not found: stackHtml changed");
 const stRun = stIcons(SS.stackHtml({ rows: stRows.map(r => (r.i === 0 ? { ...r, state: "now" } : r)), order: [0, 1, 2], cur: 0, first: "Sylwen" })).replace(/<i class="fa-solid fa-spinner fa-spin"[^>]*><\/i>/, ic("hourglass-half"));
 
 /* ------------------------------------------------------------------ the proposal's CSS (what styles/cards-chat.css would gain) */
@@ -173,15 +176,15 @@ const PAGE_CSS = `
 ${CHAIN_CSS}`;
 const fig = (cap, html, after = "", wrap = "twod12 chat cc") => `<figure><figcaption>${cap}</figcaption>${wrap ? `<div class="${wrap}">${FA(html)}</div>` : FA(html)}${after ? `<p class="after">${after}</p>` : ""}</figure>`;
 const section = (title, sub, text, figs) => `<section class="scr theme-dark themed"><h2>${title} <small>${sub}</small></h2><p>${text}</p><div class="stage">${figs.join("")}</div></section>`;
-const NAV = `<nav><a href="index.html">Index</a><a href="1-before-begin.html">1. Before Begin</a><a href="2-running-stopped.html">2. Running and stopped</a><a href="3-start-stack.html">3. The start stack's button</a></nav>`;
-const page = (title, lead, body) => `<!doctype html>
+const NAV = `<nav><a href="index.html">Index</a><a href="1-before-begin.html">1. Before Begin</a><a href="2-running-stopped.html">2. Running and stopped</a><a href="3-start-stack.html">3. The start stack's button</a><a href="4-save-A.html">4A. Save card, as built</a><a href="4-save-B.html">4B. Save card, one list</a></nav>`;
+const page = (title, lead, body, css = PAGE_CSS) => `<!doctype html>
 <html lang="en" class="twod12-type fvtt theme-dark">
 <head>
 <meta charset="utf-8">
 <title>Mockup: ${title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${CSSL}
-<style>${PAGE_CSS}
+<style>${css}
 </style>
 </head>
 <body class="theme-dark">
@@ -231,9 +234,107 @@ const INDEX = page("Sequential effects: the [Chain] Keyword",
 <li><a href="1-before-begin.html">1. The chat card before Begin</a><br>Sylwen's Tumble with three creatures: the ordered list, the two reorder controls side by side (A a drag handle, B arrows), the remove cross, the Begin button, and what another player sees.</li>
 <li><a href="2-running-stopped.html">2. The chain running and stopped</a><br>The same card after Begin: link 1 passed, link 2 rolling, link 3 waiting; stopped by a Tier 1; complete. Then a Save chain (Kaela's Chain Lightning, invented): who rolls each Save, and a Critical stopping it.</li>
 <li><a href="3-start-stack.html">3. The start stack's button</a><br>The Start of the Encounter card with Resolve renamed Begin.</li>
+<li><a href="4-save-A.html">4A. The [Chain] Save card as built (v0.0.784)</a><br>Two lists: a creature's Save row appears once it has rolled; the chain's block lists everyone. Before Begin, running, stopped by a Critical.</li>
+<li><a href="4-save-B.html">4B. The [Chain] Save card with one list (proposal)</a><br>The chain's rows are the Save's rows: the same three states, no creature drawn twice.</li>
 </ul><p style="margin-top:14px">The choices and the open questions are in README.md beside these files.</p></section>`);
 
-const out = { "index.html": INDEX, "1-before-begin.html": P1, "2-running-stopped.html": P2, "3-start-stack.html": P3 };
+/* ------------------------------------------------------------------ 4. the [Chain] Save card as built in v0.0.784, and one list in its place
+   (Lucas, 2026-12-15, on v0.0.784: the Save rows of the creatures that have not rolled are hidden; A is that, drawn by the system's own
+   saveCardHtml + chainBlockHtml from a model; B is the same parts with ONE list: the chain's rows are the Save's rows). These two pages load
+   the system's stylesheets only (the chain's rules are in cards-chat.css since v0.0.783), never CHAIN_CSS above; B's few rules are SAVE_B_CSS. */
+const XIC = { equals: ["0 0 448 512", "M48 128c-17.7 0-32 14.3-32 32s14.3 32 32 32h352c17.7 0 32-14.3 32-32s-14.3-32-32-32H48zm0 192c-17.7 0-32 14.3-32 32s14.3 32 32 32h352c17.7 0 32-14.3 32-32s-14.3-32-32-32H48z"],
+  forward: ["0 0 512 512", "M52.5 440.6c-9.5 7.9-22.8 9.7-34.1 4.4S0 428.4 0 416V96C0 83.600 7.2 72.300 18.400 67s24.500-3.600 34.100 4.400L224 214.300V96c0-12.400 7.200-23.700 18.400-29s24.500-3.600 34.100 4.400l192 160c7.300 6.100 11.500 15.100 11.500 24.600s-4.200 18.500-11.500 24.600l-192 160c-9.500 7.900-22.800 9.700-34.100 4.400S224 428.400 224 416V297.700L52.500 440.600z"] };
+const xic = n => `<svg class="ic" viewBox="${XIC[n][0]}" aria-hidden="true"><path d="${XIC[n][1]}"/></svg>`;
+const FAX = html => FA(html).replace(/<i class="fa-solid fa-(equals|forward)"([^>]*)><\/i>/g, (m, n, a) => `<i data-ic="${n}"${a}>${xic(n)}</i>`);
+const GMV = CC.viewOf({ gm: true });
+const SV_PCS = ["Aveline", "Durgan", "Sylwen", "Kaela"], svU = n => `Scene.s.Token.${n}`;
+const SV_NAME = "Chain Lightning (test)", SV_RULE = "The chain stops on a Critical.";
+const SV_TIERS = { 1: { parts: [{ pool: "B", t: "2d6" }], riders: [] }, 2: { parts: [{ pool: "B", t: "1d6" }], riders: [] }, 3: { parts: [], riders: [] } };
+const svRes = (name, total, tier, crit = false) => ({ name, total, dc: 14, tier, base: tier, d1: [crit ? 12 : Math.min(11, Math.ceil((total - 2) / 2))], d2: [crit ? 12 : Math.floor((total - 2) / 2)], boonFaces: [], baneFaces: [], sources: [], mods: [{ v: 2, label: "Body" }], crit, doubles: crit });
+const svComps = (total, f, results) => [{ pool: "B", sub: "", total, formula: f, dice: [{ faces: 6, results }], src: SV_NAME }];
+const svTake = n => ({ took: { B: n }, state: "", factor: 1, mods: [] });
+/** One state of the example: res { name: [total, tier, crit] }, chain { name: state }, cur, dmg { tier: [total, formula, dice] }, applied [names]. */
+const svModel = ({ res = {}, states = {}, cur = -1, dmg = {}, applied = [] }) => {
+  const creatures = SV_PCS.map(n => ({ uuid: svU(n), name: n, result: res[n] ? svRes(n, ...res[n]) : null, hasDamage: !!res[n] && res[n][1] < 3, damageDone: !!res[n] && !!dmg[res[n][1]] }));
+  const drows = creatures.filter(c => c.result && dmg[c.result.tier]).map(c => ({ uuid: c.uuid, name: c.name, tier: c.result.tier, mods: [], choice: "", applied: applied.includes(c.name) ? svTake(dmg[c.result.tier][0]) : null }));
+  const groups = Object.keys(dmg).map(Number).map(t => ({ tier: t, comps: svComps(...dmg[t]), riders: [], rows: drows.map((r, i) => (r.tier === t ? i : -1)).filter(i => i >= 0) }));
+  const rows = SV_PCS.map((n, i) => ({ i, uuid: svU(n), actorUuid: `Actor.${n}`, name: n, img: src(n), state: states[n] ?? "wait", tier: res[n]?.[1] ?? null, total: res[n]?.[0] ?? null, dc: res[n] ? 14 : null, crit: !!res[n]?.[2] }));
+  return { kind: "save", name: SV_NAME, freq: "atwill", cost: "2 AP", traitsHtml: traits(["power", "save", "chain"]), tline: { targets: "", names: [] }, saveName: "Body Save", dc: 14, tiers: SV_TIERS, creatures,
+    ...(groups.length ? { dmg: { kind: "dmg", name: SV_NAME, nl: false, groups, rows: drows } } : {}),
+    chain: { v: 1, id: "c", kind: "save", actorUuid: "Actor.Ogre", userName: "Ogre Chieftain", itemId: "x", move: false, stops: ["roll:critical"], rule: SV_RULE, chips: [], attr: "", label: "", stoppedBy: "", cur, order: [0, 1, 2, 3], rows } };
+};
+const SV = {
+  before: svModel({}),
+  run: svModel({ res: { Aveline: [16, 2] }, states: { Aveline: "done", Durgan: "now" }, cur: 1, dmg: { 2: [4, "1d6", [4]] } }),
+  runNoDmg: svModel({ res: { Aveline: [16, 2] }, states: { Aveline: "done", Durgan: "now" }, cur: 1 }),
+  stop: svModel({ res: { Aveline: [16, 2], Durgan: [9, 1], Sylwen: [34, 3, true] }, states: { Aveline: "done", Durgan: "done", Sylwen: "stop", Kaela: "left" }, cur: -2, dmg: { 2: [4, "1d6", [4]], 1: [7, "2d6", [3, 4]] }, applied: ["Aveline"] })
+};
+const svTop = top("Ogre Chieftain", "now");
+/** A: the system's own card (saveCardHtml draws the chain's block under the Save's rows). */
+const saveA = m => CC.saveCardHtml(m, GMV).replace(/^(<div class="cc-card[^>]*>)/, `$1${svTop}`);
+/** B: the same model, one list. The head and the Tiers' lines are cut from the system's own card; the rows are the chain's rows (chainRowHtml's
+    markup) carrying what the Save's row has (the Tier, the total that opens the roll, the damage's breakdown and Apply). */
+const saveB = m => {
+  const a = saveA(m), ch = m.chain, before = ch.cur === -1, over = ch.cur === -2, n = ch.rows.length;
+  const open = a.slice(0, a.indexOf('<div class="cc-savehead">')).replace(/^<div class="cc-card ([^"]*)"/, '<div class="cc-card $1 chn-one"');
+  const lines = a.slice(a.indexOf('<div class="cc-stiers cc-svlines">'), a.indexOf('<div class="cc-crows cc-svrows">'));
+  const stop = ch.rows.find(r => r.state === "stop"), at = Math.max(0, ch.rows.findIndex(r => r.state === "now" || r.state === "stop"));
+  const sub = before ? `${n} creatures` : stop ? `stopped at ${at + 1}` : over ? `${n} of ${n}` : `${at + 1} of ${n}`;
+  const needDmg = m.creatures.some(c => c.result && c.hasDamage && !c.damageDone);
+  const right = before ? `<button type="button" class="cc-icon" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>`
+    : needDmg ? `<button type="button" class="cc-btn small primary"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
+  const head = `<div class="cc-savehead"><span class="cc-sh-l"><b>${m.saveName}</b><span class="cc-dot" aria-hidden="true"> · </span><span class="cc-sh-dc">DC ${m.dc}</span><span class="cc-dot" aria-hidden="true"> · </span>Chain ${sub}</span><span class="cc-sh-r">${right}</span></div>`;
+  const rule = `<div class="chn-rule"><i class="fa-solid fa-list-check" aria-hidden="true"></i> ${ch.rule}</div>`;
+  const ib = (icon, label, cls = "", off = false) => `<button type="button" class="cc-icon ${cls}" aria-label="${esc(label)}"${off ? " disabled" : ""}><i class="fa-solid fa-${icon}" aria-hidden="true"></i></button>`;
+  const rows = ch.rows.map((r, k) => {
+    const num = `<span class="chn-num">${k + 1}</span>`, fc = `<span class="chn-av"><img src="${r.img}" alt=""></span>`, name = `<span class="cc-cname">${r.name}</span>`;
+    if (before) return `<div class="cc-crow chn-it"><span class="chn-grip" role="button" tabindex="0" aria-label="Drag ${r.name} to change the order"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></span>${num}${fc}${name}<span class="cc-cdef">${ib("chevron-up", `Move ${r.name} earlier`, "chn-mv", k === 0)}${ib("chevron-down", `Move ${r.name} later`, "chn-mv", k === n - 1)}${ib("xmark", `Remove ${r.name} from the chain`, "chn-rm")}</span></div>`;
+    if (r.state === "done" || r.state === "stop") {
+      const dr = (m.dmg?.rows ?? []).find(x => x.uuid === r.uuid);
+      const mark = r.state === "stop" ? `<span class="chn-stopmark"><i class="fa-solid fa-ban" aria-hidden="true"></i> Stops</span>` : "";
+      const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn chn-open" aria-expanded="false" aria-label="${r.name}: show the roll">${CC.tierPill(r.tier, r.crit)}${fc}${name}<span class="cc-svtot">${r.total}</span></button>`;
+      const acts = !dr ? mark : dr.applied ? `<span class="chn-ok" aria-hidden="true">✓</span>${ib("equals", "Damage breakdown", "small cc-eq")}<button type="button" class="cc-btn small cc-rbtn">Undo</button>`
+        : `${ib("equals", "Damage breakdown", "small cc-eq")}<button type="button" class="cc-btn small primary cc-rbtn">Apply</button>`;
+      return `<div class="cc-crow chn-it ${r.state}">${num}${nameBtn}<span class="cc-cdef">${acts}</span></div>`;
+    }
+    if (r.state === "now") return `<div class="cc-crow chn-it now">${num}<span class="cc-pill">&ndash;</span>${fc}${name}<span class="cc-cdef"><button type="button" class="cc-btn small primary">Roll</button>${ib("forward", `Skip ${r.name}`, "chn-skip")}</span><div class="chn-who"><i class="fa-solid fa-dice" aria-hidden="true"></i><span><b>${r.name}</b> makes its Save.</span></div></div>`;
+    return `<div class="cc-crow chn-it ${r.state === "wait" ? "wait" : "off"}">${num}<span class="cc-pill">&ndash;</span>${fc}${name}<span class="cc-cdef"><span class="cc-muted">${r.state === "wait" ? "Waiting" : "Not reached"}</span></span></div>`;
+  }).join("");
+  const foot = before ? `<div class="chn-ft"><span class="chn-count">${n} Saves, top first</span><span class="chn-begins"><button type="button" class="cc-btn small primary chn-begin"><i class="fa-solid fa-play" aria-hidden="true"></i> Begin</button></span></div>`
+    : !over ? `<div class="chn-ft"><span class="chn-count">top first</span><button type="button" class="cc-btn small chn-stop"><i class="fa-solid fa-hand" aria-hidden="true"></i> Stop the chain</button></div>`
+    : stop ? `<div class="chn-end stop"><i class="fa-solid fa-ban" aria-hidden="true"></i><span><b>The chain stops:</b> ${stop.name}'s Save is a Tier ${stop.tier}${stop.crit ? ", a Critical" : ""}.</span></div>` : "";
+  return `${open}${head}${lines}${rule}<div class="cc-crows chn-rows">${rows}</div>${foot}</div>`;
+};
+const SAVE_B_CSS = `/* B only: what one list would add to cards-chat.css (only --ui-* tokens). The row is the chain's row (chn-it); these fit the Save row's parts in it. */
+${C}.chn-one .chn-it .cc-svbtn { all: unset; display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; cursor: pointer; }
+${C}.chn-one .chn-it .cc-svbtn:hover .cc-cname, ${C}.chn-one .chn-it .cc-svbtn:focus-visible .cc-cname { color: var(--ui-gold); }
+${C}.chn-one .chn-it .cc-svtot { flex: none; margin-left: auto; padding: 0 4px; font-weight: 700; color: var(--ui-ink); }
+${C}.chn-one .chn-it .cc-cdef { margin-left: 0; flex: none; display: inline-flex; align-items: center; gap: 3px; }
+${C}.chn-one .chn-it .cc-rbtn { min-width: 46px; }
+${C}.chn-one .chn-ok { font-size: 11px; font-weight: 700; color: var(--ui-ok-ink); }`;
+const SAVE_PAGE_CSS = extra => PAGE_CSS.slice(0, PAGE_CSS.indexOf("  /* ---- THE PROPOSAL")) + `  figure .cc-card i[data-ic] svg { width: 1em; height: 1em; fill: currentColor; }\n${extra}`;
+const figS = (cap, html, after = "") => `<figure><figcaption>${cap}</figcaption><div class="twod12 chat cc">${FAX(html)}</div>${after ? `<p class="after">${after}</p>` : ""}</figure>`;
+const SV_LEAD = `The <b>Ogre Chieftain</b> uses the test Action <b>${SV_NAME}</b> (Traits Chain, Save, Power; a Body Save, DC 14; Tier 1 2d6, Tier 2 1d6; the chain stops on a Critical) on Aveline, Durgan, Sylwen and Kaela. All cards are the GM's view. A Tier's damage is rolled once (the Damage button in the Save's head) and every creature on that Tier takes that number. The numbers are examples.`;
+const saveStates = (draw, t) => [
+  section("1. Before Begin", "the order can be changed", t[0], [figS("<b>Before Begin.</b> Drag handle, arrows, remove, target again, Begin.", draw(SV.before))]),
+  section("2. Running", "Aveline rolled a Tier 2, Durgan is now, Sylwen and Kaela wait", t[1],
+    [figS("<b>Aveline has just rolled</b> (a Tier 2): the Damage button is in the Save's head.", draw(SV.runNoDmg)),
+     figS("<b>After Damage.</b> Tier 2's line shows the 4 rolled; Aveline's row has its Apply. Durgan has Roll; the GM has Skip and Stop.", draw(SV.run))]),
+  section("3. Stopped", "Sylwen's Save is a Critical: Kaela is not reached", t[2], [figS("<b>Stopped.</b> Aveline's damage is applied, Durgan's (Tier 1, 7) is not yet.", draw(SV.stop))])].join("\n");
+const P4A = page(`[Chain] Save card, A: as built in v0.0.784`,
+  `<b>A is what v0.0.784 draws</b> (the system's own <code>saveCardHtml</code> and <code>chainBlockHtml</code>, from a model): two lists. The Save's rows are on top and a creature appears there only once it has rolled (its Tier, its total, its damage's Apply); the chain's block below lists every creature in order. ${SV_LEAD}`,
+  saveStates(saveA, [
+    "No creature has rolled, so the Save's list is empty: the Save's head, the Tiers' lines, then the chain's block with every creature.",
+    "Aveline is drawn twice: in the Save's rows (where her damage is applied) and in the chain (her place, her total against the DC). Durgan, Sylwen and Kaela are only in the chain.",
+    "Three creatures are in both lists. The Critical is marked in the chain (\"Crit\", \"Stops\"); the Save's row for Sylwen shows a plain T3. Kaela never rolls, so the card never folds to its settled form."]), SAVE_PAGE_CSS(""));
+const P4B = page(`[Chain] Save card, B: one list`,
+  `<b>B is a proposal, not built</b>: the chain's rows are the Save's rows. One head (the Save, its DC, where the chain is), the Tiers' lines, the stop's rule, then one row a creature that goes from waiting to rolling to its result: its Tier, its total (a click opens the roll), then its damage's breakdown and Apply. No creature is drawn twice and no row appears or moves. ${SV_LEAD}`,
+  saveStates(saveB, [
+    "The same controls as A, one head in place of two (the Save's and the chain's).",
+    "Each row keeps its place from Begin to the end. A rolled row shows what the Save's row shows today; the row that is now has the one Roll; a waiting row is dimmed.",
+    "Sylwen's row carries the Critical and \"Stops\"; Kaela's is dimmed, \"Not reached\"."]), SAVE_PAGE_CSS(`  /* ---- B's PROPOSAL (what one list would add to cards-chat.css) ---- */\n${SAVE_B_CSS}`));
+
+const out = { "index.html": INDEX, "1-before-begin.html": P1, "2-running-stopped.html": P2, "3-start-stack.html": P3, "4-save-A.html": P4A, "4-save-B.html": P4B };
 const dir = INLINE ? HERE + "standalone/" : HERE;
 if (INLINE) fs.mkdirSync(dir, { recursive: true });
 for (const [f, h] of Object.entries(out)) fs.writeFileSync(dir + f, h);
