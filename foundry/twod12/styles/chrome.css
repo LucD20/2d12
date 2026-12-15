@@ -1325,3 +1325,14 @@
 .twod12-tests .tc-body { max-height: calc(100vh - 90px); overflow-y: auto; overscroll-behavior: contain; }
 .twod12-tests .tc-was { overflow-wrap: anywhere; }
 .twod12-tests .tc-sel, .twod12-tests .tc-name, .twod12-tests .tc-ld { user-select: text; -webkit-user-select: text; cursor: text; }   /* v0.0.748: the test's text can be selected and copied */
+/* v0.0.779: auto-checklist controls in the bar and List window */
+.twod12-tests .tc-autorow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--s-hair, #4a4132); }
+.twod12-tests .tc-btn.tc-auto { border-color: var(--s-gold, #d2a75a); color: var(--s-gold, #d2a75a); }
+.twod12-tests .tc-btn[disabled] { opacity: .45; cursor: default; }
+.twod12-tests .tc-busy, .application.pickwin .tc-busy { color: var(--s-gold, #d2a75a); font-weight: 600; font-size: 12.5px; }
+.application.pickwin .tc-autobar { flex-wrap: wrap; gap: 8px; }
+.application.pickwin .tc-autobar .cw-seg { flex-wrap: wrap; }
+.application.pickwin .tc-badge { display: inline-block; margin-left: 4px; padding: 1px 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border: 1px solid var(--s-hair, #cdb88a); border-radius: var(--ui-radius-xs, 2px); vertical-align: 1px; }
+.application.pickwin .tc-badge.auto { border-color: var(--s-gold, #b07f2e); color: var(--s-gold, #b07f2e); }
+.application.pickwin .tc-badge.stage { opacity: .75; }
+

@@ -203,7 +203,8 @@ Hooks.once("init", () => {
     debugSnapshot: opts => import("./trace.mjs").then(m => m.debugSnapshot(opts)),
     leadCheck: () => import("./leadcheck.mjs").then(m => m.openLeadCheck()),
     useItem: ref => import("./hotbar.mjs").then(m => m.useItem(ref)),   // v0.0.725: what the hotbar's macros call (they were never defined)
-    toggleCondition: id => import("./hotbar.mjs").then(m => m.toggleCondition(id))
+    toggleCondition: id => import("./hotbar.mjs").then(m => m.toggleCondition(id)),
+    autoChecklist: () => import("./checklist.mjs").then(m => m.autoChecklistApi())   // v0.0.779: in-Foundry auto-checklist runner & stager
   };
   for (const g of GROUPS)
     game.settings.register("twod12", `group_${g.key}`, {

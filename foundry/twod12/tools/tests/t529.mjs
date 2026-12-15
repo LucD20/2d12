@@ -1,0 +1,92 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t529.mjs)
+// v0.0.779: In-Foundry Auto-Checklist Runner & Staging Engine (module/checkauto.mjs + module/checklist.mjs).
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const ROOTURL = new URL("../../", import.meta.url).href;
+const ROOT = fileURLToPath(ROOTURL);
+const read = f => fs.readFileSync(ROOT + f, "utf8");
+
+const A = await import(ROOTURL + "module/checkauto.mjs");
+const C = await import(ROOTURL + "module/checklist.mjs");
+
+// 1. Pure actor extraction from Do: text
+assert.deepEqual(
+  A.extractActors("On **Durgan (level 1)** with **Shield of Faith**, fight an **Orc Warrior** and **Durgan (level 1)**."),
+  ["Durgan (level 1)", "Orc Warrior"],
+  "extractActors pulls unique known compendium actors in order and skips non-creatures"
+);
+assert.deepEqual(
+  A.extractActors("When Sylwen (level 1) hits the Grave Wisp"),
+  ["Sylwen (level 1)", "Grave Wisp"],
+  "extractActors falls back to plain actor mentions when none are bolded"
+);
+assert.deepEqual(
+  A.extractActors("No creatures named here"),
+  [],
+  "extractActors returns empty array when no known actors appear"
+);
+
+// 2. Assertion collector
+const okA = A.makeAssertions();
+okA.check("sheet opens", true);
+okA.equal("AD value", 15, 15);
+assert.equal(okA.allPassed(), true);
+assert.equal(okA.summary(), "Auto: 2/2 checks passed");
+
+const badA = A.makeAssertions();
+badA.check("a", true);
+badA.check("b", false, "missing");
+badA.equal("c", 3, 4);
+assert.equal(badA.allPassed(), false);
+assert.ok(badA.summary().includes("Auto failed (2/3): b (missing); c (got 3, expected 4)"));
+
+// 3. Capabilities & autoPlan against the live checklist.json
+const list = JSON.parse(read("checklist.json"));
+const plan0 = A.autoPlan(list, {});
+assert.ok(plan0.autoIds.length >= 10, `expected >= 10 automated recipes, got ${plan0.autoIds.length}`);
+assert.equal(plan0.openAutoIds.length, plan0.autoIds.length, "all auto recipes start open with empty results");
+assert.ok(plan0.stageIds.length >= 25, `expected >= 25 stageable tests via recipes + smart staging, got ${plan0.stageIds.length}`);
+
+const firstAuto = C.flatItems(list).find(it => it.id === plan0.autoIds[0]);
+const plan1 = A.autoPlan(list, { [firstAuto.id]: { r: "pass", rev: firstAuto.rev, ver: firstAuto.v.slice(1) } });
+assert.equal(plan1.openAutoIds.length, plan0.openAutoIds.length - 1, "marking an auto test passed removes it from openAutoIds");
+
+const playItem = C.flatItems(list).find(it => it.id === "smite-light");
+const playCap = A.capabilitiesFor(playItem);
+assert.equal(playCap.canAuto, false, "playtest visual item has no bespoke auto runner");
+assert.equal(playCap.canStage, true, "playtest item with named PC is automatically stageable");
+assert.deepEqual(playCap.actors, ["Aveline (level 1)"]);
+
+// 4. Checklist bar HTML with auto/stage/clean/busy states (and zero hover tooltips)
+const barIdle = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.779", staged: 2 });
+assert.ok(barIdle.includes('data-tc="run"'), "bar shows Run auto for auto-verifiable test");
+assert.ok(barIdle.includes('data-tc="stage"'), "bar shows Stage for stageable test");
+assert.ok(barIdle.includes('data-tc="runall"'), "bar shows Run all (N) when open auto tests exist");
+assert.ok(barIdle.includes('data-tc="clean"'), "bar shows Clean when staged > 0");
+assert.ok(!/data-tooltip|title=/.test(barIdle), "bar HTML has no hover tooltips");
+
+const barBusy = C.stripHtml({ list, res: {}, cursor: firstAuto.id, folded: false, version: "0.0.779", busy: "Running 1/10…" });
+assert.ok(barBusy.includes("Running 1/10…"), "bar renders busy progress line");
+assert.ok(barBusy.includes('data-tc="run" disabled'), "bar disables Run auto while busy");
+
+// 5. List window model with Auto-test section and row badges/buttons (and zero hover tooltips)
+const lm = C.listModel(list, {}, "0.0.779", firstAuto.id, { staged: 3 });
+const autoSec = lm.sections.find(s => s.title === "Auto-test");
+assert.ok(autoSec, "List window includes Auto-test section when automated tests exist");
+assert.ok(autoSec.html.includes('data-row="__auto" data-k="runopen"'), "Auto-test section has Run open auto button");
+assert.ok(autoSec.html.includes('data-row="__auto" data-k="runall"'), "Auto-test section has Re-run all button");
+assert.ok(autoSec.html.includes('data-row="__auto" data-k="clean"'), "Auto-test section has Clean staged button");
+const nowSec = lm.sections.find(s => s.title === "Now");
+assert.ok(nowSec.html.includes('class="tc-badge auto">Auto<'), "Now rows show Auto badge");
+assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="run"`), "Auto row has Run button");
+assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="stage"`), "Stageable row has Stage button");
+assert.ok(!/data-tooltip|title=/.test(lm.sections.map(s => s.html).join("")), "List window has no hover tooltips");
+
+// 6. Wiring checks
+assert.ok(read("module/twod12.mjs").includes("autoChecklist:"), "twod12.mjs exposes game.twod12.autoChecklist");
+const chromeCss = read("styles/chrome.css");
+assert.ok(chromeCss.includes(".twod12-tests .tc-autorow") && chromeCss.includes(".application.pickwin .tc-badge.auto"), "chrome.css styles auto-checklist controls");
+
+console.log("t529 PASS");
