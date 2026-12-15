@@ -4,7 +4,7 @@ Written by `foundry/twod12/tools/words-table.mjs` from `packs/_source` (system v
 
 Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's line say) · **today's hover** (`hoverCardText`, the host's whole card, on its first row) · **today's why not** (the gate's reason with nothing open, else the roll dialog's n/a chip, else none) · **new words** · **new why not**.
 
-## 1. Rules (83 on 56 hosts)
+## 1. Rules (85 on 57 hosts)
 
 | Host · rule | Today's sentence | Today's hover | Today's why not | New words | New why not |
 |---|---|---|---|---|---|
@@ -91,8 +91,10 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Gothic Harness r4 | Their Rolls with Actions that are [Stealth Checks]: 1 Bane. | (same card) | n/a chip: any of Stealth Checks | **proposal:** Their Stealth Checks: 1 Bane. | **proposal:** n/a: "only their Stealth Checks" |
 | Drifting r1 | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. | Can move through other creatures' spaces without Collision; Moving through creatures' spaces is not Difficult Terrain. Lasts until removed. | none (it works or does nothing, silently) | as today (renames only) | as today |
 | Cornered r1 | Their Rolls with Shove, while Bloodied: 1 Boon. | Their Rolls with Shove, while Bloodied: 1 Boon. Lasts until removed. | gate: it works while you are Bloodied | **proposal:** Their Shove: 1 Boon, while they're Bloodied. | **proposal:** n/a: "only their Shove"; "they aren't Bloodied" |
+| Living Stone (Earth Gate) r1 | Increase Armor Defense by 1. | Increase Armor Defense by 1. Increase Steadiness by 1. Lasts until EoE. | none (it works or does nothing, silently) | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) | as today |
+| Living Stone (Earth Gate) r2 | Increase Steadiness by 1. | (same card) | none (it works or does nothing, silently) | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) | as today |
 
-## 2. Endings (39 parts on 28 hosts)
+## 2. Endings (43 parts on 32 hosts)
 
 Today's sentence is the part alone (`endsSentence`); today's hover is its Ends row (`endsSummaries`). An ending that misses does nothing, silently (no why not).
 
@@ -137,8 +139,12 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Take Aim · leave | Lasts until they leave their square. | leaves square | as today (renames only) |
 | Unbound Mind · time | Lasts until the end of their turn. | EoT | as today (renames only) |
 | Unbound Mind · action | Lasts until they use a [Save] Action. | a [Save] Action | **proposal:** until they make a Save |
+| Fault Line · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Heat Haze · time | Lasts 1 round. | 1 round | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Heat Shimmer · time | Lasts 1 round. | 1 round | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Living Stone (Earth Gate) · time | Lasts until EoE. | EoE | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 
-## 3. Zone rows (8 on 5 Zones)
+## 3. Zone rows (11 on 8 Zones)
 
 Today's sentence is the row's (`insideSentences`); today's hover is its row summary (`insideSummary`, the card over a placed area). A row that misses does nothing, silently.
 
@@ -152,6 +158,9 @@ Today's sentence is the row's (`insideSentences`); today's hover is its row summ
 | Covering Fire · ht | [HT: Entering, Turn, Movement] Enemies inside take 2 + the origin's Arms Modifier [V] (the weapon's subtype) damage. | Enemies · Entering, Turn, Movement · 2 + @origin.wpn (the weapon's subtype) | as today (renames only) |
 | Covering Fire · diff | Its squares are Difficult Terrain for enemies. | Enemies | as today (renames only) |
 | Crack the Ground · diff | Its squares are Difficult Terrain for every creature. | Everyone | as today (renames only) |
+| Fault Line · diff | Its squares are Difficult Terrain for every creature. | Everyone | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Heat Haze · ht | [HT: Turn] Creatures inside, and Nari, take 1d4! [V] Fire damage. | Everyone · Turn · 1d4! Fire | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
+| Heat Shimmer · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature. | Everyone · OT: Obscured | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 
 ## 4. Reaction Triggers (21; stage 7, shown so the facts are proven)
 

@@ -40,9 +40,6 @@ export function shippedHosts() {
   }
   return [...out.values()];
 }
-/** v0.0.786 (the merge of pack-spell-cards): the hosts shipped after the freeze (Party 1's playtest Effects and Zones). The frozen answers (t501) and the
- *  words table Lucas approved (t506) have no row for them: both tests skip them by this list, until their words are shown to Lucas and added to the table. */
-export const AFTER_FREEZE = new Set(["Heat Shimmer", "Heat Haze", "Fault Line", "Living Stone (Earth Gate)"]);
 const partOn = v => v !== undefined && v !== null && v !== false && !(Array.isArray(v) && !v.length);
 const hasEnds = s => Object.values(s?.ends ?? {}).some(partOn);
 export const ruleHosts = () => shippedHosts().filter(h => Array.isArray(h.system.rules) && h.system.rules.length);

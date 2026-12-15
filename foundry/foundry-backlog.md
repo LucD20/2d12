@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE MERGE OF pack-spell-cards (v0.0.786, 2026-12-15; not tried in Foundry)
 
-- [ ] **Party 1's hosts are outside the words table:** Heat Shimmer, Heat Haze, Fault Line and Living Stone (Earth Gate) shipped after the freeze; t501 and t506 failed on `pack-spell-cards`. They are skipped by name (`tools/tests/t501-corpus.mjs AFTER_FREEZE`) until Lucas sees their words and they get rows in `foundry/mockups/fx-redesign/words-table.md`.
+- [x] **(2026-12-15, no version: test data only) Party 1's hosts are in the words table:** Heat Shimmer, Heat Haze, Fault Line and Living Stone (Earth Gate) have their rows in `foundry/mockups/fx-redesign/words-table.md` (Lucas: "Add the rows") and Living Stone's offersOf answer in `t501-frozen.json`; `AFTER_FREEZE` is gone, t501 and t506 read them.
 - [x] **(v0.0.786: Lucas confirmed both, 2026-12-15: "Confirm both"; logged in `book/rules-backlog.md`)** **Engine extensions that came in without a logged approval:** the `obscuringTerrain` Zone row and the `path` / `school` fact families (action, source, cause). Neither the spell cards (Option A) nor [OT] has an entry in `book/rules-backlog.md`: Lucas to confirm, then log them.
 
 ## THE CHECKLIST ON v0.0.756 (Lucas, 2026-12-14; 7 passed, stopped midway: "I found some likely big problems"; built in v0.0.757, not tried in Foundry)

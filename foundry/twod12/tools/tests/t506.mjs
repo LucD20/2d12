@@ -15,9 +15,8 @@ const RQ = await import(ROOTURL + "module/rulequery.mjs");
 const CR = await import(ROOTURL + "module/condrules.mjs");
 const ES = await import(ROOTURL + "module/escalation.mjs");
 
-/** The hosts the table has (t501-corpus.mjs AFTER_FREEZE: Party 1's playtest hosts came after it). */
-const tabled = hs => hs.filter(h => !K.AFTER_FREEZE.has(h.name));
-const ruleHosts = () => tabled(K.ruleHosts()), endHosts = () => tabled(K.endHosts()), zoneHosts = () => tabled(K.zoneHosts());
+// v0.0.786: Party 1's playtest hosts (Heat Shimmer, Heat Haze, Fault Line, Living Stone (Earth Gate)) have their rows since 2026-12-15 (Lucas: "Add the rows").
+const ruleHosts = () => K.ruleHosts(), endHosts = () => K.endHosts(), zoneHosts = () => K.zoneHosts();
 let fails = 0;
 const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 600)}` : ""}`); };
 
@@ -34,7 +33,7 @@ const ctxOf = h => ({ host: h.type, originName: "Nari", aimName: "Goblin A" });
 const tableRule = (h, i) => (h.name === "Immobilized" && i >= 1 ? (i <= 2 ? { key: "Immobilized r2", half: i - 1 } : { key: `Immobilized r${i}` }) : { key: `${h.name} r${i + 1}` });
 const ruleWords = (h, i) => { const t = tableRule(h, i), c = row.get(t.key); if (!c) return null; if (t.half === undefined) return newWords(c, 1, 4); const w = c[4].slice(PROP.length).slice(11).split(" · "); return w[t.half]; };
 
-console.log("--- sentences (83 rules on 56 hosts)");
+console.log("--- sentences (the table's rules)");
 let n = 0, bad = [];
 for (const h of ruleHosts()) h.system.rules.forEach((raw, i) => {
   const want = ruleWords(h, i); n++;
@@ -45,7 +44,7 @@ for (const h of ruleHosts()) h.system.rules.forEach((raw, i) => {
 check(`${n} rules say the table's words`, !bad.length, bad.slice(0, 3));
 console.log(`  of them said from their terms: ${ruleHosts().reduce((t, h) => t + h.system.rules.filter(r => FR.saidFromTermsOk(FR.normRule(r))).length, 0)} (the table's proposals: ${rows.filter(l => cells(l).length === 6 && cells(l)[4].startsWith(PROP)).length})`);
 
-console.log("--- endings (39 parts on 28 hosts)");
+console.log("--- endings (43 parts on 32 hosts)");
 const ORDER = ["time", "save", "originState", "action", "leave", "unthreatened", "higherGuard"];
 const partKey = p => (K.OLD_PART[p] === "originState" ? "down / originState" : K.OLD_PART[p] ?? p);
 const partWords = (h, p) => { const c = row.get(`${h.name} · ${partKey(p)}`); return c[3].startsWith(PROP) ? c[3].slice(PROP.length) : c[1].replace(/^Lasts /, "").replace(/\.$/, ""); };
@@ -65,7 +64,7 @@ const feint = ruleHosts().find(h => h.name === "Feint (Boon)");
 const applied = FR.normEnds(feint.system.ends), aimCtx = { aimName: "Goblin A" };
 check("an applied Feint (Boon)'s ending names its creature", FR.endsSentence(applied, aimCtx) === "Lasts until the end of their turn, or until they use a [Strike] Action whose targets include Goblin A.", FR.endsSentence(applied, aimCtx));
 
-console.log("--- Zone rows (8 on 5 Zones)");
+console.log("--- Zone rows (11 on 8 Zones)");
 n = 0; bad = [];
 for (const h of zoneHosts()) {
   for (const [key, one] of K.zoneRowsOf(h.system.zone.inside)) {
