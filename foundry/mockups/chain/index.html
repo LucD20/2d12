@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" class="twod12-type fvtt theme-dark">
+<head>
+<meta charset="utf-8">
+<title>Mockup: Sequential effects: the [Chain] Keyword</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../twod12/styles/system.css">
+<link rel="stylesheet" href="../../twod12/styles/theme.css">
+<link rel="stylesheet" href="../../twod12/styles/tokens.css">
+<link rel="stylesheet" href="../../twod12/styles/primitives.css">
+<link rel="stylesheet" href="../../twod12/styles/cards-chat.css">
+<style>
+  /* ---- the page (not proposed) ---- */
+  body { margin: 0; font-family: "Source Sans 3", sans-serif; font-size: 14px; background: var(--ui-bg); }
+  .intro, .scr { padding: 16px 24px 22px; background: var(--ui-bg); color: var(--ui-ink); }
+  .scr { border-top: 1px solid var(--ui-border); }
+  .intro h1 { font: 600 22px "Source Serif 4", serif; margin: 0 0 6px; } .intro p, .scr > p { margin: 0 0 12px; max-width: 1000px; color: var(--ui-mute); }
+  .intro p b, .scr > p b { color: var(--ui-ink); }
+  .intro nav { display: flex; gap: 16px; font-size: 13px; } .intro nav a { color: var(--ui-gold); }
+  .scr h2 { font: 600 17px "Source Sans 3", sans-serif; margin: 0 0 4px; } .scr h2 small { font-weight: 400; color: var(--ui-mute); margin-left: 6px; font-size: 14px; }
+  .stage { display: flex; flex-wrap: wrap; gap: 20px 26px; align-items: flex-start; }
+  figure { margin: 0; width: 292px; } figcaption { font-size: 12px; color: var(--ui-mute); margin-bottom: 6px; min-height: 32px; } figcaption b { color: var(--ui-ink); }
+  figure .after { margin: 7px 0 0; font-size: 12px; color: var(--ui-faint); }
+  .fvtt .cc-card button { min-height: 24px; cursor: pointer; }
+  svg.ic { width: 1em; height: 1em; fill: currentColor; flex: none; }
+  i[data-ic], .cc-pv, .cc-pr { display: inline-flex; font-style: normal; line-height: 1; }
+  ul.idx { margin: 0; padding-left: 20px; color: var(--ui-mute); max-width: 900px; } ul.idx li { margin-bottom: 8px; } ul.idx a { color: var(--ui-gold); font-weight: 600; }
+  /* ---- THE PROPOSAL: what the chain adds to cards-chat.css (chain.css) ---- */
+/* The [Chain] block of a chat card (mockup, 2026-12-15): the Save card's rows (cc-savehead, cc-crow) and these few of its own. */
+.twod12-type .twod12.chat.cc .cc-card.chn .chn-head { border-top: 1px solid var(--ui-hairline); margin-top: 5px; }
+.twod12-type .twod12.chat.cc .cc-card.chn.cc-save .chn-head { border-top: 0; margin-top: 0; }
+.twod12-type .twod12.chat.cc .cc-card .chn-rule { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 11.5px; color: var(--ui-mute); border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.chat.cc .cc-card .chn-rule svg { color: var(--ui-faint); }
+.twod12-type .twod12.chat.cc .cc-card .chn-rows { display: flex; flex-direction: column; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it { position: relative; min-height: 30px; padding: 2px 0; flex-wrap: wrap; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-cname { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-cdef { margin-left: auto; gap: 3px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-num { flex: none; min-width: 13px; font-size: 11px; font-weight: 700; color: var(--ui-gold); text-align: center; }
+.twod12-type .twod12.chat.cc .cc-card .chn-av { flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--ui-border); }
+.twod12-type .twod12.chat.cc .cc-card .chn-av img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; }
+.twod12-type .twod12.chat.cc .cc-card .chn-dc { margin-right: 4px; font-size: 11px; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .chn-grip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 24px; color: var(--ui-faint); cursor: grab; border-radius: var(--ui-radius-sm); }
+.twod12-type .twod12.chat.cc .cc-card .chn-grip:hover, .twod12-type .twod12.chat.cc .cc-card .chn-grip:focus-visible { color: var(--ui-gold); background: var(--ui-hover); outline: none; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon { width: 24px; height: 24px; min-height: 24px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon[disabled] { opacity: 0.3; cursor: default; pointer-events: none; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .chn-rm:hover { color: var(--ui-bane); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.chn-drag { background: var(--ui-panel-2); box-shadow: 0 0 0 1px var(--ui-rule-gold); border-top-color: transparent; opacity: 0.9; z-index: 1; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.chn-drop { border-bottom: 2px solid var(--ui-rule-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.chat.cc .cc-card .chn-count, .twod12-type .twod12.chat.cc .cc-card .chn-busy { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .chn-begin { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; }
+.twod12-type .twod12.chat.cc .cc-card .chn-open { all: unset; display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; cursor: pointer; }
+.twod12-type .twod12.chat.cc .cc-card .chn-open:hover .cc-cname, .twod12-type .twod12.chat.cc .cc-card .chn-open:focus-visible .cc-cname { color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-res { font-size: 11.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12.chat.cc .cc-card .chn-res .cc-svtot { color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.now { margin: 0 -9px; padding: 3px 9px 4px 6px; background: var(--ui-panel-2); border-left: 3px solid var(--ui-rule-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-who { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; padding-left: 19px; font-size: 11.5px; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-who svg { color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.wait .cc-cname { color: var(--ui-mute); font-weight: 400; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.off > :not(.cc-cdef) { opacity: 0.45; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.off .cc-cname { font-weight: 400; }
+.twod12-type .twod12.chat.cc .cc-card .chn-stopmark { display: inline-flex; align-items: center; gap: 4px; margin-right: 5px; font-size: 11px; font-weight: 700; color: var(--ui-warn-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-end { display: flex; align-items: baseline; gap: 7px; margin-top: 2px; padding: 6px 0 1px; border-top: 1px solid var(--ui-hairline); font-size: 12px; line-height: 1.35; }
+.twod12-type .twod12.chat.cc .cc-card .chn-end svg { flex: none; position: relative; top: 2px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-end.stop svg { color: var(--ui-warn-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-end.ok svg { color: var(--ui-ok-ink); }
+</style>
+</head>
+<body class="theme-dark">
+<div class="intro theme-dark themed"><h1>Sequential effects: the [Chain] Keyword</h1>
+<p>Mockups, nothing is built. Lucas, 2026-12-15: "sequential effects ... like the famous Chain Lightning: You target X amount, click to use the Action. It send to the chat, with all targets. GM or player can organize the order. Then click [Begin] and the player (or GM if player isnt on) get the roll dialog, in order. For [Tumble], Tier 1 stops the chain. For future Chain Lightning, Critical on the save (each creature rolls a save) stops the chain."</p><nav><a href="index.html">Index</a><a href="1-before-begin.html">1. Before Begin</a><a href="2-running-stopped.html">2. Running and stopped</a><a href="3-start-stack.html">3. The start stack's button</a></nav></div>
+<section class="scr theme-dark themed"><ul class="idx">
+<li><a href="1-before-begin.html">1. The chat card before Begin</a><br>Sylwen's Tumble with three creatures: the ordered list, the two reorder controls side by side (A a drag handle, B arrows), the remove cross, the Begin button, and what another player sees.</li>
+<li><a href="2-running-stopped.html">2. The chain running and stopped</a><br>The same card after Begin: link 1 passed, link 2 rolling, link 3 waiting; stopped by a Tier 1; complete. Then a Save chain (Kaela's Chain Lightning, invented): who rolls each Save, and a Critical stopping it.</li>
+<li><a href="3-start-stack.html">3. The start stack's button</a><br>The Start of the Encounter card with Resolve renamed Begin.</li>
+</ul><p style="margin-top:14px">The choices and the open questions are in README.md beside these files.</p></section>
+</body>
+</html>

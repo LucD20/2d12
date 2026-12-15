@@ -1,0 +1,38 @@
+/* The [Chain] block of a chat card (mockup, 2026-12-15): the Save card's rows (cc-savehead, cc-crow) and these few of its own. */
+.twod12-type .twod12.chat.cc .cc-card.chn .chn-head { border-top: 1px solid var(--ui-hairline); margin-top: 5px; }
+.twod12-type .twod12.chat.cc .cc-card.chn.cc-save .chn-head { border-top: 0; margin-top: 0; }
+.twod12-type .twod12.chat.cc .cc-card .chn-rule { display: flex; align-items: center; gap: 6px; padding: 4px 0; font-size: 11.5px; color: var(--ui-mute); border-bottom: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.chat.cc .cc-card .chn-rule svg { color: var(--ui-faint); }
+.twod12-type .twod12.chat.cc .cc-card .chn-rows { display: flex; flex-direction: column; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it { position: relative; min-height: 30px; padding: 2px 0; flex-wrap: wrap; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-cname { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-cdef { margin-left: auto; gap: 3px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-num { flex: none; min-width: 13px; font-size: 11px; font-weight: 700; color: var(--ui-gold); text-align: center; }
+.twod12-type .twod12.chat.cc .cc-card .chn-av { flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--ui-border); }
+.twod12-type .twod12.chat.cc .cc-card .chn-av img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; }
+.twod12-type .twod12.chat.cc .cc-card .chn-dc { margin-right: 4px; font-size: 11px; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .chn-grip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 24px; color: var(--ui-faint); cursor: grab; border-radius: var(--ui-radius-sm); }
+.twod12-type .twod12.chat.cc .cc-card .chn-grip:hover, .twod12-type .twod12.chat.cc .cc-card .chn-grip:focus-visible { color: var(--ui-gold); background: var(--ui-hover); outline: none; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon { width: 24px; height: 24px; min-height: 24px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .cc-icon[disabled] { opacity: 0.3; cursor: default; pointer-events: none; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it .chn-rm:hover { color: var(--ui-bane); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.chn-drag { background: var(--ui-panel-2); box-shadow: 0 0 0 1px var(--ui-rule-gold); border-top-color: transparent; opacity: 0.9; z-index: 1; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.chn-drop { border-bottom: 2px solid var(--ui-rule-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.chat.cc .cc-card .chn-count, .twod12-type .twod12.chat.cc .cc-card .chn-busy { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ui-mute); }
+.twod12-type .twod12.chat.cc .cc-card .chn-begin { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; font-weight: 700; }
+.twod12-type .twod12.chat.cc .cc-card .chn-open { all: unset; display: flex; align-items: center; gap: 6px; flex: 1 1 0; min-width: 0; cursor: pointer; }
+.twod12-type .twod12.chat.cc .cc-card .chn-open:hover .cc-cname, .twod12-type .twod12.chat.cc .cc-card .chn-open:focus-visible .cc-cname { color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-res { font-size: 11.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12.chat.cc .cc-card .chn-res .cc-svtot { color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.now { margin: 0 -9px; padding: 3px 9px 4px 6px; background: var(--ui-panel-2); border-left: 3px solid var(--ui-rule-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-who { flex: 1 0 100%; display: flex; align-items: center; gap: 6px; padding-left: 19px; font-size: 11.5px; color: var(--ui-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-who svg { color: var(--ui-gold); }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.wait .cc-cname { color: var(--ui-mute); font-weight: 400; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.off > :not(.cc-cdef) { opacity: 0.45; }
+.twod12-type .twod12.chat.cc .cc-card .chn-it.off .cc-cname { font-weight: 400; }
+.twod12-type .twod12.chat.cc .cc-card .chn-stopmark { display: inline-flex; align-items: center; gap: 4px; margin-right: 5px; font-size: 11px; font-weight: 700; color: var(--ui-warn-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-end { display: flex; align-items: baseline; gap: 7px; margin-top: 2px; padding: 6px 0 1px; border-top: 1px solid var(--ui-hairline); font-size: 12px; line-height: 1.35; }
+.twod12-type .twod12.chat.cc .cc-card .chn-end svg { flex: none; position: relative; top: 2px; }
+.twod12-type .twod12.chat.cc .cc-card .chn-end.stop svg { color: var(--ui-warn-ink); }
+.twod12-type .twod12.chat.cc .cc-card .chn-end.ok svg { color: var(--ui-ok-ink); }
