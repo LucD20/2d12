@@ -172,3 +172,5 @@ Highest today: t534. P1b takes **t535 and t536**.
 ## Decided (Lucas, 2026-12-15)
 
 "All recommended", and Q4: "two mockups at least" (Fable, before building the window). So: Tumble keeps one result (Q1) unless the Tumble question below changes it; each crossed creature's effects count, the 4 is the limit (Q2); path-read targets logged with the movement work (Q3); armors first, P1b after as its own version (Q5); the chip Check uses up once-a-round and next-roll rules, built in the first armor version (Q6); no Routine button on a split Check (Q7). Open: Lucas asked whether Tumble works as the rules do (one pooled result vs Several Targets); his answer may flip Q1.
+
+Tumble (Lucas, 2026-12-15, "Yes"): one roll a creature in path order, no extra Banes (built v0.0.782 as one ordinary Check a creature), so P1b's split is not needed for Tumble either; Q1 to Q3 are moot.

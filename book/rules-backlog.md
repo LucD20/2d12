@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book + v0.0.781)** Noisy no longer names Sneak (it has no roll): Stealth Checks and Hide. Milanese: no enemy moves through your space except with a Tumble, Doomed when it crosses it. Guard keeps the higher value even from different effects (Chapter 4, its own rule; the link to Stacking dropped).
 - [x] **(book)** The cap of 4: an armor's passive and drawbacks are bonuses and penalties (Bulky, Lucas's Q2); increases, a condition's own value, what items add to a Defense and no armor's −2 are not counted. "Items are not bonuses" replaces "Your armor gives your Armor value" (armor gives a passive). The Hindered example moved to "the same effect". Chapter 5: each class lists its Starting Armor; "an Arms Modifier". The glossary's Stiff row in order.
 
+## TUMBLE: ONE ROLL A CREATURE (Lucas, 2026-12-15: "I think we rfemove the 1 bane per extra creature, just say you roll tumble vs creatures on the way, one at a time", then "Yes"; applied)
+
+- [x] **(book + v0.0.782)** Tumble rolls against each creature whose space its path crosses, one at a time in the order reached: a Tier 1 stops you before that creature, a Tier 2 or 3 passes it. No highest DC, no Bane per extra creature; each creature's effects count only on its own roll (it follows Several Targets' locality; the "every creature you pass applies its own effects" line is gone). Corner to corner: one roll, the higher DC.
+
 ## LEVEL 1 LOAD AND THE HURT STATES (Lucas, 2026-12-14; discussion, nothing applied; one decision at a time)
 
 Lucas: "I feel like action bloat at level 1 is coming back with one from folk, one from armor. Also, a research said that there is no reason to pursue strained or bloodied since their bonuses are negligible." Four researches (2026-12-14): `research/level1-load.md` (the count), `research/level1-load-other-games.md`, `research/triggers-not-buttons.md`, `research/hurt-states-worth-chasing.md`.

@@ -578,13 +578,13 @@ async function resolveSaveTier(actor, title, subtitle, cfg, tier, pre = null) {
   await postDamageCard({ actor, title, subtitle, comps, rolls: pre ? [] : rolls, texts: await Promise.all(parts.texts.map(t => enrich(t))), applied });
 }
 
-/** Pure (v0.0.510, Tumble): a Check against creatures' Attribute DC (Chapter 1: 11 + the Attribute): the highest, 1 Bane for each creature beyond
- *  the first. creatures: actors (or { system: { attributes } }). null with none. */
+/** Pure (v0.0.510, Tumble): a Check against creatures' Attribute DC (Chapter 1: 11 + the Attribute): the highest. v0.0.782 (Tumble, one roll a
+ *  creature): no Bane for the others; doCheck rolls each creature on its own. creatures: actors (or { system: { attributes } }). null with none. */
 export function targetsCheckDc(key, creatures = [], bonusOf = null) {
   const list = (creatures ?? []).filter(Boolean);
   if (!list.length) return null;
   const dcs = list.map(a => attrDcOf(a, key, bonusOf));
-  return { dc: Math.max(...dcs), banes: list.length - 1, names: list.map(a => a.name ?? "?").join(", "), count: list.length };
+  return { dc: Math.max(...dcs), banes: 0, names: list.map(a => a.name ?? "?").join(", "), count: list.length };
 }
 /** Pure (v0.0.751): a creature's Attribute DC (Chapter 1: 11 + the Attribute, its Stage Increases in it; bonusOf(actor, key): an Effect's bonus to
  *  that Defense, as defense.mjs computeDC adds it). */
@@ -623,13 +623,14 @@ async function doCheck(kind, cfg, ctx = {}) {
   const key = cfg.attr;
   if (!(key in TWOD12.attributes)) return ui.notifications.warn(`Unknown attribute: ${key}`);
   const label = `${TWOD12.attributes[key]} ${kind === "Save" ? "Save" : cfg.rollKind === "action" ? "roll" : "Check"}`;   // v0.0.670: "Appeal roll" (an Attribute Action roll)
+  let lastTier = null;   // v0.0.782: the Tier of the last roll (a Tumble's next creature waits on it)
   for (const { actor } of rollers()) {
     const mod = actor.system.attributes[key] ?? 0;
     // v0.0.176 (book 2026-10-25): only the light where the TARGET is matters, so the light where you stand no longer changes a Check
     // (the "requires sight" penalties of Dim light and Darkness are gone; |sight:yes is still read and does nothing).
     const tierPreview = kind === "Save" && cfg.tiers ? { t1: cfg.tiers.t1 ?? "", t2: cfg.tiers.t2 ?? "", t3: cfg.tiers.t3 ?? "" } : null;
     // v0.0.510 (Lucas on v0.0.508: Tumble's Check "should roll against their attribute"): dc:targets, the targeted creatures' DC of this Attribute
-    // (the highest; 1 Bane for each creature beyond the first); with no target, the written DC
+    // (v0.0.782: one roll a creature, below); with no target, the written DC
     // v0.0.727 (Lucas: "Appeal roll and Instinct roll from Tumble should automatically target the target's roll"): with nobody targeted now, the
     // creatures the Action's card was used against
     // v0.0.731 (Lucas on v0.0.729: "Tumble is always targeting the user instead of the target"): a card on its user (Target: You, flag self) has
@@ -640,12 +641,24 @@ async function doCheck(kind, cfg, ctx = {}) {
     const vsKey = cfg.vsAttr || key, bonusOf = await defenseBonusOf();
     const listNow = () => {
       if (!cfg.dcTargets) return [];
+      if (ctx.vsCreature) return [ctx.vsCreature];   // v0.0.782: one creature of a Tumble's path
       const now = [...(game.user?.targets ?? [])].map(t => t.actor).filter(notMe);
       return now.length ? now : cardTargets().filter(notMe);
     };
     const vsFor = list => (!cfg.dcTargets ? null : cfg.vsAttr ? targetsEachDc(vsKey, list, bonusOf) : targetsCheckDc(key, list, bonusOf));
     let list0 = listNow(), vs0 = vsFor(list0);
     if (cfg.vsAttr && !vs0) { const a = await pickVsCreature(actor, vsKey); if (!a) continue; list0 = [a]; vs0 = targetsEachDc(vsKey, [a], bonusOf); }
+    // v0.0.782 (Lucas, 2026-12-15: Tumble rolls "vs creatures on the way, one at a time"; book, Tumble): dc:targets against several creatures is one
+    // roll each, in the order they were targeted (the path's), each its own window, DC and rules; a Tier 1 stops it (the mover stops before that one)
+    if (cfg.dcTargets && !cfg.vsAttr && !ctx.vsCreature && list0.length > 1) {
+      for (const a of list0) {
+        const t = await doCheck(kind, cfg, { ...ctx, vsCreature: a });
+        if (t === null) break;
+        lastTier = t;
+        if (t <= 1) { ui.notifications.info(`${actor.name} stops in the last square before ${a.name}.`); break; }
+      }
+      continue;
+    }
     // v0.0.653 (Lucas, the Check window's mockup: Tumble's Bane named, an "Against" line, a Target button): the creatures past the first are a named
     // source ("A second creature"), no longer an unnamed Bane on the card's; the window's Target reads the creatures targeted now (listNow again)
     const vsMod = v => (v?.banes ? [{ id: "syn:vs", name: v.banes === 1 ? "A second creature" : `${v.banes} more creatures`, boons: 0, banes: v.banes, match: true, where: label, text: "" }] : []);
@@ -679,6 +692,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
     const dc = Number(data.dc) || 13, mode = rollModeData(data.rollMode);
     const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
+    lastTier = Number(chk.tier) || null;
     expireOnUse(actor, new Set([kind === "Save" ? "__save" : "__check"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
@@ -719,6 +733,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     if (kind !== "Save") continue;
     await resolveSaveTier(actor, label, labels[chk.tier - 1], cfg, chk.tier, pre);
   }
+  return lastTier;
 }
 
 async function doDamage(cfg, ctx = {}) {

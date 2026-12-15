@@ -12,4 +12,5 @@ ok   the auto-started moves carry their Action (Charge, Trail, Evade, the banner
 ok   a dragged move is an Advance
 ok   a faint instance gets no disc
 ok   a Boon carries its card's slug; gainView reads the slug field
+ok   v0.0.782: Tumble rolls once a creature, a Tier 1 stops it; no Bane for the others
 all ok

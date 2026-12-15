@@ -43,9 +43,10 @@ Expect: The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against
 Do: **Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.
 Expect: No Buff Coat line.
 
-### p1-against-tumble · v0.0.771 · A rule on the creature Tumbled past
-Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Sylwen (level 1)** targets the Orc Warrior and **Durgan**, uses Tumble, clicks the Appeal roll; then targets Durgan alone and presses Target in the window.
-Expect: The Bane is listed once, on the Orc Warrior's line ("A second creature" beside it); after Target with Durgan alone, the Orc Warrior's Bane is gone.
+### p1-against-tumble · v0.0.782 · Tumble past two creatures, one roll each
+Do: Give the **Orc Warrior** an Effect "rolls against them, 1 Bane, only Tumble" (action:name:tumble). **Sylwen (level 1)** targets the **Goblin Sneak** then the Orc Warrior, uses Tumble, clicks the Appeal roll.
+Expect: A window against the Goblin Sneak alone (its DC, no "A second creature" Bane, no Orc Bane); on a Tier 2 or 3, a second window against the Orc Warrior with its 1 Bane; on a Tier 1, no second window and a note "Sylwen stops in the last square before …".
+Rev: 2
 
 ### p1-shake-off · v0.0.771 · Shake Off's Save names Shake Off
 Do: Give **Kaela (level 1)** an Effect "their rolls, 2 Boons, only Shake Off" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.

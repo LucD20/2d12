@@ -45,11 +45,11 @@
     },
     {
      "id": "p1-against-tumble",
-     "v": "v0.0.771",
-     "title": "A rule on the creature Tumbled past",
-     "do": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). **Sylwen (level 1)** targets the Orc Warrior and **Durgan**, uses Tumble, clicks the Appeal roll; then targets Durgan alone and presses Target in the window.",
-     "expect": "The Bane is listed once, on the Orc Warrior's line (\"A second creature\" beside it); after Target with Durgan alone, the Orc Warrior's Bane is gone.",
-     "rev": 1
+     "v": "v0.0.782",
+     "title": "Tumble past two creatures, one roll each",
+     "do": "Give the **Orc Warrior** an Effect \"rolls against them, 1 Bane, only Tumble\" (action:name:tumble). **Sylwen (level 1)** targets the **Goblin Sneak** then the Orc Warrior, uses Tumble, clicks the Appeal roll.",
+     "expect": "A window against the Goblin Sneak alone (its DC, no \"A second creature\" Bane, no Orc Bane); on a Tier 2 or 3, a second window against the Orc Warrior with its 1 Bane; on a Tier 1, no second window and a note \"Sylwen stops in the last square before …\".",
+     "rev": 2
     },
     {
      "id": "p1-shake-off",

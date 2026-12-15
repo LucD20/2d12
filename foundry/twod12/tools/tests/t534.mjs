@@ -46,5 +46,8 @@ check("a dragged move is an Advance", (MV.match(/basicSpeed\(c\.actor, "advance"
 check("a faint instance gets no disc", src("tokenhalo.mjs").includes("return { sprite: sp, drop: true }") && src("tokenhalo.mjs").includes("all.filter(i => !i.drop)"));
 check("a Boon carries its card's slug; gainView reads the slug field", src("inline.mjs").includes("slug ? { ...cfg, slug } : cfg") && src("effects.mjs").includes("slug: `boon-${cfg.slug}`")
   && src("effects.mjs").includes("slugOf(item?.system?.slug || shortName(item?.name ?? \"\"))"));
+const I = src("inline.mjs");
+check("v0.0.782: Tumble rolls once a creature, a Tier 1 stops it; no Bane for the others", I.includes("if (cfg.dcTargets && !cfg.vsAttr && !ctx.vsCreature && list0.length > 1)") && I.includes("if (t <= 1)")
+  && I.includes("if (ctx.vsCreature) return [ctx.vsCreature];") && I.includes("return { dc: Math.max(...dcs), banes: 0, names:"));
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exit(1);
