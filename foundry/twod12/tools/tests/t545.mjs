@@ -121,4 +121,16 @@ assert.ok(read("module/twod12.mjs").includes("autoChecklist:"), "twod12.mjs expo
 const chromeCss = read("styles/chrome.css");
 assert.ok(chromeCss.includes(".twod12-tests .tc-autorow") && chromeCss.includes(".application.pickwin .tc-badge.auto"), "chrome.css styles auto-checklist controls");
 
+// 4. v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): the recipes of module/checkrecipes.mjs
+// each name a test on the checklist and run it (none only stages: their Expect is read whole from the world)
+const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor-maximilian", "p2-armor-on-off", "p2-category-change", "stack-bulky-penalty",
+  "stack-support-limit", "stack-cap-4", "stack-two-hindered", "stack-daunted-source", "audit-guard-renew", "rules-climb", "merge-party1-open"];
+const ids = new Set(C.flatItems(list).map(it => it.id));
+for (const id of NEW) {
+  assert.ok(ids.has(id), `${id} is a test on the checklist`);
+  assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);
+  assert.ok(plan0.autoIds.includes(id), `${id} is in Run open auto`);
+}
+assert.ok(read("module/checkrecipes.mjs").includes("autoTest: true"), "the hand-made Effect items are tagged, so Clean removes them");
+
 console.log("t545 PASS");

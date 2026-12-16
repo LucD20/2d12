@@ -3,6 +3,7 @@
 // assertions, console errors & debug snapshots) and one-click stages actors, combat, buffs, tokens & UI
 // sheets for visual/feel checks. All temporary documents are tagged with flags.twod12.autoTest = true
 // so cleanup never touches real world actors, tokens, or combats.
+import { moreRecipes } from "./checkrecipes.mjs";
 const F = "twod12";
 const FOLDER_NAME = "__AutoTest";
 const flatOf = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
@@ -799,7 +800,10 @@ export const RECIPES = {
       const item = durgan.items.find(i => i.type === "action" && /rebuke/i.test(i.name));
       if (item) await ctx.openSheet(item, { tab: "details" });
     }
-  }
+  },
+
+  // v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): checkrecipes.mjs
+  ...moreRecipes({ sleep, waitFor, findCompendiumDoc })
 };
 
 // ---- Pure Capability & Planning API ------------------------------------------------------------------------

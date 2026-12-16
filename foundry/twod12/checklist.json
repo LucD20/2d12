@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "auto-recipes-795",
+     "v": "v0.0.795",
+     "title": "Run open auto checks 14 more tests",
+     "do": "On a square-grid scene, as the GM, open the Test checklist's List and click \"Run open auto\" (it imports **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, Tirza, Ragde, the **Orc Warrior**, the **Grave Wisp** and the **Ogre Chieftain** into `__AutoTest` and removes them after).",
+     "expect": "armor-new-world, armor-buff-coat, armor-field-harness, armor-maximilian, p2-armor-on-off, p2-category-change, the stack tests (bulky-penalty, support-limit, cap-4, two-hindered, daunted-source), audit-guard-renew, rules-climb and merge-party1-open are marked Pass or Fail with their checks; nothing is left in `__AutoTest` and no hand-made Effect stays in the Items tab. Paste Copy report to Claude: a Fail names the check that failed.",
+     "rev": 1
+    },
+    {
      "id": "p1b-window",
      "v": "v0.0.794",
      "title": "A vs: Check against several creatures: the window by creature",

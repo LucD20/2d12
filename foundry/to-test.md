@@ -24,6 +24,10 @@ differ):
 
 ## Now
 
+### auto-recipes-795 · v0.0.795 · Run open auto checks 14 more tests
+Do: On a square-grid scene, as the GM, open the Test checklist's List and click "Run open auto" (it imports **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, Tirza, Ragde, the **Orc Warrior**, the **Grave Wisp** and the **Ogre Chieftain** into `__AutoTest` and removes them after).
+Expect: armor-new-world, armor-buff-coat, armor-field-harness, armor-maximilian, p2-armor-on-off, p2-category-change, the stack tests (bulky-penalty, support-limit, cap-4, two-hindered, daunted-source), audit-guard-renew, rules-climb and merge-party1-open are marked Pass or Fail with their checks; nothing is left in `__AutoTest` and no hand-made Effect stays in the Items tab. Paste Copy report to Claude: a Fail names the check that failed.
+
 ### p1b-window · v0.0.794 · A vs: Check against several creatures: the window by creature
 Do: GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect "rolls against them, 2 Banes". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.
 Expect: The window shows "The roll" (Tobin's own, on every creature), then "Each creature": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads "2d12, one roll for 2 creatures".
