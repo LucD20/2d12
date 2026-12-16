@@ -89,7 +89,7 @@ An NPC has one of four ranks. Each has a **default**: the numbers to build it wi
 A Minion has **ticks** instead of Health: 3 by default (its entry can give it another number, adjusting its CV accordingly). Damage removes ticks; when it has none left, it goes Down.
 
 1. **An Action that damages a Minion removes ticks equal to its Tier against that Minion** (Tier 1 removes 1, Tier 2 removes 2, Tier 3 removes 3), **once an Action, whatever the Action does.** A Tier that deals it no damage removes none: a Tier 1 that deals nothing, or damage that its [[Resistance, Weakness and Immunity|Resistance, Immunity]], [[Guard]], or damage reductions take to 0.
-2. **A Save Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.
+2. **A [Save] Action** removes ticks by the Minion's own Save, turned over: its Tier 1 removes 3, its Tier 2 removes 2, its Tier 3 removes 1, each only if that Tier deals it damage.
 3. **An Area:** each Minion in it is its own target, with its own Tier (see [[Several Targets]]).
 4. **Damage with no Tier removes 1 tick each time it lands:** a [[Lingering]] at the end of its turn, a hazard, a zone, a [[Collision]] from an Action that dealt it no damage (a Shove). **An Action removes ticks only once:** if its Tier removed ticks, its own Forced Movement's Collision removes no more.
 5. **A rider with no damage removes none.** The rider still applies: a Minion can be Prone, Hindered or Provoked.
@@ -99,7 +99,7 @@ A Minion has **ticks** instead of Health: 3 by default (its entry can give it an
 When a Minion goes Down, each tick it lost counts as the damage that removed it, Lethal or Nonlethal, and [[NPCs Going Down]] decides whether it dies or falls Unconscious.
 
 > [!example]
-> A goblin has 3 ticks. Drak's Basic Attack gets a Tier 2 against it: the goblin loses 2 ticks and counts as Bloodied, with 1 left. A second goblin is caught by a Save Action: its Save is a Tier 1, so it loses 3 ticks and goes Down. The first goblin is then Shoved into a wall: the Shove dealt it no damage, so the Collision removes its last tick and it goes Down.
+> A goblin has 3 ticks. Drak's Basic Attack gets a Tier 2 against it: the goblin loses 2 ticks and counts as Bloodied, with 1 left. A second goblin is caught by a [Save] Action: its Save is a Tier 1, so it loses 3 ticks and goes Down. The first goblin is then Shoved into a wall: the Shove dealt it no damage, so the Collision removes its last tick and it goes Down.
 
 ### Squads
 
@@ -220,7 +220,7 @@ Every NPC Action that attacks makes **three separate choices**:
 2. **The Modifier it rolls:** the Arms Modifier (an [Arms] Action: a blow, a bite, a throw, with a weapon or without) or the Power Modifier (a [Power] Action).
 3. **The pool it damages:** [V] (Vigor) or [R] (Resolve).
 
-**An Arms Action against Armor Defense that deals [V]**, and **a Power Action against Ward Defense that deals [R]**, are the usual sets, not a limit.
+**An [Arms] Action against Armor Defense that deals [V]**, and **a [Power] Action against Ward Defense that deals [R]**, are the usual sets, not a limit.
 
 - **Distance.** An NPC's melee Action has Distance Reach (X), X its Reach: written "Reach (1)". A ranged one has its squares (see [[Weapon Range]]). A melee Action has the Melee trait, a ranged one the Ranged trait.
 - **Its [Weapon] Actions need the weapon its entry describes**, in hand: the weapon gives them their nature, not their numbers. A [Power] Action needs no weapon.
@@ -243,9 +243,9 @@ One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] A
 
 **An NPC's other Actions** are every one that is not a Basic attack. One can have any AP cost and any Frequency: **what limits it is its power**, balanced against the creature's other Actions.
 
-**An NPC's Area Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two.
+**An NPC's [Area] Action is rare:** an Encounter Action, or one that costs 3 AP. A Round Action of 2 AP hits one creature, or up to two.
 
-**An Area Action is priced as hitting two creatures** (its rank's reference for "each of up to two"). One that will usually catch three or more, such as a wide area placed on a crowd, deals about two-thirds of that to each.
+**An [Area] Action is priced as hitting two creatures** (its rank's reference for "each of up to two"). One that will usually catch three or more, such as a wide area placed on a crowd, deals about two-thirds of that to each.
 
 ### NPC Reactions
 

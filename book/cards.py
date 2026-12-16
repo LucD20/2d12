@@ -60,7 +60,14 @@ def by_name(cards): return {c['name']: c for c in cards}
 
 reaction = lambda c: bool(c.get('interrupt') or c.get('trigger'))
 cap = lambda s: s[0].upper() + s[1:]
-ROLLS = ('weapon', 'power', 'signature', 'body', 'instinct', 'mind', 'appeal')   # the Roll traits that name what is rolled
+ATTRS = ('body', 'instinct', 'mind', 'appeal')   # the Attribute Roll traits
+# What a card rolls, as Foundry's rollSource picks it (cardmodel.mjs): Signature, then Arms (a card written [Weapon] alone still rolls Arms), then Power,
+# then its Attribute traits; the Weapon trait only needs a weapon since 2026-11-28, so the roll line never says "Weapon vs."
+def _roll_word(traits):
+    if 'signature' in traits: return 'Signature'
+    if 'arms' in traits or ('weapon' in traits and 'power' not in traits): return 'Arms'
+    if 'power' in traits: return 'Power'
+    return ' or '.join(cap(t) for t in traits if t in ATTRS)
 DEFENSE = {'AD': 'Armor Defense', 'WD': 'Ward Defense'}
 # The traits Shot and Gun were renamed Projectile and Firearm (Lucas, 2026-11-16): one name for the trait and the weapon property, as Melee and Ranged.
 # The card files' keys are projectile and firearm since Foundry v0.0.594; the old cards' text still says Shot / Gun inside [brackets]: the book prints the new names.
@@ -116,7 +123,7 @@ def structure(c):
     vs = c.get('vs')
     if vs and vs.endswith(' Save'): B.append(_line('Save', vs[:-5]))
     elif vs:
-        roll = ' or '.join(cap(t) for t in c.get('traits', []) if t in ROLLS)
+        roll = _roll_word(c.get('traits', []))
         # 'A or B (the one used to roll)': the roll and the Defense are the same Attribute, so say it once
         # Chapter 1, Attribute DCs (2026-11-21, the core rework A7): an Attribute is rolled against the target's DC of that Attribute
         dfn = "the same Attribute's DC" if vs.endswith('(the one used to roll)') else DEFENSE.get(vs, vs + ' DC' if vs in ('Body', 'Mind', 'Appeal', 'Instinct') else vs)

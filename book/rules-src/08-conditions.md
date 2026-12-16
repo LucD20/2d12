@@ -33,7 +33,7 @@ Exhausted always has a value, such as **Exhausted 2**. While you are Exhausted:
 
 A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. The [[Health Pool|floor]] of a third doesn't apply to it.
 
-If your Resolve reaches 0, you must make a **Mind Save** (DC 13). Resolve cannot go below 0.
+If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot go below 0.
 
 | Tier | Result |
 |---|---|
@@ -62,7 +62,7 @@ An Immobilized creature is also hard to move. A Forced Movement or a Reposition 
 > [!example]
 > Lana is Immobilized and her ally, Jared, has a feature that says "At the start of your turn, you can Reposition 3 an ally within Reach." If Jared attempts to use this on Lana, she isn't moved.
 
-If the Action rolls, the movement also needs the roll to beat the [[Action DC]] of the Action that Immobilized you. A Save Action doesn't roll, but it always has a Modifier: the origin rolls 2d12 + that Modifier against that Action DC, once for all the Immobilized creatures it would move. If the result is below it, you aren't moved. The rest of the Action works as usual. Steadiness applies after this check.
+If the Action rolls, the movement also needs the roll to beat the [[Action DC]] of the Action that Immobilized you. A [Save] Action doesn't roll, but it always has a Modifier: the origin rolls 2d12 + that Modifier against that Action DC, once for all the Immobilized creatures it would move. If the result is below it, you aren't moved. The rest of the Action works as usual. Steadiness applies after this check.
 
 
 ### Imperiled
@@ -93,7 +93,7 @@ Provoked always has a value and is always **by** a creature, such as **Provoked 
 ### Prone
 
 - Your [Melee] Actions take 1 Bane (Field).
-- Melee Actions against you gain 1 Boon (Field), and Ranged Actions against you suffer 1 Bane (Field).
+- [Melee] Actions against you gain 1 Boon (Field), and [Ranged] Actions against you suffer 1 Bane (Field).
 - You can't [[Evade]].
 - The only [Move] Actions you can use are [[Crawl|Crawl]], [[Stand|Stand]] and [[Break Free]].
 - Prone lasts until you [[Stand]].

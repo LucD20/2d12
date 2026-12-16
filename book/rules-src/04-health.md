@@ -28,6 +28,8 @@ Record every point of damage as:
 
 Damage is **Lethal** unless an Action or effect says it is Nonlethal. Lethal and Nonlethal damage both count toward the thresholds and toward your total damage. They never cancel or convert each other. Damage keeps accumulating after you are Down.
 
+**Damage reduced to 0.** Damage that a Resistance, an Immunity or another reduction takes to 0 is not taken: nothing that happens when you take damage happens. Its riders still happen (see [[Riders]]).
+
 When you have Vigor damage **equal to or more than** your Vigor, you are **[[Bloodied]]**. When you have Resolve damage **equal to or more than** your Resolve, you are **[[Strained]]**.
 
 ### Instances of Damage
@@ -36,7 +38,7 @@ An Action's damage can come in several **instances**: each part with its own poo
 
 ### Lethal and Nonlethal
 
-A Nonlethal Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes its Save gains **1 Boon** on it.
+A [Nonlethal] Action can deal Lethal damage by taking a Bane, and any other Action can deal Nonlethal damage by taking a Bane as well. A [[Save Actions|Save Action]] doesn't roll, so it switches the other way: every creature that makes its Save gains **1 Boon** on it.
 
 ## Going Down
 

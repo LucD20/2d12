@@ -34,7 +34,7 @@ What anyone might know, with no skill and no subject behind it, is **general kno
 
 ## Skill Checks
 
-A **skill Check** is a [[Checks|Check]] that names a skill: an "Athletics Check" or a "DC 16 Insight Check". **Your total is your points in the skill plus the Modifier of one of its two Attributes.** With no points in the skill you add only the Attribute. A skill Check made with Body is a Body Check for every rule that names one.
+A **skill Check** is a [[Checks|Check]] that names a skill: an "Athletics Check" or an "Insight Check DC 16". **Your total is your points in the skill plus the Modifier of one of its two Attributes.** With no points in the skill you add only the Attribute. A skill Check made with Body is a Body Check for every rule that names one.
 
 **The player says what their character does; the GM names the skill and which of its two Attributes the way fits.** A skill never uses a third Attribute because of how it is described. When two skills fit, the GM names one; when none fits, the GM calls for a plain Attribute Check.
 

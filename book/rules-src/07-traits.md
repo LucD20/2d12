@@ -17,13 +17,13 @@ These Actions roll your **Arms Modifier** (see [[Arms, Power and Signature Modif
 
 ### Body, Mind, Appeal and Instinct
 
-An Action with one of these traits rolls that Attribute Modifier. A Body Action rolls Body, and so on. Some effects care about them, for example "your Body Actions gain 1 Boon".
+An Action with one of these traits rolls that Attribute Modifier. A [Body] Action rolls Body, and so on. Some effects care about them, for example "your [Body] Actions gain 1 Boon".
 
-When an Action has more than one of these traits, you choose which of them to roll. The Action still has all of them: Trip is a Body Action and an Instinct Action, whichever it rolls.
+When an Action has more than one of these traits, you choose which of them to roll. The Action still has all of them: Trip is a [Body] Action and an [Instinct] Action, whichever it rolls.
 
 ### Chain
 
-You resolve a **Chain Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against it, or its own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
+You resolve a **[Chain] Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against it, or its own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
 
 **The card says what stops the chain.** The link that stops it still happens; the targets after it are not affected. You pay the Action once, and it counts as one use, however many links are resolved. A target that is no longer a legal target when its link comes is skipped: the chain goes on.
 
@@ -61,7 +61,7 @@ You can't end your movement in another creature's space, and you can't enter an 
 
 ### Nonlethal
 
-These Actions deal Nonlethal damage by default. A Nonlethal Action can deal [[Lethal and Nonlethal|Lethal damage]] by taking a Bane.
+These Actions deal Nonlethal damage by default. A [Nonlethal] Action can deal [[Lethal and Nonlethal|Lethal damage]] by taking a Bane.
 
 ### Power
 
@@ -77,7 +77,7 @@ These Actions target creatures from a distance (how a range is written: [[Weapon
 
 ### Save
 
-A Save Action: its targets roll a Save instead of you rolling against their Defense. See [[Save Actions]].
+A [Save] Action: its targets roll a Save instead of you rolling against their Defense. See [[Save Actions]].
 
 ### Signature
 
@@ -105,9 +105,9 @@ When the roll of an Unfailing Action gets a Tier 1, that use doesn't count towar
 
 This uses a weapon you are wielding. Actions with this trait require a weapon, and their Distance is the weapon's Range unless they say otherwise. They deal its damage ([W]) and use its properties, its Mastery and its Techniques.
 
-The Weapon trait doesn't say which Modifier the Action rolls: its roll trait does ([[Arms]], [[Power]] or [[Signature]]). Most Weapon Actions are [Arms, Weapon].
+The Weapon trait doesn't say which Modifier the Action rolls: its roll trait does ([[Arms]], [[Power]] or [[Signature]]). Most [Weapon] Actions are [Arms, Weapon].
 
-A Weapon Action with the Melee or Ranged trait needs a weapon with that property. A Weapon Action without them gets the one that matches the weapon you use.
+A [Weapon] Action with the Melee or Ranged trait needs a weapon with that property. A [Weapon] Action without them gets the one that matches the weapon you use.
 
 ### Tags
 

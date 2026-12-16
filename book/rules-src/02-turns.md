@@ -25,7 +25,7 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 Some abilities happen **at the start of an encounter**, such as the Paladin's [[Judge]]. After Initiative is rolled and before the first turn, each of them waits in a **stack**, in the turn order. The GM can change that order: an ally can go later, for example to act after another ally's ability. Then they resolve one at a time, in the stack's order, and the first turn begins.
 
-**The start of the encounter lasts** until the first creature uses an Action or ends its turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter (Judge can still be used on a turn, at its own cost).
+**The start of the encounter lasts** until the first creature uses an Action or ends its turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter.
 
 > [!example]
 > Chris and Krysta are Paladins. Chris rolls 15 and Krysta 13, so the stack is Chris's Judge, then Krysta's. Chris wants to know which enemy Krysta Judges before choosing his own, so the GM puts Krysta's first.
@@ -34,7 +34,7 @@ Some abilities happen **at the start of an encounter**, such as the Paladin's [[
 
 On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round. The ally takes the turn now, at your place in the order, and gains its AP as normal.
 
-You act at the ally's old place. Your turn doesn't end when you swap: it waits, so you don't regain AP until your new turn ends, and your EoT effects wait with your turn and end when your new turn ends. Until then, the AP you had left are **frozen**: they pay for nothing, not even a Reaction. When your new turn arrives, you carry on with those AP, and you regain AP at its end as usual. You can't swap again that round.
+You then act at the ally's old place: your turn is paused until then. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When your new place comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
 
 > [!example]
 > PC1 (first in the order) swaps with PC3 and keeps 3 AP. The order becomes PC3, NPC1, PC2, NPC2, PC1. When PC1's turn comes, PC1 has 3 AP.
@@ -47,13 +47,13 @@ A **turn-cycle** is the period from the start of a creature's turn to the start 
 
 ## Action Points
 
-You spend **Action Points (AP)** to do things on your turn, and to pay for [[Reactions]] on any turn. Every creature starts an encounter with **4 AP** (a [[Minions|Minion]] with 3).
+You spend **Action Points (AP)** to do things on your turn, and to pay for [[Reactions]] on any turn. Most creatures have **4 AP**: they start an encounter with 4 and regain 4 at the end of each turn. Some have fewer or more: a [[Minions|Minion]] or a [[Grunts|Grunt]] has 3 (see [[The ranks]]), and effects can change it.
 
-At the **end of your turn**, after everything else that happens then, you **regain AP**: you lose any AP you didn't use and gain **4 AP**. Those AP are your next turn's. A Reaction is paid with the AP you have when it happens: on your own turn, with that turn's AP; on another creature's turn, with the AP you regained for your next turn, so whatever you spend reacting then, you don't have on your next turn.
+At the **end of your turn**, after everything else that happens then, you **regain AP**: you lose any AP you didn't use and gain your AP again (4 for most creatures). Those AP are your next turn's. A Reaction is paid with the AP you have at that moment. On your own turn, that is your turn's AP. On another creature's turn, it is the AP you regained for your next turn, so each AP you spend reacting is one fewer on your next turn.
 
 ### Unspent AP
 
-AP you haven't spent when your turn ends are lost: you regain up to 4, never 4 more. Nothing else comes of them.
+AP you haven't spent when your turn ends are lost: you regain your AP (4 for most creatures), never that many more. Nothing else comes of them.
 
 > [!example]
 > Drak ends his turn with 1 AP left: he loses it and regains 4. During the goblins' turns he uses Shield of Faith (1R) on an ally, so his next turn starts with 3 AP. At its end he regains 4 again.
@@ -332,7 +332,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 |---|---|
 | **Armor Defense (AD)** | the creature's Armor Defense |
 | **Ward Defense (WD)** | the creature's Ward Defense |
-| **An Attribute DC** | 11 + the target's Attribute, with its [[Stage Increases]]: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
+| **An Attribute DC** | 11 + the target's Attribute: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
 - **Armor Defense (AD)** is your class's **Base Armor Defense** (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.

@@ -22,6 +22,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 - The card gallery's reference shots predate the UI overhaul: all 98 differ (`node tools/gallery/shoot.mjs --update` once the look is settled).
 - The SIM (`book/ruler/sim/`) is frozen on the old Bestiary's tables and the old economy (its README, "Known to be behind"); the deterministic Ruler is live on today's rules.
+- Foundry lags the Ch. 1-2 readability pass (its backlog).
 - Three creature cards leave something by hand: Pass Through, Hurled Goblin, Crushing Grip (`foundry/automation-ratings.md`).
 
 ## Which file is current, by topic
