@@ -45,7 +45,10 @@ export const hasVersions = c => Array.isArray(c.versions) && c.versions.length >
 export const splitTier = t => { const i = t.indexOf(";"); return i < 0 ? [t.trim(), ""] : [t.slice(0, i).trim(), t.slice(i + 1).trim()]; };
 /** Does this text read as damage the book writes ("0", "[B] 1[W] + [Mod] + [M] 1d6 Ho", "[B] [Mod] Pi")? */
 // v0.0.407 (pack "Stage 0 in Foundry"): a die can be written with ! (1d4!: it explodes)
-export const isDamage = t => /^(0|-|(\[(B|M|V|R)\]\s*)?(\d*\[[WD]\]|\[Mod\]|\d+d\d+!?|\d+)(\s*\+\s*((\[(B|M|V|R)\]\s*)?(\d*\[[WD]\]|\[Mod\]|\d+d\d+!?|\d+)))*(\s+(Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un))?)$/.test(t.trim());
+// v0.0.809 (the auto test rules-harrying on v0.0.807): each term can carry its own subtype ("[V] 1d4! Pi + [R] 1d4! Ps"), not only the last
+const DMG_TERM = String.raw`(\[(B|M|V|R)\]\s*)?(\d*\[[WD]\]|\[Mod\]|\d+d\d+!?|\d+)(\s+(Ac|Bl|Co|El|Fi|Fo|Ho|Pi|Ps|Sl|Th|Un))?`;
+const DMG_RE = new RegExp(String.raw`^(0|-|${DMG_TERM}(\s*\+\s*${DMG_TERM})*)$`);
+export const isDamage = t => DMG_RE.test(t.trim());
 /** The book's [[links]] to their label (Foundry and the ruler have no links). */
 export const stripLinks = s => String(s ?? "").replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, "$2").replace(/\[\[([^\]]+)\]\]/g, "$1");
 /** The book's **bold** to plain text. */

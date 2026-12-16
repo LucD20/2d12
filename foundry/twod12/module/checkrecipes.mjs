@@ -775,19 +775,24 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
       }
     },
 
+    // v0.0.809 (Lucas's run of v0.0.807: the chip read "You are Engaged (Doomed)"): a roll's own Engaged chip names no one; the chip that names a
+    // creature is the target's, "Engaged with X" (actions.mjs:1029, :952: the target is Engaged with someone other than the roller). So Sylwen
+    // shoots Durgan, who stands Engaged with Goblin Sneak (2), and the chip must keep the "(2)" (chatcards.mjs:147 bbName, v0.0.781)
     "audit-token-number": {
       mode: "auto",
-      summary: "Sylwen Engaged with Goblin Sneak (2) makes a Ranged Strike (her bow's Basic Attack) at the other goblin: the chip reads \"Engaged with Goblin Sneak (2)\"",
+      summary: "Sylwen makes a Ranged Strike (her bow's Basic Attack) at Durgan, Engaged with Goblin Sneak (2): the chip reads \"Engaged with Goblin Sneak (2)\"",
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
-        await ctx.spawn("Goblin Sneak", { col: 4, row: 0 });
-        const { tokenDoc: g2 } = await ctx.spawn("Goblin Sneak", { key: "Goblin Sneak (2)", col: 1, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: 0, row: 4 });
+        await ctx.spawn("Durgan (level 1)", { col: 3, row: 0 });
+        const { tokenDoc: g2 } = await ctx.spawn("Goblin Sneak", { key: "Goblin Sneak (2)", col: 4, row: 0 });
         await g2?.update({ name: "Goblin Sneak (2)" });   // the token's name, as Foundry numbers a second one
         await sleep(150);
-        const r = await useWindow(ctx, a, "Sylwen (level 1)", "Basic Attack", ["Goblin Sneak"]);
+        const r = await useWindow(ctx, a, "Sylwen (level 1)", "Basic Attack", ["Durgan (level 1)"]);
         if (!r) return;
-        a.check("The chip reads \"Engaged with Goblin Sneak (2)\"", r.lines.some(l => /Engaged with Goblin Sneak \(2\)/.test(`${l.name} ${l.where} ${l.text}`)) || /Engaged with Goblin Sneak \(2\)/.test(r.text), showLines(r));
+        const hit = l => /Engaged with Goblin Sneak \(2\)/.test(`${l.name ?? ""} ${l.where ?? ""} ${l.text ?? ""}`);
+        a.check("The chip reads \"Engaged with Goblin Sneak (2)\"", r.lines.some(hit) || /Engaged with Goblin Sneak \(2\)/.test(r.text), showLines(r));
         await closeRoll(r);
       }
     },
@@ -894,7 +899,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: tob } = await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
-        await ctx.spawn("Goblin Sneak", { col: 3, row: 0 });
+        const { tokenDoc: gobTok } = await ctx.spawn("Goblin Sneak", { col: 3, row: 0 });
         const rj = await wear(tob, "Reiver's Jack");
         a.check("Tobin wears the Reiver's Jack", Boolean(rj?.system?.worn));
         if (!rj) return;
@@ -904,7 +909,12 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
           a.check("Noisy is n/a: \"Reiver's Jack: Noisy doesn't apply\"", r.lines.some(l => /noisy/i.test(`${l.name} ${l.text}`) && l.state === "na" && /Reiver's Jack: Noisy doesn't apply/.test(l.text)), showLines(r));
           await closeRoll(r);
         }
-        r = await useWindow(ctx, a, "Goblin Sneak", "Seek", ["Tobin (level 1)"]);
+        // v0.0.809 (Lucas's run of v0.0.807: "its window opens" failed): Seek targets by itself the creatures Hidden or Unsensed to the seeker from
+        // Hide, and asks how far first (actions.mjs:774-790): Tobin is made Hidden to the goblin (his flag twod12.hide, hide.mjs, set without the chat
+        // line setHideByHand posts) and the 1 AP Version is given (rdState.ap, no question)
+        await tob.setFlag(F, "hide", { [gobTok?.id ?? ""]: "hidden" });
+        await sleep(150);
+        r = await useWindow(ctx, a, "Goblin Sneak", "Seek", [], { rdState: { ap: 1 } });
         if (!r) return;
         a.check("The Seek lists Reiver's Jack, 1 Bane", linesBy(r, /reiver's jack/i).some(l => isOn(l) && l.amount === "▼1"), showLines(r));
         await closeRoll(r);
@@ -1041,18 +1051,21 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         const line = rules0.find(r => r.ruleType === "changesAction" && r.what === "actionLine");
         a.check("Its rule is an Action's card line", Boolean(line), JSON.stringify(rules0).slice(0, 200));
         if (!line) return;
-        const { buildSoloCard } = await import("./actioncard.mjs");
-        const words = async it => String(await buildSoloCard(it, { actor: ave })).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-        const slides = t => (t.match(/Strained:?\s*You can Slide the target 1/g) ?? []).length;
+        // v0.0.809 (Lucas's run of v0.0.807: "1 on the card"): Smite's 3 AP block is drawn as its face ("As the 2 AP Version, with ..."); each
+        // Version's own lines are the card model's (cardmodel.mjs: `resolved` for a face Version, v0.0.767's line on every Version's block)
+        const { cardModel } = await import("./cardmodel.mjs");
+        const slideOn = vm => (vm.resolved ?? vm.lines ?? []).some(l => /^Strained$/i.test(l.label) && /Slide the target 1/.test(String(l.text)));
+        const perVersion = it => (cardModel(it, { actor: ave }).allVersions ?? []).map(vm => ({ ap: vm.ap, on: slideOn(vm) }));
+        const show = list => list.map(x => `${x.ap} AP ${x.on ? "yes" : "no"}`).join(", ");
         await sb.update({ system: { rules: rules0.map(r => (r === line ? { ...r, when: ["action:name:smite"] } : r)) } });
         await sleep(200);
-        const s1 = await words(smite), b1 = await words(basic);
-        a.check("On Smite: both Versions show \"Strained: You can Slide the target 1.\"", slides(s1) >= 2 && (smite.system.versions?.length ?? 0) >= 2, `${slides(s1)} on the card`);
-        a.check("The Basic Attack's card doesn't", slides(b1) === 0);
+        const s1 = perVersion(smite), b1 = perVersion(basic);
+        a.check("On Smite: every Version has \"Strained: You can Slide the target 1.\"", s1.length >= 2 && s1.every(x => x.on), show(s1));
+        a.check("The Basic Attack's card doesn't", !b1.some(x => x.on), show(b1));
         await sb.update({ system: { rules: rules0 } });
         await sleep(200);
-        a.check("Back on Basic Attack: its card shows it", slides(await words(basic)) >= 1);
-        a.check("Back on Basic Attack: Smite's doesn't", slides(await words(smite)) === 0);
+        a.check("Back on Basic Attack: its card shows it", perVersion(basic).some(x => x.on), show(perVersion(basic)));
+        a.check("Back on Basic Attack: Smite's doesn't", !perVersion(smite).some(x => x.on), show(perVersion(smite)));
       }
     },
 
@@ -1072,10 +1085,13 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         await put(gob, vul, tob, { value: 1, duration: { until: "endOfTurn" } });
         a.equal("First: one Vulnerable 1", instancesOf(gob, vul).length, 1);
         await put(gob, vul, kae, { value: 1, duration: { until: "endOfEncounter" } });
+        // v0.0.809 (Lucas's run of v0.0.807: "got 2, expected 1"): a 1-round duration counts down at the end of the slot it was applied in, from
+        // that slot's next turn (Chapter 2, Rounds; effects.mjs durationStep): it is gone once the turn after the current one has ended
+        const slot = turnKey(ctx);
         await put(gob, vul, tob, { value: 2, duration: { until: "rounds", rounds: 1 } });
         a.equal("Then: two instances", instancesOf(gob, vul).length, 2);
         a.equal("A Strike against it gets 2 Boons", await strikeBoons(kae, gob), 2);
-        await nextTurnOf(ctx, "Tobin (level 1)");
+        await endTurnOf(ctx, slot);
         a.equal("After the round: one left", instancesOf(gob, vul).length, 1);
         a.equal("Vulnerable 1 applies: 1 Boon", await strikeBoons(kae, gob), 1);
       }
@@ -1084,7 +1100,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
     // The Do's Field Harness no longer resists Slash (armor pass, v0.0.793): a hand-made "Resistance Slash 2" stands in for it
     "stack-resist-timers": {
       mode: "auto",
-      summary: "Aveline (Resist Slash 2) with a hand-made Resist Slash 3 for 1 round: [V] 6 Slash now 3 off, after her next turn starts 2 off",
+      summary: "Aveline (Resist Slash 2) with a hand-made Resist Slash 3 for 1 round: [V] 6 Slash now 3 off, after her next turn ends 2 off",
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
@@ -1096,7 +1112,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         await put(ave, fx, ave, { duration: { until: "rounds", rounds: 1 } });
         const hit = async what => { await noGuard(ave); const o = await applyRow(ctx, a, "Aveline (level 1)", ave, [{ pool: "B", sub: "Sl", total: 6 }], what, "1"); return o ? 6 - o.took.B - o.took.M : NaN; };
         a.equal("Now: 3 off the damage", await hit("[V] 6 Sl now"), 3);
-        await nextTurnOf(ctx, "Aveline (level 1)");
+        await endTurnOf(ctx, "Aveline (level 1)");   // v0.0.808: the round ends with her next turn (Chapter 2, Rounds), as in stack-own-durations
         a.equal("Next round: the 1-round Effect is gone", instancesOf(ave, fx).length, 0);
         a.equal("Next round: 2 off the damage", await hit("[V] 6 Sl next round"), 2);
       }
@@ -1151,7 +1167,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
 
     "audit-speed-order": {
       mode: "auto",
-      summary: "Aveline (Bulky) with a hand-made +2 Speed bonus, Hindered: Speed is half of (Speed + 2), then Bulky's −1",
+      summary: "Aveline (Bulky) with a hand-made +2 Speed bonus, Hindered: Speed is the lower of (Speed + 2 − 1) and half of (Speed + 2)",
       async run(ctx, a) {
         const { actor: ave } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
         const hindered = await findCompendiumDoc([`${F}.conditions`], "Hindered");
@@ -1161,8 +1177,11 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         await put(ave, hindered);
         const bd = (await breakdowns(ave)).speed;
         a.check("The breakdown lists Bulky, the bonus and Hindered", hasRow(bd, /bulky/i) && hasRow(bd, /auto fleet/i) && hasRow(bd, /hindered/i), rowNames(bd).join(", "));
-        a.equal(`Speed: half of (${base} + 2), then −1`, bd.total, Math.floor((base + 2) / 2) - 1);
-        a.equal("Her Speed (the sheet's)", speedOf(ave), Math.floor((base + 2) / 2) - 1);
+        // v0.0.809 (Lucas's run of v0.0.807: "got 3, expected 2"): the book (Chapter 3, Changes to your Speed) adds the increases first, then halving
+        // and a reduction don't stack, the lower applies: min(Speed + 2 − 1, half of (Speed + 2)), never half and then −1 (speedmods.mjs, v0.0.631/781)
+        const want = Math.min(base + 2 - 1, Math.floor((base + 2) / 2));
+        a.equal(`Speed: the lower of ${base} + 2 − 1 and half of (${base} + 2)`, bd.total, want);
+        a.equal("Her Speed (the sheet's)", speedOf(ave), want);
       }
     },
 
@@ -1427,6 +1446,12 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
     return false;
   }
   async function turnOf(ctx, key) { return turnKey(ctx) === key || nextTurnOf(ctx, key); }
+  /** v0.0.808: past the end of `key`'s next turn (a duration in rounds counts down there: Chapter 2, Rounds). */
+  async function endTurnOf(ctx, key) {
+    if (!(await nextTurnOf(ctx, key))) return false;
+    await ctx.combat.nextTurn(); await sleep(500);
+    return true;
+  }
 
   /** A damage card's first row applied to a staged token (ccdamage.mjs, as its Apply button), with a factor ("1" full, "0.5" Half). */
   async function applyRow(ctx, a, tokKey, actor, comps, what, factor = "1") {

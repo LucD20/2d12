@@ -268,7 +268,12 @@ export function modifierList(actor, traits, targetActors = [], from = null, { wi
       }
       const once = r.oncePer === "round" ? onceKey(e, "m", i) : "";
       if (once && onceBlocked(t, once)) continue;
-      if (testsTarget(r) && !ruleHolds(r, fAg, e, ["target"])) continue;
+      // v0.0.809 (the auto test armor-almain on v0.0.807: Almain Rivet missing when Durgan isn't flanked): a rule on the target whose terms don't hold
+      // is an n/a line with its reason when the window asks for them (withDropped), as the roller's own rules are
+      if (testsTarget(r) && !ruleHolds(r, fAg, e, ["target"])) {
+        if (withDropped) { const m = testRule(r, fAg, e, ["target"]); out.push(lineOf(r, e, i, { id: `${t.uuid}|${e.id}:${i}`, name: `${shortName(e.name)} (${t.name})`, match: false, naWhy: whyNotWords(r, m.miss, namesOf(e)), predicate: "", text: ruleText(r, e), where: `on ${t.name}`, lasts: lastsOf(e) })); }
+        continue;
+      }
       const match = rollPartHolds(r, e, fAg);
       out.push(lineOf(r, e, i, {
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}`, spendActor: t.uuid } : {}),
