@@ -104,7 +104,7 @@ The two bows deal the same on average and are played in opposite ways. The **Hun
 
 You have two hands: your **main hand** and your **off hand**. You choose which is which when you make your character. Each weapon you hold uses one or two hands.
 
-**[Strike, Weapon] Actions with a weapon you hold in your off hand take 2 Banes.** A weapon you hold with both hands doesn't take them, and a [[Light (property)|Light]] weapon takes only 1. Your [[Fists (the weapon)|Fists]] use a free hand: with only your off hand free, they take 1 Bane.
+**[Strike, Weapon] Actions with a weapon you hold in your off hand take 2 Banes.** A weapon you hold with both hands doesn't take them, and a [[Light (property)|Light]] weapon takes only 1. Your [[Fists]] use a free hand: with only your off hand free, they take 1 Bane.
 
 > [!example]
 > Steven holds an Arming Sword in each hand. A Basic Attack with the one in his main hand has no Bane for his hands; one with the Arming Sword in his off hand takes 2 Banes.
@@ -209,15 +209,13 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 > [!tbd]
 > Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).
 
-### Fists (the weapon)
+### Fists
 
-Every creature counts as having **Fists**. They are a weapon like any other, with the properties Barehanded, Melee and Non-threatening, in the Unarmed group. While you have a free hand, your Fists count as a weapon you are wielding, alongside any other weapon you hold. Fists have no Weapon Technique.
+Every creature counts as having **Fists**. They are a weapon like any other, with the properties Barehanded, Melee and Non-threatening, in the Unarmed group. While you have a free hand, your Fists count as a weapon you are wielding, alongside any other weapon you hold. Fists are used with [[Basic Attack]] and any other Weapon Action, and have no Mastery and no Weapon Technique.
 
 | Name | Group | Properties | Subtype | Range | Damage | Rung |
 |---|---|---|---|---|---|---|
-| Fists | Unarmed | Barehanded, Melee, Non-threatening | Blunt | 1 | [V] 0 / 2 / 1d6! | - |
-
-Fists are used with the [[Chapter 6: Basic Actions|Fists Basic Action]], and with a Weapon Action that isn't the Basic Attack.
+| Fists | Unarmed | Barehanded, Melee, Non-threatening | Blunt | 1 | [V] 0 / 2 / 1d4! | - |
 
 ## Armor
 

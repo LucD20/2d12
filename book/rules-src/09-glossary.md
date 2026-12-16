@@ -40,6 +40,7 @@
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
 | [[Hallmarks and Picks\|**Class upgrade**]] | A change to one of your class's own cards (a new Version, a wider reach, a second target), chosen two at a time from your class's list at levels 4, 8 and 12; some are spent with Surge. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
+| [[Climbing\|**Climb**]] | A Move, Handle Basic Action (1 AP): an Athletics Check against a GM DC (usually 13) for sheer surfaces or pulling yourself up from a ledge. Easy climbs need no Check (2 squares per square in an Advance). |
 | [[Collision\|**Collision**]] | Where a Forced Movement stops when something blocks the destination the origin chose; the unused squares hurt. Nothing collides with a Prone, an Unconscious or a dead creature: the movement passes through its space. Such a creature, when moved, still collides; a creature the Action just killed is still moved. |
 | [[Building an encounter\|**Combat Value (CV)**]] | What an NPC counts for in an encounter: Minion 30, Grunt 50, Standard 100, Elite 200. The [[The Encounter Score\|Encounter Score]] turns it into a fight's difficulty. |
 | [[Concealable\|**Concealable**]] | A weapon property: Stealth Checks to hide this weapon on your person are Favored. |
@@ -91,7 +92,7 @@
 | [[Divine, Fear, Focus and Magical\|**Fear**]] | A trait with no rules of its own: other rules and features refer to it. |
 | [[Named Boons and Banes\|**Field**]] | A named Boon or Bane from position and sight: Cover, Flanking, Prone, Obscured, Long, shooting into a melee. Up to 2. |
 | [[Firearm\|**Firearm**]] | A trait and a weapon property: the weapon shoots with powder, and a Firearm Action needs one. It is not Projectile. |
-| [[Fists (the weapon)\|**Fists**]] | The Barehanded weapon every creature has (Melee, Non-threatening). While you have a free hand, it counts as a weapon you wield. |
+| [[Fists\|**Fists**]] | The Barehanded weapon every creature has (Melee, Non-threatening). While you have a free hand, it counts as a weapon you wield. |
 | [[Folk\|**Folk feature**]] | One of a folk's three features, chosen when you build your character (changed on a Rest); its Action or Reaction is once an encounter unless it says otherwise. |
 | [[Flanking\|**Flanking**]] | Two creatures that threaten the same enemy from opposite sides of it (within 45° of the line through its center): each gets 1 Field Boon on [Melee] Actions against it, none if an ally of the enemy threatens it. |
 | [[Divine, Fear, Focus and Magical\|**Focus**]] | A trait with no rules of its own: other rules and features refer to it. |

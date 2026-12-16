@@ -71,10 +71,45 @@ An Evade is one piece too, and nothing fits inside it: if an Action lets you Eva
 
 When an Action allows you to Evade, you can use the movement as an Advance instead. By itself this brings no benefit, but it lets a creature move willingly through reactions, or through Difficult Terrain, where an Evade can't go. A creature that can't use Move Actions (Immobilized) or is Prone can't use the movement as an Advance either.
 
-### Flying
+### Movement Modes
+
+You have one **Speed**. Other ways of moving (climbing, swimming, flying, burrowing and teleporting) use that same Speed, and you can mix them in a single [[Advance]].
+
+When a creature is clumsy in a kind of movement (such as a hawk on land), each square moved that way costs **2 squares of movement**, as [[Difficult Terrain]]. An effect that increases your Speed for one kind of movement applies only when your entire Advance uses it.
+
+As long as your Speed is at least 1, you can always spend your entire Advance to move 1 square, even into Difficult Terrain or while climbing.
+
+#### Climbing
+
+To climb, you usually need at least one free hand. The GM can say you need two hands to climb a rope or a tree, or that a wall has deep footholds so you need no free hand.
+
+Ladders, ropes, rough walls, trees and low ledges need no Check: climb them as part of your [[Advance]], at **2 squares of movement per square** (as [[Difficult Terrain]]).
+
+Sheer, slick or overhanging surfaces use the [[Climb]] Action (1 AP, Move, Handle): an Athletics Check against a DC set by the GM, usually 13.
+
+A creature with the **Climb** Feature climbs at **1 square per square** (not Difficult Terrain), can [[Evade]] while climbing and fights without penalty on a wall. Its [[Climb]] Checks are Favored, and on a Tier 1 it holds its place instead of falling.
+
+A creature Pushed, Pulled or Slid off a surface it is climbing falls (see [[Forced Movement]]).
+
+#### Swimming
 
 > [!tbd]
-> Flying isn't written yet: going up and down, ending a turn in the air, falling when knocked Prone or Immobilized. Until it is, a creature that flies hovers just above the ground: it moves as on the ground, and the GM rules where flying matters.
+> Swimming, currents and holding your breath aren't written yet. Until they are, calm water follows [[Climbing]]: 2 squares of movement per square in an Advance, or 1 square per square with the Swim Feature.
+
+#### Flying
+
+> [!tbd]
+> Flying isn't written yet: going up and down, ending a turn in the air, Hover, and falling when knocked Prone or Immobilized. Until it is, a creature that flies hovers just above the ground: it moves as on the ground, and the GM rules where flying matters.
+
+#### Burrowing
+
+> [!tbd]
+> Burrowing isn't written yet: surfacing, submerging and underground Forced Movement. Until it is, burrowing costs 2 squares of movement per square unless a Feature says otherwise.
+
+#### Teleporting
+
+> [!tbd]
+> Teleporting isn't written yet: Line of Effect, Line of Sight and breaking Grabbed. Until it is, a Teleport moves you up to its distance without crossing the squares between, ignoring terrain and movement Reactions.
 
 ### Moving and Leaving Your Square
 
@@ -82,7 +117,7 @@ Rules ask three different questions about movement, and the answers are not the 
 
 | Movement | A Move Action | You moved | You left your square |
 |---|---|---|---|
-| Advance, Charge, Crawl | Yes | Yes | Yes |
+| Advance, Charge, Climb, Crawl | Yes | Yes | Yes |
 | Evade | No | Yes | Yes |
 | Stand | Yes | No | No |
 | Forced Movement (Pushed, Pulled and Slid) | No | No | Yes |
@@ -300,7 +335,7 @@ Every weapon has a **Range**, melee weapons included. An Action whose distance i
 
 ### Weapon Actions and Your Weapon
 
-A Weapon Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a Ranged Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a Melee Action (Prone's Boon applies). A Weapon Action that has the Melee or Ranged trait itself needs a weapon used that way; an Action with no Weapon trait needs none (a spell: see [[Spells and Range]]). While you have a free hand, you can use your [[Fists (the weapon)|Fists]] as your weapon.
+A Weapon Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a Ranged Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a Melee Action (Prone's Boon applies). A Weapon Action that has the Melee or Ranged trait itself needs a weapon used that way; an Action with no Weapon trait needs none (a spell: see [[Spells and Range]]). While you have a free hand, you can use your [[Fists]] as your weapon.
 
 ## Engaged
 
@@ -372,6 +407,7 @@ A line that only touches the end of a wall isn't blocked.
 | 4 | Total | No Line of Effect: you can't target them |
 
 - **Creatures in the way.** If another creature is on the line from the center of your square to the center of the target's space, the target has **Low cover** (1 Field Bane). The line must pass **through** the creature's space: a line that only touches it, at a corner or along an edge, doesn't count. **A Prone or dead creature gives no cover**: it lies too low to be in the way. Against an area, the creatures inside it never give cover ([[Cover against an area]]). Creatures never count as blocked corners, and cover doesn't add up: you take the highest cover that applies.
+- **Low objects and height.** The same rule works from the side: draw the lines from the center of your space to the four corners of the target's space (its feet and its head). A low object (a crate, a low wall, a ledge) blocks only the lines that pass under its top: a crate half a creature's height blocks a standing target's two lower corners (Medium cover), none against a target standing on it, and all four against a Prone creature behind it.
 - **Cover and the rest.** Cover Banes apply to [Strike] and [Area] Actions, melee and ranged alike (Line of Effect still applies to every Action). Its Field Banes count with your other Field Banes. High cover gives no Field Banes, only Doomed; your other Field Banes still apply (Prone, Obscured). A target that is Hidden and behind High cover is still only Doomed once.
 
 @@DIAGRAM:cover@@

@@ -146,14 +146,14 @@
    "name": "Harrying Shot",
    "category": "Archer Feature",
    "level": 1,
-   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's Power Basic attack (no [Mod] in its damage, Lucas).",
+   "_note": "2026-11-22 (Lucas, the core rework batch 3, `cards/basic-attacks-redesign.md`): the Archer's Power Basic attack (no [Mod] in its damage, Lucas). 2026-12-15 (Lucas): Attack changed to Power vs. Instinct; damage split into [V] Pi + [R] Ps.",
    "flavor": "You loose a shot meant to rattle, close enough that they flinch.",
    "frequency": "At-will",
    "cost": "1 AP",
    "body": [
     {
      "label": "Attack",
-     "text": "Power vs. Ward Defense"
+     "text": "Power vs. Instinct"
     },
     {
      "label": "Tier 1",
@@ -161,15 +161,15 @@
     },
     {
      "label": "Tier 2",
-     "text": "[R] 1d8! Ps."
+     "text": "[V] 1d4! Pi + [R] 1d4! Ps."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 1d12! Ps."
+     "text": "[V] 1d6! Pi + [R] 1d4! Ps."
     },
     {
      "label": "Critical",
-     "text": "[R] 1d10! Ps."
+     "text": "[V] 1d4! Pi + [R] 1d4! Ps."
     },
     {
      "label": "Bloodied",
