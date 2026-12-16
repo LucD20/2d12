@@ -46,6 +46,6 @@ const types = n => {
   return (sys.rules ?? []).map(r => r.ruleType === "changesAction" ? String(r.what ?? "").toLowerCase() : r.ruleType === "grants" && r.message ? `grants+message/${r.moment}/${r.action?.name ?? r.effect?.name}` : r.ruleType).join(", ");
 };
 for (const n of ["Mark Quarry", "Sharpshooter", "Bow Mastery", "Brawler"]) console.log((n === "Mark Quarry" ? "Marked Quarry" : n).padEnd(14), types(n));
-console.log("Weapon used: Pummel", doc("Pummel", "action").system.weaponUse, "| Leg Sweep", doc("Leg Sweep", "action").system.weaponUse, "| the Fists Basic Action", BASIC_ACTIONS.fists.weaponUse);
+console.log("Weapon used: Pummel", doc("Pummel", "action").system.weaponUse, "| Leg Sweep", doc("Leg Sweep", "action").system.weaponUse, "| no Fists Basic Action", !BASIC_ACTIONS.fists);
 // v0.0.334: the Basic Actions in the compendium carry only their basic key (what makes a dragged one work as the built-in Basic Action)
 console.log("compendium items with hidden flags:", docs.filter(d => d.flags && Object.keys(d.flags.twod12 ?? {}).filter(k => !(k === "basic" && d.folder === "Basic Actions")).length).map(d => d.name).join(", ") || "none", "| Basic Actions with only their key:", docs.filter(d => d.folder === "Basic Actions").length);

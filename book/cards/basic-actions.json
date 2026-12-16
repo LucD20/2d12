@@ -64,7 +64,7 @@
         }
       ],
       "notes": "For sheer, slick or overhanging surfaces. Ladders, ropes and rough walls need no Check and use [[Advance]] at 2 squares per square (see [[Climbing]]). With the Climb Feature, this Check is Favored.",
-      "foundry": { "basic": "climb", "automation": "manual", "img": "icons/svg/up.svg" }
+      "foundry": { "basic": "climb", "automation": "bronze", "img": "icons/svg/up.svg" }
     },
     {
       "name": "Crawl",

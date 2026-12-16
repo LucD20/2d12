@@ -189,7 +189,7 @@
     "folder": "Archer",
     "automation": "gold",
     "basicAttack": true,
-    "automationNote": "the damage; its Critical row's 1d10!; the Bloodied line's Daunted after the damage lands on a Bloodied target on a Tier 3."
+    "automationNote": "the damage (Piercing Vigor and Psychic Resolve, each with its own Resist and Weak); its Critical row; the Bloodied line's Daunted after the damage lands on a Bloodied target on a Tier 3."
    }
   },
   {

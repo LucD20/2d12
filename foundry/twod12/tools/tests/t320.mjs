@@ -14,7 +14,7 @@ const all = [...C.docs, ...(C.actors ?? []).flatMap(a => (a.items ?? []).map(i =
 const act = n => all.find(d => d.name === n && d.type === "action");
 
 console.log("--- 1. the Critical row on every Basic attack card");
-console.log("Basic Attack:", B.basicWeaponAttack.versions[0].critical, "| Fists:", B.fists.versions[0].critical);
+console.log("Basic Attack:", B.basicWeaponAttack.versions[0].critical, "| no Fists card:", !B.fists);
 for (const n of ["Drawing Light", "Harrying Shot", "Hamstringing Axe", "Barbed Javelin", "Shiv", "Jeer", "Slipping Touch", "Guttering Glance", "Crushing Grip", "Roar"]) {
   const a = act(n);
   console.log(`${n}${a?.npc ? ` (${a.npc})` : ""}: basicAttack ${!!a?.system?.basicAttack} | Critical ${a?.system?.versions?.[0]?.critical ?? "(none)"} | its dice:`, JSON.stringify(CR.critRowDice(a?.system?.versions?.[0]?.critical)));

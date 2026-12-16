@@ -8,5 +8,5 @@ Marked Quarry  rolls, rolls, grants+message/encounterStart/Mark Quarry, grants+m
 Sharpshooter   rolls, startingmastery
 Bow Mastery    startingmastery
 Brawler        weaponproperty
-Weapon used: Pummel fists | Leg Sweep kick | the Fists Basic Action fists
+Weapon used: Pummel fists | Leg Sweep kick | no Fists Basic Action true
 compendium items with hidden flags: none | Basic Actions with only their key: 32

@@ -495,6 +495,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       basicAttack: bool(),   // v0.0.216 (Lucas): an NPC's Basic attack: used when an Action calls for a Weapon Attack (NPCs have none)
       basicRating: choice({ terrible: "Terrible", low: "Low", medium: "Medium", high: "High", extreme: "Extreme" }, "medium"),   // v0.0.291 (PACK NPC-SHEET): the Basic attack's rating (the Bestiary's suggested average; the dice stay the GM's)
       weaponUse: choice(TWOD12.weaponUses, ""),
+      rollLabel: str(),   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"); "" = Attack / Check / Roll by its vs
       weaponNeeds: choice(TWOD12.weaponNeeds, ""),   // v0.0.444: the property its weapon must have (Darting Blade: Light)   // v0.0.207: which weapon a Weapon Action uses (Pummel: only the Fists; Leg Sweep: a kick)
       ignoresGuard: bool(),   // v0.0.721 (Knives pass, Gap Thrust): this Strike's damage ignores Guard
       noOffhandBane: bool(),   // v0.0.721 (Shields pass, Boss Punch): no off-hand Bane on this Strike

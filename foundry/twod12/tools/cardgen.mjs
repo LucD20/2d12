@@ -39,6 +39,7 @@ export function distanceKey(c) {
 export function vsKey(vs) {
   const t = String(vs ?? "").trim();
   if (!t || /^(AD|WD)$/i.test(t) || /^DC\s*\d+$/i.test(t)) return "";
+  if (/^GM DC\b/i.test(t)) return "";   // the rules session of 2026-12-15: Climb's Check, against a DC the GM sets (usually 13)
   if (/^Action DC$/i.test(t)) return "action";   // the core rework B11: Break Free's Check
   if (/^Assess DC$/i.test(t)) return "assess";   // v0.0.655: Assess's Check (the creature's Assess DC: 13, 16 rare)
   if (/\(the one used to roll\)/i.test(t) || /\bor\b/i.test(t)) return "roll";
@@ -186,6 +187,7 @@ export function cardSystem(c, resolve = s => s) {
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();
   const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;
+  if (c.rollLabel) sys.rollLabel = c.rollLabel;   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"), as the book shows it
   // v0.0.613 (playtest 24, B15): a card whose Attack line names a Defense its traits wouldn't give (Heartfire, Fire Bolt: Power vs. Armor Defense)
   else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
   if (c.escalation) sys.escalation = c.escalation;
@@ -271,6 +273,7 @@ export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:N
   const e = { name: c.name, img: c.foundry.img ?? "icons/svg/sword.svg", frequency: s.frequency, traits: s.traits, targets: s.targets, vs: s.vs ?? "", distance: s.distance };
   if (s.requirements) e.requirements = s.requirements;
   if (s.weaponUse) e.weaponUse = s.weaponUse;
+  if (s.rollLabel) e.rollLabel = s.rollLabel;
   if (s.weaponNeeds) e.weaponNeeds = s.weaponNeeds;
   if (s.description) e.description = s.description;
   if (s.lines) e.lines = s.lines;

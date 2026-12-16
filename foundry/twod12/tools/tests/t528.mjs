@@ -57,7 +57,8 @@ if (process.argv.includes("--freeze") || !fs.existsSync(FROZEN)) fs.writeFileSyn
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 // MEANT (p1-plan.md 3.1): the old Buff Coat's "+1 Boon on Break Free and Tumble" counts on Tumble's chip rolls once they carry Tumble's name
 // P2 (v0.0.772, p2-plan C11): Gothic Harness's own Stealth Bane left the item (its category's Noisy gives it: t529); its answers are gone
-const GONE = k => /^weapons:Gothic Harness#3\|/.test(k);
+// The rules session of 2026-12-15: the Fists Basic Action left the book (its answers are gone) and the Climb Basic Action came (its answers are new)
+const GONE = k => /^weapons:Gothic Harness#3\|/.test(k) || /\|card:(fists|climb)\|/.test(k);
 const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || GONE(k);
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
 console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);

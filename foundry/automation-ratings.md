@@ -26,7 +26,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Stand | Gold | |
 | Break Free | Gold | (v0.0.477: its card rolls the Check against the Action DC of what holds you; Tier 2 or 3 frees; v0.0.520: you choose Body or Instinct, a Roll button each) |
 | Lean | Gold | (v0.0.477: Leaning ends when the creature leaves its square) |
-| Fists | Gold | |
+| Climb | Bronze | (v0.0.790: the Athletics Check rolls; the climb is moved by hand) |
 | Relocate | Gold | |
 | Trip | Gold | |
 | Shake Off | Silver | "within your Reach" isn't checked (v0.0.414); with several Lingerings the pick bar asks which one it ends (v0.0.521); v0.0.525: its card writes the book's Save line (its button) and three Tiers; v0.0.631: the Save opens as soon as it is used (the chip's onuse) |

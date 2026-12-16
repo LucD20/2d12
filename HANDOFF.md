@@ -4,9 +4,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-15)
+## Now (2026-12-16)
 
-- **Foundry v0.0.789** (`pack-armor-passives`; merged `pack-spell-cards` and `pack-auto-checklist`): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. Armor pass (`armor-pass-plan.md`): P1, P2; Stacking, audits (778-781); [Chain] (783-785); Party 1 fixes (787-789); Batches 1-3 & auto-checklist (`checkauto.mjs`, `Stage & Use`). Old worlds break.
+- **Foundry v0.0.790** (`pack-rules-1215`: the rules session of 12-15, Climb, Fists, Harrying Shot): Effect redesign (`fx-redesign/final-spec.md` 6): stage 6, checklists, damage window. Stage 7, Reactions (`stage7-proposal.md`): 7a-7d, Last Gasp, Lay on Hands' line. Armor pass (`armor-pass-plan.md`): P1, P2; Stacking, audits (778-781); [Chain] (783-785); Party 1 (787-789); Batches 1-3 & auto-checklist (`checkauto.mjs`, `Stage & Use`). Old worlds break.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** checklist "Now" (`Run all` / `Stage`); the armor pass (P1b, P3-P5, the 17 armors); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; Talents set aside. The build: 0 unresolved refs.
@@ -15,7 +15,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Waiting on Lucas
 
 - His checklist (`foundry/to-test.md`); Rooted Line on its user too (the card says so: keep it?).
-- Leaving Imperiled: should it cost more than a square of movement? (`book/rules-backlog.md`, the top section.)
+- The Climb Feature and clumsy movement modes in Foundry (`foundry/foundry-backlog.md`, "THE RULES SESSION OF 2026-12-15").
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later ("so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").
 

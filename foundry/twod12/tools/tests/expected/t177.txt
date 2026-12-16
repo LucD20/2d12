@@ -14,5 +14,5 @@ a card the book does not show (book: false): Cudgel, Hamstringing Axe, Barbed Ja
 compendium cards: 141 | one item each, equal to the card: all | CARDS exported: true
 Techniques whose weapon is not in the compendium yet (information, for pack X): 0 
 --- every card reads for Foundry and the ruler
-ruler lines: 85 | they parse: true
+ruler lines: 84 | they parse: true
 problems: none

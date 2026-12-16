@@ -1,11 +1,11 @@
-an NPC doesn't get: Steel Yourself, Basic Attack | a character gets all: true
-an NPC made before v0.0.214 has Weapon Attack: Basic Attack | missing anything: false
-adding the Basic Actions removes them: Basic Attack | creates: nothing | left over: 0
+an NPC doesn't get: Steel Yourself | a character gets all: true
+an NPC made before v0.0.214 has Weapon Attack:  | missing anything: false
+adding the Basic Actions removes them:  | creates: nothing | left over: 0
 a character keeps them: true | it still has Basic Attack: true
 the GM's first load updates such NPCs: true | the NPC compendium: true
 a Charge (or a grant) that uses Weapon Attack uses an NPC's Basic attack: true
-Goblin Sneak: Weapon Attack false, Fists Action true, Fists weapon true, Basic attacks: Shiv, Jeer
-Grave Wisp: Weapon Attack false, Fists Action true, Fists weapon true, Basic attacks: Slipping Touch, Guttering Glance
+Goblin Sneak: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Shiv, Jeer
+Grave Wisp: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Slipping Touch, Guttering Glance
 Ice Pillar: Weapon Attack false, Fists Action false, Fists weapon false, Basic attacks: 
-Ogre Chieftain: Weapon Attack false, Fists Action true, Fists weapon true, Basic attacks: Crushing Grip, Roar
-Orc Warrior: Weapon Attack false, Fists Action true, Fists weapon true, Basic attacks: Hamstringing Axe, Barbed Javelin
+Ogre Chieftain: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Crushing Grip, Roar
+Orc Warrior: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Hamstringing Axe, Barbed Javelin

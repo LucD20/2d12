@@ -9,7 +9,7 @@ const F = "twod12";
 // had no limit (any enemy moving anywhere); staleBasics compares it, so the creatures' copies are replaced by the refresh.
 const toItem = (key, d) => ({
   name: d.name, type: "action", img: d.img,
-  system: { category: TWOD12.basicCategory, level: 0, flavor: d.flavor ?? "", frequency: d.frequency ?? "", distance: d.distance ?? "", requirements: d.requirements ?? "", ...(d.description ? { description: d.description } : {}), ...(d.lines ? { lines: foundry.utils.deepClone(d.lines) } : {}), ...(d.special ? { special: d.special } : {}), traits: d.traits, targets: d.targets, vs: d.vs, ...(d.weaponUse ? { weaponUse: d.weaponUse } : {}), ...(d.reaction ? { reaction: true, reactionKind: d.reactionKind, triggerText: d.triggerText ?? "" } : {}), ...(d.trigger ? { trigger: foundry.utils.deepClone(d.trigger), reactsTo: d.reactsTo ?? "user" } : {}), versions: foundry.utils.deepClone(d.versions), ...(d.automation ? { automation: d.automation } : {}) },   // v0.0.418: its rating
+  system: { category: TWOD12.basicCategory, level: 0, flavor: d.flavor ?? "", frequency: d.frequency ?? "", distance: d.distance ?? "", requirements: d.requirements ?? "", ...(d.description ? { description: d.description } : {}), ...(d.lines ? { lines: foundry.utils.deepClone(d.lines) } : {}), ...(d.special ? { special: d.special } : {}), traits: d.traits, targets: d.targets, vs: d.vs, ...(d.rollLabel ? { rollLabel: d.rollLabel } : {}), ...(d.weaponUse ? { weaponUse: d.weaponUse } : {}), ...(d.reaction ? { reaction: true, reactionKind: d.reactionKind, triggerText: d.triggerText ?? "" } : {}), ...(d.trigger ? { trigger: foundry.utils.deepClone(d.trigger), reactsTo: d.reactsTo ?? "user" } : {}), versions: foundry.utils.deepClone(d.versions), ...(d.automation ? { automation: d.automation } : {}) },   // v0.0.418: its rating
   flags: { [F]: { basic: key } }
 });
 
@@ -22,7 +22,9 @@ export const basicItemData = key => toItem(key, BASIC_ACTIONS[key]);
  */
 // v0.0.435 (Lucas, 2026-11-18, the Bestiary audit's question 7: "NPCs have Fist ... if the NPC loses their weapon, they make fists strikes"): Fists is
 //   back; the GM uses it only when the NPC has no weapon that fits its Basic attack (by hand).
-export const NPC_NO_BASIC = ["rally", "basicWeaponAttack"];
+// The rules session of 2026-12-15 (book, Chapter 14): no Fists Action; an NPC that loses its weapon makes Basic Attacks with its Fists, so NPCs have the
+//   Basic Attack (an NPC has no weapon item: its Basic Attack can only use the Fists).
+export const NPC_NO_BASIC = ["rally"];
 export const wanted = (actor, key) => !(actor?.type === "npc" && NPC_NO_BASIC.includes(key));
 /** v0.0.228 (pack CS): a Basic Action on the actor whose texts or fields differ from the generated data (a card edited in book/cards): it is replaced.
  *  Compared: the texts of each Version, the requirements, the description, the targets, the traits, the distance and the Frequency (strings and numbers, not the tier shapes the data model normalizes). */
@@ -51,9 +53,9 @@ export async function ensureFists(actor) {
   const fi = fistsOf(actor);
   if (!fi) { await actor.createEmbeddedDocuments("Item", [fistsItemData()]); return true; }
   const have = [...(fi.system.traits ?? [])], t3 = fi.system.damage?.t3;
-  const oldDmg = t3 && t3.die === "d4" && Number(t3.count) === 1 && Number(t3.mod) === 1;
+  const oldDmg = t3 && !(t3.die === "d4" && Number(t3.count) === 1 && !Number(t3.mod));   // 2026-12-15: Fists' Tier 3 is 1d4!
   if (FISTS_TRAITS.every(t => have.includes(t)) && fi.system.range && !oldDmg) return false;
-  await fi.update({ "system.traits": [...new Set([...have, ...FISTS_TRAITS])], "system.range": fi.system.range || "1", ...(oldDmg ? { "system.damage.t3": { count: 1, die: "d6", mod: 0 } } : {}) });
+  await fi.update({ "system.traits": [...new Set([...have, ...FISTS_TRAITS])], "system.range": fi.system.range || "1", ...(oldDmg ? { "system.damage.t3": { count: 1, die: "d4", mod: 0 } } : {}) });
   return true;
 }
 

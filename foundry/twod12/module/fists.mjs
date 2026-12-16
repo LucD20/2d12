@@ -33,9 +33,7 @@ export function weaponsFor(actor, item) {
   const use = item?.system?.weaponUse ?? "";
   if (use === "kick") { const f = fistsOf(actor); return f ? [f] : []; }   // a kick uses the Fists even with no free hand
   if (use === "fists" || item?.getFlag?.(F, "basic") === "fists") { const f = hasFreeHand(actor) ? fistsOf(actor) : null; return f ? [f] : []; }
-  // v0.0.520 (the cleanup audit, B2-020; book, Gear, Fists): the Fists are used with the Fists Basic Action and with a Weapon Action that isn't the
-  // Basic Attack: the Basic Attack never offers them
-  if (item?.getFlag?.(F, "basic") === "basicWeaponAttack") return activeWeapons(actor).filter(w => !isFists(w));
+  // the rules session of 2026-12-15 (book, Gear, Fists): no Fists Basic Action; the Fists are used with the Basic Attack and every other Weapon Action
   return activeWeapons(actor);
 }
 /**
@@ -67,7 +65,7 @@ export const FISTS_TRAITS = ["barehanded", "melee", "nonthreatening"];
 export const fistsItemData = () => ({
   name: "Fists", type: "weapon", img: "icons/svg/combat.svg",
   system: { traits: [...FISTS_TRAITS], hands: 1, wielded: false, subtype: "Bl", range: "1", reach: 0,
-    // core rework batch 3 (Lucas, 2026-11-22; book, Chapter 15): Fists 0 / 2 / 1d6! (a weapon's die explodes)
-    damage: { t1: { count: 0, die: "", mod: 0 }, t2: { count: 0, die: "", mod: 2 }, t3: { count: 1, die: "d6", mod: 0 } } },
+    // the rules session of 2026-12-15 (book, Chapter 15): Fists 0 / 2 / 1d4! (a weapon's die explodes)
+    damage: { t1: { count: 0, die: "", mod: 0 }, t2: { count: 0, die: "", mod: 2 }, t3: { count: 1, die: "d4", mod: 0 } } },
   flags: { [F]: { fists: true } }
 });

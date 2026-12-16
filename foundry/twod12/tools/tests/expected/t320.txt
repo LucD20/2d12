@@ -1,7 +1,7 @@
 --- 1. the Critical row on every Basic attack card
-Basic Attack: [V] 1d10! | Fists: [V] 1d10! Bl.
+Basic Attack: [V] 1d10! | no Fists card: true
 Drawing Light: basicAttack true | Critical [R] 1d10! Ho. | its dice: [{"pool":"M","formula":"1d10!","sub":"Ho"}]
-Harrying Shot: basicAttack true | Critical [R] 1d10! Ps. | its dice: [{"pool":"M","formula":"1d10!","sub":"Ps"}]
+Harrying Shot: basicAttack true | Critical [V] 1d4! Pi + [R] 1d4! Ps. | its dice: [{"pool":"B","formula":"1d4!","sub":"Pi"},{"pool":"M","formula":"1d4!","sub":"Ps"}]
 Hamstringing Axe (Orc Warrior): basicAttack true | Critical [V] 1d10! Sl. | its dice: [{"pool":"B","formula":"1d10!","sub":"Sl"}]
 Barbed Javelin (Orc Warrior): basicAttack true | Critical [V] 1d10! Pi. | its dice: [{"pool":"B","formula":"1d10!","sub":"Pi"}]
 Shiv (Goblin Sneak): basicAttack true | Critical [V] 1d10! Pi. | its dice: [{"pool":"B","formula":"1d10!","sub":"Pi"}]

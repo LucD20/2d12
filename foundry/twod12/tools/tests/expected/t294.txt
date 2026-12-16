@@ -10,7 +10,7 @@
 5 Boons, 0 Banes, Doomed: {"net":5,"add":4,"state":"doomed","five":"","cancel":false}
 the odds follow it: Doomed + 2 Banes = Doomed: false | Doomed + 1 Boon = a normal roll at -4: false
 --- the Critical (critical.mjs)
-Basic attacks' rows: [V] 1d10! | [V] 1d10! Bl. | open: true false
+Basic attacks' rows: [V] 1d10! | open: true false
 the types it can choose: [V] 1d10! Pi | [R] 1d10! Ho
 the open row's options: [V] 1d10! Pi | [R] 1d10! Ho | a typed row: Apply | no damage dealt: Apply
 the open die takes the kind: {"pool":"M","formula":"1d10!","sub":"Ho"} | a typed one keeps its own: {"pool":"M","formula":"1d10!","sub":"Ps"}

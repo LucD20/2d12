@@ -17,7 +17,7 @@ console.log("the odds follow it: Doomed + 2 Banes = Doomed:", JSON.stringify(CA.
 
 console.log("--- the Critical (critical.mjs)");
 // v0.0.521 (the cleanup audit, B1-003): no rule gives a Basic attack the 1d10!: each card writes its Critical row (an open one takes a type chosen)
-console.log("Basic attacks' rows:", ["basicWeaponAttack", "fists"].map(k => BASIC_ACTIONS[k].versions[0].critical).join(" | "), "| open:", CR.critRowOpen("[V] 1d10!"), CR.critRowOpen("[V] 1d10! Bl."));
+console.log("Basic attacks' rows:", ["basicWeaponAttack"].map(k => BASIC_ACTIONS[k].versions[0].critical).join(" | "), "| open:", CR.critRowOpen("[V] 1d10!"), CR.critRowOpen("[V] 1d10! Bl."));
 const comps = [{ pool: "B", sub: "Pi", kind: "W", total: 5 }, { pool: "B", sub: "Pi", kind: "A", total: 2 }, { pool: "M", sub: "Ho", kind: "D", total: 3 }, { pool: "B", sub: "Pi", kind: "E", total: 4 }, { pool: "B", sub: "Fi", kind: "D", total: 6, crit: true }];
 console.log("the types it can choose:", CR.critKinds(comps).map(k => CR.kindText(k)).join(" | "));
 console.log("the open row's options:", CR.critOptions("[V] 1d10!", "[V] 1d10!", comps).map(o => o.label).join(" | "), "| a typed row:", CR.critOptions("[V] 1d10! Bl.", "[V] 1d10! Bl.", comps).map(o => o.label).join(" | "), "| no damage dealt:", CR.critOptions("[V] 1d10!", "[V] 1d10!", []).map(o => o.label).join(" | "));

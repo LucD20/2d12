@@ -2330,7 +2330,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const dmgRes = resolved;
     // [Mod]: the Arms Modifier on Tiers 2 and 3 (to the weapon's damage), the Signature Modifier for a [Signature, Weapon] Action (v0.0.181); nothing for Power, Signature and Attribute Actions. Old cards: isWeapon / attrMode "all".
     // v0.0.407 (the Bestiary, Attributes and Modifiers): an NPC's damage is written whole: its Modifier is for its rolls only (nothing added; a [Mod] written in a Tier still counts)
-    const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "fists" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
+    const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
     if (tier >= attrFrom && !insts.some(i => i.useAt) && dmgRes.length) {
       const wInst = (f.attrMode === "all" ? null : dmgRes.find(r => r.inst.useW || r.inst.useD)) ?? dmgRes.find(r => r.comps.length) ?? dmgRes[0];
       const pool = wInst.inst.pool || "B";
@@ -2469,7 +2469,7 @@ export async function damageInput(message, actor = null) {
   const lines = actionLineRules(actor, item), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
   const docOf = u => { try { return u ? fromUuidSync(u) : null; } catch (e) { return null; } };
   const imgOf = u => { const d = docOf(u); return d?.texture?.src ?? d?.actor?.img ?? d?.img ?? ""; };
-  const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "fists" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
+  const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
   const multi = !!f.results?.length;
   const crit3 = multi && f.results.filter(x => x.tier === 3).every(x => x.crit);
   const rows = multi ? f.results.filter(r => r.tier >= 1).map(r => ({ uuid: r.uuid ?? "", name: r.name ?? "", tier: r.tier, crit: r.tier === 3 && crit3, bonuses: r.bonuses ?? [], held: r.held ?? [] }))

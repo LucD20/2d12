@@ -2,9 +2,16 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.757**. Tests: `node tools/tests/run.mjs` (500 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.790**. Tests: `node tools/tests/run.mjs` (500 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE RULES SESSION OF 2026-12-15 (book; merged into main with Foundry v0.0.790, `pack-rules-1215`; not tried in Foundry)
+
+- [x] **(v0.0.790: the Basic Action, Bronze; its roll line "Athletics Check" from the card's `rollLabel`)** **Climb:** 1 AP, Move, Handle; Athletics vs. DC 13; T1 no move, T2 Climb 2, T3 up to Speed. The climb itself is moved by hand.
+- [x] **(v0.0.790)** **Fists:** no Fists Action; the Basic Attack offers the Fists (a held weapon first); NPCs have the Basic Attack (only their Fists; [Mod] on T2 and T3); Fists 0 / 2 / 1d4!.
+- [x] **(v0.0.790)** **Harrying Shot:** Power vs. Instinct; T1 `[R] 1d4! Ps`, T2 `[V] 1d4! Pi + [R] 1d4! Ps`, T3 `[V] 1d6! Pi + [R] 1d4! Ps`, Critical `[V] 1d4! Pi + [R] 1d4! Ps`. Imperiled's text follows the book.
+- [ ] **Waits on Lucas (Effects protocol step 3): the Climb Feature and clumsy movement modes (Chapter 3).** The book: climbing, swimming and burrowing cost 2 squares a square, 1 with the matching Feature; with Speed 1+ the whole Advance always moves 1 square. Foundry has no rule for it. Proposal: one `movement` rule row "native mode" (climb, swim, fly, burrow) that the cost wrapper in `move.mjs` (`hardCost`) reads to double a non-native mode's squares; the Climb Feature also Favors Climb's Check (a `rolls` row, data only). Not built.
 
 ## THE MERGE OF pack-spell-cards (v0.0.786, 2026-12-15; not tried in Foundry)
 

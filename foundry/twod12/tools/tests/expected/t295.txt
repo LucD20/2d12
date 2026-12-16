@@ -4,10 +4,10 @@ weaponDieText: 1d6! | bow T3: 1d4! | flat: 0
 weaponDieAvg: 3.5 | bow T3: 2.5 | flat: 0
 tierTokens 1[W]+1[D]+[Mod]: 1WB,1DB | parsed: [{"w":true,"d":false,"dc":1},{"w":false,"d":true,"dc":1}]
 Basic Attack rawTierLine: [V] 1d4! / [V] 1[W] + [Mod] / [V] 1[W] + 1[D] + [Mod]
---- Fists (Option B exploding 1d6!) and weapon table
-Fists weapon table: {"t1":{"count":0,"die":"","mod":0},"t2":{"count":0,"die":"","mod":2},"t3":{"count":1,"die":"d6","mod":0}}
-Fists card tiers: [V] 1 Bl / [V] 2 + [Mod] Bl / [V] 1d6! + [Mod] Bl
-NPC Fists gets Weapon Modifier on T2/T3: true
+--- Fists (2026-12-15: 0 / 2 / 1d4!, used with the Basic Attack) and weapon table
+Fists weapon table: {"t1":{"count":0,"die":"","mod":0},"t2":{"count":0,"die":"","mod":2},"t3":{"count":1,"die":"d4","mod":0}}
+no Fists card: true
+an NPC's Basic Attack (its Fists) gets the Weapon Modifier on T2/T3: true
 --- Class basicLine canonical rules (Sworn Blade, Steady Draw)
 Sworn Blade rules: [["changesAction","actionLine",["action:name:basic-attack"],"strained"]] | Steady Draw rules: [["changesAction","actionLine",["action:name:basic-attack"],"strainedBefore",1,"2dE"]]
 Paladin Basic Attack card lines: Attack | Tier 1 | Tier 2 | Tier 3 | Critical | Strained

@@ -1017,6 +1017,48 @@
   "after": [],
   "passive": false
  },
+ "Climb": {
+  "name": "Climb",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You haul yourself up by whatever handhold you can find.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "body",
+   "handle",
+   "instinct",
+   "move"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Athletics Check",
+    "text": "Body or Instinct vs. GM DC (usually 13)"
+   },
+   {
+    "label": "Tier 1",
+    "text": "You don't move."
+   },
+   {
+    "label": "Tier 2",
+    "text": "You Climb 2 squares."
+   },
+   {
+    "label": "Tier 3",
+    "text": "You Climb up to your Speed."
+   },
+   {
+    "label": "Special",
+    "text": "For sheer, slick or overhanging surfaces. Ladders, ropes and rough walls need no Check and use [[Advance]] at 2 squares per square (see [[Climbing]]). With the Climb Feature, this Check is Favored."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Club": {
   "name": "Club",
   "ranks": null,
@@ -2173,51 +2215,6 @@
   "after": [],
   "passive": true
  },
- "Fists": {
-  "name": "Fists",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "At-will",
-  "flavor": "When there is nothing else in your hands, there are always your hands.",
-  "distance": "Weapon",
-  "area": null,
-  "target": "One creature",
-  "traits": [
-   "arms",
-   "strike",
-   "weapon"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Requirement",
-    "text": "You have a free hand."
-   },
-   {
-    "label": "Attack",
-    "text": "Weapon vs. Armor Defense"
-   },
-   {
-    "label": "Tier 1",
-    "text": "[V] 1 Bl"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[V] 2 + [Mod] Bl"
-   },
-   {
-    "label": "Tier 3",
-    "text": "[V] 1d6! + [Mod] Bl"
-   },
-   {
-    "label": "Critical",
-    "text": "[V] 1d10! Bl."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Fleet": {
   "name": "Fleet",
   "ranks": null,
@@ -2794,7 +2791,7 @@
   "body": [
    {
     "label": "Attack",
-    "text": "Power vs. Ward Defense"
+    "text": "Power vs. Instinct"
    },
    {
     "label": "Tier 1",
@@ -2802,15 +2799,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "[R] 1d8! Ps."
+    "text": "[V] 1d4! Pi + [R] 1d4! Ps."
    },
    {
     "label": "Tier 3",
-    "text": "[R] 1d12! Ps."
+    "text": "[V] 1d6! Pi + [R] 1d4! Ps."
    },
    {
     "label": "Critical",
-    "text": "[R] 1d10! Ps."
+    "text": "[V] 1d4! Pi + [R] 1d4! Ps."
    },
    {
     "label": "Bloodied",

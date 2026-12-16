@@ -29,11 +29,11 @@ console.log("weaponDieAvg:", CA.weaponDieAvg(longsword, 3), "| bow T3:", CA.weap
 console.log("tierTokens 1[W]+1[D]+[Mod]:", tierTokens("[V] 1[W] + 1[D] + [Mod]", true, 3), "| parsed:", JSON.stringify(parseTierFull("1WB,1DB").insts.map(i => ({ w: i.useW, d: i.useD, dc: i.dCount }))));
 console.log("Basic Attack rawTierLine:", [1, 2, 3].map(n => PR.rawTierLine(BASIC_ACTIONS.basicWeaponAttack.versions[0][`t${n}`], "", n >= 2).dmg).join(" / "));
 
-console.log("--- Fists (Option B exploding 1d6!) and weapon table");
+console.log("--- Fists (2026-12-15: 0 / 2 / 1d4!, used with the Basic Attack) and weapon table");
 const fi = FI.fistsItemData();
 console.log("Fists weapon table:", JSON.stringify(fi.system.damage));
-console.log("Fists card tiers:", [1, 2, 3].map(n => PR.rawTierLine(BASIC_ACTIONS.fists.versions[0][`t${n}`], "", n >= 2).dmg).join(" / "));
-console.log("NPC Fists gets Weapon Modifier on T2/T3:", src("module/actions.mjs").includes('actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "fists"'));
+console.log("no Fists card:", !BASIC_ACTIONS.fists);
+console.log("an NPC's Basic Attack (its Fists) gets the Weapon Modifier on T2/T3:", src("module/actions.mjs").includes('actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack"'));
 
 console.log("--- Class basicLine canonical rules (Sworn Blade, Steady Draw)");
 const docOf = (type, name) => [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === type && d.name === name);

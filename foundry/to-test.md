@@ -24,6 +24,22 @@ differ):
 
 ## Now
 
+### rules-climb · v0.0.790 · Climb rolls an Athletics Check
+Do: **Sylwen (level 1)** uses **Climb** from her Basic Actions (Movement group).
+Expect: The roll line reads "Athletics Check: Body or Instinct vs. DC 13"; the three Tiers read "You don't move." / "You Climb 2 squares." / "You Climb up to your Speed."; the token doesn't move by itself.
+
+### rules-fists-basic · v0.0.790 · The Basic Attack uses the Fists
+Do: **Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.
+Expect: No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.
+
+### rules-npc-fists · v0.0.790 · An NPC's Basic Attack is with its Fists
+Do: Import a new **Orc Warrior** and use its **Basic Attack** (Basic Actions) on **Durgan (level 1)**.
+Expect: It has Basic Attack and no Fists Action; the Strike uses its Fists, Tier 2 deals 2 + its Arms Modifier.
+
+### rules-harrying · v0.0.790 · Harrying Shot: Instinct, Piercing and Psychic
+Do: **Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.
+Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.
+
 ### merge-party1-open · v0.0.786 · Party 1's PCs open and their spell cards show Path and School on the bar
 Do: In a new world, import **Tirza (level 1)** and **Ragde (level 1)** from the compendium; open each sheet, then Tirza's Frays of Sleep card.
 Expect: Both sheets open with their class (Witch, Kineticist), no console error. Frays of Sleep's bar reads "Astral 1 • Thaumaturgy 1"; its traits have no Path or School chip.
