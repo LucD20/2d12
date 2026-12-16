@@ -99,7 +99,7 @@ On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]**
 
 ### Unfailing
 
-When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
+When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
 
 ### Weapon
 

@@ -1961,7 +1961,7 @@ export async function useAction(actor, item, opts = {}) {
   const unfailed = useTraits.has("unfailing") && !!(mres ? mres.length && mres.every(r => r.chk.tier === 1) : chk && tier === 1);
   if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed });
   if (unfailed && !opts.free) {
-    try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
+    try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again, but not this turn.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
     try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(item, { kind: "gold", kicker: `${actor.name} · Unfailing`, sub: `Tier 1 — ${item.name} is not spent`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }
   }
   else if (opts.countAtWill) { const { markAtWill } = await import("./usage.mjs"); await markAtWill(actor, item); }

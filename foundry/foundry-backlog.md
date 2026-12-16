@@ -6,9 +6,9 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## LUCAS'S 13 NOTES AFTER v0.0.801 (2026-12-16: "Log and start"; built in v0.0.802 but the first, not tried in Foundry)
+## LUCAS'S 13 NOTES AFTER v0.0.801 (2026-12-16: "Log and start"; built in v0.0.802 and v0.0.803, not tried in Foundry)
 
-- [ ] **Unfailing (Smite) after a Tier 1 isn't blocked for the rest of the turn.** Lucas: "I am pretty sure we will need a cooldown effect entry [...] using current effects is priority." The book (07-traits "Unfailing") says "you can use it again", with no turn limit, so it is a rule change first. Proposed, waiting for Lucas: no Effect; the Tier 1 marks the Action "used this turn" in the Frequency tracker (usage.mjs `turnUsed`, which already blocks the roll, the sheet and the HUD for Turn Actions).
+- [x] **(v0.0.803: usage.mjs markUsed / isFaded, the turn tracker; no new Effect)** **Unfailing (Smite) after a Tier 1 isn't blocked for the rest of the turn.** Lucas: "Yes block this turn". The book changed first (Chapter 7, glossary).
 - [x] **(v0.0.802: rolldlg.mjs bbParts / bbHtml)** Roll dialog: no "no Boons or Banes", "nothing changes it", "no Effect changes it"; the folded heading shows ▲ / ▼ Boons and Banes in their colors.
 - [x] **(v0.0.802)** The Damage window: no "Counted at Apply." (actions.mjs) and no "No extras." (dmgdlg.mjs).
 - [x] **(v0.0.802: fearline.mjs, a Provoked box under mapmark trackLines)** The Provoked plate showed the whole time its creature was selected: it now fades after 5 s, like the other map lines.

@@ -187,7 +187,7 @@ export const TWOD12 = {
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction to your own fall (Trigger: You go Down): you use it as you go Down, even if you die or fall Unconscious, and needn't perceive the creature that took you Down. Assess reveals it.",
-    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again. You still spend its AP, and its Tier 1 still happens.",
+    unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
       "Requires a weapon you wield: the Action deals its damage ([W]) and uses its properties, Mastery and Techniques. It doesn't decide the roll: Arms, Power or Signature does.",   // v0.0.541

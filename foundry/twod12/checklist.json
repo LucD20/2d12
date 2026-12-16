@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n803-unfailing",
+     "v": "v0.0.803",
+     "title": "Unfailing after a Tier 1: not again this turn",
+     "do": "In a combat, as **Aveline**, use Smite on the **Orc Warrior** until it gets a Tier 1 (set the roll by hand if needed); then try Smite again on her turn; then on her next turn.",
+     "expect": "After the Tier 1 the chat says \"can use it again, but not this turn\"; Smite is faded on her sheet and HUD (\"Used this turn\") and its roll is refused. On her next turn it is available (the Encounter use not spent).",
+     "rev": 1
+    },
+    {
      "id": "n802-rolldlg",
      "v": "v0.0.802",
      "title": "The Check window's folded headings",

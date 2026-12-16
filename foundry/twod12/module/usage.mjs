@@ -98,7 +98,7 @@ export function isFaded(actor, item) {
   if (!s) return { faded: false, why: "" };
   if (activeGrants(actor, item).length) return { faded: false, why: "" };   // a granted use is free: the Action is available
   const f = effectiveFrequency(item.system);
-  if (f === "turn" && s.turnUsed.includes(item.id)) return { faded: true, why: "Used this turn" };
+  if (s.turnUsed.includes(item.id)) return { faded: true, why: "Used this turn" };   // a Turn Action, or v0.0.803 an Unfailing one after its Tier 1
   const twice = (f === "round" || f === "encounter") && usesAllowed(f, freqMoreOf(actor), isSpecial(item), !!item?.system?.reaction) > 1;   // v0.0.320: the Elite ladder
   if (f === "round" && (s.roundUsed.includes(item.id) || roundBlocked(actor, s.combat, s.roundAt[item.id])) && (!twice || roundBlocked(actor, s.combat, s.roundPrev[item.id]))) return { faded: true, why: twice ? "Used twice: available again at the start of your next turn" : "Used: available again at the start of your next turn" };
   if (f === "encounter" && s.encounter.includes(item.id) && (!twice || s.encounter2.includes(item.id))) return { faded: true, why: twice ? "Used twice this encounter" : "Used this encounter" };
@@ -172,7 +172,8 @@ export async function markUsed(actor, item, { keepFrequency = false } = {}) {   
   if (u.combatId !== combat.id) Object.assign(u, { combatId: combat.id, round: combat.round, roundUsed: [], encounter: [], turnKey: "", strikes: 0, demoralized: [] });
   if (u.round !== combat.round) { u.round = combat.round; u.roundUsed = []; }
   const f = keepFrequency ? "" : effectiveFrequency(item.system);
-  if (f === "turn") {
+  // v0.0.803 (Lucas, 2026-12-16: an Unfailing Tier 1 "Yes block this turn"; book Chapter 7): not counted toward its Frequency, but used this turn
+  if (f === "turn" || keepFrequency) {
     const k = `${combat.round}:${combat.turn}`;
     if (u.turnUsedKey !== k) { u.turnUsedKey = k; u.turnUsed = []; }
     if (!u.turnUsed.includes(item.id)) u.turnUsed.push(item.id);

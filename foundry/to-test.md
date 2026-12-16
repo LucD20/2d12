@@ -24,6 +24,10 @@ differ):
 
 ## Now
 
+### n803-unfailing · v0.0.803 · Unfailing after a Tier 1: not again this turn
+Do: In a combat, as **Aveline**, use Smite on the **Orc Warrior** until it gets a Tier 1 (set the roll by hand if needed); then try Smite again on her turn; then on her next turn.
+Expect: After the Tier 1 the chat says "can use it again, but not this turn"; Smite is faded on her sheet and HUD ("Used this turn") and its roll is refused. On her next turn it is available (the Encounter use not spent).
+
 ### n802-rolldlg · v0.0.802 · The Check window's folded headings
 Do: As **Aveline**, target the **Orc Warrior** and open Smite's Check window with Vulnerable 1 on Aveline; leave the groups folded. Then open the Damage window after a hit.
 Expect: "The roll · ▼1 Bane" with the arrow and words in the Bane color (▲ Boons in the Boon color). With nothing to say a heading has no "· …" text (no "no Boons or Banes", "nothing changes it", "no Effect changes it"). The Damage window: no "Counted at Apply." under a Resistance line, no "No extras.".
