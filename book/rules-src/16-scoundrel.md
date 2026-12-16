@@ -14,7 +14,7 @@
 <div class="sbr"><span class="lbl">Rally</span><span>6</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Base Armor Defense</span><span>13</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>2: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
 <div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Almain Rivet]]</span></div>
 <div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Light Melee weapon of your choice (see [[Mastery]])</span></div>
 <div class="sbr"><span class="lbl">Escalation hook</span><span>A creature's [Strike] Action gets a Tier 1 against you (Swing and a Miss, level 2)</span></div>

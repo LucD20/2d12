@@ -219,7 +219,7 @@ Every creature counts as having **Fists**. They are a weapon like any other, wit
 
 ## Armor
 
-Your **Base Armor Defense** comes from your class (see [[Defenses]]). **Any character can wear any armor**: there is no Armor Training. Each armor is **Light**, **Medium** or **Heavy**: its category sets its drawbacks, and the armor gives you **one passive**, written on its entry. A passive works by itself: you never spend AP on it or choose to use it. You can wear only one armor at a time.
+Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense Points]]). **Any character can wear any armor**: there is no Armor Training. Each armor is **Light**, **Medium** or **Heavy**: its category sets its drawbacks, and the armor gives you **one passive**, written on its entry. A passive works by itself: you never spend AP on it or choose to use it. You can wear only one armor at a time.
 
 **Wearing no armor.** While you wear no armor, your Armor Defense is lowered by 2. You wear no armor when you wear no Light, Medium or Heavy armor: clothes and robes are no armor.
 

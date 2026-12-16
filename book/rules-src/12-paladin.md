@@ -11,7 +11,7 @@
 <div class="sbr"><span class="lbl">Rally</span><span>6</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Base Armor Defense</span><span>14</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>3: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
 <div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Field Harness]]</span></div>
 <div class="sbr"><span class="lbl">Escalation hook</span><span>An ally becomes Bloodied or goes Down (Kindled Wrath, level 2)</span></div>
 </div>

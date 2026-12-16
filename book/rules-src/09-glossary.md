@@ -17,7 +17,7 @@
 | [[Escalation\|**Apex**]] | A class's big Encounter Action that needs Escalation 6; you choose one at level 4. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
-| [[Defenses\|**Armor**]] | Armor Defense (AD) — your class's Base Armor Defense + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
+| [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Arms] Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
@@ -56,7 +56,8 @@
 | [[Escalation die\|**dE**]] | The Escalation die: twice your Escalation's sides, at least a d4 (d4, d4, d6, d8, d10, d12 at Escalation 1 to 6); it never explodes. |
 | [[Deadly Hazards\|**Deadly Hazard**]] | A hazard that kills Minor enemies at once and leaves anyone else Imperiled. |
 | [[Buffs\|**Debuff**]] | A Buff that harms the Action it modifies. |
-| [[Defenses\|**Defense**]] | Armor Defense (your class's Base Armor Defense + items + bonuses − penalties), Ward Defense (11 + Power Modifier + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
+| [[Defenses\|**Defense**]] | Armor Defense (11 + Defense points + items + bonuses − penalties), Ward Defense (12 + Defense points + Ward value + items + bonuses − penalties), or an Attribute DC (11 + the Attribute with its Stage increases). "+1 Defense" raises all of them. |
+| [[Defense Points\|**Defense points**]] | Points your class and your Stages give; each raises your Armor Defense or your Ward Defense by 1, or your Vigor or your Resolve by 4 (more from Stage 1). |
 | [[Desperate\|**Desperate**]] | You are Down and still fighting (some Nonlethal damage, and a Nonlethal blow took you Down): Slowed 1, or your Slowed value + 1 (at most 3). |
 | [[Difficult Terrain\|**Difficult Terrain**]] | Each square counts 1 more (2, or 3 for a second diagonal). An ally's space and an Unconscious creature's are Difficult Terrain; an enemy's space blocks your movement; a dead creature's doesn't affect it. |
 | [[Sight Senses\|**Dim-light Sight**]] | A Sight Sense: Dim light counts as Bright for you. |
@@ -161,7 +162,7 @@
 | [[Hallmarks and Picks\|**Pick**]] | One choice from the other Actions a class offers; the level list says how many you take and of which kind. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line, the tip of a cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better. |
-| [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it; Ward Defense adds it. |
+| [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait. |
 | [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
@@ -269,7 +270,7 @@
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
-| [[Defenses\|**Ward**]] | Ward Defense (WD) — 11 + Power Modifier + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
+| [[Defenses\|**Ward**]] | Ward Defense (WD) — 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
 | [[Weapons\|**Weapon Technique**]] | A weapon's own Action, unlocked with Mastery; used only with that weapon, while you wield it. |

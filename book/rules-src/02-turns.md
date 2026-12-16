@@ -288,7 +288,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 
 **A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
 
-**Item bonuses.** Your class gives your Base Armor Defense and your charm your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
+**Item bonuses.** Your [[Defense Points|Defense points]] raise your Armor Defense and your Ward Defense, and your charm gives your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
 
 ### Frequency
 
@@ -335,8 +335,8 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 | **An Attribute DC** | 11 + the target's Attribute: its Body DC, Mind DC, Appeal DC or Instinct DC (see [[Attribute DCs]]) |
 | **Vs. DC** | A set DC, such as "Vs. DC 13": some Actions have a set DC, and others target something that has no Defenses, such as a stationary object. |
 
-- **Armor Defense (AD)** is your class's **Base Armor Defense** (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.
-- **Ward value** is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense** is 11 + your [[Arms, Power and Signature Modifiers|Power Modifier]] + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
+- **Armor Defense (AD)** is 11 + the [[Defense Points|Defense points]] you put in it (or a creature's printed Armor Defense) + items + bonuses − penalties. While you wear no [[Armor|armor]], it is lowered by 2; armor gives a passive rather than Armor Defense.
+- **Ward value** is the value provided by the ward a creature carries or is, such as a holy symbol, a charm, a ring or a feature. **Ward Defense (WD)** is 12 + the Defense points you put in it (or a creature's printed Ward Defense) + Ward value + other items + bonuses − penalties. A creature without a ward normally has Ward value 0; items and features can increase this value.
 
 
 ## Rounds and Durations

@@ -24,7 +24,7 @@ A **Sorcerer** is born with magic, and each blood is a class of its own: this do
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Base Armor Defense</span><span>12</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>1: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
 <div class="sbr"><span class="lbl">Starting Armor</span><span>[[The Armors|Buff Coat]]</span></div>
 <div class="sbr"><span class="lbl">Magic</span><span>Fire rank 1 and one School of your choice at rank 1</span></div>
 </div>

@@ -5,9 +5,9 @@
 
 1. **Attributes.** All four Attributes (Body, Mind, Appeal, Instinct) start at **0**.
 2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)). **Choose one of its three folk features.**
-3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier** and a **Power Modifier**. Your Speed is your folk's Speed plus your class' Speed Modifier.
-4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Choose which hand is your main hand (see [[Hands]]).
-5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses (neither can be under a third of the total, rounded up). Your Health Pool is the two added together.
+3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier**, a **Power Modifier** and **Defense points**. Your Speed is your folk's Speed plus your class' Speed Modifier.
+4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Place your Defense points in Armor Defense, Ward Defense or Health (see [[Defense Points]]). Choose which hand is your main hand (see [[Hands]]).
+5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses and your Defense points in Health (neither can be under a third of the total, rounded up). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
 8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
@@ -28,7 +28,7 @@ Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or
 
 ## Classes
 
-Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, an **Arms Modifier** and a **Power Modifier**, a **Base Armor Defense**, and your starting [[Armor|armor]].
+Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, an **Arms Modifier** and a **Power Modifier**, **Defense points**, and your starting [[Armor|armor]].
 
 When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see [[Swapping on a Rest]]).
 
@@ -75,7 +75,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 
 When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
 
-During Stage 0 you can also swap the order of your Modifiers on a Rest, change your folk feature, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order, your folk feature and the Modifier you raise at Stage 1 are permanent.
+During Stage 0 you can also swap the order of your Modifiers and move your Defense points on a Rest, change your folk feature, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order, your Defense points, your folk feature and the Modifier you raise at Stage 1 are permanent.
 
 **Optional rule.** If the GM allows it, on a Rest you can also change your class's Attribute choices and which of its two Health values is your Vigor.
 
@@ -87,6 +87,8 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 |---|---|---|---|---|
 | **Modifiers** | your class's values (+2 and +1) | +1 to your Arms or Power Modifier | | +1 to your Arms and Power Modifiers |
 | **Health** | your class's values | + your class's Stage 1 steps | + your class's Stage 2 steps | + your class's Stage 3 steps |
+| **Defense points** | your class's points | +1 | | +2 |
+| **Health per Defense point** | 4 | 5 | 6 | 8 |
 | **Rally Points** | Rally + 1 | Rally + 2 | Rally + 3 | Rally + 4 |
 | **Class upgrades** | | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12 |
 | **Stage increases** | | +1 to two Attributes | | +1 to two Attributes |
@@ -111,7 +113,7 @@ Each of your class's Attribute increases goes to a different Attribute. A folk's
 
 ### Arms, Power and Signature Modifiers
 
-Your class gives you two **Modifier values**: **+2 and +1** at level 1. One is your **Arms Modifier**, which [[Arms]] Actions roll (a blow, a shot, a throw); the other is your **Power Modifier**, which [[Power]] Actions roll and which sets your [[Defenses|Ward Defense]]. You choose which is which. They don't come from your Attributes, and your Attributes don't change them.
+Your class gives you two **Modifier values**: **+2 and +1** at level 1. One is your **Arms Modifier**, which [[Arms]] Actions roll (a blow, a shot, a throw); the other is your **Power Modifier**, which [[Power]] Actions roll. You choose which is which. They don't come from your Attributes, and your Attributes don't change them.
 
 They grow with your [[Stages|Stage]]: at **Stage 1** (level 4) add +1 to the one you choose, at **Stage 3** (level 12) +1 to both. A Modifier is never above +4.
 
@@ -120,7 +122,23 @@ Your **Signature Modifier** is the higher of your Arms Modifier and your Power M
 Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]). From Stage 1, your [[Stage Increases]] add to your Saves, Attribute Actions and Attribute DCs.
 
 > [!example]
-> Lonny's Paladin has Arms Modifier +1 and Power Modifier +2 (Ward Defense 13; his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.
+> Lonny's Paladin has Arms Modifier +1 and Power Modifier +2 (his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.
+
+### Defense Points
+
+Your Armor Defense starts at **11** and your Ward Defense at **12** (see [[Defenses]]). Your class gives you **Defense points**, and you put each one in one of three places, all in one or some in each:
+
+- **Armor Defense:** +1.
+- **Ward Defense:** +1.
+- **Health:** +4 to your Vigor or your Resolve, added before the floor of a third (see [[Health Pool]]).
+
+They grow with your [[Stages|Stage]]: you gain 1 Defense point at **Stage 1** (level 4) and 2 at **Stage 3** (level 12), and place them the same way. A point in Health gives more at each Stage: 4 at Stage 0, 5 at Stage 1, 6 at Stage 2 and 8 at Stage 3. Your points already in Health grow when you reach the Stage, without moving.
+
+> [!example]
+> Lana's Paladin has 3 Defense points. She puts all three in Armor Defense: AD 14, WD 12. Two in Armor Defense and one in Health would give her AD 13, WD 12 and 4 more Vigor or Resolve. At level 4 she gains a point and puts it in Ward Defense: AD 14, WD 13.
+
+> [!tbd]
+> The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeholder: it is set when the classes' Stage Health steps are written. The 4 at Stage 0 holds.
 
 ### Escalation Abilities
 
