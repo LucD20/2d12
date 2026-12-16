@@ -1,6 +1,99 @@
 {
  "groups": [
   {
+   "name": "Now",
+   "items": [
+    {
+     "id": "n802-itemsheet",
+     "v": "v0.0.802",
+     "title": "The item window",
+     "do": "Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.",
+     "expect": "The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads \"Done by hand\" (not \"Players do\") and \"Requirement · Flanks the target\".",
+     "rev": 1
+    },
+    {
+     "id": "n802-npc-basic",
+     "v": "v0.0.805",
+     "title": "An NPC's Basic Attack: its Fists, at their own Tiers (a new world)",
+     "do": "In a new world, open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand); roll its Basic Attack.",
+     "expect": "The Basic Attack card is always there and uses its Fists (Blunt), never the war axe. Its Tiers: 0 / 2 + 2 / 1d4! + 2 (the Fists' [V] 0 / 2 / 1d4!, its Arms Modifier on Tiers 2 and 3). Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.",
+     "rev": 3
+    },
+    {
+     "id": "batch-a-ui-stability",
+     "v": "v0.0.773",
+     "title": "Buffed stats green, HUD popovers Escape & right-edge chrome clear",
+     "do": "On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.",
+     "expect": "Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.",
+     "rev": 2
+    },
+    {
+     "id": "batch-3-ergonomics-and-css",
+     "v": "v0.0.778",
+     "title": "Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts",
+     "do": "Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.",
+     "expect": "Target Glance shows distance + weapon range band (warn color if out of range/max/dead-zone), live Cover level, and clicking the name pings the token; Party Strip reflects modified AD/WD/Speed with up/down colors; Combat Strip Shift+click toggles targeting, Swap changes to Cancel while active, and `#twod12-apfloat` sits above chrome with no dangling separator; Tools drawer repositions on resize and `Escape` closes it without pausing Foundry; Range Rings stay legible with dark halos; plain right-click on a non-valued effect warns to Shift+right-click; narrow sheets wrap cleanly without horizontal clipping.",
+     "rev": 2
+    },
+    {
+     "id": "batch-1-editors-and-dmgwin",
+     "v": "v0.0.776",
+     "title": "Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size",
+     "do": "In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click \"+ Extra damage\", type \"abc\" and press `Enter`, then type \"1d6\". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.",
+     "expect": "Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on \"+ Extra damage\", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads \"Standard · Medium\" (not \"Standard · 3\").",
+     "rev": 2
+    },
+    {
+     "id": "rx7d-editor",
+     "v": "v0.0.774",
+     "title": "The Reaction section as a listing: Rebuke within 3",
+     "do": "Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line \"the creature is within 2 squares\", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.",
+     "expect": "The section reads like a rule: \"is a Trigger\", \"on a creature moves\", \"if the creature is an enemy\" then the distance line (its \"if\" shown once), \"used on\", \"card\"; above it \"An enemy within 2 squares moves.\" becomes \"An enemy within 3 squares moves.\"; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.",
+     "rev": 2
+    },
+    {
+     "id": "rx7d-light",
+     "v": "v0.0.774",
+     "title": "The Reaction listing in the light theme",
+     "do": "In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then \"+ Add\".",
+     "expect": "As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.",
+     "rev": 2
+    },
+    {
+     "id": "chain-card",
+     "v": "v0.0.783",
+     "title": "Tumble against three creatures: the chain's card",
+     "do": "Make a new world. **Tobin (level 1)** targets the **Goblin Sneak**, then the **Orc Warrior**, then the **Ogre Chieftain**, and uses Tumble (1 AP).",
+     "expect": "The card lists the three in that order, numbered, each with a drag handle, up / down arrows and a cross; the line \"The chain stops on a Tier 1.\"; Begin: Appeal and Begin: Instinct; no roll window yet; the Special's Appeal roll / Instinct roll are plain words; one line between blocks, never two.",
+     "rev": 1
+    },
+    {
+     "id": "chain-save",
+     "v": "v0.0.785",
+     "title": "A Save chain: one list, one Save at a time, in order",
+     "do": "When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`), target the four, use it, reorder them on its card and click Begin.",
+     "expect": "One head \"Body Save · DC 14 · Chain 4 creatures\" (then \"Chain 2 of 4\" while it runs), the Tier lines, \"The chain stops on a Critical.\", then one row a creature (no second \"Chain\" head, nobody twice); \"4 Saves, top first\" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll (\"X makes its Save.\"), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.",
+     "rev": 1
+    },
+    {
+     "id": "slowed-squares",
+     "v": "v0.0.765",
+     "title": "Slowed's AP squares, kept after its Slowed ends",
+     "do": "Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again (if it fails, mark the Fail right then: the report's trace has a \"regain\" line saying what Slowed took); then through its next turn and end that one.",
+     "expect": "Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.",
+     "rev": 1
+    },
+    {
+     "id": "n802-leftover",
+     "v": "v0.0.804",
+     "title": "Nothing left on the map after Run open auto",
+     "do": "As the GM, Run open auto; when it ends, look at the map.",
+     "expect": "No line, ring or faint circle left where the test tokens stood (the Regions and templates a test makes are now deleted with its tokens). If one is left: a screenshot, and whether it moves or is selectable (a Region or template) or not.",
+     "rev": 2
+    }
+   ]
+  },
+  {
    "name": "Playtest: Aveline",
    "items": [
     {
@@ -454,59 +547,11 @@
    "name": "To automate",
    "items": [
     {
-     "id": "p1b-card",
-     "v": "v0.0.804",
-     "title": "A split Check's chat card",
-     "do": "**Tobin**: roll the chip above.",
-     "expect": "One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.",
-     "rev": 2
-    },
-    {
-     "id": "p1b-doomed",
-     "v": "v0.0.804",
-     "title": "One creature Doomed, the other not",
-     "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
-     "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
-     "rev": 2
-    },
-    {
      "id": "armor-almain",
      "v": "v0.0.793",
      "title": "Almain Rivet cancels the flank's Boon",
      "do": "Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.",
      "expect": "Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.",
-     "rev": 1
-    },
-    {
-     "id": "armor-foot-combat",
-     "v": "v0.0.793",
-     "title": "Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove",
-     "do": "Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.",
-     "expect": "The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.",
-     "rev": 1
-    },
-    {
-     "id": "rules-climb-athletics",
-     "v": "v0.0.792",
-     "title": "Climb adds Athletics, and Stiff Banes it",
-     "do": "On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
-     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.",
-     "rev": 2
-    },
-    {
-     "id": "rules-climb-favored",
-     "v": "v0.0.791",
-     "title": "The Climb Feature Favors Climb's Check",
-     "do": "With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.",
-     "expect": "The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists \"Climbing costs them 1 square a square.\" and \"Their Climb is Favored.\", and the movement line's Mode / Costs controls save.",
-     "rev": 1
-    },
-    {
-     "id": "rules-fists-basic",
-     "v": "v0.0.790",
-     "title": "The Basic Attack uses the Fists",
-     "do": "**Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.",
-     "expect": "No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.",
      "rev": 1
     },
     {
@@ -516,38 +561,6 @@
      "do": "**Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.",
      "expect": "The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.",
      "rev": 1
-    },
-    {
-     "id": "p1-shake-off",
-     "v": "v0.0.771",
-     "title": "Shake Off's Save names Shake Off",
-     "do": "Give **Kaela (level 1)** an Effect \"their rolls, 2 Boons, only Shake Off\" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.",
-     "expect": "Kaela's Shake Off Save lists the 2 Boons; the Body Save from the sheet does not.",
-     "rev": 1
-    },
-    {
-     "id": "p1-renamed-grab",
-     "v": "v0.0.771",
-     "title": "A renamed Grab is still Grab",
-     "do": "Rename the **Orc Warrior**'s Grab \"Iron Grip\"; give **Durgan (level 1)** an Effect \"rolls against them, 1 Bane, only Grab\". The Orc Warrior uses Iron Grip on Durgan.",
-     "expect": "The roll window lists Durgan's 1 Bane.",
-     "rev": 1
-    },
-    {
-     "id": "p1-slug",
-     "v": "v0.0.771",
-     "title": "A renamed Action keeps its rules name",
-     "do": "In a new world (compendiums of this version), open **Aveline (level 1)**'s Smite: its Details show \"Rules name\" with smite. Rename it \"God's Light\"; give her an Effect \"their rolls, 1 Boon, only Smite\" (action:name:smite); use God's Light on the Orc Warrior.",
-     "expect": "The roll window lists the 1 Boon. Clear the Rules name field: the Boon is gone (the name god-s-light is used).",
-     "rev": 1
-    },
-    {
-     "id": "ai-hints-gone",
-     "v": "v0.0.761",
-     "title": "No grey explanations on the item sheets' Details",
-     "do": "Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, \"+ Add an ending\"), the Dagger and the Dwarf folk.",
-     "expect": "No explanatory grey lines (\"Works while this … is on the sheet\", \"No rule yet…\", \"0: none. 1 to 6…\", \"Effects applied with…\" are gone); only formula and damage syntax notes remain; Escalation reads \"an Apex\" only when above 0. No empty box, no console error.",
-     "rev": 2
     },
     {
      "id": "card-line-any",
@@ -574,22 +587,6 @@
      "rev": 2
     },
     {
-     "id": "stack-prone-twice",
-     "v": "v0.0.779",
-     "title": "Prone twice, then Stand",
-     "do": "The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.",
-     "expect": "One Prone in the dock; Stand ends it (and anything it brought).",
-     "rev": 1
-    },
-    {
-     "id": "audit-renew",
-     "v": "v0.0.781",
-     "title": "The same card again renews it",
-     "do": "In combat, **Kaela (level 1)** makes the **Orc Warrior** Vulnerable 2 for 1 round (the HUD's condition window); on her next turn she does it again.",
-     "expect": "One Vulnerable 2 chip, its 1 round fresh (it lasts through the Orc's next turn), not ending this turn.",
-     "rev": 1
-    },
-    {
      "id": "audit-speed-order",
      "v": "v0.0.781",
      "title": "A bonus before halving, a penalty after",
@@ -606,68 +603,12 @@
      "rev": 1
     },
     {
-     "id": "armor-gothic",
-     "v": "v0.0.793",
-     "title": "Gothic Harness: Doomed while Prone",
-     "do": "When **Aveline (level 1)** wears the Gothic Harness and is Prone: the **Orc Warrior** Strikes her, then she Strikes it.",
-     "expect": "Both rolls are Doomed (the window says Gothic Harness); standing, neither is.",
-     "rev": 1
-    },
-    {
-     "id": "armor-hauberk-corslet",
-     "v": "v0.0.793",
-     "title": "Hauberk and Corslet",
-     "do": "When **Aveline (level 1)** wears the Hauberk: the **Orc Warrior** Grabs her, then she Breaks Free; then in the Corslet the Orc Trips her.",
-     "expect": "The Grab lists Hauberk, 1 Bane; her Break Free lists Hauberk, 1 Boon; the Trip lists Corslet, 1 Bane.",
-     "rev": 1
-    },
-    {
-     "id": "armor-lancer",
-     "v": "v0.0.793",
-     "title": "Lancer's Harness: Charge without Bulky",
-     "do": "When **Durgan (level 1)** wears the Lancer's Harness and uses Charge, then Advances.",
-     "expect": "The Charge's Speed has no Bulky penalty; the Advance does.",
-     "rev": 1
-    },
-    {
-     "id": "armor-coat-of-plates",
-     "v": "v0.0.793",
-     "title": "Coat of Plates: Feint and Tumble against him",
-     "do": "When **Durgan (level 1)** wears the Coat of Plates and **Tobin (level 1)** Feints him, then Tumbles past him.",
-     "expect": "Both windows list Coat of Plates, 2 Banes.",
-     "rev": 1
-    },
-    {
-     "id": "armor-gambeson",
-     "v": "v0.0.793",
-     "title": "Gambeson on Shake Off",
-     "do": "When **Kaela (level 1)** wears the Gambeson and uses Shake Off against a Lingering.",
-     "expect": "Its Save lists Gambeson, 2 Boons; her other Saves don't.",
-     "rev": 1
-    },
-    {
      "id": "armor-reivers-jack",
      "v": "v0.0.793",
      "title": "Reiver's Jack: quiet, and hard to spot",
      "do": "When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.",
      "expect": "Noisy is n/a (\"Reiver's Jack: Noisy doesn't apply\"); the Seek lists Reiver's Jack, 1 Bane.",
      "rev": 1
-    },
-    {
-     "id": "names-prone-words",
-     "v": "v0.0.780",
-     "title": "Prone's words: the name after the amount",
-     "do": "When the **Orc Warrior** is Prone: hover its Prone icon, open the Prone Effect's sheet; then **Kaela (level 1)** makes it Save against one of her area spells.",
-     "expect": "The hover card, the description and the rule sentences read \"1 Bane (Field)\" and \"1 Boon (Field)\"; the Save card's row reads \"Prone: 1 Boon (Field)\" (or \"1 Bane (Field)\" against a [Melee] Save Action); no \"1 Field Bane\" anywhere.",
-     "rev": 1
-    },
-    {
-     "id": "living-stone-ground",
-     "v": "v0.0.788",
-     "title": "Living Stone's bonus follows solid ground and Heavy armor",
-     "do": "When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (the Field Harness, dragged from **Aveline**'s sheet).",
-     "expect": "Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: \"they aren't on solid ground\"). In Heavy armor: no +1 while walking.",
-     "rev": 2
     }
    ]
   }

@@ -7,7 +7,24 @@ Claude). The answers are saved in the world.
 
 **How Claude keeps it** (`foundry/twod12/tools/build-checklist.mjs` builds `foundry/twod12/checklist.json` from this file; t268 fails when they
 differ):
-- The groups (since v0.0.760, Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): **"## Now
+- The groups (since v0.0.760, Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): **"## Now"**
+  first (what must be checked before more work), then **"## Playtest: <name>"**, one per creature and one for the GM: watch these when that
+  creature acts. In Foundry, the List's "Show a group" row puts a group's first open test in the bar. Since the triage of 2026-12-16
+  (Lucas: "Apply the triage"; `foundry/checklist-triage.md`): "Now" holds about 10, in sitting order; **"## To automate"** last holds the tests
+  Run open auto checks (Lucas doesn't run them by hand: each has a recipe since v0.0.807; one leaves the list when its auto result passes).
+- `### id · vX · Title`, then `Do:` and `Expect:` (a field can go on over several lines), and `Rev: N` when a test's text is rewritten so that
+  it must be tried again (its old answer no longer counts). A playtest item is one line each: `Do: When <creature> …`, `Expect: …`.
+- A new version adds its tests to "Now" only if they must be checked before more work, otherwise to the creature's playtest group (one line
+  each); it rewrites a test it changes (Rev + 1) and deletes a test it replaces. A fixed string the automated tests hold needs no test here.
+- A test Lucas reports as passed is deleted from here in the next version (the report's PASS line); a failed one stays until its fix (Rev + 1).
+- Only what the automated tests can't see: how it looks, how it feels, Foundry itself. v0.0.387 to v0.0.406 are not here: Lucas tested them at
+  the merge ("All works except momentum").
+- **Each test's Do names the creature to test it with** (Lucas, 2026-11-18: "When asking for an action on the checklist, write which PC has it").
+- The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
+  she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, no armor: Durnik Hearthguard, Paladin;
+  Thaugrim, Fighter; Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
+
+## Now
 
 ### n802-itemsheet · v0.0.802 · The item window
 Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
@@ -297,57 +314,13 @@ Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2;
 
 ## To automate
 
-### p1b-card · v0.0.804 · A split Check's chat card
-Do: **Tobin**: roll the chip above.
-Expect: One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.
-Rev: 2
-
-### p1b-doomed · v0.0.804 · One creature Doomed, the other not
-Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
-Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
-Rev: 2
-
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
 Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
 Expect: Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.
 
-### armor-foot-combat · v0.0.793 · Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove
-Do: Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.
-Expect: The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.
-
-### rules-climb-athletics · v0.0.792 · Climb adds Athletics, and Stiff Banes it
-Do: On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.
-Expect: The roll dialog reads "Athletics Check (Body)" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.
-Rev: 2
-
-### rules-climb-favored · v0.0.791 · The Climb Feature Favors Climb's Check
-Do: With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.
-Expect: The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists "Climbing costs them 1 square a square." and "Their Climb is Favored.", and the movement line's Mode / Costs controls save.
-
-### rules-fists-basic · v0.0.790 · The Basic Attack uses the Fists
-Do: **Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.
-Expect: No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.
-
 ### rules-harrying · v0.0.790 · Harrying Shot: Instinct, Piercing and Psychic
 Do: **Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.
 Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.
-
-### p1-shake-off · v0.0.771 · Shake Off's Save names Shake Off
-Do: Give **Kaela (level 1)** an Effect "their rolls, 2 Boons, only Shake Off" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.
-Expect: Kaela's Shake Off Save lists the 2 Boons; the Body Save from the sheet does not.
-
-### p1-renamed-grab · v0.0.771 · A renamed Grab is still Grab
-Do: Rename the **Orc Warrior**'s Grab "Iron Grip"; give **Durgan (level 1)** an Effect "rolls against them, 1 Bane, only Grab". The Orc Warrior uses Iron Grip on Durgan.
-Expect: The roll window lists Durgan's 1 Bane.
-
-### p1-slug · v0.0.771 · A renamed Action keeps its rules name
-Do: In a new world (compendiums of this version), open **Aveline (level 1)**'s Smite: its Details show "Rules name" with smite. Rename it "God's Light"; give her an Effect "their rolls, 1 Boon, only Smite" (action:name:smite); use God's Light on the Orc Warrior.
-Expect: The roll window lists the 1 Boon. Clear the Rules name field: the Boon is gone (the name god-s-light is used).
-
-### ai-hints-gone · v0.0.761 · No grey explanations on the item sheets' Details
-Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
-Expect: No explanatory grey lines ("Works while this … is on the sheet", "No rule yet…", "0: none. 1 to 6…", "Effects applied with…" are gone); only formula and damage syntax notes remain; Escalation reads "an Apex" only when above 0. No empty box, no console error.
-Rev: 2
 
 ### card-line-any · v0.0.767 · A card line on any Action, and the dice off by default
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
@@ -362,14 +335,6 @@ Do: Give **Aveline (level 1)** (Field Harness: Resist 2 Slash) a hand-made Effec
 Expect: 3 off the damage now, 2 next round.
 Rev: 2
 
-### stack-prone-twice · v0.0.779 · Prone twice, then Stand
-Do: The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.
-Expect: One Prone in the dock; Stand ends it (and anything it brought).
-
-### audit-renew · v0.0.781 · The same card again renews it
-Do: In combat, **Kaela (level 1)** makes the **Orc Warrior** Vulnerable 2 for 1 round (the HUD's condition window); on her next turn she does it again.
-Expect: One Vulnerable 2 chip, its 1 round fresh (it lasts through the Orc's next turn), not ending this turn.
-
 ### audit-speed-order · v0.0.781 · A bonus before halving, a penalty after
 Do: **Aveline (level 1)** (Field Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
 Expect: Her Speed is half of (Speed + 2), not half of (Speed + 2 − 1).
@@ -379,35 +344,7 @@ Rev: 2
 Do: Put two **Goblin Sneak**s on the map (Foundry names them "Goblin Sneak (2)"...); one stands Engaged with **Sylwen (level 1)**, who uses a Ranged Strike.
 Expect: The chip reads "Engaged with Goblin Sneak (2)"; the number is kept.
 
-### armor-gothic · v0.0.793 · Gothic Harness: Doomed while Prone
-Do: When **Aveline (level 1)** wears the Gothic Harness and is Prone: the **Orc Warrior** Strikes her, then she Strikes it.
-Expect: Both rolls are Doomed (the window says Gothic Harness); standing, neither is.
-
-### armor-hauberk-corslet · v0.0.793 · Hauberk and Corslet
-Do: When **Aveline (level 1)** wears the Hauberk: the **Orc Warrior** Grabs her, then she Breaks Free; then in the Corslet the Orc Trips her.
-Expect: The Grab lists Hauberk, 1 Bane; her Break Free lists Hauberk, 1 Boon; the Trip lists Corslet, 1 Bane.
-
-### armor-lancer · v0.0.793 · Lancer's Harness: Charge without Bulky
-Do: When **Durgan (level 1)** wears the Lancer's Harness and uses Charge, then Advances.
-Expect: The Charge's Speed has no Bulky penalty; the Advance does.
-
-### armor-coat-of-plates · v0.0.793 · Coat of Plates: Feint and Tumble against him
-Do: When **Durgan (level 1)** wears the Coat of Plates and **Tobin (level 1)** Feints him, then Tumbles past him.
-Expect: Both windows list Coat of Plates, 2 Banes.
-
-### armor-gambeson · v0.0.793 · Gambeson on Shake Off
-Do: When **Kaela (level 1)** wears the Gambeson and uses Shake Off against a Lingering.
-Expect: Its Save lists Gambeson, 2 Boons; her other Saves don't.
-
 ### armor-reivers-jack · v0.0.793 · Reiver's Jack: quiet, and hard to spot
 Do: When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.
 Expect: Noisy is n/a ("Reiver's Jack: Noisy doesn't apply"); the Seek lists Reiver's Jack, 1 Bane.
 
-### names-prone-words · v0.0.780 · Prone's words: the name after the amount
-Do: When the **Orc Warrior** is Prone: hover its Prone icon, open the Prone Effect's sheet; then **Kaela (level 1)** makes it Save against one of her area spells.
-Expect: The hover card, the description and the rule sentences read "1 Bane (Field)" and "1 Boon (Field)"; the Save card's row reads "Prone: 1 Boon (Field)" (or "1 Bane (Field)" against a [Melee] Save Action); no "1 Field Bane" anywhere.
-
-### living-stone-ground · v0.0.788 · Living Stone's bonus follows solid ground and Heavy armor
-Do: When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (the Field Harness, dragged from **Aveline**'s sheet).
-Expect: Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: "they aren't on solid ground"). In Heavy armor: no +1 while walking.
-Rev: 2
