@@ -45,7 +45,7 @@ assert.ok(badA.summary().includes("Auto failed (2/3): b (missing); c (got 3, exp
 // 3. Capabilities & autoPlan against the live checklist.json
 const list = JSON.parse(read("checklist.json"));
 const plan0 = A.autoPlan(list, {});
-assert.ok(plan0.autoIds.length >= 10, `expected >= 10 automated recipes, got ${plan0.autoIds.length}`);
+assert.ok(plan0.autoIds.length >= 1, `expected an automated recipe on the list, got ${plan0.autoIds.length}`);
 assert.equal(plan0.openAutoIds.length, plan0.autoIds.length, "all auto recipes start open with empty results");
 assert.ok(plan0.stageIds.length >= 25, `expected >= 25 stageable tests via recipes + smart staging, got ${plan0.stageIds.length}`);
 
@@ -127,9 +127,13 @@ const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor
   "stack-support-limit", "stack-cap-4", "stack-two-hindered", "stack-daunted-source", "audit-guard-renew", "rules-climb", "merge-party1-open"];
 const ids = new Set(C.flatItems(list).map(it => it.id));
 for (const id of NEW) {
-  assert.ok(ids.has(id), `${id} is a test on the checklist`);
   assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);
-  assert.ok(plan0.autoIds.includes(id), `${id} is in Run open auto`);
+  if (ids.has(id)) assert.ok(plan0.autoIds.includes(id), `${id} is in Run open auto`);   // a passed test leaves the list; its recipe stays
+}
+// v0.0.796 (Lucas's report of v0.0.795: four tests passed on a check of part of their Expect): the older recipes only stage
+for (const id of ["batch-1-editors-and-dmgwin", "batch-3-ergonomics-and-css", "batch-a-ui-stability", "ai-hints-gone", "rx7d-editor", "rx7d-code", "rx7b-load", "rx7b-guard", "last-gasp", "log-map"]) {
+  assert.equal(A.recipeFor(id)?.run, undefined, `${id} only stages (its Expect needs Lucas's eyes or a play)`);
+  assert.equal(typeof A.recipeFor(id)?.stage, "function", `${id} still stages`);
 }
 assert.ok(read("module/checkrecipes.mjs").includes("autoTest: true"), "the hand-made Effect items are tagged, so Clean removes them");
 

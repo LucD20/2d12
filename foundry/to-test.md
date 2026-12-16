@@ -24,9 +24,10 @@ differ):
 
 ## Now
 
-### auto-recipes-795 · v0.0.795 · Run open auto checks 14 more tests
-Do: On a square-grid scene, as the GM, open the Test checklist's List and click "Run open auto" (it imports **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, Tirza, Ragde, the **Orc Warrior**, the **Grave Wisp** and the **Ogre Chieftain** into `__AutoTest` and removes them after).
-Expect: armor-new-world, armor-buff-coat, armor-field-harness, armor-maximilian, p2-armor-on-off, p2-category-change, the stack tests (bulky-penalty, support-limit, cap-4, two-hindered, daunted-source), audit-guard-renew, rules-climb and merge-party1-open are marked Pass or Fail with their checks; nothing is left in `__AutoTest` and no hand-made Effect stays in the Items tab. Paste Copy report to Claude: a Fail names the check that failed.
+### auto-recipes-795 · v0.0.796 · Run open auto: only the tests it reads whole
+Do: On a square-grid scene, as the GM, open the Test checklist's List and click "Run open auto" (it imports **Aveline (level 1)** and Tirza into `__AutoTest` and removes them after).
+Expect: Only merge-party1-open and stack-bulky-penalty run, and both Pass; the tests it used to run in part (batch-1, batch-3, batch-a, ai-hints-gone, rx7b-load, rx7b-guard, rx7d-editor, rx7d-code, last-gasp, log-map) only offer Stage now; no "does not exist" or "reading '_id'" console error; nothing left in `__AutoTest` or the Items tab.
+Rev: 2
 
 ### p1b-window · v0.0.794 · A vs: Check against several creatures: the window by creature
 Do: GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect "rolls against them, 2 Banes". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.
@@ -52,21 +53,9 @@ Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the O
 Do: **Sylwen**: Tumble with the Orc Warrior and the Goblin Sneak targeted, roll the Appeal. **Aveline**: a `vs:` chip against the Orc Warrior alone.
 Expect: Tumble as before: one DC (the highest), "A second creature" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.
 
-### armor-new-world · v0.0.793 · The 17 armors and the pregens' armor (a new world)
-Do: In a new world, open the Armor compendium; then the Inventory of **Aveline**, **Durgan**, **Sylwen**, **Kaela** and **Tobin (level 1)**.
-Expect: 17 armors, each sheet with its flavor line and "Category. Passive: …"; Aveline wears the Field Harness, Durgan and Tobin the Almain Rivet, Sylwen and Kaela the Buff Coat. No armor Reaction on any sheet (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound are gone); no console error.
-
-### armor-buff-coat · v0.0.793 · Buff Coat: +1 Speed while not Engaged
-Do: In combat, open **Sylwen (level 1)**'s Speed (Buff Coat worn) far from enemies; move her adjacent to the **Orc Warrior**; open it again.
-Expect: Far: Speed 1 higher, the breakdown lists Buff Coat. Engaged: no Buff Coat line, Speed back.
-
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
 Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
 Expect: Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.
-
-### armor-field-harness · v0.0.793 · Field Harness: +1 Steadiness
-Do: Open **Aveline (level 1)**'s sheet (Field Harness worn); take it off.
-Expect: Worn: Steadiness 1 higher, the breakdown lists Field Harness (and Heavy armor's lines). Off: back.
 
 ### armor-cuir-bouilli · v0.0.793 · Cuir Bouilli: an Evade into Difficult Terrain
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.
@@ -79,10 +68,6 @@ Expect: Worn: the goblin can't move through her space. Off: it can (a Bloodied e
 ### armor-foot-combat · v0.0.793 · Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove
 Do: Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.
 Expect: The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.
-
-### armor-maximilian · v0.0.793 · Maximilian Harness: Fists with both hands full
-Do: Give **Durgan (level 1)** the Maximilian Harness (worn) and a two-handed weapon wielded; open his Basic Attack's weapon choice; flank the **Orc Warrior** with him and an ally.
-Expect: The Fists are offered though both hands are full, and they flank (not Non-threatening). Without the armor, no Fists.
 
 ### rules-climb-athletics · v0.0.792 · Climb adds Athletics, and Stiff Banes it
 Do: On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.
@@ -101,11 +86,6 @@ Expect: Without the Feature the ruler and the movement area count 4 squares (2 a
 Do: With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.
 Expect: The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists "Climbing costs them 1 square a square." and "Their Climb is Favored.", and the movement line's Mode / Costs controls save.
 
-### rules-climb · v0.0.790 · Climb rolls an Athletics Check
-Rev: 1
-Do: **Sylwen (level 1)** uses **Climb** from her Basic Actions (Movement group).
-Expect: The roll line reads "Athletics Check: Body or Instinct vs. DC 13" (her roll adds her Athletics points, v0.0.792); the three Tiers read "You don't move." / "You Climb 2 squares." / "You Climb up to your Speed."; the token doesn't move by itself.
-
 ### rules-fists-basic · v0.0.790 · The Basic Attack uses the Fists
 Do: **Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.
 Expect: No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.
@@ -121,20 +101,11 @@ Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R
 ### merge-party1-open · v0.0.786 · Party 1's PCs open and their spell cards show Path and School on the bar
 Do: In a new world, import **Tirza (level 1)** and **Ragde (level 1)** from the compendium; open each sheet, then Tirza's Frays of Sleep card.
 Expect: Both sheets open with their class (Witch, Kineticist), no console error. Frays of Sleep's bar reads "Astral 1 • Thaumaturgy 1"; its traits have no Path or School chip.
+Rev: 2
 
 ### merge-ot-zone · v0.0.786 · Heat Shimmer places an [OT: Obscured] Zone that Sight reads
 Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.
 Expect: A 2 Burst Zone for 1 round whose card says "Everyone: [OT: Obscured]"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.
-
-### p2-armor-on-off · v0.0.772 · The category's drawbacks follow the worn armor
-Do: Open **Aveline (level 1)**'s Inventory; take her Field Harness off, then put it on again. Open her Field Harness's sheet.
-Expect: Off: Armor Defense 2 lower ("No armor" in its breakdown) and Speed 1 higher. On: both back. The armor's sheet lists Bulky, Draining, Noisy, Stiff and Heavy armor (Resist 2 Slash) under its Category; no console error.
-Rev: 2
-
-### p2-category-change · v0.0.772 · Changing the Category changes the drawbacks
-Do: Open the Field Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.
-Expect: The lines under the select follow (Medium: Draining and Noisy); her Speed rises by 1, then falls again; her inventory row's tags follow.
-Rev: 2
 
 ### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
 Do: Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
@@ -201,6 +172,7 @@ Rev: 2
 ### batch-3-ergonomics-and-css · v0.0.778 · Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts
 Do: Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.
 Expect: Target Glance shows distance + weapon range band (warn color if out of range/max/dead-zone), live Cover level, and clicking the name pings the token; Party Strip reflects modified AD/WD/Speed with up/down colors; Combat Strip Shift+click toggles targeting, Swap changes to Cancel while active, and `#twod12-apfloat` sits above chrome with no dangling separator; Tools drawer repositions on resize and `Escape` closes it without pausing Foundry; Range Rings stay legible with dark halos; plain right-click on a non-valued effect warns to Shift+right-click; narrow sheets wrap cleanly without horizontal clipping.
+Rev: 2
 
 ### batch-2-audio-and-feedback · v0.0.777 · Default-play B2 micro-audio, Guard float & tactical feedback beats
 Do: With Roll animation off (default), have **Aveline (level 1)** roll a Strike against an **Orc Warrior**, open the Damage window and toggle an extra, apply damage that hits Guard first on **Durgan (level 1)** (give him Guard 5) and crosses Bloodied/Down on the **Goblin Sneak**, trigger a Reaction, and advance a combat turn.
@@ -209,10 +181,12 @@ Expect: Subtle non-blocking ticks play on roll/crit, damage/heal, and Guard abso
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
 Do: In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click "+ Extra damage", type "abc" and press `Enter`, then type "1d6". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.
 Expect: Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on "+ Extra damage", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads "Standard · Medium" (not "Standard · 3").
+Rev: 2
 
 ### batch-a-ui-stability · v0.0.773 · Buffed stats green, HUD popovers Escape & right-edge chrome clear
 Do: On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.
 Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.
+Rev: 2
 
 ### batch-a-pixi-stability · v0.0.773 · Overlapping hits/slams keep camera and token art aligned
 Do: Have **Aveline (level 1)** land a two-pool Smite (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.
@@ -225,6 +199,7 @@ Expect: Panning stays smooth without Reaction arrows flickering or Light levels 
 ### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
 Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.
 Expect: Near the end of the JSON, a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere; "walls" lists the walls. A wall drawn exactly on a grid line shows in "walls" but no "#" (that is expected). On a gridless scene there is no "map" and nothing breaks. No console error when the fight ends.
+Rev: 2
 
 ### merge-rollanim-wait · v0.0.773 · The roll animation's new waits (pack-726 rewrote them)
 Do: With the Roll animation on (Configure Settings), **Durgan (level 1)** Shoves the **Goblin Sneak**; then Skip an animation once (click or Space) on **Kaela (level 1)**'s Fire Bolt.
@@ -233,10 +208,12 @@ Expect: The Shove's push preview and movement wait until the dice have landed; t
 ### rx7b-load · v0.0.771 · Stage 7b: Reactions read their stored trigger (a new world)
 Do: In a new world, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.
 Expect: The sheet shows Moment "Damage", the terms in words ("with a [Strike] Action, …"), Used on, Held "half", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a "[twod12 Reactions] damage: offered …" line.
+Rev: 2
 
 ### rx7b-guard · v0.0.771 · Q1: no offer when Guard takes it all
 Do: Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.
 Expect: No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.
+Rev: 2
 
 ### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
 Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).
@@ -246,6 +223,7 @@ Rev: 2
 ### ai-hints-gone · v0.0.761 · No grey explanations on the item sheets' Details
 Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
 Expect: No explanatory grey lines ("Works while this … is on the sheet", "No rule yet…", "0: none. 1 to 6…", "Effects applied with…" are gone); only formula and damage syntax notes remain; Escalation reads "an Apex" only when above 0. No empty box, no console error.
+Rev: 2
 
 ### card-line-any · v0.0.767 · A card line on any Action, and the dice off by default
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
@@ -254,10 +232,12 @@ Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both i
 ### rx7d-editor · v0.0.774 · The Reaction section as a listing: Rebuke within 3
 Do: Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line "the creature is within 2 squares", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.
 Expect: The section reads like a rule: "is a Trigger", "on a creature moves", "if the creature is an enemy" then the distance line (its "if" shown once), "used on", "card"; above it "An enemy within 2 squares moves." becomes "An enemy within 3 squares moves."; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.
+Rev: 2
 
 ### rx7d-code · v0.0.774 · The trigger's code view
 Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
 Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
+Rev: 2
 
 ### rx7d-light · v0.0.774 · The Reaction listing in the light theme
 Do: In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then "+ Add".
@@ -267,27 +247,14 @@ Rev: 2
 ### last-gasp · v0.0.775 · Last Gasp: Dying Flare after the wisp goes Down
 Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
 Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
+Rev: 2
 
 ### stack-bulky-penalty · v0.0.778 · Bulky and a Speed penalty add up
 Do: Give **Aveline (level 1)** (Field Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open her sheet's Speed breakdown.
 Expect: Her Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.
-Rev: 2
-
-### stack-support-limit · v0.0.778 · Different bonuses add, a name to 2
-Do: Give **Aveline (level 1)** two hand-made Effects with different names, each "Armor Defense +1, bonus". Then name both Support (the rule's name) and add a third Support +1 Effect with another name.
-Expect: Armor Defense +2 with the first two; still +2 with three Support, and the breakdown has a line "limit of 2 (Support)".
-
-### stack-cap-4 · v0.0.778 · At most 4 on one value
-Do: Give **Tobin (level 1)** five hand-made Effects with different names, each "+1 Armor Defense, bonus".
-Expect: His Armor Defense rises by 4, not 5; the breakdown has a line "at most 4".
-
-### stack-same-gear · v0.0.778 · Two of the same item count once
+Rev: 3### stack-same-gear · v0.0.778 · Two of the same item count once
 Do: Make a Gear with a rule "1 Boon on Stealth" (rolls, theirs, when the roll is a Stealth Check); put two copies in **Sylwen (level 1)**'s inventory (carried); she rolls a Stealth Check.
 Expect: One Boon line counts; the other copy shows as n/a, "the same effect counts once".
-
-### stack-two-hindered · v0.0.778 · Hindered twice halves once
-Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Orc Warrior** Hindered (apply Hindered from each, or by hand twice); then give it a hand-made Effect "Speed becomes floor(speed/2), set to" with another name too.
-Expect: Its Speed is halved once (Speed 5: 2), never quartered.
 
 ### stack-own-durations · v0.0.779 · Each instance keeps its own duration
 Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.
@@ -306,17 +273,9 @@ Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2;
 Do: The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.
 Expect: One Prone in the dock; Stand ends it (and anything it brought).
 
-### stack-daunted-source · v0.0.779 · A condition with a source is replaced
-Do: The **Grave Wisp** and then the **Ogre Chieftain** each make **Tobin (level 1)** Daunted.
-Expect: One Daunted, of the Ogre Chieftain, with its own duration.
-
 ### audit-renew · v0.0.781 · The same card again renews it
 Do: In combat, **Kaela (level 1)** makes the **Orc Warrior** Vulnerable 2 for 1 round (the HUD's condition window); on her next turn she does it again.
 Expect: One Vulnerable 2 chip, its 1 round fresh (it lasts through the Orc's next turn), not ending this turn.
-
-### audit-guard-renew · v0.0.781 · A recast gives its Guard again
-Do: Give **Kaela (level 1)** a hand-made Effect "Guard 5" for 3 rounds; the **Orc Warrior** hits her for 3; she gets the same Effect again.
-Expect: Guard 5 again (one Effect), not 2.
 
 ### audit-speed-order · v0.0.781 · A bonus before halving, a penalty after
 Do: **Aveline (level 1)** (Field Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
