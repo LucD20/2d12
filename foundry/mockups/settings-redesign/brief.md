@@ -34,3 +34,8 @@ The pages work: tabs, groups, the filter, presets (open, Apply), every control, 
 5. "Seconds shown" has no range in the system, so it is drawn as a number box alone. A range (0 to 30)?
 6. Light theme: not drawn (the window would follow Foundry's Applications scheme, as the other windows do).
 7. Where it opens from: a "2d12 Settings" button in Foundry's Configure Settings (a settings menu). Foundry's own 2d12 list would then be empty or gone; keybindings stay in Configure Controls.
+
+## Lucas's pick and the text audit (2026-12-16)
+
+- "I like B": the layout of A and B (the list of groups at the left) is the one to build; C is not taken.
+- The texts follow v0.0.800's audit (Wikipedia, "Signs of AI writing"): a hint never repeats its name, says only the Off case or a fact, no filler or "not X but Y"; a group's line only where it says more than its title (What players see).

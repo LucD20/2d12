@@ -11,8 +11,8 @@ export const LIGHT_NAMES = { bright: "Bright", dim: "Dim", dark: "Darkness" };
 
 export function registerLight() {
   const opts = { scope: "world", config: true, type: Number, range: { min: 0, max: 1, step: 0.05 }, onChange: () => { lightSettings.clear(); ui.scenes?.render?.(); } };
-  game.settings.register("twod12", "lightDimBelow", { ...opts, name: "Scene light: Dim below", hint: "A scene's light is 1 − its Darkness. Under this level, its light counts as Dim (0.7: a Darkness of 0.3 or more).", default: 0.7 });
-  game.settings.register("twod12", "lightDarkBelow", { ...opts, name: "Scene light: Darkness below", hint: "Under this level, the scene's light counts as Darkness (0.4: a Darkness of 0.6 or more).", default: 0.4 });
+  game.settings.register("twod12", "lightDimBelow", { ...opts, name: "Scene light: Dim below", hint: "Light is 1 − the scene's Darkness. 0.7: a Darkness of 0.3 or more is Dim.", default: 0.7 });
+  game.settings.register("twod12", "lightDarkBelow", { ...opts, name: "Scene light: Darkness below", hint: "0.4: a Darkness of 0.6 or more is Darkness.", default: 0.4 });
   Hooks.on("renderSceneConfig", (app, html) => { try { sliderLegend(app, html instanceof HTMLElement ? html : html?.[0]); } catch (e) { console.warn("twod12 | scene light legend", e); } });
 }
 

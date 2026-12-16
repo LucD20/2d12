@@ -24,9 +24,10 @@ differ):
 
 ## Now
 
-### settings-groups · v0.0.799 · The settings in nine groups, by who they touch
-Do: GM: Configure Settings, the 2d12 tab (no PC needed); open each group; then type "react" in Filter, then press Client.
-Expect: "For the whole table" over Rules, Initiative and Reactions, Movement walls and light, What players see, World tools; "Just for you" over Action HUD and Combat Strip, Reaction alerts, Map animations and sound, Cards and text. Each group has its line; each row a clear hint. Filtering hides a heading whose groups are all hidden. The window still fits without a resize.
+### settings-groups · v0.0.800 · The settings in nine groups, by who they touch, with short hints
+Do: GM: Configure Settings, the 2d12 tab (no PC needed); open each group and read the hints; then type "react" in Filter, then press Client.
+Expect: "For the whole table" (Set by the GM.) over five groups, "Just for you" (Saved in this browser only.) over four. Each hint adds to its name, never repeats it; only What players see has a line beside its title. Filtering hides a heading whose groups are all hidden. The window fits without a resize.
+Rev: 1
 
 ### ch1-half-pools · v0.0.798 · A subtype in both pools is halved once, the odd point to the pool with more
 Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.

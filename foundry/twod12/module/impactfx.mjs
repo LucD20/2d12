@@ -291,7 +291,7 @@ export function registerImpactFx() {
   try {
     game.settings.register(F, "combatSfx", {
       name: "Hit and collision sounds",
-      hint: "A sound on each hit and each collision, at Foundry's Interface volume.",
+      hint: "At Foundry's Interface volume.",
       scope: "client", config: true, type: Boolean, default: true
     });
   } catch (e) { /* already registered */ }

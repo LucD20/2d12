@@ -1,14 +1,14 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t552.mjs)
 // v0.0.799 (Lucas, 2026-12-16: "Check all the system settings, reorganize them [...] write their descriptions more clearly"): the settings window's
 // groups by who they touch. Each group says its audience (world: the GM's, for the table; client: the player's own) and has a line of its own; the
-// world groups come first; every setting in a group has that group's scope (read from its registration in module/); every shown setting has a hint.
+// world groups come first (v0.0.800: a group's line only where it says more than its title); every setting in a group has that group's scope (read from its registration in module/); every shown setting has a hint.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = fileURLToPath(ROOTURL);
 const SU = await import(ROOTURL + "module/settingsui.mjs");
 const G = SU.SETTINGS_GROUPS;
 console.log("groups:", G.map(g => `${g.id} (${g.who})`).join(", "));
-console.log("every group has an audience and a line:", G.every(g => SU.SETTINGS_AUDIENCES[g.who] && g.desc.length > 10));
+console.log("every group has an audience:", G.every(g => SU.SETTINGS_AUDIENCES[g.who]), "| a line only where it adds to the title (v0.0.800, the AI-text audit):", G.filter(g => g.desc).map(g => g.id).join(", "));
 const firstClient = G.findIndex(g => g.who === "client");
 console.log("the world groups first:", G.slice(firstClient).every(g => g.who === "client"));
 // each shown setting's scope, name and hint, read from the source

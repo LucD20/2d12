@@ -469,11 +469,11 @@ export const timerMinutes = () => {
   try { if (!game.settings.get(F, "reactionTimerOn")) return 0; return Math.max(1, Number(game.settings.get(F, "reactionTimer")) || 1); } catch (e) { return 1; }
 };
 export function registerReactionSettings() {
-  game.settings.register(F, "reactionTimerOn", { name: "Skip unanswered Reactions", hint: "On: a Reaction nobody answers within the time below is skipped. Off: it waits for an answer, or for the GM.", scope: "world", config: true, type: Boolean, default: false });
-  game.settings.register(F, "reactionTimer", { name: "Time to answer a Reaction (minutes)", hint: "Used while Skip unanswered Reactions is on. Anyone can pause the clock on the Reaction's card.", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
+  game.settings.register(F, "reactionTimerOn", { name: "Skip unanswered Reactions", hint: "Off: a Reaction waits for an answer, or for the GM.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "reactionTimer", { name: "Time to answer a Reaction (minutes)", hint: "Anyone can pause the clock on the Reaction's card.", scope: "world", config: true, type: Number, default: 1, range: { min: 1, max: 60, step: 1 } });
   // v0.0.347 (Lucas, playtest 4): the "No Reactions" line: on or off, and how long it stays (0: it stays)
-  game.settings.register(F, "rxNobodyLine", { name: "Say when nobody could react", hint: "A \"No Reactions\" line in the chat when a creature had a Reaction but couldn't use it (no AP, or the Reaction already spent).", scope: "world", config: true, type: Boolean, default: true });
-  game.settings.register(F, "rxNobodySeconds", { name: "\"No Reactions\" line: seconds shown", hint: "How long the line stays before it goes. 0 keeps it in the chat.", scope: "world", config: true, type: Number, default: 5 });
+  game.settings.register(F, "rxNobodyLine", { name: "\"No Reactions\" line in chat", hint: "When a creature had a Reaction but couldn't use it (no AP, or already spent).", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxNobodySeconds", { name: "\"No Reactions\" line: seconds shown", hint: "0: it stays.", scope: "world", config: true, type: Number, default: 5 });
   try { O.registerOverlaySetting(); } catch (e) { console.warn("twod12 | Reaction overlay", e); }   // v0.0.275: "Reaction map overlay" (client)
 }
 

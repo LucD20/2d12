@@ -5,10 +5,10 @@
    "items": [
     {
      "id": "settings-groups",
-     "v": "v0.0.799",
-     "title": "The settings in nine groups, by who they touch",
-     "do": "GM: Configure Settings, the 2d12 tab (no PC needed); open each group; then type \"react\" in Filter, then press Client.",
-     "expect": "\"For the whole table\" over Rules, Initiative and Reactions, Movement walls and light, What players see, World tools; \"Just for you\" over Action HUD and Combat Strip, Reaction alerts, Map animations and sound, Cards and text. Each group has its line; each row a clear hint. Filtering hides a heading whose groups are all hidden. The window still fits without a resize.",
+     "v": "v0.0.800",
+     "title": "The settings in nine groups, by who they touch, with short hints",
+     "do": "GM: Configure Settings, the 2d12 tab (no PC needed); open each group and read the hints; then type \"react\" in Filter, then press Client.",
+     "expect": "\"For the whole table\" (Set by the GM.) over five groups, \"Just for you\" (Saved in this browser only.) over four. Each hint adds to its name, never repeats it; only What players see has a line beside its title. Filtering hides a heading whose groups are all hidden. The window fits without a resize.",
      "rev": 1
     },
     {

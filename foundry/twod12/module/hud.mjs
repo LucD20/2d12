@@ -19,19 +19,19 @@ const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { 
 
 export function registerHudSettings() {
   const redraw = () => renderHud();
-  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom of the screen with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
-  game.settings.register(F, "hudSkipDialog", { name: "Roll without the roll and damage windows", hint: "On: a Version clicked in the HUD rolls at once, and a card's Damage rolls without its window. Shift-click does the opposite of this setting.", scope: "client", config: true, type: Boolean, default: false });
-  game.settings.register(F, "hudHotbar", { name: "Macro hotbar inside the HUD", hint: "On: Foundry's macro hotbar sits at the right end of the Action HUD. Off: it stays where Foundry puts it. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true, onChange: redraw });
+  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
+  game.settings.register(F, "hudSkipDialog", { name: "Roll without the roll and damage windows", hint: "For a Version clicked in the HUD and a card's Damage. Shift-click does the opposite.", scope: "client", config: true, type: Boolean, default: false });
+  game.settings.register(F, "hudHotbar", { name: "Macro hotbar inside the HUD", hint: "At the right end of the Action HUD. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true, onChange: redraw });
   // v0.0.390 (PACK HUD2): the party strip, the fold, and the Reaction alert (Lucas: "it can pass unnoticed"), each its own setting
-  game.settings.register(F, "hudParty", { name: "Party strip when nothing is selected", hint: "On: with no token selected, the HUD shows a card for each PC.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
+  game.settings.register(F, "hudParty", { name: "Party strip when nothing is selected", hint: "A card for each PC.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
   game.settings.register(F, "hudFolded", { name: "HUD folded", scope: "client", config: false, type: Boolean, default: false, onChange: redraw });
   // v0.0.588 (playtest 19): the order of the HUD's Actions dragged by this user, per character and tab ({ actorId: { act: [ids], basic: [ids] } })
   game.settings.register(F, "hudOrder", { name: "HUD order", scope: "client", config: false, type: Object, default: {}, onChange: redraw });
-  game.settings.register(F, "rxChime", { name: "Chime when you can react", hint: "A sound when one of your creatures can react.", scope: "client", config: true, type: Boolean, default: true });
-  game.settings.register(F, "rxFloat", { name: "Reaction name over the token", hint: "While one of your creatures can react, the Reaction's name floats above its token until it is used or passed.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxChime", { name: "Chime when you can react", hint: "At Foundry's Interface volume.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxFloat", { name: "Reaction name over the token", hint: "Shown until the Reaction is used or passed.", scope: "client", config: true, type: Boolean, default: true });
   // v0.0.461 (the map notes' redesign): the attention ring's slow ripple (still when off, or with the browser's reduced motion)
-  game.settings.register(F, "mapMotion", { name: "Pulse on tokens that wait", hint: "On: slow ripples around the tokens that wait for you, and moving marks on the map. Off: still gold rings (also when your browser asks for reduced motion).", scope: "client", config: true, type: Boolean, default: true });
-  game.settings.register(F, "rxHud", { name: "Reaction prompt in the HUD", hint: "On: when one of your creatures can react, the HUD opens its Situational section with Use and Pass.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
+  game.settings.register(F, "mapMotion", { name: "Pulse on tokens that wait", hint: "Off: still gold rings. Your browser's reduced-motion setting also stops them.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "rxHud", { name: "Reaction prompt in the HUD", hint: "The HUD opens its Situational section with Use and Pass.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
 }
 
 /* ------------------------------------------------------------------ the model */

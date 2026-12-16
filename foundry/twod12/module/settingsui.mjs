@@ -7,8 +7,8 @@ const F = "twod12";
 // v0.0.799 (Lucas, 2026-12-16: "reorganize them [...] write their descriptions more clearly"): the groups by who they touch. The GM's groups
 // (world: the same for everyone at the table) come first, then the player's own (client: this browser only); `who` draws the divider between them.
 export const SETTINGS_AUDIENCES = {
-  world: { label: "For the whole table", sub: "World settings: the GM sets them, and they are the same for everyone." },
-  client: { label: "Just for you", sub: "Client settings: each person sets their own, in this browser." }
+  world: { label: "For the whole table", sub: "Set by the GM." },
+  client: { label: "Just for you", sub: "Saved in this browser only." }
 };
 export const SETTINGS_GROUPS = [
   {
@@ -16,7 +16,7 @@ export const SETTINGS_GROUPS = [
     who: "world",
     label: "Rules",
     icon: "fa-solid fa-scale-balanced",
-    desc: "How much the system enforces, and the optional rules.",
+    desc: "",
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
@@ -30,7 +30,7 @@ export const SETTINGS_GROUPS = [
     who: "world",
     label: "Initiative and Reactions",
     icon: "fa-solid fa-bolt",
-    desc: "How a fight starts and how long a Reaction waits.",
+    desc: "",
     defaultOpen: true,
     keys: [
       "initPlayersOpen",
@@ -46,7 +46,7 @@ export const SETTINGS_GROUPS = [
     who: "world",
     label: "Movement, walls and light",
     icon: "fa-solid fa-map",
-    desc: "How the map is read for movement, Cover and light.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "moveOutsideCombat",
@@ -62,7 +62,7 @@ export const SETTINGS_GROUPS = [
     who: "world",
     label: "What players see",
     icon: "fa-solid fa-eye",
-    desc: "Numbers the GM can keep from the players.",
+    desc: "Numbers the GM can hide from players.",
     defaultOpen: false,
     keys: [
       "hideEnemyDefenses",
@@ -75,7 +75,7 @@ export const SETTINGS_GROUPS = [
     who: "world",
     label: "World tools",
     icon: "fa-solid fa-screwdriver-wrench",
-    desc: "Compendiums, sheets, Tags and the test checklist.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "refreshMenu",
@@ -89,7 +89,7 @@ export const SETTINGS_GROUPS = [
     who: "client",
     label: "Action HUD and Combat Strip",
     icon: "fa-solid fa-sliders",
-    desc: "The bar at the bottom and the turn order at the top.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "hudShow",
@@ -110,7 +110,7 @@ export const SETTINGS_GROUPS = [
     who: "client",
     label: "Reaction alerts",
     icon: "fa-solid fa-bell",
-    desc: "How you learn that one of your creatures can react.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "rxHud",
@@ -126,7 +126,7 @@ export const SETTINGS_GROUPS = [
     who: "client",
     label: "Map, animations and sound",
     icon: "fa-solid fa-sparkles",
-    desc: "What is drawn on the map and what plays.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "pathfinding",
@@ -144,7 +144,7 @@ export const SETTINGS_GROUPS = [
     who: "client",
     label: "Cards and text",
     icon: "fa-solid fa-font",
-    desc: "How cards and hover texts read.",
+    desc: "",
     defaultOpen: false,
     keys: [
       "highlightTraits",
@@ -413,7 +413,7 @@ export function registerSettingsUi() {
   if (typeof game !== "undefined" && game.settings?.register) {
     game.settings.register(F, "autoApplyDamage", {
       name: "Apply damage automatically",
-      hint: "On: rolled damage goes onto the targets at once (a Vigor or Resolve choice still waits for its pick). Off: each target waits for a click on Apply.",
+      hint: "Off: each target waits for a click on Apply. A Vigor or Resolve choice always waits for its pick.",
       scope: "world",
       config: true,
       type: Boolean,

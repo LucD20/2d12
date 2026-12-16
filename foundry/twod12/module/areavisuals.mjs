@@ -266,7 +266,7 @@ export function registerAreaVisuals() {
   try {
     game.settings.register(F, "areaFx", {
       name: "Area animations",
-      hint: "How Zones, Auras and areas are drawn: Full (outlines and particles), Low (fewer particles), Outlines only, or Off.",
+      hint: "On Zones, Auras and areas. Low: fewer particles.",
       scope: "client", config: true, type: String,
       choices: { normal: "Full", subtle: "Low", static: "Outlines only", off: "Off" },
       default: "subtle"
