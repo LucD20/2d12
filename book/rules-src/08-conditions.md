@@ -72,7 +72,7 @@ You barely avoided a [[Deadly Hazards|Deadly Hazard]]: you are hanging from a le
 - All your [[Rolls]] are Doomed.
 - You are Vulnerable 3.
 
-You are Imperiled as long as you are in the Deadly Hazard. It ends when you are no longer in one: when you leave your square, by your own movement (to a legal square next to the hazard) or by being moved. A creature within Reach can pull you out with the Interact Action (1 AP, Handle): you move to a legal square next to the hazard.
+You are Imperiled until you are no longer in a Deadly Hazard. Leaving one usually takes an Action (such as using [[Climb]] to pull yourself up from a ledge), or being moved out of it to a legal square next to the hazard.
 
 ### Lingering
 

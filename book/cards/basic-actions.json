@@ -44,6 +44,29 @@
       }
     },
     {
+      "name": "Climb",
+      "category": "Basic Action",
+      "_note": "2026-12-15 (Lucas, Imperiled & Movement Modes): 1 AP, Move, Handle; Athletics Check (Body or Instinct) vs GM DC (usually 13); Routine climbing uses Advance at 2/sq, Hazardous climbing / pulling up from a ledge while Imperiled uses Climb.",
+      "flavor": "You haul yourself up by whatever handhold you can find.",
+      "traits": ["body", "handle", "instinct", "move"],
+      "frequency": "At-will",
+      "target": "You",
+      "rollLabel": "Athletics Check",
+      "vs": "GM DC (usually 13)",
+      "versions": [
+        {
+          "ap": 1,
+          "tiers": [
+            "You don't move.",
+            "You Climb 2 squares.",
+            "You Climb up to your Speed."
+          ]
+        }
+      ],
+      "notes": "For sheer, slick or overhanging surfaces. Ladders, ropes and rough walls need no Check and use [[Advance]] at 2 squares per square (see [[Climbing]]). With the Climb Feature, this Check is Favored.",
+      "foundry": { "basic": "climb", "automation": "manual", "img": "icons/svg/up.svg" }
+    },
+    {
       "name": "Crawl",
       "category": "Basic Action",
       "flavor": "You drag yourself along the ground.",
@@ -69,39 +92,6 @@
         { "ap": 2, "effects": "Evade half your Speed (rounded down)." }
       ],
       "foundry": { "basic": "safeMovement", "automation": "gold", "img": "icons/svg/shield.svg" }
-    },
-    {
-      "name": "Fists",
-      "category": "Basic Action",
-      "flavor": "When there is nothing else in your hands, there are always your hands.",
-      "traits": [
-        "arms",
-        "strike",
-        "weapon"
-      ],
-      "frequency": "At-will",
-      "target": "One creature",
-      "distance": "Weapon",
-      "vs": "AD",
-      "requirements": "You have a free hand.",
-      "versions": [
-        {
-          "ap": 1,
-          "tiers": [
-            "[V] 1 Bl",
-            "[V] 2 + [Mod] Bl",
-            "[V] 1d6! + [Mod] Bl"
-          ],
-          "critical": "[V] 1d10! Bl."
-        }
-      ],
-      "foundry": {
-        "basic": "fists",
-        "automation": "gold",
-        "img": "icons/svg/combat.svg",
-        "weaponUse": "fists"
-      },
-      "_note": "2026-11-22 (Lucas, the core rework batch 3): Fists use fixed numbers (Option B with exploding die: [V] 1 / 2 + [Mod] / 1d6! + [Mod] Bl)."
     },
     {
       "name": "Haul",

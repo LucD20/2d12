@@ -206,7 +206,7 @@ What differs for an NPC's Health: see [[Rally Points]] and [[NPCs Going Down]].
 
 ## An NPC's Actions
 
-**An NPC has no set list of Actions:** as many Actions, Reactions and Features as the GM wants, of any AP cost and any [[Frequency]], written in the same card Structure as a PC's (riders, Setup and Effect lines, Bloodied and Strained lines). **Every Basic Action is an NPC's too** (see [[Chapter 6: Basic Actions|Basic Actions]]: Fists, Shove and Trip included), except Steel Yourself and the Basic Attack card, whose place its own Basic attacks take.
+**An NPC has no set list of Actions:** as many Actions, Reactions and Features as the GM wants, of any AP cost and any [[Frequency]], written in the same card Structure as a PC's (riders, Setup and Effect lines, Bloodied and Strained lines). **Every Basic Action is an NPC's too** (see [[Chapter 6: Basic Actions|Basic Actions]]: Shove and Trip included), except Steel Yourself and the Basic Attack card, whose place its own Basic attacks take (unless it loses its weapon and uses its Fists).
 
 - **An NPC's Tier 1 deals nothing unless its card says so:** a creature can be designed to do something on it.
 - Give every damage line a die: a flat number alone is rare.
@@ -237,7 +237,7 @@ Every NPC Action that attacks makes **three separate choices**:
 > [!tbd]
 > Disarming and breaking weapons are not written yet.
 
-One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] Actions and makes Fists Strikes instead, with its Arms Modifier as their [Mod]. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts its Actions in the middle of the fight (usually the damage type, or the damage dice a step).
+One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] Actions and makes Basic Attacks with its Fists instead, with its Arms Modifier as their [Mod]. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts its Actions in the middle of the fight (usually the damage type, or the damage dice a step).
 
 ### Its other Actions
 
