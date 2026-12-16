@@ -261,7 +261,7 @@
 | [[A Reaction's Target\|**Triggering creature**]] | The creature whose Action sets a Reaction off. |
 | [[Turns and Rounds\|**Turn**]] | The time one creature acts. |
 | [[Frequency\|**Turn**]] | A Frequency: once per turn, on your turn and on each other creature's turn. |
-| [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of its next turn. A Round Action is used once per turn-cycle. |
+| [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of its next turn. A Round Action is used once per turn-cycle. An effect that lasts 1 round is not a turn-cycle: it ends at the end of your next turn. |
 | [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. |
 | [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency. You still spend its AP. |
 | [[Senses\|**Unsensed**]] | You can't target the creature; its Actions against you are Favored. |

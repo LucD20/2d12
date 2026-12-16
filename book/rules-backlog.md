@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## A DURATION IN ROUNDS IS NOT A TURN-CYCLE (Lucas, 2026-12-16: "1", to adding a line, no rule change; applied to the book)
+
+- [x] **Wording only** (Chapter 2, Rounds; Glossary, Turn-cycle): a Round Action comes back at the start of your turn, but an effect applied for 1 round on your turn lasts until the end of your next turn (Raise Shield stays up through it). Lucas asked whether "1 round" had changed, since Round's Frequency counts start to start; it hadn't. Foundry: nothing to follow.
+
 ## AN EMANATION'S "YOU TOO" AND THE AREA IT LEAVES (Lucas, 2026-12-15: "Yes, zone too", to "Should Heat Haze's 'You too' also make its zone burn Ragde?"; applied, Foundry v0.0.789)
 
 - [x] **The origin's choice holds for the whole area** (Chapter 3, Emanation): "If the Emanation is around the origin and stays on the map for a while (for example, it becomes Hazardous Terrain for 1 round), the origin's choice holds for as long as it lasts: the area affects the origin only if it chose to be affected." Foundry: the "You too" toggle sets the placed Zone's rows to reach the origin (v0.0.789).
