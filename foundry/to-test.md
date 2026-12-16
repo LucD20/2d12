@@ -24,67 +24,19 @@ differ):
 
 ## Now
 
-### n803-unfailing · v0.0.803 · Unfailing after a Tier 1: not again this turn
-Do: In a combat, as **Aveline**, use Smite on the **Orc Warrior** until it gets a Tier 1 (set the roll by hand if needed); then try Smite again on her turn; then on her next turn.
-Expect: After the Tier 1 the chat says "can use it again, but not this turn"; Smite is faded on her sheet and HUD ("Used this turn") and its roll is refused. On her next turn it is available (the Encounter use not spent).
-
-### n802-rolldlg · v0.0.802 · The Check window's folded headings
-Do: As **Aveline**, target the **Orc Warrior** and open Smite's Check window with Vulnerable 1 on Aveline; leave the groups folded. Then open the Damage window after a hit.
-Expect: "The roll · ▼1 Bane" with the arrow and words in the Bane color (▲ Boons in the Boon color). With nothing to say a heading has no "· …" text (no "no Boons or Banes", "nothing changes it", "no Effect changes it"). The Damage window: no "Counted at Apply." under a Resistance line, no "No extras.".
-
-### n802-guard · v0.0.802 · Guard from the sheet
-Do: On **Aveline**'s sheet, left-click the Guard button twice.
-Expect: Over her token, the first click shows "+ Guard" and "+1 Guard"; the second shows only "+1 Guard" (no "− Guard" and "+ Guard" together). Her Guard reads 2 and one Guard Effect is on her.
-
-### n802-provoked · v0.0.802 · Provoked's line fades
-Do: Provoke **Kaela** from the **Orc Warrior** (an Effect with Banes against any other creature); select Kaela and wait.
-Expect: The gold line, the ring and the "Provoked by Orc Warrior" plate show, then fade after about 5 seconds; hovering or reselecting Kaela shows them again. A Frightened line still stays while she is selected.
-
-### n802-leftover · v0.0.802 · Nothing left on the map after Run open auto
+### n802-leftover · v0.0.804 · Nothing left on the map after Run open auto
 Do: As the GM, Run open auto; when it ends, look at the map.
-Expect: No line, ring or faint circle left where the test tokens stood. If one is left, a screenshot and whether a Reaction Stack card from the run is still open.
+Expect: No line, ring or faint circle left where the test tokens stood (the Regions and templates a test makes are now deleted with its tokens). If one is left: a screenshot, and whether it moves or is selectable (a Region or template) or not.
+Rev: 2
 
-### n802-npc-basic · v0.0.802 · An armed NPC has no Basic Attack card
-Do: Open the **Orc Warrior**'s sheet and its token HUD; then drop its war axe and javelin (set them dropped) and look again.
-Expect: Armed: its own Basic attacks only, no "Basic Attack" card. With no weapon but its Fists: the Basic Attack card shows (Fists damage).
-
-### n802-hide · v0.0.802 · Hide's Unsensed row
-Do: As **Sylwen**, target one **Orc Warrior** that can't see her and open Hide.
-Expect: If an Unsensed or Hidden row shows, it is struck with "Doesn't apply: Hide ignores Senses" (not "an Area ignores Senses").
+### n802-npc-basic · v0.0.804 · An NPC's Basic Attack card uses its Fists
+Do: Open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand).
+Expect: The Basic Attack card is always there and uses its Fists only (Blunt), never the war axe. Its Tiers are unchanged until you answer the report's question on them. Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.
+Rev: 2
 
 ### n802-itemsheet · v0.0.802 · The item window
 Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
 Expect: The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads "Done by hand" (not "Players do") and "Requirement · Flanks the target".
-
-### dp-pregens · v0.0.801 · Defense points: the pregens' Defenses (a new world)
-Do: In a new world, open **Aveline**, **Tobin**, **Sylwen**, **Kaela** and **Tirza**; hover AD and WD on each sheet.
-Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. Kaela and Tirza: their point in Ward Defense, so WD 13 and AD 11 before armor (Tirza wears none: AD 9). The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.
-
-### dp-create · v0.0.800 · Defense points in the New character window
-Do: New character: Dwarf **Paladin** (as Durgan). On the Class step, the Defense points row: put point 2 in WD and point 3 in Vigor; then the Summary; Create.
-Expect: The Class step shows 3 rows of AD +1 / WD +1 / Vigor +4 / Resolve +4, and "AD 12, WD 13" after the picks; the tally shows Vigor 36, Resolve 18 (the floor of a third moved 2). The sheet: AD 10 with no armor (12 − 2), WD 13, Health 54.
-
-### dp-level4 · v0.0.800 · A Stage 1 Defense point
-Do: On **Durgan**, raise the Level to 4; in the class window's Defense points section put the new point in Resolve.
-Expect: One row, "Defense point 1" with Vigor +5 / Resolve +5. After Level up: Resolve +5 on the sheet; AD and WD unchanged.
-
-### dp-swap · v0.0.800 · Moving a Defense point on a Rest (Stage 0)
-Do: **Sylwen** at level 1: Rest, then swap the choices of level 1; move her Defense point to WD; confirm. Then raise her to level 4, Rest, and open the swap of level 1 again.
-Expect: After the first swap: AD 11 (+ her armor's), WD 13. At level 4 the Defense point row of level 1 is greyed (permanent from Stage 1).
-
-### ch1-half-pools · v0.0.801 · A subtype in both pools is halved once, the odd point to the pool with more
-Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.
-Expect: First: 2 Vigor and 1 Resolve (3 in all, not 4). Then: 1 Vigor and 3 Resolve (the odd point in Resolve, which had more). The breakdown's Half lines say the same.
-Rev: 1
-
-### ch1-half-subtype · v0.0.801 · Half halves each subtype on its own
-Do: GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.
-Expect: It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a "Half −4" line after any Resistance or Weakness, before Guard.
-Rev: 1
-
-### ch1-shield-half · v0.0.797 · Shield of Faith halves each subtype
-Do: **Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Axe damages **Durgan (level 1)**; try once where the hit has two subtypes (give the axe an extra 1 Fire by hand).
-Expect: Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.
 
 ### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
 Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
@@ -95,24 +47,14 @@ Do: On a square-grid scene, as the GM, open the Test checklist's List and click 
 Expect: Only merge-party1-open and stack-bulky-penalty run, and both Pass; the tests it used to run in part (batch-1, batch-3, batch-a, ai-hints-gone, rx7b-load, rx7b-guard, rx7d-editor, rx7d-code, last-gasp, log-map) only offer Stage now; no "does not exist" or "reading '_id'" console error; nothing left in `__AutoTest` or the Items tab.
 Rev: 2
 
-### p1b-window · v0.0.801 · A vs: Check against several creatures: the window by creature
-Do: GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect "rolls against them, 2 Banes". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.
-Expect: The window shows "The roll" (Tobin's own, on every creature), then "Each creature": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads "2d12, one roll for 2 creatures".
-Rev: 1
-
-### p1b-card · v0.0.801 · A split Check's chat card
+### p1b-card · v0.0.804 · A split Check's chat card
 Do: **Tobin**: roll the chip above.
 Expect: One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.
-Rev: 1
+Rev: 2
 
-### p1b-doomed · v0.0.801 · One creature Doomed, the other not
+### p1b-doomed · v0.0.804 · One creature Doomed, the other not
 Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
 Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
-Rev: 1
-
-### p1b-unchanged · v0.0.801 · A dc:targets chip and a one-creature Check are as before
-Do: **Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.
-Expect: Sylwen's: one DC (the highest), no Bane for the second creature (gone with Tumble's [Chain], 2026-12-15), one Tier. Aveline's: the one-creature window with its DC field.
 Rev: 2
 
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
@@ -450,17 +392,9 @@ Expect: The hover card, the description and the rule sentences read "1 Bane (Fie
 
 ## Playtest: Sylwen
 
-### armor-arming-doublet · v0.0.793 · Arming Doublet: Evade 1 after Stand or Break Free
+### armor-arming-doublet · v0.0.804 · Arming Doublet: Evade 1 after Stand or Break Free
 Do: When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.
 Expect: The Stand card has the line "Arming Doublet: you can Evade 1." with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).
-
-### names-roll-window · v0.0.780 · Shifting Aim and Cover: the name after the amount
-Do: When **Sylwen (level 1)** Evades a square, then shoots the **Orc Warrior** behind another creature (Medium cover, or two Field Banes from another source on top).
-Expect: The roll window lists Shifting Aim and the cover each tagged Field; with 3 Field Banes its note reads "3 Banes (Field), 2 count"; the chat card's breakdown reads "+1 Shifting Aim (Field)"; Shifting Aim's sheet reads "1 Boon (Field)".
-
-### rx7b-slip · v0.0.771 · Slip Away, Snap Shot
-Do: When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).
-Expect: Slip Away after its turn; Snap Shot before it enters, and its Move back is the square before.
 Rev: 2
 
 ### rx7b-unbound · v0.0.771 · Unbound Mind on a [Magical] Save

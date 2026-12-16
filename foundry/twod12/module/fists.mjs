@@ -45,7 +45,9 @@ export function activeWeapons(actor) {
 export function weaponsFor(actor, item) {
   const use = item?.system?.weaponUse ?? "";
   if (use === "kick") { const f = fistsOf(actor); return f ? [f] : []; }   // a kick uses the Fists even with no free hand
-  if (use === "fists" || item?.getFlag?.(F, "basic") === "fists") { const f = fistsUsable(actor) ? fistsOf(actor) : null; return f ? [f] : []; }
+  // v0.0.804 (Lucas on v0.0.803, n802-npc-basic: "It should always be there if its fists"): an NPC's Basic Attack card uses only its Fists (its
+  // weapons' attacks are its own Basic attacks; book, Chapter 14)
+  if (use === "fists" || item?.getFlag?.(F, "basic") === "fists" || (actor?.type === "npc" && item?.getFlag?.(F, "basic") === "basicWeaponAttack")) { const f = fistsUsable(actor) ? fistsOf(actor) : null; return f ? [f] : []; }
   // the rules session of 2026-12-15 (book, Gear, Fists): no Fists Basic Action; the Fists are used with the Basic Attack and every other Weapon Action
   return activeWeapons(actor);
 }

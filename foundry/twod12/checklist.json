@@ -4,60 +4,20 @@
    "name": "Now",
    "items": [
     {
-     "id": "n803-unfailing",
-     "v": "v0.0.803",
-     "title": "Unfailing after a Tier 1: not again this turn",
-     "do": "In a combat, as **Aveline**, use Smite on the **Orc Warrior** until it gets a Tier 1 (set the roll by hand if needed); then try Smite again on her turn; then on her next turn.",
-     "expect": "After the Tier 1 the chat says \"can use it again, but not this turn\"; Smite is faded on her sheet and HUD (\"Used this turn\") and its roll is refused. On her next turn it is available (the Encounter use not spent).",
-     "rev": 1
-    },
-    {
-     "id": "n802-rolldlg",
-     "v": "v0.0.802",
-     "title": "The Check window's folded headings",
-     "do": "As **Aveline**, target the **Orc Warrior** and open Smite's Check window with Vulnerable 1 on Aveline; leave the groups folded. Then open the Damage window after a hit.",
-     "expect": "\"The roll · ▼1 Bane\" with the arrow and words in the Bane color (▲ Boons in the Boon color). With nothing to say a heading has no \"· …\" text (no \"no Boons or Banes\", \"nothing changes it\", \"no Effect changes it\"). The Damage window: no \"Counted at Apply.\" under a Resistance line, no \"No extras.\".",
-     "rev": 1
-    },
-    {
-     "id": "n802-guard",
-     "v": "v0.0.802",
-     "title": "Guard from the sheet",
-     "do": "On **Aveline**'s sheet, left-click the Guard button twice.",
-     "expect": "Over her token, the first click shows \"+ Guard\" and \"+1 Guard\"; the second shows only \"+1 Guard\" (no \"− Guard\" and \"+ Guard\" together). Her Guard reads 2 and one Guard Effect is on her.",
-     "rev": 1
-    },
-    {
-     "id": "n802-provoked",
-     "v": "v0.0.802",
-     "title": "Provoked's line fades",
-     "do": "Provoke **Kaela** from the **Orc Warrior** (an Effect with Banes against any other creature); select Kaela and wait.",
-     "expect": "The gold line, the ring and the \"Provoked by Orc Warrior\" plate show, then fade after about 5 seconds; hovering or reselecting Kaela shows them again. A Frightened line still stays while she is selected.",
-     "rev": 1
-    },
-    {
      "id": "n802-leftover",
-     "v": "v0.0.802",
+     "v": "v0.0.804",
      "title": "Nothing left on the map after Run open auto",
      "do": "As the GM, Run open auto; when it ends, look at the map.",
-     "expect": "No line, ring or faint circle left where the test tokens stood. If one is left, a screenshot and whether a Reaction Stack card from the run is still open.",
-     "rev": 1
+     "expect": "No line, ring or faint circle left where the test tokens stood (the Regions and templates a test makes are now deleted with its tokens). If one is left: a screenshot, and whether it moves or is selectable (a Region or template) or not.",
+     "rev": 2
     },
     {
      "id": "n802-npc-basic",
-     "v": "v0.0.802",
-     "title": "An armed NPC has no Basic Attack card",
-     "do": "Open the **Orc Warrior**'s sheet and its token HUD; then drop its war axe and javelin (set them dropped) and look again.",
-     "expect": "Armed: its own Basic attacks only, no \"Basic Attack\" card. With no weapon but its Fists: the Basic Attack card shows (Fists damage).",
-     "rev": 1
-    },
-    {
-     "id": "n802-hide",
-     "v": "v0.0.802",
-     "title": "Hide's Unsensed row",
-     "do": "As **Sylwen**, target one **Orc Warrior** that can't see her and open Hide.",
-     "expect": "If an Unsensed or Hidden row shows, it is struck with \"Doesn't apply: Hide ignores Senses\" (not \"an Area ignores Senses\").",
-     "rev": 1
+     "v": "v0.0.804",
+     "title": "An NPC's Basic Attack card uses its Fists",
+     "do": "Open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand).",
+     "expect": "The Basic Attack card is always there and uses its Fists only (Blunt), never the war axe. Its Tiers are unchanged until you answer the report's question on them. Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.",
+     "rev": 2
     },
     {
      "id": "n802-itemsheet",
@@ -65,62 +25,6 @@
      "title": "The item window",
      "do": "Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.",
      "expect": "The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads \"Done by hand\" (not \"Players do\") and \"Requirement · Flanks the target\".",
-     "rev": 1
-    },
-    {
-     "id": "dp-pregens",
-     "v": "v0.0.801",
-     "title": "Defense points: the pregens' Defenses (a new world)",
-     "do": "In a new world, open **Aveline**, **Tobin**, **Sylwen**, **Kaela** and **Tirza**; hover AD and WD on each sheet.",
-     "expect": "Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. Kaela and Tirza: their point in Ward Defense, so WD 13 and AD 11 before armor (Tirza wears none: AD 9). The WD tip reads \"12 + Defense points in it (0) + Ward value\", the AD tip \"11 + Defense points in it (3)\" for Aveline. No Power Modifier in either.",
-     "rev": 1
-    },
-    {
-     "id": "dp-create",
-     "v": "v0.0.800",
-     "title": "Defense points in the New character window",
-     "do": "New character: Dwarf **Paladin** (as Durgan). On the Class step, the Defense points row: put point 2 in WD and point 3 in Vigor; then the Summary; Create.",
-     "expect": "The Class step shows 3 rows of AD +1 / WD +1 / Vigor +4 / Resolve +4, and \"AD 12, WD 13\" after the picks; the tally shows Vigor 36, Resolve 18 (the floor of a third moved 2). The sheet: AD 10 with no armor (12 − 2), WD 13, Health 54.",
-     "rev": 1
-    },
-    {
-     "id": "dp-level4",
-     "v": "v0.0.800",
-     "title": "A Stage 1 Defense point",
-     "do": "On **Durgan**, raise the Level to 4; in the class window's Defense points section put the new point in Resolve.",
-     "expect": "One row, \"Defense point 1\" with Vigor +5 / Resolve +5. After Level up: Resolve +5 on the sheet; AD and WD unchanged.",
-     "rev": 1
-    },
-    {
-     "id": "dp-swap",
-     "v": "v0.0.800",
-     "title": "Moving a Defense point on a Rest (Stage 0)",
-     "do": "**Sylwen** at level 1: Rest, then swap the choices of level 1; move her Defense point to WD; confirm. Then raise her to level 4, Rest, and open the swap of level 1 again.",
-     "expect": "After the first swap: AD 11 (+ her armor's), WD 13. At level 4 the Defense point row of level 1 is greyed (permanent from Stage 1).",
-     "rev": 1
-    },
-    {
-     "id": "ch1-half-pools",
-     "v": "v0.0.801",
-     "title": "A subtype in both pools is halved once, the odd point to the pool with more",
-     "do": "GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.",
-     "expect": "First: 2 Vigor and 1 Resolve (3 in all, not 4). Then: 1 Vigor and 3 Resolve (the odd point in Resolve, which had more). The breakdown's Half lines say the same.",
-     "rev": 1
-    },
-    {
-     "id": "ch1-half-subtype",
-     "v": "v0.0.801",
-     "title": "Half halves each subtype on its own",
-     "do": "GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.",
-     "expect": "It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a \"Half −4\" line after any Resistance or Weakness, before Guard.",
-     "rev": 1
-    },
-    {
-     "id": "ch1-shield-half",
-     "v": "v0.0.797",
-     "title": "Shield of Faith halves each subtype",
-     "do": "**Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Axe damages **Durgan (level 1)**; try once where the hit has two subtypes (give the axe an extra 1 Fire by hand).",
-     "expect": "Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.",
      "rev": 1
     },
     {
@@ -140,35 +44,19 @@
      "rev": 2
     },
     {
-     "id": "p1b-window",
-     "v": "v0.0.801",
-     "title": "A vs: Check against several creatures: the window by creature",
-     "do": "GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect \"rolls against them, 2 Banes\". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.",
-     "expect": "The window shows \"The roll\" (Tobin's own, on every creature), then \"Each creature\": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads \"2d12, one roll for 2 creatures\".",
-     "rev": 1
-    },
-    {
      "id": "p1b-card",
-     "v": "v0.0.801",
+     "v": "v0.0.804",
      "title": "A split Check's chat card",
      "do": "**Tobin**: roll the chip above.",
      "expect": "One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "p1b-doomed",
-     "v": "v0.0.801",
+     "v": "v0.0.804",
      "title": "One creature Doomed, the other not",
      "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
      "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
-     "rev": 1
-    },
-    {
-     "id": "p1b-unchanged",
-     "v": "v0.0.801",
-     "title": "A dc:targets chip and a one-creature Check are as before",
-     "do": "**Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.",
-     "expect": "Sylwen's: one DC (the highest), no Bane for the second creature (gone with Tumble's [Chain], 2026-12-15), one Tier. Aveline's: the one-creature window with its DC field.",
      "rev": 2
     },
     {
@@ -811,26 +699,10 @@
    "items": [
     {
      "id": "armor-arming-doublet",
-     "v": "v0.0.793",
+     "v": "v0.0.804",
      "title": "Arming Doublet: Evade 1 after Stand or Break Free",
      "do": "When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.",
      "expect": "The Stand card has the line \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).",
-     "rev": 1
-    },
-    {
-     "id": "names-roll-window",
-     "v": "v0.0.780",
-     "title": "Shifting Aim and Cover: the name after the amount",
-     "do": "When **Sylwen (level 1)** Evades a square, then shoots the **Orc Warrior** behind another creature (Medium cover, or two Field Banes from another source on top).",
-     "expect": "The roll window lists Shifting Aim and the cover each tagged Field; with 3 Field Banes its note reads \"3 Banes (Field), 2 count\"; the chat card's breakdown reads \"+1 Shifting Aim (Field)\"; Shifting Aim's sheet reads \"1 Boon (Field)\".",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-slip",
-     "v": "v0.0.771",
-     "title": "Slip Away, Snap Shot",
-     "do": "When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).",
-     "expect": "Slip Away after its turn; Snap Shot before it enters, and its Move back is the square before.",
      "rev": 2
     },
     {

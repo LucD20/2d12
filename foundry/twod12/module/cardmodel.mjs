@@ -116,6 +116,14 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   for (const [k, label] of [["bloodiedBefore", "Bloodied"], ["strainedBefore", "Strained"], ["eitherBefore", "Bloodied/Strained"]]) if (String(SL[k] ?? "").trim()) top.push(L(label, SL[k], "rich"));
   // v0.0.509 (Steady Draw): a class line written as a Special on Basic Attack (its once-an-encounter 2dE button)
   for (const { rule: r } of bLines) if (r.spendForDice && String(r.line ?? "").trim()) top.push(L("Special", r.line, "rich"));
+  // v0.0.804 (Lucas on v0.0.803, armor-arming-doublet: "Didnt appear"): a line with no target state (the Arming Doublet's on Stand and Break Free)
+  // was drawn nowhere; it is a line of its own, named by its source ("Arming Doublet: you can Evade 1.")
+  for (const { rule: r, item: src } of bLines) {
+    const t = String(r.line ?? "").trim();
+    if (!t || r.spendForDice || lineState(r)) continue;
+    const m = t.match(/^([^:@[]{1,40}):\s*(.+)$/);
+    top.push(L(m ? m[1] : (src?.name ?? "Special"), m ? m[2] : t, "rich"));
+  }
   if (rl && !modes) top.push(L(rl.label, rl.text, "esc"));
   // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes writes the book's roll line, the button at its end (rich: it is enriched)
   else if (!rl && !modes) { const bc = versions.find(v => String(v.chipRoll ?? "").trim() && (v.chipTiers ?? []).length === 3); if (bc) top.push(L("Save", bc.chipRoll, "rich")); }

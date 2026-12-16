@@ -613,6 +613,11 @@ export async function runAutoTest(item, { errorsSince = () => [] } = {}) {
   // v0.0.801 (the report of v0.0.799: Foundry's own "#postNotification" TypeError during p1b-card and p1b-doomed): the notifications a test posts are
   // kept and shown with its result, so a report says which one it was (they don't fail the test by themselves)
   const notes = [], N = globalThis.ui?.notifications, notify0 = N?.notify;
+  // v0.0.804 (the report of v0.0.803: nothing was caught through notify): info, warn and error are caught too
+  const wrapped = ["info", "warn", "error"].filter(k => N && typeof N[k] === "function").map(k => { const f0 = N[k]; N[k] = function (message, ...rest) { try { notes.push({ t: `notification (${k}): ${String(message).slice(0, 200)}` }); } catch (e) { /* never break it */ } return f0.call(this, message, ...rest); }; return [k, f0]; });
+  // v0.0.804 (the report of v0.0.803: "Run open auto" left a line, a ring and a faint circle on the map): the Regions, templates and drawings a test
+  // makes (an Area's) are deleted with its tokens
+  const made = [], hookIds = ["Region", "MeasuredTemplate", "Drawing"].map(t => [`create${t}`, Hooks.on(`create${t}`, d => { if (d?.parent === canvas?.scene) made.push([t, d.id]); })]);
   if (N && typeof notify0 === "function") N.notify = function (message, type, ...rest) { try { notes.push({ t: `notification (${type ?? "info"}): ${String(message).slice(0, 200)}` }); } catch (e) { /* never break it */ } return notify0.call(this, message, type, ...rest); };
   try {
     await rec.run(ctx, a);
@@ -620,11 +625,17 @@ export async function runAutoTest(item, { errorsSince = () => [] } = {}) {
     a.check("No uncaught exception", false, err?.message ?? String(err));
   } finally {
     if (N && notify0) N.notify = notify0;
+    for (const [k, f0] of wrapped) N[k] = f0;
+    for (const [h, id] of hookIds) Hooks.off(h, id);
     await ctx.cleanup();
+    for (const t of ["Region", "MeasuredTemplate", "Drawing"]) { const ids = made.filter(m => m[0] === t).map(m => m[1]).filter(id => canvas?.scene?.getEmbeddedCollection?.(t)?.get?.(id));
+      if (ids.length) try { await canvas.scene.deleteEmbeddedDocuments(t, ids); } catch (e) { /* gone */ } }
   }
-  const errs = errorsSince(startedAt);
+  // v0.0.804: Foundry's own "#postNotification" TypeError (its notification area, not the test's subject) is listed, not counted
+  const all = errorsSince(startedAt), core = e => /#postNotification/.test(String(e?.t ?? e?.message ?? e?.text ?? JSON.stringify(e ?? "")));
+  const errs = all.filter(e => !core(e)), coreErrs = all.filter(core).map(e => ({ t: `Foundry core, not counted: ${String(e?.t ?? e?.message ?? e?.text ?? "").slice(0, 160)}` }));
   a.check("Zero console errors", errs.length === 0, errs.length ? `${errs.length} console error(s)` : "");
-  return { ok: a.allPassed(), note: a.summary(), errors: [...errs, ...notes], checks: a.checks };
+  return { ok: a.allPassed(), note: a.summary(), errors: [...errs, ...coreErrs, ...notes], checks: a.checks };
 }
 
 /** Stages a checklist item on the active scene / UI and leaves it ready for Lucas to inspect (act: also trigger the matched Action). */
