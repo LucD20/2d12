@@ -17,9 +17,9 @@
 | [[Escalation\|**Apex**]] | A class's big Encounter Action that needs Escalation 6; you choose one at level 4. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
-| [[Defenses\|**Armor**]] | Armor Defense (AD) — your class's Base Armor Defense + items + bonuses − penalties. The Defense an Arms Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
+| [[Defenses\|**Armor**]] | Armor Defense (AD) — your class's Base Armor Defense + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
-| [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). Arms Actions roll it. |
+| [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Arms] Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
 | [[At-will\|**At-will**]] | A Frequency: any number of uses, 1 Bane for each use after the first in a turn; an At-will [Strike] used again in a turn is Doomed instead (At-will [Strike] Actions share one count). |
 | [[Rolls\|**Attribute Action**]] | An Action that rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait (not a Weapon, Power or Signature roll), with its Stage increases. |
@@ -31,7 +31,7 @@
 | [[Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
 | [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you (Doomed against them), sight Rolls are Doomed. |
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for it; it can't end there). Strained: Speed −2 (minimum 1). Actions and features use them too. |
-| [[Rules Language\|**Body Action, Mind Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
+| [[Rules Language\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
 | [[Armor Categories and Drawbacks\|**Bulky**]] | A Heavy armor drawback: your Speed is reduced by 1. |
 | [[Areas\|**Burst**]] | An area centered on a corner, where four squares meet: a 2 Burst affects every square whose center is within 2 squares of that corner. |
@@ -148,25 +148,25 @@
 | [[Moving Closer\|**Moves closer**]] | It enters a square nearer to a creature (you, an ally: whoever the card names) than the square it came from. |
 | [[Moving Within N Squares\|**Moves within N squares**]] | With its own Move Action, it leaves a square within N squares of you. Standing up doesn't count. |
 | [[Moving Away\|**Moving away**]] | It enters a square farther from you than the square it came from. |
-| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure and Support: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses after the amount it limits: 1 Boon (Support), +1 Speed (Field). |
+| [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure, Support and Item: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses: 1 Boon (Support), +1 Speed (Field). |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
-| [[Rules Language\|**Origin**]] | The creature that uses an Action, or the Point of Origin of an Area. |
+| [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, its own): each needs a rank above the spell's own and costs Surge. A playtest trial. |
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Glamour): a trait on every spell, with a rank you need. |
 | [[Hallmarks and Picks\|**Pick**]] | One choice from the other Actions a class offers; the level list says how many you take and of which kind. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line, the tip of a cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better. |
-| [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). Power Actions roll it; Ward Defense adds it. |
+| [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it; Ward Defense adds it. |
 | [[Rolls\|**Power roll**]] | An Action with the Power trait. |
 | [[Pressed\|**Pressed**]] | A condition with a value: your [Strike] Actions take that many Banes (Pressure) (at most 2 count). |
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
-| [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Bane (Field); Melee Actions against you gain 1 Boon (Field) and Ranged Actions against you take 1 Bane (Field); you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
+| [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Bane (Field); [Melee] Actions against you gain 1 Boon (Field) and [Ranged] Actions against you take 1 Bane (Field); you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
 | [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip. |
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
@@ -200,8 +200,8 @@
 | [[Round\|**Round**]] | A Frequency: once per turn-cycle, not once per round number. |
 | [[Routine\|**Routine**]] | When 11 + your total meets the DC, with no threat and no time pressure: no roll, a Tier 2, never a Tier 3. |
 | [[Saves\|**Save**]] | A roll a creature makes against an effect; its three values are for Tier 1 / 2 / 3. |
-| [[Rules Language\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
-| [[Save Actions\|**Save Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
+| [[Overcast\|**Safe**]] | On a card, or as an Overcast stretch (1 Surge): its damage spares you and your allies; its other effects still affect every creature. |
+| [[Save Actions\|**[Save] Action**]] | An Action with the Save trait: its targets roll the named Save against 11 + your Modifier; Tier 1 is the worst for them. |
 | [[Schools\|**School**]] | What a spell's magic does (Conjuration, Abjuration, Enchantment, Evocation, Alteration, Thaumaturgy): a trait on every spell, with a rank you need. |
 | [[Seek\|**Seek**]] | A Basic Action (At-will, 1 or 2 AP, [Subtle]): you perceive 1 step better each creature Hidden or Unsensed to you from Hide within 5 or 10 squares; Senses don't change its roll. |
 | [[Senses\|**Sense**]] | A way to perceive creatures: Sight, Hearing, Heatsight... Your best sense decides if a creature is Clear, Obscured, Hidden or Unsensed to you. |
@@ -212,7 +212,7 @@
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
 | [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
-| [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. Signature Actions roll it. |
+| [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |
 | [[Size\|**Size**]] | A creature's rank from 1 to 7, and how many squares it occupies. |
 | [[The Skills\|**Skill**]] | One of twelve, each naming two Attributes; your total is your skill points plus one of them. |
@@ -227,7 +227,7 @@
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
 | [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |
-| [[Spells\|**Spell**]] | A Power Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). A playtest trial. |
+| [[Spells\|**Spell**]] | A [Power] Action with the Spell trait, a Path and a School; its bar writes the ranks it needs (Fire 1 • Evocation 1). A playtest trial. |
 | [[Squads\|**Squad**]] | Up to 2 Minions that share one place in the turn order (one Initiative roll); each takes its own whole turn. |
 | [[Squeezing\|**Squeezing**]] | Moving through a gap one square narrower than you: Difficult Terrain, and Doomed and Vulnerable if you stop there. |
 | [[Size\|**SR**]] | Size Rank: a creature's Size as a number from 1 (Tiny) to 7 (Titanic). Medium is SR 3. |
@@ -269,7 +269,7 @@
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
-| [[Defenses\|**Ward**]] | Ward Defense (WD) — 11 + Power Modifier + Ward value + other items + bonuses − penalties. The Defense a Power Action usually attacks. |
+| [[Defenses\|**Ward**]] | Ward Defense (WD) — 11 + Power Modifier + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
 | [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
 | [[Weapons\|**Weapon Technique**]] | A weapon's own Action, unlocked with Mastery; used only with that weapon, while you wield it. |

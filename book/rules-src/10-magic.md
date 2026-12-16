@@ -6,11 +6,11 @@
 
 ## Spells
 
-A **spell** is a Power Action with the **Spell** trait, one **Path** and one **School**. Its card writes its Path and School with the **ranks** it needs on its bar, before its Frequency and cost: **Fire 1 • Evocation 1 · Round · 2 AP** (they are not repeated on the traits line). You can use a spell you know when your rank in its Path and your rank in its School are at least the ones it writes.
+A **spell** is a [Power] Action with the **Spell** trait, one **Path** and one **School**. Its card writes its Path and School with the **ranks** it needs on its bar, before its Frequency and cost: **Fire 1 • Evocation 1 · Round · 2 AP** (they are not repeated on the traits line). You can use a spell you know when your rank in its Path and your rank in its School are at least the ones it writes.
 
 Every **[Spell]** Action counts as having the **[[Handle]]** and **[[Incanted]]** traits by default, unless **[[Subtle]]** removes them (**Subtle** removes both; **Subtle (I)** removes only Incanted; **Subtle (H)** removes only Handle).
 
-Like every Power Action, a spell rolls your Power Modifier, and its Save DC is your Power DC (see [[Save Actions]]). It deals the damage its card writes (see [[Damage on a Card]]).
+Like every [Power] Action, a spell rolls your Power Modifier, and its Save DC is your Power DC (see [[Save Actions]]). It deals the damage its card writes (see [[Damage on a Card]]).
 
 ### Paths
 
@@ -67,7 +67,7 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Overcast
 
-A spell's **Overcast** line says how a caster with ranks above the spell's own can stretch it: each thing bought on it is a **stretch**. **Carry** adds 2 squares to the spell's Distance, and **Echo** 1 round to its duration, for 1 Surge each; **Safe** (see [[Rules Language|Safe]]) makes the spell's damage spare you and your allies, for 1 Surge, and is listed only on the cards where it fits; a spell's own stretches write their price ("+2 Surge: ..."). **Each stretch needs a rank above the spell's own:** one in its School for Carry, Echo and Safe, one in its Path for its own stretches, a separate rank for each stretch.
+A spell's **Overcast** line says how a caster with ranks above the spell's own can stretch it: each thing bought on it is a **stretch**. **Carry** adds 2 squares to the spell's Distance, and **Echo** 1 round to its duration, for 1 Surge each; **Safe** makes the spell deal its damage only to your enemies, for 1 Surge (its other effects, such as terrain, conditions and movement, still affect every creature: a Safe area of burning Difficult Terrain doesn't burn your allies, but it still slows them), and is listed only on the cards where it fits; a spell's own stretches write their price ("+2 Surge: ..."). **Each stretch needs a rank above the spell's own:** one in its School for Carry, Echo and Safe, one in its Path for its own stretches, a separate rank for each stretch.
 
 > [!tbd]
 > Overcast can't be used at rank 1, so its full rules (how many stretches a casting holds, the Surge it can spend) come with the ranks.

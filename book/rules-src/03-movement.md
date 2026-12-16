@@ -348,15 +348,15 @@ You can't target a creature or an object beyond the distance of an Action (its R
 
 ### Weapon Range
 
-Every weapon has a **Range**, melee weapons included. An Action whose distance is **Weapon** uses the Range of the weapon you use for it. Weapon Actions have that distance unless they say otherwise.
+Every weapon has a **Range**, melee weapons included. An Action whose distance is **Weapon** uses the Range of the weapon you use for it. [Weapon] Actions have that distance unless they say otherwise.
 
-- **How it is written.** A Range is written like the ranges of ranged weapons: normal / far (1 Bane) / maximum (2 Banes). A single number is a normal range with no far or maximum range. Most melee weapons have Range 1.
+- **How it is written.** A Range is written like the ranges of ranged weapons: normal / far (1 Bane) / maximum (2 Banes). Range Banes have no name: they add up with Field Banes (see [[Named Boons and Banes]]). A single number is a normal range with no far or maximum range. Most melee weapons have Range 1.
 - **Reach above 1.** Your Reach above 1 adds to every number of the Range of your melee weapons: with Reach 2, a Longsword attacks at Range 2. It doesn't change the Range of a ranged or thrown attack.
 - **Long.** A weapon with the [[Long]] property takes 1 Bane (Field) against adjacent creatures.
 
 ### Weapon Actions and Your Weapon
 
-A Weapon Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a Ranged Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a Melee Action (Prone's Boon applies). A Weapon Action that has the Melee or Ranged trait itself needs a weapon used that way; an Action with no Weapon trait needs none (a spell: see [[Spells and Range]]). While you have a free hand, you can use your [[Fists]] as your weapon.
+A [Weapon] Action takes its distance and its Melee or Ranged nature from the weapon you use for it, and from how you use it. With a Ranged weapon, or a weapon with the Thrown property when thrown, it uses the weapon's ranged Range and counts as a [Ranged] Action (Prone's Bane applies to it). With a Melee weapon used in hand, it uses the weapon's melee Range and counts as a [Melee] Action (Prone's Boon applies). A [Weapon] Action that has the Melee or Ranged trait itself needs a weapon used that way; an Action with no Weapon trait needs none (a spell: see [[Spells and Range]]). While you have a free hand, you can use your [[Fists]] as your weapon.
 
 ## Engaged
 
@@ -437,7 +437,7 @@ A line that only touches the end of a wall isn't blocked.
 
 ## Areas
 
-Some Actions have an **Area**, written on its own line, for example **Area: 1 Emanation**. These Actions have the [[Area]] trait. An Area Action can also have a **Distance**, on the next line: how far from the creature using the Action its area can be placed, for example **Distance: 10 sq.** You need Line of Effect to the Point of Origin to place the area. With no Distance, an Emanation is around the creature that uses the Action.
+Some Actions have an **Area**, written on its own line, for example **Area: 1 Emanation**. These Actions have the [[Area]] trait. An [Area] Action can also have a **Distance**, on the next line: how far from the creature using the Action its area can be placed, for example **Distance: 10 sq.** You need Line of Effect to the Point of Origin to place the area. With no Distance, an Emanation is around the creature that uses the Action.
 
 Every area spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square; for other areas, the point the Action says they start from (for example, the tip of a cone). Unless an area specifies a height (such as a Line, which is 1 square high), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
 

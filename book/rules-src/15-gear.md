@@ -3,14 +3,14 @@
 
 ## Weapons
 
-Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon Technique**, which you unlock with [[Mastery]]. A Weapon Technique can only be used with the weapon it belongs to, while you wield it: its Weapon Actions use that weapon, never another one.
+Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon Technique**, which you unlock with [[Mastery]]. A Weapon Technique can only be used with the weapon it belongs to, while you wield it: its [Weapon] Actions use that weapon, never another one.
 
 > [!example]
 > A Paladin with a Arms Modifier of +1 deals [V] 6 + 1d4! + 1 Sl on a Tier 2 with a Longsword Basic Attack: 8 to 10, and more when the die explodes.
 
 ### Weapon Damage [W]
 
-**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice. A weapon's damage has its own pool and subtype, written in its table. When a weapon lists more than one subtype (such as **Slash / Pierce**), the first is its default, and you may choose any listed subtype when you make a Strike with it.
+**[W]** is the damage of your weapon: on each Tier, **a flat number plus at most one small die**. **A weapon's die explodes**, so it is written with **!** (see [[Exploding Dice]]): on its highest face, count it as one less and roll it again. An Action that deals 1[W] adds one instance of the weapon's damage. 2[W] is two instances: the flat number twice and two dice; 2[W] + [Mod] adds the Modifier once. A weapon's damage has its own pool and subtype, written in its table. When a weapon lists more than one subtype (such as **Slash / Pierce**), the first is its default, and you may choose any listed subtype when you make a Strike with it.
 
 *Example:* an Action that deals 2[W] deals [V] 0 / 12 + 2d4! / 18 + 2d6! with a Longsword, and [V] 0 / 2 + 2d4! / 4 + 2d4! with a Hunting Bow.
 
@@ -140,7 +140,7 @@ A **Light** weapon (placeholder rule) is a small melee weapon you hold in one ha
 
 #### Long
 
-A weapon with the **Long** property (placeholder rule) is made to keep enemies at a distance: you take **1 Bane (Field)** on Weapon Actions with it against adjacent creatures, and it doesn't threaten them (see [[Flanking]]).
+A weapon with the **Long** property (placeholder rule) is made to keep enemies at a distance: you take **1 Bane (Field)** on [Weapon] Actions with it against adjacent creatures, and it doesn't threaten them (see [[Flanking]]).
 
 #### Projectile
 
@@ -152,7 +152,7 @@ You hold a **Strung** weapon in one hand and draw it with the other: **[Strike, 
 
 #### Thrown
 
-A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a Weapon Action with it is a Melee Action; thrown, it is a Ranged Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. **A thrown weapon leaves your hand** and lands in the target's space, whatever the Tier (in a square of that space the thrower chooses, for a target larger than 1 square). It lies there until a creature picks it up with the [[Interact|Interact Action]] (grab an object within Reach).
+A weapon with the **Thrown** property (placeholder rule) can be used in hand or thrown, and it has a Range for each, written like "Range 1, Thrown 4 / 8 / 12". Used in hand, a [Weapon] Action with it is a [Melee] Action; thrown, it is a [Ranged] Action, uses the thrown Range and **deals 1 less damage on Tiers 2 and 3**. **A thrown weapon leaves your hand** and lands in the target's space, whatever the Tier (in a square of that space the thrower chooses, for a target larger than 1 square). It lies there until a creature picks it up with the [[Interact|Interact Action]] (grab an object within Reach).
 
 #### Tool
 
@@ -211,7 +211,7 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 
 ### Fists
 
-Every creature counts as having **Fists**. They are a weapon like any other, with the properties Barehanded, Melee and Non-threatening, in the Unarmed group. While you have a free hand, your Fists count as a weapon you are wielding, alongside any other weapon you hold. Fists are used with [[Basic Attack]] and any other Weapon Action, and have no Mastery and no Weapon Technique.
+Every creature counts as having **Fists**. They are a weapon like any other, with the properties Barehanded, Melee and Non-threatening, in the Unarmed group. While you have a free hand, your Fists count as a weapon you are wielding, alongside any other weapon you hold. Fists are used with [[Basic Attack]] and any other [Weapon] Action, and have no Mastery and no Weapon Technique.
 
 | Name | Group | Properties | Subtype | Range | Damage | Rung |
 |---|---|---|---|---|---|---|

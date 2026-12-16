@@ -6,6 +6,14 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## CHAPTERS 1 AND 2: THE READABILITY PASS (book 2026-12-16, `pack-ch1-readability`; Lucas: "Foundry we need to wait another branch to finish")
+
+- [ ] **Halving and splitting damage, one function:** five paths disagree (the Half button halves each pool's total, `chatcards.mjs:799`; the breakdown rounds each part, `chatcards.mjs:915`, `ccdamage.mjs:264`; `share.mjs` rounds per pool and subtype; Shake Off on Lingering can take a subtype to 0, `conditions.mjs:81`; `moment.mjs halveHeld` has no subtypes). The book: each subtype halved on its own, rounded up (Lucas: "Per subtype").
+- [ ] **Item, a fourth Boon/Bane name:** add `item: "Item"` to `BB_NAMES` (`calc.mjs:35`); cap 2 like the others.
+- [ ] **Smite's text:** "at most 4 dice" (was "up to 4 dice") in `tools/content.mjs`.
+- [ ] **A Save Action with two Attribute traits:** the DC follows the Attribute its user picks; `saveDcOf` reads rollSource's choice, so it likely works: add a to-test line. Fix the stale "half the Attribute" comment in `rollsource.mjs`.
+- [ ] **Comments only:** "Weapon vs." in `cardmodel.mjs:20,91`; "a Minion with 3" in `combat.mjs:372,682`, `roundrules.mjs:16` (Grunts have 3 too).
+
 ## THE RULES SESSION OF 2026-12-15 (book; merged into main with Foundry v0.0.790, `pack-rules-1215`; not tried in Foundry)
 
 - [x] **(v0.0.790: the Basic Action, Bronze; its roll line "Athletics Check" from the card's `rollLabel`)** **Climb:** 1 AP, Move, Handle; Athletics vs. DC 13; T1 no move, T2 Climb 2, T3 up to Speed. The climb itself is moved by hand.

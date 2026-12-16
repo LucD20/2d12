@@ -77,7 +77,7 @@
    "body": [
     {
      "label": "Smite dice",
-     "text": "[R] 1d6! Ho for each Escalation you have, up to 4 dice. Against a Profane creature they are 1d8!s."
+     "text": "[R] 1d6! Ho for each Escalation you have, at most 4 dice. Against a Profane creature they are 1d8!s."
     },
     {
      "label": "Attack",
