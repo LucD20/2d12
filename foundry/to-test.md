@@ -24,9 +24,9 @@ differ):
 
 ## Now
 
-### dp-pregens · v0.0.800 · Defense points: the pregens' Defenses (a new world)
-Do: In a new world, open **Aveline**, **Tobin** and **Sylwen**; hover AD and WD on each sheet.
-Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.
+### dp-pregens · v0.0.801 · Defense points: the pregens' Defenses (a new world)
+Do: In a new world, open **Aveline**, **Tobin**, **Sylwen**, **Kaela** and **Tirza**; hover AD and WD on each sheet.
+Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. Kaela and Tirza: their point in Ward Defense, so WD 13 and AD 11 before armor (Tirza wears none: AD 9). The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.
 
 ### dp-create · v0.0.800 · Defense points in the New character window
 Do: New character: Dwarf **Paladin** (as Durgan). On the Class step, the Defense points row: put point 2 in WD and point 3 in Vigor; then the Summary; Create.
@@ -40,22 +40,19 @@ Expect: One row, "Defense point 1" with Vigor +5 / Resolve +5. After Level up: R
 Do: **Sylwen** at level 1: Rest, then swap the choices of level 1; move her Defense point to WD; confirm. Then raise her to level 4, Rest, and open the swap of level 1 again.
 Expect: After the first swap: AD 11 (+ her armor's), WD 13. At level 4 the Defense point row of level 1 is greyed (permanent from Stage 1).
 
-### ch1-half-pools · v0.0.798 · A subtype in both pools is halved once, the odd point to the pool with more
+### ch1-half-pools · v0.0.801 · A subtype in both pools is halved once, the odd point to the pool with more
 Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.
 Expect: First: 2 Vigor and 1 Resolve (3 in all, not 4). Then: 1 Vigor and 3 Resolve (the odd point in Resolve, which had more). The breakdown's Half lines say the same.
+Rev: 1
 
-### ch1-half-subtype · v0.0.797 · Half halves each subtype on its own
+### ch1-half-subtype · v0.0.801 · Half halves each subtype on its own
 Do: GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.
 Expect: It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a "Half −4" line after any Resistance or Weakness, before Guard.
+Rev: 1
 
 ### ch1-shield-half · v0.0.797 · Shield of Faith halves each subtype
 Do: **Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Axe damages **Durgan (level 1)**; try once where the hit has two subtypes (give the axe an extra 1 Fire by hand).
 Expect: Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.
-
-### ch1-item-bb · v0.0.797 · Item: a fourth Boon and Bane name
-Do: GM: give **Sylwen (level 1)** three hand-made Effects with different names, each "their rolls, 1 Boon", named Item (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.
-Expect: The rule's name select offers Item; the roll counts 2 Boons, with the note "3 Boons (Item), 2 count".
-Rev: 1
 
 ### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
 Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
@@ -66,31 +63,25 @@ Do: On a square-grid scene, as the GM, open the Test checklist's List and click 
 Expect: Only merge-party1-open and stack-bulky-penalty run, and both Pass; the tests it used to run in part (batch-1, batch-3, batch-a, ai-hints-gone, rx7b-load, rx7b-guard, rx7d-editor, rx7d-code, last-gasp, log-map) only offer Stage now; no "does not exist" or "reading '_id'" console error; nothing left in `__AutoTest` or the Items tab.
 Rev: 2
 
-### p1b-window · v0.0.794 · A vs: Check against several creatures: the window by creature
+### p1b-window · v0.0.801 · A vs: Check against several creatures: the window by creature
 Do: GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect "rolls against them, 2 Banes". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.
 Expect: The window shows "The roll" (Tobin's own, on every creature), then "Each creature": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads "2d12, one roll for 2 creatures".
+Rev: 1
 
-### p1b-card · v0.0.794 · A split Check's chat card
+### p1b-card · v0.0.801 · A split Check's chat card
 Do: **Tobin**: roll the chip above.
 Expect: One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.
-
-### p1b-shared · v0.0.799 · Your own rules count for every creature, theirs for themselves
-Do: The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** a hand-made Effect "their rolls, 1 Bane" (Exhausted is gone).
-Expect: Vulnerable's Boon only in the Goblin Sneak's row; Tobin's Bane in "The roll", counted in both sums.
 Rev: 1
 
-### p1b-remove · v0.0.794 · Take a creature out, then Target again
-Do: **Tobin**: the same; click the × on the Goblin Sneak's row; then target the **Ogre Chieftain** too and click Target.
-Expect: The Goblin Sneak leaves (the bar says 1 creature fewer); Target brings back all the targeted creatures, each with its own lines. With every row taken out, Roll is off.
-
-### p1b-doomed · v0.0.794 · One creature Doomed, the other not
+### p1b-doomed · v0.0.801 · One creature Doomed, the other not
 Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
 Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
-
-### p1b-unchanged · v0.0.799 · A dc:targets chip and a one-creature Check are as before
-Do: **Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.
-Expect: Sylwen's: one DC (the highest), "A second creature" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.
 Rev: 1
+
+### p1b-unchanged · v0.0.801 · A dc:targets chip and a one-creature Check are as before
+Do: **Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.
+Expect: Sylwen's: one DC (the highest), no Bane for the second creature (gone with Tumble's [Chain], 2026-12-15), one Tier. Aveline's: the one-creature window with its DC field.
+Rev: 2
 
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
 Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
@@ -136,11 +127,6 @@ Expect: It has Basic Attack and no Fists Action; the Strike uses its Fists, Tier
 ### rules-harrying · v0.0.790 · Harrying Shot: Instinct, Piercing and Psychic
 Do: **Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.
 Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.
-
-### merge-party1-open · v0.0.786 · Party 1's PCs open and their spell cards show Path and School on the bar
-Do: In a new world, import **Tirza (level 1)** and **Ragde (level 1)** from the compendium; open each sheet, then Tirza's Frays of Sleep card.
-Expect: Both sheets open with their class (Witch, Kineticist), no console error. Frays of Sleep's bar reads "Astral 1 • Thaumaturgy 1"; its traits have no Path or School chip.
-Rev: 2
 
 ### merge-ot-zone · v0.0.786 · Heat Shimmer places an [OT: Obscured] Zone that Sight reads
 Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.
@@ -288,13 +274,6 @@ Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it 
 Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
 Rev: 2
 
-### stack-bulky-penalty · v0.0.778 · Bulky and a Speed penalty add up
-Do: Give **Aveline (level 1)** (Field Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open her sheet's Speed breakdown.
-Expect: Her Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.
-Rev: 3### stack-same-gear · v0.0.778 · Two of the same item count once
-Do: Make a Gear with a rule "1 Boon on Stealth" (rolls, theirs, when the roll is a Stealth Check); put two copies in **Sylwen (level 1)**'s inventory (carried); she rolls a Stealth Check.
-Expect: One Boon line counts; the other copy shows as n/a, "the same effect counts once".
-
 ### stack-own-durations · v0.0.779 · Each instance keeps its own duration
 Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.
 Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Off: Vulnerable 2 applies" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).
@@ -431,37 +410,7 @@ Expect: The creature takes its Hazardous Terrain.
 Do: When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.
 Expect: Noisy is n/a ("Reiver's Jack: Noisy doesn't apply"); the Seek lists Reiver's Jack, 1 Bane.
 
-### p2-noisy · v0.0.772 · Noisy on Stealth, Hide and Sneak
-Do: When **Tobin (level 1)** (Almain Rivet, Medium) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.
-Expect: Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.
-Rev: 2
-
-### p2-noisy-off · v0.0.772 · A switch that lifts Noisy
-Do: When **Tobin (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Noisy" and rolls a Stealth Check.
-Expect: Noisy shows as n/a ("<the Effect>: Noisy doesn't apply"); no Bane.
-
-### rx7b-heckle · v0.0.771 · Heckle before an enemy's Round or Encounter Action
-Do: When an enemy that can hear **Tobin (level 1)** would use a Round or Encounter Action.
-Expect: Heckle is offered before the roll; not for an At-will one, not for a Reaction, not when it can't hear him.
-
-### rx7b-opening · v0.0.771 · Take the Opening
-Do: When an ally's Strike makes the **Ogre Chieftain** Bloodied or Strained, or rolls a Tier 3, near **Tobin (level 1, Cheap Distraction)**.
-Expect: Take the Opening is offered after the damage lands, on the Ogre; a Tier 3 fully stopped by Guard offers nothing.
-
 ## Playtest: Orc Warrior
-
-### rx7b-blood · v0.0.771 · Blood for Blood
-Do: When a PC deals Vigor damage to the Bloodied **Orc Warrior** (the blow that makes it Bloodied counts).
-Expect: Blood for Blood is offered after the damage, on that PC.
-
-### folk-gold · v0.0.756 · Stone Blood on a melee Strike
-Do: When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**; when its Javelin hits him.
-Expect: The axe offers Stone Blood ("A [Melee, Strike] Action damages you"); the Javelin offers none. No armor Reaction is offered anywhere (they left the game).
-Rev: 9
-
-### trip-prone · v0.0.756 · Trip: Prone after the dice; a Prone token can't be dragged in combat
-Do: When the **Orc Warrior**'s Trip gets a Tier 2 on a PC: watch the dice; then drag that PC on the Orc's turn and on its own, try its Advance, then Crawl. After the combat, drag it while still Prone.
-Expect: Prone appears after the dice land. In combat every drag is refused ("… can't move (Prone)"), Advance is refused, the Crawl's square moves it. Out of combat the drag moves it.
 
 ### names-prone-words · v0.0.780 · Prone's words: the name after the amount
 Do: When the **Orc Warrior** is Prone: hover its Prone icon, open the Prone Effect's sheet; then **Kaela (level 1)** makes it Save against one of her area spells.

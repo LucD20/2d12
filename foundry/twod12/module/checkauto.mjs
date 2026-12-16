@@ -610,16 +610,21 @@ export async function runAutoTest(item, { errorsSince = () => [] } = {}) {
   const ctx = new StageContext();
   const a = makeAssertions();
   const startedAt = Date.now();
+  // v0.0.801 (the report of v0.0.799: Foundry's own "#postNotification" TypeError during p1b-card and p1b-doomed): the notifications a test posts are
+  // kept and shown with its result, so a report says which one it was (they don't fail the test by themselves)
+  const notes = [], N = globalThis.ui?.notifications, notify0 = N?.notify;
+  if (N && typeof notify0 === "function") N.notify = function (message, type, ...rest) { try { notes.push({ t: `notification (${type ?? "info"}): ${String(message).slice(0, 200)}` }); } catch (e) { /* never break it */ } return notify0.call(this, message, type, ...rest); };
   try {
     await rec.run(ctx, a);
   } catch (err) {
     a.check("No uncaught exception", false, err?.message ?? String(err));
   } finally {
+    if (N && notify0) N.notify = notify0;
     await ctx.cleanup();
   }
   const errs = errorsSince(startedAt);
   a.check("Zero console errors", errs.length === 0, errs.length ? `${errs.length} console error(s)` : "");
-  return { ok: a.allPassed(), note: a.summary(), errors: errs, checks: a.checks };
+  return { ok: a.allPassed(), note: a.summary(), errors: [...errs, ...notes], checks: a.checks };
 }
 
 /** Stages a checklist item on the active scene / UI and leaves it ready for Lucas to inspect (act: also trigger the matched Action). */

@@ -390,7 +390,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         a.equal("Rows", rows.map(r => r.name).join(", "), "Orc Warrior, Goblin Sneak");
         for (const [r, act] of [[rows[0], orc], [rows[1], gob]]) if (r) a.equal(`${r.name}'s DC`, r.dc, `Mind DC ${IN.attrDcOf(act, "mind")}`);
         a.check("Each row has its sum", rows.length === 2 && rows.every(r => /[+−-]\s*\d/.test(r.sum)), rows.map(r => r.sum).join(" | "));
-        a.check("The 2 Banes only in the Orc Warrior's row", /2 Banes/.test(rows[0]?.own ?? "") && !/Auto Ward/.test(rows[1]?.own ?? ""), rows.map(r => r.own).join(" | "));
+        a.check("The 2 Banes only in the Orc Warrior's row", /Auto Ward/.test(rows[0]?.own ?? "") && /(?:▼\s*2|2 Banes)/.test(rows[0]?.own ?? "") && !/Auto Ward/.test(rows[1]?.own ?? ""), rows.map(r => r.own).join(" | "));   // v0.0.801: the row writes them "▼2" 
         a.check("The Ward is not in \"The roll\"", !/Auto Ward/.test(el.querySelector(".rd-ledger")?.textContent ?? ""));
         el.querySelector(`.ckm-row button[data-act="grp"]`)?.click();
         await sleep(250);
@@ -413,7 +413,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         const card = await rollChip(ctx, a, "appeal|vs:mind");
         if (!card) return;
         a.equal("The dice once", card.querySelectorAll(".cc-shared").length, 1);
-        a.equal("Dice shown", card.querySelectorAll(".cc-shared .cc-die").length, 2);
+        a.equal("Dice shown", card.querySelectorAll(".cc-shared .cc-dg").length, 2);   // v0.0.801: a die, not a face (a 12 explodes into a chain)
         const rows = cardRows(card);
         a.equal("A row a creature", rows.map(r => r.name).join(", ").split(", ").sort().join(", "), "Goblin Sneak, Orc Warrior");
         const o = rows.find(r => r.name === "Orc Warrior"), g = rows.find(r => r.name === "Goblin Sneak");
@@ -486,7 +486,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         await p1bDoomed(ctx);
         const card = await rollChip(ctx, a, "appeal|vs:mind");
         if (!card) return;
-        const dice = [...card.querySelectorAll(".cc-shared .cc-die")].map(d => Number(d.textContent.replace(/\D+/g, "")));
+        const dice = [...card.querySelectorAll(".cc-shared .cc-dg")].map(g => dieValue([...g.querySelectorAll(".cc-die")].map(d => d.textContent)));   // v0.0.801: a die is its chain (a 12 explodes)
         a.equal("Three dice on the card", dice.length, 3);
         const rows = cardRows(card), w = rows.find(r => r.name === "Grave Wisp"), o = rows.find(r => r.name === "Orc Warrior");
         a.check("A row for each", Boolean(w && o), rows.map(r => r.name).join(", "));
@@ -508,7 +508,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         a.check("Sylwen's dc:targets window opens", Boolean(app?.element));
         if (app?.element) {
           a.check("Not split: no row a creature", !app.element.querySelector(".ckm-row"));
-          a.check("\"A second creature\" 1 Bane", /A second creature/.test(app.element.textContent));
+          a.check("No Bane for the second creature", !/A second creature|more creatures/.test(app.element.textContent));   // v0.0.801: the Bane is gone (book 2026-12-15)
           const hi = Math.max(IN.attrDcOf(orc, "appeal"), IN.attrDcOf(gob, "appeal"));
           a.equal("One DC, the highest", RDcOf(app), hi);
           const card = await rollFrom(ctx, app);
@@ -661,8 +661,10 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
     const panel = r.querySelector(".cc-break") ?? card.querySelector(`[data-cc-panel="${r.querySelector("[data-cc-toggle]")?.dataset.ccToggle}"]`);
     return { name: r.querySelector(".cc-cname")?.textContent?.trim() ?? "", def: r.querySelector(".cc-cdef")?.textContent ?? "", total: Number(r.querySelector(".cc-svtot")?.textContent),
       tier: r.closest(".cc-tg2")?.querySelector(".cc-pill")?.textContent ?? "", panel: panel?.textContent ?? "",
-      kept: [...(panel?.querySelectorAll(".cc-rb-dg:not(.off) .cc-sr") ?? [])].map(s => Number(s.textContent.replace(/\D+/g, ""))) };
+      kept: [...(panel?.querySelectorAll(".cc-rb-dg:not(.off) .cc-sr") ?? [])].map(s => dieValue(s.textContent.split(","))) };   // v0.0.801: "12, 5" is one die
   }); }
+  /** v0.0.801: a die's value from its faces (a 12 counts 11 and rolls again: Chapter 1, Exploding Dice). */
+  function dieValue(faces) { return faces.map(f => Number(String(f).replace(/\D+/g, ""))).filter(Number.isFinite).reduce((s, f) => s + (f === 12 ? 11 : f), 0); }
   /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
   function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
 
@@ -671,7 +673,7 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
   async function halfApply(ctx, a, actor, comps, what) {
     const CD = await import("./ccdamage.mjs"), CC = await import("./chatcards.mjs");
     const tok = ctx.tokens.get("Orc Warrior");
-    const msg = await CD.postCcDamage({ title: "Auto test damage", groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
+    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
     if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
     ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
     const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it to Half

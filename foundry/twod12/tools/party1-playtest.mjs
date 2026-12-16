@@ -531,7 +531,7 @@ export function registerParty1Pcs({ pc }) {
     name: "Tirza (level 1)", token: "Tirza",
     img: "icons/svg/eye.svg", folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
-    chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve",
+    chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve", defense: ["wd"],
     picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     talents: ["Reach Spell"], weapon: "", armor: ""
   });
