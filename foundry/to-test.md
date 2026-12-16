@@ -25,7 +25,7 @@ differ):
 ## Now
 
 ### dp-pregens · v0.0.800 · Defense points: the pregens' Defenses (a new world)
-Do: In a **new world**, open **Aveline**, **Tobin** and **Sylwen**; hover AD and WD on each sheet.
+Do: In a new world, open **Aveline**, **Tobin** and **Sylwen**; hover AD and WD on each sheet.
 Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.
 
 ### dp-create · v0.0.800 · Defense points in the New character window
