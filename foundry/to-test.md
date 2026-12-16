@@ -120,6 +120,11 @@ Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once whe
 Expect: One pool: "Durgan heals N Vigor · 1 Rally Point · X left", no second "N Vigor" line; two pools: "Durgan heals N" then "A Vigor, B Resolve".
 Rev: 2
 
+### rx7d-code · v0.0.774 · The trigger's code view
+Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
+Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
+Rev: 2
+
 ## Playtest: Sylwen
 
 ### armor-cuir-bouilli · v0.0.793 · Cuir Bouilli: an Evade into Difficult Terrain
@@ -143,6 +148,15 @@ Rev: 2
 Do: When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.
 Expect: Unbound Mind is offered before the Save; against a non-magical Save it is not.
 
+### chain-closed · v0.0.783 · A closed window, Roll, Skip and Stop
+Do: Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).
+Expect: The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it "Skipped" and opens the next window; Stop marks the rest "Not reached" and the last line says the GM stopped it.
+
+### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
+Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).
+Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.
+Rev: 2
+
 ## Playtest: Kaela
 
 ### dsn-effects-wait · v0.0.756 · Blood Bloom with Dice So Nice (was also fx-save-vulnerable)
@@ -161,6 +175,11 @@ Expect: Guard 2 + her Power Modifier, and Fire Resistance of the same.
 ### burning-ground · v0.0.750 · Burning Ground hurts who walks in
 Do: When **Kaela (level 1)** places Burning Ground and a creature moves in.
 Expect: The creature takes its Hazardous Terrain.
+
+### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
+Do: Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
+Expect: Starting Surge: full, 1 lower, 1 lower (the Surge log says "Encounter start (−1 Draining)"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.
+Rev: 2
 
 ## Playtest: Tobin
 
@@ -183,6 +202,14 @@ Expect: The chain ends at the Goblin Sneak: "Stops" on its row, "Not reached" on
 ### chain-log · v0.0.783 · A chain in the Encounter Log
 Do: When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.
 Expect: A line a roll, each naming its creature and "(link 1 of 2)" / "(link 2 of 2)"; her Tumble line ends with how the chain ended ("chain: 2 of 2" or "stopped at ...").
+
+### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
+Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
+Expect: The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.
+
+### chain-gone · v0.0.783 · A deleted token is skipped
+Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
+Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
 
 ## Playtest: Goblin Sneak
 
@@ -259,6 +286,15 @@ Do: Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click
 Expect: The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.
 Rev: 2
 
+### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
+Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.
+Expect: Near the end of the JSON, a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere; "walls" lists the walls. A wall drawn exactly on a grid line shows in "walls" but no "#" (that is expected). On a gridless scene there is no "map" and nothing breaks. No console error when the fight ends.
+Rev: 2
+
+### stack-two-auras · v0.0.779 · Two allies' same aura count once, without a flicker
+Do: Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.
+Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.
+
 ## To automate
 
 ### p1b-card · v0.0.804 · A split Check's chat card
@@ -270,10 +306,6 @@ Rev: 2
 Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
 Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
 Rev: 2
-
-### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
-Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
-Expect: The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.
 
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
 Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
@@ -300,19 +332,6 @@ Expect: No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses
 Do: **Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.
 Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.
 
-### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
-Do: Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
-Expect: Starting Surge: full, 1 lower, 1 lower (the Surge log says "Encounter start (−1 Draining)"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.
-Rev: 2
-
-### chain-gone · v0.0.783 · A deleted token is skipped
-Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
-Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
-
-### chain-closed · v0.0.783 · A closed window, Roll, Skip and Stop
-Do: Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).
-Expect: The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it "Skipped" and opens the next window; Stop marks the rest "Not reached" and the last line says the GM stopped it.
-
 ### p1-shake-off · v0.0.771 · Shake Off's Save names Shake Off
 Do: Give **Kaela (level 1)** an Effect "their rolls, 2 Boons, only Shake Off" (action:name:shake-off) and a Lingering; **Aveline (level 1)** uses Shake Off on her. Then roll a Body Save from Kaela's sheet.
 Expect: Kaela's Shake Off Save lists the 2 Boons; the Body Save from the sheet does not.
@@ -325,16 +344,6 @@ Expect: The roll window lists Durgan's 1 Bane.
 Do: In a new world (compendiums of this version), open **Aveline (level 1)**'s Smite: its Details show "Rules name" with smite. Rename it "God's Light"; give her an Effect "their rolls, 1 Boon, only Smite" (action:name:smite); use God's Light on the Orc Warrior.
 Expect: The roll window lists the 1 Boon. Clear the Rules name field: the Boon is gone (the name god-s-light is used).
 
-### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
-Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.
-Expect: Near the end of the JSON, a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere; "walls" lists the walls. A wall drawn exactly on a grid line shows in "walls" but no "#" (that is expected). On a gridless scene there is no "map" and nothing breaks. No console error when the fight ends.
-Rev: 2
-
-### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
-Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).
-Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.
-Rev: 2
-
 ### ai-hints-gone · v0.0.761 · No grey explanations on the item sheets' Details
 Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
 Expect: No explanatory grey lines ("Works while this … is on the sheet", "No rule yet…", "0: none. 1 to 6…", "Effects applied with…" are gone); only formula and damage syntax notes remain; Escalation reads "an Apex" only when above 0. No empty box, no console error.
@@ -344,11 +353,6 @@ Rev: 2
 Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
 Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both its 2 AP and 3 AP Versions and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) On load Foundry says "Dice So Nice is now off" and reloads once; then rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Manage Modules: Dice So Nice unticked. Switching either back on stays on after another reload.
 
-### rx7d-code · v0.0.774 · The trigger's code view
-Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
-Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
-Rev: 2
-
 ### stack-own-durations · v0.0.779 · Each instance keeps its own duration
 Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.
 Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Off: Vulnerable 2 applies" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).
@@ -357,10 +361,6 @@ Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Of
 Do: Give **Aveline (level 1)** (Field Harness: Resist 2 Slash) a hand-made Effect "Resistance Slash 3" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.
 Expect: 3 off the damage now, 2 next round.
 Rev: 2
-
-### stack-two-auras · v0.0.779 · Two allies' same aura count once, without a flicker
-Do: Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.
-Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.
 
 ### stack-prone-twice · v0.0.779 · Prone twice, then Stand
 Do: The **Ogre Chieftain** knocks **Durgan (level 1)** Prone twice; Durgan uses Stand.

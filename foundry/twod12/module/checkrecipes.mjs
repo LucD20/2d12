@@ -594,6 +594,646 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         const t = { boons: n.boons, banes: n.banes, capped: Object.entries(n.groups).filter(([, g]) => g.boons > 2).map(([k, g]) => ({ name: "Item", side: "Boons", raw: g.boons, kept: g.keptBoons, k })) };
         a.check("The note: \"3 Boons (Item), 2 count\"", bbNotes(t).includes("3 Boons (Item), 2 count"), bbNotes(t).join(" | "));
       }
+    },
+
+    // v0.0.807 (Lucas: "Write the recipes"; foundry/checklist-triage.md, AUTOMATE "easy*"): the roll and Save windows are opened as the selected token
+    // (an Action's use, a chip, a sheet's button), read from their own model (openRoll below) and closed without rolling
+    "armor-almain": {
+      mode: "auto",
+      summary: "Durgan (Almain Rivet) between the Orc Warrior and the Goblin Sneak: the Orc's Basic Attack lists Flanking and Almain Rivet, they cancel; the goblin away: Almain Rivet n/a, no Flanking",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: -1, row: 0 });
+        a.equal("Durgan wears", wornArmor(dur)?.name ?? "(none)", "Almain Rivet");
+        let r = await useWindow(ctx, a, "Orc Warrior", "Basic Attack", ["Durgan (level 1)"]);
+        if (r) {
+          const fl = linesBy(r, /flanking/i).find(isOn), ar = linesBy(r, /almain rivet/i).find(isOn);
+          a.check("Flanked: the flank's Boon is on", Boolean(fl), showLines(r));
+          a.check("Flanked: Almain Rivet, 1 Bane (Field), is on", ar?.amount === "▼1", showLines(r));
+          a.check("They cancel: 1 Boon and 1 Bane, each counted whole", fl?.amount === "▲1" && ar?.amount === "▼1" && fl.state !== "less" && ar.state !== "less", `${fl?.amount} ${fl?.state} / ${ar?.amount} ${ar?.state}`);
+          await closeRoll(r);
+        }
+        await moveTo(ctx, "Goblin Sneak", -1, 4);
+        r = await useWindow(ctx, a, "Orc Warrior", "Basic Attack", ["Durgan (level 1)"]);
+        if (!r) return;
+        a.check("Not flanked: Almain Rivet is n/a", linesBy(r, /almain rivet/i).some(l => l.state === "na"), showLines(r));
+        a.check("Not flanked: no Flanking Boon", !linesBy(r, /flanking/i).some(isOn), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "armor-foot-combat": {
+      mode: "auto",
+      summary: "Aveline in the Foot Combat Harness: the Goblin Sneak's Grab refused by its Requirements when she counts too big, the Orc's Shove lists 1 Bane; Durgan's Grab gets neither",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 1, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: -1, row: 0 });
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 1 });
+        const fch = await wear(ave, "Foot Combat Harness");
+        a.check("Aveline wears the Foot Combat Harness", Boolean(fch?.system?.worn));
+        if (!fch) return;
+        const { sizeRankAgainst } = await import("./rulequery.mjs");
+        const grabWarn = r => (r?.warns ?? []).some(w => /can't use Grab/i.test(w));
+        // the Requirement: "The target's SR is at most 1 higher than yours" (config.mjs requirementProblem), her Size Rank against this user
+        const tooBig = who => sizeRankAgainst(ave, who, ["appeal", "body", "handle"], { name: "grab", basicKey: "grab" }) > (Number(who.system?.size ?? 3) || 3) + 1;
+        let r = await useWindow(ctx, a, "Goblin Sneak", "Grab", ["Aveline (level 1)"]);
+        if (r) {
+          a.check(tooBig(gob) ? "The goblin's Grab: refused by its Requirements (she counts as too big)" : "The goblin's Grab: she doesn't count as too big, no refusal", grabWarn(r) === tooBig(gob), r.warns.join(" | "));
+          await closeRoll(r);
+        }
+        r = await useWindow(ctx, a, "Orc Warrior", "Shove", ["Aveline (level 1)"]);
+        if (r) {
+          a.check("The Orc's Shove lists Foot Combat Harness, 1 Bane", linesBy(r, /foot combat harness/i).some(l => isOn(l) && l.amount === "▼1"), showLines(r));
+          a.check("The Orc's Shove: not refused", !(r.warns ?? []).some(w => /can't use Shove/i.test(w)), r.warns.join(" | "));
+          await closeRoll(r);
+        }
+        r = await useWindow(ctx, a, "Durgan (level 1)", "Grab", ["Aveline (level 1)"]);
+        if (!r) return;
+        a.check("An ally's Grab: no Foot Combat Harness Bane", !linesBy(r, /foot combat harness/i).some(isOn), showLines(r));
+        a.check("An ally's Grab: no refusal", !grabWarn(r) && !tooBig(dur), r.warns.join(" | "));
+        await closeRoll(r);
+      }
+    },
+
+    "rules-climb-athletics": {
+      mode: "auto",
+      summary: "Aveline with Athletics 2 uses Climb: an Athletics Check with her Attribute + 2 and 1 Bane from Stiff; without the armor, no Bane",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ave.update({ "system.skills.athletics": 2 });
+        await sleep(150);
+        let r = await useWindow(ctx, a, "Aveline (level 1)", "Climb");
+        if (r) {
+          const name = String(r.roll?.name ?? ""), key = /instinct/i.test(name) ? "instinct" : "body";
+          a.check("The roll is an Athletics Check (Body or Instinct)", /Athletics/.test(name) && /Body|Instinct/.test(name), name);
+          a.equal("Its Modifier: her Attribute + 2", Number(r.roll?.mod), (Number(ave.system.attributes?.[key]) || 0) + 2);
+          a.check("1 Bane from Stiff (Field Harness)", r.lines.some(l => /stiff/i.test(`${l.name} ${l.where} ${l.text}`) && isOn(l) && l.amount === "▼1"), showLines(r));
+          await closeRoll(r);
+        }
+        const armor = wornArmor(ave);
+        if (armor) await armor.update({ "system.worn": false });
+        await sleep(150);
+        r = await useWindow(ctx, a, "Aveline (level 1)", "Climb");
+        if (!r) return;
+        a.check("Without the armor: no Stiff Bane", !r.lines.some(l => /stiff/i.test(`${l.name} ${l.where}`) && isOn(l)), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    // "the movement line's Mode / Costs controls save" is left out (an editor's controls typed into)
+    "rules-climb-favored": {
+      mode: "auto",
+      summary: "Sylwen with the Climb Feature: Climb's window has Climb Favored; the Feature's sheet lists its two rule sentences",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: syl } = await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
+        const feat = await give(syl, [`${F}.features`], "Climb");
+        a.check("Sylwen has the Climb Feature", feat?.type === "feature", feat?.type ?? "not found");
+        if (!feat) return;
+        const r = await useWindow(ctx, a, "Sylwen (level 1)", "Climb");
+        if (r) {
+          a.check("The window shows Climb Favored (the Feature's line, on)", r.lines.some(l => l.amount === "Favored" && /climb/i.test(`${l.name} ${l.where}`) && isOn(l)), showLines(r));
+          await closeRoll(r);
+        }
+        const el = await ctx.openSheet(feat, { tab: "details" });
+        const txt = (el?.textContent ?? "").replace(/\s+/g, " ");
+        for (const s of ["Climbing costs them 1 square a square.", "Their Climb is Favored."]) a.check(`The Feature's rules read "${s}"`, txt.includes(s), txt.slice(0, 200));
+      }
+    },
+
+    "p1-shake-off": {
+      mode: "auto",
+      summary: "Kaela Lingering with \"their rolls, 2 Boons, only Shake Off\": Aveline's Shake Off Save lists the 2 Boons; a Body Save from Kaela's sheet doesn't",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        const { actor: kae } = await ctx.spawn("Kaela (level 1)", { col: 1, row: 0 });
+        await put(kae, await madeEffect(ctx, "Auto Steady Hands", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 2 }, when: ["action:name:shake-off"] }]));
+        a.check("Kaela is Lingering", await lingering(ctx, kae));
+        let r = await shakeOffWindow(ctx, a, "Aveline (level 1)", "Kaela (level 1)");
+        const has = rr => linesBy(rr, /auto steady hands/i).some(l => isOn(l) && l.amount === "▲2");
+        if (r) { a.check("Kaela's Shake Off Save lists the 2 Boons", has(r), showLines(r)); await closeRoll(r); }
+        r = await sheetWindow(ctx, a, kae, "rollAttr", { key: "body" }, { shiftKey: true });
+        if (!r) return;
+        a.check("It is a Body Save", /Body Save/.test(r.title), r.title);
+        a.check("The Body Save from the sheet: no 2 Boons", !has(r), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "p1-renamed-grab": {
+      mode: "auto",
+      summary: "The Orc Warrior's Grab renamed Iron Grip; Durgan \"rolls against them, 1 Bane, only Grab\": Iron Grip's window lists the Bane",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 0, row: 0 });
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 1, row: 0 });
+        const grab = orc.items.find(i => i.type === "action" && /^grab$/i.test(i.name));
+        a.check("The Orc Warrior has Grab", Boolean(grab));
+        if (!grab) return;
+        await grab.update({ name: "Iron Grip" });
+        await put(dur, await madeEffect(ctx, "Auto Slippery", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1 }, when: ["action:name:grab"] }]));
+        const r = await useWindow(ctx, a, "Orc Warrior", "Iron Grip", ["Durgan (level 1)"]);
+        if (!r) return;
+        a.check("The roll window lists Durgan's 1 Bane", linesBy(r, /auto slippery/i).some(l => isOn(l) && l.amount === "▼1"), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "p1-slug": {
+      mode: "auto",
+      summary: "Aveline's Smite: Rules name smite; renamed God's Light with \"1 Boon, only Smite\": the Boon is listed; the Rules name cleared: gone (god-s-light)",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        const smite = ave.items.find(i => i.type === "action" && /^smite$/i.test(i.name));
+        a.check("Aveline has Smite", Boolean(smite));
+        if (!smite) return;
+        const el = await ctx.openSheet(smite, { tab: "details" });
+        const field = el?.querySelector('input[name="system.slug"]');
+        a.check("Its Details have a Rules name field", Boolean(field));
+        a.equal("The Rules name", field?.value || field?.placeholder || "", "smite");
+        await smite.update({ name: "God's Light" });
+        await put(ave, await madeEffect(ctx, "Auto Fervor", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:smite"] }]));
+        const fervor = rr => linesBy(rr, /auto fervor/i).some(l => isOn(l) && l.amount === "▲1");
+        let r = await useWindow(ctx, a, "Aveline (level 1)", "God's Light", ["Orc Warrior"]);
+        if (r) { a.check("Renamed: the roll window lists the 1 Boon", fervor(r), showLines(r)); await closeRoll(r); }
+        await smite.update({ "system.slug": "" });
+        await sleep(150);
+        const { actionSlugOf } = await import("./facts.mjs");
+        a.equal("The Rules name cleared: the name is used", actionSlugOf(smite), "god-s-light");
+        r = await useWindow(ctx, a, "Aveline (level 1)", "God's Light", ["Orc Warrior"]);
+        if (!r) return;
+        a.check("Cleared: the Boon is gone", !fervor(r), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "audit-token-number": {
+      mode: "auto",
+      summary: "Sylwen Engaged with Goblin Sneak (2) makes a Ranged Strike (her bow's Basic Attack) at the other goblin: the chip reads \"Engaged with Goblin Sneak (2)\"",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: 4, row: 0 });
+        const { tokenDoc: g2 } = await ctx.spawn("Goblin Sneak", { key: "Goblin Sneak (2)", col: 1, row: 0 });
+        await g2?.update({ name: "Goblin Sneak (2)" });   // the token's name, as Foundry numbers a second one
+        await sleep(150);
+        const r = await useWindow(ctx, a, "Sylwen (level 1)", "Basic Attack", ["Goblin Sneak"]);
+        if (!r) return;
+        a.check("The chip reads \"Engaged with Goblin Sneak (2)\"", r.lines.some(l => /Engaged with Goblin Sneak \(2\)/.test(`${l.name} ${l.where} ${l.text}`)) || /Engaged with Goblin Sneak \(2\)/.test(r.text), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "armor-gothic": {
+      mode: "auto",
+      summary: "Aveline Prone in the Gothic Harness: the Orc's Basic Attack and hers are Doomed (Gothic Harness); standing, neither",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        const gh = await wear(ave, "Gothic Harness");
+        a.check("Aveline wears the Gothic Harness", Boolean(gh?.system?.worn));
+        if (!gh) return;
+        const prone = await findCompendiumDoc([`${F}.conditions`], "Prone");
+        if (!prone) { a.check("Prone is in the Conditions compendium", false); return; }
+        await put(ave, prone);
+        const doomed = r => linesBy(r, /gothic harness/i).some(l => isOn(l) && l.amount === "Doomed");
+        for (const [standing, label] of [[false, "Prone"], [true, "Standing"]]) {
+          if (standing) { for (const e of instancesOf(ave, prone)) await e.delete(); await sleep(200); }
+          for (const [who, at, whose] of [["Orc Warrior", "Aveline (level 1)", "The Orc's Strike"], ["Aveline (level 1)", "Orc Warrior", "Her Strike"]]) {
+            const r = await useWindow(ctx, a, who, "Basic Attack", [at]);
+            if (!r) continue;
+            a.check(`${label}: ${whose} is ${standing ? "not Doomed" : "Doomed (Gothic Harness)"}`, doomed(r) === !standing, showLines(r));
+            await closeRoll(r);
+          }
+        }
+      }
+    },
+
+    "armor-hauberk-corslet": {
+      mode: "auto",
+      summary: "Aveline in the Hauberk: the Orc's Grab 1 Bane, her Break Free 1 Boon; in the Corslet: the Orc's Trip 1 Bane",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        const hb = await wear(ave, "Hauberk");
+        a.check("Aveline wears the Hauberk", Boolean(hb?.system?.worn));
+        if (!hb) return;
+        const lists = (r, re, amt) => linesBy(r, re).some(l => isOn(l) && l.amount === amt);
+        let r = await useWindow(ctx, a, "Orc Warrior", "Grab", ["Aveline (level 1)"]);
+        if (r) { a.check("The Grab lists Hauberk, 1 Bane", lists(r, /hauberk/i, "▼1"), showLines(r)); await closeRoll(r); }
+        await ctx.applyEffect(ave, "Immobilized");   // Break Free's Requirement
+        await sleep(200);
+        r = await useWindow(ctx, a, "Aveline (level 1)", "Break Free");
+        if (r) { a.check("Her Break Free lists Hauberk, 1 Boon", lists(r, /hauberk/i, "▲1"), showLines(r)); await closeRoll(r); }
+        const co = await wear(ave, "Corslet");
+        a.check("Aveline wears the Corslet", Boolean(co?.system?.worn));
+        r = await useWindow(ctx, a, "Orc Warrior", "Trip", ["Aveline (level 1)"]);
+        if (!r) return;
+        a.check("The Trip lists Corslet, 1 Bane", lists(r, /corslet/i, "▼1"), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "armor-coat-of-plates": {
+      mode: "auto",
+      summary: "Durgan in the Coat of Plates: Tobin's Feint window and his Tumble's Check window (the chain link's, against Durgan) list Coat of Plates, 2 Banes",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 1, row: 0 });
+        const { actor: tob } = await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
+        const cp = await wear(dur, "Coat of Plates");
+        a.check("Durgan wears the Coat of Plates", Boolean(cp?.system?.worn));
+        if (!cp) return;
+        const lists = r => linesBy(r, /coat of plates/i).some(l => isOn(l) && l.amount === "▼2");
+        let r = await useWindow(ctx, a, "Tobin (level 1)", "Feint", ["Durgan (level 1)"]);
+        if (r) { a.check("The Feint window lists Coat of Plates, 2 Banes", lists(r), showLines(r)); await closeRoll(r); }
+        // the Tumble's roll is its card's dc:targets chip against each creature passed (chainrun.mjs rollHere): that window, against Durgan
+        const tumble = tob.items.find(i => i.type === "action" && /^tumble$/i.test(i.name));
+        a.check("Tobin has Tumble", Boolean(tumble));
+        if (!tumble) return;
+        r = await chipWindow(ctx, a, "Check", "appeal|roll:action|dc:targets", tumble, { roller: tob, vsCreature: dur });
+        if (!r) return;
+        a.check("The Tumble window lists Coat of Plates, 2 Banes", lists(r), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "armor-gambeson": {
+      mode: "auto",
+      summary: "Kaela in the Gambeson, Lingering: her Shake Off Save lists Gambeson, 2 Boons; her Body Save from the sheet doesn't",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: kae } = await ctx.spawn("Kaela (level 1)", { col: 0, row: 0 });
+        const gb = await wear(kae, "Gambeson");
+        a.check("Kaela wears the Gambeson", Boolean(gb?.system?.worn));
+        if (!gb) return;
+        a.check("Kaela is Lingering", await lingering(ctx, kae));
+        const has = r => linesBy(r, /gambeson/i).some(l => isOn(l) && l.amount === "▲2");
+        let r = await shakeOffWindow(ctx, a, "Kaela (level 1)", null);
+        if (r) { a.check("Her Shake Off Save lists Gambeson, 2 Boons", has(r), showLines(r)); await closeRoll(r); }
+        r = await sheetWindow(ctx, a, kae, "rollAttr", { key: "body" }, { shiftKey: true });
+        if (!r) return;
+        a.check("Her Body Save: no Gambeson Boons", !has(r), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    "armor-reivers-jack": {
+      mode: "auto",
+      summary: "Tobin in the Reiver's Jack: his Stealth Check's Noisy line is n/a (\"Reiver's Jack: Noisy doesn't apply\"); the Goblin Sneak's Seek lists Reiver's Jack, 1 Bane",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: tob } = await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: 3, row: 0 });
+        const rj = await wear(tob, "Reiver's Jack");
+        a.check("Tobin wears the Reiver's Jack", Boolean(rj?.system?.worn));
+        if (!rj) return;
+        let r = await sheetWindow(ctx, a, tob, "rollSkill", { skill: "stealth", attr: "instinct" });
+        if (r) {
+          a.check("A Stealth Check", /Stealth/.test(r.title), r.title);
+          a.check("Noisy is n/a: \"Reiver's Jack: Noisy doesn't apply\"", r.lines.some(l => /noisy/i.test(`${l.name} ${l.text}`) && l.state === "na" && /Reiver's Jack: Noisy doesn't apply/.test(l.text)), showLines(r));
+          await closeRoll(r);
+        }
+        r = await useWindow(ctx, a, "Goblin Sneak", "Seek", ["Tobin (level 1)"]);
+        if (!r) return;
+        a.check("The Seek lists Reiver's Jack, 1 Bane", linesBy(r, /reiver's jack/i).some(l => isOn(l) && l.amount === "▼1"), showLines(r));
+        await closeRoll(r);
+      }
+    },
+
+    // v0.0.807 (Lucas: "Write the recipes"; checklist-triage.md, AUTOMATE "easy"): read from the world with the helpers above
+    // "Tier 3: 1d4! + 1d4! + Modifier" is read as two exploding d4s and the Modifier on the Basic Attack's Tier 3 (its roll window's own Tiers)
+    "rules-fists-basic": {
+      mode: "auto",
+      summary: "Aveline: no Fists Action; empty-handed the Basic Attack uses the Fists (Tier 2: 2 + Arms, Blunt; Tier 3: the d4s and Arms); with an Arming Sword, the sword first and the Fists the other choice",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: 1, row: 0 });
+        const FI = await import("./fists.mjs");
+        a.check("No Fists Action in her Actions", !ave.items.some(i => i.type === "action" && /^fists$/i.test(i.name)));
+        for (const w of ave.itemTypes.weapon ?? []) if (w.system?.wielded && !FI.isFists(w)) await w.update({ "system.wielded": false });
+        await sleep(150);
+        const basic = ave.items.find(i => i.type === "action" && /^basic attack$/i.test(i.name));
+        a.check("Aveline has Basic Attack", Boolean(basic));
+        if (!basic) return;
+        const empty = FI.weaponCandidates(ave, basic);
+        a.check("Empty-handed: the Basic Attack's weapon is the Fists", empty.length >= 1 && FI.isFists(empty[0]), empty.map(w => w.name).join(", "));
+        const r = await useWindow(ctx, a, "Aveline (level 1)", "Basic Attack", ["Goblin Sneak"]);
+        if (r) {
+          const RD = await import("./rolldlg.mjs"), v = r.app.inp?.versions?.[0], mod = Number(r.roll?.mod) || 0;
+          const tier = n => RD.poolLines(v?.tiers?.[n], []).flatMap(l => l.segs.map(s => `${s.t} ${s.sub}`)).join(" + ");
+          a.check(`Tier 2: 2 + her Arms Modifier (${mod}), Blunt`, /\b2\b/.test(tier(2)) && tier(2).includes(String(mod)) && /\bBl\b/.test(tier(2)), tier(2));
+          a.check(`Tier 3: 1d4! + 1d4! + her Modifier (${mod})`, (tier(3).match(/1d4!/g) ?? []).length + (tier(3).match(/2d4!/g) ?? []).length * 2 >= 2 && tier(3).includes(String(mod)), tier(3));
+          await closeRoll(r);
+        }
+        const sword = await give(ave, [PACK_WEAPONS], "Arming Sword", { wielded: true });
+        a.check("She holds an Arming Sword", Boolean(sword?.system?.wielded));
+        const held = FI.weaponCandidates(ave, basic);
+        a.equal("With the sword: the sword comes first", held[0]?.name ?? "(none)", "Arming Sword");
+        a.check("Fists is the other choice", held.slice(1).some(w => FI.isFists(w)), held.map(w => w.name).join(", "));
+      }
+    },
+
+    "rules-harrying": {
+      mode: "auto",
+      summary: "Sylwen's Harrying Shot on the Goblin Sneak: Power vs. Instinct DC; Tier 2 [V] 1d4! Piercing and [R] 1d4! Psychic as two lines; on the Orc Warrior (Resist Piercing 1, Weak Psychic 1) each line its own",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Goblin Sneak", { col: 3, row: 0 });
+        const r = await useWindow(ctx, a, "Sylwen (level 1)", /^harrying shot$/i, ["Goblin Sneak"]);
+        if (r) {
+          const RD = await import("./rolldlg.mjs"), v = r.app.inp?.versions?.[0];
+          a.check("The roll is Power", /Power/.test(String(r.roll?.name ?? "")), String(r.roll?.name));
+          a.check("vs. Instinct DC", /Instinct/.test(r.groups.find(g => g.id === "def")?.title ?? "") || /vs\. Instinct/.test(r.text), r.groups.find(g => g.id === "def")?.title);
+          const t2 = RD.poolLines(v?.tiers?.[2], []);
+          const has = (p, sub) => t2.some(l => l.pool === p && l.segs.some(s => s.sub === sub && /1d4!/.test(s.t)));
+          a.check("Tier 2: [V] 1d4! Piercing and [R] 1d4! Psychic, two lines", t2.length === 2 && has("B", "Pi") && has("M", "Ps"), JSON.stringify(t2));
+          await closeRoll(r);
+        }
+        // the damage card's row, applied in full: Resistance and Weakness are taken line by line (as the halving recipes apply it)
+        const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 2, row: 2 });
+        await noGuard(orc);
+        await put(orc, await madeEffect(ctx, "Auto Hide Coat", [{ ruleType: "stats", stat: "resistance", subtype: "Pi", amount: 1 }, { ruleType: "stats", stat: "weakness", subtype: "Ps", amount: 1 }]));
+        const out = await applyRow(ctx, a, "Orc Warrior", orc, [{ pool: "B", sub: "Pi", total: 3 }, { pool: "M", sub: "Ps", total: 3 }], "[V] 3 Pi + [R] 3 Ps", "1");
+        if (!out) return;
+        a.check("Piercing's line: its Resistance", out.mods.some(m => m.kind === "resist" && m.sub === "Pi") && !out.mods.some(m => m.kind === "resist" && m.sub === "Ps"), JSON.stringify(out.mods));
+        a.check("Psychic's line: its Weakness", out.mods.some(m => m.kind === "weak" && m.sub === "Ps") && !out.mods.some(m => m.kind === "weak" && m.sub === "Pi"), JSON.stringify(out.mods));
+        a.equal("Vigor takes 2 (3 − 1)", out.took.B, 2);
+        a.equal("Resolve takes 4 (3 + 1)", out.took.M, 4);
+      }
+    },
+
+    // "No empty box" stays a look; the Dagger is not in the compendium: the Dirk (a knife of the Weapons compendium) stands in
+    "ai-hints-gone": {
+      mode: "auto",
+      summary: "Smite (Show help on), Kaela's Fireblood (a rule open, + Add an ending), the Dirk and the Dwarf folk: none of the gone grey lines; no \"an Apex\" at Escalation 0",
+      async stage(ctx) {
+        const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
+        const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
+        const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
+        const fxDoc = kaela.items.find(i => /fireblood/i.test(i.name));   // a Feature since v0.0.604
+        if (actDoc) await ctx.openSheet(actDoc, { tab: "details" });
+        if (fxDoc) await ctx.openSheet(fxDoc, { tab: "details" });
+      },
+      async run(ctx, a) {
+        const GONE = ["Works while this", "No rule yet", "0: none. 1 to 6", "Effects applied with"];
+        const scan = (what, txt) => { const hit = GONE.filter(g => txt.includes(g)); a.check(`${what}: no gone grey line`, !hit.length, hit.join(" | ")); };
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
+        const { actor: kae } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
+        const smite = ave.items.find(i => i.type === "action" && /^smite$/i.test(i.name));
+        a.check("Aveline has Smite", Boolean(smite));
+        if (smite) {
+          let el = await ctx.openSheet(smite, { tab: "details" });
+          const help = el?.querySelector("[data-sheethelp]");
+          if (help && !help.checked) { help.click(); await sleep(400); el = smite.sheet?.element ?? el; }
+          const txt = el?.textContent ?? "";
+          scan("Smite (Show help on)", txt);
+          if (!(Number(smite.system?.escalation) > 0)) a.check("Smite's Escalation 0: no \"an Apex\"", !/an Apex/.test(txt));
+        }
+        const fire = kae.items.find(i => /fireblood/i.test(i.name));
+        a.check("Kaela has Fireblood", Boolean(fire));
+        if (fire) {
+          let el = await ctx.openSheet(fire, { tab: "details" });
+          el?.querySelector('[data-fr="open"]')?.click();
+          await sleep(400);
+          el = fire.sheet?.element ?? el;
+          [...(el?.querySelectorAll("button, a, [role=button]") ?? [])].find(b => /Add an ending/i.test(b.textContent ?? ""))?.click();
+          await sleep(400);
+          scan("Fireblood (a rule open, + Add an ending)", fire.sheet?.element?.textContent ?? el?.textContent ?? "");
+        }
+        for (const [pack, name] of [[PACK_WEAPONS, "Dirk"], [`${F}.classes`, "Dwarf"]]) {
+          const d = await findCompendiumDoc([pack], name);
+          a.check(`${name} is in the compendium`, Boolean(d));
+          if (!d) continue;
+          await d.sheet.render({ force: true });
+          const el = await waitFor(() => d.sheet?.element, { timeout: 1800 });
+          scan(name, el?.textContent ?? "");
+          try { await d.sheet.close(); } catch (e) { /* ok */ }
+        }
+      }
+    },
+
+    // (2), a once-a-world switch made on load (Dice So Nice off), and "the roll offers the Slide on the Strained target" are left out
+    "card-line-any": {
+      mode: "auto",
+      summary: "Aveline's Sworn Blade's card line moved to Smite: Smite's card shows \"Strained: You can Slide the target 1.\" on both Versions, the Basic Attack's doesn't; back: as before",
+      async run(ctx, a) {
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
+        const sb = ave.items.find(i => /^sworn blade$/i.test(i.name));
+        const smite = ave.items.find(i => i.type === "action" && /^smite$/i.test(i.name));
+        const basic = ave.items.find(i => i.type === "action" && /^basic attack$/i.test(i.name));
+        a.check("Aveline has Sworn Blade, Smite and Basic Attack", Boolean(sb && smite && basic));
+        if (!sb || !smite || !basic) return;
+        const { itemRules } = await import("./rulequery.mjs");
+        const rules0 = foundry.utils.deepClone(itemRules(sb.system));
+        const line = rules0.find(r => r.ruleType === "changesAction" && r.what === "actionLine");
+        a.check("Its rule is an Action's card line", Boolean(line), JSON.stringify(rules0).slice(0, 200));
+        if (!line) return;
+        const { buildSoloCard } = await import("./actioncard.mjs");
+        const words = async it => String(await buildSoloCard(it, { actor: ave })).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        const slides = t => (t.match(/Strained:?\s*You can Slide the target 1/g) ?? []).length;
+        await sb.update({ system: { rules: rules0.map(r => (r === line ? { ...r, when: ["action:name:smite"] } : r)) } });
+        await sleep(200);
+        const s1 = await words(smite), b1 = await words(basic);
+        a.check("On Smite: both Versions show \"Strained: You can Slide the target 1.\"", slides(s1) >= 2 && (smite.system.versions?.length ?? 0) >= 2, `${slides(s1)} on the card`);
+        a.check("The Basic Attack's card doesn't", slides(b1) === 0);
+        await sb.update({ system: { rules: rules0 } });
+        await sleep(200);
+        a.check("Back on Basic Attack: its card shows it", slides(await words(basic)) >= 1);
+        a.check("Back on Basic Attack: Smite's doesn't", slides(await words(smite)) === 0);
+      }
+    },
+
+    // the faint chip and its "Off: Vulnerable 2 applies" line are a look (seen in audit-faint-disc); the Boons are read from the roll's rules
+    "stack-own-durations": {
+      mode: "auto",
+      summary: "The Goblin Sneak: Vulnerable 1 (EoT) from Kaela and Tobin is one; with Vulnerable 1 (EoE) and Vulnerable 2 (1 round): two, a Strike gets 2 Boons; after the round, 1",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: kae } = await ctx.spawn("Kaela (level 1)", { col: 0, row: 0 });
+        const { actor: tob } = await ctx.spawn("Tobin (level 1)", { col: 0, row: 1 });
+        const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 1, row: 0 });
+        const vul = await findCompendiumDoc([`${F}.conditions`], "Vulnerable");
+        if (!vul) { a.check("Vulnerable is in the Conditions compendium", false); return; }
+        await ctx.startCombat();
+        await put(gob, vul, kae, { value: 1, duration: { until: "endOfTurn" } });
+        await put(gob, vul, tob, { value: 1, duration: { until: "endOfTurn" } });
+        a.equal("First: one Vulnerable 1", instancesOf(gob, vul).length, 1);
+        await put(gob, vul, kae, { value: 1, duration: { until: "endOfEncounter" } });
+        await put(gob, vul, tob, { value: 2, duration: { until: "rounds", rounds: 1 } });
+        a.equal("Then: two instances", instancesOf(gob, vul).length, 2);
+        a.equal("A Strike against it gets 2 Boons", await strikeBoons(kae, gob), 2);
+        await nextTurnOf(ctx, "Tobin (level 1)");
+        a.equal("After the round: one left", instancesOf(gob, vul).length, 1);
+        a.equal("Vulnerable 1 applies: 1 Boon", await strikeBoons(kae, gob), 1);
+      }
+    },
+
+    // The Do's Field Harness no longer resists Slash (armor pass, v0.0.793): a hand-made "Resistance Slash 2" stands in for it
+    "stack-resist-timers": {
+      mode: "auto",
+      summary: "Aveline (Resist Slash 2) with a hand-made Resist Slash 3 for 1 round: [V] 6 Slash now 3 off, after her next turn starts 2 off",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 0 });
+        await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        await put(ave, await madeEffect(ctx, "Auto Slash Ward", [{ ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 2 }]));
+        await ctx.startCombat();
+        await turnOf(ctx, "Aveline (level 1)");
+        const fx = await madeEffect(ctx, "Auto Resistance Slash 3", [{ ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 3 }]);
+        await put(ave, fx, ave, { duration: { until: "rounds", rounds: 1 } });
+        const hit = async what => { await noGuard(ave); const o = await applyRow(ctx, a, "Aveline (level 1)", ave, [{ pool: "B", sub: "Sl", total: 6 }], what, "1"); return o ? 6 - o.took.B - o.took.M : NaN; };
+        a.equal("Now: 3 off the damage", await hit("[V] 6 Sl now"), 3);
+        await nextTurnOf(ctx, "Aveline (level 1)");
+        a.equal("Next round: the 1-round Effect is gone", instancesOf(ave, fx).length, 0);
+        a.equal("Next round: 2 off the damage", await hit("[V] 6 Sl next round"), 2);
+      }
+    },
+
+    "stack-prone-twice": {
+      mode: "auto",
+      summary: "The Ogre Chieftain makes Durgan Prone twice: one Prone; Durgan uses Stand: none, and nothing it brought",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
+        const { actor: ogre } = await ctx.spawn("Ogre Chieftain", { col: 2, row: 0 });
+        const prone = await findCompendiumDoc([`${F}.conditions`], "Prone");
+        if (!prone) { a.check("Prone is in the Conditions compendium", false); return; }
+        await put(dur, prone, ogre);
+        await put(dur, prone, ogre);
+        const ids = instancesOf(dur, prone).map(e => e.id);
+        a.equal("One Prone", ids.length, 1);
+        const r = await useWindow(ctx, a, "Durgan (level 1)", "Stand");
+        if (!r) return;
+        await useFrom(ctx, r);
+        await waitFor(() => !instancesOf(dur, prone).length, { timeout: 3000 });
+        a.equal("Stand ends it", instancesOf(dur, prone).length, 0);
+        const left = [...dur.effects].filter(e => ids.includes(e.getFlag(F, "linkedTo")));
+        a.check("Nothing it brought is left", !left.length, left.map(e => e.name).join(", "));
+      }
+    },
+
+    "audit-renew": {
+      mode: "auto",
+      summary: "Kaela makes the Orc Warrior Vulnerable 2 for 1 round on her turn and again on her next: one Vulnerable 2, its round fresh, still on at the Orc's next turn",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: kae } = await ctx.spawn("Kaela (level 1)", { col: 0, row: 0 });
+        const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
+        const vul = await findCompendiumDoc([`${F}.conditions`], "Vulnerable");
+        if (!vul) { a.check("Vulnerable is in the Conditions compendium", false); return; }
+        await ctx.startCombat();
+        const over = { value: 2, duration: { until: "rounds", rounds: 1 } };
+        await turnOf(ctx, "Kaela (level 1)");
+        await put(orc, vul, kae, over);
+        await nextTurnOf(ctx, "Kaela (level 1)");
+        await put(orc, vul, kae, over);
+        const list = instancesOf(orc, vul);
+        a.equal("One Vulnerable", list.length, 1);
+        a.equal("Vulnerable 2", Number(list[0]?.getFlag(F, "value")) || 0, 2);
+        a.equal("Its 1 round is fresh", Number(list[0]?.getFlag(F, "remaining")) || 0, 1);
+        await nextTurnOf(ctx, "Orc Warrior");
+        a.equal("Still on at the Orc's next turn", instancesOf(orc, vul).length, 1);
+      }
+    },
+
+    "audit-speed-order": {
+      mode: "auto",
+      summary: "Aveline (Bulky) with a hand-made +2 Speed bonus, Hindered: Speed is half of (Speed + 2), then Bulky's −1",
+      async run(ctx, a) {
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
+        const hindered = await findCompendiumDoc([`${F}.conditions`], "Hindered");
+        if (!hindered) { a.check("Hindered is in the Conditions compendium", false); return; }
+        const base = Number(ave.system.speed) || 0;
+        await put(ave, await madeEffect(ctx, "Auto Fleet", [{ ruleType: "stats", stat: "speed", amount: 2, countsAs: "bonus" }]));
+        await put(ave, hindered);
+        const bd = (await breakdowns(ave)).speed;
+        a.check("The breakdown lists Bulky, the bonus and Hindered", hasRow(bd, /bulky/i) && hasRow(bd, /auto fleet/i) && hasRow(bd, /hindered/i), rowNames(bd).join(", "));
+        a.equal(`Speed: half of (${base} + 2), then −1`, bd.total, Math.floor((base + 2) / 2) - 1);
+        a.equal("Her Speed (the sheet's)", speedOf(ave), Math.floor((base + 2) / 2) - 1);
+      }
+    },
+
+    // "Doomed in both roll windows" is armor-gothic's; this one reads the Speed each use gets (useAction's speedFor, the Charge's own facts)
+    "armor-lancer": {
+      mode: "auto",
+      summary: "Durgan in the Lancer's Harness: the Charge's Speed has no Bulky penalty (1 higher than the Advance's); the Advance's has it",
+      async run(ctx, a) {
+        const { actor: dur } = await ctx.spawn("Durgan (level 1)", { placeToken: false });
+        const lh = await wear(dur, "Lancer's Harness");
+        a.check("Durgan wears the Lancer's Harness", Boolean(lh?.system?.worn));
+        if (!lh) return;
+        const { speedFor } = await import("./speedmods.mjs"), { useFacts } = await import("./rulequery.mjs"), { actionSlugOf } = await import("./facts.mjs");
+        const speedOfUse = n => { const it = dur.items.find(i => i.type === "action" && i.name === n); return it ? speedFor(dur, useFacts(dur, it.system.traits ?? [], { basicKey: it.getFlag(F, "basic") ?? "", name: actionSlugOf(it) })) : NaN; };
+        const charge = speedOfUse("Charge"), adv = speedOfUse("Advance");
+        a.equal("The Advance: Bulky's −1 (her Speed on the sheet)", adv, speedOf(dur));
+        a.equal("The Charge: no Bulky penalty (1 higher)", charge, adv + 1);
+      }
+    },
+
+    // the hover card, and the Save card's row against Kaela's area spell (a cast and a Save card), are left out: its hover text field is read instead
+    "names-prone-words": {
+      mode: "auto",
+      summary: "Prone's description, hover text, rule sentences and sheet read \"1 Bane (Field)\" and \"1 Boon (Field)\", never \"Field Bane\" or \"Field Boon\"",
+      async run(ctx, a) {
+        const prone = await findCompendiumDoc([`${F}.conditions`], "Prone");
+        a.check("Prone is in the Conditions compendium", Boolean(prone));
+        if (!prone) return;
+        const FR = await import("./fxrules.mjs");
+        const desc = String(prone.system.description ?? "").replace(/<[^>]+>/g, " "), hover = String(prone.system.autoHover ?? "");
+        const sents = (prone.system.rules ?? []).map(r => { try { return FR.plainText(FR.sentence(FR.normRule(r), { host: "effect" })); } catch (e) { return ""; } }).join(" ");
+        for (const [what, t] of [["The description", desc], ["The hover text", hover], ["The rule sentences", sents]]) {
+          a.check(`${what} reads "1 Bane (Field)" and "1 Boon (Field)"`, t.includes("1 Bane (Field)") && t.includes("1 Boon (Field)"), t.slice(0, 200));
+          a.check(`${what}: no "Field Bane" or "Field Boon"`, !/Field (Bane|Boon)/.test(t));
+        }
+        await prone.sheet.render({ force: true });
+        const el = await waitFor(() => prone.sheet?.element, { timeout: 1800 });
+        a.check("Its sheet: no \"Field Bane\" or \"Field Boon\"", Boolean(el) && !/Field (Bane|Boon)/.test(el.textContent ?? ""));
+        try { await prone.sheet.close(); } catch (e) { /* ok */ }
+      }
+    },
+
+    // the roll window's n/a line ("they aren't on solid ground") is left out: the Effect's lines are read from the breakdowns
+    "living-stone-ground": {
+      mode: "auto",
+      summary: "Ragde with Living Stone (Earth Gate): walking AD and Steadiness +1; flying back to normal; in the Field Harness no +1 while walking",
+      async run(ctx, a) {
+        if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
+        const { actor: rag, tokenDoc } = await ctx.spawn("Ragde (level 1)", { col: 0, row: 0 });
+        const ls = (await game.packs.get(`${F}.effects`)?.getDocuments())?.find(d => /^living stone \(earth gate\)$/i.test(d.name)) ?? null;
+        a.check("Living Stone (Earth Gate) is in the Effects compendium", Boolean(ls));
+        if (!ls || !tokenDoc) return;
+        const { statBreakdowns } = await SB();
+        const b0 = statBreakdowns(rag);
+        await put(rag, ls);
+        const on = (bd, re = /living stone/i) => hasRow(bd, re);
+        let b = statBreakdowns(rag);
+        a.equal("Walking: Armor Defense +1", b.ad.total, b0.ad.total + 1);
+        a.equal("Walking: Steadiness +1", b.steady.total, b0.steady.total + 1);
+        await tokenDoc.update({ movementAction: "fly" });
+        await waitFor(() => statBreakdowns(rag).ad.total === b0.ad.total, { timeout: 2000 });
+        b = statBreakdowns(rag);
+        a.equal("Flying: Armor Defense back", b.ad.total, b0.ad.total);
+        a.equal("Flying: Steadiness back", b.steady.total, b0.steady.total);
+        await tokenDoc.update({ movementAction: "walk" });
+        await sleep(300);
+        const fh = await wear(rag, "Field Harness");
+        a.check("Ragde wears the Field Harness", Boolean(fh?.system?.worn));
+        b = statBreakdowns(rag);
+        a.check("Heavy armor, walking: no Living Stone line on AD or Steadiness", !on(b.ad) && !on(b.steady), `${rowNames(b.ad).join(", ")} / ${rowNames(b.steady).join(", ")}`);
+      }
     }
   };
 
@@ -667,6 +1307,141 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
   function dieValue(faces) { return faces.map(f => Number(String(f).replace(/\D+/g, ""))).filter(Number.isFinite).reduce((s, f) => s + (f === 12 ? 11 : f), 0); }
   /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
   function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
+
+  /* ---- v0.0.807 (Lucas: "Write the recipes"): a roll or Save window opened as the selected token, read, closed without rolling */
+  function rollWindows() { return [...(foundry.applications?.instances?.values?.() ?? [])].filter(x => ["RollWindow", "CheckRollWindow"].includes(x?.constructor?.name)); }
+  /**
+   * Starts what opens a roll window (`start`: an Action's use, a chip, a sheet's button; not awaited: it waits on the window), waits for the new
+   * window and reads it (readRoll). Returns null when no window opened. The window is closed at cleanup if the recipe didn't close it.
+   */
+  async function openRoll(ctx, a, what, start, { timeout = 4000 } = {}) {
+    const before = new Set(rollWindows());
+    const done = Promise.resolve().then(start).catch(e => console.warn("twod12 | auto roll window", e));
+    const app = await waitFor(() => rollWindows().find(x => !before.has(x) && x.element && !x.done), { timeout });
+    a.check(`${what}: its window opens`, Boolean(app));
+    if (!app) return null;
+    ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
+    await sleep(150);
+    return { app, done, ...(await readRoll(app)) };
+  }
+  /**
+   * A roll window's rows from its own model, never its folded HTML: an Action's window (rollwindow.mjs RollWindow: rolldlg.mjs ledger(), every group
+   * and every creature's lines) or a Check / Save window (checkwindow.mjs CheckRollWindow: its chips in every scope, lineOf as its HTML draws them).
+   * A line: { name, amount, cls, state (on, off, choice, na, less, fixed), where, text, group, sub }. Also its title, warnings, roll, groups, text.
+   */
+  async function readRoll(app) {
+    const RD = await import("./rolldlg.mjs"), title = String(app.options?.window?.title ?? app.title ?? ""), text = app.element?.textContent ?? "";
+    if (app.constructor.name === "CheckRollWindow") {
+      const CW = await import("./checkwindow.mjs"), inp = CW.checkInput(app.st), st = app.rst;
+      const scopes = [["shared", ""], ...(inp.multi ? (inp.creatures ?? []).map(c => [c.uuid, c.name]) : [])];
+      const seen = new Set(), chips = [];
+      for (const [sc, nm] of scopes) for (const c of RD.chipsOf(inp, st, sc)) if (!c.manual && !seen.has(c.id)) { seen.add(c.id); chips.push([c, nm]); }
+      const less = RD.lessOf(chips.map(x => x[0]), st);
+      const lines = [...chips.map(([c, nm]) => ({ ...RD.lineOf(c, st, less), group: "roll", sub: nm })),
+        ...(app.st.notices ?? []).map(n => ({ name: n.text ?? "", amount: "", cls: "", state: "fixed", where: "", text: n.why ?? "", group: "roll", sub: "" }))];
+      const groups = [{ id: "roll", title: "The roll", foldText: RD.bbShort(RD.creatureCalc(inp, st, inp.multi ? (inp.creatures?.[0]?.uuid ?? "none") : "none")), lines }];
+      return { kind: "check", title, text, roll: inp.roll, warns: [], groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
+    }
+    const groups = RD.ledger(app.inp, app.st);
+    const lines = groups.flatMap(g => [...(g.lines ?? []).map(l => ({ ...l, group: g.id, sub: "" })), ...(g.subs ?? []).flatMap(s => (s.lines ?? []).map(l => ({ ...l, group: g.id, sub: s.name })))]);
+    return { kind: "action", title, text, roll: app.inp?.roll ?? null, warns: [...(app.inp?.blocked ?? [])].map(String), groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
+  }
+  /** Closes a window read by openRoll without rolling (its answer: null, so nothing is used, rolled or posted) and lets its caller finish. */
+  async function closeRoll(r) {
+    if (!r?.app) return;
+    try { if (!r.app.done) await r.app.close(); } catch (e) { /* closed */ }
+    await Promise.race([r.done, sleep(1500)]);
+    await sleep(150);
+  }
+  /** Presses the window's Use / Roll (an Action with no roll: Stand); the chat cards it posts are removed at cleanup. */
+  async function useFrom(ctx, r) {
+    const before = new Set(game.messages.map(m => m.id));
+    ctx.onCleanup(async () => { for (const m of game.messages.filter(x => !before.has(x.id))) { try { await m.delete(); } catch (e) { /* gone */ } } });
+    r.app.element?.querySelector('[data-act="roll"]:not([disabled])')?.click();
+    await Promise.race([r.done, sleep(4000)]);
+    await sleep(300);
+  }
+  /** A staged creature uses its Action `name` (useAction, as its sheet's button) against `targets` (staged keys), selected; its window read. */
+  async function useWindow(ctx, a, key, name, targets = [], opts = {}) {
+    const is = n => (name instanceof RegExp ? name.test(n) : n.toLowerCase() === String(name).toLowerCase());   // a card's name as a pattern (t164: no card name in code)
+    const actor = ctx.actors.get(key), item = actor?.items.find(i => i.type === "action" && is(i.name));
+    name = item?.name ?? String(name);
+    a.check(`${key} has ${name}`, Boolean(item));
+    if (!item) return null;
+    await ctx.clearSelection();
+    await ctx.select(key);
+    for (const [i, t] of targets.entries()) await ctx.target(t, { releaseOthers: i === 0 });
+    const { useAction } = await import("./actions.mjs");
+    return openRoll(ctx, a, `${key}'s ${name}`, () => useAction(actor, item, { noHandle: true, ...opts }));   // noHandle: no Release question first
+  }
+  /** A chip's roll window (inline.mjs handleInline), stamped with the Action it sits on (its name for the rules), chipCtx as the card passes it. */
+  async function chipWindow(ctx, a, kind, inner, item, chipCtx = {}) {
+    const IN = await import("./inline.mjs");
+    const cfg = item ? IN.stampChip(kind, IN.parseInline(kind, inner), item) : IN.parseInline(kind, inner);
+    return openRoll(ctx, a, `${item?.name ?? kind} (${inner})`, () => IN.handleInline(kind, cfg, chipCtx));
+  }
+  /** A sheet button's roll (actor-sheets.mjs: rollAttr, rollSkill), called as its click does: `this` the sheet, the button's dataset. */
+  async function sheetWindow(ctx, a, actor, act, dataset, event = {}) {
+    const sheet = actor.sheet, fn = sheet?.constructor?.[act];
+    a.check(`${actor.name}'s sheet has ${act}`, typeof fn === "function");
+    if (typeof fn !== "function") return null;
+    return openRoll(ctx, a, `${actor.name}'s sheet (${Object.values(dataset).join(" ")})`, () => fn.call(sheet, event, { dataset }));
+  }
+  /** Shake Off's Save chip (@ShakeOff[save], stamped with Shake Off) used by `roller` on `targetKey` (none: on itself). */
+  async function shakeOffWindow(ctx, a, roller, targetKey) {
+    const actor = ctx.actors.get(roller), item = actor?.items.find(i => i.type === "action" && /^shake off$/i.test(i.name));
+    a.check(`${roller} has Shake Off`, Boolean(item));
+    if (!item) return null;
+    await ctx.clearSelection();
+    await ctx.select(roller);
+    if (targetKey) await ctx.target(targetKey);
+    return chipWindow(ctx, a, "ShakeOff", "save", item, {});
+  }
+  /** Puts the Lingering condition on `actor` (one); true when Shake Off can see it (condrules.mjs bleedOf). */
+  async function lingering(ctx, actor) {
+    const ling = await findCompendiumDoc([`${F}.conditions`], "Lingering");
+    if (!ling) return false;
+    await put(actor, ling);
+    const { bleedOf } = await import("./condrules.mjs");
+    return [...actor.effects].some(e => !e.disabled && bleedOf(e));
+  }
+  /** Takes off every worn armor and puts on a compendium armor (a copy, worn). */
+  async function wear(actor, name) {
+    for (const ar of actor.itemTypes?.armor ?? []) if (ar.system?.worn) await ar.update({ "system.worn": false });
+    return give(actor, [PACK_WEAPONS], name, { worn: true });
+  }
+  function linesBy(r, re) { return (r?.lines ?? []).filter(l => re.test(`${l.name} ${l.where ?? ""}`)); }
+  function isOn(l) { return ["on", "less", "fixed"].includes(l?.state); }
+  function showLines(r) { return (r?.lines ?? []).map(l => `${l.amount} ${l.name} [${l.state}]`).join(", ").slice(0, 300); }
+  /** The Boons a [Melee, Strike] roll of `actor` against `target` gets from Vulnerable (the roll's rules, effects.mjs modifierList). */
+  async function strikeBoons(actor, target) {
+    const E = await FX();
+    return E.modifierList(actor, ["attack", "melee", "strike"], [target]).filter(m => /vulnerable/i.test(m.name ?? "") && m.match !== false).reduce((s, m) => s + (Number(m.boons) || 0), 0);
+  }
+  /** The staged key of the combatant whose turn it is. */
+  function turnKey(ctx) { const tid = ctx.combat?.combatant?.tokenId; return [...ctx.tokens.entries()].find(([, t]) => t?.id === tid)?.[0] ?? ""; }
+  /** Ends turns (the GM's next turn) until the next turn of `key` has started (at least one step). */
+  async function nextTurnOf(ctx, key, max = 12) {
+    if (!ctx.combat) return false;
+    for (let i = 0; i < max; i++) { await ctx.combat.nextTurn(); await sleep(500); if (turnKey(ctx) === key) return true; }
+    return false;
+  }
+  async function turnOf(ctx, key) { return turnKey(ctx) === key || nextTurnOf(ctx, key); }
+
+  /** A damage card's first row applied to a staged token (ccdamage.mjs, as its Apply button), with a factor ("1" full, "0.5" Half). */
+  async function applyRow(ctx, a, tokKey, actor, comps, what, factor = "1") {
+    const CD = await import("./ccdamage.mjs");
+    const tok = ctx.tokens.get(tokKey);
+    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
+    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it
+    await CD.ccDamageClick(kind, { dataset: { row: "0", factor } }, msg);
+    await sleep(250);
+    const r = game.messages.get(msg.id)?.getFlag(F, "ccDmg")?.rows?.[0];
+    if (!r?.applied) { a.check(`${what}: applied`, false); return null; }
+    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, mods: r.applied.mods ?? [] };
+  }
 
   /* ---- Halving: a damage card's row applied with Half */
   async function noGuard(actor) { await actor.update({ "system.guard": 0, "system.reduceNext": 0 }); await sleep(120); }

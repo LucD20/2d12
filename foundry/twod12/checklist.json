@@ -111,6 +111,14 @@
      "do": "When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.",
      "expect": "One pool: \"Durgan heals N Vigor · 1 Rally Point · X left\", no second \"N Vigor\" line; two pools: \"Durgan heals N\" then \"A Vigor, B Resolve\".",
      "rev": 2
+    },
+    {
+     "id": "rx7d-code",
+     "v": "v0.0.774",
+     "title": "The trigger's code view",
+     "do": "On **Durgan (level 1)**'s Rebuke, Reaction section, click \"{ }\"; add a line \"within\": 3, after the moment; then remove it and change 2 to 1; Save. Then \"+ Add\" and look at \"Only when…\".",
+     "expect": "The stored trigger shows one term a line; with \"within\" Save is off and the message says Line 3 \"within\" isn't a key of a trigger; fixed, Save stores it and the sentence reads \"An enemy adjacent to them moves.\"; \"Only when…\" lists only the creature's and their own facts (no target, no Action).",
+     "rev": 2
     }
    ]
   },
@@ -156,6 +164,22 @@
      "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
      "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
      "rev": 1
+    },
+    {
+     "id": "chain-closed",
+     "v": "v0.0.783",
+     "title": "A closed window, Roll, Skip and Stop",
+     "do": "Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).",
+     "expect": "The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it \"Skipped\" and opens the next window; Stop marks the rest \"Not reached\" and the last line says the GM stopped it.",
+     "rev": 1
+    },
+    {
+     "id": "ai-hints-rolls",
+     "v": "v0.0.768",
+     "title": "No grey explanations in the roll and damage windows and the chat cards",
+     "do": "In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add \"+ Extra damage\" and type \"abc\"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).",
+     "expect": "No grey subtitles or explaining lines (no \"what Tier 2 deals\", \"what you can add to this damage\", \"Nothing is spent\", \"top resolves first\"); warnings (\"no AP left\", \"Not dice … not rolled\") and \"Doesn't apply: …\" reasons still show; no empty gap; no console error.",
+     "rev": 2
     }
    ]
   },
@@ -193,6 +217,14 @@
      "do": "When **Kaela (level 1)** places Burning Ground and a creature moves in.",
      "expect": "The creature takes its Hazardous Terrain.",
      "rev": 1
+    },
+    {
+     "id": "p2-surge",
+     "v": "v0.0.772",
+     "title": "Draining: the starting Surge and Heavy's first spell",
+     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
+     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
+     "rev": 2
     }
    ]
   },
@@ -237,6 +269,22 @@
      "title": "A chain in the Encounter Log",
      "do": "When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.",
      "expect": "A line a roll, each naming its creature and \"(link 1 of 2)\" / \"(link 2 of 2)\"; her Tumble line ends with how the chain ended (\"chain: 2 of 2\" or \"stopped at ...\").",
+     "rev": 1
+    },
+    {
+     "id": "ch1-save-two-attr",
+     "v": "v0.0.797",
+     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
+     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
+     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
+     "rev": 1
+    },
+    {
+     "id": "chain-gone",
+     "v": "v0.0.783",
+     "title": "A deleted token is skipped",
+     "do": "Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.",
+     "expect": "The Grave Wisp's row says \"Skipped (gone)\"; the Orc Warrior's window opens next.",
      "rev": 1
     }
    ]
@@ -383,6 +431,22 @@
      "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
      "expect": "The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.",
      "rev": 2
+    },
+    {
+     "id": "log-map",
+     "v": "v0.0.773",
+     "title": "The Encounter Log's JSON carries the fight's map",
+     "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.",
+     "expect": "Near the end of the JSON, a \"map\" with \"grid\": text rows the size of the scene plus a border of \"#\", \"#\" on the squares the wall passes through and under the Tile, \"~\" on the Difficult Terrain, \".\" elsewhere; \"walls\" lists the walls. A wall drawn exactly on a grid line shows in \"walls\" but no \"#\" (that is expected). On a gridless scene there is no \"map\" and nothing breaks. No console error when the fight ends.",
+     "rev": 2
+    },
+    {
+     "id": "stack-two-auras",
+     "v": "v0.0.779",
+     "title": "Two allies' same aura count once, without a flicker",
+     "do": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.",
+     "expect": "Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.",
+     "rev": 1
     }
    ]
   },
@@ -404,14 +468,6 @@
      "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
      "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
      "rev": 2
-    },
-    {
-     "id": "ch1-save-two-attr",
-     "v": "v0.0.797",
-     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
-     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
-     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
-     "rev": 1
     },
     {
      "id": "armor-almain",
@@ -462,30 +518,6 @@
      "rev": 1
     },
     {
-     "id": "p2-surge",
-     "v": "v0.0.772",
-     "title": "Draining: the starting Surge and Heavy's first spell",
-     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
-     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
-     "rev": 2
-    },
-    {
-     "id": "chain-gone",
-     "v": "v0.0.783",
-     "title": "A deleted token is skipped",
-     "do": "Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.",
-     "expect": "The Grave Wisp's row says \"Skipped (gone)\"; the Orc Warrior's window opens next.",
-     "rev": 1
-    },
-    {
-     "id": "chain-closed",
-     "v": "v0.0.783",
-     "title": "A closed window, Roll, Skip and Stop",
-     "do": "Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).",
-     "expect": "The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it \"Skipped\" and opens the next window; Stop marks the rest \"Not reached\" and the last line says the GM stopped it.",
-     "rev": 1
-    },
-    {
      "id": "p1-shake-off",
      "v": "v0.0.771",
      "title": "Shake Off's Save names Shake Off",
@@ -510,22 +542,6 @@
      "rev": 1
     },
     {
-     "id": "log-map",
-     "v": "v0.0.773",
-     "title": "The Encounter Log's JSON carries the fight's map",
-     "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.",
-     "expect": "Near the end of the JSON, a \"map\" with \"grid\": text rows the size of the scene plus a border of \"#\", \"#\" on the squares the wall passes through and under the Tile, \"~\" on the Difficult Terrain, \".\" elsewhere; \"walls\" lists the walls. A wall drawn exactly on a grid line shows in \"walls\" but no \"#\" (that is expected). On a gridless scene there is no \"map\" and nothing breaks. No console error when the fight ends.",
-     "rev": 2
-    },
-    {
-     "id": "ai-hints-rolls",
-     "v": "v0.0.768",
-     "title": "No grey explanations in the roll and damage windows and the chat cards",
-     "do": "In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add \"+ Extra damage\" and type \"abc\"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).",
-     "expect": "No grey subtitles or explaining lines (no \"what Tier 2 deals\", \"what you can add to this damage\", \"Nothing is spent\", \"top resolves first\"); warnings (\"no AP left\", \"Not dice … not rolled\") and \"Doesn't apply: …\" reasons still show; no empty gap; no console error.",
-     "rev": 2
-    },
-    {
      "id": "ai-hints-gone",
      "v": "v0.0.761",
      "title": "No grey explanations on the item sheets' Details",
@@ -542,14 +558,6 @@
      "rev": 1
     },
     {
-     "id": "rx7d-code",
-     "v": "v0.0.774",
-     "title": "The trigger's code view",
-     "do": "On **Durgan (level 1)**'s Rebuke, Reaction section, click \"{ }\"; add a line \"within\": 3, after the moment; then remove it and change 2 to 1; Save. Then \"+ Add\" and look at \"Only when…\".",
-     "expect": "The stored trigger shows one term a line; with \"within\" Save is off and the message says Line 3 \"within\" isn't a key of a trigger; fixed, Save stores it and the sentence reads \"An enemy adjacent to them moves.\"; \"Only when…\" lists only the creature's and their own facts (no target, no Action).",
-     "rev": 2
-    },
-    {
      "id": "stack-own-durations",
      "v": "v0.0.779",
      "title": "Each instance keeps its own duration",
@@ -564,14 +572,6 @@
      "do": "Give **Aveline (level 1)** (Field Harness: Resist 2 Slash) a hand-made Effect \"Resistance Slash 3\" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.",
      "expect": "3 off the damage now, 2 next round.",
      "rev": 2
-    },
-    {
-     "id": "stack-two-auras",
-     "v": "v0.0.779",
-     "title": "Two allies' same aura count once, without a flicker",
-     "do": "Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect \"+1 Defense, Support\" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.",
-     "expect": "Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.",
-     "rev": 1
     },
     {
      "id": "stack-prone-twice",

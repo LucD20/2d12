@@ -126,17 +126,24 @@ assert.ok(chromeCss.includes(".twod12-tests .tc-autorow") && chromeCss.includes(
 const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor-maximilian", "p2-armor-on-off", "p2-category-change", "stack-bulky-penalty",
   "stack-support-limit", "stack-cap-4", "stack-two-hindered", "stack-daunted-source", "audit-guard-renew", "rules-climb", "merge-party1-open",
   // v0.0.799 (Lucas: "Run P1b and the halving tests from the checklist. Automate whichever test you thing its possible to automate")
-  "p1b-window", "p1b-card", "p1b-shared", "p1b-remove", "p1b-doomed", "p1b-unchanged", "ch1-half-pools", "ch1-half-subtype", "ch1-item-bb"];
+  "p1b-window", "p1b-card", "p1b-shared", "p1b-remove", "p1b-doomed", "p1b-unchanged", "ch1-half-pools", "ch1-half-subtype", "ch1-item-bb",
+  // v0.0.807 (Lucas: "Write the recipes"; foundry/checklist-triage.md, AUTOMATE: the easy ones, the roll windows read by checkrecipes.mjs openRoll)
+  "armor-almain", "armor-foot-combat", "rules-climb-athletics", "rules-climb-favored", "p1-shake-off", "p1-renamed-grab", "p1-slug", "audit-token-number",
+  "armor-gothic", "armor-hauberk-corslet", "armor-coat-of-plates", "armor-gambeson", "armor-reivers-jack", "rules-fists-basic", "rules-harrying", "ai-hints-gone",
+  "card-line-any", "stack-own-durations", "stack-resist-timers", "stack-prone-twice", "audit-renew", "audit-speed-order", "armor-lancer", "names-prone-words",
+  "living-stone-ground"];
 const ids = new Set(C.flatItems(list).map(it => it.id));
 for (const id of NEW) {
   assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);
   if (ids.has(id)) assert.ok(plan0.autoIds.includes(id), `${id} is in Run open auto`);   // a passed test leaves the list; its recipe stays
 }
 // v0.0.796 (Lucas's report of v0.0.795: four tests passed on a check of part of their Expect): the older recipes only stage
-for (const id of ["batch-1-editors-and-dmgwin", "batch-3-ergonomics-and-css", "batch-a-ui-stability", "ai-hints-gone", "rx7d-editor", "rx7d-code", "rx7b-load", "rx7b-guard", "last-gasp", "log-map"]) {
+// v0.0.807: ai-hints-gone runs too now (its gone strings scanned on the opened sheets), and still stages
+for (const id of ["batch-1-editors-and-dmgwin", "batch-3-ergonomics-and-css", "batch-a-ui-stability", "rx7d-editor", "rx7d-code", "rx7b-load", "rx7b-guard", "last-gasp", "log-map"]) {
   assert.equal(A.recipeFor(id)?.run, undefined, `${id} only stages (its Expect needs Lucas's eyes or a play)`);
   assert.equal(typeof A.recipeFor(id)?.stage, "function", `${id} still stages`);
 }
+assert.equal(typeof A.recipeFor("ai-hints-gone")?.stage, "function", "ai-hints-gone still stages");
 assert.ok(read("module/checkrecipes.mjs").includes("autoTest: true"), "the hand-made Effect items are tagged, so Clean removes them");
 
 console.log("t545 PASS");
