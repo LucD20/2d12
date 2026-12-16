@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
+Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
+Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.
+
 ### n802-itemsheet · v0.0.802 · The item window
 Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
 Expect: The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads "Done by hand" (not "Players do") and "Requirement · Flanks the target".
@@ -311,46 +315,3 @@ Rev: 2
 ### stack-two-auras · v0.0.779 · Two allies' same aura count once, without a flicker
 Do: Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.
 Expect: Sylwen has two instances (one faint in the dock) and +1 Defense, not +2; nothing flickers in the dock; after Aveline leaves, still +1 and one instance.
-
-## To automate
-
-### armor-almain · v0.0.809 · Almain Rivet cancels the flank's Boon
-Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
-Expect: Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.
-Rev: 2
-
-### rules-harrying · v0.0.809 · Harrying Shot: Instinct, Piercing and Psychic
-Do: **Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.
-Expect: The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.
-Rev: 2
-
-### card-line-any · v0.0.809 · A card line on any Action, and the dice off by default
-Do: (1) Drag a fresh **Aveline (level 1)** from the compendium (one from before v0.0.763 has the old key: its card line does nothing). Open her Sworn Blade, its rule: the kind reads "an Action's card line"; change "their Basic Attack" to Smite and save. Open Smite's card, then her Basic Attack's; use Smite on a Strained enemy. Put it back to Basic Attack. (2) Reload Foundry once.
-Expect: (1) Smite's card shows "Strained: You can Slide the target 1." on both its 2 AP and 3 AP Versions and the Basic Attack's doesn't; the roll offers the Slide on the Strained target; back on Basic Attack it is as before. (2) On load Foundry says "Dice So Nice is now off" and reloads once; then rolls show no fly-to-bar animation and no 3D dice; Configure Settings: "Roll animation" is off; Manage Modules: Dice So Nice unticked. Switching either back on stays on after another reload.
-Rev: 2
-
-### stack-own-durations · v0.0.809 · Each instance keeps its own duration
-Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Goblin Sneak** Vulnerable 1 until the end of the same turn (from the HUD's condition window or a card). Then give it Vulnerable 1 until the end of the encounter, and Vulnerable 2 for 1 round. Hover both chips in the Effect dock; look at its token and its sheet's Conditions.
-Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Off: Vulnerable 2 applies" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).
-Rev: 2
-
-### stack-resist-timers · v0.0.809 · A higher Resistance for less time
-Do: Give **Aveline (level 1)** a hand-made Effect "Resistance Slash 2" (lasting) and one "Resistance Slash 3" for 1 round; Slash damage hits her now and again after her next turn ends.
-Expect: 3 off the damage now, 2 next round.
-Rev: 3
-
-### audit-speed-order · v0.0.809 · A bonus before halving, a penalty after
-Do: **Aveline (level 1)** (Field Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
-Expect: Her Speed is the lower of (Speed + 2 − 1) and half of (Speed + 2), rounded down (book, Chapter 3: increases first, then the lower of the reductions and the halving).
-Rev: 3
-
-### audit-token-number · v0.0.809 · Token numbers stay in the roll's chips
-Do: **Sylwen (level 1)** makes a Ranged Strike at **Durgan (level 1)**, who stands Engaged with the second **Goblin Sneak** (its token named 'Goblin Sneak (2)').
-Expect: The chip reads "Engaged with Goblin Sneak (2)"; the number is kept.
-Rev: 2
-
-### armor-reivers-jack · v0.0.809 · Reiver's Jack: quiet, and hard to spot
-Do: When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.
-Expect: Noisy is n/a ("Reiver's Jack: Noisy doesn't apply"); the Seek lists Reiver's Jack, 1 Bane.
-Rev: 2
-

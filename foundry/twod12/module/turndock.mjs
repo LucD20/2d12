@@ -209,11 +209,19 @@ function chatInput() {
   if (tx) forms.push(tx.closest("form, .chat-form") ?? tx.parentElement);
   return forms.find(visible) ?? null;
 }
-let padded = null;
+let padded = null, lifted = null;
 function padLog(px) {
   const log = px ? (document.querySelector("#sidebar #chat .chat-scroll") ?? document.querySelector("#sidebar .chat-scroll")) : null;
   if (padded && padded !== log) { padded.style.paddingBottom = ""; padded = null; }
   if (log) { log.style.paddingBottom = `${px}px`; padded = log; }
+}
+// v0.0.810 (Lucas, a screenshot on v0.0.809: "Orc Warrior's Turn" over the Goblin Sneak's Jeer card): with the chat's input floating outside the
+// sidebar, the new messages Foundry shows above it are lifted by the dock's height, so the dock never covers them
+function liftNotes(form, px) {
+  const box = px && form ? form.closest("#chat-notifications") : null;
+  const list = box ? [...box.children].find(el => el !== form && !el.contains(form) && el.id !== "twod12-dock") ?? null : null;
+  if (lifted && lifted !== list) { lifted.style.marginBottom = ""; lifted = null; }
+  if (list) { list.style.marginBottom = `${px}px`; lifted = list; }
 }
 /**
  * Pure (v0.0.597, playtest 20: "The X Turn tracker shows only at the end of the turn"): where the dock floats when the chat's input isn't on
@@ -237,13 +245,13 @@ function floatDock(dock) {
   dock.style.width = `${b.width}px`;
   dock.style.bottom = `${b.bottom}px`;
   dock.classList.add("floating");
-  padLog(0);
+  padLog(0); liftNotes(null, 0);
 }
 export function placeDock() {
   if (typeof document === "undefined") return;
   const dock = document.getElementById("twod12-dock");
   if (!dock) return;
-  if (dock.hidden) { dock.style.display = "none"; padLog(0); return; }
+  if (dock.hidden) { dock.style.display = "none"; padLog(0); liftNotes(null, 0); return; }
   // v0.0.371 (Lucas: "while the chat is collapsed, the dock appears at the top"): not on the chat's input while the sidebar is collapsed, nor
   // when the input is measured somewhere absurd (an animation, a hidden floating input). v0.0.597 (playtest 20: Lucas plays with the chat
   // closed and saw the tracker only as the End of Turn line): then it floats at the right, above the HUD, so the turn can be followed
@@ -256,7 +264,9 @@ export function placeDock() {
   dock.style.left = `${Math.round(r.left)}px`;
   dock.style.width = `${Math.round(r.width)}px`;
   dock.style.bottom = `${Math.round(window.innerHeight - r.top + 4)}px`;
-  padLog(form.closest("#sidebar") ? Math.ceil(dock.getBoundingClientRect().height + 8) : 0);
+  const hgt = Math.ceil(dock.getBoundingClientRect().height + 8);
+  padLog(form.closest("#sidebar") ? hgt : 0);
+  liftNotes(form, form.closest("#sidebar") ? 0 : hgt);
 }
 const placeSoon = perFrame(placeDock);
 function dockEl() {
