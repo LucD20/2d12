@@ -4,7 +4,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.1 | 326 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.2 | 326 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.0 | 424 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 60.7 | 616 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.2 | 238 |
