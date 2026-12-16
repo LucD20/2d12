@@ -42,7 +42,7 @@ export const PART_NEW = {
   raisesOwnCover: () => true, flanksWithAnyAlly: () => true, showsNote: () => ({ title: "", text: "" }),
   blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
-  movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true,
+  movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true, firstSquareOnly: () => true, spaceBlocksEnemies: () => true,
   light: () => ({ bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5 }), givesSense: () => ({ name: "Sense", range: 6, perceivesAs: "hidden" }),
   timesValue: () => true, endsAtTurnEnd: () => true, restFromNextRegain: () => true, exceptOrigin: () => true, nextRollOnly: () => true,
   distinctTargets: () => true, askOnHud: () => true, asReaction: () => true, message: () => ({ to: "ownersAndGm", text: "" }), effectValue: () => ({ how: "raiseTo", amount: 1 }),
@@ -56,7 +56,7 @@ export const PART_NEW = {
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
@@ -70,7 +70,7 @@ const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
   : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : "raises their Escalation by 1");
-const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", cantReactToOrigin: "can't use Reactions its origin triggers", cantWillinglyMove: "can't willingly move", allTerrainDifficult: "all terrain is Difficult Terrain", ignoresDifficultTerrain: "ignores Difficult Terrain", passesThroughCreatures: "passes through creatures without Collision", creaturesNotDifficultTerrain: "creatures aren't Difficult Terrain", movementTriggersNoReactions: "its movement triggers no enemy Reactions", actionsTriggerNoReactions: "its Actions trigger no enemy Reactions", cantUseConsumables: "can't use consumables", chosenWhenApplied: "blocks what is chosen when it is applied" };
+const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", cantReactToOrigin: "can't use Reactions its origin triggers", cantWillinglyMove: "can't willingly move", allTerrainDifficult: "all terrain is Difficult Terrain", ignoresDifficultTerrain: "ignores Difficult Terrain", passesThroughCreatures: "passes through creatures without Collision", creaturesNotDifficultTerrain: "creatures aren't Difficult Terrain", movementTriggersNoReactions: "its movement triggers no enemy Reactions", actionsTriggerNoReactions: "its Actions trigger no enemy Reactions", cantUseConsumables: "can't use consumables", chosenWhenApplied: "blocks what is chosen when it is applied" , firstSquareOnly: "Difficult Terrain: only its first square a movement is free (with Ignores Difficult Terrain)", spaceBlocksEnemies: "no enemy moves through its space, even Bloodied"};
 
 export const TYPE_LINES = {
   rolls: [

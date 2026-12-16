@@ -24,9 +24,42 @@ differ):
 
 ## Now
 
+### armor-new-world · v0.0.793 · The 17 armors and the pregens' armor (a new world)
+Do: In a new world, open the Armor compendium; then the Inventory of **Aveline**, **Durgan**, **Sylwen**, **Kaela** and **Tobin (level 1)**.
+Expect: 17 armors, each sheet with its flavor line and "Category. Passive: …"; Aveline wears the Field Harness, Durgan and Tobin the Almain Rivet, Sylwen and Kaela the Buff Coat. No armor Reaction on any sheet (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound are gone); no console error.
+
+### armor-buff-coat · v0.0.793 · Buff Coat: +1 Speed while not Engaged
+Do: In combat, open **Sylwen (level 1)**'s Speed (Buff Coat worn) far from enemies; move her adjacent to the **Orc Warrior**; open it again.
+Expect: Far: Speed 1 higher, the breakdown lists Buff Coat. Engaged: no Buff Coat line, Speed back.
+
+### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
+Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.
+Expect: Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.
+
+### armor-field-harness · v0.0.793 · Field Harness: +1 Steadiness
+Do: Open **Aveline (level 1)**'s sheet (Field Harness worn); take it off.
+Expect: Worn: Steadiness 1 higher, the breakdown lists Field Harness (and Heavy armor's lines). Off: back.
+
+### armor-cuir-bouilli · v0.0.793 · Cuir Bouilli: an Evade into Difficult Terrain
+Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.
+Expect: The Evade's area shows the Difficult Terrain square at no extra and she can end there; without the armor the Evade can't enter it. The Advance pays Difficult Terrain as usual.
+
+### armor-milanese · v0.0.793 · Milanese Harness: a Bloodied wearer still blocks
+Do: Give **Aveline (level 1)** the Milanese Harness (worn); make her Bloodied; drag the **Goblin Sneak** through her space. Then take the armor off and drag again.
+Expect: Worn: the goblin can't move through her space. Off: it can (a Bloodied enemy's space is Difficult Terrain).
+
+### armor-foot-combat · v0.0.793 · Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove
+Do: Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.
+Expect: The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.
+
+### armor-maximilian · v0.0.793 · Maximilian Harness: Fists with both hands full
+Do: Give **Durgan (level 1)** the Maximilian Harness (worn) and a two-handed weapon wielded; open his Basic Attack's weapon choice; flank the **Orc Warrior** with him and an ally.
+Expect: The Fists are offered though both hands are full, and they flank (not Non-threatening). Without the armor, no Fists.
+
 ### rules-climb-athletics · v0.0.792 · Climb adds Athletics, and Stiff Banes it
-Do: On **Aveline (level 1)** (Gothic Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.
-Expect: The roll dialog reads "Athletics Check (Body)" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Gothic Harness). Without the armor, no Bane.
+Do: On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.
+Expect: The roll dialog reads "Athletics Check (Body)" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.
+Rev: 2
 
 ### rules-one-square · v0.0.792 · A whole Advance always moves 1 square
 Do: In combat, give **Sylwen (level 1)** Speed 1 (a stats rule, Speed −5, or the GM's edit), set her movement action to **Climb**, start her turn and drag her 1 square.
@@ -66,24 +99,19 @@ Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **G
 Expect: A 2 Burst Zone for 1 round whose card says "Everyone: [OT: Obscured]"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.
 
 ### p2-armor-on-off · v0.0.772 · The category's drawbacks follow the worn armor
-Do: Open **Durgan (level 1)**'s Inventory; take his Gothic Harness off, then put it on again. Open his Gothic Harness's sheet.
+Do: Open **Aveline (level 1)**'s Inventory; take her Field Harness off, then put it on again. Open her Field Harness's sheet.
 Expect: Off: Armor Defense 2 lower ("No armor" in its breakdown) and Speed 1 higher. On: both back. The armor's sheet lists Bulky, Draining, Noisy, Stiff and Heavy armor (Resist 2 Slash) under its Category; no console error.
+Rev: 2
 
 ### p2-category-change · v0.0.772 · Changing the Category changes the drawbacks
-Do: Open the Gothic Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.
+Do: Open the Field Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.
 Expect: The lines under the select follow (Medium: Draining and Noisy); her Speed rises by 1, then falls again; her inventory row's tags follow.
+Rev: 2
 
 ### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
-Do: Start an encounter with **Kaela (level 1)** in her Gambeson, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
+Do: Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
 Expect: Starting Surge: full, 1 lower, 1 lower (the Surge log says "Encounter start (−1 Draining)"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.
-
-### p1-tumble-boon · v0.0.771 · Tumble's roll counts the Buff Coat
-Do: Give **Sylwen (level 1)** the Buff Coat (worn). She uses Tumble past the **Orc Warrior**, then clicks the Appeal roll chip on the card.
-Expect: The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against; no console error.
-
-### p1-sheet-check · v0.0.771 · A plain Check doesn't count it
-Do: **Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.
-Expect: No Buff Coat line.
+Rev: 2
 
 ### chain-card · v0.0.783 · Tumble against three creatures: the chain's card
 Do: Make a new world. **Tobin (level 1)** targets the **Goblin Sneak**, then the **Orc Warrior**, then the **Ogre Chieftain**, and uses Tumble (1 AP).
@@ -183,8 +211,9 @@ Do: Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by 
 Expect: No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.
 
 ### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
-Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Steel Rebound).
+Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).
 Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.
+Rev: 2
 
 ### ai-hints-gone · v0.0.761 · No grey explanations on the item sheets' Details
 Do: Open **Aveline (level 1)**'s Smite Action sheet (Details, with Show help on), **Kaela (level 1)**'s Fireblood Effect sheet (Details; open a rule, "+ Add an ending"), the Dagger and the Dwarf folk.
@@ -203,16 +232,18 @@ Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line 
 Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
 
 ### rx7d-light · v0.0.774 · The Reaction listing in the light theme
-Do: In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then "+ Add".
+Do: In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then "+ Add".
 Expect: As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.
+Rev: 2
 
 ### last-gasp · v0.0.775 · Last Gasp: Dying Flare after the wisp goes Down
 Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
 Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
 
 ### stack-bulky-penalty · v0.0.778 · Bulky and a Speed penalty add up
-Do: Give **Durgan (level 1)** (Gothic Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open his sheet's Speed breakdown.
-Expect: His Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.
+Do: Give **Aveline (level 1)** (Field Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open her sheet's Speed breakdown.
+Expect: Her Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.
+Rev: 2
 
 ### stack-support-limit · v0.0.778 · Different bonuses add, a name to 2
 Do: Give **Aveline (level 1)** two hand-made Effects with different names, each "Armor Defense +1, bonus". Then name both Support (the rule's name) and add a third Support +1 Effect with another name.
@@ -235,8 +266,9 @@ Do: In combat, **Kaela (level 1)** and **Tobin (level 1)** each make the **Gobli
 Expect: First: one Vulnerable 1. Then: two chips, Vulnerable 1 faint with an "Off: Vulnerable 2 applies" line in its card (the sheet row faint too); one icon on the token; a Strike against it gets 2 Boons. After the round, Vulnerable 1 applies (bright again).
 
 ### stack-resist-timers · v0.0.779 · A higher Resistance for less time
-Do: Give **Aveline (level 1)** (Gothic Harness: Resist 2 Slash) a hand-made Effect "Resistance Slash 3" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.
+Do: Give **Aveline (level 1)** (Field Harness: Resist 2 Slash) a hand-made Effect "Resistance Slash 3" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.
 Expect: 3 off the damage now, 2 next round.
+Rev: 2
 
 ### stack-two-auras · v0.0.779 · Two allies' same aura count once, without a flicker
 Do: Give **Aveline (level 1)** and **Durgan (level 1)** the same hand-made Aura Effect (an aura row giving an Effect "+1 Defense, Support" to allies); **Sylwen (level 1)** stands in both, then Aveline walks away.
@@ -259,8 +291,9 @@ Do: Give **Kaela (level 1)** a hand-made Effect "Guard 5" for 3 rounds; the **Or
 Expect: Guard 5 again (one Effect), not 2.
 
 ### audit-speed-order · v0.0.781 · A bonus before halving, a penalty after
-Do: **Durgan (level 1)** (Gothic Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
-Expect: His Speed is half of (Speed + 2), not half of (Speed + 2 − 1).
+Do: **Aveline (level 1)** (Field Harness: Bulky) gets a hand-made Effect "+2 bonus to every Speed" and is made Hindered.
+Expect: Her Speed is half of (Speed + 2), not half of (Speed + 2 − 1).
+Rev: 2
 
 ### audit-charge-speed · v0.0.781 · The auto Charge uses the Charge's Speed
 Do: Give **Durgan (level 1)** a hand-made Effect "Bulky doesn't apply when he Charges" (Limits, ignores drawbacks: Bulky, when the Action is Charge); in combat he uses Charge.
@@ -275,6 +308,14 @@ Do: Put two **Goblin Sneak**s on the map (Foundry names them "Goblin Sneak (2)".
 Expect: The chip reads "Engaged with Goblin Sneak (2)"; the number is kept.
 
 ## Playtest: Aveline
+
+### armor-gothic · v0.0.793 · Gothic Harness: Doomed while Prone
+Do: When **Aveline (level 1)** wears the Gothic Harness and is Prone: the **Orc Warrior** Strikes her, then she Strikes it.
+Expect: Both rolls are Doomed (the window says Gothic Harness); standing, neither is.
+
+### armor-hauberk-corslet · v0.0.793 · Hauberk and Corslet
+Do: When **Aveline (level 1)** wears the Hauberk: the **Orc Warrior** Grabs her, then she Breaks Free; then in the Corslet the Orc Trips her.
+Expect: The Grab lists Hauberk, 1 Bane; her Break Free lists Hauberk, 1 Boon; the Trip lists Corslet, 1 Bane.
 
 ### chain-log · v0.0.783 · A chain in the Encounter Log
 Do: When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.
@@ -301,6 +342,14 @@ Do: When **Aveline (level 1)** uses the 3 AP Smite.
 Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
 
 ## Playtest: Durgan
+
+### armor-lancer · v0.0.793 · Lancer's Harness: Charge without Bulky
+Do: When **Durgan (level 1)** wears the Lancer's Harness and uses Charge, then Advances.
+Expect: The Charge's Speed has no Bulky penalty; the Advance does.
+
+### armor-coat-of-plates · v0.0.793 · Coat of Plates: Feint and Tumble against him
+Do: When **Durgan (level 1)** wears the Coat of Plates and **Tobin (level 1)** Feints him, then Tumbles past him.
+Expect: Both windows list Coat of Plates, 2 Banes.
 
 ### chain-one · v0.0.783 · Tumble with one target or none: no chain
 Do: When **Durgan (level 1)** uses Tumble with one creature targeted (the **Orc Warrior**), then with none.
@@ -329,9 +378,9 @@ Rev: 2
 
 ## Playtest: Kaela
 
-### rx7b-drop · v0.0.771 · Drop & Absorb halves the Vigor
-Do: When an enemy's Strike would damage **Kaela (level 1)**.
-Expect: Drop & Absorb is offered before it lands; Use halves the Vigor part (rounded up) and the chat says so.
+### armor-gambeson · v0.0.793 · Gambeson on Shake Off
+Do: When **Kaela (level 1)** wears the Gambeson and uses Shake Off against a Lingering.
+Expect: Its Save lists Gambeson, 2 Boons; her other Saves don't.
 
 ### dsn-effects-wait · v0.0.756 · Blood Bloom with Dice So Nice (was also fx-save-vulnerable)
 Do: When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, "Enable 3D dice"; a Vulnerable target if there is one).
@@ -352,9 +401,14 @@ Expect: The creature takes its Hazardous Terrain.
 
 ## Playtest: Tobin
 
+### armor-reivers-jack · v0.0.793 · Reiver's Jack: quiet, and hard to spot
+Do: When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.
+Expect: Noisy is n/a ("Reiver's Jack: Noisy doesn't apply"); the Seek lists Reiver's Jack, 1 Bane.
+
 ### p2-noisy · v0.0.772 · Noisy on Stealth, Hide and Sneak
-Do: When **Tobin (level 1)** (Brigandine) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.
+Do: When **Tobin (level 1)** (Almain Rivet, Medium) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.
 Expect: Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.
+Rev: 2
 
 ### p2-noisy-off · v0.0.772 · A switch that lifts Noisy
 Do: When **Tobin (level 1)** has an Effect with a Limits rule "Armor drawbacks that don't apply: Noisy" and rolls a Stealth Check.
@@ -374,10 +428,10 @@ Expect: Take the Opening is offered after the damage lands, on the Ogre; a Tier 
 Do: When a PC deals Vigor damage to the Bloodied **Orc Warrior** (the blow that makes it Bloodied counts).
 Expect: Blood for Blood is offered after the damage, on that PC.
 
-### folk-gold · v0.0.756 · Stone Blood, Steel Rebound and Catch the Blade on a melee Strike
-Do: When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**: Pass on Steel Rebound, then Use Stone Blood. When it damages **Tobin (level 1)**; when its Javelin hits.
-Expect: Durgan is offered both ("A [Melee, Strike] Action damages you"), and passing one leaves the other; Tobin is offered Catch the Blade; the Javelin offers none.
-Rev: 8
+### folk-gold · v0.0.756 · Stone Blood on a melee Strike
+Do: When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**; when its Javelin hits him.
+Expect: The axe offers Stone Blood ("A [Melee, Strike] Action damages you"); the Javelin offers none. No armor Reaction is offered anywhere (they left the game).
+Rev: 9
 
 ### trip-prone · v0.0.756 · Trip: Prone after the dice; a Prone token can't be dragged in combat
 Do: When the **Orc Warrior**'s Trip gets a Tier 2 on a PC: watch the dice; then drag that PC on the Orc's turn and on its own, try its Advance, then Crawl. After the combat, drag it while still Prone.
@@ -389,13 +443,18 @@ Expect: The hover card, the description and the rule sentences read "1 Bane (Fie
 
 ## Playtest: Sylwen
 
+### armor-arming-doublet · v0.0.793 · Arming Doublet: Evade 1 after Stand or Break Free
+Do: When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.
+Expect: The Stand card has the line "Arming Doublet: you can Evade 1." with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).
+
 ### names-roll-window · v0.0.780 · Shifting Aim and Cover: the name after the amount
 Do: When **Sylwen (level 1)** Evades a square, then shoots the **Orc Warrior** behind another creature (Medium cover, or two Field Banes from another source on top).
 Expect: The roll window lists Shifting Aim and the cover each tagged Field; with 3 Field Banes its note reads "3 Banes (Field), 2 count"; the chat card's breakdown reads "+1 Shifting Aim (Field)"; Shifting Aim's sheet reads "1 Boon (Field)".
 
-### rx7b-slip · v0.0.771 · Slip Away, Slip Aside, Snap Shot
-Do: When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy's Strike on her rolls; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).
-Expect: Slip Away after its turn; Slip Aside on the roll's Tier; Snap Shot before it enters, and its Move back is the square before.
+### rx7b-slip · v0.0.771 · Slip Away, Snap Shot
+Do: When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).
+Expect: Slip Away after its turn; Snap Shot before it enters, and its Move back is the square before.
+Rev: 2
 
 ### rx7b-unbound · v0.0.771 · Unbound Mind on a [Magical] Save
 Do: When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.
@@ -430,8 +489,9 @@ Do: When **Ragde (level 1)** uses Heat Haze (1 AP) with "You too" on, then later
 Expect: On: Ragde makes the Save too, and at the end of his turn inside he takes 1d4! Fire like the enemy; the card over the area says "Everyone". Off: no Save for Ragde and no Fire at the end of his turn; the enemy still takes it; the card says "Everyone but you".
 
 ### living-stone-ground · v0.0.788 · Living Stone's bonus follows solid ground and Heavy armor
-Do: When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (Gothic Harness, dragged from **Durgan**'s sheet).
+Do: When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (the Field Harness, dragged from **Aveline**'s sheet).
 Expect: Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: "they aren't on solid ground"). In Heavy armor: no +1 while walking.
+Rev: 2
 
 ### heat-shimmer-damage · v0.0.788 · Heat Shimmer burns a creature that acts without moving
 Do: When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.

@@ -325,7 +325,7 @@ const NORMALIZE = {
     part(x, "showsNote", n => ({ title: String(n.title ?? ""), text: String(n.text ?? "") }));
   },
   stats(x) {
-    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
+    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
     if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, ["bonus", "increase", "setTo"], "bonus");
@@ -377,7 +377,7 @@ const NORMALIZE = {
     if (x.spendAp !== undefined) { x.spendAp = clamp(x.spendAp, 0, 4); x.spendTiers = tiersOf(x.spendTiers ?? [2, 3]); }
     if (x.what === "apCost") x.toAp = clamp(x.toAp, 0, 4);
     if (x.what === "evadeSquares") x.squares = clamp(x.squares || 1, 1, 10);
-    if (x.what === "weaponProperty") { x.weapons = x.weapons === "all" ? "all" : "fists"; x.gainsOrLoses = x.gainsOrLoses === "gains" ? "gains" : "loses"; x.property = x.property in (T().removableProps ?? {}) || x.property in (T().weaponTraits ?? {}) ? x.property : "nonthreatening"; }
+    if (x.what === "weaponProperty") { x.weapons = x.weapons === "all" ? "all" : "fists"; x.gainsOrLoses = x.gainsOrLoses === "gains" ? "gains" : "loses"; x.property = x.property in (T().removableProps ?? {}) || x.property in (T().gainableProps ?? {}) || x.property in (T().weaponTraits ?? {}) ? x.property : "nonthreatening"; }
     if (x.what === "startingMastery") { x.masteryProperty = x.masteryProperty in (T().weaponTraits ?? {}) ? x.masteryProperty : "projectile"; x.masteryValue = clamp(x.masteryValue ?? 3, 0, 15); }
   },
   limits(x) {
@@ -412,7 +412,7 @@ export const MOVE_MODES = ["walk", "fly", "swim", "climb", "burrow"];
 export const CLUMSY_BY_DEFAULT = ["swim", "climb", "burrow"];
 const MODE_W = { walk: "walking", fly: "flying", swim: "swimming", climb: "climbing", burrow: "burrowing" };
 export const movementModeW = m => (m.is === "clumsy" ? `${cap(MODE_W[m.mode] ?? m.mode)} costs them 2 squares a square (as Difficult Terrain)` : `${cap(MODE_W[m.mode] ?? m.mode)} costs them 1 square a square`);
-export const LIMIT_FLAGS = ["blocksActions", "cantReactToOrigin", "cantWillinglyMove", "allTerrainDifficult", "ignoresDifficultTerrain", "passesThroughCreatures", "creaturesNotDifficultTerrain", "movementTriggersNoReactions", "actionsTriggerNoReactions", "cantUseConsumables", "chosenWhenApplied"];
+export const LIMIT_FLAGS = ["blocksActions", "cantReactToOrigin", "cantWillinglyMove", "allTerrainDifficult", "ignoresDifficultTerrain", "passesThroughCreatures", "creaturesNotDifficultTerrain", "movementTriggersNoReactions", "actionsTriggerNoReactions", "cantUseConsumables", "chosenWhenApplied", "firstSquareOnly", "spaceBlocksEnemies"];   // v0.0.793 (the armor pass): firstSquareOnly (Cuir Bouilli), spaceBlocksEnemies (P4, Milanese)
 const warnedTypes = new Set();
 /**
  * A rule as the readers see it: its head written (a missing head gets its first value; ruleIssues says it), its present parts checked (numbers
@@ -805,7 +805,11 @@ function limitsSaid(r, ctx, who) {
   if (r.passesThroughCreatures) parts.push("They can move through other creatures' spaces without Collision");
   if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain for them");
   if (r.cantUseConsumables) parts.push("They can't use consumables");
-  if (r.ignoresDifficultTerrain) parts.push("They ignore Difficult Terrain");
+  if (r.ignoresDifficultTerrain) {   // v0.0.793: an Action's name in its terms says whose movement (Cuir Bouilli: "their Evade")
+    const acts = b.pos.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), on = acts.length ? ` with their ${orJoin(acts)}` : "";
+    parts.push(r.firstSquareOnly ? `They can enter Difficult Terrain${on}, and the first square of it on each movement costs no extra` : `They ignore Difficult Terrain${on}`);
+  }
+  if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space, even while they're Bloodied");
   if (r.movementTriggersNoReactions) parts.push("Their movement doesn't trigger enemies' Reactions");
   if (r.actionsTriggerNoReactions) parts.push("Their Actions don't trigger enemies' Reactions");
   if (!parts.length) return "";
@@ -1199,7 +1203,7 @@ export const TYPES = {
     parts: { amount: p("S", "defense speedmods attrmods automation ccdamage hooks") },
     keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation" },
     // v0.0.772 (P2): surgeStart is read at an encounter's start (N); a Speed rule that names an Action (C12, "+2 Speed when action:name:charge") at its use (U1)
-    point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
+    point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
     sentence(r, ctx, { who, esc0, gc, g }) {
       const amount = r.amount ?? 0;
       if (r.stat === "attributes") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
@@ -1210,6 +1214,9 @@ export const TYPES = {
       if (r.stat === "guard") return typeof amount === "number" ? `Grants ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
+      // v0.0.793 (P4; Foot Combat Harness): a Size Rank higher for the Requirements of the Actions made against them (actions.mjs requirementProblem's
+      // target size, rulequery.mjs sizeRankAgainst)
+      if (r.stat === "sizeRank") { const n = Math.trunc(Number(amount)) || 0, nms = g.filter.flatMap(t => (t?.or ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); return `Counts as ${Math.abs(n)} Size Rank${Math.abs(n) === 1 ? "" : "s"} ${n < 0 ? "lower" : "higher"} for the Requirements of ${nms.length ? `a ${orJoin(nms)}` : "an Action"} against them${gc}${esc0}.`; }
       if (r.stat === "rally") return `Each Rally Point heals ${formulaWords(String(amount))} more${r.alliesWithin ? `, for this creature and its allies within ${r.alliesWithin} squares` : ""}${gc}${esc0}.`;
       if (["resistance", "weakness", "immunity"].includes(r.stat)) {
         if (!r.subtype) return "Choose a damage type below.";
@@ -1355,7 +1362,7 @@ export const TYPES = {
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
-      if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
+      if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
       else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
@@ -1376,7 +1383,7 @@ export const TYPES = {
     },
     label(r) {
       const nameT = whenOf(r).find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
-      if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
+      if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
@@ -1391,7 +1398,7 @@ export const TYPES = {
     heads: [],
     // v0.0.772 (P2, X1): ignoresDrawbacks is read where the drawback's own rules are (its `when` tested at their points: U1 for Bulky's Speed, R1 for
     // Noisy's roll; S with no event term), by rulequery.mjs rulesOfType
-    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
+    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), firstSquareOnly: p(r => (hasEventTerms(r) ? "U1" : "S"), "move"), spaceBlocksEnemies: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
     keys: {},
     sentence(r, ctx, { who, esc0, gc, g }) {
       const parts = [];
@@ -1406,7 +1413,8 @@ export const TYPES = {
       if (r.passesThroughCreatures) parts.push("Can move through other creatures' spaces without Collision");
       if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain");
       if (r.cantUseConsumables) parts.push("Can't use consumables");
-      if (r.ignoresDifficultTerrain) parts.push("Ignores Difficult Terrain");
+      if (r.ignoresDifficultTerrain) parts.push(r.firstSquareOnly ? `Can enter Difficult Terrain, and its first square of it costs no extra${(n => (n.length ? ` on their ${orJoin(n)}` : " on each movement"))(g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`))}` : "Ignores Difficult Terrain");
+      if (r.spaceBlocksEnemies) parts.push("No enemy can move through their space, even while they're Bloodied");
       if (r.movementTriggersNoReactions) parts.push("Its movement doesn't trigger enemies' Reactions");
       if (r.actionsTriggerNoReactions) parts.push("Its Actions don't trigger enemies' Reactions");
       if (!parts.length) return "Does nothing yet: switch on a limit below.";
@@ -1421,7 +1429,8 @@ export const TYPES = {
       if (r.movement) { const d = r.movement.direction === "closerToOrigin" ? "closer" : "away"; bits.push(r.movement.is === "difficultTerrain" ? `${cap(d)}: Difficult Terrain` : `Can't move ${d}`); }
       if (r.movementMode) bits.push(`${cap(r.movementMode.is)}: ${cap(r.movementMode.mode)}`);
       if (r.allTerrainDifficult) bits.push("All Difficult Terrain");
-      if (r.ignoresDifficultTerrain) bits.push("Ignores Difficult Terrain");
+      if (r.ignoresDifficultTerrain) bits.push(r.firstSquareOnly ? "First DT square free" : "Ignores Difficult Terrain");
+      if (r.spaceBlocksEnemies) bits.push("Blocks enemies");
       if (r.passesThroughCreatures) bits.push("Pass through creatures");
       if (r.creaturesNotDifficultTerrain) bits.push("No creature DT");
       if (r.cantUseConsumables) bits.push("No consumables");
@@ -1429,11 +1438,11 @@ export const TYPES = {
       if (r.actionsTriggerNoReactions) bits.push("No Action Reactions");
       return bits.join(", ") || "(empty)";
     },
-    isEmpty: r => !LIMIT_FLAGS.some(k => r[k]) && !r.movement && !r.movementMode && !r.ignoresDrawbacks?.length,
+    isEmpty: r => !LIMIT_FLAGS.some(k => k !== "firstSquareOnly" && r[k]) && !r.movement && !r.movementMode && !r.ignoresDrawbacks?.length,
     polarity(r) {
       let buff = 0, debuff = 0;
       if (r.cantReactToOrigin || r.blocksActions || r.cantWillinglyMove || r.movement || r.allTerrainDifficult || r.cantUseConsumables || r.movementMode?.is === "clumsy") debuff++;
-      if (r.ignoresDrawbacks?.length || r.passesThroughCreatures || r.creaturesNotDifficultTerrain || r.ignoresDifficultTerrain || r.movementTriggersNoReactions || r.actionsTriggerNoReactions || r.movementMode?.is === "native") buff++;
+      if (r.ignoresDrawbacks?.length || r.passesThroughCreatures || r.creaturesNotDifficultTerrain || r.ignoresDifficultTerrain || r.spaceBlocksEnemies || r.movementTriggersNoReactions || r.actionsTriggerNoReactions || r.movementMode?.is === "native") buff++;
       return { buff, debuff };
     }
   },

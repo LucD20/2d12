@@ -83,4 +83,4 @@ console.log("  Low Blow's rule asks:", lineState(find(lb)));
 
 console.log("--- C1: the editor's Chosen switch");
 const fs2 = fs.readFileSync(new URL("module/fxsheet.mjs", ROOTURL), "utf8");
-console.log("  a switch for chosen:", src("module/fxlines.mjs").includes("R.LIMIT_FLAGS.map(k => L(k") && src("module/fxrules.mjs").includes('"chosenWhenApplied"]'), "| Staggered's item has it:", JSON.parse(fs.readFileSync(new URL("packs/_source/conditions/staggered.effect.json", ROOTURL), "utf8")).system.rules.some(r => r.ruleType === "limits" && r.chosenWhenApplied));
+console.log("  a switch for chosen:", src("module/fxlines.mjs").includes("R.LIMIT_FLAGS.map(k => L(k") && src("module/fxrules.mjs").includes('"chosenWhenApplied", "firstSquareOnly"'), "| Staggered's item has it:", JSON.parse(fs.readFileSync(new URL("packs/_source/conditions/staggered.effect.json", ROOTURL), "utf8")).system.rules.some(r => r.ruleType === "limits" && r.chosenWhenApplied));

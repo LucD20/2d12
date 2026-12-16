@@ -22,17 +22,30 @@ export function lostProps(actor, w) {
   }
   return out;
 }
-/** The weapons a Weapon Action can use: the wielded ones, plus Fists while there is a free hand. */
+/** v0.0.793 (the armor pass, P5; Lucas 2026-12-14, "Yes": a rule gives or removes a weapon property): the properties its "Weapon property" rules give
+ *  the weapon (Maximilian Harness: the Fists need no free hand). A Set of property keys. */
+export function gainedProps(actor, w) {
+  const out = new Set();
+  if (!actor || !w) return out;
+  for (const { rule: r } of rulesOfType(actor, "changesAction")) {
+    if (r.what !== "weaponProperty" || r.gainsOrLoses !== "gains") continue;
+    if (r.weapons === "all" || (r.weapons === "fists" && isFists(w))) out.add(r.property);
+  }
+  return out;
+}
+/** v0.0.793 (P5): the Fists can be used now: a free hand, or a rule that says they need none (they still free no hand for anything else). */
+export const fistsUsable = actor => { const f = fistsOf(actor); return !!f && (hasFreeHand(actor) || gainedProps(actor, f).has("nofreehand")); };
+/** The weapons a Weapon Action can use: the wielded ones, plus Fists while there is a free hand (or they need none, v0.0.793). */
 export function activeWeapons(actor) {
   const list = (actor?.itemTypes?.weapon ?? []).filter(w => w.system.wielded && !isFists(w));
-  const fists = hasFreeHand(actor) ? fistsOf(actor) : null;
+  const fists = fistsUsable(actor) ? fistsOf(actor) : null;
   return fists ? [...list, fists] : list;
 }
 /** The weapons ONE Action can use: its "Weapon used" (v0.0.207; Pummel: only the Fists, Leg Sweep: a kick) or the Fists Basic Action: only the Fists. */
 export function weaponsFor(actor, item) {
   const use = item?.system?.weaponUse ?? "";
   if (use === "kick") { const f = fistsOf(actor); return f ? [f] : []; }   // a kick uses the Fists even with no free hand
-  if (use === "fists" || item?.getFlag?.(F, "basic") === "fists") { const f = hasFreeHand(actor) ? fistsOf(actor) : null; return f ? [f] : []; }
+  if (use === "fists" || item?.getFlag?.(F, "basic") === "fists") { const f = fistsUsable(actor) ? fistsOf(actor) : null; return f ? [f] : []; }
   // the rules session of 2026-12-15 (book, Gear, Fists): no Fists Basic Action; the Fists are used with the Basic Attack and every other Weapon Action
   return activeWeapons(actor);
 }

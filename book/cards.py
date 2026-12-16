@@ -47,7 +47,13 @@ def load_book(cards_dir=CARDS_DIR):
             if c['name'] in new: raise SystemExit(f'{f}: the card "{c["name"]}" is also in {new[c["name"]]["_file"]}')
             c['structure'] = 2; c['_file'] = NEW_DIR + '/' + os.path.basename(f)
             new[c['name']] = c
-    out = [new.pop(c['name'], None) or c for c in load(cards_dir)]
+    # v0.0.793: a stage0 card the book doesn't show (book: false) whose name is an old card's of another category (the Climb Feature, a Creature
+    # Feature, beside the Climb Basic Action) doesn't take that card's place: it is Foundry's only (load()), and the book keeps the old card.
+    old = load(cards_dir)
+    for c in old:
+        n = new.get(c['name'])
+        if n is not None and n.get('book') is False and n.get('category') and c.get('category') and n['category'] != c['category']: new.pop(c['name'])
+    out = [new.pop(c['name'], None) or c for c in old]
     return out + list(new.values())
 
 def by_name(cards): return {c['name']: c for c in cards}

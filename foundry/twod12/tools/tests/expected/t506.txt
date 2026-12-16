@@ -1,13 +1,13 @@
 --- sentences (the table's rules)
-ok   86 rules say the table's words
-  of them said from their terms: 31 (the table's proposals: 29)
+ok   104 rules say the table's words
+  of them said from their terms: 42 (the table's proposals: 27)
 --- endings (44 parts on 32 hosts)
 ok   44 ending parts say the table's words
 ok   an applied Feint (Boon)'s ending names its creature
 --- Zone rows (11 on 8 Zones)
 ok   12 rows say the table's words
 --- hover texts (the host's whole card)
-ok   59 hover texts are the table's sentences and endings
+ok   72 hover texts are the table's sentences and endings
 --- why not (the table's last column, from the reader that says it)
 ok   Daunted r1: "they don't see Nari"
 ok   Daunted r2: "they don't see Nari"
@@ -27,8 +27,9 @@ ok   Take Aim r1: "only [Ranged, Strike] Actions"
 ok   Unbound Mind r1: "only their Saves against [Magical] Actions"
 ok   Cornered r1: "only their Shove"
 ok   Cornered r1: "they aren't Bloodied"
-ok   Buff Coat r2: "only their Break Free or Tumble"
-ok   Gothic Harness r4: "only their Stealth Checks"
+ok   Gothic Harness r2: "they aren't Prone"
+ok   Gambeson r1: "only their Shake Off"
+ok   Noisy: "only their Stealth Checks or Hide"
 ok   Dirty Fighting r1: "only with a Light weapon"
 ok   Shifting Aim r1: "they haven't moved since their last Strike this turn"
 ok   Immobilized r2: "Immobilized: they can't use [Move] Actions or Evade"

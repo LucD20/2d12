@@ -22,8 +22,8 @@ const withSlug = (type, name, system) => (system && SLUGGED.has(type) && !system
 // its kind; the colors are the kinds' (muted, white text reads on them), a class keeps its own color under Class.
 const CLASSES = ["Archer", "Paladin", "Scoundrel", "Sorcerer"], FOLKS = ["Human", "Dwarf", "Elf"];
 const SCHOOLS = ["conjuration", "abjuration", "enchantment", "evocation", "alteration", "thaumaturgy"];
-const TOP_ORDER = ["Basic Actions", "Class", "Folk", "Spells", "Weapons", "Weapon Techniques", "Armor", "Armor Reactions", "Talents", "General", "Hiding", "Bestiary"];
-const COLORS = { "Basic Actions": "#3e5560", Class: "#4f3b63", Folk: "#3f5a3a", Spells: "#2f4868", Weapons: "#6a4a2c", "Weapon Techniques": "#6a4a2c", Armor: "#4c4c52", "Armor Reactions": "#4c4c52", Talents: "#6b5a28", General: "#4a4f45", Hiding: "#35404a", Bestiary: "#5e2f2f",
+const TOP_ORDER = ["Basic Actions", "Class", "Folk", "Spells", "Weapons", "Weapon Techniques", "Armor", "Talents", "General", "Hiding", "Bestiary"];
+const COLORS = { "Basic Actions": "#3e5560", Class: "#4f3b63", Folk: "#3f5a3a", Spells: "#2f4868", Weapons: "#6a4a2c", "Weapon Techniques": "#6a4a2c", Armor: "#4c4c52", Talents: "#6b5a28", General: "#4a4f45", Hiding: "#35404a", Bestiary: "#5e2f2f",
   Archer: "#3f5e3a", Paladin: "#7a6326", Scoundrel: "#6a2f35", Sorcerer: "#8a4320" };
 // v0.0.731 (Lucas on v0.0.729: "The compenidum says Sorcerer but it should be 'Sorcerer (Fire)'"): a folder's shown name, where it isn't its key
 const FOLDER_NAMES = { Sorcerer: "Sorcerer (Fire)" };
@@ -50,7 +50,6 @@ function folderPath(d) {
   if (/^Talent/.test(f)) return ["Talents"];
   if (f === "Basic Action Effects") return ["Basic Actions"];
   if (!f && /Weapon Technique/.test(d.system?.category ?? "")) return ["Weapon Techniques"];
-  if (!f && /Armor Reaction/.test(d.system?.category ?? "")) return ["Armor Reactions"];
   return f ? [f] : [];
 }
 

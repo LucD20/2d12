@@ -32,6 +32,15 @@ export function onSolidGround(actor) {
   if (!groundGate || !actor) return null;
   try { const v = groundGate(actor); return v === true || v === false ? v : null; } catch (err) { return null; }
 }
+// v0.0.793 (the armor pass, P3): facts read on the map, set by twod12.mjs (this file stays pure): "engaged" (actor -> bool), "flanks" (roller, bearer
+// -> bool: the roller flanks the bearer), "side" (actor, bearer -> "ally" | "enemy" | null). No gate (the tests), or no token: null (unknown).
+const mapGates = new Map();
+export const setMapGate = (name, fn) => { if (typeof fn === "function") mapGates.set(name, fn); else mapGates.delete(name); };
+export function mapGate(name, ...args) {
+  const fn = mapGates.get(name);
+  if (!fn) return null;
+  try { const v = fn(...args); return v === undefined ? null : v; } catch (err) { return null; }
+}
 /** v0.0.323 (PACK EFFECT-SHEET): one rule's own "While they see the origin": false while the creature doesn't see the effect's origin. */
 export function seesOrigin(actor, e) {
   if (!seenGate) return true;

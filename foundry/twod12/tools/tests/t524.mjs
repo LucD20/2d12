@@ -18,7 +18,7 @@ const RX = await import(ROOTURL + "module/fxreaction.mjs"), RQ = await import(RO
 console.log("--- 1. every shipped Reaction: its sentence and its lines (frozen)");
 const dir = ROOT + "packs/_source/actions/", rxs = [];
 for (const f of fs.readdirSync(dir).sort()) { const d = JSON.parse(fs.readFileSync(dir + f, "utf8")); if (d.system?.trigger?.moment) rxs.push(d); }
-check("the shipped Reactions read", rxs.length >= 18, String(rxs.length));
+check("the shipped Reactions read", rxs.length >= 14, String(rxs.length));
 for (const d of rxs) {
   const L = X.triggerListing(d.system);
   console.log(`${d.name}: ${L.sentence}`);
@@ -56,9 +56,10 @@ console.log("   used on you:", show(RX.reactionEdit(sys, { fr: "set", f: "reacts
 console.log("   card line:", show(RX.reactionEdit(sys, { fr: "set", f: "triggerText", v: "An enemy within 3 squares of you moves." }, {})));
 console.log("   a key no line owns:", show(RX.reactionEdit(sys, { fr: "set", f: "versions", v: "x" }, {})));
 check("the moment keeps its terms", JSON.stringify(RX.reactionEdit(sys, { fr: "set", f: "trigger.moment", v: "entering" }, {})["system.trigger"].when) === JSON.stringify(sys.trigger.when));
-const absorb = rxs.find(d => d.name === "Drop & Absorb").system, absorb0 = { ...absorb, heldDamage: "" };
+// v0.0.793: Drop & Absorb left with the armor Reactions; Bear the Blow is the shipped Interrupt that holds damage
+const absorb = rxs.find(d => d.name === "Bear the Blow").system, absorb0 = { ...absorb, heldDamage: "" };
 const parts = s => X.triggerParts(s).offered.map(l => l.key).join(",");
-console.log("   + Add offers (Drop & Absorb, nothing held):", parts(absorb0), "| Rebuke:", parts(sys) || "nothing", "| Push Through:", parts({ ...rxs.find(d => d.name === "Push Through").system, heldEffects: "" }));
+console.log("   + Add offers (Bear the Blow, nothing held):", parts(absorb0), "| Rebuke:", parts(sys) || "nothing", "| Push Through:", parts({ ...rxs.find(d => d.name === "Push Through").system, heldEffects: "" }));
 check("held lines: an Interrupt's, at its moment", parts(absorb0) === "heldDamage" && !parts(sys));
 console.log("   add / remove:", show(RX.reactionEdit(absorb0, { fr: "addpart", part: "heldDamage" }, {})), show(RX.reactionEdit(absorb, { fr: "rmpart", part: "heldDamage" }, {})));
 

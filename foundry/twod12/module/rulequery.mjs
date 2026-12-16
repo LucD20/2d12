@@ -3,7 +3,7 @@
 // Pure module (no Foundry globals required; tests load it directly).
 import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST } from "./fxrules.mjs";
 import { allEffects, isBaseSource, wornArmorOf } from "./passives.mjs";
-import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround } from "./escalation.mjs";
+import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
@@ -467,6 +467,8 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     return fx;
   };
   const turnNow = () => (tr ??= turnOf(actor));
+  const sideSet = {}; let side;
+  const sideNow = () => (side !== undefined ? side : (side = bearer && bearer !== actor ? mapGate("side", actor, bearer) : null));
   const uuids = () => tokenUuidsOf(actor);
   return {
     actor, uuid: actor.uuid ?? null,
@@ -480,6 +482,14 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     get ownTurn() { return turnNow().own; },
     get armor() { return wornArmorOf(actor).category; },   // v0.0.788: self:armor (passives.mjs wornArmorOf)
     get solidGround() { return onSolidGround(actor); },   // v0.0.788: self:solid-ground (null: unknown)
+    get engaged() { return mapGate("engaged", actor); },   // v0.0.793 (P3): X:engaged, read on the map (null: unknown)
+    get flanks() { return bearer && bearer !== actor ? mapGate("flanks", actor, bearer) : null; },   // v0.0.793 (P3): user:flanks, this creature flanks the bearer
+    // v0.0.793: seen from the bearer, its side (user:ally / user:enemy on a roll against the bearer); a moment's party sets its own (momentFacts)
+    // (read when first asked; a moment's party sets its own, momentFacts)
+    get ally() { if (sideSet.ally !== undefined) return sideSet.ally; const s = sideNow(); return s === "ally" ? true : s === "enemy" ? false : null; },
+    set ally(v) { sideSet.ally = v; },
+    get enemy() { if (sideSet.enemy !== undefined) return sideSet.enemy; const s = sideNow(); return s === "enemy" ? true : s === "ally" ? false : null; },
+    set enemy(v) { sideSet.enemy = v; },
     mark: slug => {
       if (!bearer) return null;
       const q = bearer.getFlag?.(F, "quarry") ?? bearer.flags?.[F]?.quarry ?? null;
@@ -565,6 +575,21 @@ export const forTarget = (facts, t) => facts.with({ target: t ? creatureView(t, 
 export function againstFacts(bearer, roller, traits, opts = {}) {
   const ev = eventOf(traits, opts), me = creatureView(bearer, { bearer });
   return new FactSet(opts.point ?? "R1", { self: me, user: roller ? creatureView(roller, { bearer }) : null, target: me, ...ev }, { fills: ["self", "user", "target", "action", "roll", "weapon", "source"], strict: !!opts.strict });
+}
+/**
+ * v0.0.793 (the armor pass, P4; Foot Combat Harness): the Size Rank a creature counts as for the Requirements of an Action made against it: its size
+ * plus its `stats` sizeRank rules that hold against that Action (R1, againstFacts: user is the Action's user). traits: the Action's; name: its name.
+ */
+export function sizeRankAgainst(target, user, traits = [], { name = "", basicKey = "" } = {}) {
+  let n = Number(target?.system?.size ?? 3);
+  if (!Number.isFinite(n)) n = 3;
+  let f = null;
+  for (const { rule: r, effect: e } of rulesOfType(target, "stats")) {
+    if (r.stat !== "sizeRank") continue;
+    if (!ruleHolds(r, f ??= againstFacts(target, user ?? null, traits, { name, basicKey }), e)) continue;
+    n += Math.trunc(Number(numberOf(r.amount, { actor: target, effect: e })) || 0);
+  }
+  return n;
 }
 /** U1 / U2: an Action's use (no roll). opts as eventOf, with use: true; U2 also knows what the use cost (paid) and its targets. */
 export function useFacts(actor, traits, opts = {}) {

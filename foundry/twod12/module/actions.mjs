@@ -589,8 +589,6 @@ export async function useAction(actor, item, opts = {}) {
   if (lock.locked && warnOnly(`${item.name} is locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (${actor.name} has ${lock.value}).`)) return;
   // v0.0.213 (Lucas): a Weapon Technique is used only with its own weapon, in hand (a Favorite or a macro can still call it).
   if (techniqueState(actor, item) === "unwielded" && refuse(`${item.name} is ${actor.items.get(item.getFlag("twod12", "weaponId"))?.name ?? "its weapon"}'s Weapon Technique: wield it first.`)) return;
-  const linkedArmor = item.getFlag("twod12", "armorId") ? actor.items.get(item.getFlag("twod12", "armorId")) : null;
-  if (linkedArmor && !linkedArmor.system?.worn && refuse(`${item.name} is ${linkedArmor.name}'s Armor Reaction: wear it first.`)) return;
   // A Split Action has two modes: choose one (Weapon needs a weapon, Power doesn't), then it is used as an Action of that mode (split.mjs).
   if (item.system.traits?.has?.("split") && !opts.splitMode) {
     const modes = splitModes(item);
@@ -662,6 +660,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.772 (P2, C5): the Speed for this use (a rule or a switch that names the Action: "Bulky doesn't apply when they Charge")
   { const { speedFor } = await import("./speedmods.mjs"), { useFacts } = await import("./rulequery.mjs"); reqOpts.speed = speedFor(actor, useFacts(actor, it.traits ?? [], { basicKey: basicKey ?? "", name: actionSlugOf(item) })); }
   if (reqTarget && reqUser) reqOpts.distance = squaresBetween(reqUser, reqTarget);   // Haul: "at least 2 squares away"
+  if (reqTarget?.actor) { const { sizeRankAgainst } = await import("./rulequery.mjs"); reqOpts.targetSize = sizeRankAgainst(reqTarget.actor, actor, [...(it.traits ?? [])], { basicKey: basicKey ?? "", name: item.name }); }   // v0.0.793 (P4): Foot Combat Harness
   const reqProblem = requirementProblem(it, actor, reqTarget?.actor ?? null, reqOpts);
   if ((reqProblem) && warnOnly(`${actor.name} can't use ${item.name}: it ${reqProblem}.`)) return;
   // An Action that needs several different creatures (Double Shot: "Two creatures") can't be made against fewer: its Linked Actions would be disrupted.
@@ -2062,7 +2061,7 @@ export async function useAction(actor, item, opts = {}) {
   opts.onUsed?.({ targets });
   // v0.0.788 (Heat Shimmer): the actionUse moment's damage, once the Action's card is out (automation.mjs applyAfterActionDamage)
   try { await (await import("./automation.mjs")).applyAfterActionDamage(actor, item, apCost, { released: Number(blood?.release) > 0, traits: useTraits, moved: movedUser }); } catch (e) { console.warn("twod12 | damage after an Action", e); }
-  // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally" + Armor Reaction moments (strikeTier12, meleeStrikeHit), "an enemy stands up"
+  // v0.0.272 (pack RX): the moments an Action brings: "a Strike is made against an ally", "an enemy stands up"
   try {
     const M = await import("./moment.mjs");
     // v0.0.771 (stage 7b): every Action that rolls against others opens the moment actionRoll (its Reactions' terms say which: a [Strike])

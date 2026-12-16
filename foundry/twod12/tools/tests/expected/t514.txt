@@ -1,5 +1,5 @@
 --- 1. Try it over every shipped rule
-  114 rules on 82 items; in the default situation: 91 apply, 6 don't, 17 unknown
+  131 rules on 95 items; in the default situation: 97 apply, 8 don't, 26 unknown
 every shipped rule: no throw, no invalid line, the strip and its verdict drawn: true 
 --- 2. Sworn Blade (Aveline) and Low Blow (Tobin), through the sheet's own context
   Sworn Blade: who Aveline (level 1), they use Basic Attack; Applies. Every line holds. | holds: they use Basic Attack

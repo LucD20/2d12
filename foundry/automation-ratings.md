@@ -215,3 +215,26 @@ for the book).
 | Backhand | Gold | (v0.0.535: offered by itself, the moment enemyEndsTurn within 1; the 1d6 damage and the Push 2 are buttons) |
 
 **The four creatures (24 cards): 20 Gold, 4 Silver, 0 Bronze.**
+
+## The armors (17; v0.0.793, the armor pass; `tools/content.mjs armorDoc`; the category's drawbacks since v0.0.772)
+| Card | Rating | What is by hand |
+|---|---|---|
+| Buff Coat | Gold | (+1 Speed while not Engaged; a creature with no token on the map gets none) |
+| Arming Doublet | Silver | the Evade 1 is a line on the Stand and Break Free cards the player clicks; on Break Free only if they ended Immobilized |
+| Cuir Bouilli | Silver | the Evade's area shows every Difficult Terrain square at no extra while its first square is unused; the move itself charges only the first |
+| Gambeson | Gold | (its 2 Boons on Shake Off's Save) |
+| Brigandine | Gold | |
+| Lamellar | Gold | |
+| Almain Rivet | Gold | (a Field Bane that cancels the flank's Field Boon) |
+| Coat of Plates | Gold | |
+| Reiver's Jack | Gold | |
+| Hauberk | Gold | |
+| Corslet | Gold | |
+| Field Harness | Gold | |
+| Gothic Harness | Gold | |
+| Milanese Harness | Gold | |
+| Foot Combat Harness | Silver | "when you are willing" reads "made by an enemy" until the willing rule is built |
+| Lancer's Harness | Gold | |
+| Maximilian Harness | Silver | the Fists need no free hand and threaten; no hand is freed for [Handle] Actions is not checked |
+
+**The armors: 13 Gold, 4 Silver, 0 Bronze.**

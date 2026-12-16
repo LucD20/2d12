@@ -18,14 +18,13 @@ const { tokenDistance } = await import(ROOTURL + "module/light.mjs");
 
 import { TRIGGERS } from "./t518-triggers.mjs";
 /** The proposal's section 5: the answers that change, by Reaction and event (why). */
+// v0.0.793 (the armor pass): the armor Reactions (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound) left the game: their named changes are gone.
 const NAMED = {
-  "Drop & Absorb|dw-strike-self-vigor": "it is offered (its Vigor test now reads the pools: proposal 3, Drop & Absorb)",
   "Shield Wall|use-strike-adj-ally": "only while you have Raised Shield (the card)",
   "Shield Wall|use-strike-ally2-shield": "an ally anywhere in your Reach (its Distance line), not only adjacent",
   "Bulwark of Faith|dw-strike-ally-guarded": "Q1: not when Guard and reductions take all of it",
   "Shield of Faith|dw-strike-ally-guarded": "Q1",
   "Stone Blood|ld-lingering-self": "Q2: a Lingering's damage isn't the Action damaging",
-  "Catch the Blade|ld-lingering-self": "Q2", "Steel Rebound|ld-lingering-self": "Q2",
   "Bear the Blow|dw-lingering-bound": "Q2",
   "Take the Opening|ld-allystrike-t3-guard": "Q1: a Tier 3 wholly on Guard",
   "Heckle|use-enemy-round-deaf": "hearing is a term of its trigger: not offered (the console line says why), no longer a \"No Reactions\" note",

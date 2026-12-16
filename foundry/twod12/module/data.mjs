@@ -575,7 +575,6 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
       bonus: sint(0), ward: int(0, 0),
-      actions: new ArrayField(str()),   // v0.0.721: Armor Reaction (0R, Encounter) granted while worn
       worn: bool(),
       dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried
       ...rulesFields()

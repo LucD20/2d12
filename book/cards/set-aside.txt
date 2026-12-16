@@ -114,10 +114,3 @@ Clear Lines
 Opening Shot
 One More Arrow
 Fleet
-#
-# 2026-12-14, the armor pass (Lucas: armor is passives only; cards/armor-redesign.md Pass 2): the four armor Reactions left the book. Foundry
-# still has them until its armor pass.
-Drop & Absorb
-Slip Aside
-Catch the Blade
-Steel Rebound

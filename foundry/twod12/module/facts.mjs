@@ -109,6 +109,9 @@ for (const X of ["self", "target", "user", "origin"]) {
   fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: st("Bloodied") });
   fam(X, "strained", { marks: "E", words: st("Strained") });
   fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => `while ${theirs(X)} ${slugLabel("condition", v)}`, v => `while ${isnt(X)} ${slugLabel("condition", v)}`) });
+  // v0.0.793 (the armor pass, P3; Lucas 2026-12-14, "Yes": new facts, Engaged; book, Chapter 5, Engaged; Buff Coat): adjacent to an enemy, both
+  // able to be Engaged, read on the map (escalation.mjs mapGate "engaged", set by twod12.mjs); no map or no token: unknown
+  fam(X, "engaged", { marks: "S", words: st("Engaged") });
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
@@ -129,9 +132,13 @@ for (const X of ["target", "user"]) {
   fam(X, "mark", { values: "mark", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W R", words: W(v => `against the creature they ${v === "marked" ? "marked" : `${cap(v)}${v.endsWith("e") ? "d" : ""}`}`, v => `against a creature they didn't ${v === "marked" ? "mark" : cap(v)}`) });
   fam(X, "tag", { values: "open", points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "W E R", words: W(v => `against a ${slugLabel("", v)} creature`, v => `against a creature that isn't ${slugLabel("", v)}`) });
   fam(X, "distance", { type: "number", points: ["C", ...MOMENT_PTS], marks: "W E R", words: W((op, n) => (op === "atMost" && n === 1 ? "adjacent to them" : `within ${n} squares`), (op, n) => `farther than ${n} squares`) });
-  fam(X, "ally", { points: MOMENT_PTS, marks: "R", words: W(() => "an ally", () => "not an ally") });
-  fam(X, "enemy", { points: MOMENT_PTS, marks: "R", words: W(() => "an enemy", () => "not an enemy") });
+  // v0.0.793 (Foot Combat Harness, "when you are willing"): an ally's or an enemy's roll against the bearer too (R1, R2)
+  fam(X, "ally", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an ally", () => "not made by an ally") : W(() => "an ally", () => "not an ally") });
+  fam(X, "enemy", { points: X === "user" ? [...new Set(["R1", "R2", ...MOMENT_PTS])] : MOMENT_PTS, marks: "R", words: X === "user" ? W(() => "made by an enemy", () => "not made by an enemy") : W(() => "an enemy", () => "not an enemy") });
 }
+// v0.0.793 (P3; Almain Rivet: "creatures flanking you gain no Field Boon from it"): the roller flanks the bearer (flanking.mjs flankingFor, through
+// escalation.mjs mapGate "flanks"); read on a roll made against the bearer
+fam("user", "flanks", { points: ["R1", "R2"], marks: "S", words: W(() => "made by a creature flanking them", () => "made by a creature not flanking them") });
 fam("user", "hears", { type: "relation", values: "roles", only: ["self"], points: MOMENT_PTS, marks: "R", words: W(() => "that can hear them", () => "that can't hear them") });
 fam("self", "threatens", { type: "relation", values: "roles", only: ["target"], points: [], marks: "R", words: W(() => "they threaten", () => "they don't threaten") });
 fam("target", "becomes", { values: "closed", closed: ["bloodied", "strained", "down"], points: ["D", "C"], marks: "R", words: W(v => `that makes it ${cap(v)}`, v => `that doesn't make it ${cap(v)}`) });
@@ -190,12 +197,12 @@ export const SLOTS = [
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
   "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…",
-  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:solid-ground": "are on solid ground", "self:threatens": "threaten the target",
+  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
   "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:is": "the target is…",
-  "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
+  "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:engaged": "an Engaged target", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
   "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…",
-  "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them",
-  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…",
+  "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
+  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:engaged": "is Engaged",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
@@ -426,7 +433,9 @@ function testFact(s, facts) {
     case "X:left-square": return yes(v.leftSquare);
     case "X:own-turn": return yes(v.ownTurn);
     case "X:armor": return yes(v.armor === null || v.armor === undefined ? null : v.armor === val);   // v0.0.788
-    case "X:solid-ground": return yes(v.solidGround);   // v0.0.788: null (no token, no gate) is unknown
+    case "X:solid-ground": return yes(v.solidGround);
+    case "X:engaged": return yes(v.engaged);   // v0.0.793 (P3): null (no map, no token) is unknown
+    case "X:flanks": return yes(v.flanks);   // v0.0.793 (P3): the roller flanks the bearer   // v0.0.788: null (no token, no gate) is unknown
     case "X:mark": return yes(v.mark ? v.mark(val) : null);
     case "X:tag": return yes(v.tag ? v.tag(val) : null);
     case "X:ally": return yes(v.ally);

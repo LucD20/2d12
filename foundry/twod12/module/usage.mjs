@@ -83,16 +83,12 @@ export const usesAllowed = (freq, more, special, reaction = false) => (special &
  *  the inventory and mastery tabs): an Action granted by armor not worn, or a Weapon Technique whose weapon isn't wielded (or still locked). */
 export function grantHidden(actor, item) {
   const ts = techniqueState(actor, item);
-  if (ts === "unwielded" || ts === "locked") return true;
-  const armId = item?.getFlag?.(F, "armorId"), arm = armId ? actor?.items?.get?.(armId) : null;
-  return !!(arm && !arm.system?.worn);
+  return ts === "unwielded" || ts === "locked";
 }
 export function isFaded(actor, item) {
   const lock = techniqueLock(actor, item);   // a Weapon Technique before 3 Mastery with its weapon (mastery.mjs)
   if (lock.locked) return { faded: true, why: `Locked: ${TECHNIQUE_AT} ${lock.group} Mastery unlocks it (now ${lock.value})` };
   if (techniqueState(actor, item) === "unwielded") return { faded: true, why: `Wield the ${actor.items.get(item.getFlag(F, "weaponId"))?.name ?? "weapon"} to use it` };
-  const armId = item?.getFlag?.(F, "armorId");
-  if (armId) { const arm = actor?.items?.get?.(armId); if (arm && !arm.system?.worn) return { faded: true, why: `Wear the ${arm.name} to use it` }; }
   if (item?.type === "action" && effectiveFrequency(item.system) === "daily" && (actor?.getFlag?.(F, "dailyUsed") ?? []).includes(item.id)) return { faded: true, why: "Used today: renews after a Sleep or a Rest" };
   const s = actor?.type && item?.type === "action" ? state(actor) : null;
   if (!s) return { faded: false, why: "" };

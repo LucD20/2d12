@@ -1,6 +1,6 @@
 --- lists
-corpus: 159 hosts and shapes, 193 rules, 43 endings, 13 row sets, 0 Reactions | 26 roll contexts | 37090 answers, 150 distinct
-shipped: 59 hosts with 86 rules; 44 ending parts on 32 hosts; 12 rows on 8 Zones
+corpus: 172 hosts and shapes, 211 rules, 43 endings, 13 row sets, 0 Reactions | 26 roll contexts | 40896 answers, 161 distinct
+shipped: 72 hosts with 104 rules; 44 ending parts on 32 hosts; 12 rows on 8 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -14,17 +14,17 @@ shipped: 59 hosts with 86 rules; 44 ending parts on 32 hosts; 12 rows on 8 Zones
 --   actionEndMatches: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   insideFor: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 ok   saveRowMods: 21 keys x 3 contexts answer as frozen
-ok   blockingEffect: 21 keys x 26 contexts answer as frozen
-ok   offersOf: 161 keys x 2 contexts answer as frozen
+ok   blockingEffect: 25 keys x 26 contexts answer as frozen
+ok   offersOf: 174 keys x 2 contexts answer as frozen
 --   hoverCardText: replaced by the words table (t506; 4.6 row 9)
-ok   modifierList: 60 keys x 260 contexts answer as frozen
-ok   modifierList:against: 60 keys x 260 contexts answer as frozen
+ok   modifierList: 66 keys x 260 contexts answer as frozen
+ok   modifierList:against: 66 keys x 260 contexts answer as frozen
 ok   ignoredBy: 9 keys x 182 contexts answer as frozen
 ok   collectBonuses: 9 keys x 234 contexts answer as frozen
 ok   collectBonuses:against: 9 keys x 234 contexts answer as frozen
 ok   bonusesNotNow: 9 keys x 26 contexts answer as frozen
-ok   basicLineRules: 19 keys x 6 contexts answer as frozen
-ok   effectiveAp: 19 keys x 12 contexts answer as frozen
+ok   basicLineRules: 21 keys x 6 contexts answer as frozen
+ok   effectiveAp: 21 keys x 12 contexts answer as frozen
 --   reactionFields: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)
 --- the named exceptions met (final-spec 4.6)
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
@@ -39,7 +39,6 @@ ok   effectiveAp: 19 keys x 12 contexts answer as frozen
   modifierList: 4.6 row 8: a rule aimed at a creature the roll isn't against (Feint (Boon) with another target) shows an n/a chip with its reason
   modifierList: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
-  modifierList: P2 (v0.0.772, p2-plan C11): Gothic Harness's Speed −1, Stealth Bane and Resistance Slash 1 left the item: its category gives them (Bulky, Noisy, Heavy armor's Slash 2; t529)
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule

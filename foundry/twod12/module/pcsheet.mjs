@@ -485,7 +485,7 @@ export async function pcModel(sheet, ctx) {
   for (const it of [...a.itemTypes.feature, ...a.itemTypes.talent, ...a.itemTypes.action.filter(isTalentAction)]) {
     if (placed.has(it.id) || badIds.has(it.id)) continue;
     const fl = it.flags?.twod12 ?? {};
-    if (fl.featureId || fl.talentId || fl.weaponId || fl.armorId || fl.inlineOf || fl.basic) continue;
+    if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
     other.push(await brow(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
   }

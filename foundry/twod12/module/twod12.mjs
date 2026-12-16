@@ -14,6 +14,7 @@ import { registerMarkHooks } from "./mark.mjs";
 import { registerObjects } from "./objects.mjs";   // pack TALENTS-PT: a placed object's walls
 import { registerLoE } from "./loe.mjs";
 import { registerFlankOverlay } from "./flankoverlay.mjs";
+import { registerMapFacts } from "./mapfacts.mjs";   // v0.0.793 (P3): X:engaged, user:flanks, a roll's user:ally / user:enemy
 import { registerRangeOverlay } from "./rangeoverlay.mjs";
 import { registerToolbox } from "./toolbox.mjs";
 import { solidTiles, tileConfigSolid } from "./corners.mjs";
@@ -417,6 +418,7 @@ Hooks.on("renderChatMessageHTML", (msg, html) => { try { renderFollow(msg, html)
 Hooks.on("renderChatMessageHTML", bindInitCard);   // v0.0.206: the Initiative card's rows open on click
 Hooks.on("renderChatMessageHTML", chatChips);   // v0.0.180: no line between trait groups at the start or end of a wrapped row
 // v0.0.177: a light of size N reaches an N Emanation (the half square Foundry leaves out is added), and Regions snap to whole squares.
+Hooks.once("setup", () => { try { registerMapFacts(); } catch (e) { console.warn("twod12 | map facts", e); } });
 Hooks.once("setup", () => { try { registerLightRadius(); } catch (e) { console.warn("twod12 | light radius", e); } });
 registerRegionSnap();   // v0.0.178: a Region drawn by hand is snapped to whole squares when it is created (a circle becomes the area of its size)
 // Corners (v0.0.170): a "Solid" checkbox in the Tile settings (a solid Tile blocks the corners it covers).
@@ -583,7 +585,7 @@ Hooks.on("updateActor", (actor, changes, options, userId) => {
 // Removing a weapon or feature also removes the actions it granted.
 Hooks.on("deleteItem", (item, options, userId) => {
   if (userId !== game.user.id || !item.parent) return;
-  const key = item.type === "weapon" ? "weaponId" : (item.type === "armor" ? "armorId" : (item.type === "feature" ? "featureId" : (item.type === "talent" ? "talentId" : null)));
+  const key = item.type === "weapon" ? "weaponId" : (item.type === "feature" ? "featureId" : (item.type === "talent" ? "talentId" : null));
   if (!key) return;
   const ids = item.parent.items.filter(i => i.getFlag("twod12", key) === item.id).map(i => i.id);
   if (ids.length) item.parent.deleteEmbeddedDocuments("Item", ids);

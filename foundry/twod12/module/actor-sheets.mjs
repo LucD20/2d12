@@ -1681,7 +1681,7 @@ export class NpcSheet extends CharacterSheet {
   _groupLabels = ["Actions", "Features", "Items", "Basic"];
   _groupOf(i) {
     if (i.getFlag("twod12", "basic")) return "Basic";
-    if (i.getFlag("twod12", "weaponId") || i.getFlag("twod12", "armorId")) return "Items";
+    if (i.getFlag("twod12", "weaponId")) return "Items";
     return i.getFlag("twod12", "featureId") ? "Features" : "Actions";
   }
 

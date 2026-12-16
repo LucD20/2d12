@@ -281,127 +281,6 @@
    }
   },
   {
-   "name": "Drop & Absorb",
-   "category": "Armor Reaction",
-   "armor": "Gambeson",
-   "flavor": "You throw yourself down onto the thick quilting, letting the layers drink the worst of the blow.",
-   "frequency": "Encounter",
-   "cost": "0R",
-   "target": "You",
-   "body": [
-    {
-     "label": "Interrupt",
-     "text": "A [Strike] Action would deal Vigor damage to you while you aren't [[Prone]]."
-    },
-    {
-     "label": "Effect",
-     "text": "You fall [[Prone]] and take half of that Vigor damage (rounded up)."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "trigger": {"moment":"damage","when":["source:trait:strike","source:direct","target:is:self","damage:pool:vigor",{"not":"self:condition:prone"}]},
-    "reactsTo": "self",
-    "heldDamage": "halveVigor",
-    "automation": "gold",
-    "automationNote": "offered when a Strike would deal Vigor damage to you, halves the damage, and provides a clickable self-Prone chip.",
-    "version": {
-     "sub": [
-      [
-       "Prone",
-       "@Condition[prone|self]{Prone}"
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "name": "Slip Aside",
-   "category": "Armor Reaction",
-   "armor": "Buff Coat",
-   "flavor": "The oil-tanned hide turns the grazing edge as you glide a step out of the line.",
-   "frequency": "Encounter",
-   "cost": "0R",
-   "target": "You",
-   "body": [
-    {
-     "label": "Trigger",
-     "text": "A [Strike] Action against you gets a Tier 1 or Tier 2."
-    },
-    {
-     "label": "Effect",
-     "text": "You [[Evade]] 1."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "trigger": {"moment":"actionRoll","when":["action:trait:strike",{"atMost":["action:tier",2]},"target:is:self"]},
-    "reactsTo": "self",
-    "automation": "gold",
-    "automationNote": "offered when a Strike against you gets Tier 1 or Tier 2; Evade 1 chip runs from the card.",
-    "version": {
-     "sub": [
-      [
-       "@Book[Evade]{Evade} 1",
-       "@Move[evade|distance:1]{Evade 1}"
-      ]
-     ]
-    }
-   }
-  },
-  {
-   "name": "Catch the Blade",
-   "category": "Armor Reaction",
-   "armor": "Brigandine",
-   "flavor": "Your foe's point bites between overlapping plates and sticks just long enough to spoil their next swing.",
-   "frequency": "Encounter",
-   "cost": "0R",
-   "target": "The triggering creature",
-   "body": [
-    {
-     "label": "Trigger",
-     "text": "A [Melee, Strike] Action damages you."
-    },
-    {
-     "label": "Effect",
-     "text": "The target is [[Pressed]] 1 (1 round)."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "trigger": {"moment":"damage","when":["source:trait:melee","source:trait:strike","source:direct","target:is:self"]},
-    "reactsTo": "user",
-    "automation": "gold",
-    "automationNote": "offered when a [Melee, Strike] Action damages you (as Stone Blood); Pressed 1 (1 round) chip runs from the card."
-   }
-  },
-  {
-   "name": "Steel Rebound",
-   "category": "Armor Reaction",
-   "armor": "Gothic Harness",
-   "flavor": "The fluted steel turns the blow hard off-line, jolting your attacker back off their stance.",
-   "frequency": "Encounter",
-   "cost": "0R",
-   "target": "The triggering creature",
-   "body": [
-    {
-     "label": "Trigger",
-     "text": "A [Melee, Strike] Action damages you."
-    },
-    {
-     "label": "Effect",
-     "text": "The target is [[Pushed]] 1 and [[Winded]] 1 (1 round)."
-    }
-   ],
-   "foundry": {
-    "img": "icons/svg/shield.svg",
-    "trigger": {"moment":"damage","when":["source:trait:melee","source:trait:strike","source:direct","target:is:self"]},
-    "reactsTo": "user",
-    "automation": "gold",
-    "automationNote": "offered when a [Melee, Strike] Action damages you (as Stone Blood); Push 1 and Winded 1 (1 round) chips run from the card."
-   }
-  },
-  {
    "name": "Boss Punch",
    "category": "Weapon Technique",
    "weapon": "Buckler",
@@ -483,7 +362,14 @@
    ],
    "foundry": {
     "img": "icons/svg/shield.svg",
-    "trigger": {"moment":"actionUse","when":["action:trait:strike","target:ally","self:effect:raised-shield"]},
+    "trigger": {
+     "moment": "actionUse",
+     "when": [
+      "action:trait:strike",
+      "target:ally",
+      "self:effect:raised-shield"
+     ]
+    },
     "reactsTo": "target",
     "automation": "silver",
     "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and 2 Vigor damage reduction applied by hand."

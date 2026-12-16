@@ -1,7 +1,7 @@
 --- (a) a PC in each shipped armor, and in none (base Speed 5)
-Gambeson: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Bl 2 (Gambeson) | AD rules: 0
-Buff Coat: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: resistance Sl 1 (Buff Coat) | AD rules: 0
-Brigandine: Speed 5 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: none | Athletics: none | Resist: resistance Pi 2 (Brigandine) | AD rules: 0
+Gambeson: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: 0
+Buff Coat: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: 0
+Brigandine: Speed 5 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: none | Athletics: none | Resist: resistance Pi 1 (Brigandine) | AD rules: 0
 Gothic Harness: Speed 4 | Stealth: Noisy 1 Bane | Hide: Noisy 1 Bane | Sneak: none | Athletics: Stiff 1 Bane | Resist: resistance Sl 2 (Heavy armor) | AD rules: 0
 no armor: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]
 Gothic Harness carried, not worn: Speed 5 | Stealth: none | Hide: none | Sneak: none | Athletics: none | Resist: none | AD rules: -2 [No armor -2]

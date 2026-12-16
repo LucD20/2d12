@@ -377,15 +377,50 @@ for (const [text, img] of [
   ["hand crossbow: projectile, reload, pierce, ranges 6/12/24, 0/1d4/1d4+1", "icons/svg/target.svg"], ["crossbow: projectile, reload, two-handed, pierce, ranges 10/20/40, 0/1d4+2/1d4+4", "icons/svg/target.svg"],
   ["pistol: firearm, reload, pierce, ranges 5/10/20, 0/1d4/1d8+2", "icons/svg/target.svg"], ["musket: firearm, reload, two-handed, pierce, ranges 10/20/40, 0/1d4/1d8+4", "icons/svg/target.svg"]]) weapon(text, img);
 
-/* ------------------------------------------------------------------ Armor (v0.0.721, Architecture A + C: Base AD on class; 4 self-contained suits + 0R Encounter Reactions) */
-const armorDoc = (name, category, description, extra = {}) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p>${description}</p>`, category, bonus: 0, ward: 0, actions: [], worn: false, ...extra }, "Armor");
-armorDoc("Gambeson", "light", "Multi-layer quilted linen or wool: cheap, quiet, and built to drink blunt force. <b>Light.</b> <b>Passive:</b> Resistance Blunt 2. <b>Reaction:</b> Drop &amp; Absorb (0R, Encounter).", { rules: [{ ruleType: "stats", stat: "resistance", subtype: "Bl", amount: 2 }] });
-armorDoc("Buff Coat", "light", "Thick oil-tanned ox or elk hide: supple, weather-proof, and favored by scouts and officers. <b>Light.</b> <b>Passive:</b> Resistance Slash 1; +1 Boon on Break Free and Tumble. <b>Reaction:</b> Slip Aside (0R, Encounter).", { rules: [{ ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 1 }, { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: [{ or: ["action:name:break-free", "action:name:tumble"] }] }] });
-armorDoc("Brigandine", "medium", "Small overlapping steel plates riveted inside heavy cloth or velvet: flexible and quiet. <b>Medium.</b> <b>Passive:</b> Resistance Pierce 2. <b>Reaction:</b> Catch the Blade (0R, Encounter).", { rules: [{ ruleType: "stats", stat: "resistance", subtype: "Pi", amount: 2 }] });
-armorDoc("Gothic Harness", "heavy", "Articulated full steel plate sculpted with ridges and fluting. <b>Heavy.</b> <b>Passive:</b> Steadiness +1. <b>Reaction:</b> Steel Rebound (0R, Encounter).", { rules: [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }] });
-armorDoc("Light Armor", "light", "Retired generic Light Armor (replaced by Gambeson and Buff Coat).");
-armorDoc("Medium Armor", "medium", "Retired generic Medium Armor (replaced by Brigandine).");
-armorDoc("Heavy Armor", "heavy", "Retired generic Heavy Armor (replaced by Gothic Harness).");
+/* ------------------------------------------------------------------ Armor (v0.0.793, the armor pass's 17 armors; book, Chapter 15, The Armors)
+// Any character wears any armor; the category gives the drawbacks (config.mjs armorCategories, passives.mjs categorySources), the armor one
+// passive, written as its rules. Its description is the book's Flavor line and passive. */
+const armorDoc = (name, category, flavor, passive, rules = []) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p><i>${flavor}</i></p><p><b>${category[0].toUpperCase() + category.slice(1)}.</b> <b>Passive:</b> ${passive}</p>`, category, bonus: 0, ward: 0, worn: false, rules }, "Armor");
+const nameOr = (...n) => ({ or: n.map(x => `action:name:${x}`) });
+const againstThem = (n, when, k = "banes") => ({ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { [k]: n }, when });
+// Light
+armorDoc("Buff Coat", "light", "Thick oil-tanned hide, worn by scouts and riders who need to be gone before the fight finds them.", "while you aren't Engaged, your Speed is 1 higher.",
+  [{ ruleType: "stats", stat: "speed", amount: 1, when: [{ not: "self:engaged" }], countsAs: "bonus" }]);
+armorDoc("Arming Doublet", "light", "A padded doublet cut for movement, made to be fought in, not just worn under steel.", "when you Stand, or end Immobilized with Break Free, you Evade 1.",
+  [{ ruleType: "changesAction", what: "actionLine", line: "Arming Doublet: you can @Move[evade|distance:1]{Evade 1}.", when: ["action:name:stand"] },
+   { ruleType: "changesAction", what: "actionLine", line: "Arming Doublet: if you ended Immobilized, you can @Move[evade|distance:1]{Evade 1}.", when: ["action:name:break-free"] }]);
+armorDoc("Cuir Bouilli", "light", "Hardened leather greaves and a molded breast, stiff enough to turn a thorn and a stone.", "your Evade Action can enter Difficult Terrain (not a creature's space), and on each Evade, the first square of it costs no extra movement. Other Evades (one a card gives you) can't.",
+  [{ ruleType: "limits", ignoresDifficultTerrain: true, firstSquareOnly: true, when: ["action:name:evade"] }]);
+armorDoc("Gambeson", "light", "Many layers of quilted linen that bind tight over a wound and cushion what a blow leaves behind.", "a Save to end a Lingering on you gains 2 Boons.",
+  [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 2 }, when: ["action:name:shake-off"] }]);
+// Medium
+armorDoc("Brigandine", "medium", "Small steel plates riveted inside heavy cloth, each one ready to catch a point.", "Resistance Pierce 1.",
+  [{ ruleType: "stats", stat: "resistance", subtype: "Pi", amount: 1 }]);
+armorDoc("Lamellar", "medium", "Hundreds of small plates laced into a rigid shell that spreads a blow across the body.", "Resistance Blunt 1.",
+  [{ ruleType: "stats", stat: "resistance", subtype: "Bl", amount: 1 }]);
+armorDoc("Almain Rivet", "medium", "Breastplate, backplate and tassets on sliding rivets: the half-armor of pikemen who fought shoulder to shoulder.", "creatures flanking you gain no Field Boon from it. You are still flanked for every other rule.",
+  [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 1, named: "field" }, when: ["user:flanks"] }]);
+armorDoc("Coat of Plates", "medium", "Large plates under a cloth cover: a torso that doesn't twist after a feint.", "a Feint or a Tumble against you takes 2 Banes.",
+  [againstThem(2, [nameOr("feint", "tumble")])]);
+armorDoc("Reiver's Jack", "medium", "Small plates sewn between layers of felt and canvas: a raider's coat that doesn't ring.", "Noisy doesn't apply to you, and a Seek or a Point Out against you takes 1 Bane.",
+  [{ ruleType: "limits", ignoresDrawbacks: ["noisy"] }, againstThem(1, [nameOr("seek", "point-out")])]);
+armorDoc("Hauberk", "medium", "A long mail shirt with its coif laced across the throat, made to keep a hand from closing on your neck.", "your Break Free gains 1 Boon, and a Grab against you takes 1 Bane.",
+  [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["action:name:break-free"] }, againstThem(1, ["action:name:grab"])]);
+armorDoc("Corslet", "medium", "Breast, back and tassets to the knee: a foot soldier's steel, worn to plant a heel and take the charge.", "a Shove or a Trip against you takes 1 Bane.",
+  [againstThem(1, [nameOr("shove", "trip")])]);
+// Heavy
+armorDoc("Field Harness", "heavy", "Full plate for the field, built for a man who means to be standing where he started.", "Steadiness +1.",
+  [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase" }]);
+armorDoc("Gothic Harness", "heavy", "Fluted steel shaped for the armored fight, where the last of it happens on the ground.", "while you're Prone, [Melee, Strike] Actions against you are Doomed, and so are your own [Melee, Strike] Actions.",
+  ["againstThem", "theirs"].map(w => ({ ruleType: "rolls", whoseRolls: w, boonsAndBanes: { doomed: true }, when: ["action:trait:melee", "action:trait:strike", "self:condition:prone"] })));
+armorDoc("Milanese Harness", "heavy", "Smooth, rounded Italian plate: a wall of polished steel at the front of the line.", "no enemy can move through your space, even while you're Bloodied.",
+  [{ ruleType: "limits", spaceBlocksEnemies: true }]);
+armorDoc("Foot Combat Harness", "heavy", "Tournament plate for the pollaxe at the barrier, closed and braced against being thrown down.", "a Grab, a Trip, a Shove, a Haul or a Relocate against you takes 1 Bane, and for its Requirements you count as 1 Size Rank higher. When you are willing, you can choose not to count either.",
+  [againstThem(1, [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"]), { ruleType: "stats", stat: "sizeRank", amount: 1, when: [nameOr("grab", "trip", "shove", "haul", "relocate"), "user:enemy"] }]);
+armorDoc("Lancer's Harness", "heavy", "Plate with a lance rest and the weight forward, made for the moment of impact.", "Bulky doesn't apply to your Charge.",
+  [{ ruleType: "limits", ignoresDrawbacks: ["bulky"], when: ["action:name:charge"] }]);
+armorDoc("Maximilian Harness", "heavy", "Fluted plate down to heavy gauntlets that can close on a blade or a face.", "your Fists need no free hand: you can use them with both hands full, and they take no Bane for your hands. Your Fists lose the Non-threatening property. Your Fists don't free a hand for anything else (a [Handle] Action still needs one).",
+  [{ ruleType: "changesAction", what: "weaponProperty", weapons: "fists", gainsOrLoses: "gains", property: "nofreehand" }, { ruleType: "changesAction", what: "weaponProperty", weapons: "fists", gainsOrLoses: "loses", property: "nonthreatening" }]);
 
 /* ------------------------------------------------------------------ Folk, Classes, Archetypes */
 // Pack R (v0.0.243; book, Folk): vigor / resolve are the Vigor and Resolve bonuses (Dwarf +4 / +1, Elf +1 / +4; the Human's +3 / +2 go where the player chooses: pickHealth).
@@ -820,7 +855,6 @@ for (const c of ALL_CARDS) {
   if (c.talent) add("features", "talent", c.name, img, talentSystem(c, resolveRefs), null);   // a Talent (and, with Versions, the Action it grants, above)
   else if (!isAction(c)) add("features", "feature", c.name, img, featureSystem(c, resolveRefs), folder);
   if (c.weapon) { const w = docs.find(d => d.type === "weapon" && d.name.toLowerCase() === c.weapon.toLowerCase()); if (w) (w.system.actions ??= []).push(uuidOf("actions", c.name)); }   // a Technique on its weapon (when the weapon is in the compendium)
-  if (c.armor) { const ar = docs.find(d => d.type === "armor" && d.name.toLowerCase() === c.armor.toLowerCase()); if (ar) (ar.system.actions ??= []).push(uuidOf("actions", c.name)); }   // an Armor Reaction on its armor
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
 }
 const { fromStructure } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
@@ -917,7 +951,6 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   if (armor) {
     const ar = copyDoc(name, "armor", armor, {}, { worn: true });
     items.push(ar);
-    for (const u of (ar.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { armorId: ar._id })); }
   }
   // v0.0.331: the Mastery tab's entry for the weapon (mastery.mjs: flags twod12.mastery by kind), and a Starting Mastery already chosen (Sharpshooter: 3)
   const mkey = weapon ? String(weapon).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
@@ -937,22 +970,22 @@ const ART = n => `systems/twod12/art/pcs/${n}`;
 // v0.0.721 (Knives + Armor passes): pregens rebuilt with Gothic Harness / Buff Coat / Gambeson / Brigandine and Dirk.
 // The judging Paladin: Binding Light and Shield of Faith, Appeal and Instinct, Power first; a Longsword and Gothic Harness.
 pc({ name: "Aveline (level 1)", token: "Aveline", skillTalent: "Sworn Before the Gods", img: ART("aveline.png"), folk: "Human", folkFeature: "Push Through", skills: { religion: 2, persuasion: 1 }, knowledge: ["Her order's history", "Noble courts"], chosen: ["body", "appeal"], cls: "Paladin", attrs: ["appeal", "instinct"], lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Gothic Harness" });
+  picks: { 1: { pal1hall: "Binding Light", pal1react: "Shield of Faith" } }, weapon: "Longsword", armor: "Field Harness" });
 // The mending Paladin: Lay On Hands and Rebuke, Body and Mind, Power first; an Arming Sword and Gothic Harness.
 pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
-  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Gothic Harness" });
+  picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Almain Rivet" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
 pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The old forests", "Beasts of the wild"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", armor: "Buff Coat" });
 // Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Cinder Stride; a Dirk, Gambeson.
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve",
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Gambeson" });
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat" });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5) and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Brigandine" });
+  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Almain Rivet" });
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Brigandine" });
+  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Almain Rivet" });
 // Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — no armor yet)
 registerParty1Pcs({ pc });
 

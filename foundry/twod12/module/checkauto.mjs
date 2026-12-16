@@ -793,10 +793,10 @@ export const RECIPES = {
 
   "rx7d-light": {
     mode: "stage",
-    summary: "Opens Kaela's Drop & Absorb Reaction section for Light theme visual check",
+    summary: "Opens Durgan's Rebuke Reaction section for Light theme visual check (v0.0.793: Drop & Absorb left the game)",
     async stage(ctx) {
-      const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
-      const item = kaela.items.find(i => i.type === "action" && /drop/i.test(i.name));
+      const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { placeToken: false });
+      const item = durgan.items.find(i => i.type === "action" && /rebuke/i.test(i.name));
       if (item) await ctx.openSheet(item, { tab: "details" });
     }
   }

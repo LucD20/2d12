@@ -4,12 +4,76 @@
    "name": "Now",
    "items": [
     {
+     "id": "armor-new-world",
+     "v": "v0.0.793",
+     "title": "The 17 armors and the pregens' armor (a new world)",
+     "do": "In a new world, open the Armor compendium; then the Inventory of **Aveline**, **Durgan**, **Sylwen**, **Kaela** and **Tobin (level 1)**.",
+     "expect": "17 armors, each sheet with its flavor line and \"Category. Passive: …\"; Aveline wears the Field Harness, Durgan and Tobin the Almain Rivet, Sylwen and Kaela the Buff Coat. No armor Reaction on any sheet (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound are gone); no console error.",
+     "rev": 1
+    },
+    {
+     "id": "armor-buff-coat",
+     "v": "v0.0.793",
+     "title": "Buff Coat: +1 Speed while not Engaged",
+     "do": "In combat, open **Sylwen (level 1)**'s Speed (Buff Coat worn) far from enemies; move her adjacent to the **Orc Warrior**; open it again.",
+     "expect": "Far: Speed 1 higher, the breakdown lists Buff Coat. Engaged: no Buff Coat line, Speed back.",
+     "rev": 1
+    },
+    {
+     "id": "armor-almain",
+     "v": "v0.0.793",
+     "title": "Almain Rivet cancels the flank's Boon",
+     "do": "Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.",
+     "expect": "Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.",
+     "rev": 1
+    },
+    {
+     "id": "armor-field-harness",
+     "v": "v0.0.793",
+     "title": "Field Harness: +1 Steadiness",
+     "do": "Open **Aveline (level 1)**'s sheet (Field Harness worn); take it off.",
+     "expect": "Worn: Steadiness 1 higher, the breakdown lists Field Harness (and Heavy armor's lines). Off: back.",
+     "rev": 1
+    },
+    {
+     "id": "armor-cuir-bouilli",
+     "v": "v0.0.793",
+     "title": "Cuir Bouilli: an Evade into Difficult Terrain",
+     "do": "Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.",
+     "expect": "The Evade's area shows the Difficult Terrain square at no extra and she can end there; without the armor the Evade can't enter it. The Advance pays Difficult Terrain as usual.",
+     "rev": 1
+    },
+    {
+     "id": "armor-milanese",
+     "v": "v0.0.793",
+     "title": "Milanese Harness: a Bloodied wearer still blocks",
+     "do": "Give **Aveline (level 1)** the Milanese Harness (worn); make her Bloodied; drag the **Goblin Sneak** through her space. Then take the armor off and drag again.",
+     "expect": "Worn: the goblin can't move through her space. Off: it can (a Bloodied enemy's space is Difficult Terrain).",
+     "rev": 1
+    },
+    {
+     "id": "armor-foot-combat",
+     "v": "v0.0.793",
+     "title": "Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove",
+     "do": "Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.",
+     "expect": "The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.",
+     "rev": 1
+    },
+    {
+     "id": "armor-maximilian",
+     "v": "v0.0.793",
+     "title": "Maximilian Harness: Fists with both hands full",
+     "do": "Give **Durgan (level 1)** the Maximilian Harness (worn) and a two-handed weapon wielded; open his Basic Attack's weapon choice; flank the **Orc Warrior** with him and an ally.",
+     "expect": "The Fists are offered though both hands are full, and they flank (not Non-threatening). Without the armor, no Fists.",
+     "rev": 1
+    },
+    {
      "id": "rules-climb-athletics",
      "v": "v0.0.792",
      "title": "Climb adds Athletics, and Stiff Banes it",
-     "do": "On **Aveline (level 1)** (Gothic Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
-     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Gothic Harness). Without the armor, no Bane.",
-     "rev": 1
+     "do": "On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
+     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.",
+     "rev": 2
     },
     {
      "id": "rules-one-square",
@@ -87,41 +151,25 @@
      "id": "p2-armor-on-off",
      "v": "v0.0.772",
      "title": "The category's drawbacks follow the worn armor",
-     "do": "Open **Durgan (level 1)**'s Inventory; take his Gothic Harness off, then put it on again. Open his Gothic Harness's sheet.",
+     "do": "Open **Aveline (level 1)**'s Inventory; take her Field Harness off, then put it on again. Open her Field Harness's sheet.",
      "expect": "Off: Armor Defense 2 lower (\"No armor\" in its breakdown) and Speed 1 higher. On: both back. The armor's sheet lists Bulky, Draining, Noisy, Stiff and Heavy armor (Resist 2 Slash) under its Category; no console error.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "p2-category-change",
      "v": "v0.0.772",
      "title": "Changing the Category changes the drawbacks",
-     "do": "Open the Gothic Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.",
+     "do": "Open the Field Harness's sheet from **Aveline (level 1)**; set its Category to Medium, then back to Heavy.",
      "expect": "The lines under the select follow (Medium: Draining and Noisy); her Speed rises by 1, then falls again; her inventory row's tags follow.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "p2-surge",
      "v": "v0.0.772",
      "title": "Draining: the starting Surge and Heavy's first spell",
-     "do": "Start an encounter with **Kaela (level 1)** in her Gambeson, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
+     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
      "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
-     "rev": 1
-    },
-    {
-     "id": "p1-tumble-boon",
-     "v": "v0.0.771",
-     "title": "Tumble's roll counts the Buff Coat",
-     "do": "Give **Sylwen (level 1)** the Buff Coat (worn). She uses Tumble past the **Orc Warrior**, then clicks the Appeal roll chip on the card.",
-     "expect": "The Check window lists Buff Coat, 1 Boon, and the Orc Warrior as Against; no console error.",
-     "rev": 1
-    },
-    {
-     "id": "p1-sheet-check",
-     "v": "v0.0.771",
-     "title": "A plain Check doesn't count it",
-     "do": "**Sylwen (level 1)**, Buff Coat worn: roll an Appeal Check from her sheet.",
-     "expect": "No Buff Coat line.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "chain-card",
@@ -319,9 +367,9 @@
      "id": "ai-hints-rolls",
      "v": "v0.0.768",
      "title": "No grey explanations in the roll and damage windows and the chat cards",
-     "do": "In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add \"+ Extra damage\" and type \"abc\"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Steel Rebound).",
+     "do": "In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add \"+ Extra damage\" and type \"abc\"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).",
      "expect": "No grey subtitles or explaining lines (no \"what Tier 2 deals\", \"what you can add to this damage\", \"Nothing is spent\", \"top resolves first\"); warnings (\"no AP left\", \"Not dice … not rolled\") and \"Doesn't apply: …\" reasons still show; no empty gap; no console error.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "ai-hints-gone",
@@ -359,9 +407,9 @@
      "id": "rx7d-light",
      "v": "v0.0.774",
      "title": "The Reaction listing in the light theme",
-     "do": "In Foundry's light theme, open **Kaela (level 1)**'s Drop & Absorb, Reaction section; click a line, then \"+ Add\".",
+     "do": "In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then \"+ Add\".",
      "expect": "As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "last-gasp",
@@ -375,9 +423,9 @@
      "id": "stack-bulky-penalty",
      "v": "v0.0.778",
      "title": "Bulky and a Speed penalty add up",
-     "do": "Give **Durgan (level 1)** (Gothic Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open his sheet's Speed breakdown.",
-     "expect": "His Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.",
-     "rev": 1
+     "do": "Give **Aveline (level 1)** (Field Harness) a hand-made Effect with one rule: Speed −1, counts as a bonus. Open her sheet's Speed breakdown.",
+     "expect": "Her Speed is 2 lower than with no armor (1 lower than before the Effect); the breakdown lists Bulky and the Effect.",
+     "rev": 2
     },
     {
      "id": "stack-support-limit",
@@ -423,9 +471,9 @@
      "id": "stack-resist-timers",
      "v": "v0.0.779",
      "title": "A higher Resistance for less time",
-     "do": "Give **Aveline (level 1)** (Gothic Harness: Resist 2 Slash) a hand-made Effect \"Resistance Slash 3\" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.",
+     "do": "Give **Aveline (level 1)** (Field Harness: Resist 2 Slash) a hand-made Effect \"Resistance Slash 3\" for 1 round; the **Orc Warrior** hits her with its War Axe (Slash) now and again next round.",
      "expect": "3 off the damage now, 2 next round.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "stack-two-auras",
@@ -471,9 +519,9 @@
      "id": "audit-speed-order",
      "v": "v0.0.781",
      "title": "A bonus before halving, a penalty after",
-     "do": "**Durgan (level 1)** (Gothic Harness: Bulky) gets a hand-made Effect \"+2 bonus to every Speed\" and is made Hindered.",
-     "expect": "His Speed is half of (Speed + 2), not half of (Speed + 2 − 1).",
-     "rev": 1
+     "do": "**Aveline (level 1)** (Field Harness: Bulky) gets a hand-made Effect \"+2 bonus to every Speed\" and is made Hindered.",
+     "expect": "Her Speed is half of (Speed + 2), not half of (Speed + 2 − 1).",
+     "rev": 2
     },
     {
      "id": "audit-charge-speed",
@@ -504,6 +552,22 @@
   {
    "name": "Playtest: Aveline",
    "items": [
+    {
+     "id": "armor-gothic",
+     "v": "v0.0.793",
+     "title": "Gothic Harness: Doomed while Prone",
+     "do": "When **Aveline (level 1)** wears the Gothic Harness and is Prone: the **Orc Warrior** Strikes her, then she Strikes it.",
+     "expect": "Both rolls are Doomed (the window says Gothic Harness); standing, neither is.",
+     "rev": 1
+    },
+    {
+     "id": "armor-hauberk-corslet",
+     "v": "v0.0.793",
+     "title": "Hauberk and Corslet",
+     "do": "When **Aveline (level 1)** wears the Hauberk: the **Orc Warrior** Grabs her, then she Breaks Free; then in the Corslet the Orc Trips her.",
+     "expect": "The Grab lists Hauberk, 1 Bane; her Break Free lists Hauberk, 1 Boon; the Trip lists Corslet, 1 Bane.",
+     "rev": 1
+    },
     {
      "id": "chain-log",
      "v": "v0.0.783",
@@ -558,6 +622,22 @@
    "name": "Playtest: Durgan",
    "items": [
     {
+     "id": "armor-lancer",
+     "v": "v0.0.793",
+     "title": "Lancer's Harness: Charge without Bulky",
+     "do": "When **Durgan (level 1)** wears the Lancer's Harness and uses Charge, then Advances.",
+     "expect": "The Charge's Speed has no Bulky penalty; the Advance does.",
+     "rev": 1
+    },
+    {
+     "id": "armor-coat-of-plates",
+     "v": "v0.0.793",
+     "title": "Coat of Plates: Feint and Tumble against him",
+     "do": "When **Durgan (level 1)** wears the Coat of Plates and **Tobin (level 1)** Feints him, then Tumbles past him.",
+     "expect": "Both windows list Coat of Plates, 2 Banes.",
+     "rev": 1
+    },
+    {
      "id": "chain-one",
      "v": "v0.0.783",
      "title": "Tumble with one target or none: no chain",
@@ -611,11 +691,11 @@
    "name": "Playtest: Kaela",
    "items": [
     {
-     "id": "rx7b-drop",
-     "v": "v0.0.771",
-     "title": "Drop & Absorb halves the Vigor",
-     "do": "When an enemy's Strike would damage **Kaela (level 1)**.",
-     "expect": "Drop & Absorb is offered before it lands; Use halves the Vigor part (rounded up) and the chat says so.",
+     "id": "armor-gambeson",
+     "v": "v0.0.793",
+     "title": "Gambeson on Shake Off",
+     "do": "When **Kaela (level 1)** wears the Gambeson and uses Shake Off against a Lingering.",
+     "expect": "Its Save lists Gambeson, 2 Boons; her other Saves don't.",
      "rev": 1
     },
     {
@@ -656,12 +736,20 @@
    "name": "Playtest: Tobin",
    "items": [
     {
+     "id": "armor-reivers-jack",
+     "v": "v0.0.793",
+     "title": "Reiver's Jack: quiet, and hard to spot",
+     "do": "When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.",
+     "expect": "Noisy is n/a (\"Reiver's Jack: Noisy doesn't apply\"); the Seek lists Reiver's Jack, 1 Bane.",
+     "rev": 1
+    },
+    {
      "id": "p2-noisy",
      "v": "v0.0.772",
      "title": "Noisy on Stealth, Hide and Sneak",
-     "do": "When **Tobin (level 1)** (Brigandine) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.",
+     "do": "When **Tobin (level 1)** (Almain Rivet, Medium) rolls a Stealth Check, uses Hide and uses Sneak; then **Sylwen (level 1)** (Buff Coat) rolls a Stealth Check.",
      "expect": "Tobin's three windows list Noisy, 1 Bane; Sylwen's doesn't.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "p2-noisy-off",
@@ -703,10 +791,10 @@
     {
      "id": "folk-gold",
      "v": "v0.0.756",
-     "title": "Stone Blood, Steel Rebound and Catch the Blade on a melee Strike",
-     "do": "When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**: Pass on Steel Rebound, then Use Stone Blood. When it damages **Tobin (level 1)**; when its Javelin hits.",
-     "expect": "Durgan is offered both (\"A [Melee, Strike] Action damages you\"), and passing one leaves the other; Tobin is offered Catch the Blade; the Javelin offers none.",
-     "rev": 8
+     "title": "Stone Blood on a melee Strike",
+     "do": "When the **Orc Warrior**'s axe (melee) damages **Durgan (level 1)**; when its Javelin hits him.",
+     "expect": "The axe offers Stone Blood (\"A [Melee, Strike] Action damages you\"); the Javelin offers none. No armor Reaction is offered anywhere (they left the game).",
+     "rev": 9
     },
     {
      "id": "trip-prone",
@@ -730,6 +818,14 @@
    "name": "Playtest: Sylwen",
    "items": [
     {
+     "id": "armor-arming-doublet",
+     "v": "v0.0.793",
+     "title": "Arming Doublet: Evade 1 after Stand or Break Free",
+     "do": "When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.",
+     "expect": "The Stand card has the line \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).",
+     "rev": 1
+    },
+    {
      "id": "names-roll-window",
      "v": "v0.0.780",
      "title": "Shifting Aim and Cover: the name after the amount",
@@ -740,10 +836,10 @@
     {
      "id": "rx7b-slip",
      "v": "v0.0.771",
-     "title": "Slip Away, Slip Aside, Snap Shot",
-     "do": "When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy's Strike on her rolls; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).",
-     "expect": "Slip Away after its turn; Slip Aside on the roll's Tier; Snap Shot before it enters, and its Move back is the square before.",
-     "rev": 1
+     "title": "Slip Away, Snap Shot",
+     "do": "When an enemy ends its turn adjacent to **Sylwen (level 1)**; when an enemy would enter a square adjacent to her (Snap Shot dragged onto her).",
+     "expect": "Slip Away after its turn; Snap Shot before it enters, and its Move back is the square before.",
+     "rev": 2
     },
     {
      "id": "rx7b-unbound",
@@ -817,9 +913,9 @@
      "id": "living-stone-ground",
      "v": "v0.0.788",
      "title": "Living Stone's bonus follows solid ground and Heavy armor",
-     "do": "When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (Gothic Harness, dragged from **Durgan**'s sheet).",
+     "do": "When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (the Field Harness, dragged from **Aveline**'s sheet).",
      "expect": "Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: \"they aren't on solid ground\"). In Heavy armor: no +1 while walking.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "heat-shimmer-damage",

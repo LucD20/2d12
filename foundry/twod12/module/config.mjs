@@ -258,6 +258,8 @@ export const TWOD12 = {
   messageMoments: { encounter: "At the start of an encounter", turn: "At the start of each of its turns", markDown: "When the creature it marked goes Down" },
   messageTo: { owners: "its owners (and the GM)", all: "everyone" },
   removableProps: { nonthreatening: "Non-threatening" },
+  // v0.0.793 (the armor pass, P5; Lucas 2026-12-14, "Yes": a rule gives or removes a weapon property; Maximilian Harness): a property only a rule gives
+  gainableProps: { nofreehand: "Needs no free hand" },
   propWeapons: { fists: "Fists", all: "weapons" },
   // v0.0.444 (Lucas, group 2: a card's requirement counts when choosing the weapon): the weapon property a [Weapon] Action needs (Darting Blade: Light)
   weaponNeeds: { "": "Any weapon that fits", light: "A Light weapon", twohanded: "A Two-handed weapon", thrown: "A Thrown weapon", long: "A Long weapon", shield: "A Shield weapon" },
@@ -721,13 +723,14 @@ export function actsOnUser(it) {
   const t = String(it?.targets ?? "").trim();
   return /^you$/i.test(t) || (!t && String(it?.distance ?? "").trim().toLowerCase() === "self");
 }
+/** v0.0.793 (P4): opts.targetSize, the Size Rank the target counts as against this Action (rulequery.mjs sizeRankAgainst). */
 /** Requirements are checked before the Action is used. Understood: "Speed 3", "free hand", "SR is at most N higher than yours" (and the old "Size is at most N higher"). */
 export function requirementProblem(d, actor, target = null, opts = {}) {
   const req = String(d?.requirements ?? "");
   const m = req.match(/Speed\s*(?:of\s*)?(\d+)/i);
   if (m && (opts.speed ?? actor?.system?.moveSpeed ?? actor?.system?.speed ?? 0) < Number(m[1])) return `needs a Speed of at least ${m[1]}`;   // v0.0.772 (P2, C5): opts.speed, the Speed for this use (speedmods.mjs speedFor)
   const sz = req.match(/(?:SR|Size) is at most (\d+) higher than yours/i);
-  if (sz && target && (target.system?.size ?? 3) > (actor?.system?.size ?? 3) + Number(sz[1])) return `needs a target whose SR is at most ${sz[1]} higher than yours`;
+  if (sz && target && (opts.targetSize ?? target.system?.size ?? 3) > (actor?.system?.size ?? 3) + Number(sz[1])) return `needs a target whose SR is at most ${sz[1]} higher than yours`;
   // Haul (v0.0.170): "Your Reach is 2 or more", "is at least 2 squares away" (opts.distance: the squares between the two creatures, when both are on the map).
   const rc = req.match(/Your Reach is (\d+) or more/i);
   if (rc && Math.max(1, Number(actor?.system?.reach) || 1) < Number(rc[1])) return `needs a Reach of ${rc[1]} or more`;

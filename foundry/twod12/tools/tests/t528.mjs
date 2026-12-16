@@ -58,13 +58,15 @@ const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 // MEANT (p1-plan.md 3.1): the old Buff Coat's "+1 Boon on Break Free and Tumble" counts on Tumble's chip rolls once they carry Tumble's name
 // P2 (v0.0.772, p2-plan C11): Gothic Harness's own Stealth Bane left the item (its category's Noisy gives it: t529); its answers are gone
 // The rules session of 2026-12-15: the Fists Basic Action left the book (its answers are gone) and the Climb Basic Action came (its answers are new)
-const GONE = k => /^weapons:Gothic Harness#3\|/.test(k) || /\|card:(fists|climb)\|/.test(k) || /^(features|book:stage0\/bestiary\.json):Climb#/.test(k);   // v0.0.791: the Climb Feature is new (its Favored rule's answers)
+// v0.0.793 (the armor pass): the 17 armors replaced the old ones (Buff Coat, Gambeson, Brigandine, Gothic Harness): every armor's answers are new or gone
+const ARMORS = /^weapons:(Buff Coat|Arming Doublet|Cuir Bouilli|Gambeson|Brigandine|Lamellar|Almain Rivet|Coat of Plates|Reiver's Jack|Hauberk|Corslet|Field Harness|Gothic Harness|Milanese Harness|Foot Combat Harness|Lancer's Harness|Maximilian Harness)#/;
+const GONE = k => ARMORS.test(k) || /\|card:(fists|climb)\|/.test(k) || /^(features|book:stage0\/bestiary\.json):Climb#/.test(k);   // v0.0.791: the Climb Feature is new (its Favored rule's answers)
 const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || GONE(k);
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
 console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);
 console.log("rolls:", Object.keys(ROLLS).join(", "));
 const meant = diffs.filter(MEANT), other = diffs.filter(k => !MEANT(k));
-console.log("meant differences:", meant.filter(k => !GONE(k)).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`).join("; ") || "none", `| gone with Gothic Harness's Stealth rule (P2): ${meant.filter(GONE).length} answers`);
+console.log("meant differences:", meant.filter(k => !GONE(k)).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`).join("; ") || "none", `| gone or new (old armors, the armor pass, Fists, Climb): ${meant.filter(GONE).length} answers`);
 check("no other answer moved", other.length === 0, other.slice(0, 8).map(k => `${k}: ${frozen[k]} -> ${ans[k]}`));
 if (process.argv.includes("--diffs")) for (const k of diffs) console.log(" ", k, frozen[k], "->", ans[k]);
 

@@ -1,6 +1,6 @@
---- 37 shipped rolls rules over 29 rolls: 2059 answers, 433 hold
+--- 46 shipped rolls rules over 29 rolls: 2378 answers, 472 hold
 rolls: card:basicWeaponAttack, card:reload, card:breakFree, card:relocate, card:trip, card:shove, card:haul, card:aid, card:demoralize, card:feint, card:heal, card:tumble, card:hide, card:seek, card:pointOut, card:climb, card:raiseShield, card:grab, card:assess, chip:tumble:appeal, chip:tumble:instinct, chip:aid:appeal, chip:aid:instinct, chip:assess:mind, chip:assess:instinct, chip:shakeOff:body, sheet:body-save, sheet:mind-check, save:from-spell
-meant differences: weapons:Buff Coat#1|chip:tumble:appeal|none: fails -> holds; weapons:Buff Coat#1|chip:tumble:appeal|goblin: fails -> holds; weapons:Buff Coat#1|chip:tumble:instinct|none: fails -> holds; weapons:Buff Coat#1|chip:tumble:instinct|goblin: fails -> holds | gone with Gothic Harness's Stealth rule (P2): 308 answers
+meant differences: none | gone or new (old armors, the armor pass, Fists, Climb): 739 answers
 ok   no other answer moved
 Grab's card roll against a creature whose rule names Grab: Hauberk (Orc Warrior)
 Feint's card roll against a creature whose rule names Feint: Coat of Plates (Orc Captain)

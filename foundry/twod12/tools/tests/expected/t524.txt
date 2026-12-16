@@ -1,13 +1,9 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
-the shipped Reactions read: true (18)
+the shipped Reactions read: true (14)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up) | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is an enemy | the target is an ally | [used on] the creature it is done to | [card] An enemy's [Strike] Action would damage the target.
-Catch the Blade: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.
-   [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Melee] Action | with a [Strike] Action | from the Action itself | against them | [used on] the triggering creature | [card] A [Melee, Strike] Action damages you.
-Drop & Absorb: A creature would deal damage with a [Strike] Action, from the Action itself, against them, that deals Vigor damage, while they aren't Prone.
-   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | against them | that deals Vigor damage | [unless] they're Prone | [used on] you | [holds] the creature takes half of the Vigor part (rounded up) | [card] A [Strike] Action would deal Vigor damage to you while you aren't Prone.
 Heckle: An enemy that can hear them would use an Action, a Round Action or an Encounter Action, that isn't a Reaction.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
 Judge: The creature they Judged goes Down.
@@ -22,14 +18,10 @@ Shield of Faith: The creature they Judged would deal damage with a [Strike] Acti
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | from the Action itself | the creature is the creature they Judged | the target is an ally | [used on] the creature it is done to | [holds] the creature takes half (rounded up) | [card] The creature you Judged would damage the target with a [Strike] Action.
 Shield Wall: A creature would use a [Strike] Action, against an ally, while they have Raised Shield.
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] with a [Strike] Action | the target is an ally | they have Raised Shield | [used on] the creature it is done to | [card] A creature uses a [Strike] Action against the target while your shield is raised.
-Slip Aside: A [Strike] Action's roll gets its Tier, on a Tier 2 or lower, against them.
-   [is] a Trigger (after it happens) | [on] an Action's roll gets its Tier | [if] with a [Strike] Action | on a Tier 2 or lower | against them | [used on] you | [card] A [Strike] Action against you gets a Tier 1 or Tier 2.
 Slip Away: An enemy adjacent to them ends its turn.
    [is] a Trigger (after it happens) | [on] a creature ends its turn | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] An enemy ends its turn adjacent to you.
 Snap Shot: An enemy would enter a square adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would enter a square | [if] the creature is an enemy | the creature is adjacent to them | [used on] the triggering creature | [card] The target would enter a square adjacent to you.
-Steel Rebound: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.
-   [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Melee] Action | with a [Strike] Action | from the Action itself | against them | [used on] the triggering creature | [card] A [Melee, Strike] Action damages you.
 Stone Blood: A creature deals damage with a [Melee, Strike] Action, from the Action itself, against them.
    [is] a Trigger (after it happens) | [on] a creature deals damage | [if] with a [Melee] Action | with a [Strike] Action | from the Action itself | against them | [used on] you | [card] A [Melee, Strike] Action damages you.
 Take the Opening: An ally deals damage with a [Strike] Action, from the Action itself, against an enemy, that makes it Bloodied, that makes it Strained or from a Tier 3.
@@ -54,22 +46,22 @@ offered at 3 after, not before: true
    card line: {"system.triggerText":"An enemy within 3 squares of you moves."}
    a key no line owns: null
 the moment keeps its terms: true 
-   + Add offers (Drop & Absorb, nothing held): heldDamage | Rebuke: nothing | Push Through: heldEffects
+   + Add offers (Bear the Blow, nothing held): heldDamage | Rebuke: nothing | Push Through: heldEffects
 held lines: an Interrupt's, at its moment: true 
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
-   encounterStart: 10 families
-   turnStart: 21 families
-   turnEnd: 21 families
-   actionUse: 42 families
-   actionRoll: 46 families
-   damage: 40 families
-   stateChange: 40 families
-   movement: 21 families
-   entering: 21 families
-   forcedMovement: 34 families
-   save: 34 families
-   effectGain: 38 families
+   encounterStart: 11 families
+   turnStart: 23 families
+   turnEnd: 23 families
+   actionUse: 45 families
+   actionRoll: 50 families
+   damage: 43 families
+   stateChange: 43 families
+   movement: 23 families
+   entering: 23 families
+   forcedMovement: 37 families
+   save: 37 families
+   effectGain: 41 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}
