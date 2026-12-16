@@ -6,6 +6,10 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE SETTINGS WINDOW (2026-12-16, `pack-settings`: regrouped and reworded in v0.0.799; Lucas: "Mock up the redesign")
+
+- [ ] **The settings redesign: waiting on Lucas's pick** (`foundry/mockups/settings-redesign/`, by Fable; `brief.md`): a 2d12 window of its own with tabs Table (GM) and Me, a Quick setup of presets (Hide numbers from players, Full automation, Fast testing, Full show, Defaults) that list what they change, a "changed" mark and Reset per row. A: a list of groups at the left; C: one scrolling page per tab. Open: the contents of Full show; whether Party Momentum and Creature Tags belong in settings at all.
+
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (book 2026-12-16, `pack-ch1-readability`; merged with Foundry v0.0.797, which built its items)
 
 - [x] **(v0.0.797: `share.mjs scaleUp` in every path, after Resistance and Weakness; v0.0.798: a subtype in both pools halved once, the odd point to the pool with more, `halveBuckets`; t551)** **Halving and splitting damage, one function:** five paths disagree (the Half button halves each pool's total, `chatcards.mjs:799`; the breakdown rounds each part, `chatcards.mjs:915`, `ccdamage.mjs:264`; `share.mjs` rounds per pool and subtype; Shake Off on Lingering can take a subtype to 0, `conditions.mjs:81`; `moment.mjs halveHeld` has no subtypes). The book: each subtype halved on its own, rounded up (Lucas: "Per subtype").
