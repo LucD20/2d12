@@ -1,80 +1,8 @@
 {
  "groups": [
   {
-   "name": "Now",
+   "name": "Playtest: Aveline",
    "items": [
-    {
-     "id": "n802-leftover",
-     "v": "v0.0.804",
-     "title": "Nothing left on the map after Run open auto",
-     "do": "As the GM, Run open auto; when it ends, look at the map.",
-     "expect": "No line, ring or faint circle left where the test tokens stood (the Regions and templates a test makes are now deleted with its tokens). If one is left: a screenshot, and whether it moves or is selectable (a Region or template) or not.",
-     "rev": 2
-    },
-    {
-     "id": "n802-npc-basic",
-     "v": "v0.0.805",
-     "title": "An NPC's Basic Attack: its Fists, at their own Tiers (a new world)",
-     "do": "In a new world, open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand); roll its Basic Attack.",
-     "expect": "The Basic Attack card is always there and uses its Fists (Blunt), never the war axe. Its Tiers: 0 / 2 + 2 / 1d4! + 2 (the Fists' [V] 0 / 2 / 1d4!, its Arms Modifier on Tiers 2 and 3). Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.",
-     "rev": 3
-    },
-    {
-     "id": "n802-itemsheet",
-     "v": "v0.0.802",
-     "title": "The item window",
-     "do": "Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.",
-     "expect": "The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads \"Done by hand\" (not \"Players do\") and \"Requirement · Flanks the target\".",
-     "rev": 1
-    },
-    {
-     "id": "ch1-save-two-attr",
-     "v": "v0.0.797",
-     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
-     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
-     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
-     "rev": 1
-    },
-    {
-     "id": "auto-recipes-795",
-     "v": "v0.0.796",
-     "title": "Run open auto: only the tests it reads whole",
-     "do": "On a square-grid scene, as the GM, open the Test checklist's List and click \"Run open auto\" (it imports **Aveline (level 1)** and Tirza into `__AutoTest` and removes them after).",
-     "expect": "Only merge-party1-open and stack-bulky-penalty run, and both Pass; the tests it used to run in part (batch-1, batch-3, batch-a, ai-hints-gone, rx7b-load, rx7b-guard, rx7d-editor, rx7d-code, last-gasp, log-map) only offer Stage now; no \"does not exist\" or \"reading '_id'\" console error; nothing left in `__AutoTest` or the Items tab.",
-     "rev": 2
-    },
-    {
-     "id": "p1b-card",
-     "v": "v0.0.804",
-     "title": "A split Check's chat card",
-     "do": "**Tobin**: roll the chip above.",
-     "expect": "One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.",
-     "rev": 2
-    },
-    {
-     "id": "p1b-doomed",
-     "v": "v0.0.804",
-     "title": "One creature Doomed, the other not",
-     "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
-     "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
-     "rev": 2
-    },
-    {
-     "id": "armor-almain",
-     "v": "v0.0.793",
-     "title": "Almain Rivet cancels the flank's Boon",
-     "do": "Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.",
-     "expect": "Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.",
-     "rev": 1
-    },
-    {
-     "id": "armor-cuir-bouilli",
-     "v": "v0.0.793",
-     "title": "Cuir Bouilli: an Evade into Difficult Terrain",
-     "do": "Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.",
-     "expect": "The Evade's area shows the Difficult Terrain square at no extra and she can end there; without the armor the Evade can't enter it. The Advance pays Difficult Terrain as usual.",
-     "rev": 1
-    },
     {
      "id": "armor-milanese",
      "v": "v0.0.793",
@@ -84,20 +12,118 @@
      "rev": 1
     },
     {
-     "id": "armor-foot-combat",
-     "v": "v0.0.793",
-     "title": "Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove",
-     "do": "Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.",
-     "expect": "The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.",
+     "id": "batch-a-pixi-stability",
+     "v": "v0.0.773",
+     "title": "Overlapping hits/slams keep camera and token art aligned",
+     "do": "Have **Aveline (level 1)** land a two-pool Smite (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.",
+     "expect": "Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.",
      "rev": 1
     },
     {
-     "id": "rules-climb-athletics",
-     "v": "v0.0.792",
-     "title": "Climb adds Athletics, and Stiff Banes it",
-     "do": "On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
-     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.",
+     "id": "rx7b-load",
+     "v": "v0.0.771",
+     "title": "Stage 7b: Reactions read their stored trigger (a new world)",
+     "do": "In a new world, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.",
+     "expect": "The sheet shows Moment \"Damage\", the terms in words (\"with a [Strike] Action, …\"), Used on, Held \"half\", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a \"[twod12 Reactions] damage: offered …\" line.",
      "rev": 2
+    },
+    {
+     "id": "rx7c-push",
+     "v": "v0.0.772",
+     "title": "Push Through keeps a short condition off",
+     "do": "When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).",
+     "expect": "Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-shield-wall",
+     "v": "v0.0.771",
+     "title": "Shield Wall before the roll",
+     "do": "When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).",
+     "expect": "Shield Wall is offered before the roll; with no shield raised it is not.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-judge",
+     "v": "v0.0.771",
+     "title": "Judge's 0R when the mark goes Down",
+     "do": "When the creature **Aveline (level 1)** Judged goes Down.",
+     "expect": "Judge's 0R is offered in the same stack as the Down (one card), to a creature she picks.",
+     "rev": 1
+    },
+    {
+     "id": "smite-light",
+     "v": "v0.0.769",
+     "title": "Smite's light and its chat line",
+     "do": "When **Aveline (level 1)** uses the 3 AP Smite.",
+     "expect": "The chat card's Effect line reads \"Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round.\"; the target gains the light, and it goes out when the Effect ends.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Durgan",
+   "items": [
+    {
+     "id": "rx7b-guard",
+     "v": "v0.0.771",
+     "title": "Q1: no offer when Guard takes it all",
+     "do": "Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.",
+     "expect": "No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.",
+     "rev": 2
+    },
+    {
+     "id": "chain-one",
+     "v": "v0.0.783",
+     "title": "Tumble with one target or none: no chain",
+     "do": "When **Durgan (level 1)** uses Tumble with one creature targeted (the **Orc Warrior**), then with none.",
+     "expect": "One target: the Appeal roll / Instinct roll buttons, one roll against its DC. None: DC 13. No chain list either time.",
+     "rev": 1
+    },
+    {
+     "id": "loh-line-distance",
+     "v": "v0.0.776",
+     "title": "Lay On Hands' straight line reaches 5 squares",
+     "do": "When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).",
+     "expect": "The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-rebuke",
+     "v": "v0.0.771",
+     "title": "Rebuke on a movement within 2",
+     "do": "When an enemy within 2 squares of **Durgan (level 1)** moves.",
+     "expect": "Rebuke is offered on the squares it leaves; standing up offers nothing; Move back goes to the last square where it held.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-rooted",
+     "v": "v0.0.771",
+     "title": "Rooted Line on a Forced Movement",
+     "do": "When **Durgan (level 1)** (Rooted Line dragged onto him) or an ally within his Reach would be pushed.",
+     "expect": "Rooted Line is offered before the push; Use reaches him and each ally within his Reach.",
+     "rev": 1
+    },
+    {
+     "id": "fx6-vtabs-ink",
+     "v": "v0.0.769",
+     "title": "The Rally card without repeats",
+     "do": "When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.",
+     "expect": "One pool: \"Durgan heals N Vigor · 1 Rally Point · X left\", no second \"N Vigor\" line; two pools: \"Durgan heals N\" then \"A Vigor, B Resolve\".",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Sylwen",
+   "items": [
+    {
+     "id": "armor-cuir-bouilli",
+     "v": "v0.0.793",
+     "title": "Cuir Bouilli: an Evade into Difficult Terrain",
+     "do": "Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.",
+     "expect": "The Evade's area shows the Difficult Terrain square at no extra and she can end there; without the armor the Evade can't enter it. The Advance pays Difficult Terrain as usual.",
+     "rev": 1
     },
     {
      "id": "rules-one-square",
@@ -116,61 +142,63 @@
      "rev": 1
     },
     {
-     "id": "rules-climb-favored",
-     "v": "v0.0.791",
-     "title": "The Climb Feature Favors Climb's Check",
-     "do": "With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.",
-     "expect": "The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists \"Climbing costs them 1 square a square.\" and \"Their Climb is Favored.\", and the movement line's Mode / Costs controls save.",
-     "rev": 1
-    },
-    {
-     "id": "rules-fists-basic",
-     "v": "v0.0.790",
-     "title": "The Basic Attack uses the Fists",
-     "do": "**Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.",
-     "expect": "No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.",
-     "rev": 1
-    },
-    {
-     "id": "rules-npc-fists",
-     "v": "v0.0.790",
-     "title": "An NPC's Basic Attack is with its Fists",
-     "do": "Import a new **Orc Warrior** and use its **Basic Attack** (Basic Actions) on **Durgan (level 1)**.",
-     "expect": "It has Basic Attack and no Fists Action; the Strike uses its Fists, Tier 2 deals 2 + its Arms Modifier.",
-     "rev": 1
-    },
-    {
-     "id": "rules-harrying",
-     "v": "v0.0.790",
-     "title": "Harrying Shot: Instinct, Piercing and Psychic",
-     "do": "**Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.",
-     "expect": "The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.",
-     "rev": 1
-    },
-    {
-     "id": "merge-ot-zone",
-     "v": "v0.0.786",
-     "title": "Heat Shimmer places an [OT: Obscured] Zone that Sight reads",
-     "do": "With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.",
-     "expect": "A 2 Burst Zone for 1 round whose card says \"Everyone: [OT: Obscured]\"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.",
-     "rev": 1
-    },
-    {
-     "id": "p2-surge",
-     "v": "v0.0.772",
-     "title": "Draining: the starting Surge and Heavy's first spell",
-     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
-     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
+     "id": "armor-arming-doublet",
+     "v": "v0.0.804",
+     "title": "Arming Doublet: Evade 1 after Stand or Break Free",
+     "do": "When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.",
+     "expect": "The Stand card has the line \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).",
      "rev": 2
     },
     {
-     "id": "chain-card",
-     "v": "v0.0.783",
-     "title": "Tumble against three creatures: the chain's card",
-     "do": "Make a new world. **Tobin (level 1)** targets the **Goblin Sneak**, then the **Orc Warrior**, then the **Ogre Chieftain**, and uses Tumble (1 AP).",
-     "expect": "The card lists the three in that order, numbered, each with a drag handle, up / down arrows and a cross; the line \"The chain stops on a Tier 1.\"; Begin: Appeal and Begin: Instinct; no roll window yet; the Special's Appeal roll / Instinct roll are plain words; one line between blocks, never two.",
+     "id": "rx7b-unbound",
+     "v": "v0.0.771",
+     "title": "Unbound Mind on a [Magical] Save",
+     "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
+     "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Kaela",
+   "items": [
+    {
+     "id": "dsn-effects-wait",
+     "v": "v0.0.756",
+     "title": "Blood Bloom with Dice So Nice (was also fx-save-vulnerable)",
+     "do": "When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, \"Enable 3D dice\"; a Vulnerable target if there is one).",
+     "expect": "No dice roll on use; the target's Save rolls only the Save's dice and its Effects appear after they land; the damage dice roll only on the card's Damage button. A Vulnerable target's \"Their Saves\" and the Save card's sum read \"Vulnerable ▼N\" once.",
+     "rev": 2
+    },
+    {
+     "id": "unburnt",
+     "v": "v0.0.756",
+     "title": "Her own fire doesn't burn her",
+     "do": "When **Kaela (level 1)**'s own fire area covers her.",
+     "expect": "She takes none of it (Unburnt).",
      "rev": 1
     },
+    {
+     "id": "cinder-mantle",
+     "v": "v0.0.756",
+     "title": "Cinder Mantle's numbers",
+     "do": "When **Kaela (level 1)** casts Cinder Mantle.",
+     "expect": "Guard 2 + her Power Modifier, and Fire Resistance of the same.",
+     "rev": 1
+    },
+    {
+     "id": "burning-ground",
+     "v": "v0.0.750",
+     "title": "Burning Ground hurts who walks in",
+     "do": "When **Kaela (level 1)** places Burning Ground and a creature moves in.",
+     "expect": "The creature takes its Hazardous Terrain.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Tobin",
+   "items": [
     {
      "id": "chain-order",
      "v": "v0.0.783",
@@ -204,6 +232,244 @@
      "rev": 1
     },
     {
+     "id": "chain-log",
+     "v": "v0.0.783",
+     "title": "A chain in the Encounter Log",
+     "do": "When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.",
+     "expect": "A line a roll, each naming its creature and \"(link 1 of 2)\" / \"(link 2 of 2)\"; her Tumble line ends with how the chain ended (\"chain: 2 of 2\" or \"stopped at ...\").",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Goblin Sneak",
+   "items": [
+    {
+     "id": "audit-faint-disc",
+     "v": "v0.0.781",
+     "title": "A faint instance gets no disc",
+     "do": "The **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round (condition discs on, the default).",
+     "expect": "One Vulnerable disc on its token, showing 2.",
+     "rev": 1
+    },
+    {
+     "id": "rx7b-shriek",
+     "v": "v0.0.771",
+     "title": "Goblin Shriek",
+     "do": "When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).",
+     "expect": "Goblin Shriek is offered in the Down's stack, on the creature that downed it.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Grave Wisp",
+   "items": [
+    {
+     "id": "last-gasp",
+     "v": "v0.0.775",
+     "title": "Last Gasp: Dying Flare after the wisp goes Down",
+     "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.",
+     "expect": "No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Ogre Chieftain",
+   "items": [
+    {
+     "id": "rx7b-backhand",
+     "v": "v0.0.771",
+     "title": "Backhand",
+     "do": "When a PC ends its turn adjacent to the **Ogre Chieftain**.",
+     "expect": "Backhand is offered after the turn ends, on that PC.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Ragde",
+   "items": [
+    {
+     "id": "merge-ot-zone",
+     "v": "v0.0.786",
+     "title": "Heat Shimmer places an [OT: Obscured] Zone that Sight reads",
+     "do": "With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.",
+     "expect": "A 2 Burst Zone for 1 round whose card says \"Everyone: [OT: Obscured]\"; Ragde perceives the goblin as Obscured (the reason names Heat Shimmer [OT]); a line that only touches the area's corner is still Clear.",
+     "rev": 1
+    },
+    {
+     "id": "fix-living-stone-gate",
+     "v": "v0.0.787",
+     "title": "Living Stone ends when the Gate switches",
+     "do": "When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.",
+     "expect": "Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.",
+     "rev": 1
+    },
+    {
+     "id": "you-too-zone",
+     "v": "v0.0.789",
+     "title": "Heat Haze's zone follows \"You too\"",
+     "do": "When **Ragde (level 1)** uses Heat Haze (1 AP) with \"You too\" on, then later with it off, and each time ends his next turn inside the area beside an enemy; hover the area each time.",
+     "expect": "On: Ragde makes the Save too, and at the end of his turn inside he takes 1d4! Fire like the enemy; the card over the area says \"Everyone\". Off: no Save for Ragde and no Fire at the end of his turn; the enemy still takes it; the card says \"Everyone but you\".",
+     "rev": 1
+    },
+    {
+     "id": "heat-shimmer-damage",
+     "v": "v0.0.788",
+     "title": "Heat Shimmer burns a creature that acts without moving",
+     "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.",
+     "expect": "The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: GM",
+   "items": [
+    {
+     "id": "chain-begin-stack",
+     "v": "v0.0.783",
+     "title": "Begin on the start stack and the Reactions card",
+     "do": "Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Durgan (level 1)**'s Rebuke and **Durnik Hearthguard**'s Shield Wall against the Orc Warrior's attack).",
+     "expect": "The Start of the Encounter card's button says Begin (\"in progress, top first\" while it runs, \"done\" after) and works as before; the Reactions card's and the stack panel's button says Begin.",
+     "rev": 2
+    },
+    {
+     "id": "batch-2-audio-and-feedback",
+     "v": "v0.0.777",
+     "title": "Default-play B2 micro-audio, Guard float & tactical feedback beats",
+     "do": "With Roll animation off (default), have **Aveline (level 1)** roll a Strike against an **Orc Warrior**, open the Damage window and toggle an extra, apply damage that hits Guard first on **Durgan (level 1)** (give him Guard 5) and crosses Bloodied/Down on the **Goblin Sneak**, trigger a Reaction, and advance a combat turn.",
+     "expect": "Subtle non-blocking ticks play on roll/crit, damage/heal, and Guard absorb/gain (with muted steel-blue `−N Guard` / `+N Guard` floats); Trigger callouts slide vertically above the HUD with matte rings (no neon glow); Stack pushes/steps, Bloodied/Down rim settle, Turn-start carousel handoff, HUD popovers, Escalation pip step-up, and Damage Window `.rd-res` updates each show a crisp <=200ms beat with zero delay.",
+     "rev": 1
+    },
+    {
+     "id": "batch-b-motion-perf",
+     "v": "v0.0.773",
+     "title": "Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime",
+     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle \"Hit and collision sounds\" off and trigger a Reaction.",
+     "expect": "Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when \"Hit and collision sounds\" is off.",
+     "rev": 1
+    },
+    {
+     "id": "merge-rollanim-wait",
+     "v": "v0.0.773",
+     "title": "The roll animation's new waits (pack-726 rewrote them)",
+     "do": "With the Roll animation on (Configure Settings), **Durgan (level 1)** Shoves the **Goblin Sneak**; then Skip an animation once (click or Space) on **Kaela (level 1)**'s Fire Bolt.",
+     "expect": "The Shove's push preview and movement wait until the dice have landed; the skipped animation ends at once and its card shows; no console error.",
+     "rev": 1
+    },
+    {
+     "id": "chain-save-crit",
+     "v": "v0.0.785",
+     "title": "A Critical Save stops it, then the card folds",
+     "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.",
+     "expect": "The head says \"Chain stopped at 2\"; Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\"; the last line \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"; the Encounter Log says \"stopped at Durgan\". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.",
+     "rev": 1
+    },
+    {
+     "id": "ai-enclog",
+     "v": "v0.0.760",
+     "title": "The Encounter Log in the book's words",
+     "do": "When a fight ends: open the Encounter log.",
+     "expect": "The tiles read \"Damage the party took\", \"Damage prevented\", \"PC damage a round\", \"Reactions used / offered\"; their small lines say \"Health Pool\", \"before reductions\", \"per PC a round\", \"Rally Points spent\" (no \"Max HP\", \"HP\", \"raw\", \"PC-turn\"); heads in their own case, no column cut.",
+     "rev": 2
+    },
+    {
+     "id": "fx5-zone-light",
+     "v": "v0.0.750",
+     "title": "Once: a placed Zone and an applied light follow their edits",
+     "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
+     "expect": "The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.",
+     "rev": 2
+    }
+   ]
+  },
+  {
+   "name": "To automate",
+   "items": [
+    {
+     "id": "p1b-card",
+     "v": "v0.0.804",
+     "title": "A split Check's chat card",
+     "do": "**Tobin**: roll the chip above.",
+     "expect": "One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.",
+     "rev": 2
+    },
+    {
+     "id": "p1b-doomed",
+     "v": "v0.0.804",
+     "title": "One creature Doomed, the other not",
+     "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
+     "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
+     "rev": 2
+    },
+    {
+     "id": "ch1-save-two-attr",
+     "v": "v0.0.797",
+     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
+     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
+     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
+     "rev": 1
+    },
+    {
+     "id": "armor-almain",
+     "v": "v0.0.793",
+     "title": "Almain Rivet cancels the flank's Boon",
+     "do": "Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.",
+     "expect": "Flanked: the roll window lists the flank's Boon and Almain Rivet, 1 Bane (Field): they cancel. Not flanked: Almain Rivet is n/a, no flank Boon.",
+     "rev": 1
+    },
+    {
+     "id": "armor-foot-combat",
+     "v": "v0.0.793",
+     "title": "Foot Combat Harness: 1 Bane and +1 Size Rank against Grab and Shove",
+     "do": "Give **Aveline (level 1)** the Foot Combat Harness (worn); the **Goblin Sneak** tries to Grab her, then the **Orc Warrior** Shoves her.",
+     "expect": "The goblin's Grab is refused by its Requirements if she now counts as too big; the Orc's Shove window lists Foot Combat Harness, 1 Bane. An ally's Grab gets neither.",
+     "rev": 1
+    },
+    {
+     "id": "rules-climb-athletics",
+     "v": "v0.0.792",
+     "title": "Climb adds Athletics, and Stiff Banes it",
+     "do": "On **Aveline (level 1)** (Field Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
+     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Field Harness). Without the armor, no Bane.",
+     "rev": 2
+    },
+    {
+     "id": "rules-climb-favored",
+     "v": "v0.0.791",
+     "title": "The Climb Feature Favors Climb's Check",
+     "do": "With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.",
+     "expect": "The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists \"Climbing costs them 1 square a square.\" and \"Their Climb is Favored.\", and the movement line's Mode / Costs controls save.",
+     "rev": 1
+    },
+    {
+     "id": "rules-fists-basic",
+     "v": "v0.0.790",
+     "title": "The Basic Attack uses the Fists",
+     "do": "**Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.",
+     "expect": "No Fists Action in her Basic Actions. Empty-handed the Basic Attack uses Fists (Tier 2: 2 + her Arms Modifier, Blunt; Tier 3: 1d4! + 1d4! + Modifier); with the sword, the sword comes first and Fists is the other choice.",
+     "rev": 1
+    },
+    {
+     "id": "rules-harrying",
+     "v": "v0.0.790",
+     "title": "Harrying Shot: Instinct, Piercing and Psychic",
+     "do": "**Sylwen (level 1)** uses **Harrying Shot** on a **Goblin Sneak** until she rolls a Tier 2.",
+     "expect": "The roll is Power vs. Instinct DC; Tier 2 deals [V] 1d4! Piercing and [R] 1d4! Psychic as two lines, each with its own Resist and Weak.",
+     "rev": 1
+    },
+    {
+     "id": "p2-surge",
+     "v": "v0.0.772",
+     "title": "Draining: the starting Surge and Heavy's first spell",
+     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
+     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
+     "rev": 2
+    },
+    {
      "id": "chain-gone",
      "v": "v0.0.783",
      "title": "A deleted token is skipped",
@@ -217,14 +483,6 @@
      "title": "A closed window, Roll, Skip and Stop",
      "do": "Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).",
      "expect": "The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it \"Skipped\" and opens the next window; Stop marks the rest \"Not reached\" and the last line says the GM stopped it.",
-     "rev": 1
-    },
-    {
-     "id": "chain-begin-stack",
-     "v": "v0.0.783",
-     "title": "Begin on the start stack and the Reactions card",
-     "do": "Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Aveline (level 1)**'s Rebuke and **Durgan (level 1)**'s Shield Wall against the Orc Warrior's attack).",
-     "expect": "The Start of the Encounter card's button says Begin (\"in progress, top first\" while it runs, \"done\" after) and works as before; the Reactions card's and the stack panel's button says Begin.",
      "rev": 1
     },
     {
@@ -244,14 +502,6 @@
      "rev": 1
     },
     {
-     "id": "p1-no-change",
-     "v": "v0.0.771",
-     "title": "Card rolls as before",
-     "do": "**Aveline (level 1)**: Basic Attack, Break Free, Smite on the Orc Warrior.",
-     "expect": "The same Boons, Banes and lines as before this version; no console error.",
-     "rev": 1
-    },
-    {
      "id": "p1-slug",
      "v": "v0.0.771",
      "title": "A renamed Action keeps its rules name",
@@ -260,99 +510,11 @@
      "rev": 1
     },
     {
-     "id": "rx7a-load",
-     "v": "v0.0.770",
-     "title": "Stage 7a: nothing changes",
-     "do": "In a new world, start a combat with **Aveline (level 1)**, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan.",
-     "expect": "The world loads with no console error; Shield of Faith is offered to Aveline before the damage lands, as before.",
-     "rev": 1
-    },
-    {
-     "id": "auto-checklist",
-     "v": "v0.0.782",
-     "title": "Auto-checklist Run auto, Run all, Stage, Stage & Use & Clean",
-     "do": "On a square-grid scene, open the Test checklist List and click \"Run open auto\" (runs automated checks using **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Orc Warrior**, **Goblin Sneak**, and **Grave Wisp**). Then on `smite-light` (only names **Aveline (level 1)**), click \"Stage & Use\", and click Clean when done.",
-     "expect": "\"Run open auto\" shows live progress, auto-marks passing tests as Pass (and any failure with assertion details + console errors), and leaves zero leftover `__AutoTest` docs; \"Stage & Use\" on `smite-light` spawns Aveline plus an inferred Orc Warrior target, selects/targets them, and opens Smite's use flow; Clean removes all staged test items without touching your own actors or tokens.",
-     "rev": 2
-    },
-    {
-     "id": "batch-3-ergonomics-and-css",
-     "v": "v0.0.778",
-     "title": "Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts",
-     "do": "Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.",
-     "expect": "Target Glance shows distance + weapon range band (warn color if out of range/max/dead-zone), live Cover level, and clicking the name pings the token; Party Strip reflects modified AD/WD/Speed with up/down colors; Combat Strip Shift+click toggles targeting, Swap changes to Cancel while active, and `#twod12-apfloat` sits above chrome with no dangling separator; Tools drawer repositions on resize and `Escape` closes it without pausing Foundry; Range Rings stay legible with dark halos; plain right-click on a non-valued effect warns to Shift+right-click; narrow sheets wrap cleanly without horizontal clipping.",
-     "rev": 2
-    },
-    {
-     "id": "batch-2-audio-and-feedback",
-     "v": "v0.0.777",
-     "title": "Default-play B2 micro-audio, Guard float & tactical feedback beats",
-     "do": "With Roll animation off (default), have **Aveline (level 1)** roll a Strike against an **Orc Warrior**, open the Damage window and toggle an extra, apply damage that hits Guard first on **Durgan (level 1)** (give him Guard 5) and crosses Bloodied/Down on the **Goblin Sneak**, trigger a Reaction, and advance a combat turn.",
-     "expect": "Subtle non-blocking ticks play on roll/crit, damage/heal, and Guard absorb/gain (with muted steel-blue `−N Guard` / `+N Guard` floats); Trigger callouts slide vertically above the HUD with matte rings (no neon glow); Stack pushes/steps, Bloodied/Down rim settle, Turn-start carousel handoff, HUD popovers, Escalation pip step-up, and Damage Window `.rd-res` updates each show a crisp <=200ms beat with zero delay.",
-     "rev": 1
-    },
-    {
-     "id": "batch-1-editors-and-dmgwin",
-     "v": "v0.0.776",
-     "title": "Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size",
-     "do": "In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click \"+ Extra damage\", type \"abc\" and press `Enter`, then type \"1d6\". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.",
-     "expect": "Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on \"+ Extra damage\", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads \"Standard · Medium\" (not \"Standard · 3\").",
-     "rev": 2
-    },
-    {
-     "id": "batch-a-ui-stability",
-     "v": "v0.0.773",
-     "title": "Buffed stats green, HUD popovers Escape & right-edge chrome clear",
-     "do": "On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.",
-     "expect": "Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.",
-     "rev": 2
-    },
-    {
-     "id": "batch-a-pixi-stability",
-     "v": "v0.0.773",
-     "title": "Overlapping hits/slams keep camera and token art aligned",
-     "do": "Have **Aveline (level 1)** land a two-pool Smite (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.",
-     "expect": "Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.",
-     "rev": 1
-    },
-    {
-     "id": "batch-b-motion-perf",
-     "v": "v0.0.773",
-     "title": "Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime",
-     "do": "Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle \"Hit and collision sounds\" off and trigger a Reaction.",
-     "expect": "Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when \"Hit and collision sounds\" is off.",
-     "rev": 1
-    },
-    {
      "id": "log-map",
      "v": "v0.0.773",
      "title": "The Encounter Log's JSON carries the fight's map",
      "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.",
      "expect": "Near the end of the JSON, a \"map\" with \"grid\": text rows the size of the scene plus a border of \"#\", \"#\" on the squares the wall passes through and under the Tile, \"~\" on the Difficult Terrain, \".\" elsewhere; \"walls\" lists the walls. A wall drawn exactly on a grid line shows in \"walls\" but no \"#\" (that is expected). On a gridless scene there is no \"map\" and nothing breaks. No console error when the fight ends.",
-     "rev": 2
-    },
-    {
-     "id": "merge-rollanim-wait",
-     "v": "v0.0.773",
-     "title": "The roll animation's new waits (pack-726 rewrote them)",
-     "do": "With the Roll animation on (Configure Settings), **Durgan (level 1)** Shoves the **Goblin Sneak**; then Skip an animation once (click or Space) on **Kaela (level 1)**'s Fire Bolt.",
-     "expect": "The Shove's push preview and movement wait until the dice have landed; the skipped animation ends at once and its card shows; no console error.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-load",
-     "v": "v0.0.771",
-     "title": "Stage 7b: Reactions read their stored trigger (a new world)",
-     "do": "In a new world, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.",
-     "expect": "The sheet shows Moment \"Damage\", the terms in words (\"with a [Strike] Action, …\"), Used on, Held \"half\", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a \"[twod12 Reactions] damage: offered …\" line.",
-     "rev": 2
-    },
-    {
-     "id": "rx7b-guard",
-     "v": "v0.0.771",
-     "title": "Q1: no offer when Guard takes it all",
-     "do": "Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.",
-     "expect": "No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.",
      "rev": 2
     },
     {
@@ -380,35 +542,11 @@
      "rev": 1
     },
     {
-     "id": "rx7d-editor",
-     "v": "v0.0.774",
-     "title": "The Reaction section as a listing: Rebuke within 3",
-     "do": "Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line \"the creature is within 2 squares\", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.",
-     "expect": "The section reads like a rule: \"is a Trigger\", \"on a creature moves\", \"if the creature is an enemy\" then the distance line (its \"if\" shown once), \"used on\", \"card\"; above it \"An enemy within 2 squares moves.\" becomes \"An enemy within 3 squares moves.\"; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.",
-     "rev": 2
-    },
-    {
      "id": "rx7d-code",
      "v": "v0.0.774",
      "title": "The trigger's code view",
      "do": "On **Durgan (level 1)**'s Rebuke, Reaction section, click \"{ }\"; add a line \"within\": 3, after the moment; then remove it and change 2 to 1; Save. Then \"+ Add\" and look at \"Only when…\".",
      "expect": "The stored trigger shows one term a line; with \"within\" Save is off and the message says Line 3 \"within\" isn't a key of a trigger; fixed, Save stores it and the sentence reads \"An enemy adjacent to them moves.\"; \"Only when…\" lists only the creature's and their own facts (no target, no Action).",
-     "rev": 2
-    },
-    {
-     "id": "rx7d-light",
-     "v": "v0.0.774",
-     "title": "The Reaction listing in the light theme",
-     "do": "In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then \"+ Add\".",
-     "expect": "As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.",
-     "rev": 2
-    },
-    {
-     "id": "last-gasp",
-     "v": "v0.0.775",
-     "title": "Last Gasp: Dying Flare after the wisp goes Down",
-     "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.",
-     "expect": "No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.",
      "rev": 2
     },
     {
@@ -460,34 +598,13 @@
      "rev": 2
     },
     {
-     "id": "audit-charge-speed",
-     "v": "v0.0.781",
-     "title": "The auto Charge uses the Charge's Speed",
-     "do": "Give **Durgan (level 1)** a hand-made Effect \"Bulky doesn't apply when he Charges\" (Limits, ignores drawbacks: Bulky, when the Action is Charge); in combat he uses Charge.",
-     "expect": "The Line bar that starts by itself reaches 1 square more than his standing Speed.",
-     "rev": 1
-    },
-    {
-     "id": "audit-faint-disc",
-     "v": "v0.0.781",
-     "title": "A faint instance gets no disc",
-     "do": "The **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round (condition discs on, the default).",
-     "expect": "One Vulnerable disc on its token, showing 2.",
-     "rev": 1
-    },
-    {
      "id": "audit-token-number",
      "v": "v0.0.781",
      "title": "Token numbers stay in the roll's chips",
      "do": "Put two **Goblin Sneak**s on the map (Foundry names them \"Goblin Sneak (2)\"...); one stands Engaged with **Sylwen (level 1)**, who uses a Ranged Strike.",
      "expect": "The chip reads \"Engaged with Goblin Sneak (2)\"; the number is kept.",
      "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Aveline",
-   "items": [
+    },
     {
      "id": "armor-gothic",
      "v": "v0.0.793",
@@ -505,59 +622,6 @@
      "rev": 1
     },
     {
-     "id": "chain-log",
-     "v": "v0.0.783",
-     "title": "A chain in the Encounter Log",
-     "do": "When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.",
-     "expect": "A line a roll, each naming its creature and \"(link 1 of 2)\" / \"(link 2 of 2)\"; her Tumble line ends with how the chain ended (\"chain: 2 of 2\" or \"stopped at ...\").",
-     "rev": 1
-    },
-    {
-     "id": "p2-stiff-slash",
-     "v": "v0.0.772",
-     "title": "Stiff and Heavy's Slash 2",
-     "do": "When **Aveline (level 1)** rolls an Athletics Check, then is hit by the **Orc Warrior**'s War Axe (Slash).",
-     "expect": "The Check window lists Stiff, 1 Bane (leave it out when it isn't a climb or a swim); the damage card shows Resist 2 Slash from Heavy armor.",
-     "rev": 1
-    },
-    {
-     "id": "rx7c-push",
-     "v": "v0.0.772",
-     "title": "Push Through keeps a short condition off",
-     "do": "When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).",
-     "expect": "Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-shield-wall",
-     "v": "v0.0.771",
-     "title": "Shield Wall before the roll",
-     "do": "When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).",
-     "expect": "Shield Wall is offered before the roll; with no shield raised it is not.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-judge",
-     "v": "v0.0.771",
-     "title": "Judge's 0R when the mark goes Down",
-     "do": "When the creature **Aveline (level 1)** Judged goes Down.",
-     "expect": "Judge's 0R is offered in the same stack as the Down (one card), to a creature she picks.",
-     "rev": 1
-    },
-    {
-     "id": "smite-light",
-     "v": "v0.0.769",
-     "title": "Smite's light and its chat line",
-     "do": "When **Aveline (level 1)** uses the 3 AP Smite.",
-     "expect": "The chat card's Effect line reads \"Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round.\"; the target gains the light, and it goes out when the Effect ends.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Durgan",
-   "items": [
-    {
      "id": "armor-lancer",
      "v": "v0.0.793",
      "title": "Lancer's Harness: Charge without Bulky",
@@ -574,59 +638,6 @@
      "rev": 1
     },
     {
-     "id": "chain-one",
-     "v": "v0.0.783",
-     "title": "Tumble with one target or none: no chain",
-     "do": "When **Durgan (level 1)** uses Tumble with one creature targeted (the **Orc Warrior**), then with none.",
-     "expect": "One target: the Appeal roll / Instinct roll buttons, one roll against its DC. None: DC 13. No chain list either time.",
-     "rev": 1
-    },
-    {
-     "id": "p2-lancer-switch",
-     "v": "v0.0.772",
-     "title": "A switch limited to Charge",
-     "do": "When **Durgan (level 1)** has an Effect with a Limits rule \"Armor drawbacks that don't apply: Bulky\", only when Charge (action:name:charge), and uses Charge, then Advance.",
-     "expect": "Charge's distance and its Speed 3 Requirement use his Speed 1 higher than the sheet's; Advance uses the sheet's Speed; the sheet's Speed keeps Bulky.",
-     "rev": 1
-    },
-    {
-     "id": "loh-line-distance",
-     "v": "v0.0.776",
-     "title": "Lay On Hands' straight line reaches 5 squares",
-     "do": "When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).",
-     "expect": "The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-rebuke",
-     "v": "v0.0.771",
-     "title": "Rebuke on a movement within 2",
-     "do": "When an enemy within 2 squares of **Durgan (level 1)** moves.",
-     "expect": "Rebuke is offered on the squares it leaves; standing up offers nothing; Move back goes to the last square where it held.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-rooted",
-     "v": "v0.0.771",
-     "title": "Rooted Line on a Forced Movement",
-     "do": "When **Durgan (level 1)** (Rooted Line dragged onto him) or an ally within his Reach would be pushed.",
-     "expect": "Rooted Line is offered before the push; Use reaches him and each ally within his Reach.",
-     "rev": 1
-    },
-    {
-     "id": "fx6-vtabs-ink",
-     "v": "v0.0.769",
-     "title": "The Rally card without repeats",
-     "do": "When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.",
-     "expect": "One pool: \"Durgan heals N Vigor · 1 Rally Point · X left\", no second \"N Vigor\" line; two pools: \"Durgan heals N\" then \"A Vigor, B Resolve\".",
-     "rev": 2
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Kaela",
-   "items": [
-    {
      "id": "armor-gambeson",
      "v": "v0.0.793",
      "title": "Gambeson on Shake Off",
@@ -635,142 +646,19 @@
      "rev": 1
     },
     {
-     "id": "dsn-effects-wait",
-     "v": "v0.0.756",
-     "title": "Blood Bloom with Dice So Nice (was also fx-save-vulnerable)",
-     "do": "When **Kaela (level 1)** uses Blood Bloom with Dice So Nice on (since v0.0.763 it starts off: its settings, \"Enable 3D dice\"; a Vulnerable target if there is one).",
-     "expect": "No dice roll on use; the target's Save rolls only the Save's dice and its Effects appear after they land; the damage dice roll only on the card's Damage button. A Vulnerable target's \"Their Saves\" and the Save card's sum read \"Vulnerable ▼N\" once.",
-     "rev": 2
-    },
-    {
-     "id": "unburnt",
-     "v": "v0.0.756",
-     "title": "Her own fire doesn't burn her",
-     "do": "When **Kaela (level 1)**'s own fire area covers her.",
-     "expect": "She takes none of it (Unburnt).",
-     "rev": 1
-    },
-    {
-     "id": "cinder-mantle",
-     "v": "v0.0.756",
-     "title": "Cinder Mantle's numbers",
-     "do": "When **Kaela (level 1)** casts Cinder Mantle.",
-     "expect": "Guard 2 + her Power Modifier, and Fire Resistance of the same.",
-     "rev": 1
-    },
-    {
-     "id": "burning-ground",
-     "v": "v0.0.750",
-     "title": "Burning Ground hurts who walks in",
-     "do": "When **Kaela (level 1)** places Burning Ground and a creature moves in.",
-     "expect": "The creature takes its Hazardous Terrain.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Tobin",
-   "items": [
-    {
      "id": "armor-reivers-jack",
      "v": "v0.0.793",
      "title": "Reiver's Jack: quiet, and hard to spot",
      "do": "When **Tobin (level 1)** wears the Reiver's Jack, rolls a Stealth Check, and the **Goblin Sneak** Seeks him.",
      "expect": "Noisy is n/a (\"Reiver's Jack: Noisy doesn't apply\"); the Seek lists Reiver's Jack, 1 Bane.",
      "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Orc Warrior",
-   "items": [
+    },
     {
      "id": "names-prone-words",
      "v": "v0.0.780",
      "title": "Prone's words: the name after the amount",
      "do": "When the **Orc Warrior** is Prone: hover its Prone icon, open the Prone Effect's sheet; then **Kaela (level 1)** makes it Save against one of her area spells.",
      "expect": "The hover card, the description and the rule sentences read \"1 Bane (Field)\" and \"1 Boon (Field)\"; the Save card's row reads \"Prone: 1 Boon (Field)\" (or \"1 Bane (Field)\" against a [Melee] Save Action); no \"1 Field Bane\" anywhere.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Sylwen",
-   "items": [
-    {
-     "id": "armor-arming-doublet",
-     "v": "v0.0.804",
-     "title": "Arming Doublet: Evade 1 after Stand or Break Free",
-     "do": "When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.",
-     "expect": "The Stand card has the line \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).",
-     "rev": 2
-    },
-    {
-     "id": "rx7b-unbound",
-     "v": "v0.0.771",
-     "title": "Unbound Mind on a [Magical] Save",
-     "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
-     "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Goblin Sneak",
-   "items": [
-    {
-     "id": "rx7b-shriek",
-     "v": "v0.0.771",
-     "title": "Goblin Shriek",
-     "do": "When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).",
-     "expect": "Goblin Shriek is offered in the Down's stack, on the creature that downed it.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Grave Wisp",
-   "items": [
-    {
-     "id": "last-gasp-play",
-     "v": "v0.0.775",
-     "title": "Dying Flare, a Last Gasp",
-     "do": "When a PC's damage puts the **Grave Wisp** Down.",
-     "expect": "The damage lands and the wisp goes Down first; then Dying Flare is offered in the Down's stack (with any \"goes Down\" Triggers of others), even from an attacker it can't perceive.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Ogre Chieftain",
-   "items": [
-    {
-     "id": "rx7b-backhand",
-     "v": "v0.0.771",
-     "title": "Backhand",
-     "do": "When a PC ends its turn adjacent to the **Ogre Chieftain**.",
-     "expect": "Backhand is offered after the turn ends, on that PC.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: Ragde",
-   "items": [
-    {
-     "id": "fix-living-stone-gate",
-     "v": "v0.0.787",
-     "title": "Living Stone ends when the Gate switches",
-     "do": "When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.",
-     "expect": "Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.",
-     "rev": 1
-    },
-    {
-     "id": "you-too-zone",
-     "v": "v0.0.789",
-     "title": "Heat Haze's zone follows \"You too\"",
-     "do": "When **Ragde (level 1)** uses Heat Haze (1 AP) with \"You too\" on, then later with it off, and each time ends his next turn inside the area beside an enemy; hover the area each time.",
-     "expect": "On: Ragde makes the Save too, and at the end of his turn inside he takes 1d4! Fire like the enemy; the card over the area says \"Everyone\". Off: no Save for Ragde and no Fire at the end of his turn; the enemy still takes it; the card says \"Everyone but you\".",
      "rev": 1
     },
     {
@@ -779,59 +667,6 @@
      "title": "Living Stone's bonus follows solid ground and Heavy armor",
      "do": "When **Ragde (level 1)** has Living Stone (Earth Gate) on, open his sheet; set his token's movement to Fly (the token HUD), then back to Walk; then have him wear a Heavy armor (the Field Harness, dragged from **Aveline**'s sheet).",
      "expect": "Walking: Armor Defense and Steadiness +1. Flying: both back to normal (the roll window's n/a line: \"they aren't on solid ground\"). In Heavy armor: no +1 while walking.",
-     "rev": 2
-    },
-    {
-     "id": "heat-shimmer-damage",
-     "v": "v0.0.788",
-     "title": "Heat Shimmer burns a creature that acts without moving",
-     "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.",
-     "expect": "The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.",
-     "rev": 1
-    }
-   ]
-  },
-  {
-   "name": "Playtest: GM",
-   "items": [
-    {
-     "id": "chain-save",
-     "v": "v0.0.785",
-     "title": "A Save chain: one list, one Save at a time, in order",
-     "do": "When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `[\"roll:critical\"]`), target the four, use it, reorder them on its card and click Begin.",
-     "expect": "One head \"Body Save · DC 14 · Chain 4 creatures\" (then \"Chain 2 of 4\" while it runs), the Tier lines, \"The chain stops on a Critical.\", then one row a creature (no second \"Chain\" head, nobody twice); \"4 Saves, top first\" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll (\"X makes its Save.\"), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.",
-     "rev": 1
-    },
-    {
-     "id": "chain-save-crit",
-     "v": "v0.0.785",
-     "title": "A Critical Save stops it, then the card folds",
-     "do": "When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.",
-     "expect": "The head says \"Chain stopped at 2\"; Durgan's row has the gold Critical pill and \"Stops\", Sylwen's is dimmed \"Not reached\"; the last line \"The chain stops: Durgan's Save is a Tier 3, a Critical.\"; the Encounter Log says \"stopped at Durgan\". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.",
-     "rev": 1
-    },
-    {
-     "id": "ai-enclog",
-     "v": "v0.0.760",
-     "title": "The Encounter Log in the book's words",
-     "do": "When a fight ends: open the Encounter log.",
-     "expect": "The tiles read \"Damage the party took\", \"Damage prevented\", \"PC damage a round\", \"Reactions used / offered\"; their small lines say \"Health Pool\", \"before reductions\", \"per PC a round\", \"Rally Points spent\" (no \"Max HP\", \"HP\", \"raw\", \"PC-turn\"); heads in their own case, no column cut.",
-     "rev": 2
-    },
-    {
-     "id": "slowed-squares",
-     "v": "v0.0.765",
-     "title": "Slowed's AP squares, kept after its Slowed ends",
-     "do": "Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again (if it fails, mark the Fail right then: the report's trace has a \"regain\" line saying what Slowed took); then through its next turn and end that one.",
-     "expect": "Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.",
-     "rev": 1
-    },
-    {
-     "id": "fx5-zone-light",
-     "v": "v0.0.750",
-     "title": "Once: a placed Zone and an applied light follow their edits",
-     "do": "Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.",
-     "expect": "The area takes the new row at once (its squares, origin and rounds stay); the token's light grows to 3 squares of Bright light.",
      "rev": 2
     }
    ]

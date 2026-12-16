@@ -109,7 +109,7 @@ assert.ok(autoSec, "List window includes Auto-test section when automated tests 
 assert.ok(autoSec.html.includes('data-row="__auto" data-k="runopen"'), "Auto-test section has Run open auto button");
 assert.ok(autoSec.html.includes('data-row="__auto" data-k="runall"'), "Auto-test section has Re-run all button");
 assert.ok(autoSec.html.includes('data-row="__auto" data-k="clean"'), "Auto-test section has Clean staged button");
-const nowSec = lm.sections.find(s => s.title === "Now");
+const nowSec = lm.sections.find(s => s.html.includes(`data-row="${firstAuto.id}"`));   // v0.0.806: the auto tests are in "To automate", not "Now"
 assert.ok(nowSec.html.includes('class="tc-badge auto">Auto<'), "Now rows show Auto badge");
 assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="run"`), "Auto row has Run button");
 assert.ok(nowSec.html.includes(`data-row="${firstAuto.id}" data-k="stage"`), "Stageable row has Stage button");
