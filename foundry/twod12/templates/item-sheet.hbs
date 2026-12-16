@@ -35,7 +35,7 @@
       <label>Theme <input type="text" name="system.theme" value="{{system.theme}}" placeholder="Unarmed"></label>
     </div>
     <label>Flavor <input type="text" name="system.flavor" value="{{system.flavor}}" placeholder="A small gift from the god you follow."></label>
-    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Players do <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
+    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Done by hand <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
     <div class="prereqs">
       <div class="pq-line"><span class="pq-lead">Prerequisites:</span>
         {{#each prereqRows}}
@@ -87,7 +87,7 @@
       <div class="ro"><span>Shown as</span><b>{{categoryShown}}</b></div>
     </div>
     <label>Flavor <input type="text" name="system.flavor" value="{{system.flavor}}" placeholder="Your bond with your god opens new paths."></label>
-    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Players do <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
+    <label class="autosel">Automation <select name="system.automation">{{selectOptions autoRanks selected=system.automation}}</select></label> <label class="autosel autonote">Done by hand <input type="text" name="system.automationNote" value="{{system.automationNote}}" placeholder="What Foundry leaves to the players"></label>
     <label class="inline">
       <input type="checkbox" name="system.escalationPassive" {{#if system.escalationPassive}}checked{{/if}}> Escalation Passive</label>
     <label>Talents granted <input type="number" min="0" name="system.talents" value="{{system.talents}}"></label>

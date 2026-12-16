@@ -6,5 +6,5 @@ off again: na | sent: false
 no AP: stays off: false | not a button: true
 --- each target's block folds
 open by default: 4 of 4
-the orc folded: true | reads its sum: Orc · 1 Boon − 0 Banes = +1 AD 13 | its lines gone: true
+the orc folded: true | reads its sum: Orc · ▲1 Boon AD 13 | its lines gone: true
 not remembered per user: {"g:each":true,"g:def":true}

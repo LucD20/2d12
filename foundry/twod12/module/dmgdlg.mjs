@@ -164,7 +164,7 @@ export function dmgLedger(inp, st) {
     if ((inp.emp.kinds ?? []).length > 1) picks.push({ label: "It joins", k: "empKind", opts: inp.emp.kinds.map(x => ({ v: kindKey(x), pool: x.pool, label: subWord(x.sub), on: kindKey(x) === kindKey(k) })) });
     lines.push({ id: "emp", act: "emp", data: "", state: "on", amt: { pool: k.pool, sub: k.sub, t: plusOf(EMP_DICE) }, name: "Empowered", src: inp.emp.auto ? "from the roll" : "by hand", text: "", warn: inp.emp.free ? "" : "used this turn already", picks });
   }
-  out.push({ id: "extras", title: "Extras", desc: "", add: { emp: !!inp.emp, empOn: !!st.emp?.on }, lines, hand: st.hand ?? [], empty: (st.hand ?? []).length ? "" : "No extras." });
+  out.push({ id: "extras", title: "Extras", desc: "", add: { emp: !!inp.emp, empOn: !!st.emp?.on }, lines, hand: st.hand ?? [], empty: "" });   // v0.0.802 (Lucas: remove "No extras")
   for (const g of out) g.open = !st.fold?.[`g:${g.id}`];
   return out;
 }

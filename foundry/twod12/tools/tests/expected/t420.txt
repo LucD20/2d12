@@ -1,7 +1,7 @@
 groups: roll- dmg- def- | all folded at first: true
-  The roll: 1 Boon − 2 Banes = −1
+  The roll: ▲1 Boon ▼2 Banes = −1
   The damage: +1d6 Ho Radiant Zeal
-  Orc Warrior's Armor Defense: no Effect changes it [13]
+  Orc Warrior's Armor Defense:  [13]
 states: Daunted=na, Steady=off, Nonlethal=choice, Prone=on, Medium cover=on, Long range=less, Find the Gap: Low cover ignored=fixed
 damage: +1d6 Ho Radiant Zeal=on
 the less line says why: Range 10. Counts for nothing: Field Banes count 2 at most.

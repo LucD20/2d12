@@ -82,6 +82,10 @@ export const usesAllowed = (freq, more, special, reaction = false) => (special &
 /** v0.0.726 (Lucas, checklist v0.0.725: "When an item is not equipped, dont show the Action it grants"; Techniques too: "players can see them from"
  *  the inventory and mastery tabs): an Action granted by armor not worn, or a Weapon Technique whose weapon isn't wielded (or still locked). */
 export function grantHidden(actor, item) {
+  // v0.0.802 (Lucas: "NPCs now show a Basic Attack"; book, Chapter 14: its own Basic attacks take the card's place "unless it loses its weapon and
+  // uses its Fists"): an NPC's Basic Attack card is listed only while it carries no weapon but its Fists
+  if (actor?.type === "npc" && item?.getFlag?.(F, "basic") === "basicWeaponAttack"
+    && (actor.itemTypes?.weapon ?? []).some(w => !w.getFlag?.(F, "fists") && !w.system?.dropped)) return true;
   const ts = techniqueState(actor, item);
   return ts === "unwielded" || ts === "locked";
 }

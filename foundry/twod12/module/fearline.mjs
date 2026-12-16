@@ -44,7 +44,10 @@ function draw() {
   queued = false;
   clear();
   if (!canvas?.ready) return;
+  // v0.0.802 (Lucas: "The Provoked tooltip always shows above tokens when they're selected; it shouldn't show at all times"): Provoked's line and plate
+  // go in their own box, shown 5 seconds after a selection, a hover or a target, then faded (mapmark.mjs trackLines); Frightened's stays while selected
   const box = new PIXI.Container(); box.name = NAME; box.eventMode = "none";
+  const pbox = new PIXI.Container(); pbox.name = NAME; pbox.eventMode = "none";
   const fs = Math.max(12, Math.round((canvas.grid?.size ?? 100) * 0.16));
   for (const tok of canvas.tokens?.controlled ?? []) {
     const list = fearSources(tok);
@@ -57,10 +60,10 @@ function draw() {
       for (let s = 0; s < len; s += dash + gap) { const e = Math.min(len, s + dash); g.moveTo(a.x + (dx * s) / len, a.y + (dy * s) / len).lineTo(a.x + (dx * e) / len, a.y + (dy * e) / len); }
       const r = Math.max(f.token.w, f.token.h) / 2 + 6;
       g.lineStyle(wd, col, alpha).drawCircle(b.x, b.y, r);
-      box.addChild(g);
+      (act ? pbox : box).addChild(g);
       if (act) {
         const pl = MK.plate([`${f.name} by ${f.source}`, `${f.banes} Bane${f.banes === 1 ? "" : "s"} against any other creature`], { fs: Math.max(11, fs - 2) });
-        pl.position.set(a.x, topY); topY -= (pl.height || 32) + 4; box.addChild(pl);
+        pl.position.set(a.x, topY); topY -= (pl.height || 32) + 4; pbox.addChild(pl);
         continue;
       }
       const what = f.how === "difficult" ? `Moving ${f.dir === "away" ? "away" : "closer"} is Difficult Terrain` : `Can't move ${f.dir === "away" ? "away" : "closer"}`;
@@ -71,11 +74,12 @@ function draw() {
     }
   }
   if (box.children.length) MK.addOnTop(box, MK.Z.ACTIVE - 100); else box.destroy();
+  if (pbox.children.length) { MK.addOnTop(pbox, MK.Z.ACTIVE - 100); MK.trackLines("provoked", pbox); } else { pbox.destroy(); MK.untrackLines("provoked"); }
 }
 let queued = false;
 const redraw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { try { draw(); } catch (e) { console.warn("twod12 | Frightened line", e); } }); };
 
 export function registerFearLine() {
-  for (const h of ["controlToken", "refreshToken", "updateToken", "sightRefresh", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "canvasReady", "canvasPan"]) Hooks.on(h, redraw);
+  for (const h of ["controlToken", "refreshToken", "updateToken", "sightRefresh", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "canvasReady", "canvasPan", "deleteToken"]) Hooks.on(h, redraw);
   Hooks.on("canvasTearDown", () => { queued = false; clear(); });
 }

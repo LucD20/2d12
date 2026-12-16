@@ -984,7 +984,7 @@ export async function useAction(actor, item, opts = {}) {
     }
     if (!it.area && !senseFree) { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }); seen = pv.level === "clear" ? "" : pv.level; seenWhy = pv.why; }
     else { const pv = perceive(selfToken, targetToken, { loe: !cov?.noLoE }), lv = pv.level === "clear" ? "" : pv.level;   // v0.0.292: an Area ignores Senses (n/a)
-      if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
+      if (lv && lv !== "clear") extraMods.push({ id: `syn:${lv === "obscured" ? "obscured" : "hidden"}-na`, name: lv === "hidden" ? "Hidden" : lv === "unsensed" ? "Unsensed" : "Obscured", boons: 0, banes: 1, ...(lv === "obscured" ? { bb: "field" } : {}), match: false, naWhy: senseFree ? `${basicKey === "hide" ? "Hide" : "Seek"} ignores Senses` : "an Area ignores Senses", predicate: `You perceive ${targetToken.name} as ${lv}` }); }
     if (seen === "unsensed") dlgWarns.push(`${targetToken.name} is Unsensed: it can't be targeted (the roll is Doomed)`);   // v0.0.453 (R3)
     if (seen === "obscured") extraMods.push({ id: "syn:obscured", name: "Target is Obscured", full: true, boons: 0, banes: 1, bb: "field", match: true, predicate: `You perceive the target as Obscured: ${seenWhy}` });
     if (aimed.length > 1 && !noLoENeeded) {
@@ -2517,9 +2517,9 @@ export async function damageInput(message, actor = null) {
       if (!a || (hide && !a.isOwner)) continue;
       const dm = dmgModsOf(a, { originUuid: f.actorUuid, traits: f.traits ?? [] }), subs = [...new Set((parts[r.uuid] ?? []).map(p => p.sub).filter(Boolean))];
       notes[r.uuid] = subs.flatMap(sb => [
-        ...((dm.immune ?? []).includes(sb) ? [{ name: `Immune to ${CC.subName(sb)}`, t: "0", text: "Counted at Apply." }] : []),
-        ...(dm.resist?.[sb] ? [{ name: `Resistance ${CC.subName(sb)} ${dm.resist[sb]}`, t: `−${dm.resist[sb]}`, text: "Counted at Apply." }] : []),
-        ...(dm.weak?.[sb] ? [{ name: `Weakness ${CC.subName(sb)} ${dm.weak[sb]}`, t: `+${dm.weak[sb]}`, text: "Counted at Apply." }] : [])]);
+        ...((dm.immune ?? []).includes(sb) ? [{ name: `Immune to ${CC.subName(sb)}`, t: "0" }] : []),
+        ...(dm.resist?.[sb] ? [{ name: `Resistance ${CC.subName(sb)} ${dm.resist[sb]}`, t: `−${dm.resist[sb]}` }] : []),
+        ...(dm.weak?.[sb] ? [{ name: `Weakness ${CC.subName(sb)} ${dm.weak[sb]}`, t: `+${dm.weak[sb]}` }] : [])]);
     }
   } catch (e) { console.warn("twod12 | the damage window's Resistance", e); }
   const extras = [];

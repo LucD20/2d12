@@ -595,12 +595,22 @@ export async function grantGuardEffect(actor, value, { name = "Guard", img = "ic
     await syncActorGuard(actor);
     return olds[0];
   }
-  if (olds.length) await deleteEffects(actor, olds.map(e => e.id));
+  // v0.0.802 (Lucas: "Giving Guard through the sheet shows +Guard and -Guard at the same time"): a higher Guard from the same source updates its Effect
+  // in place, so the map reads one "+N Guard", not the old Effect's removal and the new one's creation
+  const keep = olds[0] ?? null;
+  if (olds.length > 1) await deleteEffects(actor, olds.slice(1).map(e => e.id));
   const rules = [normRule({ id: "r1", ruleType: "stats", stat: "guard", amount: val })];
   const d = duration?.until ? { until: duration.until, rounds: duration.rounds ?? 1 } : { until: "endOfEncounter", rounds: 1 };
   const ends = normEnds({ duration: d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }, ...(higherGuard ? { theyGainHigherGuard: true } : {}) });
   const hover = resolveHoverText({ rules, ends }, originUuid ?? "");
   const sourceCopy = { rules, ends, ifAppliedAgain: {}, description: "", hoverText: hover, autoHover: hover, hasValue: false, isCondition: false, appliedToUser: false, where: "onCreature", zone: {}, automation: "gold", automationNote: "" };
+  if (keep) {
+    await keep.update({ name: String(name || "Guard"), img, origin: originUuid ?? keep.origin ?? null, [`flags.${F}`]: { guardSource: srcKey, guardLeft: val, guardMax: val, duration: d, remaining: d.rounds,
+      rules, ends, hover, source: sourceCopy, spent: [], appliedSeq: ++appliedSeq } });
+    await expireHigherGuard(actor, val, { excludeId: keep.id });
+    await syncActorGuard(actor);
+    return keep;
+  }
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: String(name || "Guard"), img, origin: originUuid ?? null, showIcon: 2, statuses: [],
     flags: { [F]: {

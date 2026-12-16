@@ -77,7 +77,8 @@ function whenSec(m) {
   // Held, the card line), like a rule in the rule editor
   const rx = reactionHtml(s, m.rx ?? {});
   // the Bestiary's rebuild (2026-11-25): a Requirement as a setting ("it flanks the target": a warning when it doesn't)
-  const req = grid([["Flanking", tog("system.reqFlank", s.reqFlank, "Requirement: you flank the target (a warning when you don't)")]]);
+  // v0.0.802 (Lucas: "Flanking in the Details tab is just a setting thrown out there"): named for what it is, a Requirement
+  const req = grid([["Requirement", tog("system.reqFlank", s.reqFlank, "Flanks the target")]]);
   const where = a.withinRange ? "weapon" : Number(a.within) > 0 ? "sq" : "self";
   const ar = grid([
     ["Shape", seg("system.areaCfg.shape", a.shape ?? "emanation", [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"]], "w")],
@@ -200,7 +201,7 @@ export function actionTabHtml(m0) {
   m.v = Math.min(Math.max(0, Number(m.v) || 0), Math.max(0, (sys.versions ?? []).length - 1));
   const ranks = Object.entries(TWOD12.automationRanks ?? {});
   const auto = `<details class="fr-auto" data-as-open="auto"${m.open.has("auto") ? " open" : ""}><summary><span class="fr-dia ${sys.automationNote ? "half" : "full"}" aria-hidden="true"></span>${sys.automationNote ? "Partly automated" : "Automated"} <span class="fr-m">· ${esc(TWOD12.automationRanks?.[sys.automation] ?? "(not set)")}</span></summary>
-    ${grid([["Rank", sel('name="system.automation"', sys.automation ?? "", ranks, "Automation rank")], ["Players do", `<textarea class="fr-ta" rows="3" name="system.automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(sys.automationNote)}</textarea>`]])}</details>`;
+    ${grid([["Rank", sel('name="system.automation"', sys.automation ?? "", ranks, "Automation rank")], ["Done by hand", `<textarea class="fr-ta" rows="3" name="system.automationNote" placeholder="What Foundry doesn't do: the table does it by hand" aria-label="Done by hand">${esc(sys.automationNote)}</textarea>`]])}</details>`;
   const rules = sec("rules", "While you have this Action", `${(sys.rules ?? []).length} rule${(sys.rules ?? []).length === 1 ? "" : "s"}`, `<div class="as-rules">${m.rulesTab ?? ""}</div>`);
   const card = m.card ? `<details class="as-prev" data-as-open="card"${m.open.has("card") ? " open" : ""}><summary>The card</summary><div class="as-card">${m.card}</div></details>` : "";
   return `<div class="fr-tab as-tab${m.help ? " fr-helpon" : ""}" data-host="action"><div class="as-flowcols${(sys.versions ?? []).length ? "" : " as-norail"}">${rail(m)}<div class="as-page">${card}${cardSec(m)}${whenSec(m)}${versionsSec(m)}${rules}${auto}

@@ -186,7 +186,7 @@ st = RD.newState(smite); RD.addManual(st, "shared", "fav"); RD.addManual(st, "sh
 const hp = RD.dialogHtml(smite, st);
 const hpo = RD.dialogHtml(smite, opn(st));
 console.log("Favored pressed:", /data-act="qtog" data-scope="shared" data-k="fav" aria-pressed="true"/.test(hpo), "| Doomed pressed:", /data-k="doom" aria-pressed="true"/.test(hpo), "| Boon counted on its button:", /data-k="boon" aria-label="Add 1 Boon by hand \(1 added\)">[\s\S]*?<span class="rd-n">1<\/span>/.test(hpo), "| its − on:", /data-act="unq" data-scope="shared" data-k="boon" aria-label="Take 1 Boon away">/.test(hpo));
-console.log("no hand-added lines (the counts are on the buttons):", !/data-id="man:/.test(hpo), "| the folded heading sums them:", /data-key="g:roll" aria-expanded="false">[^]*?<span class="rd-gd">· [^<]*Favored and Doomed cancel/.test(hp));
+console.log("no hand-added lines (the counts are on the buttons):", !/data-id="man:/.test(hpo), "| the folded heading sums them:", /data-key="g:roll" aria-expanded="false">[^]*?<span class="rd-gd">· (?:[^<]|<span[^>]*>|<\/span>)*Favored and Doomed cancel/.test(hp));
 
 console.log("--- v0.0.293: a Save Action (Rebuke) and a Version with no roll (Opportunity Attack) in the new dialog");
 const rebuke = { name: "Rebuke", freqLabel: "Turn", ap: 1, reaction: true, save: { label: "Appeal Save", dc: 13 }, showAvg: true, showOdds: true,

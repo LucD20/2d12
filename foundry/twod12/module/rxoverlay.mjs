@@ -163,7 +163,9 @@ export function draw() {
   clearPlateSpots("rx");
   if (!overlayOn() || (!shown.size && !replays.size)) return;
   const gs = canvas.grid?.size ?? 100, fs = Math.max(13, Math.round(gs * 0.2));
-  for (const st of shown.values()) drawOne(st, gs, fs);
+  // v0.0.802 (Lucas, after the auto-checklist: "something was left on the map"): a stack whose triggering creature left the scene (the tests delete
+  // their tokens, not their chat) draws nothing
+  for (const st of shown.values()) if (!st.base?.face?.uuid || tokenAt(st.base.face.uuid)) drawOne(st, gs, fs);
   for (const R of replays.values()) if (R.until > Date.now() && (!R.st.snap?.scene || R.st.snap.scene === canvas.scene?.id)) drawReplay(R, gs, fs);
 }
 

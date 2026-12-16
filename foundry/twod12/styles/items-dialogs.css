@@ -841,6 +841,15 @@
   border-bottom-color: var(--ui-rule-gold) !important;
 }
 
+/* v0.0.802 (Lucas: "The item sheet doesn't have the same header as the PC/NPC sheets (the transparent background); it has the margin too";
+   "In light mode, the item sheets' tab area is darker than it should be"): the actor sheets' window (no frame, a glass 28px title bar),
+   and the tab bar on the panel color of either theme */
+.twod12-type .application.twod12-styled.twod12.item { --header-height: 28px; background: none !important; box-shadow: none; }
+.twod12-type .application.twod12-styled.twod12.item > .window-header { background: rgba(20, 22, 30, 0.55) !important; backdrop-filter: blur(4px); height: var(--header-height); min-height: 0; flex: 0 0 var(--header-height); padding-block: 0; font-size: 13px; }
+.twod12-type .application.twod12-styled.twod12.item > .window-header .header-control { --button-size: 22px; }
+.twod12-type .application.twod12-styled.twod12.item > .window-content { padding: 0 !important; margin: 0; }
+.twod12-type .application.twod12-styled .sk nav.tabs { background: var(--ui-panel) !important; border-top: 0 !important; border-bottom: 1px solid var(--ui-rule-gold) !important; }
+
 .twod12-type .application .fr-tab .fr-sec > h3 {
   font-family: var(--ui-font-display) !important;
   font-variant: small-caps !important;

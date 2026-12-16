@@ -427,7 +427,7 @@ export function fxTabHtml(m) {
   ])}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
-    ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Players do", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Players do">${esc(a.note ?? "")}</textarea>`]])}</details>`;
+    ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Done by hand", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Done by hand">${esc(a.note ?? "")}</textarea>`]])}</details>`;
   const d = m.adv ?? {};
   const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition")], ["", tog("@hasValue", d.hasValue, "It has a value")],
     d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} ${d.maxValue ? "" : ' <span class="fr-m">no cap</span>'}`] : null,   // v0.0.616: its value's cap

@@ -15,6 +15,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book) New lines:** damage reduced to 0 is not taken, so nothing that happens when you take damage happens, riders still do (Chapter 4, Damage); a Doomed roll has no Critical from three matching dice; Favored and Doomed together are a normal roll whatever the number of each; "Damage is never 'up to'" (Smite: "at most 4 dice"); the origin is the creature that uses an effect (the GM for a trap), not a Point of Origin; Grunts have 3 AP too; "Body Check DC 12" order everywhere.
 - [x] **(book builder) "Attack: Arms vs."**: `book/cards.py` picks the roll word as Foundry does (Signature, Arms, Power, then the Attributes); 14 cards said "Weapon vs.".
 
+## UNFAILING AFTER A TIER 1 (Lucas, 2026-12-16; open: waiting for his answer)
+
+- [ ] Lucas expects an Unfailing Action that got a Tier 1 (Smite) not to be usable again that turn. Chapter 7 "Unfailing" says "you can use it again", with no turn limit. Proposed wording: "that use doesn't count toward the Action's Frequency, but you can't use it again this turn." Foundry would mark it in the Frequency tracker (no new Effect).
+
 ## DEFENSE POINTS, AND HEALTH AS A CHOICE (Lucas, 2026-12-16: "Apply it to the book"; book applied on `pack-defense-points`; Foundry v0.0.800)
 
 - [x] **(book: Ch. 2 Defenses, Ch. 4 Health Pool, Ch. 5 Defense Points and Stages, glossary, Ch. 15, the class rows)** **Defenses start at AD 11, WD 12** (Lucas: "Keep 11/12 then"; both 12 raised the top AD to 15, both 11 lowered every PC about 1.5). Base Armor Defense is removed; Ward Defense no longer adds the Power Modifier. All-in-AD gives today's AD (Paladin 14, Scoundrel 13, Archer 12).

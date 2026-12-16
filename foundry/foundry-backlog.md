@@ -6,6 +6,20 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## LUCAS'S 13 NOTES AFTER v0.0.801 (2026-12-16: "Log and start"; built in v0.0.802 but the first, not tried in Foundry)
+
+- [ ] **Unfailing (Smite) after a Tier 1 isn't blocked for the rest of the turn.** Lucas: "I am pretty sure we will need a cooldown effect entry [...] using current effects is priority." The book (07-traits "Unfailing") says "you can use it again", with no turn limit, so it is a rule change first. Proposed, waiting for Lucas: no Effect; the Tier 1 marks the Action "used this turn" in the Frequency tracker (usage.mjs `turnUsed`, which already blocks the roll, the sheet and the HUD for Turn Actions).
+- [x] **(v0.0.802: rolldlg.mjs bbParts / bbHtml)** Roll dialog: no "no Boons or Banes", "nothing changes it", "no Effect changes it"; the folded heading shows ▲ / ▼ Boons and Banes in their colors.
+- [x] **(v0.0.802)** The Damage window: no "Counted at Apply." (actions.mjs) and no "No extras." (dmgdlg.mjs).
+- [x] **(v0.0.802: fearline.mjs, a Provoked box under mapmark trackLines)** The Provoked plate showed the whole time its creature was selected: it now fades after 5 s, like the other map lines.
+- [x] **(v0.0.802: effects.mjs grantGuardEffect updates in place)** Guard from the sheet showed "+Guard" and "−Guard" at once (the old Effect deleted, a new one made).
+- [x] **(v0.0.802: actionsheet.mjs, fxsheet.mjs, item-sheet.hbs)** "Players do" (the automation note: what Foundry leaves to the table) is now "Done by hand". Flanking's setting reads "Requirement · Flanks the target", without the "(a warning when you don't)".
+- [x] **(v0.0.802: items-dialogs.css)** The item window takes the actor sheets' glass 28px title bar and no frame; its tab bar is on `--ui-panel` (it was `--sk-navy`, dark brown in light mode).
+- [ ] **(v0.0.802: rxoverlay.mjs skips a stack whose triggering creature is gone; fearline redraws on deleteToken)** The drawing left on the map after the auto tests (a line, a small ring, a faint circle). Its source is not certain (no match by color); n802-leftover checks it.
+- [x] **(v0.0.802: actions.mjs)** Hide's n/a Unsensed row said "an Area ignores Senses"; now "Hide ignores Senses" (Seek likewise). The book: Hide's roll gets nothing from Senses; the seeker's senses only decide Hidden or Unsensed.
+- [x] **(v0.0.802: usage.mjs grantHidden)** NPCs showed the Basic Attack card since v0.0.790 (its war axe's [W] and [D]: "1d4! / 1d4! / 1d6! + 1d6!"). Book Chapter 14: only once it has no weapon but its Fists.
+- [x] **Sneak on armors:** no armor or rule text says Sneak since v0.0.781 (Noisy: Stealth Checks and Hide). A world made before v0.0.781 still shows it.
+
 ## DEFENSE POINTS AND HEALTH AS A CHOICE (book 2026-12-16, `pack-defense-points`; built in v0.0.800, not tried in Foundry)
 
 - [x] **(v0.0.800: data.mjs defensePointsOf / deriveDefenses / healthLine extra, config wardBase and gains, the class and creation windows' rows, t552)** **PC Defenses:** AD = 11 + points in AD, WD = 12 + points in WD + Ward value (the Power Modifier no longer adds). `ClassData.baseAd` becomes Defense points (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); the sheet places them in AD, WD or Health (+4 Vigor or Resolve at Stage 0, before the floor). `defense.mjs`, `data.mjs`, the WD tooltip in `actor-sheets.mjs`, t135, t476. Old worlds may break.

@@ -625,9 +625,18 @@ export function lineOf(c, st, less = {}, save = false) {
 }
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const tierWords = t => (t.length === 3 ? "Tiers 1, 2 and 3" : t.length === 2 ? `Tiers ${t[0]} and ${t[1]}` : `Tier ${t[0]}`);
-/** A folded group's sum: "2 Boons − 1 Bane = +1, Flat −1, Favored". */
-export const bbShort = k => [k.boons || k.banes ? `${plural(k.boons, "Boon")} − ${plural(k.banes, "Bane")} = ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}` : "no Boons or Banes",
-  k.flat ? `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}` : "", k.cancel ? "Favored and Doomed cancel" : k.state === "favored" ? "Favored" : k.state === "doomed" ? "Doomed" : ""].filter(Boolean).join(", ");
+/** A folded group's sum, as parts: "▲2 Boons ▼1 Bane = +1, Flat −1, Favored"; v0.0.802 (Lucas: "add the up/down arrow and the b/b colors";
+ *  "remove 'no boons or banes'"): nothing to say is nothing shown. */
+const bbParts = k => {
+  const bb = [...(k.boons ? [{ t: `▲${plural(k.boons, "Boon")}`, cls: "up" }] : []), ...(k.banes ? [{ t: `▼${plural(k.banes, "Bane")}`, cls: "down" }] : []),
+    ...(k.boons && k.banes ? [{ t: `= ${k.bbAdd < 0 ? "−" : "+"}${Math.abs(k.bbAdd)}`, cls: "" }] : [])];
+  const rest = [k.flat ? { t: `Flat ${k.flat < 0 ? "−" : "+"}${Math.abs(k.flat)}`, cls: "" } : null,
+    k.cancel ? { t: "Favored and Doomed cancel", cls: "" } : k.state === "favored" ? { t: "Favored", cls: "up" } : k.state === "doomed" ? { t: "Doomed", cls: "down" } : null].filter(Boolean);
+  return [...(bb.length ? [bb] : []), ...rest.map(r => [r])];   // groups joined by ", ", parts in a group by " "
+};
+const bbJoin = (k, f) => bbParts(k).map(g => g.map(f).join(" ")).join(", ");
+export const bbShort = k => bbJoin(k, p => p.t);
+export const bbHtml = k => bbJoin(k, p => (p.cls ? `<span class="rd-amt ${p.cls}">${esc(p.t)}</span>` : esc(p.t)));
 /** The fixed row's buttons for a scope: { k, label, n (a count), pressed (a switch), net (+1 / −1's sum) }. */
 export const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {};
   return { scope, buttons: kinds.map(k => (k === "boon" || k === "bane" ? { k, label: QUICK_LABEL[k], n: Number(m[k]) || 0 } : k === "plus" || k === "minus" ? { k, label: QUICK_LABEL[k], net: (Number(m.plus) || 0) - (Number(m.minus) || 0) } : { k, label: QUICK_LABEL[k], pressed: !!m[k] })) }; };
@@ -652,12 +661,13 @@ export function ledger(inp, st) {
   if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
     add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
-    foldText: `${multi ? "on every target: " : ""}${bbShort(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
+    foldText: `${multi && bbShort(k) ? "on every target: " : ""}${bbShort(k)}`, foldHtml: `${multi && bbShort(k) ? "on every target: " : ""}${bbHtml(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
   const named = live.filter(c => !["none", "self"].includes(c.uuid));
   if (multi && named.length && !save) {
     const subs = named.map(c => { const mine = chipsOf(inp, st, c.uuid), lc = lessOf([...shared, ...mine], st);
-      return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` }; });
-    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "", foldText: subs.map(s => s.fold).join(" · "), lines: [], subs });
+      return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: bbShort(creatureCalc(inp, st, c.uuid)) ? `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` : "", foldHtml: bbHtml(creatureCalc(inp, st, c.uuid)) }; });
+    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "", foldText: subs.map(s => s.fold).filter(Boolean).join(" · "),
+      foldHtml: subs.filter(s => s.fold).map(s => `${esc(s.name)}: ${s.foldHtml}`).join(" · "), lines: [], subs });
   } else if (save && named.length) {
     // v0.0.650 (step 6): each target's Save before it rolls: its Attribute, what your side gives it, its own Effects, Vulnerable and Cover
     const subs = named.map(c => { const t = theirSave(inp, st, c.uuid);
@@ -670,7 +680,7 @@ export function ledger(inp, st) {
   if (by) dmg.unshift({ id: "dice:by", state: "fixed", amount: "d8 dice", cls: "dmg", name: by.name, where: `on ${by.target}`, lasts: "",
     text: `d6s are d8s (${tierWords(by.tiers)}).` });
   const dmgOn = dmg.filter(l => l.state === "on" || l.state === "fixed").map(l => (l.id === "dice:by" ? `${l.amount} (${l.name})` : `${l.amount ? `${l.amount} ` : ""}${l.name}`));
-  out.push({ id: "dmg", title: "The damage", openText: "", foldText: [...dmgOn, ...(emp ? ["Empowered, by hand"] : [])].join(", ") || "nothing changes it", add: addRow(st, "shared", ["emp"]), lines: dmg, empty: "Nothing changes the damage." });
+  out.push({ id: "dmg", title: "The damage", openText: "", foldText: [...dmgOn, ...(emp ? ["Empowered, by hand"] : [])].join(", "), add: addRow(st, "shared", ["emp"]), lines: dmg, empty: "Nothing changes the damage." });
   // v0.0.648 (step 4): the Defense's parts (defense.mjs computeDC), fixed lines; the Effects that change it apart, so the fold says which
   if (!save && named.length) {
     const partLines = c => [...(c.dcParts ?? []).map((t, i) => ({ id: `dc:${c.uuid}:${i}`, state: "fixed", amount: String(t).match(/^[+−-]?\s*\d+/)?.[0].replace(/\s+/g, "") ?? "", cls: "", name: String(t).replace(/^[+−-]?\s*\d+\s*/, "").replace(/^\((.*)\)$/, "$1") || "Base", where: "", lasts: "", text: "" })),
@@ -678,7 +688,7 @@ export function ledger(inp, st) {
     const fxNames = c => (c.dcFx ?? []).map(f => `${f.v < 0 ? "−" : "+"}${Math.abs(f.v)} ${f.name}`).join(", ");
     const one = named.length === 1 ? named[0] : null, hide = !!inp.hideDef;
     out.push({ id: "def", title: one ? `${one.name}'s ${DEF_NAME[one.def] ?? one.def}` : "The targets' Defenses", openText: "",
-      foldText: hide ? "hidden by the GM" : one ? fxNames(one) || "no Effect changes it" : named.map(c => fxNames(c) ? `${c.name}: ${fxNames(c)}` : "").filter(Boolean).join(" · ") || "no Effect changes them",
+      foldText: hide ? "hidden by the GM" : one ? fxNames(one) : named.map(c => fxNames(c) ? `${c.name}: ${fxNames(c)}` : "").filter(Boolean).join(" · "),
       right: hide ? "?" : one ? String(one.dc) : named.map(c => `${c.name} ${c.dc}`).join(" · "),
       lines: hide || !one ? [] : partLines(one), subs: hide || one ? [] : named.map(c => ({ uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${c.def} ${c.dc}`, lines: partLines(c) })),
       empty: hide ? "Hidden by the GM." : `No Effect changes ${one ? "it" : "them"}.` });
@@ -709,12 +719,12 @@ export const lineHtml = l => {
 };
 export function ledgerHtml(inp, st) {
   return ledger(inp, st).map(g => {
-    const head = `<button type="button" class="rd-gh" data-act="grp" data-key="g:${g.id}" aria-expanded="${g.open}">${rdChevSvg}<b>${esc(g.title)}</b><span class="rd-gd">${esc(g.open ? g.openText : g.foldText ? `· ${g.foldText}` : "")}</span>${g.right ? `<span class="rd-gr">${esc(g.right)}</span>` : ""}</button>`;
+    const head = `<button type="button" class="rd-gh" data-act="grp" data-key="g:${g.id}" aria-expanded="${g.open}">${rdChevSvg}<b>${esc(g.title)}</b><span class="rd-gd">${g.open ? esc(g.openText) : g.foldHtml ? `· ${g.foldHtml}` : g.foldText ? `· ${esc(g.foldText)}` : ""}</span>${g.right ? `<span class="rd-gr">${esc(g.right)}</span>` : ""}</button>`;
     if (!g.open) return `<div class="rd-grp">${head}</div>`;
     // v0.0.652 (Lucas, checklist v0.0.651, rd-multi: "allow collapsing targeted creatures too (expanded by default)"): a target's heading folds its block
     // (st.fold["t:<group>:<uuid>"], true = folded; for this dialog only); folded, it reads its sum
     const subs = (g.subs ?? []).map(s => { const k = `t:${g.id}:${s.uuid}`, shut = !!st.fold?.[k];
-      const h = `<button type="button" class="rd-gsubh" data-act="grp" data-key="${esc(k)}" aria-expanded="${!shut}">${rdChevSvg}${cImg(s)}<b>${esc(s.name)}</b>${shut && s.fold ? `<span class="rd-gd">· ${esc(String(s.fold).replace(/^[^:]*: /, ""))}</span>` : ""}<span class="rd-gsd">${esc(s.def)}</span></button>`;
+      const h = `<button type="button" class="rd-gsubh" data-act="grp" data-key="${esc(k)}" aria-expanded="${!shut}">${rdChevSvg}${cImg(s)}<b>${esc(s.name)}</b>${shut && s.fold ? `<span class="rd-gd">· ${s.foldHtml ?? esc(String(s.fold).replace(/^[^:]*: /, ""))}</span>` : ""}<span class="rd-gsd">${esc(s.def)}</span></button>`;
       return `<div class="rd-gsub${shut ? "" : " open"}">${h}${shut ? "" : `${addRowHtml(s.add)}${s.lines.map(lineHtml).join("")}`}</div>`; }).join("");
     const body = `${addRowHtml(g.add)}${g.lines.map(lineHtml).join("")}${subs}${!g.lines.length && !subs && g.empty ? `<div class="rd-lnone">${esc(g.empty)}</div>` : ""}`;
     return `<div class="rd-grp open">${head}${body}</div>`;

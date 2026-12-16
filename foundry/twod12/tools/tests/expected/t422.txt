@@ -2,7 +2,7 @@
 folded: d8 dice (Judged) | line: fixed d8 dice Judged | d6s are d8s (Tiers 2 and 3).
 the tag on Tier 1: false | Tier 2: true | Tier 3: true
 --- no dice rule: no line, no tag
-lines: 0 | fold: nothing changes it | no tag: true
+lines: 0 | fold:  | no tag: true
 actions.mjs compares the parts with and without the rule: true
 --- the Defense's parts
 title: Orc Warrior's Armor Defense | right: 14 | fold: +1 Shield of Faith | lines: 10 Base | +3 Chain Shirt | +1 Shield of Faith

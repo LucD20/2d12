@@ -24,6 +24,34 @@ differ):
 
 ## Now
 
+### n802-rolldlg · v0.0.802 · The Check window's folded headings
+Do: As **Aveline**, target the **Orc Warrior** and open Smite's Check window with Vulnerable 1 on Aveline; leave the groups folded. Then open the Damage window after a hit.
+Expect: "The roll · ▼1 Bane" with the arrow and words in the Bane color (▲ Boons in the Boon color). With nothing to say a heading has no "· …" text (no "no Boons or Banes", "nothing changes it", "no Effect changes it"). The Damage window: no "Counted at Apply." under a Resistance line, no "No extras.".
+
+### n802-guard · v0.0.802 · Guard from the sheet
+Do: On **Aveline**'s sheet, left-click the Guard button twice.
+Expect: Over her token, the first click shows "+ Guard" and "+1 Guard"; the second shows only "+1 Guard" (no "− Guard" and "+ Guard" together). Her Guard reads 2 and one Guard Effect is on her.
+
+### n802-provoked · v0.0.802 · Provoked's line fades
+Do: Provoke **Kaela** from the **Orc Warrior** (an Effect with Banes against any other creature); select Kaela and wait.
+Expect: The gold line, the ring and the "Provoked by Orc Warrior" plate show, then fade after about 5 seconds; hovering or reselecting Kaela shows them again. A Frightened line still stays while she is selected.
+
+### n802-leftover · v0.0.802 · Nothing left on the map after Run open auto
+Do: As the GM, Run open auto; when it ends, look at the map.
+Expect: No line, ring or faint circle left where the test tokens stood. If one is left, a screenshot and whether a Reaction Stack card from the run is still open.
+
+### n802-npc-basic · v0.0.802 · An armed NPC has no Basic Attack card
+Do: Open the **Orc Warrior**'s sheet and its token HUD; then drop its war axe and javelin (set them dropped) and look again.
+Expect: Armed: its own Basic attacks only, no "Basic Attack" card. With no weapon but its Fists: the Basic Attack card shows (Fists damage).
+
+### n802-hide · v0.0.802 · Hide's Unsensed row
+Do: As **Sylwen**, target one **Orc Warrior** that can't see her and open Hide.
+Expect: If an Unsensed or Hidden row shows, it is struck with "Doesn't apply: Hide ignores Senses" (not "an Area ignores Senses").
+
+### n802-itemsheet · v0.0.802 · The item window
+Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
+Expect: The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads "Done by hand" (not "Players do") and "Requirement · Flanks the target".
+
 ### dp-pregens · v0.0.801 · Defense points: the pregens' Defenses (a new world)
 Do: In a new world, open **Aveline**, **Tobin**, **Sylwen**, **Kaela** and **Tirza**; hover AD and WD on each sheet.
 Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. Kaela and Tirza: their point in Ward Defense, so WD 13 and AD 11 before armor (Tirza wears none: AD 9). The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.

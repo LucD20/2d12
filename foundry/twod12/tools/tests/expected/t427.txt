@@ -5,7 +5,7 @@ sum row: 3d12 Doomed: two lowest + 3 Body − 1 Sickened 1 = +2 vs DC [13] | bar
 result: {"dc":"13","mod":"0","boons":"0","banes":"0","doomed":"on","fx":["a:0"],"bonusOn":[],"removed":[],"rollMode":"publicroll","vs":null,"extraMods":[]}
 Daunted counted, a Boon and +1 by hand, DC 15, Doomed off, GM roll: {"dc":"15","mod":"1","boons":"1","banes":"0","fx":["a:0","b:0"],"bonusOn":[],"removed":[],"rollMode":"gmroll","vs":null,"extraMods":[]}
 sum row then: 2d12 + 3 Body + 1 by hand + 1 by hand − 2 Sickened 1, Daunted = +3 vs DC [15]
-folded: The roll · 1 Boon − 2 Banes = −1, Flat +1
+folded: The roll · ▲1 Boon ▼2 Banes = −1, Flat +1
 --- Tumble's Check against two creatures: the named Bane, Against, Target; a note as a line; the card's Modifier
 Against: Against Goblin Sneak, Orc Warrior: the highest Instinct DC, 1 Bane per creature past the first | Target: true | no roll mode: true
 lines: +1 Tumble (on), ▼1 A second creature (on), Note Smite (note)
