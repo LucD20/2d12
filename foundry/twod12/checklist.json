@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "settings-groups",
+     "v": "v0.0.799",
+     "title": "The settings in nine groups, by who they touch",
+     "do": "GM: Configure Settings, the 2d12 tab (no PC needed); open each group; then type \"react\" in Filter, then press Client.",
+     "expect": "\"For the whole table\" over Rules, Initiative and Reactions, Movement walls and light, What players see, World tools; \"Just for you\" over Action HUD and Combat Strip, Reaction alerts, Map animations and sound, Cards and text. Each group has its line; each row a clear hint. Filtering hides a heading whose groups are all hidden. The window still fits without a resize.",
+     "rev": 1
+    },
+    {
      "id": "ch1-half-pools",
      "v": "v0.0.798",
      "title": "A subtype in both pools is halved once, the odd point to the pool with more",

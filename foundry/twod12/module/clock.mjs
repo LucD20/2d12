@@ -254,7 +254,7 @@ export function insertBar(root) {
 }
 
 export function registerClock() {
-  game.settings.register(F, "timeBar", { name: "Quick time bar above chat (GM)", hint: "Clock buttons above the chat (GM).", scope: "client", config: true, type: Boolean, default: true, onChange: () => ui.chat?.render?.() });
+  game.settings.register(F, "timeBar", { name: "Time bar above the chat (GM)", hint: "Buttons above the chat that move the clock back or forward a round, 10 minutes or an hour.", scope: "client", config: true, type: Boolean, default: true, onChange: () => ui.chat?.render?.() });
   Hooks.on("renderChatLog", (app, html) => insertBar(app?.element ?? (typeof HTMLElement !== "undefined" && html instanceof HTMLElement ? html : html?.[0])));
   Hooks.once("ready", () => {
     if (typeof document === "undefined") return;

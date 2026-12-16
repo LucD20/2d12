@@ -185,7 +185,7 @@ const errorsSince = ts => errs.filter(e => e.at >= ts).slice(-8).map(e => ({ t: 
 /** init: the settings and the shortcut. */
 export function registerChecklist() {
   installErrorCapture();
-  game.settings.register(F, "testChecklist", { name: "Test checklist", hint: "The version's Pass / Fail / Skip bar for the GM (Shift+K).", scope: "world", config: true, type: Boolean, default: true, onChange: v => (v ? startChecklist() : removeStrip()) });
+  game.settings.register(F, "testChecklist", { name: "Test checklist (GM)", hint: "The Pass / Fail / Skip bar for this version's tests. Shift+K shows or hides it.", scope: "world", config: true, type: Boolean, default: true, onChange: v => (v ? startChecklist() : removeStrip()) });
   game.settings.register(F, "testResults", { scope: "world", config: false, type: Object, default: {} });
   game.settings.register(F, "testStrip", { scope: "client", config: false, type: Object, default: {} });
   game.keybindings.register(F, "testChecklist", { name: "Test checklist: show or hide", hint: "Shows or hides the test bar (the world setting Test checklist must be on; GM only).", editable: [{ key: "KeyK", modifiers: ["Shift"] }],

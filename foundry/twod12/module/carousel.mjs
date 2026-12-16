@@ -335,8 +335,8 @@ export function placeCarousel() {
 }
 
 export function registerCarousel() {
-  game.settings.register("twod12", "carouselHideDead", { name: "Hide defeated creatures on Combat Strip", hint: "Off: they are greyed.", scope: "client", config: true, type: Boolean, default: false, onChange: renderCarousel });
-  game.settings.register("twod12", "carousel", { name: "Show Combat Strip", hint: "The turn order across the top, with each creature's AP.", scope: "client", config: true, type: Boolean, default: true, onChange: renderCarousel });
+  game.settings.register("twod12", "carouselHideDead", { name: "Hide defeated creatures on the Combat Strip", hint: "On: they leave the strip. Off: they stay, greyed.", scope: "client", config: true, type: Boolean, default: false, onChange: renderCarousel });
+  game.settings.register("twod12", "carousel", { name: "Show the Combat Strip", hint: "The turn order across the top of the screen, with each creature's AP.", scope: "client", config: true, type: Boolean, default: true, onChange: renderCarousel });
   // v0.0.361 (PACK PERF, D30): at most one draw per animation frame, and one more 60 ms after the last change (once Foundry has set the new
   // turn order, v0.0.189); a log line or the old snapshot alone draws nothing (it drew the strip twice per line, on every client)
   const draw = perFrame(renderCarousel);

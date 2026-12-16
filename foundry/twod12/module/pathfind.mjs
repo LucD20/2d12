@@ -233,7 +233,7 @@ function solve(token, waypoints) {
 
 /** At init: the client setting; at ready: the wrap (the Token class is final then). */
 export function registerPathfinding() {
-  game.settings.register(F, "pathfinding", { name: "Pathfinding", hint: "While you drag a token, the ruler shows the cheapest route to the square (around walls, enemies and Difficult Terrain, by this system's rules) instead of a straight line.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "pathfinding", { name: "Pathfinding", hint: "On: while you drag a token, the ruler takes the cheapest route by 2d12's rules (around walls, enemies and Difficult Terrain). Off: a straight line.", scope: "client", config: true, type: Boolean, default: true });
   Hooks.once("ready", () => {
     const T = CONFIG.Token?.objectClass?.prototype;
     if (typeof T?.findMovementPath !== "function") { console.warn("twod12 | Pathfinding: Token#findMovementPath not found"); return; }
