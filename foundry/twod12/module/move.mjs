@@ -337,6 +337,24 @@ export function breakFreeCheck(actor) {
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
 /** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
+/**
+ * v0.0.792 (pure; book, Chapter 3, Movement Modes: "As long as your Speed is at least 1, you can always spend your entire Advance to move 1 square,
+ * even into Difficult Terrain or while climbing"): how a move is paid. need: its cost; free: granted squares (an Advance's, a Crawl's); left: the
+ * dragged Advance's squares left; walk: one Advance's Speed; oneSquare: the move went to an adjacent square; evading: an Evade pays it (no floor).
+ * A one-square move that an untouched Advance can't pay takes that whole Advance: the granted squares if they are a whole Advance (free >= walk),
+ * else one new Advance (1 AP). Returns { free, left, spent, useFree, floor }.
+ */
+export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = false, evading = false } = {}) {
+  const floorOk = oneSquare && !evading && walk >= 1;
+  if (floorOk && free >= walk && need > free) return { free: 0, left, spent: 0, useFree: free, floor: true };
+  const useFree = Math.min(free, need); free -= useFree; need -= useFree;
+  if (need <= 0 || walk <= 0) return { free, left, spent: 0, useFree, floor: false, short: need > 0 };
+  if (floorOk && !useFree && need > left + walk) return { free, left: 0, spent: 1, useFree, floor: true };
+  let spent = 0; while (need > left + 1e-9) { left += walk; spent++; } left -= need;
+  return { free, left, spent, useFree, floor: false };
+}
+/** v0.0.792 (pure): two grid offsets one square apart (a king's step). */
+export const oneSquareApart = (a, b) => !!a && !!b && Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)) === 1;
 export const wholeCost = (cost, grid = true) => { const n = Number(cost) || 0; return grid && n > 0 ? Math.max(1, Math.round(n)) : n; };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
 export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
@@ -351,12 +369,12 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
   const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
   let enclogId = "";
-  const useFree = Math.min(free, need); free -= useFree; need -= useFree;
-  let spent = 0;
-  if (need > 0) {
-    if (walk <= 0) warn(`${c.name} has no Speed.`);
-    else { while (need > left + 1e-9) { left += walk; spent++; } left -= need; }
-  }
+  // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove)
+  let oneSquare = false;
+  try { const f = undoCtx?.from ?? null, t = undoCtx?.to ?? null; if (f && t && globalThis.canvas?.grid?.isSquare) oneSquare = oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { oneSquare = false; }
+  const paid = payMove({ need, free, left, walk, oneSquare, evading: useEvade > 0 });
+  const useFree = paid.useFree, spent = paid.spent; free = paid.free; left = paid.left;
+  if (paid.short) warn(`${c.name} has no Speed.`);
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
   // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
   const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
@@ -861,7 +879,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   const sq = `${n} square${n === 1 ? "" : "s"}`;
   if (cfg.quiet && kind !== "charge") { showRange(c, n, null, diagParOf(c)); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line
   // v0.0.195 (Lucas): from a movement-only Action, the banner instead of a chat line; one short line is posted when the movement ends.
-  if (cfg.banner && kind !== "charge") { showRange(c, n, null, diagParOf(c)); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0, note: cfg.bannerNote ?? "", crawl: kind === "walk" && cfg.ignoreTerrain === "dt" }); return true; }
+  if (cfg.banner && kind !== "charge") { showRange(c, n, null, diagParOf(c), { minOne: kind === "walk" }); moveBanner(c, kind, n, cfg.banner, { ap: cfg.bannerAp ?? 0, note: cfg.bannerNote ?? "", crawl: kind === "walk" && cfg.ignoreTerrain === "dt" }); return true; }
   if (kind === "charge") {
     // v0.0.218 (Lucas): aimed like a Line (the Charge picker), not dragged. v0.0.219: no chat line (the picker's bar says it all).
     if (!openChargePicker(c, token)) { await post(`<b>${esc(c.name)}</b> can Charge: in a straight line, at least ${cfg.min || 3} and up to ${sq}. ${endBtn(c)}`); showRange(c, n, null, diagParOf(c)); }
@@ -2140,10 +2158,10 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   const par = num(c.getFlag?.(F, "diagPar")) % 2;   // v0.0.532: the diagonals' count of the turn, for every movement
   if (ev > 0) return { squares: ev, par, kind: "evade" };
   const fr = num(c.getFlag?.(F, "freeMove")), ml = num(c.getFlag?.(F, "moveLeft"));
-  if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk" };
-  if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
   const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
-  if (getAP(c) >= 1 && walk > 0) return { squares: walk, par, kind: "walk" };
+  if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk", fresh: walk >= 1 && fr >= walk };   // v0.0.792: an untouched Advance
+  if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
+  if (getAP(c) >= 1 && walk > 0) return { squares: walk, par, kind: "walk", fresh: walk >= 1 };
   return { squares: 0, par: 0, kind: "walk" };
 }
 
@@ -2346,7 +2364,7 @@ export function registerMovement() {
         if (rangeGfx && !dragRangeId) return;
         if (dragRangeId !== orig.id) {
           const info = dragRangeSquares(c, game.combat);
-          if (info.squares > 0) { showRange(c, info.squares, homePos(orig), info.par); dragRangeId = orig.id; }
+          if (info.squares > 0) { showRange(c, info.squares, homePos(orig), info.par, { minOne: !!info.fresh }); dragRangeId = orig.id; }
           else clearDragRange();
         }
       } else if (dragRangeId && !(canvas.tokens?.preview?.children ?? []).length) {
@@ -2733,14 +2751,29 @@ export function moveRulesFor(tok, c, o) {
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
  *  for a granted movement (a Setup's, an Evade's); the drag itself already priced it (diagPar). */
 const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
-export function showRange(c, squares, dest = null, par = 0) {
+/**
+ * v0.0.792 (pure; book, Chapter 3: a whole Advance always moves 1 square): the spaces one step from the creature's that the movement area adds for an
+ * untouched Advance: not blocked, not split by a wall, and enterable at all (an Evade's Infinity stays out). cells: its space now.
+ */
+export function oneStepSpaces(cells, blocked = () => false, enterCost = () => 0) {
+  const own = new Set(cells.map(c => `${c.i},${c.j}`)), out = [];
+  for (const [a, b] of NEIGH) {
+    const next = cells.map(c => ({ i: c.i + a, j: c.j + b }));
+    if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
+    if (next.some(c => !own.has(`${c.i},${c.j}`) && !Number.isFinite(enterCost(c)))) continue;
+    out.push(...next);
+  }
+  return out;
+}
+export function showRange(c, squares, dest = null, par = 0, { minOne = false } = {}) {
   clearRange();
   try {
     const tok = c.token?.object;
     if (!tok || !canvas.grid?.isSquare || squares <= 0) return;
     const hp = homePos(tok.document), o = canvas.grid.getOffset({ x: dest?.x ?? hp.x, y: dest?.y ?? hp.y });
     const { cells, blocked, enterCost, whoAt, own, difficult, cantCell, cantLimits, evading, ignoring } = moveRulesFor(tok, c, o);
-    const area0 = reachableSpace(cells, squares, blocked, par, enterCost);   // v0.0.692: a Large creature's whole space
+    let area0 = reachableSpace(cells, squares, blocked, par, enterCost);   // v0.0.692: a Large creature's whole space
+    if (minOne && squares >= 1) { const have = new Set(area0.map(x => `${x.i},${x.j}`)); for (const x of oneStepSpaces(cells, blocked, enterCost)) if (!have.has(`${x.i},${x.j}`)) { have.add(`${x.i},${x.j}`); area0.push(x); } }   // v0.0.792
     // v0.0.532 (Lucas, playtest 11: "The Advance area isn't clear anymore, I think its because it isnt taking into account allies being difficult
     // terrain"): an ally's (or an Unconscious creature's) space is crossed at 1 more a step (v0.0.533; it said double) but never ended in: it is left out of the area where the
     // creature can stop, and hatched as the Difficult Terrain it is (rangeStops)

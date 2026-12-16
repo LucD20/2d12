@@ -24,6 +24,14 @@ differ):
 
 ## Now
 
+### rules-climb-athletics · v0.0.792 · Climb adds Athletics, and Stiff Banes it
+Do: On **Aveline (level 1)** (Gothic Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.
+Expect: The roll dialog reads "Athletics Check (Body)" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Gothic Harness). Without the armor, no Bane.
+
+### rules-one-square · v0.0.792 · A whole Advance always moves 1 square
+Do: In combat, give **Sylwen (level 1)** Speed 1 (a stats rule, Speed −5, or the GM's edit), set her movement action to **Climb**, start her turn and drag her 1 square.
+Expect: The movement area shows the 8 squares around her; the drag costs 1 AP (one Advance), not 2. A drag 2 squares away still costs 2 AP per climbed square.
+
 ### rules-climb-cost · v0.0.791 · Climbing costs 2 squares a square, 1 with the Climb Feature
 Do: In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** (the token HUD) and drag her 2 squares; then drag the **Climb** Feature (compendium Features, Creature Features) onto her sheet and do it again.
 Expect: Without the Feature the ruler and the movement area count 4 squares (2 a square, as Difficult Terrain); with it, 2. With Walk, 2 either way.
@@ -33,8 +41,9 @@ Do: With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic 
 Expect: The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists "Climbing costs them 1 square a square." and "Their Climb is Favored.", and the movement line's Mode / Costs controls save.
 
 ### rules-climb · v0.0.790 · Climb rolls an Athletics Check
+Rev: 1
 Do: **Sylwen (level 1)** uses **Climb** from her Basic Actions (Movement group).
-Expect: The roll line reads "Athletics Check: Body or Instinct vs. DC 13"; the three Tiers read "You don't move." / "You Climb 2 squares." / "You Climb up to your Speed."; the token doesn't move by itself.
+Expect: The roll line reads "Athletics Check: Body or Instinct vs. DC 13" (her roll adds her Athletics points, v0.0.792); the three Tiers read "You don't move." / "You Climb 2 squares." / "You Climb up to your Speed."; the token doesn't move by itself.
 
 ### rules-fists-basic · v0.0.790 · The Basic Attack uses the Fists
 Do: **Aveline (level 1)** releases her weapons and uses **Basic Attack** on a **Goblin Sneak**; then she holds a one-handed sword and uses it again.

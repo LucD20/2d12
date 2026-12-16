@@ -12,7 +12,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.790)** **Fists:** no Fists Action; the Basic Attack offers the Fists (a held weapon first); NPCs have the Basic Attack (only their Fists; [Mod] on T2 and T3); Fists 0 / 2 / 1d4!.
 - [x] **(v0.0.790)** **Harrying Shot:** Power vs. Instinct; T1 `[R] 1d4! Ps`, T2 `[V] 1d4! Pi + [R] 1d4! Ps`, T3 `[V] 1d6! Pi + [R] 1d4! Ps`, Critical `[V] 1d4! Pi + [R] 1d4! Ps`. Imperiled's text follows the book.
 - [x] **(v0.0.791, Lucas: "Yes": `limits.movementMode`, `move.mjs clumsyIn`, the Climb Feature in the features pack; t546)** **The Climb Feature and clumsy movement modes (Chapter 3).** Climbing, swimming and burrowing cost 2 squares a square unless native; a clumsy row makes any mode cost 2; the Climb Feature Favors Climb's Check. Still by hand: holding its place on a Tier 1, Evading and fighting on a wall.
-- [ ] **Not built (book, Chapter 3, Movement Modes): with Speed 1 or more, the whole Advance always moves 1 square** (the movement budget in `move.mjs`: an adjacent square costing more than the Advance's squares is refused today). And a Speed bonus for one mode only when the whole Advance uses it (no such effect exists yet).
+- [x] **(v0.0.792: `move.mjs payMove`: a fresh Advance, or a granted whole one, pays any adjacent square; the drag's and banner's area show them) With Speed 1 or more, the whole Advance always moves 1 square** (book, Chapter 3).
+- [ ] **Not built: a Speed bonus for one mode only when the whole Advance uses it** (no such effect exists yet; armor's Speed changes count for every mode).
+- [x] **(v0.0.792: an Action's `skill`, from its roll line "<Skill> Check") Climb rolls Athletics:** its Check adds the Athletics points and is a Check of Athletics (roll:skill:athletics), so Stiff's Bane reaches it. Sheet Athletics rolls stay as they were.
 
 ## THE MERGE OF pack-spell-cards (v0.0.786, 2026-12-15; not tried in Foundry)
 

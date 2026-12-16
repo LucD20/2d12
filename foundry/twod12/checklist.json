@@ -4,6 +4,22 @@
    "name": "Now",
    "items": [
     {
+     "id": "rules-climb-athletics",
+     "v": "v0.0.792",
+     "title": "Climb adds Athletics, and Stiff Banes it",
+     "do": "On **Aveline (level 1)** (Gothic Harness, Heavy), set Athletics to 2 on the Skills tab, then use **Climb** from her Basic Actions.",
+     "expect": "The roll dialog reads \"Athletics Check (Body)\" (or Instinct) with her Attribute + 2, and shows 1 Bane from Stiff (Gothic Harness). Without the armor, no Bane.",
+     "rev": 1
+    },
+    {
+     "id": "rules-one-square",
+     "v": "v0.0.792",
+     "title": "A whole Advance always moves 1 square",
+     "do": "In combat, give **Sylwen (level 1)** Speed 1 (a stats rule, Speed −5, or the GM's edit), set her movement action to **Climb**, start her turn and drag her 1 square.",
+     "expect": "The movement area shows the 8 squares around her; the drag costs 1 AP (one Advance), not 2. A drag 2 squares away still costs 2 AP per climbed square.",
+     "rev": 1
+    },
+    {
      "id": "rules-climb-cost",
      "v": "v0.0.791",
      "title": "Climbing costs 2 squares a square, 1 with the Climb Feature",
@@ -24,7 +40,7 @@
      "v": "v0.0.790",
      "title": "Climb rolls an Athletics Check",
      "do": "**Sylwen (level 1)** uses **Climb** from her Basic Actions (Movement group).",
-     "expect": "The roll line reads \"Athletics Check: Body or Instinct vs. DC 13\"; the three Tiers read \"You don't move.\" / \"You Climb 2 squares.\" / \"You Climb up to your Speed.\"; the token doesn't move by itself.",
+     "expect": "The roll line reads \"Athletics Check: Body or Instinct vs. DC 13\" (her roll adds her Athletics points, v0.0.792); the three Tiers read \"You don't move.\" / \"You Climb 2 squares.\" / \"You Climb up to your Speed.\"; the token doesn't move by itself.",
      "rev": 1
     },
     {

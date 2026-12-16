@@ -6,6 +6,7 @@
 globalThis.foundry ??= { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: {} } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.Hooks ??= { on() {} }; globalThis.Combat ??= class {}; globalThis.CONFIG ??= {}; globalThis.game ??= { settings: { get: () => true } };
 const { parseTierFull, convertEffects } = await import("../module/gen.mjs");
+const { TWOD12 } = await import("../module/config.mjs");   // v0.0.792: the skills, for a card whose roll line names one
 const { loadFoundryCards, isReaction, hasVersions, splitTier, isDamage, stripLinks, stripBold } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);   // a URL, not a path: a Windows path is not a valid ESM import (v0.0.231)
 // v0.0.409 (pack F2): Foundry's cards: the old files, with the Paladin's replaced by its Structure cards (load.mjs loadFoundryCards; the ruler keeps loadCards)
 export const loadCards = loadFoundryCards;
@@ -187,9 +188,11 @@ export function cardSystem(c, resolve = s => s) {
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();
   const vs = c.foundry?.vs !== undefined ? c.foundry.vs : vsKey(c.vs); if (vs) sys.vs = vs;
-  if (c.rollLabel) sys.rollLabel = c.rollLabel;   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"), as the book shows it
   // v0.0.613 (playtest 24, B15): a card whose Attack line names a Defense its traits wouldn't give (Heartfire, Fire Bolt: Power vs. Armor Defense)
   else if (/^(AD|WD)$/i.test(String(c.vs ?? "").trim())) { const t = c.traits ?? [], dflt = t.includes("weapon") ? "AD" : t.includes("power") ? "WD" : t.includes("signature") || t.includes("arms") ? "AD" : ""; if (dflt && dflt !== c.vs.toUpperCase()) sys.vs = c.vs.toUpperCase() === "AD" ? "armor" : "ward"; }   // v0.0.520: foundry.vs, when a button reads the book's Vs. (Shake Off: "")
+  if (c.rollLabel) sys.rollLabel = c.rollLabel;   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"), as the book shows it
+  // v0.0.792 (book, Chapter 11, in a fight: a skill is added when a card names it, "Athletics Check"): the skill its roll line names
+  { const m = String(c.rollLabel ?? "").match(/^(\w+) Check$/), k = m ? Object.keys(TWOD12.skills).find(x => TWOD12.skills[x].label === m[1]) : ""; if (k) sys.skill = k; }
   if (c.escalation) sys.escalation = c.escalation;
   if (c.ranks) sys.ranks = c.ranks;   // v0.0.604: a spell's ranks (its bar)
   if (isReaction(c)) { sys.reaction = true; sys.reactionKind = c.interrupt ? "interrupt" : "trigger"; sys.triggerText = stripLinks(c.interrupt ?? c.trigger); }
@@ -274,6 +277,7 @@ export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:N
   if (s.requirements) e.requirements = s.requirements;
   if (s.weaponUse) e.weaponUse = s.weaponUse;
   if (s.rollLabel) e.rollLabel = s.rollLabel;
+  if (s.skill) e.skill = s.skill;
   if (s.weaponNeeds) e.weaponNeeds = s.weaponNeeds;
   if (s.description) e.description = s.description;
   if (s.lines) e.lines = s.lines;

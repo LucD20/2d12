@@ -1,6 +1,6 @@
 loe Option B colors & casing & blocked X: true
 cornerInLos sliver hidden / quarter visible / square-center visible: false true true
-dragRangeSquares own turn (AP 4, speed 6): {"squares":6,"par":0,"kind":"walk"} | remaining moveLeft 4: {"squares":4,"par":0,"kind":"walk"} | evading 3 par 1: {"squares":3,"par":1,"kind":"evade"} | 0 AP: {"squares":0,"par":0,"kind":"walk"} | immobilized: {"squares":0,"par":0,"kind":"walk"} | off turn no free: {"squares":0,"par":0,"kind":"walk"}
+dragRangeSquares own turn (AP 4, speed 6): {"squares":6,"par":0,"kind":"walk","fresh":true} | remaining moveLeft 4: {"squares":4,"par":0,"kind":"walk","fresh":false} | evading 3 par 1: {"squares":3,"par":1,"kind":"evade"} | 0 AP: {"squares":0,"par":0,"kind":"walk"} | immobilized: {"squares":0,"par":0,"kind":"walk"} | off turn no free: {"squares":0,"par":0,"kind":"walk"}
 Ctrl+Z returns false when stack empty: false
 canUndoMove after 2 drags: true | pickUndoTokenId: t1
 undo #1 (C->B) ok: true | revertedIds: ["m2"] | doc at B(300,100): 300,100 | m1 still in history: true | no fallback update: true | AP still 3 / moveLeft 4: 3/4

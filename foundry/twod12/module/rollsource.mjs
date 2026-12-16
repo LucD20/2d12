@@ -30,6 +30,10 @@ function rollSourceOf(s, it, pref = "") {
   // v0.0.520 (the cleanup audit, B2-010; book, Chapter 1, Check): an Action whose roll is a Check (Break Free's "Check" line, vs. the Action DC) is a
   // Check for every effect that names Checks, not an Attribute Action
   // v0.0.670 (book, Chapter 1, Rolls: a roll a card makes with an Attribute is an Attribute Action roll): Break Free is one again; Assess (a skill) stays a Check
+  // v0.0.792 (book, Chapter 11: in a fight, a skill is added when a card names it): a card's skill Check (Climb: Athletics) adds the skill's points, as the
+  // sheet's skill roll does, and is a Check of that skill for every rule that names one (Stiff); an NPC has no skill points (0)
+  const sk = it?.skill && TWOD12.skills?.[it.skill] ? it.skill : "";
+  if (ca && sk) { const pts = Math.max(0, Math.trunc(Number(s?.skills?.[sk]) || 0)), SL = TWOD12.skills[sk].label; return { kind: "attribute", attrKey: ca, mod: (Number(s?.attributes?.[ca]) || 0) + pts, label: `${SL} Check (${L(ca)})`, chip: `${SL} ${L(ca)}`, attrMode: "none", check: true, skill: sk }; }
   if (ca) return { kind: "attribute", attrKey: ca, mod: s?.attributes?.[ca] ?? 0, label: `${L(ca)} ${it?.vs === "assess" ? "Check" : "roll"}`, chip: L(ca), attrMode: "none", ...(it?.vs === "assess" ? { check: true } : {}) };
   return { kind: null, attrKey: "", mod: null, label: "", chip: "", attrMode: "none" };
 }
@@ -51,6 +55,7 @@ export function rollTraits(useTraits, src, name = "", ranks = "") {
   }
   if (src?.attrKey) out.add(src.attrKey);
   if (src?.kind === "attribute") out.add(src.check ? "__check" : "__attr");
+  if (src?.skill) out.add(`__skill:${src.skill}`);   // v0.0.792: roll:skill (Stiff's Bane on Athletics)
   return out;
 }
 

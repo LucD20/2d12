@@ -1,0 +1,33 @@
+--- 1. Climb is an Athletics Check
+ok   the generated Climb carries skill athletics
+ok   only cards whose roll line names a skill carry one
+PC (Body 2, Athletics 3): {"kind":"attribute","attrKey":"body","mod":5,"label":"Athletics Check (Body)","chip":"Athletics Body","attrMode":"none","check":true,"skill":"athletics"}
+ok   Body 2 + Athletics 3 = +5, a Check
+ok   its roll is a Check of Athletics (roll:skill:athletics) and not an Attribute Action
+ok   a creature with no skill points rolls its Attribute (0 points)
+ok   an Action with no skill is unchanged (an Attribute roll)
+ok   Stiff answers roll:skill:athletics (config)
+--- 2. a whole Advance always moves 1 square (payMove)
+Speed 1, a fresh Advance, a climb step that costs 2: spent 1 free 0 left 0 floor
+Speed 1, the same step, not 1 square apart (2 AP): spent 2 free 0 left 0
+Speed 2, a step that costs 4 (climbing through Difficult Terrain): spent 1 free 0 left 0 floor
+Speed 2, 1 square left, a step that costs 4: spent 1 free 0 left 0 floor
+Speed 3, a step that costs 2 (no floor needed): spent 1 free 0 left 1
+Speed 1, an Advance already granted (free 1), a step that costs 2: spent 0 free 0 left 0 floor
+Speed 2, free 1 (less than a whole Advance), a step that costs 2: spent 1 free 0 left 1
+Speed 1, evading, a step that costs 2: spent 2 free 0 left 0
+Speed 0, a step: spent 0 free 0 left 0
+ok   Speed 1 pays 1 AP for the 2-cost step
+ok   a longer path pays as before
+ok   a granted whole Advance pays the step and ends
+ok   fewer free squares than a whole Advance: no floor
+ok   an Evade never takes the floor
+ok   Speed 0 never moves
+ok   one square apart: a king's step
+ok   the adjacent squares, less a blocked one
+ok   a square it can't enter is left out
+--- 3. wiring
+ok   chargeMovement pays with payMove
+ok   the drag's area and the banner's show the 1-square step
+ok   the generator reads the skill from the roll line
+all ok
