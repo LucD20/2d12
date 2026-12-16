@@ -63,7 +63,7 @@
   display: none;
   flex: none;
   width: 280px;
-  padding: 6px 8px;
+  padding: 8px 10px;
   margin-left: 6px;
   background: color-mix(in srgb, var(--ui-panel) 82%, transparent);
   backdrop-filter: blur(8px);
@@ -1091,7 +1091,7 @@
 .twod12-hud :is(.hb-ask, .hud-ask) > .lb-next b { font-weight: 700; color: var(--ui-ink); }
 .twod12-hud .hb-ask:empty { display: none; }
 .twod12-hud .hb-ask {
-  padding: 5px 7px;
+  padding: 7px 9px;
   border-left: 3px solid var(--ui-rule-gold);
   background: var(--ui-warn-bg);
   border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
@@ -1111,6 +1111,9 @@
   box-shadow: none !important;
   border: 0 !important;
   background: transparent !important;
+  /* v0.0.811: no blur of its own, or it draws a second, darker box inside the panel (Lucas: "a box inside a box") */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;

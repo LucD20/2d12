@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n811-ask-panel · v0.0.811 · The HUD's question panel is one box
+Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
+Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.
+
 ### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
 Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
 Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.

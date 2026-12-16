@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n811-ask-panel",
+     "v": "v0.0.811",
+     "title": "The HUD's question panel is one box",
+     "do": "With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.",
+     "expect": "Both times the \"How far?\" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.",
+     "rev": 1
+    },
+    {
      "id": "n810-dock-notes",
      "v": "v0.0.810",
      "title": "The turn strip doesn't cover new chat cards",
