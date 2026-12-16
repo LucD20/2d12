@@ -4,7 +4,7 @@ Written by `foundry/twod12/tools/words-table.mjs` from `packs/_source` (system v
 
 Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's line say) · **today's hover** (`hoverCardText`, the host's whole card, on its first row) · **today's why not** (the gate's reason with nothing open, else the roll dialog's n/a chip, else none) · **new words** · **new why not**.
 
-## 1. Rules (85 on 57 hosts)
+## 1. Rules (87 on 58 hosts)
 
 | Host · rule | Today's sentence | Today's hover | Today's why not | New words | New why not |
 |---|---|---|---|---|---|
@@ -93,6 +93,8 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Cornered r1 | Their Rolls with Shove, while Bloodied: 1 Boon. | Their Rolls with Shove, while Bloodied: 1 Boon. Lasts until removed. | gate: it works while you are Bloodied | **proposal:** Their Shove: 1 Boon, while they're Bloodied. | **proposal:** n/a: "only their Shove"; "they aren't Bloodied" |
 | Living Stone (Earth Gate) r1 | Increase Armor Defense by 1, while they're on solid ground and while they don't wear Heavy armor. | Increase Armor Defense by 1, while they're on solid ground and while they don't wear Heavy armor. Increase Steadiness by 1, while they're on solid ground and while they don't wear Heavy armor. Lasts until EoE, or until they use Channel Elements. | off: "they aren't on solid ground" (a term it can't read closes it) | as today (v0.0.788: solid ground and Heavy armor, Lucas 2026-12-15 "Approve all") | as today |
 | Living Stone (Earth Gate) r2 | Increase Steadiness by 1, while they're on solid ground and while they don't wear Heavy armor. | (same card) | off: "they aren't on solid ground" | as today (v0.0.788: solid ground and Heavy armor, Lucas 2026-12-15 "Approve all") | as today |
+| Climb r1 | Climbing costs them 1 square a square. | Climbing costs them 1 square a square. Their Climb is Favored. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
+| Climb r2 | Their Climb is Favored. | (same card) | n/a chip: only their Climb | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
 | Shimmering Heat r1 | After they use an Action that didn't move them: they take 2 [V] Fire damage. | After they use an Action that didn't move them: they take 2 [V] Fire damage. Lasts until removed. | none (it deals no damage after an Action that moved them) | as today (v0.0.788: Heat Shimmer's Zone gives it, Lucas 2026-12-15 "Approve all") | as today |
 
 ## 2. Endings (44 parts on 32 hosts)

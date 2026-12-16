@@ -40,7 +40,7 @@ const L = (key, kw, title, o = {}) => ({ key, kw, title, paths: o.paths ?? [key]
 export const PART_NEW = {
   boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], ignores: () => ({ lowCover: true }),
   raisesOwnCover: () => true, flanksWithAnyAlly: () => true, showsNote: () => ({ title: "", text: "" }),
-  blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }),
+  blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
   movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true,
   light: () => ({ bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5 }), givesSense: () => ({ name: "Sense", range: 6, perceivesAs: "hidden" }),
@@ -144,7 +144,9 @@ export const TYPE_LINES = {
     ...R.LIMIT_FLAGS.map(k => L(k, "limit", cap(LIMIT_W[k]), { words: () => LIMIT_W[k] })),
     // v0.0.772 (P2, X1): the armor drawbacks that don't apply to them ("Bulky doesn't apply", with its own "only when")
     L("ignoresDrawbacks", "limit", "Armor drawbacks that don't apply", { seed: () => ({ ignoresDrawbacks: ["bulky"] }), words: r => `${(r.ignoresDrawbacks ?? []).map(R.drawbackLabel).join(", ") || "…"} ${(r.ignoresDrawbacks ?? []).length > 1 ? "don't" : "doesn't"} apply` }),
-    L("movement", "limit", "Moving closer to or away from its origin", { words: r => `moving ${r.movement.direction === "awayFromOrigin" ? "away from" : "closer to"} its origin ${r.movement.is === "notAllowed" ? "isn't allowed" : "is Difficult Terrain"}` })
+    L("movement", "limit", "Moving closer to or away from its origin", { words: r => `moving ${r.movement.direction === "awayFromOrigin" ? "away from" : "closer to"} its origin ${r.movement.is === "notAllowed" ? "isn't allowed" : "is Difficult Terrain"}` }),
+    // v0.0.791 (book, Chapter 3, Movement Modes): native or clumsy in a movement mode (the Climb Feature)
+    L("movementMode", "limit", "A movement mode it is native or clumsy in", { words: r => R.movementModeW(r.movementMode).replace(/ them /, " it ") })
   ],
   senses: [
     L("sight", "sight", "Their sight", { words: r => (r.sight === "cantSee" ? "can't see" : "sees everything as Obscured") }),

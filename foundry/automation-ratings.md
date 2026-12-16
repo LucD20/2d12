@@ -189,6 +189,7 @@ for the book).
 | Card | Rating | What is by hand |
 |---|---|---|
 | Drifting | Gold | (the hook drift: movement through creatures, no Difficult Terrain from them) |
+| Climb (Feature) | Silver | (v0.0.791: climbing costs 1 square a square and Climb's Check is Favored; holding its place on a Tier 1, Evading and fighting on a wall by hand) |
 | Slipping Touch | Gold | (the Tier 1's Evade 1 is a button) |
 | Guttering Glance | Gold | |
 | Pass Through | Silver | the Setup's straight line and the targets (up to two enemies whose space it passed): the GM's |

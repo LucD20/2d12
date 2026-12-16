@@ -385,6 +385,8 @@ const NORMALIZE = {
     // v0.0.772 (P2, X1): the armor drawbacks that don't apply to them (config.mjs armorDrawbacks keys; Lucas: "a rule can be off 'when ...'")
     if (x.ignoresDrawbacks !== undefined) { const l = [...new Set((Array.isArray(x.ignoresDrawbacks) ? x.ignoresDrawbacks : [x.ignoresDrawbacks]).map(k => String(k)).filter(k => k in (T().armorDrawbacks ?? {})))]; if (l.length) x.ignoresDrawbacks = l; else delete x.ignoresDrawbacks; }
     part(x, "movement", m => ({ direction: oneOf(m.direction, ["closerToOrigin", "awayFromOrigin"], "closerToOrigin"), is: oneOf(m.is, ["difficultTerrain", "notAllowed"], "difficultTerrain") }));
+    // v0.0.791 (book, Chapter 3, Movement Modes; Lucas: "Yes"): a movement mode it is native in (the Climb Feature: 1 square a square) or clumsy in (a hawk on land: 2)
+    part(x, "movementMode", m => ({ mode: oneOf(m.mode, MOVE_MODES, "climb"), is: oneOf(m.is, ["native", "clumsy"], "native") }));
   },
   senses(x) {
     if (x.sight !== undefined) { if (["cantSee", "obscured"].includes(x.sight)) x.sight = String(x.sight); else delete x.sight; }
@@ -404,6 +406,12 @@ const NORMALIZE = {
   },
   coreBehavior(x) { x.behavior = x.behavior in CORE_BEHAVIORS ? x.behavior : "lowPosture"; }
 };
+/** v0.0.791 (book, Chapter 3, Movement Modes): the modes a movementMode limit names (Foundry's movement actions, Crawl aside), and the ones a creature is
+ *  clumsy in unless a rule makes it native (climbing, swimming, burrowing: 2 squares a square, as Difficult Terrain). */
+export const MOVE_MODES = ["walk", "fly", "swim", "climb", "burrow"];
+export const CLUMSY_BY_DEFAULT = ["swim", "climb", "burrow"];
+const MODE_W = { walk: "walking", fly: "flying", swim: "swimming", climb: "climbing", burrow: "burrowing" };
+export const movementModeW = m => (m.is === "clumsy" ? `${cap(MODE_W[m.mode] ?? m.mode)} costs them 2 squares a square (as Difficult Terrain)` : `${cap(MODE_W[m.mode] ?? m.mode)} costs them 1 square a square`);
 export const LIMIT_FLAGS = ["blocksActions", "cantReactToOrigin", "cantWillinglyMove", "allTerrainDifficult", "ignoresDifficultTerrain", "passesThroughCreatures", "creaturesNotDifficultTerrain", "movementTriggersNoReactions", "actionsTriggerNoReactions", "cantUseConsumables", "chosenWhenApplied"];
 const warnedTypes = new Set();
 /**
@@ -724,8 +732,8 @@ function turnedBb(r) {
 }
 const VERBS = /^(ignore|raise|flank|show)/;
 /** "<head>: <payload>", "<head> are Favored", "<head> ignore one range Bane". */
-function headAndPayload(head, p) {
-  if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} are ${p[0]}`;
+function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
+  if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} ${one ? "is" : "are"} ${p[0]}`;
   if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(p)}`;
   return `${head}: ${andJoin(p)}`;
 }
@@ -759,7 +767,8 @@ function rollsSaid(r, ctx, who) {
   }
   if (r.nextRollOnly && r.whoseRolls !== "againstThem") after += ", on their next roll only";
   if (r.oncePer === "round") after += ", once a round";
-  let s = `${headAndPayload(head, p)}${after}${nowClauses([...c.gate, ...c.minAp, ...c.release], nmz)}`;
+  const one = r.whoseRolls !== "againstThem" && !own && o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`;
+  let s = `${headAndPayload(head, p, one)}${after}${nowClauses([...c.gate, ...c.minAp, ...c.release], nmz)}`;
   for (const d of r.extraDamage ?? []) { if (d.effect) s += `; the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
   return `${s}.`;
 }
@@ -791,6 +800,7 @@ function limitsSaid(r, ctx, who) {
   if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${b.pos.map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
+  if (r.movementMode) parts.push(movementModeW(r.movementMode));
   if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain for them");
   if (r.passesThroughCreatures) parts.push("They can move through other creatures' spaces without Collision");
   if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain for them");
@@ -1381,7 +1391,7 @@ export const TYPES = {
     heads: [],
     // v0.0.772 (P2, X1): ignoresDrawbacks is read where the drawback's own rules are (its `when` tested at their points: U1 for Bulky's Speed, R1 for
     // Noisy's roll; S with no event term), by rulequery.mjs rulesOfType
-    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
+    parts: { ignoresDrawbacks: p(r => drawbackPoints(r), "rulequery"), blocksActions: p("U1", "condrules"), cantReactToOrigin: p("S", "condrules"), cantWillinglyMove: p("S", "move"), movement: p("S", "move"), movementMode: p("S", "move"), allTerrainDifficult: p("S", "move"), ignoresDifficultTerrain: p("S", "move"), passesThroughCreatures: p("S", "move"), creaturesNotDifficultTerrain: p("S", "move"), movementTriggersNoReactions: p("S", "condrules"), actionsTriggerNoReactions: p("S", "condrules"), cantUseConsumables: p("S", "actions"), chosenWhenApplied: p("A", "effects") },
     keys: {},
     sentence(r, ctx, { who, esc0, gc, g }) {
       const parts = [];
@@ -1391,6 +1401,7 @@ export const TYPES = {
       }
       if (r.cantReactToOrigin) parts.push(`Can't use Reactions triggered by ⟦a:${who}⟧`);
       if (r.movement) parts.push(movementW(r.movement, `⟦a:${who}⟧`));
+      if (r.movementMode) parts.push(movementModeW(r.movementMode));
       if (r.allTerrainDifficult) parts.push("All terrain is Difficult Terrain");
       if (r.passesThroughCreatures) parts.push("Can move through other creatures' spaces without Collision");
       if (r.creaturesNotDifficultTerrain) parts.push("Moving through creatures' spaces is not Difficult Terrain");
@@ -1408,6 +1419,7 @@ export const TYPES = {
       if (r.blocksActions) bits.push(b.pos.length === 1 && b.pos[0] === "action:reaction" ? "No Reactions" : "Blocks Actions");
       if (r.cantWillinglyMove) bits.push("Can't move");
       if (r.movement) { const d = r.movement.direction === "closerToOrigin" ? "closer" : "away"; bits.push(r.movement.is === "difficultTerrain" ? `${cap(d)}: Difficult Terrain` : `Can't move ${d}`); }
+      if (r.movementMode) bits.push(`${cap(r.movementMode.is)}: ${cap(r.movementMode.mode)}`);
       if (r.allTerrainDifficult) bits.push("All Difficult Terrain");
       if (r.ignoresDifficultTerrain) bits.push("Ignores Difficult Terrain");
       if (r.passesThroughCreatures) bits.push("Pass through creatures");
@@ -1417,11 +1429,11 @@ export const TYPES = {
       if (r.actionsTriggerNoReactions) bits.push("No Action Reactions");
       return bits.join(", ") || "(empty)";
     },
-    isEmpty: r => !LIMIT_FLAGS.some(k => r[k]) && !r.movement && !r.ignoresDrawbacks?.length,
+    isEmpty: r => !LIMIT_FLAGS.some(k => r[k]) && !r.movement && !r.movementMode && !r.ignoresDrawbacks?.length,
     polarity(r) {
       let buff = 0, debuff = 0;
-      if (r.cantReactToOrigin || r.blocksActions || r.cantWillinglyMove || r.movement || r.allTerrainDifficult || r.cantUseConsumables) debuff++;
-      if (r.ignoresDrawbacks?.length || r.passesThroughCreatures || r.creaturesNotDifficultTerrain || r.ignoresDifficultTerrain || r.movementTriggersNoReactions || r.actionsTriggerNoReactions) buff++;
+      if (r.cantReactToOrigin || r.blocksActions || r.cantWillinglyMove || r.movement || r.allTerrainDifficult || r.cantUseConsumables || r.movementMode?.is === "clumsy") debuff++;
+      if (r.ignoresDrawbacks?.length || r.passesThroughCreatures || r.creaturesNotDifficultTerrain || r.ignoresDifficultTerrain || r.movementTriggersNoReactions || r.actionsTriggerNoReactions || r.movementMode?.is === "native") buff++;
       return { buff, debuff };
     }
   },

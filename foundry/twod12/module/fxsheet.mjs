@@ -160,7 +160,9 @@ export const FIELDS = {
   limits: {
     ignoresDrawbacks: r => chipRow("ignoresDrawbacks", r.ignoresDrawbacks ?? [], Object.entries(TWOD12.armorDrawbacks ?? {}).map(([k, d]) => [k, d.label]), "+ drawback"),   // v0.0.772 (P2, X1)
     movement: r => grid([["Direction", seg("movement.direction", r.movement.direction, [["closerToOrigin", "Closer to origin"], ["awayFromOrigin", "Away from origin"]], "w")],
-      ["Rule", seg("movement.is", r.movement.is, [["difficultTerrain", "Is Difficult Terrain"], ["notAllowed", "Not allowed"]], "w")]])
+      ["Rule", seg("movement.is", r.movement.is, [["difficultTerrain", "Is Difficult Terrain"], ["notAllowed", "Not allowed"]], "w")]]),
+    movementMode: r => grid([["Mode", seg("movementMode.mode", r.movementMode.mode, [["walk", "Walk"], ["fly", "Fly"], ["swim", "Swim"], ["climb", "Climb"], ["burrow", "Burrow"]], "w")],   // v0.0.791
+      ["Costs", seg("movementMode.is", r.movementMode.is, [["native", "1 a square (native)"], ["clumsy", "2 a square (clumsy)"]], "w")]])
   },
   senses: {
     sight: r => seg("sight", r.sight, [["obscured", "Sees all as Obscured"], ["cantSee", "Can't see (Blinded)"]], "w"),

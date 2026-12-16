@@ -1,0 +1,29 @@
+--- 1. the rule part (fxrules.mjs)
+ok   an unknown mode or cost falls back to climb, native
+ok   a clumsy row keeps its mode
+ok   the modes: walk, fly, swim, climb, burrow; clumsy by default: swim, climb, burrow
+ok   the words: native
+ok   the words: clumsy
+ok   the label
+ok   a movementMode row is not empty; a limits rule with nothing is
+ok   no issues: the part is in the type's registry
+--- 2. the Favored rule's words (one Action's name: "is")
+ok   Their Climb is Favored.
+ok   a plural head keeps "are"
+--- 3. the editor (fxlines.mjs, fxsheet.mjs)
+ok   the limits listing has the movementMode line
+ok   its field writes movementMode.mode and movementMode.is
+--- 4. the movement cost (move.mjs)
+ok   climbing with no rule: clumsy
+ok   walking with no rule: not clumsy; flying: not clumsy (the book's placeholder: as on the ground)
+ok   climbing with the Climb Feature's native row: not clumsy
+ok   a native row for another mode changes nothing
+ok   a clumsy walk (a hawk on land)
+ok   native wins over clumsy
+ok   both measures read it: the ruler's step (hardStep) and the movement area
+--- 5. the Climb Feature and the Climb Action
+ok   the Feature is in the features pack with its two rules
+ok   a native climb row
+ok   Climb's Check Favored
+ok   the Climb Action's roll line reads Athletics Check (rollLabel)
+all ok

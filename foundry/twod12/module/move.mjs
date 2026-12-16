@@ -23,7 +23,7 @@ import { hazardIn } from "./areafx.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
 import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
-import { moveLimitBreaks } from "./fxrules.mjs";
+import { moveLimitBreaks, CLUMSY_BY_DEFAULT } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, effectEnds, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
@@ -456,6 +456,18 @@ const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid
 /** v0.0.533 (pure; book, Chapter 3): what a step costs. step: its normal cost (1 square, a second diagonal 2), in the grid's units; cost: what
  *  Foundry priced it (its own terrain in it); hard: the square is Difficult Terrain for the mover; unit: one square in the grid's units (5 on a
  *  5-foot grid). Difficult: 1 square more than the step, once (Foundry's higher price kept, never added to). */
+/**
+ * v0.0.791 (pure; book, Chapter 3, Movement Modes; Lucas: "Yes"): is a creature clumsy in this movement mode (each square 2, as Difficult Terrain)?
+ * Climbing, swimming and burrowing are, unless a movementMode limit makes the mode native (the Climb Feature); a clumsy row makes any mode so (a hawk
+ * on land). Native wins over clumsy. rows: the movementMode parts of its limits rules that hold.
+ */
+export function clumsyIn(mode, rows = []) {
+  const m = String(mode || "walk"), mine = (rows ?? []).filter(r => r?.mode === m);
+  if (mine.some(r => r.is === "native")) return false;
+  return mine.some(r => r.is === "clumsy") || CLUMSY_BY_DEFAULT.includes(m);
+}
+/** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
+const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
 export function hardStepCost(step, cost, hard, unit = 1) {
   if (!hard) return cost;
   const u = Number(unit) > 0 ? Number(unit) : 1;
@@ -515,7 +527,7 @@ function hardStep(doc, to, step, cost, from = null) {
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
     const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
     const ignoreDt = rulesOfType(doc.actor, "limits").some(x => x.rule.ignoresDifficultTerrain);
-    const allDiff = !ignoreDt && (rulesOfType(doc.actor, "limits").some(x => x.rule.allTerrainDifficult));
+    const allDiff = !ignoreDt && (rulesOfType(doc.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc));   // v0.0.791: a clumsy mode
     let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
     if (!hard) {
       // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
@@ -2689,7 +2701,7 @@ export function moveRulesFor(tok, c, o) {
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
   const ignoreDt = ignoring || rulesOfType(tok.actor, "limits").some(x => x.rule.ignoresDifficultTerrain);
-  const allDiff = !ignoreDt && (rulesOfType(tok.actor, "limits").some(x => x.rule.allTerrainDifficult));
+  const allDiff = !ignoreDt && (rulesOfType(tok.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(tok.document));   // v0.0.791: a clumsy mode
   const difficult = cell => {
     if (ignoreDt) return false;
     if (allDiff) return true;

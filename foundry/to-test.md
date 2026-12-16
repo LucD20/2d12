@@ -24,6 +24,14 @@ differ):
 
 ## Now
 
+### rules-climb-cost · v0.0.791 · Climbing costs 2 squares a square, 1 with the Climb Feature
+Do: In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** (the token HUD) and drag her 2 squares; then drag the **Climb** Feature (compendium Features, Creature Features) onto her sheet and do it again.
+Expect: Without the Feature the ruler and the movement area count 4 squares (2 a square, as Difficult Terrain); with it, 2. With Walk, 2 either way.
+
+### rules-climb-favored · v0.0.791 · The Climb Feature Favors Climb's Check
+Do: With the **Climb** Feature on **Sylwen (level 1)**, use the **Climb** Basic Action; open the Feature's Rules tab.
+Expect: The roll dialog shows Climb Favored (a chip from the Climb Feature). The Rules tab lists "Climbing costs them 1 square a square." and "Their Climb is Favored.", and the movement line's Mode / Costs controls save.
+
 ### rules-climb · v0.0.790 · Climb rolls an Athletics Check
 Do: **Sylwen (level 1)** uses **Climb** from her Basic Actions (Movement group).
 Expect: The roll line reads "Athletics Check: Body or Instinct vs. DC 13"; the three Tiers read "You don't move." / "You Climb 2 squares." / "You Climb up to your Speed."; the token doesn't move by itself.

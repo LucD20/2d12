@@ -835,6 +835,46 @@
      ]
     }
    }
+  },
+  {
+   "name": "Climb",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-16 (v0.0.791; Lucas: \"Yes\"): the Climb Feature of Chapter 3, Movement Modes, Climbing, as an item any creature can be given.",
+   "flavor": "Walls are just another floor to it.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "It climbs at 1 square per square (not Difficult Terrain), can Evade while climbing and fights without penalty on a wall. Its Climb Checks are Favored, and on a Tier 1 it holds its place instead of falling."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/up.svg",
+    "folder": "Creature Features",
+    "automation": "silver",
+    "automationNote": "climbing (Foundry's Climb movement) costs 1 square a square and Climb's Check is Favored (two rules on the Feature); holding its place on a Tier 1 is by hand.",
+    "rules": [
+     {
+      "ruleType": "limits",
+      "movementMode": {
+       "mode": "climb",
+       "is": "native"
+      }
+     },
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "boonsAndBanes": {
+       "favored": true
+      },
+      "when": [
+       "action:name:climb"
+      ]
+     }
+    ]
+   }
   }
  ]
 }
