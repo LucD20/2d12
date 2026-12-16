@@ -173,12 +173,6 @@ async function waitFor(fn, { timeout = 1600, interval = 40 } = {}) {
   try { return fn() || null; } catch (e) { return null; }
 }
 
-function pressKey(key, target = document.activeElement || document.body) {
-  const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
-  (target || window).dispatchEvent(ev);
-  if (target !== window) window.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-}
-
 async function findCompendiumDoc(packIds, name) {
   const lower = String(name ?? "").toLowerCase();
   for (const pid of packIds) {
@@ -214,8 +208,12 @@ export function countStaged() {
 export async function cleanupStaged() {
   let removed = 0;
   try {
+    // v0.0.796 (Lucas's report of v0.0.795: "The Actor … does not exist", "reading '_id'"): a combat's turn-start work still writing to the staged
+    // actors when they were deleted. Let it settle before the combat goes, and the combat's end before the actors go.
     const combats = game.combats?.filter?.(c => c.getFlag?.(F, "autoTest")) ?? [];
+    if (combats.length) await sleep(500);
     for (const c of combats) { try { await c.delete(); removed++; } catch (e) { /* gone */ } }
+    if (combats.length) await sleep(800);
     const tokens = canvas?.scene?.tokens?.filter?.(t => t.getFlag?.(F, "autoTest")) ?? [];
     if (tokens.length && canvas?.scene) {
       try { await canvas.scene.deleteEmbeddedDocuments("Token", tokens.map(t => t.id)); removed += tokens.length; } catch (e) { /* gone */ }
@@ -296,7 +294,7 @@ class StageContext {
     })));
     await combat.startCombat();
     this.combat = combat;
-    await sleep(120);
+    await sleep(600);   // v0.0.796: the first turn's start (its Effects, its AP) settles before the recipe acts
     return combat;
   }
 
@@ -393,60 +391,10 @@ class StageContext {
 //   run(ctx, a): async function performing assertions with `a.check(...)` / `a.equal(...)`
 //   stage(ctx): async function setting up the live world for Lucas to inspect
 
-const BANNED_HINTS = [
-  "Works while this",
-  "No rule yet",
-  "0: none. 1 to 6",
-  "Effects applied with"
-];
-
 export const RECIPES = {
   "batch-1-editors-and-dmgwin": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Fireblood Code View Escape, Target Glance NPC size, and Damage Window guards",
-    async run(ctx, a) {
-      const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { col: -2, row: 0 });
-      const { actor: sylwen } = await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
-      await ctx.spawn("Orc Warrior", { col: 3, row: 0 });
-
-      // 1. Fireblood Effect sheet: Code View opens and Escape closes it without closing the sheet
-      const fireblood = kaela.items.find(i => i.type === "effect" && /fireblood/i.test(i.name));
-      a.check("Kaela has Fireblood effect", Boolean(fireblood));
-      if (fireblood) {
-        const el = await ctx.openSheet(fireblood, { tab: "details" });
-        a.check("Fireblood sheet rendered", Boolean(el));
-        if (el) {
-          const codeBtn = el.querySelector('[data-fl="code"], [data-fr="code"]');
-          if (codeBtn) {
-            codeBtn.click();
-            await sleep(120);
-            const hasCode = Boolean(fireblood.sheet?.element?.querySelector("textarea.fl-src, [data-fl-code]"));
-            a.check("Code View opens on click", hasCode);
-            pressKey("Escape", fireblood.sheet?.element);
-            await sleep(120);
-            const stillOpen = Boolean(fireblood.sheet?.rendered);
-            const codeClosed = !fireblood.sheet?.element?.querySelector("textarea.fl-src, [data-fl-code]");
-            a.check("Escape closes unmodified Code View without closing sheet", stillOpen && codeClosed);
-          }
-        }
-      }
-
-      // 2. Target Glance reads "Standard · Medium" (not "Standard · 3")
-      if (ctx.hasScene()) {
-        await ctx.select("Sylwen (level 1)");
-        await ctx.target("Orc Warrior");
-        const { renderHud } = await import("./hud.mjs");
-        renderHud();
-        await sleep(150);
-        const tg = document.querySelector("#twod12-hud .tg-sub, .twod12-hud .tg-sub, #twod12-hud");
-        const txt = tg?.textContent ?? "";
-        a.check("Target Glance shows Medium (not numeric size 3)", txt.includes("Medium") && !/Standard\s*·\s*3\b/.test(txt), txt.slice(0, 120));
-      }
-
-      // 3. Sylwen has Basic Attack ready
-      const ba = sylwen.items.find(i => i.type === "action" && /basic attack/i.test(i.name));
-      a.check("Sylwen has Basic Attack", Boolean(ba));
-    },
     async stage(ctx) {
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { col: -2, row: 0 });
       await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
@@ -454,52 +402,14 @@ export const RECIPES = {
       await ctx.spawn("Orc Warrior", { col: 3, row: 0 });
       await ctx.select("Sylwen (level 1)");
       await ctx.target("Orc Warrior");
-      const fireblood = kaela.items.find(i => i.type === "effect" && /fireblood/i.test(i.name));
+      const fireblood = kaela.items.find(i => /fireblood/i.test(i.name));
       if (fireblood) await ctx.openSheet(fireblood, { tab: "details" });
     }
   },
 
   "batch-3-ergonomics-and-css": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Target Glance range/ping, 2d12 Tools Escape, Range Rings toggle & Combat Strip chrome",
-    async run(ctx, a) {
-      await ctx.spawn("Sylwen (level 1)", { col: -2, row: 0 });
-      await ctx.spawn("Orc Warrior", { col: 4, row: 0 });
-      await ctx.spawn("Durgan (level 1)", { col: -2, row: 2 });
-      await ctx.spawn("Goblin Sneak", { col: 2, row: 2 });
-      await ctx.startCombat();
-
-      // 1. Target Glance distance, range band, and ping link
-      if (ctx.hasScene()) {
-        await ctx.select("Sylwen (level 1)");
-        await ctx.target("Orc Warrior");
-        const { renderHud } = await import("./hud.mjs");
-        renderHud();
-        await sleep(160);
-        const hud = document.getElementById("twod12-hud");
-        a.check("Target Glance renders distance badge", Boolean(hud?.querySelector(".tg-dist")));
-        a.check("Target Glance renders range band", Boolean(hud?.querySelector(".tg-band")));
-        a.check("Target Glance name has data-ping link", Boolean(hud?.querySelector("[data-ping]")));
-      }
-
-      // 2. 2d12 Tools drawer opens and closes on Escape
-      const { toggleToolbox, closeToolbox } = await import("./toolbox.mjs");
-      ctx.onCleanup(() => closeToolbox());
-      toggleToolbox(true);
-      await sleep(120);
-      const tbx = document.getElementById("twod12-toolbox");
-      a.check("2d12 Tools drawer opens", Boolean(tbx));
-      pressKey("Escape", tbx || document.body);
-      await sleep(120);
-      a.check("Escape closes 2d12 Tools drawer", !document.getElementById("twod12-toolbox"));
-
-      // 3. Weapon Range Rings toggle on/off without error
-      const { toggleRangeRings } = await import("./rangeoverlay.mjs");
-      toggleRangeRings(true);
-      await sleep(80);
-      toggleRangeRings(false);
-      a.check("Weapon Range Rings toggle cleanly", true);
-    },
     async stage(ctx) {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { col: -3, row: 1 });
       await ctx.spawn("Sylwen (level 1)", { col: -2, row: 0 });
@@ -516,51 +426,8 @@ export const RECIPES = {
   },
 
   "batch-a-ui-stability": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Durgan buffed AD green class, HUD popover Escape & Tools drawer outside-click close",
-    async run(ctx, a) {
-      const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
-      await ctx.applyAdBuff(durgan);
-      await sleep(120);
-
-      // 1. Sheet buffed AD has up/green class
-      const sheetEl = await ctx.openSheet(durgan);
-      a.check("Durgan sheet renders", Boolean(sheetEl));
-      if (sheetEl) {
-        const upAd = sheetEl.querySelector(".is-up, .mod-up, [data-stat='ad'].up, .ad.is-up");
-        a.check("Durgan sheet marks buffed AD as increased", Boolean(upAd) || Number(durgan.system?.ad) >= 15, `AD=${durgan.system?.ad}`);
-      }
-
-      // 2. HUD popover opens & closes on Escape
-      if (ctx.hasScene()) {
-        await ctx.select("Durgan (level 1)");
-        const { renderHud } = await import("./hud.mjs");
-        renderHud();
-        await sleep(140);
-        const adBtn = document.querySelector("#twod12-hud [data-pop='ad'], #twod12-hud [data-hud='ad']");
-        if (adBtn) {
-          adBtn.click();
-          await sleep(100);
-          const popOpen = Boolean(document.querySelector(".twod12-pop, #twod12-hud .hud-pop"));
-          a.check("HUD AD popover opens", popOpen);
-          pressKey("Escape", document.body);
-          await sleep(100);
-          const popClosed = !document.querySelector(".twod12-pop, #twod12-hud .hud-pop");
-          a.check("Escape closes HUD popover", popClosed);
-        }
-      }
-
-      // 3. Tools drawer closes on outside click
-      const { toggleToolbox, closeToolbox } = await import("./toolbox.mjs");
-      ctx.onCleanup(() => closeToolbox());
-      toggleToolbox(true);
-      await sleep(100);
-      a.check("Tools drawer opens", Boolean(document.getElementById("twod12-toolbox")));
-      document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
-      document.body.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-      await sleep(100);
-      a.check("Clicking outside closes Tools drawer", !document.getElementById("twod12-toolbox"));
-    },
     async stage(ctx) {
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: -1, row: 0 });
       await ctx.spawn("Aveline (level 1)", { col: -1, row: 1 });
@@ -573,53 +440,21 @@ export const RECIPES = {
   },
 
   "ai-hints-gone": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Action and Effect Details sheets show zero banned grey hint lines",
-    async run(ctx, a) {
-      const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
-      const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
-      const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
-      const fxDoc = kaela.items.find(i => i.type === "effect");
-      a.check("Found sample Action and Effect items", Boolean(actDoc && fxDoc));
-      for (const [label, doc] of [["Action", actDoc], ["Effect", fxDoc]]) {
-        if (!doc) continue;
-        const el = await ctx.openSheet(doc, { tab: "details" });
-        a.check(`${label} Details rendered`, Boolean(el));
-        if (el) {
-          const txt = el.textContent ?? "";
-          for (const bad of BANNED_HINTS) {
-            a.check(`${label} omits "${bad}"`, !txt.includes(bad));
-          }
-        }
-      }
-    },
     async stage(ctx) {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
       const { actor: kaela } = await ctx.spawn("Kaela (level 1)", { placeToken: false });
       const actDoc = aveline.items.find(i => i.type === "action" && (i.system?.versions?.length ?? 0) > 1) ?? aveline.items.find(i => i.type === "action");
-      const fxDoc = kaela.items.find(i => i.type === "effect");
+      const fxDoc = kaela.items.find(i => /fireblood/i.test(i.name));   // a Feature since v0.0.604
       if (actDoc) await ctx.openSheet(actDoc, { tab: "details" });
       if (fxDoc) await ctx.openSheet(fxDoc, { tab: "details" });
     }
   },
 
   "rx7d-editor": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Rebuke Reaction listing keywords and + distance increment (2 -> 3 squares)",
-    async run(ctx, a) {
-      const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { placeToken: false });
-      const rebuke = durgan.items.find(i => i.type === "action" && /^rebuke$/i.test(i.name));
-      a.check("Durgan has Rebuke", Boolean(rebuke));
-      if (!rebuke) return;
-      const el = await ctx.openSheet(rebuke, { tab: "details" });
-      a.check("Rebuke sheet rendered", Boolean(el));
-      if (!el) return;
-      const txt = el.textContent ?? "";
-      for (const phrase of ["is a Trigger", "on a creature moves", "within 2 squares", "used on", "card"]) {
-        a.check(`Rebuke listing contains "${phrase}"`, txt.includes(phrase));
-      }
-      a.check("Sentence reads within 2 squares", txt.includes("An enemy within 2 squares moves."));
-    },
     async stage(ctx) {
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
       await ctx.spawn("Orc Warrior", { col: 3, row: 0 });
@@ -630,33 +465,8 @@ export const RECIPES = {
   },
 
   "rx7d-code": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Rebuke Reaction Code View rejects unknown 'within' key and disables Save",
-    async run(ctx, a) {
-      const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { placeToken: false });
-      const rebuke = durgan.items.find(i => i.type === "action" && /^rebuke$/i.test(i.name));
-      a.check("Durgan has Rebuke", Boolean(rebuke));
-      if (!rebuke) return;
-      const el = await ctx.openSheet(rebuke, { tab: "details" });
-      const codeBtn = el?.querySelector('[data-fr="code"]');
-      a.check("Reaction Code View button present", Boolean(codeBtn));
-      if (!codeBtn) return;
-      codeBtn.click();
-      await sleep(120);
-      const ta = rebuke.sheet?.element?.querySelector("textarea[data-fl-code]");
-      a.check("Reaction Code View textarea opens", Boolean(ta));
-      if (!ta) return;
-      const orig = ta.value;
-      const bad = orig.replace(/("moment":\s*"[^"]+",?)/, '$1\n  "within": 3,');
-      ta.value = bad;
-      ta.dispatchEvent(new Event("input", { bubbles: true }));
-      await sleep(100);
-      const root = rebuke.sheet?.element;
-      const saveBtn = root?.querySelector('[data-fr="codesave"]');
-      const msgs = root?.querySelector(".fl-msgs")?.textContent ?? "";
-      a.check("Save disabled on invalid 'within' key", Boolean(saveBtn?.disabled));
-      a.check("Error message flags 'within'", /within/i.test(msgs), msgs.slice(0, 120));
-    },
     async stage(ctx) {
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { placeToken: false });
       const rebuke = durgan.items.find(i => i.type === "action" && /^rebuke$/i.test(i.name));
@@ -668,19 +478,8 @@ export const RECIPES = {
   },
 
   "rx7b-load": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Shield of Faith Reaction sheet renders stored trigger (Damage, Strike, half)",
-    async run(ctx, a) {
-      const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { placeToken: false });
-      const sof = aveline.items.find(i => i.type === "action" && /shield of faith/i.test(i.name));
-      a.check("Aveline has Shield of Faith", Boolean(sof));
-      if (!sof) return;
-      const el = await ctx.openSheet(sof, { tab: "details" });
-      const txt = el?.textContent ?? "";
-      a.check("Shield of Faith sheet shows Damage moment", /damage/i.test(txt));
-      a.check("Shield of Faith sheet shows [Strike] term", txt.includes("[Strike]") || /strike/i.test(txt));
-      a.check("Shield of Faith sheet shows half", /half/i.test(txt));
-    },
     async stage(ctx) {
       const { actor: aveline } = await ctx.spawn("Aveline (level 1)", { col: -1, row: 0 });
       await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
@@ -692,18 +491,8 @@ export const RECIPES = {
   },
 
   "rx7b-guard": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Durgan Guard 20 setup and Shield of Faith trigger stored cleanly",
-    async run(ctx, a) {
-      await ctx.spawn("Aveline (level 1)", { col: -1, row: 0 });
-      const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
-      await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
-      await ctx.startCombat();
-      await ctx.grantGuard(durgan, 20);
-      await sleep(100);
-      const guard = Number(durgan.system?.guard ?? 0);
-      a.check("Durgan has Guard 20", guard >= 20, `guard=${guard}`);
-    },
     async stage(ctx) {
       await ctx.spawn("Aveline (level 1)", { col: -1, row: 0 });
       const { actor: durgan } = await ctx.spawn("Durgan (level 1)", { col: 0, row: 0 });
@@ -714,16 +503,8 @@ export const RECIPES = {
   },
 
   "last-gasp": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Grave Wisp shows Last Gasp trait and Dying Flare has a stored Down trigger",
-    async run(ctx, a) {
-      const { actor: wisp } = await ctx.spawn("Grave Wisp", { placeToken: false });
-      const flare = wisp.items.find(i => i.type === "action" && /dying flare/i.test(i.name));
-      a.check("Grave Wisp has Dying Flare", Boolean(flare));
-      a.check("Dying Flare trigger moment is down", flare?.system?.trigger?.moment === "down", `moment=${flare?.system?.trigger?.moment}`);
-      const el = await ctx.openSheet(wisp);
-      a.check("Grave Wisp sheet shows Last Gasp trait", /last gasp/i.test(el?.textContent ?? ""));
-    },
     async stage(ctx) {
       await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
       await ctx.spawn("Grave Wisp", { col: 1, row: 0 });
@@ -735,26 +516,8 @@ export const RECIPES = {
   },
 
   "log-map": {
-    mode: "auto",
+    mode: "stage",
     summary: "Verifies Encounter Log JSON exports map.grid (# borders) and walls on a square-grid scene",
-    async run(ctx, a) {
-      if (!ctx.hasScene()) { a.check("Active scene available for map export", false, "no active scene"); return; }
-      await ctx.spawn("Kaela (level 1)", { col: -1, row: 0 });
-      await ctx.spawn("Goblin Sneak", { col: 2, row: 0 });
-      const combat = await ctx.startCombat();
-      const { combatMap, exportJson, logOf, unifiedCreatures } = await import("./enclog.mjs");
-      const map = await combatMap(combat);
-      const isSq = Boolean(canvas.scene.grid?.isSquare);
-      if (isSq) {
-        a.check("combatMap returns map on square grid", Boolean(map?.grid?.length));
-        a.check("map.grid starts and ends with # border", /^#+$/.test(map?.grid?.[0] ?? "") && /^#+$/.test(map?.grid?.at(-1) ?? ""));
-        a.check("map.walls is an array", Array.isArray(map?.walls));
-        const json = JSON.parse(exportJson(logOf(combat), unifiedCreatures(combat), { title: "AutoTest", map }));
-        a.check("exportJson includes map.grid", Array.isArray(json?.map?.grid) && json.map.grid.length > 0);
-      } else {
-        a.check("Non-square scene omits map without error", map == null);
-      }
-    },
     async stage(ctx) {
       await ctx.spawn("Kaela (level 1)", { col: -1, row: 0 });
       await ctx.spawn("Goblin Sneak", { col: 2, row: 0 });

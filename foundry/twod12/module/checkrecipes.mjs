@@ -219,11 +219,13 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
         const bd = (await breakdowns(ave)).speed;
         a.equal("With the Effect: Speed 1 lower", bd.total, sp0 - 1);
         a.check("The breakdown lists Bulky and the Effect", hasRow(bd, /bulky/i) && hasRow(bd, /leaden boots/i), rowNames(bd).join(", "));
+        // v0.0.796 (Lucas's report of v0.0.795: the check compared with no armor while the Effect was still on): no armor and no Effect
         const armor = wornArmor(ave);
         if (armor) {
+          for (const e of instancesOf(ave, fx)) await e.delete();
           await armor.update({ "system.worn": false });
           await sleep(150);
-          a.equal("2 lower than with no armor", bd.total, speedOf(ave) - 2);
+          a.equal("2 lower than with no armor and no Effect", bd.total, speedOf(ave) - 2);
         }
       }
     },
@@ -340,6 +342,11 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
     "merge-party1-open": {
       mode: "auto",
       summary: "Tirza and Ragde open with their class (Witch, Kineticist); Frays of Sleep's bar reads Astral 1 and Thaumaturgy 1",
+      async stage(ctx) {
+        const { actor } = await ctx.spawn("Tirza (level 1)", { placeToken: false });
+        await ctx.spawn("Ragde (level 1)", { placeToken: false });
+        await ctx.openSheet(actor);
+      },
       async run(ctx, a) {
         for (const [pc, cls] of [["Tirza (level 1)", "Witch"], ["Ragde (level 1)", "Kineticist"]]) {
           let actor = null;
@@ -350,8 +357,15 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
           if (pc.startsWith("Tirza")) {
             const frays = actor.items.find(i => /^frays of sleep$/i.test(i.name));
             a.check("Tirza has Frays of Sleep", Boolean(frays));
-            const t = (el?.textContent ?? "").replace(/\s+/g, " ");
-            a.check("Frays of Sleep's bar reads Astral 1 and Thaumaturgy 1", /Astral 1\s*•\s*Thaumaturgy 1/.test(t));
+            if (frays) {
+              // v0.0.796 (Lucas's report of v0.0.795): the bar is the card's (the card opened from the sheet: buildSoloCard), not the sheet's row
+              const { buildSoloCard, traitWords } = await import("./actioncard.mjs");
+              const html = await buildSoloCard(frays, { actor });
+              const bar = html.match(/<div class="ap-title">[\s\S]*?<\/div>/)?.[0] ?? "";
+              a.check("Frays of Sleep's bar reads Astral 1 • Thaumaturgy 1", /Astral 1 • Thaumaturgy 1/.test(bar), bar.replace(/<[^>]+>/g, " ").trim().slice(0, 120));
+              const words = String(traitWords(frays.system.traits ?? []) ?? "").replace(/<[^>]+>/g, " ");
+              a.check("No Path or School chip in its traits", !/astral|thaumaturgy/i.test(words), words.trim().slice(0, 120));
+            }
           }
         }
       }
