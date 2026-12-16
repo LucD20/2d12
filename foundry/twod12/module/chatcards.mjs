@@ -6,7 +6,7 @@
 import { esc, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine } from "./dicemerge.mjs";
-import { scaleUp } from "./share.mjs";   // v0.0.797: the one rounding of a halved subtype
+import { halveBuckets } from "./share.mjs";   // v0.0.797-798: the one rounding of a halved subtype
 import { bbKey, bbResolve, BB_LIMIT, BB_NAMES, nameLessCount } from "./calc.mjs";
 
 /* ------------------------------------------------------------------ small pieces */
@@ -784,7 +784,7 @@ export function dmgModsFor(comps, mods) {
  * (weakTo: { [sub]: "B" | "M" }, v0.0.320), else to the pool with more of it.
  */
 export function afterResist(comps, mods, { factor = 1, choices = {}, weakTo = {} } = {}) {
-  // v0.0.797 (book, Chapter 1; Lucas: "Per subtype"): the factor on each pool's subtype after its Resistance and Weakness (share.mjs scaleUp), never on
+  // v0.0.797 (book, Chapter 1; Lucas: "Per subtype"): the factor on each subtype after its Resistance and Weakness (v0.0.798: once over both pools, share.mjs halveBuckets), never on
   // the pool's total; subs: { B: { [sub]: n }, M: {...} }, what each pool's subtype is now (a later halving, moment.mjs halveHeld, reads it)
   const st = subTotals(comps ?? []), out = { B: 0, M: 0, subs: { B: {}, M: {} } };
   for (const [s, t] of Object.entries(st)) {
@@ -797,7 +797,7 @@ export function afterResist(comps, mods, { factor = 1, choices = {}, weakTo = {}
       const w = mods.weak?.[s] ?? 0;
       if (w) { const to = weakTo[s] ?? (M > B ? "M" : "B"); if (to === "M") M += w; else B += w; }
     }
-    B = scaleUp(B, factor); M = scaleUp(M, factor);
+    [B, M] = halveBuckets([{ pool: "B", total: B }, { pool: "M", total: M }], factor);   // v0.0.798: the subtype halved once over both pools
     if (B) out.subs.B[s] = (out.subs.B[s] ?? 0) + B;
     if (M) out.subs.M[s] = (out.subs.M[s] ?? 0) + M;
     out.B += B; out.M += M;
@@ -915,7 +915,7 @@ export const sourceLedgerHtml = groups => (groups ?? []).map(g => `<div class="c
  */
 export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) {
   // v0.0.797 (book, Chapter 1; Lucas: "Per subtype"): the lines keep their full damage; Half / Double is a line of its own after Resistance and
-  // Weakness, on each pool's subtype (share.mjs scaleUp), as afterResist applies it (it was taken on each line first, rounded line by line)
+  // Weakness, on each subtype once over both pools (share.mjs halveBuckets, v0.0.798), as afterResist applies it (it was taken on each line first, rounded line by line)
   const insts = instancesOf(comps);
   const pools = { B: { lines: [], v: 0 }, M: { lines: [], v: 0 } }, bySub = {};
   const sg = n => (n < 0 ? `\u2212${Math.abs(n)}` : `${n}`);
@@ -937,9 +937,13 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
     else if (m.kind === "resist") { let r = Math.abs(Number(m.v) || 0); const first = t.M > t.B ? "M" : "B"; for (const p of [first, first === "B" ? "M" : "B"]) { const n = Math.min(r, t[p]); if (n) { pools[p].lines.push({ label: m.label, v: sg(-n) }); pools[p].v -= n; t[p] -= n; r -= n; } } }
     else if (m.kind === "weak") { const p = t.M > t.B ? "M" : "B", w = Number(m.v) || 0; pools[p].lines.push({ label: m.label, v: sg(w) }); pools[p].v += w; t[p] += w; bySub[sk] = t; }
   }
-  if (factor !== 1) for (const p of ["B", "M"]) {
-    const was = Object.values(bySub).reduce((n, t) => n + Math.max(0, t[p] ?? 0), 0), now = Object.values(bySub).reduce((n, t) => n + scaleUp(t[p] ?? 0, factor), 0);
-    if (now !== was && pools[p].lines.length) { pools[p].lines.push({ label: factor < 1 ? "Half" : factor > 1 ? "Double" : `\u00d7${factor}`, v: sg(now - was) }); pools[p].v += now - was; }
+  if (factor !== 1) {
+    const now = { B: 0, M: 0 }, was = { B: 0, M: 0 };
+    for (const t of Object.values(bySub)) {
+      const h = halveBuckets([{ pool: "B", total: Math.max(0, t.B ?? 0) }, { pool: "M", total: Math.max(0, t.M ?? 0) }], factor);   // v0.0.798: once over both pools
+      was.B += Math.max(0, t.B ?? 0); was.M += Math.max(0, t.M ?? 0); now.B += h[0]; now.M += h[1];
+    }
+    for (const p of ["B", "M"]) if (now[p] !== was[p] && pools[p].lines.length) { pools[p].lines.push({ label: factor < 1 ? "Half" : factor > 1 ? "Double" : `\u00d7${factor}`, v: sg(now[p] - was[p]) }); pools[p].v += now[p] - was[p]; }
   }
   for (const m of (mods ?? []).filter(x => x.kind === "reduce" || x.kind === "guard")) {
     let g = Math.abs(Number(m.v) || 0);

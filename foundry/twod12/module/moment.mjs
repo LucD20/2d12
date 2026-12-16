@@ -17,7 +17,7 @@ import { answererFor } from "./healwin.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { UI_HEX } from "./config.mjs";
 import { esc } from "./util.mjs";
-import { scaleUp, scaleSubs } from "./share.mjs";   // v0.0.797: halving each subtype on its own
+import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, runningRowOf, liveKeyed } from "./stackpanel.mjs";
@@ -48,13 +48,15 @@ export function wouldGoDown(actor, a) {
  */
 export function halveHeld(a, pools = ["B", "M"]) {
   let off = 0;
+  // v0.0.798 (Lucas: "odd point to the pool with more"): the subtypes of the pools being halved, each once over those pools (halveSubs)
+  const sumOf = o => Object.values(o ?? {}).reduce((t, v) => t + (Number(v) || 0), 0);
+  const fits = !!a.subs && pools.every(p => sumOf(a.subs[p]) === (Number(a[p].l) || 0) + (Number(a[p].n) || 0));
+  const half = fits ? halveSubs(Object.fromEntries(["B", "M"].map(p => [p, pools.includes(p) ? a.subs[p] : {}])), 0.5) : null;
   for (const p of pools) {
-    const l = Number(a[p].l) || 0, n = Number(a[p].n) || 0, subs = a.subs?.[p], tot = l + n;
-    const sum = subs ? Object.values(subs).reduce((t, v) => t + (Number(v) || 0), 0) : -1;
-    if (!subs || sum !== tot || !tot) { for (const k of ["l", "n"]) { const h = scaleUp(a[p][k], 0.5); off += a[p][k] - h; a[p][k] = h; } continue; }
-    const now = scaleSubs(subs, 0.5), nn = Math.min(n, Math.round(now * n / tot));
-    off += tot - now; a[p].l = now - nn; a[p].n = nn;
-    a.subs[p] = Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, scaleUp(v, 0.5)]));
+    const l = Number(a[p].l) || 0, n = Number(a[p].n) || 0, tot = l + n;
+    if (!half || !tot) { for (const k of ["l", "n"]) { const h = scaleUp(a[p][k], 0.5); off += a[p][k] - h; a[p][k] = h; } continue; }
+    const now = sumOf(half[p]), nn = Math.min(n, Math.round(now * n / tot));
+    off += tot - now; a[p].l = now - nn; a[p].n = nn; a.subs[p] = half[p];
   }
   return off;
 }

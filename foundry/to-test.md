@@ -24,6 +24,10 @@ differ):
 
 ## Now
 
+### ch1-half-pools · v0.0.798 · A subtype in both pools is halved once, the odd point to the pool with more
+Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.
+Expect: First: 2 Vigor and 1 Resolve (3 in all, not 4). Then: 1 Vigor and 3 Resolve (the odd point in Resolve, which had more). The breakdown's Half lines say the same.
+
 ### ch1-half-subtype · v0.0.797 · Half halves each subtype on its own
 Do: GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.
 Expect: It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a "Half −4" line after any Resistance or Weakness, before Guard.

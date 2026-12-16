@@ -9,11 +9,34 @@ const keyOf = c => `${c.pool || "B"}|${c.sub || ""}|${c.nl === undefined ? "" : 
 /**
  * v0.0.797 (book, Chapter 1, Halving and splitting damage, the Ch. 1-2 readability pass; Lucas: "Per subtype"): THE rounding of a halved or
  * doubled amount of one subtype: halved, rounded up (1 stays 1, 0 stays 0); doubled, as it is. Every path that halves damage calls it on one
- * subtype's amount (a pool's subtype, after Resistance and Weakness), never on a total of several subtypes or on one card line.
+ * subtype's amount (after Resistance and Weakness; v0.0.798: over both pools, halveBuckets), never on a total of several subtypes or on one card line.
  */
 export const scaleUp = (n, factor = 1) => { const v = Number(n) || 0; return factor === 1 || v <= 0 ? Math.max(0, v) : Math.ceil(v * factor); };
-/** Pure: the sum of { [sub]: n } after scaleUp on each subtype (a pool's damage halved subtype by subtype). */
-export const scaleSubs = (subs, factor = 1) => Object.values(subs ?? {}).reduce((t, n) => t + scaleUp(n, factor), 0);
+/**
+ * Pure (v0.0.798, Lucas: "keep resistance per subtype, odd point to the pool with more"): one subtype's buckets ([{ pool, nl?, total }], its Vigor and
+ * Resolve, Lethal and Nonlethal parts) halved once, as one amount: the total becomes its rounded-up half (scaleUp), each bucket keeps half of its
+ * own, and the odd points go to the odd buckets of the pool that had more of the subtype (Vigor on a tie), Lethal before Nonlethal. Another factor
+ * (Double) scales each bucket. Returns the new totals, in the buckets' order.
+ */
+export function halveBuckets(buckets, factor = 0.5) {
+  const tot = b => Math.max(0, Number(b.total) || 0);
+  if (factor !== 0.5) return buckets.map(b => scaleUp(tot(b), factor));
+  const sum = buckets.reduce((t, b) => t + tot(b), 0), out = buckets.map(b => Math.floor(tot(b) / 2));
+  let left = scaleUp(sum, 0.5) - out.reduce((t, n) => t + n, 0);
+  const inPool = p => buckets.reduce((t, b) => t + ((b.pool === "M" ? "M" : "B") === p ? tot(b) : 0), 0), first = inPool("M") > inPool("B") ? "M" : "B";
+  const rank = b => ((b.pool === "M" ? "M" : "B") === first ? 0 : 2) + (b.nl ? 1 : 0);
+  for (const k of buckets.map((b, k) => k).filter(k => tot(buckets[k]) % 2).sort((a, b) => rank(buckets[a]) - rank(buckets[b]))) { if (left <= 0) break; out[k]++; left--; }
+  return out;
+}
+/** Pure: { B: { [sub]: n }, M: {...} } halved subtype by subtype (halveBuckets over both pools): the same shape. */
+export function halveSubs(subs, factor = 0.5) {
+  const out = { B: {}, M: {} };
+  for (const sub of new Set([...Object.keys(subs?.B ?? {}), ...Object.keys(subs?.M ?? {})])) {
+    const bs = ["B", "M"].map(p => ({ pool: p, total: Number(subs?.[p]?.[sub]) || 0 })), h = halveBuckets(bs, factor);
+    bs.forEach((b, k) => { if (h[k]) out[b.pool][sub] = h[k]; });
+  }
+  return out;
+}
 
 /** Pure: the damage components grouped by pool, type and Lethal / Nonlethal, each with its total (the factor on each group's sum: scaleUp). */
 export function groupComps(comps, factor = 1) {
@@ -24,27 +47,42 @@ export function groupComps(comps, factor = 1) {
     const k = keyOf(c), g = out.get(k) ?? { pool: c.pool || "B", sub: c.sub || "", ...(c.nl === undefined ? {} : { nl: !!c.nl }), total: 0, kind: "D", formula: "", dice: [] };
     g.total += t; out.set(k, g);
   }
-  return [...out.values()].map(g => ({ ...g, total: scaleUp(g.total, factor) })).filter(g => g.total > 0);
+  const groups = [...out.values()];
+  if (factor === 1) return groups;
+  // v0.0.798: each subtype halved once over its pools (halveBuckets), not each group on its own
+  const bySub = new Map();
+  for (const g of groups) (bySub.get(g.sub) ?? bySub.set(g.sub, []).get(g.sub)).push(g);
+  for (const list of bySub.values()) { const h = halveBuckets(list, factor); list.forEach((g, k) => { g.total = h[k]; }); }
+  return groups.filter(g => g.total > 0);
 }
 /**
  * Pure (v0.0.797; was conditions.mjs halveComps, which halved the parts' sum and could take a subtype to 0): halves damage parts in place, each
- * pool's subtype on its own (scaleUp), the cut taken from that subtype's last parts first. Returns the parts.
+ * subtype once over its pools (v0.0.798: halveBuckets), the cut taken from the pool's last parts of it first. Returns the parts.
  */
 export function halveInPlace(comps) {
   const groups = new Map();
   for (const c of comps ?? []) { const k = `${c.pool || "B"}|${c.sub || ""}`; (groups.get(k) ?? groups.set(k, []).get(k)).push(c); }
-  for (const list of groups.values()) {
-    const sum = list.reduce((t, c) => t + (Number(c.total) || 0), 0);
-    let cut = sum - scaleUp(sum, 0.5);
-    for (let i = list.length - 1; i >= 0 && cut > 0; i--) { const v = Number(list[i].total) || 0, k = Math.min(v, cut); list[i].total = v - k; cut -= k; }
+  // v0.0.798: each subtype halved once over its pools (halveBuckets); a pool's cut is taken from its last parts first
+  const bySub = new Map();
+  for (const [k, list] of groups) { const sub = k.split("|")[1]; (bySub.get(sub) ?? bySub.set(sub, []).get(sub)).push({ pool: k.split("|")[0], list, total: list.reduce((t, c) => t + (Number(c.total) || 0), 0) }); }
+  for (const bs of bySub.values()) {
+    const h = halveBuckets(bs);
+    bs.forEach((b, j) => {
+      let cut = b.total - h[j];
+      for (let i = b.list.length - 1; i >= 0 && cut > 0; i--) { const v = Number(b.list[i].total) || 0, k = Math.min(v, cut); b.list[i].total = v - k; cut -= k; }
+    });
   }
   return comps;
 }
 /** Pure: each group's half, rounded up: { first, rest } (first: rounded up; rest: what is left). Nothing is made or lost. */
 export function splitComps(comps, factor = 1) {
-  const first = [], rest = [];
-  for (const g of groupComps(comps, factor)) {
-    const a = Math.ceil(g.total / 2), b = g.total - a;
+  const first = [], rest = [], groups = groupComps(comps, factor), bySub = new Map();
+  for (const g of groups) (bySub.get(g.sub) ?? bySub.set(g.sub, []).get(g.sub)).push(g);
+  // v0.0.798: the first creature takes each subtype's rounded-up half, the odd point in the pool with more of it (halveBuckets); the other the rest
+  const half = new Map();
+  for (const list of bySub.values()) { const h = halveBuckets(list); list.forEach((g, k) => half.set(g, h[k])); }
+  for (const g of groups) {
+    const a = half.get(g) ?? 0, b = g.total - a;
     if (a) first.push({ ...g, total: a, formula: `${a}` });
     if (b) rest.push({ ...g, total: b, formula: `${b}` });
   }
