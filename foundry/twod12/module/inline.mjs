@@ -222,7 +222,7 @@ export function parseInline(kind, inner) {
     else if (/^s\d+$/.test(key)) (cfg.stages ??= {})[key] = val.toLowerCase().replace(/\s+/g, "");   // v0.0.355: any Stage (s0: with Stage 0), not only s2 / s3
     else if (key === "side") cfg.side = val.toLowerCase();
     else if (key === "extra") cfg.extra = val.toLowerCase().replace(/\s+/g, "");
-    else if (key === "bb") cfg.bb = ({ field: "field", pressure: "pressure", support: "support" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
+    else if (key === "bb") cfg.bb = ({ field: "field", pressure: "pressure", support: "support", item: "item" })[val.toLowerCase()] ?? "";   // v0.0.301 (PACK BB): @Boon[-1|bb:pressure] = 1 Pressure Bane
     else if (key === "next") cfg.next = val.toLowerCase();   // v0.0.458: @Boon[-1|bb:pressure|next:roll]: spent by the next roll of any kind
     else if (key === "must") cfg.must = yes(val);   // pack TALENTS-PT (book, Chapter 3: a movement you must make): the Setup warns when squares are left
     else if (key === "still") cfg.still = yes(val);   // pack TALENTS-PT: this movement doesn't count as leaving your square (Ricochet's Setup)

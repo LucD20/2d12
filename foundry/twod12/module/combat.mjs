@@ -48,10 +48,10 @@ export function quickenedOf(actor) {
   return best;
 }
 /** The most AP a creature can have: 4 + Quickened - Slowed (Slowed also lowers the most AP, so Quickened 1 and Slowed 2 make it 3). */
-/** A creature's AP a turn before conditions: 4, or its own (a Minion has 3: the Bestiary). The Reaction Point is apart. */
+/** A creature's AP a turn before conditions: 4, or its own (a Minion or a Grunt has 3: the Bestiary). The Reaction Point is apart. */
 export const baseAP = actor => Number(actor?.system?.apPerTurn) || AP_PER_TURN;
 export const apMax = combatant => turnAP(baseAP(combatant?.actor), { quickened: quickenedOf(combatant?.actor), slowed: slowedOf(combatant?.actor, combatant) });   // v0.0.365: roundrules.mjs turnAP
-/** v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2, Action Points): the AP a creature regains at the END of its turn: 4 (a Minion 3)
+/** v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2, Action Points): the AP a creature regains at the END of its turn: 4 (a Minion or a Grunt 3)
  *  - Slowed. Quickened no longer counts here: it gives its AP when the turn starts (quickenAtTurnStart). */
 export const apPerTurn = combatant => regainAP(baseAP(combatant?.actor), slowedOf(combatant?.actor, combatant));
 /** v0.0.762 (Lucas, checklist v0.0.760 slowed-squares: "No dashed diamonds"): the AP Slowed took at the creature's last regain (flag apSlowed). A card's
@@ -369,7 +369,7 @@ export class TwoD12Combat extends Combat {
   }
 }
 
-/** v0.0.535 (book, Chapter 2, Action Points): every creature starts an encounter with 4 AP (a Minion 3), so it can react before its first turn. GM only. */
+/** v0.0.535 (book, Chapter 2, Action Points): every creature starts an encounter with 4 AP (a Minion or a Grunt 3), so it can react before its first turn. GM only. */
 export async function encounterAP(combat) {
   if (!game.user.isActiveGM) return;
   // v0.0.595 (the X Turn tracker): its Turn Log begins with them ("Started with 4 AP: 4 at the start of the encounter")
@@ -378,7 +378,7 @@ export async function encounterAP(combat) {
 }
 /**
  * v0.0.535 (the action economy, Lucas 2026-11-27; book, Chapter 2): at the end of a creature's turn it regains its AP: the ones left are lost and it
- * gains 4 (a Minion 3) - Slowed; the rest of a Dazed is taken from them; a card's Slowed ends once it has cost its AP (the Slowed of Desperate,
+ * gains 4 (a Minion or a Grunt 3) - Slowed; the rest of a Dazed is taken from them; a card's Slowed ends once it has cost its AP (the Slowed of Desperate,
  * Dying and Shattered stays); the AP only for [Divine] Reactions come with them (Tireless Vigil). Once per turn (the flag apRegained), never for a
  * creature that swapped away (frozen: its turn waits). GM only.
  */

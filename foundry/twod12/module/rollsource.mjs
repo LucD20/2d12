@@ -72,7 +72,8 @@ export function chipTraits(kind, cfg, key) {
 }
 
 /** The DC of a Save an Action makes creatures roll (Saves in the rules): 11 + the Weapon, Power or Signature Modifier that sets it,
- *  11 + (half the Attribute, rounded up, + 1) for an Attribute Action, and 13 for an Action that rolls nothing. src: rollSource(). */
+ *  11 + the Attribute for an Attribute Action (the one its user picks when it has two: rollSource's choice), and 13 for an Action that rolls
+ *  nothing. src: rollSource(). */
 export function saveDcOf(src, attrs = null) {
   if (!src?.kind) return 13;
   if (src.kind === "attribute") return 11 + (Number(attrs?.[src.attrKey] ?? src.mod) || 0);   // the core rework A7: the Attribute DC, 11 + the Attribute

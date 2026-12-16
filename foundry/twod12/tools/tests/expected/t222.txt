@@ -10,4 +10,4 @@ a card with no target keeps the tag at the bottom: true
 W 3 Sl + D 2 Sl
 [R] 1d6 Ho keeps its own: D 3 Ho
 a [W] term with its own subtype (Fi) keeps it on the [Mod]: W Sl + D Fi
-Resist 4 Slash on 3 + 2 Slash: {"B":1,"M":0}
+Resist 4 Slash on 3 + 2 Slash: {"B":1,"M":0,"subs":{"B":{"Sl":1},"M":{}}}

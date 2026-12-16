@@ -4,6 +4,38 @@
    "name": "Now",
    "items": [
     {
+     "id": "ch1-half-subtype",
+     "v": "v0.0.797",
+     "title": "Half halves each subtype on its own",
+     "do": "GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.",
+     "expect": "It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a \"Half −4\" line after any Resistance or Weakness, before Guard.",
+     "rev": 1
+    },
+    {
+     "id": "ch1-shield-half",
+     "v": "v0.0.797",
+     "title": "Shield of Faith halves each subtype",
+     "do": "**Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Axe damages **Durgan (level 1)**; try once where the hit has two subtypes (give the axe an extra 1 Fire by hand).",
+     "expect": "Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.",
+     "rev": 1
+    },
+    {
+     "id": "ch1-item-bb",
+     "v": "v0.0.797",
+     "title": "Item: a fourth Boon and Bane name",
+     "do": "GM: give **Sylwen (level 1)** three hand-made Effects with different names, each \"their rolls, 1 Boon\", named **Item** (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.",
+     "expect": "The rule's name select offers Item; the roll counts 2 Boons, with a \"limit of 2 (Item)\" line.",
+     "rev": 1
+    },
+    {
+     "id": "ch1-save-two-attr",
+     "v": "v0.0.797",
+     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
+     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
+     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
+     "rev": 1
+    },
+    {
      "id": "auto-recipes-795",
      "v": "v0.0.796",
      "title": "Run open auto: only the tests it reads whole",

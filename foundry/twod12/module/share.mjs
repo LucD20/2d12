@@ -6,16 +6,39 @@
 
 const keyOf = c => `${c.pool || "B"}|${c.sub || ""}|${c.nl === undefined ? "" : c.nl ? "n" : "l"}`;
 
-/** Pure: the damage components grouped by pool, type and Lethal / Nonlethal, each with its total (the factor first, rounded up, as the card's Half does). */
+/**
+ * v0.0.797 (book, Chapter 1, Halving and splitting damage, the Ch. 1-2 readability pass; Lucas: "Per subtype"): THE rounding of a halved or
+ * doubled amount of one subtype: halved, rounded up (1 stays 1, 0 stays 0); doubled, as it is. Every path that halves damage calls it on one
+ * subtype's amount (a pool's subtype, after Resistance and Weakness), never on a total of several subtypes or on one card line.
+ */
+export const scaleUp = (n, factor = 1) => { const v = Number(n) || 0; return factor === 1 || v <= 0 ? Math.max(0, v) : Math.ceil(v * factor); };
+/** Pure: the sum of { [sub]: n } after scaleUp on each subtype (a pool's damage halved subtype by subtype). */
+export const scaleSubs = (subs, factor = 1) => Object.values(subs ?? {}).reduce((t, n) => t + scaleUp(n, factor), 0);
+
+/** Pure: the damage components grouped by pool, type and Lethal / Nonlethal, each with its total (the factor on each group's sum: scaleUp). */
 export function groupComps(comps, factor = 1) {
   const out = new Map();
   for (const c of comps ?? []) {
-    const t = factor === 1 ? Number(c.total) || 0 : Math.ceil((Number(c.total) || 0) * factor);
+    const t = Number(c.total) || 0;
     if (t <= 0) continue;
     const k = keyOf(c), g = out.get(k) ?? { pool: c.pool || "B", sub: c.sub || "", ...(c.nl === undefined ? {} : { nl: !!c.nl }), total: 0, kind: "D", formula: "", dice: [] };
     g.total += t; out.set(k, g);
   }
-  return [...out.values()];
+  return [...out.values()].map(g => ({ ...g, total: scaleUp(g.total, factor) })).filter(g => g.total > 0);
+}
+/**
+ * Pure (v0.0.797; was conditions.mjs halveComps, which halved the parts' sum and could take a subtype to 0): halves damage parts in place, each
+ * pool's subtype on its own (scaleUp), the cut taken from that subtype's last parts first. Returns the parts.
+ */
+export function halveInPlace(comps) {
+  const groups = new Map();
+  for (const c of comps ?? []) { const k = `${c.pool || "B"}|${c.sub || ""}`; (groups.get(k) ?? groups.set(k, []).get(k)).push(c); }
+  for (const list of groups.values()) {
+    const sum = list.reduce((t, c) => t + (Number(c.total) || 0), 0);
+    let cut = sum - scaleUp(sum, 0.5);
+    for (let i = list.length - 1; i >= 0 && cut > 0; i--) { const v = Number(list[i].total) || 0, k = Math.min(v, cut); list[i].total = v - k; cut -= k; }
+  }
+  return comps;
 }
 /** Pure: each group's half, rounded up: { first, rest } (first: rounded up; rest: what is left). Nothing is made or lost. */
 export function splitComps(comps, factor = 1) {
@@ -63,7 +86,7 @@ export async function applySplit(subject, a, split, opts = {}) {
   } else {   // a damage with no components (an old card's Apply): the held buckets, already past the subject's Resistance
     const s = splitBuckets(a); mine = s.first; theirs = s.rest; how = " (split after the ally's Resistance: this damage has no types)";
   }
-  a.B = theirs.B; a.M = theirs.M;
+  a.B = theirs.B; a.M = theirs.M; delete a.subs;   // v0.0.797: the split changed the pools: a later halving halves the buckets
   const { sysLine } = await import("./sysmsg.mjs"), esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-people-arrows", `<b>${esc(split.by || "The Reaction")}</b>: <b>${esc(user.name)}</b> takes <b>${total(mine)}</b> of the damage (half, rounded up; no Resistance or Immunity on it), <b>${esc(subject.name)}</b> the other <b>${total(theirs)}</b>${how}.`, "fxm") }); } catch (e) { /* no line */ }
   if (total(mine) > 0) { const D = await import("./damage.mjs"); await D.applyToActor(user, mine, { announce: true, from: opts.from ?? null, shared: true }); }

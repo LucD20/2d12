@@ -7,7 +7,7 @@
 //     meta: { escalation, targets, dist, vs, requirements, setup, trigger, triggerKind }, tiers: { 1: { parts: [{ pool, t, sub }], riders: [html] }, 2, 3 },
 //     crit (html), effects (html), effectsFrom (2), noTiers }],
 //   ap (the Version open first), roll: { mod, name ("Signature") }, multi, area: { label, placed } | null,
-//   chips: [{ id, scope ("shared" | a creature's uuid), row, kind, label, n, bb ("field" | "pressure" | "support" | ""; v0.0.301), start ("on" | "off" | "na"), tip, why, rule: { uuid, label }, fx, bonusKey,
+//   chips: [{ id, scope ("shared" | a creature's uuid), row, kind, label, n, bb ("field" | "pressure" | "support" | "item" | ""; v0.0.301, item v0.0.797), start ("on" | "off" | "na"), tip, why, rule: { uuid, label }, fx, bonusKey,
 //     special ("nl" | "reload"), tiers: [1, 2, 3], tag ("+1d6 Ho"), pool ("B" | "M") }],
 //   creatures: [{ uuid, name, size, def ("AD"), dc }], hideDef (the player view), designer, blocked: [reasons], rollMode, rollModes: [[key, label]], notices: [{ text, why }]
 // }

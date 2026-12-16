@@ -32,7 +32,7 @@ function chain(maxDepth = 6) {
 /** Boons and Banes with the same name add up to 2 (each side, before cancelling). */
 export const BB_LIMIT = 2;
 /** The names that carry a limit. A Boon or Bane with no name (or any other word) has none: it always adds up. */
-export const BB_NAMES = { field: "Field", pressure: "Pressure", support: "Support" };
+export const BB_NAMES = { field: "Field", pressure: "Pressure", support: "Support", item: "Item" };   // v0.0.797: Item (book, Chapter 1; Lucas: "Add it, for when we make items")
 export const bbKey = v => { const k = String(v ?? "").trim().toLowerCase(); return Object.hasOwn(BB_NAMES, k) ? k : ""; };
 /**
  * v0.0.780 (book, Chapter 1, Named Boons and Banes: "the name in parentheses after the amount it limits"): "1 Boon", "2 Banes (Field)".
@@ -47,7 +47,7 @@ export const bbTag = key => { const k = bbKey(key); return k ? ` (${BB_NAMES[k]}
  */
 export const nameLessCount = (name, n) => { const s = String(name ?? ""), k = Math.trunc(Number(n)) || 0; return k > 0 ? s.replace(new RegExp(` ${k}$`), "") : s; };
 /**
- * Boons and Banes of several sources, each { boons, banes, bb } (bb: "field" | "pressure" | "support" | ""): the limit of 2 applied to each name and
+ * Boons and Banes of several sources, each { boons, banes, bb } (bb: "field" | "pressure" | "support" | "item" | ""): the limit of 2 applied to each name and
  * each side, then the totals. { boons, banes, rawBoons, rawBanes, groups: { field: { boons, banes, keptBoons, keptBanes } } }. Pure.
  */
 export function bbCount(list = []) {

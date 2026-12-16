@@ -17,7 +17,7 @@ export const MODE_NAME = { weapon: "Weapon mode", power: "Power mode" };
 const ROLL_WORDS = ["signature", "arms", "power", "body", "mind", "appeal", "instinct"];   // v0.0.541: Arms is the roll (Weapon only needs a weapon)
 const DEF = { AD: "Armor Defense", WD: "Ward Defense" };
 
-/** Pure: the roll line's label and text ("Attack" "Weapon vs. Armor Defense", "Save" "Appeal"), or null when the Action makes no roll. */
+/** Pure: the roll line's label and text ("Attack" "Arms vs. Armor Defense", "Save" "Appeal"), or null when the Action makes no roll. */
 export function rollLine(it, vs) {
   if (!(it.versions ?? []).some(v => !v.noTiers)) return null;
   const t = it.traits ?? new Set(), has = k => t.has?.(k) ?? false;
@@ -88,7 +88,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   const costOf = v => (it.reaction ? `${v.ap}R` : `${v.ap} AP`);
   const vs = vsText(it, { src: actor?.system?.attributes ? rollSource(actor.system, it) : null, fists });
   const rl = rollLine(it, vs);
-  // pack TALENTS-PT (Rime Strike): a [Split] Action writes its roll in each mode's block ("Attack: Weapon vs. Armor Defense" / "Power vs. Ward Defense")
+  // pack TALENTS-PT (Rime Strike): a [Split] Action writes its roll in each mode's block ("Attack: Arms vs. Armor Defense" / "Power vs. Ward Defense")
   const split = !!it.traits?.has?.("split") && versions.some(v => v.mode === "weapon" || v.mode === "power");
   const modes = split || versions.some(v => v.modeVs || v.modeTraits?.length);
   const splitRoll = v => (v.mode === "weapon" ? L("Attack", "Arms vs. Armor Defense", "esc") : v.mode === "power" ? L("Attack", "Power vs. Ward Defense", "esc") : null);

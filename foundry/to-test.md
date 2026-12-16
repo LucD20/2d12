@@ -24,6 +24,22 @@ differ):
 
 ## Now
 
+### ch1-half-subtype · v0.0.797 · Half halves each subtype on its own
+Do: GM: give the **Orc Warrior** a Resistance-free hit of 7 Slash and 3 Fire in one pool (a damage card with `[V] 7 Sl + [V] 3 Fi`, or **Kaela (level 1)**'s Fire Bolt plus an extra Slash), then press Half on its row; open the breakdown.
+Expect: It takes 6 (4 Slash + 2 Fire), not 5; the breakdown keeps the full lines and adds a "Half −4" line after any Resistance or Weakness, before Guard.
+
+### ch1-shield-half · v0.0.797 · Shield of Faith halves each subtype
+Do: **Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Axe damages **Durgan (level 1)**; try once where the hit has two subtypes (give the axe an extra 1 Fire by hand).
+Expect: Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.
+
+### ch1-item-bb · v0.0.797 · Item: a fourth Boon and Bane name
+Do: GM: give **Sylwen (level 1)** three hand-made Effects with different names, each "their rolls, 1 Boon", named **Item** (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.
+Expect: The rule's name select offers Item; the roll counts 2 Boons, with a "limit of 2 (Item)" line.
+
+### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
+Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
+Expect: The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.
+
 ### auto-recipes-795 · v0.0.796 · Run open auto: only the tests it reads whole
 Do: On a square-grid scene, as the GM, open the Test checklist's List and click "Run open auto" (it imports **Aveline (level 1)** and Tirza into `__AutoTest` and removes them after).
 Expect: Only merge-party1-open and stack-bulky-penalty run, and both Pass; the tests it used to run in part (batch-1, batch-3, batch-a, ai-hints-gone, rx7b-load, rx7b-guard, rx7d-editor, rx7d-code, last-gasp, log-map) only offer Stage now; no "does not exist" or "reading '_id'" console error; nothing left in `__AutoTest` or the Items tab.

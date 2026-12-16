@@ -1,0 +1,13 @@
+ok   scaleUp: 7 half 4, 1 half 1, 0 half 0, 3 double 6
+ok   Half button: 7 Sl + 3 Fi -> 6 (4 Sl + 2 Fi)
+ok   one subtype from two lines is halved once: 3 + 4 Sl -> 4
+ok   Resistance first, then each subtype halved: 7 Sl + (3 - 2) Fi -> 4 + 1
+ok   Double: 20
+ok   split: 4 Sl + 2 Fi first, 3 Sl + 1 Fi the rest
+ok   Ricochet's half (groupComps) of 3 + 4 Sl: 4, not 2 + 2
+ok   held "takes half": 10 (7 Sl + 3 Fi) -> 6, 4 taken off
+ok   held with no types: each bucket rounded up (5 -> 3)
+ok   held keeps its Nonlethal share: 6 l + 4 n -> 4 l + 2 n
+ok   Shake Off on a Lingering: 5 Sl + 1 Fi -> 3 + 1 (no subtype to 0)
+ok   the breakdown: full lines, then a Half line, takes 6
+all ok

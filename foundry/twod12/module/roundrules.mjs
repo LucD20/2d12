@@ -8,12 +8,12 @@ import { apGuardOf } from "./guard.mjs";
 
 /* ---- Action Points (Ch. 2, Action Points) ---- */
 export const AP_PER_TURN = TWOD12.apPerTurn, REACTION_AP = TWOD12.reactionAp;
-/** The AP a creature regains at the start of its turn: its base (4; a Minion 3), more with Quickened, fewer with Slowed, never under 0. The Reaction Point is apart. */
+/** The AP a creature regains at the start of its turn: its base (4; a Minion or a Grunt 3), more with Quickened, fewer with Slowed, never under 0. The Reaction Point is apart. */
 export const turnAP = (base = AP_PER_TURN, { slowed = 0, quickened = 0 } = {}) => Math.max(0, (Number(base) || 0) + (Number(quickened) || 0) - (Number(slowed) || 0));
-/** v0.0.535 (the action economy, Lucas 2026-11-27; Ch. 2, Action Points): the AP a creature regains at the END of its turn: its base (4; a Minion 3)
+/** v0.0.535 (the action economy, Lucas 2026-11-27; Ch. 2, Action Points): the AP a creature regains at the END of its turn: its base (4; a Minion or a Grunt 3)
  *  less Slowed, never under 0 (the AP left are lost: it regains up to its base, never its base more). Quickened is apart: AP when the turn starts. */
 export const regainAP = (base = AP_PER_TURN, slowed = 0) => Math.max(0, (Number(base) || 0) - (Number(slowed) || 0));
-/** The AP a creature starts an encounter with: its base (Ch. 2: every creature starts an encounter with 4 AP; a Minion 3). */
+/** The AP a creature starts an encounter with: its base (Ch. 2: every creature starts an encounter with 4 AP; a Minion or a Grunt 3). */
 export const encounterStartAP = (base = AP_PER_TURN) => Math.max(0, Number(base) || 0);
 /** The Reaction Point a creature has: it is gained when it regains AP at the start of its turn, so none before its first turn of the encounter.
  *  v0.0.535: the Reaction Point is gone (TWOD12.reactionAp 0); what is left is Tireless Vigil's AP only for [Divine] Reactions. */

@@ -29,7 +29,7 @@ assert.ok(rep.includes("snapshot:") && rep.includes("who=Kaela"));
 
 // 2. afterResist applies Resistance BEFORE halving (Ch. 4): 10 Fi vs Resist 4 halved = ceil((10-4)/2) = 3
 const halved = afterResist([{ pool: "B", sub: "Fi", total: 10 }], { resist: { Fi: 4 } }, { factor: 0.5 });
-assert.deepEqual(halved, { B: 3, M: 0 });
+assert.deepEqual({ B: halved.B, M: halved.M }, { B: 3, M: 0 });   // v0.0.797: afterResist also returns subs
 
 // 3. v0.0.725: Imperiled no longer adds Slowed 1 (it ends when its creature leaves the Deadly Hazard): only the Slowed 1 itself counts
 const impActor = { statuses: new Set(["imperiled"]), effects: [{ disabled: false, statuses: new Set(["slowed"]), flags: { twod12: { value: 1, rules: [{ ruleType: "actionPoints", how: "regainsLess", amount: 1, timesValue: true }] } }, getFlag: (_ns, k) => (k === "value" ? 1 : undefined) }] };

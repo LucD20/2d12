@@ -296,7 +296,7 @@ const ref = v => { const o = {}; if (isObj(v)) { if (v.uuid) o.uuid = String(v.u
 const flag = (x, k) => { if (x[k]) x[k] = true; else delete x[k]; };
 const part = (x, k, fn) => { if (isObj(x[k])) x[k] = fn(x[k]); else delete x[k]; };
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
-const NAMED = ["field", "pressure", "support"];
+const NAMED = ["field", "pressure", "support", "item"];
 const msgOf = m => ({ to: m?.to === "everyone" ? "everyone" : "ownersAndGm", text: String(m?.text ?? "") });
 const effectValueOf = v => { const o = { how: oneOf(v.how, ["raiseTo", "raiseBy", "halfLevel"], "raiseTo") }; if (o.how !== "halfLevel") o.amount = clamp(v.amount ?? 1, 1, 20) || 1; if (clamp(v.max, 0, 20) > 0) o.max = clamp(v.max, 0, 20); return o; };
 const bbOf = b => ({ boons: clamp(b.boons, 0, 5), banes: clamp(b.banes, 0, 5), favored: !!b.favored, doomed: !!b.doomed, named: oneOf(b.named, NAMED, ""), timesValue: !!b.timesValue });

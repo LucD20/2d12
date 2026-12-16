@@ -17,6 +17,7 @@ import { answererFor } from "./healwin.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { UI_HEX } from "./config.mjs";
 import { esc } from "./util.mjs";
+import { scaleUp, scaleSubs } from "./share.mjs";   // v0.0.797: halving each subtype on its own
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, runningRowOf, liveKeyed } from "./stackpanel.mjs";
@@ -40,10 +41,21 @@ export function wouldGoDown(actor, a) {
   const incoming = (a?.B?.l ?? 0) + (a?.B?.n ?? 0) + (a?.M?.l ?? 0) + (a?.M?.n ?? 0);
   return pool > 0 && incoming > 0 && now < pool && now + incoming >= pool;
 }
-/** Pure: halve the held damage (rounded up, as the Half button does); returns what was taken off. pools: which (v0.0.771: ["B"] for halveVigor). */
+/**
+ * Pure: halve the held damage; returns what was taken off. pools: which (v0.0.771: ["B"] for halveVigor). v0.0.797 (book, Chapter 1; Lucas: "Per
+ * subtype"): with a.subs (what each pool's subtype is after Resistance and Weakness: chatcards.mjs afterResist), each subtype is halved on its own
+ * (share.mjs scaleUp) and the pool keeps its Lethal / Nonlethal share; without it (damage with no types), each bucket is halved, rounded up.
+ */
 export function halveHeld(a, pools = ["B", "M"]) {
   let off = 0;
-  for (const p of pools) for (const k of ["l", "n"]) { const h = Math.ceil(a[p][k] / 2); off += a[p][k] - h; a[p][k] = h; }
+  for (const p of pools) {
+    const l = Number(a[p].l) || 0, n = Number(a[p].n) || 0, subs = a.subs?.[p], tot = l + n;
+    const sum = subs ? Object.values(subs).reduce((t, v) => t + (Number(v) || 0), 0) : -1;
+    if (!subs || sum !== tot || !tot) { for (const k of ["l", "n"]) { const h = scaleUp(a[p][k], 0.5); off += a[p][k] - h; a[p][k] = h; } continue; }
+    const now = scaleSubs(subs, 0.5), nn = Math.min(n, Math.round(now * n / tot));
+    off += tot - now; a[p].l = now - nn; a[p].n = nn;
+    a.subs[p] = Object.fromEntries(Object.entries(subs).map(([k, v]) => [k, scaleUp(v, 0.5)]));
+  }
   return off;
 }
 /** Pure: Interrupts always resolve before Triggers (0 vs 1). v0.0.638: the order lives in stackorder.mjs (the turn order, then the GM's drag). */

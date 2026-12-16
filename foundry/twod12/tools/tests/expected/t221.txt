@@ -12,12 +12,12 @@ a lower one doesn't replace a higher one: {"resist":{"Fi":5},"weak":{},"immune":
 Escalation 1: {"resist":{"Fi":4,"Ho":2},"weak":{},"immune":[]}
 Escalation 3 (the Talent's Immunity works): {"resist":{"Fi":4,"Ho":2},"weak":{},"immune":["Co"]}
 --- the damage after it
-6 Fire [V] (Resist 4):                                 {"B":2,"M":0} | mods Resistance Fire -4
-3 Fire [V] + 3 Fire [R] (one Resist for both pools):   {"B":0,"M":2} | mods Resistance Fire -4
-2 Holy + 5 untyped:                                    {"B":5,"M":0} | mods Resistance Holy -2
+6 Fire [V] (Resist 4):                                 {"B":2,"M":0,"subs":{"B":{"Fi":2},"M":{}}} | mods Resistance Fire -4
+3 Fire [V] + 3 Fire [R] (one Resist for both pools):   {"B":0,"M":2,"subs":{"B":{},"M":{"Fi":2}}} | mods Resistance Fire -4
+2 Holy + 5 untyped:                                    {"B":5,"M":0,"subs":{"B":{"":5},"M":{}}} | mods Resistance Holy -2
 Weak over both pools needs the origin's choice: ["Ho"] | one pool only: []
-Weak 3 Holy, 2 [V] + 4 [R] (default: more of it):      {"B":2,"M":7} | mods Weakness Holy 3
-the same, the origin chose Vigor:                      {"B":5,"M":4} | mods Weakness Holy 3
+Weak 3 Holy, 2 [V] + 4 [R] (default: more of it):      {"B":2,"M":7,"subs":{"B":{"Ho":2},"M":{"Ho":7}}} | mods Weakness Holy 3
+the same, the origin chose Vigor:                      {"B":5,"M":4,"subs":{"B":{"Ho":5},"M":{"Ho":4}}} | mods Weakness Holy 3
 --- the old Save card path (an Area Save): dealDamageEx
 Immunity Fire, 7 Fire: {"text":"no damage (Immunity Fire)","landed":false,"mods":["Immunity Fire"]} (landed false: the Tier's effects don't happen)
 --- the Elite ladder (passives.mjs): removed by the cleanup audit (2026-11-26), and its checks here

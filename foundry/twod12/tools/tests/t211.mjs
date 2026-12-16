@@ -97,7 +97,7 @@ console.log("Fire Imp: ♥ 6 Sl + 4 Fi, 🧠 10 Ho:", CC.dmgModsFor(imp, mods).m
 const two = [{ pool: "B", sub: "Fi", total: 3 }, { pool: "M", sub: "Fi", total: 5 }];
 console.log("[V] 3 Fi + [R] 5 Fi vs Resist 5 Fire: one reduction:", JSON.stringify(CC.afterResist(two, CC.parseDmgMods("Resist 5 Fire"))), "| the creature chooses Vigor first:", JSON.stringify(CC.afterResist(two, CC.parseDmgMods("Resist 5 Fire"), { choices: { Fi: "B" } })), "| a choice:", CC.choiceOf(two, CC.parseDmgMods("Resist 5 Fire")));
 console.log("Holy from two sources is one subtype (Weak once):", JSON.stringify(CC.afterResist([{ pool: "M", sub: "Ho", total: 7 }, { pool: "M", sub: "Ho", total: 3 }], CC.parseDmgMods("Weak 2 Holy"))), "| Immunity Cold:", JSON.stringify(CC.afterResist([{ pool: "B", sub: "Co", total: 9 }], mods)));
-console.log("Half first, then Resist:", JSON.stringify(CC.afterResist([{ pool: "B", sub: "Fi", total: 9 }], CC.parseDmgMods("Resist 2 Fire"), { factor: 0.5 })));
+console.log("Resist, then Half (v0.0.797 label; the order never changed):", JSON.stringify(CC.afterResist([{ pool: "B", sub: "Fi", total: 9 }], CC.parseDmgMods("Resist 2 Fire"), { factor: 0.5 })));
 
 console.log("--- Guard, the choices, Apply all");
 console.log("Guard 8 over ♥ 13 and 🧠 3: a choice:", CC.choiceOf([{ pool: "B", sub: "Sl", total: 13 }, { pool: "M", sub: "Ho", total: 3 }], CC.parseDmgMods(""), 8), "| Vigor first:", JSON.stringify(CC.guardSplit({ B: 13, M: 3 }, 8, "B")), "| Resolve first:", JSON.stringify(CC.guardSplit({ B: 13, M: 3 }, 8, "M")));

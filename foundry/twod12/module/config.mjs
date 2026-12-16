@@ -211,7 +211,7 @@ export const TWOD12 = {
   grantOnChoices: { "": "never", t1: "a Tier 1 or more", t2: "a Tier 2 or more", t3: "a Tier 3", crit: "a Critical", all: "any result" },
   coverLevels: { low: "Low", medium: "Medium", high: "High" },   // v0.0.266 (Lucas, Aim): the "Ignores cover" setting's levels
   // v0.0.301 (PACK BB; book Ch. 1, Named Boons and Banes): the names that carry a limit of 2 (none: they always add up)
-  bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support" },
+  bbNames: { "": "no name", field: "Field", pressure: "Pressure", support: "Support", item: "Item" },
   // TWOD12.effectSettings retired in v0.0.606 (Pack 2): the ten rule types (TYPES in fxrules.mjs) are the single source of truth.
   // v0.0.243 (pack R): the moments a class's Escalation hook names (once an encounter, +1 Escalation): Kindled Wrath, Thrill of the Kill.
   // v0.0.320 (pack AU part 2; book, Chapter 1 Resist, Weak and Immune; Bestiary, Elite Escalation): the kinds of a Resist setting, and the extra uses

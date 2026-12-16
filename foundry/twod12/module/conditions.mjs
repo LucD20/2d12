@@ -10,6 +10,7 @@ import { dazeSplit, bleedOf, bleedLive, bleedPool, bleedText, needsOrigin, hasBl
 import { effectRules, effectEnds, itemRules, itemEnds, numberOf, shadowed } from "./rulequery.mjs";
 import { chosenOptions } from "./fxrules.mjs";
 import { sysLine, sysCard } from "./sysmsg.mjs";
+import { halveInPlace } from "./share.mjs";   // v0.0.797: halving each subtype on its own
 import { esc } from "./roll.mjs";
 import { TWOD12 } from "./config.mjs";
 import { deleteEffects, firstName } from "./util.mjs";   // v0.0.614: only the effects still there
@@ -77,13 +78,8 @@ export async function dazeAtTurnStart(c) {
   }
 }
 
-/** Pure (v0.0.440): halves damage parts in place: their sum becomes half of it, rounded up (book, Rounding), the cut taken from the last parts first. */
-export function halveComps(comps) {
-  const sum = comps.reduce((t, c) => t + (Number(c.total) || 0), 0);
-  let cut = sum - Math.ceil(sum / 2);
-  for (let i = comps.length - 1; i >= 0 && cut > 0; i--) { const v = Number(comps[i].total) || 0, k = Math.min(v, cut); comps[i].total = v - k; cut -= k; }
-  return comps;
-}
+/** Pure (v0.0.440; v0.0.797: each pool's subtype on its own, share.mjs halveInPlace, so no subtype is halved to 0): halves damage parts in place. */
+export const halveComps = comps => halveInPlace(comps);
 /** Lingering (the key stays bleed; v0.0.414 the book's name): at the end of each of the creature's turns, its damage is rolled on a damage card targeting it. */
 export async function bleedAtTurnEnd(actor, { onlyHalf = false, logAt = null } = {}) {
   const list = fxList(actor).filter(e => !e.disabled && (!onlyHalf || e.getFlag?.("twod12", "shakeHalf")) && bleedLive(actor, e)).map(e => [e, bleedOf(e)]).filter(([, b]) => b);

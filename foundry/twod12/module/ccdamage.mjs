@@ -241,7 +241,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // Lethal / Nonlethal: a component's own, else the card's
   const nlShare = p => { const all = comps.filter(c => (c.pool === "M" ? "M" : "B") === p), tot = all.reduce((x, c) => x + c.total, 0), n = all.filter(c => c.nl ?? s.nl).reduce((x, c) => x + c.total, 0); return tot ? n / tot : (s.nl ? 1 : 0); };
   const split = (n, p) => { const k = Math.round(n * nlShare(p)); return { l: n - k, n: k }; };
-  const buckets = { B: split(a.B, "B"), M: split(a.M, "M") };
+  const buckets = { B: split(a.B, "B"), M: split(a.M, "M"), subs: a.subs };   // v0.0.797: subs, so a later "takes half" halves each subtype
   const sys = actor.system, undo = { "system.damage.bodyLethal": sys.damage.bodyLethal, "system.damage.bodyNonlethal": sys.damage.bodyNonlethal, "system.damage.mindLethal": sys.damage.mindLethal, "system.damage.mindNonlethal": sys.damage.mindNonlethal, "system.guard": sys.guard ?? 0, "system.reduceNext": sys.reduceNext ?? 0 };
   const guardFx = r.applied?.guardFx ?? [...(actor.effects ?? [])].filter(e => !e.disabled && Number(e.getFlag?.(F, "guardLeft")) > 0).map(e => (typeof e.toObject === "function" ? e.toObject() : JSON.parse(JSON.stringify(e))));
   if (r.applied?.undo) Object.assign(undo, r.applied.undo);
@@ -261,7 +261,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   const origin = { ...(await import("./effects.mjs")).originInfo(s.originUuid), srcName: s.name ?? "", escalation: !!s.escalation, ...(Number.isFinite(s.originMod) ? { mod: s.originMod } : {}), ...(s.traits?.length ? { traits: [...s.traits] } : {}),
     cause: { actionName: s.name ?? "", tier: Number(r.tier) || 0, ap: s.ap ?? null, traits: [...(s.traits ?? [])] } };   // v0.0.742: the context of what it gives (this row's Tier)   // v0.0.612: the source Action's traits stay on the effects it gives (a Lingering's own damage: Unburnt)
   const E = await import("./effects.mjs");
-  const rawPre = comps.reduce((sum, c) => sum + Math.ceil((Number(c.total) || 0) * factor), 0);
+  const rawPre = (await import("./share.mjs")).groupComps(comps, factor).reduce((sum, g) => sum + g.total, 0);   // v0.0.797: each subtype halved on its own
   let dmgLogId = "";
   if (took.B + took.M > 0 || rawPre > 0) {
     let src = null; try { src = s.originUuid ? await fromUuid(s.originUuid) : null; } catch (e) { src = null; }
