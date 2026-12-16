@@ -33,7 +33,7 @@ Do: **Aveline (level 1)** uses Shield of Faith when the **Orc Warrior**'s War Ax
 Expect: Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then his Guard; the line says how much half took off.
 
 ### ch1-item-bb · v0.0.797 · Item: a fourth Boon and Bane name
-Do: GM: give **Sylwen (level 1)** three hand-made Effects with different names, each "their rolls, 1 Boon", named **Item** (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.
+Do: GM: give **Sylwen (level 1)** three hand-made Effects with different names, each "their rolls, 1 Boon", named Item (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.
 Expect: The rule's name select offers Item; the roll counts 2 Boons, with a "limit of 2 (Item)" line.
 
 ### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC

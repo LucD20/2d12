@@ -23,7 +23,7 @@
      "id": "ch1-item-bb",
      "v": "v0.0.797",
      "title": "Item: a fourth Boon and Bane name",
-     "do": "GM: give **Sylwen (level 1)** three hand-made Effects with different names, each \"their rolls, 1 Boon\", named **Item** (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.",
+     "do": "GM: give **Sylwen (level 1)** three hand-made Effects with different names, each \"their rolls, 1 Boon\", named Item (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.",
      "expect": "The rule's name select offers Item; the roll counts 2 Boons, with a \"limit of 2 (Item)\" line.",
      "rev": 1
     },
