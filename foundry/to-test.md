@@ -38,7 +38,8 @@ Expect: Durgan takes the rounded-up half of each subtype (1 Fire stays 1), then 
 
 ### ch1-item-bb · v0.0.797 · Item: a fourth Boon and Bane name
 Do: GM: give **Sylwen (level 1)** three hand-made Effects with different names, each "their rolls, 1 Boon", named Item (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.
-Expect: The rule's name select offers Item; the roll counts 2 Boons, with a "limit of 2 (Item)" line.
+Expect: The rule's name select offers Item; the roll counts 2 Boons, with the note "3 Boons (Item), 2 count".
+Rev: 1
 
 ### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
 Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
@@ -57,9 +58,10 @@ Expect: The window shows "The roll" (Tobin's own, on every creature), then "Each
 Do: **Tobin**: roll the chip above.
 Expect: One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.
 
-### p1b-shared · v0.0.794 · Your own rules count for every creature, theirs for themselves
-Do: The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** Exhausted 1.
-Expect: Vulnerable's Boon only in the Goblin Sneak's row; Exhausted's Bane in "The roll", counted in both sums.
+### p1b-shared · v0.0.799 · Your own rules count for every creature, theirs for themselves
+Do: The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** a hand-made Effect "their rolls, 1 Bane" (Exhausted is gone).
+Expect: Vulnerable's Boon only in the Goblin Sneak's row; Tobin's Bane in "The roll", counted in both sums.
+Rev: 1
 
 ### p1b-remove · v0.0.794 · Take a creature out, then Target again
 Do: **Tobin**: the same; click the × on the Goblin Sneak's row; then target the **Ogre Chieftain** too and click Target.
@@ -69,9 +71,10 @@ Expect: The Goblin Sneak leaves (the bar says 1 creature fewer); Target brings b
 Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
 Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
 
-### p1b-unchanged · v0.0.794 · Tumble and a one-creature Check are as before
-Do: **Sylwen**: Tumble with the Orc Warrior and the Goblin Sneak targeted, roll the Appeal. **Aveline**: a `vs:` chip against the Orc Warrior alone.
-Expect: Tumble as before: one DC (the highest), "A second creature" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.
+### p1b-unchanged · v0.0.799 · A dc:targets chip and a one-creature Check are as before
+Do: **Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.
+Expect: Sylwen's: one DC (the highest), "A second creature" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.
+Rev: 1
 
 ### armor-almain · v0.0.793 · Almain Rivet cancels the flank's Boon
 Do: Put the **Orc Warrior** and the **Goblin Sneak** on opposite sides of **Durgan (level 1)** (Almain Rivet); the Orc Strikes him. Then move the goblin away and Strike again.

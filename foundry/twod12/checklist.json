@@ -32,7 +32,7 @@
      "v": "v0.0.797",
      "title": "Item: a fourth Boon and Bane name",
      "do": "GM: give **Sylwen (level 1)** three hand-made Effects with different names, each \"their rolls, 1 Boon\", named Item (the rule's name select); she rolls a Basic Attack on the **Goblin Sneak**.",
-     "expect": "The rule's name select offers Item; the roll counts 2 Boons, with a \"limit of 2 (Item)\" line.",
+     "expect": "The rule's name select offers Item; the roll counts 2 Boons, with the note \"3 Boons (Item), 2 count\".",
      "rev": 1
     },
     {
@@ -69,10 +69,10 @@
     },
     {
      "id": "p1b-shared",
-     "v": "v0.0.794",
+     "v": "v0.0.799",
      "title": "Your own rules count for every creature, theirs for themselves",
-     "do": "The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** Exhausted 1.",
-     "expect": "Vulnerable's Boon only in the Goblin Sneak's row; Exhausted's Bane in \"The roll\", counted in both sums.",
+     "do": "The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** a hand-made Effect \"their rolls, 1 Bane\" (Exhausted is gone).",
+     "expect": "Vulnerable's Boon only in the Goblin Sneak's row; Tobin's Bane in \"The roll\", counted in both sums.",
      "rev": 1
     },
     {
@@ -93,10 +93,10 @@
     },
     {
      "id": "p1b-unchanged",
-     "v": "v0.0.794",
-     "title": "Tumble and a one-creature Check are as before",
-     "do": "**Sylwen**: Tumble with the Orc Warrior and the Goblin Sneak targeted, roll the Appeal. **Aveline**: a `vs:` chip against the Orc Warrior alone.",
-     "expect": "Tumble as before: one DC (the highest), \"A second creature\" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.",
+     "v": "v0.0.799",
+     "title": "A dc:targets chip and a one-creature Check are as before",
+     "do": "**Sylwen (level 1)**: an Action with `@Check[appeal|dc:targets]`, the **Orc Warrior** and the **Goblin Sneak** targeted (Tumble is a [Chain] now, one creature at a time). **Aveline (level 1)**: a `vs:` chip against the Orc Warrior alone.",
+     "expect": "Sylwen's: one DC (the highest), \"A second creature\" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.",
      "rev": 1
     },
     {

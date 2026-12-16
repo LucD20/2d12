@@ -124,7 +124,9 @@ assert.ok(chromeCss.includes(".twod12-tests .tc-autorow") && chromeCss.includes(
 // 4. v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): the recipes of module/checkrecipes.mjs
 // each name a test on the checklist and run it (none only stages: their Expect is read whole from the world)
 const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor-maximilian", "p2-armor-on-off", "p2-category-change", "stack-bulky-penalty",
-  "stack-support-limit", "stack-cap-4", "stack-two-hindered", "stack-daunted-source", "audit-guard-renew", "rules-climb", "merge-party1-open"];
+  "stack-support-limit", "stack-cap-4", "stack-two-hindered", "stack-daunted-source", "audit-guard-renew", "rules-climb", "merge-party1-open",
+  // v0.0.799 (Lucas: "Run P1b and the halving tests from the checklist. Automate whichever test you thing its possible to automate")
+  "p1b-window", "p1b-card", "p1b-shared", "p1b-remove", "p1b-doomed", "p1b-unchanged", "ch1-half-pools", "ch1-half-subtype", "ch1-item-bb"];
 const ids = new Set(C.flatItems(list).map(it => it.id));
 for (const id of NEW) {
   assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);

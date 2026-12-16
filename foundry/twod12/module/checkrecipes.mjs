@@ -369,6 +369,321 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
           }
         }
       }
+    },
+
+    // v0.0.799 (Lucas, 2026-12-16: "Run P1b and the halving tests from the checklist. Automate whichever test you thing its possible to automate"):
+    // the P1b window and card are driven the way a click does (the chip's handleInline, the window's own buttons), the halving through the damage
+    // card's own Apply (ccDamageClick with Half), each read whole from the window, the card or the damage taken.
+    "p1b-window": {
+      mode: "auto",
+      summary: "Tobin's vs: Check against the Orc Warrior (2 Banes against it) and the Goblin Sneak: The roll, then a row a creature with its Mind DC and sum; no DC field, no Routine; the bar's count",
+      stage: ctx => p1bStage(ctx),
+      async run(ctx, a) {
+        const { orc, gob } = await p1bStage(ctx);
+        const { app } = await openChip(ctx, "appeal|vs:mind");
+        a.check("The Check window opens", Boolean(app?.element));
+        if (!app?.element) return;
+        const el = app.element, IN = await import("./inline.mjs");
+        a.check("\"The roll\" first, on every creature", /The roll/.test(el.querySelector(".rd-ledger")?.textContent ?? "") && /on every creature/.test(el.querySelector(".rd-ledger")?.textContent ?? ""));
+        a.check("Then \"Each creature\"", /Each creature/.test(el.querySelector(".ckm-head")?.textContent ?? ""));
+        const rows = splitRows(el);
+        a.equal("Rows", rows.map(r => r.name).join(", "), "Orc Warrior, Goblin Sneak");
+        for (const [r, act] of [[rows[0], orc], [rows[1], gob]]) if (r) a.equal(`${r.name}'s DC`, r.dc, `Mind DC ${IN.attrDcOf(act, "mind")}`);
+        a.check("Each row has its sum", rows.length === 2 && rows.every(r => /[+−-]\s*\d/.test(r.sum)), rows.map(r => r.sum).join(" | "));
+        a.check("The 2 Banes only in the Orc Warrior's row", /2 Banes/.test(rows[0]?.own ?? "") && !/Auto Ward/.test(rows[1]?.own ?? ""), rows.map(r => r.own).join(" | "));
+        a.check("The Ward is not in \"The roll\"", !/Auto Ward/.test(el.querySelector(".rd-ledger")?.textContent ?? ""));
+        el.querySelector(`.ckm-row button[data-act="grp"]`)?.click();
+        await sleep(250);
+        const open = app.element.querySelector(".ckm-row.open");
+        a.check("The Orc Warrior's row opens on its line", /Auto Ward/.test(open?.textContent ?? ""), open?.textContent?.trim().slice(0, 160));
+        a.check("No DC field", !app.element.querySelector('[data-field="noTargetDc"]'));
+        a.check("No Routine", !app.element.querySelector('[data-act="routine"]'));
+        a.equal("The bar", (app.element.querySelector(".rd-foot-live")?.textContent ?? "").trim(), "2d12, one roll for 2 creatures");
+        await app.close();
+      }
+    },
+
+    "p1b-card": {
+      mode: "auto",
+      summary: "Tobin rolls the chip: one card, the dice once, a row for each creature with its own total, Mind DC and Tier; the Orc Warrior's row names the Effect",
+      stage: ctx => p1bStage(ctx),
+      async run(ctx, a) {
+        const { orc, gob } = await p1bStage(ctx);
+        const IN = await import("./inline.mjs");
+        const card = await rollChip(ctx, a, "appeal|vs:mind");
+        if (!card) return;
+        a.equal("The dice once", card.querySelectorAll(".cc-shared").length, 1);
+        a.equal("Dice shown", card.querySelectorAll(".cc-shared .cc-die").length, 2);
+        const rows = cardRows(card);
+        a.equal("A row a creature", rows.map(r => r.name).join(", ").split(", ").sort().join(", "), "Goblin Sneak, Orc Warrior");
+        const o = rows.find(r => r.name === "Orc Warrior"), g = rows.find(r => r.name === "Goblin Sneak");
+        if (!o || !g) return;
+        a.check("The Orc Warrior: its Mind DC", o.def.includes(`Mind DC ${IN.attrDcOf(orc, "mind")}`), o.def);
+        a.check("The Goblin Sneak: its Mind DC", g.def.includes(`Mind DC ${IN.attrDcOf(gob, "mind")}`), g.def);
+        a.check("Each its own total", Number.isFinite(o.total) && Number.isFinite(g.total), `${o.total} / ${g.total}`);
+        a.check("Each its own Tier", /Tier \d|Critical/.test(o.tier) && /Tier \d|Critical/.test(g.tier), `${o.tier} / ${g.tier}`);
+        a.check("The Orc Warrior's row names the Effect, the goblin's doesn't", /Auto Ward/.test(o.panel) && !/Auto Ward/.test(g.panel));
+      }
+    },
+
+    "p1b-shared": {
+      mode: "auto",
+      summary: "Goblin Sneak Vulnerable 1, Tobin a \"their rolls, 1 Bane\" Effect: Vulnerable only in the goblin's row; Tobin's Bane in The roll, counted in both sums",
+      async stage(ctx) { await p1bShared(ctx); },
+      async run(ctx, a) {
+        const before = await p1bStage(ctx);
+        let { app } = await openChip(ctx, "appeal|vs:mind");
+        const sums0 = splitRows(app?.element).map(r => sumOf(r.sum));
+        await app?.close();
+        await sleep(200);
+        await p1bShared(ctx, before);
+        ({ app } = await openChip(ctx, "appeal|vs:mind"));
+        a.check("The Check window opens", Boolean(app?.element));
+        if (!app?.element) return;
+        const rows = splitRows(app.element), roll = app.element.querySelector(".rd-ledger")?.textContent ?? "";
+        a.check("Vulnerable only in the Goblin Sneak's row", /Vulnerable/.test(rows[1]?.own ?? "") && !/Vulnerable/.test(rows[0]?.own ?? "") && !/Vulnerable/.test(roll), rows.map(r => r.own).join(" | "));
+        a.check("Tobin's Bane in \"The roll\", in no row", /Auto Weariness/.test(roll) && !rows.some(r => /Auto Weariness/.test(r.own)));
+        const sums1 = rows.map(r => sumOf(r.sum));
+        a.equal("The Orc Warrior's sum: 1 lower (the Bane)", sums1[0] - sums0[0], -1);
+        a.equal("The Goblin Sneak's sum: the same (Vulnerable's Boon and the Bane cancel)", sums1[1] - sums0[1], 0);
+        await app.close();
+      }
+    },
+
+    "p1b-remove": {
+      mode: "auto",
+      summary: "Tobin: × on the Goblin Sneak's row (1 creature); target the Ogre Chieftain too and press Target (3 rows, each its lines); every row out: Roll is off",
+      stage: ctx => p1bStage(ctx),
+      async run(ctx, a) {
+        await p1bStage(ctx);
+        await ctx.spawn("Ogre Chieftain", { col: 3, row: 2 });
+        const { app } = await openChip(ctx, "appeal|vs:mind");
+        a.check("The Check window opens", Boolean(app?.element));
+        if (!app?.element) return;
+        const gobRm = [...app.element.querySelectorAll('[data-act="rmc"]')].find(b => /Goblin Sneak/.test(b.getAttribute("aria-label") ?? ""));
+        gobRm?.click();
+        await sleep(250);
+        a.equal("The Goblin Sneak leaves", splitRows(app.element).map(r => r.name).join(", "), "Orc Warrior");
+        a.equal("The bar", (app.element.querySelector(".rd-foot-live")?.textContent ?? "").trim(), "2d12, one roll for 1 creature");
+        await ctx.target("Ogre Chieftain", { releaseOthers: false });
+        await ctx.target("Goblin Sneak", { releaseOthers: false });
+        app.element.querySelector('[data-act="targetmode"]')?.click();
+        await sleep(400);
+        const rows = splitRows(app.element);
+        a.equal("Target brings back every targeted creature", rows.map(r => r.name).sort().join(", "), "Goblin Sneak, Ogre Chieftain, Orc Warrior");
+        a.check("Each with its own lines (the Ward only on the Orc Warrior)", /Auto Ward/.test(rows.find(r => r.name === "Orc Warrior")?.own ?? "") && !rows.filter(r => r.name !== "Orc Warrior").some(r => /Auto Ward/.test(r.own)), rows.map(r => r.own).join(" | "));
+        for (let i = 0; i < 4 && app.element.querySelector('[data-act="rmc"]'); i++) { app.element.querySelector('[data-act="rmc"]').click(); await sleep(250); }
+        a.check("Every row out: Roll is off", app.element.querySelector('[data-act="roll"]')?.disabled === true);
+        await app.close();
+      }
+    },
+
+    "p1b-doomed": {
+      mode: "auto",
+      summary: "Tobin vs the Grave Wisp (rolls against it Doomed) and the Orc Warrior: three dice; the Wisp's row keeps the two lowest, the Orc Warrior's the first two",
+      async stage(ctx) { await p1bDoomed(ctx); },
+      async run(ctx, a) {
+        await p1bDoomed(ctx);
+        const card = await rollChip(ctx, a, "appeal|vs:mind");
+        if (!card) return;
+        const dice = [...card.querySelectorAll(".cc-shared .cc-die")].map(d => Number(d.textContent.replace(/\D+/g, "")));
+        a.equal("Three dice on the card", dice.length, 3);
+        const rows = cardRows(card), w = rows.find(r => r.name === "Grave Wisp"), o = rows.find(r => r.name === "Orc Warrior");
+        a.check("A row for each", Boolean(w && o), rows.map(r => r.name).join(", "));
+        if (!w || !o || dice.length !== 3) return;
+        const low = [...dice].sort((x, y) => x - y).slice(0, 2).join(",");
+        a.equal("The Grave Wisp's row keeps the two lowest", [...w.kept].sort((x, y) => x - y).join(","), low);
+        a.equal("The Orc Warrior's row keeps the first two", o.kept.join(","), dice.slice(0, 2).join(","));
+      }
+    },
+
+    "p1b-unchanged": {
+      mode: "auto",
+      summary: "A dc:targets chip against two (one DC, the highest; \"A second creature\" 1 Bane; one Tier) and Aveline's vs: chip against one (the one-creature window, its DC field)",
+      async stage(ctx) { await p1bStage(ctx, "Sylwen (level 1)"); },
+      async run(ctx, a) {
+        const { orc, gob } = await p1bStage(ctx, "Sylwen (level 1)", { ward: false });
+        const IN = await import("./inline.mjs");
+        let { app } = await openChip(ctx, "appeal|dc:targets");
+        a.check("Sylwen's dc:targets window opens", Boolean(app?.element));
+        if (app?.element) {
+          a.check("Not split: no row a creature", !app.element.querySelector(".ckm-row"));
+          a.check("\"A second creature\" 1 Bane", /A second creature/.test(app.element.textContent));
+          const hi = Math.max(IN.attrDcOf(orc, "appeal"), IN.attrDcOf(gob, "appeal"));
+          a.equal("One DC, the highest", RDcOf(app), hi);
+          const card = await rollFrom(ctx, app);
+          a.equal("One Tier on the card", card ? card.querySelectorAll(".cc-pill").length : -1, 1);
+        }
+        const { actor: ave } = await ctx.spawn("Aveline (level 1)", { col: 0, row: 3 });
+        await ctx.clearSelection();
+        await ctx.select("Aveline (level 1)");
+        await ctx.target("Orc Warrior");
+        ({ app } = await openChip(ctx, "appeal|vs:mind"));
+        a.check("Aveline's vs: window opens", Boolean(app?.element && ave));
+        if (!app?.element) return;
+        a.check("The one-creature window: no row a creature", !app.element.querySelector(".ckm-row"));
+        a.check("Its DC field", Boolean(app.element.querySelector('[data-field="noTargetDc"]')));
+        a.equal("The DC is the Orc Warrior's Mind DC", RDcOf(app), IN.attrDcOf(orc, "mind"));
+        await app.close();
+      }
+    },
+
+    "ch1-half-pools": {
+      mode: "auto",
+      summary: "Orc Warrior: [V] 3 Sl + [R] 3 Sl, Half: 2 Vigor and 1 Resolve; [V] 2 Fi + [R] 5 Fi, Half: 1 Vigor and 3 Resolve; the breakdown's Half lines the same",
+      async stage(ctx) { await ctx.spawn("Orc Warrior", { col: 1, row: 0 }); },
+      async run(ctx, a) {
+        const { actor } = await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        await noGuard(actor);
+        for (const [comps, want, half] of [
+          [[{ pool: "B", sub: "Sl", total: 3 }, { pool: "M", sub: "Sl", total: 3 }], { B: 2, M: 1 }, { B: "−1", M: "−2" }],
+          [[{ pool: "B", sub: "Fi", total: 2 }, { pool: "M", sub: "Fi", total: 5 }], { B: 1, M: 3 }, { B: "−1", M: "−2" }]]) {
+          const w = comps.map(c => `[${c.pool === "B" ? "V" : "R"}] ${c.total} ${c.sub}`).join(" + ");
+          const out = await halfApply(ctx, a, actor, comps, w);
+          if (!out) continue;
+          a.equal(`${w}, Half: Vigor`, out.took.B, want.B);
+          a.equal(`${w}, Half: Resolve`, out.took.M, want.M);
+          for (const p of ["B", "M"]) a.equal(`${w}: the ${p === "B" ? "Vigor" : "Resolve"} Half line`, out.half[p] ?? "(none)", half[p]);
+        }
+      }
+    },
+
+    "ch1-half-subtype": {
+      mode: "auto",
+      summary: "Orc Warrior: [V] 7 Sl + [V] 3 Fi, Half: takes 6 (4 + 2); the breakdown keeps the full lines and adds \"Half −4\" after Resistance and Weakness, before Guard",
+      async stage(ctx) { await ctx.spawn("Orc Warrior", { col: 1, row: 0 }); },
+      async run(ctx, a) {
+        const { actor } = await ctx.spawn("Orc Warrior", { col: 1, row: 0 });
+        await noGuard(actor);
+        const comps = [{ pool: "B", sub: "Sl", total: 7 }, { pool: "B", sub: "Fi", total: 3 }];
+        const out = await halfApply(ctx, a, actor, comps, "[V] 7 Sl + [V] 3 Fi");
+        if (out) {
+          a.equal("It takes 6", out.took.B + out.took.M, 6);
+          a.equal("The full lines, then Half", out.lines.B.join(" | "), "7 | 3 | −4");
+          a.check("The card's breakdown shows the Half line", /Half/.test(out.html));
+        }
+        await ctx.grantGuard(actor, 2);
+        await sleep(200);
+        const g = await halfApply(ctx, a, actor, comps, "the same with Guard 2");
+        if (g) {
+          const labels = g.labels.B, iH = labels.indexOf("Half"), iG = labels.findIndex(l => /guard/i.test(l));
+          a.check("Half comes before Guard", iH >= 0 && iG > iH, labels.join(" | "));
+          a.equal("With Guard 2 it takes 4", g.took.B + g.took.M, 4);
+        }
+      }
+    },
+
+    "ch1-item-bb": {
+      mode: "auto",
+      summary: "The rule's name select offers Item; Sylwen with three \"1 Boon (Item)\" Effects rolls against the Goblin Sneak: 2 Boons count, \"3 Boons (Item), 2 count\"",
+      async stage(ctx) { await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 }); await ctx.spawn("Goblin Sneak", { col: 2, row: 0 }); },
+      async run(ctx, a) {
+        const { FIELDS } = await import("./fxsheet.mjs");
+        const html = FIELDS.rolls.boonsAndBanes({ boonsAndBanes: { boons: 1, named: "item" } }, {});
+        a.check("The rule's name select offers Item (and it is on)", /data-f="boonsAndBanes\.named" data-v="item" class="on"/.test(html));
+        const { actor: syl } = await ctx.spawn("Sylwen (level 1)", { col: 0, row: 0 });
+        const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 2, row: 0 });
+        for (const n of ["Auto Charm", "Auto Token", "Auto Trinket"]) await put(syl, await madeEffect(ctx, n, [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1, named: "item" } }]));
+        const E = await import("./effects.mjs"), { bbCount } = await import("./calc.mjs"), { bbNotes } = await import("./rolldlg.mjs");
+        const list = E.modifierList(syl, ["attack", "melee", "strike"], [gob]).filter(m => /^Auto (Charm|Token|Trinket)$/.test(m.name ?? ""));
+        a.equal("Each of the three counts on her attack", list.length, 3);
+        const res = E.resolveModifiers(syl, list.map(m => m.id));
+        a.check("Each is named Item", res.sources.filter(s => /^Auto /.test(s.name)).every(s => s.bb === "item"), JSON.stringify(res.sources));
+        const n = bbCount(res.sources);
+        a.equal("The roll counts 2 Boons", n.boons, 2);
+        const t = { boons: n.boons, banes: n.banes, capped: Object.entries(n.groups).filter(([, g]) => g.boons > 2).map(([k, g]) => ({ name: "Item", side: "Boons", raw: g.boons, kept: g.keptBoons, k })) };
+        a.check("The note: \"3 Boons (Item), 2 count\"", bbNotes(t).includes("3 Boons (Item), 2 count"), bbNotes(t).join(" | "));
+      }
     }
   };
+
+  /* ---- P1b: the chip's window and card */
+  async function p1bStage(ctx, roller = "Tobin (level 1)", { ward = true } = {}) {
+    const { actor: me } = await ctx.spawn(roller, { col: 0, row: 0 });
+    const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
+    const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 2, row: 2 });
+    if (ward && !orc.effects.some(e => e.name === "Auto Ward")) await put(orc, await madeEffect(ctx, "Auto Ward", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 2 } }]));
+    await ctx.clearSelection();
+    await ctx.select(roller);
+    await ctx.target("Orc Warrior");
+    await ctx.target("Goblin Sneak", { releaseOthers: false });
+    return { me, orc, gob };
+  }
+  async function p1bShared(ctx, got = null) {
+    const { me, gob } = got ?? await p1bStage(ctx);
+    if (!gob.effects.some(e => e.name === "Vulnerable")) await ctx.applyEffect(gob, "Vulnerable");
+    if (!me.effects.some(e => e.name === "Auto Weariness")) await put(me, await madeEffect(ctx, "Auto Weariness", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }]));
+    await sleep(200);
+  }
+  async function p1bDoomed(ctx) {
+    await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
+    await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
+    const { actor: wisp } = await ctx.spawn("Grave Wisp", { col: 2, row: 2 });
+    if (!wisp.effects.some(e => e.name === "Auto Doom")) await put(wisp, await madeEffect(ctx, "Auto Doom", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { doomed: true } }]));
+    await ctx.clearSelection();
+    await ctx.select("Tobin (level 1)");
+    await ctx.target("Grave Wisp");
+    await ctx.target("Orc Warrior", { releaseOthers: false });
+  }
+  function liveCheckWindow() { return [...(foundry.applications?.instances?.values?.() ?? [])].find(x => x?.constructor?.name === "CheckRollWindow" && x.element && !x.done); }
+  /** Clicks a Check chip as the selected token (inline.mjs handleInline), and waits for its window. */
+  async function openChip(ctx, inner) {
+    const IN = await import("./inline.mjs");
+    const done = Promise.resolve(IN.handleInline("Check", IN.parseInline("Check", inner), {})).catch(e => console.warn("twod12 | auto chip", e));
+    const app = await waitFor(liveCheckWindow, { timeout: 3000 });
+    if (app) ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
+    return { app, done };
+  }
+  /** Presses Roll in an open window and returns the new chat card's element (its message removed at cleanup). */
+  async function rollFrom(ctx, app) {
+    const before = new Set(game.messages.map(m => m.id));
+    app.element.querySelector('[data-act="roll"]')?.click();
+    const msg = await waitFor(() => game.messages.find(m => !before.has(m.id) && /cc-card/.test(m.content ?? "")), { timeout: 5000 });
+    if (!msg) return null;
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const div = document.createElement("div");
+    div.innerHTML = msg.content;
+    return div;
+  }
+  async function rollChip(ctx, a, inner) {
+    const { app } = await openChip(ctx, inner);
+    a.check("The Check window opens", Boolean(app?.element));
+    if (!app?.element) return null;
+    const card = await rollFrom(ctx, app);
+    a.check("One chat card", Boolean(card));
+    return card;
+  }
+  /** The split window's rows: name, DC, what counts on it alone, its sum. */
+  function splitRows(el) { return [...(el?.querySelectorAll(".ckm-row") ?? [])].map(r => ({ name: r.querySelector(".ckm-h b")?.textContent?.trim() ?? "", dc: r.querySelector(".ckm-dc")?.textContent?.trim() ?? "", own: r.querySelector(".ckm-own")?.textContent ?? "", sum: r.querySelector(".ckm-sum b")?.textContent ?? "" })); }
+  function sumOf(s) { const m = String(s).replace(/\s+/g, "").match(/^([+−-])(\d+)$/); return m ? (m[1] === "+" ? 1 : -1) * Number(m[2]) : NaN; }
+  /** The card's rows: name, its Defense line, total, Tier, its breakdown's text, the dice it kept. */
+  function cardRows(card) { return [...card.querySelectorAll(".cc-trow")].map(r => {
+    const panel = r.querySelector(".cc-break") ?? card.querySelector(`[data-cc-panel="${r.querySelector("[data-cc-toggle]")?.dataset.ccToggle}"]`);
+    return { name: r.querySelector(".cc-cname")?.textContent?.trim() ?? "", def: r.querySelector(".cc-cdef")?.textContent ?? "", total: Number(r.querySelector(".cc-svtot")?.textContent),
+      tier: r.closest(".cc-tg2")?.querySelector(".cc-pill")?.textContent ?? "", panel: panel?.textContent ?? "",
+      kept: [...(panel?.querySelectorAll(".cc-rb-dg:not(.off) .cc-sr") ?? [])].map(s => Number(s.textContent.replace(/\D+/g, ""))) };
+  }); }
+  /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
+  function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
+
+  /* ---- Halving: a damage card's row applied with Half */
+  async function noGuard(actor) { await actor.update({ "system.guard": 0, "system.reduceNext": 0 }); await sleep(120); }
+  async function halfApply(ctx, a, actor, comps, what) {
+    const CD = await import("./ccdamage.mjs"), CC = await import("./chatcards.mjs");
+    const tok = ctx.tokens.get("Orc Warrior");
+    const msg = await CD.postCcDamage({ title: "Auto test damage", groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
+    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it to Half
+    await CD.ccDamageClick(kind, { dataset: { row: "0", factor: "0.5" } }, msg);
+    await sleep(250);
+    const m = game.messages.get(msg.id), s = m?.getFlag(F, "ccDmg"), r = s?.rows?.[0];
+    if (!r?.applied) { a.check(`${what}: Half applied`, false); return null; }
+    const rw = (r.applied.mods ?? []).filter(x => ["resist", "weak", "immune"].includes(x.kind));
+    a.check(`${what}: the Orc Warrior has no Resistance or Weakness to it`, !rw.length, rw.map(x => x.label).join(", "));
+    const led = CC.ledgerModel(s.groups[r.g].comps, r.applied.mods ?? [], { factor: r.applied.factor ?? 1, took: r.applied.took ?? {} });
+    const half = {}, lines = { B: [], M: [] }, labels = { B: [], M: [] };
+    for (const b of led) { for (const l of b.lines) { lines[b.pool].push(l.v); labels[b.pool].push(l.label); if (l.label === "Half") half[b.pool] = l.v; } }
+    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, half, lines, labels, html: m.content ?? "" };
+  }
 }
