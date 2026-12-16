@@ -81,11 +81,13 @@ import { registerTheme } from "./theme.mjs";
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
+import { registerSettingsWindow, openSettingsWindow } from "./settingswin.mjs";
 
 Hooks.once("init", () => {
   try { registerExplodingDice(); } catch (e) { console.warn("twod12 | exploding dice", e); }   // v0.0.407: a die written with ! (explode.mjs)
   try { registerTheme(); } catch (e) { console.warn("twod12 | theme", e); }
   try { registerSettingsUi(); } catch (e) { console.warn("twod12 | settings UI", e); }
+  try { registerSettingsWindow(); } catch (e) { console.warn("twod12 | settings window", e); }   // v0.0.801: the 2d12 Settings window
   try { HUD.registerHudSettings(); HUD.registerHud(); globalThis.__twod12Hud = HUD; } catch (e) { console.warn("twod12 | HUD", e); }   // v0.0.376 (STYLE-2): the HUD   // v0.0.369 (STYLE-1): dark (the default) or light, on <html>
   registerReactionSettings();   // v0.0.272 (pack RX): the Reactions message's auto-skip timer
   // v0.0.202 (Lucas): tooltips wait a little longer before they show (Foundry's own wait is 0.5 s); a client setting.
@@ -180,6 +182,7 @@ Hooks.once("init", () => {
   });
   CONFIG.Combat.documentClass = TwoD12Combat;
   game.twod12 = {
+    settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     themeInfo: () => import("./theme.mjs").then(m => m.themeInfo()),   // v0.0.597: which color scheme each surface follows
     catalog,

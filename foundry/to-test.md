@@ -24,10 +24,9 @@ differ):
 
 ## Now
 
-### settings-groups · v0.0.800 · The settings in nine groups, by who they touch, with short hints
-Do: GM: Configure Settings, the 2d12 tab (no PC needed); open each group and read the hints; then type "react" in Filter, then press Client.
-Expect: "For the whole table" (Set by the GM.) over five groups, "Just for you" (Saved in this browser only.) over four. Each hint adds to its name, never repeats it; only What players see has a line beside its title. Filtering hides a heading whose groups are all hidden. The window fits without a resize.
-Rev: 1
+### settings-window · v0.0.801 · The 2d12 Settings window
+Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed). Open each group; press Hide numbers from players, then Apply, then Save; change Party Momentum, then Reset; type "react" in the filter. Then as a player (no GM rights), open it.
+Expect: Foundry's 2d12 tab shows only the Open and Update Sheets buttons. The window: Table and Me tabs, the preset lists its 3 changes before Apply, Save writes them (close and reopen: they stay), Reset puts Momentum back to 0, the filter marks hits and says how many are in the other tab. Saving Conditions as discs asks to reload. A player sees only Me, without the time bar.
 
 ### ch1-half-pools · v0.0.798 · A subtype in both pools is halved once, the odd point to the pool with more
 Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.

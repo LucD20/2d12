@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## THE SETTINGS WINDOW (2026-12-16, `pack-settings`: regrouped and reworded in v0.0.799; Lucas: "Mock up the redesign")
 
-- [ ] **The settings redesign: Lucas picked B (2026-12-16: "I like B"; B is the player view of layout A, the list of groups at the left; C is not taken)** (`foundry/mockups/settings-redesign/`, by Fable; `brief.md`): a 2d12 window of its own, tabs Table (GM) and Me, a Quick setup of presets that list what they change, a "changed" mark and Reset per row. To build. Open: the contents of Full show; whether Party Momentum and Creature Tags belong in settings at all.
+- [x] **(v0.0.801: the 2d12 Settings window built from mockup B, `module/settingswin.mjs`; Lucas: "I like B [...] Build it")** Still open: the contents of Full show (a guess); whether Party Momentum and Creature Tags belong in settings at all. Not tried in Foundry: whether V14 lets the rows leave its own form (if not, the accordions still show them beside the button).
 - [x] **(v0.0.800: the AI-text audit of every setting's text, Lucas: "remove the AI texts like redundant stuff"; the mockup's `settings.js` carries the same texts)**
 
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (book 2026-12-16, `pack-ch1-readability`; merged with Foundry v0.0.797, which built its items)

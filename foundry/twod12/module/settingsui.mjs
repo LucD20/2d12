@@ -3,6 +3,8 @@
 // color pickers, sliders, menu buttons, and single Save Changes button continue working unchanged.
 
 const F = "twod12";
+// v0.0.801: set on ready by settingswin.mjs when the rows left Foundry's form (a cycle-free import: settingswin.mjs imports this file)
+export const settingsWindowState = { hidden: false };
 
 // v0.0.799 (Lucas, 2026-12-16: "reorganize them [...] write their descriptions more clearly"): the groups by who they touch. The GM's groups
 // (world: the same for everyone at the table) come first, then the player's own (client: this browser only); `who` draws the divider between them.
@@ -272,7 +274,7 @@ export function findSettingsRows(root) {
   return { section, host, rows: own.filter(r => r.parentElement === host) };
 }
 function organizeSettingsSection(root) {
-  if (!root) return;
+  if (!root || settingsWindowState.hidden) return;   // v0.0.801: the rows are in the 2d12 Settings window (settingswin.mjs)
   const { section, host, rows } = findSettingsRows(root);
   if (!section || !host || section.dataset.t12Organized === "1") return;
   if (!rows.length) return;
