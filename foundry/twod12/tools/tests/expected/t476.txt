@@ -2,7 +2,7 @@ weapon groups: Knives Shields | traits: Concealable Tool Shield
 knives: Kukri Slash | Dirk Pierce / Slash | swords: Slash / Pierce / Slash / Pierce
 knife techniques: Hacking Draw gold | Gap Thrust gold ignoresGuard: true
 ignoresGuard preview: true -> false
-class baseAd: Paladin:14, Scoundrel:13, Archer:12, Sorcerer: Fire Bloodline:12
+class Defense points (v0.0.800): Paladin:3, Scoundrel:2, Archer:1, Sorcerer: Fire Bloodline:1
 unarmored Paladin: 14 untrained: false
 armors: Gambeson(light, rules:1, acts:undefined, drawbacks:none) | Buff Coat(light, rules:1, acts:undefined, drawbacks:none) | Brigandine(medium, rules:1, acts:undefined, drawbacks:draining/noisy) | Gothic Harness(heavy, rules:2, acts:undefined, drawbacks:bulky/draining/noisy/stiff)
 pregen: Aveline (level 1) | weapon: Longsword | armor: Field Harness | reaction: none

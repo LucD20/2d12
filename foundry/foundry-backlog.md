@@ -6,9 +6,9 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## DEFENSE POINTS AND HEALTH AS A CHOICE (book 2026-12-16, `pack-defense-points`; Foundry not built)
+## DEFENSE POINTS AND HEALTH AS A CHOICE (book 2026-12-16, `pack-defense-points`; built in v0.0.800, not tried in Foundry)
 
-- [ ] **PC Defenses:** AD = 11 + points in AD, WD = 12 + points in WD + Ward value (the Power Modifier no longer adds). `ClassData.baseAd` becomes Defense points (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); the sheet places them in AD, WD or Health (+4 Vigor or Resolve at Stage 0, before the floor). `defense.mjs`, `data.mjs`, the WD tooltip in `actor-sheets.mjs`, t135, t476. Old worlds may break.
+- [x] **(v0.0.800: data.mjs defensePointsOf / deriveDefenses / healthLine extra, config wardBase and gains, the class and creation windows' rows, t552)** **PC Defenses:** AD = 11 + points in AD, WD = 12 + points in WD + Ward value (the Power Modifier no longer adds). `ClassData.baseAd` becomes Defense points (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); the sheet places them in AD, WD or Health (+4 Vigor or Resolve at Stage 0, before the floor). `defense.mjs`, `data.mjs`, the WD tooltip in `actor-sheets.mjs`, t135, t476. Old worlds may break.
 
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (book 2026-12-16, `pack-ch1-readability`; merged with Foundry v0.0.797, which built its items)
 

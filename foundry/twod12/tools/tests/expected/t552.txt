@@ -1,0 +1,27 @@
+--- the constants: AD from 11 | WD from 12 | gains {"4":1,"12":2} | Health a point by Stage 4 / 5 / 6 / 8
+Paladin, level 1, nothing placed                     AD 3 WD 0 Vigor 0 Resolve 0 (total 3)
+Paladin, level 1, ad / wd / vigor                    AD 1 WD 1 Vigor 1 Resolve 0 (total 3)
+Paladin, level 3, a level 4 point already written    AD 3 WD 0 Vigor 0 Resolve 0 (total 3)
+Paladin, level 4, its new point in Resolve           AD 3 WD 0 Vigor 0 Resolve 1 (total 4)
+Archer, level 12, two more in WD                     AD 1 WD 3 Vigor 0 Resolve 0 (total 4)
+Archer, level 1, an unknown place (counts in AD)     AD 1 WD 0 Vigor 0 Resolve 0 (total 1)
+no class points                                      AD 0 WD 0 Vigor 0 Resolve 0 (total 0)
+--- the Health line with points in Health (before the floor of a third)
+Human Paladin 30 / 15, +3 / +2, no points                    Vigor 33 Resolve 17 pool 50 moved 0 | from points 0 / 0
+the same, one point in Vigor (4)                             Vigor 36 Resolve 18 pool 54 moved 1 | from points 4 / 0
+the same, three in Resolve (12)                              Vigor 33 Resolve 29 pool 62 moved 0 | from points 0 / 12
+Elf Archer 24 / 12 high on Resolve, +1 / +4, one in Resolve  Vigor 15 Resolve 30 pool 45 moved 2 | from points 0 / 4
+--- the class window's count: dpGain
+level 1: 3 | level 2: 0 | level 4: 1 | level 8: 0 | level 12: 2 | the classes: Paladin 3, Archer 1, Fighter 2, Kineticist 2, Scoundrel 2, Sorcerer: Fire Bloodline 1, Witch 1
+--- the creation window (Durgan, Dwarf Paladin)
+nothing placed: AD 14 WD 12 | Vigor 33 Resolve 17 pool 50 | dp []
+point 2 in WD: AD 13 WD 13 | Vigor 33 Resolve 17 pool 50 | dp ["ad","wd","ad"]
+point 3 in Vigor: AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
+a 6th point (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
+an unknown place (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
+the class result's defense: ["ad","wd","vigor"]
+class step shows the rows: 12 buttons | true | summary: Defenses Armor 12 Ward 13 no armor: Armor −2 Armor Training Heavy Ma
+another class clears them: AD 12 WD 12 | Vigor 27 Resolve 14 pool 41 | dp []
+--- the wiring
+class window: rows true | locked from Stage 1 in a swap true | resolve carries it true | applyLevel writes defensePlaces true
+data: no baseAd left true | no Power Modifier in WD true | Health gets the points true

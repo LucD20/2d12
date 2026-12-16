@@ -377,6 +377,9 @@ export const TWOD12 = {
   baseDC: 13,
   // Defenses (Round 11/12): Armor and Ward are 11 + their value; an Attribute DC is vsBase (11) + the Attribute (the core rework A7).
   defenseBase: 11,
+  // v0.0.800 (book, Chapter 5, Defense Points): a PC's Ward Defense starts at 12 (Armor Defense at defenseBase, 11); the class's points at level 1, more at
+  // Stage 1 (level 4) and Stage 3 (level 12); a point in Health gives this much Vigor or Resolve by Stage (5 / 6 / 8 are the book's placeholders).
+  wardBase: 12, defensePointGains: { 4: 1, 12: 2 }, healthPerDefensePoint: [4, 5, 6, 8],
   // The default colors of an Aura on the map by who it affects (each Aura can set its own outline and squares colors).
   auraColors: { allies: "#4a90d9", enemies: "#d94a4a", all: "#9b59b6" },
   armors: { unarmored: { label: "Unarmored", value: 0, rank: 0 }, light: { label: "Light", value: 1, rank: 1 }, medium: { label: "Medium", value: 2, rank: 2 }, heavy: { label: "Heavy", value: 3, rank: 3 } },

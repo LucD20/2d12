@@ -1,5 +1,5 @@
 // Defenses. An Action against a creature rolls against one of them:
-//   Armor Defense, AD (Weapon Actions, and Fists): 11 + Armor value + bonuses;  Ward Defense, WD (Power Actions): 11 + Power Modifier + Ward value + bonuses;
+//   Armor Defense, AD (Arms Actions, and Fists): 11 + Defense points in it + items + bonuses;  Ward Defense, WD (Power Actions): 12 + Defense points in it + Ward value + bonuses (v0.0.800);
 //   an NPC's AD and WD are typed values (the Bestiary).
 //   An Attribute DC (an Action with a Vs. entry, which replaces Armor and Ward): 11 + the Attribute (the core rework A7, 2026-11-21; v0.0.307: 12 +).
 // A Signature Action uses Armor or Ward by the Modifier it rolls. An Action that faces none of these has DC 13.

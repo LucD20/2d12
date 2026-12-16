@@ -557,9 +557,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           { key: "defs", title: "Defenses", cols: 2, tiles: [
             npc ? tile("AD", armorNow, armorRef, { tip: "AD: its rating + bonuses" })
               : tile(armorType.value ? `AD \u00b7 ${armorType.label[0]}` : "AD", armorNow, armorRef, { base: s.armorDC ?? 11,
-                tip: `Armor Defense (AD): 11 + Armor value + bonuses. ${armorType.label} armor${wornName ? `: ${wornName}` : ""}. Against Weapon Actions and Fists (from the armor you wear, Items tab)` }),
+                tip: `Armor Defense (AD): 11 + Defense points in it (${s.defensePts?.ad ?? 0}) + items + bonuses. ${armorType.label} armor${wornName ? `: ${wornName}` : ""}. Against Weapon Actions and Fists (from the armor you wear, Items tab)` }),
             npc ? tile("WD", wardNow, wardRef, { tip: "WD: its rating + bonuses" })
-              : tile("WD", wardNow, wardRef, { tip: `Ward Defense (WD), against Power Actions: 11 + Power Modifier (${sgnTxt(s.powerMod ?? 0)}) + Ward value (charms, holy symbols, features; a worn Warded armor adds its own) + bonuses` })
+              : tile("WD", wardNow, wardRef, { tip: `Ward Defense (WD), against Power Actions: 12 + Defense points in it (${s.defensePts?.wd ?? 0}) + Ward value (charms, holy symbols, features; a worn Warded armor adds its own) + bonuses` })
           ], warn: s.armorUntrained ? "Untrained armor" : "",
           warnTip: `Your armor is beyond your Armor Training (${TWOD12.armorTrainings[s.armorTraining] ?? ""}): all your Rolls are Doomed, and Actions against your Armor Defense or Ward Defense are Favored.` },
           { key: "attrs", title: "Attributes", cols: 2, tiles: Object.entries(TWOD12.attributes).map(([k, label]) => ({ label, roll: k, value: sgnTxt(s.attributes?.[k] ?? 0),

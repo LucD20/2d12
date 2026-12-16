@@ -4,6 +4,38 @@
    "name": "Now",
    "items": [
     {
+     "id": "dp-pregens",
+     "v": "v0.0.800",
+     "title": "Defense points: the pregens' Defenses (a new world)",
+     "do": "In a **new world**, open **Aveline**, **Tobin** and **Sylwen**; hover AD and WD on each sheet.",
+     "expect": "Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. The WD tip reads \"12 + Defense points in it (0) + Ward value\", the AD tip \"11 + Defense points in it (3)\" for Aveline. No Power Modifier in either.",
+     "rev": 1
+    },
+    {
+     "id": "dp-create",
+     "v": "v0.0.800",
+     "title": "Defense points in the New character window",
+     "do": "New character: Dwarf **Paladin** (as Durgan). On the Class step, the Defense points row: put point 2 in WD and point 3 in Vigor; then the Summary; Create.",
+     "expect": "The Class step shows 3 rows of AD +1 / WD +1 / Vigor +4 / Resolve +4, and \"AD 12, WD 13\" after the picks; the tally shows Vigor 36, Resolve 18 (the floor of a third moved 2). The sheet: AD 10 with no armor (12 − 2), WD 13, Health 54.",
+     "rev": 1
+    },
+    {
+     "id": "dp-level4",
+     "v": "v0.0.800",
+     "title": "A Stage 1 Defense point",
+     "do": "On **Durgan**, raise the Level to 4; in the class window's Defense points section put the new point in Resolve.",
+     "expect": "One row, \"Defense point 1\" with Vigor +5 / Resolve +5. After Level up: Resolve +5 on the sheet; AD and WD unchanged.",
+     "rev": 1
+    },
+    {
+     "id": "dp-swap",
+     "v": "v0.0.800",
+     "title": "Moving a Defense point on a Rest (Stage 0)",
+     "do": "**Sylwen** at level 1: Rest, then swap the choices of level 1; move her Defense point to WD; confirm. Then raise her to level 4, Rest, and open the swap of level 1 again.",
+     "expect": "After the first swap: AD 11 (+ her armor's), WD 13. At level 4 the Defense point row of level 1 is greyed (permanent from Stage 1).",
+     "rev": 1
+    },
+    {
      "id": "ch1-half-pools",
      "v": "v0.0.798",
      "title": "A subtype in both pools is halved once, the odd point to the pool with more",

@@ -8,7 +8,7 @@
 // The model and the HTML are pure (the tests load them); the window (CreateWindow) gathers the compendium's folks, classes and Skill Talents.
 import { TWOD12, SIZE_NAMES, effectiveFrequency } from "./config.mjs";
 import { esc } from "./util.mjs";
-import { healthLine } from "./data.mjs";
+import { healthLine, defensePointsOf } from "./data.mjs";
 import { classTrack } from "./modifiers.mjs";
 import { levelModel, setAttr, attrList, levelPlan, sectionsAt } from "./classlevels.mjs";
 import { skillCap, skillPoints, pointsSpent, stepSkill, KNOWLEDGE_START } from "./skillstab.mjs";
@@ -34,7 +34,7 @@ export function rowOf(doc) {
 
 /** Pure: the state a new window opens with (nothing chosen: the first folk and class shown, a Dwarf and a Paladin when there). */
 export function crState(src) {
-  return { step: 0, folk: "", hPicks: [], hSide: "", feat: "", cls: "", attrs: {}, healthHigh: "", lead: "", hand: "right", picks: {}, skills: {}, subjects: ["", ""], talent: "", name: "", open: {} };
+  return { step: 0, folk: "", hPicks: [], hSide: "", feat: "", cls: "", attrs: {}, healthHigh: "", dp: [], lead: "", hand: "right", picks: {}, skills: {}, subjects: ["", ""], talent: "", name: "", open: {} };
 }
 
 const folkOf = (src, st) => src.folks.find(f => f.uuid === st.folk) ?? null;
@@ -47,12 +47,14 @@ export function crNumbers(src, st) {
   const f = folkOf(src, st), c = clsOf(src, st), a = { body: 0, mind: 0, appeal: 0, instinct: 0 };
   if (f) { for (const k of AK) a[k] += Number(f.sys.attributes?.[k]) || 0; if (f.sys.pickTwo) for (const k of st.hPicks) if (k in a) a[k] += 1; }
   if (c) for (const k of attrList(c.sys, 1, st.attrs)) if (k in a) a[k] += 1;
-  const hl = healthLine({ high: c?.sys.healthHigh ?? 0, low: c?.sys.healthLow ?? 0, stage: 0, highSide: st.healthHigh || "vigor", bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide } });
+  // v0.0.800 (book, Chapter 5, Defense Points): the class's points, each in Armor Defense (unless placed), Ward Defense, Vigor or Resolve
+  const dp = defensePointsOf({ classPoints: c?.sys.defensePoints ?? 0, level: 1, places: { 1: st.dp ?? [] } }), per = TWOD12.healthPerDefensePoint?.[0] ?? 4;
+  const hl = healthLine({ high: c?.sys.healthHigh ?? 0, low: c?.sys.healthLow ?? 0, stage: 0, highSide: st.healthHigh || "vigor", bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide }, extra: { v: dp.vigor * per, r: dp.resolve * per } });
   const t = classTrack({ high: c?.sys.modHigh ?? 2, low: c?.sys.modLow ?? 1, order: c?.sys.modOrder ?? "either", lead: st.lead || "weapon", stage: 0 });
   const speed = (Number(f?.sys.speed) || 0) + (Number(c?.sys.speedMod) || 0);
   return { a, dc: Object.fromEntries(AK.map(k => [k, 11 + a[k]])), vigor: c ? hl.vigor : f?.sys.vigor ?? 0, resolve: c ? hl.resolve : f?.sys.resolve ?? 0, pool: hl.pool, speed,
     reach: Number(f?.sys.reach) || 1, steadiness: Number(f?.sys.steadiness) || 0, size: `${SIZE_NAMES[3]} (3)`, arms: t.weapon, power: t.power, signature: t.signature,
-    rally: c ? (Number(c.sys.rallyMod) || 0) + (TWOD12.rallyByStage?.[0] ?? 1) : 0, ward: 11 + t.power, hasClass: !!c, hasFolk: !!f };
+    rally: c ? (Number(c.sys.rallyMod) || 0) + (TWOD12.rallyByStage?.[0] ?? 1) : 0, ward: (TWOD12.wardBase ?? 12) + dp.wd, armor: TWOD12.defenseBase + dp.ad, dp, hasClass: !!c, hasFolk: !!f };
 }
 
 /** Pure: what still blocks Create, step by step ([[step, reason]]); empty: the character is complete. */
@@ -112,7 +114,8 @@ export function crAct(src, st, act, v = "", w = "", x = "") {
     case "hpick": { const at = n.hPicks.indexOf(v); if (at >= 0) n.hPicks.splice(at, 1); else { n.hPicks.push(v); while (n.hPicks.length > 2) n.hPicks.shift(); } break; }
     case "hside": n.hSide = v; break;
     case "feat": n.feat = v; n.open.folk = v; break;
-    case "cls": if (n.cls !== v) { n.cls = v; n.attrs = {}; n.picks = {}; n.open.l1 = ""; } break;
+    case "cls": if (n.cls !== v) { n.cls = v; n.attrs = {}; n.picks = {}; n.dp = []; n.open.l1 = ""; } break;
+    case "dp": { const i = Math.trunc(Number(v)) || 0, cnt = Math.max(0, Math.trunc(Number(c?.sys.defensePoints)) || 0); if (i < cnt && ["ad", "wd", "vigor", "resolve"].includes(w)) { n.dp = Array.from({ length: cnt }, (_, j) => n.dp?.[j] || "ad"); n.dp[i] = w; } break; }
     case "attr": if (c) n.attrs = setAttr(n.attrs, sectionsAt(c.sys, 1), v, Number(w) || 0, x); break;
     case "hh": n.healthHigh = v; break;
     case "lead": n.lead = v; break;
@@ -175,9 +178,13 @@ function classPane(src, st, n) {
   const attrs = secs.flatMap(x => (x.pairs ?? []).map((p, i) => `${seg([p.a, p.b].map(k => ({ act: "attr", v: x.id, on: st.attrs[x.id]?.[i] === k, l: AN[k] ?? k, extra: ` data-w="${i}" data-x="${esc(k)}"` })))}<span class="mu">+1</span><span class="gap"></span>`)).join("");
   const f = folkOf(src, st), hv = side => healthLine({ high: s.healthHigh, low: s.healthLow, stage: 0, highSide: side, bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide } });
   const health = `<span class="mu">high ${esc(s.healthHigh)}, low ${esc(s.healthLow)}</span>${seg(["vigor", "resolve"].map(k => { const h = hv(k); return { act: "hh", v: k, on: st.healthHigh === k, html: vr(h.vigor, h.resolve) }; }))}`;
+  // v0.0.800 (book, Chapter 5, Defense Points): one choice a point
+  const per = TWOD12.healthPerDefensePoint?.[0] ?? 4, dpN = Math.max(0, Math.trunc(Number(s.defensePoints)) || 0);
+  const dpHtml = Array.from({ length: dpN }, (_, i) => { const cur = st.dp?.[i] || "ad"; return `${seg([["ad", "AD +1"], ["wd", "WD +1"], ["vigor", `Vigor +${per}`], ["resolve", `Resolve +${per}`]].map(([k, l]) => ({ act: "dp", v: String(i), on: cur === k, l, extra: ` data-w="${k}"` })))}<span class="gap"></span>`; }).join("")
+    + `<span class="mu">AD ${n.armor}, WD ${n.ward}</span>`;
   const mods = s.modOrder === "either" || !s.modOrder ? seg(["weapon", "power"].map(k => { const t = classTrack({ high: s.modHigh, low: s.modLow, lead: k }); return { act: "lead", v: k, on: st.lead === k, l: `Arms ${sg(t.weapon)}, Power ${sg(t.power)}` }; })) : esc(`Arms ${sg(n.arms)}, Power ${sg(n.power)}`);
   return `<div class="two-c">${rail}<div><div class="hd"><h2>${esc(c.name)}</h2>${s.flavor ? `<p class="lead">${esc(s.flavor)}</p>` : ""}</div>
-    ${rl([["Attributes", attrs], ["Health", health], ["Modifiers", mods], ["Rally Points", esc(n.rally)], ["Speed Modifier", `${sg(s.speedMod)} <span class="mu">Speed ${n.speed}</span>`], ["Armor Training", esc(ARMOR[s.armorTraining] ?? s.armorTraining ?? "")],
+    ${rl([["Attributes", attrs], ["Health", health], ["Modifiers", mods], ["Defense points", dpHtml], ["Rally Points", esc(n.rally)], ["Speed Modifier", `${sg(s.speedMod)} <span class="mu">Speed ${n.speed}</span>`], ["Armor Training", esc(ARMOR[s.armorTraining] ?? s.armorTraining ?? "")],
       ["Main hand", seg([["right", "Right"], ["left", "Left"]].map(([k, l]) => ({ act: "hand", v: k, on: st.hand === k, l })))]])}</div></div>`;
 }
 
@@ -218,7 +225,7 @@ function summaryPane(src, st, n) {
   const left = rl([["Attributes", AK.map(k => pr(AN[k], sg(n.a[k]))).join("")], ["Attribute DCs", AK.map(k => pr(AN[k], n.dc[k])).join("")],
     ["Health", `<span class="pr"><b>${n.vigor + n.resolve}</b></span><span class="pr vig">Vigor ${n.vigor}</span><span class="pr res">Resolve ${n.resolve}</span>`], ["Rally Points", `<b>${n.rally}</b>`],
     ["Speed", `<b>${n.speed}</b><span class="gap"></span>${pr("Reach", n.reach)}${pr("Steadiness", n.steadiness)}${pr("Size", n.size)}`], ["Modifiers", `${pr("Arms", sg(n.arms))}${pr("Power", sg(n.power))}${pr("Signature", sg(n.signature))}`],
-    ["Defenses", `${pr("Ward", n.ward)}<span class="pr">Armor <b>11</b> + armor</span>`], ["Armor Training", esc(ARMOR[c?.sys.armorTraining] ?? "")], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
+    ["Defenses", `${pr("Armor", n.armor)}${pr("Ward", n.ward)}<span class="mu">no armor: Armor −2</span>`], ["Armor Training", esc(ARMOR[c?.sys.armorTraining] ?? "")], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
   const feat = f?.feats.find(r => r.uuid === st.feat);
   const picks = m.sections.filter(x => x.kind === "choice" && x.s.kind === "items").map(x => [x.s.title, `<b>${esc((st.picks[x.s.id] ?? []).map(nm).join(", "))}</b>`]);
   const sk = Object.entries(TWOD12.skills).filter(([k]) => st.skills[k] > 0).map(([k, s]) => `<span>${esc(s.label)} <b>${sg(st.skills[k])}</b> <span class="mu">${s.attrs.map(a => `${AN[a]} ${sg(st.skills[k] + n.a[a])}`).join(", ")}</span></span>`).join("<br>");
@@ -241,7 +248,7 @@ export function crClassResult(src, st) {
   const c = clsOf(src, st), m = lvModel(src, st, c), ts = talSec(c);
   const grant = levelPlan(c.sys, 1, m);
   if (ts && st.talent) grant.push({ uuid: st.talent, section: ts.id, kind: "talent", title: ts.title, slot: 0 });
-  return { grant, attrs: attrList(c.sys, 1, st.attrs), attrMap: st.attrs, picks: st.picks, priority: st.lead || "weapon", stage2: "", choices: {}, healthHigh: st.healthHigh || "vigor" };
+  return { grant, attrs: attrList(c.sys, 1, st.attrs), attrMap: st.attrs, picks: st.picks, priority: st.lead || "weapon", stage2: "", choices: {}, healthHigh: st.healthHigh || "vigor", defense: Array.from({ length: Math.max(0, Math.trunc(Number(c.sys.defensePoints)) || 0) }, (_, i) => st.dp?.[i] || "ad") };
 }
 
 /* ------------------------------------------------------------------ the window */

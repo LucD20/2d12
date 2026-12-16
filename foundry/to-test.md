@@ -24,6 +24,22 @@ differ):
 
 ## Now
 
+### dp-pregens · v0.0.800 · Defense points: the pregens' Defenses (a new world)
+Do: In a **new world**, open **Aveline**, **Tobin** and **Sylwen**; hover AD and WD on each sheet.
+Expect: Aveline AD 14, Tobin AD 13, Sylwen AD 12 (their points all in Armor Defense), each WD 12. The WD tip reads "12 + Defense points in it (0) + Ward value", the AD tip "11 + Defense points in it (3)" for Aveline. No Power Modifier in either.
+
+### dp-create · v0.0.800 · Defense points in the New character window
+Do: New character: Dwarf **Paladin** (as Durgan). On the Class step, the Defense points row: put point 2 in WD and point 3 in Vigor; then the Summary; Create.
+Expect: The Class step shows 3 rows of AD +1 / WD +1 / Vigor +4 / Resolve +4, and "AD 12, WD 13" after the picks; the tally shows Vigor 36, Resolve 18 (the floor of a third moved 2). The sheet: AD 10 with no armor (12 − 2), WD 13, Health 54.
+
+### dp-level4 · v0.0.800 · A Stage 1 Defense point
+Do: On **Durgan**, raise the Level to 4; in the class window's Defense points section put the new point in Resolve.
+Expect: One row, "Defense point 1" with Vigor +5 / Resolve +5. After Level up: Resolve +5 on the sheet; AD and WD unchanged.
+
+### dp-swap · v0.0.800 · Moving a Defense point on a Rest (Stage 0)
+Do: **Sylwen** at level 1: Rest, then swap the choices of level 1; move her Defense point to WD; confirm. Then raise her to level 4, Rest, and open the swap of level 1 again.
+Expect: After the first swap: AD 11 (+ her armor's), WD 13. At level 4 the Defense point row of level 1 is greyed (permanent from Stage 1).
+
 ### ch1-half-pools · v0.0.798 · A subtype in both pools is halved once, the odd point to the pool with more
 Do: GM: a damage card on the **Orc Warrior** with `[V] 3 Sl + [R] 3 Sl`; press Half on its row and open the breakdown. Then `[V] 2 Fi + [R] 5 Fi`, Half.
 Expect: First: 2 Vigor and 1 Resolve (3 in all, not 4). Then: 1 Vigor and 3 Resolve (the odd point in Resolve, which had more). The breakdown's Half lines say the same.

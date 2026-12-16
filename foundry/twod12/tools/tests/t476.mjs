@@ -27,10 +27,10 @@ const pIgn = rowPreview(comps, guarded, { ignoresGuard: true });
 console.log("ignoresGuard preview:", pNorm.mods.some(m => m.kind === "guard"), "->", pIgn.mods.some(m => m.kind === "guard"));
 
 // 2. Armor pass (Architecture A + C)
-const classes = ["Paladin", "Scoundrel", "Archer", "Sorcerer: Fire Bloodline"].map(n => `${n}:${byName("class", n)?.system?.baseAd}`);
-console.log("class baseAd:", classes.join(", "));
+const classes = ["Paladin", "Scoundrel", "Archer", "Sorcerer: Fire Bloodline"].map(n => `${n}:${byName("class", n)?.system?.defensePoints}`);
+console.log("class Defense points (v0.0.800):", classes.join(", "));
 const unarmoredPal = { parent: { type: "character", itemTypes: { armor: [] } }, powerMod: 2, ward: 0 };
-deriveDefenses(unarmoredPal, "heavy", 14);
+deriveDefenses(unarmoredPal, "heavy", { ad: 3, wd: 0 });
 console.log("unarmored Paladin:", unarmoredPal.armorDC, "untrained:", unarmoredPal.armorUntrained);
 
 const armors = ["Gambeson", "Buff Coat", "Brigandine", "Gothic Harness"].map(n => {

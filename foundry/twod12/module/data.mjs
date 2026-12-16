@@ -29,8 +29,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       notes: new HTMLField(), appearance: new HTMLField(), background: new HTMLField(), gmNotes: new HTMLField(),   // the Notes tab (gmNotes: only the GM sees them)
       size: int(3, 1), exhausted: int(0, 0),
       coins: int(0, 0),   // the money it carries (v0.0.133: the Items tab's Gear line)
-      // Defenses: the armor worn (its value: 0 / 1 / 2 / 3) and the Ward value (charms, holy symbols, features). Armor Defense (AD) = 11 + Armor value + bonuses;
-      // Ward Defense (WD) = 11 + Power Modifier + Ward value + bonuses (v0.0.162). An NPC types both Defenses instead (NpcData armorDef, wardDef).
+      // Defenses (v0.0.800; book, Chapter 2): AD = 11 + Defense points in it + items + bonuses; WD = 12 + Defense points in it + Ward value + bonuses.
+      // An NPC types both Defenses instead (NpcData armorDef, wardDef). defensePlaces: where each Defense point went, by the level that gave it
+      // ({ "1": ["ad", "wd", "vigor"], "4": [...], "12": [...] }; a point not placed counts in Armor Defense).
+      defensePlaces: new ObjectField(),
       armor: choice(Object.fromEntries(Object.entries(TWOD12.armors).map(([k, v]) => [k, v.label])), "unarmored"), ward: int(0, 0),
       guard: int(0, 0),   // v0.0.181: Guard N (book, Chapter 4): takes damage before the Health, the higher value kept, 0 at the end of the encounter (guard.mjs)
       // v0.0.655 (the sheets pass, Assess; book, Chapter 11): the points in each skill (0 to +4); the Skills tab edits them (later in the pass)
@@ -85,8 +87,12 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     // Resolve bonuses, the class's Stage steps, a floor of a third; the Attributes are out. A class from before pack R (no high value, a multiplier)
     // keeps the old formula until it is updated from the compendium.
     const csys = cls?.system, ssys = folk?.system;
+    // v0.0.800 (book, Chapter 5, Defense Points): the class's points and the Stages', each in Armor Defense, Ward Defense, Vigor or Resolve
+    this.defensePts = defensePointsOf({ classPoints: csys?.defensePoints ?? 0, level: lv, places: this.defensePlaces });
+    this.healthPerPoint = TWOD12.healthPerDefensePoint?.[this.stage] ?? 4;
     const hl = healthLine({ high: csys?.healthHigh ?? 0, low: csys?.healthLow ?? 0, steps: { high1: csys?.stepHigh1 ?? 0, low1: csys?.stepLow1 ?? 0, high2: csys?.stepHigh2 ?? 0, low2: csys?.stepLow2 ?? 0, high3: csys?.stepHigh3 ?? 0, low3: csys?.stepLow3 ?? 0 },
-      stage: this.stage, highSide: this.healthHigh === "resolve" ? "resolve" : "vigor", bonus: { v: ssys?.vigor ?? 0, r: ssys?.resolve ?? 0, pick: !!ssys?.pickHealth, side: this.folkHigh || "" } });
+      stage: this.stage, highSide: this.healthHigh === "resolve" ? "resolve" : "vigor", bonus: { v: ssys?.vigor ?? 0, r: ssys?.resolve ?? 0, pick: !!ssys?.pickHealth, side: this.folkHigh || "" },
+      extra: { v: this.defensePts.vigor * this.healthPerPoint, r: this.defensePts.resolve * this.healthPerPoint } });
     let mdtFull;
     const oldClass = !!csys && !(Number(csys.healthHigh) > 0 || Number(csys.healthLow) > 0) && (Number(csys.bodyMult) > 0 || Number(csys.mindMult) > 0);
     if (!oldClass) { this.bdt = hl.vigor; mdtFull = hl.resolve; this.healthLine = hl; }
@@ -119,8 +125,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.signatureAttribute = ""; this.signatureAttrValue = 0; this.signatureMod = t.signature; this.signatureFrom = t.from;
       this.modConflict = false;
       this.armorTraining = cs.armorTraining || "light";
-      const baseAd = Number(cs.baseAd) > 11 ? Number(cs.baseAd) : (TWOD12.defenseBase + (TWOD12.armors[this.armorTraining]?.value ?? 1));
-      deriveDefenses(this, this.armorTraining, baseAd);
+      deriveDefenses(this, this.armorTraining, this.defensePts);
       this.magicAttribute = ""; this.magicAttrValue = 0; this.magicMod = this.powerMod;
       return;
     }
@@ -137,20 +142,37 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.powerAttribute = cm.power.key; this.powerAttrValue = cm.power.value; this.powerMod = cm.power.mod;
     this.signatureAttribute = cm.signature.key; this.signatureAttrValue = cm.signature.value; this.signatureMod = cm.signature.mod; this.signatureFrom = cm.signature.from;
     this.modConflict = cm.conflict;
-    // v0.0.721 (Armor redesign, Architecture A + C): Base AD comes from the class (applies even Unarmored); no Armor Training gate.
+    // v0.0.800: the Defenses from the Defense points (deriveDefenses); no Armor Training gate.
     this.armorTraining = cs?.armorTraining || "light";
-    const baseAd = cs ? (Number(cs.baseAd) > 11 ? Number(cs.baseAd) : (TWOD12.defenseBase + (TWOD12.armors[this.armorTraining]?.value ?? 1))) : TWOD12.defenseBase;
-    deriveDefenses(this, this.armorTraining, baseAd);
+    deriveDefenses(this, this.armorTraining, this.defensePts);
     this.magicAttribute = this.powerAttribute; this.magicAttrValue = this.powerAttrValue; this.magicMod = this.powerMod;   // the old names (Magic is Power now)
   }
 }
 
+/** v0.0.800 (book, Chapter 5, Defense Points): the places a Defense point can go. */
+export const DEFENSE_PLACES = ["ad", "wd", "vigor", "resolve"];
+/**
+ * v0.0.800 (book, Chapter 5, Defense Points): a PC's Defense points at its level: the class's at level 1, TWOD12.defensePointGains at Stages 1 and 3.
+ * places: { level: [place per point] } (the actor's defensePlaces); a point not placed counts in Armor Defense. Pure (the tests load it).
+ * Returns { ad, wd, vigor, resolve, total, slots: [{ level, i, k }] }.
+ */
+export function defensePointsOf({ classPoints = 0, level = 1, places = {} } = {}) {
+  const gains = { 1: Math.max(0, Math.trunc(Number(classPoints)) || 0), ...(TWOD12.defensePointGains ?? {}) }, lv = Math.trunc(Number(level)) || 1;
+  const out = { ad: 0, wd: 0, vigor: 0, resolve: 0, total: 0, slots: [] };
+  for (const [l, n] of Object.entries(gains).map(([l, n]) => [Number(l), n]).sort((a, b) => a[0] - b[0])) {
+    if (l > lv) continue;
+    const list = Array.isArray(places?.[l]) ? places[l] : [];
+    for (let i = 0; i < n; i++) { const k = DEFENSE_PLACES.includes(list[i]) ? list[i] : "ad"; out[k]++; out.total++; out.slots.push({ level: l, i, k }); }
+  }
+  return out;
+}
+
 /**
  * Armor and Ward: their values and DCs.
- * v0.0.721 (Armor redesign, Architecture A + C): a PC's Base Armor Defense comes from its class (applies even Unarmored) plus any worn armor's bonus;
- * no Armor Training gate (armorUntrained is always false). An NPC uses the typed Defenses of its stat block.
+ * v0.0.800 (book, Chapter 2, Defenses): a PC's Armor Defense is 11 + its Defense points in it + a worn armor's bonus (no armor: the -2 rule); its Ward
+ * Defense 12 + its Defense points in it + Ward value (the Power Modifier no longer adds). An NPC uses the typed Defenses of its stat block.
  */
-export function deriveDefenses(m, training, baseAd = null) {   // exported for the tests (t135)
+export function deriveDefenses(m, training, pts = null) {   // exported for the tests (t135)
   const npc = m.parent?.type === "npc", B = TWOD12.defenseBase;
   const worn = npc ? null : ((m.parent?.itemTypes?.armor ?? []).find(i => i.system.worn) ?? null);   // an NPC's items are loot: its Defenses are its stat block's
   const key = worn ? worn.system.category : (npc ? m.armor : "unarmored");
@@ -164,17 +186,16 @@ export function deriveDefenses(m, training, baseAd = null) {   // exported for t
     m.armorParts = [`${m.armorDC}`]; m.wardParts = [`${m.wardDC}`];
     m.armorUntrained = false;
   } else {
-    const adBase = Number.isFinite(Number(baseAd)) && Number(baseAd) > 0 ? Number(baseAd) : (B + (TWOD12.armors[training]?.value ?? a.value));
+    const adPts = Math.max(0, Number(pts?.ad) || 0), wdPts = Math.max(0, Number(pts?.wd) || 0), W = TWOD12.wardBase ?? 12;
+    const adBase = B + adPts;
     const wornBonus = worn ? Number(worn.system.bonus) || 0 : 0;
     m.armorBase = adBase;
-    m.armorValue = (adBase - B) + wornBonus;
+    m.armorValue = adPts + wornBonus;
     m.armorDC = adBase + wornBonus;
-    // Ward Defense = 11 + Power Modifier + Ward value (items and features; folk give none since v0.0.162).
-    const pm = Number(m.powerMod) || 0;
     m.wardValue = Math.max(0, (Number(m.ward) || 0) + (worn ? Number(worn.system.ward) || 0 : 0));
-    m.wardDC = B + pm + m.wardValue;
-    m.armorParts = [`${adBase} (Base AD)`, ...(wornBonus ? [`${sgn(wornBonus)} (${m.armorLabel})`] : [])];
-    m.wardParts = [`${B}`, `${sgn(pm)} (Power Modifier)`, ...(m.wardValue ? [`${sgn(m.wardValue)} (Ward value)`] : [])];
+    m.wardDC = W + wdPts + m.wardValue;
+    m.armorParts = [`${B}`, ...(adPts ? [`${sgn(adPts)} (Defense points)`] : []), ...(wornBonus ? [`${sgn(wornBonus)} (${m.armorLabel})`] : [])];
+    m.wardParts = [`${W}`, ...(wdPts ? [`${sgn(wdPts)} (Defense points)`] : []), ...(m.wardValue ? [`${sgn(m.wardValue)} (Ward value)`] : [])];
     m.armorUntrained = false;
   }
   // The DCs of the Saves this creature makes others roll (Saves in the rules): 11 + the Weapon, Power or Signature Modifier,
@@ -190,7 +211,7 @@ export function deriveDefenses(m, training, baseAd = null) {   // exported for t
  * lets the player put the bigger bonus on a side: with the high value unless side says one); neither threshold may be under a third of the pool
  * (rounded up): points move from the other one. Pure (the tests load it). Returns { vigor, resolve, pool, moved, highSide, bonusHighSide, parts }.
  */
-export function healthLine({ high = 0, low = 0, steps = {}, stage = 0, highSide = "vigor", bonus = {} } = {}) {
+export function healthLine({ high = 0, low = 0, steps = {}, stage = 0, highSide = "vigor", bonus = {}, extra = {} } = {}) {   // v0.0.800: extra = the Defense points in Health { v, r }, before the floor
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): Stages 0 to 3; the class's steps at Stages 1, 2 and 3, each added to the ones before
   const n = v => Math.max(0, Math.trunc(Number(v)) || 0), st = Math.min(3, Math.max(0, Math.trunc(Number(stage)) || 0));
   let hi = n(high), lo = n(low);
@@ -206,12 +227,13 @@ export function healthLine({ high = 0, low = 0, steps = {}, stage = 0, highSide 
     bonusHighSide = bonus.side === "vigor" || bonus.side === "resolve" ? bonus.side : hv;
     bv = bonusHighSide === "vigor" ? big : small; br = bonusHighSide === "vigor" ? small : big;
   }
-  let vigor = (hv === "vigor" ? hi : lo) + bv, resolve = (hv === "vigor" ? lo : hi) + br;
+  const xv = Math.max(0, Math.trunc(Number(extra.v)) || 0), xr = Math.max(0, Math.trunc(Number(extra.r)) || 0);
+  let vigor = (hv === "vigor" ? hi : lo) + bv + xv, resolve = (hv === "vigor" ? lo : hi) + br + xr;
   const pool = vigor + resolve, floor = Math.ceil(pool / 3 - 1e-9);
   let moved = 0;
   if (pool > 0 && vigor < floor) { moved = Math.min(floor - vigor, resolve); vigor += moved; resolve -= moved; }
   else if (pool > 0 && resolve < floor) { moved = Math.min(floor - resolve, vigor); resolve += moved; vigor -= moved; }
-  return { vigor, resolve, pool, moved, highSide: hv, bonusHighSide, floor: pool > 0 ? floor : 0, classVigor: hv === "vigor" ? hi : lo, classResolve: hv === "vigor" ? lo : hi, bonusVigor: bv, bonusResolve: br };
+  return { vigor, resolve, pool, moved, highSide: hv, bonusHighSide, floor: pool > 0 ? floor : 0, classVigor: hv === "vigor" ? hi : lo, classResolve: hv === "vigor" ? lo : hi, bonusVigor: bv, bonusResolve: br, pointVigor: xv, pointResolve: xr };
 }
 
 /** Health Pool values derived from the thresholds (bdt, mdt) and the recorded damage. Shared by characters and NPCs. */
@@ -369,7 +391,7 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       modHigh: sint(0), modLow: sint(0), modOrder: choice({ either: "Either way (the player chooses)", weapon: "Arms Modifier first", power: "Power Modifier first" }, "either"),
       modStage2: choice({ "": "The higher one", weapon: "Arms Modifier", power: "Power Modifier" }, ""),
       armorTraining: choice(TWOD12.armorTrainings, "light"),
-      baseAd: int(12, 11),   // v0.0.721 (Armor redesign): class Base Armor Defense (Paladin 14, Scoundrel 13, Archer 12, Sorcerer 12)
+      defensePoints: int(1, 0),   // v0.0.800 (book, Chapter 5, Defense Points): the class's Defense points at level 1 (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); was baseAd
       // v0.0.185 (pack C2): the class sheet's new fields, the Repertoire and Escalation lists, and the levels as sections (classlevels.mjs).
       category: new StringField({ required: true, blank: true, initial: "Class" }), flavor: str(),
       repertoire: new ArrayField(str()), escPassives: new ArrayField(str()), escActives: new ArrayField(str()),

@@ -3,7 +3,7 @@
 // Cancel changes nothing (on a level up the Level goes back). A Level that goes down removes what the higher levels gave.
 import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 import { prereqLine, canTake } from "./talents.mjs";
-import { TWOD12, effectiveFrequency, categoryText } from "./config.mjs";
+import { TWOD12, effectiveFrequency, categoryText, stageOf } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL } from "./classlevels.mjs";
 import { grantFeature, grantTalent } from "./grants.mjs";
@@ -62,6 +62,9 @@ async function gather(cls, level) {
 const CHECK = '<i class="fa-solid fa-check"></i>';
 const ATTR_CLS = { body: "cw-a-body", mind: "cw-a-mind", appeal: "cw-a-appeal", instinct: "cw-a-instinct" };
 
+/** v0.0.800 (book, Chapter 5, Defense Points): how many Defense points a level gives (the class's at level 1, TWOD12.defensePointGains after). Pure. */
+export const dpGain = (cls, level) => (Math.trunc(Number(level)) || 0) === 1 ? Math.max(0, Math.trunc(Number(cls?.defensePoints)) || 0) : (TWOD12.defensePointGains?.[Math.trunc(Number(level)) || 0] ?? 0);
+
 export class ClassWindow extends (ApplicationV2 ?? class {}) {
   static DEFAULT_OPTIONS = { classes: ["twod12", "classwin"], window: { resizable: true }, position: { width: 1000, height: 760 } };
 
@@ -70,6 +73,9 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     super({ window: { title: o.swap ? `Swap on a Rest: ${o.name}, level ${o.level}` : `Class: ${o.name}` } });
     Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "" });
     this.healthHigh = o.swap?.healthHigh ?? "vigor";
+    // v0.0.800 (book, Chapter 5, Defense Points): where each Defense point this level gives goes (Armor Defense unless placed)
+    const dpN = dpGain(o.cls, o.level), dpWas = o.swap?.defense ?? o.actor?.system?.defensePlaces?.[o.level] ?? [];
+    this.dpl = Array.from({ length: dpN }, (_, i) => ["ad", "wd", "vigor", "resolve"].includes(dpWas[i]) ? dpWas[i] : "ad");
     // v0.0.407 (book, Chapter 5, Swapping on a Rest): the level's choices so far, to change; what stays permanent is locked
     if (o.swap) { this.picks = foundry.utils.deepClone(o.swap.picks ?? {}); this.attrs = foundry.utils.deepClone(o.swap.attrMap ?? {}); }   // v0.0.244 (pack R): where the class's high Health value goes (a level 1 choice); v0.0.245: a dropped class starts fresh (Vigor), never from the sheet's old state
     this.tf = { q: "", cat: "", only: true, compact: false };   // v0.0.195: the Talent filter bar
@@ -149,11 +155,16 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const s2now = this.stage2 || (t1?.weaponFirst ? "weapon" : "power");
     const s2Row = level === STAGE1_LEVEL && hasVals
       ? `<div class="cw-attr"><span>Stage 1: +1 to</span><div class="cw-seg">${[["weapon", `Arms Modifier (Arms ${sgv(t1.weapon + 1)}, Power ${sgv(t1.power)})`], ["power", `Power Modifier (Arms ${sgv(t1.weapon)}, Power ${sgv(t1.power + 1)})`]].map(([k, l]) => segBtn("s2", k, s2now === k, l)).join("")}</div></div>` : "";
-    const modSub = orderRow ? "Your class gives two Modifier values: choose which is your Arms Modifier (Arms Actions) and which your Power Modifier (Power Actions and Ward Defense). It can't be changed later."
-      : fixedRow ? "Your class sets your Arms Modifier (Arms Actions) and your Power Modifier (Power Actions and Ward Defense). Stage 1 adds +1 to the one you choose, Stage 3 +1 to both."
+    const modSub = orderRow ? "Your class gives two Modifier values: choose which is your Arms Modifier (Arms Actions) and which your Power Modifier (Power Actions). It can't be changed later."
+      : fixedRow ? "Your class sets your Arms Modifier (Arms Actions) and your Power Modifier (Power Actions). Stage 1 adds +1 to the one you choose, Stage 3 +1 to both."
       : "Stage 1 adds +1 to one of your Modifiers (never above +4). It can't be changed later.";
     const modSec = orderRow || fixedRow || s2Row ? `<section class="cw-sec"><h2>Modifiers <span class="cw-pill done">${orderRow || s2Row ? "Chosen" : "Set by the class"}</span></h2><p class="cw-sub">${modSub}</p>${orderRow}${fixedRow}${s2Row}</section>` : "";
-    let modPlaced = !modSec;   // v0.0.306 (Lucas): the Modifiers section right under the Attribute increases, above the Features
+    // v0.0.800 (book, Chapter 5, Defense Points): one row a point this level gives; a point in Health gives the Stage's amount
+    const per = TWOD12.healthPerDefensePoint?.[stageOf(level)] ?? 4;
+    const dpRows = this.dpl.map((cur, i) => `<div class="cw-attr"><span>Defense point ${i + 1}</span><div class="cw-seg">${[["ad", "Armor Defense +1"], ["wd", "Ward Defense +1"], ["vigor", `Vigor +${per}`], ["resolve", `Resolve +${per}`]].map(([k, l]) => segBtn("dp", `${i}.${k}`, cur === k, l)).join("")}</div></div>`).join("");
+    const dpSec = dpRows ? `<section class="cw-sec"><h2>Defense points <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. You can move them on a Rest during Stage 0; from Stage 1 on they are permanent.</p>${dpRows}</section>` : "";
+    const modAll = modSec + dpSec;
+    let modPlaced = !modAll;   // v0.0.306 (Lucas): the Modifiers section right under the Attribute increases, above the Features
     const secs = m.sections.map(x => {
       const pill = `<span class="cw-pill${x.done && x.kind !== "granted" ? " done" : ""}">${esc(x.pill)}</span>`;
       let body = "";
@@ -166,14 +177,14 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
         body = `${x.empty ? '<div class="cw-empty">Everything here is already yours.</div>' : ""}${bar}<div class="cw-tiles${x.s.kind === "talent" && this.tf.compact ? " compact" : ""}" data-sec="${x.s.id}">${x.list.map(u => tile(x, u)).join("")}</div>${x.s.kind === "talent" ? '<p class="cw-none" hidden>No Talent matches the filter.</p>' : ""}`;
       }
       const html = `<section class="cw-sec"><h2>${esc(x.s.title)} ${pill}</h2><p class="cw-sub">${esc(x.sub)}</p>${body}</section>`;
-      if (x.kind === "attr" && !modPlaced) { modPlaced = true; return html + modSec; }
+      if (x.kind === "attr" && !modPlaced) { modPlaced = true; return html + modAll; }
       return html;
     }).join("");
     const lockHtml = h => { const sw = this.o.swap; if (!sw) return h; let out = h;
       if (!sw.attrs) out = out.replace(/ data-attr="/g, ' disabled data-tooltip="Permanent (the GM\'s optional rule lets it change on a Rest)" data-attr="').replace(/ data-hhigh="/g, ' disabled data-hhigh="');
-      if (!sw.modOrder) out = out.replace(/ data-prio="/g, ' disabled data-tooltip="Permanent from Stage 1 on" data-prio="');
+      if (!sw.modOrder) out = out.replace(/ data-prio="/g, ' disabled data-tooltip="Permanent from Stage 1 on" data-prio="').replace(/ data-dp="/g, ' disabled data-dp="');
       return out.replace(/ data-s2="/g, ' disabled data-s2="'); };
-    const secsAll = lockHtml((modPlaced ? "" : modSec) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
+    const secsAll = lockHtml((modPlaced ? "" : modAll) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
     // The card being read.
     let detail = "";
     if (this.view) {
@@ -187,7 +198,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     if (missing.length) m.complete = false;
     const dots = Array.from({ length: m.total }, (_, i) => `<i class="${i < m.made ? "on" : ""}"></i>`).join("");
     const hv = this.healthHigh === "resolve" ? ["Resolve", "Vigor"] : ["Vigor", "Resolve"];
-    const stats = [["Health", cls.healthHigh ? `${hv[0]} ${cls.healthHigh}, ${hv[1]} ${cls.healthLow} ${[1, 2, 3].some(n => cls[`stepHigh${n}`] || cls[`stepLow${n}`]) ? `(Stage 1 +${cls.stepHigh1 ?? 0} / +${cls.stepLow1 ?? 0}; Stage 2 +${cls.stepHigh2} / +${cls.stepLow2}; Stage 3 +${cls.stepHigh3} / +${cls.stepLow3})` : "(the Stage steps aren't written yet)"}` : `Body ×${cls.bodyMult}, Mind ×${cls.mindMult} (old)`], ["Rally", `${cls.rallyMod} + Stage`], ["Speed", `${cls.speedMod >= 0 ? "+" : "−"}${Math.abs(cls.speedMod)}`], ["Armor Training", TWOD12.armorTrainings[cls.armorTraining] ?? cls.armorTraining]];
+    const stats = [["Health", cls.healthHigh ? `${hv[0]} ${cls.healthHigh}, ${hv[1]} ${cls.healthLow} ${[1, 2, 3].some(n => cls[`stepHigh${n}`] || cls[`stepLow${n}`]) ? `(Stage 1 +${cls.stepHigh1 ?? 0} / +${cls.stepLow1 ?? 0}; Stage 2 +${cls.stepHigh2} / +${cls.stepLow2}; Stage 3 +${cls.stepHigh3} / +${cls.stepLow3})` : "(the Stage steps aren't written yet)"}` : `Body ×${cls.bodyMult}, Mind ×${cls.mindMult} (old)`], ["Rally", `${cls.rallyMod} + Stage`], ["Speed", `${cls.speedMod >= 0 ? "+" : "−"}${Math.abs(cls.speedMod)}`], ["Armor Training", TWOD12.armorTrainings[cls.armorTraining] ?? cls.armorTraining], ["Defense points", `${Math.max(0, Number(cls.defensePoints) || 0)}`]];
     const left = m.total - m.made, stage = stageLine(level);
     const div = document.createElement("div");
     div.className = "cw";
@@ -264,6 +275,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     else if (b.dataset.prio) this.priority = b.dataset.prio;
     else if (b.dataset.s2) this.stage2 = b.dataset.s2;   // v0.0.305 (pack MOD): the Stage 2 +1
     else if (b.dataset.hhigh) this.healthHigh = b.dataset.hhigh;
+    else if (b.dataset.dp) { if (this.o.swap && !this.o.swap.modOrder) return; const [i, k] = b.dataset.dp.split("."); if (Number(i) < this.dpl.length) this.dpl[Number(i)] = k; }   // v0.0.800
     else if (b.dataset.choice) {
       const u = b.dataset.choice, d = this.o.data.docs.get(u), count = Math.max(1, d?.system?.choiceCount || 1), cur = this._choicesFor(u);
       this.choiceSel[u] = cur.includes(b.dataset.opt) ? cur.filter(x => x !== b.dataset.opt) : [...cur, b.dataset.opt].slice(-count);
@@ -273,7 +285,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     else if (b.hasAttribute("data-confirm")) {
       if (!m.complete || this._missingChoices(m).length) return;
       this.done = true;
-      this.o.resolve({ grant: levelPlan(this.o.cls, this.o.level, m), attrs: attrList(this.o.cls, this.o.level, this.attrs), attrMap: this.attrs, picks: this.picks, priority: this.priority, stage2: this.stage2 || "", choices: this.choiceSel, healthHigh: this.healthHigh });
+      this.o.resolve({ grant: levelPlan(this.o.cls, this.o.level, m), attrs: attrList(this.o.cls, this.o.level, this.attrs), attrMap: this.attrs, picks: this.picks, priority: this.priority, stage2: this.stage2 || "", choices: this.choiceSel, healthHigh: this.healthHigh, defense: [...this.dpl] });
       return this.close();
     } else return;
     this.render();
@@ -322,11 +334,11 @@ export async function swapOnRest(actor, level) {
   const attrsAll = cls.getFlag(F, "classAttrs") ?? {};
   const priorAttrs = Object.entries(attrsAll).filter(([l]) => Number(l) < lv).flatMap(([, v]) => v ?? []);
   const res = await chooseLevel({ name: cls.name, img: cls.img, cls: cls.system, level: lv, owned, priorAttrs, actor,
-    swap: { ...lim, picks, attrMap: attrMapOf(cls.system, lv, attrsAll[lv] ?? []), healthHigh: actor.system.healthHigh === "resolve" ? "resolve" : "vigor" } });
+    swap: { ...lim, picks, attrMap: attrMapOf(cls.system, lv, attrsAll[lv] ?? []), healthHigh: actor.system.healthHigh === "resolve" ? "resolve" : "vigor", defense: actor.system.defensePlaces?.[lv] ?? [] } });
   if (!res) return null;
   if (ids.size) await actor.deleteEmbeddedDocuments("Item", [...ids].filter(id => actor.items.has(id)));
   const keepAttrs = lim.attrs ? res.attrs : (attrsAll[lv] ?? []);
-  await applyLevel(actor, lv, { ...res, grant: res.grant.filter(g => choiceSecs.has(g.section)), attrs: keepAttrs, swap: true, priority: lim.modOrder ? res.priority : cls.system.modPriority, healthHigh: lim.attrs ? res.healthHigh : null });
+  await applyLevel(actor, lv, { ...res, grant: res.grant.filter(g => choiceSecs.has(g.section)), attrs: keepAttrs, swap: true, priority: lim.modOrder ? res.priority : cls.system.modPriority, healthHigh: lim.attrs ? res.healthHigh : null, defense: lim.modOrder ? res.defense : null });
   try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-right-left", `<b>${esc(actor.name)}</b> swaps the choices of level ${lv} on a Rest.`, "swaprest") }); } catch (e) { /* no chat */ }
   return res;
 }
@@ -373,6 +385,8 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
   if (level === STAGE1_LEVEL && res.stage2) upd["system.modStage2"] = res.stage2;   // v0.0.305 (pack MOD): "" keeps the default (the higher one); v0.0.407: at Stage 1 (level 4)
   await cls.update(upd);
   if (level === 1 && res.healthHigh && actor.type === "character" && actor.system.healthHigh !== res.healthHigh) await actor.update({ "system.healthHigh": res.healthHigh });   // v0.0.244: the Health line's side
+  // v0.0.800 (book, Chapter 5, Defense Points): where this level's points went
+  if (Array.isArray(res.defense) && res.defense.length && actor.type === "character") await actor.update({ "system.defensePlaces": { ...(actor.system.defensePlaces ?? {}), [level]: [...res.defense] } });
 }
 
 /** The Level field changed on the sheet (or the class was dropped on a character above level 1): each new level in turn. */
