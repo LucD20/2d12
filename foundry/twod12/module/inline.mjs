@@ -8,11 +8,11 @@ import { releaseOptions, regripPrompt } from "./hands.mjs";
 import { rollSource, saveDcOf, chipTraits } from "./rollsource.mjs";
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
-import { performCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
-import { buildRollAnim, emitRollAnim } from "./rollanim.mjs";
+import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
+import { buildRollAnim, buildSharedRollAnim, emitRollAnim } from "./rollanim.mjs";
 import { tierOf, bbAmount } from "./calc.mjs";   // v0.0.751: a vs: Check's Tier against each creature; v0.0.780: bbAmount ("1 Bane (Pressure)")
 import { traitChevrons } from "./config.mjs";
-import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources } from "./actions.mjs";
+import { askRoll, enrich, adjLabelOf, ccRowOf, stateSources, modifiersForTarget } from "./actions.mjs";
 import * as CC from "./chatcards.mjs";   // v0.0.283 (pack chat-cards): the one-target Save card
 import { bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die
 import { saveTurnAround, modifierList, useOnceModifiers, resolveModifiers, applyEffects, applyCondition, originInfo, applyBoonEffect, damageSteps, conditionItem } from "./effects.mjs";
@@ -600,11 +600,26 @@ export function targetsEachDc(key, creatures = [], bonusOf = null) {
   return { dc: Math.max(...each.map(e => e.dc)), banes: 0, names: each.map(e => e.name).join(", "), count: each.length, attr: key, each };
 }
 /**
- * Pure (v0.0.771, P1, C6): the creatures a chip's Check is rolled against are its roll's targets (their "rolls against them" rules count): dc:targets
- * and vs: against one creature. A vs: Check against several creatures (one roll, each its own Tier) has none yet: a rule of one would count for all
- * (P1b, foundry-backlog.md).
+ * Pure (v0.0.771, P1, C6; P1b, C1): the creatures a chip's Check is rolled against are its roll's targets (their "rolls against them" rules count):
+ * every dc:targets and vs: chip's creatures. A vs: Check against several is split (chipSplit): one roll, each creature's rules on its own result.
  */
-export const chipRollTargets = (cfg, list) => (!cfg?.dcTargets || (cfg.vsAttr && (list ?? []).filter(Boolean).length > 1) ? [] : (list ?? []).filter(Boolean));
+export const chipRollTargets = (cfg, list) => (!cfg?.dcTargets ? [] : (list ?? []).filter(Boolean));
+/** Pure (P1b): a vs: Check against two creatures or more is split by creature (Chapter 1, Several Targets); dc:targets stays one roll, one Tier. */
+export const chipSplit = (cfg, list) => !!cfg?.dcTargets && !!cfg?.vsAttr && (list ?? []).filter(Boolean).length > 1;
+/**
+ * Pure (P1b, C6): the specs of a split Check, one a creature (as an Action's roll against several, actions.mjs): its DC; its rules on rolls against
+ * it and yours (modifiersForTarget of the window's fx, resolved by resolve(ids)); yours by hand for all, its own by hand (data.perTarget); Favored /
+ * Doomed: yours for all, its own (its block, its rules). each: [{ uuid, dc }]; data: the window's answer; mod: the Attribute's.
+ */
+export function splitSpecs(each, data, { mod = 0, adjLabel = "", resolve }) {
+  const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0, adj = Number(data.mod) || 0, gFav = data.favored === "on", gDoom = data.doomed === "on";
+  return (each ?? []).map(e => {
+    const f = resolve(modifiersForTarget(data.fx, e.uuid)), pt = data.perTarget?.[e.uuid] ?? null;
+    const ownB = Number(pt?.boons) || 0, ownN = Number(pt?.banes) || 0, ownFlat = Number(pt?.flat) || 0;
+    return { key: e.uuid, mod, adj: adj + ownFlat, adjLabel, dc: e.dc, boons: f.boons + manB + ownB, banes: f.banes + manN + ownN,
+      favored: gFav || !!pt?.favored || !!f.favored, doomed: gDoom || !!pt?.doomed || !!f.doomed, sources: f.sources, manualBoons: manB + ownB, manualBanes: manN + ownN };
+  });
+}
 /** v0.0.751: an Effect's bonus to a creature's Attribute DC (defense.mjs defenseBonus, as an Action's roll counts it), or null when it can't be read. */
 async function defenseBonusOf() {
   try { const { defenseBonus } = await import("./defense.mjs"); return (a, k) => Number(defenseBonus(a, k, new Set())?.total) || 0; } catch (e) { return null; }
@@ -683,18 +698,29 @@ async function doCheck(kind, cfg, ctx = {}) {
     const vsT = data.vs === undefined ? vs0 : data.vs;
     const fxm = resolveModifiers(actor, data.fx, data.extraMods ?? vsMod(vs0));
     const manB = Number(data.boons) || 0, manN = Number(data.banes) || 0;
-    const dc = Number(data.dc) || 13, mode = rollModeData(data.rollMode);
-    const chk = await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
-    lastTier = Number(chk.tier) || null;
+    const mode = rollModeData(data.rollMode);
+    // P1b (C6): a vs: Check against two creatures or more is split (Chapter 1, Several Targets): the dice are shared; each creature's DC, its rules on
+    // rolls against it (modifiersForTarget), what was added by hand in its block (perTarget) and its Favored / Doomed are its own; yours count for all
+    const gone = new Set(data.removed ?? []), live = list0.filter(a => !gone.has(a?.uuid));
+    const splitEach = kind === "Check" && chipSplit(cfg, live) && (vsT?.each?.length ?? 0) > 1 ? vsT.each.filter(e => !gone.has(e.uuid)) : null;
+    let multiRoll = null, splitRes = null;
+    if (splitEach) {
+      const extra = data.extraMods ?? vsMod(vs0);
+      multiRoll = await performMultiCheck(splitSpecs(splitEach, data, { mod, adjLabel: adjLabelOf(data), resolve: ids => resolveModifiers(actor, ids, extra) }));
+      splitRes = multiRoll.results.map((r, i) => ({ ...splitEach[i], chk: r.chk }));
+    }
+    const dc = splitRes ? Math.max(...splitRes.map(r => r.dc)) : Number(data.dc) || 13;
+    const chk = splitRes ? splitRes[0].chk : await performCheck({ mod, boons: fxm.boons + manB, banes: fxm.banes + manN, dc, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), favored: data.favored === "on", doomed: data.doomed === "on", sources: fxm.sources, manualBoons: manB, manualBanes: manN });
+    lastTier = splitRes ? null : Number(chk.tier) || null;
     if (ctx.out) Object.assign(ctx.out, { total: Number(chk.total) || 0, dc, crit: !!chk.crit });
     // v0.0.793 (P1b plan C7; Lucas 2026-12-15, yes): a chip's Check uses up the once-a-round and next-roll rules that were in it, as an Action's roll does
-    useOnceModifiers(actor, rollTr, chipRollTargets(cfg, list0), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
+    useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live), fromSet, data.fx).catch(e => console.warn("twod12 | once per round", e));
     expireOnUse(actor, new Set([kind === "Save" ? "__save" : "__check"]), new Set(), { rolled: true }).catch(() => {});   // v0.0.458: a Bane "on its next roll" is spent by a Save or a Check too   // v0.0.736: a Save meets an Ends "they make a Save" (Unbound Mind)
     // v0.0.511 (core rework section R: Tumbles and their Checks): a card's Check goes to the Encounter Log (a Save is logged by its own card)
     // v0.0.751 (vs:): one roll, each creature's own DC and Tier (Chapter 1, Several Targets); one creature: the DC of the window (it can be changed)
-    const each = vsT?.each?.length ? vsT.each.map(e => ({ ...e, dc: vsT.each.length === 1 ? dc : e.dc })) : null;
-    const tierVs = e => ({ ...chk, dc: e.dc, ...tierOf(Number(chk.total) || 0, e.dc, !!chk.doubles, !!chk.triple) });
-    if (kind === "Check") { try { const { logCheck } = await import("./enclog.mjs"); if (each) for (const e of each) logCheck(actor, { label, total: Number(chk.total) || 0, dc: e.dc, tier: tierVs(e).tier, vs: e.name, banes: 0 }); else logCheck(actor, { label: `${label}${linkW}`, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
+    const each = splitRes ?? (vsT?.each?.length ? vsT.each.map(e => ({ ...e, dc: vsT.each.length === 1 ? dc : e.dc })) : null);
+    const tierVs = e => (e.chk ? e.chk : { ...chk, dc: e.dc, ...tierOf(Number(chk.total) || 0, e.dc, !!chk.doubles, !!chk.triple) });   // P1b: a split row is its own roll
+    if (kind === "Check") { try { const { logCheck } = await import("./enclog.mjs"); if (each) for (const e of each) logCheck(actor, { label, total: Number(tierVs(e).total) || 0, dc: e.dc, tier: tierVs(e).tier, vs: e.name, banes: 0 }); else logCheck(actor, { label: `${label}${linkW}`, total: Number(chk.total) || 0, dc, tier: Number(chk.tier) || 0, vs: vsT?.names ?? "", banes: vsT?.banes ?? 0 }); } catch (e) { /* no log */ } }
     const labels = [`\u2264 ${dc - 1}`, `${dc}\u2013${dc + 6}`, `\u2265 ${dc + 7}`];
     const dbl = chk.doubles;
     const rows = [];
@@ -704,7 +730,7 @@ async function doCheck(kind, cfg, ctx = {}) {
       rows.push(`<tr class="${cls}"><th>${labels[n - 1]}</th><td>${body}</td></tr>`);
     }
     const pre = kind === "Save" ? await rollParts(parseParts(cfg.tiers[`t${chk.tier}`]).damage, cfg.nonlethal) : null;
-    const all = combineRolls([...chk.rolls, ...(pre?.rolls ?? [])]);
+    const all = combineRolls([...(multiRoll ? multiRoll.rolls : chk.rolls), ...(pre?.rolls ?? [])]);
     // v0.0.514 (Lucas on v0.0.513: "Appeal check from Tumble is using old chat card"; foundry-backlog: "the inline Check chip still old"): a Check is drawn as
     // roll.mjs rollCheck draws one, the chat card of an Action (the stamp, the ladder against its DC, the breakdown); the old block only if that fails
     if (kind === "Check") {
@@ -714,10 +740,12 @@ async function doCheck(kind, cfg, ctx = {}) {
         const dcLabel = vsT ? `${TWOD12.attributes[vsKey]} DC` : "DC";
         const rows = each ? each.map(e => ccRowOf({ ...tierVs(e), dcLabel }, e.name, e.uuid, TWOD12.attributes[key] ?? "Modifier"))
           : [{ ...ccRowOf({ ...chk, dcLabel }, String(vsT?.names ?? actor?.name ?? ""), "", TWOD12.attributes[key] ?? "Modifier") }];
-        content = CC.checkCardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows, locked: true });   // v0.0.728: the same card as roll.mjs rollCheck
+        const shared = multiRoll ? { d: multiRoll.dice.d.map(x => x.faces), mod: mod + (Number(data.mod) || 0) } : null;   // P1b (C8): the dice once, a row a creature
+        content = CC.checkCardContent({ kind: "attack", name: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, freq: "", cost: "", traitsHtml: "", flavor: "", hasDamage: false, outcomes: {}, rows, locked: true, ...(shared ? { shared } : {}) });   // v0.0.728: the same card as roll.mjs rollCheck
 
       } catch (e) { console.warn("twod12 | the Check card", e); content = ""; }
-      const rollAnim = buildRollAnim(chk, { title: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });
+      const rollAnim = multiRoll ? buildSharedRollAnim(multiRoll.dice, { title: `${label} vs ${vsT.names}`, mod: mod + (Number(data.mod) || 0), modLabel: TWOD12.attributes[key] ?? "Modifier" })
+        : buildRollAnim(chk, { title: `${label}${vsT ? ` vs ${vsT.names}` : ""}`, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });
       if (content) { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), rolls: all ? [all] : [], content, ...mode, ...(rollAnim ? { flags: { twod12: { rollAnim } } } : {}) }); continue; }
     }
     const rollAnim = buildRollAnim(chk, { title: label, modLabel: TWOD12.attributes[key] ?? "Modifier", dc });

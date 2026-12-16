@@ -18,7 +18,7 @@ ok   the roller's rules
 Tumble past the Orc Warrior: Coat of Plates (Orc Warrior) 1 | past Durgan: none | Aid with the Orc Warrior targeted: none
 Tumble past the Orc Warrior and the Ogre (each creature's own rule counts): Coat of Plates (Orc Warrior) 1, Coat of Plates (Ogre) 1
 ok   one line a creature whose rule holds
-the chip's creatures as its roll's targets: dc:targets Orc Warrior, Ogre | vs: one Orc Warrior | vs: two (P1b) none | dc:12 none
+the chip's creatures as its roll's targets: dc:targets Orc Warrior, Ogre | vs: one Orc Warrior | vs: two (P1b) Orc Warrior, Ogre | dc:12 none
 --- C9: the slug field (Lucas: "you can have Smite always be 'action:smite', even if you rename it")
 Smite renamed God's Light: smite | its slug blank: god-s-light | a Grab named Iron Grip with a slug: grab
 its roll answers action:name:smite: holds | its chip: smite

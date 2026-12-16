@@ -1,0 +1,23 @@
+/* ---- HARNESS: stands for Foundry's own stylesheet (the window frame, a bare button, a bare field). An approximation, not a proposal. ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; font-family: "Source Sans 3", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.4; background: var(--ui-bg); color: var(--ui-ink); }
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; box-shadow: 0 0 12px rgba(0, 0, 0, 0.6); background: var(--ui-bg); color: var(--ui-ink); font-size: 14px; overflow: hidden; }
+.application .window-header { display: flex; flex: none; align-items: center; gap: 4px; height: 36px; padding: 0 8px; background: rgba(0, 0, 0, 0.5); font-size: 14px; }
+.application .window-header .window-title { flex: 1; margin: 0; padding: 0; border: 0; font: 400 14px/1 "Source Sans 3", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.application .window-header .header-control { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; color: inherit; font-size: 13px; }
+.application .window-content { display: flex; flex-direction: column; flex: 1; padding: 16px; overflow: hidden auto; }
+.application button { display: flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; line-height: normal; white-space: nowrap; cursor: pointer; }
+.application select { height: 32px; padding: 0 8px; border: 1px solid #5d5a52; border-radius: 4px; background: rgba(0, 0, 0, 0.25); color: inherit; font-family: inherit; font-size: 14px; }
+.application h1 { margin: 0; }
+svg.ic { width: 1em; height: 1em; fill: currentColor; flex: none; }
+/* ---- THE MOCKUP'S PAGE (not part of the window) ---- */
+.intro, .scr { padding: 16px 24px 22px; }
+.scr { border-top: 1px solid var(--ui-border); }
+.intro h1 { font: 600 22px "Source Serif 4", serif; margin: 0 0 6px; }
+.intro p, .intro li { max-width: 1040px; color: var(--ui-mute); } .intro p { margin: 0 0 8px; }
+.intro ul { margin: 0 0 12px; padding-left: 20px; } .intro li { margin-bottom: 5px; }
+.intro b { color: var(--ui-ink); } .intro code { font-size: 12.5px; color: var(--ui-ink); }
+.intro nav { display: flex; gap: 16px; font-size: 13px; } .intro nav a { color: var(--ui-gold); }
+.stage { display: flex; flex-wrap: wrap; gap: 24px 30px; align-items: flex-start; }
+figure { margin: 0; width: 520px; } figcaption { font-size: 12.5px; color: var(--ui-mute); margin-bottom: 8px; } figcaption b { color: var(--ui-ink); }

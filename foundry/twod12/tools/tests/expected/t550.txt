@@ -1,0 +1,31 @@
+--- 1. C1: which chips split, and their creatures
+ok   chipSplit: vs: with two yes; vs: with one, dc:targets with two, no creature: no
+ok   chipRollTargets: a vs: Check against two gets both (their rules are read)
+ok   scopeOfId: yours shared; an Effect on a creature or a syn: against it, that creature's; a creature not in the roll, shared
+ok   rollinput.mjs uses the same rule
+--- 2. C2, C4, C5: the window's model, by creature
+creatures: [{"uuid":"Actor.orc","name":"Orc Warrior","img":"","def":"Mind DC","dc":13},{"uuid":"Actor.gob","name":"Goblin Sneak","img":"","def":"Mind DC","dc":12}] | scopes: Exhausted 1: shared, Stone Mind: Actor.orc, Vulnerable 1: Actor.gob
+ok   multi, each creature with its own Mind DC
+ok   Exhausted is yours (shared); Stone Mind the Orc's; Vulnerable the goblin's
+ok   each creature's sum: the Orc 3 Banes (Exhausted and Stone Mind), the goblin 1 Boon and 1 Bane
+answer: {"dc":"","mod":"1","boons":"0","banes":"0","fx":["ex:0","Actor.orc|fxA:0","Actor.gob|fxB:0"],"bonusOn":[],"removed":[],"perTarget":{"Actor.orc":{"favored":false,"doomed":true,"boons":0,"banes":0,"flat":0},"Actor.gob":{"favored":false,"doomed":false,"boons":0,"banes":1,"flat":0}},"rollMode":"publicroll","vs":{"names":"Orc Warrior, Goblin Sneak","dc":13,"banes":0,"count":2,"attr":"mind","each":[{"name":"Orc Warrior","uuid":"Actor.orc","dc":13},{"name":"Goblin Sneak","uuid":"Actor.gob","dc":12}]},"extraMods":[]}
+ok   perTarget: a Bane by hand on the goblin only; the Orc Doomed by its block; +1 yours
+ok   fx: every chip on (yours and each creature's); no DC of its own
+ok   a creature taken out: in removed, out of perTarget and of vs
+ok   C5: Target clears the removed creatures and what was added for a creature that left
+--- 3. C6: the roll, a spec a creature, over fixed dice
+specs: Actor.orc: dc 13, 0 Boons 3 Banes, from Exhausted 1 + Stone Mind | Actor.gob: dc 12, 1 Boons 1 Banes, from Exhausted 1 + Vulnerable 1 | Actor.ogre: dc 15, 0 Boons 1 Banes, Doomed, from Exhausted 1 + Dread Mantle
+ok   each creature's own rules, Exhausted in all three
+results: Actor.orc: 14 (DC 13) Tier 2, kept 9/6 | Actor.gob: 17 (DC 12) Tier 2, kept 9/6 | Actor.ogre: 9 (DC 15) Tier 1, kept 6/2
+ok   the Orc 3 lower than the goblin (its 2 Banes, the goblin's 1 Boon), each its own Tier
+ok   the Doomed Ogre keeps the two lowest of three; the others the first two
+six Banes from three rules: 13 ba 4 state none
+ok   a creature with 6 Banes: at most 4 count, or 5+ makes it Doomed (bbRoll), never 6
+ok   yours by hand count for all; a creature's by hand and its Favored are its own
+--- 4. C8: the card, the dice once and a row a creature
+ok   the several-targets layout with one shared bar
+ok   a row a creature, each its DC
+ok   the Orc's row names its rule; the goblin's names Vulnerable
+ok   doCheck rolls the split with performMultiCheck, the shared animation and the shared bar
+ok   C7: the once-a-round rules of the creatures left are used up
+all ok

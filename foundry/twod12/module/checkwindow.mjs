@@ -76,15 +76,21 @@ export function checkInput(st) {
   if (Number(st.banes) > 0) chips.push({ id: "def:bane", scope: "shared", row: "banes", kind: "bane", n: Number(st.banes), label: st.bbSource || "The card", start: "on" });
   const adj = Math.trunc(Number(st.adj) || 0);
   if (adj) chips.push({ id: "def:adj", scope: "shared", row: "flat", kind: adj > 0 ? "plus" : "minus", n: Math.abs(adj), label: st.adjLabel || "The card", srcName: st.adjLabel || "The card", start: "on" });
+  // P1b (C2): a vs: Check against two creatures or more is split (checkSplit): each creature its own DC, and a creature's rules in its own scope
+  const split = checkSplit(st), creatures = split ? splitCreatures(st) : null;
   for (const m of st.mods ?? []) {
     if (m.info || !(m.boons || m.banes || m.favored || m.doomed)) continue;
     const [kind, n] = kindOf(m);
-    chips.push({ id: m.id, fx: m.id, scope: "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : "on",
+    chips.push({ id: m.id, fx: m.id, scope: split ? RD.scopeOfId(m.id, creatures) : "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : "on",
       force: m.match === false, why: m.naWhy || m.predicate || "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "" });
   }
-  return { name: st.heading ?? "", roll: { mod: Number(st.baseMod) || 0, name: TWOD12.attributes?.[st.attrKey] ?? "Modifier" }, chips, multi: false, showOdds: st.showOdds ?? showOddsEnabled(),
-    creatures: [{ uuid: "none", name: "", def: "DC", dc: Math.max(1, Math.trunc(Number(st.dc) || 13)) }], versions: [{ ap: 0, traits: [], meta: {}, tiers: {} }] };
+  return { name: st.heading ?? "", roll: { mod: Number(st.baseMod) || 0, name: TWOD12.attributes?.[st.attrKey] ?? "Modifier" }, chips, multi: split, showOdds: st.showOdds ?? showOddsEnabled(),
+    creatures: creatures ?? [{ uuid: "none", name: "", def: "DC", dc: Math.max(1, Math.trunc(Number(st.dc) || 13)) }], versions: [{ ap: 0, traits: [], meta: {}, tiers: {} }] };
 }
+/** Pure (P1b): a Check against each of two creatures or more (vs: with st.vs.each): one roll, each creature's own DC, rules and Tier. */
+export const checkSplit = st => (st?.vs?.each?.length ?? 0) > 1;
+/** Pure (P1b, C2): the split Check's creatures as the roll dialog's: its uuid, name, picture and its "<Attribute> DC". */
+export const splitCreatures = st => (st.vs.each ?? []).map(e => ({ uuid: e.uuid, name: e.name, img: e.img ?? "", def: `${TWOD12.attributes?.[st.vs.attr] ?? TWOD12.attributes?.[st.attrKey] ?? ""} DC`.trim(), dc: Math.max(1, Math.trunc(Number(e.dc) || 13)) }));
 /** The window's state on top of the roll dialog's (rolldlg newState), "The roll" open at first (Lucas: "Open at first, different from the other dialog"). */
 export function checkState(st) {
   const rst = RD.newState(checkInput(st));
@@ -131,6 +137,7 @@ export function checkRollHtml(st, rst = checkState(st)) {
 }
 /** Pure: what the window answers (askRoll's result as before, and the roll mode, vs, extraMods). */
 export function checkResult(st, rst) {
+  if (checkSplit(st)) return splitResult(st, rst);
   const inp = checkInput(st), all = RD.chipsOf(inp, rst, "shared"), on = id => { const c = all.find(x => x.id === id); return !!c && RD.chipOn(c, rst); };
   const man = rst.manual?.shared ?? {}, adj = Math.trunc(Number(st.adj) || 0);
   const mod = (Number(man.plus) || 0) - (Number(man.minus) || 0) + (on("def:adj") ? adj : 0);
@@ -144,6 +151,33 @@ export function checkResult(st, rst) {
     ...(st.adjLabel && on("def:adj") ? { adjLabel: st.adjLabel, adjDefault: String(adj) } : {}),
     fx: all.filter(c => c.fx && RD.chipOn(c, rst)).map(c => c.fx),
     bonusOn: [], removed: [], rollMode: rst.rollMode, vs: st.vs ?? null, extraMods: (st.mods ?? []).filter(m => String(m.id).startsWith("syn:"))
+  };
+}
+
+/**
+ * Pure (P1b, C4): a split Check's answer: what is yours (shared) as checkResult's, plus each creature's own (perTarget: its Favored / Doomed, its
+ * Boons, Banes and flat number added by hand), every chip that is on (yours and each creature's: fx), the creatures taken out (removed) and the
+ * creatures left (vs.each). No DC: each creature's is its own.
+ */
+export function splitResult(st, rst) {
+  const inp = checkInput(st), live = RD.liveCreatures(inp, rst), shared = RD.chipsOf(inp, rst, "shared");
+  const on = id => { const c = shared.find(x => x.id === id); return !!c && RD.chipOn(c, rst); };
+  const man = rst.manual?.shared ?? {}, adj = Math.trunc(Number(st.adj) || 0);
+  const mine = c => RD.chipsOf(inp, rst, c.uuid), byHand = (list, k) => list.filter(x => x.manual && x.kind === k && RD.chipOn(x, rst)).reduce((a, x) => a + x.n, 0);
+  const perTarget = {};
+  for (const c of live) { const own = mine(c), t = RD.tally(own, rst); perTarget[c.uuid] = { favored: !!t.fav, doomed: !!t.doom, boons: byHand(own, "boon"), banes: byHand(own, "bane"), flat: Number(t.flat) || 0 }; }
+  const keep = new Set(live.map(c => c.uuid));
+  return {
+    dc: "", mod: String((Number(man.plus) || 0) - (Number(man.minus) || 0) + (on("def:adj") ? adj : 0)),
+    boons: String((Number(man.boon) || 0) + (on("def:boon") ? Number(st.boons) || 0 : 0)),
+    banes: String((Number(man.bane) || 0) + (on("def:bane") ? Number(st.banes) || 0 : 0)),
+    ...(man.fav || on("def:fav") ? { favored: "on" } : {}),
+    ...(man.doom || on("def:doom") ? { doomed: "on" } : {}),
+    ...(st.adjLabel && on("def:adj") ? { adjLabel: st.adjLabel, adjDefault: String(adj) } : {}),
+    fx: [...new Set([...shared, ...live.flatMap(mine)].filter(c => c.fx && RD.chipOn(c, rst)).map(c => c.fx))],
+    bonusOn: [], removed: [...(rst.removed ?? [])], perTarget, rollMode: rst.rollMode,
+    vs: { ...st.vs, each: st.vs.each.filter(e => keep.has(e.uuid)), names: st.vs.each.filter(e => keep.has(e.uuid)).map(e => e.name).join(", "), count: keep.size },
+    extraMods: (st.mods ?? []).filter(m => String(m.id).startsWith("syn:"))
   };
 }
 
@@ -187,6 +221,10 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     // Lucas (2026-12-04, question 9: "Yes, it need a target"): the creatures targeted now give the DC and the Banes again (inline.mjs targetsCheckDc)
     const { mods, ...r } = (await this.st.retarget?.()) ?? {};
     this.st.vs = r?.names ? r : null;
+    // P1b (C5): the creatures now are the roll's again: none removed, and what was added by hand for a creature that left goes with it
+    const now = new Set((this.st.vs?.each ?? []).map(e => e.uuid));
+    this.rst.removed = [];
+    for (const k of Object.keys(this.rst.manual ?? {})) if (k !== "shared" && !now.has(k)) delete this.rst.manual[k];
     this.rst.noTargetDc = r?.dc ?? this.st.baseDc ?? this.rst.noTargetDc;
     // v0.0.771 (P1, C6): the caller rebuilt the list for the creatures now (their rules on rolls against them); else only the "second creature" Bane moves
     this.st.mods = Array.isArray(mods) ? mods : [...(this.st.mods ?? []).filter(m => m.id !== "syn:vs"), ...(r?.banes ? [{ id: "syn:vs", name: r.banes === 1 ? "A second creature" : `${r.banes} more creatures`, boons: 0, banes: r.banes, match: true, where: this.st.heading ?? "", text: "" }] : [])];

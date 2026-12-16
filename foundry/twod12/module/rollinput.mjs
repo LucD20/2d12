@@ -11,6 +11,7 @@ import { esc } from "./util.mjs";
 import { saveDcOf } from "./rollsource.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
+import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 export { cleanLabel };
 
 /** The kinds of synthetic modifiers that are about one target (the creature's box), not about you (the shared panel). */
@@ -72,7 +73,7 @@ export async function rollDialogInput(c) {
   const single = !c.multi ? creatures[0]?.uuid : null;
   const scopeOf = id => {
     const s = String(id);
-    if (s.includes("|")) { const own = s.startsWith("syn:") ? s.split("|")[1] : s.split("|")[0]; return creatures.some(x => x.uuid === own) ? own : (single && own ? single : "shared"); }
+    if (s.includes("|")) return scopeOfId(s, creatures, single);   // P1b (C2): the rule is rolldlg.mjs's, shared with the Check window
     if (s.startsWith("syn:") && TARGET_SYN.has(s.slice(4)) && single) return single;
     return "shared";
   };

@@ -103,7 +103,7 @@ check("activeWeapons reads fistsUsable", src("module/fists.mjs").includes("const
 check("no armor: gainedProps is empty", FI.gainedProps(without, fists).size === 0);
 
 console.log("--- 8. C7: a chip's Check uses up its once-a-round rules");
-check("inline.mjs calls useOnceModifiers after a chip's Check", /useOnceModifiers\(actor, rollTr, chipRollTargets\(cfg, list0\)/.test(src("module/inline.mjs")));
+check("inline.mjs calls useOnceModifiers after a chip's Check", /useOnceModifiers\(actor, rollTr, chipRollTargets\(cfg, (list0|live)\)/.test(src("module/inline.mjs")));
 
 console.log("--- 9. the armor Reactions and the armor's Actions link are gone");
 check("no armor Reaction card", !/"name": "(Drop & Absorb|Slip Aside|Catch the Blade|Steel Rebound)"/.test(fs.readFileSync(new URL("../../book/cards/stage0/gear.json", ROOTURL), "utf8")));

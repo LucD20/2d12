@@ -134,6 +134,16 @@ const plus = (a, b) => bbFinish({ boons: 0, banes: 0, flat: a.flat + b.flat, fav
 
 /** Favored and Doomed: either one is 3d12, both together a normal roll (Ch. 1). */
 export const stateOf = (fav, doom) => (fav && doom ? "" : fav ? "favored" : doom ? "doomed" : "");
+/**
+ * Pure (P1b, C2): the scope of a modifier's id: "<actor uuid>|<effect>:<index>" and "syn:<kind>|<actor uuid>" are that creature's when it is in the
+ * roll (else the one creature's, when single is given; else shared); an id with no owner is shared (yours). rollinput.mjs and the Check window use it.
+ */
+export function scopeOfId(id, creatures = [], single = null) {
+  const s = String(id);
+  if (!s.includes("|")) return "shared";
+  const own = s.startsWith("syn:") ? s.split("|")[1] : s.split("|")[0];
+  return (creatures ?? []).some(x => x.uuid === own) ? own : (single && own ? single : "shared");
+}
 /** The creatures still in the roll. */
 export const liveCreatures = (inp, st) => (inp.creatures ?? []).filter(c => !(st.removed ?? []).includes(c.uuid))
   .map(c => (c.uuid === "none" && Number(st.noTargetDc) > 0 ? { ...c, dc: Math.trunc(Number(st.noTargetDc)) } : c));   // v0.0.340: the DC typed for "No target"

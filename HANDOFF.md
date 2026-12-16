@@ -14,6 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
+- P1b's window: A or B (`foundry/mockups/p1b-check-window/`); the rest of P1b is built on `pack-p1b`, unreleased until the window follows his pick.
 - His checklist (`foundry/to-test.md`); Rooted Line on its user too (the card says so: keep it?).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later ("so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").
