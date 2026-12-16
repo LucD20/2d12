@@ -537,7 +537,7 @@ const npcWeapon = (actorName, text, img) => { const w = parseWeaponText(text); i
 const npcAction = (actorName, name, img, system, flags = {}) => embedded(actorName, "action", name, img, system, flags);
 // v0.0.665 (the NPC Builder remade; book, Chapter 14): an NPC's numbers are typed: its rank's defaults (npcnumbers.mjs NPC_RANKS) unless given.
 const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) => {
-  const R = NPC_RANKS[role], basics = Object.keys(BASIC_ACTIONS).filter(k => wanted({ type: "npc" }, k)).map(k => { const d = basicItemData(k); return embedded(name, "action", d.name, d.img, d.system, d.flags); });
+  const R = NPC_RANKS[role], basics = Object.keys(BASIC_ACTIONS).filter(k => wanted({ type: "npc" }, k)).map(k => { const d = basicItemData(k, { npc: true }); return embedded(name, "action", d.name, d.img, d.system, d.flags); });
   actors.push({ name, img, system: { level: 1, size, role, npcRole, vigor: R.vigor, resolve: R.resolve, armorDef: 13, wardDef: 13, arms: 2, power: 2, speed: 5, damageRating: "moderate", cvTyped: 0, useEscalation: false, ...sys },
     items: [...extra, ...basics, (() => { const f = fistsItemData(), e = embedded(name, "weapon", f.name, f.img, f.system, f.flags); e._id = idOf("Item", `${name}:weapon:Fists`); return e; })()] });
 };

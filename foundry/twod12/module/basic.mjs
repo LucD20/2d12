@@ -13,8 +13,12 @@ const toItem = (key, d) => ({
   flags: { [F]: { basic: key } }
 });
 
-/** The data of a Basic Action as an embedded Item (used to build the NPC compendium). */
-export const basicItemData = key => toItem(key, BASIC_ACTIONS[key]);
+/** v0.0.805 (Lucas on v0.0.804: "Doesnt fist already is written in the book with its own tiers? go with it"): an NPC's Basic Attack is made with its
+ *  Fists only (book, Chapter 14), so its Tiers are the Fists' own, [V] 0 / 2 / 1d4! (one [W] on each Tier, no [D]); the Arms Modifier adds on Tiers 2 and 3. */
+const W1 = { pool: "B", useW: true, wCount: 1, useD: false, dCount: 1, dice: "", useAt: false, subtype: "" };
+const forNpc = (key, d) => (key === "basicWeaponAttack" ? { ...d, versions: (d.versions ?? []).map(v => ({ ...v, t1: [{ ...W1 }], t2: [{ ...W1 }], t3: [{ ...W1 }] })) } : d);
+/** The data of a Basic Action as an embedded Item (used to build the NPC compendium: npc true). */
+export const basicItemData = (key, { npc = false } = {}) => toItem(key, npc ? forNpc(key, BASIC_ACTIONS[key]) : BASIC_ACTIONS[key]);
 
 /**
  * The Basic Actions an NPC doesn't get: Rally (NPCs have no Rally Points) and, v0.0.214 (Lucas, playtest 2), Weapon Attack and the Fists Action:
@@ -42,7 +46,7 @@ export async function addBasicActions(actor, { replace = false } = {}) {
   const drop = replace ? have : unwantedBasics(actor);
   if (drop.length) await actor.deleteEmbeddedDocuments("Item", drop.map(i => i.id));
   const keep = new Set(replace ? [] : have.map(i => i.getFlag(F, "basic")));
-  const data = Object.entries(BASIC_ACTIONS).filter(([k]) => !keep.has(k) && wanted(actor, k)).map(([k, d]) => toItem(k, d));
+  const data = Object.entries(BASIC_ACTIONS).filter(([k]) => !keep.has(k) && wanted(actor, k)).map(([k, d]) => toItem(k, actor?.type === "npc" ? forNpc(k, d) : d));
   if (data.length) await actor.createEmbeddedDocuments("Item", data);
   await ensureFists(actor);
   return data.length;

@@ -13,11 +13,11 @@
     },
     {
      "id": "n802-npc-basic",
-     "v": "v0.0.804",
-     "title": "An NPC's Basic Attack card uses its Fists",
-     "do": "Open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand).",
-     "expect": "The Basic Attack card is always there and uses its Fists only (Blunt), never the war axe. Its Tiers are unchanged until you answer the report's question on them. Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.",
-     "rev": 2
+     "v": "v0.0.805",
+     "title": "An NPC's Basic Attack: its Fists, at their own Tiers (a new world)",
+     "do": "In a new world, open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand); roll its Basic Attack.",
+     "expect": "The Basic Attack card is always there and uses its Fists (Blunt), never the war axe. Its Tiers: 0 / 2 + 2 / 1d4! + 2 (the Fists' [V] 0 / 2 / 1d4!, its Arms Modifier on Tiers 2 and 3). Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.",
+     "rev": 3
     },
     {
      "id": "n802-itemsheet",

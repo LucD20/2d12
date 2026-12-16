@@ -237,7 +237,7 @@ Every NPC Action that attacks makes **three separate choices**:
 > [!tbd]
 > Disarming and breaking weapons are not written yet.
 
-One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] Actions and makes Basic Attacks with its Fists instead, with its Arms Modifier as their [Mod]. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts its Actions in the middle of the fight (usually the damage type, or the damage dice a step).
+One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] Actions and makes Basic Attacks with its [[Fists]] instead. A Basic Attack with its Fists deals the Fists' own damage, [V] 0 / 2 / 1d4!, and its Arms Modifier on Tiers 2 and 3; it can make one while armed too, with a free hand. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts its Actions in the middle of the fight (usually the damage type, or the damage dice a step).
 
 ### Its other Actions
 

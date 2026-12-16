@@ -17,7 +17,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.802: items-dialogs.css)** The item window takes the actor sheets' glass 28px title bar and no frame; its tab bar is on `--ui-panel` (it was `--sk-navy`, dark brown in light mode).
 - [ ] **(v0.0.802: rxoverlay.mjs, fearline deleteToken; v0.0.804: the auto tests delete the Regions and templates they made; still there on v0.0.803)** The drawing left on the map after the auto tests (a line, a small ring, a faint circle). Its source is not certain (no match by color); n802-leftover checks it.
 - [x] **(v0.0.802: actions.mjs)** Hide's n/a Unsensed row said "an Area ignores Senses"; now "Hide ignores Senses" (Seek likewise). The book: Hide's roll gets nothing from Senses; the seeker's senses only decide Hidden or Unsensed.
-- [ ] **(v0.0.802 hid it while armed; v0.0.804: always listed, Fists only, Lucas: "It should always be there if its fists")** NPCs showed the Basic Attack card with their weapon's [W] and [D]. Open: its Tiers with the Fists read 1d4! / 2 / 1d4! + 1d4! (the card's Tiers on the Fists' 0 / 2 / 1d4!); Lucas: "the tiers are wrong". Asked what they should be.
+- [x] **(v0.0.804: always listed, Fists only; v0.0.805: the Fists' own Tiers, basic.mjs forNpc)** NPCs showed the Basic Attack card with their weapon's [W] and [D]. Lucas: "It should always be there if its fists"; its Tiers: "go with" the Fists' own, [V] 0 / 2 / 1d4!, and the Arms Modifier on Tiers 2 and 3.
 - [x] **Sneak on armors:** no armor or rule text says Sneak since v0.0.781 (Noisy: Stealth Checks and Hide). A world made before v0.0.781 still shows it.
 
 ## DEFENSE POINTS AND HEALTH AS A CHOICE (book 2026-12-16, `pack-defense-points`; built in v0.0.800, not tried in Foundry)

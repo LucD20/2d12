@@ -15,6 +15,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book) New lines:** damage reduced to 0 is not taken, so nothing that happens when you take damage happens, riders still do (Chapter 4, Damage); a Doomed roll has no Critical from three matching dice; Favored and Doomed together are a normal roll whatever the number of each; "Damage is never 'up to'" (Smite: "at most 4 dice"); the origin is the creature that uses an effect (the GM for a trap), not a Point of Origin; Grunts have 3 AP too; "Body Check DC 12" order everywhere.
 - [x] **(book builder) "Attack: Arms vs."**: `book/cards.py` picks the roll word as Foundry does (Signature, Arms, Power, then the Attributes); 14 cards said "Weapon vs.".
 
+## AN NPC'S BASIC ATTACK WITH ITS FISTS (Lucas, 2026-12-16: "It should always be there if its fists"; "Doesnt fist already is written in the book with its own tiers? go with it"; in the book, Foundry v0.0.805)
+
+- [x] **(book: 14-bestiary "loses its weapon"; Foundry v0.0.804 and v0.0.805)** An NPC's Basic Attack uses only its Fists, at the Fists' own Tiers ([V] 0 / 2 / 1d4!) plus its Arms Modifier on Tiers 2 and 3, and it can make one while armed, with a free hand.
+
 ## UNFAILING AFTER A TIER 1 (Lucas, 2026-12-16: "Yes block this turn"; in the book, Foundry v0.0.803)
 
 - [x] **(book: 07-traits, 09-glossary; Foundry v0.0.803)** Lucas expects an Unfailing Action that got a Tier 1 (Smite) not to be usable again that turn. Chapter 7 "Unfailing" says "you can use it again", with no turn limit. Proposed wording: "that use doesn't count toward the Action's Frequency, but you can't use it again this turn." Foundry would mark it in the Frequency tracker (no new Effect).

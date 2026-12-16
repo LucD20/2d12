@@ -29,10 +29,10 @@ Do: As the GM, Run open auto; when it ends, look at the map.
 Expect: No line, ring or faint circle left where the test tokens stood (the Regions and templates a test makes are now deleted with its tokens). If one is left: a screenshot, and whether it moves or is selectable (a Region or template) or not.
 Rev: 2
 
-### n802-npc-basic · v0.0.804 · An NPC's Basic Attack card uses its Fists
-Do: Open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand).
-Expect: The Basic Attack card is always there and uses its Fists only (Blunt), never the war axe. Its Tiers are unchanged until you answer the report's question on them. Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.
-Rev: 2
+### n802-npc-basic · v0.0.805 · An NPC's Basic Attack: its Fists, at their own Tiers (a new world)
+Do: In a new world, open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand); roll its Basic Attack.
+Expect: The Basic Attack card is always there and uses its Fists (Blunt), never the war axe. Its Tiers: 0 / 2 + 2 / 1d4! + 2 (the Fists' [V] 0 / 2 / 1d4!, its Arms Modifier on Tiers 2 and 3). Its own Basic attacks (Hamstringing Axe, Barbed Javelin) as before.
+Rev: 3
 
 ### n802-itemsheet · v0.0.802 · The item window
 Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
