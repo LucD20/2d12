@@ -24,6 +24,30 @@ differ):
 
 ## Now
 
+### p1b-window · v0.0.794 · A vs: Check against several creatures: the window by creature
+Do: GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect "rolls against them, 2 Banes". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.
+Expect: The window shows "The roll" (Tobin's own, on every creature), then "Each creature": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads "2d12, one roll for 2 creatures".
+
+### p1b-card · v0.0.794 · A split Check's chat card
+Do: **Tobin**: roll the chip above.
+Expect: One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.
+
+### p1b-shared · v0.0.794 · Your own rules count for every creature, theirs for themselves
+Do: The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** Exhausted 1.
+Expect: Vulnerable's Boon only in the Goblin Sneak's row; Exhausted's Bane in "The roll", counted in both sums.
+
+### p1b-remove · v0.0.794 · Take a creature out, then Target again
+Do: **Tobin**: the same; click the × on the Goblin Sneak's row; then target the **Ogre Chieftain** too and click Target.
+Expect: The Goblin Sneak leaves (the bar says 1 creature fewer); Target brings back all the targeted creatures, each with its own lines. With every row taken out, Roll is off.
+
+### p1b-doomed · v0.0.794 · One creature Doomed, the other not
+Do: GM: give the **Grave Wisp** an Effect "rolls against them are Doomed"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.
+Expect: Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.
+
+### p1b-unchanged · v0.0.794 · Tumble and a one-creature Check are as before
+Do: **Sylwen**: Tumble with the Orc Warrior and the Goblin Sneak targeted, roll the Appeal. **Aveline**: a `vs:` chip against the Orc Warrior alone.
+Expect: Tumble as before: one DC (the highest), "A second creature" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.
+
 ### armor-new-world · v0.0.793 · The 17 armors and the pregens' armor (a new world)
 Do: In a new world, open the Armor compendium; then the Inventory of **Aveline**, **Durgan**, **Sylwen**, **Kaela** and **Tobin (level 1)**.
 Expect: 17 armors, each sheet with its flavor line and "Category. Passive: …"; Aveline wears the Field Harness, Durgan and Tobin the Almain Rivet, Sylwen and Kaela the Buff Coat. No armor Reaction on any sheet (Drop & Absorb, Slip Aside, Catch the Blade, Steel Rebound are gone); no console error.

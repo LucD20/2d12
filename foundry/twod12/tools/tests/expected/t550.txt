@@ -28,4 +28,15 @@ ok   a row a creature, each its DC
 ok   the Orc's row names its rule; the goblin's names Vulnerable
 ok   doCheck rolls the split with performMultiCheck, the shared animation and the shared bar
 ok   C7: the once-a-round rules of the creatures left are used up
+--- 5. C3: the window, mockup B (Lucas, 2026-12-16: "Build mockup B")
+rows: Orc Warrior ▼2 Stone Mind Mind DC 13 × First 2d12 − 1 T1 ≤ 12 | Goblin Sneak ▲1 Vulnerable Mind DC 12 × First 2d12 + 2 T1 ≤ 11 | Ogre Chieftain Doomed Dread Mantle Mind DC 15 × 3d12, two lowest + 1 T1 ≤ 14
+ok   one row a creature, each with its DC and ×; no DC field, no result box, no Routine
+ok   the bar: 3d12 (the Ogre is Doomed), one roll for 3 creatures
+ok   The roll adds Boons, Banes, +1, −1 (Favored and Doomed are a creature's)
+ok   the Ogre's row: Doomed, its two lowest of 3d12
+ok   a row opened: its own add row (Favored, Doomed too) and its lines
+ok   a creature taken out: its row goes, 2d12, one roll for 2 creatures
+ok   every creature out: Roll is off, Target asks them again
+ok   the window's buttons act in their row's scope; × takes a creature out
+ok   the rows' rules are in items-dialogs.css section 2 (ckm-*)
 all ok

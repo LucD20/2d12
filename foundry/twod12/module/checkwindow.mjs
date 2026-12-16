@@ -103,9 +103,31 @@ const sgnSp = n => (n < 0 ? `− ${-n}` : `+ ${n}`);
 export function canTakeRoutine({ total = 0, dc = 13, doomed = false, isSkillTalent = false } = {}) {
   return !doomed && !isSkillTalent && (11 + (Number(total) || 0) >= (Number(dc) || 13));
 }
+/** Pure (P1b; Lucas, 2026-12-16, "Build mockup B"): one creature's row of a split Check: its name (a click opens its add row and lines), what counts
+ *  on it alone as words, its DC, its ×; under it its dice, its total and the short Tier bar. Its open state: rst.fold["ckc:<uuid>"]. */
+function splitRowHtml(inp, rst, c) {
+  const k = RD.creatureCalc(inp, rst, c.uuid), s = RD.sumTerms(inp, rst, c.uuid), open = !!rst.fold?.[`ckc:${c.uuid}`];
+  const shared = RD.chipsOf(inp, rst, "shared"), mine = RD.chipsOf(inp, rst, c.uuid), less = RD.lessOf([...shared, ...mine], rst);
+  const lines = mine.map(x => ({ ...RD.lineOf(x, rst, less), more: !!rst.more?.[x.id] }));
+  const counted = lines.filter(l => l.state === "on" || l.state === "less" || l.state === "fixed");
+  const own = counted.map(l => `<span class="ckm-own1"><span class="rd-amt ${l.cls}">${esc(l.amount)}</span> ${esc(l.name)}</span>`).join("") || `<span class="ckm-none">nothing of its own</span>`;
+  const diceW = k.cancel || !k.state ? (RD.anyThree(inp, rst) ? "First 2d12" : "2d12") : k.state === "doomed" ? "3d12, two lowest" : "3d12, two highest";
+  const sum = `<span class="ckm-sum"><span class="ckm-dice">${diceW}</span> <b>${sgnSp(s.total)}</b></span>`;
+  const body = open ? `<div class="ckm-more">${RD.addRowHtml(RD.addRow(rst, c.uuid, ["boon", "bane", "fav", "doom"]))}${lines.map(RD.lineHtml).join("")}</div>` : "";
+  const head = `<button type="button" class="ckm-h" data-act="grp" data-key="ckc:${esc(c.uuid)}" aria-expanded="${open}" aria-label="${esc(c.name)}: ${open ? "hide" : "show"} its lines">${RD.rdChevSvg}${RD.cImg(c)}<b>${esc(c.name)}</b></button>`;
+  const rm = `<button type="button" class="rd-cx rm" data-act="rmc" data-id="${esc(c.uuid)}" aria-label="Remove ${esc(c.name)} from the roll">×</button>`;
+  return `<div class="ckm-row${open ? " open" : ""}"><div class="ckm-top">${head}<span class="ckm-own">${own}</span><span class="ckm-dc">${esc(c.def)} ${c.dc}</span>${rm}</div><div class="ckm-res">${sum}${RD.ladderHtml(c.dc, false, null, true)}</div>${body}</div>`;
+}
+/** Pure (P1b, C3): a split Check's "Each creature" list (mockup B). */
+export function splitListHtml(inp, rst) {
+  const live = RD.liveCreatures(inp, rst);
+  const rows = live.length ? live.map(c => splitRowHtml(inp, rst, c)).join("") : `<div class="rd-lnone">No creature left: Target them again.</div>`;
+  return `<div class="ckm"><div class="ckm-head"><b>Each creature</b><span>its own DC, lines and Tier</span></div>${rows}</div>`;
+}
 /** Pure: the window's HTML. */
 export function checkRollHtml(st, rst = checkState(st)) {
   const inp = checkInput(st), attr = TWOD12.attributes?.[st.attrKey] ?? "";
+  if (inp.multi) return splitRollHtml(st, rst, inp, attr);
   const dc = RD.liveCreatures(inp, rst)[0]?.dc ?? 13;
   // the card part: the name line with the roller at its right, "Against" (a DC from creatures), the Tiers (a Save with Tier texts)
   const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
@@ -134,6 +156,27 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const live = `<span class="rd-foot-live" role="status">One roll against <b>DC ${dc}</b></span>`;
   const bar = `<footer class="rd-bar">${modes}${tgt}${live}<span class="rd-bar-act">${routineBtn}<button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
   return `<div class="rd-body rd-cardbody">${card}${ledger}${res}</div>${bar}`;
+}
+/** Pure (P1b, C3; mockup B): the window of a split Check: the card part, "The roll" (yours, on every creature), the "Each creature" list, the bar
+ *  (roll mode, Target, "3d12, one roll for 3 creatures", Roll). No DC field (each creature's DC is its own), no result box, no Routine button. */
+function splitRollHtml(st, rst, inp, attr) {
+  const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
+  const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr, live = RD.liveCreatures(inp, rst);
+  const card = `<div class="rd-card"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div><div class="rdc-l"><b>Against</b><span>${esc(live.map(c => c.name).join(", "))}: each one's ${esc(vsA)} DC</span></div></div>`;
+  const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), t = RD.tally(all, rst), k = { ...t, ...RD.bbState(t), bbAdd: RD.bbState(t).add };
+  const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
+  const notices = (st.notices ?? []).map((n, i) => ({ id: `ckinfo:${i}`, state: "fixed", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.why ?? "" }));
+  const lines = [...all.filter(c => !c.manual).map(c => ({ ...RD.lineOf(c, rst, less), more: !!rst.more?.[c.id] })), ...notices, ...notes.map(l => ({ ...l, more: !!rst.more?.[l.id] }))];
+  const open = !rst.fold?.["ck:roll"], dice = RD.anyThree(inp, rst) ? "3d12" : "2d12";
+  const head = `<button type="button" class="rd-gh" data-act="grp" data-key="ck:roll" aria-expanded="${open}">${RD.rdChevSvg}<b>The roll</b><span class="rd-gd">${esc(open ? `${dice} ${sgnSp(Number(st.baseMod) || 0)} ${attr}, on every creature` : `· on every creature: ${RD.bbShort(k)}`)}</span></button>`;
+  // mockup B (as the roll dialog's several targets): Favored and Doomed by hand are each creature's, in its own row; "The roll" adds Boons, Banes, +1, −1
+  const body = open ? `${RD.addRowHtml(RD.addRow(rst, "shared", ["boon", "bane", "plus", "minus"]))}${lines.map(RD.lineHtml).join("")}` : "";
+  const ledger = `<section class="rd-roll rd-ledger"><div class="rd-grp${open ? " open" : ""}">${head}${body}</div></section>`;
+  const modes = (st.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${st.rollModes.map(([v, l]) => `<option value="${esc(v)}"${v === rst.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
+  const tgt = st.canTarget ? `<button type="button" class="rd-tgtbtn" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target</button>` : "";
+  const liveW = `<span class="rd-foot-live" role="status">${dice}, one roll for <b>${live.length} ${live.length === 1 ? "creature" : "creatures"}</b></span>`;
+  const bar = `<footer class="rd-bar">${modes}${tgt}${liveW}<span class="rd-bar-act"><button type="button" class="rd-go" data-act="roll"${live.length ? "" : " disabled"}>Roll</button></span></footer>`;
+  return `<div class="rd-body rd-cardbody">${card}${ledger}${splitListHtml(inp, rst)}</div>${bar}`;
 }
 /** Pure: what the window answers (askRoll's result as before, and the roll mode, vs, extraMods). */
 export function checkResult(st, rst) {
@@ -215,7 +258,7 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     if (key) content.querySelector(key)?.focus({ preventScroll: true });
   }
 
-  _chip(id) { return RD.chipsOf(checkInput(this.st), this.rst, "shared").find(c => c.id === id); }
+  _chip(id) { const inp = checkInput(this.st); return [{ uuid: "shared" }, ...(inp.multi ? inp.creatures : [])].flatMap(c => RD.chipsOf(inp, this.rst, c.uuid)).find(c => c.id === id); }
 
   async _retarget() {
     // Lucas (2026-12-04, question 9: "Yes, it need a target"): the creatures targeted now give the DC and the Banes again (inline.mjs targetsCheckDc)
@@ -233,6 +276,7 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
 
   _submit(routine = false) {
     if (this.done) return;
+    if (checkSplit(this.st) && !RD.liveCreatures(checkInput(this.st), this.rst).length) return;   // P1b: every creature taken out: nothing to roll against
     this.done = true;
     this.resolve({ ...checkResult(this.st, this.rst), ...(routine ? { routine: true } : {}) });
     return this.close();
@@ -251,9 +295,11 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
       if (a === "roll") return this._submit(false);
       if (a === "routine") return this._submit(true);
       if (a === "targetmode") return this._retarget();
-      if (a === "quick") RD.addManual(rst, "shared", b.dataset.k);
-      else if (a === "unq") RD.stepManual(rst, "shared", b.dataset.k);
-      else if (a === "qtog") { if (rst.manual?.shared?.[b.dataset.k]) RD.removeManual(rst, "shared", b.dataset.k); else RD.addManual(rst, "shared", b.dataset.k); }
+      const sc = b.dataset.scope || "shared";   // P1b: a creature's own add row (its open row in a split Check)
+      if (a === "quick") RD.addManual(rst, sc, b.dataset.k);
+      else if (a === "unq") RD.stepManual(rst, sc, b.dataset.k);
+      else if (a === "qtog") { if (rst.manual?.[sc]?.[b.dataset.k]) RD.removeManual(rst, sc, b.dataset.k); else RD.addManual(rst, sc, b.dataset.k); }
+      else if (a === "rmc") { rst.removed = [...new Set([...(rst.removed ?? []), b.dataset.id])]; }
       else if (a === "grp") rst.fold[b.dataset.key] = !rst.fold[b.dataset.key];
       else if (a === "chip") RD.toggleChip(rst, this._chip(b.dataset.id));
       else return;
@@ -262,7 +308,7 @@ export class CheckRollWindow extends (ApplicationV2 ?? class {}) {
     el.addEventListener("contextmenu", ev => {
       const qb = ev.target.closest('button[data-act="quick"]');   // a right-click on Boon or Bane takes one away, as "−" does
       if (!qb) return;
-      ev.preventDefault(); RD.stepManual(rst, "shared", qb.dataset.k); this.render();
+      ev.preventDefault(); RD.stepManual(rst, qb.dataset.scope || "shared", qb.dataset.k); this.render();
     });
     el.addEventListener("change", ev => {
       const f = ev.target.closest("[data-field]");

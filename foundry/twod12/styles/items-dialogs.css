@@ -684,6 +684,30 @@
 .twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-l2 { color: var(--ui-ink); }
 .twod12-type .twod12.rolldlg.ckd .rd-term.vs .rd-dcin { font-size: 15px; font-weight: 700; }
 
+/* P1b (Lucas, 2026-12-16, "Build mockup B"; foundry/mockups/p1b-check-window/B.html): a split Check's "Each creature" list, one row a creature
+   (its own lines as words, its DC, its ×, its total and the short Tier bar; a click on its name opens its add row and lines). checkwindow.mjs splitListHtml */
+.twod12-type .twod12.rolldlg.ckd .ckm { margin-top: 10px; padding: 5px 9px 7px; border-left: 3px solid var(--ui-rule-gold); background: var(--ui-panel); }
+.twod12-type .twod12.rolldlg.ckd .ckm-head { display: flex; align-items: baseline; gap: 7px; padding-bottom: 4px; border-bottom: 1px solid var(--ui-hairline); font-size: 13.5px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-head span { font-size: 12px; color: var(--ui-mute); }
+.twod12-type .twod12.rolldlg.ckd .ckm-row { padding: 5px 0 6px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-row + .ckm-row { border-top: 1px solid var(--ui-hairline); }
+.twod12-type .twod12.rolldlg.ckd .ckm-top { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; white-space: nowrap; }
+.twod12-type .twod12.rolldlg.ckd .ckm-h { display: inline-flex; flex: none; align-items: center; gap: 6px; height: auto; min-height: 0; margin: 0; padding: 1px 2px 1px 0; border: 0; background: none; box-shadow: none; color: var(--ui-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.twod12-type .twod12.rolldlg.ckd .ckm-h:hover { background: var(--ui-hover); }
+.twod12-type .twod12.rolldlg.ckd .ckm-h:focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-h .rd-cimg { width: 18px; height: 18px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-row.open .ckm-h .rd-chev { transform: rotate(90deg); color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg.ckd .ckm-own { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg.ckd .ckm-own1 + .ckm-own1::before { content: " · "; color: var(--ui-faint); }
+.twod12-type .twod12.rolldlg.ckd .ckm-none { color: var(--ui-faint); }
+.twod12-type .twod12.rolldlg.ckd .ckm-dc { flex: none; font-weight: 700; }
+.twod12-type .twod12.rolldlg.ckd .ckm-res { display: flex; align-items: center; gap: 10px; margin-top: 3px; padding-left: 18px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-sum { flex: none; width: 152px; font-size: 12px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .twod12.rolldlg.ckd .ckm-sum b { margin-left: 3px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ui-ink); }
+.twod12-type .twod12.rolldlg.ckd .ckm-res .rd-ladder { flex: 1 1 auto; }
+.twod12-type .twod12.rolldlg.ckd .ckm-more { margin-top: 5px; padding-left: 18px; }
+.twod12-type .twod12.rolldlg.ckd .ckm-more .rd-line:last-child { border-bottom: 0; }   /* one line between two rows: the next row draws it */
+
 /* 3. Pick Windows, [Split] Mode, Weapon Hands, Class & Species Windows (.application.classwin, .pickwin) */
 .twod12-type .application.classwin .window-content,
 .twod12-type .application.pickwin .window-content {

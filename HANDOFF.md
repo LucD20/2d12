@@ -6,15 +6,14 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-16)
 
-- **Foundry v0.0.793** (`pack-armors`: the armor pass, P3-P5 and the 17 armors as rules; the armor Reactions gone; 792: Climb rolls Athletics; 791: movement modes): Effect redesign (`fx-redesign/final-spec.md` 6) done through stage 7 (Reactions). Armor pass (`armor-pass-plan.md`): P1-P5 built; left: Drop Prone, Grab, the willing rule. Stacking, audits (778-781); [Chain] (783-785); Party 1 (787-789); auto-checklist (`checkauto.mjs`). Old worlds break: v0.0.793 needs a new world.
+- **Foundry v0.0.794** (`pack-p1b`: a `vs:` Check against several creatures split by target, the window as mockup B; 793: the armor pass, P3-P5 and the 17 armors as rules; 792: Climb rolls Athletics; 791: movement modes): Effect redesign (`fx-redesign/final-spec.md` 6) done through stage 7 (Reactions). Armor pass (`armor-pass-plan.md`): P1-P5 built; left: Drop Prone, Grab, the willing rule. Stacking, audits (778-781); [Chain] (783-785); Party 1 (787-789); auto-checklist (`checkauto.mjs`). Old worlds break: v0.0.793 needs a new world.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** checklist "Now" (`Run all` / `Stage`, the armor tests first); P1b (`p1b-plan.md`); the armor pass's last step (Drop Prone, Grab, willing); the core theme.
+- **Next:** checklist "Now" (`Run all` / `Stage`, the P1b and armor tests first); the armor pass's last step (Drop Prone, Grab, willing); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear (armor as 17 passives, 2026-12-14). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; Talents set aside. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 
 ## Waiting on Lucas
 
-- P1b's window: A or B (`foundry/mockups/p1b-check-window/`); the rest of P1b is built on `pack-p1b`, unreleased until the window follows his pick.
 - His checklist (`foundry/to-test.md`); Rooted Line on its user too (the card says so: keep it?).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later ("so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").

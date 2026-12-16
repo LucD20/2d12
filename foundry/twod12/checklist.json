@@ -4,6 +4,54 @@
    "name": "Now",
    "items": [
     {
+     "id": "p1b-window",
+     "v": "v0.0.794",
+     "title": "A vs: Check against several creatures: the window by creature",
+     "do": "GM: give **Tobin** an Action whose text has `@Check[appeal|vs:mind]{Appeal Check}`, and the **Orc Warrior** an Effect \"rolls against them, 2 Banes\". **Tobin** targets the Orc Warrior and the **Goblin Sneak** and clicks the chip.",
+     "expect": "The window shows \"The roll\" (Tobin's own, on every creature), then \"Each creature\": a row for each with its Mind DC and its sum; the 2 Banes only in the Orc Warrior's row (open it to see the line); no DC field, no Routine; the bar reads \"2d12, one roll for 2 creatures\".",
+     "rev": 1
+    },
+    {
+     "id": "p1b-card",
+     "v": "v0.0.794",
+     "title": "A split Check's chat card",
+     "do": "**Tobin**: roll the chip above.",
+     "expect": "One chat card: the dice once, a row for the Orc Warrior and one for the Goblin Sneak, each its own total, Mind DC and Tier; the Orc Warrior's row names the Effect.",
+     "rev": 1
+    },
+    {
+     "id": "p1b-shared",
+     "v": "v0.0.794",
+     "title": "Your own rules count for every creature, theirs for themselves",
+     "do": "The same, with the **Goblin Sneak** Vulnerable 1 and **Tobin** Exhausted 1.",
+     "expect": "Vulnerable's Boon only in the Goblin Sneak's row; Exhausted's Bane in \"The roll\", counted in both sums.",
+     "rev": 1
+    },
+    {
+     "id": "p1b-remove",
+     "v": "v0.0.794",
+     "title": "Take a creature out, then Target again",
+     "do": "**Tobin**: the same; click the × on the Goblin Sneak's row; then target the **Ogre Chieftain** too and click Target.",
+     "expect": "The Goblin Sneak leaves (the bar says 1 creature fewer); Target brings back all the targeted creatures, each with its own lines. With every row taken out, Roll is off.",
+     "rev": 1
+    },
+    {
+     "id": "p1b-doomed",
+     "v": "v0.0.794",
+     "title": "One creature Doomed, the other not",
+     "do": "GM: give the **Grave Wisp** an Effect \"rolls against them are Doomed\"; **Tobin** rolls the chip against the Grave Wisp and the **Orc Warrior**.",
+     "expect": "Three dice on the card; the Grave Wisp's row keeps the two lowest, the Orc Warrior's the first two.",
+     "rev": 1
+    },
+    {
+     "id": "p1b-unchanged",
+     "v": "v0.0.794",
+     "title": "Tumble and a one-creature Check are as before",
+     "do": "**Sylwen**: Tumble with the Orc Warrior and the Goblin Sneak targeted, roll the Appeal. **Aveline**: a `vs:` chip against the Orc Warrior alone.",
+     "expect": "Tumble as before: one DC (the highest), \"A second creature\" 1 Bane, one Tier. Aveline's: the one-creature window with its DC field.",
+     "rev": 1
+    },
+    {
      "id": "armor-new-world",
      "v": "v0.0.793",
      "title": "The 17 armors and the pregens' armor (a new world)",

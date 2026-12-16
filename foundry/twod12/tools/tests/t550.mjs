@@ -79,5 +79,27 @@ const I = src("module/inline.mjs");
 check("doCheck rolls the split with performMultiCheck, the shared animation and the shared bar", I.includes("performMultiCheck(splitSpecs(") && I.includes("buildSharedRollAnim(multiRoll.dice") && /shared = multiRoll \? \{ d: multiRoll\.dice\.d/.test(I));
 check("C7: the once-a-round rules of the creatures left are used up", I.includes("useOnceModifiers(actor, rollTr, chipRollTargets(cfg, live)"));
 
+console.log("--- 5. C3: the window, mockup B (Lucas, 2026-12-16: \"Build mockup B\")");
+const st3 = { ...st, vs: { ...st.vs, count: 3, each: [...st.vs.each, { name: "Ogre Chieftain", uuid: "Actor.ogre", dc: 15 }] },
+  mods: [...st.mods, { id: "Actor.ogre|fxC:0", name: "Dread Mantle", doomed: true, match: true, where: "Ogre Chieftain" }] };
+const w = CW.checkState(st3);
+let h = CW.checkRollHtml(st3, w);
+const txt = x => x.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+console.log("rows:", [...h.matchAll(/<div class="ckm-row[^"]*">([\s\S]*?)<div class="ckm-res">([\s\S]*?)<\/span><\/span>/g)].map(m => txt(m[1] + m[2])).join(" | "));
+check("one row a creature, each with its DC and ×; no DC field, no result box, no Routine", (h.match(/class="ckm-row/g) ?? []).length === 3 && (h.match(/data-act="rmc"/g) ?? []).length === 3
+  && /Mind DC 15/.test(h) && !/noTargetDc/.test(h) && !/rd-res/.test(h) && !/data-act="routine"/.test(h));
+check("the bar: 3d12 (the Ogre is Doomed), one roll for 3 creatures", /3d12, one roll for <b>3 creatures<\/b>/.test(h));
+check("The roll adds Boons, Banes, +1, −1 (Favored and Doomed are a creature's)", !/data-scope="shared" data-k="fav"/.test(h) && /data-scope="shared" data-k="boon"/.test(h));
+check("the Ogre's row: Doomed, its two lowest of 3d12", /Doomed<\/span> Dread Mantle/.test(h) && /3d12, two lowest/.test(h));
+w.fold["ckc:Actor.gob"] = true; h = CW.checkRollHtml(st3, w);
+check("a row opened: its own add row (Favored, Doomed too) and its lines", /data-scope="Actor\.gob" data-k="doom"/.test(h) && /class="ckm-row open"/.test(h));
+w.removed = ["Actor.ogre"]; h = CW.checkRollHtml(st3, w);
+check("a creature taken out: its row goes, 2d12, one roll for 2 creatures", (h.match(/class="ckm-row/g) ?? []).length === 2 && /2d12, one roll for <b>2 creatures<\/b>/.test(h));
+w.removed = ["Actor.ogre", "Actor.orc", "Actor.gob"]; h = CW.checkRollHtml(st3, w);
+check("every creature out: Roll is off, Target asks them again", /data-act="roll" disabled/.test(h) && /No creature left/.test(h));
+const W = src("module/checkwindow.mjs"), CSS = src("styles/items-dialogs.css");
+check("the window's buttons act in their row's scope; × takes a creature out", W.includes('const sc = b.dataset.scope || "shared"') && W.includes('a === "rmc"'));
+check("the rows' rules are in items-dialogs.css section 2 (ckm-*)", CSS.indexOf(".ckd .ckm-row") > CSS.indexOf("/* 2. Check / Save / Shake Off Window") && CSS.indexOf(".ckd .ckm-row") < CSS.indexOf("/* 3. Pick Windows"));
+
 console.log(fails ? `${fails} failed` : "all ok");
 if (fails) process.exitCode = 1;

@@ -176,3 +176,5 @@ Highest today: t534. P1b takes **t535 and t536**.
 Tumble (Lucas, 2026-12-15, "Yes"): one roll a creature in path order, no extra Banes (built v0.0.782 as one ordinary Check a creature), so P1b's split is not needed for Tumble either; Q1 to Q3 are moot.
 
 Built so far (2026-12-16, branch `pack-p1b`, not released): step 1 as t549 (t535 and t536 were taken by [Chain]); C1, C2 (model), C4, C5, C6 (`inline.mjs splitSpecs`), C7 (v0.0.793), C8, as t550. Step 2: Fable's mockups A and B. Left: C3 (the window's markup) after Lucas's pick, then the version.
+
+**Built (v0.0.794):** Lucas chose mockup B (2026-12-16: "Build mockup B"); the window's rows are `checkwindow.mjs splitRollHtml`, its CSS `items-dialogs.css` section 2 (`ckm-*`). Done.
