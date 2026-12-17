@@ -15,7 +15,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 ## Waiting on Lucas
 
 - His checklist (`foundry/to-test.md`).
-- The movement audit's three questions (`foundry/foundry-backlog.md`, "THE MOVEMENT CODE'S AUDIT").
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Much later ("so specific"): an NPC losing its weapon (`book/bestiary-design.md`, "An NPC losing its weapon").
 
