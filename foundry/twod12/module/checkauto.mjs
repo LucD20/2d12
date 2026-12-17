@@ -4,6 +4,7 @@
 // sheets for visual/feel checks. All temporary documents are tagged with flags.twod12.autoTest = true
 // so cleanup never touches real world actors, tokens, or combats.
 import { moreRecipes } from "./checkrecipes.mjs";
+import { moreRecipes2 } from "./checkrecipes2.mjs";   // v0.0.812: the second set
 const F = "twod12";
 const FOLDER_NAME = "__AutoTest";
 const flatOf = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
@@ -566,7 +567,8 @@ export const RECIPES = {
   },
 
   // v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): checkrecipes.mjs
-  ...moreRecipes({ sleep, waitFor, findCompendiumDoc })
+  ...moreRecipes({ sleep, waitFor, findCompendiumDoc }),
+  ...moreRecipes2({ sleep, waitFor, findCompendiumDoc })
 };
 
 // ---- Pure Capability & Planning API ------------------------------------------------------------------------
@@ -630,6 +632,12 @@ export async function runAutoTest(item, { errorsSince = () => [] } = {}) {
     await ctx.cleanup();
     for (const t of ["Region", "MeasuredTemplate", "Drawing"]) { const ids = made.filter(m => m[0] === t).map(m => m[1]).filter(id => canvas?.scene?.getEmbeddedCollection?.(t)?.get?.(id));
       if (ids.length) try { await canvas.scene.deleteEmbeddedDocuments(t, ids); } catch (e) { /* gone */ } }
+    // v0.0.812 (n802-leftover): a test that made any reads that none of them is left
+    if (made.length) {
+      await sleep(150);
+      const left = made.filter(([t, id]) => canvas?.scene?.getEmbeddedCollection?.(t)?.get?.(id)).map(([t, id]) => `${t} ${canvas.scene.getEmbeddedCollection(t).get(id)?.name || id}`);
+      a.check("Nothing it made is left on the map (Regions, templates, drawings)", !left.length, left.join(", "));
+    }
   }
   // v0.0.804: Foundry's own "#postNotification" TypeError (its notification area, not the test's subject) is listed, not counted
   const all = errorsSince(startedAt), core = e => /#postNotification/.test(String(e?.t ?? e?.message ?? e?.text ?? JSON.stringify(e ?? "")));

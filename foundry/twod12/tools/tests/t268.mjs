@@ -14,7 +14,9 @@ try { check = execFileSync(process.execPath, [ROOT + "tools/build-checklist.mjs"
 console.log("checklist.json follows foundry/to-test.md:", check.startsWith("checklist.json is up to date"));
 const list = JSON.parse(src("checklist.json")), all = C.flatItems(list);
 // v0.0.760 (Lucas: by PC / NPC name): "Now" first (what to check before more work), then a "Playtest: <name>" group per creature (and GM)
-console.log("the first group is Now; every other group is Playtest: <name>:", list.groups[0]?.name === "Now" && list.groups.slice(1).every(g => /^Playtest: \S/.test(g.name)));
+// v0.0.812: and "To automate" last when it is there (the head of to-test.md: the tests Run open auto checks)
+const mid = list.groups.at(-1)?.name === "To automate" ? list.groups.slice(1, -1) : list.groups.slice(1);
+console.log("the first group is Now; every other group is Playtest: <name>:", list.groups[0]?.name === "Now" && mid.every(g => /^Playtest: \S/.test(g.name)));
 console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.0\.\d+$/.test(x.v) && x.do && x.expect));
 console.log("the release ships it (the zip takes the system folder but tools/tests):", src("../../.github/workflows/release.yml").includes("--exclude 'tools/tests'") && fs.existsSync(ROOT + "checklist.json"));
 

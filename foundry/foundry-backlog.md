@@ -8,6 +8,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## LUCAS'S 13 NOTES AFTER v0.0.801 (and his report of v0.0.803: Arming Doublet's line fixed in v0.0.804; Foundry's #postNotification error not counted by the auto tests) (2026-12-16: "Log and start"; built in v0.0.802 and v0.0.803, not tried in Foundry)
 
+- [x] **(v0.0.812: actions.mjs, rolldlg.mjs)** A [Save] Action with two Attribute traits now offers the pick of Attribute in its window ("Use · Body" / "Use · Appeal"); the pick sets the DC (book, Chapter 1, Save Actions). Found by the ch1-save-two-attr recipe.
+
 - [x] **(v0.0.803: usage.mjs markUsed / isFaded, the turn tracker; no new Effect)** **Unfailing (Smite) after a Tier 1 isn't blocked for the rest of the turn.** Lucas: "Yes block this turn". The book changed first (Chapter 7, glossary).
 - [x] **(v0.0.802: rolldlg.mjs bbParts / bbHtml)** Roll dialog: no "no Boons or Banes", "nothing changes it", "no Effect changes it"; the folded heading shows ▲ / ▼ Boons and Banes in their colors.
 - [x] **(v0.0.802)** The Damage window: no "Counted at Apply." (actions.mjs) and no "No extras." (dmgdlg.mjs).

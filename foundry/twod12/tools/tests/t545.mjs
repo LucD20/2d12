@@ -58,7 +58,7 @@ assert.equal(plan1.openAutoIds.length, plan0.openAutoIds.length - 1, "marking an
 
 const playItem = C.flatItems(list).find(it => it.id === "smite-light");
 const playCap = A.capabilitiesFor(playItem);
-assert.equal(playCap.canAuto, false, "playtest visual item has no bespoke auto runner");
+assert.equal(playCap.canAuto, true, "smite-light runs on its own (v0.0.812: its card line and the light read from the world)");
 assert.equal(playCap.canStage, true, "playtest item with named PC is automatically stageable");
 assert.deepEqual(playCap.actors, ["Aveline (level 1)", "Orc Warrior"], "smite-light infers Orc Warrior enemy target for Aveline");
 
@@ -134,7 +134,13 @@ const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor
   "armor-almain", "armor-foot-combat", "rules-climb-athletics", "rules-climb-favored", "p1-shake-off", "p1-renamed-grab", "p1-slug", "audit-token-number",
   "armor-gothic", "armor-hauberk-corslet", "armor-coat-of-plates", "armor-gambeson", "armor-reivers-jack", "rules-fists-basic", "rules-harrying", "ai-hints-gone",
   "card-line-any", "stack-own-durations", "stack-resist-timers", "stack-prone-twice", "audit-renew", "audit-speed-order", "armor-lancer", "names-prone-words",
-  "living-stone-ground"];
+  "living-stone-ground",
+  // v0.0.812 (Lucas: "Can any more checks from the checklist be automated?", then "Write the recipes"): module/checkrecipes2.mjs; a test whose
+  // Expect is only partly read from the world has its auto part as "<id>-auto"
+  "cinder-mantle", "unburnt", "burning-ground", "fix-living-stone-gate", "p2-surge", "ch1-save-two-attr", "stack-two-auras-auto", "audit-faint-disc-auto",
+  "smite-light", "fx6-vtabs-ink", "armor-arming-doublet", "ai-enclog-auto", "armor-milanese", "armor-cuir-bouilli-auto", "n802-npc-basic-auto",
+  "n802-leftover-auto", "rx7b-judge-auto", "rx7b-shield-wall-auto", "rx7c-push", "rx7b-rebuke-auto", "rx7b-rooted-auto", "rx7b-unbound", "rx7b-shriek-auto",
+  "rx7b-backhand"];
 const ids = new Set(C.flatItems(list).map(it => it.id));
 for (const id of NEW) {
   assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);
@@ -148,5 +154,9 @@ for (const id of ["batch-1-editors-and-dmgwin", "batch-3-ergonomics-and-css", "b
 }
 assert.equal(typeof A.recipeFor("ai-hints-gone")?.stage, "function", "ai-hints-gone still stages");
 assert.ok(read("module/checkrecipes.mjs").includes("autoTest: true"), "the hand-made Effect items are tagged, so Clean removes them");
+// v0.0.812: the second file uses the first one's helpers (one copy), tags its Regions, and the runner checks nothing it made is left on the map
+assert.ok(read("module/checkrecipes2.mjs").includes("recipeHelpers(h)") && read("module/checkrecipes.mjs").includes("export function recipeHelpers("), "checkrecipes2.mjs uses the shared helpers");
+assert.ok(read("module/checkrecipes2.mjs").includes("autoTest: true, zone"), "its Zones are tagged");
+assert.ok(read("module/checkauto.mjs").includes("Nothing it made is left on the map"), "the runner checks the Regions, templates and drawings a test made are gone");
 
 console.log("t545 PASS");

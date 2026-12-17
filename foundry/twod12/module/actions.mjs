@@ -1121,7 +1121,8 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
-    if (src.kind === "attribute" && !saveAct) {
+    // v0.0.812 (book, Chapter 1, Save Actions: "with two Attribute traits, the one you choose"): a [Save] Action offers the pick too; it sets the DC
+    if (src.kind === "attribute") {
       const keys = ["body", "mind", "appeal", "instinct"].filter(k => it.traits.has(k));
       if (keys.length > 1) inp.attrs = { current: src.attrKey, list: [src.attrKey, ...keys.filter(k => k !== src.attrKey)].map(k => ({ key: k, label: TWOD12.attributes[k] ?? k, mod: Number(s.attributes?.[k]) || 0 })) };
     }

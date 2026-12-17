@@ -4,8 +4,8 @@
 // documents (the staged actors and tokens, and the hand-made Effect items below, all flagged autoTest), so Clean removes everything it made.
 const F = "twod12";
 
-/** The recipes; h: checkauto.mjs's helpers { sleep, waitFor, findCompendiumDoc }. */
-export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
+/** v0.0.812: the shared helpers of the auto recipes (checkrecipes2.mjs uses them too); h: checkauto.mjs's { sleep, waitFor, findCompendiumDoc }. */
+export function recipeHelpers({ sleep, waitFor, findCompendiumDoc }) {
   const PACK_WEAPONS = `${F}.weapons`;
   const SB = () => import("./statbreak.mjs");
   const FX = () => import("./effects.mjs");
@@ -51,6 +51,246 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
     await sleep(450);
   }
 
+
+  /* ---- P1b: the chip's window and card */
+  async function p1bStage(ctx, roller = "Tobin (level 1)", { ward = true } = {}) {
+    const { actor: me } = await ctx.spawn(roller, { col: 0, row: 0 });
+    const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
+    const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 2, row: 2 });
+    if (ward && !orc.effects.some(e => e.name === "Auto Ward")) await put(orc, await madeEffect(ctx, "Auto Ward", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 2 } }]));
+    await ctx.clearSelection();
+    await ctx.select(roller);
+    await ctx.target("Orc Warrior");
+    await ctx.target("Goblin Sneak", { releaseOthers: false });
+    return { me, orc, gob };
+  }
+  async function p1bShared(ctx, got = null) {
+    const { me, gob } = got ?? await p1bStage(ctx);
+    if (!gob.effects.some(e => e.name === "Vulnerable")) await ctx.applyEffect(gob, "Vulnerable");
+    if (!me.effects.some(e => e.name === "Auto Weariness")) await put(me, await madeEffect(ctx, "Auto Weariness", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }]));
+    await sleep(200);
+  }
+  async function p1bDoomed(ctx) {
+    await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
+    await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
+    const { actor: wisp } = await ctx.spawn("Grave Wisp", { col: 2, row: 2 });
+    if (!wisp.effects.some(e => e.name === "Auto Doom")) await put(wisp, await madeEffect(ctx, "Auto Doom", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { doomed: true } }]));
+    await ctx.clearSelection();
+    await ctx.select("Tobin (level 1)");
+    await ctx.target("Grave Wisp");
+    await ctx.target("Orc Warrior", { releaseOthers: false });
+  }
+  function liveCheckWindow() { return [...(foundry.applications?.instances?.values?.() ?? [])].find(x => x?.constructor?.name === "CheckRollWindow" && x.element && !x.done); }
+  /** Clicks a Check chip as the selected token (inline.mjs handleInline), and waits for its window. */
+  async function openChip(ctx, inner) {
+    const IN = await import("./inline.mjs");
+    const done = Promise.resolve(IN.handleInline("Check", IN.parseInline("Check", inner), {})).catch(e => console.warn("twod12 | auto chip", e));
+    const app = await waitFor(liveCheckWindow, { timeout: 3000 });
+    if (app) ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
+    return { app, done };
+  }
+  /** Presses Roll in an open window and returns the new chat card's element (its message removed at cleanup). */
+  async function rollFrom(ctx, app) {
+    const before = new Set(game.messages.map(m => m.id));
+    app.element.querySelector('[data-act="roll"]')?.click();
+    const msg = await waitFor(() => game.messages.find(m => !before.has(m.id) && /cc-card/.test(m.content ?? "")), { timeout: 5000 });
+    if (!msg) return null;
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const div = document.createElement("div");
+    div.innerHTML = msg.content;
+    return div;
+  }
+  async function rollChip(ctx, a, inner) {
+    const { app } = await openChip(ctx, inner);
+    a.check("The Check window opens", Boolean(app?.element));
+    if (!app?.element) return null;
+    const card = await rollFrom(ctx, app);
+    a.check("One chat card", Boolean(card));
+    return card;
+  }
+  /** The split window's rows: name, DC, what counts on it alone, its sum. */
+  function splitRows(el) { return [...(el?.querySelectorAll(".ckm-row") ?? [])].map(r => ({ name: r.querySelector(".ckm-h b")?.textContent?.trim() ?? "", dc: r.querySelector(".ckm-dc")?.textContent?.trim() ?? "", own: r.querySelector(".ckm-own")?.textContent ?? "", sum: r.querySelector(".ckm-sum b")?.textContent ?? "" })); }
+  function sumOf(s) { const m = String(s).replace(/\s+/g, "").match(/^([+−-])(\d+)$/); return m ? (m[1] === "+" ? 1 : -1) * Number(m[2]) : NaN; }
+  /** The card's rows: name, its Defense line, total, Tier, its breakdown's text, the dice it kept. */
+  function cardRows(card) { return [...card.querySelectorAll(".cc-trow")].map(r => {
+    const panel = r.querySelector(".cc-break") ?? card.querySelector(`[data-cc-panel="${r.querySelector("[data-cc-toggle]")?.dataset.ccToggle}"]`);
+    return { name: r.querySelector(".cc-cname")?.textContent?.trim() ?? "", def: r.querySelector(".cc-cdef")?.textContent ?? "", total: Number(r.querySelector(".cc-svtot")?.textContent),
+      tier: r.closest(".cc-tg2")?.querySelector(".cc-pill")?.textContent ?? "", panel: panel?.textContent ?? "",
+      kept: [...(panel?.querySelectorAll(".cc-rb-dg:not(.off) .cc-sr") ?? [])].map(s => dieValue(s.textContent.split(","))) };   // v0.0.801: "12, 5" is one die
+  }); }
+  /** v0.0.801: a die's value from its faces (a 12 counts 11 and rolls again: Chapter 1, Exploding Dice). */
+  function dieValue(faces) { return faces.map(f => Number(String(f).replace(/\D+/g, ""))).filter(Number.isFinite).reduce((s, f) => s + (f === 12 ? 11 : f), 0); }
+  /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
+  function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
+
+  /* ---- v0.0.807 (Lucas: "Write the recipes"): a roll or Save window opened as the selected token, read, closed without rolling */
+  function rollWindows() { return [...(foundry.applications?.instances?.values?.() ?? [])].filter(x => ["RollWindow", "CheckRollWindow"].includes(x?.constructor?.name)); }
+  /**
+   * Starts what opens a roll window (`start`: an Action's use, a chip, a sheet's button; not awaited: it waits on the window), waits for the new
+   * window and reads it (readRoll). Returns null when no window opened. The window is closed at cleanup if the recipe didn't close it.
+   */
+  async function openRoll(ctx, a, what, start, { timeout = 4000 } = {}) {
+    const before = new Set(rollWindows());
+    const done = Promise.resolve().then(start).catch(e => console.warn("twod12 | auto roll window", e));
+    const app = await waitFor(() => rollWindows().find(x => !before.has(x) && x.element && !x.done), { timeout });
+    a.check(`${what}: its window opens`, Boolean(app));
+    if (!app) return null;
+    ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
+    await sleep(150);
+    return { app, done, ...(await readRoll(app)) };
+  }
+  /**
+   * A roll window's rows from its own model, never its folded HTML: an Action's window (rollwindow.mjs RollWindow: rolldlg.mjs ledger(), every group
+   * and every creature's lines) or a Check / Save window (checkwindow.mjs CheckRollWindow: its chips in every scope, lineOf as its HTML draws them).
+   * A line: { name, amount, cls, state (on, off, choice, na, less, fixed), where, text, group, sub }. Also its title, warnings, roll, groups, text.
+   */
+  async function readRoll(app) {
+    const RD = await import("./rolldlg.mjs"), title = String(app.options?.window?.title ?? app.title ?? ""), text = app.element?.textContent ?? "";
+    if (app.constructor.name === "CheckRollWindow") {
+      const CW = await import("./checkwindow.mjs"), inp = CW.checkInput(app.st), st = app.rst;
+      const scopes = [["shared", ""], ...(inp.multi ? (inp.creatures ?? []).map(c => [c.uuid, c.name]) : [])];
+      const seen = new Set(), chips = [];
+      for (const [sc, nm] of scopes) for (const c of RD.chipsOf(inp, st, sc)) if (!c.manual && !seen.has(c.id)) { seen.add(c.id); chips.push([c, nm]); }
+      const less = RD.lessOf(chips.map(x => x[0]), st);
+      const lines = [...chips.map(([c, nm]) => ({ ...RD.lineOf(c, st, less), group: "roll", sub: nm })),
+        ...(app.st.notices ?? []).map(n => ({ name: n.text ?? "", amount: "", cls: "", state: "fixed", where: "", text: n.why ?? "", group: "roll", sub: "" }))];
+      const groups = [{ id: "roll", title: "The roll", foldText: RD.bbShort(RD.creatureCalc(inp, st, inp.multi ? (inp.creatures?.[0]?.uuid ?? "none") : "none")), lines }];
+      return { kind: "check", title, text, roll: inp.roll, warns: [], groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
+    }
+    const groups = RD.ledger(app.inp, app.st);
+    const lines = groups.flatMap(g => [...(g.lines ?? []).map(l => ({ ...l, group: g.id, sub: "" })), ...(g.subs ?? []).flatMap(s => (s.lines ?? []).map(l => ({ ...l, group: g.id, sub: s.name })))]);
+    return { kind: "action", title, text, roll: app.inp?.roll ?? null, warns: [...(app.inp?.blocked ?? [])].map(String), groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
+  }
+  /** Closes a window read by openRoll without rolling (its answer: null, so nothing is used, rolled or posted) and lets its caller finish. */
+  async function closeRoll(r) {
+    if (!r?.app) return;
+    try { if (!r.app.done) await r.app.close(); } catch (e) { /* closed */ }
+    await Promise.race([r.done, sleep(1500)]);
+    await sleep(150);
+  }
+  /** Presses the window's Use / Roll (an Action with no roll: Stand); the chat cards it posts are removed at cleanup. */
+  async function useFrom(ctx, r) {
+    const before = new Set(game.messages.map(m => m.id));
+    ctx.onCleanup(async () => { for (const m of game.messages.filter(x => !before.has(x.id))) { try { await m.delete(); } catch (e) { /* gone */ } } });
+    r.app.element?.querySelector('[data-act="roll"]:not([disabled])')?.click();
+    await Promise.race([r.done, sleep(4000)]);
+    await sleep(300);
+  }
+  /** A staged creature uses its Action `name` (useAction, as its sheet's button) against `targets` (staged keys), selected; its window read. */
+  async function useWindow(ctx, a, key, name, targets = [], opts = {}) {
+    const is = n => (name instanceof RegExp ? name.test(n) : n.toLowerCase() === String(name).toLowerCase());   // a card's name as a pattern (t164: no card name in code)
+    const actor = ctx.actors.get(key), item = actor?.items.find(i => i.type === "action" && is(i.name));
+    name = item?.name ?? String(name);
+    a.check(`${key} has ${name}`, Boolean(item));
+    if (!item) return null;
+    await ctx.clearSelection();
+    await ctx.select(key);
+    for (const [i, t] of targets.entries()) await ctx.target(t, { releaseOthers: i === 0 });
+    const { useAction } = await import("./actions.mjs");
+    return openRoll(ctx, a, `${key}'s ${name}`, () => useAction(actor, item, { noHandle: true, ...opts }));   // noHandle: no Release question first
+  }
+  /** A chip's roll window (inline.mjs handleInline), stamped with the Action it sits on (its name for the rules), chipCtx as the card passes it. */
+  async function chipWindow(ctx, a, kind, inner, item, chipCtx = {}) {
+    const IN = await import("./inline.mjs");
+    const cfg = item ? IN.stampChip(kind, IN.parseInline(kind, inner), item) : IN.parseInline(kind, inner);
+    return openRoll(ctx, a, `${item?.name ?? kind} (${inner})`, () => IN.handleInline(kind, cfg, chipCtx));
+  }
+  /** A sheet button's roll (actor-sheets.mjs: rollAttr, rollSkill), called as its click does: `this` the sheet, the button's dataset. */
+  async function sheetWindow(ctx, a, actor, act, dataset, event = {}) {
+    const sheet = actor.sheet, fn = sheet?.constructor?.[act];
+    a.check(`${actor.name}'s sheet has ${act}`, typeof fn === "function");
+    if (typeof fn !== "function") return null;
+    return openRoll(ctx, a, `${actor.name}'s sheet (${Object.values(dataset).join(" ")})`, () => fn.call(sheet, event, { dataset }));
+  }
+  /** Shake Off's Save chip (@ShakeOff[save], stamped with Shake Off) used by `roller` on `targetKey` (none: on itself). */
+  async function shakeOffWindow(ctx, a, roller, targetKey) {
+    const actor = ctx.actors.get(roller), item = actor?.items.find(i => i.type === "action" && /^shake off$/i.test(i.name));
+    a.check(`${roller} has Shake Off`, Boolean(item));
+    if (!item) return null;
+    await ctx.clearSelection();
+    await ctx.select(roller);
+    if (targetKey) await ctx.target(targetKey);
+    return chipWindow(ctx, a, "ShakeOff", "save", item, {});
+  }
+  /** Puts the Lingering condition on `actor` (one); true when Shake Off can see it (condrules.mjs bleedOf). */
+  async function lingering(ctx, actor) {
+    const ling = await findCompendiumDoc([`${F}.conditions`], "Lingering");
+    if (!ling) return false;
+    await put(actor, ling);
+    const { bleedOf } = await import("./condrules.mjs");
+    return [...actor.effects].some(e => !e.disabled && bleedOf(e));
+  }
+  /** Takes off every worn armor and puts on a compendium armor (a copy, worn). */
+  async function wear(actor, name) {
+    for (const ar of actor.itemTypes?.armor ?? []) if (ar.system?.worn) await ar.update({ "system.worn": false });
+    return give(actor, [PACK_WEAPONS], name, { worn: true });
+  }
+  function linesBy(r, re) { return (r?.lines ?? []).filter(l => re.test(`${l.name} ${l.where ?? ""}`)); }
+  function isOn(l) { return ["on", "less", "fixed"].includes(l?.state); }
+  function showLines(r) { return (r?.lines ?? []).map(l => `${l.amount} ${l.name} [${l.state}]`).join(", ").slice(0, 300); }
+  /** The Boons a [Melee, Strike] roll of `actor` against `target` gets from Vulnerable (the roll's rules, effects.mjs modifierList). */
+  async function strikeBoons(actor, target) {
+    const E = await FX();
+    return E.modifierList(actor, ["attack", "melee", "strike"], [target]).filter(m => /vulnerable/i.test(m.name ?? "") && m.match !== false).reduce((s, m) => s + (Number(m.boons) || 0), 0);
+  }
+  /** The staged key of the combatant whose turn it is. */
+  function turnKey(ctx) { const tid = ctx.combat?.combatant?.tokenId; return [...ctx.tokens.entries()].find(([, t]) => t?.id === tid)?.[0] ?? ""; }
+  /** Ends turns (the GM's next turn) until the next turn of `key` has started (at least one step). */
+  async function nextTurnOf(ctx, key, max = 12) {
+    if (!ctx.combat) return false;
+    for (let i = 0; i < max; i++) { await ctx.combat.nextTurn(); await sleep(500); if (turnKey(ctx) === key) return true; }
+    return false;
+  }
+  async function turnOf(ctx, key) { return turnKey(ctx) === key || nextTurnOf(ctx, key); }
+  /** v0.0.808: past the end of `key`'s next turn (a duration in rounds counts down there: Chapter 2, Rounds). */
+  async function endTurnOf(ctx, key) {
+    if (!(await nextTurnOf(ctx, key))) return false;
+    await ctx.combat.nextTurn(); await sleep(500);
+    return true;
+  }
+
+  /** A damage card's first row applied to a staged token (ccdamage.mjs, as its Apply button), with a factor ("1" full, "0.5" Half). */
+  async function applyRow(ctx, a, tokKey, actor, comps, what, factor = "1") {
+    const CD = await import("./ccdamage.mjs");
+    const tok = ctx.tokens.get(tokKey);
+    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
+    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it
+    await CD.ccDamageClick(kind, { dataset: { row: "0", factor } }, msg);
+    await sleep(250);
+    const r = game.messages.get(msg.id)?.getFlag(F, "ccDmg")?.rows?.[0];
+    if (!r?.applied) { a.check(`${what}: applied`, false); return null; }
+    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, mods: r.applied.mods ?? [] };
+  }
+
+  /* ---- Halving: a damage card's row applied with Half */
+  async function noGuard(actor) { await actor.update({ "system.guard": 0, "system.reduceNext": 0 }); await sleep(120); }
+  async function halfApply(ctx, a, actor, comps, what) {
+    const CD = await import("./ccdamage.mjs"), CC = await import("./chatcards.mjs");
+    const tok = ctx.tokens.get("Orc Warrior");
+    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
+    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
+    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
+    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it to Half
+    await CD.ccDamageClick(kind, { dataset: { row: "0", factor: "0.5" } }, msg);
+    await sleep(250);
+    const m = game.messages.get(msg.id), s = m?.getFlag(F, "ccDmg"), r = s?.rows?.[0];
+    if (!r?.applied) { a.check(`${what}: Half applied`, false); return null; }
+    const rw = (r.applied.mods ?? []).filter(x => ["resist", "weak", "immune"].includes(x.kind));
+    a.check(`${what}: the Orc Warrior has no Resistance or Weakness to it`, !rw.length, rw.map(x => x.label).join(", "));
+    const led = CC.ledgerModel(s.groups[r.g].comps, r.applied.mods ?? [], { factor: r.applied.factor ?? 1, took: r.applied.took ?? {} });
+    const half = {}, lines = { B: [], M: [] }, labels = { B: [], M: [] };
+    for (const b of led) { for (const l of b.lines) { lines[b.pool].push(l.v); labels[b.pool].push(l.label); if (l.label === "Half") half[b.pool] = l.v; } }
+    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, half, lines, labels, html: m.content ?? "" };
+  }
+  return { PACK_WEAPONS, SB, FX, madeEffect, put, instancesOf, give, wornArmor, breakdowns, rowNames, hasRow, speedOf, modelText, moveTo, p1bStage, p1bShared, p1bDoomed, liveCheckWindow, openChip, rollFrom, rollChip, splitRows, sumOf, cardRows, dieValue, RDcOf, rollWindows, openRoll, readRoll, closeRoll, useFrom, useWindow, chipWindow, sheetWindow, shakeOffWindow, lingering, wear, linesBy, isOn, showLines, strikeBoons, turnKey, nextTurnOf, turnOf, endTurnOf, applyRow, noGuard, halfApply };
+}
+
+/** The recipes; h: checkauto.mjs's helpers { sleep, waitFor, findCompendiumDoc }. */
+export function moreRecipes(h) {
+  const { sleep, waitFor, findCompendiumDoc } = h;
+  const { PACK_WEAPONS, SB, madeEffect, put, instancesOf, give, wornArmor, breakdowns, rowNames, hasRow, speedOf, modelText, moveTo, p1bStage, p1bShared, p1bDoomed, openChip, rollFrom, rollChip, splitRows, sumOf, cardRows, dieValue, RDcOf, closeRoll, useFrom, useWindow, chipWindow, sheetWindow, shakeOffWindow, lingering, wear, linesBy, isOn, showLines, strikeBoons, turnKey, nextTurnOf, turnOf, endTurnOf, applyRow, noGuard, halfApply } = recipeHelpers(h);
   return {
     "armor-new-world": {
       mode: "auto",
@@ -1255,237 +1495,4 @@ export function moreRecipes({ sleep, waitFor, findCompendiumDoc }) {
       }
     }
   };
-
-  /* ---- P1b: the chip's window and card */
-  async function p1bStage(ctx, roller = "Tobin (level 1)", { ward = true } = {}) {
-    const { actor: me } = await ctx.spawn(roller, { col: 0, row: 0 });
-    const { actor: orc } = await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
-    const { actor: gob } = await ctx.spawn("Goblin Sneak", { col: 2, row: 2 });
-    if (ward && !orc.effects.some(e => e.name === "Auto Ward")) await put(orc, await madeEffect(ctx, "Auto Ward", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { banes: 2 } }]));
-    await ctx.clearSelection();
-    await ctx.select(roller);
-    await ctx.target("Orc Warrior");
-    await ctx.target("Goblin Sneak", { releaseOthers: false });
-    return { me, orc, gob };
-  }
-  async function p1bShared(ctx, got = null) {
-    const { me, gob } = got ?? await p1bStage(ctx);
-    if (!gob.effects.some(e => e.name === "Vulnerable")) await ctx.applyEffect(gob, "Vulnerable");
-    if (!me.effects.some(e => e.name === "Auto Weariness")) await put(me, await madeEffect(ctx, "Auto Weariness", [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 } }]));
-    await sleep(200);
-  }
-  async function p1bDoomed(ctx) {
-    await ctx.spawn("Tobin (level 1)", { col: 0, row: 0 });
-    await ctx.spawn("Orc Warrior", { col: 2, row: 0 });
-    const { actor: wisp } = await ctx.spawn("Grave Wisp", { col: 2, row: 2 });
-    if (!wisp.effects.some(e => e.name === "Auto Doom")) await put(wisp, await madeEffect(ctx, "Auto Doom", [{ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { doomed: true } }]));
-    await ctx.clearSelection();
-    await ctx.select("Tobin (level 1)");
-    await ctx.target("Grave Wisp");
-    await ctx.target("Orc Warrior", { releaseOthers: false });
-  }
-  function liveCheckWindow() { return [...(foundry.applications?.instances?.values?.() ?? [])].find(x => x?.constructor?.name === "CheckRollWindow" && x.element && !x.done); }
-  /** Clicks a Check chip as the selected token (inline.mjs handleInline), and waits for its window. */
-  async function openChip(ctx, inner) {
-    const IN = await import("./inline.mjs");
-    const done = Promise.resolve(IN.handleInline("Check", IN.parseInline("Check", inner), {})).catch(e => console.warn("twod12 | auto chip", e));
-    const app = await waitFor(liveCheckWindow, { timeout: 3000 });
-    if (app) ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
-    return { app, done };
-  }
-  /** Presses Roll in an open window and returns the new chat card's element (its message removed at cleanup). */
-  async function rollFrom(ctx, app) {
-    const before = new Set(game.messages.map(m => m.id));
-    app.element.querySelector('[data-act="roll"]')?.click();
-    const msg = await waitFor(() => game.messages.find(m => !before.has(m.id) && /cc-card/.test(m.content ?? "")), { timeout: 5000 });
-    if (!msg) return null;
-    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
-    const div = document.createElement("div");
-    div.innerHTML = msg.content;
-    return div;
-  }
-  async function rollChip(ctx, a, inner) {
-    const { app } = await openChip(ctx, inner);
-    a.check("The Check window opens", Boolean(app?.element));
-    if (!app?.element) return null;
-    const card = await rollFrom(ctx, app);
-    a.check("One chat card", Boolean(card));
-    return card;
-  }
-  /** The split window's rows: name, DC, what counts on it alone, its sum. */
-  function splitRows(el) { return [...(el?.querySelectorAll(".ckm-row") ?? [])].map(r => ({ name: r.querySelector(".ckm-h b")?.textContent?.trim() ?? "", dc: r.querySelector(".ckm-dc")?.textContent?.trim() ?? "", own: r.querySelector(".ckm-own")?.textContent ?? "", sum: r.querySelector(".ckm-sum b")?.textContent ?? "" })); }
-  function sumOf(s) { const m = String(s).replace(/\s+/g, "").match(/^([+−-])(\d+)$/); return m ? (m[1] === "+" ? 1 : -1) * Number(m[2]) : NaN; }
-  /** The card's rows: name, its Defense line, total, Tier, its breakdown's text, the dice it kept. */
-  function cardRows(card) { return [...card.querySelectorAll(".cc-trow")].map(r => {
-    const panel = r.querySelector(".cc-break") ?? card.querySelector(`[data-cc-panel="${r.querySelector("[data-cc-toggle]")?.dataset.ccToggle}"]`);
-    return { name: r.querySelector(".cc-cname")?.textContent?.trim() ?? "", def: r.querySelector(".cc-cdef")?.textContent ?? "", total: Number(r.querySelector(".cc-svtot")?.textContent),
-      tier: r.closest(".cc-tg2")?.querySelector(".cc-pill")?.textContent ?? "", panel: panel?.textContent ?? "",
-      kept: [...(panel?.querySelectorAll(".cc-rb-dg:not(.off) .cc-sr") ?? [])].map(s => dieValue(s.textContent.split(","))) };   // v0.0.801: "12, 5" is one die
-  }); }
-  /** v0.0.801: a die's value from its faces (a 12 counts 11 and rolls again: Chapter 1, Exploding Dice). */
-  function dieValue(faces) { return faces.map(f => Number(String(f).replace(/\D+/g, ""))).filter(Number.isFinite).reduce((s, f) => s + (f === 12 ? 11 : f), 0); }
-  /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
-  function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
-
-  /* ---- v0.0.807 (Lucas: "Write the recipes"): a roll or Save window opened as the selected token, read, closed without rolling */
-  function rollWindows() { return [...(foundry.applications?.instances?.values?.() ?? [])].filter(x => ["RollWindow", "CheckRollWindow"].includes(x?.constructor?.name)); }
-  /**
-   * Starts what opens a roll window (`start`: an Action's use, a chip, a sheet's button; not awaited: it waits on the window), waits for the new
-   * window and reads it (readRoll). Returns null when no window opened. The window is closed at cleanup if the recipe didn't close it.
-   */
-  async function openRoll(ctx, a, what, start, { timeout = 4000 } = {}) {
-    const before = new Set(rollWindows());
-    const done = Promise.resolve().then(start).catch(e => console.warn("twod12 | auto roll window", e));
-    const app = await waitFor(() => rollWindows().find(x => !before.has(x) && x.element && !x.done), { timeout });
-    a.check(`${what}: its window opens`, Boolean(app));
-    if (!app) return null;
-    ctx.onCleanup(async () => { try { if (!app.done) await app.close(); } catch (e) { /* closed */ } });
-    await sleep(150);
-    return { app, done, ...(await readRoll(app)) };
-  }
-  /**
-   * A roll window's rows from its own model, never its folded HTML: an Action's window (rollwindow.mjs RollWindow: rolldlg.mjs ledger(), every group
-   * and every creature's lines) or a Check / Save window (checkwindow.mjs CheckRollWindow: its chips in every scope, lineOf as its HTML draws them).
-   * A line: { name, amount, cls, state (on, off, choice, na, less, fixed), where, text, group, sub }. Also its title, warnings, roll, groups, text.
-   */
-  async function readRoll(app) {
-    const RD = await import("./rolldlg.mjs"), title = String(app.options?.window?.title ?? app.title ?? ""), text = app.element?.textContent ?? "";
-    if (app.constructor.name === "CheckRollWindow") {
-      const CW = await import("./checkwindow.mjs"), inp = CW.checkInput(app.st), st = app.rst;
-      const scopes = [["shared", ""], ...(inp.multi ? (inp.creatures ?? []).map(c => [c.uuid, c.name]) : [])];
-      const seen = new Set(), chips = [];
-      for (const [sc, nm] of scopes) for (const c of RD.chipsOf(inp, st, sc)) if (!c.manual && !seen.has(c.id)) { seen.add(c.id); chips.push([c, nm]); }
-      const less = RD.lessOf(chips.map(x => x[0]), st);
-      const lines = [...chips.map(([c, nm]) => ({ ...RD.lineOf(c, st, less), group: "roll", sub: nm })),
-        ...(app.st.notices ?? []).map(n => ({ name: n.text ?? "", amount: "", cls: "", state: "fixed", where: "", text: n.why ?? "", group: "roll", sub: "" }))];
-      const groups = [{ id: "roll", title: "The roll", foldText: RD.bbShort(RD.creatureCalc(inp, st, inp.multi ? (inp.creatures?.[0]?.uuid ?? "none") : "none")), lines }];
-      return { kind: "check", title, text, roll: inp.roll, warns: [], groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
-    }
-    const groups = RD.ledger(app.inp, app.st);
-    const lines = groups.flatMap(g => [...(g.lines ?? []).map(l => ({ ...l, group: g.id, sub: "" })), ...(g.subs ?? []).flatMap(s => (s.lines ?? []).map(l => ({ ...l, group: g.id, sub: s.name })))]);
-    return { kind: "action", title, text, roll: app.inp?.roll ?? null, warns: [...(app.inp?.blocked ?? [])].map(String), groups, lines, fold: id => groups.find(g => g.id === id)?.foldText ?? "" };
-  }
-  /** Closes a window read by openRoll without rolling (its answer: null, so nothing is used, rolled or posted) and lets its caller finish. */
-  async function closeRoll(r) {
-    if (!r?.app) return;
-    try { if (!r.app.done) await r.app.close(); } catch (e) { /* closed */ }
-    await Promise.race([r.done, sleep(1500)]);
-    await sleep(150);
-  }
-  /** Presses the window's Use / Roll (an Action with no roll: Stand); the chat cards it posts are removed at cleanup. */
-  async function useFrom(ctx, r) {
-    const before = new Set(game.messages.map(m => m.id));
-    ctx.onCleanup(async () => { for (const m of game.messages.filter(x => !before.has(x.id))) { try { await m.delete(); } catch (e) { /* gone */ } } });
-    r.app.element?.querySelector('[data-act="roll"]:not([disabled])')?.click();
-    await Promise.race([r.done, sleep(4000)]);
-    await sleep(300);
-  }
-  /** A staged creature uses its Action `name` (useAction, as its sheet's button) against `targets` (staged keys), selected; its window read. */
-  async function useWindow(ctx, a, key, name, targets = [], opts = {}) {
-    const is = n => (name instanceof RegExp ? name.test(n) : n.toLowerCase() === String(name).toLowerCase());   // a card's name as a pattern (t164: no card name in code)
-    const actor = ctx.actors.get(key), item = actor?.items.find(i => i.type === "action" && is(i.name));
-    name = item?.name ?? String(name);
-    a.check(`${key} has ${name}`, Boolean(item));
-    if (!item) return null;
-    await ctx.clearSelection();
-    await ctx.select(key);
-    for (const [i, t] of targets.entries()) await ctx.target(t, { releaseOthers: i === 0 });
-    const { useAction } = await import("./actions.mjs");
-    return openRoll(ctx, a, `${key}'s ${name}`, () => useAction(actor, item, { noHandle: true, ...opts }));   // noHandle: no Release question first
-  }
-  /** A chip's roll window (inline.mjs handleInline), stamped with the Action it sits on (its name for the rules), chipCtx as the card passes it. */
-  async function chipWindow(ctx, a, kind, inner, item, chipCtx = {}) {
-    const IN = await import("./inline.mjs");
-    const cfg = item ? IN.stampChip(kind, IN.parseInline(kind, inner), item) : IN.parseInline(kind, inner);
-    return openRoll(ctx, a, `${item?.name ?? kind} (${inner})`, () => IN.handleInline(kind, cfg, chipCtx));
-  }
-  /** A sheet button's roll (actor-sheets.mjs: rollAttr, rollSkill), called as its click does: `this` the sheet, the button's dataset. */
-  async function sheetWindow(ctx, a, actor, act, dataset, event = {}) {
-    const sheet = actor.sheet, fn = sheet?.constructor?.[act];
-    a.check(`${actor.name}'s sheet has ${act}`, typeof fn === "function");
-    if (typeof fn !== "function") return null;
-    return openRoll(ctx, a, `${actor.name}'s sheet (${Object.values(dataset).join(" ")})`, () => fn.call(sheet, event, { dataset }));
-  }
-  /** Shake Off's Save chip (@ShakeOff[save], stamped with Shake Off) used by `roller` on `targetKey` (none: on itself). */
-  async function shakeOffWindow(ctx, a, roller, targetKey) {
-    const actor = ctx.actors.get(roller), item = actor?.items.find(i => i.type === "action" && /^shake off$/i.test(i.name));
-    a.check(`${roller} has Shake Off`, Boolean(item));
-    if (!item) return null;
-    await ctx.clearSelection();
-    await ctx.select(roller);
-    if (targetKey) await ctx.target(targetKey);
-    return chipWindow(ctx, a, "ShakeOff", "save", item, {});
-  }
-  /** Puts the Lingering condition on `actor` (one); true when Shake Off can see it (condrules.mjs bleedOf). */
-  async function lingering(ctx, actor) {
-    const ling = await findCompendiumDoc([`${F}.conditions`], "Lingering");
-    if (!ling) return false;
-    await put(actor, ling);
-    const { bleedOf } = await import("./condrules.mjs");
-    return [...actor.effects].some(e => !e.disabled && bleedOf(e));
-  }
-  /** Takes off every worn armor and puts on a compendium armor (a copy, worn). */
-  async function wear(actor, name) {
-    for (const ar of actor.itemTypes?.armor ?? []) if (ar.system?.worn) await ar.update({ "system.worn": false });
-    return give(actor, [PACK_WEAPONS], name, { worn: true });
-  }
-  function linesBy(r, re) { return (r?.lines ?? []).filter(l => re.test(`${l.name} ${l.where ?? ""}`)); }
-  function isOn(l) { return ["on", "less", "fixed"].includes(l?.state); }
-  function showLines(r) { return (r?.lines ?? []).map(l => `${l.amount} ${l.name} [${l.state}]`).join(", ").slice(0, 300); }
-  /** The Boons a [Melee, Strike] roll of `actor` against `target` gets from Vulnerable (the roll's rules, effects.mjs modifierList). */
-  async function strikeBoons(actor, target) {
-    const E = await FX();
-    return E.modifierList(actor, ["attack", "melee", "strike"], [target]).filter(m => /vulnerable/i.test(m.name ?? "") && m.match !== false).reduce((s, m) => s + (Number(m.boons) || 0), 0);
-  }
-  /** The staged key of the combatant whose turn it is. */
-  function turnKey(ctx) { const tid = ctx.combat?.combatant?.tokenId; return [...ctx.tokens.entries()].find(([, t]) => t?.id === tid)?.[0] ?? ""; }
-  /** Ends turns (the GM's next turn) until the next turn of `key` has started (at least one step). */
-  async function nextTurnOf(ctx, key, max = 12) {
-    if (!ctx.combat) return false;
-    for (let i = 0; i < max; i++) { await ctx.combat.nextTurn(); await sleep(500); if (turnKey(ctx) === key) return true; }
-    return false;
-  }
-  async function turnOf(ctx, key) { return turnKey(ctx) === key || nextTurnOf(ctx, key); }
-  /** v0.0.808: past the end of `key`'s next turn (a duration in rounds counts down there: Chapter 2, Rounds). */
-  async function endTurnOf(ctx, key) {
-    if (!(await nextTurnOf(ctx, key))) return false;
-    await ctx.combat.nextTurn(); await sleep(500);
-    return true;
-  }
-
-  /** A damage card's first row applied to a staged token (ccdamage.mjs, as its Apply button), with a factor ("1" full, "0.5" Half). */
-  async function applyRow(ctx, a, tokKey, actor, comps, what, factor = "1") {
-    const CD = await import("./ccdamage.mjs");
-    const tok = ctx.tokens.get(tokKey);
-    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
-    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
-    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
-    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it
-    await CD.ccDamageClick(kind, { dataset: { row: "0", factor } }, msg);
-    await sleep(250);
-    const r = game.messages.get(msg.id)?.getFlag(F, "ccDmg")?.rows?.[0];
-    if (!r?.applied) { a.check(`${what}: applied`, false); return null; }
-    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, mods: r.applied.mods ?? [] };
-  }
-
-  /* ---- Halving: a damage card's row applied with Half */
-  async function noGuard(actor) { await actor.update({ "system.guard": 0, "system.reduceNext": 0 }); await sleep(120); }
-  async function halfApply(ctx, a, actor, comps, what) {
-    const CD = await import("./ccdamage.mjs"), CC = await import("./chatcards.mjs");
-    const tok = ctx.tokens.get("Orc Warrior");
-    const msg = await CD.postCcDamage({ title: "Auto test damage", originUuid: actor.uuid, groups: [{ tier: 0, comps }], targets: [{ uuid: tok?.uuid ?? actor.uuid, name: actor.name, tier: 0 }] });
-    if (!msg) { a.check(`${what}: the damage card posts`, false); return null; }
-    ctx.onCleanup(async () => { try { await msg.delete(); } catch (e) { /* gone */ } });
-    const kind = msg.getFlag(F, "ccDmg")?.rows?.[0]?.applied ? "ccAdjust" : "ccApply";   // Apply on its own (the world setting): adjust it to Half
-    await CD.ccDamageClick(kind, { dataset: { row: "0", factor: "0.5" } }, msg);
-    await sleep(250);
-    const m = game.messages.get(msg.id), s = m?.getFlag(F, "ccDmg"), r = s?.rows?.[0];
-    if (!r?.applied) { a.check(`${what}: Half applied`, false); return null; }
-    const rw = (r.applied.mods ?? []).filter(x => ["resist", "weak", "immune"].includes(x.kind));
-    a.check(`${what}: the Orc Warrior has no Resistance or Weakness to it`, !rw.length, rw.map(x => x.label).join(", "));
-    const led = CC.ledgerModel(s.groups[r.g].comps, r.applied.mods ?? [], { factor: r.applied.factor ?? 1, took: r.applied.took ?? {} });
-    const half = {}, lines = { B: [], M: [] }, labels = { B: [], M: [] };
-    for (const b of led) { for (const l of b.lines) { lines[b.pool].push(l.v); labels[b.pool].push(l.label); if (l.label === "Half") half[b.pool] = l.v; } }
-    return { took: { B: Number(r.applied.took?.B) || 0, M: Number(r.applied.took?.M) || 0 }, half, lines, labels, html: m.content ?? "" };
-  }
 }
