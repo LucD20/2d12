@@ -273,28 +273,8 @@ Rev: 1
 
 ## To automate
 
-### smite-light · v0.0.813 · Smite's light and its chat line
+### smite-light · v0.0.814 · Smite's light and its chat line
 Do: When **Aveline (level 1)** uses the 3 AP Smite.
 Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
-Rev: 1
-
-### fx6-vtabs-ink · v0.0.813 · The Rally card without repeats
-Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.
-Expect: One pool: "Durgan heals N Vigor · 1 Rally Point · X left", no second "N Vigor" line; two pools: "Durgan heals N" then "A Vigor, B Resolve".
-Rev: 3
-
-### armor-arming-doublet · v0.0.813 · Arming Doublet: Evade 1 after Stand or Break Free
-Do: When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.
-Expect: The Stand card has the line "Arming Doublet: you can Evade 1." with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).
-Rev: 3
-
-### n802-npc-basic-auto · v0.0.813 · An NPC's Basic Attack: its Fists and Tiers
-Do: Run auto: the **Orc Warrior**, war axe in hand, opens its Basic Attack against **Aveline (level 1)**.
-Expect: Its weapon is its Fists, never the axe; Tiers 0 / 2 + its Arms Modifier, Blunt / 1d4! + its Arms Modifier; Hamstringing Axe and Barbed Javelin still there.
-Rev: 1
-
-### rx7b-shriek-auto · v0.0.813 · Goblin Shriek's offer
-Do: Run auto: a second **Goblin Sneak** takes lethal damage from **Aveline (level 1)**.
-Expect: Goblin Shriek is offered to the first goblin, in the Down's stack, on Aveline.
-Rev: 1
+Rev: 2
 

@@ -8,6 +8,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## LUCAS'S 13 NOTES AFTER v0.0.801 (and his report of v0.0.803: Arming Doublet's line fixed in v0.0.804; Foundry's #postNotification error not counted by the auto tests) (2026-12-16: "Log and start"; built in v0.0.802 and v0.0.803, not tried in Foundry)
 
+- [x] **(v0.0.814: effects.mjs combatTurnChange)** An Effect ending at a turn's end with a linked condition (Afterglow's Vulnerable 1) raised "ActiveEffect … does not exist": the loop deleted the child too; it is now left to the parent's cascade. Found by the smite-light recipe.
+
 - [x] **(v0.0.813: basic.mjs forNpc)** An NPC's Basic Attack lacked its Arms Modifier on Tiers 2 and 3 (an NPC's roll adds none by itself). Found by the n802-npc-basic-auto recipe.
 - [x] **(v0.0.813: cardmodel.mjs, cardlines.mjs, chatcards.mjs)** A rolled card dropped a line an item adds (the Arming Doublet's on Break Free); such lines are marked `worn` and kept. Found by the armor-arming-doublet recipe.
 
