@@ -35,7 +35,7 @@ ok   classes: self/origin/cause now; action/source/roll/weapon/damage roll; targ
 ok   several misses: the first in the order now, roll, target, with its words
 ok   the words of a not
 --- 7. the stored when (v0.0.750: the compiler is gone; every rule holds its terms)
-ok   104 shipped rules hold valid terms only
+ok   105 shipped rules hold valid terms only
 ok   40 book/cards rules hold valid terms only
 ok   Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)
 ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release, its own (v0.0.771); Unburnt: user:is:self (in sentence order)

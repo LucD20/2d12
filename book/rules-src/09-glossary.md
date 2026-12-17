@@ -29,7 +29,7 @@
 | [[Basic Attack\|**Basic Attack**]] | The Basic Action every PC has: a Strike with the weapon you wield ([V] 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Critical: [V] 1d10!). Your class adds a line to it and gives you a Power Basic attack (a caster class gives none); an NPC has its own Basic attacks. |
 | [[Barehanded\|**Barehanded**]] | A weapon property: it can't be disarmed and uses no hand, but needs a free hand. |
 | [[Basic attacks\|**Basic attack**]] | An NPC's own attack: 1 AP, At-will. Every NPC has two by default (a melee and a ranged one, or one against each Defense), sharing one At-will count; its Tier 1 deals nothing unless its card says so. |
-| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you (Doomed against them), sight Rolls are Doomed. |
+| [[Blinded\|**Blinded**]] | You can't see: heard creatures are Hidden to you; your Rolls are Doomed, except Saves and [Unsighted] Actions. |
 | [[Bloodied\|**Bloodied, Strained**]] | You have Vigor damage at least equal to your Vigor (Bloodied), or Resolve damage at least equal to your Resolve (Strained). Bloodied: Steadiness −1, and any creature can pass through your space (Difficult Terrain for it; it can't end there). Strained: Speed −2 (minimum 1). Actions and features use them too. |
 | [[Rules Language\|**[Body] Action, [Mind] Action**]] | An Action with the Body or the Mind trait, even when it rolls another Attribute Modifier. |
 | [[Buffs\|**Buff**]] | An effect that modifies another Action, such as the 2 Boons that Feint's Tier 3 gives your next [Strike] Action against its target. |
@@ -265,6 +265,7 @@
 | [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of its next turn. A Round Action is used once per turn-cycle. |
 | [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. |
 | [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP. |
+| [[Unsighted\|**Unsighted**]] | A trait: the Action needs no sight, so Blinded doesn't Doom its Rolls. |
 | [[Senses\|**Unsensed**]] | You can't target the creature; its Actions against you are Favored. |
 | [[Reading an Action\|**Version**]] | The same Action at another cost. |
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |

@@ -6,6 +6,12 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE MOVEMENT CODE'S AUDIT (Lucas, 2026-12-17: "Is the code behind several movement bugs a mess? If it is, we can run a fable on it to organize it", then "Run the audit"; Fable, read-only: `foundry/move-audit.md`)
+
+- [ ] **The reorganization, 11 small steps** (the audit's section 6): steps 0 to 5 low risk (the hook harness, the comments, pure code behind a `move.mjs` facade, a pure `planMove`); 6 to 10 need Lucas's Foundry check (one state module, a queue per combatant, the fallback route gone, one cost model, one move-kind option, the two pickers merged). The verdict: the rules are sound and tested, the wiring isn't (one cost rule written five times, a 135-line drag hook, flag state with no owner).
+- [ ] **Lucas's three questions before steps 7 to 9:** does a Charge offer movement Reactions (the book lists it as a Move Action); a move whose pipeline throws: refused, or through uncharged; Ctrl+Z stays per client?
+- [ ] **Likely live bugs (code read, not tried in Foundry):** Cuir Bouilli's `dt1` read as "ignores all terrain" (`move.mjs hardStep`); Charge and Lay On Hands' line Advance offer no movement Reaction (`twod12Forced`, `moment.mjs`); Undo doesn't restore `passEnemies`; Sneak's last square may end Hide (a race with `hide.mjs`).
+
 ## LUCAS'S 13 NOTES AFTER v0.0.801 (and his report of v0.0.803: Arming Doublet's line fixed in v0.0.804; Foundry's #postNotification error not counted by the auto tests) (2026-12-16: "Log and start"; built in v0.0.802 and v0.0.803, not tried in Foundry)
 
 - [x] **(v0.0.812: actions.mjs, rolldlg.mjs)** A [Save] Action with two Attribute traits now offers the pick of Attribute in its window ("Use · Body" / "Use · Appeal"); the pick sets the DC (book, Chapter 1, Save Actions). Found by the ch1-save-two-attr recipe.

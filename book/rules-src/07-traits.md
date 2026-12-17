@@ -101,6 +101,10 @@ On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]**
 
 When the roll of an Unfailing Action gets a Tier 1, that use doesn't count toward the Action's Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens. An Encounter Action with Unfailing that gets a Tier 1 is still unspent this encounter.
 
+### Unsighted
+
+An Unsighted Action doesn't need sight: while you are [[Blinded]], its Rolls aren't Doomed by Blinded. It is still Doomed against a creature that is Hidden to you (see [[Senses]]). Saves need no trait: Blinded never Dooms them. [[Break Free]] is Unsighted.
+
 ### Weapon
 
 This uses a weapon you are wielding. Actions with this trait require a weapon, and their Distance is the weapon's Range unless they say otherwise. They deal its damage ([W]) and use its properties, its Mastery and its Techniques.

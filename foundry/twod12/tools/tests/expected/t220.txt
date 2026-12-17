@@ -1,6 +1,6 @@
 --- the conditions pass's eight, as items (tools/content.mjs, the conditions pack)
 Lingering   item | hasValue: false | flags: - | linked: - | rules: atMoment["user:is:self"]
-Blinded     item | hasValue: false | flags: - | linked: - | rules: senses, limits
+Blinded     item | hasValue: false | flags: - | linked: - | rules: senses, limits, rolls[{"not":"roll:save"},{"not":"action:trait:unsighted"}]
 Dazed       item | hasValue: true | flags: loseAp | linked: - | rules: actionPoints
 Daunted     item | hasValue: false | flags: whileSeen, endsWithOrigin | linked: - | rules: rolls["self:sees:origin"], limits["self:sees:origin"]
 Grabbed     item | hasValue: false | flags: endsWithOrigin | linked: Immobilized, Vulnerable | rules: grants, grants, grants, coreBehavior

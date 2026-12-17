@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n813-blinded-unsighted",
+     "v": "v0.0.813",
+     "title": "Blinded Dooms every Roll but Saves and [Unsighted]",
+     "do": "Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.",
+     "expect": "The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.",
+     "rev": 1
+    },
+    {
      "id": "n811-ask-panel",
      "v": "v0.0.811",
      "title": "The HUD's question panel is one box",

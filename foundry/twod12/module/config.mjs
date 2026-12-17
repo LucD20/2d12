@@ -32,6 +32,7 @@ const actionTraits = sortObj({
   signature: "Signature",
   split: "Split",
   strike: "Strike",
+  unsighted: "Unsighted",   // v0.0.813 (the book, Chapter 7): needs no sight, so Blinded doesn't Doom its Rolls
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
@@ -187,6 +188,7 @@ export const TWOD12 = {
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction to your own fall (Trigger: You go Down): you use it as you go Down, even if you die or fall Unconscious, and needn't perceive the creature that took you Down. Assess reveals it.",
+    unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",
     weapon:
@@ -273,7 +275,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below
@@ -916,6 +918,9 @@ const doomedRuleEffect = (actor, forKind = "") => {
     for (const r of fxRulesRaw(e)) {
       // v0.0.750 (stage 5): a rolls rule (theirs) with Doomed; its `when` names the rolls (roll:save, roll:check) or none (every roll)
       if (r?.ruleType !== "rolls" || r.whoseRolls !== "theirs" || !r.boonsAndBanes?.doomed) continue;
+      // v0.0.813 (Blinded: not roll:save, not action:trait:unsighted): only plain fact terms are read here; a rule with not / or terms is
+      // read by the rule engine (effects.mjs modifierList), which tests its `when` on the roll.
+      if (!(r.when ?? []).every(t => typeof t === "string")) continue;
       const w = JSON.stringify(r.when ?? []);
       if (!w.includes('"action:') && !w.includes('"roll:')) return e;
       if (forKind && w.includes(`"roll:${forKind}"`)) return e;

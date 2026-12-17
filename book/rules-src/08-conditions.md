@@ -5,7 +5,7 @@ Some conditions are not on any card yet. Unless a card says otherwise, the same 
 
 ### Blinded
 
-Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. Any Roll that needs sight is Doomed.
+Your Sight perceives nothing, and no Sight Sense helps: you perceive creatures only with your other senses (see [[Senses]]). Every square is [[Difficult Terrain]] for you. **Your Rolls are Doomed**, except your Saves and the Rolls of [[Unsighted]] Actions. A skill Check that needs no sight, such as listening at a door, isn't Doomed: the GM says which.
 
 ### Daunted
 

@@ -151,9 +151,11 @@ cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the on
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } },
   { ruleType: "coreBehavior", behavior: "heldInReach" }
 ], { ends: { originBecomes: ["down"] }, userIsOrigin: true });
-cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, so your Actions against them are Doomed, and you can't target a creature you don't perceive. Any other Roll that needs sight is Doomed. Actions with the Area trait still affect the creatures in their area.</p>", [
+cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. Actions with the Area trait still affect the creatures in their area.</p>", [
   { ruleType: "senses", sight: "cantSee" },
-  { ruleType: "limits", allTerrainDifficult: true }
+  { ruleType: "limits", allTerrainDifficult: true },
+  // v0.0.813 (the book, Chapters 7 and 8): every Roll Doomed but Saves and [Unsighted] Actions
+  { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { doomed: true }, when: [{ not: "roll:save" }, { not: "action:trait:unsighted" }] }
 ]);
 // v0.0.414 (book, Chapter 8): Bleed is renamed Lingering (any damage type lingers); its key stays bleed; Shake Off ends it
 cond("Lingering", CI("bleed"), "<p><b>Lingering X (Attributes)</b> is damage that keeps coming: at the end of each of your turns, you take X damage, rolled each time. It is Vigor damage when the Attributes are Bo/In and Resolve damage when they are Mi/Ap, unless the Lingering writes its pool. You can end it with the Shake Off Action (1 AP), on yourself or on a Lingering creature within your Reach: a Save with the better of the two Attributes against DC 13 (or the Lingering's DC). Tier 1: no effect. Tier 2: you take half the Lingering at the end of this turn, then it ends. Tier 3: it ends. Healing doesn't end a Lingering; the end of the encounter does.</p>", [{ ruleType: "atMoment", moment: "turnEnd", when: ["user:is:self"], does: "damage", dice: "1" }], { ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" }, hoverText: "Damage at the end of each of your turns; Shake Off (1 AP) and a Save end it." });

@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n813-blinded-unsighted · v0.0.813 · Blinded Dooms every Roll but Saves and [Unsighted]
+Do: Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.
+Expect: The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.
+
 ### n811-ask-panel · v0.0.811 · The HUD's question panel is one box
 Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
 Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.

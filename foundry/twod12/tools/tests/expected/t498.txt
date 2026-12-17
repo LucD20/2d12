@@ -1,6 +1,6 @@
 --- 1. parity with the readers before (frozen)
 ok   (none): slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
-ok   Blinded: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind true collide block heldDc 13 | bb []
+ok   Blinded: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind true collide block heldDc 13 | bb [-]
 ok   Daunted: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb [-]
 ok   Dazed: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []
 ok   Empowered: slowed 0 quickened 0 | doom "" bodyCheck false mindSave false lead false | blind false collide block heldDc 13 | bb []

@@ -432,7 +432,7 @@
       "category": "Basic Action",
       "_note": "v0.0.224 (Lucas, playtest 3): removing Immobilized costs 1 AP and is a Move Action (08-conditions.md, Immobilized). v0.0.431 (the book audit, Q9 and Q10): shown in Chapter 6; Prone allows it; a Grab can ask for a Check. 2026-11-20 (Lucas): always a Body or Instinct Check against the Immobilized DC; the same day the Immobilized DC became the Action DC (Chapter 1). 2026-11-21 (Lucas, playtest 7; the core rework B11): written in Tiers with a Check line; Doubles raise the Tier as on any roll; Self is its Distance, not a trait.",
       "flavor": "You tear loose from whatever holds you.",
-      "traits": ["body", "instinct", "move"],
+      "traits": ["body", "instinct", "move", "unsighted"],
       "frequency": "At-will",
       "target": "You",
       "requirements": "You are Immobilized.",

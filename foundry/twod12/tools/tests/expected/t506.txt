@@ -1,6 +1,6 @@
 --- sentences (the table's rules)
-ok   104 rules say the table's words
-  of them said from their terms: 42 (the table's proposals: 27)
+ok   105 rules say the table's words
+  of them said from their terms: 43 (the table's proposals: 27)
 --- endings (44 parts on 32 hosts)
 ok   44 ending parts say the table's words
 ok   an applied Feint (Boon)'s ending names its creature

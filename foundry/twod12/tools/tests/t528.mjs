@@ -61,7 +61,7 @@ const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 // v0.0.793 (the armor pass): the 17 armors replaced the old ones (Buff Coat, Gambeson, Brigandine, Gothic Harness): every armor's answers are new or gone
 const ARMORS = /^weapons:(Buff Coat|Arming Doublet|Cuir Bouilli|Gambeson|Brigandine|Lamellar|Almain Rivet|Coat of Plates|Reiver's Jack|Hauberk|Corslet|Field Harness|Gothic Harness|Milanese Harness|Foot Combat Harness|Lancer's Harness|Maximilian Harness)#/;
 const GONE = k => ARMORS.test(k) || /\|card:(fists|climb)\|/.test(k) || /^(features|book:stage0\/bestiary\.json):Climb#/.test(k);   // v0.0.791: the Climb Feature is new (its Favored rule's answers)
-const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || GONE(k);
+const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || /^conditions:Blinded#2\|/.test(k) || GONE(k);   // v0.0.813: Blinded's new rule
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
 console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);
 console.log("rolls:", Object.keys(ROLLS).join(", "));

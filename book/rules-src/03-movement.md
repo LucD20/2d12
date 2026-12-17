@@ -587,7 +587,7 @@ Sight Senses change how light works for your Sight. They also remove the Difficu
 
 ### Other Senses
 
-Other senses work in any light, but only within their range and conditions, and only to perceive creatures: they don't help your Rolls that require sight. Some examples:
+Other senses work in any light, but only within their range and conditions, and only to perceive creatures: they don't keep your Rolls from being Doomed while you are [[Blinded]]. Some examples:
 
 - **Lesser Heatsight (6 sq.):** You perceive creatures within 6 squares as Obscured, if they give off heat or are much colder than their surroundings.
 - **Heatsight (6 sq.):** As Lesser Heatsight, but you perceive them as Clear.

@@ -539,7 +539,8 @@
   "traits": [
    "body",
    "instinct",
-   "move"
+   "move",
+   "unsighted"
   ],
   "cost": "1 AP",
   "body": [

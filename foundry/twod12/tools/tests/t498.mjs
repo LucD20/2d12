@@ -74,7 +74,9 @@ const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 
 console.log("--- 1. parity with the readers before (frozen)");
 // The one difference meant: doomStatus names the first Effect whose rules Doom every Roll; it named Imperiled before Squeezing by name.
-const MEANT = { "Squeezing + Imperiled": s => s.replace('doom "Squeezing"', 'doom "Imperiled"') };
+const MEANT = { "Squeezing + Imperiled": s => s.replace('doom "Squeezing"', 'doom "Imperiled"'),
+  // v0.0.813: Blinded Dooms every Roll but Saves and [Unsighted] Actions (one rolls rule, read by the rule engine, not by doomStatus)
+  "Blinded": s => s.replace("bb [-]", "bb []") };
 for (const [n, want] of Object.entries(frozen)) check(`${n}: ${now[n]}`, (MEANT[n] ? MEANT[n](now[n] ?? "") : now[n]) === want, want);
 check("the same creatures as frozen", Object.keys(now).length === Object.keys(frozen).length);
 

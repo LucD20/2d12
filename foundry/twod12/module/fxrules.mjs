@@ -663,7 +663,7 @@ const ACTION_TAG_FAM = { "action:trait": "trait", "action:path": "path", "action
  * A Basic Action and an Action's name are both `action:name`.
  */
 function sortTerms(terms) {
-  const o = { traits: [], orTraits: [], names: [], notTraits: [], kinds: [], withs: [], other: [], anyOf: [] };
+  const o = { traits: [], orTraits: [], names: [], notTraits: [], notKinds: [], kinds: [], withs: [], other: [], anyOf: [] };
   for (const t of terms ?? []) {
     const k = famOf(t);
     if (ACTION_TAG_FAM[k]) o.traits.push({ fam: ACTION_TAG_FAM[k], val: valOf(t) });
@@ -676,6 +676,8 @@ function sortTerms(terms) {
     // v0.0.772 (P2: Noisy, "your Stealth Checks and your Hide; v0.0.781: Sneak, which has no roll, left out"): an `or` of roll kinds and Action names, said in its order
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)] || famOf(x) === "action:name")) o.anyOf.push(t.or.map(x => (famOf(x) === "action:name" ? `⟦a:${nameW(valOf(x))}⟧` : kindW(x))));
     else if (t && typeof t === "object" && typeof t.not === "string" && ACTION_TAG_FAM[famOf(t.not)]) o.notTraits.push({ fam: ACTION_TAG_FAM[famOf(t.not)], val: valOf(t.not) });
+    // v0.0.813 (Blinded: "Their Rolls, except Saves and [Unsighted] Actions, are Doomed"): a roll kind left out
+    else if (t && typeof t === "object" && typeof t.not === "string" && (famOf(t.not) === "roll:save" || famOf(t.not) === "roll:check")) o.notKinds.push(t.not);
     else o.other.push(t);
   }
   return o;
@@ -694,7 +696,8 @@ function traitsPhrase(o) {
 }
 /** The head of a roll rule: "Their [Strike] Actions", "Their Shove", "Their Saves", "Their Stealth Checks", "Their Rolls"; lower: for "only …". */
 function rollHead(o, { why = false } = {}) {
-  const not = o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
+  const not = o.notKinds.length ? `, except ${andJoin([...o.notKinds.map(kindW), ...o.notTraits.map(v => `${traitBr([v])} Actions`)])},`
+    : o.notTraits.length ? `, not ${orJoin(o.notTraits.map(v => traitBr([v], true)))}` : "";
   const tp = traitsPhrase(o);
   if (o.names.length) return `${why ? "their" : "Their"} ${(why ? orJoin : andJoin)(o.names.map(v => `⟦a:${nameW(v)}⟧`))}${tp ? ` (${tp.replace(/ Actions$/, "")})` : ""}${not}`;
   if (o.kinds.length) return `${why ? "their" : "Their"} ${tp ? `${tp.replace(/ Actions$/, "")} ` : ""}${kindsW(o.kinds)}${not}`;
