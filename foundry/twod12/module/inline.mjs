@@ -677,6 +677,7 @@ async function doCheck(kind, cfg, ctx = {}) {
     const data = await askRoll(actor, {
       title: `${label}: ${actor.name}${vs0 ? ` vs ${vs0.names}` : ""}${linkW}`,
       heading: `${label}${linkW}`,
+      noFail: kind !== "Save" && cfg.rollKind === "action",   // v0.0.854: "I want to fail" is a Save's or a Check's, not an Attribute Action roll's
       attrKey: key,
       traits: rollTr,   // v0.0.670: roll:action counts as an Attribute Action roll; v0.0.771 (P1, C3): and the chip's Action
       from: fromSet,

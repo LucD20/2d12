@@ -35,7 +35,7 @@ const st = { title: "Appeal Check: Tobin vs Orc Warrior, Goblin Sneak", heading:
 const inp = CW.checkInput(st);
 console.log("creatures:", JSON.stringify(inp.creatures), "| scopes:", inp.chips.map(c => `${c.label}: ${c.scope}`).join(", "));
 check("multi, each creature with its own Mind DC", inp.multi === true && inp.creatures.map(c => `${c.name} ${c.def} ${c.dc}`).join(", ") === "Orc Warrior Mind DC 13, Goblin Sneak Mind DC 12");
-check("Exhausted is yours (shared); Stone Mind the Orc's; Vulnerable the goblin's", inp.chips.map(c => c.scope).join() === "shared,Actor.orc,Actor.gob");
+check("Exhausted is yours (shared); Stone Mind the Orc's; Vulnerable the goblin's", inp.chips.filter(c => c.id !== "def:fail").map(c => c.scope).join() === "shared,Actor.orc,Actor.gob");
 const rst = CW.checkState(st);
 check("each creature's sum: the Orc 3 Banes (Exhausted and Stone Mind), the goblin 1 Boon and 1 Bane", (RD.creatureCalc(inp, rst, "Actor.orc").banes === 3 && RD.creatureCalc(inp, rst, "Actor.gob").boons === 1), [RD.creatureCalc(inp, rst, "Actor.orc"), RD.creatureCalc(inp, rst, "Actor.gob")].map(k => ({ b: k.boons, n: k.banes })));
 RD.addManual(rst, "Actor.gob", "bane"); RD.addManual(rst, "Actor.orc", "doom"); RD.addManual(rst, "shared", "plus");

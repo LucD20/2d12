@@ -201,6 +201,14 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "n850-drop-prone",
+     "v": "v0.0.850",
+     "title": "Drop Prone",
+     "do": "When **Aveline (level 1)** uses Drop Prone (1 AP).",
+     "expect": "She is Prone at once, with no button to click; her HUD's Situational tab offers Stand and Crawl.",
+     "rev": 1
+    },
+    {
      "id": "rx7b-judge",
      "v": "v0.0.771",
      "title": "Judge's 0R when the mark goes Down",
@@ -325,6 +333,22 @@
    "name": "Playtest: Tobin",
    "items": [
     {
+     "id": "n852-gap-thrust",
+     "v": "v0.0.852",
+     "title": "Gap Thrust still ignores Guard",
+     "do": "When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).",
+     "expect": "The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.",
+     "rev": 1
+    },
+    {
+     "id": "n850-grab",
+     "v": "v0.0.850",
+     "title": "Grab gives Grabbed",
+     "do": "When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.",
+     "expect": "The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.",
+     "rev": 1
+    },
+    {
      "id": "chain-order",
      "v": "v0.0.783",
      "title": "The order: drag, arrows, remove, target again",
@@ -370,6 +394,27 @@
      "title": "A deleted token is skipped",
      "do": "Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.",
      "expect": "The Grave Wisp's row says \"Skipped (gone)\"; the Orc Warrior's window opens next.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Thaugrim",
+   "items": [
+    {
+     "id": "n853-puncture",
+     "v": "v0.0.853",
+     "title": "Puncture 3 (Mail) against a Hauberk",
+     "do": "Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.",
+     "expect": "The Mail row says \"Guard (3 ignored)\" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows \"Puncture 3 (Mail)\" and \"Vicious\".",
+     "rev": 1
+    },
+    {
+     "id": "n853-vicious",
+     "v": "v0.0.853",
+     "title": "Vicious adds 1[D] on a Critical",
+     "do": "Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.",
+     "expect": "The damage has one more 1d8! named Vicious on that target; a hit that isn't a Critical has none.",
      "rev": 1
     }
    ]
@@ -477,6 +522,38 @@
   {
    "name": "Playtest: GM",
    "items": [
+    {
+     "id": "n854-willing",
+     "v": "v0.0.854",
+     "title": "A willing target makes the roll Favored",
+     "do": "As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.",
+     "expect": "Against Tobin the window offers \"Willing target\", off; ticked, the roll is Favored. Against the Orc Warrior it isn't offered; against the Unconscious Orc Warrior it is, already on. No chat line.",
+     "rev": 1
+    },
+    {
+     "id": "n854-want-to-fail",
+     "v": "v0.0.854",
+     "title": "I want to fail on a Save or a Check",
+     "do": "Roll a Check with **Tobin (level 1)**, then answer a Save on a card.",
+     "expect": "Both windows offer \"I want to fail\", off; ticked, the roll is Doomed. No chat line.",
+     "rev": 1
+    },
+    {
+     "id": "n851-material",
+     "v": "v0.0.851",
+     "title": "An armor's material; Natural Armor",
+     "do": "Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.",
+     "expect": "The Hauberk's sheet shows Material: Mail (a select of five) and its text says \"Medium, Mail.\"; the Feature's rule reads \"Counts as wearing Scale\" with a Material row and no amount.",
+     "rev": 1
+    },
+    {
+     "id": "n850-npc-armor",
+     "v": "v0.0.850",
+     "title": "An NPC's armor gives no passive",
+     "do": "Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.",
+     "expect": "The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.",
+     "rev": 1
+    },
     {
      "id": "chain-begin-stack",
      "v": "v0.0.783",

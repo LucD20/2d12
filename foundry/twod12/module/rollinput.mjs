@@ -12,6 +12,21 @@ import { saveDcOf } from "./rollsource.mjs";
 import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
+import { mapGate } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
+/** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
+export function willingChips(actor, creatures, c = {}) {
+  const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
+  const out = [];
+  for (const cr of creatures ?? []) {
+    const t = actorOf(cr.uuid);
+    if (!t) continue;
+    const out1 = !!t.statuses?.has?.("unconscious"), mine = t === actor || t.uuid === actor?.uuid || mapGate("side", actor, t) === "ally";
+    if (!out1 && !mine) continue;
+    out.push({ id: `syn:willing|${cr.uuid}`, scope: cr.uuid, row: "boons", kind: "fav", n: 1, label: "Willing target", start: out1 ? "on" : "off", tip: "" });
+  }
+  return out;
+}
+
 export { cleanLabel };
 
 /** The kinds of synthetic modifiers that are about one target (the creature's box), not about you (the shared panel). */
@@ -105,6 +120,9 @@ export async function rollDialogInput(c) {
   }
   if (c.multi && !c.saveAct) for (const p of c.perT) (p.note ?? []).forEach((nt, k) => chips.push({ id: `syn:pnote|${p.actorUuid}|${k}`, scope: p.actorUuid, row: nt.cls === "boon" ? "boons" : "banes", kind: nt.cls === "boon" ? "fav" : "doom", n: 1, label: nt.text, start: "on",
     tip: "" }));
+  // v0.0.854 (book, Chapter 2, Willing and Unwilling: "An Action that rolls against a willing creature is Favored", chosen before the dice): a
+  // target on the roller's side (or the roller) offers "Willing target", off; an Unconscious target counts as willing, so it starts on
+  if (c.rollsAtOthers && !c.saveAct) for (const w of willingChips(actor, creatures, c)) chips.push(w);
   // the core rework A5: Exhausted N is N Banes on all your Rolls (Ch. 8): a modifier of its own (effects.mjs derivedMods), drawn with the others above
   // Damage: each Empowered source by name. v0.0.407 (book, Chapter 8; Lucas, 2026-11-13): Empowered has no value (the first damage on each of your
   // turns adds 1d6!), and Enfeebled is gone (an old effect's Enfeebled is no longer offered)

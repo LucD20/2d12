@@ -50,18 +50,18 @@ the moment keeps its terms: true
 held lines: an Interrupt's, at its moment: true 
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
-   encounterStart: 11 families
-   turnStart: 23 families
-   turnEnd: 23 families
-   actionUse: 45 families
-   actionRoll: 50 families
-   damage: 43 families
-   stateChange: 43 families
-   movement: 23 families
-   entering: 23 families
-   forcedMovement: 37 families
-   save: 37 families
-   effectGain: 41 families
+   encounterStart: 12 families
+   turnStart: 25 families
+   turnEnd: 25 families
+   actionUse: 48 families
+   actionRoll: 53 families
+   damage: 46 families
+   stateChange: 46 families
+   movement: 25 families
+   entering: 25 families
+   forcedMovement: 40 families
+   save: 40 families
+   effectGain: 44 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}

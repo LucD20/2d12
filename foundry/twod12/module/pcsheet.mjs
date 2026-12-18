@@ -438,10 +438,10 @@ export async function pcModel(sheet, ctx) {
   }
 
   // ---- Items tab
-  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield", "shove", "trip"];
+  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield", "shove", "trip", "puncture", "vicious"];
   const weaponRows = (ctx.weaponRows ?? []).map(r => {
     const w = a.items.get(r.id), t = w.system.traits, where = r.where, mv = masteryValue(a, groupOf(w));
-    const props = PROPS.filter(p => t.has(p)).map(p => p === "shield" && w.system.shieldValue ? `Shield ${w.system.shieldValue}` : (TWOD12.weaponTraits?.[p] ?? p));
+    const props = PROPS.filter(p => t.has(p)).map(p => p === "shield" && w.system.shieldValue ? `Shield ${w.system.shieldValue}` : p === "puncture" && w.system.puncture?.amount ? `Puncture ${w.system.puncture.amount} (${TWOD12.armorMaterials?.[w.system.puncture.material] ?? w.system.puncture.material})` : (TWOD12.weaponTraits?.[p] ?? p));
     const inHand = where === "1h" || where === "2h";
     const subTxt = (Array.isArray(w.system.subtypes) && w.system.subtypes.length ? w.system.subtypes : (w.system.subtype ? [w.system.subtype] : [])).map(k => TWOD12.subtypes[k] ?? k).join(" / ");
     return { ...r, sub: [w.system.masteryGroup, props.join(", "), subTxt, w.system.range ? `Range ${w.system.range}` : ""].filter(Boolean).join(" · "),

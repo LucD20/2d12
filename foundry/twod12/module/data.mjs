@@ -520,7 +520,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       skill: choice(Object.fromEntries([["", "None"], ...Object.entries(TWOD12.skills).map(([k, v]) => [k, v.label])]), ""),   // v0.0.792 (book, Chapter 11: a card that names a skill Check): its Check adds that skill (Climb: Athletics)
       rollLabel: str(),   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"); "" = Attack / Check / Roll by its vs
       weaponNeeds: choice(TWOD12.weaponNeeds, ""),   // v0.0.444: the property its weapon must have (Darting Blade: Light)   // v0.0.207: which weapon a Weapon Action uses (Pummel: only the Fists; Leg Sweep: a kick)
-      ignoresGuard: bool(),   // v0.0.721 (Knives pass, Gap Thrust): this Strike's damage ignores Guard
       noOffhandBane: bool(),   // v0.0.721 (Shields pass, Boss Punch): no off-hand Bane on this Strike
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
       ...rulesFields(),
@@ -575,6 +574,7 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       subtype: choice(TWOD12.subtypes, "Sl"),
       subtypes: new ArrayField(choice(TWOD12.subtypes, "Sl")),   // v0.0.721 (Knives pass): multi-subtype weapons (e.g. Slash / Pierce)
       shieldValue: int(0, 0),   // v0.0.721 (Shields pass): Shield X value (e.g. 1 for Buckler & Round Shield)
+      puncture: new SchemaField({ amount: int(0, 0), material: choice(TWOD12.armorMaterials, "mail") }),   // v0.0.853 (M5): Puncture X (material)
       range: str(), reach: int(0),   // range: every weapon's Range ("1", "1/2", "10/20/40"); reach: the old extra Reach (a melee weapon without a Range uses 1 + it)
       thrownRange: str(),   // a Thrown weapon's Range when thrown ("4/8/12")
       weaponGroup: str(),   // v0.0.343: its Weapon Group (blades, axes...; empty: from its name, the book's table)
@@ -596,6 +596,7 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
     return {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
+      material: choice(TWOD12.armorMaterials, "cloth"),   // v0.0.851 (book, Chapter 15, Armor Materials): read by the fact X:material
       bonus: sint(0), ward: int(0, 0),
       worn: bool(),
       dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried

@@ -1,0 +1,14 @@
+--- Drop Prone
+ok   1 AP, no Tiers
+ok   its fx.all gives the Conditions compendium's Prone, applied on use
+ok   its text says it without a second button
+ok   Gold
+--- Grab
+ok   1 AP: Grabbed on Tier 3 only
+ok   2 AP: Grabbed on Tiers 2 and 3
+ok   its Requirement and Body or Appeal stay
+ok   Gold
+--- An NPC's worn armor: the material only
+ok   a PC wearing it gets its passive
+ok   an NPC wearing it gets nothing from it (no passive, no drawbacks)
+all ok

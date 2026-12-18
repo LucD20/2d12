@@ -77,7 +77,8 @@ export function passiveSources(actor) {
     ...(t.talent ?? []),
     ...ruled,
     ...(t.weapon ?? []).filter(w => w.system?.wielded && w.system?.rules?.length),
-    ...(t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length),
+    // v0.0.850 (book, Chapter 14, An NPC's armor: "it gives the material and nothing else"): an NPC's worn armor brings no passive
+    ...(actor?.type === "character" ? (t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length) : []),
     ...(t.gear ?? []).filter(g => g.system?.carried !== false && (g.system?.quantity ?? 1) > 0 && g.system?.rules?.length),
     ...(t.folk ?? []).filter(sp => sp.system?.rules?.length)
   ];
@@ -85,7 +86,7 @@ export function passiveSources(actor) {
     if (it.type !== "action" && ruled.length && (it.type === "feature" || it.type === "talent") && tookOver(it)) continue;
     out.push(...itemSources(it));
   }
-  out.push(...categorySources(actor, t));
+  out.push(...categorySources(actor, t), ...propertySources(actor, t));
   return out;
 }
 
@@ -119,6 +120,33 @@ export function categorySources(actor, types = itemsByType(actor)) {
   }
   if (def.rules?.length) out.push(builtIn(`passive-armor-${cat}`, def.label ?? cat, def.rules.map(r => normRule(r)), from));
   catCache.set(key, out);
+  return out;
+}
+
+/** v0.0.853 (Lucas, 2026-12-18, M5; book, Chapter 15): each wielded weapon's Puncture and Vicious give a built-in source of the property's rules
+ *  (config weaponPropertyRules), for PCs and NPCs alike; "{amount}" and "{material}" are the weapon's puncture values. The rules name
+ *  weapon:property, so only a Strike made with a weapon that has it reads them. Two weapons with the same values share one source (its id). */
+const propCache = new Map();
+export function propertySources(actor, types = itemsByType(actor)) {
+  const out = [], seen = new Set(), defs = TWOD12.weaponPropertyRules ?? {};
+  for (const w of (types?.weapon ?? []).filter(x => x.system?.wielded)) {
+    const tr = w.system?.traits, has = k => (tr?.has ? tr.has(k) : (Array.isArray(tr) && tr.includes(k)));
+    for (const [prop, rules] of Object.entries(defs)) {
+      if (!has(prop)) continue;
+      const amt = Math.max(0, Math.trunc(Number(w.system?.puncture?.amount)) || 0), mat = w.system?.puncture?.material || "mail";
+      if (prop === "puncture" && !amt) continue;
+      const key = prop === "puncture" ? `${prop}|${amt}|${mat}` : prop;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (!propCache.has(key)) {
+        const fill = v => (typeof v === "string" ? v.replace("{amount}", String(amt)).replace("{material}", mat) : v);
+        const built = rules.map(r => normRule(JSON.parse(JSON.stringify(r), (k, v) => (k === "ignoresGuard" && v === "{amount}" ? amt : fill(v)))));
+        const label = prop === "puncture" ? `Puncture ${amt} (${TWOD12.armorMaterials?.[mat] ?? mat})` : (TWOD12.weaponTraits?.[prop] ?? prop);
+        propCache.set(key, builtIn(`passive-property-${key.replace(/\|/g, "-")}`, label, built, { itemType: "weapon", property: prop }));
+      }
+      out.push(propCache.get(key));
+    }
+  }
   return out;
 }
 

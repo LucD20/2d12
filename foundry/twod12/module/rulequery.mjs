@@ -183,6 +183,17 @@ export const namesOf = e => ({ originName: originNameOf(e?.origin) || "its origi
 /** Does a term (or a list) name its origin? */
 const namesOrigin = t => JSON.stringify(t ?? null).includes("origin");
 /**
+ * v0.0.851 (Lucas, 2026-12-18, M2 and M3; book, Chapter 15, Armor Materials; Chapter 14, Natural Armor): the material a creature wears: its worn
+ * armor's (PC or NPC), else a `stats` material rule's (Natural Armor: "a creature that wears no armor"), else "none". Read by the fact X:material.
+ */
+export function materialOf(actor) {
+  if (!actor) return null;
+  const { worn } = wornArmorOf(actor);
+  if (worn) return worn.system?.material || "cloth";
+  const nat = rulesOfType(actor, "stats").find(x => x.rule.stat === "material" && x.rule.material);
+  return nat ? nat.rule.material : "none";
+}
+/**
  * v0.0.750 (the Effect redesign, stage 5): every active rule of `type` across `actor`'s applied Effects and item passives, with its `when`'s now
  * terms (self, origin, cause: final-spec 2.7) tested over the bearer's facts and its own Effect's (hostFacts). The roll's and the target's terms are
  * each reader's, at its point (testRule). A `when` that names its origin on an Effect with none is off (4.6 row 1); a term that can't be read
@@ -481,6 +492,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     get leftSquare() { return turnNow().left; },
     get ownTurn() { return turnNow().own; },
     get armor() { return wornArmorOf(actor).category; },   // v0.0.788: self:armor (passives.mjs wornArmorOf)
+    get material() { return materialOf(actor); },   // v0.0.851 (M2): X:material
     get solidGround() { return onSolidGround(actor); },   // v0.0.788: self:solid-ground (null: unknown)
     get engaged() { return mapGate("engaged", actor); },   // v0.0.793 (P3): X:engaged, read on the map (null: unknown)
     get flanks() { return bearer && bearer !== actor ? mapGate("flanks", actor, bearer) : null; },   // v0.0.793 (P3): user:flanks, this creature flanks the bearer
@@ -539,6 +551,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
+    if (s.startsWith("__wprop:")) { props.add(toSlug("property", s.slice(8))); continue; }   // v0.0.853 (M5): the weapon's Puncture or Vicious
     if (s.startsWith("__")) continue;
     if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
     if (s in aT || attrs.includes(s)) atr.add(toSlug("trait", s));

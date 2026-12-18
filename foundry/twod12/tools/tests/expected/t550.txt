@@ -4,7 +4,7 @@ ok   chipRollTargets: a vs: Check against two gets both (their rules are read)
 ok   scopeOfId: yours shared; an Effect on a creature or a syn: against it, that creature's; a creature not in the roll, shared
 ok   rollinput.mjs uses the same rule
 --- 2. C2, C4, C5: the window's model, by creature
-creatures: [{"uuid":"Actor.orc","name":"Orc Warrior","img":"","def":"Mind DC","dc":13},{"uuid":"Actor.gob","name":"Goblin Sneak","img":"","def":"Mind DC","dc":12}] | scopes: Exhausted 1: shared, Stone Mind: Actor.orc, Vulnerable 1: Actor.gob
+creatures: [{"uuid":"Actor.orc","name":"Orc Warrior","img":"","def":"Mind DC","dc":13},{"uuid":"Actor.gob","name":"Goblin Sneak","img":"","def":"Mind DC","dc":12}] | scopes: Exhausted 1: shared, Stone Mind: Actor.orc, Vulnerable 1: Actor.gob, I want to fail: shared
 ok   multi, each creature with its own Mind DC
 ok   Exhausted is yours (shared); Stone Mind the Orc's; Vulnerable the goblin's
 ok   each creature's sum: the Orc 3 Banes (Exhausted and Stone Mind), the goblin 1 Boon and 1 Bane

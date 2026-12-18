@@ -322,10 +322,17 @@ const NORMALIZE = {
       return o;
     });
     flag(x, "raisesOwnCover"); flag(x, "flanksWithAnyAlly");
+    // v0.0.852 (Lucas, 2026-12-18, M4: Gap Thrust's key reused; book, Chapter 4, Ignoring Guard): the damage ignores this much Guard ("all", or N:
+    // the Guard counts as N lower and loses only what it took), read for each target (bonus.mjs guardIgnoredBy)
+    if (x.ignoresGuard === undefined || x.ignoresGuard === null || x.ignoresGuard === false || x.ignoresGuard === "") delete x.ignoresGuard;
+    else if (x.ignoresGuard === true || String(x.ignoresGuard).trim().toLowerCase() === "all") x.ignoresGuard = "all";
+    else { const n = clamp(x.ignoresGuard, 0, 99); if (n) x.ignoresGuard = n; else delete x.ignoresGuard; }
     part(x, "showsNote", n => ({ title: String(n.title ?? ""), text: String(n.text ?? "") }));
   },
   stats(x) {
-    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
+    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank", "material"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
+    // v0.0.851 (Lucas, 2026-12-18, M3; book, Chapter 14, Natural Armor): "counts as wearing" a material, read by passives.mjs materialOf
+    if (x.stat === "material") { x.material = oneOf(x.material, Object.keys(T().armorMaterials ?? {}), "cloth"); delete x.amount; } else delete x.material;
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
     if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, ["bonus", "increase", "setTo"], "bonus");
@@ -565,6 +572,7 @@ function payload(r, withDmg = true) {
     }
     if (r.raisesOwnCover) p.push("raise your Cover by one level, up to High");
     if (r.flanksWithAnyAlly) p.push("flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too)");
+    if (r.ignoresGuard !== undefined) p.push(r.ignoresGuard === "all" ? "deal damage that ignores ⟦a:Guard⟧" : `deal damage that ignores ${r.ignoresGuard} ⟦a:Guard⟧`);   // v0.0.852 (M4)
   }
   if (r.showsNote?.title) p.push(`show the note ⟦a:${r.showsNote.title}⟧`);
   if (withDmg && (r.extraDamage ?? []).some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.extraDamage.map(dmgPhrase).filter(Boolean))}`);
@@ -733,11 +741,11 @@ function turnedBb(r) {
   if (b.banes) p.push(`⟦o:${bbWord(b.banes, b.named, "Boon")}⟧`);
   return p;
 }
-const VERBS = /^(ignore|raise|flank|show)/;
+const VERBS = /^(ignore|raise|flank|show|deal)/;
 /** "<head>: <payload>", "<head> are Favored", "<head> ignore one range Bane". */
 function headAndPayload(head, p, one = false) {   // v0.0.791: one: the head is one Action's name ("Their Climb is Favored")
   if (p.length === 1 && /^⟦[ob]:(Favored|Doomed)⟧$/.test(p[0])) return `${head} ${one ? "is" : "are"} ${p[0]}`;
-  if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(p)}`;
+  if (p.length && p.every(x => VERBS.test(x))) return `${head} ${andJoin(one ? p.map(x => x.replace(/^(\w+)/, v => (v.endsWith("s") ? v : `${v}s`))) : p)}`;   // v0.0.852: one Action, one verb ("This Action's roll deals")
   return `${head}: ${andJoin(p)}`;
 }
 const nowClauses = (terms, nmz) => (terms.length ? `, ${andJoin(terms.map(t => factWords(t, false, nmz)))}` : "");
@@ -770,7 +778,7 @@ function rollsSaid(r, ctx, who) {
   }
   if (r.nextRollOnly && r.whoseRolls !== "againstThem") after += ", on their next roll only";
   if (r.oncePer === "round") after += ", once a round";
-  const one = r.whoseRolls !== "againstThem" && !own && o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`;
+  const one = r.whoseRolls !== "againstThem" && (own || (o.names.length === 1 && head === `Their ⟦a:${nameW(o.names[0])}⟧`));
   let s = `${headAndPayload(head, p, one)}${after}${nowClauses([...c.gate, ...c.minAp, ...c.release], nmz)}`;
   for (const d of r.extraDamage ?? []) { if (d.effect) s += `; the target gains ⟦a:${refName(d.effect, ctx, "an Effect")}⟧${tiersT(d.tiers)}`; if (d.text) s += `; ${tiersT(d.tiers).trim() || "on any tier"}: ${d.text}`; }
   return `${s}.`;
@@ -1171,7 +1179,7 @@ const grantW = r => (r.moment === "stateChange" ? `${MOMENT_TRIG(r)}, ` : GRANT_
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
-    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), ignores: p("R1", "automation"), raisesOwnCover: p("R1", "automation"), flanksWithAnyAlly: p("R1", "flanking"), showsNote: p("R1", "effects") },
+    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), ignores: p("R1", "automation"), raisesOwnCover: p("R1", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
     keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
@@ -1197,14 +1205,14 @@ export const TYPES = {
       }
       if (r.empowered) buff++;
       if (r.extraDamage) { if (theirs) buff++; else debuff++; }
-      if (r.ignores || r.raisesOwnCover || r.flanksWithAnyAlly) buff++;
+      if (r.ignores || r.raisesOwnCover || r.flanksWithAnyAlly || (theirs && r.ignoresGuard !== undefined)) buff++;
       return { buff, debuff };
     }
   },
   stats: {
     heads: ["stat"],
     parts: { amount: p("S", "defense speedmods attrmods automation ccdamage hooks") },
-    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation" },
+    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation", material: "passives" },
     // v0.0.772 (P2): surgeStart is read at an encounter's start (N); a Speed rule that names an Action (C12, "+2 Speed when action:name:charge") at its use (U1)
     point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
     sentence(r, ctx, { who, esc0, gc, g }) {
@@ -1214,6 +1222,7 @@ export const TYPES = {
         if (!names.length) return "Choose the Attributes below.";
         return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.timesValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
       }
+      if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}${gc}${esc0}.`;   // v0.0.851 (M3)
       if (r.stat === "guard") return typeof amount === "number" ? `Grants ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
@@ -1252,6 +1261,7 @@ export const TYPES = {
       if (r.stat === "guard") return `Guard ${formulaWords(String(r.amount ?? "")).replace(/the origin's /g, "")}`;
       if (r.stat === "frequencyUses") return r.frequency === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
       if (r.stat === "rally") return "Rally Points heal more";
+      if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
       if (r.stat === "surgeStart") return `Starting Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}`;
       return plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
     },
@@ -1571,7 +1581,7 @@ export function ruleIssues(rIn, ctx = {}) {
   else for (const h of heads) if (rIn[h] === undefined) out.push(`its head ${h} isn't written`);
   if (rIn.ruleType === "grants" && rIn.action && rIn.actionAs === undefined) out.push("its actionAs isn't written");
   if ((rIn.stat === "defense" || rIn.stat === "speed") && rIn.ruleType === "stats" && rIn.countsAs === undefined) out.push("its countsAs isn't written");
-  if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.amount === undefined) out.push("its amount isn't written");
+  if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");

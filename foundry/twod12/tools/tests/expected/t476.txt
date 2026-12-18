@@ -1,6 +1,6 @@
 weapon groups: Knives Shields | traits: Concealable Tool Shield
 knives: Kukri Slash | Dirk Pierce / Slash | swords: Slash / Pierce / Slash / Pierce
-knife techniques: Hacking Draw gold | Gap Thrust gold ignoresGuard: true
+knife techniques: Hacking Draw gold | Gap Thrust gold ignoresGuard: all
 ignoresGuard preview: true -> false
 class Defense points (v0.0.800): Paladin:3, Scoundrel:2, Archer:1, Sorcerer: Fire Bloodline:1
 unarmored Paladin: 14 untrained: false

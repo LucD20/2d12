@@ -1,0 +1,26 @@
+--- 1. the key
+  true -> all | "3" -> 3 | 0 -> (none)
+ok   normRule: true or all is all; a number; 0 is none
+  on a weapon: "Their [Strike, Weapon] Actions deal damage that ignores 3 Guard, against a target in Mail."
+  on Gap Thrust: "This Action's roll deals damage that ignores Guard."
+ok   no issues; a buff
+ok   the editor: its line and its control
+--- 2. the Guard counts as N lower (the book's example: 9 damage, Guard 5)
+  Puncture 3 vs Mail: Guard takes 2, the creature takes 7, Guard left 3 | vs Plate: Guard takes 5, the creature takes 4, Guard left 0 | all: Guard takes 0, the creature takes 9, Guard left 5 | 8 of 5: Guard takes 0, the creature takes 9, Guard left 5
+ok   Mail: the Guard counts as 2 and takes 2, 7 through, 3 left
+ok   Plate (nothing ignored): 5 and 4
+ok   all, or more than the Guard: everything through, the Guard whole
+ok   a small hit: the Guard takes only the damage
+ok   damage.mjs applies it through absorbGuardIgnoring
+--- 3. each target's ignored Guard (bonus.mjs guardIgnoredBy)
+  Mark's Strike: vs the Soldier (Mail) 3, vs the Knight (Plate) 0, a Spell vs the Soldier 0
+ok   by the target's material, only on a [Strike, Weapon]; the highest of two
+  Gap Thrust vs the Knight: all | her Weapon Attack: 0
+ok   Gap Thrust: all, on its own roll only
+--- 4. the damage card's row
+  ig 0: Guard -5 | ig 3: Guard (3 ignored) -2 | ig all: no Guard line
+ok   it names what it ignores
+ok   each row keeps its own ig; a retarget asks the rules again
+--- 5. Gap Thrust moved onto the rule
+ok   its card holds the rule, no field; ActionData and cardgen don't know the old field
+all ok

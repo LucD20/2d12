@@ -908,6 +908,146 @@
    }
   },
   {
+   "name": "Natural Armor (Cloth)",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-18 (v0.0.851; Lucas: \"Sure yeah, but also show me the key for it\"): Chapter 14's Natural Armor (material) as an item any creature without armor can be given; free, outside the one Feature a rank leaves room for.",
+   "flavor": "Its hide turns a blade as well as a smith's work.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The creature counts as wearing Cloth. A worn armor's material replaces it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Creature Features",
+    "automation": "gold",
+    "automationNote": "a `stats` rule \"counts as wearing Cloth\" (stat material), read by the fact X:material.",
+    "rules": [
+     {
+      "ruleType": "stats",
+      "stat": "material",
+      "material": "cloth"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Natural Armor (Leather)",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-18 (v0.0.851; Lucas: \"Sure yeah, but also show me the key for it\"): Chapter 14's Natural Armor (material) as an item any creature without armor can be given; free, outside the one Feature a rank leaves room for.",
+   "flavor": "Its hide turns a blade as well as a smith's work.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The creature counts as wearing Leather. A worn armor's material replaces it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Creature Features",
+    "automation": "gold",
+    "automationNote": "a `stats` rule \"counts as wearing Leather\" (stat material), read by the fact X:material.",
+    "rules": [
+     {
+      "ruleType": "stats",
+      "stat": "material",
+      "material": "leather"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Natural Armor (Mail)",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-18 (v0.0.851; Lucas: \"Sure yeah, but also show me the key for it\"): Chapter 14's Natural Armor (material) as an item any creature without armor can be given; free, outside the one Feature a rank leaves room for.",
+   "flavor": "Its hide turns a blade as well as a smith's work.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The creature counts as wearing Mail. A worn armor's material replaces it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Creature Features",
+    "automation": "gold",
+    "automationNote": "a `stats` rule \"counts as wearing Mail\" (stat material), read by the fact X:material.",
+    "rules": [
+     {
+      "ruleType": "stats",
+      "stat": "material",
+      "material": "mail"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Natural Armor (Scale)",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-18 (v0.0.851; Lucas: \"Sure yeah, but also show me the key for it\"): Chapter 14's Natural Armor (material) as an item any creature without armor can be given; free, outside the one Feature a rank leaves room for.",
+   "flavor": "Its hide turns a blade as well as a smith's work.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The creature counts as wearing Scale. A worn armor's material replaces it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Creature Features",
+    "automation": "gold",
+    "automationNote": "a `stats` rule \"counts as wearing Scale\" (stat material), read by the fact X:material.",
+    "rules": [
+     {
+      "ruleType": "stats",
+      "stat": "material",
+      "material": "scale"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Natural Armor (Plate)",
+   "category": "Feature",
+   "book": false,
+   "ruler": false,
+   "_note": "2026-12-18 (v0.0.851; Lucas: \"Sure yeah, but also show me the key for it\"): Chapter 14's Natural Armor (material) as an item any creature without armor can be given; free, outside the one Feature a rank leaves room for.",
+   "flavor": "Its hide turns a blade as well as a smith's work.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The creature counts as wearing Plate. A worn armor's material replaces it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "folder": "Creature Features",
+    "automation": "gold",
+    "automationNote": "a `stats` rule \"counts as wearing Plate\" (stat material), read by the fact X:material.",
+    "rules": [
+     {
+      "ruleType": "stats",
+      "stat": "material",
+      "material": "plate"
+     }
+    ]
+   }
+  },
+  {
    "name": "Sickle Cut",
    "category": "Basic attack",
    "npc": "Ash Acolyte",

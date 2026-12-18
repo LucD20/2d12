@@ -131,6 +131,10 @@ Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slow
 
 ## Playtest: Aveline
 
+### n850-drop-prone · v0.0.850 · Drop Prone
+Do: When **Aveline (level 1)** uses Drop Prone (1 AP).
+Expect: She is Prone at once, with no button to click; her HUD's Situational tab offers Stand and Crawl.
+
 ### rx7b-judge · v0.0.771 · Judge's 0R when the mark goes Down
 Do: When the creature **Aveline (level 1)** Judged goes Down.
 Expect: The auto run (rx7b-judge-auto) checks the offer in the Down's stack; use it: it goes to a creature she picks.
@@ -199,6 +203,14 @@ Rev: 2
 
 ## Playtest: Tobin
 
+### n852-gap-thrust · v0.0.852 · Gap Thrust still ignores Guard
+Do: When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).
+Expect: The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.
+
+### n850-grab · v0.0.850 · Grab gives Grabbed
+Do: When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.
+Expect: The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.
+
 ### chain-order · v0.0.783 · The order: drag, arrows, remove, target again
 Do: On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.
 Expect: The order changes for everyone each time (the numbers follow); the Orc Warrior comes back last; a player who doesn't own Tobin sees no handles, arrows, crosses or Begin, only "Tobin sets the order, then begins."
@@ -222,6 +234,16 @@ Expect: A line a roll, each naming its creature and "(link 1 of 2)" / "(link 2 o
 ### chain-gone · v0.0.783 · A deleted token is skipped
 Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
 Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
+
+## Playtest: Thaugrim
+
+### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
+Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.
+Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".
+
+### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
+Do: Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.
+Expect: The damage has one more 1d8! named Vicious on that target; a hit that isn't a Critical has none.
 
 ## Playtest: Goblin Sneak
 
@@ -275,6 +297,22 @@ Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the 
 Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
 
 ## Playtest: GM
+
+### n854-willing · v0.0.854 · A willing target makes the roll Favored
+Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.
+Expect: Against Tobin the window offers "Willing target", off; ticked, the roll is Favored. Against the Orc Warrior it isn't offered; against the Unconscious Orc Warrior it is, already on. No chat line.
+
+### n854-want-to-fail · v0.0.854 · I want to fail on a Save or a Check
+Do: Roll a Check with **Tobin (level 1)**, then answer a Save on a card.
+Expect: Both windows offer "I want to fail", off; ticked, the roll is Doomed. No chat line.
+
+### n851-material · v0.0.851 · An armor's material; Natural Armor
+Do: Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.
+Expect: The Hauberk's sheet shows Material: Mail (a select of five) and its text says "Medium, Mail."; the Feature's rule reads "Counts as wearing Scale" with a Material row and no amount.
+
+### n850-npc-armor · v0.0.850 · An NPC's armor gives no passive
+Do: Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.
+Expect: The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.
 
 ### chain-begin-stack · v0.0.783 · Begin on the start stack and the Reactions card
 Do: Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Durgan (level 1)**'s Rebuke and **Durnik Hearthguard**'s Shield Wall against the Orc Warrior's attack).
