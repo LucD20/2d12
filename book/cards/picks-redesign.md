@@ -424,3 +424,18 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 - **The other Techniques, damage only:** Seizing Cut −36%, Thwart Cut −28%, Hacking Draw −40%, Gap Thrust −19% against their Basic Attack; their riders have to carry the rest. The price pass in `rules-backlog.md` stands.
 
 **For Lucas:** Hammer Then Beak: fix 5, 4, 1 or 2 (or A as it is); Raven's Beak under the band against a standing foe: keep, or a small lift (its Tier 2 1[D] on any target, Prone adding 1[D] more)?
+
+**Lucas (2026-12-18): "Linked actions don't count as doomed".** Right, and the fixes table above broke it twice: fix 1 made the beak's roll Doomed, and fixes 5, 4 and 2 made the Basic Attack after the card Doomed, though Linked Actions don't count toward the At-will count, so that Basic Attack is the turn's first and rolls whole. **The table above is wrong; this one replaces it.** Within the rule (the card's two Basic Attacks never Doomed, never in the At-will count), a turn against a plain turn (18.8), Arms +2 (Arms +1 within 2 points):
+
+| Version | A turn | Against a plain turn |
+|---|---|---|
+| A as decided: not counted toward the 3 Strikes, both +1[D] | 35.0 | +86% |
+| They count toward your 3 Strikes, both +1[D] | 29.8 | +58% |
+| They count toward your 3 Strikes, the beak +1[D] on Tier 2 and 3 | 27.3 | +45% |
+| They count toward your 3 Strikes, the beak +1[D] on Tier 3 only | 26.0 | +38% |
+| **They count toward your 3 Strikes, no extra [D] (Claude's pick)** | 24.9 | **+32%** |
+| Not counted, no extra [D], 3 AP | 24.9 | +32% |
+
+- **Where the card's worth comes from:** two Basic Attacks that both roll whole, where a turn of Basic Attacks rolls its second and third Doomed. That alone is +32%, the band's top; any extra [D] goes over it.
+- **2 AP and counted, against 3 AP and not counted:** the same damage; at 2 AP the turn keeps 1 AP for a Move, an Evade or Relocate (no Strike is left), at 3 AP it keeps 1 AP for a Basic Attack. The 2 AP card is the more flexible.
+- **The card, Claude's pick:** *Make two Basic Attacks against the target with the Nadziak: the first deals Blunt damage, the second Pierce. They count toward your 3 Strikes.*
