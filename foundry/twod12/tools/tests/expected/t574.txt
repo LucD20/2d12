@@ -1,0 +1,29 @@
+--- 1. M1: the material on every armor
+  the list: Cloth, Leather, Mail, Scale, Plate
+  Almain Rivet: plate | Arming Doublet: cloth | Brigandine: scale | Buff Coat: leather | Coat of Plates: scale | Corslet: plate | Cuir Bouilli: leather | Field Harness: plate | Foot Combat Harness: plate | Gambeson: cloth | Gothic Harness: plate | Hauberk: mail | Lamellar: scale | Lancer's Harness: plate | Maximilian Harness: plate | Milanese Harness: plate | Reiver's Jack: scale
+ok   17 armors, each with one of the five
+ok   the book's table: Hauberk Mail, Brigandine Scale, Gambeson Cloth, Buff Coat Leather, Field Harness Plate
+ok   the description names it
+ok   ArmorData has it; the item sheet's select; not on the inventory row (Lucas: his inventory pass later)
+--- 2. M2: the fact X:material
+  "target:material:mail": "against a target in Mail"
+  {"not":"target:material:mail"}: "against a target not in Mail"
+  "self:material:plate": "while they wear Plate"
+  "self:material:none": "while they wear no armor"
+  "user:material:leather": "while the creature wears Leather"
+  "origin:material:scale": "while its origin wears Scale"
+ok   valid for the four creatures; a sixth material is not
+  materialOf: Soldier mail, Knight plate, Drake scale, Armored Drake mail, Goblin none, Ragde none
+ok   worn armor (PC or NPC), else Natural Armor, else none; worn armor wins
+  a Strike by Ragde: vs the Soldier target:material:mail holds, vs the Knight fails, vs the Goblin target:material:none holds
+ok   read on the target at a roll
+ok   read on the bearer (self)
+--- 3. M3: Natural Armor, a stats rule
+  stored: {"ruleType":"stats","stat":"material","material":"scale"} | sentence: "Counts as wearing Scale." | label: "Counts as wearing Scale"
+ok   normRule keeps the material and drops an amount; a bad one is Cloth
+ok   no issues
+  the editor's lines: ["stat","material"]
+ok   the editor shows its material line and no amount
+ok   five Creature Features, each one rule of its material
+  Natural Armor (Scale): flavor "Its hide turns a blade as well as a smith's work." | The creature counts as wearing Scale. A worn armor's material replaces it.
+all ok

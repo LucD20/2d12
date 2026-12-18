@@ -397,6 +397,8 @@ export const TWOD12 = {
     draining: { label: "Draining", rules: [{ id: "surge-start", ruleType: "stats", stat: "surgeStart", amount: -1 }] },
     "no-armor": { label: "No armor", rules: [{ id: "no-armor", ruleType: "stats", stat: "defense", defense: "armor", amount: -2, countsAs: "increase" }] }
   },
+  // v0.0.851 (book, Chapter 15, Armor Materials): what stops the blow; a material does nothing by itself, other rules name it (Puncture)
+  armorMaterials: { cloth: "Cloth", leather: "Leather", mail: "Mail", scale: "Scale", plate: "Plate" },
   armorCategories: {
     none: { label: "No armor", drawbacks: ["no-armor"], rules: [] },
     light: { label: "Light armor", drawbacks: [], rules: [] },

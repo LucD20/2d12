@@ -152,6 +152,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isGear: t === "gear",
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
       armorCategories: { light: "Light", medium: "Medium", heavy: "Heavy" },
+      armorMaterials: TWOD12.armorMaterials,   // v0.0.851
       // v0.0.772 (P2, C10): the category's drawbacks and rules, read-only under its select (config.mjs armorCategories)
       armorDrawbackLines: t === "armor" ? (() => { const c = TWOD12.armorCategories?.[s.category]; if (!c) return []; return [...(c.drawbacks ?? []).map(k => ({ name: TWOD12.armorDrawbacks?.[k]?.label ?? k, text: said([...(TWOD12.armorDrawbacks?.[k]?.rules ?? []), ...(c.drawbackRules?.[k] ?? [])]) })), ...(c.rules?.length ? [{ name: c.label, text: said(c.rules) }] : [])]; })() : [],
       attrValues: Object.entries(TWOD12.attributes).map(([k, label]) => ({ key: k, label, value: s.attributes?.[k] ?? 0 })),

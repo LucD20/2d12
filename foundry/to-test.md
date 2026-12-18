@@ -284,6 +284,10 @@ Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the
 
 ## Playtest: GM
 
+### n851-material · v0.0.851 · An armor's material; Natural Armor
+Do: Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.
+Expect: The Hauberk's sheet shows Material: Mail (a select of five) and its text says "Medium, Mail."; the Feature's rule reads "Counts as wearing Scale" with a Material row and no amount.
+
 ### n850-npc-armor · v0.0.850 · An NPC's armor gives no passive
 Do: Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.
 Expect: The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.

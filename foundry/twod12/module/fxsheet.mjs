@@ -66,7 +66,7 @@ const chipRow = (f, list, opts, addLabel = "+ add") => {
 export { PART_NEW };
 const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
-const STATS = [["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
+const STATS = [["material", "Material"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
 const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier" };   // v0.0.771 (stage 7b): the one list
 const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation" };
@@ -104,6 +104,7 @@ export const FIELDS = {
     defense: r => sel("defense", r.defense, DEF(), "Which Defense"),
     subtype: r => sel("subtype", r.subtype ?? "", SUBS().map(([k, v]) => [k, k ? v : "Choose a type"]), "Damage type"),
     attributes: r => chipRow("attributes", r.attributes ?? [], Object.entries(TWOD12.attributes ?? {}), "+ Attribute"),
+    material: r => seg("material", r.material ?? "cloth", Object.entries(TWOD12.armorMaterials ?? {}), "w"),   // v0.0.851 (M3)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
     amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -6 : -4, r.stat === "speed" ? 6 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
     countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),

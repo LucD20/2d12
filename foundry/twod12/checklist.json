@@ -494,6 +494,14 @@
    "name": "Playtest: GM",
    "items": [
     {
+     "id": "n851-material",
+     "v": "v0.0.851",
+     "title": "An armor's material; Natural Armor",
+     "do": "Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.",
+     "expect": "The Hauberk's sheet shows Material: Mail (a select of five) and its text says \"Medium, Mail.\"; the Feature's rule reads \"Counts as wearing Scale\" with a Material row and no amount.",
+     "rev": 1
+    },
+    {
      "id": "n850-npc-armor",
      "v": "v0.0.850",
      "title": "An NPC's armor gives no passive",

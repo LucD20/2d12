@@ -388,7 +388,14 @@ for (const [text, img] of [
 /* ------------------------------------------------------------------ Armor (v0.0.793, the armor pass's 17 armors; book, Chapter 15, The Armors)
 // Any character wears any armor; the category gives the drawbacks (config.mjs armorCategories, passives.mjs categorySources), the armor one
 // passive, written as its rules. Its description is the book's Flavor line and passive. */
-const armorDoc = (name, category, flavor, passive, rules = []) => add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p><i>${flavor}</i></p><p><b>${category[0].toUpperCase() + category.slice(1)}.</b> <b>Passive:</b> ${passive}</p>`, category, bonus: 0, ward: 0, worn: false, rules }, "Armor");
+// v0.0.851 (book, Chapter 15, The Armors' Material column): each armor's material
+const ARMOR_MATERIAL = { "Buff Coat": "leather", "Arming Doublet": "cloth", "Cuir Bouilli": "leather", "Gambeson": "cloth", "Brigandine": "scale", "Lamellar": "scale", "Almain Rivet": "plate", "Coat of Plates": "scale", "Reiver's Jack": "scale", "Hauberk": "mail", "Corslet": "plate", "Field Harness": "plate", "Gothic Harness": "plate", "Milanese Harness": "plate", "Foot Combat Harness": "plate", "Lancer's Harness": "plate", "Maximilian Harness": "plate" };
+const armorDoc = (name, category, flavor, passive, rules = []) => {
+  const material = ARMOR_MATERIAL[name];
+  if (!material) throw new Error(`${name}: no material (ARMOR_MATERIAL)`);
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  add("weapons", "armor", name, "icons/svg/shield.svg", { description: `<p><i>${flavor}</i></p><p><b>${cap(category)}, ${cap(material)}.</b> <b>Passive:</b> ${passive}</p>`, category, material, bonus: 0, ward: 0, worn: false, rules }, "Armor");
+};
 const nameOr = (...n) => ({ or: n.map(x => `action:name:${x}`) });
 const againstThem = (n, when, k = "banes") => ({ ruleType: "rolls", whoseRolls: "againstThem", boonsAndBanes: { [k]: n }, when });
 // Light

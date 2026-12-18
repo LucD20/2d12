@@ -56,7 +56,7 @@ export const PART_NEW = {
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { material: "Material worn (Natural Armor)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
@@ -65,7 +65,7 @@ export const MOMENT_W = { turnStart: "at the start of each of their turns", turn
 const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
 const WHAT_W = { surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
-const needsAmount = r => !["immunity", "frequencyUses"].includes(r.stat);
+const needsAmount = r => !["immunity", "frequencyUses", "material"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
@@ -89,6 +89,7 @@ export const TYPE_LINES = {
     L("stat", "changes", "What changes", { pre: true, head: true, words: r => STAT_W[r.stat] ?? r.stat }),
     L("defense", "which", "Which Defense", { pre: true, head: true, applies: r => r.stat === "defense", words: r => DEF_W[r.defense] ?? r.defense }),
     L("subtype", "type", "The damage type", { pre: true, head: true, applies: r => ["resistance", "weakness", "immunity"].includes(r.stat), words: r => (r.subtype ? slugLabel("subtype", toSlug("subtype", r.subtype)) : "choose a damage type") }),
+    L("material", "counts as", "The material", { pre: true, head: true, applies: r => r.stat === "material", words: r => `wearing ${slugLabel("material", r.material)}` }),
     L("attributes", "which", "Which Attributes", { pre: true, head: true, applies: r => r.stat === "attributes", words: r => (r.attributes ?? []).map(a => slugLabel("attribute", a)).join(" and ") || "choose the Attributes" }),
     L("frequency", "gives", "Which Frequency", { pre: true, head: true, applies: r => r.stat === "frequencyUses", words: r => (r.frequency === "encounter" ? "their Encounter Actions a second time" : "their Round Actions twice a round") }),
     L("amount", "value", "The amount", { head: true, applies: needsAmount, words: r => (r.stat === "rally" ? `each Rally Point heals ${amountW(r.amount)} more` : amountW(r.amount)) }),

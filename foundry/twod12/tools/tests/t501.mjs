@@ -142,6 +142,21 @@ console.log(`shipped: ${K.ruleHosts().length} hosts with ${K.ruleHosts().reduce(
 if (freeze) { console.log("v0.0.750: the frozen answers are v0.0.744's and the old readers are gone: nothing to freeze from"); process.exit(1); }
 if (false) { fs.writeFileSync(FROZEN, JSON.stringify({ table, answers: packed }) + "\n"); console.log("frozen", count); process.exit(0); }
 const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
+// v0.0.851: --add-new freezes the answers of hosts the file doesn't have yet (a new shipped item: Natural Armor), never one it has
+if (process.argv.includes("--add-new")) {
+  const fidx = v => { let i = frozen.table.indexOf(v); if (i < 0) { i = frozen.table.length; frozen.table.push(v); } return i; };
+  let added = 0;
+  for (const [fn, N] of Object.entries(packed)) {
+    const F = frozen.answers[fn]; if (!F) continue;
+    for (const [k, line] of Object.entries(N.keys)) {
+      if (k in F.keys) continue;
+      const no = line.split(",");
+      F.keys[k] = F.ctx.map(c => { const j = N.ctx.indexOf(c); return j < 0 || no[j] === "-1" || no[j] === undefined ? -1 : fidx(table[Number(no[j])]); }).join(",");
+      added++;
+    }
+  }
+  fs.writeFileSync(FROZEN, JSON.stringify(frozen) + "\n"); console.log(`added ${added} new keys`); process.exit(0);
+}
 
 // Every intended difference, with its reason: fn -> (key, ctx, old, now) => the reason (truthy) when the difference is meant (final-spec 4.6).
 // v0.0.747 (stage 3, the readers move): the named exceptions only; each reason is printed once below.

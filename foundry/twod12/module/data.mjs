@@ -596,6 +596,7 @@ export class ArmorData extends foundry.abstract.TypeDataModel {
     return {
       description: new HTMLField(),
       category: choice({ light: "Light", medium: "Medium", heavy: "Heavy" }, "light"),
+      material: choice(TWOD12.armorMaterials, "cloth"),   // v0.0.851 (book, Chapter 15, Armor Materials): read by the fact X:material
       bonus: sint(0), ward: int(0, 0),
       worn: bool(),
       dropped: bool(),   // v0.0.139: on the ground; not worn and not dropped = Carried

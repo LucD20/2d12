@@ -111,6 +111,7 @@
     {{#if isArmor}}
     <div class="grid3">
       <label>Category <select name="system.category">{{selectOptions armorCategories selected=system.category}}</select></label>
+      <label>Material <select name="system.material">{{selectOptions armorMaterials selected=system.material}}</select></label>
       <label>Extra Armor <input type="number" name="system.bonus" value="{{system.bonus}}"></label>
       <label>Ward <input type="number" min="0" name="system.ward" value="{{system.ward}}"></label>
     </div>
