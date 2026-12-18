@@ -780,7 +780,9 @@ export async function useAction(actor, item, opts = {}) {
       let ap = Number(opts.rdState?.ap) || 0;
       if (!ap && versions.length > 1) {
         const { pickBar } = await import("./pickbar.mjs");
-        const pick = await pickBar({ icon: "fa-eye", text: `<b>${esc(item.name)}</b>: how far?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${Number(v.ap) >= 2 ? 10 : 5} squares` })), cancel: "Cancel" });
+        // Lucas's checklist on v0.0.835 (n811-ask-panel): a hovered option shows its squares on the map (pickbar.mjs, an option's area)
+        const TM = await import("./template.mjs"), mine = TM.tokenCells(selfToken);
+        const pick = await pickBar({ icon: "fa-eye", text: `<b>${esc(item.name)}</b>: how far?`, options: versions.map(v => ({ id: String(v.ap), label: `${v.ap} AP: ${Number(v.ap) >= 2 ? 10 : 5} squares`, area: TM.emanationCells(mine, Number(v.ap) >= 2 ? 10 : 5) })), cancel: "Cancel" });
         if (pick == null || pick === "") return;
         ap = Number(pick);
       }

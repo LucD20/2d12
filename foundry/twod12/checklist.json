@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n847-seek-area",
+     "v": "v0.0.847",
+     "title": "Seek's \"How far?\" shows its squares",
+     "do": "With nothing selected, make the **Goblin Sneak** use Seek while **Aveline (level 1)** is Hidden from it. Hover \"1 AP: 5 squares\", then \"2 AP: 10 squares\", then move the mouse off the panel; pick one.",
+     "expect": "Each hover draws faint gold squares around the Goblin Sneak, 5 or 10 squares out, the edge outlined; off the panel and after the pick the squares are gone. The question still sits in one panel, as in v0.0.811.",
+     "rev": 1
+    },
+    {
      "id": "n846-light",
      "v": "v0.0.846",
      "title": "Light mode",
@@ -121,14 +129,6 @@
      "title": "An Effect that ends when its origin stops threatening is checked once a move",
      "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.",
      "expect": "Each time Pressed leaves Aveline at once with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"), never two, and no error in the console.",
-     "rev": 1
-    },
-    {
-     "id": "n811-ask-panel",
-     "v": "v0.0.811",
-     "title": "The HUD's question panel is one box",
-     "do": "With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.",
-     "expect": "Both times the \"How far?\" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.",
      "rev": 1
     },
     {

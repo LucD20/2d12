@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n847-seek-area · v0.0.847 · Seek's "How far?" shows its squares
+Do: With nothing selected, make the **Goblin Sneak** use Seek while **Aveline (level 1)** is Hidden from it. Hover "1 AP: 5 squares", then "2 AP: 10 squares", then move the mouse off the panel; pick one.
+Expect: Each hover draws faint gold squares around the Goblin Sneak, 5 or 10 squares out, the edge outlined; off the panel and after the pick the squares are gone. The question still sits in one panel, as in v0.0.811.
+
 ### n846-light · v0.0.846 · Light mode
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token (the HUD), start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Then set both back to Dark, without reloading.
 Expect: In Light the sheet, the HUD, the turn strip and the chat cards are all on the light vellum with dark ink; back on Dark they all turn dark. If any stays in the other scheme, run `game.twod12.themeInfo()` in the console and paste its line.
@@ -86,10 +90,6 @@ Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and
 ### n829-pressed-walks-away · v0.0.829 · An Effect that ends when its origin stops threatening is checked once a move
 Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.
 Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console.
-
-### n811-ask-panel · v0.0.811 · The HUD's question panel is one box
-Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
-Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.
 
 ### settings-window · v0.0.846 · The 2d12 Settings window's colors
 Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed) with the console open. On Me, open the Turn order colors group without touching it; then change one color, Save, and press its Reset.

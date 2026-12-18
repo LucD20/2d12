@@ -1,0 +1,5 @@
+the buttons stay words (no area in the markup): 2 true
+a Medium creature's 5 squares: 89 squares | 10 squares: 309 | its own square in it: true
+pickBar draws an option's area on hover and focus, clears it on leave and at the end: true true true true
+the area is gold, faint, and takes no click: true true
+Seek's options carry their squares: true

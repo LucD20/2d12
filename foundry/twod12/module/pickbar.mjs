@@ -26,7 +26,8 @@ export function creatureList(rows) {
   return { html: vis.map(creatureRowHtml).join(""), cls: `lb-cl${vis.length && vis.every(x => x.hideName && !x.why) ? " nonames" : ""}` };
 }
 
-/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly, img (a creature: its row, R7), num, hideName, why }], done (the label
+/** Pure: the bar's HTML. o: { icon, text, options: [{ id, label, tip, cls, mapOnly, img (a creature: its row, R7), num, hideName, why, area (squares
+ *  shown on the map while the button is hovered: pickBar) }], done (the label
  *  of the Done button, or "" for none), cancel (label, default "Cancel"; false or "" for none), grid (the options two a row, equal cells, the way out
  *  the last cell: Move back) }. */
 export function pickBarHtml(o) {
@@ -107,6 +108,8 @@ export async function pickBar(o) {
   } catch (e) { unpatch = () => {}; }
   const keep = (token, on) => { if (on || !held.includes(token?.id)) return; setTimeout(reselect, 0); };
   try { if (held.length && globalThis.Hooks?.on) guard = Hooks.on("controlToken", keep); } catch (e) { guard = null; }
+  let AT = null;   // an option's area shown on hover (below)
+  if ((o.options ?? []).some(x => x.area?.length) && globalThis.canvas?.ready) { try { AT = T ?? await import("./template.mjs"); } catch (e) { AT = null; } }
   const res = await new Promise(resolve => {
     const bar = document.createElement("div");
     bar.className = `twod12-linebar twod12-pickbar${o.cls ? ` ${o.cls}` : ""}`;
@@ -188,8 +191,19 @@ export async function pickBar(o) {
       canvas.stage.on("pointerdown", down);
       draw();
     }
-    bar.addEventListener("mouseover", ev => { const b = ev.target.closest(".lb-opt"); if (b) hover(toks.find(x => x.id === b.dataset.id) ?? null); });
-    bar.addEventListener("mouseleave", () => hover(null));
+    // Lucas's checklist on v0.0.835 (n811-ask-panel: "the squares should likely show an area on the map on hover, to see the distance"): an option
+    // with an area (x.area: [{ i, j }], Seek's "5 squares") shows those squares on the map while its button is hovered or focused; never clicked
+    let agfx = null;
+    if (AT) { try { agfx = new PIXI.Graphics(); agfx.eventMode = "none"; MAPMARK.addOnTop(agfx); } catch (e) { agfx = null; } }
+    const showArea = id => {
+      if (!agfx) return;
+      agfx.clear();
+      const x = (o.options ?? []).find(y => y.id === id && y.area?.length);
+      if (x) { AT.fillCells(agfx, x.area, MAPMARK.GOLD, 0.12); AT.outlineCells(agfx, x.area, { color: MAPMARK.GOLD, width: 3 }); }
+    };
+    bar.addEventListener("mouseover", ev => { const b = ev.target.closest(".lb-opt"); if (b) hover(toks.find(x => x.id === b.dataset.id) ?? null); showArea(b?.dataset?.id ?? null); });
+    bar.addEventListener("focusin", ev => showArea(ev.target.closest?.(".lb-opt")?.dataset?.id ?? null));
+    bar.addEventListener("mouseleave", () => { hover(null); showArea(null); });
     const finish = v => {
       bar.remove(); window.removeEventListener("keydown", key, true);
       if (dockHook !== null) { try { Hooks.off("controlToken", dockHook); } catch (e) { /* gone */ } }
@@ -199,7 +213,7 @@ export async function pickBar(o) {
       if (move) canvas.stage.off("pointermove", move);
       if (down) canvas.stage.off("pointerdown", down);
       if (prevInteractive) { prevInteractive(); prevInteractive = null; }
-      try { gfx?.destroy(); marks?.destroy({ children: true }); } catch (e) { /* gone */ }
+      try { gfx?.destroy(); marks?.destroy({ children: true }); agfx?.destroy(); } catch (e) { /* gone */ }
       reselect();
       resolve(v);
     };
