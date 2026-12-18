@@ -262,6 +262,8 @@ function packNames(sysRoot = SYS_ROOT) {
   for (const d of fs.readdirSync(root)) for (const f of fs.readdirSync(path.join(root, d))) {
     try { const j = JSON.parse(fs.readFileSync(path.join(root, d, f), "utf8")); if (j.name) out.add(j.name); for (const i of j.items ?? []) if (i?.name) out.add(i.name); } catch (e) { /* not a document */ }
   }
+  // v0.0.836: a compendium's own label ("Playtest Scenes") is a name a Do line can use
+  try { for (const pk of JSON.parse(fs.readFileSync(path.join(sysRoot, "system.json"), "utf8")).packs ?? []) if (pk.label) out.add(pk.label); } catch (e) { /* no system.json */ }
   return out;
 }
 

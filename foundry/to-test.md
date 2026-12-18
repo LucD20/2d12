@@ -27,7 +27,7 @@ differ):
 ## Now
 
 ### n836-scenes · v0.0.836 · The Playtest Scenes import and play
-Do: In a new world, import the three scenes of the compendium **Playtest Scenes** and open each. On **The Burnt Chapel**, drag **Durnik Hearthguard (level 1)** across a pew; on **The Pyre on the Hill**, move **Kaela (level 1)** into the pyre; on **The Sunken Road**, move **Tirza (level 1)** into the reeds and look at her from another PC.
+Do: In a new world, import the three scenes of the compendium **Playtest Scenes** and open each. On **Playtest: The Burnt Chapel**, drag **Durnik Hearthguard (level 1)** across a pew; on **Playtest: The Pyre on the Hill**, move **Kaela (level 1)** into the pyre; on **Playtest: The Sunken Road**, move **Tirza (level 1)** into the reeds and look at her from another PC.
 Expect: Each scene shows its picture, the grid on its squares, and walls on the stones, trees and chapel walls (sight blocked). The pew costs 1 more square. The pyre deals [V] 1d8! Fi on entering. Tirza in the reeds is Obscured. The Pyre on the Hill is dark but lit around the pyre. No error in the console.
 
 ### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
