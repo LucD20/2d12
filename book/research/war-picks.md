@@ -4,7 +4,7 @@
 
 **The question.** How were picks used in fights (the war hammer's beak, the horseman's pick, the bec de corbin, and their kin outside western Europe), and what does that say about a pick against armor?
 
-**How far to trust this file.**
+**How far to trust this file.** (A second pass on the rungs and the candidates outside Europe: items 14 to 23.)
 - `[checked]` = read on the opened page.
 - `[quoted]` = a primary text quoted inside an opened page.
 - `[weak]` = read on the opened page, but the page itself marks the claim as unsourced or failed.
@@ -44,6 +44,27 @@
 - There is no Picks group. History puts the pick in **Hammers**. Hammers is still a placeholder group, so this weapon would be the first written piece of that pass.
 
 **What came of it (Lucas, 2026-12-18):** of three versions he chose the one that ignores Guard past Metal armor, then narrowed it to one material: `Puncture 3 (Mail)`, after finding 7. The record is `book/rules-backlog.md`, "ARMOR MATERIALS, ARMOR-PIERCING AND THE GREATPICK".
+
+---
+
+## 2026-12-18, second pass: how hard each pick was to learn, and the candidates for a Pick tree
+
+**The question.** For the six-pick tree (`book/cards/picks-redesign.md`): which picks were carried untrained and which needed a rider, a treatise or a strange grip; and the picks outside western Europe. One pass by an agent, not re-checked.
+
+14. **No source rates a pick as hard to learn.** Everything read points the other way. At Augustodunum (21 CE) legionaries fought the iron-clad *crupellarii* with their tools: they "caught up their axes and picks and hacked at armour and flesh as if demolishing a wall". `[quoted, Tacitus, Annals 3.46]` Polish nobles carried the nadziak every day with no schooling (item 4). The Lucerne hammer was "carried chiefly by the civic and cantonal forces" of the Swiss. `[checked, Wikipedia, Lucerne hammer]` The only taught systems are the knightly pollaxe books (Talhoffer, *Le Jeu de la Hache*), where the skill came from the system, not from the beak. `[checked, same page]`
+15. **Trap: Corbulo's "the pick was the weapon with which to beat the enemy"** (Frontinus 4.7.2) is about digging fieldworks, not fighting. `[quoted, Frontinus]` The **dolabra** was the legionary's entrenching tool, axe on one side and pick on the other. `[lead]` No source names a pick among the Hussites' weapons. `[lead]`
+16. **The horseman's pick** has a long, slightly down-curved spike "much like a miner's pickaxe", used against plate and mail and to pull riders down. `[checked, Wikipedia, Horseman's pick]` Its "billmen of the Hundred Years' War" line and its Middle Eastern origin are unsourced. `[weak]`
+17. **Czekan, nadziak, obuch, csákány.** In Kitowicz the czekan has a hammer and an axe blade; the nadziak a thick, slightly sloping spike; the obuch a curved beak. `[quoted, polisharms.com]` Around 1600 the names were used for either form. `[lead]` The Hungarian *csákány* is a hammer with a pick beak, and the word also means "pickaxe". `[lead]` "The nobleman walking with an obuch often injured his serfs and sometimes even killed them." `[quoted, Kitowicz, via polisharms.com]`
+18. **The fokos and the valaška are axes** (the shepherd's axe, a walking stick), not picks. `[lead]`
+19. **The Chinese ge (dagger-axe):** a dagger-shaped blade fixed at a right angle to a long shaft, from the Longshan culture to the Han. "Lacking a point for thrusting, the dagger-axe was used in the open where there was enough room to swing its long shaft"; the *ji* (a ge with a spear point) replaced it as "a standard infantry weapon". `[checked, Wikipedia, Dagger-axe]` The main close weapon of the chariot, about 3 m. `[lead]` "Used for hooking and killing". `[lead]` "The most common type of ancient Chinese weapon". `[lead, Smithsonian]`
+20. **The Mughal zaghnol ("crow's beak")** and the *tabar zaghnol*, a broad blade on one side and a point on the other; tabar hafts 430 to 580 mm, so one hand; carried by cavalry. `[weak, Wikipedia, Mughal weapons, after Irvine 1903]` Shown in the *Ain-i Akbari* (1589). `[lead]`
+21. **Japan has no war pick.** *Tsuruhashi* ("crane's beak") is the word for a pickaxe; no source shows it as a weapon. The *tobiguchi* ("kite's beak") was an Edo firefighter's hook-pick; its use against criminals comes only from dealers. `[weak]` The kama-yari is a spear.
+22. **Getting stuck: still not found.** Wikipedia's "often became embedded in the victim or their armour" is tagged failed verification. `[checked]` A myArmoury moderator warns that pick-against-plate tests use ideal angles on rigid flat plates and overstate penetration. `[lead]` A stuck pick would be a game rule, not history.
+23. **Naming trap:** "war pick" is a collectors' and gamers' word. The period names are horseman's hammer, nadziak, czekan, csákány, bec de corbin, zaghnal. "Lucerne hammer" was coined in 1869. `[checked, Wikipedia, Lucerne hammer]`
+
+**What this means for the tree.** The rungs can't follow difficulty, as the swords' and knives' did, because no source gives one. They follow who carried the pick: anyone (a soldier's tool, a noble's walking stick), a rider or a man taught a duelling system, then a foreign or ancient form with a grip or a haft unlike the rest.
+
+Sources of this pass, opened: Tacitus, Annals 3 (https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Tacitus/Annals/3C*.html); Frontinus, Strategemata 4 (https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Frontinus/Strategemata/4*.html); Wikipedia: https://en.wikipedia.org/wiki/Lucerne_hammer , https://en.wikipedia.org/wiki/Dagger-axe , https://en.wikipedia.org/wiki/Mughal_weapons ; polisharms.com (https://polisharms.com/?p=147). Leads: https://www.hungarianottomanwars.com/weapons/war-hammers-and-battle-axes/ , https://asia.si.edu/object/S2012.9.278/ , https://collections.vam.ac.uk/item/O84464/battle-axe-unknown/ , https://www.edohakuarchives.jp/detail-339846.html , https://myarmoury.com/talk/viewtopic.php?p=22989 , Knight & Hunt, *Polearms of Paulus Hector Mair* (2008). Blocked: the RCT zaghnal page (403 on this pass).
 
 ---
 

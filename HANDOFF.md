@@ -34,7 +34,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | The Bestiary | `book/bestiary-design.md` | each creature: `book/cards/*-redesign.md` |
 | Reactions | `book/reactions-design.md` | |
 | Classes and cards | `book/class-charter.md`, `book/cards/README.md`, `book/cards/card-structure.md` | the cards: `book/cards/stage0/` |
-| Weapons, armor, shields | `book/cards/bows-redesign.md`, `swords-redesign.md`, `knives-redesign.md`, `armor-redesign.md`, `shields-redesign.md` | every other weapon is a placeholder |
+| Weapons, armor, shields | `book/cards/bows-redesign.md`, `swords-redesign.md`, `knives-redesign.md`, `picks-redesign.md`, `armor-redesign.md`, `shields-redesign.md` | other weapons: placeholders |
 | Magic, play outside a fight | `book/decided.md` (the map), `book/magic-design.md`, `book/magic-out-of-combat.md` | guarded: `bash book/tools/guard.sh check` |
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | Skills | `book/skills-design.md` | |
@@ -43,6 +43,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers and tools | `book/ruler/README.md` | `foundry/twod12/tools/release-check.mjs` |
 
-Paused, each with its record above: magic's rest, combat Talents (they start at level 2), the core rework's batch 5.
+Paused (records above): magic's rest, combat Talents (they start at level 2), the core rework's batch 5.
 
 House skills (`.claude/skills/`): `/testpack <branch>`, `/mergepack <branch>`, `/diagnose <bug>`.
