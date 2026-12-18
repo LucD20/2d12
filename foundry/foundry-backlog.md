@@ -12,6 +12,21 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **(v0.0.836)** The Deadly Hazard of the Sunken Road is a region with no behavior: the GM applies it by hand (Chapter 3; not automated anywhere).
 - [x] **(v0.0.836)** Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar and the Wolf in the NPCs compendium; Sermon of Ash is the first shipped Aura rule (its words: `words-table.md`; triggers: t518).
 
+## LUCAS'S CHECKLIST ON v0.0.835 (2026-12-18: 14 pass, 8 fail, 45 open; the passed ones deleted from `to-test.md`)
+
+- [ ] **Lean stopped working (n834-take-back FAIL):** "clicking to lean stopped working. Lets rework it so it looks more intuitive and easy to click." A regression of the movement steps (likely v0.0.834's `twod12Move`), then a redesign: mockup first (Fable).
+- [ ] **The ruler's cost install (n833-ruler-info, his line):** on Foundry 14.368 every `actions.<mode>.getCostFunction` holds ours ("already") and `Token#_getMovementCostFunction` is undefined; countsDifficult true. Reduce `adoptCostFunction` to the actions' way (the audit's step 8 rest).
+- [ ] **A chip's button applies to the selected token (n829-pressed-walks-away FAIL):** "It applied to the orc, button presses apply to the selected token. Should we make a 'target:' entry?" To answer: a chip option naming who it applies to.
+- [ ] **The "How far?" squares (n811-ask-panel, works):** "the sq should likely show an area on the map on hover, to see the distance".
+- [ ] **The Settings window (settings-window FAIL):** "the colors say 'isnt default' even though it is"; console: "the 2d12 settings were not found in the settings window" (tabs listed twice).
+- [ ] **The turn strip still covers new chat cards (n810-dock-notes FAIL):** the floating dock at `bottom: 186px` over the notes (his HTML in the report).
+- [ ] **The item window (n802-itemsheet FAIL):** "It looks better but now it has a weird transparent outline".
+- [ ] **Buffed stats and light mode (batch-a-ui-stability FAIL):** "On the sheet it doesnt show the muted green, only in the HUD. Also, light mode isnt working."
+- [ ] **Reload shows a damage button** (his note).
+- [ ] **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
+- [ ] **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
+- [ ] **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
+
 ## THE MOVEMENT CODE'S AUDIT (Lucas, 2026-12-17: "Is the code behind several movement bugs a mess? If it is, we can run a fable on it to organize it", then "Run the audit"; Fable, read-only: `foundry/move-audit.md`)
 
 - [ ] **(steps 0 to 9 built and step 10 in part, v0.0.825 to v0.0.835, none tried in Foundry)** **The reorganization, 11 small steps** (the audit's section 6). The verdict was: the rules are sound and tested, the wiring isn't (one cost rule written five times, a 135-line drag hook, flag state with no owner). Built, step by step:
@@ -23,6 +38,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - Step 10, in part (v0.0.835): `module/movearea.mjs`, `module/chargepick.mjs`, `module/forcedmove.mjs`; move.mjs at 1,600 lines; t562. To-test: n835-split-files.
   - **Still open, each needing Foundry at hand:** the two pickers as one function; the bars, the undo and the drag's hooks in their own files, and move.mjs's `export *` lines gone; `adoptCostFunction` down to one install way, with `extraCost`, `rulerCountsDifficult` and `bigMode`, after Lucas pastes the `rulerInfo` line (n833-ruler-info).
 - [x] **Lucas's three questions before steps 7 to 9 (all answered 2026-12-17, all built):** (a) "Yes": a Charge's movement offers movement Reactions (**v0.0.834**: it moves as `twod12Move: "own"`, Lay On Hands' line Advance too). (b) "Yes, recommended": a move whose check throws is refused with a warning, and the 300 ms fallback goes (**v0.0.832**). (c) Same words: the undo list is shared, on the combatant (`flags.twod12.moveUndo`, survives a reload); the GM and the owner undo (**v0.0.832**; Move back shares its snapshot and revert since v0.0.834, its refund rules are its own).
+- [x] **(v0.0.833, kept: Lucas, 2026-12-18: "Ignore all terrain")** A creature with a standing "ignores Difficult Terrain" rule ignores every Difficult Terrain (a Zone's, a Movement limit's, a region's) in the ruler, the drag, the area and pathfinding alike; a creature's space still costs (`moverules.mjs squareHard`, `stepCostOf`).
 - [x] **The four likely live bugs, all fixed (not tried in Foundry):** Cuir Bouilli's `dt1` read as "ignores all terrain" (v0.0.831, `movestate.mjs terrainMode`, t558); Charge and Lay On Hands' line Advance offered no movement Reaction (v0.0.834, t561); Undo didn't restore `passEnemies` (v0.0.832, t559); Sneak's last square could end Hide (v0.0.832, `movestate.mjs sneakPiece`, t559).
 
 ## AN NPC'S WEAPON AS AN ITEM (book 2026-12-18, `pack-damage-pool`; Foundry not yet)
