@@ -11,7 +11,16 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] A `material` on `ArmorData` (cloth, leather, mail, scale, plate): the list in `config.mjs`, the 17 `armorDoc` lines in `tools/content.mjs`, the item sheet and the inventory row. An NPC gets its material from an armor item dropped on its sheet, as it holds a weapon (the item gives the material only: no passive, no drawbacks, no Defense), or from the **Natural Armor (material)** Feature.
 - [ ] A target-side fact for the worn armor's material. Today only `self:armor:<category>` exists (`facts.mjs`), and nothing reads the target's armor: the protocol's step 3.
 - [ ] Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
-- [ ] `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
+- [ ] `Vicious` (1[D] more on a Critical) and `Puncture X (Mail)` on the weapons that have them: the Mattock (Puncture 3, Vicious) and the Nadziak (Puncture 2), which replace the Greatpick (next section). Until then: by hand at the table.
+
+## THE PICKS (book 2026-12-18, `pack-picks`; the record `book/cards/picks-redesign.md`; Foundry not yet)
+
+- [ ] **Two weapons replace the Greatpick:** the Nadziak and the Mattock (Chapter 15's Melee table: group Picks, rows, properties, subtypes). The Greatpick is in `tools/content.mjs`, `packs/_source/weapons/greatpick.weapon.json`, Thaugrim's PC (`packs/_source/pcs/thaugrim-level-1.pc.json`: "Greatpick \"Matilda\"" becomes a Mattock), `module/checkrecipes.mjs` (Durgan's recipe) and `tools/party1-playtest.mjs`. Old worlds keep their Greatpick.
+- [ ] **The group Picks** (eleven groups) wherever the groups are listed (`config.mjs`, the Mastery group rule).
+- [ ] **Two properties:** `Unassuming` (text only, as Tool and Concealable) and `Relocate (property)`: the Relocate Basic Action without a free hand, the way `hands.mjs hasWeaponManeuverProp` serves Shove and Trip (add "relocate" to its list; the Effects protocol's step 1 first).
+- [ ] **Hammer Then Beak** (Nadziak, Round, 3 AP): two Linked Basic Attacks against one target, the first Blunt, the second Pierce (not Doomed, not counted toward the 3 Strikes: Chapter 2). Needs a way to set a Linked Basic Attack's subtype.
+- [ ] **Raven's Beak** (Mattock, Round, 1 AP): Requirement "the target is Prone" (a target-side requirement), Tiers `1d4! + [Mod]` / `1[W] + 1[D] + [Mod]` / `1[W] + 3[D] + [Mod]`.
+- [ ] Both cards are in `book/cards/stage0/gear.json` (rated Bronze in `automation-ratings.md` until built).
 
 ## THE ASH CULT AND THE PLAYTEST SCENES (v0.0.836, `pack-playtest-prep`; not tried in Foundry)
 

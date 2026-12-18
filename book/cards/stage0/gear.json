@@ -374,6 +374,76 @@
     "automation": "silver",
     "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and 2 Vigor damage reduction applied by hand."
    }
+  },
+  {
+   "name": "Hammer Then Beak",
+   "category": "Weapon Technique",
+   "weapon": "Nadziak",
+   "mastery": 10,
+   "flavor": "You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.",
+   "frequency": "Round",
+   "cost": "3 AP",
+   "traits": [
+    "weapon",
+    "melee"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "bronze",
+    "automationNote": "not built in Foundry yet (foundry-backlog, THE PICKS)."
+   }
+  },
+  {
+   "name": "Raven's Beak",
+   "category": "Weapon Technique",
+   "weapon": "Mattock",
+   "mastery": 10,
+   "flavor": "You turn the head in your hands and bring the beak down on a foe who can't get out from under it.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Weapon",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "The target is [[Prone]]."
+    },
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 1d4! + [Mod]."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1[W] + 1[D] + [Mod]."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1[W] + 3[D] + [Mod]."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "bronze",
+    "automationNote": "not built in Foundry yet (foundry-backlog, THE PICKS)."
+   }
   }
  ]
 }

@@ -191,6 +191,7 @@
 | [[Release\|**Release**]] | 0 AP: drop an object you hold, in your square, or take one hand off an object you hold with both hands. |
 | [[Reload (property)\|**Reload**]] | A weapon property: a Reload Shot needs a reload afterwards. |
 | [[Reload (property)\|**Reload Shot**]] | A Favored shot with a Reload weapon whose damage adds 1[D]; the weapon must be reloaded after it. |
+| [[Relocate (property)\|**Relocate (property)**]] | A weapon property: you can use the Relocate Basic Action while wielding this weapon without needing a free hand. |
 | [[Reposition\|**Reposition**]] | Moving a creature along a path you choose, up to its value, within your Reach the whole way. Not Forced Movement: it never passes through creatures, never enters hazards, and needs Line of Effect. |
 | [[Requirements\|**Requirements**]] | What you need to use an Action. |
 | [[Resistance, Weakness and Immunity\|**Resistance**]] | Resistance (subtype) N: each Action's damage of that subtype, both pools together, is reduced by N once (minimum 0). |
@@ -267,6 +268,7 @@
 | [[Turns and Rounds\|**Turn**]] | The time one creature acts. |
 | [[Frequency\|**Turn**]] | A Frequency: once per turn, on your turn and on each other creature's turn. |
 | [[Turns and Rounds\|**Turn-cycle**]] | From the start of a creature's turn to the start of its next turn. A Round Action is used once per turn-cycle. An effect that lasts 1 round is not a turn-cycle: it ends at the end of your next turn. |
+| [[Unassuming\|**Unassuming**]] | A weapon property: Checks to carry this weapon openly where weapons aren't welcome are Favored. |
 | [[Unconscious\|**Unconscious**]] | You can't take Actions, you are Prone, and you drop everything you hold; every creature is Unsensed to you. A sleeping creature is Unconscious. |
 | [[Unfailing\|**Unfailing**]] | A trait: when its roll gets a Tier 1, that use doesn't count toward the Action's Frequency, but you can't use it again this turn. You still spend its AP. |
 | [[Unsighted\|**Unsighted**]] | A trait: the Action needs no sight, so Blinded doesn't Doom its Rolls. |
@@ -278,7 +280,7 @@
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD) — 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |
-| [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
+| [[Weapon Groups\|**Weapon Group**]] | Swords, Knives, Shields, Picks, Axes, Hammers, Polearms, Bows, Crossbows, Firearms, Unarmed. Your Mastery with a weapon is never lower than half your best in its group. |
 | [[Weapons\|**Weapon Technique**]] | A weapon's own Action, unlocked with Mastery; used only with that weapon, while you wield it. |
 | [[Willing and Unwilling\|**Willing, Unwilling**]] | Willing: a creature that accepts the effect (an Unconscious creature counts as willing). Unwilling: one that doesn't. An Action that rolls against a willing creature is Favored; a Save or Check you want to fail is Doomed. |
 | [[Winded\|**Winded**]] | A condition with a value: your Body and Instinct are that much lower, for everything they set. |

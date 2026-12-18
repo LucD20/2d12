@@ -2926,6 +2926,30 @@
   "after": [],
   "passive": true
  },
+ "Hammer Then Beak": {
+  "name": "Hammer Then Beak",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "weapon",
+   "melee"
+  ],
+  "cost": "3 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Hamstringing Axe": {
   "name": "Hamstringing Axe",
   "ranks": null,
@@ -4809,6 +4833,48 @@
    {
     "label": "Effect",
     "text": "Allies within 5 squares gain 1 Boon (Support) on their next [Weapon] Action."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Raven's Beak": {
+  "name": "Raven's Beak",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You turn the head in your hands and bring the beak down on a foe who can't get out from under it.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Requirement",
+    "text": "The target is [[Prone]]."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 1d4! + [Mod]."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W] + 1[D] + [Mod]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + 3[D] + [Mod]."
    }
   ],
   "blocks": [],

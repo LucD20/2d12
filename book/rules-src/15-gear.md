@@ -25,7 +25,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 - **Rung:** Basic, Advanced or Exotic (see [[Mastery]]). Only Basic weapons are written so far.
 
 > [!tbd]
-> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those eight are the model.
+> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Nadziak, the Mattock, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those ten are the model.
 
 ### Melee
 
@@ -37,11 +37,12 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 | Dirk | Knives | Light, Melee, Thrown, Concealable | Pierce / Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic |
 | Buckler | Shields | Light, Melee, Shield 1 | Blunt | 1 | [V] 0 / 1d4! / 1 + 1d4! | Basic |
 | Round Shield | Shields | Melee, Shield 1, Shove | Blunt | 1 | [V] 0 / 1 + 1d4! / 2 + 1d4! | Basic |
+| Nadziak | Picks | Melee, Puncture 2 (Mail), Unassuming | Pierce / Blunt | 1 | [V] 0 / 2 + 1d4! / 5 + 1d6! | Basic |
+| Mattock | Picks | Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious | Pierce / Slash | 1 | [V] 0 / 4 + 1d6! / 9 + 1d6! | Basic |
 | Handaxe | Axes | Light, Melee, Thrown | Slash | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 2 + 1d8! | Basic (placeholder) |
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
 | Maul | Hammers | Melee, Two-handed | Blunt | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic (placeholder) |
-| Greatpick | Hammers | Melee, Puncture 3 (Mail), Two-handed, Vicious | Pierce | 1 | [V] 0 / 5 + 1d6! / 9 + 1d8! | Basic (placeholder) |
 | Spear | Polearms | Melee, Thrown | Pierce | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic (placeholder) |
 | Pike | Polearms | Long, Melee, Two-handed | Pierce | 3 | [V] 0 / 4 + 1d6! / 6 + 1d8! | Basic (placeholder) |
 | Knuckle Dagger | Unarmed | Barehanded, Melee | Pierce | 1 | [V] 0 / 2 + 1d4! / 3 + 1d4! | Basic (placeholder) |
@@ -77,6 +78,16 @@ The two shields split dueling and line-holding. The **Buckler** is a light fist-
 **Round Shield:**
 
 @@CARD:Shield Wall@@
+
+The two picks are the two ends of a war hammer's head. The **Nadziak** is a one-handed hammer-pick, carried every day as a walking stick: its Technique rings the hammer face off the foe's head, then drives the beak in. The **Mattock** is a two-handed pick with an adze on its back, a soldier's and a miner's tool: its Technique brings the beak down on a foe already on the ground.
+
+**Nadziak:**
+
+@@CARD:Hammer Then Beak@@
+
+**Mattock:**
+
+@@CARD:Raven's Beak@@
 
 ### Ranged
 
@@ -116,7 +127,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Unassuming, Shield, Shove, Trip, Relocate, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -159,6 +170,10 @@ A weapon with the **Thrown** property (placeholder rule) can be used in hand or 
 
 Survival and Craft Checks that use a **Tool** weapon for chopping, clearing brush, dressing game, and similar activities are Favored.
 
+#### Unassuming
+
+Checks to carry an **Unassuming** weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
+
 #### Non-threatening
 
 A weapon with the **Non-threatening** property doesn't threaten: you can't flank with it (see [[Flanking]]), unless a feature says otherwise. Fists have it.
@@ -181,12 +196,16 @@ You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove*
 
 You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's Reach if it is greater than yours).
 
+#### Relocate (property)
+
+You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+
 #### Puncture
 
 A weapon with the **Puncture** property has a value and an [[Armor Materials|armor material]], such as **Puncture 3 (Mail)**. Damage from a [Strike, Weapon] Action with it [[Ignoring Guard|ignores that much Guard]] of a target that wears that material.
 
 > [!example]
-> Mark's Greatpick has Puncture 3 (Mail). He deals 9 damage to a soldier with Guard 5 who wears a Hauberk (Mail): the Guard counts as 2 and takes 2, and the soldier takes 7. Against a knight with Guard 5 in a Field Harness (Plate), the Guard takes 5 and the knight takes 4.
+> Mark's Mattock has Puncture 3 (Mail). He deals 9 damage to a soldier with Guard 5 who wears a Hauberk (Mail): the Guard counts as 2 and takes 2, and the soldier takes 7. Against a knight with Guard 5 in a Field Harness (Plate), the Guard takes 5 and the knight takes 4.
 
 #### Vicious
 
@@ -194,7 +213,7 @@ On a [[Critical]], a [Strike, Weapon] Action with a **Vicious** weapon adds **1[
 
 ### Weapon Groups
 
-Every weapon belongs to one of ten **Weapon Groups**: **Swords**, **Knives**, **Shields**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
+Every weapon belongs to one of eleven **Weapon Groups**: **Swords**, **Knives**, **Shields**, **Picks**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
 
 ### Mastery
 
