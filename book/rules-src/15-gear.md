@@ -265,10 +265,10 @@ Every armor has a **material**: what stops the blow. It is written in the table 
 
 A material does nothing by itself: other rules name it, such as the [[Puncture]] property.
 
-You **wear** a material while you wear an armor of it. With no armor, you wear no material. An NPC's material is on its stat block (see [[An NPC's armor]]).
+You **wear** a material while you wear an armor of it. With no armor, you wear no material. An NPC has the material of the armor it wears, or of its Natural Armor (see [[An NPC's armor]]).
 
 > [!tbd]
-> Not written yet: a shield's material, and a creature whose body is a material (iron, stone, wood).
+> Not written yet: a shield's material.
 
 ### The Armors
 

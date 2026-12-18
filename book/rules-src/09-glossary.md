@@ -18,7 +18,7 @@
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
-| [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather, Mail, Scale or Plate. A material does nothing by itself: other rules name it ("a target that wears Mail"). An NPC's is on its stat block's "Armor:" line. |
+| [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather, Mail, Scale or Plate. A material does nothing by itself: other rules name it ("a target that wears Mail"). An NPC has the material of the armor it wears, or of its Natural Armor. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Arms] Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
@@ -152,6 +152,7 @@
 | [[Moving Within N Squares\|**Moves within N squares**]] | With its own Move Action, it leaves a square within N squares of you. Standing up doesn't count. |
 | [[Moving Away\|**Moving away**]] | It enters a square farther from you than the square it came from. |
 | [[Named Boons and Banes\|**Named Boons and Banes**]] | Field, Pressure, Support and Item: up to 2 Boons and 2 Banes of each name. Unnamed ones always add up. A name is written in parentheses: 1 Boon (Support), +1 Speed (Field). |
+| [[An NPC's armor\|**Natural Armor**]] | A free NPC Feature, written with a material (Natural Armor (Scale)): a creature that wears no armor counts as wearing that material. |
 | [[Your Next Action\|**Next Action**]] | An effect on your next Action with no duration must be used before the end of your turn, or it is wasted. |
 | [[Armor Categories and Drawbacks\|**Noisy**]] | A Medium and Heavy armor drawback: your Stealth Checks and Hide take 1 Bane. |
 | [[Non-threatening\|**Non-threatening**]] | A weapon property: the weapon doesn't threaten, so you can't flank with it, unless a feature says otherwise. Fists have it. |

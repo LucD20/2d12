@@ -193,10 +193,16 @@ An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its en
 
 ### An NPC's armor
 
-An NPC that wears armor has an "Armor:" line on its stat block with the armor's [[Armor Materials|material]]: "Armor: Mail". The line changes none of its numbers: its Defenses are its stat block's. Rules that name a material read it. An NPC with no "Armor:" line wears no material.
+**Its armor is an item** from the [[Gear]] document, worn as a PC wears one and written on its entry: "It wears a Hauberk". **The armor gives it its [[Armor Materials|material]] and nothing else:** not the armor's passive, not its category's drawbacks, and none of its numbers (its Defenses, Speed and Resistances are its stat block's). An NPC with no armor wears no material.
+
+**Natural Armor.** A creature that wears no armor can have a hide, a shell or a body that counts as a material, with this Feature:
+
+- **Natural Armor (material)** (Feature). *Its hide turns a blade as well as a smith's work.* The creature counts as wearing that material: "Natural Armor (Scale)".
+
+This Feature is free: it isn't the one Feature a rank's numbers leave room for.
 
 > [!tbd]
-> The playtest creatures have no "Armor:" line yet.
+> The playtest creatures have no armor and no Natural Armor yet.
 
 ### Assess and Common knowledge
 
