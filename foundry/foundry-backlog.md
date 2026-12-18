@@ -16,7 +16,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## LUCAS'S CHECKLIST ON v0.0.835 (2026-12-18: 14 pass, 8 fail, 45 open; the passed ones deleted from `to-test.md`)
 
-- [ ] **Lean stopped working (n834-take-back FAIL):** "clicking to lean stopped working. Lets rework it so it looks more intuitive and easy to click." A regression of the movement steps (likely v0.0.834's `twod12Move`), then a redesign: mockup first (Fable).
+- [x] **(v0.0.840: the click fixed; the redesign is still open, mockup first)** **Lean stopped working (n834-take-back FAIL):** "clicking to lean stopped working. Lets rework it so it looks more intuitive and easy to click."
+  - The cause: the corners' layer was PIXI `eventMode = "none"`, which drops its children from the hit test, so no corner took a click (`lean.mjs drawCorners`; now "passive"). The movement steps were not it: the nudge's option reads the same as at v0.0.830 (t561). t565; to-test n840-lean-click.
+  - [ ] **The Lean redesign** ("more intuitive and easy to click"): a mockup first (Fable), nothing built.
 - [ ] **The ruler's cost install (n833-ruler-info, his line):** on Foundry 14.368 every `actions.<mode>.getCostFunction` holds ours ("already") and `Token#_getMovementCostFunction` is undefined; countsDifficult true. Reduce `adoptCostFunction` to the actions' way (the audit's step 8 rest).
 - [ ] **A chip's button applies to the selected token (n829-pressed-walks-away FAIL):** "It applied to the orc, button presses apply to the selected token. Should we make a 'target:' entry?" To answer: a chip option naming who it applies to.
 - [ ] **The "How far?" squares (n811-ask-panel, works):** "the sq should likely show an area on the map on hover, to see the distance".

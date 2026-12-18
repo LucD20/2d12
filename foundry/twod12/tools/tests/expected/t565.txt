@@ -1,0 +1,12 @@
+--- the corners of a Leaning creature
+not Leaning: corners drawn: 0
+the creature reads as Leaning (cornerPeek): true
+Leaning: corners drawn: 4 | the layer's eventMode: passive | each corner's: static
+a click reaches each corner (PIXI's rule, through the layer): true,true,true,true | the layer itself takes none: true
+with the layer at "none" (as it was) a click reaches: 0 of 4
+--- a click on a corner leans the token
+the click stops there (the token under it isn't clicked): true | updates: 2 | every one is the lean nudge: true
+the token went toward the bottom-right corner: true | the flag: br {"x":200,"y":300}
+--- wired
+lean.mjs: the layer is passive, a corner static: true
+modules with a clickable child and a "none" layer: none

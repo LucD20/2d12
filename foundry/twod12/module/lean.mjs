@@ -116,7 +116,9 @@ const isCornerPeekFx = e => effectRules(e).some(r => r.ruleType === "coreBehavio
 
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;
-  if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.eventMode = "none"; addOnTop(layer, Z.FLANK); }   // v0.0.613 (B2): above the tokens
+  // v0.0.840 (Lucas, checklist on v0.0.835: "clicking to lean stopped working"): the layer was "none", and PIXI then skips its children too, so
+  // no corner took a click. "passive": the layer takes no click itself and its corners (static) do.
+  if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.eventMode = "passive"; addOnTop(layer, Z.FLANK); }   // v0.0.613 (B2): above the tokens
   for (const c of layer.removeChildren()) c.destroy?.();
   const s = canvas.grid.size;
   for (const t of canvas.tokens?.controlled ?? []) {

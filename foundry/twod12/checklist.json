@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n840-lean-click",
+     "v": "v0.0.840",
+     "title": "Clicking a corner leans again",
+     "do": "On the turn of **Aveline (level 1)**, next to a wall's end, use Leaning, select her token and click one of the four dots on the corners of her square. Click another dot, then the same dot again. Then drag her 1 square.",
+     "expect": "Each click nudges her toward that corner (the dot turns pale) and what she sees changes; the same dot again puts her back in the middle. No movement is spent and no Reaction opens. The drag ends Leaning. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n837-pictures",
      "v": "v0.0.837",
      "title": "The playtest actors' pictures and the token ring",
@@ -23,8 +31,8 @@
      "id": "n834-take-back",
      "v": "v0.0.834",
      "title": "Move back and Ctrl+Z still take a move back",
-     "do": "On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.",
-     "expect": "Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.",
+     "do": "On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z.",
+     "expect": "Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. No error in the console.",
      "rev": 1
     },
     {

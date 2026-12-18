@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n840-lean-click · v0.0.840 · Clicking a corner leans again
+Do: On the turn of **Aveline (level 1)**, next to a wall's end, use Leaning, select her token and click one of the four dots on the corners of her square. Click another dot, then the same dot again. Then drag her 1 square.
+Expect: Each click nudges her toward that corner (the dot turns pale) and what she sees changes; the same dot again puts her back in the middle. No movement is spent and no Reaction opens. The drag ends Leaning. No error in the console.
+
 ### n837-pictures · v0.0.837 · The playtest actors' pictures and the token ring
 Do: In a new world, import **Durnik Hearthguard (level 1)**, **Tirza (level 1)**, **Ragde (level 1)** and **Thaugrim (level 1)** from the PCs compendium, and the **Ash Acolyte**, **Ash Priest**, **Pyre Guard**, **Ash Templar** and **Wolf** from the NPCs compendium. Open each sheet, then drag each onto a scene.
 Expect: Every sheet shows its picture, none a placeholder icon. Durnik, Tirza and Ragde stand inside Foundry's token ring: the figure fills the ring and is neither tiny nor cut off, and their Token window has the Dynamic Ring on with the picture as its Subject Texture. Thaugrim and the five NPCs show their own drawn frame and no ring. No error in the console.
@@ -35,8 +39,9 @@ Do: In a new world, import the three scenes of the compendium **Playtest Scenes*
 Expect: Each scene shows its picture, the grid on its squares, and walls on the stones, trees and chapel walls (sight blocked). The pew costs 1 more square. The pyre deals [V] 1d8! Fi on entering. Tirza in the reeds is Obscured. The Pyre on the Hill is dark but lit around the pyre. No error in the console.
 
 ### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
-Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.
-Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.
+Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z.
+Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. No error in the console.
+Rev: 1
 
 ### n833-ruler-info · v0.0.833 · Paste the ruler's console line (so the cost function's install can be reduced)
 Do: Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with "twod12 | ruler" and paste it into the report (a Fail with the line in its note works too).
