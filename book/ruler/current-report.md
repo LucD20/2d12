@@ -59,12 +59,12 @@ Weapon: a Technique's own, else its class's (Paladin Longsword, Archer Hunting B
 | File | Card | Weapon | Ver | AP | EV | Per target | DE/AP | Ex% | Repeat (Doomed) |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
 | basic-actions.json | Basic Attack | Arming Sword | 1 AP | 1 | 8.48 | 8.48 | 8.48 | 7.7% | 5.57 (5.57/AP) |
-| basic-actions.json | Fists | — | 1 AP | 1 | 3.69 | 3.69 | 3.69 | 4.2% | 1.87 (1.87/AP) |
+| basic-actions.json | Grab | — | 2 AP | 2 | 1.34 | 1.34 | 0.67 | 10% | — |
 | basic-actions.json | Trip | — | 1 AP | 1 | 1.25 | 1.25 | 1.25 | 12.5% | — |
 | basic-actions.json | Trip | — | 2 AP | 2 | 4.14 | 4.14 | 2.07 | 12.5% | — |
 | bestiary.json | Cudgel | — | 1 AP | 1 | 3.06 | 3.06 | 3.06 | 0% | 1.65 (1.65/AP) |
 | stage0/archer.json | Darting Blade | Hunting Bow | 2 AP | 2 | 5.16 | 5.16 | 2.58 | 7% | — |
-| stage0/archer.json | Harrying Shot | — | 1 AP | 1 | 5.25 | 5.25 | 5.25 | 10% | 4 (4/AP) |
+| stage0/archer.json | Harrying Shot | — | 1 AP | 1 | 5.7 | 5.7 | 5.7 | 15.9% | 4.37 (4.37/AP) |
 | stage0/archer.json | Quick Shots | Hunting Bow | 2 AP | 2 | 10.76 | 10.76 | 5.38 | 9.2% | — |
 | stage0/archer.json | Quick Shots | Hunting Bow | 3 AP | 3 | 13.92 | 13.92 | 4.64 | 9.7% | — |
 | stage0/archer.json | Snap Shot | Hunting Bow | 1 AP | 1 | 4.25 | 4.25 | 4.25 | 8.5% | — |
@@ -74,27 +74,43 @@ Weapon: a Technique's own, else its class's (Paladin Longsword, Archer Hunting B
 | stage0/archer.json | Trick Shots | — | 1 AP | 1 | 1.44 | 1.44 | 1.44 | 0% | — |
 | stage0/archer.json | Volley [Area×2] | Hunting Bow | 2 AP | 2 | 19.3 | 9.65 | 9.65 | 8.9% | — |
 | stage0/bestiary.json | Barbed Javelin | — | 1 AP | 1 | 6.79 | 6.79 | 6.79 | 5.6% | 3.4 (3.4/AP) |
+| stage0/bestiary.json | Bite | — | 1 AP | 1 | 4.78 | 4.78 | 4.78 | 0.5% | 2.52 (2.52/AP) |
+| stage0/bestiary.json | Brand of Dread | — | 1 AP | 1 | 7.2 | 7.2 | 7.2 | 5.3% | 3.5 (3.5/AP) |
+| stage0/bestiary.json | Call of the Pyre | — | 2 AP | 2 | 12.88 | 12.88 | 6.44 | 0% | — |
+| stage0/bestiary.json | Censer Swing | — | 1 AP | 1 | 5.94 | 5.94 | 5.94 | 6.5% | 2.93 (2.93/AP) |
+| stage0/bestiary.json | Choking Smoke | — | 2 AP | 2 | 7.84 | 7.84 | 3.92 | 4.6% | — |
 | stage0/bestiary.json | Cleaving Arc | — | 2 AP | 2 | 9.91 | 9.91 | 4.95 | 0% | — |
 | stage0/bestiary.json | Crack the Ground [Area×2] | — | 2 AP | 2 | 30.14 | 15.07 | 15.07 | 0% | — |
 | stage0/bestiary.json | Crushing Grip | — | 1 AP | 1 | 7.2 | 7.2 | 7.2 | 5.3% | 3.5 (3.5/AP) |
 | stage0/bestiary.json | Dying Flare [Area×2] | — | Use | 0 | 7.94 | 3.97 | — | 0% | — |
+| stage0/bestiary.json | Ember Toss | — | 1 AP | 1 | 4.78 | 4.78 | 4.78 | 0.5% | 2.52 (2.52/AP) |
 | stage0/bestiary.json | Great Sweep | — | 2 AP | 2 | 9.91 | 9.91 | 4.95 | 0% | — |
 | stage0/bestiary.json | Guttering Glance | — | 1 AP | 1 | 4.24 | 4.24 | 4.24 | 0.5% | 2.39 (2.39/AP) |
 | stage0/bestiary.json | Hamstringing Axe | — | 1 AP | 1 | 7.2 | 7.2 | 7.2 | 5.3% | 3.5 (3.5/AP) |
+| stage0/bestiary.json | Howl | — | 1 AP | 1 | 4.64 | 4.64 | 4.64 | 0.5% | 2.48 (2.48/AP) |
 | stage0/bestiary.json | Hurled Goblin | — | 2 AP | 2 | 6.12 | 6.12 | 3.06 | 5.9% | — |
 | stage0/bestiary.json | Jeer | — | 1 AP | 1 | 4.24 | 4.24 | 4.24 | 0.5% | 2.39 (2.39/AP) |
 | stage0/bestiary.json | Knife in the Back | — | 2 AP | 2 | 9.91 | 9.91 | 4.95 | 0% | — |
 | stage0/bestiary.json | Pass Through | — | 2 AP | 2 | 5.04 | 5.04 | 2.52 | 0% | — |
+| stage0/bestiary.json | Pitch Pot | — | 1 AP | 1 | 5.94 | 5.94 | 5.94 | 6.5% | 2.93 (2.93/AP) |
+| stage0/bestiary.json | Pounce | — | 2 AP | 2 | 9.91 | 9.91 | 4.95 | 0% | — |
+| stage0/bestiary.json | Pyre Burst [Area×2] | — | 2 AP | 2 | 30.14 | 15.07 | 15.07 | 0% | — |
 | stage0/bestiary.json | Roar | — | 1 AP | 1 | 5.32 | 5.32 | 5.32 | 7.2% | 3.03 (3.03/AP) |
+| stage0/bestiary.json | Searing Cut | — | 1 AP | 1 | 7.2 | 7.2 | 7.2 | 5.3% | 3.5 (3.5/AP) |
 | stage0/bestiary.json | Shiv | — | 1 AP | 1 | 4.78 | 4.78 | 4.78 | 0.5% | 2.52 (2.52/AP) |
+| stage0/bestiary.json | Sickle Cut | — | 1 AP | 1 | 4.78 | 4.78 | 4.78 | 0.5% | 2.52 (2.52/AP) |
 | stage0/bestiary.json | Slipping Touch | — | 1 AP | 1 | 4.78 | 4.78 | 4.78 | 0.5% | 2.52 (2.52/AP) |
-| stage0/gear.json | Boss Punch | Buckler | 1 AP | 1 | 2.97 | 2.97 | 2.97 | 12.2% | — |
-| stage0/gear.json | Circling Shot | Recurve Bow | 1 AP | 1 | 3.69 | 3.69 | 3.69 | 9.8% | — |
-| stage0/gear.json | Gap Thrust | Dirk | 1 AP | 1 | 6.04 | 6.04 | 6.04 | 8.2% | — |
-| stage0/gear.json | Hacking Draw | Kukri | 1 AP | 1 | 4.68 | 4.68 | 4.68 | 7.7% | — |
-| stage0/gear.json | Seizing Cut | Arming Sword | 1 AP | 1 | 5.4 | 5.4 | 5.4 | 6.7% | — |
-| stage0/gear.json | Thwart Cut | Longsword | 1 AP | 1 | 8.1 | 8.1 | 8.1 | 4.5% | — |
-| stage0/gear.json | Wounding Shot | Hunting Bow | 1 AP | 1 | 5.16 | 5.16 | 5.16 | 7% | — |
+| stage0/bestiary.json | Spear Thrust | — | 1 AP | 1 | 5.94 | 5.94 | 5.94 | 6.5% | 2.93 (2.93/AP) |
+| stage0/bestiary.json | Sweep the Legs | — | 2 AP | 2 | 7.93 | 7.93 | 3.97 | 0% | — |
+| stage0/bestiary.json | Word of Ash | — | 1 AP | 1 | 5.94 | 5.94 | 5.94 | 6.5% | 2.93 (2.93/AP) |
+| stage0/gear.json | Boss Punch | Buckler | 1 AP | 1 | 5.51 | 5.51 | 5.51 | 11.5% | — |
+| stage0/gear.json | Circling Shot | Recurve Bow | 1 AP | 1 | 6.5 | 6.5 | 6.5 | 9.7% | — |
+| stage0/gear.json | Gap Thrust | Dirk | 1 AP | 1 | 8.48 | 8.48 | 8.48 | 11.7% | — |
+| stage0/gear.json | Hacking Draw | Kukri | 1 AP | 1 | 9.02 | 9.02 | 9.02 | 11% | — |
+| stage0/gear.json | Raven's Beak | Mattock | 1 AP | 1 | 14.98 | 14.98 | 14.98 | 7.5% | — |
+| stage0/gear.json | Seizing Cut | Arming Sword | 1 AP | 1 | 6.31 | 6.31 | 6.31 | 5.7% | — |
+| stage0/gear.json | Thwart Cut | Longsword | 1 AP | 1 | 10.92 | 10.92 | 10.92 | 5.8% | — |
+| stage0/gear.json | Wounding Shot | Hunting Bow | 1 AP | 1 | 6.24 | 6.24 | 6.24 | 10.2% | — |
 | stage0/paladin.json | Binding Light | Longsword | 2 AP | 2 | 12.78 | 12.78 | 6.39 | 2.8% | — |
 | stage0/paladin.json | Binding Light | Longsword | 3 AP | 3 | 12.78 | 12.78 | 4.26 | 2.8% | — |
 | stage0/paladin.json | Drawing Light | — | 1 AP | 1 | 5.52 | 5.52 | 5.52 | 11.9% | 4.07 (4.07/AP) |

@@ -6,6 +6,7 @@ Orc: {"rawDealt":10,"removedOff":6,"cardsOff":4} | Aveline cardsTaken: 4
 | Goblin Sneak | 0 | 0 | 0 | 0 | 0 (0/0) | 30 | 0 (0) | 30 | **0%** | 0% |
 | Orc Warrior | 4 (4/0) | 2.0 | — | — | — | 0/0/1/0 | — | 0 | — |
 | Goblin Sneak | 5 (5/0) | 2.5 | — | — | — | — | — | 0 | — |
+| Orc Warrior | Cleaver | — | 1 | 2 | 0/0/1/0 | 0 (0) | 0 | 0 | — | — |
 ## Enemy Damage: What Reached the Party, and What Cards Took
 | Orc Warrior | 10 | 6 | 4 | 4 | 8 |
 | Goblin Sneak | 7 | 2 | 0 | 5 | 5 |

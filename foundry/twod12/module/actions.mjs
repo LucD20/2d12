@@ -1745,7 +1745,7 @@ export async function useAction(actor, item, opts = {}) {
       // v0.0.597 (playtest 20: "Pass Through vs GW2"): the user is never written as its own target (a Grave Wisp that had itself targeted); an area's
       // own "You too" still is
       const selfIds = String(it.area ?? "").trim() ? [] : [selfToken?.document?.uuid, actor.uuid];
-      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId });
+      logAction(selfToken ?? actor, item, { ap: version.ap, targets: withoutSelf(tgs, selfIds), save: saveAct ? (TWOD12.attributes[it.vs] ?? it.vs ?? "") : "", free: !!opts.free, roll, start: !!opts.encStart, id: logId, traits: useTraits, weapon: it.traits.has("weapon") ? previewWeapon : null });
     } catch (e) { console.warn("twod12 | encounter log", e); }
   }
   // v0.0.613 (playtest 24, I5): the first Action used ends the start of the encounter (a use of the start itself doesn't)
@@ -2438,14 +2438,14 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         }
       }
       const chosenNames = chosen.length ? [...new Set((f.results?.flatMap?.(r => r.held ?? []) ?? f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
-      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });
+      await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups, targets: rows.map((r, i) => ({ uuid: r.uuid, name: r.name, tier: r.tier, crit: r.crit, g: gOf[i] })), rolls: all, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: rows.some(r => r.tier >= 2) ? chainOf(f, version) : "", areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });
     }
   } else {
     const d = await rollFor(f.tier, kept(withChosen(oneR, chosen)), f.targets ?? [], "", !!f.crit);
     const chosenNames = chosen.length ? [...new Set((f.held ?? []).filter(b => chosen.includes(b.once)).map(b => b.effect || b.label || b.name).filter(Boolean))] : [];
     // v0.0.246: the Version's "After the damage" chips run once the damage is applied (an Effects row: on Tier 2 or 3)
     const { postCcDamage } = await import("./ccdamage.mjs");   // v0.0.283 (pack chat-cards): the new damage message
-    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
+    await postCcDamage({ actor, title: item.name, lines: mergedStateLines, groups: [{ tier: f.tier, crit: !!f.crit, comps: d.comps, fx: d.fx, riders: d.riders, conds: d.conds, move: d.move }], targets: (f.targets ?? []).map(t => ({ ...t, tier: f.tier, crit: !!f.crit, g: 0 })), rolls: d.rolls, nl: !!f.nl, originUuid: f.actorUuid, originMod: f.attrVal, after: f.tier >= 2 ? chainOf(f, version) : "",   /* the after-chain holds Tier 2-3 riders (Club's Push): it keeps its gate */ areaPoint: f.areaPoint ?? null, strike: (f.traits ?? []).includes("strike"), igTraits: f.igTraits ?? null, actLog: f.logId ?? "", traits: f.traits ?? [], ap: f.ap, srcId: message.id, into: message, replace: again, fresh, escalation: !!f.escalation, extras: [...chosenNames, ...byHandNames] });   // v0.0.272: a Strike's damage (the "would damage an ally" moment)
   }
   if (empUsed && !hadEmp) await markEmpoweredUsed(actor);
   // v0.0.710: the extras chosen are spent now (each kept with the creatures it was against, for Low Blow's second use), and kept on the card

@@ -1,0 +1,29 @@
+--- 1. The card the log keeps
+ok   the weapon in words, its properties as the sheet names them
+ok   a weapon with no property is its name
+ok   no weapon, no words
+ok   the card: traits in words, sorted, no marker
+ok   the card: the weapon and the Technique
+ok   the card: the use's traits win over the card's
+ok   the card: a Reaction says so
+ok   the card in one cell
+--- 2. The damage line: its Action, the Guard it ignored
+ok   ignored all Guard
+ok   ignored 3 Guard
+ok   ignored none: nothing
+--- 3. The Actions table
+ok   one row a creature and Action; a struck-out line is not read
+ok   tiers and crits
+ok   damage joined to its Action: dealt, raw, a use, an AP
+ok   Guard ignored: hits, all, how much
+ok   named parts summed
+ok   a free Action spends no AP; damage to an ally is not dealt
+ok   the analysis has the Actions table before the turn log
+ok   the Swing row reads
+ok   the JSON carries the rows
+--- 4. The wiring
+ok   the Action's log line gets its traits and weapon
+ok   both damage cards carry the Action's log line
+ok   the damage card logs act, ig and named
+ok   the SIM's log reader reads the rows
+all pass

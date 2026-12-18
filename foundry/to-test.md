@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n859-log-actions · v0.0.859 · The Encounter Log's Actions table
+Do: Drag the **Mattock** from the Weapons compendium (folder Picks) onto **Aveline (level 1)** and wield it. In a combat, on her turn, attack the **Orc Warrior** with it and apply the damage, then attack once more with her Longsword. Press Copy for Analysis and the JSON button.
+Expect: The Mattock's damage line ends "(ignored N Guard)" when the Orc Warrior had Guard; "## Actions" has one Aveline row for each attack, the Mattock's with "Mattock: … Puncture 3 (Mail), … Vicious", each with uses, AP, Tiers and damage; the JSON has `actions`. No error in the console.
+
 ### n848-hidden-all · v0.0.848 · Hidden applied by hand is Hidden to every creature; Seek changes it for the seeker
 Do: In a combat with a **Goblin Sneak** and an **Orc Warrior** within 5 squares of **Aveline (level 1)**, in dim light, apply Hidden to Aveline from the token HUD. Select her, then hover her token. Make the Goblin Sneak use Seek (1 AP) and get a Tier 2. Hover Aveline again and open her HUD's Situational tab. Then remove the Hidden status.
 Expect: At first her plate reads "Hidden to every creature" and the HUD's Hiding entry shows "Every creature: Hidden"; the Goblin Sneak's Seek finds her. After the Seek: the plate adds "Obscured to: Goblin Sneak" (a solid line to it); her Basic Attack's roll window shows the bonus for being Hidden to the target against the Orc, not against the Goblin. Removing the status clears the plate and the entry.

@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n859-log-actions",
+     "v": "v0.0.859",
+     "title": "The Encounter Log's Actions table",
+     "do": "Drag the **Mattock** from the Weapons compendium (folder Picks) onto **Aveline (level 1)** and wield it. In a combat, on her turn, attack the **Orc Warrior** with it and apply the damage, then attack once more with her Longsword. Press Copy for Analysis and the JSON button.",
+     "expect": "The Mattock's damage line ends \"(ignored N Guard)\" when the Orc Warrior had Guard; \"## Actions\" has one Aveline row for each attack, the Mattock's with \"Mattock: … Puncture 3 (Mail), … Vicious\", each with uses, AP, Tiers and damage; the JSON has `actions`. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n848-hidden-all",
      "v": "v0.0.848",
      "title": "Hidden applied by hand is Hidden to every creature; Seek changes it for the seeker",

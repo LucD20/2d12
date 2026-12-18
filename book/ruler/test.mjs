@@ -112,7 +112,7 @@ near(evOf("Smite", { esc: 4 }), 26.083, "Smite 2 AP, Longsword, Escalation 4");
 near(evOf("Quick Shots"), 10.760, "Quick Shots 2 AP, Hunting Bow");
 near(evOf("Quick Shots", {}, 1), 13.917, "Quick Shots 3 AP, Hunting Bow");
 near(evOf("Volley"), 9.649, "Volley, Hunting Bow, each target");
-near(evOf("Circling Shot"), 3.691, "Circling Shot, Recurve Bow");
+near(evOf("Circling Shot"), 6.499, "Circling Shot, Recurve Bow (since v0.0.858 the Basic Attack's lines without its Critical: 6.772 less 0.045 × 6.1)");
 near(evOf("Fire Bolt"), 5.515, "Fire Bolt");
 near(evOf("Word of Radiance"), 6.964, "Word of Radiance, each target");
 

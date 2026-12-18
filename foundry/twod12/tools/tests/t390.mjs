@@ -26,5 +26,5 @@ const EL = await import(ROOTURL + "module/enclog.mjs");
 console.log("START_TURN:", JSON.stringify(EL.START_TURN));
 const act = src("module/actions.mjs");
 console.log("the Action's line before its effects (logged right after its card):", act.indexOf("logAction(selfToken ?? actor, item") > 0 && act.indexOf("logAction(selfToken ?? actor, item") < act.indexOf("let markSkipped = false;"),
-  "| a start use logged at the start:", act.includes("start: !!opts.encStart, id: logId });"), "| the stack passes it:", src("module/startstack.mjs").includes("encStart: true"));
+  "| a start use logged at the start:", act.includes("start: !!opts.encStart, id: logId, traits: useTraits"), "| the stack passes it:", src("module/startstack.mjs").includes("encStart: true"));
 console.log("a damage card with no origin takes its creature's:", src("module/ccdamage.mjs").includes("if (!originUuid && actor?.uuid) originUuid = actor.uuid;"));

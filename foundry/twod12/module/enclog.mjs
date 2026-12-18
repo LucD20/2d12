@@ -6,7 +6,8 @@
 import { unset } from "./util.mjs";
 import { scoreBand } from "./roundrules.mjs";   // v0.0.600: the bands' edges, one copy (Ch. 14, the Encounter Score)
 import { turnApOf } from "./ticker.mjs";   // v0.0.643: the AP a turn began with
-import { sceneMap } from "./mapexport.mjs";   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
+import { sceneMap } from "./mapexport.mjs";
+import { TWOD12, effectiveFrequency } from "./config.mjs";   // v0.0.859: an Action's card in words (its traits, Frequency, weapon)   // v0.0.757: the fight's map, kept with the archive and the JSON (the log reader)
 const F = "twod12", SOCKET = "system.twod12", FLAG = "enclog", LINES = "encl", ABBR = "enclogAbbr", SNAP = "encSnap", ARCHIVE = "encArchive";
 const MAX_ARCHIVE = 5;
 
@@ -141,7 +142,8 @@ export function lineText(e, nm = r => r?.name ?? "?", an = n => n) {
       const exNote = Number(d.ex) > 0
         ? (Number(d.exDmg) > 0 ? ` (+${Number(d.exDmg)} from ${Number(d.ex)} exploded)` : ` (${Number(d.ex)} exploded)`)
         : "";
-      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}`;
+      const igNote = d.ig === "all" ? " (ignored all Guard)" : Number(d.ig) > 0 ? ` (ignored ${d.ig} Guard)` : "";   // v0.0.859
+      return `${tgt} takes ${d.text}${red}${d.ally ? " (ally)" : ""}${extraNote}${exNote}${igNote}`;
     }
     case "heal": return `${nm(d.target ?? e.who)} heals ${d.n}${d.rp ? ` (${d.rp} RP)` : ""}`;
     case "cond": return d.zone ? `${nm(e.who)} is in ${cleanEffectName(d.name)} (a Zone)` : `${nm(e.who)}: ${cleanEffectName(d.name)}`;
@@ -391,6 +393,40 @@ export function computeEncounterStats(log, creatures = []) {
   return { rounds, rows, pcs, npcs, party, enemies, difficulty: fightDifficulty(party.takenPct, party.rpCost), sectionR };
 }
 
+/**
+ * Pure (v0.0.859, Lucas: "enhance the log a bit to be able to price Actions more clearly, with their properties and traits"): one row for each
+ * creature and Action (and Version, when the card has several): its card (traits, Frequency, weapon), its uses and AP, its Tiers, and the damage its
+ * lines dealt (a damage line names its Action line: `act`), with the Guard it ignored and what each named part added. Damage with no Action line
+ * (a Lingering tick, Collision, by hand) counts in no row.
+ */
+export function actionStats(log, creatures = []) {
+  const active = (log ?? []).filter(e => !e.off), nameOf = new Map(creatures.map(c => [c.id, c.fullName ?? c.name]));
+  const rows = new Map(), byLine = new Map();
+  for (const e of active) {
+    if (e.k !== "act") continue;
+    const d = e.d ?? {}, who = e.who ?? {}, key = `${who.id ?? who.name}|${d.name}|${d.multiAp ? d.ap : ""}`;
+    let row = rows.get(key);
+    if (!row) rows.set(key, row = { who: nameOf.get(who.id) ?? who.name ?? "?", whoId: who.id ?? "", name: d.name ?? "?", ap: d.multiAp ? d.ap : null, card: d.card ?? null,
+      uses: 0, apSpent: 0, rolls: 0, t1: 0, t2: 0, t3: 0, crit: 0, hits: 0, dealt: 0, raw: 0, igHits: 0, igAll: 0, igN: 0, named: {} });
+    row.uses++;
+    if (!d.free && !d.react) row.apSpent += Number(d.ap) || 0;
+    if (!d.save) for (const t of d.tg ?? []) { if (t.tier == null) continue; row.rolls++; if (t.tier === 1) row.t1++; else if (t.tier === 2) row.t2++; else if (t.tier >= 3) row.t3++; if (t.crit) row.crit++; }
+    byLine.set(e.id, row);
+  }
+  for (const e of active) {
+    const d = e.d ?? {};
+    if (e.k !== "dmg" || !d.act) continue;
+    const row = byLine.get(d.act);
+    if (!row || d.ally) continue;
+    row.hits++; row.dealt += Number(d.n) || 0; row.raw += Number(d.raw) || 0;
+    if (d.ig === "all") { row.igHits++; row.igAll++; } else if (Number(d.ig) > 0) { row.igHits++; row.igN += Number(d.ig); }
+    for (const x of d.named ?? []) row.named[x.name] = (row.named[x.name] ?? 0) + (Number(x.n) || 0);
+  }
+  return [...rows.values()].map(r => ({ ...r, perUse: r.uses ? Math.round((r.dealt / r.uses) * 10) / 10 : 0, perAp: r.apSpent ? Math.round((r.dealt / r.apSpent) * 10) / 10 : null }));
+}
+/** Pure (v0.0.859): an Action row's card in one cell: "[Arms, Melee, Strike, Weapon] · At-will · Mattock: Melee, Two-handed, Puncture 3 (Mail), Vicious". */
+export const cardCell = c => (c ? [c.traits?.length ? `[${c.traits.join(", ")}]` : "", c.freq ?? "", c.tech ? "Technique" : "", c.weapon ?? ""].filter(Boolean).join(" · ") : "—");
+
 /** Pure: Markdown Analysis Bundle (default Copy for Analysis). */
 export function exportAnalysis(log, creatures = [], { title = "Encounter", outcome = "", includePassedRx = true } = {}) {
   const st = computeEncounterStats(log, creatures);
@@ -437,6 +473,18 @@ export function exportAnalysis(log, creatures = [], { title = "Encounter", outco
     lines.push(`| ${c.name} | ${tot} (${c.dealtV}/${c.dealtR}) | ${(tot / st.rounds).toFixed(1)} | ${c.dealtAllies || "—"} | ${c.prevented || "—"} | ${c.healGiven || "—"} | ${c.rolls ? `${c.t1}/${c.t2}/${c.t3}/${c.crit}` : "—"} | ${c.rxOff ? `${c.rxUsed}/${c.rxOff}` : "—"} | ${c.apKept} | ${c.states.join(", ") || "—"} |`);
   }
 
+  // v0.0.859: each Action's row, to price it (its card, its uses, its damage)
+  const acts = actionStats(log, creatures);
+  if (acts.length) {
+    lines.push("", "## Actions");
+    lines.push("| Creature | Action | Card | Uses | AP | T1/T2/T3/Crit | Dealt (raw) | /Use | /AP | Guard ignored | Named parts |");
+    lines.push("|---|---|---|---:|---:|:---:|---:|---:|---:|---|---|");
+    for (const a of acts) {
+      const ig = a.igHits ? `${a.igHits} hit${a.igHits === 1 ? "" : "s"}${a.igAll ? `, ${a.igAll} all` : ""}${a.igN ? `, ${a.igN} in all` : ""}` : "—";
+      const named = Object.entries(a.named).map(([k, v]) => `${k} +${v}`).join(", ") || "—";
+      lines.push(`| ${a.who} | ${a.name}${a.ap != null ? ` (${a.ap} AP)` : ""} | ${cardCell(a.card)} | ${a.uses} | ${a.apSpent} | ${a.rolls ? `${a.t1}/${a.t2}/${a.t3}/${a.crit}` : "—"} | ${a.dealt} (${a.raw}) | ${a.perUse} | ${a.perAp ?? "—"} | ${ig} | ${named} |`);
+    }
+  }
   lines.push("", "## Turn-by-Turn Log");
   let lastR = null;
   for (const turn of turnsOf(log)) {
@@ -515,6 +563,7 @@ export function exportJson(log, creatures = [], { title = "Encounter", outcome =
     title, outcome, rounds: st.rounds,
     party: st.party, enemies: st.enemies, difficulty: st.difficulty.label, rpCost: Math.round(st.difficulty.cost * 10) / 10,
     creatures: st.rows,
+    actions: actionStats(log, creatures),   // v0.0.859: each Action's row (book/ruler/sim/logreader.mjs reads it)
     sectionR: st.sectionR,
     log: (log ?? []).filter(e => !e.off),
     ...(map?.grid?.length ? { map } : {})   // v0.0.757: the scene's squares ("#" wall, "~" Difficult Terrain), for book/ruler/sim/logreader.mjs
@@ -574,18 +623,37 @@ export function logLine(k, who, d = {}, id = null, at = null) {
   return send({ type: "add", entry }, combat);
 }
 
+/** v0.0.859: a weapon as the log writes it, its properties as the sheet does: "Mattock: Melee, Two-handed, Puncture 3 (Mail), Vicious". */
+export function weaponWords(w) {
+  if (!w) return "";
+  const s = w.system ?? {}, tr = s.traits, list = tr?.has ? [...tr] : Array.isArray(tr) ? tr : [];
+  const T = TWOD12.weaponTraits ?? {}, mats = TWOD12.armorMaterials ?? {};
+  const word = p => (p === "shield" && s.shieldValue ? `Shield ${s.shieldValue}` : p === "puncture" && s.puncture?.amount ? `Puncture ${s.puncture.amount} (${mats[s.puncture.material] ?? s.puncture.material})` : (T[p] ?? p));
+  const props = list.filter(p => p in T).sort((a, b) => String(T[a]).localeCompare(String(T[b]))).map(word);
+  return `${w.name ?? "?"}${props.length ? `: ${props.join(", ")}` : ""}`;
+}
+/** v0.0.859: an Action's card as the log keeps it, for pricing: its traits (as the card writes them, in words), its Frequency, the weapon used
+ *  with its properties, and whether it is a Weapon Technique. traits: the use's (with its melee or ranged mode); else the card's. */
+export function actionCard(item, { traits = null, weapon = null } = {}) {
+  const s = item?.system ?? {}, A = TWOD12.traits ?? {};
+  const raw = traits ? [...traits] : (s.traits?.has ? [...s.traits] : Array.isArray(s.traits) ? s.traits : []);
+  const tr = raw.filter(k => !String(k).startsWith("__") && k in A).map(k => A[k]);
+  const freq = s.reaction ? "Reaction" : (TWOD12.frequencies?.[effectiveFrequency(s)] ?? "");
+  return { traits: [...new Set(tr)].sort(), ...(freq ? { freq } : {}), ...(weapon ? { weapon: weaponWords(weapon) } : {}), ...(/technique/i.test(String(s.category ?? "")) ? { tech: true } : {}) };
+}
 /** Pure: one target of an Action as the log writes it (v0.0.597: shared with a retarget's patch). */
 export const tgEntry = t => ({ id: idOf(t.uuid) || t.id || "", name: cleanCreatureName(t.name), tier: t.tier ?? null, ...(t.crit ? { crit: true } : {}), ...(t.flank ? { flank: t.flank } : {}), ...(t.flankCancel ? { flankCancel: true } : {}) });
 /** Pure (v0.0.597, playtest 20: "Pass Through vs GW2"): the targets without the user itself (its token's or actor's uuid). */
 export const withoutSelf = (targets, selfUuids = []) => { const own = new Set((selfUuids ?? []).filter(Boolean)); return (targets ?? []).filter(t => !own.has(t?.uuid)); };
 /** An Action was used: name, AP, targets with tier/crit, Save, free, Reaction, plus optional roll math & triggered card lines. id: the line's own
  *  (v0.0.597: kept on the Action's card, so a retarget can rename its targets). */
-export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null, start = false } = {}) {
+export function logAction(actor, item, { ap = 0, targets = [], save = "", free = false, roll = null, cardLines = null, id = null, start = false, traits = null, weapon = null } = {}) {
   const multiAp = new Set((item?.system?.versions ?? []).map(v => v.ap)).size > 1;
   const payload = {
     name: item?.name ?? "?", ap, multiAp,
     tg: targets.map(tgEntry),
-    save, free, react: !!item?.system?.reaction
+    save, free, react: !!item?.system?.reaction,
+    card: actionCard(item, { traits, weapon })   // v0.0.859 (Lucas: "price Actions more clearly, with their properties and traits")
   };
   if (roll) payload.roll = roll;
   if (cardLines?.length) payload.cardLines = cardLines;
@@ -659,7 +727,7 @@ export function explodedOf(comps = []) {
 }
 
 /** v0.0.488: rich card-damage entry (raw, net Vigor/Resolve, reducedBy, protector source, ally flag, collision, explosions). Returns the entry id for Undo voiding. */
-export async function logDamageCard({ at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", extras = [], mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
+export async function logDamageCard({ act = "", ig = 0, named = [], at = null, origin = null, target = null, v = 0, r = 0, raw = null, reducedBy = 0, reducedSource = null, reducedNote = "", ally = false, collision = false, note = "", extras = [], mods = [], ticks = null, ticksFrom = null, exploded = 0, dice = 0, exDmg = 0, exFaces = null, countDice = false } = {}) {
   const n = (Number(v) || 0) + (Number(r) || 0);
   if (n <= 0 && !(Number(raw) > 0)) return "";
   const tgtRef = refOf(target);
@@ -694,7 +762,9 @@ export async function logDamageCard({ at = null, origin = null, target = null, v
     ...(countDice && Number(dice) > 0 ? { diceN: Number(dice), exN: Number(exploded) || 0, exDmgN: Number(exDmg) || 0, ...(exFaces && Object.keys(exFaces).length ? { exFaces } : {}) } : {}),
     // v0.0.511 (the Bestiary: "the Encounter Log keeps apart what their class cards took"): what cards removed (another creature's reduction or Judge, Guard a card
     // gave) apart from what the target did itself (the unspent AP's Guard) and Resist
-    ...(cardShare(mods) ? { cards: cardShare(mods) } : {})
+    ...(cardShare(mods) ? { cards: cardShare(mods) } : {}),
+    // v0.0.859 (pricing): the Action line it comes from, the Guard it ignored ("all" or N), and what each named part added (Vicious, a bonus)
+    ...(act ? { act } : {}), ...(ig === "all" || Number(ig) > 0 ? { ig } : {}), ...(named?.length ? { named: named.map(x => ({ name: x.name, n: Number(x.n) || 0 })) } : {})
   }, id, at);   // v0.0.631 (playtest 25, B6): at, the turn the damage belongs to (a Lingering's tick applied after its turn ended)
   return id;
 }
