@@ -568,6 +568,7 @@ The [[Hide]] Action makes you **Hidden** or **Unsensed** to some creatures **fro
 - **Moving while hidden:** an Advance, an Evade or any other movement isn't [Subtle]: once it is resolved, Hide ends against every creature. To move and stay hidden, use [[Sneak]].
 - **Finding a hidden creature:** [[Seek]] finds creatures that are Hidden or Unsensed to you from Hide; [[Point Out]] shows one you perceive to your allies. What Point Out gives an ally: a target Hidden only by Hide goes back to what the ally's own senses give, as if it had never hidden, so Hide must be used again. A target Unsensed for any other reason (darkness, a wall, an effect) becomes Hidden to the ally until the target leaves its square, uses Hide, or becomes Unsensed to it again through a newer effect.
 - **Reactions:** a creature to which you are Hidden can still react to you, and one to which you are Unsensed can't (see [[Reactions]]).
+- **Hidden to every creature:** when the GM or an effect makes you Hidden without naming from whom, you are Hidden from Hide to every creature. A creature that finds you ([[Seek]], [[Point Out]]) perceives you with its own senses again; you stay Hidden to the others. It ends against every creature as Hide does when you move without Sneak or use an Action that isn't [Subtle].
 
 **Hide ends** against a creature when any of these happens:
 

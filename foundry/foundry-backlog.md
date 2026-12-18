@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.837**. Tests: `node tools/tests/run.mjs` (550 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.848**. Tests: `node tools/tests/run.mjs` (557 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -30,7 +30,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.845: the green, actor-sheets.css; the box rule of AD and WD was one class stronger. Light mode: v0.0.846, theme.mjs interfaceTheme reads Foundry's setting first, then `<body>` or `<html>`, and follows a saved setting; not certain this was the cause, n846-light asks for `themeInfo()` if not)** **Buffed stats and light mode (batch-a-ui-stability FAIL):** "On the sheet it doesnt show the muted green, only in the HUD. Also, light mode isnt working."
 - [x] **(v0.0.845: actions.mjs needsDamage, the Modifier only on a Tier with damage; t568)** **Reload shows a damage button** (his note).
 - [x] **(v0.0.845: preview.mjs soloChatHtml, the card in the themed and framed `.twod12.chat` wrapper; t568)** **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
-- [ ] **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
+- [x] **(v0.0.848: the hide map's `"*"` written by the Hidden status, `hide.mjs hideStateOf`/`cleanHideMap`, "found" for a creature that found her; the overlay's plate; book Chapter 3 "Hidden to every creature"; t571, to-test n848-hidden-all)** **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
 - [x] **(v0.0.842: `module/orderpick.mjs askOrder`, asked by `forcedmove.mjs pushFlow`)** **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
   - Built: 2 or more creatures open a pick window with [Chain]'s list (drag, arrows, remove; `orderstack.mjs`), then they are placed one at a time in that order. Removing one leaves it where it is; Cancel moves nobody. t566; to-test n842-forced-order.
   - Left as it was: a `pick:yes` movement (Smite's light), whose bottom bar already has the next creature clicked each time.

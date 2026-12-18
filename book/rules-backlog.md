@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## HIDDEN TO EVERY CREATURE (Lucas, 2026-12-18, checklist on v0.0.835: "it should just be a general Hidden to all and Seek can change it to singular target [...] If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obsucred only"; then "Build both"; applied, Foundry v0.0.848)
+
+- [x] **Chapter 3, Hiding:** a Hidden given by the GM or an effect with no creature named is Hidden from Hide to every creature; Seek and Point Out change it only for the creature that finds it (its own senses again: Obscured in dim light, Clear in bright); moving without Sneak or a non-[Subtle] Action ends it against all.
+- [ ] **Open (Claude's reading, to confirm):** Hide's ending 1 (a creature gains Sight of you without High Cover) is not applied to the "every creature" Hidden in Foundry: the GM ends it. Should it end against each creature that sees you, as Hide does?
+
 ## FORCED MOVEMENT OF SEVERAL CREATURES: WHO CHOOSES THE ORDER (a question, 2026-12-18; not in the book yet)
 
 - [ ] **The book doesn't say in what order several creatures are moved by one Forced Movement, or who decides.** Chapter 3 says the creature using the Action chooses the destinations; [Chain] (Chapter 7) says "in an order you choose". The order matters: where the first ends changes where the next can go. Foundry v0.0.842 asks the one who resolves the movement (Lucas, checklist on v0.0.835: "Moving a creature with forced movement should ask the order"). To decide: write "you choose the order" under Forced Movement, and say whether the same holds for Reposition.

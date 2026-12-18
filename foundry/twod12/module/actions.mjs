@@ -673,7 +673,7 @@ export async function useAction(actor, item, opts = {}) {
   if ((basicKey === "breakFree" && !isImmob) && refuse(`${actor.name} is not Immobilized.`)) return;
   // v0.0.726 (Lucas, checklist v0.0.725): Raise Shield needs a shield in hand; Sneak needs Hide to be holding against someone (its Requirements)
   if (basicKey === "raiseShield" && !(actor.itemTypes?.weapon ?? []).some(w => w.system?.wielded && hasProp(w, "shield")) && refuse(`${actor.name} has no shield in hand.`)) return;
-  if (basicKey === "sneak" && !Object.values(actor.getFlag?.("twod12", "hide") ?? {}).some(Boolean) && refuse(`${actor.name} is not Hidden from any creature: Hide first.`)) return;
+  if (basicKey === "sneak" && !(await import("./hide.mjs")).hidesFromAny(actor.getFlag?.("twod12", "hide")) && refuse(`${actor.name} is not Hidden from any creature: Hide first.`)) return;
   if (((it.traits.has("move") || basicKey === "safeMovement") && basicKey !== "breakFree" && isImmob) && refuse(`${actor.name} is Immobilized and can't move: Break Free (1 AP) first.`)) return;
   // v0.0.532 (Lucas, playtest 11: "Charge [...] should only be Melee"; book, Charge): its Basic Attack is made with a Melee weapon (an NPC: one of
   // its Melee Basic attacks); with none, it can't Charge (refused before its AP are paid)

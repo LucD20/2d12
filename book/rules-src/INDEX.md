@@ -6,7 +6,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.6 | 328 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.3 | 424 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 60.7 | 616 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.4 | 239 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.7 | 150 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
@@ -157,9 +157,9 @@ Open (to be decided) boxes: 367: "A trial rule (Lucas, 2026-12-01), for the next
 - 529:   ### Darkness
 - 533: ## Senses
 - 564:   ### Hiding
-- 581:   ### Sight Senses
-- 588:   ### Other Senses
-- 607:   ### Rules Every Sense Follows
+- 582:   ### Sight Senses
+- 589:   ### Other Senses
+- 608:   ### Rules Every Sense Follows
 
 Open (to be decided) boxes: 96: "Swimming, currents and holding your breath aren't written yet. Until t"; 101: "Flying isn't written yet: going up and down, ending a turn in the air,"; 106: "Burrowing isn't written yet: surfacing, submerging and underground For"; 111: "Teleporting isn't written yet: Line of Effect, Line of Sight and break"; 183: "Falling isn't written yet: what a creature moved over an edge does, an"; 415: "Targeting walls and objects (and the Breach trait, to hit a creature b"; 506: "Cones are not written yet (and Lines wider than 1 square)."
 

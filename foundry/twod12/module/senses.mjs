@@ -4,6 +4,7 @@ import { modeList, withMode } from "./modes.mjs";
 import { rulesOfType, shortName, effectRules } from "./rulequery.mjs";
 import { meetsNeed, needMode } from "./senseneeds.mjs";
 import { obscuringBetween } from "./areafx.mjs";
+import { hideStateOf, ALL as HIDE_ALL } from "./hide.mjs";   // v0.0.848: the hide map read with its "*" (Hidden to every creature)
 
 // Perception statuses the GM puts on a token, for how the other side perceives it (see Senses in the rules):
 //   Obscured: Actions against it take 1 bane; its Actions against others gain 1 boon.
@@ -96,7 +97,7 @@ export function registerSenses() {
         const actor = target?.document?.actor ?? target?.actor;
         if (actor?.statuses?.has?.("unsensed")) return false;   // nobody perceives it: not even by its noise
         // v0.0.514 (Lucas on v0.0.513: "Kaela unsensed vs the goblin still allow the goblin to see the ripples"): Unsensed to this viewer from Hide
-        if (actor?.getFlag?.("twod12", "hide")?.[visionSource?.object?.document?.id ?? visionSource?.object?.id] === "unsensed") return false;
+        if (hideStateOf(actor?.getFlag?.("twod12", "hide"), visionSource?.object?.document?.id ?? visionSource?.object?.id) === "unsensed") return false;
         if (actor?.statuses?.has?.("hidden")) return true;   // the GM's Hidden status
         // v0.0.530 (Lucas on v0.0.529, ox-pointout: "Blinded in Foundry is not even showing the ripples so cant target tokens"): a creature an ally
         // pointed out is Hidden to this viewer (perceive), out of Hearing's range or not, so it shows as the ripple and can be targeted
@@ -312,10 +313,12 @@ export function perceive(observer, target, { loe = true, noHide = false } = {}) 
       best = shiftPerception(best, sh, shortName(fx.name));
     }
   }
-  const st = perceptionOf(t);
-  if (st && RANK[st] < RANK[best[0]]) best = [st, `${CAP[st]} (status)`];
+  // v0.0.848 (book, Chapter 3, "Hidden to every creature"): the Hidden status writes the hide map's "*"; while it is there the map says it (a
+  // creature that found it sees with its own senses), not the status
+  const hmap = t?.getFlag?.("twod12", "hide"), st = perceptionOf(t);
+  if (st && !(st === "hidden" && hmap?.[HIDE_ALL]) && RANK[st] < RANK[best[0]]) best = [st, `${CAP[st]} (status)`];
   // v0.0.513 (the Hide package; book, Chapter 3, Hiding): Hidden or Unsensed from Hide, against this observer only; the worse of it and the senses
-  if (!noHide && observer?.document?.id) { const hs = t?.getFlag?.("twod12", "hide")?.[observer.document.id]; if ((hs === "hidden" || hs === "unsensed") && RANK[hs] < RANK[best[0]]) best = [hs, `${CAP[hs]} (Hide)`]; }
+  if (!noHide && observer?.document?.id) { const hs = hideStateOf(hmap, observer.document.id); if (hs && RANK[hs] < RANK[best[0]]) best = [hs, `${CAP[hs]} (${hmap?.[observer.document.id] ? "Hide" : "to every creature"})`]; }
   return { level: best[0], why: best[1], name: CAP[best[0]] };
 }
 
@@ -368,7 +371,7 @@ export function senseModeDetects(needs, observer, target) {
   if (observer.actor?.statuses?.has?.("unconscious")) return false;
   const actor = target.document?.actor ?? target.actor;
   if (!actor || actor.statuses?.has?.("unsensed")) return false;
-  if (actor.getFlag?.("twod12", "hide")?.[observer.document?.id ?? observer.id] === "unsensed") return false;
+  if (hideStateOf(actor.getFlag?.("twod12", "hide"), observer.document?.id ?? observer.id) === "unsensed") return false;
   // v0.0.748 (Lucas on v0.0.747, stone-sense: "the purple ripple is showing out of combat tokens"): the same-ground look (Tremorsense) is the
   // Hearing ripple's rule: only a creature of a started combat (makesNoise) or one the GM marked Hidden
   if (needs === "ground" && !makesNoise(target) && !actor.statuses?.has?.("hidden")) return false;

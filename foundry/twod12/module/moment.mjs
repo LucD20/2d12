@@ -24,6 +24,7 @@ import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, 
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
 import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
 import { moveBefore } from "./movestate.mjs";
+import { hideStateOf } from "./hide.mjs";   // v0.0.848: the hide map with its "*"
 const F = "twod12", SOCKET = "system.twod12";
 
 /** v0.0.771 (the Effect redesign, stage 7b): a Reaction is offered at its trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), read over the moment's
@@ -344,8 +345,7 @@ const sneakHidden = (sj, tk) => {
   try {
     const cb = game.combat?.combatants?.find?.(c => c.actor === sj.actor || c.tokenId === (sj.token?.document?.id ?? sj.token?.id));
     if (!cb?.getFlag?.("twod12", "sneaking")) return false;
-    const st = sj.actor.getFlag?.("twod12", "hide")?.[tk.document?.id ?? tk.id];
-    return st === "hidden" || st === "unsensed";
+    return !!hideStateOf(sj.actor.getFlag?.("twod12", "hide"), tk.document?.id ?? tk.id);   // v0.0.848: "*" read too
   } catch (e) { return false; }
 };
 /** v0.0.588. Pure: is this token a creature of the combat (its own combatant)? */

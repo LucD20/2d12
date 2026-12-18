@@ -19,7 +19,7 @@ console.log("--- 2. Raise Shield and Sneak");
 console.log("raiseShield:", JSON.stringify(M.basicUnavailable("raiseShield", {})), JSON.stringify(M.basicUnavailable("raiseShield", { shield: true })));
 console.log("sneak:", JSON.stringify(M.basicUnavailable("sneak", {})), JSON.stringify(M.basicUnavailable("sneak", { hidden: true })));
 const act = src("module/actions.mjs");
-console.log("refused at use:", act.includes('basicKey === "raiseShield" && !(actor.itemTypes?.weapon'), act.includes('basicKey === "sneak" && !Object.values'));
+console.log("refused at use:", act.includes('basicKey === "raiseShield" && !(actor.itemTypes?.weapon'), act.includes('basicKey === "sneak" && !(await import("./hide.mjs")).hidesFromAny('));
 
 console.log("--- 3. unequipped items' Actions");
 const us = src("module/usage.mjs");

@@ -12,8 +12,32 @@ import { moveKind, notOwnMove } from "./moveops.mjs";   // v0.0.834: the kind of
 const F = "twod12";
 
 /* ------------------------------------------------------------------ pure */
-/** The Hide state of a hider against one observer: "unsensed", "hidden" or "" (none). map: the hider's flag. */
-export const hideStateOf = (map, observerId) => { const v = map?.[observerId]; return v === "unsensed" || v === "hidden" ? v : ""; };
+// v0.0.848 (Lucas, checklist on v0.0.835: "it should just be a general Hidden to all and Seek can change it to singular target"; book, Chapter 3,
+// Hiding, "Hidden to every creature"): the key "*" (ALL) is the state against every observer without an entry of its own; "found" (FOUND) is an
+// observer that found it (Seek, Point Out, removed by hand) while "*" holds: its own senses again. The Hidden status applied by hand writes "*".
+export const ALL = "*", FOUND = "found";
+const isHideState = v => v === "unsensed" || v === "hidden";
+/** The Hide state of a hider against one observer: "unsensed", "hidden" or "" (none). map: the hider's flag. The observer's own entry, else "*". */
+export const hideStateOf = (map, observerId) => {
+  if (!map) return "";
+  const v = observerId != null && Object.hasOwn(map, observerId) ? map[observerId] : map[ALL];
+  return isHideState(v) ? v : "";
+};
+/** Pure: does the hider hide from any creature (an entry of its own or "*")? */
+export const hidesFromAny = map => Object.values(map ?? {}).some(isHideState);
+/**
+ * Pure (v0.0.848): the map as it is stored. "*" is kept while it is Hidden or Unsensed; an observer's "" or "found" is kept as "found" while "*"
+ * holds (it found the hider: its own senses, not "*"), dropped otherwise; an observer with no key follows "*".
+ */
+export function cleanHideMap(map = {}) {
+  const all = isHideState(map?.[ALL]) ? map[ALL] : "", out = {};
+  for (const [k, v] of Object.entries(map ?? {})) {
+    if (k === ALL) { if (all) out[k] = all; continue; }
+    if (isHideState(v)) out[k] = v;
+    else if (all && (v === "" || v === FOUND)) out[k] = FOUND;
+  }
+  return out;
+}
 /** One step better for the observer (Seek, Point Out): Unsensed to Hidden, Hidden to nothing (its own senses again). */
 export const stepBetter = state => (state === "unsensed" ? "hidden" : "");
 const RANK = { unsensed: 0, hidden: 1, obscured: 2, clear: 3 };
@@ -86,9 +110,24 @@ export async function sneakRevealCells(hiderTok, cells = []) {
   return out;
 }
 async function setHide(actor, map) {
-  const clean = Object.fromEntries(Object.entries(map).filter(([, v]) => v));
+  const clean = cleanHideMap(map), had = !!actor.getFlag?.(F, "hide")?.[ALL];
   await actor.unsetFlag(F, "hide").catch(() => {});
   if (Object.keys(clean).length) await actor.setFlag(F, "hide", clean);
+  // v0.0.848: "*" gone (moved without Sneak, an Action not [Subtle], removed by hand): the Hidden status that wrote it goes too
+  if (had && !clean[ALL] && actor.statuses?.has?.("hidden")) {
+    trace("hide", { op: "allEnded", who: actor.name });
+    await actor.toggleStatusEffect?.("hidden", { active: false }).catch(e => console.warn("twod12 | Hide: the Hidden status", e));
+  }
+}
+/**
+ * v0.0.848: the Hidden status and "*" go together. Applied (the token HUD, the effects tray, a chip, an Effect): "*" is written (Hidden to every
+ * creature without an entry of its own). Removed: "*" and the "found" entries go (Hide's own entries stay). Run by the user who changed it.
+ */
+export async function syncHiddenStatus(actor) {
+  if (!actor?.isOwner || !actor.getFlag) return;
+  const map = hideMap(actor), on = !!actor.statuses?.has?.("hidden");
+  if (on && !map[ALL]) { map[ALL] = "hidden"; trace("hide", { op: "allFromStatus", who: actor.name }); await setHide(actor, map); }
+  else if (!on && map[ALL]) { delete map[ALL]; trace("hide", { op: "allStatusRemoved", who: actor.name }); await setHide(actor, map); }
 }
 const nameOfToken = id => canvas.tokens?.get?.(id)?.name ?? "a creature";
 
@@ -181,7 +220,7 @@ export async function pointOut(hiderUuid, observers, pointerTok, why) {
 /** After an Action that isn't [Subtle]: Hide ends against every creature. */
 export async function endHideAfterAction(actor, item) {
   if (!actor?.getFlag?.(F, "hide") || !endsHide(item?.system?.traits)) return;
-  await actor.unsetFlag(F, "hide");
+  await setHide(actor, {});   // v0.0.848: through setHide, so "*"'s Hidden status ends too
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-user-secret", `<b>${esc(actor.name)}</b>'s Hide ends: <b>${esc(item?.name ?? "an Action")}</b> isn't [Subtle].`, "fxm") });
 }
 /** Rule 1 (and Sneak): after a movement or at the end of the hider's turn, each observer that sees the hider ends or lowers its Hide state. */
@@ -191,6 +230,7 @@ export async function reviewHide(hiderActor, { turnEnd = false } = {}) {
   const sneaking = !!game.combat?.combatants?.find?.(c => c.actor === hiderActor)?.getFlag?.(F, "sneaking");
   const map = hideMap(hiderActor), ended = [], dropped = [];
   for (const [id, state] of Object.entries(map)) {
+    if (id === ALL || !isHideState(state)) continue;   // v0.0.848: "*" and "found" are not reviewed (the GM ends "*")
     const obs = canvas.tokens?.get?.(id); if (!obs) continue;
     const next = afterView(state, { sees: await seesBySight(obs, me), highCover: await highCoverAgainst(obs, me), sneaking, turnEnd });
     if (next === state) continue;
@@ -237,8 +277,17 @@ export function registerHide() {
   });
   Hooks.on("deleteCombat", combat => {
     if (!game.user?.isActiveGM) return;
-    for (const c of combat?.combatants ?? []) if (c.actor?.getFlag?.(F, "hide")) c.actor.unsetFlag(F, "hide").catch(() => {});
+    // v0.0.848: what Hide gave each creature ends with the combat; "*" (the Hidden status, the GM's) stays, its exceptions go
+    for (const c of combat?.combatants ?? []) { const m = c.actor?.getFlag?.(F, "hide"); if (m) setHide(c.actor, m[ALL] ? { [ALL]: m[ALL] } : {}).catch(() => {}); }
   });
+  // v0.0.848: the Hidden status applied or removed by hand (or by an Effect) writes or clears "*"
+  const statusChanged = (ef, userId) => {
+    if (userId !== game.user?.id || !ef?.statuses?.has?.("hidden")) return;
+    const actor = ef.parent?.documentName === "Actor" ? ef.parent : ef.parent?.actor;
+    if (actor) syncHiddenStatus(actor).catch(e => console.warn("twod12 | Hide: the Hidden status", e));
+  };
+  Hooks.on("createActiveEffect", (ef, _o, userId) => statusChanged(ef, userId));
+  Hooks.on("deleteActiveEffect", (ef, _o, userId) => statusChanged(ef, userId));
 }
 
 /* ------------------------------------------------------------------ v0.0.517: by hand (Lucas, 2026-11-25: the HUD's Hiding entry, the mockup
@@ -250,8 +299,13 @@ export function registerHide() {
 // twod12.pointedOut ({ <observer token id>: { x, y } }): each observer that perceives it as Hidden by an ally's Point Out is a row of its own
 // ("Pointed out", with its remove), after the Hide rows
 export function hidingModel(map, { names = {}, targets = [], hidThisTurn = false, selfId = "", pointed = {} } = {}) {
-  const rows = Object.entries(map ?? {}).filter(([, s]) => s === "hidden" || s === "unsensed").map(([id, state]) => ({ id, name: names[id] ?? "a creature", state }))
+  const rows = Object.entries(map ?? {}).filter(([id, s]) => id !== ALL && isHideState(s)).map(([id, state]) => ({ id, name: names[id] ?? "a creature", state }))
     .sort((a, b) => (a.state === b.state ? a.name.localeCompare(b.name) : a.state === "unsensed" ? -1 : 1));
+  // v0.0.848: "*" first (state "all": Hidden to every creature, its remove ends it and the status), then each creature that found it ("found")
+  if (isHideState(map?.[ALL])) {
+    const found = Object.entries(map).filter(([id, s]) => id !== ALL && s === FOUND).map(([id]) => ({ id, name: names[id] ?? "a creature", state: "found" })).sort((a, b) => a.name.localeCompare(b.name));
+    rows.unshift({ id: ALL, name: "Every creature", state: "all", of: map[ALL] }, ...found);
+  }
   const po = Object.entries(pointed ?? {}).filter(([id, v]) => id && v).map(([id]) => ({ id, name: names[id] ?? "a creature", state: "pointed" })).sort((a, b) => a.name.localeCompare(b.name));
   rows.push(...po);
   if (!rows.length && !hidThisTurn) return null;
@@ -263,12 +317,14 @@ export function hidingModel(map, { names = {}, targets = [], hidThisTurn = false
 export const flipState = s => (s === "hidden" ? "unsensed" : "hidden");
 const WORDS = { hidden: "Hidden", unsensed: "Unsensed" };
 /** Set (or remove, state "") the hider's Hide state against some creatures by hand, with a chat line. */
+// v0.0.848: state "all" back to "*" (a creature that found it: its "found" entry goes); id "*" with "" ends Hidden to every creature
 export async function setHideByHand(actor, ids = [], state = "") {
   if (!actor?.isOwner || !ids.length) return;
   const map = hideMap(actor), names = [];
-  for (const id of ids) { map[id] = state || ""; names.push(nameOfToken(id)); }
+  for (const id of ids) { if (state === "all") delete map[id]; else map[id] = state || ""; names.push(id === ALL ? "every creature" : nameOfToken(id)); }
   await setHide(actor, map);
-  const what = state ? `${WORDS[state]} to <b>${names.map(esc).join(", ")}</b>` : `no longer hiding from <b>${names.map(esc).join(", ")}</b>`;
+  const who = `<b>${names.map(esc).join(", ")}</b>`;
+  const what = state === "all" ? `${WORDS[map[ALL]] ?? "Hidden"} to ${who} again, as to every creature` : state ? `${WORDS[state]} to ${who}` : `no longer hiding from ${who}`;
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-user-secret", `<b>${esc(actor.name)}</b>: ${what} (set by hand).`, "fxm") });
 }
 /** v0.0.530 (ox-pointout): what an ally's Point Out gave these observers ends by hand (the Hiding entry's remove), with a chat line. */

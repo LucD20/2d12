@@ -1,0 +1,13 @@
+Hidden to every creature, read for any observer: hidden hidden
+after the Goblin's Seek, stored: {"*":"hidden","gob1":"found"} | to the Goblin: "" | to the Orc: hidden
+an own Hide entry wins over *: unsensed
+* gone: the found entries go too: {"orc1":"hidden"}
+no *: '' and found are dropped (as before): {"wolf":"unsensed"}
+hides from any: true false false false
+the HUD's rows: Every creature:all(hidden) | Goblin Sneak:found
+the overlay's plate: ["Hidden to every creature","Obscured to: Goblin Sneak","Unsensed to: Orc Warrior"]
+no *: no plate: []
+the status writes and clears *: true true true
+perceive reads the map through hideStateOf, the status not while * holds: true true
+no reader indexes the map by hand: true
+the HUD's rows for * and found: true true

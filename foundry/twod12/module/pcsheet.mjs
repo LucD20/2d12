@@ -388,7 +388,7 @@ export async function pcModel(sheet, ctx) {
   const bctx = {
     freeHand: handSlots(weapons).some(x => x.free), reloadWeapon: held.some(w => w.system?.traits?.has?.("reload")), prone: hasCore(a, "lowPosture"), immobilized: hasCore(a, "forcedMoveLock"),
     speed: speedNow, reach: s.reach ?? 1, down: down.down || unconscious, rallyLeft: s.rallyLeft, npc,
-    shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(Boolean)   // v0.0.726
+    shield: held.some(w => w.system?.traits?.has?.("shield")), hidden: Object.values(a.getFlag(F, "hide") ?? {}).some(v => v === "hidden" || v === "unsensed")   // v0.0.726
   };
   const basics = actions.filter(i => i.getFlag(F, "basic") && !["opportunityAttack", "basicWeaponAttack"].includes(i.getFlag(F, "basic")));
   const bRow = i => {

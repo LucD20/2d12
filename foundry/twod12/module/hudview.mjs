@@ -180,7 +180,13 @@ export function hidingHtml(h) {
   // v0.0.530 (ox-pointout): a creature that perceives it by an ally's Point Out: its row says so (no state to flip), and its remove ends it
   const rowOf = r => (r.state === "pointed"
     ? `<div class="h3-hd-r po">${HIDE_MARK.hidden}<span class="nm">${esc(r.name)}</span><span class="hb-btn q h3-hd-st h3-hd-po">Pointed out</span><button type="button" class="h3-hd-x" data-hud="pointrm" data-obs="${esc(r.id)}" aria-label="${esc(`End what Point Out gave ${r.name}`)}">\u2715</button></div>`
-    : null);
+    // v0.0.848: Hidden to every creature (the Hidden status): its state is not flipped, its remove ends it; a creature that found it: its remove
+    // puts it back under "every creature"
+    : r.state === "all"
+      ? `<div class="h3-hd-r all">${HIDE_MARK[r.of] ?? HIDE_MARK.hidden}<span class="nm">${esc(r.name)}</span><span class="hb-btn q h3-hd-st h3-hd-po">${word(r.of ?? "hidden")}</span><button type="button" class="h3-hd-x" data-hud="hiderm" data-obs="${esc(r.id)}" aria-label="${esc(`End ${word(r.of ?? "hidden")} to every creature`)}">\u2715</button></div>`
+      : r.state === "found"
+        ? `<div class="h3-hd-r found"><span class="nm">${esc(r.name)}</span><span class="hb-btn q h3-hd-st h3-hd-po">Found it</span><button type="button" class="h3-hd-x" data-hud="hiderm" data-back="all" data-obs="${esc(r.id)}" aria-label="${esc(`${r.name}: back to every creature's state`)}">\u2715</button></div>`
+        : null);
   const rows = h.rows.map(r => rowOf(r) ?? `<div class="h3-hd-r">${HIDE_MARK[r.state]}<span class="nm">${esc(r.name)}</span><button type="button" class="hb-btn q h3-hd-st" data-hud="hideflip" data-obs="${esc(r.id)}" data-state="${esc(r.state)}" aria-label="${esc(`${word(r.state)} to ${r.name}: switch to ${word(r.state === "hidden" ? "unsensed" : "hidden")}`)}">${word(r.state)}</button><button type="button" class="h3-hd-x" data-hud="hiderm" data-obs="${esc(r.id)}" aria-label="${esc(`Remove ${r.name}`)}">\u2715</button></div>`).join("");
   // v0.0.529 (the sit-fixed mockup, rule A): the Add line is always two lines, above the list: its sentence (or the hint), then Unsensed and Hidden,
   // off while no creature that isn't listed is targeted (they came and went under the list)

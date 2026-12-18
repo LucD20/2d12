@@ -427,8 +427,8 @@ async function barModel(actor, token = null) {
     if (th.tag) {
       for (const part of String(th.tag.text ?? "").split(/\s*,\s*/)) pushPill(part, th.tag.cls === "down" ? "bane" : "vig");
     }
-    const hideMap = actor.getFlag?.(F, "hide") ?? {};
-    if (hideMap[tt.id] === "hidden" || hideMap[tt.id] === "unsensed") pushPill(hideMap[tt.id] === "unsensed" ? "Unsensed by Target" : "Hidden from Target", "ok");
+    const hs = (await import("./hide.mjs")).hideStateOf(actor.getFlag?.(F, "hide"), tt.id);   // v0.0.848: "*" read too
+    if (hs) pushPill(hs === "unsensed" ? "Unsensed by Target" : "Hidden from Target", "ok");
     try {
       const { demoralizedTarget } = await import("./usage.mjs");
       if (demoralizedTarget(actor, tt.document?.uuid ?? ta.uuid)) pushPill("Immune to Demoralize", "bane");
@@ -1059,7 +1059,7 @@ async function onClick(ev) {
   if (kind === "hideflip" || kind === "hiderm" || kind === "hideadd") {   // v0.0.517: the Hiding entry's buttons
     const H = await import("./hide.mjs");
     if (kind === "hideflip") await H.setHideByHand(actor, [b.dataset.obs], H.flipState(b.dataset.state));
-    else if (kind === "hiderm") await H.setHideByHand(actor, [b.dataset.obs], "");
+    else if (kind === "hiderm") await H.setHideByHand(actor, [b.dataset.obs], b.dataset.back === "all" ? "all" : "");   // v0.0.848: a "found" row goes back to "*"
     else await H.setHideByHand(actor, String(b.dataset.ids ?? "").split(",").filter(Boolean), b.dataset.state);
     return renderHud();
   }

@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n848-hidden-all",
+     "v": "v0.0.848",
+     "title": "Hidden applied by hand is Hidden to every creature; Seek changes it for the seeker",
+     "do": "In a combat with a **Goblin Sneak** and an **Orc Warrior** within 5 squares of **Aveline (level 1)**, in dim light, apply Hidden to Aveline from the token HUD. Select her, then hover her token. Make the Goblin Sneak use Seek (1 AP) and get a Tier 2. Hover Aveline again and open her HUD's Situational tab. Then remove the Hidden status.",
+     "expect": "At first her plate reads \"Hidden to every creature\" and the HUD's Hiding entry shows \"Every creature: Hidden\"; the Goblin Sneak's Seek finds her. After the Seek: the plate adds \"Obscured to: Goblin Sneak\" (a solid line to it); her Basic Attack's roll window shows the bonus for being Hidden to the target against the Orc, not against the Goblin. Removing the status clears the plate and the entry.",
+     "rev": 1
+    },
+    {
      "id": "n847-seek-area",
      "v": "v0.0.847",
      "title": "Seek's \"How far?\" shows its squares",
