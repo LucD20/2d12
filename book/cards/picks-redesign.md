@@ -385,3 +385,42 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 **Decided along the way:** a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
 
 **What applying would touch** (when he says so): `rules-src/15-gear.md` (eleven groups; Picks in the Melee table, the Greatpick's row gone; the two properties; the two Techniques and a line on the group; Puncture's example names the Mattock), `rules-src/09-glossary.md` (Picks, Unassuming, Relocate (property)), `cards/stage0/gear.json` (the two cards), `playtest-drafts/party-1.md` (Thaugrim's Greatpick "Matilda" becomes a Mattock, its row and Raven's Beak), `rules-backlog.md`, `foundry/foundry-backlog.md` (the Foundry follow-up: the two weapons, two properties, two Techniques, Hammer Then Beak's two Basic Attacks), the book build. The Foundry pass is a separate version.
+
+## The ruler's check (Lucas, 2026-12-18: "Run a ruler in each property and damage, including how many hands it takes, see if there is balanced")
+
+Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die mean (N+2)/2, so d4! 3, d6! 4, d8! 5), Arms +2 against Defense 13 (Tiers 28% / 45% / 27%, Critical 4%); Arms +1 gives the same picture. **A turn** is 4 AP and at most 3 Strikes; the second and third At-will Strike are Doomed; a Round Technique is never Doomed; a Linked Action counts toward neither (Chapter 2). Riders and out-of-fight properties aren't in the numbers.
+
+**The rows, by hands:**
+
+| Weapon | Hands | [W] Tier 2 / Tier 3 | Basic Attack | A turn of Basic Attacks |
+|---|---|---|---|---|
+| Arming Sword | 1 | 6 / 8 | 8.5 | 19.6 |
+| **Nadziak** | 1 | 5 / 9 | **8.3 (−2%)** | **18.8 (−4%)** |
+| Kukri, Dirk | 1, Light | 5 / 7 | 7.8, 7.5 | |
+| Longsword | 2 | 9 / 13 | 11.2 | 25.2 |
+| **Mattock** | 2 | 8 / 14 | **11.5 (+3%, Vicious in it)** | **25.0 (−1%)** |
+| Greatpick (placeholder) | 2 | 9 / 14 | 11.9 (+7%) | |
+
+- **Two hands against one:** the Longsword's turn is 28% over the Arming Sword's, the Mattock's 33% over the Nadziak's: both pairs hold the rule (two hands +2 on a Tier over one).
+- **Puncture,** against a target in Mail with Guard: the Nadziak's 2 adds about 1.4 to 2.0 a Basic Attack, the Mattock's 3 about 2.0 to 2.7 (17% to 24% of their damage). What it is worth overall is that times the share of Strikes into Mail with Guard: at one in ten, about +0.2 and +0.27 a Basic Attack, which makes the Nadziak about even with the Arming Sword and the Mattock about 5% over the Longsword.
+- **Vicious:** +0.22 a Mattock Basic Attack (2%).
+- **Relocate:** not damage: it saves the Regrip (1 AP) each time a Mattock user Relocates.
+- **Tool, Unassuming:** out of a fight, not priced (as Tool and Concealable before them).
+- **Verdict on the rows: balanced** within about 5%: the Nadziak pays for its Puncture, the Mattock carries a little more than the Longsword for Puncture 3, Vicious and Relocate together. The placeholder Greatpick row was 7% over; Mattock row 2 corrects it.
+
+**The Techniques:**
+- **Hammer Then Beak (A), as decided: unbalanced.** On the card, +29% over two Basic Attacks (inside the band). **In a turn, +86%** (35.0 against 18.8): its two Basic Attacks are Linked, so neither is Doomed and neither counts toward the 3 Strikes, and the turn still has its normal Basic Attack and a Doomed one after it: four attack rolls, three of them full. Decision 3 missed this. The fixes, a turn against a plain turn:
+
+| Fix | A turn | Against a plain turn |
+|---|---|---|
+| A as decided (not counted, not Doomed) | 35.0 | +86% |
+| **5 (Claude's pick): they count toward your 3 Strikes and aren't Doomed; only the second (the beak) adds 1[D] on Tier 2 and 3** | 24.3 | **+29%** |
+| 4: the same, with no extra [D] | 21.9 | +16% |
+| 1: they count toward the 3 Strikes and the At-will count (the second is Doomed); both add 1[D] | 22.6 | +20% |
+| 2: they count toward the 3 Strikes, aren't Doomed, both add 1[D] | 26.7 | +42% |
+
+  Fix 5 keeps his two hits, both rolled whole, and keeps the beak as the blow that matters; the turn is then the Technique plus one Doomed Basic Attack. Fix 1 makes the beak's roll Doomed on every use.
+- **Raven's Beak:** −5% against a standing foe (under the band), +36% against a Prone one (against a Basic Attack on a Prone foe, which already gains a Boon): the band's top. In a turn it is +17% standing and +34% Prone, because it takes the place of a Doomed Basic Attack. As decided, it stays under the band against a standing foe.
+- **The other Techniques, damage only:** Seizing Cut −36%, Thwart Cut −28%, Hacking Draw −40%, Gap Thrust −19% against their Basic Attack; their riders have to carry the rest. The price pass in `rules-backlog.md` stands.
+
+**For Lucas:** Hammer Then Beak: fix 5, 4, 1 or 2 (or A as it is); Raven's Beak under the band against a standing foe: keep, or a small lift (its Tier 2 1[D] on any target, Prone adding 1[D] more)?
