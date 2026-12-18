@@ -38,7 +38,7 @@ const actionTraits = sortObj({
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
   innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", witch: "Witch", woven: "Woven"
 });
-const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", vicious: "Vicious" });
+const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", relocate: "Relocate", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", unassuming: "Unassuming", vicious: "Vicious" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
@@ -63,8 +63,8 @@ export const TWOD12 = {
   weaponTraits,
   // v0.0.343 (book, Chapter 15, Weapon Groups): the groups, and each weapon of the book's tables in its group (Mastery: 1 per group an encounter)
   // v0.0.412: Swords and Daggers in the place of Blades; v0.0.721 (Knives & Shields passes): Knives replaces Daggers (old "daggers" reads Knives) and Shields added
-  weaponGroups: { swords: "Swords", knives: "Knives", daggers: "Knives", blades: "Swords", shields: "Shields", axes: "Axes", hammers: "Hammers", polearms: "Polearms", bows: "Bows", crossbows: "Crossbows", firearms: "Firearms", unarmed: "Unarmed" },
-  weaponGroupOf: { "arming sword": "swords", kukri: "knives", dirk: "knives", dagger: "knives", buckler: "shields", "round shield": "shields", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", greatpick: "hammers", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
+  weaponGroups: { swords: "Swords", knives: "Knives", daggers: "Knives", blades: "Swords", shields: "Shields", picks: "Picks", axes: "Axes", hammers: "Hammers", polearms: "Polearms", bows: "Bows", crossbows: "Crossbows", firearms: "Firearms", unarmed: "Unarmed" },
+  weaponGroupOf: { "arming sword": "swords", kukri: "knives", dirk: "knives", dagger: "knives", buckler: "shields", "round shield": "shields", longsword: "swords", greatsword: "swords", "hunting bow": "bows", "recurve bow": "bows", handaxe: "axes", greataxe: "axes", mace: "hammers", maul: "hammers", nadziak: "picks", mattock: "picks", spear: "polearms", pike: "polearms", "knuckle dagger": "unarmed", fists: "unarmed", fist: "unarmed", unarmed: "unarmed", shortbow: "bows", longbow: "bows", "hand crossbow": "crossbows", crossbow: "crossbows", pistol: "firearms", musket: "firearms" },
   traits: { ...actionTraits, ...weaponTraits },
   dice: { "": "None", d4: "d4", d6: "d6", d8: "d8", d10: "d10", d12: "d12", d20: "d20" },
   // Damage subtypes use two letters, so they never look like the pools [B] [M] [C].
@@ -205,6 +205,8 @@ export const TWOD12 = {
     shield: "While you wield this weapon, you can use Raise Shield (Turn, 1 AP) to increase your Armor Defense by its Shield value for 1 round.",
     shove: "You can use the Shove Basic Action while wielding this weapon without needing a free hand.",
     trip: "You can use the Trip Basic Action while wielding this weapon without needing a free hand.",
+    relocate: "You can use the Relocate Basic Action while wielding this weapon without needing a free hand.",   // v0.0.855 (the Picks; book, Chapter 15)
+    unassuming: "Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.",   // v0.0.855
     puncture: "Puncture X (material): damage from a [Strike, Weapon] Action with it ignores X Guard of a target that wears that material.",   // v0.0.853 (book, Chapter 15)
     vicious: "On a Critical, a [Strike, Weapon] Action with it adds 1[D] to its damage.",   // v0.0.853 (book, Chapter 15)
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
@@ -755,6 +757,12 @@ export function requirementProblem(d, actor, target = null, opts = {}) {
   if (far && target && Number.isFinite(opts.distance) && opts.distance < Number(far[1])) return `needs a target at least ${far[1]} squares away (it is ${opts.distance})`;
   if (!opts.skipHands && /free hand/i.test(req) && handsUsed(actor) >= 2) return "needs a free hand";
   return "";
+}
+
+/** v0.0.855 (the Picks, Raven's Beak: "The target is Prone."): the Condition a Requirement asks the target to have, as the book writes it ("" when none).
+ *  The caller keeps it only when it names a Condition (CONFIG.statusEffects) and asks the facts (target:condition:<id>). */
+export function requirementTargetCondition(d) {
+  return String(d?.requirements ?? "").match(/\b[Tt]he target is ([A-Z][a-z]+(?: [A-Z][a-z]+)*)\b/)?.[1] ?? "";
 }
 
 /** "1 Emanation within 10 sq." -> { shape, size, within }; v0.0.214: "Line 10" -> { shape: "line", size: 10, within: 0 }. */

@@ -58,7 +58,7 @@ export async function handleUse(cfg, ctx = {}) {
   actor ??= canvas.tokens?.controlled[0]?.actor ?? game.user.character ?? null;
   if (!actor) return ui.notifications.warn("Select your token first.");
   if (!actor.isOwner) return ui.notifications.warn(`You don't own ${actor.name}.`);
-  const key = cfg.actor ? `${cfg.target}|${cfg.actor}` : cfg.target;   // v0.0.345: one count per creature on a card of several
+  const key = (cfg.actor ? `${cfg.target}|${cfg.actor}` : cfg.target) + subKey(cfg);   // v0.0.345: one count per creature on a card of several
   const uses = foundry.utils.deepClone(msg?.getFlag?.(F, "uses") ?? {});
   const total = cfg.count ?? 1, left = total - (uses[key] ?? 0);
   if (left <= 0) return ui.notifications.warn("No uses left.");
@@ -81,7 +81,11 @@ export async function handleUse(cfg, ctx = {}) {
   const item = await chooseAction(list, cfg.target, actor);
   if (!item) return;
   const used = foundry.utils.deepClone(msg?.getFlag?.(F, "usedTargets") ?? {});
+  // v0.0.855 (Hammer Then Beak): weapon:card, the weapon the card's own Action is linked to (a Technique's); subtype:x, the roll dialog's damage subtype
+  const cardWeapon = cfg.weaponFrom === "card" ? actor.items?.get?.(f?.itemId)?.getFlag?.(F, "weaponId") : "";
+  if (cardWeapon && actor.items?.get?.(cardWeapon)) chargeWith = { ...chargeWith, weaponId: cardWeapon, dual: null };
   const ok = await useAction(actor, item, {
+    ...(cfg.weaponSub ? { rdState: { weaponSub: cfg.weaponSub } } : {}),
     free: true, ap: cfg.ap ?? 0, boons: cfg.boon ?? 0, banes: cfg.bane ?? 0, label: cfg.source || grantName(msg) || "Granted use", noHandle: !!cfg.noHandle,
     empowered: cfg.empowered ? (["yes", "true"].includes(cfg.empowered) ? 1 : Math.max(0, Math.trunc(evalExpr(cfg.empowered, actor) ?? 0))) : 0,   // Empowered N: yes is 1, or an expression
     excludeTargets: cfg.distinct ? (used[key] ?? []) : [],
@@ -98,6 +102,8 @@ export async function handleUse(cfg, ctx = {}) {
   try { await msg?.update({ [`flags.${F}.uses`]: uses, [`flags.${F}.usedTargets`]: used }); } catch (e) { /* not the author: the count is not kept */ }
 }
 
+/** Pure (v0.0.855): a use count of its own for each subtype (Hammer Then Beak's two buttons, Blunt and Pierce, each used once). */
+export const subKey = cfg => (cfg?.weaponSub ? `|sub:${cfg.weaponSub}` : "");
 /** Pure (v0.0.512): the first @Use[...] of a card's text, as its inner tag ("" when none). */
 export const firstUseTag = text => /@Use\[([^\]]+)\]/.exec(String(text ?? ""))?.[1] ?? "";
 /** v0.0.512 (playtest 7, Charge): the HUD's Situational button uses the @Use of the Charge's card (its Basic Attack (1A), its Boon), as the card's own button does. */
@@ -118,7 +124,7 @@ export function updateUseButtons(msg, html) {
   const uses = msg.getFlag?.(F, "uses") ?? {};
   el?.querySelectorAll?.('a[data-twod12-inline="Use"]').forEach(a => {
     let cfg; try { cfg = JSON.parse(a.dataset.cfg); } catch (e) { return; }
-    const total = cfg.count ?? 1, left = total - (uses[cfg.target] ?? 0);
+    const total = cfg.count ?? 1, left = total - (uses[cfg.target + subKey(cfg)] ?? 0);
     const label = cfg.label ?? `${cfg.target.replace(/^(category|trait):/i, "")}${total > 1 ? ` \u00d7${Math.max(0, left)}` : ""}`;
     // v0.0.294 (brief section 13): on a non-roll card's "Granted Action:" row: the name alone ("Weapon Attack"), then a green "✓ Used"
     if (a.closest?.(".cc-grant")) a.innerHTML = left <= 0 ? '<i class="fa-solid fa-check"></i> Used' : `${grantIcon(cleanName(label))} ${foundry.utils.escapeHTML?.(cleanName(label)) ?? cleanName(label)}`;

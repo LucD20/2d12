@@ -52,8 +52,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Circling Shot | Silver | the Tier 3's square "no farther from the target" isn't checked |
 | Seizing Cut | Silver | the hand that holds the Grabbed creature isn't marked busy (v0.0.440: the Reposition and the Tier 3 Slide run by themselves, then Grabbed) |
 | Thwart Cut | Silver | Pressed doesn't end when you stop threatening the target |
-| Hammer Then Beak | Bronze | not built in Foundry yet (book 2026-12-18, `pack-picks`; `foundry-backlog.md`, THE PICKS) |
-| Raven's Beak | Bronze | not built in Foundry yet (the same) |
+| Hammer Then Beak | Silver | the same target for both Basic Attacks (v0.0.855: two buttons, Blunt then Pierce, with the Nadziak) |
+| Raven's Beak | Gold | |
 
 ## The Paladin (13 Actions, 6 Features)
 > **v0.0.507 (batch 5):** the Arts (Lantern of Faith, Hold the Line, Commandment, Footwork, Trick Shots, Spotter), the Escalation Passives and Reckoning left the classes: their rows below are history (the cards are in `foundry/deprecated/`).
@@ -165,7 +165,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | | Gold | Silver | Bronze |
 |---|---|---|---|
 | Basic Actions (20) | 14 | 4 | 2 |
-| Weapon Techniques (6) | 1 | 3 | 2 |
+| Weapon Techniques (6) | 2 | 4 | 0 |
 | Paladin (19) | 12 | 6 | 1 |
 | Archer (18; v0.0.535: Hit and Run removed, Snap Shot Silver; v0.0.537: Slip Away Gold) | 11 | 6 | 1 |
 | Playtest Talents (7) | 6 | 1 | 0 |

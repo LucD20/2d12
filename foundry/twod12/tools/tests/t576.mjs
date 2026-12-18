@@ -18,14 +18,14 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok 
 const getFlag = function (s, k) { return this.flags?.[s]?.[k]; };
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 
-console.log("--- 1. the generator and the Greatpick");
-const gp = GEN.parseWeaponText("greatpick: melee, two-handed, pierce, puncture 3 (mail), vicious, 0/1d6+5/1d8+9");
+console.log("--- 1. the generator and the Mattock (v0.0.855: the Greatpick's place)");
+const gp = GEN.parseWeaponText("mattock: melee, two-handed, puncture 3 (mail), vicious, pierce/slash, 0/1d6+4/1d6+9");
 const sys = GEN.weaponSystemData(gp);
 console.log(`  traits ${sys.traits.join(", ")} | puncture ${JSON.stringify(sys.puncture)} | problems ${gp.problems.length}`);
 check("puncture 3 (mail) and vicious are read", sys.traits.includes("puncture") && sys.traits.includes("vicious") && sys.puncture?.amount === 3 && sys.puncture?.material === "mail" && !gp.problems.length);
 check("a material that isn't one is a problem", GEN.parseWeaponText("pick: melee, pierce, puncture 3 (wood), 0/1d4/1d6").problems.length > 0);
-const pack = JSON.parse(src("packs/_source/weapons/greatpick.weapon.json"));
-check("the compendium's Greatpick: Puncture 3 (Mail), Vicious", pack.system.traits.includes("puncture") && pack.system.traits.includes("vicious") && pack.system.puncture?.amount === 3 && pack.system.puncture?.material === "mail");
+const pack = JSON.parse(src("packs/_source/weapons/mattock.weapon.json"));
+check("the compendium's Mattock: Puncture 3 (Mail), Vicious", pack.system.traits.includes("puncture") && pack.system.traits.includes("vicious") && pack.system.puncture?.amount === 3 && pack.system.puncture?.material === "mail");
 
 console.log("--- 2. the built-in sources");
 const weapon = (name, traits, o = {}) => ({ id: `w${++seq}`, type: "weapon", name, system: { wielded: true, traits: new Set(traits), puncture: { amount: 3, material: "mail" }, damage: { t1: { count: 0, die: "", mod: 0 }, t2: { count: 1, die: "d6", mod: 5 }, t3: { count: 1, die: "d8", mod: 9 } }, rules: [], ...o }, getFlag: () => undefined });

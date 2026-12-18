@@ -263,6 +263,8 @@ export function testRule(rule, facts, e = null, classes = null) {
 }
 /** Does a rule's `when` hold at a reader's point (testRule)? */
 export const ruleHolds = (rule, facts, e = null, classes = null) => testRule(rule, facts, e, classes).answer === "holds";
+/** v0.0.855 (the Picks, Raven's Beak): does a `when` hold for this target of the actor's Action (R1, forTarget)? An Action's Requirement on its target. */
+export const targetMeets = (actor, target, traits, when) => testWhen(when ?? [], forTarget(rollFacts(actor, traits), target)).answer === "holds";
 /** Does a rule's `when` have terms of these classes? */
 export const hasTerms = (rule, classes) => (rule?.when ?? []).some(t => classes.includes(termClass(t)));
 

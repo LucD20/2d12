@@ -13,6 +13,6 @@ Kaela (level 1): level 1 | nothing removed: true | picks: 1: sor1hall,sor1spells
 Tobin (level 1): level 1 | nothing removed: true | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Gap Thrust
 Tobin (level 1, Cheap Distraction): level 1 | nothing removed: true | picks: 1: sco1hall,sco1react | Quick Study, Dirty Fighting, Gang Up, Low Blow, Needling Word, Cheap Distraction, Take the Opening, Gap Thrust
 Durnik Hearthguard (level 1): level 1 | nothing removed: true | picks: 1: pal1hall,pal1react | Rooted Line, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Oath of Burden, Bear the Blow, Shield Wall
-Thaugrim (level 1): level 1 | nothing removed: true | picks: 1: fig1fund | Stone Blood, Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip, Opportunity Attack, Vicious Swing
+Thaugrim (level 1): level 1 | nothing removed: true | picks: 1: fig1fund | Stone Blood, Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip, Opportunity Attack, Vicious Swing, Raven's Beak
 Tirza (level 1): level 1 | nothing removed: true | picks: 1: wit1spells | Quick Study, Evil Eye, Hold the Hex, Feed on Misery, Mind Needle, Crooked Step, Borrowed Pace, Frays of Sleep, Reach Spell
 Ragde (level 1): level 1 | nothing removed: true | picks: 1: kin1spells | Push Through, Channel Elements, Elemental Blast, Living Stone, Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer, Weapon Infusion

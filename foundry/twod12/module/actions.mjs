@@ -22,7 +22,7 @@ import { performCheck, performMultiCheck, multiCheckHtml, collapseNames, uniqueL
 import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
-import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, doomStatus } from "./config.mjs";
+import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
 import { collectBonuses, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
@@ -665,6 +665,9 @@ export async function useAction(actor, item, opts = {}) {
   if (reqTarget?.actor) { const { sizeRankAgainst } = await import("./rulequery.mjs"); reqOpts.targetSize = sizeRankAgainst(reqTarget.actor, actor, [...(it.traits ?? [])], { basicKey: basicKey ?? "", name: item.name }); }   // v0.0.793 (P4): Foot Combat Harness
   const reqProblem = requirementProblem(it, actor, reqTarget?.actor ?? null, reqOpts);
   if ((reqProblem) && warnOnly(`${actor.name} can't use ${item.name}: it ${reqProblem}.`)) return;
+  // v0.0.855 (the Picks, Raven's Beak): "The target is <Condition>": asked of the targeted creature through the facts (target:condition:<id>); only warns
+  { const cn = requirementTargetCondition(it), st = cn && reqTarget?.actor ? (CONFIG.statusEffects ?? []).find(s => String(s.id) === cn.toLowerCase().replace(/\s+/g, "-") || String(game.i18n?.localize?.(s.name ?? "") ?? s.name ?? "").toLowerCase() === cn.toLowerCase()) : null;
+    if (st) { const { targetMeets } = await import("./rulequery.mjs"); if (!targetMeets(actor, reqTarget.actor, [...(it.traits ?? [])], [`target:condition:${st.id}`]) && warnOnly(`${actor.name} can't use ${item.name}: ${reqTarget.name} isn't ${cn} (its Requirement).`)) return; } }
   // An Action that needs several different creatures (Double Shot: "Two creatures") can't be made against fewer: its Linked Actions would be disrupted.
   // v0.0.393 (Lucas: "Actions are still asking for Targets, and can't use them without targets"): no refusal; the roll dialog shows the creatures
   // targeted (or "No target" with its DC and a Target button)

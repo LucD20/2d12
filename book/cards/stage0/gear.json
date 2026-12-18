@@ -406,8 +406,16 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "automation": "bronze",
-    "automationNote": "not built in Foundry yet (foundry-backlog, THE PICKS)."
+    "version": {
+     "sub": [
+      [
+       "The first deals Blunt damage, the second Pierce.",
+       "The first deals Blunt damage, the second Pierce: @Use[Basic Attack|subtype:blunt|weapon:card|label:Basic Attack (Blunt)] then @Use[Basic Attack|subtype:pierce|weapon:card|label:Basic Attack (Pierce)]."
+      ]
+     ]
+    },
+    "automation": "silver",
+    "automationNote": "two buttons on its card, each a Linked Basic Attack with the Nadziak (no AP; not Doomed, not counted toward the 3 Strikes), its roll dialog set to Blunt, then to Pierce. You target the same creature for both."
    }
   },
   {
@@ -450,8 +458,8 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "automation": "bronze",
-    "automationNote": "not built in Foundry yet (foundry-backlog, THE PICKS)."
+    "automation": "gold",
+    "automationNote": "its Requirement checked against the targeted creature (not Prone: a warning, used anyway, as every Requirement); damage by Tier runs, with the Mattock's Puncture and Vicious."
    }
   }
  ]

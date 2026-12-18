@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.849**. Tests: `node tools/tests/run.mjs` (558 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.855**. Tests: `node tools/tests/run.mjs` (564 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -14,14 +14,13 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.853: `config.mjs weaponPropertyRules`, built in by `passives.mjs propertySources` from each wielded weapon, PCs and NPCs; `weapon.system.puncture`; the Greatpick has both)** `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
 - [ ] **(v0.0.853, known gap)** Two wielded weapons that both have Puncture with different materials: the roll marks the property, not which weapon, so a Strike with either reads both rules. No weapon has two today; a fact for the roll's own weapon would close it.
 
-## THE PICKS (book 2026-12-18, `pack-picks`; the record `book/cards/picks-redesign.md`; Foundry not yet)
+## THE PICKS (book 2026-12-18; Foundry v0.0.855, `pack-picks`; the record `book/cards/picks-redesign.md`)
 
-- [ ] **Two weapons replace the Greatpick:** the Nadziak and the Mattock (Chapter 15's Melee table: group Picks, rows, properties, subtypes). The Greatpick is in `tools/content.mjs`, `packs/_source/weapons/greatpick.weapon.json`, Thaugrim's PC (`packs/_source/pcs/thaugrim-level-1.pc.json`: "Greatpick \"Matilda\"" becomes a Mattock), `module/checkrecipes.mjs` (Durgan's recipe) and `tools/party1-playtest.mjs`. Old worlds keep their Greatpick.
-- [ ] **The group Picks** (eleven groups) wherever the groups are listed (`config.mjs`, the Mastery group rule).
-- [ ] **Two properties:** `Unassuming` (text only, as Tool and Concealable) and `Relocate (property)`: the Relocate Basic Action without a free hand, the way `hands.mjs hasWeaponManeuverProp` serves Shove and Trip (add "relocate" to its list; the Effects protocol's step 1 first).
-- [ ] **Hammer Then Beak** (Nadziak, Round, 3 AP): two Linked Basic Attacks against one target, the first Blunt, the second Pierce (not Doomed, not counted toward the 3 Strikes: Chapter 2). Needs a way to set a Linked Basic Attack's subtype.
-- [ ] **Raven's Beak** (Mattock, Round, 1 AP): Requirement "the target is Prone" (a target-side requirement), Tiers `1d4! + [Mod]` / `1[W] + 1[D] + [Mod]` / `1[W] + 3[D] + [Mod]`.
-- [ ] Both cards are in `book/cards/stage0/gear.json` (rated Bronze in `automation-ratings.md` until built).
+- [x] **(v0.0.855: `tools/content.mjs` (Puncture 2 / 3 (Mail), Vicious on the Mattock), Thaugrim's Mattock "Matilda" with Mastery 10, Durgan's recipe; the Greatpick gone)** Two weapons replace the Greatpick: the Nadziak and the Mattock.
+- [x] **(v0.0.855: `config.mjs weaponGroups` / `weaponGroupOf`, the compendium's Picks folder: `build-packs.mjs`)** The group Picks.
+- [x] **(v0.0.855: `config.mjs` weaponTraits and their texts, `pcsheet.mjs` PROPS, `hands.mjs hasWeaponManeuverProp`)** Unassuming (text) and Relocate (property). Not built for Shove, Trip or Relocate alike: "using the weapon's Reach if it is greater than yours" (no weapon has a longer Reach than its wielder yet).
+- [x] **(v0.0.855: `@Use` keys `subtype:` (the roll window's damage subtype, a weapon that lacks it keeps its first: `rolldlg.mjs subChosen`; a use count each) and `weapon:card` (`freeuse.mjs`); Silver)** Hammer Then Beak. By hand: the same target for both Basic Attacks.
+- [x] **(v0.0.855: a Requirement "The target is <Condition>" read from its text, `config.mjs requirementTargetCondition`, asked as `target:condition:<id>` through `rulequery.mjs targetMeets`; a warning, as every Requirement; Gold)** Raven's Beak.
 
 ## THE ASH CULT AND THE PLAYTEST SCENES (v0.0.836, `pack-playtest-prep`; not tried in Foundry)
 

@@ -378,7 +378,9 @@ for (const [text, img] of [
   ["kukri: light, melee, tool, slash, 0/1d4+2/1d6+3", "icons/svg/sword.svg"], ["dirk: light, melee, thrown 4/8/12, concealable, pierce/slash, 0/1d4+2/1d4+4", "icons/svg/sword.svg"],
   ["buckler: light, melee, shield 1, blunt, 0/1d4/1d4+1", "icons/svg/shield.svg"], ["round shield: melee, shield 1, shove, blunt, 0/1d4+1/1d4+2", "icons/svg/shield.svg"],
   ["dagger: light, melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["handaxe: light, melee, slash, thrown 4/8/12, 0/1d4+2/1d8+2", "icons/svg/sword.svg"],
-  ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"], ["greatpick: melee, two-handed, pierce, puncture 3 (mail), vicious, 0/1d6+5/1d8+9", "icons/svg/sword.svg"],
+  ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"], 
+  // v0.0.855 (the Picks; book, Chapter 15, 2026-12-18): the Nadziak and the Mattock replace the placeholder Greatpick
+  ["nadziak: melee, puncture 2 (mail), unassuming, pierce/blunt, 0/1d4+2/1d6+5", "icons/svg/sword.svg"], ["mattock: melee, two-handed, puncture 3 (mail), relocate, tool, vicious, pierce/slash, 0/1d6+4/1d6+9", "icons/svg/sword.svg"],
   ["spear: melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["pike: long, melee, two-handed, pierce, range 3, 0/1d6+4/1d8+6", "icons/svg/sword.svg"],
   ["knuckle dagger: barehanded, melee, pierce, 0/1d4+2/1d4+3", "icons/svg/combat.svg"],
   ["hunting bow: projectile, strung, pierce, ranges 8/16/24, 0/1d4+1/1d4+2", "icons/svg/target.svg"], ["recurve bow: projectile, strung, pierce, ranges 6/12/18, 0/1d4+1/1d6+1", "icons/svg/target.svg"],

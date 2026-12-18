@@ -1,8 +1,8 @@
---- 1. the generator and the Greatpick
+--- 1. the generator and the Mattock (v0.0.855: the Greatpick's place)
   traits melee, twohanded, puncture, vicious | puncture {"amount":3,"material":"mail"} | problems 0
 ok   puncture 3 (mail) and vicious are read
 ok   a material that isn't one is a problem
-ok   the compendium's Greatpick: Puncture 3 (Mail), Vicious
+ok   the compendium's Mattock: Puncture 3 (Mail), Vicious
 --- 2. the built-in sources
   passive-property-puncture-3-mail: Puncture 3 (Mail): "Their [Strike, Weapon] Actions with a Puncture weapon deal damage that ignores 3 Guard, against a target in Mail."
   passive-property-vicious: Vicious: "Their [Strike, Weapon] Actions with a Vicious weapon: +1[D] [V] damage, on a Critical."

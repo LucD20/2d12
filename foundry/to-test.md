@@ -140,6 +140,10 @@ Do: When the creature **Aveline (level 1)** Judged goes Down.
 Expect: The auto run (rx7b-judge-auto) checks the offer in the Down's stack; use it: it goes to a creature she picks.
 Rev: 1
 
+### n855-hammer-then-beak · v0.0.855 · Hammer Then Beak: two Basic Attacks, Blunt then Pierce
+Do: Drop the **Nadziak** from the Weapons compendium (folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10 on her sheet; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Click "Basic Attack (Blunt)" on its card, roll; then "Basic Attack (Pierce)", roll.
+Expect: Each opens the Basic Attack's roll window with the Nadziak and its damage subtype already on Blunt, then on Pierce, at no AP; neither is Doomed, and a Basic Attack after them in the same turn isn't Doomed either. Each button is used once.
+
 ## Playtest: Durgan
 
 ### rx7b-guard · v0.0.771 · Q1: no offer when Guard takes it all
@@ -238,12 +242,22 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 ## Playtest: Thaugrim
 
 ### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
-Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.
-Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".
+Rev: 1
+Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Mattock "Matilda" (v0.0.855: the Greatpick's place); then hit a creature in Plate or with no armor.
+Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. The Mattock's sheet row shows "Puncture 3 (Mail)", "Relocate", "Tool", "Vicious".
 
 ### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
-Do: Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.
-Expect: The damage has one more 1d8! named Vicious on that target; a hit that isn't a Critical has none.
+Rev: 1
+Do: Strike with **Thaugrim (level 1)**'s Mattock until a Critical.
+Expect: The damage has one more 1d6! named Vicious on that target; a hit that isn't a Critical has none.
+
+### n855-ravens-beak · v0.0.855 · Raven's Beak asks for a Prone target
+Do: In a combat, make **Thaugrim (level 1)** use Raven's Beak (1 AP) on an **Orc Warrior** that isn't Prone, then make the Orc Warrior Prone (token HUD) and use it again next round.
+Expect: The first time the roll window warns "Orc Warrior isn't Prone (its Requirement). Used anyway." and the roll still goes on; against the Prone orc, no warning. A Tier 2 deals 4 + 1d6! (the Mattock) + 1d6! + his Modifier.
+
+### n855-relocate · v0.0.855 · Relocate with both hands on the Mattock
+Do: In a combat, with **Thaugrim (level 1)** holding his Mattock in both hands, make him use Relocate on an adjacent **Orc Warrior**.
+Expect: No "no free hand" question and no Release offered: the Relocate rolls as usual. A Shove still asks for a free hand.
 
 ## Playtest: Goblin Sneak
 

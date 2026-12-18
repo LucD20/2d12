@@ -517,14 +517,14 @@ export function registerParty1Pcs({ pc }) {
     talents: ["Shared Burden"], weapon: "Round Shield", weaponMastery: 10, armor: ""
   });
 
-  // 2. Thaugrim (Dwarf Fighter, Greatpick "Matilda", Opportunity Attack + Vicious Swing, NO armor)
+  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.855: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Opportunity Attack + Vicious Swing, NO armor)
   pc({
     name: "Thaugrim (level 1)", token: "Thaugrim",
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
     cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     picks: { 1: { fig1fund: ["Battering Charge (Fighter)", "Brutish Grip"] } },
-    talents: ["Opportunity Attack", "Vicious Swing"], weapon: "Greatpick", weaponName: 'Greatpick "Matilda"', armor: ""
+    talents: ["Opportunity Attack", "Vicious Swing"], weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: ""
   });
 
   // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Reach Spell, NO armor, NO weapon)

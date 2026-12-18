@@ -474,3 +474,5 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 ## APPLIED TO THE BOOK (2026-12-18, `pack-picks`)
 
 Lucas: "Apply to the book". Chapter 15 (the Melee table: the Nadziak and the Mattock rows, the Greatpick row gone; the two Techniques; the properties Unassuming and Relocate; eleven Weapon Groups), the glossary (the group list, Relocate (property), Unassuming), `cards/stage0/gear.json` (Hammer Then Beak, Raven's Beak), Thaugrim's Mattock in `playtest-drafts/party-1.md`. Logged: `rules-backlog.md` and `foundry-backlog.md`, THE PICKS. Foundry: not built.
+
+Built in Foundry v0.0.855 (Lucas: "Build Picks in Foundry"): `foundry-backlog.md`, THE PICKS.

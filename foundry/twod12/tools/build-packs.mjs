@@ -32,7 +32,7 @@ const GROUPS = (() => {
   const out = {};
   try {
     const md = fs.readFileSync(path.join(root, "..", "..", "book", "rules-src", "15-gear.md"), "utf8");
-    for (const line of md.split("\n")) { const m = line.match(/^\|\s*([^|]+?)\s*\|\s*(Swords|Knives|Shields|Axes|Hammers|Polearms|Bows|Crossbows|Firearms|Unarmed)\s*\|/); if (m) out[m[1]] = m[2]; }
+    for (const line of md.split("\n")) { const m = line.match(/^\|\s*([^|]+?)\s*\|\s*(Swords|Knives|Shields|Picks|Axes|Hammers|Polearms|Bows|Crossbows|Firearms|Unarmed)\s*\|/); if (m) out[m[1]] = m[2]; }
   } catch (e) { /* no book beside the system: no Group folders */ }
   return out;
 })();

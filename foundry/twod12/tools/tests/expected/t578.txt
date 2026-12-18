@@ -1,0 +1,11 @@
+Nadziak: melee,puncture,unassuming | Pi/Bl | {"amount":2,"material":"mail"} | 0
+Mattock: melee,puncture,relocate,tool,twohanded,vicious | Pi/Sl | {"amount":3,"material":"mail"} | 0
+no Greatpick left: true true true
+groups: 11 picks picks false
+properties: Relocate Unassuming true
+Relocate property: true false true false
+@Use keys: Bl card Pi (none) | counts: ["|sub:Bl","|sub:Pi",""]
+roll window subtype: Bl Bl Pi Pi ""
+Requirement: ["Prone","",""]
+target Prone: true false
+cards: Nadziak silver 2 Mattock gold

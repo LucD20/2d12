@@ -438,7 +438,7 @@ export async function pcModel(sheet, ctx) {
   }
 
   // ---- Items tab
-  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield", "shove", "trip", "puncture", "vicious"];
+  const PROPS = ["light", "melee", "ranged", "thrown", "long", "reload", "twohanded", "nonthreatening", "projectile", "concealable", "tool", "shield", "shove", "trip", "relocate", "puncture", "vicious", "unassuming"];
   const weaponRows = (ctx.weaponRows ?? []).map(r => {
     const w = a.items.get(r.id), t = w.system.traits, where = r.where, mv = masteryValue(a, groupOf(w));
     const props = PROPS.filter(p => t.has(p)).map(p => p === "shield" && w.system.shieldValue ? `Shield ${w.system.shieldValue}` : p === "puncture" && w.system.puncture?.amount ? `Puncture ${w.system.puncture.amount} (${TWOD12.armorMaterials?.[w.system.puncture.material] ?? w.system.puncture.material})` : (TWOD12.weaponTraits?.[p] ?? p));

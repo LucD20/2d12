@@ -374,9 +374,9 @@ export function moreRecipes(h) {
         const FI = await import("./fists.mjs");
         for (const w of dur.itemTypes.weapon ?? []) if (w.system?.wielded && !FI.isFists(w)) await w.update({ "system.wielded": false });
         for (const ar of dur.itemTypes.armor ?? []) if (ar.system?.worn) await ar.update({ "system.worn": false });
-        const axe = await give(dur, [PACK_WEAPONS], "Greatpick", { wielded: true });
+        const axe = await give(dur, [PACK_WEAPONS], "Mattock", { wielded: true });
         const max = await give(dur, [PACK_WEAPONS], "Maximilian Harness", { worn: true });
-        a.check("Durgan holds a Greatpick (two-handed)", Boolean(axe?.system?.wielded));
+        a.check("Durgan holds a Mattock (two-handed)", Boolean(axe?.system?.wielded));
         a.check("Durgan wears the Maximilian Harness", Boolean(max?.system?.worn));
         if (!axe || !max) return;
         a.check("Both hands are full", !FI.hasFreeHand(dur));
