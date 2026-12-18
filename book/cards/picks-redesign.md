@@ -85,7 +85,7 @@
 
 **Picks** are a group of their own, the eleventh (Hammers keeps the Mace and the Maul). The Greatpick becomes the Mattock when the Mattock's row is decided. Only the two Basic picks get mechanics now; the four others are names.
 
-## Decision 2: the Nadziak's table row (proposed 2026-12-18, waiting for Lucas)
+## Decision 2: the Nadziak's table row (the properties DECIDED 2026-12-18; the damage waiting for Lucas)
 
 **The level it has to sit on.** A full-size one-handed melee weapon: the Arming Sword's `0 / 3 + 1d4! / 4 + 1d6!`, about 6.3 on a Tier 2 and 8.2 on a Tier 3 (a d4! averages 3.3, a d6! 4.2). The nadziak is no lighter than an arming sword (the Met's horseman's hammer: 57 cm, 1.1 kg), so it isn't Light.
 
@@ -113,3 +113,15 @@
 - **Range 1. Basic.** Not Thrown, not Two-handed.
 
 **For Lucas:** the damage (1, 2 or 3); the walking stick (A, B or C); and say if Pierce / Blunt, Mail and Puncture 2 should change.
+
+**Lucas's answer (2026-12-18): "just 1 damage difference between t2 and t3 doesnt look appealing. Others are fine."** Decided: **Melee, Puncture 2 (Mail), Unassuming** (way A, the new property), **Pierce / Blunt**, Range 1, Basic. Row 2 is out; the damage is asked again.
+
+**The damage, again: Puncture paid on the Tier 2, so the gap to the Tier 3 grows.** At Arms +2 against Defense 13 the Tiers fall about 28% / 45% / 27%; Puncture 2 (Mail) is worth about +0.25 a hit `[judgment]`, about +0.18 a Strike.
+
+| | Row | Tier 2 / Tier 3 | Gap | Against the Arming Sword, a Strike | For / against |
+|---|---|---|---|---|---|
+| **4 (Claude's pick)** | 0 / 2 + 1d4! / 5 + 1d6! | 5.3 / 9.2 | about 4 | −0.45 on Tier 2, +0.27 on Tier 3, +0.18 Puncture: **about even** | the pick that lands hard on a good hit (the point goes in, or it doesn't); the biggest Tier 3 of the one-handers. Against: a weaker Tier 2 than every full-size one-hander |
+| 5 | 0 / 2 + 1d6! / 4 + 1d6! | 6.2 / 8.2 | about 2 | −0.06 on Tier 2, +0.18 Puncture: **about +0.12** | the Arming Sword's averages with a swingier Tier 2. Against: Puncture almost free |
+| 6 | 0 / 2 + 1d4! / 4 + 1d6! | 5.3 / 8.2 | about 3 | −0.45 on Tier 2, +0.18 Puncture: **about −0.27** | the plainest. Against: below the sword for a small, narrow property |
+
+**For Lucas:** row 4, 5 or 6.
