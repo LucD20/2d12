@@ -31,6 +31,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.0.800: data.mjs defensePointsOf / deriveDefenses / healthLine extra, config wardBase and gains, the class and creation windows' rows, t552)** **PC Defenses:** AD = 11 + points in AD, WD = 12 + points in WD + Ward value (the Power Modifier no longer adds). `ClassData.baseAd` becomes Defense points (Paladin 3, Scoundrel 2, Archer 1, Sorcerer 1); the sheet places them in AD, WD or Health (+4 Vigor or Resolve at Stage 0, before the floor). `defense.mjs`, `data.mjs`, the WD tooltip in `actor-sheets.mjs`, t135, t476. Old worlds may break.
 
+## THE SETTINGS WINDOW (2026-12-16, `pack-settings`: regrouped and reworded in v0.0.799; Lucas: "Mock up the redesign")
+
+- [x] **(v0.0.801: the 2d12 Settings window built from mockup B, `module/settingswin.mjs`; Lucas: "I like B [...] Build it")** Still open: the contents of Full show (a guess); whether Party Momentum and Creature Tags belong in settings at all. Not tried in Foundry: whether V14 lets the rows leave its own form (if not, the accordions still show them beside the button).
+- [x] **(v0.0.800: the AI-text audit of every setting's text, Lucas: "remove the AI texts like redundant stuff"; the mockup's `settings.js` carries the same texts)**
+
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (book 2026-12-16, `pack-ch1-readability`; merged with Foundry v0.0.797, which built its items)
 
 - [x] **(v0.0.797: `share.mjs scaleUp` in every path, after Resistance and Weakness; v0.0.798: a subtype in both pools halved once, the odd point to the pool with more, `halveBuckets`; t551)** **Halving and splitting damage, one function:** five paths disagree (the Half button halves each pool's total, `chatcards.mjs:799`; the breakdown rounds each part, `chatcards.mjs:915`, `ccdamage.mjs:264`; `share.mjs` rounds per pool and subtype; Shake Off on Lingering can take a subtype to 0, `conditions.mjs:81`; `moment.mjs halveHeld` has no subtypes). The book: each subtype halved on its own, rounded up (Lucas: "Per subtype").

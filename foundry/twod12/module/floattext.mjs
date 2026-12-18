@@ -182,9 +182,10 @@ export function silenceCoreText() {
 }
 
 export function registerFloatText() {
-  game.settings.register(F, "floatText", { name: "Floating damage numbers", hint: "Damage, healing and conditions over the tokens.", scope: "client", config: true, type: Boolean, default: true });
+  game.settings.register(F, "floatText", { name: "Floating numbers over tokens", hint: "Damage, healing and conditions over the token.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register(F, "floatStyle", {
-    name: "Damage numbers style",
+    name: "Floating numbers: style",
+    hint: "With a slash: a cut mark on a hit and one number. Foundry's: plain text.",
     scope: "client",
     config: true,
     type: String,

@@ -1,105 +1,81 @@
-// System Settings organization (Option A: collapsible accordions + live search + scope/reload filters).
+// System Settings organization (Option A: collapsible accordions + live search + scope/reload filters; v0.0.799: grouped by who they touch).
 // Groups Foundry's native `twod12` SettingsConfig rows in-place so Foundry's native form bindings,
 // color pickers, sliders, menu buttons, and single Save Changes button continue working unchanged.
 
 const F = "twod12";
+// v0.0.801: set on ready by settingswin.mjs when the rows left Foundry's form (a cycle-free import: settingswin.mjs imports this file)
+export const settingsWindowState = { hidden: false };
 
+// v0.0.799 (Lucas, 2026-12-16: "reorganize them [...] write their descriptions more clearly"): the groups by who they touch. The GM's groups
+// (world: the same for everyone at the table) come first, then the player's own (client: this browser only); `who` draws the divider between them.
+export const SETTINGS_AUDIENCES = {
+  world: { label: "For the whole table", sub: "Set by the GM." },
+  client: { label: "Just for you", sub: "Saved in this browser only." }
+};
 export const SETTINGS_GROUPS = [
   {
-    id: "combat",
-    label: "Combat",
-    icon: "fa-solid fa-swords",
+    id: "rules",
+    who: "world",
+    label: "Rules",
+    icon: "fa-solid fa-scale-balanced",
     desc: "",
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
       "enforceHands",
-      "initPlayersOpen",
-      "initNpcsForPlayers",
-      "moveOutsideCombat",
-      "ownMoveCorners",
-      "regionSnapCorners",
-      "wallTolerance",
-      "pathfinding",
       "momentum",
       "restSwapAttributes"
     ]
   },
   {
-    id: "reactions",
-    label: "Reactions",
+    id: "turns",
+    who: "world",
+    label: "Initiative and Reactions",
     icon: "fa-solid fa-bolt",
     desc: "",
     defaultOpen: true,
     keys: [
+      "initPlayersOpen",
+      "initNpcsForPlayers",
       "reactionTimerOn",
       "reactionTimer",
       "rxNobodyLine",
-      "rxNobodySeconds",
-      "reactionOverlay",
-      "rxHud",
-      "rxFloat",
-      "rxChime"
+      "rxNobodySeconds"
     ]
   },
   {
-    id: "visibility",
-    label: "What players see",
-    icon: "fa-solid fa-eye",
+    id: "map",
+    who: "world",
+    label: "Movement, walls and light",
+    icon: "fa-solid fa-map",
     desc: "",
     defaultOpen: false,
     keys: [
-      "hideEnemyDefenses",
-      "hideTargetDetails",
-      "rollDialogStats",
-      "highlightTraits",
-      "designerMode"
-    ]
-  },
-  {
-    id: "hud",
-    label: "HUD and Combat Strip",
-    icon: "fa-solid fa-sliders",
-    desc: "",
-    defaultOpen: false,
-    keys: [
-      "hudShow",
-      "hudSkipDialog",
-      "hudHotbar",
-      "hudParty",
-      "carousel",
-      "carouselHideDead",
-      "group_friendly",
-      "group_neutral",
-      "group_hostile",
-      "group_secret",
-      "timeBar",
-      "tooltipDelay"
-    ]
-  },
-  {
-    id: "fx",
-    label: "Map, effects and sound",
-    icon: "fa-solid fa-sparkles",
-    desc: "",
-    defaultOpen: false,
-    keys: [
-      "areaFx",
-      "floatText",
-      "floatStyle",
-      "rollAnim",
-      "triggerCallouts",
-      "combatSfx",
-      "mapMotion",
-      "auraOutlines",
-      "conditionDiscs",
+      "moveOutsideCombat",
+      "ownMoveCorners",
+      "wallTolerance",
+      "regionSnapCorners",
       "lightDimBelow",
       "lightDarkBelow"
     ]
   },
   {
+    id: "visibility",
+    who: "world",
+    label: "What players see",
+    icon: "fa-solid fa-eye",
+    desc: "Numbers the GM can hide from players.",
+    defaultOpen: false,
+    keys: [
+      "hideEnemyDefenses",
+      "hideTargetDetails",
+      "rollDialogStats"
+    ]
+  },
+  {
     id: "world",
-    label: "World data",
+    who: "world",
+    label: "World tools",
     icon: "fa-solid fa-screwdriver-wrench",
     desc: "",
     defaultOpen: false,
@@ -108,6 +84,74 @@ export const SETTINGS_GROUPS = [
       "unlockPacks",
       "tagList",
       "testChecklist"
+    ]
+  },
+  {
+    id: "hud",
+    who: "client",
+    label: "Action HUD and Combat Strip",
+    icon: "fa-solid fa-sliders",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "hudShow",
+      "hudSkipDialog",
+      "hudParty",
+      "hudHotbar",
+      "carousel",
+      "carouselHideDead",
+      "group_friendly",
+      "group_hostile",
+      "group_neutral",
+      "group_secret",
+      "timeBar"
+    ]
+  },
+  {
+    id: "alerts",
+    who: "client",
+    label: "Reaction alerts",
+    icon: "fa-solid fa-bell",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "rxHud",
+      "rxFloat",
+      "reactionOverlay",
+      "rxChime",
+      "triggerCallouts",
+      "mapMotion"
+    ]
+  },
+  {
+    id: "fx",
+    who: "client",
+    label: "Map, animations and sound",
+    icon: "fa-solid fa-sparkles",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "pathfinding",
+      "conditionDiscs",
+      "auraOutlines",
+      "areaFx",
+      "floatText",
+      "floatStyle",
+      "rollAnim",
+      "combatSfx"
+    ]
+  },
+  {
+    id: "text",
+    who: "client",
+    label: "Cards and text",
+    icon: "fa-solid fa-font",
+    desc: "",
+    defaultOpen: false,
+    keys: [
+      "highlightTraits",
+      "tooltipDelay",
+      "designerMode"
     ]
   }
 ];
@@ -120,6 +164,7 @@ export const SETTINGS_GROUPS = [
  */
 export const RELOAD_STATUS = {
   hudHotbar: "reload",
+  conditionDiscs: "reload",
   hideEnemyDefenses: "next",
   hideTargetDetails: "next",
   highlightTraits: "next",
@@ -229,7 +274,7 @@ export function findSettingsRows(root) {
   return { section, host, rows: own.filter(r => r.parentElement === host) };
 }
 function organizeSettingsSection(root) {
-  if (!root) return;
+  if (!root || settingsWindowState.hidden) return;   // v0.0.801: the rows are in the 2d12 Settings window (settingswin.mjs)
   const { section, host, rows } = findSettingsRows(root);
   if (!section || !host || section.dataset.t12Organized === "1") return;
   if (!rows.length) return;
@@ -266,12 +311,21 @@ function organizeSettingsSection(root) {
   const listWrap = document.createElement("div");
   listWrap.className = "t12-set-groups";
 
-  const groupNodes = new Map();
+  const groupNodes = new Map(), whoNodes = new Map();
   for (const g of SETTINGS_GROUPS) {
     const items = entries
       .filter(e => e.cat === g.id)
       .sort((a, b) => (a.order - b.order) || (a.origIndex - b.origIndex));
     if (!items.length) continue;
+    if (g.who && !whoNodes.has(g.who)) {
+      const aud = SETTINGS_AUDIENCES[g.who];
+      const head = document.createElement("div");
+      head.className = "t12-set-who";
+      head.innerHTML = `<span class="t12-set-who-l">${aud.label}</span><span class="t12-set-who-sub">${aud.sub}</span>`;
+      listWrap.append(head);
+      whoNodes.set(g.who, { head, groups: [] });
+    }
+    whoNodes.get(g.who)?.groups.push(g.id);
 
     const det = document.createElement("details");
     det.className = "t12-set-sec";
@@ -328,6 +382,7 @@ function organizeSettingsSection(root) {
       else if (!filtering) det.open = !!SETTINGS_GROUPS.find(x => x.id === id)?.defaultOpen;
       totalShown += shown;
     }
+    for (const { head, groups } of whoNodes.values()) head.hidden = groups.every(id => groupNodes.get(id)?.det.hidden);
     emptyEl.hidden = totalShown > 0;
   };
 
@@ -359,8 +414,8 @@ export function settingsWidth(now, screen) {
 export function registerSettingsUi() {
   if (typeof game !== "undefined" && game.settings?.register) {
     game.settings.register(F, "autoApplyDamage", {
-      name: "Auto-apply rolled damage",
-      hint: "On: rolled damage is applied to the targets (a Vigor or Resolve choice still waits). Off: click Apply.",
+      name: "Apply damage automatically",
+      hint: "Off: each target waits for a click on Apply. A Vigor or Resolve choice always waits for its pick.",
       scope: "world",
       config: true,
       type: Boolean,

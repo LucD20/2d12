@@ -1,0 +1,8 @@
+groups: rules (world), turns (world), map (world), visibility (world), world (world), hud (client), alerts (client), fx (client), text (client)
+every group has an audience: true | a line only where it adds to the title (v0.0.800, the AI-text audit): visibility
+the world groups first: true
+found in module/: all
+a setting in a group of the other audience: none
+a shown setting without a hint: none
+the light thresholds and the colors (registered with a spread or a template): true true
+Conditions as discs is marked Reload: reload

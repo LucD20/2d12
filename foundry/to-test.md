@@ -30,6 +30,10 @@ differ):
 Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
 Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.
 
+### settings-window · v0.0.815 · The 2d12 Settings window
+Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed). Open each group; press Hide numbers from players, then Apply, then Save; change Party Momentum, then Reset; type "react" in the filter. Then as a player (no GM rights), open it.
+Expect: Foundry's 2d12 tab shows only the Open and Update Sheets buttons. The window: Table and Me tabs, the preset lists its 3 changes before Apply, Save writes them (close and reopen: they stay), Reset puts Momentum back to 0, the filter marks hits and says how many are in the other tab. Saving Conditions as discs asks to reload. A player sees only Me, without the time bar.
+
 ### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
 Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
 Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.

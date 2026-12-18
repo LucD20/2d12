@@ -12,6 +12,14 @@
      "rev": 1
     },
     {
+     "id": "settings-window",
+     "v": "v0.0.815",
+     "title": "The 2d12 Settings window",
+     "do": "GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed). Open each group; press Hide numbers from players, then Apply, then Save; change Party Momentum, then Reset; type \"react\" in the filter. Then as a player (no GM rights), open it.",
+     "expect": "Foundry's 2d12 tab shows only the Open and Update Sheets buttons. The window: Table and Me tabs, the preset lists its 3 changes before Apply, Save writes them (close and reopen: they stay), Reset puts Momentum back to 0, the filter marks hits and says how many are in the other tab. Saving Conditions as discs asks to reload. A player sees only Me, without the time bar.",
+     "rev": 1
+    },
+    {
      "id": "n810-dock-notes",
      "v": "v0.0.810",
      "title": "The turn strip doesn't cover new chat cards",
