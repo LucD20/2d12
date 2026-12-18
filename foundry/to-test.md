@@ -27,7 +27,7 @@ differ):
 ## Now
 
 ### n843-lean-bar · v0.0.843 · Leaning: the corner bar and the gold brackets
-Do: On the turn of **Aveline (level 1)**, stand her beside the end of a wall with a **Goblin** behind it, and use Leaning. Hover each corner on the bar, then each gold bracket on the map. Press numpad 3, then Change, click another corner on the map, click the mark at the square's center, then Stop Leaning. Also try it in the light interface theme.
+Do: On the turn of **Aveline (level 1)**, stand her beside the end of a wall with a **Goblin Sneak** behind it, and use Leaning. Hover each corner on the bar, then each gold bracket on the map. Press numpad 3, then Change, click another corner on the map, click the mark at the square's center, then Stop Leaning. Also try it in the light interface theme.
 Expect: The bar (in the HUD's Situational tab) shows the four corners as on the map, each saying what it changes ("Goblin: Total → No cover" or "No change"); a corner the wall closes is dimmer. A hover shows a faint ghost of her at that corner, green and red lines to the Goblin and a "Total → No cover" label. A pick folds the bar to "Leaning · Bottom-right corner. Your cover is 1 level lower." with Change and Stop Leaning. The center mark puts her back in the middle, still Leaning. Stop Leaning ends the condition and the bar goes. No movement spent, no error in the console.
 
 ### n837-pictures · v0.0.837 · The playtest actors' pictures and the token ring
