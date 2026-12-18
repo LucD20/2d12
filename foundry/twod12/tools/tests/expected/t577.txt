@@ -1,0 +1,17 @@
+--- 1. Willing target (Favored)
+  Willing target on Tobin: fav, starts off
+  Willing target on Sleeping Orc: fav, starts on
+  Willing target on Sylwen: fav, starts on
+ok   an ally: offered, off
+ok   an enemy: not offered
+ok   an Unconscious target (enemy or ally): on by itself
+ok   the roller targeting themself: offered
+ok   no map (no side known): only the Unconscious
+ok   only on a roll against others, not a Save Action
+--- 2. I want to fail (Doomed)
+  I want to fail: doom, starts off
+ok   a Check or a Save offers it, Doomed, off
+ok   an Attribute Action roll doesn't offer it (noFail)
+--- 3. no chat line, no hover text
+ok   neither chip has a tip
+all ok

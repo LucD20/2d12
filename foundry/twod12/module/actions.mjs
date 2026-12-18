@@ -317,7 +317,7 @@ export const tileNumber = name => (/(\d+)\s*$/.exec(String(name ?? "")) ?? [])[1
 /** The Modifier's name for the card: "Exhausted 2" when it still has the value Exhausted put there. */
 export const adjLabelOf = data => (data?.adjLabel && Number(data.mod) === Number(data.adjDefault) ? data.adjLabel : "");
 
-export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null, heading = "", vs = null, retarget = null, noRollMode = false }) {
+export async function askRoll(actor, { title, attrKey, traits = new Set(), from = null, versions = null, defaults = {}, preview = null, dcNote = "", targetActors = [], targetTiles = [], extraMods = [], withDamage = false, withReload = false, notices = [], bonusChips = [], tiers = null, heading = "", vs = null, retarget = null, noRollMode = false, noFail = false }) {
   // Armor beyond the creature's training: all its Rolls are Doomed (unless something else already made them Doomed, which keeps its label).
   if (actor?.system?.armorUntrained && !defaults.doomed) defaults = { ...defaults, doomed: true, doomedLabel: "Untrained armor (Doomed)", doomedWhy: "Your armor is beyond your Armor Training: all your Rolls are Doomed" };
   // the core rework A5: Exhausted is N Banes on all Rolls, a modifier of its own (effects.mjs derivedMods "syn:exh"), no longer a penalty in the Modifier
@@ -333,7 +333,7 @@ export async function askRoll(actor, { title, attrKey, traits = new Set(), from 
     const { openCheckRoll } = await import("./checkwindow.mjs");
     const { rollModes } = await import("./rollinput.mjs"), rm = noRollMode ? { list: [], cur: "" } : rollModes();
     return openCheckRoll({
-      title, heading: heading || String(title ?? "").split(":")[0], rollModes: rm.list, rollMode: rm.cur, vs, canTarget: !!retarget, retarget, baseDc: Number(defaults.dc) || 13,
+      title, heading: heading || String(title ?? "").split(":")[0], noFail, rollModes: rm.list, rollMode: rm.cur, vs, canTarget: !!retarget, retarget, baseDc: Number(defaults.dc) || 13,
       actorName: actor?.name ?? "",
       actorImg: actor?.img ?? "",
       attrKey,

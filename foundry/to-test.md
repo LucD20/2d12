@@ -298,6 +298,14 @@ Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the
 
 ## Playtest: GM
 
+### n854-willing · v0.0.854 · A willing target makes the roll Favored
+Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.
+Expect: Against Tobin the window offers "Willing target", off; ticked, the roll is Favored. Against the Orc Warrior it isn't offered; against the Unconscious Orc Warrior it is, already on. No chat line.
+
+### n854-want-to-fail · v0.0.854 · I want to fail on a Save or a Check
+Do: Roll a Check with **Tobin (level 1)**, then answer a Save on a card.
+Expect: Both windows offer "I want to fail", off; ticked, the roll is Doomed. No chat line.
+
 ### n851-material · v0.0.851 · An armor's material; Natural Armor
 Do: Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.
 Expect: The Hauberk's sheet shows Material: Mail (a select of five) and its text says "Medium, Mail."; the Feature's rule reads "Counts as wearing Scale" with a Material row and no amount.

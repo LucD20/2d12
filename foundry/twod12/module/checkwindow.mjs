@@ -84,6 +84,8 @@ export function checkInput(st) {
     chips.push({ id: m.id, fx: m.id, scope: split ? RD.scopeOfId(m.id, creatures) : "shared", row: kind === "boon" || kind === "fav" ? "boons" : "banes", kind, n, bb: m.bb ?? "", label: m.name, start: m.match === false ? "na" : "on",
       force: m.match === false, why: m.naWhy || m.predicate || "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "" });
   }
+  // v0.0.854 (book, Chapter 2, Willing and Unwilling: "a Save or a Check that you want to fail is Doomed", chosen before the dice): off until ticked
+  if (!st.noFail) chips.push({ id: "def:fail", scope: "shared", row: "banes", kind: "doom", n: 1, label: "I want to fail", start: "off" });
   return { name: st.heading ?? "", roll: { mod: Number(st.baseMod) || 0, name: TWOD12.attributes?.[st.attrKey] ?? "Modifier" }, chips, multi: split, showOdds: st.showOdds ?? showOddsEnabled(),
     creatures: creatures ?? [{ uuid: "none", name: "", def: "DC", dc: Math.max(1, Math.trunc(Number(st.dc) || 13)) }], versions: [{ ap: 0, traits: [], meta: {}, tiers: {} }] };
 }

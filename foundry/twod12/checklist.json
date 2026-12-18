@@ -523,6 +523,22 @@
    "name": "Playtest: GM",
    "items": [
     {
+     "id": "n854-willing",
+     "v": "v0.0.854",
+     "title": "A willing target makes the roll Favored",
+     "do": "As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.",
+     "expect": "Against Tobin the window offers \"Willing target\", off; ticked, the roll is Favored. Against the Orc Warrior it isn't offered; against the Unconscious Orc Warrior it is, already on. No chat line.",
+     "rev": 1
+    },
+    {
+     "id": "n854-want-to-fail",
+     "v": "v0.0.854",
+     "title": "I want to fail on a Save or a Check",
+     "do": "Roll a Check with **Tobin (level 1)**, then answer a Save on a card.",
+     "expect": "Both windows offer \"I want to fail\", off; ticked, the roll is Doomed. No chat line.",
+     "rev": 1
+    },
+    {
      "id": "n851-material",
      "v": "v0.0.851",
      "title": "An armor's material; Natural Armor",
