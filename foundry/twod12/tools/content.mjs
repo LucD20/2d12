@@ -597,26 +597,26 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 // Their cards: book/cards/stage0/bestiary.json. Each weapon is an item linked to the Actions that use it; the damage is the card's (Chapter 14).
 {
   const n = "Ash Acolyte", sickle = npcWeapon(n, "sickle: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
-  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "minion",
+  npc({ name: n, img: "systems/twod12/art/npcs/ash-acolyte.png", role: "minion",
     sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle] });
 }
 {
   const n = "Ash Priest", censer = npcWeapon(n, "censer: melee, blunt, 0/1d4/1d4", "icons/svg/hammer.svg");
-  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "standard", npcRole: "controller",
+  npc({ name: n, img: "systems/twod12/art/npcs/ash-priest.png", role: "standard", npcRole: "controller",
     sys: { attributes: { body: -1, mind: 2, appeal: 1, instinct: 1 }, vigor: 20, resolve: 30, armorDef: 12, wardDef: 14, power: 3, damageRating: "low", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The priests speak for the pyre, and their faithful stand firmer near them.</p>" }, extra: [censer] });
 }
 {
   const n = "Pyre Guard", spear = npcWeapon(n, "spear: melee, long, pierce, 0/1d4/1d6", "icons/svg/thrust.svg");
-  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "standard", npcRole: "soldier",
+  npc({ name: n, img: "systems/twod12/art/npcs/pyre-guard.png", role: "standard", npcRole: "soldier",
     sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear] });
 }
 {
   const n = "Ash Templar", sword = npcWeapon(n, "burning longsword: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
-  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "elite",
+  npc({ name: n, img: "systems/twod12/art/npcs/ash-templar.png", role: "elite",
     sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword] });
 }
 {
-  npc({ name: "Wolf", img: "icons/svg/pawprint.svg", role: "grunt", npcRole: "skirmisher",
+  npc({ name: "Wolf", img: "systems/twod12/art/npcs/wolf.png", role: "grunt", npcRole: "skirmisher",
     sys: { attributes: { body: 1, mind: -1, appeal: 0, instinct: 2 }, vigor: 12, resolve: 7, armorDef: 14, wardDef: 14, speed: 7, tags: ["beast"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Wolves hunt in packs and go for the legs.</p>" } });
 }
 actors.forEach(a => { a.system.level = 1; });
@@ -943,7 +943,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null }) => {
+const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -995,7 +995,8 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // the class's high Health value on Vigor or Resolve (the character's healthHigh; a Human's +3 goes with it: folkHigh "")
   // v0.0.662 (the Skills tab; book/skills-design.md, "The PCs' skills, DECIDED"): the 3 skill points and the two Knowledge subjects (placeholders there)
   for (const k of Object.keys(skills)) if (!(k in TWOD12.skills)) throw new Error(`${name}: no skill ${k}`);
-  pcs.push({ name, token, img, system: { level, skills, knowledge: { value: 2, subjects: knowledge }, ...(health ? { healthHigh: health, folkHigh: "" } : {}), ...(defense ? { defensePlaces: { 1: defense } } : {}) }, items, flags });   // v0.0.801: where the level 1 Defense points go (AD unless placed)
+  // v0.0.837: ring = the picture is a Dynamic Token Ring subject (a cut-out with no frame); build-packs.mjs turns the ring on with it
+  pcs.push({ name, token, img, ...(ring ? { tokenRing: true } : {}), system: { level, skills, knowledge: { value: 2, subjects: knowledge }, ...(health ? { healthHigh: health, folkHigh: "" } : {}), ...(defense ? { defensePlaces: { 1: defense } } : {}) }, items, flags });   // v0.0.801: where the level 1 Defense points go (AD unless placed)
 };
 // The type of an item by its name (a Feature, a Talent or an Action), for the picks above.
 // v0.0.188: a Talent before the Action it grants (Aim).

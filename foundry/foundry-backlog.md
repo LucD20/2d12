@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.836**. Tests: `node tools/tests/run.mjs` (549 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.837**. Tests: `node tools/tests/run.mjs` (550 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -11,6 +11,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **(v0.0.836, unverified)** The compendium Playtest Scenes (3 scenes, `tools/scenes.mjs`, art from `tools/scenes/draw-scenes.py`): the V14 Level, wall, light and region data was written from the API docs and checked through the CLI only. If a scene doesn't import, its error names the field.
 - [ ] **(v0.0.836)** The Deadly Hazard of the Sunken Road is a region with no behavior: the GM applies it by hand (Chapter 3; not automated anywhere).
 - [x] **(v0.0.836)** Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar and the Wolf in the NPCs compendium; Sermon of Ash is the first shipped Aura rule (its words: `words-table.md`; triggers: t518).
+- [x] **(v0.0.837)** Lucas's pictures on Playtest Party 1 (`art/pcs/`) and on the Ash Cult and the Wolf (`art/npcs/`); t564.
+- [ ] **(v0.0.837, unverified)** The Dynamic Token Ring on Durnik, Tirza and Ragde (`prototypeToken.ring`, the picture as the subject texture; written from the V14 API docs, not tried in Foundry). If the figure sits too small or too large in the ring: `ring.subject.scale` in `tools/build-packs.mjs` (1 today).
 
 ## LUCAS'S CHECKLIST ON v0.0.835 (2026-12-18: 14 pass, 8 fail, 45 open; the passed ones deleted from `to-test.md`)
 

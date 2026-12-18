@@ -1,0 +1,20 @@
+pcs | Aveline (level 1): systems/twod12/art/pcs/aveline.png
+pcs | Durgan (level 1): systems/twod12/art/pcs/durgan.png
+pcs | Durnik Hearthguard (level 1): systems/twod12/art/pcs/durnik.webp | ring subject
+pcs | Kaela (level 1): systems/twod12/art/pcs/kaela.webp
+pcs | Ragde (level 1): systems/twod12/art/pcs/ragde.webp | ring subject
+pcs | Sylwen (level 1): systems/twod12/art/pcs/sylwen.webp
+pcs | Thaugrim (level 1): systems/twod12/art/pcs/thaugrim.webp
+pcs | Tirza (level 1): systems/twod12/art/pcs/tirza.webp | ring subject
+pcs | Tobin (level 1, Cheap Distraction): systems/twod12/art/pcs/tobin.png
+pcs | Tobin (level 1): systems/twod12/art/pcs/tobin.png
+npcs | Ash Acolyte: systems/twod12/art/npcs/ash-acolyte.png
+npcs | Ash Priest: systems/twod12/art/npcs/ash-priest.png
+npcs | Ash Templar: systems/twod12/art/npcs/ash-templar.png
+npcs | Goblin Sneak: systems/twod12/art/npcs/goblin-sneak.png
+npcs | Grave Wisp: systems/twod12/art/npcs/grave-wisp.png
+npcs | Ice Pillar: icons/svg/frozen.svg
+npcs | Ogre Chieftain: systems/twod12/art/npcs/ogre-chieftain.png
+npcs | Orc Warrior: systems/twod12/art/npcs/orc-warrior.png
+npcs | Pyre Guard: systems/twod12/art/npcs/pyre-guard.png
+npcs | Wolf: systems/twod12/art/npcs/wolf.png

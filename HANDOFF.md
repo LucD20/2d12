@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-18)
 
-- **Foundry v0.0.836** (`pack-playtest-prep`: the Ash Cult and 3 Playtest Scenes; 825-835 the movement reorganization; 816 Settings; 800 Defense points): Effect redesign (`fx-redesign/final-spec.md` 6) done through stage 7. Armor pass (`armor-pass-plan.md`): P1-P5 built; left: Drop Prone, Grab, the willing rule. Old worlds break: v0.0.793 needs a new world.
+- **Foundry v0.0.837** (`pack-playtest-prep`: the Ash Cult and 3 Playtest Scenes; 825-835 the movement reorganization; 816 Settings; 800 Defense points): Effect redesign (`fx-redesign/final-spec.md` 6) done through stage 7. Armor pass (`armor-pass-plan.md`): P1-P5 built; left: Drop Prone, Grab, the willing rule. Old worlds break: v0.0.793 needs a new world.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** the Ash Cult playtests (`book/playtest-kit-ash-cult.md`); his test of the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto (24 new recipes in v0.0.812); the armor pass's last step (Drop Prone, Grab, willing); the movement checks (n829-n835; n833's rulerInfo line), then step 10's rest (`foundry/move-audit.md`); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer (level 1), the Scoundrel, 14 Bestiary, 15 Gear. Defense points (v0.0.800). Only Stage 0 (levels 1 to 3) is written. Eight HTML documents; Talents aside. The build: 0 unresolved refs.

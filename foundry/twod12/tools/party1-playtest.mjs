@@ -506,10 +506,11 @@ export function registerParty1Classes({ add, sec, U }) {
 }
 
 export function registerParty1Pcs({ pc }) {
+  // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
   // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Shared Burden, NO armor)
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",
-    img: "icons/svg/shield.svg", folk: "Dwarf", folkFeature: "Rooted Line",
+    img: "systems/twod12/art/pcs/durnik.webp", ring: true, folk: "Dwarf", folkFeature: "Rooted Line",
     skills: { medicine: 2, religion: 1 }, knowledge: ["Oaths and wards", "Dwarven clans"],
     cls: "Paladin", attrs: ["body", "appeal"], lead: "power", health: "vigor",
     picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Shield of Faith" } },
@@ -519,7 +520,7 @@ export function registerParty1Pcs({ pc }) {
   // 2. Thaugrim (Dwarf Fighter, Greatpick "Matilda", Opportunity Attack + Vicious Swing, NO armor)
   pc({
     name: "Thaugrim (level 1)", token: "Thaugrim",
-    img: "icons/svg/axe.svg", folk: "Dwarf", folkFeature: "Stone Blood",
+    img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
     cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     picks: { 1: { fig1fund: ["Battering Charge (Fighter)", "Brutish Grip"] } },
@@ -529,7 +530,7 @@ export function registerParty1Pcs({ pc }) {
   // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Reach Spell, NO armor, NO weapon)
   pc({
     name: "Tirza (level 1)", token: "Tirza",
-    img: "icons/svg/eye.svg", folk: "Human", folkFeature: "Quick Study",
+    img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
     chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve", defense: ["wd"],
     picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
@@ -539,7 +540,7 @@ export function registerParty1Pcs({ pc }) {
   // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Weapon Infusion, NO armor, NO weapon)
   pc({
     name: "Ragde (level 1)", token: "Ragde",
-    img: "icons/svg/fire.svg", folk: "Human", folkFeature: "Push Through",
+    img: "systems/twod12/art/pcs/ragde.webp", ring: true, folk: "Human", folkFeature: "Push Through",
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
     chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "instinct"], lead: "power", health: "vigor",
     picks: { 1: { kin1spells: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } },
