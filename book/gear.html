@@ -440,7 +440,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td>Greatpick</td>
 <td>Hammers</td>
-<td>Armor-piercing 3, Melee, Two-handed, Vicious</td>
+<td>Melee, Puncture 3 (Mail), Two-handed, Vicious</td>
 <td><span class="dmgword" style="--dc:#44513f;--dcd:#a9b8a4">Pierce</span></td>
 <td>1</td>
 <td><span class="pool-b">[V] 0 / 5 + 1d6! / 9 + 1d8!</span></td>
@@ -574,11 +574,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>A weapon with the <strong>Two-handed</strong> property must be held with both hands: [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions with it held in one hand <strong>take <span class="kw-bane">3 Banes</span>, and the off-hand <span class="kw-bane">Banes</span> too if that hand is your off hand</strong>. A weapon or your Fists in the other hand don't take them.</p>
 <p>Actions with the <a class="xref" href="core-rules.html#handle">Handle</a> trait need a free hand; <a class="xref" href="core-rules.html#card-release">Release</a> and <a class="xref" href="core-rules.html#card-regrip">Regrip</a> change what your hands hold.</p>
 <h3 id="properties">Properties</h3>
-<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Armor-piercing and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
+<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
 <p>An Action with the <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> trait and the <span class="trhl" style="--tc:var(--g-requires)">Melee</span> or <span class="trhl" style="--tc:var(--g-requires)">Ranged</span> trait needs a weapon with that property.</p>
-<h4 id="armor-piercing">Armor-piercing</h4>
-<p>A weapon with the <strong>Armor-piercing</strong> property has a value, such as <strong>Armor-piercing 3</strong>. Damage from a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action with it <a class="xref" href="core-rules.html#ignoring-guard">ignores that much <span class="kw-guard">Guard</span></a> of a target that wears <a class="xref" href="#armor-materials">Metal armor</a>.</p>
-<div class="callout example"><div class="ctitle">Example</div><p>Mark's Greatpick has Armor-piercing 3. He deals 9 damage to a knight in a Hauberk who has <span class="kw-guard">Guard 5</span>: the <span class="kw-guard">Guard</span> counts as 2 and takes 2, and the knight takes 7. Against a cultist in a Gambeson with <span class="kw-guard">Guard 5</span>, the <span class="kw-guard">Guard</span> takes 5 and the cultist takes 4.</p></div>
 <h4 id="barehanded">Barehanded</h4>
 <p>A <strong>Barehanded</strong> weapon can't be disarmed and doesn't occupy a hand (or a similar appendage), but you must still have a free hand to use it. Fists are Barehanded. A hidden blade, a Knuckle Dagger or a spiked buckle could be too.</p>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>How a creature is disarmed, or a weapon broken, is not written yet.</p></div>
@@ -609,6 +606,9 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>You can use the <a class="xref" href="core-rules.html#card-shove">Shove</a> Basic Action while wielding a weapon with the <strong>Shove</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
 <h4 id="trip-property">Trip (property)</h4>
 <p>You can use the <a class="xref" href="core-rules.html#card-trip">Trip</a> Basic Action while wielding a weapon with the <strong>Trip</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
+<h4 id="puncture">Puncture</h4>
+<p>A weapon with the <strong>Puncture</strong> property has a value and an <a class="xref" href="#armor-materials">armor material</a>, such as <strong>Puncture 3 (Mail)</strong>. Damage from a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action with it <a class="xref" href="core-rules.html#ignoring-guard">ignores that much <span class="kw-guard">Guard</span></a> of a target that wears that material.</p>
+<div class="callout example"><div class="ctitle">Example</div><p>Mark's Greatpick has Puncture 3 (Mail). He deals 9 damage to a soldier with <span class="kw-guard">Guard 5</span> who wears a Hauberk (Mail): the <span class="kw-guard">Guard</span> counts as 2 and takes 2, and the soldier takes 7. Against a knight with <span class="kw-guard">Guard 5</span> in a Field Harness (Plate), the <span class="kw-guard">Guard</span> takes 5 and the knight takes 4.</p></div>
 <h4 id="vicious">Vicious</h4>
 <p>On a <a class="xref" href="core-rules.html#critical">Critical</a>, a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action with a <strong>Vicious</strong> weapon adds <strong>1[D]</strong> to its damage: the weapon's die on that Tier, rolled once more (see <a class="xref" href="#weapon-damage-w">Weapon Damage</a>).</p>
 <h3 id="weapon-groups">Weapon Groups</h3>
@@ -706,38 +706,32 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <th>Material</th>
 <th>What stops the blow</th>
-<th>Metal armor</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Cloth</strong></td>
 <td>Quilted layers of linen or wool.</td>
-<td>No</td>
 </tr>
 <tr>
 <td><strong>Leather</strong></td>
 <td>Hide, oil-tanned or hardened.</td>
-<td>No</td>
 </tr>
 <tr>
 <td><strong>Mail</strong></td>
 <td>Riveted rings.</td>
-<td>Yes</td>
 </tr>
 <tr>
 <td><strong>Scale</strong></td>
 <td>Small plates held together by cloth, rivets or lacing.</td>
-<td>Yes</td>
 </tr>
 <tr>
 <td><strong>Plate</strong></td>
 <td>Large shaped plates.</td>
-<td>Yes</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Metal armor</strong> is Mail, Scale or Plate armor. A material does nothing by itself: other rules name a material, or Metal armor, such as the <a class="xref" href="#armor-piercing">Armor-piercing</a> property.</p>
+<p>A material does nothing by itself: other rules name it, such as the <a class="xref" href="#puncture">Puncture</a> property.</p>
 <p>You <strong>wear</strong> a material while you wear an armor of it. With no armor, you wear no material. An NPC's material is on its stat block (see <a class="xref" href="bestiary.html#an-npcs-armor">An NPC's armor</a>).</p>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>Not written yet: a shield's material, and a creature whose body is a material (iron, stone, wood).</p></div>
 <h3 id="the-armors">The Armors</h3>

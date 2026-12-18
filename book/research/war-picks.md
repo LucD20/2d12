@@ -43,7 +43,7 @@
 - Three cards already work on Guard: Gap Thrust ignores it, the approved `Sundering` breaks it, and Thaugrim's own Vicious Swing deals 2 extra damage against it.
 - There is no Picks group. History puts the pick in **Hammers**. Hammers is still a placeholder group, so this weapon would be the first written piece of that pass.
 
-**What came of it (Lucas, 2026-12-18):** of three versions he chose the one that ignores Guard past Metal armor. The record is `book/rules-backlog.md`, "ARMOR MATERIALS, ARMOR-PIERCING AND THE GREATPICK".
+**What came of it (Lucas, 2026-12-18):** of three versions he chose the one that ignores Guard past Metal armor, then narrowed it to one material: `Puncture 3 (Mail)`, after finding 7. The record is `book/rules-backlog.md`, "ARMOR MATERIALS, ARMOR-PIERCING AND THE GREATPICK".
 
 ---
 

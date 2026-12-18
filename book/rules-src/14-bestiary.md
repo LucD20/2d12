@@ -193,7 +193,7 @@ An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its en
 
 ### An NPC's armor
 
-An NPC that wears armor has an "Armor:" line on its stat block with the armor's [[Armor Materials|material]]: "Armor: Mail". The line changes none of its numbers: its Defenses are its stat block's. Rules that name a material, or Metal armor, read it. An NPC with no "Armor:" line wears no material.
+An NPC that wears armor has an "Armor:" line on its stat block with the armor's [[Armor Materials|material]]: "Armor: Mail". The line changes none of its numbers: its Defenses are its stat block's. Rules that name a material read it. An NPC with no "Armor:" line wears no material.
 
 > [!tbd]
 > The playtest creatures have no "Armor:" line yet.

@@ -41,7 +41,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
 | Maul | Hammers | Melee, Two-handed | Blunt | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic (placeholder) |
-| Greatpick | Hammers | Armor-piercing 3, Melee, Two-handed, Vicious | Pierce | 1 | [V] 0 / 5 + 1d6! / 9 + 1d8! | Basic (placeholder) |
+| Greatpick | Hammers | Melee, Puncture 3 (Mail), Two-handed, Vicious | Pierce | 1 | [V] 0 / 5 + 1d6! / 9 + 1d8! | Basic (placeholder) |
 | Spear | Polearms | Melee, Thrown | Pierce | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic (placeholder) |
 | Pike | Polearms | Long, Melee, Two-handed | Pierce | 3 | [V] 0 / 4 + 1d6! / 6 + 1d8! | Basic (placeholder) |
 | Knuckle Dagger | Unarmed | Barehanded, Melee | Pierce | 1 | [V] 0 / 2 + 1d4! / 3 + 1d4! | Basic (placeholder) |
@@ -116,16 +116,9 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Armor-piercing and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
-
-#### Armor-piercing
-
-A weapon with the **Armor-piercing** property has a value, such as **Armor-piercing 3**. Damage from a [Strike, Weapon] Action with it [[Ignoring Guard|ignores that much Guard]] of a target that wears [[Armor Materials|Metal armor]].
-
-> [!example]
-> Mark's Greatpick has Armor-piercing 3. He deals 9 damage to a knight in a Hauberk who has Guard 5: the Guard counts as 2 and takes 2, and the knight takes 7. Against a cultist in a Gambeson with Guard 5, the Guard takes 5 and the cultist takes 4.
 
 #### Barehanded
 
@@ -187,6 +180,13 @@ You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove*
 #### Trip (property)
 
 You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+
+#### Puncture
+
+A weapon with the **Puncture** property has a value and an [[Armor Materials|armor material]], such as **Puncture 3 (Mail)**. Damage from a [Strike, Weapon] Action with it [[Ignoring Guard|ignores that much Guard]] of a target that wears that material.
+
+> [!example]
+> Mark's Greatpick has Puncture 3 (Mail). He deals 9 damage to a soldier with Guard 5 who wears a Hauberk (Mail): the Guard counts as 2 and takes 2, and the soldier takes 7. Against a knight with Guard 5 in a Field Harness (Plate), the Guard takes 5 and the knight takes 4.
 
 #### Vicious
 
@@ -255,15 +255,15 @@ Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense P
 
 Every armor has a **material**: what stops the blow. It is written in the table of [[The Armors]].
 
-| Material | What stops the blow | Metal armor |
-|---|---|---|
-| **Cloth** | Quilted layers of linen or wool. | No |
-| **Leather** | Hide, oil-tanned or hardened. | No |
-| **Mail** | Riveted rings. | Yes |
-| **Scale** | Small plates held together by cloth, rivets or lacing. | Yes |
-| **Plate** | Large shaped plates. | Yes |
+| Material | What stops the blow |
+|---|---|
+| **Cloth** | Quilted layers of linen or wool. |
+| **Leather** | Hide, oil-tanned or hardened. |
+| **Mail** | Riveted rings. |
+| **Scale** | Small plates held together by cloth, rivets or lacing. |
+| **Plate** | Large shaped plates. |
 
-**Metal armor** is Mail, Scale or Plate armor. A material does nothing by itself: other rules name a material, or Metal armor, such as the [[Armor-piercing]] property.
+A material does nothing by itself: other rules name it, such as the [[Puncture]] property.
 
 You **wear** a material while you wear an armor of it. With no armor, you wear no material. An NPC's material is on its stat block (see [[An NPC's armor]]).
 

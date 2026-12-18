@@ -18,8 +18,7 @@
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
-| [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather, Mail, Scale or Plate. Mail, Scale and Plate are Metal armor. A material does nothing by itself: other rules name one, or Metal armor. An NPC's is on its stat block's "Armor:" line. |
-| [[Armor-piercing\|**Armor-piercing**]] | A weapon property with a value (Armor-piercing 3): damage from its Strikes ignores that much Guard of a target that wears Metal armor. |
+| [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather, Mail, Scale or Plate. A material does nothing by itself: other rules name it ("a target that wears Mail"). An NPC's is on its stat block's "Armor:" line. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Arms] Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
@@ -171,9 +170,10 @@
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
 | [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Bane (Field); [Melee] Actions against you gain 1 Boon (Field) and [Ranged] Actions against you take 1 Bane (Field); you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
-| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Armor-piercing, Vicious. |
+| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture, Vicious. |
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
+| [[Puncture\|**Puncture**]] | A weapon property with a value and an armor material (Puncture 3 (Mail)): damage from its Strikes ignores that much Guard of a target that wears that material. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
 | [[Quickened\|**Quickened**]] | A condition with a value: you gain that many AP when your turn starts, and can hold that many more; a card that gives it always says how long it lasts. |
 | [[Raise Shield\|**Raise Shield**]] | A Basic Action (Turn, 1 AP, [Weapon]): while wielding a Shield weapon, increase your Armor Defense by its Shield value for 1 round (ends early if you stop wielding it). |
