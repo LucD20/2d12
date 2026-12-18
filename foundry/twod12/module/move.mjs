@@ -2,8 +2,19 @@ import { creatureWay, evadeCanCross, tumbleNormal } from "./roundrules.mjs";   /
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, verticalSquares, withHeight } from "./light.mjs";
-// Movement: AP tracking for the creature whose turn it is (v0.0.414: an Advance is one piece, combat.mjs advanceAfterAction; free movement from @Move[walk]),
-// and Pushed and Pulled with collision: @Move[pushed|distance:N] (@Move[pulled|distance:N]) lets the clicking player drag the target away from (toward) the origin.
+// Movement. What this file holds, in its order (the audit and the plan to split it: foundry/move-audit.md):
+//   1. a creature's Movement limits (read once, kept 200 ms for the ruler)
+//   2. Forced Movement's geometry (pure): the squares a Pushed, a Pulled or a Reposition can end on, tie sides, a path's analysis, Break Free's DC
+//   3. paying for a movement: payMove (pure), chargeMovement (the combatant's squares, its AP, the Encounter Log, the banner, the undo entry)
+//   4. Difficult Terrain inside Foundry's own movement cost (hardStep; installDarknessCost puts it in the ruler)
+//   5. the creatures in the way (dead, Down, an ally, an enemy, Drifting), movement outside a combat, the Action a movement comes from
+//   6. granting free movement (@Move[advance|evade|charge]: grantFreeMove), its bar, the movement banner, ending a movement
+//   7. Forced Movement's flow and its map tools (@Move[pushed|pulled|slid|reposition]: pushFlow, choosePush, choosePath, pushOne; Collision, Steadiness)
+//   8. handleMove (every @Move chip), whose movement a drag is, the creatures on a dragged path, the Charge's line
+//   9. the GM's Alt-drag (Forced Movement) and its preview; the Effects that end when their origin stops threatening
+//  10. the drag's area and Ctrl+Z (the undo list), then registerMovement: every hook (the drag's pipeline is its second preMoveToken)
+//  11. the movement area (reachable squares, moveRulesFor: the rules the area and pathfind.mjs share), distances and Range bands
+//  12. the Charge picker and the straight-line Advance picker
 import { esc } from "./roll.mjs";
 import { sysCard, sysLine, apText } from "./sysmsg.mjs";
 import { logMove, logPush, voidLastAction, patchLine, logBlocked, logDamageCard, tokenSquare } from "./enclog.mjs";   // v0.0.223: the Encounter Log
@@ -84,11 +95,6 @@ export function awayDirs(cells, originCells, coneDeg) {
 }
 
 /**
- * Every shift (in squares) the pushed creature can end on: at most N steps (diagonals count 1), every step leading
- * away from the origin (inside the cone) and ending farther from it than the one before.
- * Returns Map key -> { di, dj, steps, parent }.
- */
-/**
  * Pure (v0.0.470, Lucas, 2026-11-20; book, Chapter 3, Forced Movement: "A creature as the origin is measured from its square nearest the creature it
  * moves"): the origin's square a push or a pull is measured from: the nearest to the moved creature's squares; a tie, the one whose center is
  * nearest the creature's center. A one-square origin is itself.
@@ -112,6 +118,11 @@ export function nearestMovedCells(cells, originCells) {
 }
 /** Pure (v0.0.501): the distance from the origin's square to the moved creature's nearest square, after a shift s. */
 const movedDist = (cells, o) => s => Math.min(...cells.map(c => Math.hypot(c.j + 0.5 + s.dj - o.x, c.i + 0.5 + s.di - o.y)));
+/**
+ * Every shift (in squares) the pushed creature can end on: at most N steps (diagonals count 1), every step leading
+ * away from the origin (inside the cone) and ending farther from it than the one before.
+ * Returns Map key -> { di, dj, steps, parent }.
+ */
 export function pushShifts(cells, originCells, N, coneDeg = TWOD12.pushCone) {
   originCells = nearestOriginCell(originCells, cells);   // v0.0.470: measured from the origin's nearest square
   const o = centerOfCells(originCells);
@@ -336,7 +347,6 @@ export function breakFreeCheck(actor) {
 /** v0.0.418 (playtest 5): while a Setup's movement is made, the Action it belongs to (the Encounter Log writes it inside that Action). */
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
-/** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
 /**
  * v0.0.792 (pure; book, Chapter 3, Movement Modes: "As long as your Speed is at least 1, you can always spend your entire Advance to move 1 square,
  * even into Difficult Terrain or while climbing"): how a move is paid. need: its cost; free: granted squares (an Advance's, a Crawl's); left: the
@@ -355,6 +365,7 @@ export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = fa
 }
 /** v0.0.792 (pure): two grid offsets one square apart (a king's step). */
 export const oneSquareApart = (a, b) => !!a && !!b && Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)) === 1;
+/** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
 export const wholeCost = (cost, grid = true) => { const n = Number(cost) || 0; return grid && n > 0 ? Math.max(1, Math.round(n)) : n; };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
 export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
@@ -466,15 +477,6 @@ const squareOf = o => ({ i: Math.round(o?.i ?? 0), j: Math.round(o?.j ?? 0) });
 const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid.getTopLeftPoint({ i: sq.i, j: sq.j }); return measureSquares(p, { x: tok.document.x, y: tok.document.y }); };
 
 /**
- * A step into a square that is Difficult Terrain for the token (Darkness its Sight can't see in, an ally's or a Down creature's square, a Zone's, a
- * "closer to the source" Movement limit) costs 1 more than it would (v0.0.533, Lucas, 2026-11-27; book, Chapter 3: "Each square of Difficult Terrain
- * counts 1 more than it would normally count: 2 for a square, 3 for a second diagonal"; it was double). Once a step, however many things make the
- * square Difficult Terrain; a step Foundry's own terrain already priced higher keeps that price (no stacking). Pure: hardStepCost.
- */
-/** v0.0.533 (pure; book, Chapter 3): what a step costs. step: its normal cost (1 square, a second diagonal 2), in the grid's units; cost: what
- *  Foundry priced it (its own terrain in it); hard: the square is Difficult Terrain for the mover; unit: one square in the grid's units (5 on a
- *  5-foot grid). Difficult: 1 square more than the step, once (Foundry's higher price kept, never added to). */
-/**
  * v0.0.791 (pure; book, Chapter 3, Movement Modes; Lucas: "Yes"): is a creature clumsy in this movement mode (each square 2, as Difficult Terrain)?
  * Climbing, swimming and burrowing are, unless a movementMode limit makes the mode native (the Climb Feature); a clumsy row makes any mode so (a hawk
  * on land). Native wins over clumsy. rows: the movementMode parts of its limits rules that hold.
@@ -486,6 +488,9 @@ export function clumsyIn(mode, rows = []) {
 }
 /** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
 const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
+/** v0.0.533 (pure; book, Chapter 3): what a step costs. step: its normal cost (1 square, a second diagonal 2), in the grid's units; cost: what
+ *  Foundry priced it (its own terrain in it); hard: the square is Difficult Terrain for the mover; unit: one square in the grid's units (5 on a
+ *  5-foot grid). Difficult: 1 square more than the step, once (Foundry's higher price kept, never added to). */
 export function hardStepCost(step, cost, hard, unit = 1) {
   if (!hard) return cost;
   const u = Number(unit) > 0 ? Number(unit) : 1;
@@ -525,6 +530,12 @@ function ownLeg(doc, pts) {
 /** v0.0.599: the Foundry regions that are Difficult Terrain (the movement area reads the same ones, showRange). */
 const dtRegions = () => { try { return (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { return []; } };
 const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big token's steps ("tl" or "center"), read from a drag's first step
+/**
+ * A step into a square that is Difficult Terrain for the token (Darkness its Sight can't see in, an ally's or a Down creature's square, a Zone's, a
+ * "closer to the source" Movement limit) costs 1 more than it would (v0.0.533, Lucas, 2026-11-27; book, Chapter 3: "Each square of Difficult Terrain
+ * counts 1 more than it would normally count: 2 for a square, 3 for a second diagonal"; it was double). Once a step, however many things make the
+ * square Difficult Terrain; a step Foundry's own terrain already priced higher keeps that price (no stacking). Pure: hardStepCost.
+ */
 function hardStep(doc, to, step, cost, from = null) {
   try {
     if (!doc?.actor || !to) return cost;
@@ -695,15 +706,15 @@ const unwillingIn = (cell, doc) => { const t = creatureIn(cell, [doc.id]); retur
 // or an NPC at 0 with no Unconscious status (Lucas: an NPC at 0 that isn't Unconscious counts as dead); downTok, an Unconscious one that isn't dead.
 export const deadTok = t => { const a = t?.actor; return !!(t?.combatant?.defeated || a?.statuses?.has?.("dead") || (a?.type === "npc" && a?.system?.atZero && !a?.statuses?.has?.("unconscious"))); };
 export const downTok = t => !deadTok(t) && !!t?.actor?.statuses?.has?.("unconscious");
-/**
- * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
- * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
- */
 /** v0.0.793 (Cuir Bouilli): "ignores Difficult Terrain" for every movement: not a rule that names an Action (read when that Action moves:
  *  grantFreeMove) nor the first-square option. */
 export const ignoresDtAlways = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.ignoresDifficultTerrain && !x.rule.firstSquareOnly && !hasEventTerms(x.rule)); } catch (e) { return false; } };
 /** v0.0.793 (the armor pass, P4; Milanese Harness): no enemy moves through this creature's space, even while it is Bloodied. */
 export const blocksEnemies = actor => { try { return !!actor && rulesOfType(actor, "limits").some(x => x.rule.spaceBlocksEnemies); } catch (e) { return false; } };
+/**
+ * The Bestiary's rebuild (2026-11-25; the Grave Wisp's Drifting: "its own movement can pass through creatures' spaces (it can't end in one), and a
+ * creature's space is never Difficult Terrain for it"): a Feature hook on the creature, { kind: "drift" } (a setting anyone can remove).
+ */
 export const canPassCreatures = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.passesThroughCreatures); } catch (e) { return false; } };
 export const ignoresCreatureDt = actor => { try { return rulesOfType(actor, "limits").some(x => x.rule.creaturesNotDifficultTerrain); } catch (e) { return false; } };
 export const isDrifting = actor => canPassCreatures(actor) || ignoresCreatureDt(actor);
@@ -729,7 +740,6 @@ async function looseMove(token, n, kind, cfg) {
 /** Take the movement area off the canvas. */
 export function clearLooseMove() { clearRange(); looseId = null; }
 
-/** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
 /** v0.0.592 (R8): the uuid of the Action a card's button belongs to (its name opens its card); "" when unknown. */
 function actionUuidOf(ctx, actor = null) {
   if (ctx?.item?.uuid) return String(ctx.item.uuid);
@@ -737,6 +747,7 @@ function actionUuidOf(ctx, actor = null) {
   if (!f?.itemId) return "";
   try { const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor; return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.uuid ?? ""); } catch (e) { return ""; }
 }
+/** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
 function actionNameOf(ctx, actor = null) {
   const f = ctx?.message?.getFlag?.(F, "action");
   if (ctx?.item?.name) return String(ctx.item.name);
@@ -747,7 +758,6 @@ function actionNameOf(ctx, actor = null) {
   } catch (e) { return ""; }
 }
 
-/** Offer to stow the weapon drawn by the Action's Setup once its Evade finishes (or End movement is clicked). */
 /**
  * v0.0.602 (playtest 22: "stow after Evade Error: The Actor ... does not exist in actors"): the actor a stow prompt is for, or null when it is gone.
  * An unlinked token's own (synthetic) actor first, while the token is still on its scene; else the world actor, only while game.actors still has it.
@@ -765,6 +775,7 @@ export function stowActorOf(c, actors = globalThis.game?.actors) {
   return c?.actor ?? null;
 }
 const goneDoc = e => /does not exist/i.test(String(e?.message ?? e));
+/** Offer to stow the weapon drawn by the Action's Setup once its Evade finishes (or End movement is clicked). */
 async function promptStowAfter(c) {
   const stow = c?.getFlag?.(F, "stowAfter");
   if (!stow?.weaponId) return;
@@ -1018,10 +1029,10 @@ export const moveLine = (who, mode, name, ap, granted, moved = null) => {
 };
 
 /**
- * v0.0.198 (Lucas): a movement-only Action (Advance, Evade, Crawl) or a drag that pays an Advance: the squares left show on the combat strip
- * under the creature's AP dots, with End (and Advance instead, for an Evade) next to Next turn (carousel.mjs); nothing covers the map.
- * ONE chat line: "Kai uses Advance (1 AP: up to 7 squares)", changed to "Kai Advanced 4 of 7 squares (1 AP)" when it ends (used up, End,
- * or the turn changes). This keeps that line and the end of the movement, on the client of whoever moved.
+ * The movement banner (v0.0.198): a movement-only Action (Advance, Evade, Crawl) or a drag that pays an Advance. The squares left show on the
+ * combat strip under the creature's AP dots (carousel.mjs) and in the free-move bar (End move, Advance instead, Undo); nothing covers the map
+ * and no chat line is posted (v0.0.418). It writes the movement's line to the Turn Log once, when the movement ends (used up, End, another
+ * Action, or the turn changes), and drops the squares left then. One at a time, on the client of whoever moved (moveBar).
  */
 export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipLive = false, note = "", crawl = false } = {}) {
   moveBar?.finish(false);
@@ -1181,17 +1192,17 @@ function wallBetween(a, b) {
   try { return !!canvas.walls.checkCollision(new foundry.canvas.geometry.Ray(a, b), { type: "move", mode: "any" }); } catch (e) { return false; }
 }
 
+/** The points of a square a space's walls are tested to: its center and its corners, 15% in from its sides. */
+function squareProbes(i, j, size) {
+  const t = canvas.grid.getTopLeftPoint({ i, j }), k = 0.15 * size, f = size - k;
+  return [canvas.grid.getCenterPoint({ i, j }), { x: t.x + k, y: t.y + k }, { x: t.x + f, y: t.y + k }, { x: t.x + k, y: t.y + f }, { x: t.x + f, y: t.y + f }];
+}
 /**
  * v0.0.500 (Lucas on v0.0.479: "Foundry allows part of the token to go inside of the walls"): Foundry tests a drag's walls along the token's
  * center only, so a Large token could end with a column of its squares behind a wall. A space (its top-left square c, w x h squares) is in a
  * wall when a wall stands between the space's center and the center of one of its squares. v0.0.502 (Lucas on v0.0.501: "I dont think this is
  * necessary. The alt-drag correction is enough"): only the GM's Alt-drag uses it (a willing drag is no longer checked).
  */
-/** The points of a square a space's walls are tested to: its center and its corners, 15% in from its sides. */
-function squareProbes(i, j, size) {
-  const t = canvas.grid.getTopLeftPoint({ i, j }), k = 0.15 * size, f = size - k;
-  return [canvas.grid.getCenterPoint({ i, j }), { x: t.x + k, y: t.y + k }, { x: t.x + f, y: t.y + k }, { x: t.x + k, y: t.y + f }, { x: t.x + f, y: t.y + f }];
-}
 export function spaceInWall(c, w = 1, h = 1) {
   if (w <= 1 && h <= 1) return false;
   try {
@@ -1633,10 +1644,6 @@ async function collisionDamage(actor, n, origin = null) {
   try { const took = actor?.isOwner ? Math.max(0, sum(actor?.system?.damage ?? {}) - was) : n;   /* through the GM: as aimed */ await logDamageCard({ origin: origin?.actor ?? origin ?? null, target: actor, v: took, r: 0, raw: n, reducedBy: Math.max(0, n - took), collision: true, note: "Collision" }); } catch (e) { console.warn("twod12 | the Collision's log line", e); }
 }
 
-/**
- * Steadiness (v0.0.169): the value of a Forced Movement or Reposition is reduced by the target's Steadiness. A creature can choose not to apply it
- * (a willing creature: the dialog asks when the target has Steadiness). Returns { N: the value to use, steady, applied }.
- */
 /** The value of a Forced Movement or Reposition against a creature with this Steadiness (never below 0; a negative Steadiness counts as 0). */
 export const reducedValue = (N, steady) => Math.max(0, num(N) - Math.max(0, num(steady)));
 /** Pure (the core rework batch 2; book, Chapter 3, Steadiness, "Below 0"): the value after Steadiness for a movement of this mode: a positive one
@@ -1649,6 +1656,10 @@ export const asksSteadiness = (origin, target) => {
   const d = t => t?.document?.disposition ?? t?.disposition;
   return !!origin && !!target && origin !== target && d(origin) !== undefined && d(origin) !== 0 && d(origin) === d(target);   // v0.0.421: a neutral is nobody's ally
 };
+/**
+ * Steadiness (v0.0.169): the value of a Forced Movement or Reposition is reduced by the target's Steadiness. A creature can choose not to apply it
+ * (a willing creature: the dialog asks when the target has Steadiness). Returns { N: the value to use, steady, applied }.
+ */
 async function applySteadiness(target, N, label, origin = null, mode = "push") {
   const st = steadinessOf(target.actor), steady = st.total;   // v0.0.174: with the bonuses of Features, Talents and effects
   if (!steady) return { N, steady: 0, applied: false };
@@ -1802,14 +1813,14 @@ function areaOrigin(ctx) {
     : { id: "__area", name: "the area's center", actor: null, document: { id: "__area", x: tl.x, y: tl.y, width: 1, height: 1, disposition: 0, flags: {} } };
 }
 
+/** v0.0.533 (book, Chapter 3: a creature the Action just killed is still moved): the creatures a pick:yes movement offers: never its origin, never
+ *  yourself unless self; a dead or Down creature stays (it is moved like anyone). Pure. */
+export const pushCandidates = (list, originId, meId = null, self = false) => (list ?? []).filter(t => t && t.id !== originId && (self || t.id !== meId));
 /**
  * v0.0.246 (cards 1, Smite 3 AP: "the other creatures in the light are Pushed 1, away from the target"): pick:yes lists the creatures the movement
  * can reach (area:N: those in an N Emanation around the card's target, the target left out; else the card's targets) and moves them one at a time:
  * click a name, place it, and the list comes back without it, until Done. from:target makes the card's target the origin (the Push goes away from it).
  */
-/** v0.0.533 (book, Chapter 3: a creature the Action just killed is still moved): the creatures a pick:yes movement offers: never its origin, never
- *  yourself unless self; a dead or Down creature stays (it is moved like anyone). Pure. */
-export const pushCandidates = (list, originId, meId = null, self = false) => (list ?? []).filter(t => t && t.id !== originId && (self || t.id !== meId));
 async function pushPicker(cfg, ctx, mode, origin, N) {
   const label = MOVE_LABEL[mode];
   const cardTargets = targetTokens(ctx);
@@ -1867,7 +1878,10 @@ async function handleMoveIn(cfg, ctx = {}) {
   return grantFreeMove(cfg, ctx, cfg.kind === "evade" ? "evade" : (cfg.kind === "charge" ? "charge" : "walk"));
 }
 
-/* Movement tracking: charge the creature whose turn it is when its token moves. Two routes so one of them always works. */
+/* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). Two routes (registerMovement): the
+   pipeline, preMoveToken, refuses an illegal move, prices the piece and marks its destination here; the fallback, preUpdateToken, waits 300 ms
+   and charges a move the pipeline did not mark (it threw, or Foundry sent no preMoveToken) by a simpler price: no diagonal count, no creatures
+   in the way, no refusal. A destination stays marked 3 seconds. */
 const handled = new Map();
 const keyOf = (doc, x, y) => `${doc.id}|${Math.round(x)}|${Math.round(y)}`;
 const seen = k => { const t = handled.get(k); return t && Date.now() - t < 3000; };
@@ -1889,7 +1903,6 @@ export const turnStamp = combat => (combat ? `${combat.round}:${combat.turn}` : 
 export const offTurnFree = c => num(c?.getFlag?.(F, "evadeMove")) + num(c?.getFlag?.(F, "freeMove"));
 const gridUnit = () => canvas.grid?.distance || canvas.scene?.grid?.distance || 1;
 
-/** The straight line of a Charge: from the center of the start square to the center of the end square. */
 /** Creatures on another side within a creature's Reach (by its token), for the Weapon Attack (1A) after a Charge. */
 export function creaturesInReach(token, reach = 1) {
   const doc = token?.document ?? token;
@@ -1989,6 +2002,7 @@ export function creaturesOnPath(doc, points, { ignoring = false } = {}) {
 }
 
 /**
+ * The straight line of a Charge: from the center of the start square to the center of the end square.
  * The squares of a Charge's straight line (book: "Straight Line"): from the center of the start square to the center of the end square, one square a step.
  * v0.0.214: at a tie (the line passes exactly between two squares) the creature that moves chooses ONE side for the whole line: the side that goes
  * farther before a square that isn't legal; equal, the side its own drag passed through more (via); equal, left. Returns { cells, ties, side }.
@@ -2415,7 +2429,8 @@ export function registerMovement() {
   Hooks.on("combatTurnChange", () => { clearDragRange(); clearMoveUndo(); });
   Hooks.on("deleteCombat", () => { clearLooseMove(); clearMoveUndo(); });
   Hooks.on("canvasReady", () => { clearLooseMove(); clearMoveUndo(); });
-  // Foundry V13+/V14: token drags come through moveToken with movement.destination before doc.x/y settle; hook both moveToken and updateToken
+  // After a move (every client): an undone movement leaves its Trail, the undo entry takes Foundry's movement id, and the Effects that end when
+  // their origin stops threatening are checked, here with the movement's destination (doc.x/y may not have settled) and again in updateToken
   Hooks.on("moveToken", (doc, movement, operation) => {
     if (operation?.twod12Lean) return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
@@ -2559,11 +2574,9 @@ export function registerMovement() {
         const left = num(c.getFlag(F, "evadeMove"));
         if (squares > left + 1e-6) { warn(`Evade has ${left} square${left === 1 ? "" : "s"} left${step.extra ? " (this diagonal is the second one: it costs 2)" : ""}. Choose a shorter path, or use End movement.`); return false; }
       }
-      // v0.0.541 priced the path with the ruler's step cost when Foundry's cost held no terrain; v0.0.599 does it for every piece (legSquares above)
       // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless the piece's price already counted it).
       if (!ch && !evading && !ignoring) squares += extraCost(way, priced.terrain > 1e-6);
-      // v0.0.533: an Evade through an ally's space pays its 1 more a step too when Foundry's measure didn't count it (it paid nothing then)
-      // v0.0.589 (Lucas: an Evade ignores an ally's space; book, Chapter 3): nothing added for it (v0.0.533 added 1 a step)   // v0.0.468: a Large token's too, through Foundry's cost (hardStep reads how its steps come)
+      // An Evade through an ally's space pays nothing more (v0.0.589; book, Chapter 3); a Large token's steps are priced by Foundry's cost (hardStep).
       // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
       if (game.combat?.combatant?.id !== c.id && squares > offTurnFree(c) + 1e-6) { warn(`${c.name} has ${offTurnFree(c)} free square${offTurnFree(c) === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`); return false; }
       mark(keyOf(doc, to.x, to.y));
@@ -2577,7 +2590,7 @@ export function registerMovement() {
       })().catch(e => console.error("twod12 | could not charge movement", e));
     } catch (e) { console.error("twod12 | movement tracking failed", e); }
   });
-  // Fallback when preMoveToken does not report the move: the plain update of the position.
+  // The fallback (see `handled` above): 300 ms after the update, a move the pipeline did not mark is charged by its length and its own Difficult Terrain.
   Hooks.on("preUpdateToken", (doc, changes, options, userId) => {
     try {
       if (userId !== game.user.id || options?.twod12Forced || options?.twod12Lean || options?.twod12Undo || undoingTokens.has(doc.id) || !("x" in changes || "y" in changes)) return;
@@ -2633,6 +2646,12 @@ export function diagonalStep(prevPar, diagonals) {
   return { extra: p === 1 && d % 2 === 1 ? 1 : 0, par: (p + d) % 2 };
 }
 
+/** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
+export function spaceSplit(foot, blocked, goal) {
+  const at = new Set(foot.map(c => `${c.i},${c.j}`));
+  return foot.some(c => (at.has(`${c.i},${c.j + 1}`) && blocked(c, { i: c.i, j: c.j + 1 }, goal)) || (at.has(`${c.i + 1},${c.j}`) && blocked(c, { i: c.i + 1, j: c.j }, goal)));
+}
+
 /**
  * v0.0.692 (Lucas, the Ogre Chieftain's fight: "only one square was difficult terrain but there was another on the side there wasnt, but since the
  * token was large, it said it could go all the way down [...] even though it couldnt since its large"): a creature bigger than one square moves as
@@ -2640,12 +2659,6 @@ export function diagonalStep(prevPar, diagonals) {
  * most any square it enters costs (Difficult Terrain under any part of it), as the route a drag takes (pathfind.mjs). Returns the squares of every
  * space it can reach; one square: reachableCells as before.
  */
-/** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
-export function spaceSplit(foot, blocked, goal) {
-  const at = new Set(foot.map(c => `${c.i},${c.j}`));
-  return foot.some(c => (at.has(`${c.i},${c.j + 1}`) && blocked(c, { i: c.i, j: c.j + 1 }, goal)) || (at.has(`${c.i + 1},${c.j}`) && blocked(c, { i: c.i + 1, j: c.j }, goal)));
-}
-
 export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
   const is = cells.map(c => c.i), js = cells.map(c => c.j);
   const i0 = Math.min(...is), j0 = Math.min(...js), h = Math.max(...is) - i0 + 1, w = Math.max(...js) - j0 + 1;
@@ -2776,7 +2789,6 @@ export function moveRulesFor(tok, c, o) {
   return { cells, own, blocked, enterCost, whoAt, difficult, cantCell, cantLimits, evading, ignoring };
 }
 
-/** Draw the area around the combatant's token (or around a position it is about to be at). */
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
  *  for a granted movement (a Setup's, an Evade's); the drag itself already priced it (diagPar). */
 const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
@@ -2794,6 +2806,7 @@ export function oneStepSpaces(cells, blocked = () => false, enterCost = () => 0)
   }
   return out;
 }
+/** Draw the area around the combatant's token (or around a position it is about to be at). */
 export function showRange(c, squares, dest = null, par = 0, { minOne = false } = {}) {
   clearRange();
   try {
@@ -2870,7 +2883,6 @@ export function rangeBand(squares, rangeText) {
 /* v0.0.218 (Lucas): the Charge picker. Charge is Straight Line movement, so it is aimed like a Line: from the creature's square to the     */
 /* square clicked (the destination), with the Line's squares and one tie side; it moves the token there itself (no dragging).            */
 
-/** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
 /**
  * v0.0.693 (Lucas on the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin"): where a
  * Charge's line may aim the top-left square of a w x h creature at a. The line starts at a square of its space and goes to a square of the
@@ -2903,6 +2915,7 @@ export function straightLineCosts(cells, { par0 = 0, dtAt = () => false } = {}) 
   return sqs;
 }
 
+/** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
 export function chargePath(doc, a, b, side = "left", { allowDt = false, par0 = 0 } = {}) {
   const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1));
   const steps = lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, side);

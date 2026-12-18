@@ -211,7 +211,8 @@ export function registerHide() {
     const a = doc?.actor;
     // v0.0.726 (Lucas, checklist hide-drag: "it didnt remove hidden when moving without sneak"): the "sneaking" mark lasted until the hider's own
     // turn ended, so after a Sneak off its turn every later drag kept Hide. A move is a Sneak only while the Sneak's free squares are left (they are
-    // charged 300 ms after the move, so its own squares still count); a willing move made by the system (Charge, a line move) ends Hide too.
+    // charged by move.mjs on the mover's client: by its fallback 300 ms after the move, by its pipeline at once, so the last square's update may
+    // come first: foundry/move-audit.md 2.4); a willing move made by the system (Charge, a line move) ends Hide too.
     if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && (!opts?.twod12Forced || opts?.twod12Willing)) {
       const cb = game.combat?.started ? game.combat.combatants.find(c => c.tokenId === doc.id) : null;
       const sneakMove = !!cb?.getFlag?.(F, "sneaking") && Number(cb?.getFlag?.(F, "freeMove")) > 0;
