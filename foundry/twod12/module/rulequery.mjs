@@ -263,7 +263,7 @@ export function testRule(rule, facts, e = null, classes = null) {
 }
 /** Does a rule's `when` hold at a reader's point (testRule)? */
 export const ruleHolds = (rule, facts, e = null, classes = null) => testRule(rule, facts, e, classes).answer === "holds";
-/** v0.0.855 (the Picks, Raven's Beak): does a `when` hold for this target of the actor's Action (R1, forTarget)? An Action's Requirement on its target. */
+/** v0.0.857 (the Picks, Raven's Beak): does a `when` hold for this target of the actor's Action (R1, forTarget)? An Action's Requirement on its target. */
 export const targetMeets = (actor, target, traits, when) => testWhen(when ?? [], forTarget(rollFacts(actor, traits), target)).answer === "holds";
 /** Does a rule's `when` have terms of these classes? */
 export const hasTerms = (rule, classes) => (rule?.when ?? []).some(t => classes.includes(termClass(t)));
@@ -546,14 +546,14 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   const isAction = set.has("__action") || (!save && !check) || chip;
   const attrs = ATTR_KEYS(), aT = TWOD12.actionTraits ?? {}, wT = TWOD12.weaponTraits ?? {};
   const atr = new Set(), props = new Set(), attributes = new Set();
-  let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "";
+  let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "", weaponId = "";
   for (const k of set) {
     const s = String(k);
     if (s.startsWith("__name:")) { if (!nm) nm = slugOf(s.slice(7)); continue; }
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
-    if (s.startsWith("__wprop:")) { props.add(toSlug("property", s.slice(8))); continue; }   // v0.0.853 (M5): the weapon's Puncture or Vicious
+    if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }   // v0.0.856: the weapon the roll is made with (weapon:is:host)
     if (s.startsWith("__")) continue;
     if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
     if (s in aT || attrs.includes(s)) atr.add(toSlug("trait", s));
@@ -563,7 +563,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
   const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved } : null;   // v0.0.788: moved (action:moved-user), given at U2
-  const weapon = isAction && !chip && (set.has("weapon") || props.size) ? { properties: props } : null;
+  const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill };
   let source = null;
   if (from) {
@@ -714,8 +714,9 @@ export function hostFacts(facts, e, rule = null) {
   const originUuid = e.origin || "";
   const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}`;
   if (cache.has(key)) return cache.get(key);
-  const self = facts.get("self");
+  const self = facts.get("self"), w = facts.get("weapon");
   const out = facts.with({
+    ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
     origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
     cause: e.passive ? null : () => causeOf(causeFlagOf(e)),
     aim: aimUuid ? { uuid: aimUuid } : null

@@ -1,35 +1,34 @@
-// Run with: node tools/tests/run.mjs (or node tools/tests/t578.mjs)
-// v0.0.855 (the Picks; book, Chapter 15, 2026-12-18): the Nadziak and the Mattock replace the Greatpick, group Picks; the Relocate property serves
-// the Relocate Basic Action as Shove and Trip do; Unassuming is text; Hammer Then Beak's @Use keys subtype: and weapon:card (the roll window's
-// subtype, a count of its own each); Raven's Beak's Requirement "The target is Prone" read from its text and asked of the target's facts.
+// Run with: node tools/tests/run.mjs (or node tools/tests/t578.mjs; build the packs first)
+// v0.0.855 (Lucas, 2026-12-18: "Assign yourself to the current NPCs, including weapons"; book, Chapter 14, "Its weapon is an item from the Gear
+// document", "An NPC's armor"): each playtest NPC's weapon is a copy of the compendium's (no Technique linked), its armor worn, the Ogre's Natural
+// Armor its Feature; every weapon its Actions name is in its hands; the Orc's Spear keeps the Barbed Javelin's 6 squares.
 import fs from "node:fs";
-const ROOTURL = new URL("../../", import.meta.url).href, src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
-globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, statusEffects: [] };
-globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: { info() {}, warn() {} } };
-globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)), mergeObject: (a, b) => ({ ...a, ...b }) } };
-globalThis.game = { settings: { get: () => false }, user: { id: "u", targets: new Set() }, combat: null, items: [], packs: new Map(), actors: [] };
-const { TWOD12, requirementTargetCondition } = await import(ROOTURL + "module/config.mjs");
-const G = await import(ROOTURL + "module/gen.mjs");
-const show = t => { const w = G.parseWeaponText(t); return `${w.name}: ${[...w.traits].sort().join(",")} | ${w.subtypes.join("/")} | ${JSON.stringify(w.puncture ?? null)} | ${w.problems.length}`; };
-const c = src("tools/content.mjs"), line = n => c.match(new RegExp(`"(${n}: [^"]+)"`))?.[1] ?? "";
-console.log(show(line("nadziak")));
-console.log(show(line("mattock")));
-console.log("no Greatpick left:", !/"greatpick:/i.test(c), !/greatpick/i.test(src("module/checkrecipes.mjs")), !/weapon: "Greatpick"/.test(src("tools/party1-playtest.mjs")));
-console.log("groups:", Object.values(TWOD12.weaponGroups).filter((v, i, a) => a.indexOf(v) === i).length, TWOD12.weaponGroupOf.nadziak, TWOD12.weaponGroupOf.mattock, "greatpick" in TWOD12.weaponGroupOf);
-console.log("properties:", TWOD12.weaponTraits.relocate, TWOD12.weaponTraits.unassuming, !!TWOD12.traitTips?.relocate || /relocate: "You can use the Relocate/.test(src("module/config.mjs")));
-const H = await import(ROOTURL + "module/hands.mjs");
-const actor = traits => ({ itemTypes: { weapon: [{ system: { wielded: true, traits } }] } }), basic = k => ({ getFlag: () => k });
-console.log("Relocate property:", H.hasWeaponManeuverProp(actor(["relocate"]), basic("relocate")), H.hasWeaponManeuverProp(actor(["relocate"]), basic("shove")), H.hasWeaponManeuverProp(actor(["trip"]), basic("trip")), H.hasWeaponManeuverProp(actor([]), basic("relocate")));
-const IN = await import(ROOTURL + "module/inline.mjs"), FU = await import(ROOTURL + "module/freeuse.mjs");
-const u1 = IN.parseInline("Use", "Basic Attack|subtype:blunt|weapon:card|label:Basic Attack (Blunt)"), u2 = IN.parseInline("Use", "Basic Attack|subtype:Pi|weapon:card"), u0 = IN.parseInline("Use", "Basic Attack|subtype:nonsense");
-console.log("@Use keys:", u1.weaponSub, u1.weaponFrom, u2.weaponSub, u0.weaponSub ?? "(none)", "| counts:", JSON.stringify([FU.subKey(u1), FU.subKey(u2), FU.subKey(u0)]));
-const RD = await import(ROOTURL + "module/rolldlg.mjs");
-const inp = { weaponSubs: [{ key: "Pi" }, { key: "Bl" }] };
-console.log("roll window subtype:", RD.newState({}, { weaponSub: "Bl" }).weaponSub, RD.subChosen(inp, { weaponSub: "Bl" }), RD.subChosen(inp, { weaponSub: "Sl" }), RD.subChosen(inp, {}), JSON.stringify(RD.subChosen({ weaponSubs: [] }, { weaponSub: "Bl" })));
-console.log("Requirement:", JSON.stringify([requirementTargetCondition({ requirements: "The target is Prone." }), requirementTargetCondition({ requirements: "The target is adjacent to you." }), requirementTargetCondition({ requirements: "You have at least one hand free." })]));
-const RQ = await import(ROOTURL + "module/rulequery.mjs");
-const mk = st => ({ name: "Orc", statuses: new Set(st), effects: [], items: [], itemTypes: {}, system: {} });
-const me = { name: "Thaugrim", statuses: new Set(), effects: [], items: [], itemTypes: {}, system: {} };
-console.log("target Prone:", RQ.targetMeets(me, mk(["prone"]), ["strike", "weapon"], ["target:condition:prone"]), RQ.targetMeets(me, mk([]), ["strike", "weapon"], ["target:condition:prone"]));
-const g = JSON.parse(src("../../book/cards/stage0/gear.json")), cards = Array.isArray(g) ? g : g.cards, card = n => cards.find(x => x.name === n);
-console.log("cards:", card("Hammer Then Beak").weapon, card("Hammer Then Beak").foundry.automation, (JSON.stringify(card("Hammer Then Beak").foundry).match(/weapon:card/g) ?? []).length, card("Raven's Beak").weapon, card("Raven's Beak").foundry.automation);
+const ROOT = new URL("../../packs/_source/", import.meta.url);
+let fails = 0;
+const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok  " : "FAIL"} ${label}${!ok && extra !== undefined ? ` ${JSON.stringify(extra).slice(0, 400)}` : ""}`); };
+const read = (dir, f) => JSON.parse(fs.readFileSync(new URL(`${dir}/${f}`, ROOT), "utf8"));
+const gear = t => Object.fromEntries(fs.readdirSync(new URL("weapons", ROOT)).filter(f => f.endsWith(`.${t}.json`)).map(f => read("weapons", f)).map(d => [d.name, d]));
+const W = gear("weapon"), A = gear("armor");
+const GEAR_MD = fs.readFileSync(new URL("../../../../book/rules-src/15-gear.md", import.meta.url), "utf8");
+const want = {
+  "Goblin Sneak": ["Dirk", "Buff Coat"], "Orc Warrior": ["Handaxe", "Spear", "Hauberk"], "Ogre Chieftain": ["Mace", "Natural Armor (Leather)"],
+  "Ash Acolyte": ["Kukri", "Gambeson"], "Ash Priest": ["Mace"], "Pyre Guard": ["Spear", "Brigandine"], "Ash Templar": ["Arming Sword", "Field Harness"], "Grave Wisp": [], "Wolf": []
+};
+for (const f of fs.readdirSync(new URL("npcs", ROOT)).filter(f => f.endsWith(".json"))) {
+  const a = read("npcs", f);
+  if (!(a.name in want)) continue;
+  const gearItems = a.items.filter(i => (i.type === "weapon" && i.name !== "Fists") || i.type === "armor" || (i.type === "feature" && i.name.startsWith("Natural Armor")));
+  console.log(`  ${a.name}: ${gearItems.map(i => i.name).join(", ") || "nothing"}`);
+  check(`${a.name}: its gear`, gearItems.map(i => i.name).join() === want[a.name].join(), gearItems.map(i => i.name));
+  for (const i of gearItems.filter(i => i.type === "weapon")) {
+    const g = W[i.name], inBook = GEAR_MD.includes(`| ${i.name} |`);
+    // a placeholder weapon (Handaxe, Mace, Spear) is in the book's Gear table but not in the compendium (foundry/deprecated/)
+    check(`${a.name}'s ${i.name}: ${g ? "the compendium's" : "the book's placeholder"}, no Technique`, inBook && (!g || (JSON.stringify(i.system.damage) === JSON.stringify(g.system.damage) && JSON.stringify(i.system.traits) === JSON.stringify(g.system.traits))) && !(i.system.actions ?? []).length);
+  }
+  for (const i of gearItems.filter(i => i.type === "armor")) check(`${a.name}'s ${i.name} is worn, its material ${i.system.material}`, i.system.worn && i.system.material === A[i.name]?.system.material);
+  for (const act of a.items.filter(i => i.type === "action" && i.flags?.twod12?.weaponId)) check(`${a.name}: ${act.name}'s weapon is in its items`, a.items.some(i => i._id === act.flags.twod12.weaponId));
+}
+const orc = read("npcs", "orc-warrior.npc.json"), spear = orc.items.find(i => i.name === "Spear");
+check("the Orc's Spear: on its back, its Range the Javelin's 6 squares", spear.system.wielded === false && spear.system.thrownRange === "6");
+console.log(fails ? `${fails} FAILED` : "all ok");
+if (fails) process.exitCode = 1;

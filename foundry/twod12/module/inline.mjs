@@ -172,7 +172,7 @@ export function parseInline(kind, inner) {
     else if (key === "ap") cfg.ap = Math.max(0, Number(val) || 0);
     else if (key === "distinct") cfg.distinct = yes(val);
     else if (key === "atwill") cfg.countAtWill = yes(val);   // v0.0.224: a Linked use that counts toward At-will Banes (a Charge's Weapon Attack)
-    // v0.0.855 (the Picks, Hammer Then Beak): @Use[Basic Attack|subtype:blunt|weapon:card]: the used Action's damage subtype, chosen in its roll dialog
+    // v0.0.857 (the Picks, Hammer Then Beak): @Use[Basic Attack|subtype:blunt|weapon:card]: the used Action's damage subtype, chosen in its roll dialog
     // from the weapon's own subtypes (one it lacks is ignored), and the weapon the card's own Action is linked to (a Technique's weapon)
     else if (key === "subtype") { const c = SUB[val.toLowerCase()] ?? (TWOD12.subtypes[val] ? val : ""); if (c) cfg.weaponSub = c; }
     else if (key === "weapon") cfg.weaponFrom = val.toLowerCase();

@@ -17,8 +17,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |
 | 13-archer.md | Archer | archer |  | 4.1 | 95 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 41.5 | 441 |
-| 15-gear.md | Gear | gear |  | 24.1 | 370 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 41.7 | 439 |
+| 15-gear.md | Gear | gear |  | 24.2 | 370 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.6 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.5 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
@@ -354,29 +354,29 @@ Open (to be decided) boxes: 20: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 171:   ### Roles
 - 190:   ### Speed, Size and Steadiness
 - 194:   ### An NPC's armor
-- 207:   ### Assess and Common knowledge
-- 216:   ### NPCs and Health
-- 220: ## An NPC's Actions
-- 228:   ### What an Action attacks, rolls and damages
-- 242:   ### Basic attacks
-- 248:   ### Losing its weapon
-- 255:   ### Its other Actions
-- 263:   ### NPC Reactions
-- 267:   ### Pricing what a creature adds
-- 300:   ### Tags in a card
-- 304: ## Building a creature, step by step
-- 352: ## The playtest creatures (Stage 0, level 1)
-- 356:   ### Goblin Sneak
-- 365:   ### Grave Wisp
-- 377:   ### Orc Warrior
-- 387:   ### Ogre Chieftain
-- 398: ## The second playtest set (Stage 0, level 1)
-- 402:   ### Ash Acolyte
-- 409:   ### Ash Priest
-- 421:   ### Pyre Guard
-- 432:   ### Ash Templar
+- 204:   ### Assess and Common knowledge
+- 213:   ### NPCs and Health
+- 217: ## An NPC's Actions
+- 225:   ### What an Action attacks, rolls and damages
+- 239:   ### Basic attacks
+- 245:   ### Losing its weapon
+- 252:   ### Its other Actions
+- 260:   ### NPC Reactions
+- 264:   ### Pricing what a creature adds
+- 297:   ### Tags in a card
+- 301: ## Building a creature, step by step
+- 349: ## The playtest creatures (Stage 0, level 1)
+- 353:   ### Goblin Sneak
+- 362:   ### Grave Wisp
+- 374:   ### Orc Warrior
+- 384:   ### Ogre Chieftain
+- 396: ## The second playtest set (Stage 0, level 1)
+- 400:   ### Ash Acolyte
+- 407:   ### Ash Priest
+- 419:   ### Pyre Guard
+- 430:   ### Ash Templar
 
-Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 204: "The playtest creatures have no armor and no Natural Armor yet."; 250: "Disarming and breaking weapons are not written yet."; 297: "The old points engine, the price of a Frequency and the best-turn chec"
+Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 247: "Disarming and breaking weapons are not written yet."; 294: "The old points engine, the price of a Frequency and the best-turn chec"
 
 ## 15-gear.md: Gear
 

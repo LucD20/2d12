@@ -201,9 +201,6 @@ An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its en
 
 This Feature is free: it isn't the one Feature a rank's numbers leave room for.
 
-> [!tbd]
-> The playtest creatures have no armor and no Natural Armor yet.
-
 ### Assess and Common knowledge
 
 Every stat block has two more lines, for the players' side of the table:
@@ -355,7 +352,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Goblin Sneak
 
-**Goblin Sneak** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Instinct +2, Body 0, Mind 0, Appeal −1. Speed 6, Reach 1, Medium. 3 AP. It acts in squads of 2. Tag: Goblin. A short blade in its hand. Assess: Survival DC 13. Common knowledge: goblins come in packs, and one that goes down only makes the rest angrier.
+**Goblin Sneak** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Instinct +2, Body 0, Mind 0, Appeal −1. Speed 6, Reach 1, Medium. 3 AP. It acts in squads of 2. Tag: Goblin. A short blade in its hand (a Dirk). It wears a Buff Coat. Assess: Survival DC 13. Common knowledge: goblins come in packs, and one that goes down only makes the rest angrier.
 
 - **Shiv** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A short, ugly blade, and it knows where the armor ends.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi. Critical: [V] 1d10! Pi.
 - **Jeer** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It says something about your mother, in Goblin, and somehow you understand.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Provoked 1 by the goblin (1 round). Critical: [R] 1d10! Ps.
@@ -376,7 +373,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Orc Warrior
 
-**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 31, Resolve 19). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand, the other free, javelins on its back (it doesn't run out in a fight). Assess: Survival DC 13. Common knowledge: orcs fight harder once they bleed.
+**Orc Warrior** (Standard, CV 100, level 1). Health 50 (Vigor 31, Resolve 19). Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. A war axe in one hand (a Handaxe), the other free, javelins on its back (Spears; it doesn't run out in a fight). It wears a Hauberk. Assess: Survival DC 13. Common knowledge: orcs fight harder once they bleed.
 
 - **Hamstringing Axe** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The orc cuts low, at the leg that would carry you away.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl; Hindered (EoT). Critical: [V] 1d10! Sl.
 - **Barbed Javelin** (Basic attack; At-will, 1 AP; [Arms, Weapon, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The orc throws a short spear that stays in the wound.* Setup: the orc draws a javelin. Tier 2: [V] 1 + 1d10! Pi. Tier 3: [V] 1 + 1d10! Pi; Lingering 1d10 Pi (Bo/In). Critical: [V] 1d10! Pi.
@@ -386,13 +383,14 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ### Ogre Chieftain
 
-**Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 61, Resolve 38). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand, the other free. Tag: Ogre. Assess: Survival DC 13. Common knowledge: an ogre throws anything it can lift, its own goblins included.
+**Ogre Chieftain** (Elite, CV 200, level 1). Health 99 (Vigor 61, Resolve 38). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +3, Instinct +1, Appeal +1, Mind −1. Speed 5, Reach 2, Large (4), Steadiness 1. 4 AP. A club in one hand (a Mace), the other free. Tag: Ogre. Assess: Survival DC 13. Common knowledge: an ogre throws anything it can lift, its own goblins included.
 
 - **Crushing Grip** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *A hand closes round you like a door shutting.* Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 7 + 1d12! Bl; Grabbed. Critical: [V] 1d10! Bl. The ogre holds one creature at a time: a new Grab lets the first go.
 - **Roar** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *It turns its whole face toward you and bellows.* Tier 2: [R] 1 + 1d10! Ps. Tier 3: [R] 1 + 1d10! Ps; Staggered (Reactions) (EoT). Critical: [R] 1d10! Ps.
 - **Great Sweep** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Arms vs. Armor Defense). *The club goes round at chest height.* Tier 2: [V] 5 + 1d12 Bl. Tier 3: [V] 11 + 1d12 Bl.
 - **Hurled Goblin** (Round, 2 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The goblin has time to look surprised.* Requirement: a willing Minion ally is within the ogre's Reach. Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Effect: the ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 - **Crack the Ground** (its Encounter Action; Encounter, 2 AP; [Arms, Weapon, Save, Area]; Area: Line 3; all creatures in the Area; Instinct Save against its Arms DC, 13). *It brings the club down two-handed, and the floor gives.* Tier 1: [V] 17 + 2d12 Bl. Tier 2: [V] 9 + 1d12 Bl. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).
+- **Natural Armor (Leather)** (Feature). *Its hide turns a blade as well as a smith's work.* The ogre counts as wearing Leather.
 - **Backhand** (Reaction; Turn, 1R; the triggering creature). *You stood in its reach as if it weren't looking.* Trigger: an enemy ends its turn adjacent to the ogre. Effect: the target takes [V] 1d6 Bl and is Pushed 2.
 
 ## The second playtest set (Stage 0, level 1)
@@ -401,14 +399,14 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 ### Ash Acolyte
 
-**Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +1, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 1, Medium. 3 AP. It acts in squads of 2. Tags: Ashbound, Humanoid. A sickle in one hand. Assess: Religion DC 13. Common knowledge: the Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.
+**Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +1, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 1, Medium. 3 AP. It acts in squads of 2. Tags: Ashbound, Humanoid. A sickle in one hand (a Kukri). It wears a Gambeson. Assess: Religion DC 13. Common knowledge: the Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.
 
 - **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
 - **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [V] 1d10 Fi. Tier 3: [V] 1 + 1d12 Fi. Critical: [V] 1d10! Fi.
 
 ### Ash Priest
 
-**Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 20, Resolve 30). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand. Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
+**Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 20, Resolve 30). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand (a Mace). Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
 
 *Its CV:* Power Modifier High +3%, damage Low −12%, a point moved from Armor Defense to Ward Defense 0: −9%, 91, rounded to **90**.
 
@@ -420,7 +418,7 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 ### Pyre Guard
 
-**Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 41, Resolve 22). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand, pots of pitch at its belt. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; it waits for you to walk past.
+**Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 41, Resolve 22). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand (a Spear), pots of pitch at its belt. It wears a Brigandine. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; it waits for you to walk past.
 
 *Its CV:* Health High +12%, damage Low −12%, Armor Defense High +2%: +2%, 102, rounded to **100**.
 
@@ -431,7 +429,7 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 ### Ash Templar
 
-**Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 55, Resolve 44). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand, the other free. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
+**Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 55, Resolve 44). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand (an Arming Sword), the other free. It wears a Field Harness. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
 
 - **Searing Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The blade is on fire, and so is the cut.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl. Critical: [V] 1d10! Sl.
 - **Brand of Dread** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It cuts shallow, close to the eyes, and lets you feel the heat.* Tier 2: [R] 1 + 1d10! Sl. Tier 3: [R] 7 + 1d12! Sl. Critical: [R] 1d10! Sl.

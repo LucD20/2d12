@@ -4146,6 +4146,111 @@
   "after": [],
   "passive": false
  },
+ "Natural Armor (Cloth)": {
+  "name": "Natural Armor (Cloth)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Its hide turns a blade as well as a smith's work.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The creature counts as wearing Cloth. A worn armor's material replaces it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Natural Armor (Leather)": {
+  "name": "Natural Armor (Leather)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Its hide turns a blade as well as a smith's work.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The creature counts as wearing Leather. A worn armor's material replaces it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Natural Armor (Mail)": {
+  "name": "Natural Armor (Mail)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Its hide turns a blade as well as a smith's work.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The creature counts as wearing Mail. A worn armor's material replaces it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Natural Armor (Plate)": {
+  "name": "Natural Armor (Plate)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Its hide turns a blade as well as a smith's work.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The creature counts as wearing Plate. A worn armor's material replaces it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Natural Armor (Scale)": {
+  "name": "Natural Armor (Scale)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Its hide turns a blade as well as a smith's work.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The creature counts as wearing Scale. A worn armor's material replaces it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Needling Word": {
   "name": "Needling Word",
   "ranks": null,

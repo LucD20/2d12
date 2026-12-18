@@ -76,7 +76,7 @@ export async function ensureHandsFor(actor, weapon, need) {
 }
 
 /** v0.0.722 (Shove / Trip properties): a wielded weapon with the Shove or Trip property satisfies the free-hand requirement for that Basic Action.
- *  v0.0.855 (the Picks): the Relocate property, the same for Relocate. */
+ *  v0.0.857 (the Picks): the Relocate property, the same for Relocate. */
 export function hasWeaponManeuverProp(actor, item) {
   const basic = item?.getFlag?.("twod12", "basic");
   if (!["shove", "trip", "relocate"].includes(basic)) return false;

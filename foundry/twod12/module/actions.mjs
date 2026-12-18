@@ -665,7 +665,7 @@ export async function useAction(actor, item, opts = {}) {
   if (reqTarget?.actor) { const { sizeRankAgainst } = await import("./rulequery.mjs"); reqOpts.targetSize = sizeRankAgainst(reqTarget.actor, actor, [...(it.traits ?? [])], { basicKey: basicKey ?? "", name: item.name }); }   // v0.0.793 (P4): Foot Combat Harness
   const reqProblem = requirementProblem(it, actor, reqTarget?.actor ?? null, reqOpts);
   if ((reqProblem) && warnOnly(`${actor.name} can't use ${item.name}: it ${reqProblem}.`)) return;
-  // v0.0.855 (the Picks, Raven's Beak): "The target is <Condition>": asked of the targeted creature through the facts (target:condition:<id>); only warns
+  // v0.0.857 (the Picks, Raven's Beak): "The target is <Condition>": asked of the targeted creature through the facts (target:condition:<id>); only warns
   { const cn = requirementTargetCondition(it), st = cn && reqTarget?.actor ? (CONFIG.statusEffects ?? []).find(s => String(s.id) === cn.toLowerCase().replace(/\s+/g, "-") || String(game.i18n?.localize?.(s.name ?? "") ?? s.name ?? "").toLowerCase() === cn.toLowerCase()) : null;
     if (st) { const { targetMeets } = await import("./rulequery.mjs"); if (!targetMeets(actor, reqTarget.actor, [...(it.traits ?? [])], [`target:condition:${st.id}`]) && warnOnly(`${actor.name} can't use ${item.name}: ${reqTarget.name} isn't ${cn} (its Requirement).`)) return; } }
   // An Action that needs several different creatures (Double Shot: "Two creatures") can't be made against fewer: its Linked Actions would be disrupted.
@@ -875,7 +875,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon ? Object.keys(TWOD12.weaponPropertyRules ?? {}).filter(p => hasProp(previewWeapon, p)).map(p => `__wprop:${p}`) : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon?.id ? [`__weapon:${previewWeapon.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick

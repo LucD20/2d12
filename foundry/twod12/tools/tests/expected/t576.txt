@@ -1,18 +1,23 @@
---- 1. the generator and the Mattock (v0.0.855: the Greatpick's place)
+--- 1. the generator and the Mattock (v0.0.857: the Greatpick's place)
   traits melee, twohanded, puncture, vicious | puncture {"amount":3,"material":"mail"} | problems 0
 ok   puncture 3 (mail) and vicious are read
 ok   a material that isn't one is a problem
 ok   the compendium's Mattock: Puncture 3 (Mail), Vicious
 --- 2. the built-in sources
-  passive-property-puncture-3-mail: Puncture 3 (Mail): "Their [Strike, Weapon] Actions with a Puncture weapon deal damage that ignores 3 Guard, against a target in Mail."
-  passive-property-vicious: Vicious: "Their [Strike, Weapon] Actions with a Vicious weapon: +1[D] [V] damage, on a Critical."
+  passive-property-puncture-w1: Puncture 3 (Mail): "Their [Strike, Weapon] Actions deal damage that ignores 3 Guard, with this weapon and against a target in Mail."
+  passive-property-vicious-w1: Vicious: "Their [Strike, Weapon] Actions: +1[D] [V] damage, with this weapon and on a Critical."
 ok   two sources (Puncture 3 (Mail), Vicious), each with zero issues
-ok   an NPC's wielded weapon gives them too
+ok   an NPC's wielded weapon gives them too, its own sources (the weapon is their host)
 ok   a weapon not wielded gives none; Puncture 0 gives none
 --- 3. Puncture: the target's material, a Strike with that weapon
   the pick vs Mail 3, vs Plate 0; a dagger in the other hand vs Mail 0
 ok   3 against Mail, 0 against Plate, 0 with another weapon
-ok   the roll marks the weapon's properties (actions.mjs __wprop, rulequery eventOf)
+ok   the roll marks its weapon (actions.mjs __weapon, rulequery eventOf)
+--- 3b. v0.0.856: two weapons, each its own Puncture (weapon:is:host)
+  Greatpick (3, Mail) vs Mail 3, vs Plate 0 | Plate Pick (1, Plate) vs Mail 0, vs Plate 1
+ok   each weapon reads only its own Puncture
+  the words: "Their [Strike, Weapon] Actions deal damage that ignores 3 Guard, with this weapon and against a target in Mail."
+ok   weapon:is:host is a valid fact; unknown with no weapon named
 --- 4. Vicious: 1[D] more on a Critical
   Tier 3 Critical ["1d8!"] | Tier 3 [] | Tier 2 Critical ["1d6!"] | Tier 1 Critical [] | a dagger []
 ok   the weapon's die on that Tier, only on a Critical, only with the weapon

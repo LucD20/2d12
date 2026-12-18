@@ -517,7 +517,7 @@ export function registerParty1Pcs({ pc }) {
     talents: ["Shared Burden"], weapon: "Round Shield", weaponMastery: 10, armor: ""
   });
 
-  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.855: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Opportunity Attack + Vicious Swing, NO armor)
+  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.857: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Opportunity Attack + Vicious Swing, NO armor)
   pc({
     name: "Thaugrim (level 1)", token: "Thaugrim",
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",

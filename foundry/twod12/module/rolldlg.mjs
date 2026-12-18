@@ -50,13 +50,13 @@ export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
   fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0,
-  weaponSub: old?.weaponSub ?? "" });   // v0.0.855: the damage subtype chosen (or seeded by @Use[...|subtype:x]) is kept
+  weaponSub: old?.weaponSub ?? "" });   // v0.0.857: the damage subtype chosen (or seeded by @Use[...|subtype:x]) is kept
 
 /** v0.0.651 (option D, step 7; Lucas: a group's fold is remembered per user): only the ledger's group keys, as booleans; anything else is dropped. */
 export const FOLD_KEYS = ["g:roll", "g:each", "g:dmg", "g:def"];
 export const savedFolds = f => Object.fromEntries(FOLD_KEYS.filter(k => f && typeof f[k] === "boolean").map(k => [k, f[k]]));
 
-/** v0.0.855: the weapon damage subtype of this roll: the one chosen if the weapon has it (an @Use's subtype the weapon lacks is ignored), else its first. */
+/** v0.0.857: the weapon damage subtype of this roll: the one chosen if the weapon has it (an @Use's subtype the weapon lacks is ignored), else its first. */
 export const subChosen = (inp, st) => ((inp.weaponSubs ?? []).some(x => x.key === st.weaponSub) ? st.weaponSub : inp.weaponSubs?.[0]?.key || "");
 
 /** A click on a quick button: one more step (Boon ×2, +2, Empowered 2); Favored and Doomed once only. */

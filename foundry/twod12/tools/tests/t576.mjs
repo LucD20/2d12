@@ -18,7 +18,7 @@ const check = (label, ok, extra) => { if (!ok) fails++; console.log(`${ok ? "ok 
 const getFlag = function (s, k) { return this.flags?.[s]?.[k]; };
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
 
-console.log("--- 1. the generator and the Mattock (v0.0.855: the Greatpick's place)");
+console.log("--- 1. the generator and the Mattock (v0.0.857: the Greatpick's place)");
 const gp = GEN.parseWeaponText("mattock: melee, two-handed, puncture 3 (mail), vicious, pierce/slash, 0/1d6+4/1d6+9");
 const sys = GEN.weaponSystemData(gp);
 console.log(`  traits ${sys.traits.join(", ")} | puncture ${JSON.stringify(sys.puncture)} | problems ${gp.problems.length}`);
@@ -39,18 +39,29 @@ const mark = creature("Mark", "character", [pick]), ogre = creature("Ogre", "npc
 const srcs = PS.propertySources(mark);
 for (const s of srcs) console.log(`  ${s.id}: ${s.name}: "${FR.plainText(FR.sentence(s.rules[0], { host: "weapon" }))}"`);
 check("two sources (Puncture 3 (Mail), Vicious), each with zero issues", srcs.length === 2 && srcs[0].name === "Puncture 3 (Mail)" && srcs[1].name === "Vicious" && srcs.every(s => !FR.ruleIssues(s.rules[0]).length), srcs.map(s => FR.ruleIssues(s.rules[0])));
-check("an NPC's wielded weapon gives them too", PS.propertySources(ogre).length === 2 && PS.passiveSources(ogre).some(s => s.id === srcs[0].id));
+const ogreSrc = PS.propertySources(ogre);
+check("an NPC's wielded weapon gives them too, its own sources (the weapon is their host)", ogreSrc.length === 2 && PS.passiveSources(ogre).some(s => s.id === ogreSrc[0].id) && ogreSrc[0].hostWeaponId === ogre.items[0].id && srcs[0].hostWeaponId === pick.id);
 const stowed = creature("Stowed", "character", [weapon("Greatpick", ["puncture", "vicious"], { wielded: false })]);
 check("a weapon not wielded gives none; Puncture 0 gives none", !PS.propertySources(stowed).length && PS.propertySources(creature("Zero", "character", [weapon("Pick", ["puncture"], { puncture: { amount: 0, material: "mail" } })])).length === 0);
 
 console.log("--- 3. Puncture: the target's material, a Strike with that weapon");
 const soldier = creature("Soldier", "npc", [armorItem("mail")]), knight = creature("Knight", "npc", [armorItem("plate")]);
-const withPick = new Set(["strike", "weapon", "melee", "__wprop:puncture", "__wprop:vicious", "__name:Weapon Attack"]);
-const withDagger = new Set(["strike", "weapon", "melee", "__name:Weapon Attack"]);
+const withPick = new Set(["strike", "weapon", "melee", `__weapon:${pick.id}`, "__name:Weapon Attack"]);
+const withDagger = new Set(["strike", "weapon", "melee", "__weapon:dagger1", "__name:Weapon Attack"]);
 const ig = (t, tr) => BN.guardIgnoredBy(mark, tr, t);
 console.log(`  the pick vs Mail ${ig(soldier, withPick)}, vs Plate ${ig(knight, withPick)}; a dagger in the other hand vs Mail ${ig(soldier, withDagger)}`);
 check("3 against Mail, 0 against Plate, 0 with another weapon", ig(soldier, withPick) === 3 && ig(knight, withPick) === 0 && ig(soldier, withDagger) === 0);
-check("the roll marks the weapon's properties (actions.mjs __wprop, rulequery eventOf)", src("module/actions.mjs").includes("`__wprop:${p}`") && src("module/rulequery.mjs").includes('s.startsWith("__wprop:")'));
+check("the roll marks its weapon (actions.mjs __weapon, rulequery eventOf)", src("module/actions.mjs").includes("`__weapon:${previewWeapon.id}`") && src("module/rulequery.mjs").includes('s.startsWith("__weapon:")'));
+
+console.log("--- 3b. v0.0.856: two weapons, each its own Puncture (weapon:is:host)");
+const pickA = weapon("Greatpick", ["melee", "puncture"]), pickB = weapon("Plate Pick", ["melee", "puncture"], { puncture: { amount: 1, material: "plate" } });
+const duo = creature("Duo", "character", [pickA, pickB]);
+const tr = w => new Set(["strike", "weapon", "melee", `__weapon:${w.id}`, "__name:Weapon Attack"]);
+const g = (w, t) => BN.guardIgnoredBy(duo, tr(w), t);
+console.log(`  Greatpick (3, Mail) vs Mail ${g(pickA, soldier)}, vs Plate ${g(pickA, knight)} | Plate Pick (1, Plate) vs Mail ${g(pickB, soldier)}, vs Plate ${g(pickB, knight)}`);
+check("each weapon reads only its own Puncture", g(pickA, soldier) === 3 && g(pickA, knight) === 0 && g(pickB, soldier) === 0 && g(pickB, knight) === 1);
+console.log(`  the words: "${FR.plainText(FR.sentence(srcs[0].rules[0], { host: "weapon" }))}"`);
+check("weapon:is:host is a valid fact; unknown with no weapon named", !FR.ruleIssues(FR.normRule({ ruleType: "rolls", whoseRolls: "theirs", when: ["weapon:is:host"], boonsAndBanes: { boons: 1 } })).length && FR.ruleIssues(FR.normRule({ ruleType: "rolls", whoseRolls: "theirs", when: ["weapon:is:nope"], boonsAndBanes: { boons: 1 } })).length > 0 && BN.guardIgnoredBy(duo, new Set(["strike", "weapon", "melee", "__name:Weapon Attack"]), soldier) === 0);
 
 console.log("--- 4. Vicious: 1[D] more on a Critical");
 const bon = (tier, crit, tr = withPick) => BN.collectBonuses(mark, tr, tier, { target: soldier, crit, weapon: pick }).filter(b => b.effect === "Vicious").map(b => b.dmg);

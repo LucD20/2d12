@@ -140,7 +140,7 @@ Do: When the creature **Aveline (level 1)** Judged goes Down.
 Expect: The auto run (rx7b-judge-auto) checks the offer in the Down's stack; use it: it goes to a creature she picks.
 Rev: 1
 
-### n855-hammer-then-beak · v0.0.855 · Hammer Then Beak: two Basic Attacks, Blunt then Pierce
+### n857-hammer-then-beak · v0.0.857 · Hammer Then Beak: two Basic Attacks, Blunt then Pierce
 Do: Drop the **Nadziak** from the Weapons compendium (folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10 on her sheet; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Click "Basic Attack (Blunt)" on its card, roll; then "Basic Attack (Pierce)", roll.
 Expect: Each opens the Basic Attack's roll window with the Nadziak and its damage subtype already on Blunt, then on Pierce, at no AP; neither is Doomed, and a Basic Attack after them in the same turn isn't Doomed either. Each button is used once.
 
@@ -241,21 +241,26 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 
 ## Playtest: Thaugrim
 
-### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
+### n856-two-weapons · v0.0.856 · Puncture counts only with its own weapon
 Rev: 1
-Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Mattock "Matilda" (v0.0.855: the Greatpick's place); then hit a creature in Plate or with no armor.
-Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. The Mattock's sheet row shows "Puncture 3 (Mail)", "Relocate", "Tool", "Vicious".
+Do: Give **Thaugrim (level 1)** a Dirk in his other hand by hand (hold the Mattock in one hand if needed), then Strike the **Orc Warrior** (Hauberk, Guard 5 by hand) with the Dirk.
+Expect: The Dirk's damage row has no "Guard (3 ignored)"; a Strike with the Mattock still has it.
+
+### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
+Rev: 2
+Do: Give the **Orc Warrior** (it wears a Hauberk since v0.0.855) Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Mattock "Matilda" (v0.0.857: the Greatpick's place); then hit the **Ash Templar** (Field Harness, Plate) with Guard 5 the same way.
+Expect: The Orc's row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the Templar, the Guard takes its full share. The Mattock's sheet row shows "Puncture 3 (Mail)", "Relocate", "Tool", "Vicious".
 
 ### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
 Rev: 1
 Do: Strike with **Thaugrim (level 1)**'s Mattock until a Critical.
 Expect: The damage has one more 1d6! named Vicious on that target; a hit that isn't a Critical has none.
 
-### n855-ravens-beak · v0.0.855 · Raven's Beak asks for a Prone target
+### n857-ravens-beak · v0.0.857 · Raven's Beak asks for a Prone target
 Do: In a combat, make **Thaugrim (level 1)** use Raven's Beak (1 AP) on an **Orc Warrior** that isn't Prone, then make the Orc Warrior Prone (token HUD) and use it again next round.
 Expect: The first time the roll window warns "Orc Warrior isn't Prone (its Requirement). Used anyway." and the roll still goes on; against the Prone orc, no warning. A Tier 2 deals 4 + 1d6! (the Mattock) + 1d6! + his Modifier.
 
-### n855-relocate · v0.0.855 · Relocate with both hands on the Mattock
+### n857-relocate · v0.0.857 · Relocate with both hands on the Mattock
 Do: In a combat, with **Thaugrim (level 1)** holding his Mattock in both hands, make him use Relocate on an adjacent **Orc Warrior**.
 Expect: No "no free hand" question and no Release offered: the Relocate rolls as usual. A Shove still asks for a free hand.
 
@@ -311,6 +316,10 @@ Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the 
 Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
 
 ## Playtest: GM
+
+### n855-npc-gear · v0.0.855 · The NPCs carry Gear weapons and armor
+Do: Open the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium; make the Orc's Barbed Javelin at 6 squares and its Hamstringing Axe.
+Expect: The Orc holds a Handaxe, a Spear on its back and wears a Hauberk; the Goblin a Dirk and a Buff Coat; the Ogre a Mace and Natural Armor (Leather); the Templar an Arming Sword and a Field Harness. Their Defenses, Speed and damage are the stat block's, and the Javelin at 6 squares takes no range Bane.
 
 ### n854-willing · v0.0.854 · A willing target makes the roll Favored
 Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.

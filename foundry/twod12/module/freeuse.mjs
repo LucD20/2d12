@@ -81,7 +81,7 @@ export async function handleUse(cfg, ctx = {}) {
   const item = await chooseAction(list, cfg.target, actor);
   if (!item) return;
   const used = foundry.utils.deepClone(msg?.getFlag?.(F, "usedTargets") ?? {});
-  // v0.0.855 (Hammer Then Beak): weapon:card, the weapon the card's own Action is linked to (a Technique's); subtype:x, the roll dialog's damage subtype
+  // v0.0.857 (Hammer Then Beak): weapon:card, the weapon the card's own Action is linked to (a Technique's); subtype:x, the roll dialog's damage subtype
   const cardWeapon = cfg.weaponFrom === "card" ? actor.items?.get?.(f?.itemId)?.getFlag?.(F, "weaponId") : "";
   if (cardWeapon && actor.items?.get?.(cardWeapon)) chargeWith = { ...chargeWith, weaponId: cardWeapon, dual: null };
   const ok = await useAction(actor, item, {
@@ -102,7 +102,7 @@ export async function handleUse(cfg, ctx = {}) {
   try { await msg?.update({ [`flags.${F}.uses`]: uses, [`flags.${F}.usedTargets`]: used }); } catch (e) { /* not the author: the count is not kept */ }
 }
 
-/** Pure (v0.0.855): a use count of its own for each subtype (Hammer Then Beak's two buttons, Blunt and Pierce, each used once). */
+/** Pure (v0.0.857): a use count of its own for each subtype (Hammer Then Beak's two buttons, Blunt and Pierce, each used once). */
 export const subKey = cfg => (cfg?.weaponSub ? `|sub:${cfg.weaponSub}` : "");
 /** Pure (v0.0.512): the first @Use[...] of a card's text, as its inner tag ("" when none). */
 export const firstUseTag = text => /@Use\[([^\]]+)\]/.exec(String(text ?? ""))?.[1] ?? "";

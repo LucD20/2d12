@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.855**. Tests: `node tools/tests/run.mjs` (564 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.857**. Tests: `node tools/tests/run.mjs` (565 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -12,15 +12,16 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.851: the fact `X:material` for self, target, user, origin; `rulequery.mjs materialOf`: worn armor, else Natural Armor, else "none")** A target-side fact for the worn armor's material. Today only `self:armor:<category>` exists (`facts.mjs`), and nothing reads the target's armor: the protocol's step 3.
 - [x] **(v0.0.852: `ignoresGuard` a `rolls` key, "all" or N, read for each target by `bonus.mjs guardIgnoredBy`; `guard.mjs absorbGuardIgnoring`; the card's row says "Guard (3 ignored)"; Gap Thrust a rule about itself, its Action field gone)** Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
 - [x] **(v0.0.853: `config.mjs weaponPropertyRules`, built in by `passives.mjs propertySources` from each wielded weapon, PCs and NPCs; `weapon.system.puncture`; the Greatpick has both)** `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
-- [ ] **(v0.0.853, known gap)** Two wielded weapons that both have Puncture with different materials: the roll marks the property, not which weapon, so a Strike with either reads both rules. No weapon has two today; a fact for the roll's own weapon would close it.
+- [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
+- [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
-## THE PICKS (book 2026-12-18; Foundry v0.0.855, `pack-picks`; the record `book/cards/picks-redesign.md`)
+## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 
-- [x] **(v0.0.855: `tools/content.mjs` (Puncture 2 / 3 (Mail), Vicious on the Mattock), Thaugrim's Mattock "Matilda" with Mastery 10, Durgan's recipe; the Greatpick gone)** Two weapons replace the Greatpick: the Nadziak and the Mattock.
-- [x] **(v0.0.855: `config.mjs weaponGroups` / `weaponGroupOf`, the compendium's Picks folder: `build-packs.mjs`)** The group Picks.
-- [x] **(v0.0.855: `config.mjs` weaponTraits and their texts, `pcsheet.mjs` PROPS, `hands.mjs hasWeaponManeuverProp`)** Unassuming (text) and Relocate (property). Not built for Shove, Trip or Relocate alike: "using the weapon's Reach if it is greater than yours" (no weapon has a longer Reach than its wielder yet).
-- [x] **(v0.0.855: `@Use` keys `subtype:` (the roll window's damage subtype, a weapon that lacks it keeps its first: `rolldlg.mjs subChosen`; a use count each) and `weapon:card` (`freeuse.mjs`); Silver)** Hammer Then Beak. By hand: the same target for both Basic Attacks.
-- [x] **(v0.0.855: a Requirement "The target is <Condition>" read from its text, `config.mjs requirementTargetCondition`, asked as `target:condition:<id>` through `rulequery.mjs targetMeets`; a warning, as every Requirement; Gold)** Raven's Beak.
+- [x] **(v0.0.857: `tools/content.mjs` (Puncture 2 / 3 (Mail), Vicious on the Mattock), Thaugrim's Mattock "Matilda" with Mastery 10, Durgan's recipe; the Greatpick gone)** Two weapons replace the Greatpick: the Nadziak and the Mattock.
+- [x] **(v0.0.857: `config.mjs weaponGroups` / `weaponGroupOf`, the compendium's Picks folder: `build-packs.mjs`)** The group Picks.
+- [x] **(v0.0.857: `config.mjs` weaponTraits and their texts, `pcsheet.mjs` PROPS, `hands.mjs hasWeaponManeuverProp`)** Unassuming (text) and Relocate (property). Not built for Shove, Trip or Relocate alike: "using the weapon's Reach if it is greater than yours" (no weapon has a longer Reach than its wielder yet).
+- [x] **(v0.0.857: `@Use` keys `subtype:` (the roll window's damage subtype, a weapon that lacks it keeps its first: `rolldlg.mjs subChosen`; a use count each) and `weapon:card` (`freeuse.mjs`); Silver)** Hammer Then Beak. By hand: the same target for both Basic Attacks.
+- [x] **(v0.0.857: a Requirement "The target is <Condition>" read from its text, `config.mjs requirementTargetCondition`, asked as `target:condition:<id>` through `rulequery.mjs targetMeets`; a warning, as every Requirement; Gold)** Raven's Beak.
 
 ## THE ASH CULT AND THE PLAYTEST SCENES (v0.0.836, `pack-playtest-prep`; not tried in Foundry)
 

@@ -379,7 +379,7 @@ for (const [text, img] of [
   ["buckler: light, melee, shield 1, blunt, 0/1d4/1d4+1", "icons/svg/shield.svg"], ["round shield: melee, shield 1, shove, blunt, 0/1d4+1/1d4+2", "icons/svg/shield.svg"],
   ["dagger: light, melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["handaxe: light, melee, slash, thrown 4/8/12, 0/1d4+2/1d8+2", "icons/svg/sword.svg"],
   ["greataxe: melee, two-handed, slash, 0/1d6+4/1d8+10", "icons/svg/sword.svg"], ["mace: melee, blunt, 0/1d4+3/1d4+5", "icons/svg/sword.svg"], ["maul: melee, two-handed, blunt, 0/1d4+6/1d6+9", "icons/svg/sword.svg"], 
-  // v0.0.855 (the Picks; book, Chapter 15, 2026-12-18): the Nadziak and the Mattock replace the placeholder Greatpick
+  // v0.0.857 (the Picks; book, Chapter 15, 2026-12-18): the Nadziak and the Mattock replace the placeholder Greatpick
   ["nadziak: melee, puncture 2 (mail), unassuming, pierce/blunt, 0/1d4+2/1d6+5", "icons/svg/sword.svg"], ["mattock: melee, two-handed, puncture 3 (mail), relocate, tool, vicious, pierce/slash, 0/1d6+4/1d6+9", "icons/svg/sword.svg"],
   ["spear: melee, pierce, thrown 4/8/12, 0/1d4+2/1d4+4", "icons/svg/sword.svg"], ["pike: long, melee, two-handed, pierce, range 3, 0/1d6+4/1d8+6", "icons/svg/sword.svg"],
   ["knuckle dagger: barehanded, melee, pierce, 0/1d4+2/1d4+3", "icons/svg/combat.svg"],
@@ -552,6 +552,11 @@ const actors = [];
 const embedded = (actorName, type, name, img, system, flags = {}) => ({ _id: idOf("Item", type === "action" ? `${actorName}:${name}` : `${actorName}:${type}:${name}`), name, type, img, system, flags, effects: [], folder: null, sort: 0, ownership: { default: 0 } });
 const npcWeapon = (actorName, text, img) => { const w = parseWeaponText(text); if (w.problems.length) throw new Error(`${text}: ${w.problems.join("; ")}`); return embedded(actorName, "weapon", w.name, img, { ...weaponSystemData(w), wielded: true }); };
 const npcAction = (actorName, name, img, system, flags = {}) => embedded(actorName, "action", name, img, system, flags);
+// v0.0.855 (Lucas, 2026-12-18: "Assign yourself to the current NPCs, including weapons"; book, Chapter 14, "Its weapon is an item from the Gear
+// document" and "An NPC's armor"): an NPC's weapon and armor are copies of the compendium's (its weapon wielded unless told, its armor worn).
+const gearOf = (type, name) => { const d = docs.find(x => x.type === type && x.name === name); if (!d) throw new Error(`no ${type} called ${name}`); return d; };
+const gearWeapon = (actorName, name, o = {}) => { const d = gearOf("weapon", name); return embedded(actorName, "weapon", d.name, d.img, { ...structuredClone(d.system), actions: [], wielded: true, ...o }); };
+const gearArmor = (actorName, name) => { const d = gearOf("armor", name); return embedded(actorName, "armor", d.name, d.img, { ...structuredClone(d.system), worn: true }); };
 // v0.0.665 (the NPC Builder remade; book, Chapter 14): an NPC's numbers are typed: its rank's defaults (npcnumbers.mjs NPC_RANKS) unless given.
 const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) => {
   const R = NPC_RANKS[role], basics = Object.keys(BASIC_ACTIONS).filter(k => wanted({ type: "npc" }, k)).map(k => { const d = basicItemData(k, { npc: true }); return embedded(name, "action", d.name, d.img, d.system, d.flags); });
@@ -566,9 +571,9 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 // 3 ticks (no Health; v0.0.585, it was 2), Armor Defense 13, Ward Defense 12, Weapon and Power +2 (typed), Instinct +2, Body 0, Mind 0, Appeal -1, Speed 6, Tag Goblin;
 // 3 AP and no Reaction Point (its rank). Its cards: book/cards/stage0/bestiary.json; its old cards (Rusty Knife, Dirty Trick) left Foundry.
 {
-  const n = "Goblin Sneak", shiv = npcWeapon(n, "shiv: melee, pierce, 0/1d4/1d6", "icons/svg/dagger.svg");
+  const n = "Goblin Sneak", shiv = gearWeapon(n, "Dirk"), coat = gearArmor(n, "Buff Coat");
   npc({ name: n, img: "systems/twod12/art/npcs/goblin-sneak.png", role: "minion",
-    sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv] });
+    sys: { attributes: { body: 0, mind: 0, appeal: -1, instinct: 2 }, wardDef: 12, speed: 6, ticks: 3, tags: ["goblin"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Goblins come in packs, and one that goes down only makes the rest angrier.</p>" }, extra: [shiv, coat] });
 }
 {
   const n = "Bandit Thug", club = npcWeapon(n, "cudgel: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
@@ -580,10 +585,9 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 // Its cards: book/cards/stage0/bestiary.json (two Basic attacks, a Special, a Reaction, a Feature). The old sheet's cards (Cleaver, Brutal Swing,
 // Avenge Kin) left Foundry: OLD_CLASS_DOCS keeps them for the tests of the machinery they exercised.
 {
-  const n = "Orc Warrior", axe = npcWeapon(n, "war axe: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg"), jav = npcWeapon(n, "javelin: melee, thrown 6, pierce, 0/1d4/1d4", "icons/svg/thrust.svg");
-  jav.system.wielded = false;   // on its back: the Barbed Javelin's Setup draws it
+  const n = "Orc Warrior", axe = gearWeapon(n, "Handaxe"), jav = gearWeapon(n, "Spear", { wielded: false, thrownRange: "6" }), mail = gearArmor(n, "Hauberk");   // the Spear on its back: the Barbed Javelin's Setup draws it; its Range is the card's 6 squares (Chapter 14)
   npc({ name: n, img: "systems/twod12/art/npcs/orc-warrior.png", role: "standard",
-    extra: [axe, jav], sys: { attributes: { body: 2, mind: -1, appeal: 1, instinct: 1 }, vigor: 31, resolve: 19, assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
+    extra: [axe, jav, mail], sys: { attributes: { body: 2, mind: -1, appeal: 1, instinct: 1 }, vigor: 31, resolve: 19, assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Orcs fight harder once they bleed.</p>" } });   // v0.0.655 (Assess): every stat block has an Assess and a Common knowledge line (book, Chapter 14)
 }
 // The Bestiary's rebuild (2026-11-25; book/cards/grave-wisp-redesign.md): the Grave Wisp, the first Grunt: Health 24 (Vigor 9, Resolve 15) since v0.0.542 (22: 8 / 14 from v0.0.527; 18: 6 / 12 before), Armor
 // Defense 12, Ward Defense 14, Weapon and Power +2, Mind +2, Instinct +1, Appeal 0, Body -1, Speed 6, Resistance Psychic 3, Weakness Holy 3,
@@ -597,7 +601,7 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 // Ogre; 4 AP and the Reaction Point; no Escalation (Elite Escalation is deprecated); its extra is its Encounter Action, Crack the Ground. A club in
 // one hand, the other free (Crushing Grip). Its old cards (Club, Overhead Smash, Ground Slam, Rally the Tribe) left Foundry.
 {
-  const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
+  const n = "Ogre Chieftain", club = gearWeapon(n, "Mace");   // its Natural Armor (Leather): added with the Features, below
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", size: 4,
     sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
 }
@@ -605,24 +609,24 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 // the record: book/bestiary-design.md, "The Ash Cult"): the Ash Cult (Acolyte, Priest, Pyre Guard, Templar) and the Wolf of Chapter 14's guide.
 // Their cards: book/cards/stage0/bestiary.json. Each weapon is an item linked to the Actions that use it; the damage is the card's (Chapter 14).
 {
-  const n = "Ash Acolyte", sickle = npcWeapon(n, "sickle: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
+  const n = "Ash Acolyte", sickle = gearWeapon(n, "Kukri"), robe = gearArmor(n, "Gambeson");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-acolyte.png", role: "minion",
-    sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle] });
+    sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle, robe] });
 }
 {
-  const n = "Ash Priest", censer = npcWeapon(n, "censer: melee, blunt, 0/1d4/1d4", "icons/svg/hammer.svg");
+  const n = "Ash Priest", censer = gearWeapon(n, "Mace");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-priest.png", role: "standard", npcRole: "controller",
     sys: { attributes: { body: -1, mind: 2, appeal: 1, instinct: 1 }, vigor: 20, resolve: 30, armorDef: 12, wardDef: 14, power: 3, damageRating: "low", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The priests speak for the pyre, and their faithful stand firmer near them.</p>" }, extra: [censer] });
 }
 {
-  const n = "Pyre Guard", spear = npcWeapon(n, "spear: melee, long, pierce, 0/1d4/1d6", "icons/svg/thrust.svg");
+  const n = "Pyre Guard", spear = gearWeapon(n, "Spear"), brig = gearArmor(n, "Brigandine");
   npc({ name: n, img: "systems/twod12/art/npcs/pyre-guard.png", role: "standard", npcRole: "soldier",
-    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear] });
+    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear, brig] });
 }
 {
-  const n = "Ash Templar", sword = npcWeapon(n, "burning longsword: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
+  const n = "Ash Templar", sword = gearWeapon(n, "Arming Sword"), plate = gearArmor(n, "Field Harness");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-templar.png", role: "elite",
-    sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword] });
+    sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword, plate] });
 }
 {
   npc({ name: "Wolf", img: "systems/twod12/art/npcs/wolf.png", role: "grunt", npcRole: "skirmisher",
@@ -900,6 +904,13 @@ for (const c of ALL_CARDS) {
   else if (!isAction(c)) add("features", "feature", c.name, img, featureSystem(c, resolveRefs), folder);
   if (c.weapon) { const w = docs.find(d => d.type === "weapon" && d.name.toLowerCase() === c.weapon.toLowerCase()); if (w) (w.system.actions ??= []).push(uuidOf("actions", c.name)); }   // a Technique on its weapon (when the weapon is in the compendium)
   for (const a of inlineCards(c)) add("actions", "action", a.name, a.foundry.img ?? "icons/svg/sword.svg", cardSystem(a, resolveRefs), "Inline");   // v0.0.249: the card's inline Actions (Beacon's Step)
+}
+// v0.0.855 (book, Chapter 14, the playtest creatures): a creature's Natural Armor is the compendium's Feature, copied onto it
+for (const [npcName, feat] of [["Ogre Chieftain", "Natural Armor (Leather)"]]) {
+  const actor = actors.find(a => a.name === npcName), d = docs.find(x => x.type === "feature" && x.name === feat);
+  if (!actor || !d) throw new Error(`Natural Armor: ${npcName} or ${feat} is missing`);
+  const at = actor.items.findIndex(i => i.flags?.twod12?.basic);
+  actor.items.splice(at < 0 ? actor.items.length : at, 0, embedded(npcName, "feature", d.name, d.img, structuredClone(d.system)));
 }
 const { fromStructure } = await import(new URL("../../../book/cards/load.mjs", import.meta.url).href);
 const PARTY1_DOCS = new Set();

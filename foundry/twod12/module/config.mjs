@@ -205,8 +205,8 @@ export const TWOD12 = {
     shield: "While you wield this weapon, you can use Raise Shield (Turn, 1 AP) to increase your Armor Defense by its Shield value for 1 round.",
     shove: "You can use the Shove Basic Action while wielding this weapon without needing a free hand.",
     trip: "You can use the Trip Basic Action while wielding this weapon without needing a free hand.",
-    relocate: "You can use the Relocate Basic Action while wielding this weapon without needing a free hand.",   // v0.0.855 (the Picks; book, Chapter 15)
-    unassuming: "Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.",   // v0.0.855
+    relocate: "You can use the Relocate Basic Action while wielding this weapon without needing a free hand.",   // v0.0.857 (the Picks; book, Chapter 15)
+    unassuming: "Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.",   // v0.0.857
     puncture: "Puncture X (material): damage from a [Strike, Weapon] Action with it ignores X Guard of a target that wears that material.",   // v0.0.853 (book, Chapter 15)
     vicious: "On a Critical, a [Strike, Weapon] Action with it adds 1[D] to its damage.",   // v0.0.853 (book, Chapter 15)
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
@@ -411,10 +411,10 @@ export const TWOD12 = {
   },
   // v0.0.853 (Lucas, 2026-12-18, M5; book, Chapter 15, Puncture and Vicious): the rules a wielded weapon's property brings, built in by passives.mjs
   // propertySources for PCs and NPCs alike. "{amount}" and "{material}" are the weapon's `puncture` values. weapon:property keeps each to Strikes
-  // made with that weapon.
+  // made with that weapon; v0.0.856: weapon:is:host keeps each to that weapon (two weapons, two sources).
   weaponPropertyRules: {
-    puncture: [{ id: "puncture", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:puncture", "target:material:{material}"], ignoresGuard: "{amount}" }],
-    vicious: [{ id: "vicious", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:vicious", "roll:critical"], extraDamage: [{ dice: "1[D]" }] }]
+    puncture: [{ id: "puncture", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:is:host", "target:material:{material}"], ignoresGuard: "{amount}" }],
+    vicious: [{ id: "vicious", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:is:host", "roll:critical"], extraDamage: [{ dice: "1[D]" }] }]
   },
   // What a Defense bonus (a Feature's or an effect's) raises: every Defense, Armor, Ward, or one Vs. Attribute.
   defenseKinds: { all: "every Defense", armor: "Armor Defense (AD)", ward: "Ward Defense (WD)", body: "Body DC", mind: "Mind DC", appeal: "Appeal DC", instinct: "Instinct DC", steadiness: "Steadiness (being moved)" },   // steadiness (v0.0.174): not a Defense; "every Defense" never adds to it
@@ -759,7 +759,7 @@ export function requirementProblem(d, actor, target = null, opts = {}) {
   return "";
 }
 
-/** v0.0.855 (the Picks, Raven's Beak: "The target is Prone."): the Condition a Requirement asks the target to have, as the book writes it ("" when none).
+/** v0.0.857 (the Picks, Raven's Beak: "The target is Prone."): the Condition a Requirement asks the target to have, as the book writes it ("" when none).
  *  The caller keeps it only when it names a Condition (CONFIG.statusEffects) and asks the facts (target:condition:<id>). */
 export function requirementTargetCondition(d) {
   return String(d?.requirements ?? "").match(/\b[Tt]he target is ([A-Z][a-z]+(?: [A-Z][a-z]+)*)\b/)?.[1] ?? "";
