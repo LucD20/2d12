@@ -1,13 +1,15 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t349.mjs)
+import { hookHarness } from "./hookharness.mjs";
 // v0.0.599 (Lucas, playtest 20, with two screenshots: a Grave Wisp (Speed 6) Advanced 5 squares, then on through a ford (a Difficult Terrain region,
 // 2 squares wide) and 2 more: the ruler read "11 sq (+6)", the Advance said "2 squares left"; earlier, an Orc Warrior's second Advance through the
 // ford was allowed at 10 squares). The move hook priced each piece from Foundry's movement.pending, which is what comes AFTER the piece (nothing for
 // a plain drag), so it fell back to a measure without the ford. Each piece is now movement.passed, priced with this system's step cost (the
 // Difficult Terrain regions included) or Foundry's, the higher: the same for every piece and every Advance of the turn (book, Chapter 3).
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
-const GS = 100, handlers = {}, warns = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
+const { Hooks: HK, handlers } = hookHarness();
+const GS = 100, warns = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, Canvas: { polygonBackends: { sight: { testCollision: () => false }, move: { testCollision: () => false } } } };
-globalThis.Hooks = { on: (n, f) => (handlers[n] = f), once() {}, off() {} };
+globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order (hookharness.mjs)
 globalThis.ui = { notifications: { info() {}, warn: m => warns.push(m), error() {} } };
 globalThis.ChatMessage = { create: async () => ({}), getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

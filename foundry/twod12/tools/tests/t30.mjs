@@ -1,7 +1,8 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t30.mjs)
+import { hookHarness } from "./hookharness.mjs";
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 globalThis.Combat = class {}; globalThis.CONFIG = {}; globalThis.canvas = {};
-const handlers = {}; globalThis.Hooks = { on: (n, f) => (handlers[n] = f) };
+const { Hooks: HK, handlers } = hookHarness(); globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order
 const warns = [], msgs = [];
 globalThis.ui = { notifications: { warn: m => warns.push(m), info() {} } };
 globalThis.foundry = { applications: { api: { DialogV2: {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

@@ -1,0 +1,27 @@
+--- what move.mjs registers (the order is Foundry's order of calls)
+refreshToken: 2
+preMoveToken: 2
+preUpdateToken: 1
+moveToken: 1
+updateToken: 1
+deleteToken: 1
+createActiveEffect: 1
+combatTurnChange: 1
+deleteCombat: 1
+canvasReady: 1
+--- a plain Advance through every handler: charged once (the fallback finds it marked)
+3 squares west: undefined | AP 2, free 0, Evade 0, Speed left 3, diagonals 0
+--- the GM's Alt-drag: the first handler refuses Foundry's move, the pipeline never runs
+Alt-drag 3 squares: false | AP 3, free 0, Evade 0, Speed left 0, diagonals 0 | the token stayed: true
+--- T1: the two routes price the same move differently (today)
+main route, one diagonal after an odd count (the second diagonal: 2): undefined | AP 2, free 0, Evade 0, Speed left 4, diagonals 0
+fallback alone (no preMoveToken), the mirrored step (today: 1, the count not carried): undefined | AP 2, free 0, Evade 0, Speed left 5, diagonals 1
+main route, an Evade 2 dragged 3 squares: REFUSED (Evade has 2 squares left. Choose a shorter path, or use End movement.) | AP 3, free 0, Evade 2, Speed left 0, diagonals 0
+fallback alone, 3 squares east (today: moved, an Advance bought for the third square): moved | AP 2, free 0, Evade 0, Speed left 5, diagonals 0
+--- T2: two pieces of one movement in a row, the combatant's update 30 ms away (today: both read the same squares)
+3 free squares, 2 + 2 moved: AP 3, free 1, Evade 0, Speed left 0, diagonals 0 (the rule: free 0, AP 2, Speed left 5)
+the same, the second piece after the first's answer: AP 2, free 0, Evade 0, Speed left 5, diagonals 0
+--- a check that throws (today: the move goes through, the fallback charges it by its simpler price; step 7 refuses it)
+a diagonal after an odd count, the pipeline throwing: undefined | AP 2, free 0, Evade 0, Speed left 5, diagonals 1 | said: twod12 | movement tracking failed
+--- Foundry's own undo of a move: never charged as a new movement
+after the Advance: AP 2, free 0, Evade 0, Speed left 3, diagonals 0 | after its undo: AP 3, free 0, Evade 0, Speed left 0, diagonals 0

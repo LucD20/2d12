@@ -1,9 +1,11 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t92.mjs)
+import { hookHarness } from "./hookharness.mjs";
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 // Cut Through's Setup: an Evade that may cross creatures (never end in one) and ignores Difficult Terrain (Darkness, doubled costs).
-const GS = 100, handlers = {}, warns = [], chat = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
+const { Hooks: HK, handlers } = hookHarness();
+const GS = 100, warns = [], chat = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, Canvas: { polygonBackends: { sight: { testCollision: () => false }, move: { testCollision: () => false } } } };
-globalThis.Hooks = { on: (n, f) => (handlers[n] = f), once() {} };
+globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order (hookharness.mjs)
 globalThis.ui = { notifications: { info() {}, warn: m => warns.push(m), error() {} } };
 globalThis.ChatMessage = { create: async m => { chat.push(m.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()); return {}; }, getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
