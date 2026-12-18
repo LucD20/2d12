@@ -42,8 +42,8 @@ check("the limits listing has the movementMode line", !!line || src("module/fxli
 check("its field writes movementMode.mode and movementMode.is", typeof FS.FIELDS.limits?.movementMode === "function" && src("module/fxsheet.mjs").includes('seg("movementMode.mode"') && src("module/fxsheet.mjs").includes('seg("movementMode.is"'));
 
 console.log("--- 4. the movement cost (move.mjs)");
-const mv = src("module/move.mjs");
-const body = mv.slice(mv.indexOf("export function clumsyIn"), mv.indexOf("const clumsyMove"));
+const mv = src("module/move.mjs"), pay = src("module/movepay.mjs");   // v0.0.819: clumsyIn is in movepay.mjs (move.mjs exports it again)
+const body = pay.slice(pay.indexOf("export function clumsyIn"), pay.indexOf("export function hardStepCost"));
 const clumsyIn = new Function("CLUMSY_BY_DEFAULT", `${body.replace("export function", "return function")}`)(FR.CLUMSY_BY_DEFAULT);
 check("climbing with no rule: clumsy", clumsyIn("climb", []) === true);
 check("walking with no rule: not clumsy; flying: not clumsy (the book's placeholder: as on the ground)", clumsyIn("walk", []) === false && clumsyIn("fly", []) === false);

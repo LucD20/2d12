@@ -39,7 +39,7 @@ for (const [label, a, b] of [["next to each other, same height", tok(0, 0), tok(
 console.log("withHeight(5, 0) =", withHeight(5, 0), "| withHeight(4, 4) =", withHeight(4, 4), "| withHeight(1, 1) =", withHeight(1, 1));
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 console.log("--- wiring");
-console.log("squaresBetween adds the height:", src("module/move.mjs").includes("withHeight(best, verticalSquares(a, b))"),
+console.log("squaresBetween adds the height:", src("module/distance.mjs").includes("withHeight(best, verticalSquares(a, b))"),
   "| Bonus Damage (Killer's Focus) in the roll dialog:", src("module/actions.mjs").includes("for (const t of [1, 2, 3]) for (const b of collectBonuses(actor, dlgTraits, t,"),
   "| quarry mark on refreshToken:", src("module/mark.mjs").includes('Hooks.on("refreshToken", token => drawQuarryMark(token))'),
   "| folk sheet has no Ward input:", !src("templates/item-sheet.hbs").includes("Part of the Ward value"),

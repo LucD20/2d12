@@ -1,7 +1,7 @@
 import { creatureWay, evadeCanCross, tumbleNormal } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
-import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint, verticalSquares, withHeight } from "./light.mjs";
+import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
 // Movement. What this file holds, in its order (the audit and the plan to split it: foundry/move-audit.md):
 //   1. a creature's Movement limits (read once, kept 200 ms for the ruler)
 //   2. Forced Movement's geometry (pure): the squares a Pushed, a Pulled or a Reposition can end on, tie sides, a path's analysis, Break Free's DC
@@ -34,7 +34,7 @@ import { hazardIn } from "./areafx.mjs";
 import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
 import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
-import { moveLimitBreaks, CLUMSY_BY_DEFAULT, hasEventTerms } from "./fxrules.mjs";
+import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, effectEnds, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
@@ -80,6 +80,10 @@ const num = v => Number(v) || 0;
 /* ------------------------------------------------------------------ */
 import { shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, onLineToward, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
+// v0.0.819: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
+import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, dragBlockedBy, diagonalsOn, diagonalStep } from "./movepay.mjs";
+export * from "./movepay.mjs";
+export * from "./distance.mjs";
 
 /**
  * v0.0.532 (book, Chapter 3, Collision: "A Prone, an Unconscious or a dead creature never causes a Collision"): how a creature meets a Forced Movement
@@ -132,26 +136,6 @@ export function breakFreeCheck(actor) {
 /** v0.0.418 (playtest 5): while a Setup's movement is made, the Action it belongs to (the Encounter Log writes it inside that Action). */
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
-/**
- * v0.0.792 (pure; book, Chapter 3, Movement Modes: "As long as your Speed is at least 1, you can always spend your entire Advance to move 1 square,
- * even into Difficult Terrain or while climbing"): how a move is paid. need: its cost; free: granted squares (an Advance's, a Crawl's); left: the
- * dragged Advance's squares left; walk: one Advance's Speed; oneSquare: the move went to an adjacent square; evading: an Evade pays it (no floor).
- * A one-square move that an untouched Advance can't pay takes that whole Advance: the granted squares if they are a whole Advance (free >= walk),
- * else one new Advance (1 AP). Returns { free, left, spent, useFree, floor }.
- */
-export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = false, evading = false } = {}) {
-  const floorOk = oneSquare && !evading && walk >= 1;
-  if (floorOk && free >= walk && need > free) return { free: 0, left, spent: 0, useFree: free, floor: true };
-  const useFree = Math.min(free, need); free -= useFree; need -= useFree;
-  if (need <= 0 || walk <= 0) return { free, left, spent: 0, useFree, floor: false, short: need > 0 };
-  if (floorOk && !useFree && need > left + walk) return { free, left: 0, spent: 1, useFree, floor: true };
-  let spent = 0; while (need > left + 1e-9) { left += walk; spent++; } left -= need;
-  return { free, left, spent, useFree, floor: false };
-}
-/** v0.0.792 (pure): two grid offsets one square apart (a king's step). */
-export const oneSquareApart = (a, b) => !!a && !!b && Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)) === 1;
-/** Pure (v0.0.631): a movement's cost on a square grid, in whole squares (the nearest, at least 1); gridless, as measured. */
-export const wholeCost = (cost, grid = true) => { const n = Number(cost) || 0; return grid && n > 0 ? Math.max(1, Math.round(n)) : n; };
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
 export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
   // v0.0.631 (playtest 25, B1: a Grave Wisp's strip read "Move 5.74 sq", and its next drag paid an AP with squares left): on a square grid a
@@ -261,50 +245,8 @@ const squareOf = o => ({ i: Math.round(o?.i ?? 0), j: Math.round(o?.j ?? 0) });
 /** v0.0.345: how many squares a grid square (its top left {i, j}) is from a token's square, as the Movement limits measure (top left to top left). */
 const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid.getTopLeftPoint({ i: sq.i, j: sq.j }); return measureSquares(p, { x: tok.document.x, y: tok.document.y }); };
 
-/**
- * v0.0.791 (pure; book, Chapter 3, Movement Modes; Lucas: "Yes"): is a creature clumsy in this movement mode (each square 2, as Difficult Terrain)?
- * Climbing, swimming and burrowing are, unless a movementMode limit makes the mode native (the Climb Feature); a clumsy row makes any mode so (a hawk
- * on land). Native wins over clumsy. rows: the movementMode parts of its limits rules that hold.
- */
-export function clumsyIn(mode, rows = []) {
-  const m = String(mode || "walk"), mine = (rows ?? []).filter(r => r?.mode === m);
-  if (mine.some(r => r.is === "native")) return false;
-  return mine.some(r => r.is === "clumsy") || CLUMSY_BY_DEFAULT.includes(m);
-}
 /** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
 const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
-/** v0.0.533 (pure; book, Chapter 3): what a step costs. step: its normal cost (1 square, a second diagonal 2), in the grid's units; cost: what
- *  Foundry priced it (its own terrain in it); hard: the square is Difficult Terrain for the mover; unit: one square in the grid's units (5 on a
- *  5-foot grid). Difficult: 1 square more than the step, once (Foundry's higher price kept, never added to). */
-export function hardStepCost(step, cost, hard, unit = 1) {
-  if (!hard) return cost;
-  const u = Number(unit) > 0 ? Number(unit) : 1;
-  return Number.isFinite(step) && step > 0 ? Math.max(cost, step + u) : (Number(cost) || 0) + u;
-}
-/**
- * v0.0.599 (pure; Lucas, playtest 20, the Grave Wisp through the ford: the ruler read 11 (+6), the Advance counted 4): the part of a Foundry
- * movement THIS update moves. Foundry's movement.passed is that part (origin to destination); movement.pending is what is still to come after the
- * destination (a movement Foundry splits; nothing for a plain drag), so its cost was 0 and the hook fell back to a measure without Foundry's
- * terrain. Returns { via (the passed waypoints), distance, cost } in the grid's units; nothing passed: the hook measures the path itself.
- */
-export function movedLeg(movement) {
-  const p = movement?.passed;
-  let via = (p?.waypoints ?? []).filter(w => w && Number.isFinite(w.x) && Number.isFinite(w.y)).map(w => ({ x: w.x, y: w.y }));
-  const o = movement?.origin, at = o ? via.findLastIndex(w => Math.round(w.x) === Math.round(o.x) && Math.round(w.y) === Math.round(o.y)) : -1;
-  if (at >= 0) via = via.slice(at + 1);   // only the points after this update's origin
-  return { via, distance: num(p?.distance), cost: num(p?.cost) };
-}
-/**
- * v0.0.599 (pure; book, Chapter 3): the squares one piece of movement costs before the turn's diagonal count (diagonalStep) and the creatures'
- * corners: its length (this system's own measure, every second diagonal 2, counted from the piece's start) plus its Difficult Terrain, the
- * higher of this system's own price (hardStep: Darkness, an ally's space, a Zone, a Movement limit, a Difficult Terrain region) and Foundry's
- * (its regions), never both. ignoring (Crawl, Cut Through): no terrain. Returns { squares, terrain } in squares.
- */
-export function legSquares({ ownDist = 0, ownCost = 0, foundryDist = 0, foundryCost = 0, unit = 1, ignoring = false } = {}) {
-  const u = Number(unit) > 0 ? Number(unit) : 1, base = num(ownDist) || num(foundryDist);
-  const terrain = ignoring ? 0 : Math.max(0, num(ownCost) - num(ownDist), num(foundryCost) - num(foundryDist));
-  return { squares: Math.round(((base + terrain) / u) * 100) / 100, terrain: Math.round((terrain / u) * 100) / 100 };
-}
 /** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
 function ownLeg(doc, pts) {
   try {
@@ -1514,30 +1456,6 @@ async function pushOne(origin, target, N0, mode = "push", opts = {}) {
   try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : "", { from: pushFrom, to: tokenSquare(target.document) }); } catch (e) { /* no log */ }
 }
 
-/**
- * v0.0.616. Pure: the name of the Effect whose limit rule blocks the Advance ([Move] Actions, or the Advance itself, and not excepted), or "".
- * list: rulesOfType(actor, "limits") ([{ rule, effect }]). v0.0.750 (stage 5): a `blocksActions` rule whose `when` holds for a use of the Advance.
- */
-export function advanceBlockedBy(list, actor = null, use = { basicKey: "advance", name: "Advance" }) {
-  let f = null;
-  for (const { rule: r, effect: fx } of list ?? []) {
-    if (!r?.blocksActions) continue;
-    if (ruleHolds(r, f ??= useFacts(actor, new Set(["move"]), use), fx, ["roll", "target"])) return String(fx?.name ?? "a condition").replace(/\s*\(.*\)\s*$/, "");
-  }
-  return "";
-}
-/**
- * v0.0.756 (Lucas, checklist v0.0.755 fx5-behavior: "kaela can move out of her turn while prone [...] It should stop BUT out of combat, it
- * shouldnt stop"; fx-save-vulnerable: "I gave Prone after advancing, it didnt stop my next movement"). Pure: the Effect that refuses a drag, or "".
- * Out of a started combat holding the token: never. In it, on its turn or not: the limit rules read now; squares left from an Advance, an Evade or
- * a Reaction don't count, only a Crawl's (its squares tested as a use of the Crawl, so a rule that blocks the Crawl too still refuses).
- */
-export function dragBlockedBy(list, actor = null, { inFight = false, crawlLeft = false } = {}) {
-  if (!inFight) return "";
-  const blockedBy = advanceBlockedBy(list, actor);
-  if (!blockedBy || !crawlLeft) return blockedBy;
-  return advanceBlockedBy(list, actor, { basicKey: "crawl", name: "Crawl" });
-}
 /** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
 async function checkImmobilizedPush(origin, t, mode, f, state) {
   if (!hasCore(t?.actor, "forcedMoveLock")) return true;
@@ -2414,22 +2332,7 @@ let rangeGfx = null;
 export function clearRange() { dragRangeId = ""; try { rangeGfx?.destroy(); } catch (e) { /* already gone */ } rangeGfx = null; }
 
 const NEIGH = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
-/** The diagonal steps of a path of positions (token top-left points): each leg moves min(|di|, |dj|) squares diagonally (v0.0.183). */
-export function diagonalsOn(points, offsetOf = p => canvas.grid.getOffset(p)) {
-  let d = 0;
-  for (let k = 1; k < points.length; k++) { const a = offsetOf(points[k - 1]), b = offsetOf(points[k]); d += Math.min(Math.abs(b.i - a.i), Math.abs(b.j - a.j)); }
-  return d;
-}
 
-/**
- * v0.0.532 (pure; book, Chapter 3: every second diagonal costs 2, and the count continues through your whole turn): one drag of a movement with
- * `diagonals` diagonal steps, after a count that left `prevPar` (1: the next diagonal is a second one). Foundry measures each drag from 0 (its
- * first diagonal 1), so the drag costs `extra` more; `par` is the count it leaves.
- */
-export function diagonalStep(prevPar, diagonals) {
-  const p = (Math.trunc(Number(prevPar)) || 0) % 2, d = Math.max(0, Math.trunc(Number(diagonals)) || 0);
-  return { extra: p === 1 && d % 2 === 1 ? 1 : 0, par: (p + d) % 2 };
-}
 
 /** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
 export function spaceSplit(foot, blocked, goal) {
@@ -2642,27 +2545,6 @@ export function showRange(c, squares, dest = null, par = 0, { minOne = false } =
   } catch (e) { console.warn("twod12 | could not draw the movement area", e); }
 }
 
-
-/** Squares between two tokens (the closest squares they occupy; every second diagonal counts 2; elevation counts like a third axis). */
-export function squaresBetween(a, b) {
-  let best = Infinity;
-  for (const p of tokenCells(a)) for (const q of tokenCells(b)) {
-    const di = Math.abs(p.i - q.i), dj = Math.abs(p.j - q.j);
-    best = Math.min(best, Math.max(di, dj) + Math.floor(Math.min(di, dj) / 2));
-  }
-  return Number.isFinite(best) ? withHeight(best, verticalSquares(a, b)) : best;
-}
-
-/** Range band of a weapon with ranges like "10/20/40": normal, far (1 bane), maximum (2 banes) or out of range. */
-export function rangeBand(squares, rangeText) {
-  const r = String(rangeText ?? "").split("/").map(Number).filter(n => n > 0);
-  if (!r.length || !Number.isFinite(squares)) return null;
-  const [n, far = r[0], max = r[r.length - 1]] = r;
-  if (squares <= n) return { squares, band: 0, banes: 0, out: false, label: `Range ${squares}` };
-  if (squares <= far) return { squares, band: 1, banes: 1, out: false, label: `Far range (${squares} sq)` };
-  if (squares <= max) return { squares, band: 2, banes: 2, out: false, label: `Maximum range (${squares} sq)` };
-  return { squares, band: 3, banes: 0, out: true, label: `Out of range (${squares} sq)`, max };
-}
 
 /* ------------------------------------------------------------------ */
 /* v0.0.218 (Lucas): the Charge picker. Charge is Straight Line movement, so it is aimed like a Line: from the creature's square to the     */
