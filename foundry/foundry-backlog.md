@@ -6,7 +6,7 @@ Current version: **v0.0.849**. Tests: `node tools/tests/run.mjs` (558 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## ARMOR MATERIALS, PUNCTURE AND VICIOUS (book 2026-12-18, `pack-armor-materials`; Foundry not yet: every item is behind the Effects gate, so Lucas approves each extension first)
+## ARMOR MATERIALS, PUNCTURE AND VICIOUS (book 2026-12-18, `pack-armor-materials`; Foundry built in v0.0.851 to v0.0.853, `foundry/armor-materials-plan.md`, its extensions approved by Lucas 2026-12-18)
 
 - [x] **(v0.0.851: `ArmorData.material`, `config.mjs armorMaterials`, the 17 armors, the item sheet's select; not on the inventory row, Lucas 2026-12-18: his inventory pass later; an NPC's worn armor gives no passive since v0.0.850; Natural Armor (Cloth) to (Plate) in Creature Features, a `stats` material rule)** A `material` on `ArmorData` (cloth, leather, mail, scale, plate): the list in `config.mjs`, the 17 `armorDoc` lines in `tools/content.mjs`, the item sheet and the inventory row. An NPC gets its material from an armor item dropped on its sheet, as it holds a weapon (the item gives the material only: no passive, no drawbacks, no Defense), or from the **Natural Armor (material)** Feature.
 - [x] **(v0.0.851: the fact `X:material` for self, target, user, origin; `rulequery.mjs materialOf`: worn armor, else Natural Armor, else "none")** A target-side fact for the worn armor's material. Today only `self:armor:<category>` exists (`facts.mjs`), and nothing reads the target's armor: the protocol's step 3.

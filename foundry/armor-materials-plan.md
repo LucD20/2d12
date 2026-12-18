@@ -1,4 +1,4 @@
-# Foundry: armor materials, Puncture, Vicious, and the armor pass's last step (the plan, 2026-12-18; nothing built)
+# Foundry: armor materials, Puncture, Vicious, and the armor pass's last step (the plan, 2026-12-18; built in v0.0.850 to v0.0.854 on `pack-armor-materials-fx`)
 
 The book is done (`book/rules-backlog.md`, "ARMOR MATERIALS, PUNCTURE AND THE GREATPICK"; Chapters 4, 14, 15). This plan covers the open items of `foundry/foundry-backlog.md` "ARMOR MATERIALS, PUNCTURE AND VICIOUS" and "The armor pass, what is left" (`armor-pass-plan.md` 2.3). Per the Effects gate, extensions M1 to M5 wait for Lucas's yes, each on its own.
 
@@ -43,7 +43,7 @@ Each step goes through the protocol's Step 3 layers in order, then the tests, th
 
 ## 5. Open points and assumptions
 
-- **Assumptions I made (revert any):** worn armor wins over Natural Armor; two Guard ignores don't add, the highest counts; an NPC with no armor or Natural Armor is "none"; an Unconscious target's willing chip starts on; Natural Armor ships as five Features, not one with a choice.
+- **Assumptions I made (revert any):** worn armor wins over Natural Armor; two Guard ignores don't add, the highest counts; an NPC with no armor or Natural Armor is "none"; an Unconscious target's willing chip starts on; Natural Armor ships as five Features, not one with a choice; while building: an armor's default material is Cloth; a damage row reads "Guard (N ignored)" and "all" shows no Guard line; two wielded weapons with the same Puncture share one source; the willing chip is offered for the roller and its allies (and any Unconscious target), so Foot Combat keeps "made by an enemy"; "I want to fail" is not offered on an Attribute Action roll.
 - **To check while building, not a decision:** whether `bonus.mjs`'s roll facts carry the Critical (`roll:critical` is set for Chain links today), and whether `extraDamage` reads "1[D]" (the weapon's die); if not, each is a reader fix, no new key.
 - **Still Lucas's, from the book:** which creatures wear which armor or have Natural Armor; Leather split or not; the Greatpick's material; a shield's material; a one-handed War Pick.
 - **Not tried in Foundry by me:** everything above. A browser smoke test is no substitute for his checklist.
