@@ -4,6 +4,22 @@
    "name": "Now",
    "items": [
     {
+     "id": "n834-charge-reaction",
+     "v": "v0.0.834",
+     "title": "A Charge's movement offers movement Reactions",
+     "do": "In a combat, put the **Orc Warrior** where the Charge of **Aveline (level 1)** leaves its Reach on the way to another enemy (the **Goblin Sneak**, 5 squares away). Use her Charge and click the destination. Then have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away, his line Advance passing out of the Orc Warrior's Reach.",
+     "expect": "Each time the Orc Warrior is offered its movement Reaction (Opportunity Attack) as for a dragged Advance, once for the movement. After the Charge its Basic Attack (1A) is still offered. Before v0.0.834 neither movement offered anything. Say if the Reaction window and the Charge's Basic Attack get in each other's way.",
+     "rev": 1
+    },
+    {
+     "id": "n834-take-back",
+     "v": "v0.0.834",
+     "title": "Move back and Ctrl+Z still take a move back",
+     "do": "On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.",
+     "expect": "Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n833-ruler-info",
      "v": "v0.0.833",
      "title": "Paste the ruler's console line (so the cost function's install can be reduced)",

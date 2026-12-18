@@ -22,6 +22,8 @@ import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Actio
 import * as O from "./rxoverlay.mjs";   // v0.0.275 (pack RX-2): the map overlay
 import { syncStackPanel, dropStackMoment, registerStackPanel, chainSummaryHtml, runningRowOf, liveKeyed } from "./stackpanel.mjs";
 import { kindRank as KR, stackOrder as SO } from "./stackorder.mjs";   // v0.0.638: the trigger stack in the turn order   // UI Overhaul Phase 2: Option A LIFO Stack Panel
+import { moveKind, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move; a recorded movement taken back
+import { moveBefore } from "./movestate.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 
 /** v0.0.771 (the Effect redesign, stage 7b): a Reaction is offered at its trigger ({ moment, when }: fxrules.mjs MOMENT_LIST), read over the moment's
@@ -1048,17 +1050,10 @@ async function moveBack(msg, st, toStart = false) {
   const to = whole ? (b.start ?? { x: b.x, y: b.y }) : (chosen ? { x: chosen.x, y: chosen.y } : { x: b.x, y: b.y });
   // v0.0.498 (Pass 3): reset Foundry V14's movement ruler/history for this drag and clear Ctrl+Z undo stack
   try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
-  let reverted = false;
-  const moveId = String(b.movementId ?? "");
-  const hist = Array.isArray(doc.movementHistory) ? doc.movementHistory : [];
-  if (typeof doc.revertRecordedMovement === "function" && hist.length > (Number(b.histLen) || 0) && (moveId || (Number(b.histLen) || 0) === 0)) {
-    try {
-      const res = await doc.revertRecordedMovement(moveId || undefined);
-      reverted = res !== false;
-    } catch (e) { console.warn("twod12 | revertRecordedMovement (Move back)", e); }
-  }
+  // v0.0.834: Foundry's recorded movement is taken back the way Ctrl+Z takes it (moveops.mjs revertRecorded)
+  const res = await revertRecorded(doc, b.movementId, b.histLen), reverted = res !== undefined && res !== false;
   if (!whole || !reverted || Math.abs((doc.x ?? 0) - to.x) > 1 || Math.abs((doc.y ?? 0) - to.y) > 1) {
-    await doc.update({ x: to.x, y: to.y }, { twod12Forced: true, twod12Undo: true, animate: !reverted });
+    await doc.update({ x: to.x, y: to.y }, { twod12Move: "undo", animate: !reverted });
   }
   const c = game.combat?.combatants?.get?.(b.combatantId);
   if (c && b.flags) {
@@ -1609,12 +1604,15 @@ export function registerMomentHooks() {
   registerLateResults();   // v0.0.276: an attack rolled after its slab resolved (Opportunity Attack's Weapon Attack) still gets its chip
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     try {
-      if (operation?.twod12Lean || movement?.method === "undo") return;
+      const kind = moveKind(operation);
+      if (kind === "lean" || kind === "undo" || movement?.method === "undo") return;
       const c = game.combat?.combatants?.find?.(x => x.tokenId === doc.id);
       // v0.0.273: the movement it has before this move (Move back refunds it)
-      const flags = c ? { freeMove: Number(c.getFlag(F, "freeMove")) || 0, evadeMove: Number(c.getFlag(F, "evadeMove")) || 0, moveLeft: Number(c.getFlag(F, "moveLeft")) || 0, ap: Number(c.getFlag(F, "ap")) || 0 } : null;   // v0.0.453: its AP too (a drag that bought an Advance)
+      const flags = c ? moveBefore(c) : null;   // v0.0.834: the same snapshot the undo entry holds (movestate.mjs)   // v0.0.453: its AP too (a drag that bought an Advance)
       const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
-      moving.set(doc.id, { forced: !!operation?.twod12Forced, evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
+      // v0.0.834 (Lucas, 2026-12-17: a Charge's movement offers movement Reactions like any Move Action): only Forced Movement is "forced"; the
+      // creature's own move along a line ("own": a Charge, Lay On Hands' Advance) was, so the Reaction windows offered nothing
+      moving.set(doc.id, { forced: kind === "forced", evading: Number(c?.getFlag?.(F, "evadeMove")) > 0, before: { combatantId: c?.id ?? "", flags, histLen, movementId: movement?.id ?? "" } });
     } catch (e) { /* not tracked */ }
   });
   Hooks.on("moveToken", (doc, movement) => {

@@ -47,7 +47,7 @@ export function recipeHelpers({ sleep, waitFor, findCompendiumDoc }) {
     const doc = ctx.tokens.get(key);
     if (!doc) return;
     const { gs, cx, cy } = ctx.gridOrigin();
-    await doc.update({ x: cx + col * gs, y: cy + row * gs }, { twod12Forced: true, animate: false });
+    await doc.update({ x: cx + col * gs, y: cy + row * gs }, { twod12Move: "forced", animate: false });
     await sleep(450);
   }
 

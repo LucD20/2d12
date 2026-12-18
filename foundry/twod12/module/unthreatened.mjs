@@ -6,6 +6,7 @@ import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { tokenDistance } from "./light.mjs";
 import { effectEnds } from "./rulequery.mjs";
+import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 
 /** Pure check: given an origin token's threat profile and distance to target, does it still threaten? */
 export const stillThreatens = (profile, dist, originDown = false) => !originDown && (profile?.max ?? 0) > 0 && dist >= (profile?.min ?? 1) && dist <= profile.max;
@@ -56,7 +57,7 @@ export async function checkUnthreatenedEffects(overrides = null, removedIds = nu
 export function registerUnthreatened() {
   const fail = e => console.warn("twod12 | unthreatened check", e);
   Hooks.on("updateToken", (doc, changes, options) => {
-    if (options?.twod12Lean || !("x" in changes || "y" in changes || "elevation" in changes)) return;
+    if (moveKind(options) === "lean" || !("x" in changes || "y" in changes || "elevation" in changes)) return;
     const ov = new Map([[doc.id, { x: changes.x ?? doc.x, y: changes.y ?? doc.y, elevation: changes.elevation ?? doc.elevation ?? 0 }]]);
     checkUnthreatenedEffects(ov).catch(fail);
   });

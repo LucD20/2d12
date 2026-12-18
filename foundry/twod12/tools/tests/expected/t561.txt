@@ -1,0 +1,27 @@
+--- moveKind: every shape Foundry hands the options in
+forced: forced forced forced | not the creature's own movement: true
+own: own own own | not the creature's own movement: false
+undo: undo undo undo | not the creature's own movement: true
+lean: lean lean lean | not the creature's own movement: false
+a creature's own drag: "" "" "" | not its own: false
+the first one found: undo | moveOpts: {"twod12Move":"own","animate":true}
+--- who reads it, kind by kind (what each reader does)
+the drag's pipeline charges it: drag yes, forced no, own no, undo no, lean no
+the Reaction windows count it (moment.mjs): drag yes, forced no, own yes, undo no, lean no
+it ends Hide (hide.mjs, unless a Sneak's piece): drag yes, forced no, own yes, undo no, lean yes
+Lean's nudge (lean.mjs, unthreatened.mjs skip it): drag no, forced no, own no, undo no, lean yes
+a Trail and the areas read it as taken back: drag no, forced no, own no, undo yes, lean no
+--- revertRecorded: Foundry's recorded movement taken back (Ctrl+Z and Move back)
+more history than before, its id: true m2
+no id, the movement started the history: true (none)
+no id, history before it (not tried: Foundry would take back the whole turn): undefined 0
+nothing recorded since: undefined 0 | no such method: undefined
+it throws: undefined | warned: twod12 | revertRecordedMovement
+--- one snapshot of the movement before a move (moveBefore)
+{"freeMove":2,"evadeMove":1,"moveLeft":0,"ap":3} | no combatant: {"freeMove":0,"evadeMove":0,"moveLeft":0,"ap":0}
+--- wired
+no module still writes or reads the four old flags: none
+a Charge and a line Advance move as the creature's own: 2 | Forced Movement is the default: true
+only Forced Movement is forced for the Reaction windows: true | a move taken back opens none: true
+Hide holds through Forced Movement and a move taken back: true
+Move back and Ctrl+Z share the snapshot and the revert: true true

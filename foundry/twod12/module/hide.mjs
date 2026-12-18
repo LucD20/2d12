@@ -8,6 +8,7 @@ import { esc } from "./util.mjs";
 import { tokenDistance } from "./light.mjs";
 import { trace } from "./trace.mjs";
 import { sneakPiece } from "./movestate.mjs";   // v0.0.832: is this move a piece of a Sneak?
+import { moveKind, notOwnMove } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 
 /* ------------------------------------------------------------------ pure */
@@ -211,14 +212,14 @@ export function registerHide() {
     if (!("x" in (ch ?? {}) || "y" in (ch ?? {}) || "elevation" in (ch ?? {}))) return;
     const a = doc?.actor;
     // v0.0.726 (Lucas, checklist hide-drag: "it didnt remove hidden when moving without sneak"): the "sneaking" mark lasted until the hider's own
-    // turn ended, so after a Sneak off its turn every later drag kept Hide. A move is a Sneak only while the Sneak's free squares are left; a
-    // willing move made by the system (Charge, a line move) ends Hide too.
+    // turn ended, so after a Sneak off its turn every later drag kept Hide. A move is a Sneak only while the Sneak's free squares are left; the
+    // creature's own move made by the system (Charge, a line move: "own") ends Hide too; Forced Movement and a move taken back don't (moveops.mjs).
     // v0.0.832 (foundry/move-audit.md 2.4): the mover's client pays the squares when the drag starts, so on the Sneak's last square the payment
     // (no free squares left) arrived before the move and Hide ended. The payment now leaves the square that piece ends on (sneakPiece).
-    if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && (!opts?.twod12Forced || opts?.twod12Willing)) {
+    if (game.user?.isActiveGM && a?.getFlag?.(F, "hide") && !notOwnMove(opts)) {
       const cb = game.combat?.started ? game.combat.combatants.find(c => c.tokenId === doc.id) : null;
       const sneakMove = sneakPiece(cb, { x: doc.x, y: doc.y });
-      trace("hide", { op: "moved", who: a.name, sneaking: !!cb?.getFlag?.(F, "sneaking"), freeMove: Number(cb?.getFlag?.(F, "freeMove")) || 0, forced: !!opts?.twod12Forced, ends: !sneakMove });
+      trace("hide", { op: "moved", who: a.name, sneaking: !!cb?.getFlag?.(F, "sneaking"), freeMove: Number(cb?.getFlag?.(F, "freeMove")) || 0, kind: moveKind(opts), ends: !sneakMove });
       if (!sneakMove) {
         setHide(a, {}).then(() => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysCard({ title: "Hide", lead: esc(a.name), text: "Moved without Sneak: no longer Hidden.", cls: "rowsmsg" }) })).catch(e => console.warn("twod12 | Hide", e));
       }

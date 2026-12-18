@@ -100,3 +100,6 @@ export const UNDO_MAX = 10;
 export const currentUndo = (list, combatId, turnKey) => (Array.isArray(list) ? list.filter(e => !!e && e.combatId === combatId && e.turnKey === turnKey) : []);
 /** Pure: the list with one more entry (the oldest dropped past UNDO_MAX). */
 export const undoWith = (list, entry) => [...list, entry].slice(-UNDO_MAX);
+
+/** v0.0.834: the movement a creature has before a move, as numbers (Move back's snapshot in moment.mjs and the undo entry both hold it). */
+export const moveBefore = c => ({ freeMove: num(c?.getFlag?.(F, "freeMove")), evadeMove: num(c?.getFlag?.(F, "evadeMove")), moveLeft: num(c?.getFlag?.(F, "moveLeft")), ap: num(c?.getFlag?.(F, "ap")) });

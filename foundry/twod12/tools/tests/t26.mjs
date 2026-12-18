@@ -45,7 +45,7 @@ handlers.preMoveToken(doc, { destination: { x: 300, y: 0 }, pending: { cost: 15 
 console.log("preMoveToken 15 units on a 5-unit grid = 3 sq:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 handlers.preMoveToken(doc, { destination: { x: 200, y: 0 }, origin: { x: 0, y: 0 }, pending: {} }, {}); await new Promise(r => setTimeout(r, 20));
 console.log("pending without cost -> measured fallback 2 sq:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
-handlers.preMoveToken(doc, { destination: { x: 100, y: 0 }, pending: { cost: 5 } }, { twod12Forced: true }); await new Promise(r => setTimeout(r, 20));
+handlers.preMoveToken(doc, { destination: { x: 100, y: 0 }, pending: { cost: 5 } }, { twod12Move: "forced" }); await new Promise(r => setTimeout(r, 20));
 console.log("forced move ignored:", JSON.stringify(flags, noUndo));
 // v0.0.832: the fallback route (preUpdateToken alone, 300 ms later) is gone: a move is charged by the pipeline or refused
 console.log("no preUpdateToken handler of move.mjs:", typeof handlers.preUpdateToken);

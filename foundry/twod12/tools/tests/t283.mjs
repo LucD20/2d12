@@ -26,7 +26,7 @@ const moved = IM.squadMove([{ id: "m0", set: {} }, { id: "m1", set: {} }, { id: 
 console.log("a click fixes the others where they stand:", JSON.stringify(Object.fromEntries(Object.entries(moved).map(([k, v]) => [k, v.group]))));
 console.log("--- the rewind");
 console.log("an Advance bought during the drag, 2 back:", JSON.stringify(M.backRefund({ freeMove: 0, moveLeft: 0, ap: 4 }, { freeMove: 0, moveLeft: 1, ap: 3 }, 2)), "| free squares, 2 back:", JSON.stringify(M.backRefund({ freeMove: 5, moveLeft: 0, ap: 4 }, { freeMove: 1, moveLeft: 0, ap: 4 }, 2)),
-  "| all the way: the AP too:", src("module/moment.mjs").includes('ap: Number(c.getFlag(F, "ap")) || 0 } : null;'));
+  "| all the way: the AP too:", (src("module/moment.mjs").includes("const flags = c ? moveBefore(c) : null;") && src("module/movestate.mjs").includes('ap: num(c?.getFlag?.(F, "ap")) });')));
 console.log("--- Charge, the HUD, the strip, the cover lines");
 const mv = src("module/move.mjs");
 console.log("another enemy targeted becomes the target (v0.0.516: targeting, not a click):", mv.includes('const targetHook = Hooks.on("targetToken", onTarget);'), "| never on a creature's space:", mv.includes("const freeBack = (cells, idx"), "| in the Situational section:", mv.includes('bar.classList.toggle("in-side", inSide)'),

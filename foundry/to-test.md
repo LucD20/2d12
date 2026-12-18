@@ -26,6 +26,14 @@ differ):
 
 ## Now
 
+### n834-charge-reaction · v0.0.834 · A Charge's movement offers movement Reactions
+Do: In a combat, put the **Orc Warrior** where the Charge of **Aveline (level 1)** leaves its Reach on the way to another enemy (the **Goblin Sneak**, 5 squares away). Use her Charge and click the destination. Then have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away, his line Advance passing out of the Orc Warrior's Reach.
+Expect: Each time the Orc Warrior is offered its movement Reaction (Opportunity Attack) as for a dragged Advance, once for the movement. After the Charge its Basic Attack (1A) is still offered. Before v0.0.834 neither movement offered anything. Say if the Reaction window and the Charge's Basic Attack get in each other's way.
+
+### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
+Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.
+Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.
+
 ### n833-ruler-info · v0.0.833 · Paste the ruler's console line (so the cost function's install can be reduced)
 Do: Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with "twod12 | ruler" and paste it into the report (a Fail with the line in its note works too).
 Expect: A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line "twod12 | ruler {...}". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.

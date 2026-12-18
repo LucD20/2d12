@@ -556,7 +556,7 @@ export async function resetTurn(combat, { confirm = null } = {}) {   // confirm 
     if (a.effects.length) await actor.createEmbeddedDocuments("ActiveEffect", a.effects, { keepId: true, twod12Reset: true });
   }
   if (scene) {
-    await scene.updateEmbeddedDocuments("Token", snap.tokens.filter(t => scene.tokens.get(t._id)).map(t => ({ ...t })), { twod12Forced: true, animate: true });
+    await scene.updateEmbeddedDocuments("Token", snap.tokens.filter(t => scene.tokens.get(t._id)).map(t => ({ ...t })), { twod12Move: "forced", animate: true });
     const keep = new Set(snap.regions.map(r => r._id));
     const extra = [...scene.regions].filter(r => !keep.has(r.id)).map(r => r.id);
     if (extra.length) await scene.deleteEmbeddedDocuments("Region", extra);

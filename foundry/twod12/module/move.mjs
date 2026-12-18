@@ -82,8 +82,9 @@ import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShift
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
-import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { squareHard, stepCostOf, enterCostOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
+import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -1361,8 +1362,8 @@ async function moveAlong(doc, path) {
   if (!doc.isOwner) { game.socket.emit(SOCKET, { type: "pushPath", tokenUuid: doc.uuid, points }); return; }
   await moveThrough(doc, points);
 }
-async function moveThrough(doc, points, extra = {}) {   // extra (v0.0.726): { twod12Willing: true } for the mover's own movement (Charge, a line move): it ends Hide
-  const opts = { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed }, ...extra };
+async function moveThrough(doc, points, kind = "forced") {   // kind (moveops.mjs): "own" for the mover's own movement (Charge, a line move): it ends Hide (v0.0.726) and offers movement Reactions (v0.0.834)
+  const opts = moveOpts(kind, { animate: true, animation: { movementSpeed: TWOD12.pushSpeed } });
   if (typeof doc.move === "function") {
     try { await doc.move(points.map(p => ({ ...p, snapped: true, explicit: true })), { ...opts, method: "api", constrainOptions: { ignoreWalls: true, ignoreCost: true } }); return; }
     catch (e) { console.warn("twod12 | TokenDocument#move failed, moving square by square", e); }
@@ -1375,7 +1376,7 @@ async function moveThrough(doc, points, extra = {}) {   // extra (v0.0.726): { t
 
 async function moveToken(doc, dx, dy) {
   const size = canvas.grid.size, x = doc.x + dx * size, y = doc.y + dy * size;
-  if (doc.isOwner) await doc.update({ x, y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
+  if (doc.isOwner) await doc.update({ x, y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
   else game.socket.emit(SOCKET, { type: "pushMove", tokenUuid: doc.uuid, x, y });
 }
 
@@ -1805,7 +1806,7 @@ function forcedDragPlan(doc, dest) {
 async function forcedDrag(doc, dest) {
   const { r, end } = forcedDragPlan(doc, dest);
   clearDragPreview();
-  if (r.done > 0) await doc.update({ x: end.x, y: end.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
+  if (r.done > 0) await doc.update({ x: end.x, y: end.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
   const lines = [`<b>${esc(doc.name)}</b> is Force Moved ${r.done} square${r.done === 1 ? "" : "s"} (GM, Alt-drag).`];
   if (r.block?.type === "wall") { lines.push(`It hits a wall with ${r.unused} unused: <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); }
   else if (r.block) { lines.push(`It hits <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); if (r.block.token.actor && r.damage.other) await collisionDamage(r.block.token.actor, r.damage.other); }
@@ -1908,10 +1909,7 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
     openedBanner: false,
     bannerBefore: moveBar?.c?.id === c?.id ? moveBar.info() : null,
     flags: {
-      ap: getAP(c),
-      evadeMove: num(c?.getFlag?.(F, "evadeMove")),
-      freeMove: num(c?.getFlag?.(F, "freeMove")),
-      moveLeft: num(c?.getFlag?.(F, "moveLeft")),
+      ...moveBefore(c), ap: getAP(c),   // v0.0.834: freeMove, evadeMove, moveLeft as Move back's snapshot holds them (movestate.mjs)
       diagPar: num(c?.getFlag?.(F, "diagPar")),
       advOwn: !!c?.getFlag?.(F, "advOwn"),
       advInteract: !!c?.getFlag?.(F, "advInteract"),
@@ -1998,17 +1996,16 @@ async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
       const moveId = String(lastW?.movementId || entry.movementId || lastMovementId.get(entry.tokenId) || "");
       // v0.0.497 (Lucas): pass the exact movementId to Foundry V14 revertRecordedMovement(movementId) so ONLY this drag is undone
       // directly to entry.from via displace (omitting movementId reverts the entire turn's history back to the start square!).
-      if (typeof doc.revertRecordedMovement === "function" && hist.length > entry.histLen && (moveId || entry.histLen === 0)) {
-        try {
-          const res = await doc.revertRecordedMovement(moveId || undefined);
-          const atFrom = Math.hypot((Number(doc.x) || 0) - entry.from.x, (Number(doc.y) || 0) - entry.from.y) <= 2;
-          const stillAtTo = Math.hypot((Number(doc.x) || 0) - entry.to.x, (Number(doc.y) || 0) - entry.to.y) <= 2;
-          reverted = atFrom || (res === true && stillAtTo);
-        } catch (e) { reverted = false; }
+      // v0.0.834: moveops.mjs revertRecorded (Move back takes a movement back the same way)
+      const res = await revertRecorded(doc, moveId, entry.histLen);
+      if (res !== undefined) {
+        const atFrom = Math.hypot((Number(doc.x) || 0) - entry.from.x, (Number(doc.y) || 0) - entry.from.y) <= 2;
+        const stillAtTo = Math.hypot((Number(doc.x) || 0) - entry.to.x, (Number(doc.y) || 0) - entry.to.y) <= 2;
+        reverted = atFrom || (res === true && stillAtTo);
       }
       if (!reverted) {
         const pos = { x: entry.from.x, y: entry.from.y, ...(Number.isFinite(entry.from.elevation) ? { elevation: entry.from.elevation } : {}) };
-        await doc.update(pos, { twod12Forced: true, twod12Undo: true, animate: false });
+        await doc.update(pos, moveOpts("undo", { animate: false }));
         if (entry.histLen === 0 && typeof doc.clearMovementHistory === "function") {
           try { await doc.clearMovementHistory(); } catch (e) { /* ignore */ }
         }
@@ -2102,7 +2099,7 @@ export function registerMovement() {
   // v0.0.350: the GM's Alt-drag is Forced Movement (forcedDrag); Foundry's own move is cancelled
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     try {
-      if (!game.user.isGM || operation?.twod12Forced || operation?.twod12Lean || movement?.method === "undo") return;
+      if (!game.user.isGM || moveKind(operation) || movement?.method === "undo") return;
       if (!game.keyboard?.isModifierActive?.("Alt") || !canvas?.grid?.isSquare || !movement?.destination) return;
       forcedDrag(doc, movement.destination).catch(e => console.warn("twod12 | Alt-drag Forced Movement", e));
       return false;
@@ -2116,13 +2113,13 @@ export function registerMovement() {
   // After a move (every client): an undone movement leaves its Trail, and the undo entry takes Foundry's movement id. (The Effects that end
   // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.829.)
   Hooks.on("moveToken", (doc, movement, operation) => {
-    if (operation?.twod12Lean) return;
+    if (moveKind(operation) === "lean") return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
-    if ((movement?.method === "undo" || operation?.twod12Undo) && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
+    if ((movement?.method === "undo" || moveKind(operation) === "undo") && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
     if (movement?.id && movement?.method !== "undo") lastMovementId.set(doc.id, String(movement.id));
   });
   Hooks.on("updateToken", (doc, changes, options) => {
-    if (!options?.twod12Lean && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
+    if (moveKind(options) !== "lean" && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
   });
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     if (movement?.method === "undo") {
@@ -2131,7 +2128,7 @@ export function registerMovement() {
       try { if (!undoingTokens.has(doc.id) && movement?.destination) undoLastMove(doc, { alreadyMoved: true, backTo: { x: movement.destination.x, y: movement.destination.y } }).catch(e => console.warn("twod12 | undo movement refund", e)); } catch (e) { console.warn("twod12 | undo movement refund", e); }
       return;
     }
-    if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
+    if (moveKind(operation)) return;   // a move this system makes (moveops.mjs): its caller pays for it, or no one does
     // v0.0.832 (Lucas, 2026-12-17: "Yes, recommended"): a move whose check throws is refused, the token stays. Before, it went through and a
     // fallback charged it 300 ms later by a simpler price.
     try {
@@ -2194,7 +2191,7 @@ export function registerMovement() {
     registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
     registerSocketHandler("pushMove", async data => {
       const doc = await fromUuid(data.tokenUuid);
-      if (doc) await doc.update({ x: data.x, y: data.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
+      if (doc) await doc.update({ x: data.x, y: data.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
     }, { gmOnly: true });
   }).catch(() => {});
 }
@@ -2727,7 +2724,7 @@ async function runCharge(c, doc, go, reach) {
   await c.unsetFlag(F, "charge").catch(() => {});
   if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
   const chargeFrom = tokenSquare(doc);   // v0.0.712
-  await moveThrough(doc, points, { twod12Willing: true });
+  await moveThrough(doc, points, "own");
   // The Charge is one movement: its free squares are spent (the rest is dropped).
   await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc) } });
   await c.update({ [`flags.${F}.freeMove`]: 0 });
@@ -2873,7 +2870,7 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
       if (points.length) {
         const fromSq = tokenSquare(doc);
         if (c) newMoveAction(c.id);
-        await moveThrough(doc, points, { twod12Willing: true });
+        await moveThrough(doc, points, "own");
         if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc) } });
       }
       resolve(true);

@@ -2,11 +2,12 @@
 // While a token is Leaning, the four corners of its space are clickable on the map (only for whoever owns it). Choosing one nudges the token a
 // little toward that corner, inside its own square, so Foundry's vision and targeting use it, and cover.mjs calculates cover from that corner
 // (with none chosen: from the best corner, as before). The token's square for everything else (movement, Engaged, areas, [HT], light, auras)
-// stays the square it is in: flags.twod12.lean = { corner, home: { x, y } } remembers it (homePos). The nudge is not a move (options.twod12Lean).
+// stays the square it is in: flags.twod12.lean = { corner, home: { x, y } } remembers it (homePos). The nudge is not a move (options.twod12Move "lean").
 // It ends with the Leaning condition, when the token really moves, or when you click the chosen corner again (back to the best corner).
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { hasCore, effectRules } from "./rulequery.mjs";
 import { addOnTop, Z } from "./mapmark.mjs";
+import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 export const LEAN_NUDGE = 0.4;   // the fallback: toward the corner but still inside its own square (when walls don't allow more)
 export const LEAN_OVER = 0.1;   // how far PAST the corner the viewpoint goes (in squares), so you can see around a wall that ends at the corner
@@ -57,7 +58,7 @@ export function leanRoute(cur, home, to) {
 }
 
 /** Is this update or movement the lean nudge? (the argument can be the update options, a movement operation or a movement) */
-export const isLeanMove = (...args) => args.some(a => a?.twod12Lean || a?.options?.twod12Lean || a?.operation?.twod12Lean);
+export const isLeanMove = (...args) => args.some(a => moveKind(a) === "lean");
 
 const busy = new Map();
 /** One lean at a time per token: a second click waits for the first to finish. */
@@ -72,10 +73,10 @@ async function walk(doc, pts, first = {}) {
   const steps = pts.filter(p => Math.abs(p.x - doc.x) > 0.5 || Math.abs(p.y - doc.y) > 0.5 || pts.indexOf(p) === pts.length - 1);
   for (const [i, p] of steps.entries()) {
     if (Math.abs(p.x - doc.x) <= 0.5 && Math.abs(p.y - doc.y) <= 0.5 && !Object.keys(extra).length) continue;
-    await doc.update({ x: p.x, y: p.y, ...extra }, { twod12Lean: true, animate: i === steps.length - 1 });
+    await doc.update({ x: p.x, y: p.y, ...extra }, { twod12Move: "lean", animate: i === steps.length - 1 });
     extra = {};
   }
-  if (Object.keys(extra).length) await doc.update(extra, { twod12Lean: true });
+  if (Object.keys(extra).length) await doc.update(extra, { twod12Move: "lean" });
 }
 
 /** Lean toward a corner (the same corner again: back to the center). */
@@ -96,7 +97,7 @@ async function goHome(doc) {
   const cur = leanOf(doc);
   if (!cur?.home) return;
   await walk(doc, leanRoute(cur, cur.home, null));
-  await doc.update({ ...unset(`flags.${F}.lean`) }, { twod12Lean: true });
+  await doc.update({ ...unset(`flags.${F}.lean`) }, { twod12Move: "lean" });
 }
 export function leanHome(doc) { return leanOf(doc)?.home ? queue(doc, () => goHome(doc)) : Promise.resolve(); }
 

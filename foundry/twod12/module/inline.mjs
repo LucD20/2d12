@@ -930,7 +930,7 @@ async function handleSwap(cfg, ctx) {
   if (!me || !them || them.id === me.id) return ui.notifications.warn("Swap squares: your token and the target's must be on the map (target the ally).");
   const a = me.document, b = them.document;
   if ((a.width ?? 1) !== (b.width ?? 1) || (a.height ?? 1) !== (b.height ?? 1)) return ui.notifications.warn(`${me.name} and ${them.name} are not the same Size: they can't swap squares (Chapter 3, Swapping Places).`);
-  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, { twod12Forced: true, animate: true }); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y }); };
+  const move = async (d, x, y) => { if (d.isOwner) await d.update({ x, y }, { twod12Move: "forced", animate: true }); else game.socket.emit("system.twod12", { type: "pushMove", tokenUuid: d.uuid, x, y }); };
   const [ax, ay, bx, by] = [a.x, a.y, b.x, b.y];
   await Promise.all([move(a, bx, by), move(b, ax, ay)]);
   const { postFollow } = await import("./followup.mjs");
