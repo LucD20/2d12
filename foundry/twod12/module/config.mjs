@@ -409,10 +409,10 @@ export const TWOD12 = {
   },
   // v0.0.853 (Lucas, 2026-12-18, M5; book, Chapter 15, Puncture and Vicious): the rules a wielded weapon's property brings, built in by passives.mjs
   // propertySources for PCs and NPCs alike. "{amount}" and "{material}" are the weapon's `puncture` values. weapon:property keeps each to Strikes
-  // made with that weapon.
+  // made with that weapon; v0.0.856: weapon:is:host keeps each to that weapon (two weapons, two sources).
   weaponPropertyRules: {
-    puncture: [{ id: "puncture", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:puncture", "target:material:{material}"], ignoresGuard: "{amount}" }],
-    vicious: [{ id: "vicious", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:vicious", "roll:critical"], extraDamage: [{ dice: "1[D]" }] }]
+    puncture: [{ id: "puncture", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:is:host", "target:material:{material}"], ignoresGuard: "{amount}" }],
+    vicious: [{ id: "vicious", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:is:host", "roll:critical"], extraDamage: [{ dice: "1[D]" }] }]
   },
   // What a Defense bonus (a Feature's or an effect's) raises: every Defense, Armor, Ward, or one Vs. Attribute.
   defenseKinds: { all: "every Defense", armor: "Armor Defense (AD)", ward: "Ward Defense (WD)", body: "Body DC", mind: "Mind DC", appeal: "Appeal DC", instinct: "Instinct DC", steadiness: "Steadiness (being moved)" },   // steadiness (v0.0.174): not a Defense; "every Defense" never adds to it

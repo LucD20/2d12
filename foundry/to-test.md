@@ -237,6 +237,10 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 
 ## Playtest: Thaugrim
 
+### n856-two-weapons · v0.0.856 · Puncture counts only with its own weapon
+Do: Give **Thaugrim (level 1)** a Dirk in his other hand by hand (unwield the Greatpick's second hand if needed), then Strike the **Orc Warrior** (Hauberk, Guard 5 by hand) with the Dirk.
+Expect: The Dirk's damage row has no "Guard (3 ignored)"; a Strike with the Greatpick still has it.
+
 ### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
 Do: Give the **Orc Warrior** (it wears a Hauberk since v0.0.855) Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit the **Ash Templar** (Field Harness, Plate) with Guard 5 the same way.
 Expect: The Orc's row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the Templar, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".

@@ -872,7 +872,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon ? Object.keys(TWOD12.weaponPropertyRules ?? {}).filter(p => hasProp(previewWeapon, p)).map(p => `__wprop:${p}`) : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon?.id ? [`__weapon:${previewWeapon.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick

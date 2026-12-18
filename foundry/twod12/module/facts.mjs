@@ -183,6 +183,9 @@ fam("roll", "skill", { values: "skill", points: ["R1", "R2"], marks: "S", words:
 // roller's own. Given by its reader (rulequery.mjs chainLinkFacts, a chain's link); a reader that doesn't say answers unknown
 fam("roll", "critical", { points: ["R2"], marks: "R", words: W(() => "on a Critical", () => "not on a Critical") });
 fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`, v => `not with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`) });
+// v0.0.856 (Lucas, 2026-12-18: "Build weapon is host"): the roll is made with the weapon the rule comes from (its host: a weapon's own rules, or a
+// built-in property source of that weapon). Unknown when the roll names no weapon or the rule has no weapon host
+fam("weapon", "is", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(() => "with this weapon", () => "not with this weapon") });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
@@ -212,7 +215,7 @@ const MENU = {
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
-  "weapon:property": "has a property…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
+  "weapon:property": "has a property…", "weapon:is": "is this weapon", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
@@ -465,6 +468,7 @@ function testFact(s, facts) {
     case "roll:skill": return yes(v.skill === val);
     case "roll:critical": return yes(v.critical === undefined ? null : !!v.critical);   // v0.0.784
     case "weapon:property": return yes(has(v.properties, val));
+    case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));
