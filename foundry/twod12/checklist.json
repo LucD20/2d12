@@ -399,6 +399,27 @@
    ]
   },
   {
+   "name": "Playtest: Thaugrim",
+   "items": [
+    {
+     "id": "n853-puncture",
+     "v": "v0.0.853",
+     "title": "Puncture 3 (Mail) against a Hauberk",
+     "do": "Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.",
+     "expect": "The Mail row says \"Guard (3 ignored)\" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows \"Puncture 3 (Mail)\" and \"Vicious\".",
+     "rev": 1
+    },
+    {
+     "id": "n853-vicious",
+     "v": "v0.0.853",
+     "title": "Vicious adds 1[D] on a Critical",
+     "do": "Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.",
+     "expect": "The damage has one more 1d8! named Vicious on that target; a hit that isn't a Critical has none.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Playtest: Goblin Sneak",
    "items": [
     {

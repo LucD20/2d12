@@ -574,6 +574,7 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
       subtype: choice(TWOD12.subtypes, "Sl"),
       subtypes: new ArrayField(choice(TWOD12.subtypes, "Sl")),   // v0.0.721 (Knives pass): multi-subtype weapons (e.g. Slash / Pierce)
       shieldValue: int(0, 0),   // v0.0.721 (Shields pass): Shield X value (e.g. 1 for Buckler & Round Shield)
+      puncture: new SchemaField({ amount: int(0, 0), material: choice(TWOD12.armorMaterials, "mail") }),   // v0.0.853 (M5): Puncture X (material)
       range: str(), reach: int(0),   // range: every weapon's Range ("1", "1/2", "10/20/40"); reach: the old extra Reach (a melee weapon without a Range uses 1 + it)
       thrownRange: str(),   // a Thrown weapon's Range when thrown ("4/8/12")
       weaponGroup: str(),   // v0.0.343: its Weapon Group (blades, axes...; empty: from its name, the book's table)

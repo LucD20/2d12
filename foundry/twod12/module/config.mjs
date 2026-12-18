@@ -38,7 +38,7 @@ const actionTraits = sortObj({
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
   innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", witch: "Witch", woven: "Woven"
 });
-const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", ranged: "Ranged", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed" });
+const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", vicious: "Vicious" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
@@ -205,6 +205,8 @@ export const TWOD12 = {
     shield: "While you wield this weapon, you can use Raise Shield (Turn, 1 AP) to increase your Armor Defense by its Shield value for 1 round.",
     shove: "You can use the Shove Basic Action while wielding this weapon without needing a free hand.",
     trip: "You can use the Trip Basic Action while wielding this weapon without needing a free hand.",
+    puncture: "Puncture X (material): damage from a [Strike, Weapon] Action with it ignores X Guard of a target that wears that material.",   // v0.0.853 (book, Chapter 15)
+    vicious: "On a Critical, a [Strike, Weapon] Action with it adds 1[D] to its damage.",   // v0.0.853 (book, Chapter 15)
     nonthreatening: "Doesn't threaten: you can't flank with it, unless a feature says otherwise (Fists have it).",
     chain: "Its targets are resolved one at a time, in an order you choose before the first roll; the card says what stops the chain (Chapter 7).",
     move: "You must have a Speed of at least 1."
@@ -404,6 +406,13 @@ export const TWOD12 = {
     light: { label: "Light armor", drawbacks: [], rules: [] },
     medium: { label: "Medium armor", drawbacks: ["draining", "noisy"], rules: [] },
     heavy: { label: "Heavy armor", drawbacks: ["bulky", "draining", "noisy", "stiff"], drawbackRules: { draining: [{ id: "surge-spell", ruleType: "changesAction", what: "surgeCost", amount: 1, oncePer: "turn", when: ["action:trait:spell", "self:own-turn"] }] }, rules: [{ id: "slash", ruleType: "stats", stat: "resistance", subtype: "Sl", amount: 2 }] }
+  },
+  // v0.0.853 (Lucas, 2026-12-18, M5; book, Chapter 15, Puncture and Vicious): the rules a wielded weapon's property brings, built in by passives.mjs
+  // propertySources for PCs and NPCs alike. "{amount}" and "{material}" are the weapon's `puncture` values. weapon:property keeps each to Strikes
+  // made with that weapon.
+  weaponPropertyRules: {
+    puncture: [{ id: "puncture", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:puncture", "target:material:{material}"], ignoresGuard: "{amount}" }],
+    vicious: [{ id: "vicious", ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike", "action:trait:weapon", "weapon:property:vicious", "roll:critical"], extraDamage: [{ dice: "1[D]" }] }]
   },
   // What a Defense bonus (a Feature's or an effect's) raises: every Defense, Armor, Ward, or one Vs. Attribute.
   defenseKinds: { all: "every Defense", armor: "Armor Defense (AD)", ward: "Ward Defense (WD)", body: "Body DC", mind: "Mind DC", appeal: "Appeal DC", instinct: "Instinct DC", steadiness: "Steadiness (being moved)" },   // steadiness (v0.0.174): not a Defense; "every Defense" never adds to it

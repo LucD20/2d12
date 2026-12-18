@@ -1,0 +1,23 @@
+--- 1. the generator and the Greatpick
+  traits melee, twohanded, puncture, vicious | puncture {"amount":3,"material":"mail"} | problems 0
+ok   puncture 3 (mail) and vicious are read
+ok   a material that isn't one is a problem
+ok   the compendium's Greatpick: Puncture 3 (Mail), Vicious
+--- 2. the built-in sources
+  passive-property-puncture-3-mail: Puncture 3 (Mail): "Their [Strike, Weapon] Actions with a Puncture weapon deal damage that ignores 3 Guard, against a target in Mail."
+  passive-property-vicious: Vicious: "Their [Strike, Weapon] Actions with a Vicious weapon: +1[D] [V] damage, on a Critical."
+ok   two sources (Puncture 3 (Mail), Vicious), each with zero issues
+ok   an NPC's wielded weapon gives them too
+ok   a weapon not wielded gives none; Puncture 0 gives none
+--- 3. Puncture: the target's material, a Strike with that weapon
+  the pick vs Mail 3, vs Plate 0; a dagger in the other hand vs Mail 0
+ok   3 against Mail, 0 against Plate, 0 with another weapon
+ok   the roll marks the weapon's properties (actions.mjs __wprop, rulequery eventOf)
+--- 4. Vicious: 1[D] more on a Critical
+  Tier 3 Critical ["1d8!"] | Tier 3 [] | Tier 2 Critical ["1d6!"] | Tier 1 Critical [] | a dagger []
+ok   the weapon's die on that Tier, only on a Critical, only with the weapon
+ok   dieDamage: no weapon keeps the words
+ok   the roll passes its Critical and its weapon
+--- 5. config
+ok   the two properties and their rules
+all ok

@@ -551,6 +551,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
+    if (s.startsWith("__wprop:")) { props.add(toSlug("property", s.slice(8))); continue; }   // v0.0.853 (M5): the weapon's Puncture or Vicious
     if (s.startsWith("__")) continue;
     if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
     if (s in aT || attrs.includes(s)) atr.add(toSlug("trait", s));

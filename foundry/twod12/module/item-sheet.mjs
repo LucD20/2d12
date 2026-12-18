@@ -151,6 +151,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isArmor: t === "armor",
       isGear: t === "gear",
       weaponThrown: t === "weapon" && !!it.system.traits?.has?.("thrown"),
+      weaponPuncture: t === "weapon" && !!it.system.traits?.has?.("puncture"),   // v0.0.853 (M5): Puncture X (material)
       armorCategories: { light: "Light", medium: "Medium", heavy: "Heavy" },
       armorMaterials: TWOD12.armorMaterials,   // v0.0.851
       // v0.0.772 (P2, C10): the category's drawbacks and rules, read-only under its select (config.mjs armorCategories)

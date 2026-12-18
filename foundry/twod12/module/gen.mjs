@@ -231,6 +231,8 @@ export function parseWeaponText(text) {
     if (m) { out.thrownRange = m[1].replace(/\s+/g, ""); out.traits.add("thrown"); continue; }
     m = part.match(/^shield\s+(\d+)$/i);
     if (m) { out.traits.add("shield"); out.shieldValue = Number(m[1]) || 0; continue; }
+    m = part.match(/^puncture\s+(\d+)\s*\(?\s*([a-z]+)\s*\)?$/i);   // v0.0.853 (M5): "puncture 3 (mail)"
+    if (m && m[2].toLowerCase() in (TWOD12.armorMaterials ?? {})) { out.traits.add("puncture"); out.puncture = { amount: Number(m[1]) || 0, material: m[2].toLowerCase() }; continue; }
     m = part.match(/^(\S+?)\s*\/\s*(\S+?)\s*\/\s*(\S+)$/);
     if (m) {
       const tiers = [m[1], m[2], m[3]].map(weaponTier);
@@ -261,7 +263,7 @@ const dmgText = d => weaponTierText(d);   // v0.0.407: "3 + 1d4!" (a weapon's di
 export function weaponSystemData(w) {
   const dmg = t => ({ pool: "B", count: t.count, die: t.die, mod: t.mod });
   const subs = w.subtypes?.length ? w.subtypes : (w.subtype ? [w.subtype] : []);
-  return { traits: [...w.traits], hands: w.traits.has("twohanded") ? 2 : 1, subtype: w.subtype, subtypes: subs, shieldValue: w.shieldValue ?? 0, range: w.range || (w.traits.has("melee") ? "1" : ""), thrownRange: w.thrownRange ?? "", damage: { t1: dmg(w.damage.t1), t2: dmg(w.damage.t2), t3: dmg(w.damage.t3) } };
+  return { traits: [...w.traits], hands: w.traits.has("twohanded") ? 2 : 1, subtype: w.subtype, subtypes: subs, shieldValue: w.shieldValue ?? 0, ...(w.puncture ? { puncture: w.puncture } : {}), range: w.range || (w.traits.has("melee") ? "1" : ""), thrownRange: w.thrownRange ?? "", damage: { t1: dmg(w.damage.t1), t2: dmg(w.damage.t2), t3: dmg(w.damage.t3) } };
 }
 
 /** What the generator understood, for its green chips, and the weapon card it would make (v0.0.136). */

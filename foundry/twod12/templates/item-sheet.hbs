@@ -132,6 +132,7 @@
     <label>Properties {{formInput fields.traits value=system.traits name="system.traits"}}</label>
     <div class="grid3">
       <label>Range <input type="text" name="system.range" value="{{system.range}}" placeholder="1   or   1/2   or   10/20/40"></label>
+      {{#if weaponPuncture}}<label>Puncture <input type="number" min="0" name="system.puncture.amount" value="{{system.puncture.amount}}"></label><label>Puncture material <select name="system.puncture.material">{{selectOptions armorMaterials selected=system.puncture.material}}</select></label>{{/if}}
       {{#if weaponThrown}}<label>Thrown Range <input type="text" name="system.thrownRange" value="{{system.thrownRange}}" placeholder="4/8/12"></label>{{/if}}
       <label>Weapon Group <select name="system.weaponGroup">{{selectOptions weaponGroupChoices selected=system.weaponGroup}}</select></label>
       <label>Mastery group <input type="text" name="system.masteryGroup" value="{{system.masteryGroup}}" placeholder="{{item.name}}"></label>

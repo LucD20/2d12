@@ -235,6 +235,16 @@ Expect: A line a roll, each naming its creature and "(link 1 of 2)" / "(link 2 o
 Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
 Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
 
+## Playtest: Thaugrim
+
+### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
+Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.
+Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".
+
+### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
+Do: Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.
+Expect: The damage has one more 1d8! named Vicious on that target; a hit that isn't a Critical has none.
+
 ## Playtest: Goblin Sneak
 
 ### audit-faint-disc · v0.0.781 · A faint instance gets no disc

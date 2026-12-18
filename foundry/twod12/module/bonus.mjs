@@ -37,7 +37,7 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
   let facts = null;   // v0.0.747: the roll's facts for this target, built once (its `when`: the roll's terms and the target's)
   for (const { rule: r, effect: e, index: i } of rulesOfType(actor, "rolls", { target: opts.target })) {
     if (r.whoseRolls !== "theirs" || !r.extraDamage) continue;
-    facts ??= forTarget(rollFacts(actor, traits), opts.target ?? null);
+    if (!facts) { facts = forTarget(rollFacts(actor, traits), opts.target ?? null); if (opts.crit !== undefined) facts = facts.with({ roll: { ...(facts.get("roll") ?? {}), critical: !!opts.crit } }); }   // v0.0.853: after the roll, its Critical (Vicious)
     if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
     let once = r.oncePer === "round" ? onceKey(e, "b", i) : "";
     // v0.0.678 (E8, Low Blow): a once-a-round bonus already used may be used a second time when opts.again(once, name) says so (its own key, #2)
@@ -47,7 +47,7 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
     for (const d of r.extraDamage) {
       if (!tierList(d.tiers).includes(tier)) continue;
       const perBoon = hasBoonsToken(d.dice);
-      const dmg = boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons);
+      const dmg = dieDamage(boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons), opts.weapon, tier);
       if (dmg === null) continue;
       out.push({
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
@@ -114,6 +114,15 @@ export function boonsDamage(dmg, boons) {
 }
 /** Pure (v0.0.678, E3): the Boons that count on a roll (its own Boons left after the Banes; a check result's bo / ba). */
 export const countedBoons = chk => Math.max(0, (Number(chk?.bo) || 0) - (Number(chk?.ba) || 0));
+/** Pure (v0.0.853, Vicious; book, Weapon Damage): "N[D]" in a Bonus Damage is the weapon's die on this Tier, rolled N times ("1[D]" with a
+ *  Tier of 9 + 1d8! is "1d8!"). With no weapon given (the words before the roll) it stays "1[D]"; a Tier with no die adds nothing (null when the
+ *  damage is only [D]). */
+export function dieDamage(dmg, weapon, tier) {
+  if (dmg === null || !weapon || !/\[d\]/i.test(String(dmg))) return dmg;
+  const d = weapon.system?.damage?.[`t${tier}`], f = n => { const c = d?.die ? (Number(d.count) || 0) * n : 0; return c > 0 ? `${c}${d.die}!` : ""; };
+  const out = String(dmg).replace(/(\d*)\s*\[d\]/gi, (m, n) => f(Math.max(1, Number(n) || 1)) || "0");
+  return /^\s*(?:0\s*\+?\s*)*$/.test(out.replace(/\+\s*0\b/g, "")) ? null : out.replace(/\s*\+\s*0\b/g, "").replace(/^0\s*\+\s*/, "");
+}
 /** "[Mod]" in a Bonus Damage is the Action's Modifier: "[Mod]" with +3 is "3", "1d6 + [Mod]" is "1d6 + 3". null: it is only [Mod] and the Modifier is 0 or less (no damage). */
 export function modDamage(dmg, mod) {
   const s = String(dmg ?? "");
