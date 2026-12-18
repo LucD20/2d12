@@ -367,11 +367,11 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 
 **Weapon Techniques (Mastery 10):**
 
-> **Hammer Then Beak** (Nadziak) · Round · 2 AP
+> **Hammer Then Beak** (Nadziak) · Round · 3 AP
 > *You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.*
 > Weapon · Melee
 > Distance: Weapon | Target: One creature
-> **Effect:** Make two Basic Attacks against the target with the Nadziak. The first deals Blunt damage, the second Pierce. Each adds 1[D] on its Tier 2 and Tier 3.
+> **Effect:** Make two Basic Attacks against the target with the Nadziak. The first deals Blunt damage, the second Pierce.
 
 > **Raven's Beak** (Mattock) · Round · 1 AP
 > *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
@@ -382,7 +382,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 > **Tier 2:** [V] 1[W] + [Mod]; if the target is Prone, add 1[D].
 > **Tier 3:** [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].
 
-**Decided along the way:** a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
+**Decided along the way:** Hammer Then Beak is 3 AP with no extra [D] (the ruler's check, below); a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
 
 **What applying would touch** (when he says so): `rules-src/15-gear.md` (eleven groups; Picks in the Melee table, the Greatpick's row gone; the two properties; the two Techniques and a line on the group; Puncture's example names the Mattock), `rules-src/09-glossary.md` (Picks, Unassuming, Relocate (property)), `cards/stage0/gear.json` (the two cards), `playtest-drafts/party-1.md` (Thaugrim's Greatpick "Matilda" becomes a Mattock, its row and Raven's Beak), `rules-backlog.md`, `foundry/foundry-backlog.md` (the Foundry follow-up: the two weapons, two properties, two Techniques, Hammer Then Beak's two Basic Attacks), the book build. The Foundry pass is a separate version.
 
@@ -439,3 +439,5 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 - **Where the card's worth comes from:** two Basic Attacks that both roll whole, where a turn of Basic Attacks rolls its second and third Doomed. That alone is +32%, the band's top; any extra [D] goes over it.
 - **2 AP and counted, against 3 AP and not counted:** the same damage; at 2 AP the turn keeps 1 AP for a Move, an Evade or Relocate (no Strike is left), at 3 AP it keeps 1 AP for a Basic Attack. The 2 AP card is the more flexible.
 - **The card, Claude's pick:** *Make two Basic Attacks against the target with the Nadziak: the first deals Blunt damage, the second Pierce. They count toward your 3 Strikes.*
+
+**Lucas (2026-12-18), after checking that Linked Actions count toward neither the 3 Strikes nor the At-will count (Chapter 2, Linked Actions; Chapter 7, Strike; Foundry the same): "3 AP". HAMMER THEN BEAK IS DECIDED AGAIN:** 3 AP, two Basic Attacks that stay Linked (not Doomed, not counted), **no extra [D]**. A turn: the card and one Basic Attack (the turn's first At-will Strike, rolled whole), about 24.9 against a plain turn's 18.8 (**+32%**, inside the band). **Claude's reading, his to revert:** "3 AP" is the 3 AP row of the table, which has no extra [D]; with both +1[D] at 3 AP the turn is +58%. The whole tree above is updated.
