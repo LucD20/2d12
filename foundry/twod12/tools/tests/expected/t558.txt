@@ -1,0 +1,38 @@
+--- the terrain flag, read once (terrainMode)
+true -> all | costs nothing extra: true | first square: false
+"dt" -> dt | costs nothing extra: true | first square: false
+"dt1" -> firstFree | costs nothing extra: false | first square: true
+"dt0" -> firstUsed | costs nothing extra: false | first square: true
+undefined -> null | costs nothing extra: false | first square: false
+null -> null | costs nothing extra: false | first square: false
+"" -> null | costs nothing extra: false | first square: false
+false -> null | costs nothing extra: false | first square: false
+--- what each end of a movement clears (endUpdate)
+evadeSpent: -=ignoreTerrain -=passEnemies -=noFarther
+crawlSpent: -=ignoreTerrain
+advanceInstead: evadeMove=0 -=ignoreTerrain -=passEnemies
+banner: freeMove=0 evadeMove=0 -=ignoreTerrain -=passEnemies
+bannerDrag: freeMove=0 evadeMove=0 moveLeft=0 -=ignoreTerrain -=passEnemies
+ended: freeMove=0 evadeMove=0 moveLeft=0 -=ignoreTerrain -=passEnemies -=noFarther -=lineTo
+givenUp: freeMove=0 evadeMove=0 -=charge -=ignoreTerrain -=passEnemies -=noFarther -=lineTo
+action: evadeMove=0 -=ignoreTerrain -=thenMove
+turn: diagPar=0 moveLeft=0 freeMove=0 evadeMove=0 -=ignoreTerrain -=thenMove -=chargeUse -=sneakAt -=moveUndo
+with other keys of the same update: evadeMove=0 -=ignoreTerrain -=passEnemies freeMove=4
+an unknown way throws: twod12 | no such end of a movement: nope
+--- a granted movement, one update (grantUpdate)
+an Advance 4 on its turn: freeMove=4
+an Evade 2 over 1 left, off its turn: evadeMove=3 offTurnAt="2:c9" diagPar=0
+Cut Through: evadeMove=3 ignoreTerrain=true | a Crawl: freeMove=2 ignoreTerrain="dt" | Cuir Bouilli: evadeMove=2 ignoreTerrain="dt1"
+Tumble: freeMove=3 passEnemies=true | Sneak: freeMove=3 sneaking=true | a movement after a Sneak: freeMove=3 -=sneaking
+a stow, no farther, a line: evadeMove=1 stowAfter={"weaponId":"w1","source":"Quick Draw"} noFarther={"targetId":"t2","targetName":"Orc","maxDist":3} lineTo={"targetId":"t2","targetName":"Orc","x":0,"y":0}
+every flag at once (moveState): true | no combatant: null
+--- the ford (Difficult Terrain, columns 2 and 3) under each terrain flag: an Evade 3 from column 5, 2 squares west then 1 more
+no flag (any Evade): REFUSED (Evade can't enter or pass through Difficult Terrain. Choose another path, or use End movement to give up the Evade.), Evade 3, flag none | then: -
+Cut Through (true): moved, Evade 1, flag true | then: moved, Evade 0
+a Crawl's flag (dt): moved, Evade 1, flag "dt" | then: moved, Evade 0
+Cuir Bouilli (dt1): its first square free, the next at its cost: moved, Evade 1, flag "dt0" | then: REFUSED (Evade has 1 square left. Choose a shorter path, or use End movement.)
+Cuir Bouilli after its free square (dt0), 1 square into the ford: undefined | AP 3, free 0, Evade 1, Speed left 0, diagonals 0
+--- wired
+ends of a movement written by hand in move.mjs: 0 | in combat.mjs: 0
+the terrain flag's values are compared in movestate.mjs only: true | true
+a granted movement is one update: true | setFlag calls left in grantFreeMove: 1 (the Charge's own record)

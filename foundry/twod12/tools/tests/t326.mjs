@@ -29,7 +29,7 @@ const stop = WR.chargeAttacks({ weapons: [sword], npcAttacks: WR.chargeNpcAttack
 console.log(`an enemy 5 squares from Durgan: stop Range ${stop}, ${need} squares to run: ${need >= 3 ? "can Charge" : "too close"}`);
 const before = WR.chargeAttacks({ weapons: [sword], npcAttacks: durgan.items.filter(i => i.system?.basicAttack), reach: 1 })[0]?.normal ?? 1;   // v0.0.532: Melee only, Drawing Light is not one
 console.log(`(v0.0.525's reading, every creature's basicAttack items: stop Range ${before}, ${5 - before} squares: ${5 - before >= 3 ? "can Charge" : "too close"})`);
-console.log("move.mjs reads chargeNpcAttacks:", /npcAttacks: chargeNpcAttacks\(actor\)/.test(src("module/move.mjs")));
+console.log("move.mjs reads chargeNpcAttacks:", /npcAttacks: chargeNpcAttacks\(actor\)/.test((src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs"))));
 
 console.log("--- 2. ox-pointout");
 const m = H.hidingModel({ k1: "unsensed" }, { names: { k1: "Kaela", s1: "Sylwen" }, pointed: { s1: { x: 0, y: 0 } } });
@@ -45,10 +45,10 @@ console.log("the Hearing ripple shows a pointed-out creature:", /pointedOutHolds
 console.log("--- 3. sf-area: the hover ignores the mouse off the map");
 const view = { id: "board" }, ev = t => ({ nativeEvent: { target: t } });
 console.log("on the map:", SF.offMap(ev(view), view), "| on #board:", SF.offMap(ev({ id: "board" }), view), "| on the HUD's Cancel:", SF.offMap(ev({ id: "", tagName: "BUTTON" }), view), "| no native event:", SF.offMap({}, view), "| PIXI's data.originalEvent:", SF.offMap({ data: { originalEvent: { target: {} } } }, view));
-for (const f of ["module/template.mjs", "module/move.mjs", "module/pickbar.mjs"]) console.log(f, "uses it:", (src(f).match(/offMap\(ev, canvas\.app\?\.view\)/g) ?? []).length);
+for (const f of ["module/template.mjs", "module/move.mjs", "module/chargepick.mjs", "module/forcedmove.mjs", "module/pickbar.mjs"]) console.log(f, "uses it:", (src(f).match(/offMap\(ev, canvas\.app\?\.view\)/g) ?? []).length);
 
 console.log("--- 4. sf-forced: a sentence of its own; the bands in the box outside the tab");
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs"));
 // v0.0.591: the direction's sentences moved to sitframe.mjs forcedDir (the how-to clauses gone)
 console.log("the texts start with a capital:", ['slid: "In any direction', 'reposition: "Within the area', "push: `Away from", "pull: `Toward"].map(x => src("module/sitframe.mjs").includes(x)).join(" "));
 const css = src("styles/system.css"), blk = css.slice(css.indexOf("/* ==== v0.0.530"));

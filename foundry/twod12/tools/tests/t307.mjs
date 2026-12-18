@@ -31,7 +31,7 @@ const sh = src("module/actor-sheets.mjs");
 console.log(sh.includes('t.addEventListener("click", ev => { if (ev.target.closest(".hpnum")) return; change(ev, t.dataset.pool, -1); });'), sh.includes('donut.addEventListener("contextmenu", ev => change(ev, poolAt(ev), 1));'));
 
 console.log("--- a Large token in a wall (move.mjs spaceInWall)");
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the Alt-drag stops before:", mv.includes("wallBetween(mid(p), mid(q)) || spaceInWall(q, w, h)"), "| a willing drag isn't checked (v0.0.502, Lucas: \"The alt-drag correction is enough\"):", !mv.includes("doesn't fit there: part of its space would be inside a wall"));
 
 console.log("--- the retired names, out of what Foundry shows (templates, the Basic Actions' groups, labels)");

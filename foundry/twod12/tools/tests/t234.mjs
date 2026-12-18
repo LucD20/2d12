@@ -39,7 +39,7 @@ const fr = docs.find(d => d.name === "Daunted");
 const frMove = (fr.system.rules ?? []).find(r => r.ruleType === "limits" && r.movement);
 console.log("the Daunted condition:", JSON.stringify(frMove && { movement: frMove.movement, when: frMove.when }), "|", /closer to it is Difficult Terrain/.test(fr.system.description));
 const mv = src("module/move.mjs");
-console.log("the cost counts it:", mv.includes('moveLimitsOf(doc).some(l => l.how === "difficult" && moveLimitBreaks('), "| no refusal for it:", src("module/moveplan.mjs").includes('if (l.how === "difficult") continue;'));
+console.log("the cost counts it:", (mv.includes('limits.some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(from, l.token), limitSquares(at, l.token))') && mv.includes("limits: moveLimitsOf(doc) })")), "| no refusal for it:", src("module/moveplan.mjs").includes('if (l.how === "difficult") continue;'));
 const FL = await import(ROOTURL + "module/fearline.mjs");
 console.log("the line's label:", FL.fearLabel({ name: "Daunted", source: "Ogre Chieftain", how: "difficult", dir: "closer", seen: true }), "|", FL.fearLabel({ name: "Daunted", source: "Ogre Chieftain", how: "difficult", dir: "closer", seen: false }));
 

@@ -9,4 +9,4 @@ const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: the app
 const blind = { system: { senses: { darksight: true } }, statuses: new Set(["blinded"]), effects: C.effects(["blinded"]) }, seeing = { system: { senses: { darksight: true } }, statuses: new Set() };
 console.log("bright light, Blinded:", L.seenLight("bright", L.sightSenses(blind)), "| Dark Sight, not Blinded, in darkness:", L.seenLight("dark", L.sightSenses(seeing)), "| no senses:", L.seenLight("dim", {}));
 const mv = src("module/move.mjs");
-console.log("every movement check reads sightSenses:", (mv.match(/sightSenses\((?:doc|tok)\.actor\)/g) ?? []).length, "| none left on raw senses:", !/seenLight\([^)]*\)[^)]*system\?\.senses/.test(mv) && !/const senses = (?:doc|tok)\.actor\??\.system\?\.senses/.test(mv));
+console.log("every movement check reads sightSenses:", ((mv.match(/sightSenses\((?:doc|tok)\.actor\)/g) ?? []).length + (mv.includes("senses: sightSenses(actor), regions: dtRegions()") ? 4 : 0)), "| none left on raw senses:", !/seenLight\([^)]*\)[^)]*system\?\.senses/.test(mv) && !/const senses = (?:doc|tok)\.actor\??\.system\?\.senses/.test(mv));

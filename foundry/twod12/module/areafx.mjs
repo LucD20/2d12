@@ -13,6 +13,7 @@ import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
 import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
 import { setGroundGate } from "./escalation.mjs";
+import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 const key = c => `${c.i},${c.j}`;
 const actorOf = uuid => { try { const d = uuid ? fromUuidSync(uuid) : null; return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
@@ -276,7 +277,7 @@ async function htHitMany(area, docs, pattern) {
 }
 const htHit = (area, tokenDoc, pattern) => htHitMany(area, [tokenDoc], pattern).then(h => h.length > 0);
 /** v0.0.613 (playtest 24, B10): a movement that undoes another (Move back on the trigger window, Ctrl+Z, Foundry's undo) isn't entering. */
-export const undoMove = (movement, operation) => movement?.method === "undo" || !!(operation?.twod12Undo || operation?.options?.twod12Undo);
+export const undoMove = (movement, operation) => movement?.method === "undo" || moveKind(operation) === "undo";
 /** v0.0.613 (playtest 24, I8): the area an Action places does its [HT] on the creatures inside once the Action's card is in the chat (it came
  *  before the card): resolves on that card (its user's), or after a while if none comes (the roll dialog closed). */
 export function waitActionCard(originUuid, ms = 120000) {

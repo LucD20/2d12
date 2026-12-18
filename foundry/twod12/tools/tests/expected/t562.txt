@@ -1,0 +1,24 @@
+--- loaded from the split files first, then move.mjs: no error; the hooks register
+preMoveToken handlers: 2 | refreshToken: 2
+--- move.mjs still exports each moved name, the same function
+movearea.mjs: spaceSplit ok, reachableSpace ok, reachableCells ok, rangeStops ok, oneStepSpaces ok, chargeAims ok, straightLineCosts ok
+chargepick.mjs: chargePath ok, openChargePicker ok, pickStraightLine ok
+forcedmove.mjs: pushNodeForCell ok, pushCollisionResult ok, pathWaypoints ok, moveThrough ok, reducedValue ok, steadyValue ok, asksSteadiness ok, pushCandidates ok, forcedDragPath ok
+no picker open: false | no Alt-drag preview: false
+--- a drag still goes through every handler (the pipeline is move.mjs's, the Alt-drag forcedmove.mjs's)
+an Advance of 3 squares: undefined | AP 2 | Speed left 3
+the GM's Alt-drag refuses Foundry's own move: false | AP 2
+--- the files
+move.mjs is under 1,700 lines (it was 3,381 before the reorganization): true
+movestate.mjs there
+movepay.mjs there
+moveplan.mjs there
+moverules.mjs there
+movearea.mjs there
+moveops.mjs there
+forcedgeo.mjs there
+forcedmove.mjs there
+chargepick.mjs there
+distance.mjs there
+unthreatened.mjs there
+importers go to the real file: Range bands true | the line picker true | pathfinding's space test true

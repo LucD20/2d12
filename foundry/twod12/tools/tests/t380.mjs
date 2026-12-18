@@ -32,7 +32,7 @@ console.log("alive NPC:", D(tok("a", "A", 0, actor("A"))), "| Dead status:", D(t
   "| a PC at 0 (Dying):", D(tok("f", "F", 0, actor("F", { type: "pc", zero: true }))));
 console.log("an area's creatures use the same test (template.mjs outOfFight):", TP.outOfFight(tok("d", "D", 0, actor("D", { zero: true }))), TP.outOfFight({ actor: actor("X"), document: { combatant: null } }));
 console.log("names:", JSON.stringify([AF.namesText(["A"]), AF.namesText(["A", "B"]), AF.namesText(["A", "B", "C"])]));
-console.log("an undo isn't entering:", AF.undoMove({ method: "undo" }, {}), AF.undoMove({ method: "dragging" }, { twod12Undo: true }), "| a drag:", AF.undoMove({ method: "dragging" }, {}));
+console.log("an undo isn't entering:", AF.undoMove({ method: "undo" }, {}), AF.undoMove({ method: "dragging" }, { twod12Move: "undo" }), "| a drag:", AF.undoMove({ method: "dragging" }, {}));
 // creature 3rd in the order (own 2), hit at round 1 turn 0: v0.0.619 (Lucas, "A"): blocked until the same turn of the next round (round 2 turn 0),
 // its own turn in between included (it was until its next turn started, round 1 turn 2)
 const now = (round, turn) => ({ round, turn, own: 2 });

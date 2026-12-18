@@ -35,5 +35,5 @@ console.log("a Cancel button:", rows.includes('data-twod12="cancelGrant" data-ef
 console.log("the retarget moves the buttons:", src("module/actions.mjs").includes('const card = { ...gc, targets: targets.map(t => ({ uuid: t.uuid, name: t.name })) };'), "| the bar's Cancel:", src("module/freeuse.mjs").includes('class="lb-give lb-gcancel"'));
 
 // Alt-drag preview
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the preview while dragging with Alt:", mv.includes("if (token.isPreview) { if (game.keyboard?.isModifierActive?.(\"Alt\")) drawDragPreview(token); else clearDragPreview(); }") && mv.includes("const txt = `Forced: ${r.done} sq."));

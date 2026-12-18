@@ -28,10 +28,10 @@ console.log("   the tokens layer raised to 12000: placed again:", n, "| z:", rx.
 console.log("   hooked once on:", [...new Set(hooks)].join(", "));
 
 // 3. every overlay goes through the helper (no overlay added straight to the interface group)
-const files = ["rxoverlay", "lean", "aura", "areavisuals", "template", "floattext", "impactfx", "lightoverlay", "move", "flankoverlay", "loe", "hidemark", "fearline", "rangeoverlay", "mark", "pickbar"];
+const files = ["rxoverlay", "lean", "aura", "areavisuals", "template", "floattext", "impactfx", "lightoverlay", "move", "chargepick", "forcedmove", "flankoverlay", "loe", "hidemark", "fearline", "rangeoverlay", "mark", "pickbar"];
 const direct = files.filter(f => /\(canvas\.interface \?\? canvas\.stage\)\.addChild|canvas\.interface\.addChild|sortableChildren = true; host\.addChild/.test(src(`module/${f}.mjs`)) || (f === "impactfx" && src("module/impactfx.mjs").includes("host.addChild(")));
 console.log("3. straight to the interface group:", direct.length ? direct.join(", ") : "none");
 const uses = f => (src(`module/${f}.mjs`).match(/addOnTop\(/g) ?? []).length;
 console.log("   addOnTop uses:", files.map(f => `${f} ${uses(f)}`).join(", "));
-console.log("   floor on purpose: light", /addOnTop\(gfx, Z\.FLOOR\)/.test(src("module/lightoverlay.mjs")), "| movement area", src("module/move.mjs").includes("MK.addOnTop(rangeGfx, MK.Z.FLOOR)"),
+console.log("   floor on purpose: light", /addOnTop\(gfx, Z\.FLOOR\)/.test(src("module/lightoverlay.mjs")), "| movement area", (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs")).includes("MK.addOnTop(rangeGfx, MK.Z.FLOOR)"),
   "| aura", src("module/aura.mjs").includes("addOnTop(holder, Z.RINGS)"), "| no fixed 8500 / 8900 / 9000 left:", !/addOnTop\([^)]*, (8500|8900|9000)\)/.test(files.map(f => src(`module/${f}.mjs`)).join("\n")));

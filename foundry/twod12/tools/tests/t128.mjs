@@ -16,7 +16,7 @@ console.log("the nudged center stays inside the home square:", Object.keys(L.COR
 // the flag and homePos
 const doc = (x, y, lean) => ({ x, y, width: 1, height: 1, hidden: false, getFlag: (s, k) => (k === "lean" ? lean : undefined) });
 console.log("homePos: not leaning", JSON.stringify(L.homePos(doc(80, 120))), "| nudged", JSON.stringify(L.homePos(doc(112, 88, { corner: "tr", home: { x: 80, y: 120 } }))), "| a plain object", JSON.stringify(L.homePos({ x: 5, y: 6 })));
-console.log("lean moves:", [{ twod12Lean: true }, { options: { twod12Lean: true } }, { operation: { twod12Lean: true } }, {}, undefined].map(a => L.isLeanMove(a)).join(" "), "(true true true false false)");
+console.log("lean moves:", [{ twod12Move: "lean" }, { options: { twod12Move: "lean" } }, { operation: { twod12Move: "lean" } }, {}, undefined].map(a => L.isLeanMove(a)).join(" "), "(true true true false false)");
 // cover from the corner picked on the map
 const C = await (await import("./condfx.mjs")).condKit();   // v0.0.741: a Leaning creature carries the Leaning Effect (its rules), not only the status
 const tok = (id, x, y, status, lean) => ({ id, document: doc(x * 40, y * 40, lean), actor: { statuses: new Set(status ? [status] : []), effects: C.effects(status ? [status] : []) } });
@@ -32,8 +32,8 @@ const viaNudge = cv.coverBetween(nudged, T, { blockedFn: wall, others: [] });
 console.log("a nudged token gives the same cover as its home square:", viaNudge.blocked === right.blocked && viaNudge.label === right.label);
 const src = n => fs.readFileSync(ROOT + n, "utf8");
 const tpl = src("module/template.mjs"), mv = src("module/move.mjs"), hz = src("module/areafx.mjs"), main = src("module/twod12.mjs"), lean = src("module/lean.mjs"), light = src("module/light.mjs"), aura = src("module/aura.mjs");
-console.log("areas, light and auras read the home square:", tpl.includes("homePos(doc)") && tpl.includes("homePos(d)") && light.includes("homePos(doc)") && aura.includes("homePos(d)"), "| movement tracking and [HT] ignore the nudge:", mv.includes("operation?.twod12Lean") && mv.includes("options?.twod12Lean") && hz.includes("isLeanMove(operation, movement)"));
-console.log("hooks: registered", main.includes("registerLeanHooks();"), "| the nudge is an update with twod12Lean", lean.includes("{ twod12Lean: true, animate: i === steps.length - 1 }"), "| back home when Leaning ends", lean.includes('Hooks.on("deleteActiveEffect", async effect =>'), "| a real move drops the nudge", lean.includes('Object.assign(changes.flags[F] ??= {}, unset("lean"));'), "| the corners are drawn for the owner of a controlled Leaning token", lean.includes('!hasCornerPeek(t.actor) || !d?.isOwner'));
+console.log("areas, light and auras read the home square:", tpl.includes("homePos(doc)") && tpl.includes("homePos(d)") && light.includes("homePos(doc)") && aura.includes("homePos(d)"), "| movement tracking and [HT] ignore the nudge:", mv.includes('moveKind(operation) === "lean"') && mv.includes('moveKind(options) !== "lean"') && hz.includes("isLeanMove(operation, movement)"));
+console.log("hooks: registered", main.includes("registerLeanHooks();"), "| the nudge is an update with twod12Lean", lean.includes('{ twod12Move: "lean", animate: i === steps.length - 1 }'), "| back home when Leaning ends", lean.includes('Hooks.on("deleteActiveEffect", async effect =>'), "| a real move drops the nudge", lean.includes('Object.assign(changes.flags[F] ??= {}, unset("lean"));'), "| the corners are drawn for the owner of a controlled Leaning token", lean.includes('!hasCornerPeek(t.actor) || !d?.isOwner'));
 
 // v0.0.151: the viewpoint goes PAST the corner so a wall that ends there no longer hides what is around it; walls along the edge still hold.
 const R = { x: 80, y: 120, w: 40, h: 40 };   // the home square: x 80..120, y 120..160 (the east edge is x = 120)
@@ -52,7 +52,7 @@ console.log("past the corner by", Math.round((past.x + 20 - 120) * 100) / 100, "
 const big = L.pickPeek({ x: 0, y: 0, w: 80, h: 80 }, "br", 40, () => false);
 console.log("a 2x2 token moves at most 0.6 squares:", big.x <= 24 && big.y <= 24 && big.x > 0, JSON.stringify(big));
 const leanSrc = src("module/lean.mjs"), mvSrc = src("module/move.mjs");
-console.log("leanTo uses pickPeek with the walls:", leanSrc.includes("pickPeek({ x: home.x, y: home.y, w: doc.width * s, h: doc.height * s }, corner, s, blocked)"), "| movement starts from the home square:", mvSrc.includes("const origin = leanOf(doc) ? homePos(doc)") && mvSrc.includes("const from = homePos(doc), to ="));
+console.log("leanTo uses pickPeek with the walls:", leanSrc.includes("pickPeek({ x: home.x, y: home.y, w: doc.width * s, h: doc.height * s }, corner, s, blocked)"), "| movement starts from the home square:", mvSrc.includes("const origin = leanOf(doc) ? homePos(doc)"));
 
 // v0.0.152: the token never moves in a straight line between two peeks: back to the center along its old L, then out along the new one.
 const H = { x: 80, y: 120 }, P = (label, pts) => `${label}: ${pts.map(p => `(${p.x},${p.y})`).join(" -> ")}`;

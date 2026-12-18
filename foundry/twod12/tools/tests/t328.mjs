@@ -31,7 +31,7 @@ const dp = mv.forcedDragPath([{ i: 0, j: 0 }, { i: 0, j: 1 }, { i: 0, j: 2 }, { 
 console.log("the GM's Alt-drag through a lying creature, dropped beyond it:", JSON.stringify({ done: dp.done, block: dp.block, damage: dp.damage }));
 const dp2 = mv.forcedDragPath([{ i: 0, j: 0 }, { i: 0, j: 1 }, { i: 0, j: 2 }], { wallAt: noWall, creatureAt: none, passAt: c => c.j === 2 });
 console.log("dropped on it: stops before it:", dp2.done, JSON.stringify(dp2.damage));
-const mvs = src("module/move.mjs");
+const mvs = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the Push / Pull and Slid / Reposition tools and the Alt-drag read it:", (mvs.match(/collisionWay\(t\)/g) ?? []).length >= 3, (mvs.match(/passAt/g) ?? []).length >= 8);
 console.log("--- 2. Charge: Melee only");
 const w = (id, name, traits, extra = {}) => ({ id, name, system: { traits: new Set(traits), ...extra } });

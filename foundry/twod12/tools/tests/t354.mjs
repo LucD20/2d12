@@ -91,7 +91,7 @@ console.log("--- 3. useOnceModifiers marks both oncePerRound and spend in one pa
 
 console.log("--- 4. pushPicker checks Immobilized & hide.mjs gates on isActiveGM & HUD opens AppliedEffectSheet");
 {
-  const mv = src("module/move.mjs");
+  const mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
   const hd = src("module/hide.mjs");
   const hu = src("module/hud.mjs");
   console.log("pushPicker calls checkImmobilizedPush:", /async function pushPicker[\s\S]*?checkImmobilizedPush\(/.test(mv));

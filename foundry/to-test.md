@@ -26,6 +26,46 @@ differ):
 
 ## Now
 
+### n835-split-files · v0.0.835 · The pickers and Forced Movement still work from their own files
+Do: Reload Foundry (F5) and look at the console. In a combat: use the Charge of **Aveline (level 1)** on the **Goblin Sneak** and click a destination; have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away (its straight-line Advance); post `@Move[pushed|distance:2]` with the **Orc Warrior** selected and two creatures targeted, and resolve both; as the GM, Alt-drag the **Goblin Sneak** 3 squares.
+Expect: No error at load ("twod12 |" lines only). The Charge picker and the line picker open, show their squares and move the token. The Push asks for each creature in turn, shows its squares and moves it. The Alt-drag shows its preview and moves the token as Forced Movement. Nothing spent that wasn't before.
+
+### n834-charge-reaction · v0.0.834 · A Charge's movement offers movement Reactions
+Do: In a combat, put the **Orc Warrior** where the Charge of **Aveline (level 1)** leaves its Reach on the way to another enemy (the **Goblin Sneak**, 5 squares away). Use her Charge and click the destination. Then have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away, his line Advance passing out of the Orc Warrior's Reach.
+Expect: Each time the Orc Warrior is offered its movement Reaction (Opportunity Attack) as for a dragged Advance, once for the movement. After the Charge its Basic Attack (1A) is still offered. Before v0.0.834 neither movement offered anything. Say if the Reaction window and the Charge's Basic Attack get in each other's way.
+
+### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
+Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.
+Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.
+
+### n833-ruler-info · v0.0.833 · Paste the ruler's console line (so the cost function's install can be reduced)
+Do: Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with "twod12 | ruler" and paste it into the report (a Fail with the line in its note works too).
+Expect: A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line "twod12 | ruler {...}". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.
+
+### n833-one-cost · v0.0.833 · The ruler, the area and the counter agree
+Do: On a map with a Difficult Terrain region (the ford), in a combat: on the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping. Use her Evade and drag her through the square of **Sylwen (level 1)**. Then drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.
+Expect: Each time the ruler's number, the edge of the area and the squares the bar takes are the same: the ford costs 1 more a square (once, for the Ogre Chieftain too), Sylwen's square costs the Evade nothing, and the Evade can't enter the ford. No error in the console.
+
+### n832-drag-queue · v0.0.832 · Several pieces of one movement are each paid once
+Do: In a combat, on the turn of **Aveline (level 1)**: hold Ctrl and click 3 waypoints, then drop her at the end of a path about 5 squares long; drag her 2 squares, drop, and drag 2 more at once, as fast as you can; then use her Evade and drag her 1 square twice, quickly.
+Expect: The movement bar counts every square once: the waypoint path costs its length, the two quick drags cost 4 squares in all, and the Evade ends after its squares (a third quick square is refused or starts an Advance, never free). No error in the console.
+
+### n832-undo-shared · v0.0.832 · Undo is shared: the GM and the owner undo a creature's last move
+Do: With a player logged in as **Sylwen (level 1)** (or a second browser), on her turn have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z. Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM again. Last, have the player drag and press Ctrl+Z right after dropping.
+Expect: Each undo puts her back where that drag started and gives back its squares and AP, on both screens (her bar may take a moment on the player's screen). The undo after the reload still works. The player's quick Ctrl+Z undoes the drag just made. A player who doesn't own her can't undo her move.
+
+### n832-sneak-last · v0.0.832 · A Sneak's last square keeps Hide
+Do: With the **Goblin Sneak** Hidden behind cover (Hide), use Sneak and drag it its full distance, one square at a time, staying out of sight. Then drag it one more square (an Advance).
+Expect: Hide holds on every square of the Sneak, the last one too (before v0.0.832 the last square could post "Moved without Sneak: no longer Hidden"). The extra Advance ends Hide with that line.
+
+### n831-move-ends · v0.0.831 · A movement still ends the same ways (its flags now have one owner)
+Do: In a combat, on the turn of **Aveline (level 1)**: use Evade, click Advance instead on its bar and drag her; use Evade again, drag 1 square and click End movement; give her Prone, use Crawl through the square of **Sylwen (level 1)**, then Stand and Advance through that square again.
+Expect: Advance instead turns the Evade's squares into an Advance's (the area redraws, no AP spent). End movement closes the bar and the area, and the next drag starts a new Advance (1 AP). The Crawl pays nothing extra for Sylwen's square; the Advance after it pays 1 more there. No error in the console.
+
+### n831-cuir-terrain · v0.0.831 · Cuir Bouilli's Evade pays for Difficult Terrain after its first square
+Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
+Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
+
 ### n830-drag-plan · v0.0.830 · A drag is refused and priced as before (its checks moved to moveplan.mjs)
 Do: In a combat, on the turn of **Aveline (level 1)**: drag her 3 squares in the open; drag her through the space of the **Orc Warrior**; drag her onto the square of **Sylwen (level 1)**; drag her one square diagonally, drop, and one more diagonal. Then use her Evade and drag her 1 square farther than it gives.
 Expect: The first drag spends 1 AP and the bar counts the squares left. The Orc Warrior's space and Sylwen's square refuse the drag with their warnings (the token goes back, nothing spent). The second diagonal costs 2 squares. The long Evade is refused ("Evade has … squares left"). No error in the console.

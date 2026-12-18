@@ -14,7 +14,7 @@ for (const t of ["You @Move[advance|distance:speed]{Advance}.", "You @Move[evade
 console.log("--- one end button (the push list's Done and Stop did the same)");
 const h = PB.pickBarHtml({ text: "Pushed 1", options: [{ id: "0", label: "Goblin" }], done: "Done: the rest stay", cancel: false });
 console.log("Done: the rest stay:", h.includes("Done: the rest stay"), "| no Cancel:", !h.includes('data-id="__cancel"'));
-const mv = src("module/move.mjs"), rx = src("module/rxoverlay.mjs"), pb = src("module/pickbar.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs")), rx = src("module/rxoverlay.mjs"), pb = src("module/pickbar.mjs");
 console.log("--- the code");
 console.log("Reaction ring:", rx.includes("attentionRing(labels, centerOf(me)"), "| its plate:", rx.includes('"Answer in Stack / HUD"'), "| picks:", pb.includes("M.attentionRing(marks, c,"),
   "| Charge: enemies first:", mv.includes("Which enemy?") /* v0.0.592: sitframe chargeWords */ || mv.includes("chargeWords({ target: !!(target && cur)"), "| confirm only by the button, Enter or the target:", mv.includes("const confirm = async () =>") && !mv.includes("if (!cur) return ui.notifications.info(\"Point at the destination"),

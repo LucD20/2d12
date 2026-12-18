@@ -1,51 +1,45 @@
-import { creatureWay, evadeCanCross, tumbleNormal } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
+import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
-// Movement. What this file holds, in its order (the audit and the plan to split it: foundry/move-audit.md):
-//   1. a creature's Movement limits (read once, kept 200 ms for the ruler)
-//   2. Forced Movement's geometry (pure): the squares a Pushed, a Pulled or a Reposition can end on, tie sides, a path's analysis, Break Free's DC
-//   3. paying for a movement: payMove (pure), chargeMovement (the combatant's squares, its AP, the Encounter Log, the banner, the undo entry)
-//   4. Difficult Terrain inside Foundry's own movement cost (hardStep; installDarknessCost puts it in the ruler)
-//   5. the creatures in the way (dead, Down, an ally, an enemy, Drifting), movement outside a combat, the Action a movement comes from
-//   6. granting free movement (@Move[advance|evade|charge]: grantFreeMove), its bar, the movement banner, ending a movement
-//   7. Forced Movement's flow and its map tools (@Move[pushed|pulled|slid|reposition]: pushFlow, choosePush, choosePath, pushOne; Collision, Steadiness)
-//   8. handleMove (every @Move chip), whose movement a drag is, the creatures on a dragged path, the Charge's line
-//   9. the GM's Alt-drag (Forced Movement) and its preview; the Effects that end when their origin stops threatening
-//  10. the drag's area and Ctrl+Z (the undo list), then registerMovement: every hook (the drag's pipeline is its second preMoveToken)
-//  11. the movement area (reachable squares, moveRulesFor: the rules the area and pathfind.mjs share), distances and Range bands
-//  12. the Charge picker and the straight-line Advance picker
+// Movement. v0.0.835 (the reorganization, step 10; foundry/move-audit.md): the pure rules, the pickers and Forced Movement have their own
+// files; this one holds what is wired to a combat's state and to Foundry's hooks, in this order:
+//   1. a creature's Movement limits (read once, kept 200 ms for the ruler); what blocks a forced move; Break Free's DC
+//   2. paying for a movement: the creature's queue (queueMove), payMovement (its squares, its AP, the Encounter Log, the banner, the undo entry)
+//   3. Difficult Terrain inside Foundry's own movement cost (hardStep, moverOf, squaresFor; installDarknessCost puts it in the ruler)
+//   4. the creatures in the way (dead, Down, an ally, an enemy, Drifting), movement outside a combat, the Action a movement comes from
+//   5. granting free movement (@Move[advance|evade|charge]: grantFreeMove), its bar, the movement banner, ending a movement
+//   6. handleMove (every @Move chip), whose movement a drag is, the creatures on a dragged path, the Charge's line
+//   7. the drag's area and Ctrl+Z (the undo list, on the combatant), then registerMovement: every hook (the drag's pipeline is its second preMoveToken)
+//   8. the movement area drawn (moveRulesFor: the rules the area and pathfind.mjs share; showRange)
+// The other files: movestate.mjs (the combatant's flags), movepay.mjs (what a move costs, pure), moveplan.mjs (a drag's checks, pure),
+// moverules.mjs (what a square costs, pure), movearea.mjs (the reach searches, pure), moveops.mjs (the kind of a move), forcedgeo.mjs and
+// forcedmove.mjs (Forced Movement), chargepick.mjs (the Charge and straight-line pickers), distance.mjs, unthreatened.mjs. This file still
+// exports their names (the tests and older importers find them here).
 import { esc } from "./roll.mjs";
 import { sysCard, sysLine, apText } from "./sysmsg.mjs";
-import { logMove, logPush, voidLastAction, patchLine, logBlocked, logDamageCard, tokenSquare } from "./enclog.mjs";   // v0.0.223: the Encounter Log
-import { tokenCells, fillCells, outlineCells, cellCenter, cellAt, emanationCells, tokensInEmanation } from "./template.mjs";
+import { logMove, voidLastAction, patchLine, logBlocked, tokenSquare } from "./enclog.mjs";   // v0.0.223: the Encounter Log
+import { tokenCells, fillCells, cellCenter, cellAt } from "./template.mjs";
 import * as MK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
-import { tierDistance } from "./inline.mjs";
 import { TWOD12 } from "./config.mjs";
-import { applyToActor } from "./damage.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
 import { expireOnUse, endArmed } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
 import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
-import { coverFromPoint } from "./cover.mjs";
-import { hazardIn } from "./areafx.mjs";
-import { steadinessOf } from "./defense.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
-import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
-import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip, pathFlipHtml, setPathFlip, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
-import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
-import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
+import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
 // v0.0.361 (PACK PERF, D34): a drag measures many steps in a row, each asking for the mover's limits (8 of its 8.4 µs a step went to allEffects):
 // they are read once and kept 200 ms. The source's token is kept, not its square, so a source that moves is still measured where it stands.
 const limitCache = new Map();   // token id -> { t, out }
-function moveLimitsOf(doc) {
+export function moveLimitsOf(doc) {
   const id = doc?.id ?? "", now = Date.now(), hit = id ? limitCache.get(id) : null;
   if (hit && now - hit.t < 200 && hit.actor === doc?.actor) return hit.out;
   const out = readMoveLimits(doc);
@@ -64,13 +58,13 @@ function readMoveLimits(doc) {
   }
   return out;
 }
-const F = "twod12", SOCKET = "system.twod12";
-const warn = m => ui.notifications.warn(m);
+const F = "twod12";
+export const warn = m => ui.notifications.warn(m);
 const refuse = m => { warn(m); return false; };   // a refusal that says no
 // v0.0.221 (Lucas: every chat message in the system's design): the movement messages are system lines (sysmsg.mjs), not plain text.
-const post = html => ChatMessage.create({ content: sysLine("fa-shoe-prints", html, "movemsg") });
+export const post = html => ChatMessage.create({ content: sysLine("fa-shoe-prints", html, "movemsg") });
 // v0.0.220 (Lucas: every new chat message follows the system's design): the Charge's messages are system cards (sysmsg.mjs).
-const postCard = (title, lead, text = "", cls = "") => ChatMessage.create({ content: sysCard({ title, lead, text, cls }) });
+export const postCard = (title, lead, text = "", cls = "") => ChatMessage.create({ content: sysCard({ title, lead, text, cls }) });
 const endBtn = c => `<button type="button" class="endmove" data-twod12="endMove" data-combatant="${c.id}"><i class="fa-solid fa-flag-checkered"></i> End movement</button>`;
 const num = v => Number(v) || 0;
 
@@ -78,14 +72,22 @@ const num = v => Number(v) || 0;
 /* Forced Movement's geometry: forcedgeo.mjs (v0.0.827); what a Forced  */
 /* Movement meets and Break Free's Check stay here                     */
 /* ------------------------------------------------------------------ */
-import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
-import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith, moveBefore } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { squareHard, stepCostOf, enterCostOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
+import { moveKind, moveOpts, revertRecorded } from "./moveops.mjs";   // v0.0.834: the kind of a move, in one option
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
 export * from "./distance.mjs";
+import { reachableSpace, rangeStops, oneStepSpaces } from "./movearea.mjs";   // v0.0.835: the pure searches of the movement area
+export * from "./movearea.mjs";
+import { openChargePicker, pickStraightLine, chargePickOpen } from "./chargepick.mjs";   // v0.0.835: the Charge picker and the straight-line Advance picker
+export { chargePath, openChargePicker, pickStraightLine } from "./chargepick.mjs";
+import { moveThrough, pushFlow, forcedDrag, clearDragPreview, drawDragPreview, dragPreviewShown } from "./forcedmove.mjs";   // v0.0.835: Forced Movement's flow, the GM's Alt-drag
+export { pushNodeForCell, pushCollisionResult, pathWaypoints, moveThrough, reducedValue, steadyValue, asksSteadiness, pushCandidates, forcedDragPath } from "./forcedmove.mjs";
 export { stillThreatens } from "./unthreatened.mjs";   // v0.0.829: the Effects that end when their origin stops threatening
 
 /**
@@ -139,44 +141,62 @@ export function breakFreeCheck(actor) {
 /** v0.0.418 (playtest 5): while a Setup's movement is made, the Action it belongs to (the Encounter Log writes it inside that Action). */
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
-/** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
-export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
+/* v0.0.832 (the movement reorganization, step 7; foundry/move-audit.md T2): one creature's payments run one after another. A drag's payment was
+   started and not waited for, so two pieces of one movement both read the squares as they were before the first was written. Every payment, and
+   an undo, goes through the creature's queue; `state` is the movement state as it will be once every queued payment is written (the drag's hook
+   reads it for the next piece); it goes when the queue is empty, when a payment fails or when an undo runs. */
+const moveQueue = new Map();   // a combatant's id -> { tail, n, state }
+function queueMove(c, job, state = undefined) {
+  const id = c?.id ?? "";
+  const q = moveQueue.get(id) ?? { tail: Promise.resolve(), n: 0, state: null };
+  moveQueue.set(id, q); q.n++;
+  if (state !== undefined) q.state = state;
+  const run = q.n === 1 ? (async () => job())() : q.tail.then(job);   // nothing before it: it starts now, as it did before the queue
+  q.tail = run.catch(() => { q.state = null; }).then(() => { if (--q.n <= 0 && moveQueue.get(id) === q) moveQueue.delete(id); });
+  return run;
+}
+/** The flags planMove reads (and what a payment changes), as they will be once the creature's queued payments are written. */
+const PLAN_FLAGS = ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "moveLeft", "diagPar", "noFarther", "lineTo", "charge"];
+const latestMoveState = c => moveQueue.get(c?.id ?? "")?.state ?? moveState(c, PLAN_FLAGS);
+const stepIsOneSquare = (f, t) => { try { return !!f && !!t && !!globalThis.canvas?.grid?.isSquare && oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { return false; } };
+const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
+
+/** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
+ *  v0.0.832: in the creature's queue (queueMove), after the payments started before it. */
+export function chargeMovement(c, cost, dest = null, opts = {}) { return queueMove(c, () => payMovement(c, cost, dest, opts)); }
+async function payMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
   // v0.0.631 (playtest 25, B1: a Grave Wisp's strip read "Move 5.74 sq", and its next drag paid an AP with squares left): on a square grid a
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
-  const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
-  let evade = num(c.getFlag(F, "evadeMove")), free = num(c.getFlag(F, "freeMove")), left = num(c.getFlag(F, "moveLeft"));
-  let need = cost;
+  const walk = advanceSpeed(c);
   // v0.0.182: an Evade goes on square by square (its area stays shown) until the creature uses another Action or ends the movement:
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
-  const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
+  // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove). v0.0.832: the sums are spendState's (movepay.mjs)
+  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
+  const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
-  // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove)
-  let oneSquare = false;
-  try { const f = undoCtx?.from ?? null, t = undoCtx?.to ?? null; if (f && t && globalThis.canvas?.grid?.isSquare) oneSquare = oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { oneSquare = false; }
-  const paid = payMove({ need, free, left, walk, oneSquare, evading: useEvade > 0 });
-  const useFree = paid.useFree, spent = paid.spent; free = paid.free; left = paid.left;
   if (paid.short) warn(`${c.name} has no Speed.`);
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
   // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
   const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
   try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent, sqs) || ""; } catch (e) { /* no log */ }
-  if (snap) snap.enclogId = enclogId;
   // v0.0.736: a new Advance is a new Action: the Effects that lasted through the last one end (bonus.mjs endArmed), started before any await so
   // the deletion goes out ahead of the move's Reactions (moment.mjs moveMoment)
   if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
-  const evadeEnded = useEvade > 0 && evade <= 0;
-  // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares; it stayed for the
-  // rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
-  const crawlEnded = !evadeEnded && useFree > 0 && free <= 0 && c.getFlag(F, "ignoreTerrain") === "dt";
-  await c.update({ ...(crawlEnded ? unset(`flags.${F}.ignoreTerrain`) : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: Math.round(left * 100) / 100, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? { ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`) } : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
+  // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares (crawlEnded); it
+  // stayed for the rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
+  // v0.0.832: the undo entry goes in the same update, on the combatant (Lucas: the list is shared and survives a reload); a Sneak's piece
+  // leaves the square it ends on (movestate.mjs sneakPiece)
+  if (snap) { snap.enclogId = enclogId; snap.spentAp = spent; snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0; }
+  const sneakAt = c.getFlag(F, "sneaking") && useFree > 0 && dest ? { [`flags.${F}.sneakAt`]: { x: dest.x, y: dest.y } } : (c.getFlag(F, "sneakAt") ? unset(`flags.${F}.sneakAt`) : {});
+  await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: left, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}), ...sneakAt, ...(snap?.tokenId ? { [`flags.${F}.moveUndo`]: undoWith(undoList(c), snap) } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
   if (evadeEnded) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
   if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true }).catch(() => {});
-  const rem = free + evade + Math.round(left * 100) / 100;
+  const rem = free + evade + left;
   if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
   const ap = getAP(c);
   const sq = Math.round(cost * 100) / 100;
@@ -185,11 +205,7 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // v0.0.196 (Lucas): while the movement banner is up it says what is left, so the drags post nothing; a drag that spends AP (moving the
   // token without using Advance first) is an Advance: it opens the banner, and its Speed left counts there.
   if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(walk * spent, spent); else moveBanner(c, "walk", walk * spent, "Advance", { drag: true, ap: spent }); }
-  if (snap) {
-    snap.spentAp = spent;
-    snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0;
-    recordMoveUndo(snap);
-  }
+  if (snap) refreshUndoButton();
   // v0.0.418 (Lucas, playtest 5, C6): no chat line for a drag of free movement ("Advance 2 sq. 4 sq left"): the movement bar and the strip say it
   if (spent && ap < spent) warn(`${c.name} did not have enough AP for that movement.`);
 }
@@ -247,7 +263,7 @@ const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid
 /** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
 const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
 /** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
-function ownLeg(doc, pts) {
+export function ownLeg(doc, pts) {
   try {
     const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from) });
     return { distance: num(r?.distance), cost: num(r?.cost) };
@@ -265,7 +281,8 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
 function hardStep(doc, to, step, cost, from = null) {
   try {
     if (!doc?.actor || !to) return cost;
-    if (ignoresTerrain(doc)) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through) the terrain costs nothing extra
+    const m = moverOf(doc);
+    if (m.ignoring) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) nothing costs extra; Cuir Bouilli's Evade pays (its first square is taken off by planMove, v0.0.831)
     // v0.0.453 assumed Foundry gives the square of the token's CENTER; v0.0.468 (Lucas, checklist v0.0.467: a Large token still paid nothing on the
     // ruler) reads it from the drag itself: its first step starts where the token stands, at its top-left square or at its center square, and that
     // tells how every step of this drag is given (remembered for the token; until then, the center)
@@ -280,28 +297,44 @@ function hardStep(doc, to, step, cost, from = null) {
     const shift = sq => (mode === "tl" ? { i: sq.i, j: sq.j } : { i: sq.i - Math.floor(h / 2), j: sq.j - Math.floor(w / 2) });
     const at = shift(c0);
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
-    const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
-    const ignoreDt = ignoresDtAlways(doc.actor);
-    const allDiff = !ignoreDt && (rulesOfType(doc.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc));   // v0.0.791: a clumsy mode
-    let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
-    if (!hard) {
-      // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
-      // v0.0.589 (Lucas, 2026-11-30: an Evade "should ignore difficult terrain through allies"; book, Chapter 3): an Evade pays nothing for an ally's space
-      const evadingNow = num(doc.combatant?.getFlag?.(F, "evadeMove")) > 0, tumbling = !!doc.combatant?.getFlag?.(F, "passEnemies");
-      // v0.0.709 (book, Tumble): a Tumble pays nothing extra for a Bloodied enemy's space (tumbleNormal)
-      const others = (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc.id && t.actor && !t.document?.hidden && wayKind(t, doc) === "dt" && !(evadingNow && !unwillingTo(t, doc))
-        && !tumbleNormal({ tumbling, unwilling: unwillingTo(t, doc), down: downTok(t), bloodied: !!t.actor?.system?.bloodied }));
-      hard = others.some(t => tokenCells(t).some(c => cells.some(m => m.i === c.i && m.j === c.j)));
-    }
-    // (v0.0.171 made the diagonal between two creatures Difficult Terrain; batch 4 blocks it: the move hook refuses it)
-    const f0 = from ? squareOf(from) : null, fromTl = f0 ? shift(f0) : null;
-    // v0.0.345 (book, Frightened): a step that brings it closer to the source of a "Difficult Terrain" Movement limit is Difficult Terrain
-    if (!hard && from) hard = moveLimitsOf(doc).some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(fromTl, l.token), limitSquares(at, l.token)));
-    if (!hard) hard = areaDifficult(doc, cells);   // v0.0.327 (PACK ZONE): a Zone's or an Aura's Difficult Terrain, for the creatures its row reaches only
-    // v0.0.599: a Difficult Terrain region (the ford), as the movement area counts it; where Foundry's own cost already priced it, its price is kept (no stacking)
-    if (!hard) { const regs = dtRegions(); if (regs.length) hard = cells.some(m => { const p = canvas.grid.getCenterPoint(m); return regs.some(r => regionHasPoint(r.document, p, doc.elevation ?? 0)); }); }
-    return hardStepCost(step, cost, hard, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
+    // v0.0.833: the rule is moverules.mjs's (squareHard, stepCostOf), the facts squaresFor's: Darkness its Sight can't see in (v0.0.459: Blinded
+    // too), an ally's or a Down creature's square (batch 4; v0.0.589: an Evade pays nothing for an ally's; v0.0.709: a Tumble nothing for a
+    // Bloodied enemy's), a step that breaks a "Difficult Terrain" Movement limit (v0.0.345, Frightened), a Zone's or an Aura's Difficult
+    // Terrain (v0.0.327), a Difficult Terrain region (v0.0.599: where Foundry's own cost priced it, its price is kept, no stacking)
+    const f0 = from ? squareOf(from) : null;
+    return stepCostOf(m, squaresFor(m, cells, { from: f0 ? shift(f0) : null, at, limits: moveLimitsOf(doc) }), step, cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
   } catch (e) { return cost; }
+}
+
+/* v0.0.833 (the movement reorganization, step 8; foundry/move-audit.md T3): the facts moverules.mjs asks for, gathered in one place for the
+   ruler's step (hardStep), the movement area and pathfinding (moveRulesFor) and the Charge's line (chargePath). */
+/** The mover. c: its combatant (undefined: the one that holds the token in a started combat; null: none, its flags don't count). */
+export function moverOf(doc, c = undefined) {
+  if (c === undefined) { try { c = game.combat?.started ? (game.combat.combatants.find(x => x.tokenId === doc?.id) ?? null) : null; } catch (e) { c = null; } }
+  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), ignoreDt = ignoring || ignoresDtAlways(actor), tumbling = !!c?.getFlag?.(F, "passEnemies");
+  let allDiff = false;
+  try { allDiff = !ignoreDt && (rulesOfType(actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc)); } catch (e) { allDiff = false; }   // v0.0.791: a clumsy mode
+  const m = { doc, tm, ignoring, ignoreDt, allDiff, evading: num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", tumbling, passing: tm === "all" || tumbling,
+    first: terrainFirst(tm), firstFree: tm === "firstFree", senses: sightSenses(actor), regions: dtRegions(), elevation: doc?.elevation ?? 0, others: null };
+  // the creatures whose space is Difficult Terrain or blocks, with their squares (read once a mover)
+  m.creatures = () => (m.others ??= (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc?.id && t.actor && !t.document?.hidden).map(t => ({ t, way: wayKind(t, doc) })).filter(o => o.way === "dt")
+    .map(o => ({ way: "dt", unwilling: unwillingTo(o.t, doc), down: downTok(o.t), bloodied: !!o.t.actor?.system?.bloodied, at: new Set(tokenCells(o.t).map(x => `${x.i},${x.j}`)) })));
+  return m;
+}
+/**
+ * The squares a step enters, as moverules.mjs reads them; each fact is read only when the rule asks for it. cells: the squares; from, at: the
+ * top-left squares the step leaves and reaches (a Movement limit is judged by the step); limits: the mover's Movement limits; noCreatures: the
+ * squares are its own (a creature's space is never its own Difficult Terrain).
+ */
+export function squaresFor(m, cells, { from = null, at = null, limits = [], noCreatures = false } = {}) {
+  const center = c => canvas.grid.getCenterPoint(c);
+  return {
+    get dark() { try { return cells.some(c => seenLight(lightAt(center(c), m.elevation), m.senses) === "dark"); } catch (e) { return false; } },
+    get zone() { return areaDifficult(m.doc, cells); },
+    get region() { return m.regions.length > 0 && cells.some(c => { const p = center(c); return m.regions.some(r => regionHasPoint(r.document, p, m.elevation)); }); },
+    get limit() { return !!from && !!at && limits.some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(from, l.token), limitSquares(at, l.token))); },
+    get creatures() { return noCreatures ? [] : m.creatures().filter(o => cells.some(c => o.at.has(`${c.i},${c.j}`))); }
+  };
 }
 
 /**
@@ -406,8 +439,6 @@ export function rulerInfo() {
   return info;
 }
 
-/** A creature whose free movement ignores terrain (Cut Through's Evade): it may move through creatures (not end in one) and Difficult Terrain costs nothing extra. */
-const ignoresTerrain = doc => { try { const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === doc?.id) : null; return !!c?.getFlag(F, "ignoreTerrain"); } catch (e) { return false; } };
 
 /**
  * Solid corners for a creature's own movement (Advance, Evade, Charge) are a world setting, off by default (v0.0.171): Foundry's own movement already
@@ -467,14 +498,14 @@ async function looseMove(token, n, kind, cfg) {
 export function clearLooseMove() { clearRange(); looseId = null; }
 
 /** v0.0.592 (R8): the uuid of the Action a card's button belongs to (its name opens its card); "" when unknown. */
-function actionUuidOf(ctx, actor = null) {
+export function actionUuidOf(ctx, actor = null) {
   if (ctx?.item?.uuid) return String(ctx.item.uuid);
   const f = ctx?.message?.getFlag?.(F, "action");
   if (!f?.itemId) return "";
   try { const a = (f.actorUuid ? fromUuidSync(f.actorUuid) : null) ?? actor; return String((a?.actor ?? a)?.items?.get?.(f.itemId)?.uuid ?? ""); } catch (e) { return ""; }
 }
 /** v0.0.591 (the Situational tab, R1 / P29 A): the name of the Action a movement comes from (its chat card's Action), "" when none is known. */
-function actionNameOf(ctx, actor = null) {
+export function actionNameOf(ctx, actor = null) {
   const f = ctx?.message?.getFlag?.(F, "action");
   if (ctx?.item?.name) return String(ctx.item.name);
   if (!f?.itemId) return "";
@@ -582,23 +613,10 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   if (!inCombat) { await looseMove(token, n, kind, cfg); return true; }
   const key = kind === "evade" ? "evadeMove" : "freeMove";
   if (kind !== "evade") newMoveAction(c.id);   // v0.0.274: a Move Action's movement (Advance, Charge, Crawl): a new one for the Reactions
-  await c.setFlag(F, key, num(c.getFlag(F, key)) + n);
-  if (combat?.combatant?.id !== c.id) await c.setFlag(F, "offTurnAt", turnStamp(combat));   // v0.0.421: granted off its turn (a Reaction): tracked during this turn only
-  // v0.0.532 (book, Chapter 3: "the count continues through your whole turn, across every Action that moves you. If you move when it isn't your
-  // turn, you calculate it from the start"): a movement off the creature's turn starts its diagonals from 0 (v0.0.183 did it for every new Evade)
-  if (combat?.combatant?.id !== c.id) await c.setFlag(F, "diagPar", 0);
-  if (cfg.ignoreTerrain) await c.setFlag(F, "ignoreTerrain", cfg.ignoreTerrain === "dt" ? "dt" : true);   // true: Cut Through; v0.0.528 "dt": Difficult Terrain only (Crawl)
-  else { const dt = actionTerrain(actor, actionNameOf(ctx, actor)); if (dt) await c.setFlag(F, "ignoreTerrain", dt); }   // v0.0.793 (Cuir Bouilli)
-  if (cfg.passEnemies) await c.setFlag(F, "passEnemies", true);   // batch 4: Tumble
-  if (cfg.sneak) await c.setFlag(F, "sneaking", true);   // v0.0.513 (Sneak): Hide holds during this movement (hide.mjs reviewHide); cleared at the turn's end
-  else if (c.getFlag(F, "sneaking")) await c.unsetFlag(F, "sneaking");   // v0.0.726: another movement after a Sneak is not a Sneak
   const fAct = ctx?.message?.getFlag?.(F, "action");
   // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
   const actName = actionNameOf(ctx, actor);
-  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
-  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
-  if (cfg.stow && fAct?.drawnWeaponId) await c.setFlag(F, "stowAfter", { weaponId: fAct.drawnWeaponId, source: actName });
-  let noFar = null, lineTo = "";
+  let noFar = null, lineTo = "", noFarFlag = null, lineFlag = null, lineTok = null;
   if (cfg.noFarther === "target" && token) {
     const tRef = (ctx?.targets ?? fAct?.targets ?? [])[0];
     let tgtTok = null;
@@ -606,7 +624,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
     if (tgtTok) {
       const maxDist = Math.round(tokenDistance(token, tgtTok));
-      await c.setFlag(F, "noFarther", { targetId: tgtTok.id, targetName: tgtTok.name, maxDist });
+      noFarFlag = { targetId: tgtTok.id, targetName: tgtTok.name, maxDist };
       noFar = { name: tgtTok.name, dist: maxDist };
     }
   }
@@ -619,14 +637,26 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     if (!tgtTok && cfg.line === "target") { try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; } }
     if (cfg.line === "target") tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
     trace("move", { op: "lineTo", who: token.name, line: cfg.line, target: tgtTok?.name ?? "" });
-    if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); lineTo = tgtTok.name; }
-    // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
-    // the free squares it doesn't use end with it
-    if (tgtTok && kind === "walk" && globalThis.canvas?.ready) {
-      const ok = await pickStraightLine(actor, token, { max: n, target: tgtTok, title: actName || "Advance" });
-      await endMoveFor(c.id);
-      return ok !== false;
-    }
+    if (tgtTok) { lineFlag = { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }; lineTo = tgtTok.name; lineTok = tgtTok; }
+  }
+  // v0.0.831 (movestate.mjs grantUpdate): all a granted movement sets, in one update (it was up to eight writes, each one a round trip the next
+  // drag could fall between). Its squares (an Evade's or free ones); off its turn (a Reaction, v0.0.421: tracked during this turn only) its diagonals
+  // start from 0 (v0.0.532; book, Chapter 3); the terrain flag (true: Cut Through; v0.0.528 "dt": a Crawl; v0.0.793 Cuir Bouilli's, from its rules);
+  // Tumble's passEnemies; Sneak (v0.0.513: Hide holds during this movement, hide.mjs; v0.0.726: another movement after a Sneak is not one); the
+  // weapon to stow after; the "no farther" target; the straight line's target
+  const offTurn = combat?.combatant?.id !== c.id;
+  await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
+    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName),
+    passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
+    stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
+  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
+  // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
+  // the free squares it doesn't use end with it
+  if (lineTok && kind === "walk" && globalThis.canvas?.ready) {
+    const ok = await pickStraightLine(actor, token, { max: n, target: lineTok, title: actName || "Advance" });
+    await endMoveFor(c.id);
+    return ok !== false;
   }
   if (kind === "charge") {
     // v0.0.219 (Lucas): giving up a Charge before it moves refunds the AP its Action cost (from its card).
@@ -726,7 +756,7 @@ export async function evadeAsAdvance(combatantId, { quiet = false } = {}) {
   if (!c?.isOwner) return warn("Only the owner can change this movement.");
   const n = num(c.getFlag(F, "evadeMove"));
   if (!n) return warn("There is no Evade movement left.");
-  await c.update({ [`flags.${F}.evadeMove`]: 0, [`flags.${F}.freeMove`]: num(c.getFlag(F, "freeMove")) + n, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`) });
+  await endMoveState(c, "advanceInstead", { [`flags.${F}.freeMove`]: num(c.getFlag(F, "freeMove")) + n });
   if (!quiet) await post(`<b>${esc(c.name)}</b> uses the movement as an Advance of up to ${n} square${n === 1 ? "" : "s"} instead of an Evade.`);
   showRange(c, n, null, diagParOf(c));
 }
@@ -779,7 +809,7 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
     if (!teardown()) return;
     lastBar = { id: c.id, until: Date.now() + 2500 };
     const l = left();
-    if (drop && l > 0 && c.isOwner && game.combat?.combatants?.has?.(c.id)) await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...(drag ? { [`flags.${F}.moveLeft`]: 0 } : {}), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`) });
+    if (drop && l > 0 && c.isOwner && game.combat?.combatants?.has?.(c.id)) await endMoveState(c, drag ? "bannerDrag" : "banner");
     clearRange();
     await writeLine();
     if (drop) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: End movement on a chained movement starts the next one
@@ -808,7 +838,7 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
 
 /** v0.0.200: another Action is about to be used: a movement under way writes its Turn Log line first (it goes on tracking its squares). */
 export async function closeMoveLine(c) {
-  if (c?.tokenId) clearMoveUndo(c.tokenId);
+  if (c?.tokenId) await clearMoveUndo(c.tokenId);
   if (moveBar?.c?.id === c?.id) await moveBar.writeLine();
 }
 
@@ -821,7 +851,7 @@ export async function endMoveFor(combatantId) {
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const hadStow = !!c.getFlag(F, "stowAfter");
   if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, [`flags.${F}.moveLeft`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
+  await endMoveState(c, "ended");
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: ending a chained movement starts the next one
@@ -853,7 +883,7 @@ export async function endMovement(combatantId) {
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const charging = c.getFlag(F, "charge"), hadStow = !!c.getFlag(F, "stowAfter");
   if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.charge`), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
+  await endMoveState(c, "givenUp");
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   // v0.0.219 (Lucas): giving up a Charge before it moves takes it back: its AP are refunded.
@@ -881,15 +911,15 @@ export async function endMovement(combatantId) {
 /* ------------------------------------------------------------------ */
 /* Pushed                                                              */
 /* ------------------------------------------------------------------ */
-function contextActor(ctx) {
+export function contextActor(ctx) {
   if (ctx?.actor) return ctx.actor;   // the creature that is using an Action (its Setup)
   const f = ctx?.message?.getFlag(F, "action");
   try { const a = f?.actorUuid ? fromUuidSync(f.actorUuid) : null; if (a) return a; } catch (e) { /* not loaded */ }
   return canvas.tokens.controlled[0]?.actor ?? game.user.character ?? null;
 }
-const tokenOf = actor => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
+export const tokenOf = actor => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
 
-function targetTokens(ctx) {
+export function targetTokens(ctx) {
   const f = ctx?.message?.getFlag(F, "action");
   if (!ctx?.targets) {   // v0.0.252 (Lucas): a chip clicked by hand goes to the selected tokens, else the targeted, else the card's
     const sel = (canvas.tokens?.controlled ?? []).filter(t => t.actor);
@@ -901,7 +931,7 @@ function targetTokens(ctx) {
   return fromCard.length ? fromCard : [...game.user.targets];
 }
 
-function wallBetween(a, b) {
+export function wallBetween(a, b) {
   try {
     const back = CONFIG.Canvas?.polygonBackends?.move;
     if (back?.testCollision) return !!back.testCollision(a, b, { type: "move", mode: "any" });
@@ -932,628 +962,6 @@ export function spaceInWall(c, w = 1, h = 1) {
   return false;
 }
 
-function gfxLine(g, pts, color, width, alpha = 1) {
-  if (pts.length < 2) return;
-  if (typeof g.lineStyle === "function") { g.lineStyle(width, color, alpha); g.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) g.lineTo(p.x, p.y); }
-  else { g.moveTo(pts[0].x, pts[0].y); for (const p of pts.slice(1)) g.lineTo(p.x, p.y); g.stroke({ width, color, alpha }); }
-}
-
-const MOVE_LABEL = { push: "Pushed", pull: "Pulled", slid: "Slid", reposition: "Reposition" };
-
-/**
- * v0.0.335 (Lucas: "Push needs a more detailed HUD like Evade / Advance: the movement, an End forced movement, maybe a link to the book"): the bottom
- * bar of a Forced Movement being chosen, in the Line bar's look: who moves, how far and from whom, the hovered square's result (updated as the
- * pointer moves), the book's rule, and End forced movement (it moves 0: a Forced Movement's value is a maximum). Returns { set(text), close() }.
- */
-function forcedBar(mode, target, origin, N, onEnd) {
-  if (typeof document === "undefined") return { set() {}, warn() {}, close() {} };
-  document.querySelector(".twod12-forcedbar")?.remove();
-  const label = mode === "reposition" ? "Repositioned" : MOVE_LABEL[mode];
-  // v0.0.530 (Lucas on v0.0.529, sf-forced, his picture: the text began "in any direction: ..." under its title): the title says who moves and how
-  // far, the text is a sentence of its own (capitalized), never the rest of the title's sentence
-  // v0.0.591 (the Situational tab, G3 / P10 A and Lucas's batch 3): no small print and no how-to: the direction alone ("Away from X.", "Toward X.",
-  // "In any direction.", "Within the area."), on the count's line when both fit one line (sitframe.mjs forcedLine), else the text; the status is
-  // the count only ("Push 3 squares"), never the Collision's damage (the map's plate shows it)
-  const line = forcedLine(mode, forcedDir(mode, esc(origin.name)), N);
-  const bar = document.createElement("div");
-  bar.className = "twod12-linebar twod12-setupbar twod12-forcedbar";
-  // v0.0.529 (the sit-fixed mockup, rule A): the title "X is Pushed up to N squares", the text the rest (the Rules button opens the book), the
-  // status a line of its own, the keys, then Rules and Back a step (off until a step was clicked) at the left, Don't move it at the right end
-  // (v0.0.591: "Take back a step" is "Back a step": at 12 px the three buttons fit one row)
-  const steps = mode === "slid" || mode === "reposition";
-  bar.innerHTML = askHtml({ icon: mode === "pull" ? "fa-hand-back-fist" : "fa-hand", head: `${esc(target.name)} <span class="lb-pl">is ${label} up to ${N} square${N === 1 ? "" : "s"}</span>`,
-    text: line.text, lines: 2,
-    stat: line.stat(0), statCls: "res lb-now",
-    keys: `${steps ? "<kbd>Enter</kbd> Move \u00b7 <kbd>Backspace</kbd> Back a step \u00b7 " : ""}<kbd>Esc</kbd> Don't move it`,   // v0.0.461 (the map notes, f / h)
-    left: '<button type="button" class="lb-go lb-book"><i class="fa-solid fa-book-open"></i> Rules</button>'
-      + (mode === "push" || mode === "pull" ? pathFlipHtml(false) : "")   // v0.0.593 (G3 / L3 B): the path, one button that flips (Tab too)
-      + (steps ? '<button type="button" class="lb-go lb-back" disabled><i class="fa-solid fa-rotate-left"></i> Back a step</button>' : ""),
-    give: '<button type="button" class="lb-give lb-end">Don\'t move it</button>' });
-  // v0.0.404 (Lucas: "Put this in the HUD area as well, that area will become the area for stuff like this"): in the HUD's side panel when a
-  // creature's bar is shown (else its middle), as the pick bar; at the bottom with no HUD
-  let hud = null, side = false;
-  try { hud = globalThis.__twod12Hud ?? null; } catch (e) { hud = null; }
-  const slot = hud?.hudAskSlot?.() ?? null;
-  if (slot) { side = !!slot.classList?.contains("hb-ask"); bar.classList.add("in-hud"); bar.classList.toggle("in-side", side); slot.append(bar); hud.hudAsking(true, side); } else document.body.append(bar);
-  bar.querySelector(".lb-book").addEventListener("click", ev => { ev.preventDefault(); import("./inline.mjs").then(m => m.openBook({ ref: mode === "pull" ? "Pulled" : mode === "slid" ? "Slid" : mode === "push" ? "Pushed" : "Forced Movement", doc: "Chapter 3, Forced Movement" })).catch(() => {}); });
-  bar.querySelector(".lb-end").addEventListener("click", ev => { ev.preventDefault(); onEnd?.(); });
-  const now = bar.querySelector(".lb-now");
-  // set(n): the status for n squares (0: none yet); warn(text): why a square can't be taken, in the warning color, on the same line
-  return { set: n => { if (!now) return; now.innerHTML = line.stat(n); now.classList.remove("lb-warn"); }, warn: t => { if (!now) return; now.textContent = t ?? ""; now.classList.add("lb-warn"); }, canBack: on => { const b = bar.querySelector(".lb-back"); if (b) b.disabled = !on; }, close: () => { bar.remove(); try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ } }, onBack: f => bar.querySelector(".lb-back")?.addEventListener("click", ev => { ev.preventDefault(); f(); }),
-    setPath: (tie, pref) => setPathFlip(bar.querySelector(".lb-path"), tie, pref), onPath: f => bar.querySelector(".lb-path")?.addEventListener("click", ev => { ev.preventDefault(); f(); }) };
-}
-
-/**
- * Pure (v0.0.498, Pass 3): map a hovered grid cell to a Push/Pull/Reposition shift node.
- * For 1x1 targets, uses exact top-left offset. For Large+ (2x2, 3x3) targets, measures directional
- * offset from the target's nearest outer edge so hovering any side/diagonal square aims cleanly,
- * with a footprint-coverage fallback for edge cells.
- */
-export function pushNodeForCell(map, cells, hovered) {
-  if (!map || !cells?.length || !hovered) return null;
-  if (cells.length === 1) return map.get(shiftKey({ di: hovered.i - cells[0].i, dj: hovered.j - cells[0].j })) ?? null;
-  let minI = Infinity, maxI = -Infinity, minJ = Infinity, maxJ = -Infinity;
-  for (const c of cells) {
-    if (c.i < minI) minI = c.i;
-    if (c.i > maxI) maxI = c.i;
-    if (c.j < minJ) minJ = c.j;
-    if (c.j > maxJ) maxJ = c.j;
-  }
-  const di = hovered.i < minI ? hovered.i - minI : hovered.i > maxI ? hovered.i - maxI : 0;
-  const dj = hovered.j < minJ ? hovered.j - minJ : hovered.j > maxJ ? hovered.j - maxJ : 0;
-  if (di === 0 && dj === 0) return null;
-  const direct = map.get(shiftKey({ di, dj }));
-  if (direct && direct.steps) return direct;
-  const ci = (minI + maxI) / 2, cj = (minJ + maxJ) / 2;
-  let best = null, bestDist = Infinity;
-  for (const n of map.values()) {
-    if (!n.steps) continue;
-    if (!cells.some(c => c.i + n.di === hovered.i && c.j + n.dj === hovered.j)) continue;
-    const d = Math.hypot(ci + n.di - hovered.i, cj + n.dj - hovered.j);
-    if (d < bestDist - 1e-6 || (Math.abs(d - bestDist) <= 1e-6 && n.steps > (best?.steps ?? 0))) { best = n; bestDist = d; }
-  }
-  return best;
-}
-
-/**
- * Pure (v0.0.498, Pass 3): when a Push/Pull hits a wall or creature (not LoE, not Reposition) along a shorter
- * aimed path (e.g. hovering 1 square into an adjacent wall or at map edge), extend the collision budget to full N
- * so unused squares deal full collision damage; open-space short pushes keep their aimed distance.
- */
-export function pushCollisionResult(r0, path, N, opts, repo = false) {
-  if (!repo && r0?.block && r0.block.type !== "loe" && path.length - 1 < N) return analyzePath(path, N, opts);
-  return r0;
-}
-
-/**
- * Drag the target to a square: only the squares the movement allows (Pushed: away from the origin; Pulled: toward it, or the origin's own square
- * for a Collision; Reposition: the old square in an Emanation) within N steps. Resolves to { path, result } or null.
- */
-function choosePush(origin, target, N, mode = "push") {
-  const repo = mode === "reposition", pull = mode === "pull";
-  return new Promise(resolve => {
-    const cells = tokenCells(target), tl = { i: Math.min(...cells.map(c => c.i)), j: Math.min(...cells.map(c => c.j)) };
-    const oCells = tokenCells(origin);
-    const map = repo ? repositionShifts(cells, oCells, N, origin.actor?.system?.reach ?? 1) : pull ? pullShifts(cells, oCells, N) : pushShifts(cells, oCells, N);
-    // The origin is a creature in the way of a Pulled aimed at its own square (both take damage); a Pushed moves away from it.
-    // v0.0.532 (Chapter 3, Collision): a dead creature is not in the way, a Prone or Unconscious one is passed through (passAt), not ended in;
-    // v0.0.533: the moved one (dead or Down too) is never among them (forcedWays)
-    const wayOf = t => (t.id === origin.id ? "block" : collisionWay(t));
-    const occupiedAll = forcedWays(canvas.tokens.placeables, target.id, { originId: origin.id, originIn: repo || pull }).map(o => ({ ...o, set: new Set(tokenCells(o.t).map(c => `${c.i},${c.j}`)) }));
-    const occupied = occupiedAll.filter(o => o.way === "block"), lying = occupiedAll.filter(o => o.way === "pass");
-    const passAt = sh => lying.some(o => cells.some(c => o.set.has(`${c.i + sh.di},${c.j + sh.dj}`)));
-    const pt = sh => {
-      const pts = cells.map(c => cellCenter(c.i + sh.di, c.j + sh.dj));
-      return { x: pts.reduce((a, p) => a + p.x, 0) / pts.length, y: pts.reduce((a, p) => a + p.y, 0) / pts.length };
-    };
-    const covered = [...new Map([...map.values()].flatMap(n => cells.map(c => ({ i: c.i + n.di, j: c.j + n.dj }))).map(c => [`${c.i},${c.j}`, c])).values()];
-    const creatureAt = sh => occupied.find(o => cells.some(c => o.set.has(`${c.i + sh.di},${c.j + sh.dj}`)))?.t ?? null;
-    // The whole creature must fit: every square it occupies is tested against walls (a Forced Movement never squeezes), and against the corners it cuts.
-    const wallsOn = (a, b) => cells.some(c => wallBetween(cellCenter(c.i + a.di, c.j + a.dj), cellCenter(c.i + b.di, c.j + b.dj)));
-    const w = Math.max(1, Math.round(target.document.width ?? 1)), h = Math.max(1, Math.round(target.document.height ?? 1));
-    const cornerAt = (a, b) => stepCorners({ i: tl.i + a.di, j: tl.j + a.dj }, { i: tl.i + b.di, j: tl.j + b.dj }, { w, h, solidAt: solidCorner, creatureAt: c => { const t = creatureIn(c, [target]); return t && wayOf(t) === "block" ? t : null; } });   // v0.0.532
-    const gfx = new PIXI.Graphics();
-    MK.addOnTop(gfx);
-    const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
-    let current = null;
-    const fbar = forcedBar(mode, target, origin, N, () => done({ ended: true }));   // v0.0.335: the bottom bar
-    // v0.0.250 (Lucas): an origin that is not a creature on the map (an area's center) is shown while the Push is chosen: its squares in gold and a diamond on the point
-    const ghostOrigin = !canvas.tokens.get(origin.id);
-    const originMark = () => {
-      if (!ghostOrigin) return;
-      fillCells(gfx, oCells, 0xf1c84b, 0.25); outlineCells(gfx, oCells, { color: 0xf1c84b, width: 2 });
-      const pts = oCells.map(c => cellCenter(c.i, c.j)), cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length, r = canvas.grid.size * 0.22;
-      gfxLine(gfx, [{ x: cx, y: cy - r }, { x: cx + r, y: cy }, { x: cx, y: cy + r }, { x: cx - r, y: cy }, { x: cx, y: cy - r }], 0xf1c84b, 4, 0.95);
-    };
-    // v0.0.461 (the map notes' redesign, f; Lucas: one set of colors for every kind): the squares to click are gold (a choice for you), the
-    // origin's pale ring, the path in pale ink with an arrow pointing away (Pushed) or toward (Pulled), red where it stops; the result on a plate
-    const plates = new PIXI.Container(); plates.eventMode = "none"; MK.addOnTop(plates);
-    const draw = () => {
-      gfx.clear();
-      for (const k of plates.removeChildren()) k.destroy?.({ children: true });
-      originMark();
-      // v0.0.468 (Lucas: "Push from large creature looks weird"): no ring around a creature that pushes (its token shows where it comes from); an area's center keeps its mark (originMark)
-      fillCells(gfx, covered, MK.GOLD, 0.16);
-      outlineCells(gfx, covered, { color: MK.GOLD, width: 2 });
-      if (pull) fillCells(gfx, oCells, 0xdd3333, 0.18);   // aiming at the origin's own square: a Collision
-      if (!current) return;
-      const gs = canvas.grid.size, pts = current.path.map(s => pt(s)), good = pts.slice(0, current.result.done + 1);
-      gfxLine(gfx, good, MK.INK, 4, 0.95);
-      if (good.length > 1) { const a = good[good.length - 2], z = good[good.length - 1], ang = Math.atan2(z.y - a.y, z.x - a.x), k = gs * 0.2; gfxLine(gfx, [{ x: z.x - k * Math.cos(ang - 0.5), y: z.y - k * Math.sin(ang - 0.5) }, z, { x: z.x - k * Math.cos(ang + 0.5), y: z.y - k * Math.sin(ang + 0.5) }], MK.INK, 4, 0.95); }
-      const endSh = current.path[current.result.done] ?? current.path[0], endP = pts[current.result.done] ?? pts[0];
-      // Ghost token preview + gold landing border (matching Charge) so Large creatures' exact landing footprint is obvious
-      if (current.result.done > 0) {
-        const landTl = canvas.grid.getTopLeftPoint({ i: tl.i + endSh.di, j: tl.j + endSh.dj });
-        try { const src = target.document?.texture?.src; if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(landTl.x, landTl.y); plates.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
-        gfx.lineStyle(3, MK.GOLD, 1).drawRect(landTl.x + 2, landTl.y + 2, w * gs - 4, h * gs - 4);
-      }
-      // v0.0.468: the plate short (the HUD says the rest): "Pushed 2", or the Collision and its damage
-      const R = current.result, short = !R.block ? `${repo ? "Repositioned" : MOVE_LABEL[mode]} ${R.done}${R.passEnd ? ": not in a lying creature's space" : ""}` : R.block.type === "loe" ? `Stops after ${R.done}: no Line of Effect` : repo ? `Stops after ${R.done}` : `Collision after ${R.done}: ${R.damage.self} Vigor${R.block.type === "creature" ? " each" : ""}`;
-      const pl = MK.plate([short], { fs: Math.max(13, Math.round(gs * 0.17)), warn: !!R.block }); pl.position.set(endP.x, endP.y - (h * gs) / 2 - 4); plates.addChild(pl);
-      if (current.result.block) {
-        const bad = pts.slice(current.result.done, current.result.done + 2);
-        gfxLine(gfx, bad, 0xdd3333, 5, 0.95);
-        const e = bad[bad.length - 1], r = gs * 0.18;
-        gfxLine(gfx, [{ x: e.x - r, y: e.y - r }, { x: e.x + r, y: e.y + r }], 0xdd3333, 6);
-        gfxLine(gfx, [{ x: e.x - r, y: e.y + r }, { x: e.x + r, y: e.y - r }], 0xdd3333, 6);
-      }
-    };
-    // v0.0.591 (the Situational tab, G3 / P10 A): the HUD's status is the count only (fbar.set); the wall, the creature in the way and the
-    // Collision's damage are on the map's plate
-    const hover = ev => {
-      if (offMap(ev, canvas.app?.view)) return;   // v0.0.530: not while the mouse is on the HUD
-      const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
-      aimAt(canvas.grid.getOffset(p));
-    };
-    // v0.0.593 (G3 / L3 B): the square aimed at (kept, so the Path button and Tab redraw it with the other tie side)
-    let pref = "straight", lastO = null, tieNow = false;
-    const aimAt = o => {
-      lastO = o;
-      const node = pushNodeForCell(map, cells, o) ?? (pull ? pullIntoOrigin(cells, oCells, { i: o.i, j: o.j }, N) : null);
-      if (!node || !node.steps) { current = null; tieNow = false; fbar.set(0); fbar.setPath?.(false, pref); try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ } return draw(); }
-      const ch = repo || node.intoOrigin ? { path: lineShifts(node), tie: false } : pathChoice(map, shiftKey(node), pref), path = ch.path;
-      tieNow = ch.tie; fbar.setPath?.(ch.tie, pref);   // v0.0.593 (G3 / L3 B): the Path button on where the square has two straight lines
-      const r0 = analyzePath(path, path.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, passAt });
-      const result = pushCollisionResult(r0, path, N, { wallBetween: wallsOn, creatureAt, cornerAt, passAt }, repo);
-      current = { path, result };
-      fbar.set(result.done);   // v0.0.461: no pointer tip (the plate and the HUD say it); v0.0.591 (G3): the count only
-      try { canvas.app.view.style.cursor = "pointer"; } catch (e) { /* no view */ }
-      draw();
-    };
-    const done = v => {
-      canvas.stage.off("pointermove", hover); canvas.stage.off("pointerdown", down);
-      window.removeEventListener("keydown", esc_, true);
-      prevInteractive();
-      try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
-      gfx.destroy(); plates.destroy({ children: true }); fbar.close();
-      resolve(v);
-    };
-    const down = ev => {
-      if (ev.button !== 0) return;   // v0.0.343 (Lucas: a right-click by mistake cancelled the Push): only Esc or End forced movement cancel
-      hover(ev);
-      if (current) done(current);
-    };
-    // v0.0.593 (G3 / L3 B): the path flips (the Path button or Tab, before Foundry's own Tab), the hovered square drawn again
-    const flipPath = () => { if (!tieNow) return; pref = pref === "straight" ? "diagonal" : "straight"; if (lastO) aimAt(lastO); };
-    fbar.onPath?.(flipPath);
-    const esc_ = ev => {
-      if (ev.key === "Escape") done({ ended: true });   // v0.0.461 (choice 5A): Escape is "Don't move it": it moves 0, and the line says so
-      if (ev.key === "Tab" && !repo) { ev.preventDefault(); ev.stopImmediatePropagation(); flipPath(); }
-    };
-    canvas.stage.on("pointermove", hover); canvas.stage.on("pointerdown", down);
-    window.addEventListener("keydown", esc_, true);
-    // v0.0.335: the bottom bar says it (no notification)
-    draw();
-  });
-}
-
-/** Line of Effect from the origin (any square it occupies) to the target's space moved by a shift (book: any corner of the space, unblocked). */
-function loeTo(origin, target, sh) {
-  try {
-    const s = canvas.grid.size, d = target.document, h = homePos(d);
-    const ghost = { id: target.id, actor: null, document: { x: h.x + sh.dj * s, y: h.y + sh.di * s, width: d.width, height: d.height, flags: {} } };
-    const others = [];   // creatures don't block Line of Effect
-    return tokenCells(origin).some(c => !coverFromPoint(cellCenter(c.i, c.j), ghost, { others })?.noLoE);
-  } catch (e) { console.warn("twod12 | Line of Effect on the path", e); return true; }
-}
-
-/**
- * The path tool (Slid and Reposition, v0.0.174): click the squares of the path one by one (each next to the previous one; diagonals count 1).
- * Click the last square again, or press Enter, to move; right-click takes back the last square (or cancels with none); Esc cancels.
- * Slid: a wall, a solid corner, a creature or the origin on the path is a Collision there. Reposition: it stops before them, with no damage,
- * can't enter Hazardous Terrain, and (Relocate: withinReach) the target must stay within the origin's Reach. Both: if the origin would lose
- * Line of Effect, the movement ends before that square (no damage). Resolves to { path, result } or null.
- */
-function choosePath(origin, target, N, mode = "slid", { withinReach = false } = {}) {
-  const repo = mode === "reposition";
-  // v0.0.464 (Lucas, 2026-11-20: "it should limit by reach, its like you are moving the person"; book, Chapter 3, Reposition): every Reposition
-  // stays within the mover's Reach the whole way (it was Relocate's own rule); an origin that isn't a creature on the map (an area) keeps no limit
-  if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;
-  return new Promise(resolve => {
-    const cells = tokenCells(target), tl = { i: Math.min(...cells.map(c => c.i)), j: Math.min(...cells.map(c => c.j)) };
-    const oCells = tokenCells(origin), reach = Math.max(1, num(origin.actor?.system?.reach) || 1);
-    const w = Math.max(1, Math.round(target.document.width ?? 1)), h = Math.max(1, Math.round(target.document.height ?? 1));
-    // v0.0.532 (Chapter 3, Collision): a dead creature is not in the way, a Prone or Unconscious one is passed through (passAt), not ended in
-    const wayOf = t => (t.id === origin.id ? "block" : collisionWay(t));
-    const occupiedAll = forcedWays(canvas.tokens.placeables.filter(t => t.actor && !t.document?.hidden), target.id, { originId: origin.id }).map(o => ({ ...o, set: new Set(tokenCells(o.t).map(c => `${c.i},${c.j}`)) }));   // v0.0.533
-    const occupied = occupiedAll.filter(o => o.way === "block"), lying = occupiedAll.filter(o => o.way === "pass");
-    const foot = sh => cells.map(c => ({ i: c.i + sh.di, j: c.j + sh.dj }));
-    const creatureAt = sh => occupied.find(o => foot(sh).some(c => o.set.has(`${c.i},${c.j}`)))?.t ?? null;
-    const passAt = sh => lying.some(o => foot(sh).some(c => o.set.has(`${c.i},${c.j}`)));
-    const wallsOn = (a, b) => cells.some(c => wallBetween(cellCenter(c.i + a.di, c.j + a.dj), cellCenter(c.i + b.di, c.j + b.dj)));
-    const cornerAt = (a, b) => stepCorners({ i: tl.i + a.di, j: tl.j + a.dj }, { i: tl.i + b.di, j: tl.j + b.dj }, { w, h, solidAt: solidCorner, creatureAt: c => { const t = creatureIn(c, [target]); return t && wayOf(t) === "block" ? t : null; } });
-    const loeAt = sh => loeTo(origin, target, sh);
-    const inReach = sh => foot(sh).some(c => oCells.some(o => Math.max(Math.abs(c.i - o.i), Math.abs(c.j - o.j)) <= reach));
-    const reachOutline = withinReach ? emanationCells(oCells, reach) : [];
-    const path = [{ di: 0, dj: 0 }];
-    let hover = null;
-    const analyze = p => analyzePath(p, p.length - 1, { wallBetween: wallsOn, creatureAt, cornerAt, loeAt, damageless: repo, passAt });
-    const why = sh => {
-      const p = pathStepProblem(path, sh, N);
-      if (p) return p;
-      if (repo && hazardIn(foot(sh))) return "a Reposition can't move a creature into Hazardous Terrain";
-      if (withinReach && !inReach(sh)) return `the target must remain within ${origin.name}'s Reach (${reach})`;
-      return "";
-    };
-    const gfx = new PIXI.Graphics();
-    MK.addOnTop(gfx);
-    const nums = new PIXI.Container(); nums.eventMode = "none"; MK.addOnTop(nums);
-    const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
-    const pt = sh => { const ps = foot(sh).map(c => cellCenter(c.i, c.j)); return { x: ps.reduce((a, p) => a + p.x, 0) / ps.length, y: ps.reduce((a, p) => a + p.y, 0) / ps.length }; };
-    // v0.0.591 (the Situational tab, G3 / P10 A and R6): the HUD's status is the count only (fbar.set; no "Click the last square again, or press
-    // Enter"); what stops it and the Collision's damage are on the map's plate
-    const shortPlate = (r, stepsCount) => {
-      if (!r.block) return `${repo ? "Reposition" : MOVE_LABEL[mode]} ${r.done}${stepsCount > 0 ? " · Click again / Enter" : ""}`;
-      if (r.block.type === "loe") return `Stops after ${r.done}: no Line of Effect`;
-      return repo ? `Stops after ${r.done}` : `Collision after ${r.done}: ${r.damage.self} Vigor${r.block.type === "creature" ? " each" : ""}`;
-    };
-    // v0.0.175: the squares the path can still reach (like the area Pushed and Pulled show): within the steps left from the last square,
-    // not into Hazardous Terrain (Reposition), and within the origin's Reach (Relocate).
-    const reachable = () => {
-      const last = path[path.length - 1], left = N - (path.length - 1), out = [];
-      for (let di = -left; di <= left; di++) for (let dj = -left; dj <= left; dj++) {
-        const sh = { di: last.di + di, dj: last.dj + dj };
-        if ((!di && !dj) || path.some(p => p.di === sh.di && p.dj === sh.dj)) continue;
-        if ((repo && hazardIn(foot(sh))) || (withinReach && !inReach(sh))) continue;
-        out.push(...foot(sh));
-      }
-      return [...new Map(out.map(c => [`${c.i},${c.j}`, c])).values()];
-    };
-    const draw = () => {
-      gfx.clear();
-      const gs = canvas.grid.size;
-      const r = analyze(path), area = reachable();
-      // Reposition: faint pale dashed Reach boundary so the limit is visible before hovering invalid squares
-      if (reachOutline.length) {
-        const rset = new Set(reachOutline.map(x => `${x.i},${x.j}`));
-        for (const x of reachOutline) {
-          const t = canvas.grid.getTopLeftPoint({ i: x.i, j: x.j });
-          if (!rset.has(`${x.i - 1},${x.j}`)) MK.dashLine(gfx, { x: t.x, y: t.y }, { x: t.x + gs, y: t.y }, { color: MK.INK, alpha: 0.45, width: 1.5 });
-          if (!rset.has(`${x.i + 1},${x.j}`)) MK.dashLine(gfx, { x: t.x, y: t.y + gs }, { x: t.x + gs, y: t.y + gs }, { color: MK.INK, alpha: 0.45, width: 1.5 });
-          if (!rset.has(`${x.i},${x.j - 1}`)) MK.dashLine(gfx, { x: t.x, y: t.y }, { x: t.x, y: t.y + gs }, { color: MK.INK, alpha: 0.45, width: 1.5 });
-          if (!rset.has(`${x.i},${x.j + 1}`)) MK.dashLine(gfx, { x: t.x + gs, y: t.y }, { x: t.x + gs, y: t.y + gs }, { color: MK.INK, alpha: 0.45, width: 1.5 });
-        }
-      }
-      // v0.0.461 (the map notes, f): the squares it can go to in gold (a choice), the path in pale ink with its steps numbered, red where it stops
-      if (area.length) { fillCells(gfx, area, MK.GOLD, 0.16); outlineCells(gfx, area, { color: MK.GOLD, width: 2 }); }
-      fillCells(gfx, path.slice(1).flatMap(foot), MK.INK, 0.12);
-      const pts = path.map(pt);
-      gfxLine(gfx, pts.slice(0, r.done + 1), MK.INK, 4, 0.95);
-      for (const k of nums.removeChildren()) k.destroy?.({ children: true });
-      pts.slice(1).forEach((p, k) => { const t = new PIXI.Text(String(k + 1), { fontFamily: MK.FONT, fontSize: Math.max(12, Math.round(gs * 0.2)), fontWeight: "700", fill: MK.INK, stroke: 0x1f1c18, strokeThickness: 3 }); t.anchor?.set?.(0.5, 0.5); t.position.set(p.x, p.y); nums.addChild(t); });
-      if (r.block) {
-        const bad = pts.slice(r.done, r.done + 2);
-        gfxLine(gfx, bad, 0xdd3333, 5, 0.95);
-        const e = bad[bad.length - 1], xr = gs * 0.18;
-        gfxLine(gfx, [{ x: e.x - xr, y: e.y - xr }, { x: e.x + xr, y: e.y + xr }], 0xdd3333, 6);
-        gfxLine(gfx, [{ x: e.x - xr, y: e.y + xr }, { x: e.x + xr, y: e.y - xr }], 0xdd3333, 6);
-      }
-      const endSh = path[r.done] ?? path[0];
-      const showGhost = sh => {
-        const landTl = canvas.grid.getTopLeftPoint({ i: tl.i + sh.di, j: tl.j + sh.dj });
-        try { const src = target.document?.texture?.src; if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(landTl.x, landTl.y); nums.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
-        gfx.lineStyle(3, MK.GOLD, 1).drawRect(landTl.x + 2, landTl.y + 2, w * gs - 4, h * gs - 4);
-      };
-      const fs = Math.max(12, Math.round(gs * 0.16));
-      if (hover) {
-        const last = path[path.length - 1], sameLast = hover.di === last.di && hover.dj === last.dj && path.length > 1;
-        const bad = sameLast ? "" : why(hover);
-        fillCells(gfx, foot(hover), bad ? 0xdd3333 : 0xffffff, bad ? 0.25 : 0.3);
-        const hp = pt(hover);
-        if (sameLast) {
-          showGhost(endSh);
-          const pl = MK.plate([shortPlate(r, path.length - 1)], { fs, warn: !!r.block });
-          pl.position.set(hp.x, hp.y - (h * gs) / 2 - 4); nums.addChild(pl);
-        } else if (bad) {
-          const pl = MK.plate([bad], { fs, warn: true });
-          pl.position.set(hp.x, hp.y - (h * gs) / 2 - 4); nums.addChild(pl);
-        } else {
-          const rNext = analyze([...path, hover]);
-          showGhost(rNext.block ? path[rNext.done] ?? hover : hover);
-          if (rNext.block) { const xr = gs * 0.18; gfxLine(gfx, [{ x: hp.x - xr, y: hp.y - xr }, { x: hp.x + xr, y: hp.y + xr }], 0xdd3333, 6); gfxLine(gfx, [{ x: hp.x - xr, y: hp.y + xr }, { x: hp.x + xr, y: hp.y - xr }], 0xdd3333, 6); }
-          const pl = MK.plate([rNext.block ? shortPlate(rNext, path.length) : `Step ${path.length} · Click to add`], { fs, warn: !!rNext.block });
-          pl.position.set(hp.x, hp.y - (h * gs) / 2 - 4); nums.addChild(pl);
-        }
-      } else if (path.length > 1) {
-        showGhost(endSh);
-        const ep = pt(endSh), pl = MK.plate([shortPlate(r, path.length - 1)], { fs, warn: !!r.block });
-        pl.position.set(ep.x, ep.y - (h * gs) / 2 - 4); nums.addChild(pl);
-      }
-      return r;
-    };
-    const posOf = ev => { const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); const o = canvas.grid.getOffset(p); return { di: o.i - tl.i, dj: o.j - tl.j }; };
-    const showTip = (ev, r, bad = "") => { if (bad) fbar?.warn(`Not here: ${bad}.`); else fbar?.set(r?.done ?? 0); };   // v0.0.461 (choice 8A): no pointer tip: the HUD's readout says it
-    const move = ev => {
-      if (offMap(ev, canvas.app?.view)) return;   // v0.0.530 (sf-forced): the result under the mouse stays while it is on the HUD's buttons
-      hover = posOf(ev); const r = draw(); const last = path[path.length - 1], sameLast = hover.di === last.di && hover.dj === last.dj && path.length > 1, bad = sameLast ? "" : why(hover);
-      try { canvas.app.view.style.cursor = bad ? "not-allowed" : "pointer"; } catch (e) { /* no view */ }
-      showTip(ev, sameLast ? r : (bad ? null : analyze([...path, hover])), bad);
-    };
-    const fbar = forcedBar(mode, target, origin, N, () => finish({ ended: true }));   // v0.0.335: the bottom bar
-    const finish = v => {
-      canvas.stage.off("pointermove", move); canvas.stage.off("pointerdown", down);
-      window.removeEventListener("keydown", keys);
-      prevInteractive();
-      try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
-      gfx.destroy(); nums.destroy({ children: true }); fbar.close();
-      resolve(v);
-    };
-    const confirm = () => (path.length > 1 ? finish({ path: [...path], result: analyze(path) }) : finish({ ended: true }));
-    const takeBack = () => { if (path.length > 1) { path.pop(); draw(); fbar?.set(analyze(path).done); } fbar?.canBack?.(path.length > 1); };   // v0.0.529: Take back a step off with no step   // v0.0.461 (choice 6A): Backspace and the button
-    const down = ev => {
-      if (ev.button !== 0) return;   // v0.0.461 (choice 6A): a right-click is Foundry's (it pans the map); Backspace takes a square back
-      const sh = posOf(ev), last = path[path.length - 1];
-      if (sh.di === last.di && sh.dj === last.dj) return confirm();
-      const bad = why(sh);
-      if (bad) return fbar?.warn(`Not here: ${bad}.`);   // v0.0.461: in the HUD, not a notification
-      path.push(sh); fbar?.canBack?.(path.length > 1); move(ev);
-    };
-    const keys = ev => { if (/input|textarea|select/i.test(ev.target?.tagName ?? "")) return; if (ev.key === "Escape") finish({ ended: true }); else if (ev.key === "Enter") confirm(); else if (ev.key === "Backspace") { ev.preventDefault(); takeBack(); } };   // v0.0.461: Escape is "Don't move it" (5A)
-    fbar.onBack?.(takeBack);
-    canvas.stage.on("pointermove", move); canvas.stage.on("pointerdown", down);
-    window.addEventListener("keydown", keys);
-    // v0.0.461: no notification (the HUD's bar and its key line say it)
-    draw();
-  });
-}
-
-/**
- * v0.0.175: move a token along a path in ONE movement, square after square (a path of shifts from where it stands; the first is { di: 0, dj: 0 }).
- * v0.0.174 sent one update per square without waiting for the animation, so the steps ran over each other. Foundry 13+ has TokenDocument#move
- * with waypoints (one animation along them); older Foundry gets the steps one at a time, each waiting for the last one's animation.
- */
-export function pathWaypoints(home, path, size) {
-  return path.slice(1).map(s => ({ x: home.x + s.dj * size, y: home.y + s.di * size }));
-}
-async function moveAlong(doc, path) {
-  const size = canvas.grid.size, home = homePos(doc), points = pathWaypoints(home, path, size);
-  if (!points.length) return;
-  if (!doc.isOwner) { game.socket.emit(SOCKET, { type: "pushPath", tokenUuid: doc.uuid, points }); return; }
-  await moveThrough(doc, points);
-}
-async function moveThrough(doc, points, extra = {}) {   // extra (v0.0.726): { twod12Willing: true } for the mover's own movement (Charge, a line move): it ends Hide
-  const opts = { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed }, ...extra };
-  if (typeof doc.move === "function") {
-    try { await doc.move(points.map(p => ({ ...p, snapped: true, explicit: true })), { ...opts, method: "api", constrainOptions: { ignoreWalls: true, ignoreCost: true } }); return; }
-    catch (e) { console.warn("twod12 | TokenDocument#move failed, moving square by square", e); }
-  }
-  for (const p of points) {
-    await doc.update({ x: p.x, y: p.y }, opts);
-    try { await doc.object?.movementAnimationPromise; } catch (e) { /* no animation to wait for */ }
-  }
-}
-
-async function moveToken(doc, dx, dy) {
-  const size = canvas.grid.size, x = doc.x + dx * size, y = doc.y + dy * size;
-  if (doc.isOwner) await doc.update({ x, y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
-  else game.socket.emit(SOCKET, { type: "pushMove", tokenUuid: doc.uuid, x, y });
-}
-
-const bodyDamage = n => ({ B: { l: n, n: 0 }, M: { l: 0, n: 0 } });
-/**
- * v0.0.532 (playtest 11: "Backhand's 2 damage is in the Adjust column, not in Raw": the 2 was the Collision of its Pushed 2): a Collision's damage
- * is written to the Encounter Log as a card's damage (Raw, the origin's, collision), not left to the by-hand line of the actor's update.
- */
-async function collisionDamage(actor, n, origin = null) {
-  const before = actor?.system?.damage ?? {}, sum = d => (Number(d.bodyLethal) || 0) + (Number(d.bodyNonlethal) || 0) + (Number(d.mindLethal) || 0) + (Number(d.mindNonlethal) || 0);
-  const was = sum(before);
-  await applyToActor(actor, bodyDamage(n));
-  try { const took = actor?.isOwner ? Math.max(0, sum(actor?.system?.damage ?? {}) - was) : n;   /* through the GM: as aimed */ await logDamageCard({ origin: origin?.actor ?? origin ?? null, target: actor, v: took, r: 0, raw: n, reducedBy: Math.max(0, n - took), collision: true, note: "Collision" }); } catch (e) { console.warn("twod12 | the Collision's log line", e); }
-}
-
-/** The value of a Forced Movement or Reposition against a creature with this Steadiness (never below 0; a negative Steadiness counts as 0). */
-export const reducedValue = (N, steady) => Math.max(0, num(N) - Math.max(0, num(steady)));
-/** Pure (the core rework batch 2; book, Chapter 3, Steadiness, "Below 0"): the value after Steadiness for a movement of this mode: a positive one
- *  reduces it (Forced Movement and Reposition); a negative one adds to a Forced Movement only (never a Reposition) and always applies. */
-export const steadyValue = (N, steady, mode = "push") => (num(steady) < 0 ? (mode === "reposition" ? num(N) : num(N) - num(steady)) : reducedValue(N, steady));
-
-/** Pure (v0.0.418, playtest 5, H1): is the Steadiness question asked? Only when the creature moving it is its ally (a willing creature can choose
- *  not to apply it); against an enemy it simply applies. */
-export const asksSteadiness = (origin, target) => {
-  const d = t => t?.document?.disposition ?? t?.disposition;
-  return !!origin && !!target && origin !== target && d(origin) !== undefined && d(origin) !== 0 && d(origin) === d(target);   // v0.0.421: a neutral is nobody's ally
-};
-/**
- * Steadiness (v0.0.169): the value of a Forced Movement or Reposition is reduced by the target's Steadiness. A creature can choose not to apply it
- * (a willing creature: the dialog asks when the target has Steadiness). Returns { N: the value to use, steady, applied }.
- */
-async function applySteadiness(target, N, label, origin = null, mode = "push") {
-  const st = steadinessOf(target.actor), steady = st.total;   // v0.0.174: with the bonuses of Features, Talents and effects
-  if (!steady) return { N, steady: 0, applied: false };
-  // the core rework batch 2: a negative Steadiness (Bloodied) adds to a Forced Movement, never to a Reposition, and is never asked
-  if (steady < 0) return { N: steadyValue(N, steady, mode), steady, applied: mode !== "reposition" };
-  const eff = reducedValue(N, steady);
-  if (!asksSteadiness(origin, target)) return { N: eff, steady, applied: true };
-  const from = st.parts.length ? ` (${st.base} + ${st.parts.map(p => `${p.name} ${p.bonus >= 0 ? "+" : "\u2212"}${Math.abs(p.bonus)}`).join(", ")})` : "";
-  // v0.0.421 (the audit): the moved creature's player chooses (on their own screen, the bottom bar; ccdamage.mjs askOwner), not the mover; no
-  // answer in time: it applies (the default)
-  const { askOwner } = await import("./ccdamage.mjs");
-  const choice = await askOwner(target.actor, `<b>${esc(target.name)}</b> has Steadiness ${steady}${esc(from)}: ${label} ${N} becomes ${label} ${eff}. A willing creature can choose not to apply its Steadiness.`,
-    [{ id: "apply", label: `Apply Steadiness (${label} ${eff})` }, { id: "ignore", label: `Don't apply it (${label} ${N})` }]);
-  return choice === "ignore" ? { N, steady, applied: false } : { N: eff, steady, applied: true };
-}
-
-async function pushOne(origin, target, N0, mode = "push", opts = {}) {
-  const label = MOVE_LABEL[mode];
-  // v0.0.736 (Rooted Line): a Forced Movement (not a Reposition) is held for the "would be moved by Forced Movement" Interrupts first, so the
-  // Steadiness read below counts an Effect they put on it
-  if (mode !== "reposition") { try { await (await import("./moment.mjs")).forcedMoveMoment(target, { by: opts.by?.document ? opts.by : origin, label, n: N0, msg: opts.msg ?? null }); } catch (e) { console.warn("twod12 | the would-be-moved moment", e); } }
-  const st = await applySteadiness(target, N0, label, opts.by?.document ? opts.by : origin, mode), N = st.N;
-  const { postFollow } = await import("./followup.mjs");   // v0.0.347 (Step 3): the lines go into the card that moved it (opts.msg)
-  // v0.0.404 (Lucas: "just say 'X was Pushed Y by Z', one line, done, and merge with the Action that caused it"): one line into the card (opts.msg)
-  const byName = esc((opts.by ?? origin)?.name ?? "");
-  if (N <= 0) { await postFollow(opts.msg, "fa-hand", `<b>${esc(target.name)}</b> was not ${mode === "reposition" ? "Repositioned" : label} (Steadiness ${st.steady}).`, { cls: "pushmsg" }); return; }
-  const pathTool = mode === "slid" || mode === "reposition";
-  const pick = pathTool ? await choosePath(origin, target, N, mode, opts) : await choosePush(origin, target, N, mode);
-  // v0.0.461 (choice 5A): Escape or "Don't move it": it moves 0 and the line says so (Escape was silent)
-  if (!pick || pick.ended) { await postFollow(opts.msg, "fa-hand", `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} 0 by <b>${byName}</b>.`, { cls: "pushmsg" }); return; }
-  const { result } = pick, f = result.final;
-  const pushFrom = tokenSquare(target.document);   // v0.0.712
-  if (pathTool) await moveAlong(target.document, pick.path.slice(0, result.done + 1));   // one movement along the path (v0.0.175)
-  else if (f.di || f.dj) await moveToken(target.document, f.dj, f.di);
-  // v0.0.247 (Lucas): when the origin is another creature (a Push away from the target), the line names who pushes and whom it is away from
-  // the core rework D7 (Lucas, 2026-11-21; book, Chapter 3, Collision, "Stopped at once"): aimed farther but stopped before its first square (a wall or
-  // a creature right behind it), it moves 0 squares, takes the Collision for every square, and still counts as moved and as leaving its square
-  const stoppedAtOnce = mode !== "reposition" && result.done === 0 && result.block && result.block.type !== "loe";
-  if (stoppedAtOnce && target.actor && (game.user.isGM || target.actor.isOwner)) { try { const { endLeaveEffects } = await import("./hooks.mjs"); await endLeaveEffects(target.actor); } catch (e) { console.warn("twod12 | stopped at once", e); } }
-  const lines = [stoppedAtOnce ? `<b>${esc(target.name)}</b> was ${label} by <b>${byName}</b> but stopped at once (0 squares; it still counts as moved).` : `<b>${esc(target.name)}</b> was ${mode === "reposition" ? "Repositioned" : label} ${result.done} by <b>${byName}</b>.`];
-  if (result.block?.type === "loe") lines.push(`It stops: <b>${esc(origin.name)}</b> would lose Line of Effect to it (no damage).`);
-  else if (result.block && mode === "reposition") lines.push(`It stops short: ${result.block.type === "wall" ? (result.block.corner ? "a solid corner" : "a wall") : `<b>${esc(result.block.token.name)}</b>`} is in the way.`);
-  else if (result.block) {
-    const d = result.damage;
-    const dx = (f.dj || (target.x - (origin?.x ?? target.x))) || 1, dy = f.di || (target.y - (origin?.y ?? target.y)) || 0;
-    if (result.block.type === "wall") {
-      try { (await import("./impactfx.mjs")).emitImpact({ kind: "wall", tokenId: target.id, dx, dy }); } catch (e) { /* no canvas */ }
-      lines.push(`It hits ${result.block.corner ? "a solid corner" : "a wall"} with ${result.unused} unused: <b>${d.self} Vigor</b> damage.`);
-      if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
-    } else {
-      const o = result.block.token;
-      try { (await import("./impactfx.mjs")).emitImpact({ kind: "creature", tokenId: target.id, otherId: o?.id ?? "", dx, dy }); } catch (e) { /* no canvas */ }
-      lines.push(`It hits <b>${esc(o.name)}</b>${result.block.corner ? " (it can't pass diagonally between two creatures)" : ""} with ${result.unused} unused: both take <b>${d.self} Vigor</b> damage.`);
-      if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);
-      if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);
-    }
-  }
-  // v0.0.725 (Lucas on v0.0.720: "remove the 'on squares it left' [...] what if Reach is longer than 1 [...] just do in a straight line towards the
-  // last square of the Push"): the Follow goes in a straight line toward the target, which stands on the Push's last square (line:target)
-  if (mode === "push" && result.done > 0 && opts.follow) {
-    try {
-      const chip = await foundry.applications.ux.TextEditor.implementation.enrichHTML(`@Move[advance|distance:${result.done}|line:${target.id ?? target.document?.id ?? "target"}]{Follow (Advance ${result.done})}`);
-      lines.push(chip);
-    } catch (e) { /* no enricher */ }
-  }
-  await postFollow(opts.msg, "fa-hand", lines.join(" "), { cls: "pushmsg" });
-  try { logPush(origin, target, mode === "reposition" ? "Repositioned" : label, result.done, result.block ? (result.block.type === "wall" ? "hits a wall" : result.block.type === "loe" ? "stops" : `hits ${result.block.token?.name ?? "a creature"}`) : "", { from: pushFrom, to: tokenSquare(target.document) }); } catch (e) { /* no log */ }
-}
-
-/** Immobilized (v0.0.174): checked before Steadiness in both pushFlow and pushPicker. Returns true if `t` may be moved. */
-async function checkImmobilizedPush(origin, t, mode, f, state) {
-  if (!hasCore(t?.actor, "forcedMoveLock")) return true;
-  const dc = heldDc(t.actor), save = !!f?.traits?.includes?.("save");
-  if (save && state.saveTotal === null) {
-    // v0.0.616 (Lucas, checklist v0.0.615 pushpicker-immob, image 5: "the chat card is using foundry's default chat card"): the system's Check card
-    const { rollCheck } = await import("./roll.mjs");
-    const r = await rollCheck({ actor: origin.actor ?? null, label: `${MOVE_LABEL[mode]} an Immobilized creature (${origin.name})`, mod: num(f.attrVal), dc, chips: [`Modifier ${num(f.attrVal) >= 0 ? "+" : "\u2212"}${Math.abs(num(f.attrVal))}`] });
-    state.saveTotal = r.total;
-  }
-  const res = f?.results?.find?.(r => r.uuid === (t.document?.uuid ?? t.uuid));
-  const out = heldMoveOutcome({ rolls: !!f && (Number.isFinite(f.total) || Number.isFinite(res?.total)), total: res?.total ?? f?.total, save, saveTotal: state.saveTotal, dc });
-  if (!out.moved) { await post(`<b>${esc(t.name)}</b> is Immobilized and isn't moved: ${out.why}.`); return false; }
-  await post(`<b>${esc(t.name)}</b> is Immobilized, but ${out.why}: it can be moved.`);
-  return true;
-}
-
-async function pushFlow(cfg, ctx, mode = "push") {
-  if (!canvas.ready || !canvas.grid?.isSquare) return warn(`${MOVE_LABEL[mode]} needs a scene with a square grid.`);
-  const actor0 = contextActor(ctx);
-  const N = Math.max(1, moveDistance(cfg, actor0) ?? 0);
-  const actor = actor0;
-  // v0.0.246: from:target: the card's (first) target is the origin of the movement (a Push away from the creature that was hit)
-  const origin = (cfg.from === "target" ? targetTokens(ctx)[0] : cfg.from === "area" ? areaOrigin(ctx) : null) ?? tokenOf(actor) ?? canvas.tokens.controlled[0];
-  if (!origin) return warn(`Select the token that is the origin of the ${MOVE_LABEL[mode]}.`);
-  if (cfg.pick) return pushPicker(cfg, ctx, mode, origin, N);
-  const by = cfg.from === "target" || cfg.from === "area" ? tokenOf(actor) : null;
-  // v0.0.343 (Lucas: "Target the creature to move first" with the creature targeted): a chip clicked by hand took the selected tokens first, and the
-  // selected one is usually the pusher (the origin, left out): then the targeted creatures, then the card's
-  let targets = targetTokens(ctx).filter(t => t.id !== origin.id);
-  if (!targets.length && !ctx?.targets) targets = [...game.user.targets].filter(t => t.id !== origin.id);
-  if (!targets.length && !ctx?.targets) targets = targetTokens({ ...ctx, targets: ctx?.message?.getFlag?.(F, "action")?.targets ?? [] }).filter(t => t.id !== origin.id);
-  if (!targets.length) return warn("Target the creature to move first.");
-  // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
-  // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
-  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
-  const follow = !!cfg.follow;   // v0.0.727 (Lucas: "Is this hard coded btw? It will likely be used more times"): the chip's follow:yes, no card's name
-  const immState = { saveTotal: null };
-  for (const t of targets) {
-    if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
-    await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null, follow });
-  }
-}
-
-/** v0.0.249: the chip's distance for this creature: its Tier's (t2:1|t3:2 on the chip, read from the damage card's rows) or the chip's. */
-function distanceFor(cfg, ctx, token, N) {
-  const row = (ctx?.targets ?? []).find(t => { try { return fromUuidSync(t.uuid)?.object?.id === token.id; } catch (e) { return false; } });
-  const d = row?.tier ? tierDistance(cfg, row.tier) : null;
-  return d ?? N;
-}
-/** v0.0.249 (Word of Radiance): the placed area's Point of Origin as the origin of a Forced Movement: a stand-in token on the squares around the point (a Burst sits on a corner). */
-function areaOrigin(ctx) {
-  const p = ctx?.areaPoint ?? ctx?.message?.getFlag?.(F, "action")?.areaPoint ?? ctx?.message?.getFlag?.(F, "dmgCard")?.areaPoint ?? ctx?.message?.getFlag?.(F, "dmgMulti")?.areaPoint;
-  if (!p || !canvas?.grid) return null;
-  const s = canvas.grid.size, tl = canvas.grid.getTopLeftPoint({ x: p.x - 1, y: p.y - 1 });
-  const onCorner = Math.abs(p.x - Math.round(p.x / s) * s) < 2 && Math.abs(p.y - Math.round(p.y / s) * s) < 2;
-  return onCorner ? { id: "__area", name: "the area's center", actor: null, document: { id: "__area", x: p.x - s, y: p.y - s, width: 2, height: 2, disposition: 0, flags: {} } }
-    : { id: "__area", name: "the area's center", actor: null, document: { id: "__area", x: tl.x, y: tl.y, width: 1, height: 1, disposition: 0, flags: {} } };
-}
-
-/** v0.0.533 (book, Chapter 3: a creature the Action just killed is still moved): the creatures a pick:yes movement offers: never its origin, never
- *  yourself unless self; a dead or Down creature stays (it is moved like anyone). Pure. */
-export const pushCandidates = (list, originId, meId = null, self = false) => (list ?? []).filter(t => t && t.id !== originId && (self || t.id !== meId));
-/**
- * v0.0.246 (cards 1, Smite 3 AP: "the other creatures in the light are Pushed 1, away from the target"): pick:yes lists the creatures the movement
- * can reach (area:N: those in an N Emanation around the card's target, the target left out; else the card's targets) and moves them one at a time:
- * click a name, place it, and the list comes back without it, until Done. from:target makes the card's target the origin (the Push goes away from it).
- */
-async function pushPicker(cfg, ctx, mode, origin, N) {
-  const label = MOVE_LABEL[mode];
-  const cardTargets = targetTokens(ctx);
-  const meTok = tokenOf(contextActor(ctx));
-  let list = cfg.area > 0 ? tokensInEmanation(cardTargets, cfg.area) : cfg.near > 0 && meTok ? tokensInEmanation([meTok], cfg.near).filter(t => t.document.disposition === meTok.document.disposition) : cardTargets;   // v0.0.254: near:N: the allies within N of you
-  const me = tokenOf(contextActor(ctx));
-  list = pushCandidates(list, origin.id, me?.id, !!cfg.self);   // v0.0.248 (Lucas): never yourself, unless self:yes; v0.0.533: a dead or Down one stays
-  if (!list.length) return warn(`${label} ${N}: no creature ${cfg.area > 0 ? `within ${cfg.area} of the target` : "among the targets"} to move.`);
-  const by = cfg.from === "target" || cfg.from === "area" ? tokenOf(contextActor(ctx)) : null;
-  const { pickBar } = await import("./pickbar.mjs");   // v0.0.247 (Lucas): the list is a bar at the bottom, in the Line bar's look, not a Foundry window
-  // v0.0.402 (Lucas: "Not even after the last push"): the tokens selected when the push started are selected again when it ends
-  const heldIds = (canvas.tokens?.controlled ?? []).map(t => t.id);
-  const giveBack = () => { for (const id of heldIds) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } };
-  const f = ctx?.message?.getFlag?.(F, "action") ?? null;
-  const immState = { saveTotal: null };
-  try {
-  // v0.0.529 (the sit-fixed mockup, rule A): a creature already moved keeps its square in the row, shown off (it left the row and the others slid
-  // left, under the mouse); the bar asks again until every one is moved or Done
-  const all = [...list], movedIds = new Set(), actName = actionNameOf(ctx), actUuid = actionUuidOf(ctx);
-  while (all.some(t => !movedIds.has(t.id))) {
-    // v0.0.461 (the map notes, g): one end button ("Done: the rest stay"; Done and Stop did the same); how many are moved
-    // v0.0.591 (the Situational tab, R1 / P29 A, R6): the Action's name the title, "Push 3" its tag, the direction the sentence; no "click a creature
-    // (here or its token) to move it", and no "1 of 3 moved" line (a moved creature is drawn off)
-    // v0.0.592 (the Situational tab, step 3; R7, R8): the Action's name opens its card, the origin's name pings its token; each creature a row of
-    // the list, its own distance (or "Moved") under its name
-    const oName = pingLink(origin.name, origin.document?.uuid ?? origin.id);
-    const pick = await pickBar({ icon: "fa-hand", done: "Done: the rest stay", cancel: false,
-      text: actName ? `<b>${cardLink(actName, actUuid)}</b> <span class="lb-tag">${forcedStat(mode, N).replace(/ squares?$/, "")}</span>${forcedDir(mode, oName)}` : `<b>${forcedStat(mode, N).replace(/ squares?$/, "")}</b>: ${forcedDir(mode, oName)}`,
-      options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: t.name, why: movedIds.has(t.id) ? "Moved" : d === N ? "" : `${label} ${d}`, token: t, img: t.document?.texture?.src || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
-    if (pick == null || pick === "done") break;
-    const t = all[Number(pick)];
-    if (!t || movedIds.has(t.id)) break;
-    if (await checkImmobilizedPush(origin, t, mode, f, immState)) {
-      await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
-    }
-    movedIds.add(t.id);
-    giveBack();
-  }
-  } finally { try { giveBack(); setTimeout(giveBack, 300); } catch (e) { /* gone */ } }
-}
 
 /** Entry point of the @Move button. */
 export async function handleMove(cfg, ctx = {}) {
@@ -1571,14 +979,10 @@ async function handleMoveIn(cfg, ctx = {}) {
   return grantFreeMove(cfg, ctx, cfg.kind === "evade" ? "evade" : (cfg.kind === "charge" ? "charge" : "walk"));
 }
 
-/* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). Two routes (registerMovement): the
-   pipeline, preMoveToken, refuses an illegal move, prices the piece and marks its destination here; the fallback, preUpdateToken, waits 300 ms
-   and charges a move the pipeline did not mark (it threw, or Foundry sent no preMoveToken) by a simpler price: no diagonal count, no creatures
-   in the way, no refusal. A destination stays marked 3 seconds. */
-const handled = new Map();
-const keyOf = (doc, x, y) => `${doc.id}|${Math.round(x)}|${Math.round(y)}`;
-const seen = k => { const t = handled.get(k); return t && Date.now() - t < 3000; };
-const mark = k => { handled.set(k, Date.now()); if (handled.size > 50) for (const [kk, t] of handled) if (Date.now() - t > 3000) handled.delete(kk); };
+/* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). One route since v0.0.832
+   (registerMovement, the second preMoveToken): it refuses an illegal move, prices the piece and queues its payment. The fallback that charged,
+   300 ms later and by a simpler price, a move this route had not marked is gone with its marks (Lucas, 2026-12-17): a move whose check throws
+   is refused instead. */
 /** The combatant whose movement a drag of this token is: the one whose turn it is, or (v0.0.418, playtest 5, G6: Slip Away's Evade 1 wasn't
  *  counted) a creature off its turn that a Reaction gave free squares (an Evade, an Advance). */
 export function currentCombatantFor(doc) {
@@ -1604,7 +1008,7 @@ export function creaturesInReach(token, reach = 1) {
 }
 
 /** After a Charge's movement: if no creature is within Reach, its required Weapon Attack (1A) can't be made, so the Charge is disrupted. */
-function chargeFollowUp(c, doc, reach, to = null, messageId = "", use = {}) {
+export function chargeFollowUp(c, doc, reach, to = null, messageId = "", use = {}) {
   const token = doc.object ?? canvas.tokens?.get?.(doc.id);
   if (!token) return;
   // v0.0.215 (Lucas, playtest 2: "disrupted" when it wasn't): measured from the Charge's end square, not from where the token is drawn
@@ -1718,7 +1122,7 @@ export function chargeLine(doc, from, to, via = []) {
 }
 
 /** Why the Charge (or straight-line Advance, allowDt: true) can't go from square a into square b (the top-left squares of its space): "" when it can. */
-function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false } = {}) {
+export function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false, mover = null } = {}) {
   const foot = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) foot.push({ i: b.i + di, j: b.j + dj });
   // the core rework batch 4 (book, Chapter 3): an enemy's space blocks; an ally's or a Down creature's is Difficult Terrain (blocked for Charge, +1 sq for Advance)
   const other = allowDt
@@ -1729,107 +1133,19 @@ function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false } = {}) 
   if (corner.kind === "solid") return "the straight line cuts a solid corner";
   if (corner.kind === "creatures") return `the straight line passes diagonally between ${corner.creatures.map(t => t.name).join(" and ")} (two enemies corner to corner block it)`;
   if (!allowDt) {
-    try { if (foot.some(c => seenLight(lightAt(cellCenter(c.i, c.j)), sightSenses(doc.actor)) === "dark")) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
+    // v0.0.833: the ruler's facts and rule (a creature that ignores Difficult Terrain crosses Darkness; the rest of the terrain: chargePath)
+    try { const m = mover ?? moverOf(doc); if (!m.ignoreDt && squaresFor(m, foot).dark) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
   }
   return "";
 }
 
 
 /** Squares of movement between two points (grid units divided by the scene's distance per square). */
-function measureSquares(from, to) {
+export function measureSquares(from, to) {
   try {
     const r = canvas.grid.measurePath([{ x: from.x, y: from.y }, { x: to.x, y: to.y }]);
     return num(r.cost || r.distance) / gridUnit();
   } catch (e) { return 0; }
-}
-
-/**
- * v0.0.350 (Lucas, playtest 4: "hold Alt while moving and it is Forced Movement, as Codex (Draw Steel) does; moving against something causes a
- * Collision"; GM only): the token goes in a straight line toward the square it was dropped on, any distance, no Reactions, no movement spent,
- * Difficult Terrain ignored; it stops before the first wall or creature and the squares left are a Collision (book: Forced Movement).
- */
-export function forcedDragPath(cells, { wallAt, creatureAt, passAt = null }) {
-  let done = 0, block = null, lastFree = 0;
-  for (let n = 1; n < cells.length; n++) {
-    if (wallAt(cells[n - 1], cells[n])) { block = { type: "wall" }; break; }
-    const t = creatureAt(cells[n]);
-    if (t) { block = { type: "creature", token: t }; break; }
-    done = n;
-    if (!passAt || !passAt(cells[n])) lastFree = n;   // v0.0.532: a Prone or Unconscious creature passed through, not ended in
-  }
-  done = lastFree;
-  const total = cells.length - 1, unused = block ? total - done : 0, k = TWOD12.collision;
-  const damage = !block ? { self: 0, other: 0 } : block.type === "wall" ? { self: unused * k.wall, other: 0 } : { self: unused * k.creature, other: unused * k.creature };
-  return { done, block, unused, damage, total };
-}
-/** The Alt-drag's plan: { r (forcedDragPath), cells, end (the top-left point it stops on), w, h }. */
-function forcedDragPlan(doc, dest) {
-  const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1)), size = canvas.grid.size;
-  const a = cellAt({ x: homePos(doc).x + 2, y: homePos(doc).y + 2 }), b = cellAt({ x: dest.x + 2, y: dest.y + 2 });
-  const cells = [a, ...lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, "left").map(c => ({ i: c.y, j: c.x }))];
-  const mid = c => { const t = canvas.grid.getTopLeftPoint({ i: c.i, j: c.j }); return { x: t.x + (w * size) / 2, y: t.y + (h * size) / 2 }; };
-  const all = forcedWays((canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc.id && t.actor), doc.id).map(o => ({ ...o, set: new Set(tokenCells(o.t).map(c => `${c.i},${c.j}`)) }));   // v0.0.533
-  const others = all.filter(o => o.way === "block"), lying = all.filter(o => o.way === "pass");   // v0.0.532 (Chapter 3, Collision)
-  const foot = c => { const out = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push(`${c.i + di},${c.j + dj}`); return out; };
-  const r = forcedDragPath(cells, { wallAt: (p, q) => wallBetween(mid(p), mid(q)) || spaceInWall(q, w, h), creatureAt: c => others.find(o => foot(c).some(k => o.set.has(k)))?.t ?? null, passAt: c => lying.some(o => foot(c).some(k => o.set.has(k))) });
-  const end = canvas.grid.getTopLeftPoint({ i: cells[r.done].i, j: cells[r.done].j });
-  return { r, cells, end, w, h };
-}
-async function forcedDrag(doc, dest) {
-  const { r, end } = forcedDragPlan(doc, dest);
-  clearDragPreview();
-  if (r.done > 0) await doc.update({ x: end.x, y: end.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
-  const lines = [`<b>${esc(doc.name)}</b> is Force Moved ${r.done} square${r.done === 1 ? "" : "s"} (GM, Alt-drag).`];
-  if (r.block?.type === "wall") { lines.push(`It hits a wall with ${r.unused} unused: <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); }
-  else if (r.block) { lines.push(`It hits <b>${esc(r.block.token.name)}</b> with ${r.unused} unused: both take <b>${r.damage.self} Vigor</b> damage.`); if (doc.actor && r.damage.self) await collisionDamage(doc.actor, r.damage.self); if (r.block.token.actor && r.damage.other) await collisionDamage(r.block.token.actor, r.damage.other); }
-  await ChatMessage.create({ content: sysLine("fa-hand", lines.join(" "), "pushmsg") });
-}
-
-/**
- * v0.0.351 (Lucas: "show the preview of where the token will stop plus the damage it will take while holding Alt"): while the GM drags a token
- * with Alt held, its path to the drop square is drawn in STYLE-3 (ink path, 35% ghost + gold landing border, red X on collision, dark plate).
- */
-let dragGfx = null;
-function clearDragPreview() { try { dragGfx?.destroy({ children: true }); } catch (e) { /* gone */ } dragGfx = null; }
-function drawDragPreview(preview) {
-  const orig = canvas.tokens?.get(preview.document?.id);
-  if (!orig) return clearDragPreview();
-  const { r, cells, w, h } = forcedDragPlan(orig.document, { x: preview.document.x, y: preview.document.y });
-  clearDragPreview();
-  dragGfx = new PIXI.Container(); dragGfx.eventMode = "none";
-  const g = new PIXI.Graphics(), gs = canvas.grid.size;
-  const foot = c => { const out = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push({ i: c.i + di, j: c.j + dj }); return out; };
-  const ctr = c => { const t = canvas.grid.getTopLeftPoint({ i: c.i, j: c.j }); return { x: t.x + (w * gs) / 2, y: t.y + (h * gs) / 2 }; };
-  // Path squares in subtle pale ink + centerline dots
-  if (r.done > 1) fillCells(g, cells.slice(1, r.done).flatMap(foot), MK.INK, 0.14);
-  if (r.done > 0) {
-    g.lineStyle(4, MK.INK, 0.9);
-    for (let k = 0; k <= r.done; k++) { const p = ctr(cells[k]); if (k) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }
-    g.lineStyle(0);
-    for (let k = 1; k <= r.done; k++) { const p = ctr(cells[k]); g.beginFill(MK.INK, 0.9).drawCircle(p.x, p.y, Math.max(4, gs * 0.06)).endFill(); }
-  }
-  const at = canvas.grid.getTopLeftPoint({ i: cells[r.done].i, j: cells[r.done].j });
-  if (r.done > 0) {
-    fillCells(g, foot(cells[r.done]), MK.GOLD, 0.22);
-    g.lineStyle(3, MK.GOLD, 1).drawRect(at.x + 2, at.y + 2, w * gs - 4, h * gs - 4);
-  }
-  if (r.block && cells[r.done + 1]) {
-    fillCells(g, foot(cells[r.done + 1]), MK.RED, 0.35);
-    const x0 = ctr(cells[r.done + 1]), k = gs * 0.2;
-    g.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
-  }
-  dragGfx.addChild(g);
-  if (r.done > 0) {
-    try {
-      const src = orig.document?.texture?.src;
-      if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(at.x, at.y); dragGfx.addChild(sp); }
-    } catch (e) { /* no picture */ }
-  }
-  const txt = `Forced: ${r.done} sq.${r.block ? ` · hits ${r.block.type === "wall" ? "a wall" : r.block.token?.name ?? "a creature"}: ${r.damage.self} Vigor${r.block.type === "creature" ? " each" : ""}` : ""}`;
-  const pl = MK.plate([txt], { fs: Math.max(13, Math.round(gs * 0.19)), warn: !!r.block });
-  pl.position.set(at.x + (w * gs) / 2, at.y - 6);
-  dragGfx.addChild(pl);
-  MK.addOnTop(dragGfx, MK.Z.ACTIVE);
 }
 
 
@@ -1854,7 +1170,9 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   return { squares: 0, par: 0, kind: "walk" };
 }
 
-const moveUndoStack = [];
+/* The undo list. v0.0.832 (Lucas, 2026-12-17: the list is shared; the GM and the creature's owner can undo its last move): it is kept on the
+   combatant (flags.twod12.moveUndo, written with the move's payment), so every client reads the same list and it survives a reload. It was a
+   list in the memory of the client that moved. Its entries are this turn's (the turn's start removes it). */
 const undoingTokens = new Set();
 const cloneVal = v => { try { return globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(v) : JSON.parse(JSON.stringify(v ?? null)); } catch (e) { return v; } };
 
@@ -1862,6 +1180,7 @@ const cloneVal = v => { try { return globalThis.foundry?.utils?.deepClone ? foun
 export function snapshotMoveUndo(c, undoCtx, cost) {
   const combat = globalThis.game?.combat;
   return {
+    at: Date.now(),
     combatId: combat?.id ?? "",
     turnKey: turnStamp(combat),
     tokenId: undoCtx.doc?.id ?? c?.tokenId ?? "",
@@ -1878,10 +1197,7 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
     openedBanner: false,
     bannerBefore: moveBar?.c?.id === c?.id ? moveBar.info() : null,
     flags: {
-      ap: getAP(c),
-      evadeMove: num(c?.getFlag?.(F, "evadeMove")),
-      freeMove: num(c?.getFlag?.(F, "freeMove")),
-      moveLeft: num(c?.getFlag?.(F, "moveLeft")),
+      ...moveBefore(c), ap: getAP(c),   // v0.0.834: freeMove, evadeMove, moveLeft as Move back's snapshot holds them (movestate.mjs)
       diagPar: num(c?.getFlag?.(F, "diagPar")),
       advOwn: !!c?.getFlag?.(F, "advOwn"),
       advInteract: !!c?.getFlag?.(F, "advInteract"),
@@ -1893,45 +1209,40 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
   };
 }
 
-const isUndoCurrent = e => !!e && e.combatId === (globalThis.game?.combat?.id ?? "") && e.turnKey === turnStamp(globalThis.game?.combat);
-const pruneMoveUndo = () => { for (let i = moveUndoStack.length - 1; i >= 0; i--) if (!isUndoCurrent(moveUndoStack[i])) moveUndoStack.splice(i, 1); };
-export function recordMoveUndo(entry) {
-  if (!entry?.tokenId) return;
-  pruneMoveUndo();
-  moveUndoStack.push(entry);
-  if (moveUndoStack.length > 30) moveUndoStack.shift();
-  try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+const lastMovementId = new Map();   // a token's id -> the id of Foundry's last movement of it (an entry written before Foundry gave the id)
+const everyCombatant = () => { const cs = globalThis.game?.combat?.started ? globalThis.game.combat.combatants : null; return cs?.contents ?? (cs instanceof Map ? [...cs.values()] : [...(cs ?? [])]); };
+const undoCombatant = tokenId => (tokenId ? (everyCombatant().find(x => x.tokenId === tokenId) ?? null) : null);
+const undoList = c => currentUndo(c?.getFlag?.(F, "moveUndo"), globalThis.game?.combat?.id ?? "", turnStamp(globalThis.game?.combat));
+const refreshUndoButton = () => { try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ } };
+/** A token's undo entries are dropped (another Action was used, Move back took the move back). Written by its owner or the GM. */
+export async function clearMoveUndo(tokenId = null) {
+  const c = undoCombatant(tokenId);
+  try { if (c?.getFlag?.(F, "moveUndo")?.length && (c.isOwner || globalThis.game?.user?.isGM)) await c.unsetFlag(F, "moveUndo"); } catch (e) { /* not ours to write */ }
+  refreshUndoButton();
 }
-export function clearMoveUndo(tokenId = null) {
-  if (!tokenId) moveUndoStack.length = 0;
-  else for (let i = moveUndoStack.length - 1; i >= 0; i--) if (moveUndoStack[i].tokenId === tokenId) moveUndoStack.splice(i, 1);
-  try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+/** An entry made outside a payment goes on its creature's list (a payment writes its own, in its update). */
+export async function recordMoveUndo(entry) {
+  const c = undoCombatant(entry?.tokenId);
+  if (c) await c.update({ [`flags.${F}.moveUndo`]: undoWith(undoList(c), entry) });
+  refreshUndoButton();
 }
+/** The newest undo entry of a token (no id: of any creature in the combat). */
 export function peekMoveUndo(tokenId = null) {
-  pruneMoveUndo();
-  for (let i = moveUndoStack.length - 1; i >= 0; i--) if (!tokenId || moveUndoStack[i].tokenId === tokenId) return moveUndoStack[i];
-  return null;
+  if (tokenId) return undoList(undoCombatant(tokenId)).at(-1) ?? null;
+  let top = null;
+  for (const c of everyCombatant()) { const e = undoList(c).at(-1); if (e && (!top || num(e.at) > num(top.at))) top = e; }
+  return top;
 }
 export const canUndoMove = (tokenId = null) => !!peekMoveUndo(tokenId);
 
-function popMoveUndo(tokenId = null) {
-  pruneMoveUndo();
-  for (let i = moveUndoStack.length - 1; i >= 0; i--) {
-    if (!tokenId || moveUndoStack[i].tokenId === tokenId) return moveUndoStack.splice(i, 1)[0];
-  }
-  return null;
-}
-
 /** Pick which token's combat movement Ctrl+Z should undo (selected token, or active combatant if none selected). */
 export function pickUndoTokenId() {
-  pruneMoveUndo();
-  if (!moveUndoStack.length || !globalThis.game?.combat?.started) return "";
+  if (!globalThis.game?.combat?.started) return "";
   const controlled = (globalThis.canvas?.tokens?.controlled ?? []).filter(t => t?.isOwner || globalThis.game?.user?.isGM);
   if (controlled.length === 1) return canUndoMove(controlled[0].id) ? controlled[0].id : "";
   if (controlled.length > 1) {
-    const ids = new Set(controlled.map(t => t.id));
-    for (let i = moveUndoStack.length - 1; i >= 0; i--) if (ids.has(moveUndoStack[i].tokenId)) return moveUndoStack[i].tokenId;
-    return "";
+    const tops = controlled.map(t => peekMoveUndo(t.id)).filter(Boolean).sort((x, y) => num(y.at) - num(x.at));
+    return tops[0]?.tokenId ?? "";
   }
   const active = globalThis.game.combat.combatant;
   if (active?.tokenId && (active.isOwner || globalThis.game.user?.isGM) && canUndoMove(active.tokenId)) return active.tokenId;
@@ -1942,14 +1253,21 @@ export function pickUndoTokenId() {
  * v0.0.496 (Lucas): Undo the last combat movement for `target` (Token, TokenDocument, tokenId, or auto-picked).
  * Reverts both 2d12 movement/AP/banner/range/logs AND Foundry V14's built-in movementHistory/ruler via revertRecordedMovement(movementId).
  */
-export async function undoLastMove(target = null, { alreadyMoved = false } = {}) {
+export async function undoLastMove(target = null, { alreadyMoved = false, backTo = null } = {}) {
   const tokenId = typeof target === "string"
     ? target
     : (target?.document?.id ?? target?.id ?? pickUndoTokenId());
   if (!tokenId) return false;
-  const entry = popMoveUndo(tokenId);
+  const c = undoCombatant(tokenId);
+  if (!c) return false;
+  // v0.0.832: after the creature's queued payments (an undo right after a drag finds that drag's entry), and in the queue itself
+  return queueMove(c, () => undoNow(c, tokenId, target, { alreadyMoved, backTo }), null);
+}
+async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
+  const list = undoList(c), entry = list.at(-1);
   if (!entry) return false;
-  const c = globalThis.game?.combat?.combatants?.get?.(entry.combatantId) ?? null;
+  // Foundry's own undo (backTo: where it puts the token) is this entry's only when it goes back to where the entry's move started
+  if (backTo && Math.hypot(num(backTo.x) - entry.from.x, num(backTo.y) - entry.from.y) > 2) return false;
   const doc = (typeof target === "object" && target ? (target.document ?? (target.x !== undefined ? target : null)) : null)
     ?? globalThis.canvas?.tokens?.get?.(entry.tokenId)?.document
     ?? c?.token
@@ -1960,24 +1278,22 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
   try {
     clearDragRange();
     if (!alreadyMoved && doc) {
-      mark(keyOf(doc, entry.from.x, entry.from.y));
       let reverted = false;
       const hist = Array.isArray(doc.movementHistory) ? doc.movementHistory : [];
       const lastW = hist.length ? hist[hist.length - 1] : null;
-      const moveId = String(lastW?.movementId || entry.movementId || "");
+      const moveId = String(lastW?.movementId || entry.movementId || lastMovementId.get(entry.tokenId) || "");
       // v0.0.497 (Lucas): pass the exact movementId to Foundry V14 revertRecordedMovement(movementId) so ONLY this drag is undone
       // directly to entry.from via displace (omitting movementId reverts the entire turn's history back to the start square!).
-      if (typeof doc.revertRecordedMovement === "function" && hist.length > entry.histLen && (moveId || entry.histLen === 0)) {
-        try {
-          const res = await doc.revertRecordedMovement(moveId || undefined);
-          const atFrom = Math.hypot((Number(doc.x) || 0) - entry.from.x, (Number(doc.y) || 0) - entry.from.y) <= 2;
-          const stillAtTo = Math.hypot((Number(doc.x) || 0) - entry.to.x, (Number(doc.y) || 0) - entry.to.y) <= 2;
-          reverted = atFrom || (res === true && stillAtTo);
-        } catch (e) { reverted = false; }
+      // v0.0.834: moveops.mjs revertRecorded (Move back takes a movement back the same way)
+      const res = await revertRecorded(doc, moveId, entry.histLen);
+      if (res !== undefined) {
+        const atFrom = Math.hypot((Number(doc.x) || 0) - entry.from.x, (Number(doc.y) || 0) - entry.from.y) <= 2;
+        const stillAtTo = Math.hypot((Number(doc.x) || 0) - entry.to.x, (Number(doc.y) || 0) - entry.to.y) <= 2;
+        reverted = atFrom || (res === true && stillAtTo);
       }
       if (!reverted) {
         const pos = { x: entry.from.x, y: entry.from.y, ...(Number.isFinite(entry.from.elevation) ? { elevation: entry.from.elevation } : {}) };
-        await doc.update(pos, { twod12Forced: true, twod12Undo: true, animate: false });
+        await doc.update(pos, moveOpts("undo", { animate: false }));
         if (entry.histLen === 0 && typeof doc.clearMovementHistory === "function") {
           try { await doc.clearMovementHistory(); } catch (e) { /* ignore */ }
         }
@@ -1996,8 +1312,10 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
         [`flags.${F}.advOwn`]: f.advOwn,
         [`flags.${F}.advInteract`]: f.advInteract,
         [`flags.${F}.turnLog`]: entry.turnLog,
-        ...(f.ignoreTerrain ? { [`flags.${F}.ignoreTerrain`]: f.ignoreTerrain } : unset(`flags.${F}.ignoreTerrain`)),
-        ...(f.noFarther ? { [`flags.${F}.noFarther`]: f.noFarther } : unset(`flags.${F}.noFarther`))
+        // v0.0.832: passEnemies too (it was kept in the entry and never put back: an undone last square of a Tumble's Evade lost it)
+        ...["ignoreTerrain", "passEnemies", "noFarther"].reduce((o, k) => ({ ...o, ...(f[k] ? { [`flags.${F}.${k}`]: f[k] } : unset(`flags.${F}.${k}`)) }), {}),
+        ...unset(`flags.${F}.sneakAt`),
+        [`flags.${F}.moveUndo`]: list.slice(0, -1)
       };
       await c.update(patch);
       if (entry.bannerBefore) {
@@ -2012,7 +1330,7 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
       else clearRange();
     }
     if (entry.enclogId) { try { patchLine(entry.enclogId, { off: true, why: "Undone" }); } catch (e) { /* no log */ } }
-    try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+    refreshUndoButton();
     const apNote = entry.spentAp > 0 ? `, +${entry.spentAp} AP` : "";
     globalThis.ui?.notifications?.info?.(`Undid ${entry.name}'s movement (${entry.squares} sq${apNote}).`);
     return true;
@@ -2038,7 +1356,7 @@ export function registerMovement() {
     try {
       if (!game.user.isGM || !canvas?.grid?.isSquare) return;
       if (token.isPreview) { if (game.keyboard?.isModifierActive?.("Alt")) drawDragPreview(token); else clearDragPreview(); }
-      else if (dragGfx && !(canvas.tokens?.preview?.children ?? []).length) clearDragPreview();
+      else if (dragPreviewShown() && !(canvas.tokens?.preview?.children ?? []).length) clearDragPreview();
     } catch (e) { clearDragPreview(); }
   });
   // v0.0.496 (Lucas): dragging a token in combat shows its movement limit on the map (just like clicking Advance), for both GM and players.
@@ -2069,53 +1387,48 @@ export function registerMovement() {
   // v0.0.350: the GM's Alt-drag is Forced Movement (forcedDrag); Foundry's own move is cancelled
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     try {
-      if (!game.user.isGM || operation?.twod12Forced || operation?.twod12Lean || movement?.method === "undo") return;
+      if (!game.user.isGM || moveKind(operation) || movement?.method === "undo") return;
       if (!game.keyboard?.isModifierActive?.("Alt") || !canvas?.grid?.isSquare || !movement?.destination) return;
       forcedDrag(doc, movement.destination).catch(e => console.warn("twod12 | Alt-drag Forced Movement", e));
       return false;
     } catch (e) { return; }
   });
   // The movement area never outlives its use: it goes when the combat ends, when the scene changes, and (outside combat) when its token moves.
-  Hooks.on("combatTurnChange", () => { clearDragRange(); clearMoveUndo(); });
-  Hooks.on("deleteCombat", () => { clearLooseMove(); clearMoveUndo(); });
-  Hooks.on("canvasReady", () => { clearLooseMove(); clearMoveUndo(); });
+  Hooks.on("combatTurnChange", () => { clearDragRange(); refreshUndoButton(); });   // v0.0.832: the undo list is the combatant's (its turn's start removes it)
+  Hooks.on("deleteCombat", () => { clearLooseMove(); refreshUndoButton(); });
+  Hooks.on("canvasReady", () => { clearLooseMove(); refreshUndoButton(); });
+  Hooks.on("updateCombatant", (cb, ch) => { if (ch?.flags?.[F] && "moveUndo" in ch.flags[F]) refreshUndoButton(); });   // another client moved it or undid its move
   // After a move (every client): an undone movement leaves its Trail, and the undo entry takes Foundry's movement id. (The Effects that end
   // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.829.)
   Hooks.on("moveToken", (doc, movement, operation) => {
-    if (operation?.twod12Lean) return;
+    if (moveKind(operation) === "lean") return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
-    if ((movement?.method === "undo" || operation?.twod12Undo) && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
-    if (movement?.id && movement?.method !== "undo") {
-      const top = peekMoveUndo(doc.id);
-      if (top && !top.movementId) top.movementId = String(movement.id);
-    }
+    if ((movement?.method === "undo" || moveKind(operation) === "undo") && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
+    if (movement?.id && movement?.method !== "undo") lastMovementId.set(doc.id, String(movement.id));
   });
   Hooks.on("updateToken", (doc, changes, options) => {
-    if (!options?.twod12Lean && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
+    if (moveKind(options) !== "lean" && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
   });
   Hooks.on("preMoveToken", (doc, movement, operation) => {
+    if (movement?.method === "undo") {
+      // Foundry's own undo of a move: never charged as a new movement, and this system's state is given back too (the entry whose move started
+      // where the undo ends; undoLastMove waits for the payments still queued)
+      try { if (!undoingTokens.has(doc.id) && movement?.destination) undoLastMove(doc, { alreadyMoved: true, backTo: { x: movement.destination.x, y: movement.destination.y } }).catch(e => console.warn("twod12 | undo movement refund", e)); } catch (e) { console.warn("twod12 | undo movement refund", e); }
+      return;
+    }
+    if (moveKind(operation)) return;   // a move this system makes (moveops.mjs): its caller pays for it, or no one does
+    // v0.0.832 (Lucas, 2026-12-17: "Yes, recommended"): a move whose check throws is refused, the token stays. Before, it went through and a
+    // fallback charged it 300 ms later by a simpler price.
     try {
-      if (movement?.method === "undo") {
-        // Never let the 300ms preUpdateToken fallback charge an undo as new movement; and if Foundry's own undo triggered it, refund 2d12 state too.
-        if (movement?.destination) mark(keyOf(doc, movement.destination.x, movement.destination.y));
-        if (!undoingTokens.has(doc.id)) {
-          const top = peekMoveUndo(doc.id);
-          if (top && movement?.destination && Math.hypot(movement.destination.x - top.from.x, movement.destination.y - top.from.y) <= 2) {
-            undoLastMove(doc, { alreadyMoved: true }).catch(e => console.warn("twod12 | undo movement refund", e));
-          }
-        }
-        return;
-      }
-      if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
-      // v0.0.830: the checks and the price are moveplan.mjs planMove (pure); here its facts are gathered, each read only when its check is reached
       const c = currentCombatantFor(doc);
-      let pc = null;
+      let pc = null, st0 = null;
       const plan = planMove({
         name: doc.name, actor: doc.actor, started: game.combat?.started,
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
-        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: Object.fromEntries(["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "diagPar", "noFarther", "lineTo", "charge"].map(k => [k, c.getFlag(F, k)])) } : null),
+        ignoresDt: () => ignoresDtAlways(doc.actor),
+        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
         piece: () => {
           const to = movement?.destination ?? { x: doc.x, y: doc.y };
           const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
@@ -2134,52 +1447,39 @@ export function registerMovement() {
         tokenAt: id => { const tgt = canvas.tokens?.get?.(id); return tgt ? { x: tgt.document.x, y: tgt.document.y } : null; },
         get gridSize() { return canvas?.grid?.size ?? 100; }, rulerCountsDifficult
       });
-      if (plan.setTerrain) c.setFlag(F, "ignoreTerrain", plan.setTerrain).catch(() => {});   // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used
+      // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used ("dt0"); v0.0.832: written in the creature's queue
+      const st1 = plan.setTerrain ? { ...st0, ignoreTerrain: plan.setTerrain } : st0;
       if (!plan.ok) {
+        if (plan.setTerrain) queueMove(c, () => setTerrainFlag(c, plan.setTerrain), st1).catch(() => {});
         warn(plan.why);
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
-        if (plan.openCharge) { try { if (!chargePick) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
+        if (plan.openCharge) { try { if (!chargePickOpen()) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
         return false;
       }
       if (!plan.charge) return;
       const { origin, to, path } = pc, { squares, par } = plan;
-      mark(keyOf(doc, to.x, to.y));
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
-      const trailOn = !!c.getFlag(F, "trail") && num(c.getFlag(F, "freeMove")) > 0;
-      (async () => {
+      const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
+      // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
+      const after = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }).next;
+      queueMove(c, async () => {
+        if (plan.setTerrain) await setTerrainFlag(c, plan.setTerrain);
         if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);
-        await chargeMovement(c, squares, to, { par, undoCtx });
+        await payMovement(c, squares, to, { par, undoCtx });
         if (trailOn) await (await import("./trail.mjs")).trailAfterPiece(c);
-      })().catch(e => console.error("twod12 | could not charge movement", e));
-    } catch (e) { console.error("twod12 | movement tracking failed", e); }
-  });
-  // The fallback (see `handled` above): 300 ms after the update, a move the pipeline did not mark is charged by its length and its own Difficult Terrain.
-  Hooks.on("preUpdateToken", (doc, changes, options, userId) => {
-    try {
-      if (userId !== game.user.id || options?.twod12Forced || options?.twod12Lean || options?.twod12Undo || undoingTokens.has(doc.id) || !("x" in changes || "y" in changes)) return;
-      const c = currentCombatantFor(doc);
-      if (!c) return;
-      const from = homePos(doc), to = { x: changes.x ?? doc.x, y: changes.y ?? doc.y };
-      if (from.x === to.x && from.y === to.y) return;
-      const k = keyOf(doc, to.x, to.y);
-      const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
-      setTimeout(() => {
-        if (seen(k) || undoingTokens.has(doc.id)) return;
-        const own = ownLeg(doc, [from, to]);   // v0.0.599: its Difficult Terrain too
-        const squares = legSquares({ ownDist: own.distance, ownCost: own.cost, unit: gridUnit(), ignoring: ignoresTerrain(doc) }).squares || measureSquares(from, to);
-        if (squares <= 0) return;
-        mark(k);
-        const undoCtx = { doc, from: { x: from.x, y: from.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: changes.elevation ?? doc.elevation ?? 0 }, histLen };
-        chargeMovement(c, squares, to, { undoCtx }).catch(e => console.error("twod12 | could not charge movement", e));
-      }, 300);
-    } catch (e) { console.error("twod12 | movement tracking failed", e); }
+      }, after).catch(e => console.error("twod12 | could not charge movement", e));
+    } catch (e) {
+      console.error("twod12 | the move could not be checked: refused", e);
+      warn(`${doc?.name ?? "That token"}'s move could not be checked, so it was refused (the error is in the console, F12). The GM's Alt-drag still moves it, as Forced Movement.`);
+      return false;
+    }
   });
   import("./socket.mjs").then(({ registerSocketHandler }) => {
     registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
     registerSocketHandler("pushMove", async data => {
       const doc = await fromUuid(data.tokenUuid);
-      if (doc) await doc.update({ x: data.x, y: data.y }, { twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } });
+      if (doc) await doc.update({ x: data.x, y: data.y }, moveOpts("forced", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: "easeOutCubic" } }));
     }, { gmOnly: true });
   }).catch(() => {});
 }
@@ -2191,92 +1491,6 @@ export function registerMovement() {
 let rangeGfx = null;
 export function clearRange() { dragRangeId = ""; try { rangeGfx?.destroy(); } catch (e) { /* already gone */ } rangeGfx = null; }
 
-
-
-/** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
-export function spaceSplit(foot, blocked, goal) {
-  const at = new Set(foot.map(c => `${c.i},${c.j}`));
-  return foot.some(c => (at.has(`${c.i},${c.j + 1}`) && blocked(c, { i: c.i, j: c.j + 1 }, goal)) || (at.has(`${c.i + 1},${c.j}`) && blocked(c, { i: c.i + 1, j: c.j }, goal)));
-}
-
-/**
- * v0.0.692 (Lucas, the Ogre Chieftain's fight: "only one square was difficult terrain but there was another on the side there wasnt, but since the
- * token was large, it said it could go all the way down [...] even though it couldnt since its large"): a creature bigger than one square moves as
- * its whole space. cells: its space (h rows x w columns). Each step of the space is blocked if any of its squares' steps is, and costs once the
- * most any square it enters costs (Difficult Terrain under any part of it), as the route a drag takes (pathfind.mjs). Returns the squares of every
- * space it can reach; one square: reachableCells as before.
- */
-export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
-  const is = cells.map(c => c.i), js = cells.map(c => c.j);
-  const i0 = Math.min(...is), j0 = Math.min(...js), h = Math.max(...is) - i0 + 1, w = Math.max(...js) - j0 + 1;
-  if (w * h <= 1 || cells.length !== w * h) return reachableCells(cells, n, blocked, par0, enterCost);
-  const foot = (i, j) => { const o = []; for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) o.push({ i: i + a, j: j + b }); return o; };
-  const seen = new Map(), queue = [{ i: i0, j: j0, cost: 0, par: par0 ? 1 : 0 }];
-  while (queue.length) {
-    queue.sort((a, b) => a.cost - b.cost);
-    const cur = queue.shift(), k = `${cur.i},${cur.j}|${cur.par}`;
-    if (seen.has(k) && seen.get(k) <= cur.cost) continue;
-    seen.set(k, cur.cost);
-    const mine = new Set(foot(cur.i, cur.j).map(c => `${c.i},${c.j}`));
-    for (const [a, b] of DIRS) {
-      const diag = a !== 0 && b !== 0, nc = cur.cost + (diag ? (cur.par === 0 ? 1 : 2) : 1);
-      if (nc > n) continue;
-      const ni = cur.i + a, nj = cur.j + b, next = foot(ni, nj);
-      if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
-      let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c));
-      const tc = nc + (Number.isFinite(more) ? more : Infinity);
-      if (tc > n) continue;
-      const par = diag ? 1 - cur.par : cur.par, nk = `${ni},${nj}|${par}`;
-      if (seen.has(nk) && seen.get(nk) <= tc) continue;
-      queue.push({ i: ni, j: nj, cost: tc, par });
-    }
-  }
-  const out = new Map();
-  for (const k of seen.keys()) { const [i, j] = k.split("|")[0].split(",").map(Number); for (const c of foot(i, j)) out.set(`${c.i},${c.j}`, c); }
-  return [...out.values()];
-}
-
-/** Squares within N of the token (every second diagonal costs 2), not through walls. */
-export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterCost = () => 0) {
-  const best = new Map(), key = (i, j) => `${i},${j}`;
-  const queue = [];
-  for (const c of cells) { best.set(`${key(c.i, c.j)}|${par0}`, 0); queue.push({ i: c.i, j: c.j, cost: 0, par: par0 ? 1 : 0 }); }   // par0 1: the next diagonal costs 2 (v0.0.183)
-  const seen = new Map();
-  while (queue.length) {
-    queue.sort((a, b) => a.cost - b.cost);
-    const cur = queue.shift();
-    const k = `${key(cur.i, cur.j)}|${cur.par}`;
-    if (seen.has(k) && seen.get(k) <= cur.cost) continue;
-    seen.set(k, cur.cost);
-    for (const [a, b] of DIRS) {
-      const diag = a !== 0 && b !== 0, step = diag ? (cur.par === 0 ? 1 : 2) : 1;
-      const nc = cur.cost + step;
-      if (nc > n) continue;
-      const ni = cur.i + a, nj = cur.j + b;
-      if (blocked({ i: cur.i, j: cur.j }, { i: ni, j: nj })) continue;
-      // v0.0.224 (Lucas: the area ignored Darkness): entering a square can cost more (Difficult Terrain: +1) or be impossible (Infinity: an Evade).
-      const more = enterCost({ i: ni, j: nj }), tc = nc + (Number.isFinite(more) ? more : Infinity);
-      if (tc > n) continue;
-      const nk = `${key(ni, nj)}|${diag ? 1 - cur.par : cur.par}`;
-      if (seen.has(nk) && seen.get(nk) <= tc) continue;
-      queue.push({ i: ni, j: nj, cost: tc, par: diag ? 1 - cur.par : cur.par });
-    }
-  }
-  const out = new Map();
-  for (const k of seen.keys()) { const [ij] = k.split("|"); const [i, j] = ij.split(",").map(Number); out.set(ij, { i, j }); }
-  return [...out.values()];
-}
-
-/**
- * v0.0.532 (pure; book, Chapter 3, Creatures in your way: an ally's or an Unconscious creature's space is Difficult Terrain you can pass through,
- * never end in): the squares of a movement area split into where the creature can stop (stops) and the creatures' spaces it only crosses
- * (through). kindAt(cell): wayKind of the creature there ("dt", "block", "none") or ""; own: the mover's own squares ("i,j").
- */
-export function rangeStops(area, kindAt, own = new Set()) {
-  const stops = [], through = [];
-  for (const x of area ?? []) (!own.has(`${x.i},${x.j}`) && kindAt(x) === "dt" ? through : stops).push(x);
-  return { stops, through };
-}
 
 /**
  * v0.0.689 (pathfinding; Lucas, playtest 26): the rules of a movement area, shared by the drawn area (showRange) and the route a drag takes
@@ -2290,46 +1504,35 @@ export function moveRulesFor(tok, c, o) {
   for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) cells.push({ i: o.i + i, j: o.j + j });
   const pt = ({ i, j }) => cellCenter(i, j);
   // v0.0.224: Difficult Terrain for this creature (Darkness it can't see in, a Difficult Terrain area, an unwilling creature's space): an Advance
-  // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through).
-  const it0 = c?.getFlag?.(F, "ignoreTerrain"), firstSq = it0 === "dt1" || it0 === "dt0";   // v0.0.793 (Cuir Bouilli)
-  const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", it = firstSq ? null : it0, ignoring = !!it;
-  const passing = (ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
-  const senses = sightSenses(tok.actor), memo = new Map();
+  // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through). v0.0.833: the rule and its facts are the
+  // ruler's (moverules.mjs; moverOf, squaresFor)
+  const m = moverOf(tok.document, c ?? null), { evading, ignoring, passing } = m, memo = new Map();
   // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it); dead ("none") tokens occupy no square
   const whoAt = cell => {
     const ks = creaturesIn(cell, [tok.id]).map(o2 => wayKind(o2, tok.document)).filter(k => k && k !== "none");
     return ks.includes("block") ? "block" : ks.includes("dt") ? "dt" : "";
   };
-  let regions = [];
-  try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* none */ }
   const own = new Set(cells.map(x => `${x.i},${x.j}`));
   const limits = readMoveLimits(tok.document).map(l => ({ ...l, d0: limitSquares(o, l.token) }));
   const cantLimits = limits.filter(l => l.how !== "difficult");
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-  const ignoreDt = ignoring || ignoresDtAlways(tok.actor);
-  const allDiff = !ignoreDt && (rulesOfType(tok.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(tok.document));   // v0.0.791: a clumsy mode
-  const difficult = cell => {
-    if (ignoreDt) return false;
-    if (allDiff) return true;
-    const k = `${cell.i},${cell.j}`;
-    if (memo.has(k)) return memo.get(k);
-    let d = false;
-    try {
-      const p = pt(cell);
-      d = seenLight(lightAt(p, tok.document.elevation ?? 0), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
-        || areaDifficult(tok.document, [cell])
-        || diffLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-    } catch (e) { d = false; }
-    memo.set(k, d);
-    return d;
+  // a "Difficult Terrain" Movement limit is judged by the step (from the square it leaves; the area's start when the caller gives none), as the
+  // ruler judges it (v0.0.833: it was judged from the area's start for every square)
+  const facts = (cell, from) => {
+    const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
+    if (!memo.has(k)) memo.set(k, squaresFor(m, [cell], { from: from ?? o, at: cell, limits: diffLimits, noCreatures: own.has(`${cell.i},${cell.j}`) }));
+    return memo.get(k);
   };
-  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
-  const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
-  // v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (tumbleNormal)
-  const tumbling = !!c?.getFlag?.(F, "passEnemies");
-  const tumbleFree = cell => { if (!tumbling) return false; const o2 = creatureIn(cell, [tok.id]); return !!o2 && tumbleNormal({ tumbling, unwilling: unwillingTo(o2, tok.document), down: downTok(o2), bloodied: !!o2.actor?.system?.bloodied }); };
-  const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? (firstSq ? (it0 === "dt1" ? 0 : 1) : Infinity) : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" && !tumbleFree(cell) ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
+  const costs = new Map();
+  const difficult = (cell, from = null) => { try { return squareHard(m, facts(cell, from)).terrain; } catch (e) { return false; } };
+  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's); v0.0.589: an ally's space costs an Evade
+  // nothing; v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (moverules.mjs enterCostOf)
+  const enterCost = (cell, from = null) => {
+    const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
+    if (!costs.has(k)) { let v = 0; try { v = enterCostOf(m, facts(cell, from)); } catch (e) { v = 0; } costs.set(k, v); }
+    return costs.get(k);
+  };
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
   const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(a, b);
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
@@ -2338,21 +1541,7 @@ export function moveRulesFor(tok, c, o) {
 
 /** v0.0.588 (playtest 14: "Diagonals are not counting for the whole turn except for the foundry ruler"): the turn's diagonal count, for an area drawn
  *  for a granted movement (a Setup's, an Evade's); the drag itself already priced it (diagPar). */
-const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
-/**
- * v0.0.792 (pure; book, Chapter 3: a whole Advance always moves 1 square): the spaces one step from the creature's that the movement area adds for an
- * untouched Advance: not blocked, not split by a wall, and enterable at all (an Evade's Infinity stays out). cells: its space now.
- */
-export function oneStepSpaces(cells, blocked = () => false, enterCost = () => 0) {
-  const own = new Set(cells.map(c => `${c.i},${c.j}`)), out = [];
-  for (const [a, b] of DIRS) {
-    const next = cells.map(c => ({ i: c.i + a, j: c.j + b }));
-    if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
-    if (next.some(c => !own.has(`${c.i},${c.j}`) && !Number.isFinite(enterCost(c)))) continue;
-    out.push(...next);
-  }
-  return out;
-}
+export const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
 /** Draw the area around the combatant's token (or around a position it is about to be at). */
 export function showRange(c, squares, dest = null, par = 0, { minOne = false } = {}) {
   clearRange();
@@ -2409,511 +1598,4 @@ export function showRange(c, squares, dest = null, par = 0, { minOne = false } =
 /* v0.0.218 (Lucas): the Charge picker. Charge is Straight Line movement, so it is aimed like a Line: from the creature's square to the     */
 /* square clicked (the destination), with the Line's squares and one tie side; it moves the token there itself (no dragging).            */
 
-/**
- * v0.0.693 (Lucas on the Ogre Chieftain's Charge at Kaela: "It should simply be a straight right to left right? It is stopping at Tobin"): where a
- * Charge's line may aim the top-left square of a w x h creature at a. The line starts at a square of its space and goes to a square of the
- * target's space, so the top-left aims at that square less the same offset. v0.0.694 (Lucas: "not necessarily nearest, but the nearest legal
- * square"): every pair, nearest first (between pairs equally near, the straightest line, the least sideways); the Charge takes the first whose
- * line reaches the target (openChargePicker). One square at one square: one aim, as before.
- */
-export function chargeAims(a, w, h, targetCells) {
-  const all = [], seen = new Set();
-  for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) for (const t of targetCells) {
-    const ri = t.i - (a.i + di), rj = t.j - (a.j + dj);
-    all.push({ d: Math.max(Math.abs(ri), Math.abs(rj)), side: Math.min(Math.abs(ri), Math.abs(rj)), i: t.i - di, j: t.j - dj });
-  }
-  all.sort((x, y) => x.d - y.d || x.side - y.side);
-  return all.filter(x => { const k = `${x.i},${x.j}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(x => ({ i: x.i, j: x.j }));
-}
-
-/** Pure (v0.0.714, A2): cumulative movement cost along a straight line of cells (1-2-1 diagonals from par0, +1 for Difficult Terrain). */
-export function straightLineCosts(cells, { par0 = 0, dtAt = () => false } = {}) {
-  const sqs = [0];
-  let par = par0 ? 1 : 0;
-  for (let n = 1; n < (cells?.length ?? 0); n++) {
-    const prev = cells[n - 1], cur = cells[n];
-    const diag = cur.i !== prev.i && cur.j !== prev.j;
-    const base = diag ? (par ? 2 : 1) : 1;
-    if (diag) par = 1 - par;
-    sqs.push(sqs[n - 1] + base + (dtAt(cur) ? 1 : 0));
-  }
-  return sqs;
-}
-
-/** The Charge's squares from cell a to cell b (top-left cells of the space), side: { cells (a first), ties, bad (first illegal index or -1), problem, sq }. */
-export function chargePath(doc, a, b, side = "left", { allowDt = false, par0 = 0 } = {}) {
-  const w = Math.max(1, Math.round(doc.width ?? 1)), h = Math.max(1, Math.round(doc.height ?? 1));
-  const steps = lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, side);
-  const cells = [{ i: a.i, j: a.j }, ...steps.map(c => ({ i: c.y, j: c.x }))];
-  const size = canvas.grid.size, mid = c => { const t = canvas.grid.getTopLeftPoint({ i: c.i, j: c.j }); return { x: t.x + (w * size) / 2, y: t.y + (h * size) / 2 }; };
-  let regions = [];
-  try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* no regions */ }
-  const foot = c => { const out = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push({ i: c.i + di, j: c.j + dj }); return out; };
-  const isDt = c => {
-    const f = foot(c);
-    if (f.some(x => { const o = creatureIn(x, [doc.id]); return o && wayKind(o, doc) === "dt"; })) return true;
-    if (regions.some(r => f.some(x => regionHasPoint(r.document, cellCenter(x.i, x.j), doc.elevation ?? 0)))) return true;
-    try { if (f.some(x => seenLight(lightAt(cellCenter(x.i, x.j)), sightSenses(doc.actor)) === "dark")) return true; } catch (e) { /* no light */ }
-    return false;
-  };
-  let bad = -1, problem = "";
-  for (let n = 1; n < cells.length && bad < 0; n++) {
-    const prev = cells[n - 1], cur = cells[n];
-    let p = wallBetween(mid(prev), mid(cur)) ? "a wall is in the way" : (allowDt ? chargeSquareProblem(doc, prev, cur, w, h, { allowDt }) : chargeSquareProblem(doc, prev, cur, w, h));
-    if (!p && !allowDt && regions.some(r => foot(cur).some(f => regionHasPoint(r.document, cellCenter(f.i, f.j), doc.elevation ?? 0)))) p = "Difficult Terrain";
-    if (p) { bad = n; problem = p; }
-  }
-  const tl = c => canvas.grid.getTopLeftPoint({ i: c.i, j: c.j });
-  const sqs = allowDt ? straightLineCosts(cells, { par0, dtAt: isDt }) : null;
-  return { cells, ties: steps.filter(s => s.tie).length, bad, problem, sq: allowDt ? (sqs.at(-1) ?? 0) : measureSquares(tl(a), tl(b)), sqs, tl };
-}
-
-let chargePick = null;
-/** Opens the picker for a combatant that has a Charge to make (its "charge" flag: { min, max }). */
-export function openChargePicker(c, token) {
-  const doc = token?.document ?? token;
-  const ch = c?.getFlag?.(F, "charge");
-  if (!doc || !ch || !canvas?.ready) return false;
-  if (chargePick) chargePick.close(false);
-  const gfx = new PIXI.Graphics();
-  gfx.eventMode = "none";   // v0.0.518 (Lucas on v0.0.516: the GM couldn't select a creature the Charge can reach): the gold fill over its squares caught the click
-  MK.addOnTop(gfx);
-  // v0.0.516 (Lucas on v0.0.515: "targeting is the only thing that causes the charge to target, and click is now free to work normally"): the
-  // tokens stay clickable (selecting as usual); the Charge's enemy is the creature you target (T, or Foundry's targeting), or one picked in the bar
-  const a = cellAt({ x: homePos(doc).x + 2, y: homePos(doc).y + 2 });
-  // v0.0.525 (B2-014): the Charge stops at the normal Range of the weapon it attacks with (chargeStopRange, kept on its flag); none kept: its Reach
-  const reach = Math.max(1, num(ch.stopRange) || num(c.actor?.system?.reach) || 1);
-  const RW = num(ch.stopRange) > Math.max(1, num(c.actor?.system?.reach) || 1) ? "Range" : "Reach";   // the word its texts use
-  // v0.0.219 (Lucas): the limit is outlined (every square within its maximum, counted from your space), so nobody has to guess how far it goes.
-  const limit = emanationCells(tokenCells(doc), Math.max(0, Math.floor(num(ch.max))));
-  let side = "left", cur = null, info = null, endAt = -1;
-  const bar = document.createElement("div");
-  bar.className = "twod12-linebar twod12-chargebar";
-  const back = Math.max(0, num(ch.refund));
-  // v0.0.592 (the Situational tab's build, step 5; decisions.md G7, foundry/mockups/sit-review final.html): the frame: the title "Charge" (its name
-  // opens its card, R8) with its range as the tag ("3 to 7 sq., then 1A"), the sentence ("Which enemy?", then the card's), every enemy a row of the
-  // list (R7) with the reason under each one that can't be Charged (P11 B), the chosen one in a gold frame (P5 A); then Charge, the Ties as one
-  // button that flips ("Tie: Left", P12 C; Tab does the same) and Give up at the right end. Where it ends: its end squares are clicked on the map (L2 B).
-  bar.innerHTML = askHtml({ icon: "fa-person-running-fast", head: "Charge", text: "", lines: 3, opts: "", optsCls: "lb-cl lb-chg", keys: "",
-  // v0.0.592 (G7): not .lb-go (always filled): Charge is filled only when it is the thing to click (chargeButtons), outlined when blocked
-    left: `<button type="button" class="lb-w-go" disabled>Charge</button>${tieFlipHtml(false)}`, give: `<button type="button" class="lb-give">Give up${back ? ` · ${back} AP back` : ""}</button>` });
-  // v0.0.453 (Lucas, playtest 6: "Charge should show in the situational section of the hud"): it asks there, as End movement and a Setup do
-  let hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null;
-  const inSide = !!slot?.classList?.contains("hb-ask");
-  if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
-  // v0.0.512 (playtest 7: "Charge, then deselecting and reselecting the token, loses the HUD"): the bar follows the HUD's redraw, as the pick bar
-  // does (pickbar.mjs place, v0.0.473): a new selection puts it back in the HUD's ask slot
-  const placeBar = (n = 0) => {
-    if (!bar.isConnected && chargePick?.bar !== bar) return;
-    const h = globalThis.__twod12Hud ?? null, sl = h?.hudAskSlot?.() ?? null, sideNow = !!sl?.classList?.contains("hb-ask");
-    if (sl && sl.contains(bar)) return;
-    if (!sl) { if (n < 6) return setTimeout(() => placeBar(n + 1), 250); if (!bar.isConnected) { bar.classList.remove("in-hud", "in-side"); document.body.append(bar); } return; }
-    if (!sideNow && n < 6) return setTimeout(() => placeBar(n + 1), 250);
-    if (slot && hud && slot !== sl) { try { hud.hudAsking(false); } catch (e) { /* gone */ } }
-    hud = h; slot = sl;
-    bar.classList.add("in-hud"); bar.classList.toggle("in-side", sideNow); sl.append(bar); h.hudAsking(true, sideNow);
-  };
-  let dockHook = null;
-  try { dockHook = Hooks.on("controlToken", () => setTimeout(() => placeBar(0), 150)); } catch (e) { dockHook = null; }
-  // the title: the Charge's own card (R8)
-  let cardUuid = "", cardName = "Charge";
-  try { if (ch.actorUuid && ch.itemId) { const it = fromUuidSync(`${ch.actorUuid}.Item.${ch.itemId}`); if (it) { cardUuid = it.uuid; cardName = it.name || cardName; } } } catch (e) { cardUuid = ""; }
-  // v0.0.224 (Lucas, playtest 3): with a target, the line goes toward it (to the square of its space nearest to you) and stops on the first
-  // square from which it is within Reach. v0.0.592 (L2 B): an end square clicked on the map ends it there instead.
-  let target = ch.targetId ? canvas.tokens?.get?.(ch.targetId) : null;   // v0.0.453 (playtest 6): a click on another creature changes it
-  // v0.0.453 (Lucas, playtest 6: "Charge is allowing to end movement on an ally's space"): no movement ends in another creature's space, so the
-  // Charge stops on the last free square before it (its path is cut there)
-  const W = Math.max(1, Math.round(doc.width ?? 1)), H = Math.max(1, Math.round(doc.height ?? 1));
-  const footOf = cell => { const out = []; for (let di = 0; di < H; di++) for (let dj = 0; dj < W; dj++) out.push(`${cell.i + di},${cell.j + dj}`); return out; };
-  const taken = () => { const set = new Set(); for (const t of canvas.tokens?.placeables ?? []) { if (t.id === doc.id || t.document?.hidden) continue; for (const x of tokenCells(t)) set.add(`${x.i},${x.j}`); } return set; };
-  const freeBack = (cells, idx, occ = taken()) => { let n = idx; while (n > 0 && footOf(cells[n]).some(k => occ.has(k))) n--; return n; };
-  const tl0 = cell => canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
-  const virtAt = cell => { const t = tl0(cell); return { id: doc.id, document: { id: doc.id, x: t.x, y: t.y, width: doc.width, height: doc.height, elevation: doc.elevation, disposition: doc.disposition } }; };
-  // the line toward a creature on one tie side: the default end (where it is in Range, or where it is blocked / runs out), and every square it may end on
-  // v0.0.694 (Lucas: "the nearest legal square"): the lines from each square of its space to each square of the target's, nearest first; the
-  // first that reaches the target (not blocked, not too far, the target in Reach where it stops); none: the nearest, to show why it fails
-  const computeFor = (tgt, sd) => {
-    const aims = chargeAims(a, W, H, tokenCells(tgt));
-    let first = null;
-    for (const aim of aims) {
-      const r = computeAim(tgt, sd, aim);
-      if (!r.def.path || r.def.path.bad >= 0 || r.def.tooFar || !r.def.inReach.some(t => t.id === tgt.id)) { first ??= r; continue; }
-      return r;
-    }
-    return first ?? computeAim(tgt, sd, { i: a.i, j: a.j });
-  };
-  const computeAim = (tgt, sd, aim) => {
-    const full = chargePath(doc, a, aim, sd);
-    const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c)));
-    let reachAt = -1;
-    for (let n = 1; n < full.cells.length; n++) { if (tokenDistance(virtAt(full.cells[n]), tgt) <= reach) { reachAt = n; break; } }
-    const blockedFirst = full.bad >= 0 && (reachAt < 0 || full.bad <= reachAt);
-    let end = blockedFirst ? full.bad : (reachAt >= 0 ? reachAt : full.cells.length - 1), tooFar = false;
-    // Beyond its maximum (Speed): it goes as far as it can and the target is not in Reach (disrupted).
-    const lim = blockedFirst ? end - 1 : end;
-    if (sqs[lim] > ch.max + 1e-6) { let n = lim; while (n > 0 && sqs[n] > ch.max + 1e-6) n--; end = n; tooFar = true; }
-    const blocked = blockedFirst && !tooFar, occ = taken();
-    if (!blocked) end = freeBack(full.cells, end, occ);
-    // L2 B: the squares it may end on: legal (before a block, within its maximum, not in a creature's space), from the minimum on
-    let last = full.bad >= 0 ? full.bad - 1 : full.cells.length - 1;
-    while (last > 0 && sqs[last] > ch.max + 1e-6) last--;
-    const ends = chargeEnds(sqs, ch.min, last).filter(n => !footOf(full.cells[n]).some(k => occ.has(k)));
-    const cells = full.cells.slice(0, end + 1);
-    const stop = blocked ? cells[end - 1] : cells[end], stopSq = measureSquares(tl0(a), tl0(stop));
-    const path = { cells, ties: full.ties, bad: blocked ? end : -1, problem: blocked ? full.problem : "", sq: stopSq, tl: tl0 };
-    return { full, sqs, ends, def: { key: `T|${sd}|${tgt.id}`, path, stop, stopTl: tl0(stop), stopSq, inReach: creaturesInReach(virtAt(stop), reach), target: true, reachAt, tooFar } };
-  };
-  // L2 B: the Charge ending on square n of its line (an end chosen on the map)
-  const endWith = (inf, n) => {
-    const cells = inf.full.cells.slice(0, n + 1), stop = cells[n], stopSq = inf.sqs[n];
-    return { key: `E|${side}|${target.id}|${n}`, path: { cells, ties: inf.full.ties, bad: -1, problem: "", sq: stopSq, tl: tl0 }, stop, stopTl: tl0(stop), stopSq, inReach: creaturesInReach(virtAt(stop), reach), target: true, reachAt: -1, tooFar: false, chosen: n };
-  };
-  // v0.0.461 (choice 3A): no destination square any more (compute(p) went): a Charge always has a target
-  const computeTarget = () => { info = computeFor(target, side); return endAt >= 0 && info.ends.includes(endAt) ? endWith(info, endAt) : info.def; };
-  // v0.0.461 (e): the enemies it can Charge and the others, with their reason. v0.0.592 (P11 B): "Too close", "Too far", or "No straight line" (on
-  // both tie sides a wall or a creature stops it before its minimum); the ones it can Charge first, numbered as the map marks them
-  const me = doc.object ?? token;
-  const lineOk = t => ["left", "right"].some(sd => { try { const d = computeFor(t, sd).def; return d.stopSq + 1e-6 >= ch.min; } catch (e) { return true; } });
-  const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && Number(t.document?.disposition) !== Number(doc.disposition)).map(t => {
-    let d = 0; try { d = Math.round(tokenDistance(me, t)); } catch (e) { d = 0; }
-    const need = Math.max(0, d - reach);
-    const near = chargeReason({ need, min: ch.min, max: ch.max });
-    const why = near || chargeReason({ need, min: ch.min, max: ch.max, line: lineOk(t) });
-    return { t, n: 0, ok: !why, why };
-  }).sort((x, y) => Number(y.ok) - Number(x.ok));
-  cands.forEach((x, k) => { x.n = k + 1; });
-  const marks = new PIXI.Container(); marks.eventMode = "none"; MK.addOnTop(marks);
-  const gsz = () => canvas.grid?.size ?? 100;
-  const boxOf = t => { const cs = tokenCells(t), gs = gsz(), i0 = Math.min(...cs.map(c => c.i)), j0 = Math.min(...cs.map(c => c.j)), i1 = Math.max(...cs.map(c => c.i)), j1 = Math.max(...cs.map(c => c.j)); const w = (j1 - j0 + 1) * gs, h = (i1 - i0 + 1) * gs; return { x: j0 * gs, y: i0 * gs, w, h, c: { x: j0 * gs + w / 2, y: i0 * gs + h / 2 } }; };
-  const pickEl = bar.querySelector(".lb-opts");
-  // v0.0.592 (R7, P5 A): every enemy a row (its picture, number, the name where this user may see it), the reason under the ones it can't Charge,
-  // the chosen one in a gold frame; the token under the mouse on the map outlines its row (P6 A)
-  let hoverId = "";
-  const drawCands = () => {
-    pickEl.innerHTML = cands.map(x => creatureRowHtml({ id: x.t.id, label: x.t.name, img: x.t.document?.texture?.src || x.t.actor?.img || "", num: String(x.n), hideName: !tokenNameShown(x.t), why: x.ok ? "" : x.why, on: target?.id === x.t.id, off: !x.ok, cls: hoverId === x.t.id ? "hover" : "" })).join("");
-  };
-  pickEl.addEventListener("click", async ev => { const b = ev.target.closest(".lb-opt[data-id]"); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation(); const t = canvas.tokens?.get?.(b.dataset.id); if (t && t.id !== target?.id) await setTarget(t); });
-  const hoverHook = Hooks.on("hoverToken", (tok, on) => { const id = on && cands.some(x => x.t.id === tok?.id) ? tok.id : ""; if (id === hoverId && on) return; if (!on && tok?.id !== hoverId) return; hoverId = id; pickEl.querySelectorAll(".lb-opt").forEach(b => b.classList.toggle("hover", !!id && b.dataset.id === id)); });
-  const draw = () => {
-    gfx.clear();
-    for (const ch2 of marks.removeChildren()) ch2.destroy?.({ children: true });
-    const gs = gsz(), fs = Math.max(13, Math.round(gs * 0.18));
-    // the limit: a faint pale edge (gold is for a choice)
-    outlineCells(gfx, limit, { color: MK.INK, width: 2, alpha: 0.7 });   // v0.0.466 (Lucas: "very very faint"): stronger
-    const r = cur?.path ?? null, blocked = !!r && (r.bad >= 0 || cur.tooFar), short = !!r && r.bad < 0 && !cur.tooFar && r.sq + 1e-6 < ch.min;
-    // v0.0.592 (G7): the title and its tag, the sentence (sitframe.mjs chargeWords); the target's name pings its token (R8)
-    const words = chargeWords({ none: !cands.some(x => x.ok), target: !!(target && cur), min: ch.min, max: ch.max, rw: RW, blocked: !!r && r.bad >= 0, tooFar: !!cur?.tooFar, short, inReach: !!cur && cur.inReach.some(t => t.id === target?.id), stopSq: cur?.stopSq ?? 0, name: target ? pingLink(target.name, target.document?.uuid ?? target.id) : "" });
-    const hd = bar.querySelector(".lb-head");
-    if (hd) hd.innerHTML = `<b>${cardLink(cardName, cardUuid)}</b> <span class="lb-tag">${esc(words.tag)}</span>`;
-    bar.querySelector(".lb-text").innerHTML = words.text;
-    drawCands();
-    const keys = bar.querySelector(".lb-keys");
-    // v0.0.219 (Lucas): the bar keeps one size; the tie button keeps its place so Give up never moves (off with no tie, rule A)
-    setTieFlip(bar.querySelector(".lb-tie"), !!r?.ties, side);
-    const go = bar.querySelector(".lb-w-go"), give = bar.querySelector(".lb-give");
-    const setGo = st => { const b = chargeButtons(st); go.disabled = b.goOff; go.textContent = b.goLabel; go.classList.toggle("fill", b.goFill); give.classList.toggle("fill", b.giveFill); };
-    if (!target) {
-      for (const x of cands) {
-        const b = boxOf(x.t);
-        if (x.ok) { fillCells(gfx, tokenCells(x.t), MK.GOLD, 0.22); MK.attentionRing(marks, b.c, Math.max(b.w, b.h) * 0.62); const pin = MK.numberPin(x.n, { fs: Math.max(12, Math.round(gs * 0.16)) }); pin.position.set(b.c.x + Math.max(b.w, b.h) * 0.46, b.c.y - Math.max(b.w, b.h) * 0.46); marks.addChild(pin); }
-        else { const pl = MK.plate([x.why], { fs: Math.round(fs * 0.85), color: 0xb3a68e }); pl.position.set(b.c.x, b.y - 4); marks.addChild(pl); }
-      }
-      setGo({ target: false });   // v0.0.529: Charge off, in its place (it was hidden)
-      keys.innerHTML = "<kbd>Esc</kbd> Give up";
-      return;
-    }
-    const tb = boxOf(target);
-    MK.attentionRing(marks, tb.c, Math.max(tb.w, tb.h) * 0.62, { hot: true });
-    if (!cur) return;
-    const ctr = c => { const t = r.tl(c); return { x: t.x + (W * gs) / 2, y: t.y + (H * gs) / 2 }; };
-    const legal = r.bad >= 0 ? r.cells.slice(0, r.bad) : r.cells, illegal = r.bad >= 0 ? r.cells.slice(r.bad) : [];
-    // L2 B: the squares it may end on, a thin gold outline each (the one chosen is the gold frame below); a click on one ends the Charge there
-    for (const n of info?.ends ?? []) { if (n === cur.chosen || info.full.cells[n] === cur.stop) continue; const t = r.tl(info.full.cells[n]); gfx.lineStyle(1.5, MK.GOLD, 0.6); gfx.drawRect(t.x + 6, t.y + 6, W * gs - 12, H * gs - 12); }
-    // the straight line in pale ink, a dot a square; past the stop, faint red; a red cross where it is blocked
-    gfx.lineStyle(5, MK.INK, short ? 0.45 : 1);
-    legal.forEach((c, k) => { const p = ctr(c); if (k) gfx.lineTo(p.x, p.y); else gfx.moveTo(p.x, p.y); });
-    gfx.lineStyle(0); legal.slice(1).forEach(c => { const p = ctr(c); gfx.beginFill(MK.INK, short ? 0.45 : 1).drawCircle(p.x, p.y, Math.max(4, gs * 0.07)).endFill(); });
-    if (illegal.length) {
-      gfx.lineStyle(2, MK.RED, 0.45); const p0 = ctr(legal.at(-1) ?? r.cells[0]); gfx.moveTo(p0.x, p0.y); for (const c of illegal) { const p = ctr(c); gfx.lineTo(p.x, p.y); }
-      const x0 = ctr(illegal[0]), k = gs * 0.18; gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
-    }
-    // the faint portrait where it stops
-    try { const src = doc.texture?.src; if (src && cur.stop && !short) { const sp = PIXI.Sprite.from(src), t = r.tl(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
-    if (cur.stop && !short) { const t = r.tl(cur.stop); gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4); }   // v0.0.466: where it stops, outlined in gold
-    if (cur.stop) {
-      const p = ctr(cur.stop), who = cur.inReach.some(t => t.id === target.id);
-      const lines = short ? ["Too close", `a Charge moves at least ${ch.min}`] : (blocked || !who) ? [`Stops after ${cur.stopSq}`, who ? `${target.name} in ${RW}` : `${target.name} not in ${RW}: disrupted`] : [`${r.sq} squares · in ${RW}`, `then Basic Attack (1A) on ${target.name}`];
-      const pl = MK.plate(lines, { fs, warn: blocked || short || !who }); pl.position.set(p.x, p.y - (H * gs) / 2 - 4); marks.addChild(pl);
-    }
-    setGo({ target: true, short, blocked: blocked || !cur.inReach.some(t => t.id === target.id) });   // v0.0.592: one word, "Charge", in every state
-    keys.innerHTML = short ? "<kbd>Esc</kbd> Give up" : "<kbd>Enter</kbd> Charge · <kbd>Tab</kbd> Tie · <kbd>Esc</kbd> Give up";
-  };
-  const setTarget = async t => {
-    target = t; endAt = -1;
-    // a line its own side can't run (stopped before the minimum) and the other side can: that side first
-    try { const l = computeFor(t, side).def, o = side === "left" ? "right" : "left"; if (l.stopSq + 1e-6 < ch.min && computeFor(t, o).def.stopSq + 1e-6 >= ch.min) side = o; } catch (e) { /* keep the side */ }
-    try { await c.setFlag(F, "charge", { ...ch, targetId: t.id }); ch.targetId = t.id; } catch (e) { /* the flag is only a record */ }
-    cur = computeTarget(); draw();
-  };
-  const flip = () => { side = side === "left" ? "right" : "left"; endAt = -1; if (target) cur = computeTarget(); draw(); };
-  bar.querySelector(".lb-tie").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cur?.path?.ties) flip(); });   // v0.0.592 (P12 C): one button that flips
-  bar.querySelector(".lb-give").addEventListener("click", ev => { ev.preventDefault(); close(true); });
-  // v0.0.343 (Lucas, playtest 4): "Charge!" next to Give up: the line shown (toward the target, or the last square pointed at) goes, as a confirmed click
-  bar.querySelector(".lb-w-go").addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await confirm(); });
-  // the target you set is the Charge's enemy (one it can Charge; you and your allies are left alone)
-  const onTarget = (user, tok, on) => { if (user !== game.user || !on || !tok || tok.id === doc.id) return; if (tok.id !== target?.id && cands.some(x => x.ok && x.t.id === tok.id)) setTarget(tok); };
-  const targetHook = Hooks.on("targetToken", onTarget);
-  // v0.0.592 (L2 B): an end square clicked on the map ends the Charge there (the gold frame moves to it); clicked again, the Charge goes. The
-  // creature stays selected (Foundry's click on an empty square releases it: it is controlled again at once)
-  const held = (canvas.tokens?.controlled ?? []).map(t => t.id);
-  const reselect = () => { try { for (const id of held) { const t = canvas.tokens?.get?.(id); if (t && !t.destroyed && !t.controlled) t.control?.({ releaseOthers: false }); } } catch (e) { /* gone */ } };
-  const down = ev => {
-    if (ev.button !== 0 || !target || !info || offMap(ev, canvas.app?.view)) return;
-    const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
-    const n = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H);
-    if (n < 0) return;
-    setTimeout(reselect, 0); setTimeout(reselect, 250);
-    if (cur?.chosen === n || (cur && info.full.cells[n] === cur.stop && endAt < 0)) { confirm(); return; }
-    endAt = n; cur = computeTarget(); draw();
-  };
-  const move_ = ev => { if (!info || !target || offMap(ev, canvas.app?.view)) return; const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); try { canvas.app.view.style.cursor = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H) >= 0 ? "pointer" : ""; } catch (e) { /* gone */ } };
-  canvas.stage.on("pointerdown", down);
-  canvas.stage.on("pointermove", move_);
-  const confirm = async () => {
-    if (!target || !cur) return;
-    const r = cur.path;
-    if (r.cells.length < 2 || (r.bad < 0 && !cur.tooFar && r.sq + 1e-6 < ch.min)) return;
-    const go = cur;
-    close(false);
-    await runCharge(c, doc, go, reach);
-  };
-  const key_ = ev => {
-    if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); close(true); }
-    if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) { ev.preventDefault(); ev.stopImmediatePropagation(); confirm(); }   // v0.0.461: Enter confirms
-    if (ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (cur?.path.ties) flip(); }
-  };
-  const close = giveUp => {
-    try { Hooks.off("targetToken", targetHook); } catch (e) { /* gone */ }
-    try { Hooks.off("hoverToken", hoverHook); } catch (e) { /* gone */ }
-    try { canvas.stage.off("pointerdown", down); canvas.stage.off("pointermove", move_); } catch (e) { /* gone */ }
-    window.removeEventListener("keydown", key_, true);
-    try { gfx.destroy(); marks.destroy({ children: true }); } catch (e) { /* gone */ }
-    try { canvas.app.view.style.cursor = ""; } catch (e) { /* gone */ }
-    bar.remove();
-    if (dockHook !== null) { try { Hooks.off("controlToken", dockHook); } catch (e) { /* gone */ } dockHook = null; }   // v0.0.512
-    try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
-    chargePick = null;
-    if (giveUp) endMovement(c.id).catch(() => {});
-  };
-  window.addEventListener("keydown", key_, true);
-  chargePick = { c, close, bar };
-  // v0.0.516: a creature you already target, that it can Charge, is its enemy at once
-  if (target && !cands.some(x => x.ok && x.t.id === target.id)) target = null;   // v0.0.592: never one it can't Charge
-  if (!target) { const tg = [...(game.user?.targets ?? [])].filter(t => t.id !== doc.id && cands.some(x => x.ok && x.t.id === t.id)); if (tg.length === 1) { target = tg[0]; c.setFlag(F, "charge", { ...ch, targetId: target.id }).catch(() => {}); } }
-  if (target) { cur = computeTarget(); }
-  draw();
-  return true;
-}
-
-/** Moves the token along the Charge's squares (to its last legal one), spends the movement, and checks Reach for the Weapon Attack (1A). */
-async function runCharge(c, doc, go, reach) {
-  const r = go.path, end = r.bad >= 0 ? r.bad - 1 : r.cells.length - 1;
-  const points = r.cells.slice(1, end + 1).map(cell => r.tl(cell));
-  if (!points.length) return endMovement(c.id);
-  const chargeMsgId = c.getFlag(F, "charge")?.messageId ?? "";   // v0.0.512: its card, for the HUD's Basic Attack (1A)
-  const chargeWith = c.getFlag(F, "charge")?.use ?? {};   // v0.0.532: the weapon chosen for its stop
-  // v0.0.617 (Lucas, checklist v0.0.616 mg-pt23-log: "charge doesnt say who it charged against in the log"): the Charge's line names its enemy
-  const chargeVs = (() => { try { return canvas.tokens?.get?.(c.getFlag(F, "charge")?.targetId)?.name ?? ""; } catch (e) { return ""; } })();
-  await c.unsetFlag(F, "charge").catch(() => {});
-  if (r.bad >= 0) await postCard("Charge", `${esc(c.name)}'s Charge stops early`, `${esc(r.problem[0].toUpperCase() + r.problem.slice(1))}: it ends on the last legal square (${go.stopSq} squares).`, "chargemsg");
-  const chargeFrom = tokenSquare(doc);   // v0.0.712
-  await moveThrough(doc, points, { twod12Willing: true });
-  // The Charge is one movement: its free squares are spent (the rest is dropped).
-  await chargeMovement(c, go.stopSq, null, { logMode: "Charge", logVs: chargeVs, at: { from: chargeFrom, to: tokenSquare(doc) } });
-  await c.update({ [`flags.${F}.freeMove`]: 0 });
-  clearRange();
-  chargeFollowUp(c, doc, reach, go.stopTl, chargeMsgId, chargeWith);
-}
-
-/**
- * v0.0.714 (A2, Lay on Hands' Setup: "You Advance 5 squares in a straight line toward the target"):
- * Reuses Charge's straight-line tool (chargeAims, chargePath with allowDt, chargeEndAt, moveThrough, chargeMovement)
- * so a straight-line Advance cannot be dragged off-line. Resolves true on confirm (moving along the line), false on cancel.
- */
-export async function pickStraightLine(actor, token, { max = 5, target = null, title = "Advance", text = "", item = null } = {}) {
-  const doc = token?.document ?? token;
-  if (!doc || !canvas?.ready) return true;
-  if (chargePick) chargePick.close(false);
-  const c = game.combat?.started ? combatantOf(actor, game.combat) : null;
-  const par0 = c ? diagParOf(c) : 0;
-  const a = cellAt({ x: doc.x + 2, y: doc.y + 2 });
-  const W = Math.max(1, Math.round(doc.width ?? 1)), H = Math.max(1, Math.round(doc.height ?? 1));
-  const footOf = cell => { const out = []; for (let di = 0; di < H; di++) for (let dj = 0; dj < W; dj++) out.push(`${cell.i + di},${cell.j + dj}`); return out; };
-  const taken = () => { const set = new Set(); for (const t of canvas.tokens?.placeables ?? []) { if (t.id === doc.id || t.document?.hidden || wayKind(t, doc) === "none") continue; for (const x of tokenCells(t)) set.add(`${x.i},${x.j}`); } return set; };
-  const tl0 = cell => canvas.grid.getTopLeftPoint({ i: cell.i, j: cell.j });
-  const limit = emanationCells(tokenCells(doc), Math.max(0, Math.floor(num(max))));
-  const cands = (canvas.tokens?.placeables ?? []).filter(t => t.id !== doc.id && t.actor && !t.document?.hidden && t.visible !== false && wayKind(t, doc) !== "none");
-  let tgt = target && target.id !== doc.id ? target : (cands.length === 1 ? cands[0] : null);
-  let side = "left", info = null, cur = null, endAt = -1;
-
-  const computeAim = (t, sd, aim) => {
-    const full = chargePath(doc, a, aim, sd, { allowDt: true, par0 });
-    const sqs = full.sqs ?? full.cells.map(cl => measureSquares(tl0(a), tl0(cl)));
-    const tCells = new Set(tokenCells(t).map(x => `${x.i},${x.j}`));
-    let last = full.bad >= 0 ? full.bad - 1 : full.cells.length - 1;
-    while (last > 0 && (sqs[last] > max + 1e-6 || footOf(full.cells[last]).some(k => tCells.has(k)))) last--;
-    const occ = taken();
-    const ends = [0];
-    for (let n = 1; n <= last; n++) if (!footOf(full.cells[n]).some(k => occ.has(k))) ends.push(n);
-    const defIdx = ends.at(-1) ?? 0;
-    return { full, sqs, ends, defIdx };
-  };
-  const computeFor = (t, sd) => {
-    const aims = chargeAims(a, W, H, tokenCells(t));
-    let best = null;
-    for (const aim of aims) {
-      const r = computeAim(t, sd, aim);
-      if (!best || r.defIdx > best.defIdx) best = r;
-      if (r.full.bad < 0 && r.defIdx > 0) return r;
-    }
-    return best ?? computeAim(t, sd, { i: a.i, j: a.j });
-  };
-  const pickAt = (inf, n) => {
-    const cells = inf.full.cells.slice(0, n + 1), stop = cells[n], stopSq = inf.sqs[n] ?? 0;
-    return { cells, stop, stopSq, ties: inf.full.ties, bad: inf.full.bad, problem: inf.full.problem, chosen: n, tl: tl0 };
-  };
-  const computeTarget = () => {
-    if (!tgt) return null;
-    info = computeFor(tgt, side);
-    const n = endAt >= 0 && info.ends.includes(endAt) ? endAt : info.defIdx;
-    return pickAt(info, n);
-  };
-
-  let back = async () => {};
-  try { back = await (await import("./template.mjs")).stepAside(); } catch (e) { /* nothing to minimize */ }
-
-  const res = await new Promise(resolve => {
-    const gfx = new PIXI.Graphics(); gfx.eventMode = "none"; MK.addOnTop(gfx);
-    const marks = new PIXI.Container(); marks.eventMode = "none"; MK.addOnTop(marks);
-    const gsz = () => canvas.grid?.size ?? 100;
-    const bar = document.createElement("div");
-    bar.className = "twod12-linebar twod12-chargebar";
-    bar.innerHTML = askHtml({
-      icon: "fa-person-running", head: esc(title), text: esc(text || `Advance up to ${max} squares in a straight line toward the target.`), lines: 2,
-      opts: "", optsCls: "lb-cl lb-chg", keys: "",
-      left: `<button type="button" class="lb-w-go fill" disabled>Advance</button>${tieFlipHtml(false)}`,
-      give: `<button type="button" class="lb-give">Cancel the Action</button>`
-    });
-    const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
-    if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
-    const hd = bar.querySelector(".lb-head");
-    if (hd) hd.innerHTML = `<b>${item?.uuid ? cardLink(title, item.uuid) : esc(title)}</b> <span class="lb-tag">Straight line &middot; up to ${max} sq</span>`;
-
-    const draw = () => {
-      gfx.clear();
-      for (const ch2 of marks.removeChildren()) ch2.destroy?.({ children: true });
-      const gs = gsz(), fs = Math.max(13, Math.round(gs * 0.18));
-      outlineCells(gfx, limit, { color: MK.INK, width: 2, alpha: 0.7 });
-      const go = bar.querySelector(".lb-w-go"), keys = bar.querySelector(".lb-keys");
-      setTieFlip(bar.querySelector(".lb-tie"), !!cur?.ties, side);
-      const pickEl = bar.querySelector(".lb-opts");
-      if (pickEl) {
-        pickEl.innerHTML = tgt ? "" : cands.map((t, k) => creatureRowHtml({ id: t.id, label: t.name, img: t.document?.texture?.src || t.actor?.img || "", num: String(k + 1), hideName: !tokenNameShown(t), on: false, off: false })).join("");
-      }
-      if (!tgt || !cur) {
-        go.disabled = true; go.textContent = "Advance";
-        keys.innerHTML = "<kbd>Esc</kbd> Cancel";
-        return;
-      }
-      const ctr = cl => { const t = tl0(cl); return { x: t.x + (W * gs) / 2, y: t.y + (H * gs) / 2 }; };
-      for (const n of info?.ends ?? []) {
-        if (n === cur.chosen) continue;
-        const t = tl0(info.full.cells[n]);
-        gfx.lineStyle(1.5, MK.GOLD, 0.6); gfx.drawRect(t.x + 6, t.y + 6, W * gs - 12, H * gs - 12);
-      }
-      if (cur.cells.length > 1) {
-        gfx.lineStyle(5, MK.INK, 1);
-        cur.cells.forEach((cl, k) => { const p = ctr(cl); if (k) gfx.lineTo(p.x, p.y); else gfx.moveTo(p.x, p.y); });
-        gfx.lineStyle(0);
-        cur.cells.slice(1).forEach(cl => { const p = ctr(cl); gfx.beginFill(MK.INK, 1).drawCircle(p.x, p.y, Math.max(4, gs * 0.07)).endFill(); });
-      }
-      if (cur.bad >= 0 && info.full.cells[cur.bad]) {
-        const x0 = ctr(info.full.cells[cur.bad]), k = gs * 0.18;
-        gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
-      }
-      if (cur.stop) {
-        try { const src = doc.texture?.src; if (src && cur.chosen > 0) { const sp = PIXI.Sprite.from(src), t = tl0(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
-        const t = tl0(cur.stop);
-        gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4);
-        const p = ctr(cur.stop);
-        const pl = MK.plate([cur.stopSq ? `${cur.stopSq} square${cur.stopSq === 1 ? "" : "s"} toward ${tgt.name}` : `Stay (0 squares)`], { fs, warn: false });
-        pl.position.set(p.x, p.y - (H * gs) / 2 - 4);
-        marks.addChild(pl);
-      }
-      go.disabled = false;
-      go.textContent = cur.stopSq ? `Advance ${cur.stopSq} sq` : "Continue";
-      keys.innerHTML = "<kbd>Enter</kbd> Confirm &middot; <kbd>Tab</kbd> Tie &middot; <kbd>Esc</kbd> Cancel";
-    };
-
-    const pickEl = bar.querySelector(".lb-opts");
-    pickEl?.addEventListener("click", ev => {
-      const b = ev.target.closest(".lb-opt[data-id]"); if (!b || b.disabled) return;
-      ev.preventDefault(); ev.stopPropagation();
-      const t = canvas.tokens?.get?.(b.dataset.id); if (t && t.id !== doc.id) { tgt = t; endAt = -1; cur = computeTarget(); draw(); }
-    });
-    const onTarget = (user, tok, on) => { if (user !== game.user || !on || !tok || tok.id === doc.id) return; tgt = tok; endAt = -1; cur = computeTarget(); draw(); };
-    const targetHook = Hooks.on("targetToken", onTarget);
-    const flip = () => { side = side === "left" ? "right" : "left"; endAt = -1; if (tgt) cur = computeTarget(); draw(); };
-    bar.querySelector(".lb-tie").addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); if (cur?.ties) flip(); });
-    const confirm = async () => {
-      if (!tgt || !cur) return;
-      const go = cur;
-      close(null);
-      const points = go.cells.slice(1).map(cl => tl0(cl));
-      if (points.length) {
-        const fromSq = tokenSquare(doc);
-        if (c) newMoveAction(c.id);
-        await moveThrough(doc, points, { twod12Willing: true });
-        if (c) await chargeMovement(c, go.stopSq, null, { logMode: "Advance", at: { from: fromSq, to: tokenSquare(doc) } });
-      }
-      resolve(true);
-    };
-    const close = cancelVal => {
-      try { Hooks.off("targetToken", targetHook); } catch (e) { /* gone */ }
-      try { canvas.stage.off("pointerdown", down); canvas.stage.off("pointermove", move_); } catch (e) { /* gone */ }
-      window.removeEventListener("keydown", key_, true);
-      try { gfx.destroy(); marks.destroy({ children: true }); } catch (e) { /* gone */ }
-      try { canvas.app.view.style.cursor = ""; } catch (e) { /* gone */ }
-      bar.remove();
-      try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
-      if (chargePick?.bar === bar) chargePick = null;
-      if (cancelVal !== null) resolve(cancelVal);
-    };
-    bar.querySelector(".lb-give").addEventListener("click", ev => { ev.preventDefault(); close(false); });
-    bar.querySelector(".lb-w-go").addEventListener("click", async ev => { ev.preventDefault(); ev.stopPropagation(); await confirm(); });
-    const down = ev => {
-      if (ev.button !== 0 || !tgt || !info || offMap(ev, canvas.app?.view)) return;
-      const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage);
-      const n = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H);
-      if (n < 0) return;
-      if (cur?.chosen === n) { confirm(); return; }
-      endAt = n; cur = computeTarget(); draw();
-    };
-    const move_ = ev => { if (!info || !tgt || offMap(ev, canvas.app?.view)) return; const p = ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage); try { canvas.app.view.style.cursor = chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H) >= 0 ? "pointer" : ""; } catch (e) { /* gone */ } };
-    canvas.stage.on("pointerdown", down);
-    canvas.stage.on("pointermove", move_);
-    const key_ = ev => {
-      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); close(false); }
-      if (ev.key === "Enter" && !/input|textarea/i.test(ev.target?.tagName ?? "")) { ev.preventDefault(); ev.stopImmediatePropagation(); confirm(); }
-      if (ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (cur?.ties) flip(); }
-    };
-    window.addEventListener("keydown", key_, true);
-    chargePick = { c, close: () => close(false), bar };
-    cur = computeTarget();
-    draw();
-  });
-
-  await back();
-  return res;
-}
 

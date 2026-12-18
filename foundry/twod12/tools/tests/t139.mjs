@@ -19,7 +19,7 @@ show("Pushed 4 aimed 4 squares, a wall right behind the creature", 4, { wallBetw
 show("Pushed 4 aimed 4 squares, a creature in the 2nd square", 4, { wallBetween: () => false, creatureAt: s => (s.di === 2 ? { name: "Kai" } : null) });
 show("Pushed 4 aimed only 1 square, nothing in the way (no damage)", 1, none);
 show("Pushed 2 aimed 2 squares, a wall behind", 2, { wallBetween: a => a.di === 0, creatureAt: () => null });
-const mvSrc = src("module/move.mjs");
+const mvSrc = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the push preview uses the chosen destination:", mvSrc.includes("analyzePath(path, path.length - 1, {"), "| the old value-based call is gone:", !mvSrc.includes("repo ? path.length - 1 : N"));
 console.log("--- Steadiness reduces the value (never below 0)");
 console.log([[3, 1], [1, 1], [2, 4], [5, 0], [3, -2]].map(([n, s]) => `Pushed ${n} vs Steadiness ${s} = ${mv.reducedValue(n, s)}`).join(" | "));

@@ -1,0 +1,54 @@
+// v0.0.833 (the movement reorganization, step 8; foundry/move-audit.md T3): what a square costs a mover, written once.
+// The rule was written five times (the ruler's step, the drag's price, the movement area, pathfinding, the Charge's line), each with its own
+// list of what makes a square Difficult Terrain. Here it is pure: the callers gather the facts (move.mjs moverOf and squareOf: the map, the
+// light, the creatures, the Zones) and ask.
+//   m, the mover: { ignoring (its movement pays nothing extra at all: Cut Through, a Crawl), ignoreDt (ignoring, or a standing rule: terrain
+//      is never Difficult for it), allDiff (every square is: a clumsy mode, an "all terrain" rule), evading, tumbling, passing (it passes
+//      enemies' spaces), first / firstFree (Cuir Bouilli's Evade: it enters Difficult Terrain, one square of it free) }
+//   sq, the squares a step enters: { dark (Darkness its Sight can't see in), zone (a Zone's or an Aura's Difficult Terrain that reaches it),
+//      region (a Difficult Terrain region of the map), limit (a "Difficult Terrain" Movement limit and the step breaks it),
+//      creatures: [{ way: "dt" | "block" | "pass" | "none", unwilling, down, bloodied }] (the creatures whose space it enters) }
+import { hardStepCost } from "./movepay.mjs";
+import { evadeCanCross, tumbleNormal } from "./roundrules.mjs";
+
+/**
+ * Is the step into these squares Difficult Terrain for this mover? Returns { terrain, creature, hard }.
+ * terrain: the ground (Darkness, a Zone, a region, a Movement limit, every square for a clumsy mover); never for a mover that ignores it.
+ * creature: an ally's or a Down creature's space, or a Bloodied enemy's (book, Chapter 3, Creatures in your way). An Evade pays nothing for
+ * an ally's space (v0.0.589); a Tumble pays nothing for a Bloodied enemy's (v0.0.709).
+ */
+export function squareHard(m = {}, sq = {}) {
+  const terrain = !m.ignoreDt && !!(m.allDiff || sq.dark || sq.zone || sq.region || sq.limit);
+  const creature = (sq.creatures ?? []).some(c => c.way === "dt" && !(m.evading && evadeCanCross({ way: "dt", unwilling: !!c.unwilling }))
+    && !tumbleNormal({ tumbling: !!m.tumbling, unwilling: !!c.unwilling, down: !!c.down, bloodied: !!c.bloodied }));
+  return { terrain, creature, hard: terrain || creature };
+}
+
+/**
+ * The ruler's and the drag's price of one step (Foundry's units). step: the step's length; cost: what Foundry priced it (its own terrain);
+ * unit: one square. Difficult Terrain costs 1 square more, once, and never stacks on Foundry's own price (hardStepCost). A mover whose
+ * movement ignores everything pays the bare step; one that ignores terrain pays the bare step unless a creature's space makes it dearer.
+ */
+export function stepCostOf(m, sq, step, cost, unit = 1) {
+  const bare = Number.isFinite(step) && step > 0 ? step : cost;
+  if (m.ignoring) return bare;
+  const h = squareHard(m, sq);
+  if (m.ignoreDt && !h.creature) return bare;
+  return hardStepCost(step, m.ignoreDt ? bare : cost, h.hard, unit);
+}
+
+/**
+ * The area's and pathfinding's price of entering a square, in squares more than the step: 0, 1, or Infinity (it can't be entered).
+ * An Evade can't enter Difficult Terrain (Cuir Bouilli's can: free while its free square is unused, 1 after), nor an unwilling creature's
+ * space unless it passes enemies.
+ */
+export function enterCostOf(m, sq) {
+  if (m.ignoring) return 0;
+  const h = squareHard(m, sq);
+  if (h.terrain) return m.evading ? (m.first ? (m.firstFree ? 0 : 1) : Infinity) : 1;
+  if (h.creature) return m.evading ? (m.passing ? 1 : Infinity) : 1;
+  return 0;
+}
+
+/** The Charge's line: Difficult Terrain of any kind stops it (book, Charge); the same rule, asked as yes or no. */
+export const hardFor = (m, sq) => !m.ignoring && squareHard(m, sq).hard;

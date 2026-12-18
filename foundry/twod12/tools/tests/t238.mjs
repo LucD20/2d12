@@ -45,8 +45,8 @@ const free = MV.forcedDragPath(cells, { wallAt: () => false, creatureAt: () => n
 const wall = MV.forcedDragPath(cells, { wallAt: (p, q) => q.j === 4, creatureAt: () => null });
 const crt = MV.forcedDragPath(cells, { wallAt: () => false, creatureAt: c => (c.j === 3 ? { name: "Goblin" } : null) });
 console.log("free:", free.done, free.unused, "| a wall at 4:", wall.done, wall.unused, JSON.stringify(wall.damage), "| a Goblin at 3:", crt.done, crt.unused, JSON.stringify(crt.damage));
-const mv = src("module/move.mjs");
-console.log("GM only, Alt held, Foundry's move cancelled:", mv.includes('if (!game.user.isGM || operation?.twod12Forced') && mv.includes('game.keyboard?.isModifierActive?.("Alt")') && mv.includes("return false;\n    } catch (e) { return; }"), "| no Reactions (twod12Forced):", mv.includes("{ twod12Forced: true, animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: \"easeOutCubic\" } });\n  const lines = [`<b>${esc(doc.name)}</b> is Force Moved"));
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
+console.log("GM only, Alt held, Foundry's move cancelled:", mv.includes('if (!game.user.isGM || moveKind(operation)') && mv.includes('game.keyboard?.isModifierActive?.("Alt")') && mv.includes("return false;\n    } catch (e) { return; }"), "| no Reactions (twod12Forced):", mv.includes("moveOpts(\"forced\", { animate: true, animation: { movementSpeed: TWOD12.pushSpeed, easing: \"easeOutCubic\" } }));\n  const lines = [`<b>${esc(doc.name)}</b> is Force Moved"));
 
 // Doubles: the gold line in the stamp, no tag above it
 const C = await import(ROOTURL + "module/chatcards.mjs");

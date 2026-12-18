@@ -174,7 +174,7 @@ console.log("moment.mjs Move back ruler reset:",
   mmSrc.includes("movementId: before?.movementId")
   && mmSrc.includes("histLen: Number(before?.histLen) || 0")
   && mmSrc.includes("clearMoveUndo(doc.id)")
-  && mmSrc.includes("doc.revertRecordedMovement(moveId || undefined)"));
+  && mmSrc.includes("await revertRecorded(doc, b.movementId, b.histLen)") && src("module/moveops.mjs").includes("return await doc.revertRecordedMovement(id || undefined);"));
 
 // 6. Push UX overhaul: Large 2x2 outer-edge aiming + full wall/creature collision damage
 const MV = await import(ROOTURL + "module/move.mjs");

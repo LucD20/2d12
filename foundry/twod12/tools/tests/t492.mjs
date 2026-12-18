@@ -65,7 +65,7 @@ const Rf = await import(ROOTURL + "module/refs.mjs");
 console.log("reach:", Rf.evalExpr("reach", { system: { reach: 2 } }), Rf.evalExpr("reach", { system: {} }), "| label:", Rf.REFERENCES.reach.label);
 
 console.log("--- the callers");
-const mv = src("module/move.mjs"), inl = src("module/inline.mjs"), mo = src("module/moment.mjs");
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs")), inl = src("module/inline.mjs"), mo = src("module/moment.mjs");
 const pOne = mv.slice(mv.indexOf("async function pushOne("));
 console.log("pushOne holds it before its Steadiness:", pOne.indexOf("forcedMoveMoment(target,") > 0 && pOne.indexOf("forcedMoveMoment(target,") < pOne.indexOf("await applySteadiness("), "| not a Reposition:", pOne.includes('if (mode !== "reposition") { try { await (await import("./moment.mjs")).forcedMoveMoment('));
 const all = inl.slice(inl.indexOf("export async function saveRollAll("), inl.indexOf("const saveRolling"));

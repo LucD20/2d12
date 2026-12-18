@@ -29,7 +29,7 @@ for (const t of ["<b>Judge</b>: which creature?", "<b>Kaela</b>: the [C] damage 
 console.log("--- (3) a free movement's sentence (G1, Lucas's batch 3)");
 console.log([SF.freeMoveText({ kind: "evade", n: 3 }), SF.freeMoveText({ kind: "walk", n: 6 }), SF.freeMoveText({ kind: "walk", n: 1, crawl: true }), SF.freeMoveText({ kind: "walk", n: 3, crawl: true }),
   SF.freeMoveText({ kind: "evade", n: 1, noFarther: { name: "Orc Warrior", dist: 3 } }), SF.freeMoveText({ kind: "walk", n: 4, free: true }), SF.freeMoveText({ kind: "walk", n: 5, free: true, lineTo: "Durgan" })].join(" | "));
-const mv = code(src("module/move.mjs"));
+const mv = code((src("module/move.mjs") + src("module/forcedmove.mjs")));
 console.log("no rule clause, no \"Drag your token\", no \"triggers reactions\" in move.mjs:", !/no reactions; not into|Drag your token|triggers reactions\)/.test(mv));
 console.log("the title is the Action's name:", mv.includes("freeMoveBar(c, kind, what, { title: actName || c.name })") && mv.includes("freeMoveBar(c, kind, what, { title: name, note, drag,"));
 const B = await import(ROOTURL + "module/basic-data.mjs").catch(() => null);

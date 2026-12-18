@@ -29,6 +29,6 @@ const creatureAt = sh => occ.find(o => o.way === "block" && o.at === sh.dj)?.t ?
 const r = mv.analyzePath(path, 3, { wallBetween: () => false, creatureAt, passAt });
 console.log("the body pushed into the orc (a dead Grave Wisp in the first square, passed):", `moved ${r.done}, hits ${r.block?.token?.name}, ${r.unused} unused, damage to it ${r.damage.self} and to the orc ${r.damage.other}`);
 console.log("into a wall:", JSON.stringify(mv.analyzePath(path, 3, { wallBetween: (a, b) => b.dj === 2, creatureAt: () => null }).damage));
-const m = src("module/move.mjs");
+const m = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the three ways in use (choosePush, choosePath, the Alt-drag):", (m.match(/forcedWays\(/g) ?? []).length === 4, "| pushOne has no dead check, the Collision's damage goes to both:", !/async function pushOne[\s\S]*?deadTok[\s\S]*?\n}\n/.test(m) && m.includes("if (target.actor && d.self) await collisionDamage(target.actor, d.self, origin);") && m.includes("if (o.actor && d.other) await collisionDamage(o.actor, d.other, origin);"));
 console.log("the Tier's movement runs after a kill (ccdamage.mjs: no Down or dead check before runTierMove):", !/landed && g\.move[^\n]*(atZero|dead|down)/.test(src("module/ccdamage.mjs")));

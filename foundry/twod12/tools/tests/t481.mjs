@@ -10,10 +10,10 @@ const src = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const M = await import(ROOTURL + "module/sheetmodel.mjs");
 
 console.log("--- 1. hide-drag");
-const hide = src("module/hide.mjs"), move = src("module/move.mjs");
-console.log("a move is a Sneak only while its free squares last:", hide.includes('Number(cb?.getFlag?.(F, "freeMove")) > 0'), "| traced:", hide.includes('trace("hide"'));
-console.log("a willing system move ends Hide:", hide.includes("opts?.twod12Willing"), move.includes("moveThrough(doc, points, { twod12Willing: true })"));
-console.log("another movement clears sneaking:", move.includes('else if (c.getFlag(F, "sneaking")) await c.unsetFlag(F, "sneaking")'));
+const hide = src("module/hide.mjs"), move = (src("module/move.mjs") + src("module/chargepick.mjs"));
+console.log("a move is a Sneak only while its free squares last:", (hide.includes("const sneakMove = sneakPiece(cb, { x: doc.x, y: doc.y });") && fs.readFileSync(new URL("../../module/movestate.mjs", import.meta.url), "utf8").includes('if (num(c.getFlag(F, "freeMove")) > 0) return true;')), "| traced:", hide.includes('trace("hide"'));
+console.log("a willing system move ends Hide:", hide.includes("!notOwnMove(opts)"), move.includes('moveThrough(doc, points, "own")'));
+console.log("another movement clears sneaking:", move.includes('wasSneaking: !!c.getFlag(F, "sneaking")'));
 
 console.log("--- 2. Raise Shield and Sneak");
 console.log("raiseShield:", JSON.stringify(M.basicUnavailable("raiseShield", {})), JSON.stringify(M.basicUnavailable("raiseShield", { shield: true })));

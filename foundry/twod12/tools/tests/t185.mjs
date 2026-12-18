@@ -59,7 +59,7 @@ const fx = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.n
 console.log("effects:", fx.map(d => `${d.name}: ${(d.system.rules ?? []).map(FRN.normRule).map(r => r.ruleType === "senses" && r.light ? `light ${r.light.bright}/${r.light.bright + r.light.dim}` : r.ruleType).join(", ")}, ${d.system.ends?.duration?.until ?? ""} ${d.system.ends?.duration?.rounds ?? ""}`).join(" | "), "| the old +1 Defense is gone:", !C.docs.some(d => d.name === "Smite (+1 Defense)"));
 
 console.log("--- the chain and the pickers in the code");
-const mv = src("module/move.mjs"), dm = src("module/damage.mjs"), ac = src("module/actions.mjs"), dt = src("module/data.mjs");
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs")), dm = src("module/damage.mjs"), ac = src("module/actions.mjs"), dt = src("module/data.mjs");
 console.log("move.mjs: a Push picker (pick:yes), the card's target as the origin (from:target), the chain's targets:", mv.includes("async function pushPicker("), mv.includes('cfg.from === "target" ? targetTokens(ctx)[0]'), mv.includes("ctx?.targets ?? f?.targets"));
 console.log("damage.mjs: the chain runs after the damage (single and merged cards):", dm.includes("if (f.after) await runAfterDamage(f, targets)"), dm.includes("if (f.after && done.length) await runAfterDamage(f, done)"), "| actions.mjs passes it on Tier 2+:", ac.includes("after: f.tier >= 2 ? chainOf(f, version) : \"\""));
 console.log("the Version field exists and is editable:", dt.includes("after: str()"), src("module/actionsheet.mjs").includes("step."), "| inline.mjs: the who picker and runAfter:", src("module/inline.mjs").includes('cfg.who !== "pick"'), src("module/inline.mjs").includes("export async function runAfter("));

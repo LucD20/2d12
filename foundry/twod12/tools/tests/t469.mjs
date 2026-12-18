@@ -36,7 +36,7 @@ console.log("with par0=1:", straightLineCosts(line, { par0: 1 }).join(","));
 console.log("with DT at (1,2):", straightLineCosts(line, { dtAt: c => c.i === 1 && c.j === 2 }).join(","));
 
 console.log("--- A2: wired in move.mjs and setup.mjs");
-const mv = src("module/move.mjs"), su = src("module/setup.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs")), su = src("module/setup.mjs");
 console.log("pickStraightLine exported:", mv.includes("export async function pickStraightLine(") && mv.includes("chargeAims(a, W, H, tokenCells(t))"),
   "| setup routes line:target:", su.includes('cfg.line === "target"') && su.includes("pickStraightLine(actor, token"));
 // v0.0.776: the straight line's max is the card's distance capped at the Speed (moveDistance(cfg, actor); the arguments were swapped, always 1)

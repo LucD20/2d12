@@ -1,0 +1,28 @@
+--- spendState (pure): what a move of N squares does
+an Evade 3, 2 moved: Evade 1, free 0, Speed left 0, AP 0, diagonals 1, terrain true, passes true
+its last square: Evade 0, free 0, Speed left 0, AP 0, diagonals 0, terrain none, passes no | the Evade ended
+a Crawl 2, 2 moved: Evade 0, free 0, Speed left 0, AP 0, diagonals -, terrain none, passes no | the Crawl ended
+a Crawl 2, 1 moved: Evade 0, free 1, Speed left 0, AP 0, diagonals -, terrain "dt", passes no
+3 free squares, 5 moved (Speed 6): Evade 0, free 0, Speed left 4, AP 1, diagonals -, terrain none, passes no
+no squares, 8 moved (Speed 6): Evade 0, free 0, Speed left 4, AP 2, diagonals -, terrain none, passes no
+Speed 0: Evade 0, free 0, Speed left 0, AP 0, diagonals -, terrain none, passes no | no Speed
+the other flags are carried: {"freeMove":1,"lineTo":{"targetId":"t9"},"charge":null,"evadeMove":0,"moveLeft":0}
+--- the undo list is the combatant's (flags.twod12.moveUndo)
+after a Tumble's Evade 2, moved 1 + 1: AP 3, free 0, Evade 0, Speed left 0, diagonals 0 | passes enemies: no | entries: 2 | the newest from column 8 | plain data: true
+a player who doesn't own it: false | entries: 2
+the GM: true | AP 3, free 0, Evade 1, Speed left 0, diagonals 0 | passes enemies again: true | terrain: true | back at column 8 | entries: 1
+its owner, the move before: true | AP 3, free 0, Evade 2, Speed left 0, diagonals 0 | back at column 9 | entries: 0 | once more: false
+--- an undo right after a drag waits for that drag's payment
+undone: true | AP 3, free 0, Evade 0, Speed left 0, diagonals 0 | back at column 9
+--- the list is this turn's: another turn's entries don't count, and the turn's start removes it
+can undo: true | Ctrl+Z picks: t1
+the next round: false | the turn's start drops: flags.twod12.-=sneakAt flags.twod12.-=moveUndo
+currentUndo (pure): 1 | not a list: 0 | at most 10 kept: 10
+--- a Sneak's last square: the payment is written before the token arrives
+first square: AP 3, free 1, Evade 0, Speed left 0, diagonals 0 | a Sneak's piece: true
+last square: AP 3, free 0, Evade 0, Speed left 0, diagonals 0 | the square it ends on: {"x":700,"y":600} | a Sneak's piece (it read false before v0.0.832): true
+one more square (an Advance, 1 AP): AP 2, free 0, Evade 0, Speed left 5, diagonals 0 | a Sneak's piece: false | the square dropped: true
+not sneaking: false | no combatant: false
+--- wired
+no fallback, no marks: true | no list in memory: true | hide.mjs asks sneakPiece: true
+the payment and the hook share the sums: 2 | every payment is queued: true

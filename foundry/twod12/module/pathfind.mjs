@@ -9,7 +9,8 @@
 // Off: the client setting "Pathfinding", a gridless or hex scene, Foundry asking to ignore walls, the Alt drag (Forced Movement), and while the
 // lucd20-automations module's own Pathfinding is on (it routes instead).
 
-import { moveRulesFor, spaceSplit } from "./move.mjs";
+import { moveRulesFor } from "./move.mjs";
+import { spaceSplit } from "./movearea.mjs";
 import { combatantOf } from "./combat.mjs";
 
 const F = "twod12";
@@ -73,7 +74,7 @@ export function findRoute({ from, to, w = 1, h = 1, bounds, par0 = 0, blocked = 
       const next = foot(i, j);
       if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) continue;   // v0.0.692: not astride a wall
       let more = 0;
-      for (const c of next) more = Math.max(more, enterCost(c) || 0);
+      for (const c of next) more = Math.max(more, enterCost(c, { i: c.i - di, j: c.j - dj }) || 0);
       if (!Number.isFinite(more)) continue;
       const diag = di !== 0 && dj !== 0, step = (diag ? (par ? 2 : 1) : 1) + more + (more > 0 ? AVOID_DT : 0);
       const ns = idx(i, j) * 2 + (diag ? 1 - par : par), ng = g[s] + step;
@@ -111,7 +112,7 @@ export function pathCost(cells, { w = 1, h = 1, par0 = 0, blocked = () => false,
     const p = cells[k - 1], q = cells[k], di = q.i - p.i, dj = q.j - p.j, goal = k === cells.length - 1;
     const next = foot(q.i, q.j);
     if (next.some(c => blocked({ i: c.i - di, j: c.j - dj }, c, goal)) || (w * h > 1 && spaceSplit(next, blocked, goal))) return Infinity;
-    let more = 0; for (const c of next) more = Math.max(more, enterCost(c) || 0);
+    let more = 0; for (const c of next) more = Math.max(more, enterCost(c, { i: c.i - di, j: c.j - dj }) || 0);
     if (!Number.isFinite(more)) return Infinity;
     const diag = di !== 0 && dj !== 0; cost += (diag ? (par ? 2 : 1) : 1) + more + (avoidDt && more > 0 ? AVOID_DT : 0); if (diag) par = 1 - par;
   }
@@ -209,7 +210,7 @@ function solve(token, waypoints) {
   for (let k = 1; k < full.length; k++) {
     const a = full[k - 1], b = full[k];
     if (a.level !== b.level || a.width !== b.width || a.height !== b.height) return null;
-    const rules = moveRulesFor(token, comb, off(a)), memo = new Map(), costs = new Map(), who = new Map();
+    const rules = moveRulesFor(token, comb, off(a)), memo = new Map(), who = new Map();
     const whoAt = q => { const k = `${q.i},${q.j}`; if (!who.has(k)) who.set(k, rules.whoAt(q)); return who.get(k); };
     // each step's answer kept for this search (Foundry asks for the path on every move of the mouse)
     const blocked = (p, q, goal) => {
@@ -217,7 +218,7 @@ function solve(token, waypoints) {
       if (!memo.has(k)) memo.set(k, (rules.own.has(`${q.i},${q.j}`) ? false : goal && whoAt(q) && whoAt(q) !== "none" ? false : rules.blocked(p, q)) || !seen(center(q)));
       return memo.get(k);
     };
-    const enterCost = q => { const k = `${q.i},${q.j}`; if (!costs.has(k)) costs.set(k, rules.enterCost(q)); return costs.get(k); };
+    const enterCost = (q, p) => rules.enterCost(q, p);   // v0.0.833: moveRulesFor keeps each answer itself (a Movement limit is judged by the step)
     const routed = findRoute({ from: off(a), to: off(b), w, h, bounds, par0: par, blocked, enterCost });
     if (!routed) return null;
     // v0.0.691 (Lucas, v0.0.690: "Cinder Stride too, i went diagonally down"): the line you drag is kept when it is legal and costs no more than

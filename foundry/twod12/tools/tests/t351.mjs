@@ -70,7 +70,7 @@ const tok = (x, y, w = 1) => ({ document: { x: x * 100, y: y * 100, width: w, he
 const Y = tok(5, 5);
 console.log("adjacent:", MV.squaresBetween(Y, tok(6, 5)), "| diagonal:", MV.squaresBetween(Y, tok(6, 6)), "| two away:", MV.squaresBetween(Y, tok(7, 5)), "| two diagonals:", MV.squaresBetween(Y, tok(7, 7)), "| a Large orc to the left, adjacent:", MV.squaresBetween(Y, tok(3, 5, 2)));
 const hud = src("module/hud.mjs");
-console.log("the HUD reads it:", hud.includes('const { squaresBetween } = await import("./move.mjs"), n = squaresBetween(selfTok, tt);'), "| the corners' gap gone:", !hud.includes("dist = `${Math.max(dx, dy)} sq`;"));
+console.log("the HUD reads it:", hud.includes('const { squaresBetween } = await import("./distance.mjs"), n = squaresBetween(selfTok, tt);'), "| the corners' gap gone:", !hud.includes("dist = `${Math.max(dx, dy)} sq`;"));
 
 console.log("--- 6. The Encounter Log: whole squares, and the last turn's AP line");
 const EL = await import(ROOTURL + "module/enclog.mjs");

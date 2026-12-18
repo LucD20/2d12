@@ -10,7 +10,7 @@ const src = f => fs.readFileSync(ROOT + f, "utf8");
 console.log("--- the pick bar's HTML");
 console.log(P.pickBarHtml({ icon: "fa-shield-heart", text: "Who gains <b>Guard 1d8+3</b>?", options: [{ id: "0", label: "You (Krysta)", cls: "you" }, { id: "1", label: "Lana" }] }));
 console.log(P.pickBarHtml({ icon: "fa-hand", text: "Pushed 1", done: "Done", cancel: "Stop", options: [{ id: "0", label: "Goblin <Boss>", tip: "within 2" }] }));
-const inl = src("module/inline.mjs"), mv = src("module/move.mjs");
+const inl = src("module/inline.mjs"), mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("the who picker and the Push picker use the bar, not DialogV2:", inl.includes('await import("./pickbar.mjs")') && !/allyRecipients[\s\S]*?DialogV2\.wait[\s\S]*?Who gains/.test(inl), mv.includes('await import("./pickbar.mjs")') && !/pushPicker[\s\S]{0,1500}DialogV2/.test(mv));
 console.log("--- the light setting");
 const ef = src("module/effects.mjs"), fxs = src("module/fxsheet.mjs"), fr = src("module/fxrules.mjs");

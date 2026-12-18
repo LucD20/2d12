@@ -46,7 +46,7 @@ export function enemyStrikeMissHooks(targetActor, combatId = "", roll = {}) {
     .filter(x => !(x.rule.oncePer === "encounter" && combatId && used[x.key] === combatId));
 }
 import { weaponDiceFormula, weaponDieOnlyFormula, bookRoll, diceOfRoll, empoweredNow, markEmpoweredUsed, empoweredComponent, chooseEmpowered } from "./explode.mjs";   // v0.0.407: exploding dice, the Empowered die; core rework batch 3: [D]
-import { squaresBetween, rangeBand } from "./move.mjs";
+import { squaresBetween, rangeBand } from "./distance.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered

@@ -9,7 +9,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = { statusEffects: [] }; globalT
 globalThis.game = { settings: { get: () => true }, user: { id: "u", targets: new Set() }, combat: null };
 globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: Fd, NumberField: Fd, StringField: Fd, BooleanField: Fd, ArrayField: Fd, SetField: Fd, HTMLField: Fd } },
   applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
-const act = src("module/actions.mjs"), inl = src("module/inline.mjs"), mv = src("module/move.mjs"), tw = src("module/twod12.mjs");
+const act = src("module/actions.mjs"), inl = src("module/inline.mjs"), mv = (src("module/move.mjs") + src("module/forcedmove.mjs")), tw = src("module/twod12.mjs");
 
 console.log("--- the automation");
 const IN = await import(ROOTURL + "module/inline.mjs");
@@ -26,7 +26,7 @@ console.log("--- movement");
 const MV = await import(ROOTURL + "module/move.mjs");
 const tok = d => ({ document: { disposition: d } });
 console.log("Steadiness: two neutral creatures aren't allies:", MV.asksSteadiness(tok(0), tok(0)), "| asked on the moved creature's player's screen:", mv.includes("const choice = await askOwner(target.actor,"));
-console.log("off its turn only a Reaction's squares of this turn:", MV.turnStamp({ round: 2, turn: 3 }), mv.includes('if (combat?.combatant?.id !== c.id) await c.setFlag(F, "offTurnAt", turnStamp(combat));'),
+console.log("off its turn only a Reaction's squares of this turn:", MV.turnStamp({ round: 2, turn: 3 }), (mv.includes("stamp: offTurn ? turnStamp(combat) : null") && src("module/movestate.mjs").includes('if (g.offTurn) { out[key("offTurnAt")] = g.stamp;')),
   "| the Setup's name never left set:", src("module/setup.mjs").includes('} finally { setLog(""); if (cfg.still)'));
 
 console.log("--- the chat and the sheets");

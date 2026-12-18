@@ -30,6 +30,7 @@
 // setTerrain ("dt0" or null): the first square of Difficult Terrain was used (Cuir Bouilli): the hook writes the flag, refused or not, as before.
 import { moveLimitBreaks } from "./fxrules.mjs";
 import { onLineToward } from "./forcedgeo.mjs";
+import { terrainMode, terrainFree, terrainFirst } from "./movestate.mjs";
 import { legSquares, diagonalStep, dragBlockedBy, extraCostOf } from "./movepay.mjs";
 
 const num = v => Number(v) || 0;
@@ -49,20 +50,22 @@ export function planMove(facts) {
   // Crawl's do); out of combat it never refuses (dragBlockedBy)
   const c = facts.mover(), f = c?.flags ?? {};
   const inFight = !!facts.started && !!facts.holdsToken();
-  const crawlLeft = !!c && f.ignoreTerrain === "dt" && num(f.freeMove) > 0;
+  const tm = terrainMode(f.ignoreTerrain);   // v0.0.831: one reading of the terrain flag (movestate.mjs)
+  const crawlLeft = !!c && tm === "dt" && num(f.freeMove) > 0;
   const blockedBy = dragBlockedBy(facts.limitRules(), facts.actor, { inFight, crawlLeft });
   if (blockedBy) return no(`${name} can't move (${blockedBy}). (Alt-drag moves it as Forced Movement.)`);
   if (!c) return { ok: true, charge: false };
   // Cut Through (the flag true): through creatures, and terrain costs nothing extra; v0.0.528 ("dt", a Crawl): Difficult Terrain costs nothing
   // extra, and creatures are in the way as for any movement
-  const it0 = f.ignoreTerrain, firstSq = it0 === "dt1" || it0 === "dt0";   // v0.0.793 (Cuir Bouilli): it enters Difficult Terrain at its cost
-  const it = firstSq ? null : it0, ignoring = !!it, cutThrough = ignoring && it !== "dt";
+  const firstSq = terrainFirst(tm);   // v0.0.793 (Cuir Bouilli): it enters Difficult Terrain at its cost
+  const ignoring = terrainFree(tm), cutThrough = tm === "all";
   const passing = cutThrough || !!f.passEnemies;   // batch 4: Tumble passes enemies' spaces (its Check by hand)
   // v0.0.599 (Lucas, playtest 20: the Grave Wisp's second piece through the ford, the ruler 11 (+6), the Advance "2 squares left"): this
   // update's piece is movement.passed (the hook's piece()). Priced here, the same for every piece and every Advance of the turn: its length,
   // plus its Difficult Terrain (this system's step cost, the regions included, or Foundry's, the higher), then the turn's diagonal count below
   const pc = facts.piece(), { origin, to } = pc;
-  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost, unit: pc.unit, ignoring });
+  // v0.0.833: a creature that always ignores Difficult Terrain pays this system's price only (a creature's space; not the map's regions)
+  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() });
   let squares = priced.squares || facts.measure(origin, to);
   if (squares <= 0) return { ok: true, charge: false };
   // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)
@@ -108,7 +111,7 @@ export function planMove(facts) {
     return no(`Evade can't pass through ${way.unwillingDt.join(", ")}'s space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.`, { log: { what: way.unwillingDt.join(", "), mode: "Evade" } });
   // v0.0.793 (Cuir Bouilli): the Evade enters Difficult Terrain; its first square of it costs no extra (the flag "dt1", then "dt0")
   let setTerrain = null;
-  if (firstSq && priced.terrain > 1e-6 && !way.dark) { if (it0 === "dt1") { squares = Math.max(1, squares - Math.min(1, priced.terrain)); setTerrain = "dt0"; } }
+  if (firstSq && priced.terrain > 1e-6 && !way.dark) { if (tm === "firstFree") { squares = Math.max(1, squares - Math.min(1, priced.terrain)); setTerrain = "dt0"; } }
   else if (evading && !ignoring && (priced.terrain > 1e-6 || way.dark))   // v0.0.599: the piece's own terrain (an ally's space costs an Evade nothing there)
     return no(`Evade can't enter or pass through Difficult Terrain${way.dark ? " (Darkness: it can't see in it)" : ""}${way.cornerDT ? " (a diagonal between two creatures)" : ""}. Choose another path, or use End movement to give up the Evade.`);
   // v0.0.218 (Lucas): a Charge is aimed with the picker, not dragged: the drag is refused and the picker opens again.

@@ -25,7 +25,7 @@ const tk = (disp, statuses = [], atZero = false, type = "character") => ({ docum
 const me = { disposition: 1 };
 for (const [label, t] of [["a dead PC ally", tk(1, ["dead"], true)], ["an Unconscious PC enemy", tk(-1, ["unconscious"], true)], ["an NPC at 0, no status", tk(-1, [], true, "npc")], ["an NPC at 0, Unconscious", tk(-1, ["unconscious"], true, "npc")], ["an NPC at 0, Dead", tk(-1, ["dead"], true, "npc")], ["a Dying PC enemy, fighting", tk(-1, ["dying"], true)]])
   console.log(`${label}:`, MV.wayKind(t, me), "| dead", MV.deadTok(t), "| Unconscious", MV.downTok(t));
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs"));
 console.log("its space: no creature's on a path (ends there, passes):", mv.includes('!t.document?.hidden && wayKind(t, doc) !== "none");'), "| not in a Charge's way:", mv.includes('.find(t => t && wayKind(t, doc) !== "none");'), "| not a blocker on a diagonal:", mv.includes("return t && !downTok(t) && !deadTok(t) ? t : null;"));
 
 console.log("--- 2. Charge stops at the weapon's normal Range (B2-014)");
@@ -54,12 +54,12 @@ console.log("--- 4. one square of Difficult Terrain always: removed (v0.0.528); 
 // in its way as usual.
 const area = (n, more) => MV.reachableCells([{ i: 0, j: 0 }], n, () => false, 0, () => more).length;
 console.log("a 1-square movement where every square costs 2:", area(1, 1), "| a 3-square one:", area(3, 1), "| a 1-square one that ignores it:", area(1, 0));
-console.log("the allowance is gone:", !("oneSquareCost" in RR), !("moveBudget" in MV), !/oneAlways|freeSize|oneSquareCost|moveBudget/.test(src("module/move.mjs")), "| the book:", !src("../../book/rules-src/03-movement.md").includes("one more square"));
+console.log("the allowance is gone:", !("oneSquareCost" in RR), !("moveBudget" in MV), !/oneAlways|freeSize|oneSquareCost|moveBudget/.test((src("module/move.mjs") + src("module/chargepick.mjs"))), "| the book:", !src("../../book/rules-src/03-movement.md").includes("one more square"));
 const IL = await import(ROOTURL + "module/inline.mjs"), P = t => IL.parseInline("Move", t).ignoreTerrain;
 console.log("@Move dt:ignore:", JSON.stringify(P("advance|distance:1|dt:ignore")), "| terrain:ignore (Cut Through):", P("evade|distance:2|terrain:ignore"), "| both:", P("evade|distance:2|terrain:ignore|dt:ignore"), "| none:", P("advance|distance:1"));
 console.log("Crawl's two movements:", B.crawl.versions.map(v => /@Move\[advance\|distance:\d\|dt:ignore\|/.test(v.effects)).join(), "| its Special:", B.crawl.special, "| the book:", src("../../book/rules-src/03-movement.md").includes("A movement that **ignores Difficult Terrain**, such as a [[Crawl]], counts each of those squares as a normal square."));
-const mvs = src("module/move.mjs");
-console.log("a \"dt\" movement doesn't pass creatures:", src("module/moveplan.mjs").includes('cutThrough = ignoring && it !== "dt"'), mvs.includes("{ ignoring: cutThrough }"), mvs.includes('(ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies")'), "| the flag kept:", mvs.includes('cfg.ignoreTerrain === "dt" ? "dt" : true'));
+const mvs = (src("module/move.mjs") + src("module/chargepick.mjs"));
+console.log("a \"dt\" movement doesn't pass creatures:", src("module/moveplan.mjs").includes('cutThrough = tm === "all"'), mvs.includes("{ ignoring: cutThrough }"), mvs.includes('passing: tm === "all" || tumbling,'), "| the flag kept:", mvs.includes('cfg.ignoreTerrain === "dt" ? "dt" : true'));
 
 console.log("--- 5. Point Out on any Unsensed creature (B2-030)");
 const H = await import(ROOTURL + "module/hide.mjs");
