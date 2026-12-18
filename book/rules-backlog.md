@@ -41,7 +41,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(record only) A Technique that works only in a circumstance** (a Requirement on the target, as Raven's Beak's "the target is Prone") sits at the band's top or a little over (Lucas, 2026-12-18: "it needs to sit closer to the limit or even a bit more, since it is circumstancial"). Raven's Beak: +38%.
 - [x] **(priced 2026-12-18: `cards/technique-worth.md`, `ruler/technique-worth.mjs`)** The price pass: seven are under the band (Boss Punch -31% to Wounding Shot +4% over a Basic Attack), because they kept their damage lines from before the Basic Attack's rework; Shield Wall is a Reaction, with no Basic Attack to set against.
 - [x] **His decisions on it (2026-12-18):** card by card, not one rule for all; Reactions take the same band, measured against the Standard's Strikes. The eight choices: `cards/technique-worth.md`, "His decisions, card by card".
-- [ ] **Apply them** to the cards (`cards/stage0/gear.json`), then Foundry (a version: Thwart Cut's Pressed chips, the snapshots), when he says to.
+- [x] **Applied to the book (2026-12-18):** the eight cards in `cards/stage0/gear.json` as decided. Shield Wall writes "8 + your Arms Modifier", not [Mod]: it has no roll, and [Mod] is the roll's Modifier.
+- [ ] **Foundry:** a version for the eight (Seizing Cut's Reposition 2 / Slid 2, Boss Punch's 2 Boons on Tier 2, Thwart Cut's Pressed 2 on Tier 2, Circling Shot's Tier 3 Evade gone, the damage lines), its tests and to-test entries.
 - [x] **(record only) A Technique may make more than one roll** when the card says so: the Nadziak's Hammer Then Beak, in his words, is two Basic Attacks. Claude's reading of his answer; the bows' "one roll" stays the default.
 
 ## FORCED MOVEMENT OF SEVERAL CREATURES: WHO CHOOSES THE ORDER (a question, 2026-12-18; not in the book yet)

@@ -545,15 +545,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "Your next [Strike] Action against the target this turn gains 1 Boon."
+    "text": "[V] 1d4!; your next [Strike] Action against the target this turn gains 1 Boon."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]; your next [Strike] Action against the target this turn gains 1 Boon."
+    "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
+    "text": "[V] 1[W] + 1[D] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
    },
    {
     "label": "Special",
@@ -1064,12 +1064,16 @@
     "text": "Arms vs. Armor Defense"
    },
    {
+    "label": "Tier 1",
+    "text": "[V] 1d4!."
+   },
+   {
     "label": "Tier 2",
-    "text": "[V] 1[W]."
+    "text": "[V] 1[W] + [Mod]."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; you Evade 1 to a square that is no farther from the target."
+    "text": "[V] 1[W] + 1[D] + [Mod]."
    }
   ],
   "blocks": [],
@@ -2562,15 +2566,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] [Mod]."
+    "text": "[V] 1d4!."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]."
+    "text": "[V] 1[W] + 1[D]."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; add 1[D]."
+    "text": "[V] 1[W] + 2[D] + [Mod]."
    },
    {
     "label": "Special",
@@ -2866,15 +2870,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[[Winded]] 1 (EoT)."
+    "text": "[V] 1d4!; [[Winded]] 1 (EoT)."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]; [[Winded]] 1 (EoT)."
+    "text": "[V] 1[W] + 1[D]; [[Winded]] 1 (EoT)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; [[Winded]] 2 (EoT)."
+    "text": "[V] 1[W] + 2[D] + [Mod]; [[Winded]] 2 (EoT)."
    }
   ],
   "blocks": [],
@@ -5637,15 +5641,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[[Reposition]] 1 the target."
+    "text": "[[Reposition]] 2 the target."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]; [[Reposition]] 1 the target."
+    "text": "[V] 1[W] + [Mod]; [[Reposition]] 2 the target."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; [[Slid]] 1, then [[Grabbed]]."
+    "text": "[V] 1[W] + [Mod]; [[Slid]] 2, then [[Grabbed]]."
    }
   ],
   "blocks": [],
@@ -5793,7 +5797,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 2."
+    "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 8 + your Arms Modifier."
    }
   ],
   "blocks": [],
@@ -6896,15 +6900,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[[Pressed]] 1 (EoT)."
+    "text": "[V] 1d4!; [[Pressed]] 1 (EoT)."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W]; [[Pressed]] 1 (EoT)."
+    "text": "[V] 1[W] + [Mod]; [[Pressed]] 2 (EoT)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; [[Pressed]] 2 (EoT)."
+    "text": "[V] 1[W] + 1[D] + [Mod]; [[Pressed]] 2 (EoT)."
    },
    {
     "label": "Special",
@@ -7387,15 +7391,15 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] [Mod]."
+    "text": "[V] 1d4!."
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1[W] + [Mod]; [[Lingering]] 1 Pi (Bo/In)."
+    "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 Pi (Bo/In)."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 Pi (Bo/In)."
+    "text": "[V] 1[W] + 1[D] + [Mod]; [[Lingering]] 3 Pi (Bo/In)."
    }
   ],
   "blocks": [],

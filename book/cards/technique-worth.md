@@ -1,8 +1,8 @@
 # What each Weapon Technique is worth against a Basic Attack (2026-12-18)
 
-**Lucas (2026-12-18):** "now the techniques pricing": the price pass the band left open (`rules-backlog.md`, A TECHNIQUE'S WORTH; the band, "10 to 35 percent more"). Made by `node book/ruler/technique-worth.mjs` (`--mod 1` for Arms +1); rerun it when a card changes. Nothing in the book changes until he says to apply.
+**Lucas (2026-12-18):** "now the techniques pricing": the price pass the band left open (`rules-backlog.md`, A TECHNIQUE'S WORTH; the band, "10 to 35 percent more"). Made by `node book/ruler/technique-worth.mjs` (`--mod 1` for Arms +1); rerun it when a card changes. Applied to the book on 2026-12-18 (`cards/stage0/gear.json`); the output at the end is the cards as applied.
 
-## What it finds
+## What it found (before his decisions)
 
 - **Seven of the eight sit under the band; Shield Wall is a Reaction and has no Basic Attack to set against.** Five are under a plain Basic Attack: Circling Shot -8%, Thwart Cut -11%, Gap Thrust -15%, Hacking Draw -27%, Boss Punch -31%. Wounding Shot is +4% and Seizing Cut +0%.
 - **Why:** the Basic Attack's rework (2026-11-22) gave it [Mod] on Tier 2 and 1[D] on Tier 3. The Techniques written before it kept the older lines (Tier 2 `1[W]`, Tier 3 `1[W] + [Mod]`), so each lost about a Tier of damage, and their riders were priced against the old Basic Attack.
@@ -28,44 +28,31 @@ He chose card by card, not one rule for all ("Go card by card"). The percentages
 
 Damage is the ruler's (`core/dice.mjs`). The riders use Chapter 14's conversions where it has them (an AP about 3, a Boon on an enemy's attack about 1, Grabbed 6, Lingering 1d10 9). Pressed, Winded, a square of Forced Movement and a free Evade are Claude's judgment, listed at the end of the output. Hammer Then Beak (+32% a turn) and Raven's Beak (+37% against a Prone target) were decided this week and stay.
 
-## The output (Arms +2)
+## The output (Arms +2), the cards as applied
 
 # Weapon Techniques against a Basic Attack, Arms +2 against Defense 13 (Tiers 0.28 / 0.45 / 0.27, Critical 0.04)
 
 | Technique | Weapon | Damage | Riders | Total | Basic Attack | Over it | Band 10% to 35% |
 |---|---|---:|---:|---:|---:|---:|---|
-| Wounding Shot | Hunting Bow | 5.16 | 1.62 | 6.78 | 6.50 | +4% | under |
-| Circling Shot | Recurve Bow | 3.69 | 2.53 | 6.23 | 6.77 | -8% | under |
-| Seizing Cut | Arming Sword | 5.40 | 3.10 | 8.51 | 8.48 | +0% | under |
-| Thwart Cut | Longsword | 8.10 | 1.90 | 10.01 | 11.19 | -11% | under |
-| Hacking Draw | Kukri | 4.68 | 0.95 | 5.63 | 7.76 | -27% | under |
-| Gap Thrust | Dirk | 6.04 | 0.34 | 6.38 | 7.49 | -15% | under |
-| Boss Punch | Buckler | 2.97 | 0.81 | 3.77 | 5.44 | -31% | under |
+| Wounding Shot | Hunting Bow | 6.24 | 2.80 | 9.04 | 6.50 | +39% | over |
+| Circling Shot | Recurve Bow | 6.50 | 2.00 | 8.50 | 6.77 | +26% | in |
+| Seizing Cut | Arming Sword | 6.31 | 4.10 | 10.42 | 8.48 | +23% | in |
+| Thwart Cut | Longsword | 10.92 | 2.58 | 13.50 | 11.19 | +21% | in |
+| Hacking Draw | Kukri | 9.02 | 0.95 | 9.97 | 7.76 | +28% | in |
+| Gap Thrust | Dirk | 8.48 | 0.37 | 8.85 | 7.49 | +18% | in |
+| Boss Punch | Buckler | 5.51 | 1.09 | 6.61 | 5.44 | +22% | in |
 | Raven's Beak (Prone target) | Mattock | 16.18 | 0.00 | 16.18 | 11.84 | +37% | over |
-| Shield Wall (a Reaction) | Round Shield | prevents 2.82 | | 2.82 | 6.50 | -57% | not an attack: see below |
 
-Shield Wall: a foe's Basic Attack (Arming Sword, Arms +2) deals 8.48 against Defense 13; against 14 and 2 less a hit, 5.66: it prevents 2.82. Opportunity Attack and the other Reactions have no price in this unit yet, so this row is a size, not a verdict.
-
-If a Technique dealt the Basic Attack's damage and kept its rider (the rework of 2026-11-22 gave the Basic Attack [Mod] on Tier 2 and 1[D] on Tier 3; the Techniques kept the older lines). No Critical line, as no Technique has one:
-
-| Technique | Rider | Basic Attack + rider | Over a Basic Attack |
-|---|---:|---:|---:|
-| Wounding Shot | 1.62 | 7.86 | +21% |
-| Circling Shot | 2.53 | 9.04 | +33% |
-| Seizing Cut | 3.10 | 11.32 | +33% |
-| Thwart Cut | 1.90 | 12.82 | +15% |
-| Hacking Draw | 0.95 | 8.44 | +9% |
-| Gap Thrust | 0.34 | 7.57 | +1% |
-| Boss Punch | 0.81 | 6.32 | +16% |
+| Shield Wall (a Reaction) | Round Shield | prevents | 7.93 | Basic Attack 6.50 | +22% | against the Standard's Round Action; its Basic attack: 6.12, -6% |
 
 The riders, line by line:
-- **Wounding Shot:** Lingering 1 on Tier 2, 2 on Tier 3 1.62 (Requirement: you haven't left your square this turn (a circumstance))
-- **Circling Shot:** Setup: Evade 1 2.00; Tier 3: Evade 1 0.53
-- **Seizing Cut:** Reposition 1 on Tiers 1 and 2 1.10; Tier 3: Slid 1, then Grabbed 2.01 (Requirement: a free hand (the Arming Sword's row already pays for one))
-- **Thwart Cut:** Pressed 1 on Tiers 1 and 2, 2 on Tier 3 1.90
+- **Wounding Shot:** Lingering 2 on Tier 2, 3 on Tier 3 2.80 (Requirement: you haven't left your square this turn (a circumstance: the band's top or over))
+- **Circling Shot:** Setup: Evade 1 2.00
+- **Seizing Cut:** Reposition 2 on Tiers 1 and 2 1.83; Tier 3: Slid 2, then Grabbed 2.27 (Requirement: a free hand (the Arming Sword's row already pays for one))
+- **Thwart Cut:** Pressed 1 on Tier 1, 2 on Tiers 2 and 3 2.58
 - **Hacking Draw:** Winded 1 on Tiers 1 and 2, 2 on Tier 3 0.95
-- **Gap Thrust:** Ignores Guard 0.34
-- **Boss Punch:** the next Strike's Boons (Arming Sword's Basic Attack) 0.81 (set against the Buckler's off-hand Basic Attack (1 Bane, Light); without the Bane it would be the second number)
+- **Gap Thrust:** Ignores Guard 0.37
+- **Boss Punch:** the next Strike's Boons (Arming Sword's Basic Attack) 1.09 (set against the Buckler's off-hand Basic Attack (1 Bane, Light); without the Bane it would be the second number)
 - **Raven's Beak (Prone target):** none (decided at the band's top or over (a circumstance))
 
 The prices used:

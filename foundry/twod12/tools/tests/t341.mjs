@@ -25,4 +25,4 @@ console.log("a Sleep removes Nonlethal:", sl.includes('if (nlGone) await actor.u
 console.log("--- (4) Wounding Shot");
 const C = await import(ROOTURL + "tools/content.mjs");
 const all = JSON.stringify(C);
-console.log("its Lingering is Piercing:", /bleed\|dmg:1\|sub:Pi\|attrs:bo\/in/.test(all) && /bleed\|dmg:2\|sub:Pi\|attrs:bo\/in/.test(all));
+console.log("its Lingering is Piercing:", /bleed\|dmg:2\|sub:Pi\|attrs:bo\/in/.test(all) && /bleed\|dmg:3\|sub:Pi\|attrs:bo\/in/.test(all));

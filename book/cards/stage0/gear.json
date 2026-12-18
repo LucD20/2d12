@@ -30,21 +30,21 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] [Mod]."
+     "text": "[V] 1d4!."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W] + [Mod]; [[Lingering]] 1 Pi (Bo/In)."
+     "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 Pi (Bo/In)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; [[Lingering]] 2 Pi (Bo/In)."
+     "text": "[V] 1[W] + 1[D] + [Mod]; [[Lingering]] 3 Pi (Bo/In)."
     }
    ],
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "gold",
-    "automationNote": "its Requirement checked on your turn in a combat (you haven't left your square: your token's moves); the shot, Lingering 1 Pi / Lingering 2 Pi (Bo/In) by Tier."
+    "automationNote": "its Requirement checked on your turn in a combat (you haven't left your square: your token's moves); the shot, Lingering 2 Pi / Lingering 3 Pi (Bo/In) on Tiers 2 / 3."
    }
   },
   {
@@ -74,26 +74,22 @@
      "text": "Arms vs. Armor Defense"
     },
     {
+     "label": "Tier 1",
+     "text": "[V] 1d4!."
+    },
+    {
      "label": "Tier 2",
-     "text": "[V] 1[W]."
+     "text": "[V] 1[W] + [Mod]."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; you Evade 1 to a square that is no farther from the target."
+     "text": "[V] 1[W] + 1[D] + [Mod]."
     }
    ],
    "foundry": {
     "img": "icons/svg/target.svg",
     "automation": "gold",
-    "automationNote": "the Setup's Evade 1, the shot, and on Tier 3 an automatic Evade 1 constrained to end no farther from the target.",
-    "version": {
-     "sub": [
-      [
-       "@Move[evade|distance:1]",
-       "@Move[evade|distance:1|nofarther:target]"
-      ]
-     ]
-    }
+    "automationNote": "the Setup's Evade 1, then the shot."
    }
   },
   {
@@ -123,21 +119,21 @@
     },
     {
      "label": "Tier 1",
-     "text": "[[Reposition]] 1 the target."
+     "text": "[[Reposition]] 2 the target."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W]; [[Reposition]] 1 the target."
+     "text": "[V] 1[W] + [Mod]; [[Reposition]] 2 the target."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; [[Slid]] 1, then [[Grabbed]]."
+     "text": "[V] 1[W] + [Mod]; [[Slid]] 2, then [[Grabbed]]."
     }
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
     "automation": "gold",
-    "automationNote": "its Requirement (a free hand: Release offered, including letting go of a Grabbed creature); Reposition 1 (Tiers 1 and 2) and Slide 1 then Grabbed (Tier 3) run automatically, and the grabbed creature occupies one hand."
+    "automationNote": "its Requirement (a free hand: Release offered, including letting go of a Grabbed creature); Reposition 2 (Tiers 1 and 2) and Slide 2 then Grabbed (Tier 3) run automatically, and the grabbed creature occupies one hand."
    }
   },
   {
@@ -163,15 +159,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[[Pressed]] 1 (EoT)."
+     "text": "[V] 1d4!; [[Pressed]] 1 (EoT)."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W]; [[Pressed]] 1 (EoT)."
+     "text": "[V] 1[W] + [Mod]; [[Pressed]] 2 (EoT)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; [[Pressed]] 2 (EoT)."
+     "text": "[V] 1[W] + 1[D] + [Mod]; [[Pressed]] 2 (EoT)."
     },
     {
      "label": "Special",
@@ -181,7 +177,7 @@
    "foundry": {
     "img": "icons/svg/sword.svg",
     "automation": "gold",
-    "automationNote": "Pressed 1 / 1 / 2 (EoT) by Tier, ending automatically if you stop threatening the target.",
+    "automationNote": "Pressed 1 / 2 / 2 (EoT) by Tier, ending automatically if you stop threatening the target.",
     "version": {
      "sub": [
       [
@@ -219,15 +215,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[[Winded]] 1 (EoT)."
+     "text": "[V] 1d4!; [[Winded]] 1 (EoT)."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W]; [[Winded]] 1 (EoT)."
+     "text": "[V] 1[W] + 1[D]; [[Winded]] 1 (EoT)."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; [[Winded]] 2 (EoT)."
+     "text": "[V] 1[W] + 2[D] + [Mod]; [[Winded]] 2 (EoT)."
     }
    ],
    "foundry": {
@@ -258,15 +254,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] [Mod]."
+     "text": "[V] 1d4!."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W]."
+     "text": "[V] 1[W] + 1[D]."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; add 1[D]."
+     "text": "[V] 1[W] + 2[D] + [Mod]."
     },
     {
      "label": "Special",
@@ -312,15 +308,15 @@
     },
     {
      "label": "Tier 1",
-     "text": "Your next [Strike] Action against the target this turn gains 1 Boon."
+     "text": "[V] 1d4!; your next [Strike] Action against the target this turn gains 1 Boon."
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1[W]; your next [Strike] Action against the target this turn gains 1 Boon."
+     "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 1[W] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
+     "text": "[V] 1[W] + 1[D] + [Mod]; your next [Strike] Action against the target this turn gains 2 Boons."
     },
     {
      "label": "Special",
@@ -331,7 +327,7 @@
     "img": "icons/svg/shield.svg",
     "noOffhandBane": true,
     "automation": "gold",
-    "automationNote": "damage by Tier runs with no off-hand Bane; applies canonical Boss Punch (Boon) Effect (1 Boon on Tier 1/2, 2 Boons on Tier 3).",
+    "automationNote": "damage by Tier runs with no off-hand Bane; applies canonical Boss Punch (Boon) Effect (1 Boon on Tier 1, 2 Boons on Tiers 2 and 3).",
     "version": {
      "sub": [
       [
@@ -366,7 +362,7 @@
     },
     {
      "label": "Effect",
-     "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 2."
+     "text": "The target gains your shield's [[Shield (property)|Shield]] bonus to Armor Defense against that Strike, and reduces that Strike's Vigor damage to it by 8 + your Arms Modifier."
     }
    ],
    "foundry": {
@@ -381,7 +377,7 @@
     },
     "reactsTo": "target",
     "automation": "silver",
-    "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and 2 Vigor damage reduction applied by hand."
+    "automationNote": "offered when a creature uses a [Strike] Action against an adjacent ally, before its roll (held); AD bonus and the damage reduction (8 + your Arms Modifier) applied by hand."
    }
   },
   {
