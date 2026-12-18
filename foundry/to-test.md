@@ -131,6 +131,10 @@ Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slow
 
 ## Playtest: Aveline
 
+### n850-drop-prone · v0.0.850 · Drop Prone
+Do: When **Aveline (level 1)** uses Drop Prone (1 AP).
+Expect: She is Prone at once, with no button to click; her HUD's Situational tab offers Stand and Crawl.
+
 ### rx7b-judge · v0.0.771 · Judge's 0R when the mark goes Down
 Do: When the creature **Aveline (level 1)** Judged goes Down.
 Expect: The auto run (rx7b-judge-auto) checks the offer in the Down's stack; use it: it goes to a creature she picks.
@@ -198,6 +202,10 @@ Expect: No dice roll on use; the target's Save rolls only the Save's dice and it
 Rev: 2
 
 ## Playtest: Tobin
+
+### n850-grab · v0.0.850 · Grab gives Grabbed
+Do: When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.
+Expect: The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.
 
 ### chain-order · v0.0.783 · The order: drag, arrows, remove, target again
 Do: On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.
@@ -275,6 +283,10 @@ Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the 
 Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
 
 ## Playtest: GM
+
+### n850-npc-armor · v0.0.850 · An NPC's armor gives no passive
+Do: Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.
+Expect: The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.
 
 ### chain-begin-stack · v0.0.783 · Begin on the start stack and the Reactions card
 Do: Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Durgan (level 1)**'s Rebuke and **Durnik Hearthguard**'s Shield Wall against the Orc Warrior's attack).

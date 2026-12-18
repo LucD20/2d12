@@ -29,6 +29,8 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Climb | Bronze | (v0.0.790: the Athletics Check rolls; the climb is moved by hand) |
 | Relocate | Gold | |
 | Trip | Gold | |
+| Drop Prone | Gold | (v0.0.850) |
+| Grab | Gold | (v0.0.850) the holder letting go is the "Let go" hand menu |
 | Shake Off | Silver | "within your Reach" isn't checked (v0.0.414); with several Lingerings the pick bar asks which one it ends (v0.0.521); v0.0.525: its card writes the book's Save line (its button) and three Tiers; v0.0.631: the Save opens as soon as it is used (the chip's onuse) |
 | Shove | Gold | |
 | Haul | Gold | |

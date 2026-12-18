@@ -319,10 +319,10 @@
       "frequency": "At-will",
       "target": "You",
       "versions": [
-        { "ap": 1, "effects": "You fall Prone." }
+        { "ap": 1, "effects": "You fall Prone.", "foundry": { "fx": { "all": ["{{cond:Prone}}"] }, "sub": [["@Condition[prone]", "Prone"]] } }
       ],
-      "foundry": { "basic": "dropProne", "automation": "bronze", "img": "icons/svg/falling.svg" },
-      "_note": "2026-12-14 (Lucas, the armor pass: no [Move] trait; 1 AP; cards/armor-redesign.md Pass 2). Foundry: the card only (Bronze) until its armor pass."
+      "foundry": { "basic": "dropProne", "automation": "gold", "img": "icons/svg/falling.svg", "automationNote": "using it makes you Prone (Stand and Crawl are offered by Prone)." },
+      "_note": "2026-12-14 (Lucas, the armor pass: no [Move] trait; 1 AP; cards/armor-redesign.md Pass 2). Foundry v0.0.850: its Version gives Prone (fx.all)."
     },
     {
       "name": "Steel Yourself",
@@ -349,10 +349,10 @@
       "vs": "Body or Appeal (the one used to roll)",
       "requirements": "The target's SR is at most 1 higher than yours.",
       "versions": [
-        { "ap": 1, "tiers": ["No effect.", "No effect.", "Grabbed by you (1 round)."] },
-        { "ap": 2, "tiers": ["No effect.", "Grabbed by you (1 round).", "[V] 1d8! Bl; Grabbed by you (1 round)."] }
+        { "ap": 1, "tiers": ["No effect.", "No effect.", "Grabbed by you (1 round)."], "foundry": { "sub": [["Grabbed by you (1 round)", "@Condition[grabbed|rounds:1]{Grabbed by you (1 round)}"]] } },
+        { "ap": 2, "tiers": ["No effect.", "Grabbed by you (1 round).", "[V] 1d8! Bl; Grabbed by you (1 round)."], "foundry": { "sub": [["Grabbed by you (1 round)", "@Condition[grabbed|rounds:1]{Grabbed by you (1 round)}"]] } }
       ],
-      "foundry": { "basic": "grab", "automation": "bronze", "img": "icons/svg/net.svg" },
+      "foundry": { "basic": "grab", "automation": "gold", "img": "icons/svg/net.svg", "automationNote": "its Tiers make the target Grabbed by you for 1 round (Break Free offered to it; the held creature takes one of your hands); its Requirement is checked." },
       "_note": "Decided 2026-11-20 (rules-backlog.md, THE BASIC GRAB); Body or Appeal, applied with the armor pass (Lucas, 2026-12-14). No [Strike], as Trip since the core rework's batch 3 (Claude's assumption). Foundry: the card only (Bronze) until its armor pass."
     },
     {

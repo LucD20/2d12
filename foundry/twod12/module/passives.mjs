@@ -77,7 +77,8 @@ export function passiveSources(actor) {
     ...(t.talent ?? []),
     ...ruled,
     ...(t.weapon ?? []).filter(w => w.system?.wielded && w.system?.rules?.length),
-    ...(t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length),
+    // v0.0.850 (book, Chapter 14, An NPC's armor: "it gives the material and nothing else"): an NPC's worn armor brings no passive
+    ...(actor?.type === "character" ? (t.armor ?? []).filter(a => a.system?.worn && a.system?.rules?.length) : []),
     ...(t.gear ?? []).filter(g => g.system?.carried !== false && (g.system?.quantity ?? 1) > 0 && g.system?.rules?.length),
     ...(t.folk ?? []).filter(sp => sp.system?.rules?.length)
   ];

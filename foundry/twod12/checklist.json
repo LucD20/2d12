@@ -201,6 +201,14 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "n850-drop-prone",
+     "v": "v0.0.850",
+     "title": "Drop Prone",
+     "do": "When **Aveline (level 1)** uses Drop Prone (1 AP).",
+     "expect": "She is Prone at once, with no button to click; her HUD's Situational tab offers Stand and Crawl.",
+     "rev": 1
+    },
+    {
      "id": "rx7b-judge",
      "v": "v0.0.771",
      "title": "Judge's 0R when the mark goes Down",
@@ -324,6 +332,14 @@
   {
    "name": "Playtest: Tobin",
    "items": [
+    {
+     "id": "n850-grab",
+     "v": "v0.0.850",
+     "title": "Grab gives Grabbed",
+     "do": "When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.",
+     "expect": "The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.",
+     "rev": 1
+    },
     {
      "id": "chain-order",
      "v": "v0.0.783",
@@ -477,6 +493,14 @@
   {
    "name": "Playtest: GM",
    "items": [
+    {
+     "id": "n850-npc-armor",
+     "v": "v0.0.850",
+     "title": "An NPC's armor gives no passive",
+     "do": "Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.",
+     "expect": "The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.",
+     "rev": 1
+    },
     {
      "id": "chain-begin-stack",
      "v": "v0.0.783",
