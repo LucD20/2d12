@@ -78,10 +78,12 @@ const num = v => Number(v) || 0;
 /* Forced Movement's geometry: forcedgeo.mjs (v0.0.818); what a Forced  */
 /* Movement meets and Break Free's Check stay here                     */
 /* ------------------------------------------------------------------ */
-import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, onLineToward, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
+import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.819: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
-import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, dragBlockedBy, diagonalsOn, diagonalStep } from "./movepay.mjs";
+import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { planMove } from "./moveplan.mjs";   // v0.0.821: the drag's checks and price
+export { planMove };
 export * from "./movepay.mjs";
 export * from "./distance.mjs";
 export { stillThreatens } from "./unthreatened.mjs";   // v0.0.820: the Effects that end when their origin stops threatening
@@ -236,11 +238,7 @@ export function moverToken(ctx, cfg = {}) {
 export let rulerCountsDifficult = false;
 
 /** The squares to add to what Foundry measured. foundryCounted: its cost is more than the distance (regions of Difficult Terrain). If its cost function is ours, it has counted everything. */
-export function extraCost(way, foundryCounted, countsAll = rulerCountsDifficult) {
-  if (countsAll) return 0;                                    // our cost function is in Foundry's: it counted everything (the diagonals between two creatures too, v0.0.171)
-  if (foundryCounted) return way.cornerDT ?? 0;               // Foundry's own regions were counted, not the diagonals between two creatures
-  return (way.extra ?? 0) + (way.cornerDT ?? 0);
-}
+export function extraCost(way, foundryCounted, countsAll = rulerCountsDifficult) { return extraCostOf(way, foundryCounted, countsAll); }
 
 const squareOf = o => ({ i: Math.round(o?.i ?? 0), j: Math.round(o?.j ?? 0) });
 /** v0.0.345: how many squares a grid square (its top left {i, j}) is from a token's square, as the Movement limits measure (top left to top left). */
@@ -2109,117 +2107,42 @@ export function registerMovement() {
         return;
       }
       if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
-      // the core rework I2 (Lucas, 2026-11-21: "some, not all"; playtest 7: the Immobilized Ogre Advanced): an Immobilized creature can't move by
-      // itself, so its token isn't dragged during a combat, on its turn or not (v0.0.478: v0.0.477 checked only on its turn); Forced Movement and
-      // the GM's Alt-drag still move it; Break Free first
-      if (game.combat?.started && (hasCore(doc.actor, "forcedMoveLock") || rulesOfType(doc.actor, "limits").some(x => x.rule.cantWillinglyMove)) && game.combat.combatants.some(x => x.tokenId === doc.id)) {
-        warn(`${doc.name} is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.)`); return false;
-      }
-      // v0.0.616 (Lucas, checklist v0.0.615 fx-cond-unify: Prone "still allows you to drag your token to move"): a drag with no squares left to
-      // move (a Crawl's, an Evade's, an Advance's) starts an Advance; a creature whose limit rules block the Advance (Prone: only Crawl and Stand)
-      // can't start one by dragging. Its Crawl's squares still move it.
-      // v0.0.756: read live, in a started combat holding the token, on its turn or not (squares left from before it went Prone don't count; a
-      // Crawl's do); out of combat it never refuses (dragBlockedBy)
+      // v0.0.821: the checks and the price are moveplan.mjs planMove (pure); here its facts are gathered, each read only when its check is reached
       const c = currentCombatantFor(doc);
-      const inFight = !!game.combat?.started && !!game.combat.combatants?.some?.(x => x.tokenId === doc.id);
-      const crawlLeft = !!c && c.getFlag?.(F, "ignoreTerrain") === "dt" && num(c.getFlag?.(F, "freeMove")) > 0;
-      const blockedBy = dragBlockedBy(rulesOfType(doc.actor, "limits"), doc.actor, { inFight, crawlLeft });
-      if (blockedBy) {
-        warn(`${doc.name} can't move (${blockedBy}). (Alt-drag moves it as Forced Movement.)`); return false;
-      }
-      if (!c) return;
-      // Cut Through (the flag true): through creatures, and terrain costs nothing extra; v0.0.528 ("dt", a Crawl): Difficult Terrain costs nothing
-      // extra, and creatures are in the way as for any movement
-      const it0 = c.getFlag(F, "ignoreTerrain"), firstSq = it0 === "dt1" || it0 === "dt0";   // v0.0.793 (Cuir Bouilli): it enters Difficult Terrain at its cost
-      const it = firstSq ? null : it0, ignoring = !!it, cutThrough = ignoring && it !== "dt";
-      const passing = cutThrough || !!c.getFlag(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces (its Check by hand)
-      const to = movement?.destination ?? { x: doc.x, y: doc.y };
-      const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
-      // v0.0.599 (Lucas, playtest 20: the Grave Wisp's second piece through the ford, the ruler 11 (+6), the Advance "2 squares left"): this
-      // update's piece is movement.passed; movement.pending (read until now) is what comes after it, 0 for a plain drag, so the price fell back to
-      // a measure without the ford. Priced here, the same for every piece and every Advance of the turn: its length, plus its Difficult Terrain
-      // (this system's step cost, the regions included, or Foundry's, the higher), then the turn's diagonal count below
-      const leg = movedLeg(movement), path = [origin, ...leg.via, to];
-      const own = ownLeg(doc, path);
-      const priced = legSquares({ ownDist: own.distance, ownCost: own.cost, foundryDist: leg.distance, foundryCost: leg.cost, unit: gridUnit(), ignoring });
-      let squares = priced.squares || measureSquares(origin, to);
-      if (squares <= 0) return;
-      // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)
-      for (const l of readMoveLimits(doc)) {   // v0.0.361: read fresh (the cache is for the drag's measuring)
-        if (l.how === "difficult") continue;   // v0.0.345: Difficult Terrain instead (hardStep)
-        const op = { x: l.token.document.x, y: l.token.document.y };
-        if (moveLimitBreaks(l.dir, measureSquares(origin, op), measureSquares(to, op))) { warn(`${l.name}: ${doc.name} can't willingly move ${l.dir === "awayFromOrigin" ? "away from" : "closer to"} ${l.token.name}.`); return false; }
-      }
-      // noFarther: an Evade/move that must end no farther from its target
-      const nf = c.getFlag(F, "noFarther");
-      if (nf?.targetId && (num(c.getFlag(F, "evadeMove")) > 0 || num(c.getFlag(F, "freeMove")) > 0)) {
-        const tgt = canvas.tokens?.get?.(nf.targetId);
-        if (tgt) {
-          const virt = { document: { x: to.x, y: to.y, width: doc.width, height: doc.height, elevation: doc.elevation ?? 0 } };
-          const nextD = Math.round(tokenDistance(virt, tgt));
-          if (nextD > Number(nf.maxDist) + 1e-6) { warn(`${doc.name} must end no farther from ${nf.targetName} (${nf.maxDist} sq.; that square is ${nextD} sq. away).`); return false; }
-        }
-      }
-      // v0.0.588 (Lay On Hands): a movement "in a straight line toward the target" ends on that line (either tie side), counted from where it started
-      const lt = c.getFlag(F, "lineTo");
-      if (lt?.targetId && num(c.getFlag(F, "freeMove")) > 0) {
-        const tgt = canvas.tokens?.get?.(lt.targetId);
-        if (tgt && !onLineToward({ x: lt.x, y: lt.y }, { x: tgt.document.x, y: tgt.document.y }, to)) { warn(`${doc.name} moves in a straight line toward ${lt.targetName}: that square is off the line.`); return false; }
-      }
-      // Creatures in the way: no move ends inside another creature's space, and an unwilling creature's squares are Difficult Terrain.
-      const way = creaturesOnPath(doc, path, { ignoring: cutThrough });
-      // v0.0.588 (playtest 19: a ruler waypoint on a creature's square was refused as "ending your movement" there): only the drag's last point is its
-      // end. Foundry's pending waypoints may be the path still to come: when the last of them isn't this update's destination, it is the end.
-      const pendW = movement?.pending?.waypoints ?? [], lastW = pendW.at(-1);
-      const endPt = lastW && (Math.round(lastW.x) !== Math.round(to.x) || Math.round(lastW.y) !== Math.round(to.y)) ? { x: lastW.x, y: lastW.y } : null;
-      const endIn = endPt ? creaturesOnPath(doc, [to, endPt], { ignoring: cutThrough }).endIn : way.endIn;
-      if (endIn) { warn(`You can't end your movement in ${endIn}'s space.`); return false; }
-      const ch = c.getFlag(F, "charge");
-      // Corners: no movement cuts a solid corner (a Charge is judged by its straight line, below).
-      if (!ch && way.solidCorner) { warn("You can't cut a solid corner (a wall, a pillar or an object reaches the corner point): go around it."); return false; }
-      // the core rework batch 4 (book, Chapter 3, Creatures in your way): an enemy's space and the diagonal between two enemies block your movement;
-      // Tumble (or Cut Through, Weave) passes them
-      // v0.0.511 (core rework section R, batch 4): each refusal goes to the Encounter Log (moves refused by blocking)
-      const blockMode = () => (num(c.getFlag(F, "evadeMove")) > 0 ? "Evade" : ch ? "Charge" : "Advance");
-      if (!passing && way.through.length) { warn(`${way.through.join(", ")}'s space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around.`); try { logBlocked(doc, way.through.join(", "), blockMode()); } catch (e) { /* no log */ } return false; }
-      if (!passing && way.cornerBlock) { warn(`You can't slip diagonally between ${way.cornerBy.join(" and ")}: two enemies corner to corner block it. Tumble to pass, or go around.`); try { logBlocked(doc, `the diagonal between ${way.cornerBy.join(" and ")}`, blockMode()); } catch (e) { /* no log */ } return false; }
-      // Evade can't enter or pass through Difficult Terrain (the path costs more than its length, or crosses Darkness); batch 4: an ally's space is the one
-      // Difficult Terrain it can cross (v0.0.533: at 1 more a step, as any Difficult Terrain)
-      const evading = num(c.getFlag(F, "evadeMove")) > 0;
-      // v0.0.582 (book, Chapter 3: an ally's space is the one Difficult Terrain an Evade can cross): a Bloodied or Unconscious enemy's space is refused
-      if (evading && !ignoring && !passing && way.unwillingDt?.length) {
-        warn(`Evade can't pass through ${way.unwillingDt.join(", ")}'s space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.`);
-        try { logBlocked(doc, way.unwillingDt.join(", "), "Evade"); } catch (e) { /* no log */ }
+      let pc = null;
+      const plan = planMove({
+        name: doc.name, actor: doc.actor, started: game.combat?.started,
+        holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
+        forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
+        limitRules: () => rulesOfType(doc.actor, "limits"),
+        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: Object.fromEntries(["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "diagPar", "noFarther", "lineTo", "charge"].map(k => [k, c.getFlag(F, k)])) } : null),
+        piece: () => {
+          const to = movement?.destination ?? { x: doc.x, y: doc.y };
+          const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
+          const leg = movedLeg(movement), path = [origin, ...leg.via, to];
+          // only the drag's last point is its end: when Foundry's last pending waypoint isn't this update's destination, it is the end (v0.0.588)
+          const pendW = movement?.pending?.waypoints ?? [], lastW = pendW.at(-1);
+          const endPt = lastW && (Math.round(lastW.x) !== Math.round(to.x) || Math.round(lastW.y) !== Math.round(to.y)) ? { x: lastW.x, y: lastW.y } : null;
+          return (pc = { origin, to, path, own: ownLeg(doc, path), foundry: { distance: leg.distance, cost: leg.cost }, unit: gridUnit(),
+            way: cutThrough => creaturesOnPath(doc, path, { ignoring: cutThrough }),
+            endAfter: endPt ? cutThrough => creaturesOnPath(doc, [to, endPt], { ignoring: cutThrough }).endIn : null,
+            diagonals: () => diagonalsOn(path) });
+        },
+        measure: measureSquares,
+        limits: () => readMoveLimits(doc).map(l => ({ how: l.how, dir: l.dir, name: l.name, tokenName: l.token.name, at: { x: l.token.document.x, y: l.token.document.y } })),
+        distanceFrom: (id, at) => { const tgt = canvas.tokens?.get?.(id); return tgt ? tokenDistance({ document: { x: at.x, y: at.y, width: doc.width, height: doc.height, elevation: doc.elevation ?? 0 } }, tgt) : null; },
+        tokenAt: id => { const tgt = canvas.tokens?.get?.(id); return tgt ? { x: tgt.document.x, y: tgt.document.y } : null; },
+        get gridSize() { return canvas?.grid?.size ?? 100; }, rulerCountsDifficult
+      });
+      if (plan.setTerrain) c.setFlag(F, "ignoreTerrain", plan.setTerrain).catch(() => {});   // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used
+      if (!plan.ok) {
+        warn(plan.why);
+        if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
+        if (plan.openCharge) { try { if (!chargePick) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
         return false;
       }
-      // v0.0.793 (Cuir Bouilli): the Evade enters Difficult Terrain; its first square of it costs no extra (the flag "dt1", then "dt0")
-      if (firstSq && priced.terrain > 1e-6 && !way.dark) { if (it0 === "dt1") { squares = Math.max(1, squares - Math.min(1, priced.terrain)); c.setFlag(F, "ignoreTerrain", "dt0").catch(() => {}); } }
-      else if (evading && !ignoring && (priced.terrain > 1e-6 || way.dark)) {   // v0.0.599: the piece's own terrain (an ally's space costs an Evade nothing there)
-        warn(`Evade can't enter or pass through Difficult Terrain${way.dark ? " (Darkness: it can't see in it)" : ""}${way.cornerDT ? " (a diagonal between two creatures)" : ""}. Choose another path, or use End movement to give up the Evade.`);
-        return false;
-      }
-      if (ch) {
-        // v0.0.218 (Lucas): a Charge is aimed with the picker, not dragged: the drag is refused and the picker opens again.
-        warn("Charge: click the destination with the Charge picker (it is open), or give up the Charge.");
-        try { if (!chargePick) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ }
-        return false;
-      }
-      // v0.0.183: an Evade over several drags counts its diagonals as one movement: after an odd number, the next diagonal costs 2
-      // (Foundry measures each drag from 0). It can't go beyond the Evade's squares. v0.0.532 (Lucas, playtest 11: "after moving diagonaly and
-      // dropping the token, I dont think it was counting the first square as second diagonal even though it should be"; book, Chapter 3: the count
-      // continues through your whole turn): every drag of the creature's own movement carries the count (diagPar), an Advance's too
-      const p = num(c.getFlag(F, "diagPar")) % 2, step = diagonalStep(p, diagonalsOn(path));
-      squares += step.extra;
-      const par = step.par;
-      if (evading) {
-        const left = num(c.getFlag(F, "evadeMove"));
-        if (squares > left + 1e-6) { warn(`Evade has ${left} square${left === 1 ? "" : "s"} left${step.extra ? " (this diagonal is the second one: it costs 2)" : ""}. Choose a shorter path, or use End movement.`); return false; }
-      }
-      // An Advance through an unwilling creature's squares pays for Difficult Terrain (unless the piece's price already counted it).
-      if (!ch && !evading && !ignoring) squares += extraCost(way, priced.terrain > 1e-6);
-      // An Evade through an ally's space pays nothing more (v0.0.589; book, Chapter 3); a Large token's steps are priced by Foundry's cost (hardStep).
-      // v0.0.418 (G6): off its turn a creature moves only the squares a Reaction gave it (no AP spent for more)
-      if (game.combat?.combatant?.id !== c.id && squares > offTurnFree(c) + 1e-6) { warn(`${c.name} has ${offTurnFree(c)} free square${offTurnFree(c) === 1 ? "" : "s"} left (it isn't its turn). Choose a shorter path, or use End movement.`); return false; }
+      if (!plan.charge) return;
+      const { origin, to, path } = pc, { squares, par } = plan;
       mark(keyOf(doc, to.x, to.y));
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed

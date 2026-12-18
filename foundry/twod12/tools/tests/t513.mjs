@@ -33,7 +33,7 @@ check("in combat, no squares (off its turn, or squares left from an Advance): Pr
 check("a Crawl's squares: allowed", MV.dragBlockedBy(prone, null, { inFight: true, crawlLeft: true }) === "");
 check("a rule that blocks the Crawl too: still refused", MV.dragBlockedBy(pinned, null, { inFight: true, crawlLeft: true }) === "Pinned");
 check("no limit: free", MV.dragBlockedBy([], null, { inFight: true }) === "");
-check("wired: preMoveToken reads it before its turn's combatant", /const blockedBy = dragBlockedBy\(rulesOfType\(doc\.actor, "limits"\), doc\.actor, \{ inFight, crawlLeft \}\);[\s\S]{0,300}if \(!c\) return;/.test(src("module/move.mjs")));
+check("wired: preMoveToken reads it before its turn's combatant", /const blockedBy = dragBlockedBy\(facts\.limitRules\(\), facts\.actor, \{ inFight, crawlLeft \}\);[\s\S]{0,300}if \(!c\) return \{ ok: true, charge: false \};/.test(src("module/moveplan.mjs")));
 
 console.log("--- fx-save-vulnerable: one number (calc.mjs nameLessCount; rolldlg theirSave; chatcards)");
 const { nameLessCount } = await import(ROOTURL + "module/calc.mjs");

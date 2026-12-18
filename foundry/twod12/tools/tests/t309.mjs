@@ -25,8 +25,8 @@ const me = { disposition: 1 };
 for (const [label, t] of [["an enemy", tk(-1)], ["an ally", tk(1)], ["a neutral", tk(0)], ["a Dying enemy", tk(-1, ["dying"])], ["an Unconscious enemy", tk(-1, ["unconscious"])], ["a dead enemy", tk(-1, ["dead"])], ["an enemy at 0", tk(-1, [], true)], ["a Prone enemy", tk(-1, ["prone"])]])
   console.log(`${label}:`, MV.wayKind(t, me));
 const mv = src("module/move.mjs");
-console.log("refused: an enemy's space and the diagonal between two:", mv.includes("'s space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around."), mv.includes("You can't slip diagonally between"));
-console.log("an Evade crosses an ally (its extra cost left out):", mv.includes("evadingNow && !unwillingTo(t, doc)") && mv.includes("(priced.terrain > 1e-6 || way.dark)"), "| the range preview blocks enemies, the diagonal too:", mv.includes('whoAt(b) === "block" || betweenTwo(a, b)'));
+console.log("refused: an enemy's space and the diagonal between two:", src("module/moveplan.mjs").includes("'s space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around."), src("module/moveplan.mjs").includes("You can't slip diagonally between"));
+console.log("an Evade crosses an ally (its extra cost left out):", mv.includes("evadingNow && !unwillingTo(t, doc)") && src("module/moveplan.mjs").includes("(priced.terrain > 1e-6 || way.dark)"), "| the range preview blocks enemies, the diagonal too:", mv.includes('whoAt(b) === "block" || betweenTwo(a, b)'));
 console.log("Charge: an ally's space stops it, an enemy's blocks it:", mv.includes("(an ally's or an Unconscious creature's space is Difficult Terrain)"), mv.includes("(an unwilling creature's space blocks movement)"));
 
 console.log("--- Tumble passes them");

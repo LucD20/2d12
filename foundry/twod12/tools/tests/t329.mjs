@@ -32,7 +32,7 @@ for (const [p, d] of [[0, 1], [1, 1], [1, 2], [1, 3], [0, 2], [0, 0], [1, 0]]) c
 // one movement of 2 diagonals in two drags: the second costs 2, as in one drag (1 + 2 = 3)
 const s1 = mv.diagonalStep(0, 1), s2 = mv.diagonalStep(s1.par, 1);
 console.log(`two drags of 1 diagonal each: ${1 + s1.extra} + ${1 + s2.extra} = ${2 + s1.extra + s2.extra} squares (one drag of 2: 3)`);
-console.log("every drag of the creature's own movement:", ms.includes("const p = num(c.getFlag(F, \"diagPar\")) % 2, step = diagonalStep(p,") && !ms.includes("if (evading && !ch) {\n        const p = num"), "| kept on each drag:", ms.includes("...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {})"));
+console.log("every drag of the creature's own movement:", src("module/moveplan.mjs").includes("const p = num(f.diagPar) % 2, step = diagonalStep(p,") && !ms.includes("if (evading && !ch) {\n        const p = num"), "| kept on each drag:", ms.includes("...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {})"));
 console.log("from 0 at the start of a turn:", (src("module/combat.mjs").match(/\[`flags\.\$\{F\}\.diagPar`\]: 0/g) ?? []).length, "| off its turn:", ms.includes('if (combat?.combatant?.id !== c.id) await c.setFlag(F, "diagPar", 0);'));
 console.log("--- 4. The card names the creature the Action was resolved against");
 const t = id => ({ id });

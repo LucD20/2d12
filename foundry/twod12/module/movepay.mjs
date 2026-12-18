@@ -122,3 +122,14 @@ export function diagonalStep(prevPar, diagonals) {
   const p = (Math.trunc(Number(prevPar)) || 0) % 2, d = Math.max(0, Math.trunc(Number(diagonals)) || 0);
   return { extra: p === 1 && d % 2 === 1 ? 1 : 0, par: (p + d) % 2 };
 }
+
+/**
+ * The squares to add to what a piece was priced for the creatures on its path (pure; v0.0.821: move.mjs extraCost, which hands it whether
+ * Foundry's ruler took this system's step cost). way: creaturesOnPath's answer ({ extra, cornerDT }); foundryCounted: the piece's price holds
+ * Difficult Terrain already; countsAll: this system's cost function is in Foundry's, so everything was counted.
+ */
+export function extraCostOf(way, foundryCounted, countsAll = false) {
+  if (countsAll) return 0;                                    // our cost function is in Foundry's: it counted everything (the diagonals between two creatures too, v0.0.171)
+  if (foundryCounted) return way.cornerDT ?? 0;               // Foundry's own regions were counted, not the diagonals between two creatures
+  return (way.extra ?? 0) + (way.cornerDT ?? 0);
+}

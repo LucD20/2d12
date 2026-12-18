@@ -26,6 +26,14 @@ differ):
 
 ## Now
 
+### n821-drag-plan · v0.0.821 · A drag is refused and priced as before (its checks moved to moveplan.mjs)
+Do: In a combat, on the turn of **Aveline (level 1)**: drag her 3 squares in the open; drag her through the space of the **Orc Warrior**; drag her onto the square of **Sylwen (level 1)**; drag her one square diagonally, drop, and one more diagonal. Then use her Evade and drag her 1 square farther than it gives.
+Expect: The first drag spends 1 AP and the bar counts the squares left. The Orc Warrior's space and Sylwen's square refuse the drag with their warnings (the token goes back, nothing spent). The second diagonal costs 2 squares. The long Evade is refused ("Evade has … squares left"). No error in the console.
+
+### n821-drag-held · v0.0.821 · An Immobilized or Prone creature's drag is still refused
+Do: In a combat, give the **Orc Warrior** Immobilized and drag it on its turn and off its turn; remove it, give it Prone and drag it; then end the combat and drag it.
+Expect: Immobilized: "is Immobilized and can't move: Break Free (1 AP) first", on its turn or not. Prone: "can't move (Prone)". Out of combat the drag goes through.
+
 ### n820-pressed-walks-away · v0.0.820 · An Effect that ends when its origin stops threatening is checked once a move
 Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.
 Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console.

@@ -1,0 +1,57 @@
+--- who pays
+a plain Advance of 3 squares: 3 squares, diagonals 0
+no combatant's movement (out of combat, or not its turn with no squares): let through, nobody pays
+a piece of no squares: let through, nobody pays
+--- can't start a move
+Immobilized in a combat: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.))
+   it read only: forcedMoveLock, holdsToken
+a limit rule that says cantWillinglyMove: REFUSED (Aveline is Immobilized and can't move: Break Free (1 AP) first. (Alt-drag moves it as Forced Movement.))
+Immobilized, the combat not started: let through, nobody pays
+Immobilized, the token not in the combat: let through, nobody pays
+--- where it may go
+Daunted, moving away from its source: allowed: 3 squares, diagonals 0
+Daunted, moving closer to it: REFUSED (Daunted: Aveline can't willingly move closer to Orc Warrior.)
+a limit that makes it Difficult Terrain only: not refused here: 2 squares, diagonals 0
+an Evade that must end no farther (2) from its target, ending 6 away: REFUSED (Aveline must end no farther from Orc Warrior (2 sq.; that square is 6 sq. away).)
+the same, its target gone from the map: 3 squares, diagonals 0
+a straight line toward its target, ending on the line: 2 squares, diagonals 0
+the same, ending off the line: REFUSED (Aveline moves in a straight line toward Durgan: that square is off the line.)
+--- creatures and corners
+ending in a creature's space: REFUSED (You can't end your movement in Tobin's space.)
+a waypoint on a creature's square, the drag ending past it: 3 squares, diagonals 0
+the pending path ending in a creature's space: REFUSED (You can't end your movement in Kaela's space.)
+a solid corner: REFUSED (You can't cut a solid corner (a wall, a pillar or an object reaches the corner point): go around it.)
+an enemy's space: REFUSED (Orc Warrior's space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around.) [log: Orc Warrior, Advance]
+an enemy's space, Evading: REFUSED (Orc Warrior's space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around.) [log: Orc Warrior, Evade]
+an enemy's space, Tumbling (passEnemies): 3 squares, diagonals 0
+the diagonal between two enemies: REFUSED (You can't slip diagonally between Orc Warrior and Goblin Sneak: two enemies corner to corner block it. Tumble to pass, or go around.) [log: the diagonal between Orc Warrior and Goblin Sneak, Advance]
+Cut Through (the flag true): through creatures, terrain free: 3 squares, diagonals 0
+   the path was read as cut through: true
+a Crawl (the flag "dt"): terrain free, creatures still in the way: REFUSED (Orc Warrior's space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around.) [log: Orc Warrior, Advance]
+--- an Evade and Difficult Terrain
+an Evade through a Bloodied enemy's space: REFUSED (Evade can't pass through Orc Warrior's space: an ally's space is the one Difficult Terrain an Evade can cross. Choose another path, or use End movement to give up the Evade.) [log: Orc Warrior, Evade]
+an Evade into Difficult Terrain: REFUSED (Evade can't enter or pass through Difficult Terrain. Choose another path, or use End movement to give up the Evade.)
+an Evade into Darkness: REFUSED (Evade can't enter or pass through Difficult Terrain (Darkness: it can't see in it). Choose another path, or use End movement to give up the Evade.)
+an Evade whose first square of Difficult Terrain is free (dt1), 2 squares of it: 4 squares, diagonals 0 [flag dt0]
+the same after that square (dt0): 5 squares, diagonals 0
+dt1, then refused for its squares: the flag is still written: REFUSED (Evade has 3 squares left. Choose a shorter path, or use End movement.) [flag dt0]
+--- the price
+an Advance through 2 squares of Difficult Terrain (this system's price): 5 squares, diagonals 0
+the same, only Foundry priced it: 5 squares, diagonals 0
+both priced it: the higher, never both: 5 squares, diagonals 0
+a diagonal after an odd count: the second one, 2: 2 squares, diagonals 0
+a diagonal after an even count: 1 squares, diagonals 1
+two diagonals after an odd count (Foundry counted one of them 2): 3 squares, diagonals 1
+an Evade 1, a second diagonal: REFUSED (Evade has 1 square left (this diagonal is the second one: it costs 2). Choose a shorter path, or use End movement.)
+an Evade 2 dragged 3: REFUSED (Evade has 2 squares left. Choose a shorter path, or use End movement.)
+an ally's space on an Advance's path, not in the piece's price: 4 squares, diagonals 0
+the same, the piece's price holds terrain already: 5 squares, diagonals 0
+the same, Foundry's ruler took this system's cost: 3 squares, diagonals 0
+an ally's space on an Evade's path: nothing more: 3 squares, diagonals 0
+--- off its turn
+2 free squares from a Reaction, dragged 3: REFUSED (Aveline has 2 free squares left (it isn't its turn). Choose a shorter path, or use End movement.)
+3 free squares, dragged 3: 3 squares, diagonals 0
+--- a Charge is aimed, not dragged
+a drag while a Charge is open: REFUSED (Charge: click the destination with the Charge picker (it is open), or give up the Charge.) [the Charge picker opens]
+the same across a solid corner (a Charge is judged by its line): REFUSED (Charge: click the destination with the Charge picker (it is open), or give up the Charge.) [the Charge picker opens]
+the same into an enemy's space: blocked first, logged as a Charge: REFUSED (Orc Warrior's space blocks your movement (an unwilling creature's space). Tumble to pass through, or go around.) [log: Orc Warrior, Charge]
