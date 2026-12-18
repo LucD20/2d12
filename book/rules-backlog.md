@@ -27,6 +27,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 ## A TECHNIQUE'S WORTH AGAINST TODAY'S BASIC ATTACK (Lucas, 2026-12-18, on the Nadziak's Technique: "techniques require investment and such, they should be worth more"; the band decided, not in the book yet)
 
 - [x] **Decided (Lucas, 2026-12-18): "10 to 35 percent more".** A Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP Technique: than two). It replaces the bows' band of 2026-11-16 (a Weapon Attack to a third more), which predates the Basic Attack's rework of 2026-11-22. The record: `cards/picks-redesign.md`, decision 3.
+- [x] **(record only) A Technique that works only in a circumstance** (a Requirement on the target, as Raven's Beak's "the target is Prone") sits at the band's top or a little over (Lucas, 2026-12-18: "it needs to sit closer to the limit or even a bit more, since it is circumstancial"). Raven's Beak: +38%.
 - [ ] **The price pass:** the eight Techniques in the book (Seizing Cut, Thwart Cut, Hacking Draw, Gap Thrust, Boss Punch, Shield Wall, the two bows') against the new band; most sit at about one Basic Attack today. Each change is his.
 - [x] **(record only) A Technique may make more than one roll** when the card says so: the Nadziak's Hammer Then Beak, in his words, is two Basic Attacks. Claude's reading of his answer; the bows' "one roll" stays the default.
 

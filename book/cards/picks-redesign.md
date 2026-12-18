@@ -377,10 +377,11 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 > *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
 > Weapon · Melee · Strike
 > Distance: Weapon | Target: One creature
+> **Requirement:** The target is Prone.
 > **Attack:** Arms vs. Armor Defense
-> **Tier 1:** [V] [Mod].
-> **Tier 2:** [V] 1[W] + [Mod]; if the target is Prone, add 1[D].
-> **Tier 3:** [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].
+> **Tier 1:** [V] 1d4! + [Mod].
+> **Tier 2:** [V] 1[W] + 1[D] + [Mod].
+> **Tier 3:** [V] 1[W] + 3[D] + [Mod].
 
 **Decided along the way:** Hammer Then Beak is 3 AP with no extra [D] (the ruler's check, below); a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
 
@@ -466,3 +467,5 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 > **Tier 1:** [V] 1d4! + [Mod].
 > **Tier 2:** [V] 1[W] + 1[D] + [Mod].
 > **Tier 3:** [V] 1[W] + 2[D] + [Mod].
+
+**Lucas (2026-12-18): "since its vs prone only, it needs to sit closer to the limit or even a bit more, since it is circumstancial".** Version A: **RAVEN'S BEAK IS DECIDED** (+38% over a Basic Attack on a Prone foe; the whole tree above is updated). **THE TWO BASIC PICKS ARE DONE.**
