@@ -236,3 +236,9 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 - **Resistance:** the two hits are two subtypes, so a creature that resists one takes the other whole.
 
 **For Lucas:** A, B or C; and whether "a Technique is one roll" changes for this card.
+
+**Lucas (2026-12-18): "wait, the techniques of other weapons sit within a basic attack? why did we decide this? techniques require investment and such, they should be worth more".** What the records show:
+- **Nobody decided it.** The bows set the band on 2026-11-16: a Technique is worth a Weapon Attack to about a third more (25 to 33 points, `bows-redesign.md`), so a Technique was meant to be worth more.
+- **The yardstick moved under it.** On 2026-11-22 (the core rework, batch 3) the Weapon Attack became the Basic Attack and gained a Tier 1 of 1d4! and 1[D] on its Tier 3: about a third more damage. The Techniques kept the old measure (the knives, 2026-12-07, priced against it), so today they sit at about one Basic Attack, some below. Claude's "about even" in this record made the same slip.
+- **Today's numbers** (Arms +2 against Defense 13, damage only): Arming Sword Basic Attack 8.6, Seizing Cut 5.6 plus its riders; Dirk Basic Attack 7.7, Gap Thrust 6.4 plus ignoring Guard. Their riders have to make up a sixth to a third just to tie.
+- **Logged for his decision:** `rules-backlog.md`, "A TECHNIQUE'S WORTH AGAINST TODAY'S BASIC ATTACK".
