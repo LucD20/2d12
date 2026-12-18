@@ -297,7 +297,7 @@ Hooks.once("init", () => {
     CONFIG.RegionBehavior.dataModels.difficultTerrain = DifficultTerrainBehavior;
   }
   registerInline();
-  game.settings.register("twod12", "tagList", { name: "Creature Tags", hint: "Separated by commas.", scope: "world", config: true, type: String, default: TWOD12.defaultTags.join(", ") });
+  game.settings.register("twod12", "tagList", { name: "Creature Tags", hint: "Separated by commas.", scope: "world", config: false, type: String, default: TWOD12.defaultTags.join(", ") });   // v0.0.816 (Lucas: not a setting): the book's Tags
   game.settings.register("twod12", "defaultSceneMade", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: a new world gets one plain scene, once
   game.settings.register("twod12", "quickInsertOffered", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.164: Quick Insert switched on once per world
   game.settings.register("twod12", "diceSoNiceOffered", { scope: "world", config: false, type: Boolean, default: false });

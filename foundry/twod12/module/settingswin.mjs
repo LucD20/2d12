@@ -13,8 +13,6 @@ export const TABS = {
   world: { id: "world", label: "Table", who: "Set by the GM; the same for everyone." },
   client: { id: "client", label: "Me", who: "Saved in this browser only." }
 };
-/** Settings that hold the table's state, not a preference: Defaults leaves them as they are. */
-export const STATE_KEYS = ["momentum", "tagList"];
 /** Shown only to a GM, though they are client settings (a player has no use for them). */
 export const GM_ONLY_KEYS = ["timeBar"];
 export const PRESETS = {
@@ -25,7 +23,7 @@ export const PRESETS = {
   ],
   client: [
     { id: "fast", label: "Fast testing", set: { rollAnim: false, hudSkipDialog: true, areaFx: "static", floatText: false, combatSfx: false } },
-    { id: "show", label: "Full show", set: { rollAnim: true, hudSkipDialog: false, areaFx: "normal", floatText: true, combatSfx: true, mapMotion: true } },
+    { id: "show", label: "Full show", set: { rollAnim: true, hudSkipDialog: false, areaFx: "normal", floatText: true, combatSfx: true, mapMotion: true, triggerCallouts: true, highlightTraits: true, auraOutlines: true, carousel: true } },   // v0.0.816 (Lucas: "You decide"): every look and sound on
     { id: "def", label: "Defaults", defaults: true }
   ]
 };
@@ -48,7 +46,7 @@ export function buildRows(get) {
     const kind = kindOf(key, reg);
     const def = kind === "color" ? (reg.default ?? reg.type?.initial) : reg.default;
     rows.push({ key, kind, group: g.id, who: g.who, name: reg.name ?? key, hint: reg.hint ?? "", def, choices: reg.choices ?? null,
-      range: reg.range ?? null, reload: !!reg.requiresReload, label: reg.label ?? "", icon: reg.icon ?? "", state: STATE_KEYS.includes(key), gmOnly: GM_ONLY_KEYS.includes(key) });
+      range: reg.range ?? null, reload: !!reg.requiresReload, label: reg.label ?? "", icon: reg.icon ?? "", gmOnly: GM_ONLY_KEYS.includes(key) });
   }
   return rows;
 }
@@ -74,7 +72,7 @@ export function visibleRows(rows, tab, gm) {
 export function presetSet(p, rows) {
   if (!p.defaults) return { ...p.set };
   const o = {};
-  for (const r of rows) if (r.kind !== "menu" && !r.state) o[r.key] = r.def;
+  for (const r of rows) if (r.kind !== "menu") o[r.key] = r.def;
   return o;
 }
 /** Pure: what a preset would change: [[key, value]] whose value differs from the current one. */
@@ -134,8 +132,7 @@ export function windowHtml(st) {
       return `<tr class="${keep ? "same" : ""}"><td>${esc(r.name)}</td><td class="g">${esc(g?.label)}</td><td class="v">${keep ? `already ${esc(say(r, v))}` : `${esc(say(r, st.cur[k]))} → <b>${esc(say(r, v))}</b>`}</td></tr>`;
     }).join("");
     const lead = diff.length ? `<b>${esc(open.label)}</b> would change ${diff.length} ${diff.length === 1 ? "setting" : "settings"}:` : `Your settings already match <b>${esc(open.label)}</b>.`;
-    const keepNote = open.defaults && tab === "world" ? " Party Momentum and the Creature Tags stay as they are." : "";
-    quick += `<div class="sw-preview"><p>${lead}${keepNote}</p>${lines ? `<table>${lines}</table>` : ""}<div class="sw-do">${diff.length ? `<button type="button" class="sw-btn go" data-apply="${open.id}">Apply</button>` : ""}<button type="button" class="sw-link" data-preset="${open.id}">Close</button>${diff.length ? `<span>Nothing is saved until you press Save.</span>` : ""}</div></div>`;
+    quick += `<div class="sw-preview"><p>${lead}</p>${lines ? `<table>${lines}</table>` : ""}<div class="sw-do">${diff.length ? `<button type="button" class="sw-btn go" data-apply="${open.id}">Apply</button>` : ""}<button type="button" class="sw-link" data-preset="${open.id}">Close</button>${diff.length ? `<span>Nothing is saved until you press Save.</span>` : ""}</div></div>`;
   }
 
   const side = groups.map(g => {

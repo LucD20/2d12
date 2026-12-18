@@ -23,7 +23,6 @@ export const SETTINGS_GROUPS = [
     keys: [
       "autoApplyDamage",
       "enforceHands",
-      "momentum",
       "restSwapAttributes"
     ]
   },
@@ -82,7 +81,6 @@ export const SETTINGS_GROUPS = [
     keys: [
       "refreshMenu",
       "unlockPacks",
-      "tagList",
       "testChecklist"
     ]
   },
