@@ -8,7 +8,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## ARMOR MATERIALS, ARMOR-PIERCING AND VICIOUS (book 2026-12-18, `pack-armor-materials`; Foundry not yet: every item is behind the Effects gate, so Lucas approves each extension first)
 
-- [ ] A `material` on `ArmorData` (cloth, leather, metal): the list in `config.mjs`, the 17 `armorDoc` lines in `tools/content.mjs`, the item sheet and the inventory row. An NPC's "Armor:" line as a field beside its armor category.
+- [ ] A `material` on `ArmorData` (cloth, leather, mail, scale, plate; Metal armor = the last three): the list in `config.mjs`, the 17 `armorDoc` lines in `tools/content.mjs`, the item sheet and the inventory row. An NPC's "Armor:" line as a field beside its armor category.
 - [ ] A target-side fact for the worn armor's material. Today only `self:armor:<category>` exists (`facts.mjs`), and nothing reads the target's armor: the protocol's step 3.
 - [ ] Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
 - [ ] `Vicious` (1[D] more on a Critical) and `Armor-piercing 3` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.

@@ -12,13 +12,13 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.2 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 44.8 | 285 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 44.9 | 285 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 84 |
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |
 | 13-archer.md | Archer | archer |  | 4.1 | 95 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 41.0 | 435 |
-| 15-gear.md | Gear | gear |  | 23.0 | 341 |
+| 15-gear.md | Gear | gear |  | 23.2 | 351 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.6 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.5 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
@@ -411,14 +411,14 @@ Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss
 - 232: ## Armor
 - 241:   ### Armor Categories and Drawbacks
 - 254:   ### Armor Materials
-- 263:   ### The Armors
-- 285:     #### Light Armor
-- 299:     #### Medium Armor
-- 322:     #### Heavy Armor
+- 273:   ### The Armors
+- 295:     #### Light Armor
+- 309:     #### Medium Armor
+- 332:     #### Heavy Armor
 
 Action cards: Seizing Cut (55, Weapon Technique, Round); Thwart Cut (59, Weapon Technique, Round); Hacking Draw (65, Weapon Technique, Round); Gap Thrust (69, Weapon Technique, Round); Boss Punch (75, Weapon Technique, Round); Shield Wall (79, Weapon Technique, Round); Wounding Shot (98, Weapon Technique, Round); Circling Shot (102, Weapon Technique, Round)
 
-Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 134: "How a creature is disarmed, or a weapon broken, is not written yet."; 221: "Only the two Basic swords, the two Basic knives, the two Basic shields"; 238: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"; 260: "Not written yet: whether Metal splits into mail and plate, a shield's "
+Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming Sword, the Longsword, t"; 134: "How a creature is disarmed, or a weapon broken, is not written yet."; 221: "Only the two Basic swords, the two Basic knives, the two Basic shields"; 238: "Wards (a holy symbol, a charm, a ring) and their Ward values are not w"; 270: "Not written yet: a shield's material, and a creature whose body is a m"
 
 ## 16-scoundrel.md: Scoundrel
 

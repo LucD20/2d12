@@ -253,12 +253,22 @@ Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense P
 
 ### Armor Materials
 
-Every armor has a **material**: **Cloth**, **Leather** or **Metal**, written in the table below. An armor is Metal when steel is what stops the blow, even sewn inside cloth. A material does nothing by itself: other rules name it, such as the [[Armor-piercing]] property.
+Every armor has a **material**: what stops the blow. It is written in the table of [[The Armors]].
 
-You **wear Metal armor** while the armor you wear is Metal. With no armor, you wear no material. An NPC's material is on its stat block (see [[An NPC's armor]]).
+| Material | What stops the blow | Metal armor |
+|---|---|---|
+| **Cloth** | Quilted layers of linen or wool. | No |
+| **Leather** | Hide, oil-tanned or hardened. | No |
+| **Mail** | Riveted rings. | Yes |
+| **Scale** | Small plates held together by cloth, rivets or lacing. | Yes |
+| **Plate** | Large shaped plates. | Yes |
+
+**Metal armor** is Mail, Scale or Plate armor. A material does nothing by itself: other rules name a material, or Metal armor, such as the [[Armor-piercing]] property.
+
+You **wear** a material while you wear an armor of it. With no armor, you wear no material. An NPC's material is on its stat block (see [[An NPC's armor]]).
 
 > [!tbd]
-> Not written yet: whether Metal splits into mail and plate, a shield's material, and a creature whose body is a material (iron, stone, wood).
+> Not written yet: a shield's material, and a creature whose body is a material (iron, stone, wood).
 
 ### The Armors
 
@@ -268,19 +278,19 @@ You **wear Metal armor** while the armor you wear is Metal. With no armor, you w
 | **Arming Doublet** | Light | Cloth | When you Stand or Break Free, you Evade 1 |
 | **Cuir Bouilli** | Light | Leather | Your Evade Action can enter Difficult Terrain |
 | **Gambeson** | Light | Cloth | Saves to end Lingering gain 2 Boons |
-| **Brigandine** | Medium | Metal | Resistance Pierce 1 |
-| **Lamellar** | Medium | Metal | Resistance Blunt 1 |
-| **Almain Rivet** | Medium | Metal | Flanking gives no Boon against you |
-| **Coat of Plates** | Medium | Metal | A Feint or a Tumble against you takes 2 Banes |
-| **Reiver's Jack** | Medium | Metal | Quiet, and harder to find |
-| **Hauberk** | Medium | Metal | Harder to hold |
-| **Corslet** | Medium | Metal | A Shove or a Trip against you takes 1 Bane |
-| **Field Harness** | Heavy | Metal | Steadiness +1 |
-| **Gothic Harness** | Heavy | Metal | Melee Strikes are Doomed while you're Prone |
-| **Milanese Harness** | Heavy | Metal | No enemy passes through you while you're Bloodied |
-| **Foot Combat Harness** | Heavy | Metal | Larger and steadier against holds and moves |
-| **Lancer's Harness** | Heavy | Metal | No Bulky when you Charge |
-| **Maximilian Harness** | Heavy | Metal | Fists in gauntlets |
+| **Brigandine** | Medium | Scale | Resistance Pierce 1 |
+| **Lamellar** | Medium | Scale | Resistance Blunt 1 |
+| **Almain Rivet** | Medium | Plate | Flanking gives no Boon against you |
+| **Coat of Plates** | Medium | Scale | A Feint or a Tumble against you takes 2 Banes |
+| **Reiver's Jack** | Medium | Scale | Quiet, and harder to find |
+| **Hauberk** | Medium | Mail | Harder to hold |
+| **Corslet** | Medium | Plate | A Shove or a Trip against you takes 1 Bane |
+| **Field Harness** | Heavy | Plate | Steadiness +1 |
+| **Gothic Harness** | Heavy | Plate | Melee Strikes are Doomed while you're Prone |
+| **Milanese Harness** | Heavy | Plate | No enemy passes through you while you're Bloodied |
+| **Foot Combat Harness** | Heavy | Plate | Larger and steadier against holds and moves |
+| **Lancer's Harness** | Heavy | Plate | No Bulky when you Charge |
+| **Maximilian Harness** | Heavy | Plate | Fists in gauntlets |
 
 #### Light Armor
 
