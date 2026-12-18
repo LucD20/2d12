@@ -56,7 +56,9 @@ const firstAuto = C.flatItems(list).find(it => it.id === plan0.autoIds[0]);
 const plan1 = A.autoPlan(list, { [firstAuto.id]: { r: "pass", rev: firstAuto.rev, ver: firstAuto.v.slice(1) } });
 assert.equal(plan1.openAutoIds.length, plan0.openAutoIds.length - 1, "marking an auto test passed removes it from openAutoIds");
 
-const playItem = C.flatItems(list).find(it => it.id === "smite-light");
+// v0.0.836: smite-light passed (Lucas's checklist on v0.0.835) and left the list; its item as it stood stands in
+const playItem = C.flatItems(list).find(it => it.id === "smite-light") ?? { id: "smite-light", v: "v0.0.814", rev: 2, title: "Smite's light and its chat line",
+  do: "When **Aveline (level 1)** uses the 3 AP Smite.", expect: "The chat card's Effect line reads \"Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round.\"; the target gains the light, and it goes out when the Effect ends." };
 const playCap = A.capabilitiesFor(playItem);
 assert.equal(playCap.canAuto, true, "smite-light runs on its own (v0.0.812: its card line and the light read from the world)");
 assert.equal(playCap.canStage, true, "playtest item with named PC is automatically stageable");
