@@ -17,7 +17,7 @@ console.log("weapon groups:", TWOD12.weaponGroups.knives, TWOD12.weaponGroups.sh
 const kukri = byName("weapon", "Kukri"), dirk = byName("weapon", "Dirk"), arming = byName("weapon", "Arming Sword"), longsword = byName("weapon", "Longsword");
 console.log("knives:", kukri?.name, weaponSubtypeLabel(kukri), "|", dirk?.name, weaponSubtypeLabel(dirk), "| swords:", weaponSubtypeLabel(arming), "/", weaponSubtypeLabel(longsword));
 const gap = byName("action", "Gap Thrust"), hack = byName("action", "Hacking Draw");
-console.log("knife techniques:", hack?.name, hack?.system?.automation, "|", gap?.name, gap?.system?.automation, "ignoresGuard:", !!gap?.system?.ignoresGuard);
+console.log("knife techniques:", hack?.name, hack?.system?.automation, "|", gap?.name, gap?.system?.automation, "ignoresGuard:", (gap?.system?.rules ?? []).find(r => r.ruleType === "rolls")?.ignoresGuard ?? "none");   // v0.0.852 (M4): a rule about itself
 
 // ignoresGuard skips Guard in rowPreview
 const guarded = { system: { guard: 5, reduceNext: 0 }, effects: [], itemTypes: { armor: [], weapon: [], feature: [], talent: [] } };

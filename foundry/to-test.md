@@ -203,6 +203,10 @@ Rev: 2
 
 ## Playtest: Tobin
 
+### n852-gap-thrust · v0.0.852 · Gap Thrust still ignores Guard
+Do: When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).
+Expect: The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.
+
 ### n850-grab · v0.0.850 · Grab gives Grabbed
 Do: When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.
 Expect: The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.

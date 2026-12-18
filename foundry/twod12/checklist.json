@@ -333,6 +333,14 @@
    "name": "Playtest: Tobin",
    "items": [
     {
+     "id": "n852-gap-thrust",
+     "v": "v0.0.852",
+     "title": "Gap Thrust still ignores Guard",
+     "do": "When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).",
+     "expect": "The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.",
+     "rev": 1
+    },
+    {
      "id": "n850-grab",
      "v": "v0.0.850",
      "title": "Grab gives Grabbed",

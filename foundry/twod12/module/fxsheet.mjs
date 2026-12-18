@@ -88,6 +88,7 @@ export const FIELDS = {
       ["Named", seg("boonsAndBanes.named", b.named ?? "", NAMES, "w")],
       (m.valuedHost || b.timesValue) ? ["Value", tog("boonsAndBanes.timesValue", b.timesValue, "Times its value")] : null]); },
     empowered: r => grid([["Empowered", step("empowered.amount", r.empowered.amount ?? 1, 1, 5)]]),
+    ignoresGuard: r => grid([["Guard", text("ignoresGuard", r.ignoresGuard ?? "all", "all, or a number", "amt") + help("<code>all</code>: it goes past the Guard; a number: the Guard counts as that much lower")]]),   // v0.0.852 (M4)
     ignores: r => { const ig = r.ignores; return grid([
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
       ["Range Banes", seg("ignores.rangeBanes", ig.rangeBanes || NONE, [[NONE, "None"], ["one", "One"], ["all", "All"]], "w")],

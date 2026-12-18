@@ -520,7 +520,6 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       skill: choice(Object.fromEntries([["", "None"], ...Object.entries(TWOD12.skills).map(([k, v]) => [k, v.label])]), ""),   // v0.0.792 (book, Chapter 11: a card that names a skill Check): its Check adds that skill (Climb: Athletics)
       rollLabel: str(),   // 2026-12-15: the roll line's label the card writes (Climb: "Athletics Check"); "" = Attack / Check / Roll by its vs
       weaponNeeds: choice(TWOD12.weaponNeeds, ""),   // v0.0.444: the property its weapon must have (Darting Blade: Light)   // v0.0.207: which weapon a Weapon Action uses (Pummel: only the Fists; Leg Sweep: a kick)
-      ignoresGuard: bool(),   // v0.0.721 (Knives pass, Gap Thrust): this Strike's damage ignores Guard
       noOffhandBane: bool(),   // v0.0.721 (Shields pass, Boss Punch): no off-hand Bane on this Strike
       automation: choice(TWOD12.automationRanks, ""), automationNote: str(),   // v0.0.215: what is done by hand (the diamond tooltip)
       ...rulesFields(),

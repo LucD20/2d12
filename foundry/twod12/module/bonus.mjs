@@ -9,6 +9,24 @@ import { testWhen } from "./facts.mjs";   // v0.0.750 (the Effect redesign, stag
 const tierList = ts => (ts?.length ? ts : [1, 2, 3]).map(t => Number(String(t).replace(/^t/, ""))).filter(n => [1, 2, 3].includes(n));
 
 /**
+ * v0.0.852 (Lucas, 2026-12-18, M4; book, Chapter 4, Ignoring Guard): the Guard one target's damage from this roll ignores: the highest of the
+ * roller's `rolls` rules with `ignoresGuard` that hold for that target ("all" beats any number; 0 when none). traits: the roll's (rollTraits, with
+ * the Action's name); crit: the roll's Critical (roll:critical). Read by ccdamage.mjs for each row.
+ */
+export function guardIgnoredBy(actor, traits, target, { crit = false } = {}) {
+  if (!actor || !target) return 0;
+  let best = 0, facts = null;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "rolls", { target })) {
+    if (r.whoseRolls !== "theirs" || r.ignoresGuard === undefined) continue;
+    if (!facts) { const f = forTarget(rollFacts(actor, traits, { point: "R2" }), target); facts = f.with({ roll: { ...(f.get("roll") ?? {}), critical: !!crit } }); }
+    if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
+    if (r.ignoresGuard === "all") return "all";
+    best = Math.max(best, Number(r.ignoresGuard) || 0);
+  }
+  return best;
+}
+
+/**
  * Bonus Damage settings of the actor's effects and passives that match the action's traits and the tier rolled.
  * v0.0.186: a passive's Bonus Damage works on every matching Action (an applied effect's is used up by its "Ends" traits);
  * "once per round" ones only while unused this turn-cycle (they carry `once`), "only against my marked target" ones only with that target,

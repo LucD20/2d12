@@ -30,6 +30,19 @@ export function absorbGuard(guard, a, apGuard = 0, first = "B") {   // v0.0.283:
   return { a: out, taken: taken + takenAp, takenAp, guard: g, apGuard: ag };
 }
 
+/**
+ * v0.0.852 (book, Chapter 4, Ignoring Guard; M4): ig is what the damage ignores: "all" (or true: Gap Thrust) goes past the Guard and leaves it
+ * whole; N counts the Guard as N lower: it takes, and loses, only what it would at that value. guardSeen: the Guard the damage meets.
+ */
+export const guardIgnoreN = ig => (ig === true || ig === "all" ? Infinity : Math.max(0, Math.floor(Number(ig) || 0)));
+export const guardSeen = (guard, ig) => Math.max(0, Math.max(0, Math.floor(Number(guard) || 0)) - guardIgnoreN(ig));
+export function absorbGuardIgnoring(guard, a, ig, first = "B") {
+  const g = Math.max(0, Math.floor(Number(guard) || 0)), seen = guardSeen(g, ig);
+  if (!seen) return { a, taken: 0, takenAp: 0, guard: g, apGuard: 0 };
+  const r = absorbGuard(seen, a, 0, first);
+  return { ...r, guard: g - r.taken };
+}
+
 /** Gaining Guard: the higher value is kept (Stacking). */
 export const gainGuard = (current, value) => Math.max(Math.max(0, Number(current) || 0), Math.max(0, Math.floor(Number(value) || 0)));
 

@@ -275,9 +275,18 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "ignoresGuard": true,
     "automation": "gold",
-    "automationNote": "damage by Tier runs; ignores Guard automatically."
+    "automationNote": "damage by Tier runs; ignores Guard automatically (a rolls rule about itself, ignoresGuard all).",
+    "rules": [
+     {
+      "ruleType": "rolls",
+      "whoseRolls": "theirs",
+      "when": [
+       "action:name:gap-thrust"
+      ],
+      "ignoresGuard": "all"
+     }
+    ]
    }
   },
   {

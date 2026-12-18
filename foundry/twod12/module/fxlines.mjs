@@ -39,7 +39,7 @@ const L = (key, kw, title, o = {}) => ({ key, kw, title, paths: o.paths ?? [key]
 /** The default each part, ending and optional key gets when it is added (the editor's "+ Add"). */
 export const PART_NEW = {
   boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], ignores: () => ({ lowCover: true }),
-  raisesOwnCover: () => true, flanksWithAnyAlly: () => true, showsNote: () => ({ title: "", text: "" }),
+  raisesOwnCover: () => true, flanksWithAnyAlly: () => true, ignoresGuard: () => "all", showsNote: () => ({ title: "", text: "" }),
   blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
   movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true, firstSquareOnly: () => true, spaceBlocksEnemies: () => true,
@@ -78,6 +78,7 @@ export const TYPE_LINES = {
     L("boonsAndBanes", "does", "Boons and Banes", { words: r => R.partSummary(r, "boonsAndBanes") }),
     L("empowered", "does", "Empowered", { applies: theirs, words: r => R.partSummary(r, "empowered") }),
     L("ignores", "does", "Ignores Cover, range or Engaged", { applies: theirs, words: r => `ignores ${R.partSummary(r, "ignores")}` }),
+    L("ignoresGuard", "does", "Ignores Guard", { applies: theirs, words: r => (r.ignoresGuard === "all" ? "ignores all Guard" : `ignores ${r.ignoresGuard ?? "…"} Guard`) }),   // v0.0.852 (M4)
     L("raisesOwnCover", "does", "Raises their own Cover", { applies: theirs, words: () => "raises their own Cover by one level, up to High" }),
     L("flanksWithAnyAlly", "does", "Flanks with any ally", { applies: theirs, words: () => "flanks with any ally who threatens the target" }),
     L("extraDamage", "adds", "Extra damage", { words: r => R.partSummary(r, "extraDamage") }),
