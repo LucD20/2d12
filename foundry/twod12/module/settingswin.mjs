@@ -38,13 +38,24 @@ export function kindOf(key, reg) {
   return "txt";
 }
 
+/** Pure: a color setting's value as "#rrggbb". Lucas's checklist on v0.0.835 ("the colors say 'isnt default' even though it is"): a ColorField
+ *  setting reads back as Foundry's Color (a Number with .css), never equal to its default string; null and "" stay as they are. */
+export function colorText(v) {
+  if (v === null || v === undefined || v === "") return v;
+  if (typeof v === "object" && typeof v.css === "string") return v.css.toLowerCase();
+  if (typeof v === "number" || v instanceof Number) return `#${((Number(v) >>> 0) & 0xffffff).toString(16).padStart(6, "0")}`;
+  return String(v).toLowerCase();
+}
+/** Pure: a setting's value as the window compares and shows it (a color as "#rrggbb"). */
+export const plainValue = (r, v) => (r?.kind === "color" ? colorText(v) : v);
+
 /** Pure: the rows from the groups and the registrations (get(key) gives a setting's config or a menu's, with menu: true). */
 export function buildRows(get) {
   const rows = [];
   for (const g of SETTINGS_GROUPS) for (const key of g.keys) {
     const reg = get(key); if (!reg) continue;
     const kind = kindOf(key, reg);
-    const def = kind === "color" ? (reg.default ?? reg.type?.initial) : reg.default;
+    const def = kind === "color" ? colorText(reg.default ?? reg.type?.initial) : reg.default;
     rows.push({ key, kind, group: g.id, who: g.who, name: reg.name ?? key, hint: reg.hint ?? "", def, choices: reg.choices ?? null,
       range: reg.range ?? null, reload: !!reg.requiresReload, label: reg.label ?? "", icon: reg.icon ?? "", gmOnly: GM_ONLY_KEYS.includes(key) });
   }
@@ -178,7 +189,7 @@ export class SettingsWindow extends (ApplicationV2 ?? class {}) {
     super(o);
     this.rows = buildRows(regOf);
     this.saved = {};
-    for (const r of this.rows) if (r.kind !== "menu") this.saved[r.key] = read(r.key);
+    for (const r of this.rows) if (r.kind !== "menu") this.saved[r.key] = plainValue(r, read(r.key));
     this.cur = { ...this.saved };
     this.st = { tab: mayWorld() ? "world" : "client", group: "", preset: "", filter: "" };
   }
@@ -239,7 +250,7 @@ export class SettingsWindow extends (ApplicationV2 ?? class {}) {
     const todo = this.rows.filter(r => (r.who !== "world" || gm) && isUnsaved(r, this.cur, this.saved));
     let reload = false;
     for (const r of todo) {
-      try { await game.settings.set(F, r.key, this.cur[r.key]); this.saved[r.key] = read(r.key); if (r.reload) reload = true; }
+      try { await game.settings.set(F, r.key, this.cur[r.key]); this.saved[r.key] = plainValue(r, read(r.key)); if (r.reload) reload = true; }
       catch (e) { console.warn("twod12 | settings window: could not save", r.key, e); ui.notifications?.warn?.(`${r.name}: not saved.`); }
     }
     this.cur = { ...this.cur, ...Object.fromEntries(todo.map(r => [r.key, this.saved[r.key]])) };

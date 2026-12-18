@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n846-light · v0.0.846 · Light mode
+Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token (the HUD), start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Then set both back to Dark, without reloading.
+Expect: In Light the sheet, the HUD, the turn strip and the chat cards are all on the light vellum with dark ink; back on Dark they all turn dark. If any stays in the other scheme, run `game.twod12.themeInfo()` in the console and paste its line.
+
 ### n845-cards-sheets · v0.0.845 · Reload, Send to chat, the sheet's green, the item window
 Do: In a combat, make **Sylwen (level 1)** use Reload and roll a Tier 2 or 3. Right-click her Quick Shots on her sheet and pick Send to chat, with Foundry's interface Dark, then Light. Give **Durgan (level 1)** Raise Shield and look at AD on his sheet and his HUD. Open Durgan's shield and **Aveline (level 1)**'s Smite.
 Expect: Reload's chat card has no Damage button. The card sent to the chat has the system's chat frame (the speaker's line on top) and follows the interface's scheme, dark on Dark. Durgan's AD is muted green in a green-edged box on the sheet as on the HUD. The item windows have the actor sheets' look: the glass title bar, the shadow, no see-through ring around the sheet.
@@ -87,14 +91,15 @@ Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed en
 Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
 Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.
 
-### settings-window · v0.0.816 · The 2d12 Settings window
-Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed). Open each group; press Hide numbers from players, then Apply, then Save; switch Require a free hand off, then Reset; on Me, press Full show; type "react" in the filter. Then as a player (no GM rights), open it.
-Expect: Foundry's 2d12 tab shows only the Open and Update Sheets buttons. The window: Table and Me tabs, the preset lists its 3 changes before Apply, Save writes them (close and reopen: they stay), Reset puts Require a free hand back on; Full show would change the roll animation (on) and Area animations (Full), the rest already on; no Party Momentum or Creature Tags anywhere (Momentum: click the party strip or the combat tracker), the filter marks hits and says how many are in the other tab. Saving Conditions as discs asks to reload. A player sees only Me, without the time bar.
-Rev: 1
+### settings-window · v0.0.846 · The 2d12 Settings window's colors
+Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed) with the console open. On Me, open the Turn order colors group without touching it; then change one color, Save, and press its Reset.
+Expect: No warning "the 2d12 settings were not found" in the console. The untouched colors carry no "changed" mark; the changed one says "changed (default #…)" until Reset puts it back and the mark goes. The rest works as before.
+Rev: 2
 
-### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
-Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
-Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.
+### n810-dock-notes · v0.0.846 · The turn strip doesn't cover new chat cards
+Do: With the sidebar on another tab than the chat (the turn strip floating at the right, above the HUD), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**. If the card still hides under the strip, run `game.twod12.dockInfo()` in the console and paste its line.
+Expect: The Jeer card shows above "Goblin Sneak's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.
+Rev: 1
 
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
 Do: In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click "+ Extra damage", type "abc" and press `Enter`, then type "1d6". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.

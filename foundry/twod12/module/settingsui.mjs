@@ -437,7 +437,9 @@ export function registerSettingsUi() {
         const root = html instanceof HTMLElement ? html : html?.[0] ?? app?.element;
         organizeSettingsSection(root);
         refit(app);
-        if (!root?.querySelector?.(".t12-set-root")) console.warn("[twod12 settings] the 2d12 settings were not found in the settings window", { app: app?.constructor?.name, id: app?.id, tabs: [...(root?.querySelectorAll?.("[data-tab]") ?? [])].map(t => t.dataset.tab).slice(0, 12), twod12Inputs: root?.querySelectorAll?.("[name^='twod12.']").length ?? 0 });
+        // Lucas's checklist on v0.0.835 (the warning with the 2d12 tab working): the grouped settings live in the 2d12 Settings window, so Foundry's
+        // tab holds only its buttons and nothing is organized there; the warning is for a window that should have been organized and wasn't
+        if (!settingsWindowState.hidden && !root?.querySelector?.(".t12-set-root")) console.warn("[twod12 settings] the 2d12 settings were not found in the settings window", { app: app?.constructor?.name, id: app?.id, tabs: [...(root?.querySelectorAll?.("[data-tab]") ?? [])].map(t => t.dataset.tab).slice(0, 12), twod12Inputs: root?.querySelectorAll?.("[name^='twod12.']").length ?? 0 });
       } catch (e) { console.warn("twod12 | settings window", e); }
     });
   }

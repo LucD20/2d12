@@ -52,9 +52,16 @@ export function registerTheme() {
 // v0.0.671 (Lucas on v0.0.670: "Still opening the PCs sheet in light mode"): with no theme class on <body> (Foundry's Interface on Default), the
 // theme is dark (the system's direction: dark by default), no longer the browser's preference, which made the sheets light on a light OS while
 // Foundry drew its own interface dark. prefersLight is kept for old callers and ignored.
-export function interfaceTheme(body = globalThis.document?.body, _prefersLight = null) {
-  const c = body?.classList;
-  if (c?.contains("theme-light")) return "light";
+// Lucas's checklist on v0.0.835 ("light mode isnt working"): <body>'s class was the only thing read, so a Foundry that marks the scheme elsewhere
+// (on <html>) or later than our first draw left every card, bar and default-scheme window dark. Foundry's own Interface setting is read first now
+// (light or dark when chosen), then the class on <body> or <html>; nothing: dark. game.twod12.themeInfo() prints each of them.
+const ifaceSetting = () => { try { return game.settings.get("core", "uiConfig")?.colorScheme?.interface ?? ""; } catch (e) { return ""; } };
+export function interfaceTheme(body = globalThis.document?.body, _prefersLight = null, { setting = ifaceSetting(), root = globalThis.document?.documentElement } = {}) {
+  if (setting === "light" || setting === "dark") return setting;
+  for (const el of [body, root]) {
+    if (el?.classList?.contains("theme-light")) return "light";
+    if (el?.classList?.contains("theme-dark")) return "dark";
+  }
   return "dark";
 }
 // v0.0.597 (playtest 20, 4-triggered.png: a white "Triggered" line in dark mode): the Reaction chain is written after a card, outside it
@@ -86,7 +93,7 @@ export function themeInfo() {
     const title = el.querySelector?.(".window-title")?.textContent?.trim() || el.id || "?";
     return `${title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | content ${inner ? bg(inner) : "none"}`;
   });
-  const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), interfaceUsed: interfaceTheme(), sheets };
+  const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), html: scheme(globalThis.document?.documentElement), interfaceEl: scheme(globalThis.document?.getElementById?.("interface")), interfaceUsed: interfaceTheme(), sheets };
   console.log("twod12 | themes:", JSON.stringify(info, null, 1));
   return info;
 }
@@ -139,15 +146,23 @@ export function watchInterfaceTheme() {
   const body = globalThis.document?.body;
   if (!body || typeof MutationObserver === "undefined") return;
   let last = interfaceTheme(body);
-  new MutationObserver(() => {
+  // the first draw too: the portals and cards drawn before ready took the scheme read then
+  const follow = (force = false) => {
     const t = interfaceTheme(body);
-    if (t !== last) {
-      last = t;
-      themeChatCards(globalThis.document, t);
-      themePortals(globalThis.document, t);
-      for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
-        if (a?.element?.matches?.(WIN_SEL)) syncDefaultAppTheme(a.element, a, t);
-      }
+    if (t === last && !force) return;
+    last = t;
+    themeChatCards(globalThis.document, t);
+    themePortals(globalThis.document, t);
+    for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
+      if (!a?.element?.matches?.(WIN_SEL)) continue;
+      // an actor sheet follows the Applications setting and its own theme (forceSheetTheme), the other windows the Interface's when on Default
+      if (a.element.matches(".twod12-actor")) forceSheetTheme(a.element, a); else syncDefaultAppTheme(a.element, a, t);
     }
-  }).observe(body, { attributes: true, attributeFilter: ["class"] });
+  };
+  const obs = new MutationObserver(() => follow());
+  obs.observe(body, { attributes: true, attributeFilter: ["class"] });
+  if (globalThis.document.documentElement) obs.observe(globalThis.document.documentElement, { attributes: true, attributeFilter: ["class"] });
+  // Foundry's color scheme setting (a client setting): followed when it is saved, whatever class Foundry changes
+  try { Hooks.on("clientSettingChanged", key => { if (key === "core.uiConfig") setTimeout(() => follow(true), 50); }); } catch (e) { /* no hooks */ }
+  follow(true);
 }

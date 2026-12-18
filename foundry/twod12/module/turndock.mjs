@@ -217,11 +217,36 @@ function padLog(px) {
 }
 // v0.0.810 (Lucas, a screenshot on v0.0.809: "Orc Warrior's Turn" over the Goblin Sneak's Jeer card): with the chat's input floating outside the
 // sidebar, the new messages Foundry shows above it are lifted by the dock's height, so the dock never covers them
+function notesList(form = null) {
+  const box = form ? form.closest("#chat-notifications") : document.getElementById("chat-notifications");
+  return box ? [...box.children].find(el => (!form || (el !== form && !el.contains(form))) && el.id !== "twod12-dock" && !el.matches?.(".chat-form, form")) ?? null : null;
+}
 function liftNotes(form, px) {
-  const box = px && form ? form.closest("#chat-notifications") : null;
-  const list = box ? [...box.children].find(el => el !== form && !el.contains(form) && el.id !== "twod12-dock") ?? null : null;
+  const list = px && form ? notesList(form) : null;
   if (lifted && lifted !== list) { lifted.style.marginBottom = ""; lifted = null; }
   if (list) { list.style.marginBottom = `${px}px`; lifted = list; }
+}
+/**
+ * Pure (Lucas's checklist on v0.0.835, n810-dock-notes: the floating dock at "bottom: 186px" still over the new chat cards): how far the new
+ * messages Foundry shows at the bottom right (#chat-notifications) are lifted so they end above the floating dock. notes: their list's box with
+ * no lift (left, right, bottom); dock: the dock's box (left, right, top); 0 when they don't share a column or already end above it.
+ */
+export function noteLift(notes, dock, gap = 6) {
+  if (!notes || !dock) return 0;
+  if (!(notes.right > dock.left && notes.left < dock.right)) return 0;
+  return Math.max(0, Math.ceil(notes.bottom - (dock.top - gap)));
+}
+let lastLift = 0;
+function liftOverFloat(dock) {
+  const list = notesList();
+  if (lifted && lifted !== list) { lifted.style.marginBottom = ""; lifted = null; }
+  if (!list) { lastLift = 0; return; }
+  const was = parseFloat(list.style.marginBottom) || 0, r = list.getBoundingClientRect(), box = list.parentElement?.getBoundingClientRect?.() ?? r, d = dock.getBoundingClientRect();
+  // an empty list has no width: its column is its box's (#chat-notifications)
+  const cols = r.width > 0 ? r : box;
+  lastLift = noteLift({ left: cols.left, right: cols.right, bottom: r.bottom + was }, { left: d.left, right: d.right, top: d.top });
+  list.style.marginBottom = lastLift ? `${lastLift}px` : "";
+  lifted = lastLift ? list : null;
 }
 /**
  * Pure (v0.0.597, playtest 20: "The X Turn tracker shows only at the end of the turn"): where the dock floats when the chat's input isn't on
@@ -245,7 +270,7 @@ function floatDock(dock) {
   dock.style.width = `${b.width}px`;
   dock.style.bottom = `${b.bottom}px`;
   dock.classList.add("floating");
-  padLog(0); liftNotes(null, 0);
+  padLog(0); liftOverFloat(dock);
 }
 export function placeDock() {
   if (typeof document === "undefined") return;
@@ -316,7 +341,9 @@ export function dockInfo() {
   const info = { reason: lastReason || "drawn", input: where(form), exportButton: where(exp), turnButton: where(btn), turnButtonParent: where(btn?.parentElement), dock: d?.style.cssText ?? "none",
     shownSetting: shown(), hidden: !!d?.hidden, floating: !!d?.classList?.contains("floating"), drawn: (d?.innerHTML?.length ?? 0) > 0, combatStarted: !!game.combat?.started,
     // v0.0.613: why it is not drawn, the last error, its box on screen and what covers its head (another element on top of it)
-    lastError: lastError || "none", box: null, coveredBy: "nothing" };
+    lastError: lastError || "none", box: null, coveredBy: "nothing", notes: "none", notesLift: lastLift };
+  const nl = notesList(), nr = nl?.getBoundingClientRect?.();   // the new messages' list (#chat-notifications) and how far it is lifted
+  if (nr) info.notes = `${where(nl)}: ${Math.round(nr.left)},${Math.round(nr.top)} ${Math.round(nr.width)}x${Math.round(nr.height)}, margin-bottom ${nl.style.marginBottom || "0"}`;
   const r = d?.getBoundingClientRect?.();
   if (r && r.width > 0 && r.height > 0) {
     info.box = `${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} (window ${window.innerWidth}x${window.innerHeight}), z-index ${getComputedStyle(d).zIndex}`;

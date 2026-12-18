@@ -1,0 +1,11 @@
+--- the Settings window's colors
+a Color: #4caf50 | a number: #d9534f | upper case: #e0b030 | empty: "" | null: null
+the default read back is not changed: true | another is: true | a bool untouched: true
+read through plainValue: 2 | the warning only when the tab should have been organized: true
+--- the new chat messages and the floating turn strip
+his case (the notes at the screen's bottom, the dock above the HUD): 302 px
+already above: 0 | another column: 0 | none: 0
+floating lifts them: true | dockInfo reports them: true
+--- the Interface's scheme
+setting Light: light | setting Dark: dark | Default, body light: light | Default, <html> light: light | Default, <html> dark: dark | nothing: dark
+follows the setting when saved: true | watches <html> too: true | an open actor sheet follows (forceSheetTheme): true | themeInfo names <html> and #interface: true
