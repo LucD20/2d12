@@ -5,14 +5,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.3 | 326 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.1 | 424 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.3 | 424 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 60.7 | 616 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.4 | 239 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.7 | 150 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.2 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 44.0 | 281 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 44.1 | 281 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 84 |
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |

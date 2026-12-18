@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## A DURATION IN ROUNDS IS NOT A TURN-CYCLE (Lucas, 2026-12-16: "1", to adding a line, no rule change; applied to the book)
+
+- [x] **Wording only** (Chapter 2, Rounds; Glossary, Turn-cycle): a Round Action comes back at the start of your turn, but an effect applied for 1 round on your turn lasts until the end of your next turn (Raise Shield stays up through it). Lucas asked whether "1 round" had changed, since Round's Frequency counts start to start; it hadn't. Foundry: nothing to follow.
+
 ## BLINDED AND THE [UNSIGHTED] TRAIT (Lucas, 2026-12-17: "just make all rolls Doomed and we actually add a 'no sight needed', which should be default on Save actions", then "I like the unsighted idea, lets do it right away")
 
 - [x] **(book and Foundry v0.0.815)** Blinded: your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight (listening at a door) isn't, at the GM's call (Chapter 8). [Unsighted] is a Keyword (Chapter 7, the glossary); Break Free has it. Chapter 3's other senses don't keep your Rolls from being Doomed while Blinded. Replaces "Any Roll that needs sight is Doomed" and closes PACK AU's question 3 below.
