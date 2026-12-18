@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n845-cards-sheets",
+     "v": "v0.0.845",
+     "title": "Reload, Send to chat, the sheet's green, the item window",
+     "do": "In a combat, make **Sylwen (level 1)** use Reload and roll a Tier 2 or 3. Right-click her Quick Shots on her sheet and pick Send to chat, with Foundry's interface Dark, then Light. Give **Durgan (level 1)** Raise Shield and look at AD on his sheet and his HUD. Open Durgan's shield and **Aveline (level 1)**'s Smite.",
+     "expect": "Reload's chat card has no Damage button. The card sent to the chat has the system's chat frame (the speaker's line on top) and follows the interface's scheme, dark on Dark. Durgan's AD is muted green in a green-edged box on the sheet as on the HUD. The item windows have the actor sheets' look: the glass title bar, the shadow, no see-through ring around the sheet.",
+     "rev": 1
+    },
+    {
      "id": "n843-lean-bar",
      "v": "v0.0.843",
      "title": "Leaning: the corner bar and the gold brackets",
@@ -130,22 +138,6 @@
      "do": "With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.",
      "expect": "The Jeer card shows above \"Orc Warrior's Turn\" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.",
      "rev": 1
-    },
-    {
-     "id": "n802-itemsheet",
-     "v": "v0.0.802",
-     "title": "The item window",
-     "do": "Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.",
-     "expect": "The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads \"Done by hand\" (not \"Players do\") and \"Requirement · Flanks the target\".",
-     "rev": 1
-    },
-    {
-     "id": "batch-a-ui-stability",
-     "v": "v0.0.773",
-     "title": "Buffed stats green, HUD popovers Escape & right-edge chrome clear",
-     "do": "On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.",
-     "expect": "Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.",
-     "rev": 2
     },
     {
      "id": "batch-1-editors-and-dmgwin",

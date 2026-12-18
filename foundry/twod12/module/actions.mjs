@@ -223,8 +223,10 @@ export function movesUser(traits, version, basicKey = "") {
 }
 /** v0.0.189: the name of what a bonus comes from, as a link that opens it (Foundry's content links); plain text when it has no item. */
 export const srcLink = (name, uuid) => (uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(uuid)}">${esc(name)}</a>` : esc(name));
-/** Does this tier need a Damage button? attrFrom: the lowest Tier on which the Attribute is added (0: never; true: Weapon, from Tier 2). */
-const needsDamage = (attrFrom, tier, insts, fx) => { const from = attrFrom === true ? 2 : Number(attrFrom) || 0; return tier > 0 && (insts.some(i => i.useW || i.useD || i.dice || i.useAt) || (from > 0 && tier >= from) || fx.length > 0); };
+/** Does this tier need a Damage button? attrFrom: the lowest Tier on which the Attribute is added (0: never; true: Weapon, from Tier 2).
+ *  Lucas's checklist on v0.0.835 ("The Reload action has a damage button"): the Modifier is added to a Tier's damage (preview.mjs
+ *  rawTierLine, the book), never damage alone, so a [Weapon] Action whose Tier deals none (Reload) has no button. Pure. */
+export const needsDamage = (attrFrom, tier, insts, fx) => { const from = attrFrom === true ? 2 : Number(attrFrom) || 0, dmg = insts.some(i => i.useW || i.useD || i.dice || i.useAt); return tier > 0 && (dmg || (from > 0 && tier >= from && insts.length > 0) || fx.length > 0); };
 
 /* ---- v0.0.283 (pack chat-cards): the pieces of the new attack card's model (chatcards.mjs draws it) ---- */
 /** The modifiers kept for a retarget (the same for every target): the dialog's own effects, the Engaged banes on you, a granted use's. */

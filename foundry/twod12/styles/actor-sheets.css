@@ -662,6 +662,8 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 /* v0.0.724 (Option A): Modified stat colors (muted green above base, muted red below base) + click-to-see breakdown popover */
+/* Lucas's checklist on v0.0.835 ("On the sheet it doesnt show the muted green, only in the HUD"): AD and WD are the grid's first two boxes, whose
+   rule (.ps2-l.grid > span:nth-child(-n+2), section 1) is one class stronger and drew them in ink on the panel; these name the grid too */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb {
   cursor: pointer;
   border-radius: var(--ui-radius-sm);
@@ -669,19 +671,19 @@
   border: 1px solid transparent;
   transition: border-color 120ms ease, background 120ms ease;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb:hover {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > .ps2-sb:hover {
   border-color: var(--ui-gold);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > .ps2-sb.is-up {
   border-color: color-mix(in srgb, var(--ui-ok-ink) 38%, transparent);
   background: color-mix(in srgb, var(--ui-ok-ink) 10%, transparent);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-up b.big { color: var(--ui-ok-ink); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-dn {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > .ps2-sb.is-up b.big { color: var(--ui-ok-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > .ps2-sb.is-dn {
   border-color: color-mix(in srgb, var(--ui-vig-ink) 40%, transparent);
   background: color-mix(in srgb, var(--ui-vig-ink) 11%, transparent);
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-sb.is-dn b.big { color: var(--ui-vig-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l.grid > .ps2-sb.is-dn b.big { color: var(--ui-vig-ink); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .twod12-sbpop {
   position: absolute;
   z-index: 90;

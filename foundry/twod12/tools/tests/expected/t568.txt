@@ -1,0 +1,13 @@
+--- the Damage button (a [Weapon] Action: the Arms Modifier from Tier 2)
+Reload Tier 1: false
+Reload Tier 2: false
+Reload Tier 3: false
+a Tier with weapon damage: true | Tier 1 with dice (no Modifier yet): true | a Tier with only an Effect to apply: true | no Tier: false
+--- Send to chat
+<div class="twod12 chat solocard"><div class="twod12 acard d2 st">card</div></div>
+sent wrapped: true | the wrapper is a chat card the theme reaches (theme.mjs CHAT_THEMED): true | and the chat frame (chatframe.mjs: .twod12.chat as the content's first element): true
+--- the CSS
+the sheet's green and red name the grid: true true true true
+box rule [10,1] | green rule [11,1] | green wins: true
+the solo card's wrapper styled: true
+the item window: { --header-height: 28px; background: none !important; padding: 0; border-color: var(--ui-border); } | no shadow removed: true

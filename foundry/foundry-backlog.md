@@ -26,10 +26,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **The "How far?" squares (n811-ask-panel, works):** "the sq should likely show an area on the map on hover, to see the distance".
 - [ ] **The Settings window (settings-window FAIL):** "the colors say 'isnt default' even though it is"; console: "the 2d12 settings were not found in the settings window" (tabs listed twice).
 - [ ] **The turn strip still covers new chat cards (n810-dock-notes FAIL):** the floating dock at `bottom: 186px` over the notes (his HTML in the report).
-- [ ] **The item window (n802-itemsheet FAIL):** "It looks better but now it has a weird transparent outline".
-- [ ] **Buffed stats and light mode (batch-a-ui-stability FAIL):** "On the sheet it doesnt show the muted green, only in the HUD. Also, light mode isnt working."
-- [ ] **Reload shows a damage button** (his note).
-- [ ] **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
+- [x] **(v0.0.845: items-dialogs.css, Foundry's shadow kept and the frame line in `--ui-border`; not certain of the cause, n845-cards-sheets checks it)** **The item window (n802-itemsheet FAIL):** "It looks better but now it has a weird transparent outline".
+- [x] **(v0.0.845: the green, actor-sheets.css; the box rule of AD and WD was one class stronger. Light mode: v0.0.846)** **Buffed stats and light mode (batch-a-ui-stability FAIL):** "On the sheet it doesnt show the muted green, only in the HUD. Also, light mode isnt working."
+- [x] **(v0.0.845: actions.mjs needsDamage, the Modifier only on a Tier with damage; t568)** **Reload shows a damage button** (his note).
+- [x] **(v0.0.845: preview.mjs soloChatHtml, the card in the themed and framed `.twod12.chat` wrapper; t568)** **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
 - [ ] **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
 - [x] **(v0.0.842: `module/orderpick.mjs askOrder`, asked by `forcedmove.mjs pushFlow`)** **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
   - Built: 2 or more creatures open a pick window with [Chain]'s list (drag, arrows, remove; `orderstack.mjs`), then they are placed one at a time in that order. Removing one leaves it where it is; Cancel moves nobody. t566; to-test n842-forced-order.

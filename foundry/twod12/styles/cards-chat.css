@@ -1551,3 +1551,16 @@
 .twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):is(:hover, :active) { background: var(--ui-btn-primary-hover); color: var(--ui-btn-primary-ink); border-color: var(--ui-btn-primary-hover); }
 .twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):focus-visible { outline: 1px solid var(--ui-gold); outline-offset: 1px; }
 .twod12-type .twod12.chat .dbtns > button:first-child:not(.blk):disabled { background: transparent; color: var(--ui-faint); border-color: var(--ui-border); cursor: default; }
+
+/* 17. An item sent to the chat (preview.mjs sendItemToChat; Lucas's checklist on v0.0.835: "isnt well formated. It sent in light mode"): the
+   sheet's card (.acard, items-dialogs.css section 6) inside a chat card's wrapper, which carries the Interface's theme (theme.mjs). The wrapper
+   adds no frame of its own: the card's gold rules are its edges. */
+.twod12-type .twod12.chat.solocard {
+  margin: 0;
+  padding: 0;
+  background: var(--ui-panel);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.twod12-type .twod12.chat.solocard > .twod12.acard { margin: 0; }

@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n845-cards-sheets · v0.0.845 · Reload, Send to chat, the sheet's green, the item window
+Do: In a combat, make **Sylwen (level 1)** use Reload and roll a Tier 2 or 3. Right-click her Quick Shots on her sheet and pick Send to chat, with Foundry's interface Dark, then Light. Give **Durgan (level 1)** Raise Shield and look at AD on his sheet and his HUD. Open Durgan's shield and **Aveline (level 1)**'s Smite.
+Expect: Reload's chat card has no Damage button. The card sent to the chat has the system's chat frame (the speaker's line on top) and follows the interface's scheme, dark on Dark. Durgan's AD is muted green in a green-edged box on the sheet as on the HUD. The item windows have the actor sheets' look: the glass title bar, the shadow, no see-through ring around the sheet.
+
 ### n843-lean-bar · v0.0.843 · Leaning: the corner bar and the gold brackets
 Do: On the turn of **Aveline (level 1)**, stand her beside the end of a wall with a **Goblin Sneak** behind it, and use Leaning. Hover each corner on the bar, then each gold bracket on the map. Press numpad 3, then Change, click another corner on the map, click the mark at the square's center, then Stop Leaning. Also try it in the light interface theme.
 Expect: The bar (in the HUD's Situational tab) shows the four corners as on the map, each saying what it changes ("Goblin: Total → No cover" or "No change"); a corner the wall closes is dimmer. A hover shows a faint ghost of her at that corner, green and red lines to the Goblin and a "Total → No cover" label. A pick folds the bar to "Leaning · Bottom-right corner. Your cover is 1 level lower." with Change and Stop Leaning. The center mark puts her back in the middle, still Leaning. Stop Leaning ends the condition and the bar goes. No movement spent, no error in the console.
@@ -91,15 +95,6 @@ Rev: 1
 ### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
 Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
 Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.
-
-### n802-itemsheet · v0.0.802 · The item window
-Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
-Expect: The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads "Done by hand" (not "Players do") and "Requirement · Flanks the target".
-
-### batch-a-ui-stability · v0.0.773 · Buffed stats green, HUD popovers Escape & right-edge chrome clear
-Do: On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.
-Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.
-Rev: 2
 
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
 Do: In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click "+ Extra damage", type "abc" and press `Enter`, then type "1d6". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.

@@ -141,12 +141,16 @@ export const modifierBlocks = s => {
 export const actionOnlyTalent = s => (s?.actions ?? []).filter(Boolean).length === 1 && !String(s.description ?? "").replace(/<[^>]*>/g, "").trim()
   && !(s.rules ?? []).length && !(s.choiceOptions ?? []).filter(Boolean).length && !s.talents;
 
+/** Pure: a sheet's card (buildSoloCard) as a chat message's content: inside the chat cards' themed wrapper. */
+export const soloChatHtml = card => `<div class="twod12 chat solocard">${card}</div>`;
 /** Send an item to the chat as a card (Actions: every Version, like the Description tab). */
 export async function sendItemToChat(item, actor = null) {
   // v0.0.334 (Lucas: "sending a Feature to the chat is still sending the old card"): a Feature or a Talent goes as the new card (buildSoloCard)
   // v0.0.340 (Lucas: "Send to chat" on an Action still sent the old card): an Action goes as the new card too
   // v0.0.439 (CARD-ONE step 7): a weapon its own card; every other kind (a Folk, a Class too) the new card
-  const content = item.type === "weapon" ? await buildWeaponCard(item) : await (await import("./actioncard.mjs")).buildSoloCard(item, { actor });
+  // Lucas's checklist on v0.0.835 ("Send to the chat isnt well formated. It sent in light mode"): the card is the sheet's (.acard), so it sits in a
+  // chat card's wrapper (.twod12.chat), which takes the Interface's theme (theme.mjs themeChatCards) as the card window's does (ccdamage.mjs)
+  const content = item.type === "weapon" ? await buildWeaponCard(item) : soloChatHtml(await (await import("./actioncard.mjs")).buildSoloCard(item, { actor }));
   await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content });
 }
 
