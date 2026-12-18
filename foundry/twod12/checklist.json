@@ -4,6 +4,22 @@
    "name": "Now",
    "items": [
     {
+     "id": "n833-ruler-info",
+     "v": "v0.0.833",
+     "title": "Paste the ruler's console line (so the cost function's install can be reduced)",
+     "do": "Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with \"twod12 | ruler\" and paste it into the report (a Fail with the line in its note works too).",
+     "expect": "A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line \"twod12 | ruler {...}\". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.",
+     "rev": 1
+    },
+    {
+     "id": "n833-one-cost",
+     "v": "v0.0.833",
+     "title": "The ruler, the area and the counter agree",
+     "do": "On a map with a Difficult Terrain region (the ford), in a combat: on the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping. Use her Evade and drag her through the square of **Sylwen (level 1)**. Then drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.",
+     "expect": "Each time the ruler's number, the edge of the area and the squares the bar takes are the same: the ford costs 1 more a square (once, for the Ogre Chieftain too), Sylwen's square costs the Evade nothing, and the Evade can't enter the ford. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n832-drag-queue",
      "v": "v0.0.832",
      "title": "Several pieces of one movement are each paid once",

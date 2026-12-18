@@ -26,6 +26,14 @@ differ):
 
 ## Now
 
+### n833-ruler-info · v0.0.833 · Paste the ruler's console line (so the cost function's install can be reduced)
+Do: Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with "twod12 | ruler" and paste it into the report (a Fail with the line in its note works too).
+Expect: A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line "twod12 | ruler {...}". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.
+
+### n833-one-cost · v0.0.833 · The ruler, the area and the counter agree
+Do: On a map with a Difficult Terrain region (the ford), in a combat: on the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping. Use her Evade and drag her through the square of **Sylwen (level 1)**. Then drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.
+Expect: Each time the ruler's number, the edge of the area and the squares the bar takes are the same: the ford costs 1 more a square (once, for the Ogre Chieftain too), Sylwen's square costs the Evade nothing, and the Evade can't enter the ford. No error in the console.
+
 ### n832-drag-queue · v0.0.832 · Several pieces of one movement are each paid once
 Do: In a combat, on the turn of **Aveline (level 1)**: hold Ctrl and click 3 waypoints, then drop her at the end of a path about 5 squares long; drag her 2 squares, drop, and drag 2 more at once, as fast as you can; then use her Evade and drag her 1 square twice, quickly.
 Expect: The movement bar counts every square once: the waypoint path costs its length, the two quick drags cost 4 squares in all, and the Evade ends after its squares (a third quick square is refused or starts an Advance, never free). No error in the console.

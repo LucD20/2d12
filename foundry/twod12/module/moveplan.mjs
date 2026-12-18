@@ -64,7 +64,8 @@ export function planMove(facts) {
   // update's piece is movement.passed (the hook's piece()). Priced here, the same for every piece and every Advance of the turn: its length,
   // plus its Difficult Terrain (this system's step cost, the regions included, or Foundry's, the higher), then the turn's diagonal count below
   const pc = facts.piece(), { origin, to } = pc;
-  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost, unit: pc.unit, ignoring });
+  // v0.0.833: a creature that always ignores Difficult Terrain pays this system's price only (a creature's space; not the map's regions)
+  const priced = legSquares({ ownDist: pc.own.distance, ownCost: pc.own.cost, foundryDist: pc.foundry.distance, foundryCost: pc.foundry.cost, unit: pc.unit, ignoring, ownOnly: !!facts.ignoresDt?.() });
   let squares = priced.squares || facts.measure(origin, to);
   if (squares <= 0) return { ok: true, charge: false };
   // v0.0.323 (PACK EFFECT-SHEET): a Movement limit refuses a willing move that ends nearer to (or farther from) its origin (Forced Movement is not willing)

@@ -51,7 +51,7 @@ check("climbing with the Climb Feature's native row: not clumsy", clumsyIn("clim
 check("a native row for another mode changes nothing", clumsyIn("swim", [{ mode: "climb", is: "native" }]) === true);
 check("a clumsy walk (a hawk on land)", clumsyIn("walk", [{ mode: "walk", is: "clumsy" }]) === true);
 check("native wins over clumsy", clumsyIn("climb", [{ mode: "climb", is: "clumsy" }, { mode: "climb", is: "native" }]) === false);
-check("both measures read it: the ruler's step (hardStep) and the movement area", (mv.match(/allTerrainDifficult\) \|\| clumsyMove\(/g) ?? []).length === 2);
+check("both measures read it: the ruler's step (hardStep) and the movement area", (mv.match(/allTerrainDifficult\) \|\| clumsyMove\(/g) ?? []).length === 1 && mv.includes("const m = moverOf(tok.document, c ?? null)") && mv.includes("const m = moverOf(doc);"));
 
 console.log("--- 5. the Climb Feature and the Climb Action");
 const feat = JSON.parse(fs.readFileSync(new URL("packs/_source/features/climb.feature.json", ROOTURL), "utf8"));

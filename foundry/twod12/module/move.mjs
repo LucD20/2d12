@@ -1,4 +1,4 @@
-import { creatureWay, evadeCanCross, tumbleNormal } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
+import { creatureWay, evadeCanCross } from "./roundrules.mjs";   // the Bestiary's rebuild: Drifting; v0.0.582: an Evade crosses only an ally's space
 import { homePos, leanOf } from "./lean.mjs";
 import { trace } from "./trace.mjs";
 import { tokenDistance, lightAt, seenLight, sightSenses, regionHasPoint } from "./light.mjs";
@@ -81,8 +81,9 @@ const num = v => Number(v) || 0;
 import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
-import { spendState, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { spendState, oneSquareApart, wholeCost, clumsyIn, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
 import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { squareHard, stepCostOf, enterCostOf } from "./moverules.mjs";   // v0.0.833: what a square costs a mover, written once
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -262,7 +263,7 @@ const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid
 /** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
 const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
 /** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
-function ownLeg(doc, pts) {
+export function ownLeg(doc, pts) {
   try {
     const r = canvas.grid.measurePath(pts.map(p => ({ x: p.x, y: p.y })), { cost: (from, to, distance) => hardStep(doc, to, distance, distance, from) });
     return { distance: num(r?.distance), cost: num(r?.cost) };
@@ -280,7 +281,8 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
 function hardStep(doc, to, step, cost, from = null) {
   try {
     if (!doc?.actor || !to) return cost;
-    if (ignoresTerrain(doc)) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) the terrain costs nothing extra; v0.0.831: Cuir Bouilli's Evade pays it (its first square is taken off by planMove)
+    const m = moverOf(doc);
+    if (m.ignoring) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) nothing costs extra; Cuir Bouilli's Evade pays (its first square is taken off by planMove, v0.0.831)
     // v0.0.453 assumed Foundry gives the square of the token's CENTER; v0.0.468 (Lucas, checklist v0.0.467: a Large token still paid nothing on the
     // ruler) reads it from the drag itself: its first step starts where the token stands, at its top-left square or at its center square, and that
     // tells how every step of this drag is given (remembered for the token; until then, the center)
@@ -295,28 +297,44 @@ function hardStep(doc, to, step, cost, from = null) {
     const shift = sq => (mode === "tl" ? { i: sq.i, j: sq.j } : { i: sq.i - Math.floor(h / 2), j: sq.j - Math.floor(w / 2) });
     const at = shift(c0);
     const cells = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) cells.push({ i: at.i + di, j: at.j + dj });
-    const senses = sightSenses(doc.actor);   // v0.0.459: Blinded too
-    const ignoreDt = ignoresDtAlways(doc.actor);
-    const allDiff = !ignoreDt && (rulesOfType(doc.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc));   // v0.0.791: a clumsy mode
-    let hard = !ignoreDt && (allDiff || cells.some(c => seenLight(lightAt(canvas.grid.getCenterPoint(c), doc.elevation ?? 0), senses) === "dark"));
-    if (!hard) {
-      // the core rework batch 4: an ally's or a Down creature's square is Difficult Terrain; an enemy's blocks (the move hook refuses it; Tumble passes at no extra cost)
-      // v0.0.589 (Lucas, 2026-11-30: an Evade "should ignore difficult terrain through allies"; book, Chapter 3): an Evade pays nothing for an ally's space
-      const evadingNow = num(doc.combatant?.getFlag?.(F, "evadeMove")) > 0, tumbling = !!doc.combatant?.getFlag?.(F, "passEnemies");
-      // v0.0.709 (book, Tumble): a Tumble pays nothing extra for a Bloodied enemy's space (tumbleNormal)
-      const others = (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc.id && t.actor && !t.document?.hidden && wayKind(t, doc) === "dt" && !(evadingNow && !unwillingTo(t, doc))
-        && !tumbleNormal({ tumbling, unwilling: unwillingTo(t, doc), down: downTok(t), bloodied: !!t.actor?.system?.bloodied }));
-      hard = others.some(t => tokenCells(t).some(c => cells.some(m => m.i === c.i && m.j === c.j)));
-    }
-    // (v0.0.171 made the diagonal between two creatures Difficult Terrain; batch 4 blocks it: the move hook refuses it)
-    const f0 = from ? squareOf(from) : null, fromTl = f0 ? shift(f0) : null;
-    // v0.0.345 (book, Frightened): a step that brings it closer to the source of a "Difficult Terrain" Movement limit is Difficult Terrain
-    if (!hard && from) hard = moveLimitsOf(doc).some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(fromTl, l.token), limitSquares(at, l.token)));
-    if (!hard) hard = areaDifficult(doc, cells);   // v0.0.327 (PACK ZONE): a Zone's or an Aura's Difficult Terrain, for the creatures its row reaches only
-    // v0.0.599: a Difficult Terrain region (the ford), as the movement area counts it; where Foundry's own cost already priced it, its price is kept (no stacking)
-    if (!hard) { const regs = dtRegions(); if (regs.length) hard = cells.some(m => { const p = canvas.grid.getCenterPoint(m); return regs.some(r => regionHasPoint(r.document, p, doc.elevation ?? 0)); }); }
-    return hardStepCost(step, cost, hard, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
+    // v0.0.833: the rule is moverules.mjs's (squareHard, stepCostOf), the facts squaresFor's: Darkness its Sight can't see in (v0.0.459: Blinded
+    // too), an ally's or a Down creature's square (batch 4; v0.0.589: an Evade pays nothing for an ally's; v0.0.709: a Tumble nothing for a
+    // Bloodied enemy's), a step that breaks a "Difficult Terrain" Movement limit (v0.0.345, Frightened), a Zone's or an Aura's Difficult
+    // Terrain (v0.0.327), a Difficult Terrain region (v0.0.599: where Foundry's own cost priced it, its price is kept, no stacking)
+    const f0 = from ? squareOf(from) : null;
+    return stepCostOf(m, squaresFor(m, cells, { from: f0 ? shift(f0) : null, at, limits: moveLimitsOf(doc) }), step, cost, globalThis.canvas?.grid?.distance || globalThis.canvas?.scene?.grid?.distance || 1);   // 1 square in the grid's units
   } catch (e) { return cost; }
+}
+
+/* v0.0.833 (the movement reorganization, step 8; foundry/move-audit.md T3): the facts moverules.mjs asks for, gathered in one place for the
+   ruler's step (hardStep), the movement area and pathfinding (moveRulesFor) and the Charge's line (chargePath). */
+/** The mover. c: its combatant (undefined: the one that holds the token in a started combat; null: none, its flags don't count). */
+function moverOf(doc, c = undefined) {
+  if (c === undefined) { try { c = game.combat?.started ? (game.combat.combatants.find(x => x.tokenId === doc?.id) ?? null) : null; } catch (e) { c = null; } }
+  const actor = doc?.actor, tm = terrainOf(c), ignoring = terrainFree(tm), ignoreDt = ignoring || ignoresDtAlways(actor), tumbling = !!c?.getFlag?.(F, "passEnemies");
+  let allDiff = false;
+  try { allDiff = !ignoreDt && (rulesOfType(actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(doc)); } catch (e) { allDiff = false; }   // v0.0.791: a clumsy mode
+  const m = { doc, tm, ignoring, ignoreDt, allDiff, evading: num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", tumbling, passing: tm === "all" || tumbling,
+    first: terrainFirst(tm), firstFree: tm === "firstFree", senses: sightSenses(actor), regions: dtRegions(), elevation: doc?.elevation ?? 0, others: null };
+  // the creatures whose space is Difficult Terrain or blocks, with their squares (read once a mover)
+  m.creatures = () => (m.others ??= (canvas.tokens?.placeables ?? []).filter(t => t.document?.id !== doc?.id && t.actor && !t.document?.hidden).map(t => ({ t, way: wayKind(t, doc) })).filter(o => o.way === "dt")
+    .map(o => ({ way: "dt", unwilling: unwillingTo(o.t, doc), down: downTok(o.t), bloodied: !!o.t.actor?.system?.bloodied, at: new Set(tokenCells(o.t).map(x => `${x.i},${x.j}`)) })));
+  return m;
+}
+/**
+ * The squares a step enters, as moverules.mjs reads them; each fact is read only when the rule asks for it. cells: the squares; from, at: the
+ * top-left squares the step leaves and reaches (a Movement limit is judged by the step); limits: the mover's Movement limits; noCreatures: the
+ * squares are its own (a creature's space is never its own Difficult Terrain).
+ */
+function squaresFor(m, cells, { from = null, at = null, limits = [], noCreatures = false } = {}) {
+  const center = c => canvas.grid.getCenterPoint(c);
+  return {
+    get dark() { try { return cells.some(c => seenLight(lightAt(center(c), m.elevation), m.senses) === "dark"); } catch (e) { return false; } },
+    get zone() { return areaDifficult(m.doc, cells); },
+    get region() { return m.regions.length > 0 && cells.some(c => { const p = center(c); return m.regions.some(r => regionHasPoint(r.document, p, m.elevation)); }); },
+    get limit() { return !!from && !!at && limits.some(l => l.how === "difficult" && moveLimitBreaks(l.dir, limitSquares(from, l.token), limitSquares(at, l.token))); },
+    get creatures() { return noCreatures ? [] : m.creatures().filter(o => cells.some(c => o.at.has(`${c.i},${c.j}`))); }
+  };
 }
 
 /**
@@ -421,9 +439,6 @@ export function rulerInfo() {
   return info;
 }
 
-/** A creature whose free movement pays nothing extra for Difficult Terrain: Cut Through's Evade (it also moves through creatures), a Crawl. v0.0.831: read from terrainMode
- *  (movestate.mjs); Cuir Bouilli's "first square" flag counted as this, so its Evade paid nothing in this system's Difficult Terrain. */
-const ignoresTerrain = doc => { try { const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === doc?.id) : null; return terrainFree(terrainOf(c)); } catch (e) { return false; } };
 
 /**
  * Solid corners for a creature's own movement (Advance, Evade, Charge) are a world setting, off by default (v0.0.171): Foundry's own movement already
@@ -1729,7 +1744,7 @@ export function chargeLine(doc, from, to, via = []) {
 }
 
 /** Why the Charge (or straight-line Advance, allowDt: true) can't go from square a into square b (the top-left squares of its space): "" when it can. */
-function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false } = {}) {
+function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false, mover = null } = {}) {
   const foot = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) foot.push({ i: b.i + di, j: b.j + dj });
   // the core rework batch 4 (book, Chapter 3): an enemy's space blocks; an ally's or a Down creature's is Difficult Terrain (blocked for Charge, +1 sq for Advance)
   const other = allowDt
@@ -1740,7 +1755,8 @@ function chargeSquareProblem(doc, a, b, w = 1, h = 1, { allowDt = false } = {}) 
   if (corner.kind === "solid") return "the straight line cuts a solid corner";
   if (corner.kind === "creatures") return `the straight line passes diagonally between ${corner.creatures.map(t => t.name).join(" and ")} (two enemies corner to corner block it)`;
   if (!allowDt) {
-    try { if (foot.some(c => seenLight(lightAt(cellCenter(c.i, c.j)), sightSenses(doc.actor)) === "dark")) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
+    // v0.0.833: the ruler's facts and rule (a creature that ignores Difficult Terrain crosses Darkness; the rest of the terrain: chargePath)
+    try { const m = mover ?? moverOf(doc); if (!m.ignoreDt && squaresFor(m, foot).dark) return "the straight line crosses Darkness, which is Difficult Terrain for a creature that can't see in it"; } catch (e) { /* no light to read */ }
   }
   return "";
 }
@@ -2126,6 +2142,7 @@ export function registerMovement() {
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
+        ignoresDt: () => ignoresDtAlways(doc.actor),
         mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
         piece: () => {
           const to = movement?.destination ?? { x: doc.x, y: doc.y };
@@ -2221,7 +2238,7 @@ export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterC
       if (nc > n) continue;
       const ni = cur.i + a, nj = cur.j + b, next = foot(ni, nj);
       if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
-      let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c));
+      let more = 0; for (const c of next) if (!mine.has(`${c.i},${c.j}`)) more = Math.max(more, enterCost(c, { i: c.i - a, j: c.j - b }));
       const tc = nc + (Number.isFinite(more) ? more : Infinity);
       if (tc > n) continue;
       const par = diag ? 1 - cur.par : cur.par, nk = `${ni},${nj}|${par}`;
@@ -2253,7 +2270,7 @@ export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterC
       const ni = cur.i + a, nj = cur.j + b;
       if (blocked({ i: cur.i, j: cur.j }, { i: ni, j: nj })) continue;
       // v0.0.224 (Lucas: the area ignored Darkness): entering a square can cost more (Difficult Terrain: +1) or be impossible (Infinity: an Evade).
-      const more = enterCost({ i: ni, j: nj }), tc = nc + (Number.isFinite(more) ? more : Infinity);
+      const more = enterCost({ i: ni, j: nj }, { i: cur.i, j: cur.j }), tc = nc + (Number.isFinite(more) ? more : Infinity);
       if (tc > n) continue;
       const nk = `${key(ni, nj)}|${diag ? 1 - cur.par : cur.par}`;
       if (seen.has(nk) && seen.get(nk) <= tc) continue;
@@ -2288,46 +2305,35 @@ export function moveRulesFor(tok, c, o) {
   for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) cells.push({ i: o.i + i, j: o.j + j });
   const pt = ({ i, j }) => cellCenter(i, j);
   // v0.0.224: Difficult Terrain for this creature (Darkness it can't see in, a Difficult Terrain area, an unwilling creature's space): an Advance
-  // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through).
-  const tm = terrainOf(c), firstSq = terrainFirst(tm);   // v0.0.793 (Cuir Bouilli); v0.0.831: terrainMode
-  const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", ignoring = terrainFree(tm);
-  const passing = tm === "all" || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
-  const senses = sightSenses(tok.actor), memo = new Map();
+  // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through). v0.0.833: the rule and its facts are the
+  // ruler's (moverules.mjs; moverOf, squaresFor)
+  const m = moverOf(tok.document, c ?? null), { evading, ignoring, passing } = m, memo = new Map();
   // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it); dead ("none") tokens occupy no square
   const whoAt = cell => {
     const ks = creaturesIn(cell, [tok.id]).map(o2 => wayKind(o2, tok.document)).filter(k => k && k !== "none");
     return ks.includes("block") ? "block" : ks.includes("dt") ? "dt" : "";
   };
-  let regions = [];
-  try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* none */ }
   const own = new Set(cells.map(x => `${x.i},${x.j}`));
   const limits = readMoveLimits(tok.document).map(l => ({ ...l, d0: limitSquares(o, l.token) }));
   const cantLimits = limits.filter(l => l.how !== "difficult");
   const diffLimits = limits.filter(l => l.how === "difficult");
   const cantCell = cell => cantLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-  const ignoreDt = ignoring || ignoresDtAlways(tok.actor);
-  const allDiff = !ignoreDt && (rulesOfType(tok.actor, "limits").some(x => x.rule.allTerrainDifficult) || clumsyMove(tok.document));   // v0.0.791: a clumsy mode
-  const difficult = cell => {
-    if (ignoreDt) return false;
-    if (allDiff) return true;
-    const k = `${cell.i},${cell.j}`;
-    if (memo.has(k)) return memo.get(k);
-    let d = false;
-    try {
-      const p = pt(cell);
-      d = seenLight(lightAt(p, tok.document.elevation ?? 0), senses) === "dark" || regions.some(r => regionHasPoint(r.document, p, tok.document.elevation ?? 0))
-        || areaDifficult(tok.document, [cell])
-        || diffLimits.some(l => moveLimitBreaks(l.dir, l.d0, limitSquares(cell, l.token)));
-    } catch (e) { d = false; }
-    memo.set(k, d);
-    return d;
+  // a "Difficult Terrain" Movement limit is judged by the step (from the square it leaves; the area's start when the caller gives none), as the
+  // ruler judges it (v0.0.833: it was judged from the area's start for every square)
+  const facts = (cell, from) => {
+    const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
+    if (!memo.has(k)) memo.set(k, squaresFor(m, [cell], { from: from ?? o, at: cell, limits: diffLimits, noCreatures: own.has(`${cell.i},${cell.j}`) }));
+    return memo.get(k);
   };
-  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's)
-  const evadeShut = cell => { const o2 = creatureIn(cell, [tok.id]); return !!o2 && !evadeCanCross({ way: wayKind(o2, tok.document), unwilling: unwillingTo(o2, tok.document) }); };
-  // v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (tumbleNormal)
-  const tumbling = !!c?.getFlag?.(F, "passEnemies");
-  const tumbleFree = cell => { if (!tumbling) return false; const o2 = creatureIn(cell, [tok.id]); return !!o2 && tumbleNormal({ tumbling, unwilling: unwillingTo(o2, tok.document), down: downTok(o2), bloodied: !!o2.actor?.system?.bloodied }); };
-  const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? (firstSq ? (tm === "firstFree" ? 0 : 1) : Infinity) : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" && !tumbleFree(cell) ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
+  const costs = new Map();
+  const difficult = (cell, from = null) => { try { return squareHard(m, facts(cell, from)).terrain; } catch (e) { return false; } };
+  // v0.0.582: an Evade's area doesn't cross a Bloodied or Unconscious enemy's space (only an ally's); v0.0.589: an ally's space costs an Evade
+  // nothing; v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (moverules.mjs enterCostOf)
+  const enterCost = (cell, from = null) => {
+    const k = `${cell.i},${cell.j}${diffLimits.length && from ? `<${from.i},${from.j}` : ""}`;
+    if (!costs.has(k)) { let v = 0; try { v = enterCostOf(m, facts(cell, from)); } catch (e) { v = 0; } costs.set(k, v); }
+    return costs.get(k);
+  };
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
   const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(a, b);
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));
@@ -2433,7 +2439,7 @@ export function straightLineCosts(cells, { par0 = 0, dtAt = () => false } = {}) 
     const diag = cur.i !== prev.i && cur.j !== prev.j;
     const base = diag ? (par ? 2 : 1) : 1;
     if (diag) par = 1 - par;
-    sqs.push(sqs[n - 1] + base + (dtAt(cur) ? 1 : 0));
+    sqs.push(sqs[n - 1] + base + (dtAt(cur, prev) ? 1 : 0));
   }
   return sqs;
 }
@@ -2444,21 +2450,17 @@ export function chargePath(doc, a, b, side = "left", { allowDt = false, par0 = 0
   const steps = lineSteps({ x: a.j, y: a.i }, { x: b.j, y: b.i }, side);
   const cells = [{ i: a.i, j: a.j }, ...steps.map(c => ({ i: c.y, j: c.x }))];
   const size = canvas.grid.size, mid = c => { const t = canvas.grid.getTopLeftPoint({ i: c.i, j: c.j }); return { x: t.x + (w * size) / 2, y: t.y + (h * size) / 2 }; };
-  let regions = [];
-  try { regions = (canvas.regions?.placeables ?? []).filter(r => r.document.behaviors?.some(x => ["difficultTerrain", "modifyMovementCost"].includes(x.type) && !x.disabled)); } catch (e) { /* no regions */ }
   const foot = c => { const out = []; for (let di = 0; di < h; di++) for (let dj = 0; dj < w; dj++) out.push({ i: c.i + di, j: c.j + dj }); return out; };
-  const isDt = c => {
-    const f = foot(c);
-    if (f.some(x => { const o = creatureIn(x, [doc.id]); return o && wayKind(o, doc) === "dt"; })) return true;
-    if (regions.some(r => f.some(x => regionHasPoint(r.document, cellCenter(x.i, x.j), doc.elevation ?? 0)))) return true;
-    try { if (f.some(x => seenLight(lightAt(cellCenter(x.i, x.j)), sightSenses(doc.actor)) === "dark")) return true; } catch (e) { /* no light */ }
-    return false;
-  };
+  // v0.0.833 (T3): the line's Difficult Terrain is the ruler's (moverules.mjs): it missed a Zone's, a Movement limit's and a clumsy mode's, and
+  // counted terrain for a creature that ignores it
+  const m = moverOf(doc), limits = moveLimitsOf(doc);
+  const hardAt = (cur, prev) => { try { return m.ignoring ? { terrain: false, creature: false, hard: false } : squareHard(m, squaresFor(m, foot(cur), { from: prev, at: cur, limits })); } catch (e) { return { terrain: false, creature: false, hard: false }; } };
+  const isDt = (cur, prev) => hardAt(cur, prev).hard;
   let bad = -1, problem = "";
   for (let n = 1; n < cells.length && bad < 0; n++) {
     const prev = cells[n - 1], cur = cells[n];
-    let p = wallBetween(mid(prev), mid(cur)) ? "a wall is in the way" : (allowDt ? chargeSquareProblem(doc, prev, cur, w, h, { allowDt }) : chargeSquareProblem(doc, prev, cur, w, h));
-    if (!p && !allowDt && regions.some(r => foot(cur).some(f => regionHasPoint(r.document, cellCenter(f.i, f.j), doc.elevation ?? 0)))) p = "Difficult Terrain";
+    let p = wallBetween(mid(prev), mid(cur)) ? "a wall is in the way" : chargeSquareProblem(doc, prev, cur, w, h, { allowDt, mover: m });
+    if (!p && !allowDt && hardAt(cur, prev).terrain) p = "Difficult Terrain";
     if (p) { bad = n; problem = p; }
   }
   const tl = c => canvas.grid.getTopLeftPoint({ i: c.i, j: c.j });

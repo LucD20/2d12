@@ -90,7 +90,7 @@ tokens.push({ id: "x", name: "Orc", actor: {}, document: { id: "x", x: 300, y: 2
 for (const side of ["left", "right"]) { const p = mv.chargePath(runner, { i: 0, j: 0 }, { i: 3, j: 6 }, side); console.log(`Charge picker A1 to G4, ties ${side}:`, p.cells.map(sq).join(" "), "| ties", p.ties, "| first not legal:", p.bad >= 0 ? `${sq(p.cells[p.bad])} (${p.problem})` : "none"); }
 tokens.length = 0;
 const mvSrc = src("module/move.mjs");
-console.log("Charge checks the chosen line square by square:", mvSrc.includes("export function chargePath(doc, a, b, side") && mvSrc.includes("chargeSquareProblem(doc, prev, cur, w, h)"));   // v0.0.218: the Charge picker
+console.log("Charge checks the chosen line square by square:", mvSrc.includes("export function chargePath(doc, a, b, side") && mvSrc.includes("chargeSquareProblem(doc, prev, cur, w, h, { allowDt, mover: m })"));   // v0.0.218: the Charge picker
 
 console.log("--- Haul");
 const h = b.BASIC_ACTIONS.haul, lad = h.versions.map(v => `${v.ap}AP: ${[v.x1, v.x2, v.x3].map(x => (x.match(/pulled\|distance:(\d)/)?.[1] ?? "0")).join("/")}`).join(" | ");

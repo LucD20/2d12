@@ -1,0 +1,41 @@
+--- the ford (columns 2 and 3), from column 5 to column 1
+an Advance: ruler 2 | hook 2 | area 2 | pathfinding 2 | line 2
+a Crawl (dt): ruler 0 | hook 0 | area 0 | pathfinding 0 | line 0
+Cut Through's Evade: ruler 0 | hook 0 | area 0 | pathfinding 0 | line 0
+Cuir Bouilli's Evade, its free square used (dt0): ruler 2 | hook 2 | area 2 | pathfinding 2 | line 2
+any other Evade (the ruler shows the price, the rest refuse): ruler 2 | hook x | area x | pathfinding x | line 2
+--- through an ally's space (column 7), from column 9 to column 6
+an Advance: ruler 1 | hook 1 | area 1 | pathfinding 1 | line 1
+a Crawl (dt): ruler 0 | hook 0 | area 0 | pathfinding 0 | line 0
+an Evade (an ally's space costs it nothing): ruler 0 | hook 0 | area 0 | pathfinding 0 | line 0
+a Tumble's Advance: ruler 1 | hook 1 | area 1 | pathfinding 1 | line 1
+--- open ground, from column 9 to column 5
+an Advance: ruler 0 | hook 0 | area 0 | pathfinding 0 | line 0
+--- the Charge's line: Difficult Terrain of any kind stops it
+through the ford: stopped at square 2 (Difficult Terrain)
+on open ground: legal
+--- the rule, case by case (moverules.mjs)
+an Advance, dark: step 2, enter 1, hard true
+an Advance, zone: step 2, enter 1, hard true
+an Advance, region: step 2, enter 1, hard true
+an Advance, limit: step 2, enter 1, hard true
+an Advance, two reasons at once (1 more, once): step 2, enter 1, hard true
+an Advance, a region Foundry priced 2 already (no stacking): step 2, enter 1, hard true
+  the same with Foundry's price given: 2
+an Advance, an ally's space: step 2, enter 1, hard true
+an Advance, open ground: step 1, enter 0, hard false
+a clumsy mover, open ground: step 2, enter 1, hard true
+it always ignores Difficult Terrain, a Zone: step 1, enter 0, hard false
+it always ignores Difficult Terrain, an ally's space: step 2, enter 1, hard true
+  and a region Foundry priced 2: 1
+a Crawl or Cut Through, everything at once: step 1, enter 0, hard false
+an Evade, a Zone: step 2, enter Infinity, hard true
+an Evade, an ally's space: step 1, enter 0, hard false
+an Evade, a Bloodied enemy's space: step 2, enter Infinity, hard true
+a Tumble's Evade, a Bloodied enemy's space: step 1, enter 0, hard false
+a Tumble's Evade, an Unconscious enemy's space: step 2, enter 1, hard true
+Cuir Bouilli's Evade, its free square unused: step 2, enter 0, hard true
+Cuir Bouilli's Evade, after it: step 2, enter 1, hard true
+--- wired
+the ruler, the area and the Charge's line ask the one rule: true true true
+every install way of the cost function is kept (not reduced before Lucas's rulerInfo line): true | rulerCountsDifficult and bigMode kept: true
