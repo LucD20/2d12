@@ -1,5 +1,5 @@
 // v0.0.835 (the movement reorganization, step 10; foundry/move-audit.md): Forced Movement's flow and its map tools.
-// @Move[pushed|pulled|slid|reposition] chips (pushFlow): who is moved (pushPicker), Steadiness, an Immobilized creature's check, the squares
+// @Move[pushed|pulled|slid|reposition] chips (pushFlow): the order of several creatures (orderForced, v0.0.842), who is moved (pushPicker), Steadiness, an Immobilized creature's check, the squares
 // it can end on shown on the map (choosePush for a Pushed or a Pulled, choosePath for a Slid or a Reposition), the move itself (moveThrough,
 // as moveops.mjs "forced": no payment, no movement Reaction), Collision and its damage. Then the GM's Alt-drag, which moves any token as
 // Forced Movement (forcedDrag, with its preview). The geometry is forcedgeo.mjs (pure); what blocks a forced move is move.mjs's (forcedWays).
@@ -583,10 +583,32 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
   const follow = !!cfg.follow;   // v0.0.727 (Lucas: "Is this hard coded btw? It will likely be used more times"): the chip's follow:yes, no card's name
   const immState = { saveTotal: null };
+  // v0.0.842 (Lucas, checklist on v0.0.835: "Moving a creature with forced movement should ask the order"): several creatures are moved one at a
+  // time, and where the first ends changes where the next can go, so the order is asked first, as [Chain]'s is (orderpick.mjs: drag, arrows,
+  // remove), by whoever resolves the movement. The book doesn't say who orders them (book/rules-backlog.md); the origin chooses the destinations.
+  targets = await orderForced(targets, { cfg, ctx, mode, origin, N });
+  if (!targets) return;
   for (const t of targets) {
+    if (typeof canvas.tokens?.get === "function" && !canvas.tokens.get(t.id)) continue;   // its token was deleted since the order was set
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
     await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null, follow });
   }
+}
+
+/** Pure: the creatures in the order chosen (idx: askOrder's answer; null: cancelled → null; a creature left out is not moved). */
+export const inOrder = (targets, idx) => (Array.isArray(idx) ? idx.map(i => targets[i]).filter(Boolean) : null);
+/** v0.0.842: 2 or more creatures to move: their order is asked (null: cancelled, nothing is moved). One creature: no question. */
+async function orderForced(targets, { cfg, ctx, mode, origin, N }) {
+  if (targets.length < 2) return targets;
+  const label = MOVE_LABEL[mode], actName = actionNameOf(ctx);
+  const { askOrder } = await import("./orderpick.mjs");
+  const idx = await askOrder({
+    title: `${label}: the order`, name: actName || `${label} ${N}`, sub: actName ? forcedStat(mode, N).replace(/ squares?$/, "") : "", icon: "fa-list-ol",
+    text: `${targets.length} creatures are moved one at a time: each is placed before the next.`,
+    rows: targets.map(t => { const d = distanceFor(cfg, ctx, t, N); return { name: t.name, img: t.document?.texture?.src || t.actor?.img || "", note: d === N ? "" : `${label} ${d}` }; }),
+    verb: "Don't move", confirm: "Begin", count: n => (n ? `${n} to move, top first` : "None is moved")
+  });
+  return inOrder(targets, idx);
 }
 
 /** v0.0.249: the chip's distance for this creature: its Tier's (t2:1|t3:2 on the chip, read from the damage card's rows) or the chip's. */

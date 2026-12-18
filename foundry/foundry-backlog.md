@@ -31,7 +31,10 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Reload shows a damage button** (his note).
 - [ ] **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
 - [ ] **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
-- [ ] **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
+- [x] **(v0.0.842: `module/orderpick.mjs askOrder`, asked by `forcedmove.mjs pushFlow`)** **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
+  - Built: 2 or more creatures open a pick window with [Chain]'s list (drag, arrows, remove; `orderstack.mjs`), then they are placed one at a time in that order. Removing one leaves it where it is; Cancel moves nobody. t566; to-test n842-forced-order.
+  - Left as it was: a `pick:yes` movement (Smite's light), whose bottom bar already has the next creature clicked each time.
+  - Assumed: whoever resolves the movement orders it (the book is silent: `book/rules-backlog.md`).
 
 ## THE MOVEMENT CODE'S AUDIT (Lucas, 2026-12-17: "Is the code behind several movement bugs a mess? If it is, we can run a fable on it to organize it", then "Run the audit"; Fable, read-only: `foundry/move-audit.md`)
 

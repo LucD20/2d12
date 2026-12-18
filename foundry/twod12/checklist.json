@@ -36,6 +36,14 @@
      "rev": 1
     },
     {
+     "id": "n842-forced-order",
+     "v": "v0.0.842",
+     "title": "A Forced Movement of several creatures asks their order first",
+     "do": "In a combat, select the **Orc Warrior**, target the **Goblin Sneak** and **Aveline (level 1)**, post `@Move[pushed|distance:2]` in the chat and click it. In the window, drag Aveline's row above the Goblin Sneak's, press an arrow, then Begin, and place both. Click the chip again, remove one creature with its X, then Begin. Click it a third time and press Cancel. Last, target one creature only and click the chip.",
+     "expect": "A small window in the system's look lists both creatures, numbered, with their pictures; the drag and the arrows change the numbers. After Begin the map asks for each creature in the order shown. The removed creature is not asked. Cancel moves nobody. One creature: no window, the map asks at once. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n841-ruler-counts",
      "v": "v0.0.841",
      "title": "The ruler still counts Difficult Terrain (its cost is on the movement actions only)",

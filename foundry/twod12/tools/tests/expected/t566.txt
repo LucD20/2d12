@@ -1,0 +1,24 @@
+--- the order's stack (orderstack.mjs, as a [Chain]'s before Begin)
+as targeted: Goblin Sneak, Orc Warrior, Grave Wisp
+the Goblin Sneak later: Orc Warrior, Goblin Sneak, Grave Wisp
+the Grave Wisp earlier: Orc Warrior, Grave Wisp, Goblin Sneak
+the first can't go earlier, the last can't go later: true true
+the Orc Warrior is not moved: Grave Wisp, Goblin Sneak | answer: [2,0] | an unknown button changes nothing: true
+--- the list
+rows, in order (data-i): 1,2,0 | numbered 1 to 3: 1,2,3
+each row: a grip, earlier, later, remove: 3 3 3 3
+the first row's earlier and the last row's later are off: true true | the others are on: true
+a creature's own distance is its note: true | its picture: true | the remove button's words: true
+names are escaped: true
+--- the window (a pick window: no Foundry dialog)
+{"title":"Pushed: the order","name":"Shield Bash","text":"2 creatures.","confirm":"Begin","msg":"2 to move, top first","list":true,"redraw":true,"other":false,"after":"data-i=\"1\",data-i=\"0\""}
+the answer (the rows' indexes in the order chosen): [1,0]
+every creature removed: {"order":[],"msg":"None is moved"}
+Cancel: null
+--- Forced Movement: the creatures in the order chosen
+[2,0,1]: Grave Wisp, Goblin Sneak, Orc Warrior | one left out [1,0]: Orc Warrior, Goblin Sneak | all left out []: (none) | Cancel: nothing is moved (cancelled)
+--- wired
+pushFlow asks before its loop, and only for 2 or more: true
+the pick:yes bar keeps its own way (the next creature is clicked each time): true
+the list reuses the chain's stack and drag: true | no Foundry dialog: true
+every class the list uses is styled (items-dialogs.css): all | pw-ord pw-ord-av pw-ord-btn pw-ord-ctl pw-ord-grip pw-ord-it pw-ord-name pw-ord-note pw-ord-num

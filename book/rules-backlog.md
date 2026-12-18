@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## FORCED MOVEMENT OF SEVERAL CREATURES: WHO CHOOSES THE ORDER (a question, 2026-12-18; not in the book yet)
+
+- [ ] **The book doesn't say in what order several creatures are moved by one Forced Movement, or who decides.** Chapter 3 says the creature using the Action chooses the destinations; [Chain] (Chapter 7) says "in an order you choose". The order matters: where the first ends changes where the next can go. Foundry v0.0.842 asks the one who resolves the movement (Lucas, checklist on v0.0.835: "Moving a creature with forced movement should ask the order"). To decide: write "you choose the order" under Forced Movement, and say whether the same holds for Reposition.
+
 ## A DURATION IN ROUNDS IS NOT A TURN-CYCLE (Lucas, 2026-12-16: "1", to adding a line, no rule change; applied to the book)
 
 - [x] **Wording only** (Chapter 2, Rounds; Glossary, Turn-cycle): a Round Action comes back at the start of your turn, but an effect applied for 1 round on your turn lasts until the end of your next turn (Raise Shield stays up through it). Lucas asked whether "1 round" had changed, since Round's Frequency counts start to start; it hadn't. Foundry: nothing to follow.

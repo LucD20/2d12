@@ -43,6 +43,10 @@ Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warr
 Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. No error in the console.
 Rev: 1
 
+### n842-forced-order · v0.0.842 · A Forced Movement of several creatures asks their order first
+Do: In a combat, select the **Orc Warrior**, target the **Goblin Sneak** and **Aveline (level 1)**, post `@Move[pushed|distance:2]` in the chat and click it. In the window, drag Aveline's row above the Goblin Sneak's, press an arrow, then Begin, and place both. Click the chip again, remove one creature with its X, then Begin. Click it a third time and press Cancel. Last, target one creature only and click the chip.
+Expect: A small window in the system's look lists both creatures, numbered, with their pictures; the drag and the arrows change the numbers. After Begin the map asks for each creature in the order shown. The removed creature is not asked. Cancel moves nobody. One creature: no window, the map asks at once. No error in the console.
+
 ### n841-ruler-counts · v0.0.841 · The ruler still counts Difficult Terrain (its cost is on the movement actions only)
 Do: After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.
 Expect: The ruler reads 4 (Sylwen's square counts 1 more) and the bar takes 4 squares. The notification ends in "the ruler counts it" and names each action with "assigned" or "defined": note which word in the report. No error in the console.

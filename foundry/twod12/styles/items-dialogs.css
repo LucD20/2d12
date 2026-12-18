@@ -763,6 +763,23 @@
 .twod12-type .application.pickwin.pw-warn .cw-icon { color: var(--ui-bane); border-color: var(--ui-bane); }
 .twod12-type .application.pickwin.pw-warn .cw-btn.primary { background: var(--ui-btn-danger-bg) !important; border-color: var(--ui-btn-danger-bg) !important; color: var(--ui-btn-ink-light) !important; font-weight: 700; }
 .twod12-type .application.pickwin.pw-warn .cw-btn.primary:hover:not(:disabled) { background: var(--ui-btn-danger-hover) !important; border-color: var(--ui-btn-danger-hover) !important; }
+/* v0.0.842: an order list in a pick window (orderpick.mjs): [Chain]'s rows (cards-chat.css .chn-it), one creature a row */
+.twod12-type .application.pickwin .pw-ord { display: flex; flex-direction: column; margin-top: 6px; }
+.twod12-type .application.pickwin .pw-ord-it { display: flex; align-items: center; gap: 6px; min-height: 30px; padding: 2px 0; border-top: 1px solid var(--ui-hairline); }
+.twod12-type .application.pickwin .pw-ord-it:first-child { border-top: 0; }
+.twod12-type .application.pickwin .pw-ord-it.drag { background: var(--ui-panel-2); box-shadow: 0 0 0 1px var(--ui-rule-gold); border-top-color: transparent; opacity: 0.9; }
+.twod12-type .application.pickwin .pw-ord-grip { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 24px; color: var(--ui-faint); cursor: grab; border-radius: var(--ui-radius-sm); }
+.twod12-type .application.pickwin .pw-ord-grip:hover { color: var(--ui-gold); background: var(--ui-hover); }
+.twod12-type .application.pickwin .pw-ord-num { flex: none; min-width: 13px; font-size: 11px; font-weight: 700; color: var(--ui-gold); text-align: center; }
+.twod12-type .application.pickwin .pw-ord-av { flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--ui-border); }
+.twod12-type .application.pickwin .pw-ord-av img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; }
+.twod12-type .application.pickwin .pw-ord-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ui-ink); }
+.twod12-type .application.pickwin .pw-ord-note { flex: none; font-size: 11px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .application.pickwin .pw-ord-ctl { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+.twod12-type .application.pickwin button.pw-ord-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; min-height: 24px; margin: 0; padding: 0; border: 0; border-radius: var(--ui-radius-sm); background: transparent; color: var(--ui-mute); box-shadow: none; cursor: pointer; }
+.twod12-type .application.pickwin button.pw-ord-btn:hover:not([disabled]) { color: var(--ui-gold); background: var(--ui-hover); }
+.twod12-type .application.pickwin button.pw-ord-btn.rm:hover:not([disabled]) { color: var(--ui-bane); }
+.twod12-type .application.pickwin button.pw-ord-btn[disabled] { opacity: 0.3; cursor: default; }
 .twod12-type .application.pickwin .pw-choices { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .twod12-type .application.pickwin .pw-opt {
   display: flex;
