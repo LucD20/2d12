@@ -135,7 +135,7 @@
 **New Weapon Property, Unassuming:**
 > Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
 
-## Decision 3: the Nadziak's Weapon Technique (proposed 2026-12-18, waiting for Lucas)
+## Decision 3: the Nadziak's Weapon Technique (way 2's idea DECIDED 2026-12-18, in Lucas's shape; its numbers waiting for him)
 
 **What the Technique should show** (the research): the hammer face "designed to deliver a stunning blow on a steel helmet" (the Met, item 1); hammer first, then the beak (item 9); the blow behind the ear (Kitowicz, item 10). The hook belongs to the Horseman's Pick and the two-handers, the finishing blow on a Prone foe to the Mattock (Raven's Beak, its draft).
 
@@ -206,3 +206,33 @@
 | A Critical of its own (behind the ear) | rule 9 allows a few: **an option on any way**, "Critical: Dazed 2" (Kitowicz's blow that killed at once) |
 
 **For Lucas:** way 1, 2 or 3; Way 1's "Blunt" Special, yes or no; the Critical, yes or no.
+
+**Lucas's answer (2026-12-18): "2 is cool and we can do a technique be different, like: Make two Basic attacks against one target with the Nadziak. The first one deals Blunt the second one deals Piercing and both deal an extra 1[D] on T2 and T3."** Way 2's idea in a new shape: the hammer and the beak as two Basic Attacks in one card.
+
+**What it breaks, said once:** a Technique has been "one roll" since the bows, and the charter's rule 18 says "one roll, several hits beats several rolls" (Double Shot was "quite boring"). This card is two rolls. It is his call; if it stays two rolls, the Nadziak is the first Technique that is, and the inherited line changes to "one roll, unless the card says otherwise".
+
+**The price** `[judgment, the dice]`: the Nadziak's Basic Attack at Arms +2 against Defense 13 (28% / 45% / 27%): Tier 1 1d4! (3.3), Tier 2 1[W] + [Mod] (7.3), Tier 3 1[W] + 1[D] + [Mod] (15.4): **about 8.4 a Basic Attack**. 1[D] more on Tier 2 (a d4!, 3.3) and Tier 3 (a d6!, 4.2) adds about 2.6 to one. Two Basic Attacks cost 2 AP, so the card costs 2 AP, and the measure is two plain Basic Attacks: **16.8**.
+
+| | The extra 1[D] | A use | Against two Basic Attacks |
+|---|---|---|---|
+| **A (his, as written)** | on both Basic Attacks | about 22.0 | **about +5.3 (+31%)** |
+| **B (Claude's pick)** | on the second only, and only when the first landed on Tier 2 or 3 (the hammer opens, the beak goes in) | about 18.7 | **about +1.9 (+11%)** |
+| C | on the second only, always | about 19.4 | about +2.6 (+16%) |
+
+Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Techniques sit about even. A is far over that band; B is a little over, for a card that takes two thirds of the turn.
+
+> **Hammer Then Beak** · Round · 2 AP
+> *You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.*
+> Weapon · Melee
+> Distance: Weapon | Target: One creature
+> **Effect:** Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce.
+> **(A)** Each adds 1[D] on its Tier 2 and Tier 3.
+> **(B)** If the first lands on Tier 2 or 3, the second adds 1[D] on its Tier 2 and Tier 3.
+
+**What it touches:**
+- **Everything that fires on a Strike fires twice** (each Basic Attack is a Strike): the Puncture on both, the Paladin's and the Scoundrel's riders that read "a [Strike] Action", Reactions that trigger on a Strike. The card itself carries no [Strike] trait, so it isn't counted three times.
+- **A Critical** is the Basic Attack's own (1d10!) on either roll.
+- **2 AP** leaves 1 AP in a 3 AP turn: a Move, an Evade or a Basic Attack, so the card is the turn's centre.
+- **Resistance:** the two hits are two subtypes, so a creature that resists one takes the other whole.
+
+**For Lucas:** A, B or C; and whether "a Technique is one roll" changes for this card.
