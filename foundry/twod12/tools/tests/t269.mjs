@@ -54,7 +54,7 @@ const S = src("module/states.mjs");
 console.log("Kindled Wrath: Bloodied or Down, the ally's name:", S.includes("const named = words.filter(w => JSON.stringify(h.when).includes(`target:becomes:${w.toLowerCase()}`));") && S.includes("(${actor.name} is ${(named.length ? named : words).join"));
 const rescue = JSON.stringify(card("Hold the Line").system.versions), relocate = JSON.stringify(card("Relocate")?.system?.versions ?? []);
 // v0.0.520 (the cleanup audit, B2-021; book, Chapter 3, Reposition: every Reposition stays within your Reach): move.mjs holds every one (choosePath)
-console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", src("module/move.mjs").includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes") && !rescue.includes("reach:yes"));
+console.log("every Reposition held within Reach (move.mjs), Relocate's card writes nothing more:", (src("module/move.mjs") + src("module/forcedmove.mjs")).includes("if (repo && globalThis.canvas?.tokens?.get?.(origin?.id)) withinReach = true;") && !relocate.includes("reach:yes") && !rescue.includes("reach:yes"));
 console.log("dead Hallowed Stance Setup hook retired; range waits for Setup movement:", src("module/cardlines.mjs").includes('top.splice(at, 0, { label: "Setup", html: setupHtml })') && A.includes("String(it.setup ?? \"\").includes(\"@Move\")"));
 
 console.log("--- the rest");

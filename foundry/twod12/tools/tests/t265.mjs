@@ -9,7 +9,7 @@ globalThis.Combat = class {}; globalThis.CONFIG = { statusEffects: [] }; globalT
 globalThis.game = { settings: { get: () => true }, user: { id: "u", targets: new Set() }, combat: null };
 globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: Fd, NumberField: Fd, StringField: Fd, BooleanField: Fd, ArrayField: Fd, SetField: Fd, HTMLField: Fd } },
   applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => t } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
-const act = src("module/actions.mjs"), inl = src("module/inline.mjs"), mv = src("module/move.mjs"), tw = src("module/twod12.mjs");
+const act = src("module/actions.mjs"), inl = src("module/inline.mjs"), mv = (src("module/move.mjs") + src("module/forcedmove.mjs")), tw = src("module/twod12.mjs");
 
 console.log("--- the automation");
 const IN = await import(ROOTURL + "module/inline.mjs");

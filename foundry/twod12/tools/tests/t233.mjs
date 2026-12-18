@@ -29,7 +29,7 @@ const eff = src("module/effects.mjs");
 console.log("the countdown: one actor per uuid:", eff.includes("actors.set(c.actor.uuid, c.actor)"), "| each effect in its own try:", eff.includes("twod12 | the duration of"), "| skips one already gone:", eff.includes("!actor.effects.has(e.id)) continue;"));
 
 // 2. Forced movement (Lucas: a right-click cancelled it, then "Target the creature to move first" with a target set)
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs"));
 console.log("a hand click: the targeted creatures when the selected one is the pusher:", mv.includes("if (!targets.length && !ctx?.targets) targets = [...game.user.targets].filter(t => t.id !== origin.id);"), "| a square taken back by Backspace or the button (v0.0.461: a right-click pans the map):", mv.includes('else if (ev.key === "Backspace") { ev.preventDefault(); takeBack(); }'));
 
 // 3. Mastery: at most 1 per Weapon Group in each encounter (book, Chapter 15)

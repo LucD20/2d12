@@ -441,7 +441,7 @@ async function barModel(actor, token = null) {
       // creature to the other, not the one they stand on (adjacent is 1, even diagonally; every second diagonal 2; sizes and height counted),
       // the same count as the Range bands and the Reach (move.mjs squaresBetween); it was the gap between the tokens' corners
       if (selfTok && tt && globalThis.canvas?.grid) {
-        const { squaresBetween } = await import("./move.mjs"), n = squaresBetween(selfTok, tt);
+        const { squaresBetween } = await import("./distance.mjs"), n = squaresBetween(selfTok, tt);
         if (Number.isFinite(n)) {
           dist = `${n} sq`;
           try {

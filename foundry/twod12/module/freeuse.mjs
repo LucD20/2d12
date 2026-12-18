@@ -28,7 +28,7 @@ async function chooseAction(list, spec, actor = null) {
   if (list.length > 1 && actor && list.every(i => i.system?.basicAttack)) {
     try {
       const self = actor.getActiveTokens?.()[0], tgt = [...(game.user?.targets ?? [])][0];
-      if (self && tgt) { const { squaresBetween } = await import("./move.mjs"); const r = basicReaching(list, squaresBetween(self, tgt), actor.system?.reach); if (r.length === 1) return r[0]; if (r.length) list = r; }
+      if (self && tgt) { const { squaresBetween } = await import("./distance.mjs"); const r = basicReaching(list, squaresBetween(self, tgt), actor.system?.reach); if (r.length === 1) return r[0]; if (r.length) list = r; }
     } catch (e) { console.warn("twod12 | which Basic attack", e); }
   }
   if (list.length <= 1) return list[0] ?? null;

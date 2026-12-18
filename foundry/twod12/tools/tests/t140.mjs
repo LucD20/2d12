@@ -89,7 +89,7 @@ console.log("with no Orc, a drag along row 1 is honored at every tie:", (tokens.
 tokens.push({ id: "x", name: "Orc", actor: {}, document: { id: "x", x: 300, y: 200, width: 1, height: 1, disposition: -1, hidden: false } });
 for (const side of ["left", "right"]) { const p = mv.chargePath(runner, { i: 0, j: 0 }, { i: 3, j: 6 }, side); console.log(`Charge picker A1 to G4, ties ${side}:`, p.cells.map(sq).join(" "), "| ties", p.ties, "| first not legal:", p.bad >= 0 ? `${sq(p.cells[p.bad])} (${p.problem})` : "none"); }
 tokens.length = 0;
-const mvSrc = src("module/move.mjs");
+const mvSrc = (src("module/move.mjs") + src("module/chargepick.mjs"));
 console.log("Charge checks the chosen line square by square:", mvSrc.includes("export function chargePath(doc, a, b, side") && mvSrc.includes("chargeSquareProblem(doc, prev, cur, w, h, { allowDt, mover: m })"));   // v0.0.218: the Charge picker
 
 console.log("--- Haul");

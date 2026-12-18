@@ -14,7 +14,7 @@ const txt = h => String(h).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 // 1. Follow-ups
 const FU = await import(ROOTURL + "module/followup.mjs");
 console.log("the block:", txt(FU.followHtml([{ icon: "fa-shield-heart", html: "<b>Ogre Chieftain</b> gains <b>Guard 6</b>." }, { icon: "fa-hand", html: "<b>Orc Warrior</b> is Pushed 1." }])), "| none:", JSON.stringify(FU.followHtml([])));
-console.log("Guard and forced movement go through it:", src("module/inline.mjs").includes('await postFollow(ctx.message, "fa-shield-heart"'), (src("module/move.mjs").match(/postFollow\(opts\.msg/g) ?? []).length === 3, "| the GM writes another user's card:", src("module/damage.mjs").includes('data?.type === "followUp"'));
+console.log("Guard and forced movement go through it:", src("module/inline.mjs").includes('await postFollow(ctx.message, "fa-shield-heart"'), ((src("module/move.mjs") + src("module/forcedmove.mjs")).match(/postFollow\(opts\.msg/g) ?? []).length === 3, "| the GM writes another user's card:", src("module/damage.mjs").includes('data?.type === "followUp"'));
 
 // 2-3. The granted Action before the steps; no uses-left card
 const cc = src("module/chatcards.mjs");

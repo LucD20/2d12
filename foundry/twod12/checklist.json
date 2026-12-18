@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n835-split-files",
+     "v": "v0.0.835",
+     "title": "The pickers and Forced Movement still work from their own files",
+     "do": "Reload Foundry (F5) and look at the console. In a combat: use the Charge of **Aveline (level 1)** on the **Goblin Sneak** and click a destination; have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away (its straight-line Advance); post `@Move[pushed|distance:2]` with the **Orc Warrior** selected and two creatures targeted, and resolve both; as the GM, Alt-drag the **Goblin Sneak** 3 squares.",
+     "expect": "No error at load (\"twod12 |\" lines only). The Charge picker and the line picker open, show their squares and move the token. The Push asks for each creature in turn, shows its squares and moves it. The Alt-drag shows its preview and moves the token as Forced Movement. Nothing spent that wasn't before.",
+     "rev": 1
+    },
+    {
      "id": "n834-charge-reaction",
      "v": "v0.0.834",
      "title": "A Charge's movement offers movement Reactions",

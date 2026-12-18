@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n835-split-files · v0.0.835 · The pickers and Forced Movement still work from their own files
+Do: Reload Foundry (F5) and look at the console. In a combat: use the Charge of **Aveline (level 1)** on the **Goblin Sneak** and click a destination; have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away (its straight-line Advance); post `@Move[pushed|distance:2]` with the **Orc Warrior** selected and two creatures targeted, and resolve both; as the GM, Alt-drag the **Goblin Sneak** 3 squares.
+Expect: No error at load ("twod12 |" lines only). The Charge picker and the line picker open, show their squares and move the token. The Push asks for each creature in turn, shows its squares and moves it. The Alt-drag shows its preview and moves the token as Forced Movement. Nothing spent that wasn't before.
+
 ### n834-charge-reaction · v0.0.834 · A Charge's movement offers movement Reactions
 Do: In a combat, put the **Orc Warrior** where the Charge of **Aveline (level 1)** leaves its Reach on the way to another enemy (the **Goblin Sneak**, 5 squares away). Use her Charge and click the destination. Then have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away, his line Advance passing out of the Orc Warrior's Reach.
 Expect: Each time the Orc Warrior is offered its movement Reaction (Opportunity Attack) as for a dragged Advance, once for the movement. After the Charge its Basic Attack (1A) is still offered. Before v0.0.834 neither movement offered anything. Say if the Reaction window and the Charge's Basic Attack get in each other's way.

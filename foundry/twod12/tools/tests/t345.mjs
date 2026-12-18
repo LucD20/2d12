@@ -70,7 +70,7 @@ console.log("a click on square 4:", SF.chargeEndAt(cells, SF.chargeEnds(sqs, 3, 
 console.log("a large creature (2 x 2), a click inside its space at square 5:", SF.chargeEndAt(cells, SF.chargeEnds(sqs, 3, 5), { i: 1, j: 5 }, 2, 2));
 
 console.log("--- (8) the code");
-const mv = src("module/move.mjs"), cb = src("module/combat.mjs"), hud = src("module/hud.mjs"), css = src("styles/hud.css"), ov = src("styles/overlays.css");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs")), cb = src("module/combat.mjs"), hud = src("module/hud.mjs"), css = src("styles/hud.css"), ov = src("styles/overlays.css");
 console.log("the Charge: every enemy a row:", mv.includes("pickEl.innerHTML = cands.map(x => creatureRowHtml("), "| its title links its card:", mv.includes("<b>${cardLink(cardName, cardUuid)}</b>"), "| an end square clicked:", mv.includes("chargeEndAt(info.full.cells, info.ends, cellAt(p), W, H)"), "| no Charge anyway:", !/goLabel: blocked \? "Charge anyway"/.test(src("module/sitframe.mjs")));
 console.log("the squad in the middle:", cb.includes("pickBar({ hold: false, mid: true,"), "| the middle slot:", hud.includes("export function hudMidSlot()"), "| it stays there:", hud.includes('.hud-ask > .twod12-linebar:not(.ask-mid)'));
 console.log("the links' listener:", hud.includes("installNameLinks();"), "| the map hover outlines a row:", src("module/pickbar.mjs").includes('Hooks.on("hoverToken"') && mv.includes('Hooks.on("hoverToken"'));

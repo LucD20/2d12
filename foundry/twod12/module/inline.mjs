@@ -25,7 +25,7 @@ import { handleMove, moveDistance } from "./move.mjs";
 import { handleRally } from "./rally.mjs";
 import { gainGuard } from "./guard.mjs";
 import { handleUse } from "./freeuse.mjs";
-import { squaresBetween } from "./move.mjs";
+import { squaresBetween } from "./distance.mjs";
 import { evalExpr } from "./refs.mjs";
 import { resolve } from "./formula.mjs";
 import { ignoredBy, adjustCover } from "./automation.mjs";

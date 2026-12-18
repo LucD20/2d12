@@ -9,7 +9,8 @@
 // Off: the client setting "Pathfinding", a gridless or hex scene, Foundry asking to ignore walls, the Alt drag (Forced Movement), and while the
 // lucd20-automations module's own Pathfinding is on (it routes instead).
 
-import { moveRulesFor, spaceSplit } from "./move.mjs";
+import { moveRulesFor } from "./move.mjs";
+import { spaceSplit } from "./movearea.mjs";
 import { combatantOf } from "./combat.mjs";
 
 const F = "twod12";

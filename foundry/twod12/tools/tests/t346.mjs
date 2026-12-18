@@ -50,7 +50,7 @@ console.log("both lines valid: a choice:", JSON.stringify(MV.pathChoice(map, "2,
 map.delete("1,1");
 console.log("one line valid: no choice:", JSON.stringify(MV.pathChoice(map, "2,1", "diagonal").tie), L(MV.pathChoice(map, "2,1", "diagonal").path), "| pathTo the same:", L(MV.pathTo(map, "2,1", "diagonal")));
 console.log("the button:", SF.pathFlipHtml(true, "diagonal"), "|", SF.pathFlipHtml(false));
-const fb = src("module/move.mjs");
+const fb = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("on the Push and the Pull, Tab flips it:", fb.includes('(mode === "push" || mode === "pull" ? pathFlipHtml(false) : "")') && fb.includes('if (ev.key === "Tab" && !repo) { ev.preventDefault(); ev.stopImmediatePropagation(); flipPath(); }'));
 
 console.log("--- (4) G9: the urgent band, one sentence a moment, one question at a time");

@@ -40,7 +40,7 @@ console.log("--- wired");
 const all = fs.readdirSync(new URL("module/", ROOTURL)).filter(f => f.endsWith(".mjs"));
 const old = all.filter(f => f !== "moveops.mjs" && /twod12(Forced|Willing|Undo|Lean)\b/.test(src(`module/${f}`)));
 console.log("no module still writes or reads the four old flags:", old.length === 0 ? "none" : old.join(", "));
-const mv = src("module/move.mjs"), mo = src("module/moment.mjs"), hd = src("module/hide.mjs");
+const mv = (src("module/move.mjs") + src("module/forcedmove.mjs")) + src("module/chargepick.mjs"), mo = src("module/moment.mjs"), hd = src("module/hide.mjs");
 console.log("a Charge and a line Advance move as the creature's own:", (mv.match(/await moveThrough\(doc, points, "own"\);/g) ?? []).length, "| Forced Movement is the default:", mv.includes('async function moveThrough(doc, points, kind = "forced")'));
 console.log("only Forced Movement is forced for the Reaction windows:", mo.includes('forced: kind === "forced",'), "| a move taken back opens none:", mo.includes('if (kind === "lean" || kind === "undo" || movement?.method === "undo") return;'));
 console.log("Hide holds through Forced Movement and a move taken back:", hd.includes("!notOwnMove(opts)) {"));

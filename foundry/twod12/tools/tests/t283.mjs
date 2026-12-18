@@ -28,7 +28,7 @@ console.log("--- the rewind");
 console.log("an Advance bought during the drag, 2 back:", JSON.stringify(M.backRefund({ freeMove: 0, moveLeft: 0, ap: 4 }, { freeMove: 0, moveLeft: 1, ap: 3 }, 2)), "| free squares, 2 back:", JSON.stringify(M.backRefund({ freeMove: 5, moveLeft: 0, ap: 4 }, { freeMove: 1, moveLeft: 0, ap: 4 }, 2)),
   "| all the way: the AP too:", (src("module/moment.mjs").includes("const flags = c ? moveBefore(c) : null;") && src("module/movestate.mjs").includes('ap: num(c?.getFlag?.(F, "ap")) });')));
 console.log("--- Charge, the HUD, the strip, the cover lines");
-const mv = src("module/move.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs"));
 console.log("another enemy targeted becomes the target (v0.0.516: targeting, not a click):", mv.includes('const targetHook = Hooks.on("targetToken", onTarget);'), "| never on a creature's space:", mv.includes("const freeBack = (cells, idx"), "| in the Situational section:", mv.includes('bar.classList.toggle("in-side", inSide)'),
   "| its Weapon Attack chip's name uses it:", !src("module/inline.mjs").includes('if (kind === "Use" && cfg.target'));
 console.log("a Large token's space (v0.0.468: read from a drag's first step, top-left or center):", mv.includes('if (f && f.i === tl0.i && f.j === tl0.j) bigMode.set(doc.id, "tl");') && mv.includes("const at = shift(c0);"), "| the Light weapon a warning:", src("module/rollinput.mjs").includes("blocked.push(...(c.warns ?? []));"));

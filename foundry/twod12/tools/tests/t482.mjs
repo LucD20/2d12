@@ -7,7 +7,7 @@ import { fileURLToPath as rootPath } from "node:url";
 
 const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 const src = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
-const act = src("module/actions.mjs"), sh = src("module/actor-sheets.mjs"), rd = src("module/rolldlg.mjs"), inl = src("module/inline.mjs"), mv = src("module/move.mjs");
+const act = src("module/actions.mjs"), sh = src("module/actor-sheets.mjs"), rd = src("module/rolldlg.mjs"), inl = src("module/inline.mjs"), mv = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("sneak-gate, one warning:", act.includes("if (!opts.offWarned) ui.notifications.warn"), (sh.match(/override: true, offWarned: true/g) ?? []).length);
 console.log("no One roll against:", !rd.includes("One roll against"));
 console.log("follow is data:", inl.includes('key === "follow"'), mv.includes("const follow = !!cfg.follow;"), !mv.includes('getFlag?.(F, "basic") === "shove"'));

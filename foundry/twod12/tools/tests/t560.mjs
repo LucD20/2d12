@@ -128,6 +128,6 @@ row("Cuir Bouilli's Evade, after it", { evading: true, first: true, firstFree: f
 
 console.log("--- wired");
 import fs from "node:fs";
-const mv = fs.readFileSync(ROOT + "module/move.mjs", "utf8");
+const mv = fs.readFileSync(ROOT + "module/move.mjs", "utf8") + fs.readFileSync(ROOT + "module/chargepick.mjs", "utf8");   // v0.0.835: the Charge's line is chargepick.mjs
 console.log("the ruler, the area and the Charge's line ask the one rule:", mv.includes("return stepCostOf(m, squaresFor(m, cells,"), mv.includes("v = enterCostOf(m, facts(cell, from))"), mv.includes("squareHard(m, squaresFor(m, foot(cur), { from: prev, at: cur, limits }))"));
 console.log("every install way of the cost function is kept (not reduced before Lucas's rulerInfo line):", ["plain assignment", "defining the property", "a copy of the action", "a copy of the actions", "a copy of the movement settings"].every(w => mv.includes(w)), "| rulerCountsDifficult and bigMode kept:", mv.includes("rulerCountsDifficult") && mv.includes("const bigMode = new Map()"));

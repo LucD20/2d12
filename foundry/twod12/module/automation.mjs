@@ -169,7 +169,7 @@ export function evalStat(formula, actor) {
 export async function rallyBonusFor(actor) {
   let near = () => false, mine = null;
   if (typeof canvas !== "undefined" && canvas?.ready) {
-    const { squaresBetween } = await import("./move.mjs");
+    const { squaresBetween } = await import("./distance.mjs");
     mine = actor.getActiveTokens?.()[0] ?? null;
     near = (t, n) => !!mine && t.document?.disposition === mine.document?.disposition && squaresBetween(t, mine) <= n;
   }

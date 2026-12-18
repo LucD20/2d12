@@ -14,11 +14,11 @@ const U = await import(ROOTURL + "module/util.mjs");
 const layer = { interactiveChildren: true };
 const a = U.holdTokenClicks(layer), b = U.holdTokenClicks(layer);
 console.log("two picks open:", layer.interactiveChildren, "| the first closes:", (a(), layer.interactiveChildren), "| the second closes:", (b(), layer.interactiveChildren), "| a release twice changes nothing:", (a(), b(), layer.interactiveChildren), "| a layer already off stays off:", (() => { const l = { interactiveChildren: false }; U.holdTokenClicks(l)(); return l.interactiveChildren; })());
-console.log("every map pick uses it:", ["module/pickbar.mjs", "module/move.mjs", "module/template.mjs"].every(f => src(f).includes("holdTokenClicks()")) && !["module/pickbar.mjs", "module/move.mjs", "module/template.mjs"].some(f => /interactiveChildren = (false|prevInteractive)/.test(src(f))));
+console.log("every map pick uses it:", ["module/pickbar.mjs", "module/forcedmove.mjs", "module/template.mjs"].every(f => src(f).includes("holdTokenClicks()")) && !["module/pickbar.mjs", "module/forcedmove.mjs", "module/template.mjs"].some(f => /interactiveChildren = (false|prevInteractive)/.test(src(f))));
 
 console.log("--- the Charge's enemy in the Encounter Log");
 const E = await import(ROOTURL + "module/enclog.mjs");
-console.log("a move line:", E.lineText({ k: "move", d: { mode: "Charge", n: 4, vs: "Orc Warrior" } }), "| without one:", E.lineText({ k: "move", d: { mode: "Advance", n: 3 } }), "| the Charge reads its target:", src("module/move.mjs").includes('{ logMode: "Charge", logVs: chargeVs, at: '));
+console.log("a move line:", E.lineText({ k: "move", d: { mode: "Charge", n: 4, vs: "Orc Warrior" } }), "| without one:", E.lineText({ k: "move", d: { mode: "Advance", n: 3 } }), "| the Charge reads its target:", (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs")).includes('{ logMode: "Charge", logVs: chargeVs, at: '));
 
 console.log("--- the rest, wired");
 console.log("a trigger card used or skipped is a bare line:", src("module/twod12.mjs").includes('c.firstElementChild.classList.contains("cc-trigger-settled")'),

@@ -9,7 +9,7 @@ globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class
 const S = await import(ROOTURL + "module/sysmsg.mjs");
 const src = f => fs.readFileSync(ROOT + f, "utf8");
 console.log("a system line colors its words:", S.sysLine("fa-shoe-prints", "<b>Nari</b> gains 1 Boon and uses 2 Rally Points; 1 Bane, 2 AP."));
-const mv = src("module/move.mjs"), us = src("module/usage.mjs"), inl = src("module/inline.mjs"), act = src("module/actions.mjs"), tw = src("module/twod12.mjs");
+const mv = (src("module/move.mjs") + src("module/chargepick.mjs") + src("module/forcedmove.mjs")), us = src("module/usage.mjs"), inl = src("module/inline.mjs"), act = src("module/actions.mjs"), tw = src("module/twod12.mjs");
 console.log("Charge given up: the use is taken back on the actor it was used from and on the combatant's:", mv.includes('actorUuid: f?.actorUuid ?? ""') && mv.includes("for (const a of new Set([from, c.actor].filter(Boolean)))"), "| the combatant's copy even with no actor record:", us.includes("the combatant's copy too, even when the actor had no record"));
 console.log("movement messages are system lines:", mv.includes('const post = html => ChatMessage.create({ content: sysLine("fa-shoe-prints", html, "movemsg") });') && mv.includes('await postFollow(opts.msg, "fa-hand", lines.join(" "), { cls: "pushmsg" });') /* v0.0.347: into its card, else a system line */);
 console.log("a larger creature's Charge: no destination square since v0.0.461 (a Charge always picks an enemy):", mv.includes("no destination square any more (compute(p) went)"));

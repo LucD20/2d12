@@ -32,6 +32,6 @@ const w = C.docs.find(d => d.name === "Word of Radiance");
 console.log("after:", w.system.versions.map(v => `${v.ap} AP: ${v.after}`).join(" | "), "| its Special (d8s against a Profane creature) is the description:", /Profane/.test(w.system.description ?? ""));   // v0.0.409 (pack F2)
 const mv = I.parseInline("Move", "pushed|distance:1|t3:2|pick:yes|from:area"), cd = I.parseInline("Condition", "prone|crit:yes");
 console.log("the chip options:", JSON.stringify({ from: mv.from, pick: mv.pick, t3: mv.tiers.t3 }), "| the distance by Tier:", I.tierDistance(mv, 2), I.tierDistance(mv, 3), "| Prone on the Criticals only:", cd.crit === true);
-const mvs = src("module/move.mjs");
+const mvs = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("move.mjs: the area's center as the origin, the distance per creature, the pusher named:", mvs.includes("function areaOrigin(ctx)") && mvs.includes('cfg.from === "area" ? areaOrigin(ctx)') && mvs.includes("function distanceFor(cfg, ctx, token, N)"), "| the cards keep the point and the Critical:", ac.includes("crit: !!chk?.crit, areaPoint: areaOutcome?.point ?? null") && dm.includes("areaPoint: f.areaPoint ?? null"));
 console.log("Rebuke's note:", G.loadCards().find(c => c.name === "Rebuke").foundry.automationNote);

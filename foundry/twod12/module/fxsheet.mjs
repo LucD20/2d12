@@ -835,7 +835,7 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
     if (otherTok && myTok) {
       const same = otherTok.document.disposition === myTok.document.disposition;
       Object.defineProperties(view, { ally: { value: same }, enemy: { value: !same } });   // a neutral counts as an enemy, as a row reads it
-      try { view.distance = (await import("./move.mjs")).squaresBetween(myTok, otherTok); } catch (e) { /* no grid */ }
+      try { view.distance = (await import("./distance.mjs")).squaresBetween(myTok, otherTok); } catch (e) { /* no grid */ }
     }
     const pt = X.pointsOf(rule)[0], against = rule?.ruleType === "rolls" && rule.whoseRolls === "againstThem";
     if (pt === "D" || against) { subjects.user = view; subjects.target = subjects.self; } else { subjects.target = view; subjects.user = subjects.self; }

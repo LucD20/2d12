@@ -24,7 +24,7 @@ const has = (l, k) => l.some(c => `${c.i},${c.j}` === k);
 console.log(`the ally's square: reachable ${has(area, "0,1")}, a stop ${has(stops, "0,1")}, crossed ${has(through, "0,1")}`);
 console.log(`along the row: (0,2) ${has(stops, "0,2")} (2 + 1), (0,3) ${has(stops, "0,3")} (it would cost 4)`);
 console.log(`stops ${stops.length}, crossed ${through.length}, the area ${area.length}`);
-const ms = src("module/move.mjs");
+const ms = (src("module/move.mjs") + src("module/forcedmove.mjs"));
 console.log("drawn from rangeStops, the crossed squares hatched:", ms.includes("const { stops: area, through } = rangeStops(area0, whoAt, own);") && ms.includes("for (const x of through) hatch(x, MK.INK, 0.35);"));
 console.log("a Crawl's 'dt' ends with its squares:", src("module/movepay.mjs").includes('const crawlEnded = !evadeEnded && paid.useFree > 0 && paid.free <= 0 && terrainMode(st.ignoreTerrain) === "dt";'));
 console.log("--- 3. The second diagonal across drags");

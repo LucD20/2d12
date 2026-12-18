@@ -1,6 +1,6 @@
 # Movement code audit (read-only), 2026-12-17
 
-**Status (v0.0.834):** steps 0 to 9 of section 6 are built (v0.0.825 to v0.0.834), none tried in Foundry; step 10 is open. The text below is the audit as written, before any step.
+**Status (v0.0.835):** steps 0 to 9 of section 6 are built and step 10 in part (v0.0.825 to v0.0.835), none tried in Foundry. Open from step 10: one function for the two pickers, the bars, the undo and the drag's hooks out of move.mjs, the cost function's single install way. The text below is the audit as written, before any step.
 
 Scope: `foundry/twod12/module/move.mjs` (3,381 lines, 105 exports), `pathfind.mjs` (255), `roundrules.mjs` (306), `hide.mjs` (282), `cover.mjs` (149), plus the hooks of `moment.mjs`, `hooks.mjs`, `lean.mjs`, `areafx.mjs`, `zone.mjs` that fire on the same token move. Nothing in the repository was changed (`git status` clean).
 

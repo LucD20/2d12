@@ -108,7 +108,7 @@ export async function runSetup(actor, item, token, deps = {}) {
     try {
       // v0.0.714 (A2, Lay on Hands): a straight-line Advance toward the target uses Charge's straight-line tool instead of a free drag; v0.0.776: moveDistance(cfg, actor), the card's distance capped at the Speed (the arguments were swapped: always 1)
       if (cfg.line === "target" && !deps.dialog && !deps.handleMove && token && globalThis.canvas?.ready) {
-        const { pickStraightLine, moveDistance } = await import("./move.mjs");
+        const { pickStraightLine } = await import("./chargepick.mjs"), { moveDistance } = await import("./move.mjs");
         const tgt = [...(game.user?.targets ?? [])].find(t => t.id !== token.id) ?? null;
         const ok = await pickStraightLine(actor, token, { max: moveDistance(cfg, actor), target: tgt, title: item.name, text: plainSetup(text), item });
         if (!ok) return { ok: false, done: false };
