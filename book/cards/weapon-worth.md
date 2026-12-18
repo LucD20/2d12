@@ -9,8 +9,8 @@
 ## The findings
 
 - **The one-handed weapons and the bows agree:** Arming Sword 10.1, Nadziak 10.2, Dirk 10.0, Kukri 9.8, Hunting Bow 9.8, Recurve Bow 9.9. Within 4% of each other.
-- **The two-handers sit over them:** Longsword 11.4 (+13%), Mattock 12.4 (+22%). Their rows pay more for the lost hand than the +2 a Tier rule: the Longsword is +3 on Tier 2 and +5 on Tier 3 over the Arming Sword, and the Basic Attack's Tier 3 adds the bigger [D] again. Either a free hand is worth what the Longsword pays (about 2.7 a Basic Attack, not 1.44), or both two-handers are over. Decided 2026-11-16 (swords decision 4); Lucas's to judge.
-- **Against the Longsword, the Mattock is +8.5%:** its row is level (+0.7%); its Puncture 3, Vicious, Relocate and Tool add about 0.9 the Longsword doesn't have. Ways back to it: the Tier 3 die a d6! (`0 / 4 + 1d6! / 9 + 1d6!`, total 11.8, +4%), or Vicious and Relocate off (11.8, +4%).
+- **The two-handers sit over them:** Longsword 11.4 (+13%), Mattock 11.8 (+16%). Their rows pay more for the lost hand than the +2 a Tier rule: the Longsword is +3 on Tier 2 and +5 on Tier 3 over the Arming Sword, and the Basic Attack's Tier 3 adds the bigger [D] again. Either a free hand is worth what the Longsword pays (about 2.7 a Basic Attack, not 1.44), or both two-handers are over. Decided 2026-11-16 (swords decision 4); Lucas's to judge.
+- **Against the Longsword, the Mattock is +3.4%** (Lucas, 2026-12-18: "Mattock Tier 3 to d6": its row `0 / 4 + 1d6! / 9 + 1d6!`; it was +8.5% with a d8!). Its row is 4% under the Longsword's; Puncture 3, Vicious, Relocate and Tool add about 0.85.
 - **The shields are under:** Buckler 8.7, Round Shield 9.3. They are carried with a weapon in the other hand, so their total is half of a pair; and Shield 1 (1.0) is the widest guess here.
 - **Arms +1** gives the same order (`--mod 1`).
 
@@ -62,12 +62,12 @@
 - Melee: 0.00
 - Two-handed: 0.00 [Lucas]
 - Puncture 3 (Mail): 0.27 [ruler, judgment]
-- Vicious: 0.22 [ruler]
+- Vicious: 0.18 [ruler]
 - Relocate: 0.30 [Ch14, judgment]
 - Tool: 0.10 [judgment]
 - Pierce / Slash (2 subtypes): 0.20 [judgment]
-- [V] 0 / 4 + 1d6! / 9 + 1d8!: 11.27 [ruler]
-- **Total: 12.36**
+- [V] 0 / 4 + 1d6! / 9 + 1d6!: 10.73 [ruler]
+- **Total: 11.78**
 
 **Buckler** (Shields, Basic)
 - Melee: 0.00
@@ -111,7 +111,7 @@
 | Kukri | Knives, Basic | 9.81 |
 | Dirk | Knives, Basic | 10.04 |
 | Nadziak | Picks, Basic | 10.21 |
-| Mattock | Picks, Basic | 12.36 |
+| Mattock | Picks, Basic | 11.78 |
 | Buckler | Shields, Basic | 8.73 |
 | Round Shield | Shields, Basic | 9.25 |
 | Hunting Bow | Bows, Basic | 9.79 |

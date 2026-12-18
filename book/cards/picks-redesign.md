@@ -359,7 +359,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 | Name | Group | Properties | Subtype | Range | Damage | Rung |
 |---|---|---|---|---|---|---|
 | **Nadziak** | Picks | Melee, Puncture 2 (Mail), Unassuming | Pierce / Blunt | 1 | [V] 0 / 2 + 1d4! / 5 + 1d6! | Basic |
-| **Mattock** | Picks | Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious | Pierce / Slash | 1 | [V] 0 / 4 + 1d6! / 9 + 1d8! | Basic |
+| **Mattock** | Picks | Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious | Pierce / Slash | 1 | [V] 0 / 4 + 1d6! / 9 + 1d6! | Basic |
 
 **New Weapon Properties:**
 - **Unassuming:** Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
@@ -443,3 +443,7 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 **Lucas (2026-12-18), after checking that Linked Actions count toward neither the 3 Strikes nor the At-will count (Chapter 2, Linked Actions; Chapter 7, Strike; Foundry the same): "3 AP". HAMMER THEN BEAK IS DECIDED AGAIN:** 3 AP, two Basic Attacks that stay Linked (not Doomed, not counted), **no extra [D]**. A turn: the card and one Basic Attack (the turn's first At-will Strike, rolled whole), about 24.9 against a plain turn's 18.8 (**+32%**, inside the band). **Claude's reading, his to revert:** "3 AP" is the 3 AP row of the table, which has no extra [D]; with both +1[D] at 3 AP the turn is +58%. The whole tree above is updated.
 
 **The worth of every finished weapon (Lucas, 2026-12-18):** `book/cards/weapon-worth.md` (from `node book/ruler/weapon-worth.mjs`). The Nadziak 10.2 sits with the one-handers and the bows (9.8 to 10.2); the Mattock 12.4 is the highest, +8.5% over the Longsword (11.4), which is itself +13% over the one-handers.
+
+**Lucas (2026-12-18): "Mattock Tier 3 to d6". THE MATTOCK'S ROW CHANGES:** `[V] 0 / 4 + 1d6! / 9 + 1d6!` (8 / 13 on the ruler's dice; the Tier 3 die a d6!, so its [D] is a d6! too: Raven's Beak's dice shrink with it). Its worth 11.8 against the Longsword's 11.4 (+3.4%; it was +8.5%). The whole tree above is updated; decision 4's table keeps the row as first decided, for the history.
+
+**Raven's Beak on the new row (ruler, Arms +2):** as decided, −5% against a standing foe (under the band), +33% against a Prone one. **The lift, exactly:** *Tier 2: [V] 1[W] + 1[D] + [Mod]. Tier 3: [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].* Standing **+12%**, Prone **+33%**: both inside the band. The Prone bonus moves to Tier 3 only, so the card still wants a foe on the ground.
