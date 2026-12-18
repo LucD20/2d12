@@ -37,7 +37,7 @@ import { unset, holdTokenClicks } from "./util.mjs";   // v0.0.277: removing a k
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
-import { rulesOfType, effectRules, effectEnds, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
+import { rulesOfType, effectRules, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
 import { askHtml, chargeButtons, offMap, freeMoveText, forcedDir, forcedLine, forcedStat, chargeWords, chargeReason, chargeEnds, chargeEndAt, tieFlipHtml, setTieFlip, pathFlipHtml, setPathFlip, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 import { pingLink, cardLink, tokenNameShown } from "./sitnames.mjs";   // v0.0.592 (R8, R7)
 import { creatureRowHtml } from "./pickbar.mjs";   // v0.0.592 (R7): the Charge's enemies as the pick's rows
@@ -78,12 +78,13 @@ const num = v => Number(v) || 0;
 /* Forced Movement's geometry: forcedgeo.mjs (v0.0.818); what a Forced  */
 /* Movement meets and Break Free's Check stay here                     */
 /* ------------------------------------------------------------------ */
-import { shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, onLineToward, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
+import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, onLineToward, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.819: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, dragBlockedBy, diagonalsOn, diagonalStep } from "./movepay.mjs";
 export * from "./movepay.mjs";
 export * from "./distance.mjs";
+export { stillThreatens } from "./unthreatened.mjs";   // v0.0.820: the Effects that end when their origin stops threatening
 
 /**
  * v0.0.532 (book, Chapter 3, Collision: "A Prone, an Unconscious or a dead creature never causes a Collision"): how a creature meets a Forced Movement
@@ -743,17 +744,9 @@ export async function advanceAsEvade(combatantId, max = 0) {
 }
 
 /* ------------------------------------------------------------------ v0.0.197-v0.0.198: a movement's line and its squares left (on the strip) */
-const VERB = { walk: "Advanced", evade: "Evaded" }, NOUN = { walk: "Advance", evade: "Evade" };
 let moveBar = null, lastBar = { id: "", until: 0 };
 /** Is a movement tag up for this combatant (or did one just close: its last drag's update comes after)? */
 const bannerOn = c => !!c?.id && ((!!moveBar && moveBar.c?.id === c.id) || (lastBar.id === c.id && Date.now() < lastBar.until));
-/** Pure: the chat line of a movement, while it goes on (moved null) and when it ends. */
-export const moveLine = (who, mode, name, ap, granted, moved = null) => {
-  const sq = n => `${n} square${n === 1 ? "" : "s"}`;
-  if (moved === null) return `<b>${esc(who)}</b> uses <b>${esc(name)}</b> <small>(${ap ? `${ap} AP: ` : ""}up to ${sq(granted)})</small>`;
-  const tag = [name !== NOUN[mode] ? name : "", ap ? `${ap} AP` : ""].filter(Boolean).join(", ");
-  return `<b>${esc(who)}</b> ${VERB[mode] ?? "moved"} <b>${moved}</b> of ${sq(granted)}${tag ? ` <small>(${esc(tag)})</small>` : ""}`;
-};
 
 /**
  * The movement banner (v0.0.198): a movement-only Action (Advance, Evade, Crawl) or a drag that pays an Advance. The squares left show on the
@@ -882,7 +875,6 @@ export async function endMovement(combatantId) {
       const m = game.messages?.get(charging.messageId);
       try { if (m?.canUserModify?.(game.user, "delete") ?? m?.isOwner) await m.delete(); else if (m) game.socket.emit("system.twod12", { type: "deleteMessage", messageId: m.id }); } catch (e) { console.warn("twod12 | Charge card", e); }
     }
-    const { sysLine } = await import("./sysmsg.mjs");
     return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: c.actor }), content: sysLine("fa-person-running-fast", `<b>${esc(c.name)}</b> gives up Charge.${back > 0 ? ` ${apText(back)} back.` : ""}`, "chargemsg") });
   }
   // v0.0.418 (Lucas, playtest 5, C6): no "ends the movement. N free squares unused." line
@@ -1842,49 +1834,6 @@ function drawDragPreview(preview) {
   MK.addOnTop(dragGfx, MK.Z.ACTIVE);
 }
 
-/** Pure check: given an origin token's threat profile and distance to target, does it still threaten? */
-export const stillThreatens = (profile, dist, originDown = false) => !originDown && (profile?.max ?? 0) > 0 && dist >= (profile?.min ?? 1) && dist <= profile.max;
-
-const endingUnthreatened = new Set();
-/** Active GM: end any effect flagged endWhenUnthreatened whose origin no longer threatens its bearer (e.g., Pressed that ends if you stop threatening). */
-async function checkUnthreatenedEffects(overrides = null, removedIds = null) {
-  if (!game.user?.isActiveGM || !canvas?.tokens) return;
-  const { threatProfile } = await import("./flanking.mjs");
-  const toks = (canvas.tokens.placeables ?? []).filter(t => !removedIds?.has?.(t.document?.id ?? t.id));
-  const at = t => {
-    const id = t?.document?.id ?? t?.id, ov = id ? overrides?.get?.(id) : null;
-    if (!ov) return t;
-    const d = t.document ?? t;
-    return { document: { x: ov.x ?? d.x, y: ov.y ?? d.y, width: d.width ?? 1, height: d.height ?? 1, elevation: ov.elevation ?? d.elevation ?? 0 } };
-  };
-  const byActor = new Map();
-  for (const t of toks) if (t.actor) { byActor.set(t.actor.uuid, t); if (t.actor.id && !byActor.has(`Actor.${t.actor.id}`)) byActor.set(`Actor.${t.actor.id}`, t); }
-  for (const t of toks) {
-    const a = t.actor;
-    if (!a) continue;
-    for (const e of [...(a.effects ?? [])]) {
-      if (e.disabled || !effectEnds(e).originStopsThreatening) continue;
-      const origUuid = String(e.origin ?? "");
-      if (!origUuid) continue;
-      const ot = byActor.get(origUuid) ?? toks.find(x => x.document?.uuid === origUuid) ?? null;
-      const oa = ot?.actor ?? null;
-      const down = !oa || !!oa.system?.atZero || oa.statuses?.has?.("unconscious") || oa.statuses?.has?.("dead");
-      const ok = ot && stillThreatens(threatProfile(oa), tokenDistance(at(ot), at(t)), down);
-      if (!ok) {
-        const key = e.uuid || `${a.uuid}|${e.id}`;
-        if (endingUnthreatened.has(key) || !a.effects?.has?.(e.id)) continue;
-        endingUnthreatened.add(key);
-        try {
-          const ename = String(e.name ?? "Effect"), oname = ot?.name ?? oa?.name ?? "its source";
-          await e.delete();
-          await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-shield-halved", `<b>${esc(ename)}</b> ends on <b>${esc(t.name)}</b> (${esc(oname)} no longer threatens it).`, "fxm") });
-        } catch (err) {
-          if (!/does not exist/i.test(String(err?.message ?? err))) console.warn("twod12 | unthreatened check", err);
-        } finally { endingUnthreatened.delete(key); }
-      }
-    }
-  }
-}
 
 /* ------------------------------------------------------------------ */
 /* v0.0.496 (Lucas): Drag-to-Advance range preview & Undo Movement (Ctrl+Z) */
@@ -2132,8 +2081,8 @@ export function registerMovement() {
   Hooks.on("combatTurnChange", () => { clearDragRange(); clearMoveUndo(); });
   Hooks.on("deleteCombat", () => { clearLooseMove(); clearMoveUndo(); });
   Hooks.on("canvasReady", () => { clearLooseMove(); clearMoveUndo(); });
-  // After a move (every client): an undone movement leaves its Trail, the undo entry takes Foundry's movement id, and the Effects that end when
-  // their origin stops threatening are checked, here with the movement's destination (doc.x/y may not have settled) and again in updateToken
+  // After a move (every client): an undone movement leaves its Trail, and the undo entry takes Foundry's movement id. (The Effects that end
+  // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.820.)
   Hooks.on("moveToken", (doc, movement, operation) => {
     if (operation?.twod12Lean) return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
@@ -2142,20 +2091,9 @@ export function registerMovement() {
       const top = peekMoveUndo(doc.id);
       if (top && !top.movementId) top.movementId = String(movement.id);
     }
-    const d = movement?.destination;
-    const ov = d && Number.isFinite(d.x) && Number.isFinite(d.y) ? new Map([[doc.id, d]]) : null;
-    checkUnthreatenedEffects(ov).catch(e => console.warn("twod12 | unthreatened check", e));
   });
   Hooks.on("updateToken", (doc, changes, options) => {
     if (!options?.twod12Lean && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
-    if (!options?.twod12Lean && ("x" in changes || "y" in changes || "elevation" in changes)) {
-      const ov = new Map([[doc.id, { x: changes.x ?? doc.x, y: changes.y ?? doc.y, elevation: changes.elevation ?? doc.elevation ?? 0 }]]);
-      checkUnthreatenedEffects(ov).catch(e => console.warn("twod12 | unthreatened check", e));
-    }
-  });
-  Hooks.on("deleteToken", doc => { checkUnthreatenedEffects(null, new Set([doc.id])).catch(e => console.warn("twod12 | unthreatened check", e)); });
-  Hooks.on("createActiveEffect", fx => {
-    if (fx?.statuses?.has?.("unconscious") || fx?.statuses?.has?.("dead")) checkUnthreatenedEffects().catch(e => console.warn("twod12 | unthreatened check", e));
   });
   Hooks.on("preMoveToken", (doc, movement, operation) => {
     try {
@@ -2315,7 +2253,6 @@ export function registerMovement() {
     } catch (e) { console.error("twod12 | movement tracking failed", e); }
   });
   import("./socket.mjs").then(({ registerSocketHandler }) => {
-    registerSocketHandler("reloadWeapon", async data => { const w = await fromUuid(data.uuid); if (w) await w.update({ "system.unloaded": false }); }, { gmOnly: true });
     registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });
     registerSocketHandler("pushMove", async data => {
       const doc = await fromUuid(data.tokenUuid);
@@ -2331,7 +2268,6 @@ export function registerMovement() {
 let rangeGfx = null;
 export function clearRange() { dragRangeId = ""; try { rangeGfx?.destroy(); } catch (e) { /* already gone */ } rangeGfx = null; }
 
-const NEIGH = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 
 
 /** v0.0.692: a space of several squares can't straddle a wall: true if a step between two of its own side-by-side squares is blocked. */
@@ -2359,7 +2295,7 @@ export function reachableSpace(cells, n, blocked = () => false, par0 = 0, enterC
     if (seen.has(k) && seen.get(k) <= cur.cost) continue;
     seen.set(k, cur.cost);
     const mine = new Set(foot(cur.i, cur.j).map(c => `${c.i},${c.j}`));
-    for (const [a, b] of NEIGH) {
+    for (const [a, b] of DIRS) {
       const diag = a !== 0 && b !== 0, nc = cur.cost + (diag ? (cur.par === 0 ? 1 : 2) : 1);
       if (nc > n) continue;
       const ni = cur.i + a, nj = cur.j + b, next = foot(ni, nj);
@@ -2389,7 +2325,7 @@ export function reachableCells(cells, n, blocked = () => false, par0 = 0, enterC
     const k = `${key(cur.i, cur.j)}|${cur.par}`;
     if (seen.has(k) && seen.get(k) <= cur.cost) continue;
     seen.set(k, cur.cost);
-    for (const [a, b] of NEIGH) {
+    for (const [a, b] of DIRS) {
       const diag = a !== 0 && b !== 0, step = diag ? (cur.par === 0 ? 1 : 2) : 1;
       const nc = cur.cost + step;
       if (nc > n) continue;
@@ -2486,7 +2422,7 @@ const diagParOf = c => num(c?.getFlag?.(F, "diagPar")) % 2;
  */
 export function oneStepSpaces(cells, blocked = () => false, enterCost = () => 0) {
   const own = new Set(cells.map(c => `${c.i},${c.j}`)), out = [];
-  for (const [a, b] of NEIGH) {
+  for (const [a, b] of DIRS) {
     const next = cells.map(c => ({ i: c.i + a, j: c.j + b }));
     if (next.some(c => blocked({ i: c.i - a, j: c.j - b }, c)) || spaceSplit(next, blocked)) continue;
     if (next.some(c => !own.has(`${c.i},${c.j}`) && !Number.isFinite(enterCost(c)))) continue;
@@ -2566,7 +2502,6 @@ export function chargeAims(a, w, h, targetCells) {
   all.sort((x, y) => x.d - y.d || x.side - y.side);
   return all.filter(x => { const k = `${x.i},${x.j}`; if (seen.has(k)) return false; seen.add(k); return true; }).map(x => ({ i: x.i, j: x.j }));
 }
-export const chargeAim = (a, w, h, targetCells) => chargeAims(a, w, h, targetCells)[0] ?? { i: a.i, j: a.j };
 
 /** Pure (v0.0.714, A2): cumulative movement cost along a straight line of cells (1-2-1 diagonals from par0, +1 for Difficult Terrain). */
 export function straightLineCosts(cells, { par0 = 0, dtAt = () => false } = {}) {

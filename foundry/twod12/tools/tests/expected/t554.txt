@@ -4,8 +4,8 @@ preMoveToken: 2
 preUpdateToken: 1
 moveToken: 1
 updateToken: 1
-deleteToken: 1
-createActiveEffect: 1
+deleteToken: 0
+createActiveEffect: 0
 combatTurnChange: 1
 deleteCombat: 1
 canvasReady: 1

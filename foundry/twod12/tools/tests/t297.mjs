@@ -65,6 +65,7 @@ const fxSrc = fs.readFileSync(ROOT + "module/effects.mjs", "utf8");
 const cdSrc = fs.readFileSync(ROOT + "module/conditions.mjs", "utf8");
 const brace = [...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.includes(d.name))].find(d => d.type === "effect" && d.name === "Brace");
 console.log("rollwindow returns state:", rwSrc.includes("{ ...RD.result(this.inp, this.st), state: this.st }"));
-console.log("moveToken unthreatened hook:", mvSrc.includes('Hooks.on("moveToken"') && mvSrc.includes("movement?.destination") && mvSrc.includes("checkUnthreatenedEffects(ov)"));
+const unSrc = fs.readFileSync(ROOT + "module/unthreatened.mjs", "utf8");   // v0.0.820: the check left move.mjs; a move is checked once, in updateToken
+console.log("updateToken unthreatened hook:", unSrc.includes('Hooks.on("updateToken"') && unSrc.includes("changes.x ?? doc.x") && unSrc.includes("checkUnthreatenedEffects(ov)") && !mvSrc.includes("checkUnthreatenedEffects"));
 console.log("Grabbed cascade guard:", fxSrc.includes("twod12Cascade: true") && cdSrc.includes("options?.twod12Cascade"));
 console.log("Brace includes caster square (no ring):", !brace?.system?.zone?.ring);

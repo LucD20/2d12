@@ -4,6 +4,22 @@
    "name": "Now",
    "items": [
     {
+     "id": "n820-pressed-walks-away",
+     "v": "v0.0.820",
+     "title": "An Effect that ends when its origin stops threatening is checked once a move",
+     "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.",
+     "expect": "Each time Pressed leaves Aveline at once with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"), never two, and no error in the console.",
+     "rev": 1
+    },
+    {
+     "id": "n820-reload-ally",
+     "v": "v0.0.820",
+     "title": "A player reloads an ally's weapon (the GM's client does it)",
+     "do": "With a second browser logged in as a player who owns only **Sylwen (level 1)** (Skip this test without one): put an unloaded crossbow in the hands of **Aveline (level 1)**, next to Sylwen; as the player, use Sylwen's Reload and pick Aveline's crossbow.",
+     "expect": "Aveline's crossbow is loaded again (her sheet no longer says Unloaded), with no error on either browser.",
+     "rev": 1
+    },
+    {
      "id": "n815-blinded-unsighted",
      "v": "v0.0.815",
      "title": "Blinded Dooms every Roll but Saves and [Unsighted]",

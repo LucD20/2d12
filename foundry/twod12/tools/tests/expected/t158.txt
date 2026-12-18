@@ -14,6 +14,5 @@ search, Category, Only what I can take, compact list: true | checked by canTake 
 a drag that spends AP opens the banner (or adds to it): true | v0.0.418 (C6): no drag lines at all: true | the banner counts the Speed left of a drag: true
 the Evade key (Shift+E): true | no dialog for it: true
 --- v0.0.197: one line per movement, no AP line for it
-Kai uses Advance (1 AP: up to 7 squares) | Kai Advanced 4 of 7 squares (1 AP) | Nari Evaded 3 of 3 squares (2 AP)
 AP lines kept out: true | no tag over the token (v0.0.198): true
 the strip under the AP dots: Advance 4: {"n":4,"evade":false} | Evade 2: {"n":2,"evade":true} | a drag's Speed left 3: {"n":3,"evade":false} | nothing: {"n":0,"evade":false} | shown: true

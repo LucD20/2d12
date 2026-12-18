@@ -12,11 +12,12 @@ globalThis.CONST ??= {};
 const P = await import(ROOTURL + "module/pathfind.mjs");
 const M = await import(ROOTURL + "module/move.mjs");
 const s = c => `${c.i},${c.j}`;
-console.log("a Large creature at rows 4-5 (top-left 4,10), the target at 5,2 (level with its lower row):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 2 }])), "(row 4: a straight line; it was 5,2, a slant)");
-console.log("level with its upper row (4,2):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 4, j: 2 }])));
-console.log("to its right (5,18):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 18 }])), "| below it (12,11):", s(M.chargeAim({ i: 4, j: 10 }, 2, 2, [{ i: 12, j: 11 }])));
-console.log("one square, as before:", s(M.chargeAim({ i: 3, j: 3 }, 1, 1, [{ i: 7, j: 9 }])));
-console.log("one square at a Large target (rows 6-7, columns 0-1), the straightest of its nearest squares:", s(M.chargeAim({ i: 7, j: 8 }, 1, 1, [{ i: 6, j: 0 }, { i: 6, j: 1 }, { i: 7, j: 0 }, { i: 7, j: 1 }])));
+const aim = (a, w, h, cells) => M.chargeAims(a, w, h, cells)[0] ?? { i: a.i, j: a.j };   // v0.0.820: chargeAim (the first of chargeAims) left move.mjs
+console.log("a Large creature at rows 4-5 (top-left 4,10), the target at 5,2 (level with its lower row):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 2 }])), "(row 4: a straight line; it was 5,2, a slant)");
+console.log("level with its upper row (4,2):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 4, j: 2 }])));
+console.log("to its right (5,18):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 18 }])), "| below it (12,11):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 12, j: 11 }])));
+console.log("one square, as before:", s(aim({ i: 3, j: 3 }, 1, 1, [{ i: 7, j: 9 }])));
+console.log("one square at a Large target (rows 6-7, columns 0-1), the straightest of its nearest squares:", s(aim({ i: 7, j: 8 }, 1, 1, [{ i: 6, j: 0 }, { i: 6, j: 1 }, { i: 7, j: 0 }, { i: 7, j: 1 }])));
 console.log("--- v0.0.694: every aim, nearest first (the Charge takes the first whose line reaches the target)");
 console.log("a Large creature at a target level with its lower row:", M.chargeAims({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 2 }]).map(s).join(" "));
 console.log("one square at one square:", M.chargeAims({ i: 3, j: 3 }, 1, 1, [{ i: 7, j: 9 }]).map(s).join(" "));

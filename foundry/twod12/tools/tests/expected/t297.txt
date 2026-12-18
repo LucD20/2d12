@@ -12,6 +12,6 @@ Ricochet: "You must Advance 2."
 Labeled: "You Evade 1."
 --- 5. RollWindow state preserved for setupLater (forceTier), moveToken unthreatened, Grabbed cascade, Brace full 1 Emanation
 rollwindow returns state: true
-moveToken unthreatened hook: true
+updateToken unthreatened hook: true
 Grabbed cascade guard: true
 Brace includes caster square (no ring): true

@@ -9,7 +9,8 @@
 import { TWOD12 } from "./config.mjs";
 import { lineSteps } from "./linearea.mjs";
 
-const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+/** The eight steps from a square, as [rows, columns] (the order the searches try them in). */
+export const DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
 
 export const shiftKey = s => `${s.di},${s.dj}`;
 

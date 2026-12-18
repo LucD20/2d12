@@ -26,6 +26,14 @@ differ):
 
 ## Now
 
+### n820-pressed-walks-away · v0.0.820 · An Effect that ends when its origin stops threatening is checked once a move
+Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.
+Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console.
+
+### n820-reload-ally · v0.0.820 · A player reloads an ally's weapon (the GM's client does it)
+Do: With a second browser logged in as a player who owns only **Sylwen (level 1)** (Skip this test without one): put an unloaded crossbow in the hands of **Aveline (level 1)**, next to Sylwen; as the player, use Sylwen's Reload and pick Aveline's crossbow.
+Expect: Aveline's crossbow is loaded again (her sheet no longer says Unloaded), with no error on either browser.
+
 ### n815-blinded-unsighted · v0.0.815 · Blinded Dooms every Roll but Saves and [Unsighted]
 Do: Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.
 Expect: The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.
