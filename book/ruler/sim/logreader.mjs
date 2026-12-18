@@ -5,6 +5,7 @@
 //   node book/ruler/sim/logreader.mjs fight.json [more.json ...]        the report, one section a fight and the totals by side
 //   node book/ruler/sim/logreader.mjs fight.json --json                  the same numbers as JSON
 //   node book/ruler/sim/logreader.mjs fight.json --map out.txt           the fight's map (v0.0.757+) as a SIM map file, P/N where round 1 began
+//   (an export that carries "actions", the Encounter Log's per-Action rows, adds an Actions table summed over the fights: uses, AP, tiers, damage)
 //   node book/ruler/sim/logreader.mjs --self-test                        the reader checked against a made-up fight
 //
 // What it measures, per creature: AP spent and AP spent on movement (a move line's ap), squares moved and squares a turn, squares pushed,
@@ -31,7 +32,7 @@ export function gap(a, b) {
 /* ------------------------------------------------------------------ input */
 /** The fights in a parsed file: an exported JSON, an archived encounter, or the archive's list. [{ title, outcome, log, creatures, map }] */
 export function fightsOf(data) {
-  const one = x => ({ title: x.title ?? x.label ?? "Encounter", outcome: x.outcome ?? "", log: Array.isArray(x.log) ? x.log : [], creatures: Array.isArray(x.creatures) ? x.creatures : [], map: x.map ?? null });
+  const one = x => ({ title: x.title ?? x.label ?? "Encounter", outcome: x.outcome ?? "", log: Array.isArray(x.log) ? x.log : [], creatures: Array.isArray(x.creatures) ? x.creatures : [], map: x.map ?? null, actions: Array.isArray(x.actions) ? x.actions : [] });
   if (Array.isArray(data)) return data.filter(x => x && Array.isArray(x.log)).map(one);
   return data && Array.isArray(data.log) ? [one(data)] : [];
 }
@@ -100,6 +101,21 @@ export function totals(fights) {
   return out;
 }
 
+/** The Encounter Log's per-Action rows (its JSON "actions", enclog.mjs actionStats) summed over fights, one row per creature, Action and AP. */
+export function actionTotals(fights) {
+  const out = new Map(), N = ["uses", "apSpent", "rolls", "t1", "t2", "t3", "crit", "hits", "dealt", "raw", "igHits", "igAll", "igN"];
+  for (const f of fights) for (const a of f.actions ?? []) {
+    const key = `${a.who}|${a.name}|${a.ap ?? ""}`;
+    let t = out.get(key);
+    if (!t) out.set(key, t = { who: a.who, name: a.name, ap: a.ap ?? null, card: a.card ?? null, fights: 0, named: {}, ...Object.fromEntries(N.map(k => [k, 0])) });
+    t.fights++;
+    for (const k of N) t[k] += Number(a[k]) || 0;
+    for (const [n, v] of Object.entries(a.named ?? {})) t.named[n] = (t.named[n] ?? 0) + (Number(v) || 0);
+  }
+  return [...out.values()].map(t => ({ ...t, perUse: t.uses ? Math.round(t.dealt / t.uses * 10) / 10 : 0, perAp: t.apSpent ? Math.round(t.dealt / t.apSpent * 10) / 10 : null }));
+}
+const cardCell = c => (c ? [c.traits?.length ? `[${c.traits.join(", ")}]` : "", c.freq ?? "", c.tech ? "Technique" : "", c.weapon ?? ""].filter(Boolean).join(" · ") : "-");
+
 /* ------------------------------------------------------------------ writing */
 const SIDE = { pc: "PCs", npc: "NPCs", "?": "Unknown side" };
 export function report(fights) {
@@ -117,6 +133,15 @@ export function report(fights) {
   const t = totals(fights);
   out.push(`## Totals (${fights.length} fight${fights.length === 1 ? "" : "s"})`, "", "| Side | Turns | AP on movement | Squares a turn | Attacks | Ranged while Engaged | Turns ending Engaged |", "|---|---|---|---|---|---|---|");
   for (const [k, v] of Object.entries(t)) out.push(`| ${SIDE[k] ?? k} | ${v.turns} | ${v.moveAp} of ${v.ap} (${v.moveApShare}%) | ${v.movePerTurn} | ${v.attacks} | ${v.rangedEngaged} | ${v.endEngaged} |`);
+  const acts = actionTotals(fights);
+  if (acts.length) {
+    out.push("", `## Actions (${fights.length} fight${fights.length === 1 ? "" : "s"})`, "", "| Creature | Action | Card | Uses | AP | T1/T2/T3/Crit | Dealt (raw) | A use | An AP | Guard ignored | Named parts |", "|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const a of acts.sort((x, y) => x.who.localeCompare(y.who) || y.dealt - x.dealt)) {
+      const ig = a.igHits ? `${a.igHits} hit${a.igHits === 1 ? "" : "s"}${a.igAll ? ` (${a.igAll} all)` : ""}${a.igN ? `, ${a.igN} Guard` : ""}` : "-";
+      const named = Object.entries(a.named).map(([n, v]) => `${n} ${v}`).join(", ") || "-";
+      out.push(`| ${a.who} | ${a.name}${a.ap != null ? ` (${a.ap} AP)` : ""} | ${cardCell(a.card)} | ${a.uses} | ${a.apSpent} | ${a.rolls ? `${a.t1}/${a.t2}/${a.t3}/${a.crit}` : "-"} | ${a.dealt} (${a.raw}) | ${a.perUse} | ${a.perAp ?? "-"} | ${ig} | ${named} |`);
+    }
+  }
   out.push("", "\"Ranged while Engaged\" counts an attack at a target 2 or more squares away while an enemy that is up stands next to the attacker: a reach weapon counts too, and height is not read.");
   return out.join("\n");
 }
@@ -182,6 +207,11 @@ export function selfTest() {
   check("the SIM map: title, border, P and N where round 1 began", map[0].startsWith("; Test") && map[2] === "#P...N#" && map[4] === "#.P..N#");
   check("the input: an exported JSON, an archived entry and the archive's list", fightsOf({ title: "a", log: [] }).length === 1 && fightsOf({ label: "b", log: [] })[0].title === "b" && fightsOf([{ log: [] }, { log: [] }, null]).length === 2 && fightsOf({}).length === 0);
   check("the report reads", /\| Kaela \| PCs \| 2 \| 5 \| 1 \(20%\)/.test(report([f])) && /## Totals \(1 fight\)/.test(report([f])));
+  const AC = { who: "Kaela", name: "Greatpick Swing", ap: null, card: { traits: ["Melee", "Strike"], freq: "At-will", weapon: "Greatpick: Puncture 3 (Mail), Vicious" }, uses: 2, apSpent: 4, rolls: 2, t1: 0, t2: 1, t3: 1, crit: 1, hits: 2, dealt: 14, raw: 16, igHits: 1, igAll: 0, igN: 3, named: { Vicious: 4 } };
+  const at = actionTotals([{ actions: [AC] }, { actions: [{ ...AC, uses: 1, apSpent: 2, dealt: 4, raw: 4, igHits: 0, igN: 0, named: {} }] }, { actions: [] }]);
+  check("actions: summed over fights, a use and an AP", at.length === 1 && at[0].fights === 2 && at[0].uses === 3 && at[0].dealt === 18 && at[0].perUse === 6 && at[0].perAp === 3 && at[0].named.Vicious === 4 && at[0].igN === 3);
+  check("actions: the report's table, and none without them", /\| Kaela \| Greatpick Swing \| \[Melee, Strike\] · At-will · Greatpick: Puncture 3 \(Mail\), Vicious \| 3 \| 6 \|/.test(report([{ ...f, actions: [AC] }, { ...f, actions: [{ ...AC, uses: 1, apSpent: 2 }] }])) && !/## Actions/.test(report([f])));
+  check("the input keeps the actions", fightsOf({ log: [], actions: [AC] })[0].actions.length === 1 && fightsOf({ log: [] })[0].actions.length === 0);
   console.log(bad.length ? `FAILED: ${bad.join(" | ")}` : "all pass");
   return bad.length === 0;
 }
@@ -195,7 +225,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === fs.realpathSync(proces
   if (!files.length) { console.log("Usage: node book/ruler/sim/logreader.mjs fight.json [more.json ...] [--json] [--map out.txt] | --self-test"); process.exit(1); }
   const raw = files.flatMap(f => fightsOf(JSON.parse(fs.readFileSync(f, "utf8"))));
   if (!raw.length) { console.log("No Encounter Log found in these files (the JSON button of the Encounter Log, or an archived encounter)."); process.exit(1); }
-  const read = raw.map(readFight);
+  const read = raw.map(x => ({ ...readFight(x), actions: x.actions }));
   if (mapOut) { const text = simMap(raw[0]); if (text) { fs.writeFileSync(mapOut, text); console.log(`Map written: ${mapOut}`); } else console.log("This fight has no map (exported before v0.0.757, or the scene is gridless)."); }
-  console.log(args.includes("--json") ? JSON.stringify({ fights: read, totals: totals(read) }, null, 2) : report(read));
+  console.log(args.includes("--json") ? JSON.stringify({ fights: read, totals: totals(read), actions: actionTotals(read) }, null, 2) : report(read));
 }

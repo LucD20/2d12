@@ -36,7 +36,7 @@ console.log("a retarget's (fresh): only the new target:", ub["flags.twod12.ccDmg
 const c = into(); await post(c.m, { replace: true });
 console.log("the GM's Roll again (replace): the rolls start over:", c.updates[0].rolls.length === 1);
 console.log("wired: the retarget rolls fresh and drops the old damage:", act.includes("rollDamage(game.messages?.get?.(msg.id) ?? msg, { fresh: true })") && act.includes('...(hadDmg ? unset("flags.twod12.ccDmg") : {})'),
-  "| both damage paths pass it:", (act.match(/replace: again, fresh, escalation/g) ?? []).length === 2, "| the log's line renamed:", act.includes('E.patchLine(f.logId, { "d.tg":') && act.includes("logId,") && act.includes("id: logId });"));
+  "| both damage paths pass it:", (act.match(/replace: again, fresh, escalation/g) ?? []).length === 2, "| the log's line renamed:", act.includes('E.patchLine(f.logId, { "d.tg":') && act.includes("logId,") && act.includes("id: logId, traits: useTraits"));
 
 console.log("--- 11. the Encounter Log");
 console.log("the user isn't its own target:", JSON.stringify(EL.withoutSelf([{ uuid: "Scene.s.Token.gw2", name: "Grave Wisp 2" }, { uuid: "Scene.s.Token.d", name: "Durgan" }], ["Scene.s.Token.gw2", "Actor.a"]).map(t => t.name)),
