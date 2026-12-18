@@ -38,7 +38,7 @@
 - **Getting stuck** is not history (item 22): no credible source says it. If a pick ever gets stuck, it is a game rule.
 - **Naming trap:** "war pick" is a collectors' and gamers' word; the period names are the ones above (item 23).
 
-## Decision 1: the group, and the six picks (proposed 2026-12-18, waiting for Lucas)
+## Decision 1: the group, and the six picks (DECIDED 2026-12-18: way 1, by hands)
 
 **1, Picks as a group of their own, by hands (Claude's pick).** The swords' shape: a one-handed line and a two-handed line. The research's jobs fall along it: the one-handed picks are riders' and walkers' sidearms that punch through, the two-handed ones have the haft to hook and pull down.
 
@@ -74,3 +74,42 @@
 **What is built after this:** only the two Basic picks (row, Technique), one decision at a time: 2 the Nadziak's row, 3 its Technique, 4 the Mattock's row, 5 its Technique (Raven's Beak is the draft). Questions those will raise, not decided now: a `Hooked` property (the knives' approved concept); whether a hammer-pick lists `Pierce / Blunt`; which material each Puncture names; whether Picks take the long hafts from Polearms for good.
 
 **For Lucas:** way 1, 2 or 3; the six names (or others from the table).
+
+**Lucas's answer (2026-12-18): "Way 1 by hands". THE GROUP AND THE SIX PICKS ARE DECIDED:**
+
+| | The one-handed line | The two-handed line |
+|---|---|---|
+| **Basic** | **Nadziak** | **Mattock** |
+| **Advanced** | **Horseman's Pick** | **Bec de Corbin** |
+| **Exotic** | **Zaghnal** | **Ge** |
+
+**Picks** are a group of their own, the eleventh (Hammers keeps the Mace and the Maul). The Greatpick becomes the Mattock when the Mattock's row is decided. Only the two Basic picks get mechanics now; the four others are names.
+
+## Decision 2: the Nadziak's table row (proposed 2026-12-18, waiting for Lucas)
+
+**The level it has to sit on.** A full-size one-handed melee weapon: the Arming Sword's `0 / 3 + 1d4! / 4 + 1d6!`, about 6.3 on a Tier 2 and 8.2 on a Tier 3 (a d4! averages 3.3, a d6! 4.2). The nadziak is no lighter than an arming sword (the Met's horseman's hammer: 57 cm, 1.1 kg), so it isn't Light.
+
+**The damage, with Puncture** (the pick's own property; the Mattock will carry the bigger number):
+
+| | Row | Tier 2 / Tier 3 | Properties | For / against |
+|---|---|---|---|---|
+| 1 | 0 / 3 + 1d4! / 4 + 1d6! | 6.3 / 8.2 | Melee, Puncture 2 (Mail) | the Arming Sword's row, with Puncture on top. Against: better than the Arming Sword in every case, for nothing |
+| **2 (Claude's pick)** | 0 / 3 + 1d4! / 4 + 1d4! | 6.3 / 7.3 | Melee, Puncture 2 (Mail) | Puncture paid with the Tier 3 die one step down. Against: the smallest Tier 3 of the full-size one-handers |
+| 3 | 0 / 2 + 1d4! / 3 + 1d6! | 5.3 / 7.2 | Light, Melee, Puncture 2 (Mail) | the Kukri's row: a sidearm that the Light cards (Dirty Fighting, Darting Blade) can use. Against: the Light cards would get a point against armor; history makes it no lighter than a sword |
+
+**Priced (row 2), against the whole game, not today's creatures:**
+- **What Puncture 2 (Mail) adds** `[judgment]`: up to 2 damage on a hit against a target that wears Mail and has at least 2 Guard. Mail is one of five materials and Guard comes from Features, Reactions and spells, not armor. Guess: one hit in eight meets both, about **+0.25 a hit**. Not 0: across the whole game more creatures and classes will have Guard.
+- **What the smaller die costs** `[judgment, the dice]`: 0.87 on a Tier 3, which comes up on about 23 to 27% of Strikes: about **−0.22 a Strike**.
+- **Total:** about even with the Arming Sword. Row 1 would be about +0.25 a hit for nothing.
+
+**The rest of the row:**
+- **Pierce / Blunt** (knives decision 6): the beak by default, the hammer face when Pierce is resisted. History has it the other way round in a fight (the hammer first, then the beak: research item 9); Pierce comes first because this is the Picks group. Puncture reads "damage from a [Strike, Weapon] Action", so it works with the hammer face too; a Technique can change that.
+- **Puncture's material: Mail** (research item 7: the point split mail; the hammer face is for helmets). Plate is one word away and would make the pick the anti-knight weapon the Met describes; the research says a breastplate held.
+- **Puncture's number: 2,** one below the Mattock's 3 (two hands drive harder). The Greatpick's 3 stays the two-hander's.
+- **A walking stick** (Kitowicz: carried every day; banned at assemblies with no effect). Three ways:
+  - **A, a new property (Claude's pick): Unassuming:** *Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.* Loose on purpose, like Tool and Concealable.
+  - **B, Concealable:** already in the book, but it is about hiding a weapon on your person, and a nadziak is carried in plain sight.
+  - **C, nothing:** the Flavor says it.
+- **Range 1. Basic.** Not Thrown, not Two-handed.
+
+**For Lucas:** the damage (1, 2 or 3); the walking stick (A, B or C); and say if Pierce / Blunt, Mail and Puncture 2 should change.
