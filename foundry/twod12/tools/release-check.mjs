@@ -163,6 +163,7 @@ export async function auditSettingsCoverage(sysRoot = SYS_ROOT) {
       if (!km) continue;
       const key = km[1];
       if (key.includes("${")) continue;   // dynamic keys like group_${g.key}
+      if (key === "settingsWindow") continue;   // v0.0.801: the button that opens the 2d12 Settings window, not a setting
       totalVisible++;
       if (!mapped.has(key)) unmapped.push(`${key} (${f})`);
     }

@@ -1212,6 +1212,26 @@
   flex-direction: column;
   gap: 8px;
 }
+/* v0.0.799: the divider above the GM's groups ("For the whole table") and above the player's own ("Just for you") */
+.t12-set-who {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 6px;
+  padding: 0 2px 2px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.t12-set-who:first-child { margin-top: 0; }
+.t12-set-who-l {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ui-ink);
+}
+.t12-set-who-sub {
+  font-size: 11.5px;
+  color: var(--ui-mute);
+}
 .t12-set-sec {
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius-md);
@@ -1318,6 +1338,95 @@
   font-size: 12px;
   color: var(--ui-mute);
 }
+
+/* v0.0.801 (Lucas: "I like B [...] Build it"): the 2d12 Settings window (module/settingswin.mjs; the mockup foundry/mockups/settings-redesign/).
+   Tabs, Quick setup, the groups at the left, the rows at the right, the footer. One rule between two blocks: a block owns the rule under it. */
+.application.t12-setwin .window-content { padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ui-panel); color: var(--ui-ink); font-family: var(--ui-font-body); }
+.t12-setwin .sw { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 14px; line-height: 1.45; font-variant-numeric: lining-nums tabular-nums; }
+.t12-setwin .sw button, .t12-setwin .sw input, .t12-setwin .sw select { font: inherit; color: inherit; }
+.t12-setwin .sw-tabs { display: flex; align-items: flex-end; gap: 22px; padding: 0 20px; border-bottom: 1px solid var(--ui-hairline); }
+.t12-setwin .sw-tab { flex: none; width: auto; height: auto; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin: 0 0 -1px; padding: 12px 0 9px; font-size: 16px; font-weight: 600; color: var(--ui-mute); cursor: pointer; box-shadow: none; }
+.t12-setwin .sw-tab.on { color: var(--ui-ink); border-bottom-color: var(--ui-gold); }
+.t12-setwin .sw-who { margin-left: auto; padding-bottom: 10px; font-size: 13px; color: var(--ui-faint); }
+.t12-setwin .sw-quick { padding: 12px 20px; border-bottom: 1px solid var(--ui-hairline); }
+.t12-setwin .sw-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.t12-setwin .sw-lbl { font-weight: 600; margin-right: 4px; }
+.t12-setwin .sw-preset { flex: none; width: auto; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 11px; line-height: 1; background: var(--ui-btn-secondary-bg); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); cursor: pointer; box-shadow: none; }
+.t12-setwin .sw-preset:hover { background: var(--ui-btn-secondary-hover); }
+.t12-setwin .sw-preset.open { border-color: var(--ui-gold); }
+.t12-setwin .sw-preset small { font-size: 12.5px; color: var(--ui-mute); }
+.t12-setwin .sw-preset small.ok { color: var(--ui-ok-ink); }
+.t12-setwin .sw-preview { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--ui-rule-gold); }
+.t12-setwin .sw-preview p { margin: 0 0 6px; color: var(--ui-mute); font-size: 13px; }
+.t12-setwin .sw-preview p b { color: var(--ui-ink); }
+.t12-setwin .sw-preview table { width: auto; margin: 0; border: 0; border-collapse: collapse; background: none; font-size: 13.5px; }
+.t12-setwin .sw-preview tr, .t12-setwin .sw-preview td { background: none; border: 0; }
+.t12-setwin .sw-preview td { padding: 2px 22px 2px 0; vertical-align: baseline; color: var(--ui-ink); }
+.t12-setwin .sw-preview td.g { color: var(--ui-faint); }
+.t12-setwin .sw-preview td.v { color: var(--ui-mute); white-space: nowrap; }
+.t12-setwin .sw-preview td.v b { color: var(--ui-gold); font-weight: 600; }
+.t12-setwin .sw-preview .same td { color: var(--ui-faint); }
+.t12-setwin .sw-do { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.t12-setwin .sw-do span { font-size: 12.5px; color: var(--ui-faint); }
+.t12-setwin .sw-btn { flex: none; width: auto; height: 30px; padding: 0 16px; background: var(--ui-btn-secondary-bg); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); cursor: pointer; box-shadow: none; }
+.t12-setwin .sw-btn:hover { background: var(--ui-btn-secondary-hover); }
+.t12-setwin .sw-btn.go { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; }
+.t12-setwin .sw-btn.go:hover { background: var(--ui-btn-primary-hover); }
+.t12-setwin .sw-btn[disabled] { opacity: 0.45; cursor: default; }
+.t12-setwin .sw-link { flex: none; width: auto; height: auto; background: none; border: 0; padding: 0; color: var(--ui-gold); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font-size: 13px; box-shadow: none; }
+.t12-setwin .sw-link[disabled] { color: var(--ui-faint); text-decoration: none; cursor: default; }
+.t12-setwin .sw-body { flex: 1; min-height: 0; display: flex; }
+.t12-setwin .sw-side { flex: 0 0 236px; padding: 14px 0; background: var(--ui-panel-2); overflow-y: auto; }
+.t12-setwin .sw-filter { display: block; width: calc(100% - 28px); margin: 0 14px 10px; height: 30px; padding: 0 9px; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.t12-setwin .sw-filter::placeholder { color: var(--ui-faint); }
+.t12-setwin .sw-grp { display: block; width: 100%; height: auto; text-align: left; background: none; border: 0; border-left: 2px solid transparent; border-radius: 0; padding: 7px 14px 7px 12px; cursor: pointer; color: var(--ui-mute); line-height: 1.35; box-shadow: none; }
+.t12-setwin .sw-grp:hover { background: var(--ui-hover); }
+.t12-setwin .sw-grp.on { background: var(--ui-band); border-left-color: var(--ui-gold); color: var(--ui-ink); font-weight: 600; }
+.t12-setwin .sw-grp.none { color: var(--ui-faint); }
+.t12-setwin .sw-grp small { display: block; font-size: 12px; font-weight: 400; color: var(--ui-gold); }
+.t12-setwin .sw-pane { flex: 1; min-width: 0; padding: 16px 22px 6px; overflow-y: auto; }
+.t12-setwin .sw-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 4px; }
+.t12-setwin .sw-head h2 { margin: 0; border: 0; font: 600 21px/1.2 var(--ui-font-display); color: var(--ui-ink); }
+.t12-setwin .sw-head p { margin: 0; color: var(--ui-mute); font-size: 13.5px; }
+.t12-setwin .sw-head .sw-link { margin-left: auto; white-space: nowrap; }
+.t12-setwin .sw-rows + .sw-head { margin-top: 22px; }
+.t12-setwin .sw-empty { color: var(--ui-mute); padding: 14px 0; }
+.t12-setwin .sw-else { padding: 12px 0; font-size: 13px; color: var(--ui-mute); }
+.t12-setwin .sw-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 26px; padding: 11px 0; border-bottom: 1px solid var(--ui-hairline); }
+.t12-setwin .sw-row:last-child { border-bottom: 0; }
+.t12-setwin .sw-nm { font-weight: 600; font-size: 14.5px; }
+.t12-setwin .sw-hint { margin-top: 1px; color: var(--ui-mute); font-size: 13px; line-height: 1.4; max-width: 64ch; }
+.t12-setwin .sw-note { margin-top: 2px; font-size: 12.5px; color: var(--ui-warn-ink); }
+.t12-setwin .sw-ctl { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; padding-top: 1px; }
+.t12-setwin .sw-mark { font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.t12-setwin .sw-mark b { color: var(--ui-gold); font-weight: 600; }
+.t12-setwin .sw-mark .sw-link { font-size: 12.5px; margin-left: 8px; }
+.t12-setwin .sw-row.wide { grid-template-columns: minmax(0, 1fr); }
+.t12-setwin .sw-row.wide .sw-ctl { align-items: stretch; margin-top: 7px; }
+.t12-setwin .sw-row.wide .sw-mark { text-align: right; }
+.t12-setwin mark { background: none; color: var(--ui-gold); text-decoration: underline; text-underline-offset: 2px; }
+.t12-setwin .sw-tog { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; position: relative; }
+.t12-setwin .sw-tog input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; margin: 0; }
+.t12-setwin .sw-tog i { width: 34px; height: 18px; padding: 2px; background: var(--ui-bg); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); display: flex; box-sizing: border-box; }
+.t12-setwin .sw-tog i::after { content: ""; width: 14px; height: 12px; background: var(--ui-faint); border-radius: 1px; }
+.t12-setwin .sw-tog input:checked + i { border-color: var(--ui-gold); justify-content: flex-end; }
+.t12-setwin .sw-tog input:checked + i::after { background: var(--ui-gold); }
+.t12-setwin .sw-tog input:focus-visible + i { outline: 1px solid var(--ui-gold); outline-offset: 2px; }
+.t12-setwin .sw-tog span { width: 22px; color: var(--ui-mute); font-size: 13.5px; }
+.t12-setwin .sw-tog input:checked ~ span { color: var(--ui-ink); }
+.t12-setwin .sw-num { display: flex; align-items: center; gap: 9px; }
+.t12-setwin .sw-num input[type=range] { width: 130px; accent-color: var(--ui-gold); }
+.t12-setwin .sw-num input[type=number], .t12-setwin .sw-txt, .t12-setwin .sw-sel { height: 28px; padding: 0 7px; background: var(--ui-bg); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.t12-setwin .sw-num input[type=number] { width: 62px; flex: none; text-align: right; }
+.t12-setwin .sw-num .sw-rng { font-size: 12px; color: var(--ui-faint); }
+.t12-setwin .sw-sel { width: auto; min-width: 150px; padding-right: 4px; }
+.t12-setwin .sw-txt { width: 100%; }
+.t12-setwin .sw-col { display: flex; align-items: center; gap: 8px; }
+.t12-setwin .sw-col input[type=color] { width: 30px; height: 26px; padding: 0; background: none; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); }
+.t12-setwin .sw-col code { font: 13px var(--ui-font-body); color: var(--ui-mute); width: 58px; background: none; border: 0; padding: 0; }
+.t12-setwin .sw-foot { display: flex; align-items: center; gap: 10px; padding: 11px 20px; border-top: 1px solid var(--ui-border); background: var(--ui-panel-2); }
+.t12-setwin .sw-count { margin-right: auto; color: var(--ui-mute); }
+.t12-setwin .sw-count b { color: var(--ui-gold); font-weight: 600; }
 
 /* v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the Test checklist
    bar (system.css, frozen) never grows past the screen: its body scrolls */

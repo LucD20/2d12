@@ -1,0 +1,20 @@
+rows (only the registered): 16 | kinds: autoApplyDamage:bool enforceHands:bool reactionTimerOn:bool hideEnemyDefenses:bool hideTargetDetails:bool rollDialogStats:sel refreshMenu:menu hudSkipDialog:bool hudHotbar:bool group_hostile:color timeBar:bool rxChime:bool areaFx:sel floatText:bool rollAnim:bool combatSfx:bool
+the color's default: #d9534f | v0.0.816 (Lucas: Momentum and the Tags aren't settings): no state rows: true
+--- the GM: two tabs: 2 | Table open: true
+the Rules group's rows: 3 | the changed marks: 2 | 'changed, not saved' on Require a free hand: true
+the list's counts: Rules 2 changed Initiative and Reactions What players see World tools
+the footer: 1 change not saved | Save on: true
+--- a player: tabs: 1 | on Me: true | the GM's time bar hidden: true | no world setting: true
+the footer with nothing changed: No changes to save | Save off: true
+--- presets: Hide numbers would change: hideEnemyDefenses=true hideTargetDetails=true rollDialogStats=gm
+Defaults on the table would change: autoApplyDamage enforceHands
+Fast testing on a fresh client: hudSkipDialog=true areaFx=static floatText=false combatSfx=false
+the preview: Hide numbers from players would change 3 settings: Hide enemy Defenses from players What players see Off → On Hide targets' damage details from players What players see Off → On Averages and Tier odds in the roll window What players see Everyone → GM only
+Defaults names no Momentum or Tags: true
+--- the reload note on its own line, out of the hint: true
+--- filter 'chime' on Table: nothing here, one more in Me: No setting here matches "chime". 1 more in Me No changes to save Cancel Save
+on Me: the hit marked: true | the list says found: true
+--- say():  GM only | On | hintOf hudHotbar: At the right end of the Action HUD.
+--- wiring: the menu button: true | registered at init: true | game.twod12.settingsWindow: true
+the rows leave Foundry's form on ready, the accordions step aside: true true
+no Foundry dialog (the reload question is a pick window): true

@@ -50,6 +50,11 @@ Expect: The Basic Attack and the Athletics Check open Doomed (Blinded named as t
 Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
 Expect: Both times the "How far?" question sits in one panel, no darker box inside it, with space between its edge and the title, the options and Cancel.
 
+### settings-window · v0.0.816 · The 2d12 Settings window
+Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed). Open each group; press Hide numbers from players, then Apply, then Save; switch Require a free hand off, then Reset; on Me, press Full show; type "react" in the filter. Then as a player (no GM rights), open it.
+Expect: Foundry's 2d12 tab shows only the Open and Update Sheets buttons. The window: Table and Me tabs, the preset lists its 3 changes before Apply, Save writes them (close and reopen: they stay), Reset puts Require a free hand back on; Full show would change the roll animation (on) and Area animations (Full), the rest already on; no Party Momentum or Creature Tags anywhere (Momentum: click the party strip or the combat tracker), the filter marks hits and says how many are in the other tab. Saving Conditions as discs asks to reload. A player sees only Me, without the time bar.
+Rev: 1
+
 ### n810-dock-notes · v0.0.810 · The turn strip doesn't cover new chat cards
 Do: With the sidebar on another tab than the chat (the chat's input floating at the bottom), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**.
 Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.

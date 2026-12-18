@@ -15,6 +15,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 ## How to work (Lucas's rules)
 
 - **One pack per session** (see MASTER-PLAN.md). Run it start to finish. **Don't stop to ask minor questions:** choose, and list them under "Assumptions I made" in the final report so Lucas can revert any. Ask only when something is truly blocked or a rule is ambiguous (one batch, at the end).
+- **AI-writing check (Lucas, 2026-12-16):** reread all you write (mockups too) against `book/research/ai-writing-signs.md`; cut what it flags.
 - "analyze", "brainstorm", "not applying yet", "don't write yet" = discuss only; note decisions in the backlogs; no edits until told to apply.
 - Lucas decides the rules. Rules go into the book first (`book/rules-src/`), then Foundry. Log every rule change in `book/rules-backlog.md`.
 - **Tick what you built, in the same commit (Lucas, 2026-11-25, after work from other sessions went unrecorded):** every version or book change that does something an open item lists (`foundry/foundry-backlog.md` "- [ ]", `book/rules-backlog.md` "- [ ]", a `book/core-rework.md` row's Status) ticks or updates that item in the same commit, with the version ("- [x] **(v0.0.NNN: what was built)**"; a row's Status "Built (v0.0.NNN)"). A HANDOFF entry or a changelog line is not enough: the open lists are what the next session reads. **Before reporting an item as open, check the code or the book for it.** This applies to every AI working in this repository, whatever the tool.
@@ -22,14 +23,14 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 - Lucas writes **b/b** for "Boons and Banes" and **r/w** for "Resist and Weak" (chat and notes only; the book writes the words).
 - Ability and item text: concise and direct. **Lucas doesn't write Flavor: write the Flavor line of every new Action, Talent or Feature.**
 - **Mockups are made by Fable (Lucas, 2026-11-19):** every mockup is delegated to an agent on the Fable model at medium effort; Claude reviews it before showing it. Mockups first; nothing is applied until Lucas approves.
-- You cannot run Foundry. Say plainly what could not be tried and give a diagnostic when possible (with the Chrome extension connected you may smoke-test in the browser, but Lucas's own test stays the source of truth).
-- **Old worlds don't matter (Lucas, 2026-11-28):** never write migrations or keep old data readable; rename freely. When a version breaks an old world, say so plainly in the report and in its changelog entry.
+- You cannot run Foundry. Say plainly what could not be tried and give a diagnostic when possible (a browser smoke test never replaces his test).
+- **Old worlds don't matter (Lucas, 2026-11-28):** no migrations; rename freely; say when a version breaks an old world (report, changelog).
 - **End of a pack:** update the README, the backlogs, HANDOFF.md and MASTER-PLAN.md. Those two hold the current state only: replace the lines that stopped being true, never stack a dated entry on top (history is the changelog, the backlogs and `archive/old-notes/`). Commit after each pack (clear message). Don't commit zips.
 
 ## Commands
 
 - Book: `cd book && python3 build_rules.py` (goal: `unresolved refs: 0`; it also runs checks: names, pronouns, headings). Needs Python `markdown`. Edit only `book/rules-src/*.md`, never the built HTML.
-- Tests: `cd foundry/twod12 && node tools/tests/run.mjs` (Node 18+; 541 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
+- Tests: `cd foundry/twod12 && node tools/tests/run.mjs` (Node 18+; 543 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
 - Lint: `npx eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module`.
 - Compendiums (first thing in a fresh clone): in `foundry/`, `npm install @foundryvtt/foundryvtt-cli`, then `node twod12/tools/build-packs.mjs`. **Never commit or ship node_modules or package files.**
 - **A Foundry version:** bump `version` in `system.json`; add the changelog entry at the top of the Changelog in `docs/reference.md` (one paragraph, at most 800 characters, Lucas 2026-12-09: find the line `## Changelog` with `grep -n`, never read the file from its top); run the tests; add its tests to `foundry/to-test.md` (Do / Expect; **each Do names the PC or NPC to test it with**; how the list is kept: the head of that file), then `node tools/build-checklist.mjs` (t268 checks it). The final report names the tests added; when Lucas pastes a report, delete the passed tests from the list.

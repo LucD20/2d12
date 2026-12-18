@@ -21,8 +21,8 @@ const { ApplicationV2 } = foundry.applications?.api ?? {};
 /* ---------------------------------------------------------------- the settings, the socket, live updates */
 
 export function registerInitiativeSettings() {
-  game.settings.register(F, "initPlayersOpen", { name: "Open Initiative window for players", hint: "On: each player's Initiative window opens when the GM starts Initiative. Off: players roll from their portraits.", scope: "world", config: true, type: Boolean, default: true });
-  game.settings.register(F, "initNpcsForPlayers", { name: "NPCs in players' Initiative window", hint: "Hidden tokens are never shown.", scope: "world", config: true, type: String, default: "visible",
+  game.settings.register(F, "initPlayersOpen", { name: "Open the Initiative window for players", hint: "When the GM starts Initiative. Off: players roll from their portraits.", scope: "world", config: true, type: Boolean, default: true });
+  game.settings.register(F, "initNpcsForPlayers", { name: "NPCs in the players' Initiative window", hint: "Hidden tokens never show.", scope: "world", config: true, type: String, default: "visible",
     choices: { visible: "Show visible NPCs", afterStart: "Hide NPCs until combat starts" } });
 }
 const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { return d; } };

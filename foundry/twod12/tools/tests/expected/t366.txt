@@ -1,14 +1,14 @@
 --- 1. Categories & classification
-group count: 6
-autoApplyDamage: { key: 'autoApplyDamage', cat: 'combat', order: 0, reload: 'instant' }
-hudHotbar: { key: 'hudHotbar', cat: 'hud', order: 2, reload: 'reload' }
+group count: 9
+autoApplyDamage: { key: 'autoApplyDamage', cat: 'rules', order: 0, reload: 'instant' }
+hudHotbar: { key: 'hudHotbar', cat: 'hud', order: 3, reload: 'reload' }
 hideEnemyDefenses: {
   key: 'hideEnemyDefenses',
   cat: 'visibility',
   order: 0,
   reload: 'next'
 }
-group_hostile: { key: 'group_hostile', cat: 'hud', order: 8, reload: 'instant' }
+group_hostile: { key: 'group_hostile', cat: 'hud', order: 7, reload: 'instant' }
 unknownFutureKey: { key: 'unknownFutureKey', cat: 'world', order: 99, reload: 'instant' }
 --- 2. Filter predicate
 all: [ 'autoApplyDamage', 'hudHotbar', 'hideEnemyDefenses' ]

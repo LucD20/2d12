@@ -85,12 +85,12 @@ export async function momentumEvent(ev, why = "") {
 export function momentumRequest(ev, why = "") { try { game.socket.emit("system.twod12", { type: "momentum", ev, why, userId: game.user.id }); } catch (e) { /* no socket */ } }
 export function registerMomentumSetting() {
   // v0.0.407 (Stage 0 in Foundry): a number from 0 to 4 (it was an on / off switch: an old true reads 1)
-  game.settings.register(F, "momentum", { name: "Party Momentum", hint: "0 to 4. PCs start an encounter at Escalation 1 + Momentum. Victories, Downs, Sleeps, Retreats and Rests change it.",
-    scope: "world", config: true, type: Number, range: { min: 0, max: MOMENTUM_MAX, step: 1 }, default: 0,
+  game.settings.register(F, "momentum", { name: "Party Momentum (0 to 4)", hint: "PCs start each encounter at Escalation 1 + Momentum. Victories, Downs, Sleeps, Retreats and Rests change it.",
+    scope: "world", config: false, type: Number, range: { min: 0, max: MOMENTUM_MAX, step: 1 }, default: 0,   // v0.0.816 (Lucas: not a setting): the party strip and the combat tracker set it
     // v0.0.405 (Lucas: "Momentum isn't showing in the combat strip"): the strip and the HUD redraw when it changes
     onChange: () => { import("./carousel.mjs").then(m => m.renderCarousel?.()).catch(() => null); import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); } });
   // v0.0.407 (book, Chapter 5, Swapping on a Rest, optional rule): on a Rest a PC may also change its class's Attribute choices and which Health value is Vigor
-  game.settings.register(F, "restSwapAttributes", { name: "Attribute swaps on a Rest", hint: "An optional rule. On: on a Rest, a character can also change its class's Attribute choices and which Health value is Vigor (Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register(F, "restSwapAttributes", { name: "Optional rule: swaps on a Rest", hint: "On a Rest, a character may also change its class's Attribute choices and which Health value is Vigor (Chapter 5).", scope: "world", config: true, type: Boolean, default: false });
   // the last Sleep that took Momentum (world time, seconds): the party's other Sleeps that night take none
   game.settings.register(F, "momentumSleepAt", { scope: "world", config: false, type: Number, default: -1e12 });
 }
