@@ -136,9 +136,10 @@ Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slow
 
 ## Playtest: Aveline
 
-### n858-thwart-cut · v0.0.858 · Thwart Cut: the Basic Attack's damage, Pressed 1 / 2 / 2
+### n858-thwart-cut · v0.0.861 · Thwart Cut: the Basic Attack's damage, Pressed 1 / 2 / 2
 Do: When **Aveline (level 1)** uses Thwart Cut with her Longsword (give it Mastery 10 on her sheet first) on the **Orc Warrior**.
-Expect: Tier 1 deals 1d4! and Pressed 1 (EoT); Tier 2 1[W] + [Mod] and Pressed 2; Tier 3 1[W] + 1[D] + [Mod] and Pressed 2. The Pressed ends when she stops threatening it.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: Pressed lands on the Orc at the Tier rolled, and ends when she stops threatening it.
+Rev: 1
 
 ### n850-drop-prone · v0.0.850 · Drop Prone
 Do: When **Aveline (level 1)** uses Drop Prone (1 AP).
@@ -155,9 +156,10 @@ Expect: Each opens the Basic Attack's roll window with the Nadziak and its damag
 
 ## Playtest: Durgan
 
-### n858-seizing-cut · v0.0.858 · Seizing Cut: Reposition 2, Slid 2 then Grabbed
+### n858-seizing-cut · v0.0.861 · Seizing Cut: Reposition 2, Slid 2 then Grabbed
 Do: When **Durgan (level 1)** uses Seizing Cut with his Arming Sword (Mastery 10 on his sheet, a hand free) on the **Orc Warrior**.
-Expect: Tiers 1 and 2 offer a Reposition of 2 squares, kept within his Reach (Tier 2 also deals 1[W] + [Mod]); Tier 3 deals 1[W] + [Mod], Slides it 2, then Grabbed, holding one hand.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Reposition stays within his Reach; on Tier 3 the Slide comes first, then Grabbed, holding one hand.
+Rev: 1
 
 ### rx7b-guard · v0.0.771 · Q1: no offer when Guard takes it all
 Do: Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.
@@ -189,13 +191,15 @@ Rev: 2
 
 ## Playtest: Sylwen
 
-### n858-circling-shot · v0.0.858 · Circling Shot: Evade 1 first, no Evade on Tier 3
+### n858-circling-shot · v0.0.861 · Circling Shot: Evade 1 first, no Evade on Tier 3
 Do: When **Sylwen (level 1)** uses Circling Shot with her Recurve Bow (Mastery 10 on her sheet) on the **Goblin Sneak**.
-Expect: The Setup's Evade 1 comes first; Tier 1 deals 1d4!, Tier 2 1[W] + [Mod], Tier 3 1[W] + 1[D] + [Mod], and no Tier offers a second Evade.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Setup's Evade 1 comes first, and no Tier offers a second Evade.
+Rev: 1
 
-### n858-wounding-shot · v0.0.858 · Wounding Shot: Lingering 2 / 3
+### n858-wounding-shot · v0.0.861 · Wounding Shot: Lingering 2 / 3
 Do: Drop the **Hunting Bow** from the Weapons compendium on **Sylwen (level 1)**, wield it with Mastery 10; without moving, use Wounding Shot on the **Orc Warrior**.
-Expect: Tier 1 deals 1d4! only; Tier 2 1[W] + [Mod] and Lingering 2 Pi (Bo/In); Tier 3 1[W] + 1[D] + [Mod] and Lingering 3 Pi.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Lingering lands on the Orc as Piercing (Bo/In).
+Rev: 1
 
 ### armor-cuir-bouilli · v0.0.793 · Cuir Bouilli: an Evade into Difficult Terrain
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.
@@ -228,18 +232,20 @@ Rev: 2
 
 ## Playtest: Tobin
 
-### n858-hacking-draw · v0.0.858 · Hacking Draw: two dice on Tier 2, Winded 1 / 1 / 2
+### n858-hacking-draw · v0.0.861 · Hacking Draw: two dice on Tier 2, Winded 1 / 1 / 2
 Do: Drop the **Kukri** from the Weapons compendium on **Tobin (level 1)**, wield it with Mastery 10, and use Hacking Draw on the **Orc Warrior**.
-Expect: Tier 1 deals 1d4! and Winded 1 (EoT); Tier 2 1[W] + 1[D], no [Mod], and Winded 1; Tier 3 1[W] + 2[D] + [Mod] and Winded 2.
-
-### n858-boss-punch · v0.0.858 · Boss Punch: 2 Boons on Tier 2
-Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); use Boss Punch on the **Orc Warrior**, then a Basic Attack with the Dirk.
-Expect: No off-hand Bane on the punch; Tier 1 deals 1d4! and gives 1 Boon, Tiers 2 and 3 give 2 Boons to the Dirk's Basic Attack against it this turn.
-
-### n852-gap-thrust · v0.0.858 · Gap Thrust: its dice, and it still ignores Guard
-Do: When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).
-Expect: Tier 1 deals 1d4!, Tier 2 1[W] + 1[D] (no [Mod]), Tier 3 1[W] + 2[D] + [Mod]. The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: Winded lands on the Orc at the Tier rolled and ends at the end of its turn.
 Rev: 1
+
+### n858-boss-punch · v0.0.861 · Boss Punch: 2 Boons on Tier 2
+Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); use Boss Punch on the **Orc Warrior**, then a Basic Attack with the Dirk.
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: no off-hand Bane on the punch, and the Boons reach the Dirk's Basic Attack against it this turn.
+Rev: 1
+
+### n852-gap-thrust · v0.0.861 · Gap Thrust: its dice, and it still ignores Guard
+Do: When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).
+Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.
+Rev: 2
 
 ### n850-grab · v0.0.850 · Grab gives Grabbed
 Do: When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.
@@ -270,10 +276,6 @@ Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and
 Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
 
 ## Playtest: Durnik Hearthguard
-
-### n858-shield-wall · v0.0.858 · Shield Wall: 8 + your Arms Modifier less
-Do: When the **Orc Warrior** uses a [Strike] Action on an ally adjacent to **Durnik Hearthguard** while his Round Shield is raised, and he uses Shield Wall.
-Expect: The card reads "reduces that Strike's Vigor damage to it by 8 + your Arms Modifier"; the AD bonus and the cut are applied by hand.
 
 ## Playtest: Thaugrim
 
@@ -353,9 +355,10 @@ Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the
 
 ## Playtest: GM
 
-### n855-npc-gear · v0.0.855 · The NPCs carry Gear weapons and armor
+### n855-npc-gear · v0.0.861 · The NPCs carry Gear weapons and armor
 Do: Open the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium; make the Orc's Barbed Javelin at 6 squares and its Hamstringing Axe.
-Expect: The Orc holds a Handaxe, a Spear on its back and wears a Hauberk; the Goblin a Dirk and a Buff Coat; the Ogre a Mace and Natural Armor (Leather); the Templar an Arming Sword and a Field Harness. Their Defenses, Speed and damage are the stat block's, and the Javelin at 6 squares takes no range Bane.
+Expect: The auto run (n861-npc-gear-auto) checks what each holds and wears; look: their Defenses, Speed and damage are the stat block's, and the Javelin at 6 squares takes no range Bane.
+Rev: 1
 
 ### n854-willing · v0.0.854 · A willing target makes the roll Favored
 Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.
@@ -364,14 +367,6 @@ Expect: Against Tobin the window offers "Willing target", off; ticked, the roll 
 ### n854-want-to-fail · v0.0.854 · I want to fail on a Save or a Check
 Do: Roll a Check with **Tobin (level 1)**, then answer a Save on a card.
 Expect: Both windows offer "I want to fail", off; ticked, the roll is Doomed. No chat line.
-
-### n851-material · v0.0.851 · An armor's material; Natural Armor
-Do: Open the **Hauberk** in the compendium (Armor), then the **Natural Armor (Scale)** Feature (Features, Creature Features); drag Natural Armor (Scale) onto the **Wolf**'s sheet and open its rule.
-Expect: The Hauberk's sheet shows Material: Mail (a select of five) and its text says "Medium, Mail."; the Feature's rule reads "Counts as wearing Scale" with a Material row and no amount.
-
-### n850-npc-armor · v0.0.850 · An NPC's armor gives no passive
-Do: Drag a **Buff Coat** from the compendium onto the **Orc Warrior**'s sheet and wear it; start a combat.
-Expect: The Orc's Speed and Defenses don't change, and no Buff Coat or Light armor drawback shows in its rolls or sheet.
 
 ### chain-begin-stack · v0.0.783 · Begin on the start stack and the Reactions card
 Do: Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Durgan (level 1)**'s Rebuke and **Durnik Hearthguard**'s Shield Wall against the Orc Warrior's attack).
@@ -416,4 +411,20 @@ Expect: The auto run (stack-two-auras-auto) checks the instances, the +1 and tha
 Rev: 1
 
 ## To automate
+
+### n861-techniques-auto · v0.0.861 · The Weapon Techniques of v0.0.858: Tier lines and riders
+Do: Run auto: **Aveline (level 1)** (Longsword), **Durgan (level 1)** (Arming Sword), **Sylwen (level 1)** (Recurve Bow, then a Hunting Bow) and **Tobin (level 1)** (Dirk, then a Kukri, then a Buckler in the off hand), each at Mastery 10, open their Technique's roll window on the **Orc Warrior**.
+Expect: Thwart Cut, Circling Shot, Wounding Shot and Boss Punch: 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Hacking Draw and Gap Thrust: 1d4! / 1[W] + 1[D] / 1[W] + 2[D] + [Mod]; Seizing Cut: none / 1[W] + [Mod] / 1[W] + [Mod]. Riders: Pressed 1/2/2, Reposition 2 / 2 / Slid 2 then Grabbed, no Evade on Circling Shot's Tiers, Lingering none/2/3, Winded 1/1/2, Boons 1/2/2. Each window opens.
+
+### n861-card-data-auto · v0.0.861 · Armor materials, Natural Armor, Shield Wall's text
+Do: Run auto: the compendium's **Hauberk** and **Natural Armor (Scale)**, and **Durnik Hearthguard (level 1)**'s Shield Wall.
+Expect: Five materials; the Hauberk is Mail and its text says "Medium, Mail."; Natural Armor (Scale) has a material rule, Scale, no amount, read "Counts as wearing Scale"; Shield Wall reduces "by 8 + your Arms Modifier".
+
+### n861-npc-gear-auto · v0.0.861 · The playtest NPCs' Gear
+Do: Run auto: the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium.
+Expect: The Orc holds a Handaxe, has a Spear not in hand and wears a Hauberk; the Goblin holds a Dirk and wears a Buff Coat; the Ogre holds a Mace and has Natural Armor (Leather); the Templar holds an Arming Sword and wears a Field Harness.
+
+### n861-npc-armor-auto · v0.0.861 · An NPC's armor gives no passive
+Do: Run auto: the **Orc Warrior** puts on a **Buff Coat** in a combat, next to **Aveline (level 1)**, and opens its Basic Attack on her.
+Expect: Its Armor Defense, Ward Defense and Speed don't change, none of them lists the Buff Coat or Light armor, and its Basic Attack's window shows no armor line.
 

@@ -5,6 +5,7 @@
 // so cleanup never touches real world actors, tokens, or combats.
 import { moreRecipes } from "./checkrecipes.mjs";
 import { moreRecipes2 } from "./checkrecipes2.mjs";   // v0.0.812: the second set
+import { moreRecipes3 } from "./checkrecipes3.mjs";   // v0.0.861: the third set (data and Techniques)
 const F = "twod12";
 const FOLDER_NAME = "__AutoTest";
 const flatOf = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
@@ -568,7 +569,8 @@ export const RECIPES = {
 
   // v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): checkrecipes.mjs
   ...moreRecipes({ sleep, waitFor, findCompendiumDoc }),
-  ...moreRecipes2({ sleep, waitFor, findCompendiumDoc })
+  ...moreRecipes2({ sleep, waitFor, findCompendiumDoc }),
+  ...moreRecipes3({ sleep, waitFor, findCompendiumDoc })
 };
 
 // ---- Pure Capability & Planning API ------------------------------------------------------------------------

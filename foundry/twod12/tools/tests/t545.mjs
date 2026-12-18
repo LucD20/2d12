@@ -142,7 +142,9 @@ const NEW = ["armor-new-world", "armor-buff-coat", "armor-field-harness", "armor
   "cinder-mantle", "unburnt", "burning-ground", "fix-living-stone-gate", "p2-surge", "ch1-save-two-attr", "stack-two-auras-auto", "audit-faint-disc-auto",
   "smite-light", "fx6-vtabs-ink", "armor-arming-doublet", "ai-enclog-auto", "armor-milanese", "armor-cuir-bouilli-auto", "n802-npc-basic-auto",
   "n802-leftover-auto", "rx7b-judge-auto", "rx7b-shield-wall-auto", "rx7c-push", "rx7b-rebuke-auto", "rx7b-rooted-auto", "rx7b-unbound", "rx7b-shriek-auto",
-  "rx7b-backhand"];
+  "rx7b-backhand",
+  // v0.0.861 (Lucas: "Check which things from the checklist can be auto-ran", then "yes"): module/checkrecipes3.mjs, the data and the Techniques
+  "n861-techniques-auto", "n861-card-data-auto", "n861-npc-gear-auto", "n861-npc-armor-auto"];
 const ids = new Set(C.flatItems(list).map(it => it.id));
 for (const id of NEW) {
   assert.equal(typeof A.recipeFor(id)?.run, "function", `${id} has an auto run`);
@@ -158,6 +160,7 @@ assert.equal(typeof A.recipeFor("ai-hints-gone")?.stage, "function", "ai-hints-g
 assert.ok(read("module/checkrecipes.mjs").includes("autoTest: true"), "the hand-made Effect items are tagged, so Clean removes them");
 // v0.0.812: the second file uses the first one's helpers (one copy), tags its Regions, and the runner checks nothing it made is left on the map
 assert.ok(read("module/checkrecipes2.mjs").includes("recipeHelpers(h)") && read("module/checkrecipes.mjs").includes("export function recipeHelpers("), "checkrecipes2.mjs uses the shared helpers");
+assert.ok(read("module/checkrecipes3.mjs").includes("recipeHelpers(h)"), "checkrecipes3.mjs uses the shared helpers");
 assert.ok(read("module/checkrecipes2.mjs").includes("autoTest: true, zone"), "its Zones are tagged");
 assert.ok(read("module/checkauto.mjs").includes("Nothing it made is left on the map"), "the runner checks the Regions, templates and drawings a test made are gone");
 
