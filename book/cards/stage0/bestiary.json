@@ -39,7 +39,7 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "npcWeapon": "War Axe",
+    "npcWeapon": "Handaxe",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Hindered (EoT) when a Tier 3 lands."
    }
@@ -85,7 +85,7 @@
    ],
    "foundry": {
     "img": "icons/svg/thrust.svg",
-    "npcWeapon": "Javelin",
+    "npcWeapon": "Spear",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!; it shares the At-will count with the axe); Lingering 1d10 Pi (Bo/In) when a Tier 3 lands. The Setup's draw is text: an NPC's items are flavor."
    }
@@ -127,7 +127,7 @@
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
-    "npcWeapon": "War Axe",
+    "npcWeapon": "Handaxe",
     "automation": "silver",
     "automationNote": "up to two targets, each its own roll and damage; Hindered (EoT) when a Tier 3 lands. Its Requirement (the second target adjacent to the first) is checked by hand."
    }
@@ -255,7 +255,7 @@
    ],
    "foundry": {
     "img": "icons/svg/dagger.svg",
-    "npcWeapon": "Shiv",
+    "npcWeapon": "Dirk",
     "automation": "gold",
     "automationNote": "a Basic attack (its Critical row's 1d10!)."
    }
@@ -337,7 +337,7 @@
    ],
    "foundry": {
     "img": "icons/svg/dagger.svg",
-    "npcWeapon": "Shiv",
+    "npcWeapon": "Dirk",
     "reqFlank": true,
     "automation": "gold",
     "automationNote": "its Requirement is checked against the target (flanking): the roll dialog warns when the goblin doesn't flank it."
@@ -714,7 +714,7 @@
    ],
    "foundry": {
     "img": "icons/svg/hammer.svg",
-    "npcWeapon": "Club",
+    "npcWeapon": "Mace",
     "automation": "gold",
     "automationNote": "up to two targets, each its own roll and damage."
    }
@@ -1086,7 +1086,7 @@
     "img": "icons/svg/sword.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
-    "npcWeapon": "Sickle"
+    "npcWeapon": "Kukri"
    }
   },
   {
@@ -1168,7 +1168,7 @@
     "img": "icons/svg/hammer.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
-    "npcWeapon": "Censer"
+    "npcWeapon": "Mace"
    }
   },
   {
@@ -1539,7 +1539,7 @@
     "img": "icons/svg/sword.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
-    "npcWeapon": "Burning Longsword"
+    "npcWeapon": "Arming Sword"
    }
   },
   {
@@ -1581,7 +1581,7 @@
     "img": "icons/svg/terror.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
-    "npcWeapon": "Burning Longsword"
+    "npcWeapon": "Arming Sword"
    }
   },
   {

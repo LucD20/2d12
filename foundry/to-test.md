@@ -238,8 +238,9 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 ## Playtest: Thaugrim
 
 ### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
-Do: Give the **Orc Warrior** a worn Hauberk (Mail) and Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit a creature in Plate or with no armor.
-Expect: The Mail row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the other, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".
+Do: Give the **Orc Warrior** (it wears a Hauberk since v0.0.855) Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Greatpick; then hit the **Ash Templar** (Field Harness, Plate) with Guard 5 the same way.
+Expect: The Orc's row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the Templar, the Guard takes its full share. His Greatpick's sheet row shows "Puncture 3 (Mail)" and "Vicious".
+Rev: 1
 
 ### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
 Do: Strike with **Thaugrim (level 1)**'s Greatpick until a Critical.
@@ -297,6 +298,10 @@ Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the 
 Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
 
 ## Playtest: GM
+
+### n855-npc-gear · v0.0.855 · The NPCs carry Gear weapons and armor
+Do: Open the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium; make the Orc's Barbed Javelin at 6 squares and its Hamstringing Axe.
+Expect: The Orc holds a Handaxe, a Spear on its back and wears a Hauberk; the Goblin a Dirk and a Buff Coat; the Ogre a Mace and Natural Armor (Leather); the Templar an Arming Sword and a Field Harness. Their Defenses, Speed and damage are the stat block's, and the Javelin at 6 squares takes no range Bane.
 
 ### n854-willing · v0.0.854 · A willing target makes the roll Favored
 Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.

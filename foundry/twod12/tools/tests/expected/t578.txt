@@ -1,0 +1,45 @@
+  Ash Acolyte: Kukri, Gambeson
+ok   Ash Acolyte: its gear
+ok   Ash Acolyte's Kukri: the compendium's, no Technique
+ok   Ash Acolyte's Gambeson is worn, its material cloth
+ok   Ash Acolyte: Sickle Cut's weapon is in its items
+  Ash Priest: Mace
+ok   Ash Priest: its gear
+ok   Ash Priest's Mace: the book's placeholder, no Technique
+ok   Ash Priest: Censer Swing's weapon is in its items
+  Ash Templar: Arming Sword, Field Harness
+ok   Ash Templar: its gear
+ok   Ash Templar's Arming Sword: the compendium's, no Technique
+ok   Ash Templar's Field Harness is worn, its material plate
+ok   Ash Templar: Searing Cut's weapon is in its items
+ok   Ash Templar: Brand of Dread's weapon is in its items
+  Goblin Sneak: Dirk, Buff Coat
+ok   Goblin Sneak: its gear
+ok   Goblin Sneak's Dirk: the compendium's, no Technique
+ok   Goblin Sneak's Buff Coat is worn, its material leather
+ok   Goblin Sneak: Shiv's weapon is in its items
+ok   Goblin Sneak: Knife in the Back's weapon is in its items
+  Grave Wisp: nothing
+ok   Grave Wisp: its gear
+  Ogre Chieftain: Mace, Natural Armor (Leather)
+ok   Ogre Chieftain: its gear
+ok   Ogre Chieftain's Mace: the book's placeholder, no Technique
+ok   Ogre Chieftain: Great Sweep's weapon is in its items
+  Orc Warrior: Handaxe, Spear, Hauberk
+ok   Orc Warrior: its gear
+ok   Orc Warrior's Handaxe: the book's placeholder, no Technique
+ok   Orc Warrior's Spear: the book's placeholder, no Technique
+ok   Orc Warrior's Hauberk is worn, its material mail
+ok   Orc Warrior: Hamstringing Axe's weapon is in its items
+ok   Orc Warrior: Barbed Javelin's weapon is in its items
+ok   Orc Warrior: Cleaving Arc's weapon is in its items
+  Pyre Guard: Spear, Brigandine
+ok   Pyre Guard: its gear
+ok   Pyre Guard's Spear: the book's placeholder, no Technique
+ok   Pyre Guard's Brigandine is worn, its material scale
+ok   Pyre Guard: Spear Thrust's weapon is in its items
+ok   Pyre Guard: Sweep the Legs's weapon is in its items
+  Wolf: nothing
+ok   Wolf: its gear
+ok   the Orc's Spear: on its back, its Range the Javelin's 6 squares
+all ok
