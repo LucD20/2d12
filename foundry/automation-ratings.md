@@ -49,7 +49,7 @@ on the card shows it; editable on the item). Not checked in Foundry itself: Luca
 | Card | Rating | What is by hand |
 |---|---|---|
 | Wounding Shot | Gold | |
-| Circling Shot | Silver | the Tier 3's square "no farther from the target" isn't checked |
+| Circling Shot | Gold | (v0.0.858: its Tier 3 Evade is gone; the Setup's Evade 1 runs) |
 | Seizing Cut | Silver | the hand that holds the Grabbed creature isn't marked busy (v0.0.440: the Reposition and the Tier 3 Slide run by themselves, then Grabbed) |
 | Thwart Cut | Silver | Pressed doesn't end when you stop threatening the target |
 | Hammer Then Beak | Silver | the same target for both Basic Attacks (v0.0.857: two buttons, Blunt then Pierce, with the Nadziak) |

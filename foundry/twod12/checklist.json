@@ -201,6 +201,14 @@
    "name": "Playtest: Aveline",
    "items": [
     {
+     "id": "n858-thwart-cut",
+     "v": "v0.0.858",
+     "title": "Thwart Cut: the Basic Attack's damage, Pressed 1 / 2 / 2",
+     "do": "When **Aveline (level 1)** uses Thwart Cut with her Longsword (give it Mastery 10 on her sheet first) on the **Orc Warrior**.",
+     "expect": "Tier 1 deals 1d4! and Pressed 1 (EoT); Tier 2 1[W] + [Mod] and Pressed 2; Tier 3 1[W] + 1[D] + [Mod] and Pressed 2. The Pressed ends when she stops threatening it.",
+     "rev": 1
+    },
+    {
      "id": "n850-drop-prone",
      "v": "v0.0.850",
      "title": "Drop Prone",
@@ -229,6 +237,14 @@
   {
    "name": "Playtest: Durgan",
    "items": [
+    {
+     "id": "n858-seizing-cut",
+     "v": "v0.0.858",
+     "title": "Seizing Cut: Reposition 2, Slid 2 then Grabbed",
+     "do": "When **Durgan (level 1)** uses Seizing Cut with his Arming Sword (Mastery 10 on his sheet, a hand free) on the **Orc Warrior**.",
+     "expect": "Tiers 1 and 2 offer a Reposition of 2 squares, kept within his Reach (Tier 2 also deals 1[W] + [Mod]); Tier 3 deals 1[W] + [Mod], Slides it 2, then Grabbed, holding one hand.",
+     "rev": 1
+    },
     {
      "id": "rx7b-guard",
      "v": "v0.0.771",
@@ -282,6 +298,22 @@
   {
    "name": "Playtest: Sylwen",
    "items": [
+    {
+     "id": "n858-circling-shot",
+     "v": "v0.0.858",
+     "title": "Circling Shot: Evade 1 first, no Evade on Tier 3",
+     "do": "When **Sylwen (level 1)** uses Circling Shot with her Recurve Bow (Mastery 10 on her sheet) on the **Goblin Sneak**.",
+     "expect": "The Setup's Evade 1 comes first; Tier 1 deals 1d4!, Tier 2 1[W] + [Mod], Tier 3 1[W] + 1[D] + [Mod], and no Tier offers a second Evade.",
+     "rev": 1
+    },
+    {
+     "id": "n858-wounding-shot",
+     "v": "v0.0.858",
+     "title": "Wounding Shot: Lingering 2 / 3",
+     "do": "Drop the **Hunting Bow** from the Weapons compendium on **Sylwen (level 1)**, wield it with Mastery 10; without moving, use Wounding Shot on the **Orc Warrior**.",
+     "expect": "Tier 1 deals 1d4! only; Tier 2 1[W] + [Mod] and Lingering 2 Pi (Bo/In); Tier 3 1[W] + 1[D] + [Mod] and Lingering 3 Pi.",
+     "rev": 1
+    },
     {
      "id": "armor-cuir-bouilli",
      "v": "v0.0.793",
@@ -341,11 +373,27 @@
    "name": "Playtest: Tobin",
    "items": [
     {
+     "id": "n858-hacking-draw",
+     "v": "v0.0.858",
+     "title": "Hacking Draw: two dice on Tier 2, Winded 1 / 1 / 2",
+     "do": "Drop the **Kukri** from the Weapons compendium on **Tobin (level 1)**, wield it with Mastery 10, and use Hacking Draw on the **Orc Warrior**.",
+     "expect": "Tier 1 deals 1d4! and Winded 1 (EoT); Tier 2 1[W] + 1[D], no [Mod], and Winded 1; Tier 3 1[W] + 2[D] + [Mod] and Winded 2.",
+     "rev": 1
+    },
+    {
+     "id": "n858-boss-punch",
+     "v": "v0.0.858",
+     "title": "Boss Punch: 2 Boons on Tier 2",
+     "do": "Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); use Boss Punch on the **Orc Warrior**, then a Basic Attack with the Dirk.",
+     "expect": "No off-hand Bane on the punch; Tier 1 deals 1d4! and gives 1 Boon, Tiers 2 and 3 give 2 Boons to the Dirk's Basic Attack against it this turn.",
+     "rev": 1
+    },
+    {
      "id": "n852-gap-thrust",
-     "v": "v0.0.852",
-     "title": "Gap Thrust still ignores Guard",
+     "v": "v0.0.858",
+     "title": "Gap Thrust: its dice, and it still ignores Guard",
      "do": "When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).",
-     "expect": "The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.",
+     "expect": "Tier 1 deals 1d4!, Tier 2 1[W] + 1[D] (no [Mod]), Tier 3 1[W] + 2[D] + [Mod]. The damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.",
      "rev": 1
     },
     {
@@ -402,6 +450,19 @@
      "title": "A deleted token is skipped",
      "do": "Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.",
      "expect": "The Grave Wisp's row says \"Skipped (gone)\"; the Orc Warrior's window opens next.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Durnik Hearthguard",
+   "items": [
+    {
+     "id": "n858-shield-wall",
+     "v": "v0.0.858",
+     "title": "Shield Wall: 8 + your Arms Modifier less",
+     "do": "When the **Orc Warrior** uses a [Strike] Action on an ally adjacent to **Durnik Hearthguard** while his Round Shield is raised, and he uses Shield Wall.",
+     "expect": "The card reads \"reduces that Strike's Vigor damage to it by 8 + your Arms Modifier\"; the AD bonus and the cut are applied by hand.",
      "rev": 1
     }
    ]
