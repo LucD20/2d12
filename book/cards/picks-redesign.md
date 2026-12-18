@@ -85,7 +85,7 @@
 
 **Picks** are a group of their own, the eleventh (Hammers keeps the Mace and the Maul). The Greatpick becomes the Mattock when the Mattock's row is decided. Only the two Basic picks get mechanics now; the four others are names.
 
-## Decision 2: the Nadziak's table row (the properties DECIDED 2026-12-18; the damage waiting for Lucas)
+## Decision 2: the Nadziak's table row (DECIDED 2026-12-18: row 4, Puncture 2 (Mail), Unassuming)
 
 **The level it has to sit on.** A full-size one-handed melee weapon: the Arming Sword's `0 / 3 + 1d4! / 4 + 1d6!`, about 6.3 on a Tier 2 and 8.2 on a Tier 3 (a d4! averages 3.3, a d6! 4.2). The nadziak is no lighter than an arming sword (the Met's horseman's hammer: 57 cm, 1.1 kg), so it isn't Light.
 
@@ -125,3 +125,84 @@
 | 6 | 0 / 2 + 1d4! / 4 + 1d6! | 5.3 / 8.2 | about 3 | −0.45 on Tier 2, +0.18 Puncture: **about −0.27** | the plainest. Against: below the sword for a small, narrow property |
 
 **For Lucas:** row 4, 5 or 6.
+
+**Lucas's answer (2026-12-18): "Row 4". THE NADZIAK'S ROW IS DECIDED:**
+
+| Name | Group | Properties | Subtype | Range | Damage | Rung |
+|---|---|---|---|---|---|---|
+| **Nadziak** | Picks | Melee, Puncture 2 (Mail), Unassuming | Pierce / Blunt | 1 | [V] 0 / 2 + 1d4! / 5 + 1d6! | Basic |
+
+**New Weapon Property, Unassuming:**
+> Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
+
+## Decision 3: the Nadziak's Weapon Technique (proposed 2026-12-18, waiting for Lucas)
+
+**What the Technique should show** (the research): the hammer face "designed to deliver a stunning blow on a steel helmet" (the Met, item 1); hammer first, then the beak (item 9); the blow behind the ear (Kitowicz, item 10). The hook belongs to the Horseman's Pick and the two-handers, the finishing blow on a Prone foe to the Mattock (Raven's Beak, its draft).
+
+**How it is priced** `[judgment]`: the knives' and swords' Techniques trade the [Mod] of Tiers 1 and 2 (2 damage at Arms +2, on about 28% and 45% of Strikes: about 1.5 a Strike) for a rider. Chapter 14's table gives the riders' worth, as a margin: Staggered (Reactions) (EoT) 1, a point of Dazed 3, Prone 4, Vulnerable 1 (EoT) 3. Tiers at Arms +2 against Defense 13: 28% / 45% / 27%.
+
+**Way 1, Ring the Helm (Claude's pick):** the hammer face on the head.
+
+> **Ring the Helm** · Round · 1 AP
+> *You swing the hammer face into your foe's head, and the blow rings through its skull.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** Staggered (Reactions) (EoT).
+> **Tier 2:** [V] 1[W]; Staggered (Reactions) (EoT).
+> **Tier 3:** [V] 1[W] + [Mod]; Staggered (Reactions) (EoT) and Dazed 1.
+
+- **Priced:** −1.5 ([Mod] on Tiers 1 and 2) + 0.7 (Staggered on 73% of Strikes) + 0.8 (Dazed 1 on 27%): **about even**, the band of Hacking Draw and Thwart Cut.
+- **The decision it gives:** use it before an ally's move that the target's Reaction would punish, or on a foe holding a Reaction for you; Dazed 1 on a Tier 3 takes an AP from its next turn.
+- **Against:** the Archer's Darting Blade puts the same Staggered on its Tier 3 (a rider, not the card). The card doesn't say "Blunt": you choose the subtype, as with any Strike, so the hammer face is in the Flavor only. **Option:** "This Strike deals Blunt damage" as a Special, which ties it to the hammer face and costs the beak's Pierce.
+
+**Way 2, Hammer Then Beak:** the follow-up.
+
+> **Hammer Then Beak** · Round · 1 AP
+> *You turn the head in your hand and drive the beak into the place your first blow opened.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** [V] [Mod].
+> **Tier 2:** [V] 1[W]; if you hit the target with a [Strike] Action earlier this turn, add 1[D].
+> **Tier 3:** [V] 1[W] + [Mod]; if you hit the target with a [Strike] Action earlier this turn, add 1[D].
+
+- **Priced:** −0.9 ([Mod] on Tier 2); with an earlier hit +1.5 (a d4! on Tier 2) +1.1 (a d6! on Tier 3), **about +1.7**; without one, **−0.9**. At a hit before it in about 60% of uses, **about +0.7**.
+- **The decision it gives:** the order of the turn (a Strike first, this second), which rule 18 asks for: a turn built from several cards.
+- **Against:** a bonus that asks for a hit earlier in the turn; the same shape as Raven's Beak (more [D] when something is true), so the Nadziak and the Mattock would play alike.
+
+**Way 3, Rein Hook:** the beak hooks and drags.
+
+> **Rein Hook** · Round · 1 AP
+> *You hook the beak behind your foe's arm or knee and haul it off its feet.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** Reposition 1 the target.
+> **Tier 2:** [V] 1[W]; Reposition 1 the target.
+> **Tier 3:** [V] 1[W] + [Mod]; Prone.
+
+- **Priced:** −1.5 + Reposition 1 on 73% (not in the table; about 1, `[judgment]`) + 1.1 (Prone, 4 on 27%): **about even**.
+- **Against:** the shape of Seizing Cut (Reposition 1, then something on Tier 3); the hook is the Horseman's Pick's and the two-handers' job, so it takes the Advanced pick's idea at level 1; Prone feeds the Mattock's Raven's Beak, which ties the two Basic picks together.
+
+**Every candidate the rules offer, with its reason:**
+
+| Candidate | In or out |
+|---|---|
+| Staggered (Reactions) | **Way 1**: the stunning blow |
+| Dazed | **Way 1's Tier 3**; on every Tier it would be far over (3 a point) |
+| Slowed | the same AP as Dazed, a turn later; Dazed reads as a ringing blow |
+| Prone | **Way 3**; also the Mattock's partner |
+| Reposition, Slid, Pushed | Way 3; Seizing Cut and Shove already own them |
+| Half-Blinded | a helmet knocked askew: close to the source; out because a helmet is an NPC's look, not a rule, and the Archer, the Sorcerer and darkness already carry it |
+| Vulnerable | Boss Punch's shape (a Boon for the next Strike) |
+| Winded, Riled | Hacking Draw's Winded; Riled is the Scoundrel's |
+| Pressed | Thwart Cut's |
+| Provoked, Daunted | the Scoundrel's and fear; nothing in a pick says it |
+| Grabbed, Immobilized, Hindered | a free hand's (Seizing Cut) or a trap's; the nadziak has no hold |
+| Guard (ignore or break it) | Gap Thrust ignores it; Puncture already is the pick's word for Guard |
+| More Puncture on this Strike | a number on a number; Puncture does nothing to a target without Guard, so the card would often be empty |
+| Boons, Banes, AP, light | the AP is Dazed; Boons are Boss Punch's |
+| A Critical of its own (behind the ear) | rule 9 allows a few: **an option on any way**, "Critical: Dazed 2" (Kitowicz's blow that killed at once) |
+
+**For Lucas:** way 1, 2 or 3; Way 1's "Blunt" Special, yes or no; the Critical, yes or no.
