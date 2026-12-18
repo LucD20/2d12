@@ -141,6 +141,7 @@ export const TWOD12 = {
   },
   defaultTags: [
     "Aberration",
+    "Ashbound",   // v0.0.831: the Ash Cult's Tag (Feed the Pyre keys on it)
     "Beast",
     "Celestial",
     "Construct",

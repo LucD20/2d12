@@ -1,5 +1,5 @@
 {
- "_about": "The Bestiary's rebuilt creatures, written in the card Structure (book/cards/card-structure.md). The record: book/bestiary-design.md; each creature's own: book/cards/orc-warrior-redesign.md, grave-wisp-redesign.md, goblin-sneak-redesign.md, ogre-chieftain-redesign.md. Foundry reads these laid over ../bestiary.json (load.mjs FOUNDRY_OVERLAY): a rebuilt creature's old cards leave Foundry (they stay in ../bestiary.json as fixtures for the tests of the machinery they exercised). 'npc' names the creature the card belongs to; 'book': false: Chapter 14 writes the four creatures as stat blocks in its prose (drawing them as book cards is a later task). The numbers are the rank defaults' (bestiary-design.md, decisions 12 to 15 and the ranks; every damage number about 2.36 times its old average and every Health a quarter more since Lucas's decisions of 2026-11-26, after playtests 8 to 10; since 2026-11-28, after playtest 12, every Health ×1.1 and every damage line about ×0.9: bestiary-design.md, L2 to L4); no number assumes a class.",
+ "_about": "The Bestiary's rebuilt creatures, written in the card Structure (book/cards/card-structure.md). The record: book/bestiary-design.md; each creature's own: book/cards/orc-warrior-redesign.md, grave-wisp-redesign.md, goblin-sneak-redesign.md, ogre-chieftain-redesign.md. Foundry reads these laid over ../bestiary.json (load.mjs FOUNDRY_OVERLAY): a rebuilt creature's old cards leave Foundry (they stay in ../bestiary.json as fixtures for the tests of the machinery they exercised). 'npc' names the creature the card belongs to; 'book': false: Chapter 14 writes the four creatures as stat blocks in its prose (drawing them as book cards is a later task). The numbers are the rank defaults' (bestiary-design.md, decisions 12 to 15 and the ranks; every damage number about 2.36 times its old average and every Health a quarter more since Lucas's decisions of 2026-11-26, after playtests 8 to 10; since 2026-11-28, after playtest 12, every Health ×1.1 and every damage line about ×0.9: bestiary-design.md, L2 to L4); no number assumes a class. The second set (2026-12-18, the Ash Cult and the Wolf of Chapter 14's guide): Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar, Wolf; the record: bestiary-design.md, \"The Ash Cult\".",
  "structure": 2,
  "cards": [
   {
@@ -174,7 +174,14 @@
       ]
      ]
     },
-    "trigger": {"moment":"damage","when":["target:is:self","damage:pool:vigor","self:bloodied"]},
+    "trigger": {
+     "moment": "damage",
+     "when": [
+      "target:is:self",
+      "damage:pool:vigor",
+      "self:bloodied"
+     ]
+    },
     "reactsTo": "user"
    }
   },
@@ -360,7 +367,14 @@
    ],
    "foundry": {
     "img": "icons/svg/terror.svg",
-    "trigger": {"moment":"stateChange","when":["target:ally","target:tag:goblin","target:becomes:down"]},
+    "trigger": {
+     "moment": "stateChange",
+     "when": [
+      "target:ally",
+      "target:tag:goblin",
+      "target:becomes:down"
+     ]
+    },
     "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an ally with the Goblin Tag within 6 squares goes Down; used on the creature whose Action put it Down; Jeer is rolled at once against that creature (v0.0.613).",
@@ -566,7 +580,13 @@
    ],
    "foundry": {
     "img": "icons/svg/explosion.svg",
-    "trigger": {"moment":"stateChange","when":["target:is:self","target:becomes:down"]},
+    "trigger": {
+     "moment": "stateChange",
+     "when": [
+      "target:is:self",
+      "target:becomes:down"
+     ]
+    },
     "reactsTo": "self",
     "areaCfg": {
      "targets": "all",
@@ -822,7 +842,18 @@
    ],
    "foundry": {
     "img": "icons/svg/hand.svg",
-    "trigger": {"moment":"turnEnd","when":["user:enemy",{"atMost":["user:distance",1]}]},
+    "trigger": {
+     "moment": "turnEnd",
+     "when": [
+      "user:enemy",
+      {
+       "atMost": [
+        "user:distance",
+        1
+       ]
+      }
+     ]
+    },
     "reactsTo": "user",
     "automation": "gold",
     "automationNote": "offered by itself when an enemy ends its turn adjacent to the ogre (after everything at the end of its turn); Use: the 1d6 Blunt damage button and the Pushed 2 button.",
@@ -874,6 +905,824 @@
       ]
      }
     ]
+   }
+  },
+  {
+   "name": "Sickle",
+   "category": "Basic attack",
+   "npc": "Ash Acolyte",
+   "book": false,
+   "ruler": false,
+   "flavor": "A field tool, kept sharp for other work.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10 Sl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1 + 1d12 Sl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Sl."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
+    "npcWeapon": "Sickle"
+   }
+  },
+  {
+   "name": "Ember Toss",
+   "category": "Basic attack",
+   "npc": "Ash Acolyte",
+   "book": false,
+   "ruler": false,
+   "flavor": "It flings a fistful of coals from the pouch at its belt.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "ranged",
+    "strike"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10 Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1 + 1d12 Fi."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Fi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+   }
+  },
+  {
+   "name": "Censer Swing",
+   "category": "Basic attack",
+   "npc": "Ash Priest",
+   "book": false,
+   "ruler": false,
+   "flavor": "The censer swings on its chain, and the smoke follows it.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 4 + 1d12! Bl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Bl."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/hammer.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
+    "npcWeapon": "Censer"
+   }
+  },
+  {
+   "name": "Word of Ash",
+   "category": "Basic attack",
+   "npc": "Ash Priest",
+   "book": false,
+   "ruler": false,
+   "flavor": "It names the pyre, and you see yourself on it.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d10! Ps."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 4 + 1d12! Ps; Half-Blinded (EoT)."
+    },
+    {
+     "label": "Critical",
+     "text": "[R] 1d10! Ps."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Half-Blinded (EoT) when a Tier 3 lands."
+   }
+  },
+  {
+   "name": "Choking Smoke",
+   "category": "Other Action",
+   "npc": "Ash Priest",
+   "book": false,
+   "ruler": false,
+   "flavor": "The censer pours out more smoke than it could ever hold.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike"
+   ],
+   "distance": "6 sq.",
+   "target": "Up to two creatures",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 3 + 1d10! Ps."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 7 + 1d12! Ps; Hindered (EoT)."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/cloud.svg",
+    "automation": "gold",
+    "automationNote": "up to two targets within 6 squares, one roll; Hindered (EoT) on a Tier 3."
+   }
+  },
+  {
+   "name": "Sermon of Ash",
+   "category": "Feature",
+   "npc": "Ash Priest",
+   "book": false,
+   "ruler": false,
+   "flavor": "It never stops preaching, and its faithful never stop listening.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/aura.svg",
+    "automation": "gold",
+    "automationNote": "an Aura 2 around the priest gives it and its allies inside the Effect Sermon of Ash (1 Boon on Saves); the roll dialog adds the Boon.",
+    "rules": [
+     {
+      "ruleType": "aura",
+      "size": 2,
+      "inside": [
+       {
+        "row": "givesEffect",
+        "affects": "allies",
+        "alsoOrigin": true,
+        "effect": {
+         "uuid": "{{fx:Sermon of Ash (Boon on Saves)}}"
+        }
+       }
+      ],
+      "outlineColor": "#8a8a8a",
+      "fillColor": "#8a8a8a"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Feed the Pyre",
+   "category": "Reaction",
+   "npc": "Ash Priest",
+   "book": false,
+   "ruler": false,
+   "flavor": "One of the faithful falls, and the priest makes sure you know whose fault it is.",
+   "frequency": "Round",
+   "cost": "1R",
+   "traits": [],
+   "distance": "6 sq.",
+   "target": "The triggering creature",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "An Ashbound ally goes Down."
+    },
+    {
+     "label": "Effect",
+     "text": "The priest uses Word of Ash against the target."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "trigger": {
+     "moment": "stateChange",
+     "when": [
+      "target:ally",
+      "target:tag:ashbound",
+      "target:becomes:down"
+     ]
+    },
+    "reactsTo": "user",
+    "automation": "gold",
+    "automationNote": "offered by itself when an ally with the Ashbound Tag within 6 squares goes Down; used on the creature whose Action put it Down; Word of Ash is rolled against it.",
+    "version": {
+     "sub": [
+      [
+       "uses Word of Ash",
+       "uses @Use[Word of Ash|label:Word of Ash]"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "Spear Thrust",
+   "category": "Basic attack",
+   "npc": "Pyre Guard",
+   "book": false,
+   "ruler": false,
+   "flavor": "It keeps you at the end of the spear, where it wants you.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (2)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10! Pi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 4 + 1d12! Pi."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Pi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/thrust.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
+    "npcWeapon": "Spear"
+   }
+  },
+  {
+   "name": "Pitch Pot",
+   "category": "Basic attack",
+   "npc": "Pyre Guard",
+   "book": false,
+   "ruler": false,
+   "flavor": "A clay pot of burning pitch, thrown underhand.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "ranged",
+    "strike"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 4 + 1d12! Fi."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Fi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+   }
+  },
+  {
+   "name": "Sweep the Legs",
+   "category": "Other Action",
+   "npc": "Pyre Guard",
+   "book": false,
+   "ruler": false,
+   "flavor": "The shaft comes round low, and the ground comes up to meet you.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (2)",
+   "target": "Up to two creatures",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 3 + 1d12 Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 7 + 1d12 Bl; Prone."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/thrust.svg",
+    "npcWeapon": "Spear",
+    "automation": "gold",
+    "automationNote": "up to two targets within its Reach, one roll; Prone on a Tier 3."
+   }
+  },
+  {
+   "name": "Not One Step",
+   "category": "Reaction",
+   "npc": "Pyre Guard",
+   "book": false,
+   "ruler": false,
+   "flavor": "You move, and the spear is already there.",
+   "frequency": "Turn",
+   "cost": "1R",
+   "traits": [],
+   "distance": "Reach (2)",
+   "target": "The triggering creature",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "An enemy within 2 squares of the guard moves."
+    },
+    {
+     "label": "Effect",
+     "text": "The guard uses Spear Thrust against the target."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/thrust.svg",
+    "trigger": {
+     "moment": "movement",
+     "when": [
+      "user:enemy",
+      {
+       "atMost": [
+        "user:distance",
+        2
+       ]
+      }
+     ]
+    },
+    "reactsTo": "user",
+    "automation": "gold",
+    "automationNote": "offered by itself when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action, as Rebuke); Spear Thrust is rolled against it.",
+    "version": {
+     "sub": [
+      [
+       "uses Spear Thrust",
+       "uses @Use[Spear Thrust|label:Spear Thrust]"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "Searing Cut",
+   "category": "Basic attack",
+   "npc": "Ash Templar",
+   "book": false,
+   "ruler": false,
+   "flavor": "The blade is on fire, and so is the cut.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1 + 1d10! Sl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 7 + 1d12! Sl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Sl."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sword.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
+    "npcWeapon": "Burning Longsword"
+   }
+  },
+  {
+   "name": "Brand of Dread",
+   "category": "Basic attack",
+   "npc": "Ash Templar",
+   "book": false,
+   "ruler": false,
+   "flavor": "It cuts shallow, close to the eyes, and lets you feel the heat.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "weapon",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1 + 1d10! Sl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 7 + 1d12! Sl."
+    },
+    {
+     "label": "Critical",
+     "text": "[R] 1d10! Sl."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/terror.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
+    "npcWeapon": "Burning Longsword"
+   }
+  },
+  {
+   "name": "Call of the Pyre",
+   "category": "Other Action",
+   "npc": "Ash Templar",
+   "book": false,
+   "ruler": false,
+   "flavor": "It raises the sword, and the flames lean toward you.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 8 + 1d12 Ps; Pulled 2."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 17 + 1d12 Ps; Pulled 3."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "automation": "gold",
+    "automationNote": "one target within 6 squares; the Pulled button on a Tier 2 or 3 (toward the templar)."
+   }
+  },
+  {
+   "name": "Pyre Burst",
+   "category": "Encounter Action",
+   "npc": "Ash Templar",
+   "book": false,
+   "ruler": false,
+   "flavor": "Fire pours off its armor in a ring.",
+   "frequency": "Encounter",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "save",
+    "area"
+   ],
+   "area": "1 Emanation",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 17 + 2d12 Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 9 + 1d12 Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/explosion.svg",
+    "areaCfg": {
+     "targets": "all",
+     "center": false
+    },
+    "automation": "gold",
+    "automationNote": "the 1 Emanation around the templar, each creature's Instinct Save against its Power DC and its damage."
+   }
+  },
+  {
+   "name": "Shield the Faithful",
+   "category": "Reaction",
+   "npc": "Ash Templar",
+   "book": false,
+   "ruler": false,
+   "flavor": "Strike one of its faithful, and you have its attention.",
+   "frequency": "Round",
+   "cost": "1R",
+   "traits": [],
+   "distance": "2 sq.",
+   "target": "The triggering creature",
+   "body": [
+    {
+     "label": "Trigger",
+     "text": "An enemy's [Strike] Action damages an ally within 2 squares of the templar."
+    },
+    {
+     "label": "Effect",
+     "text": "The templar Advances up to 2 toward the target, then makes a Basic attack against it."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/shield.svg",
+    "trigger": {
+     "moment": "damage",
+     "when": [
+      "source:trait:strike",
+      "source:direct",
+      "user:enemy",
+      "target:ally",
+      {
+       "atMost": [
+        "target:distance",
+        2
+       ]
+      }
+     ]
+    },
+    "reactsTo": "user",
+    "automation": "gold",
+    "automationNote": "offered by itself when an enemy's [Strike] Action damages an ally within 2 squares of the templar; Use: the Advance button, then the Basic attack (the button takes the Basic attack that reaches the target; both reach: the GM picks).",
+    "version": {
+     "sub": [
+      [
+       "Advances up to 2 toward the target",
+       "@Move[advance|distance:2]{Advances up to 2} toward the target"
+      ],
+      [
+       "makes a Basic attack against it",
+       "makes a @Use[Basic Attack|label:Basic attack] against it"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "name": "Bite",
+   "category": "Basic attack",
+   "npc": "Wolf",
+   "book": false,
+   "ruler": false,
+   "flavor": "It goes for the leg, and the leg goes out from under you.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "arms",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 1d10 Pi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 1 + 1d12 Pi; Prone."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d10! Pi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/pawprint.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Prone when a Tier 3 lands; Hit and Run's Evade 1 is a button on the card.",
+    "version": {
+     "after": "@Move[evade|distance:1]"
+    }
+   }
+  },
+  {
+   "name": "Howl",
+   "category": "Basic attack",
+   "npc": "Wolf",
+   "book": false,
+   "ruler": false,
+   "flavor": "The sound comes from everywhere at once.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "fear"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Attack",
+     "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d10 Ps."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 2d6 Ps."
+    },
+    {
+     "label": "Critical",
+     "text": "[R] 1d10! Ps."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/sound.svg",
+    "automation": "gold",
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+   }
+  },
+  {
+   "name": "Pounce",
+   "category": "Other Action",
+   "npc": "Wolf",
+   "book": false,
+   "ruler": false,
+   "flavor": "You see it gather itself, and then it is on you.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "arms",
+    "move",
+    "melee",
+    "strike"
+   ],
+   "distance": "Reach (1)",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Setup",
+     "text": "The wolf Advances up to its Speed in a straight line and ends adjacent to the target."
+    },
+    {
+     "label": "Attack",
+     "text": "Arms vs. Armor Defense"
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 5 + 1d12 Pi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 11 + 1d12 Pi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/pawprint.svg",
+    "automation": "silver",
+    "setup": "The wolf @Move[advance|distance:speed]{Advances up to its Speed} in a straight line and ends adjacent to the target.",
+    "automationNote": "the Setup's Advance is a button; the straight line and ending adjacent to the target are the GM's."
+   }
+  },
+  {
+   "name": "Hit and Run",
+   "category": "Feature",
+   "npc": "Wolf",
+   "book": false,
+   "ruler": false,
+   "flavor": "It is never quite where you swung.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "After the wolf uses Bite, it can Evade 1."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/wing.svg",
+    "automation": "gold",
+    "automationNote": "Bite's card has the Evade 1 button."
    }
   }
  ]

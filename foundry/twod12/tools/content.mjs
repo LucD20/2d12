@@ -325,6 +325,11 @@ add("effects", "effect", "Keep Low", "icons/svg/shield.svg", fxSys(
   [{ ruleType: "rolls", whoseRolls: "theirs", raisesOwnCover: true }],
   { ends: { duration: { until: "rounds", rounds: 1 } }, appliedToUser: true }
 ), "Archer");
+// v0.0.831 (the second playtest set, 2026-12-18; book, Chapter 14, "Ash Priest"): Sermon of Ash's Aura gives this to the priest and its allies inside
+add("effects", "effect", "Sermon of Ash (Boon on Saves)", "icons/svg/aura.svg", fxSys(
+  "<p>1 Boon on Saves while inside the Ash Priest's Aura (Sermon of Ash).</p>",
+  [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["roll:save"] }]
+), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
 add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }] }, ends: { duration: { until: "endOfEncounter" } } }, "Bestiary");
 const wa = "@Use[Weapon Attack|label:[Ranged, Projectile] Weapon Attack (1A)]";
@@ -585,6 +590,33 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
   const n = "Ogre Chieftain", club = npcWeapon(n, "club: melee, blunt, 0/1d4/1d6", "icons/svg/hammer.svg");
   npc({ name: n, img: "systems/twod12/art/npcs/ogre-chieftain.png", role: "elite", size: 4,
     sys: { attributes: { body: 3, mind: -1, appeal: 1, instinct: 1 }, vigor: 61, resolve: 38, armorDef: 14, wardDef: 12, reachBase: 2, steadiness: 1, tags: ["ogre"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>An ogre throws anything it can lift, its own goblins included.</p>" }, extra: [club] });
+}
+// v0.0.831 (the second playtest set, 2026-12-18; Lucas: "lets create new NPCs and playtest maps"; book, Chapter 14, "The second playtest set";
+// the record: book/bestiary-design.md, "The Ash Cult"): the Ash Cult (Acolyte, Priest, Pyre Guard, Templar) and the Wolf of Chapter 14's guide.
+// Their cards: book/cards/stage0/bestiary.json. Each weapon is an item linked to the Actions that use it; the damage is the card's (Chapter 14).
+{
+  const n = "Ash Acolyte", sickle = npcWeapon(n, "sickle: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
+  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "minion",
+    sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle] });
+}
+{
+  const n = "Ash Priest", censer = npcWeapon(n, "censer: melee, blunt, 0/1d4/1d4", "icons/svg/hammer.svg");
+  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "standard", npcRole: "controller",
+    sys: { attributes: { body: -1, mind: 2, appeal: 1, instinct: 1 }, vigor: 20, resolve: 30, armorDef: 12, wardDef: 14, power: 3, damageRating: "low", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The priests speak for the pyre, and their faithful stand firmer near them.</p>" }, extra: [censer] });
+}
+{
+  const n = "Pyre Guard", spear = npcWeapon(n, "spear: melee, long, pierce, 0/1d4/1d6", "icons/svg/thrust.svg");
+  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "standard", npcRole: "soldier",
+    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear] });
+}
+{
+  const n = "Ash Templar", sword = npcWeapon(n, "burning longsword: melee, slash, 0/1d4/1d6", "icons/svg/sword.svg");
+  npc({ name: n, img: "icons/svg/mystery-man.svg", role: "elite",
+    sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword] });
+}
+{
+  npc({ name: "Wolf", img: "icons/svg/pawprint.svg", role: "grunt", npcRole: "skirmisher",
+    sys: { attributes: { body: 1, mind: -1, appeal: 0, instinct: 2 }, vigor: 12, resolve: 7, armorDef: 14, wardDef: 14, speed: 7, tags: ["beast"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>Wolves hunt in packs and go for the legs.</p>" } });
 }
 actors.forEach(a => { a.system.level = 1; });
 
