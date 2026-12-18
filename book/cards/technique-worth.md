@@ -1,6 +1,6 @@
 # What each Weapon Technique is worth against a Basic Attack (2026-12-18)
 
-**Lucas (2026-12-18):** "now the techniques pricing": the price pass the band left open (`rules-backlog.md`, A TECHNIQUE'S WORTH; the band, "10 to 35 percent more"). Made by `node book/ruler/technique-worth.mjs` (`--mod 1` for Arms +1); rerun it when a card changes. Nothing in the book changes until he decides.
+**Lucas (2026-12-18):** "now the techniques pricing": the price pass the band left open (`rules-backlog.md`, A TECHNIQUE'S WORTH; the band, "10 to 35 percent more"). Made by `node book/ruler/technique-worth.mjs` (`--mod 1` for Arms +1); rerun it when a card changes. Nothing in the book changes until he says to apply.
 
 ## What it finds
 
@@ -9,13 +9,20 @@
 - **With the Basic Attack's damage lines and their own riders,** five land in the band: Seizing Cut and Circling Shot +33%, Wounding Shot +21%, Boss Punch +16%, Thwart Cut +15%. Hacking Draw stays a little under (+9%) and Gap Thrust far under (+1%). The second table below.
 - **Wounding Shot has a circumstance** (you haven't left your square), so by his Raven's Beak rule it should sit at the band's top or over; at +21% it doesn't.
 
-## Choices for him (one card at a time, his call)
+## His decisions, card by card (2026-12-18)
 
-1. **One rule for all: a Technique's damage lines are at least the Basic Attack's** (Tier 1 `1d4!`, Tier 2 `1[W] + [Mod]`, Tier 3 `1[W] + 1[D] + [Mod]`), its rider on top. Fixes five at once and keeps the Techniques' identity in their riders.
-2. **Hacking Draw (+9% after 1):** Winded 1 / 2 / 2 gives +13%. It also reaches +13% unchanged if Winded is worth 1 a point, not 0.75 (the widest guess here).
-3. **Gap Thrust (+1% after 1):** Tier 3 `1[W] + 2[D] + [Mod]` gives +12%; 1[D] more on Tier 2 as well gives +30%. Ignoring Guard prices low because few targets have Guard (Guard 4 on one Strike in ten, Puncture's numbers).
-4. **Wounding Shot (+21% after 1, a circumstance):** Lingering 1 on Tier 1 too gives +28%; Lingering 2 / 3 on Tiers 2 / 3 gives +39%.
-5. **Shield Wall:** it prevents about 2.8 of a one-handed foe's Basic Attack (8.5). Reactions have no price in this unit yet; that is a separate question (a band for Reactions).
+He chose card by card, not one rule for all ("Go card by card"). The percentages are over a Basic Attack with the card's own weapon, at Arms +1 / +2 / +3 / +4 where they differ.
+
+1. **Wounding Shot (C):** Tier 1 `1d4!`; Tier 2 `1[W] + [Mod]`, Lingering 2 Pi; Tier 3 `1[W] + 1[D] + [Mod]`, Lingering 3 Pi. The Requirement stays. +43% / +39%: a circumstance, so at the band's top or over.
+2. **Circling Shot (H):** the Setup's Evade 1 stays; Tier 1 `1d4!`; Tier 2 `1[W] + [Mod]`; Tier 3 `1[W] + 1[D] + [Mod]`, its Evade dropped. +32% / +26%.
+3. **Seizing Cut (F; he asked "what about increase in distance?"):** Tier 1 Reposition 2; Tier 2 `1[W] + [Mod]`, Reposition 2; Tier 3 `1[W] + [Mod]`, Slid 2, then Grabbed. The free-hand Requirement stays. +24% / +23%.
+4. **Thwart Cut (E):** Tier 1 `1d4!`, Pressed 1 (EoT); Tier 2 `1[W] + [Mod]`, Pressed 2 (EoT); Tier 3 `1[W] + 1[D] + [Mod]`, Pressed 2 (EoT). The Special stays. +24% / +21%.
+5. **Hacking Draw (I; he: "the idea of it is more about dice rolling"):** Tier 1 `1d4!`, Winded 1 (EoT); Tier 2 `1[W] + 1[D]`, Winded 1 (EoT); Tier 3 `1[W] + 2[D] + [Mod]`, Winded 2 (EoT). +38 / +28 / +22 / +16%.
+6. **Gap Thrust (D):** Tier 1 `1d4!`; Tier 2 `1[W] + 1[D]`; Tier 3 `1[W] + 2[D] + [Mod]`; ignoring Guard stays. +27 / +18 / +12 / +6%: under the band at Arms +4, on record.
+7. **Boss Punch (B):** Tier 1 `1d4!`, 1 Boon; Tier 2 `1[W] + [Mod]`, 2 Boons; Tier 3 `1[W] + 1[D] + [Mod]`, 2 Boons (on your next [Strike] Action against the target this turn). No off-hand Bane stays. +22 / +22 / +21 / +19%, against an off-hand Buckler Basic Attack with its Bane.
+8. **Shield Wall (R):** the target gains your shield's Shield bonus to Armor Defense against that Strike and reduces its Vigor damage by 8 + [Mod]. A Reaction is paid with 1 AP like a Basic Attack, so it takes the same band.
+   It was measured against the Standard's Strikes (Chapter 14), not a PC's: an NPC's Tier 1 deals nothing, so "one Tier lower" (his objection) would erase a whole Tier 2 and grow with the foe, as would "the Strike misses".
+   It is an Interrupt seen before it is spent, so the honest foe is the Standard's 2 AP Round Action (15 / 23½): +23 / +22 / +20 / +18%. Against the Standard's Basic attack no flat cut reaches the band (-6% at Arms +2). Today's card prevents 2.62, not the 2.82 the script prints (it counts a Critical's row as prevented).
 
 ## What the prices rest on
 
