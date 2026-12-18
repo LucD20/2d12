@@ -6,7 +6,7 @@
 | [[Modifier Damage\|**[Mod]**]] | Damage equal to the Modifier used on the roll: your Arms Modifier on an Arms roll, your Power Modifier on a Power roll, your Signature Modifier on a Signature roll, or your Attribute Modifier on an Attribute Action. |
 | [[Weapon Damage\|**[W]**]] | The damage of your weapon, with the weapon's pool and subtype. |
 | [[Weapon Damage\|**[D]**]] | Your weapon's die on that Tier, rolled once more ("1[W] + 1[D]"). |
-| [[Damage Types\|**[V], [R]**]] | Vigor damage or Resolve damage. |
+| [[Damage Types\|**[V], [R]**]] | Vigor damage or Resolve damage: the damage's pool. Any subtype can deal either. |
 | [[Rules Language\|**[Trait]**]] | An Action with that trait: "a [Strike] Action". Several traits mean all of them: "[Ranged, Weapon] Actions". |
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP and can be used only on your turn. |
 | [[Reactions\|**0R**]] | A Reaction that costs no AP. |

@@ -557,7 +557,8 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>When an Action deals damage equal to your Modifier, it is written <strong>[Mod]</strong>. The Modifier is always the one you used to roll for that Action; on a <a class="xref" href="#save-actions">Save Action</a>, which you don't roll, it is the one its DC uses (your <span class="mod-power">Power Modifier</span> for a [<span class="trhl" style="--tc:var(--g-roll)">Power</span>, <span class="trhl" style="--tc:var(--g-roll)">Save</span>] Action).</p>
 <p>When a [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action adds your Modifier to its damage, the Modifier joins the <strong>weapon's damage</strong> and keeps its pool and subtype: if the weapon deals Resolve damage, so does the Modifier. A Tier of a [<span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action that writes no [W] deals its damage as the weapon's damage too, with the weapon's pool and subtype.</p>
 <h3 id="damage-types">Damage Types</h3>
-<p>All damage a creature takes is either <strong>Vigor damage</strong> (wounds, bruises, broken bones) or <strong>Resolve damage</strong> (fear, pain, despair), named after the two thresholds of the <a class="xref" href="#health-pool">Health Pool</a>; each of those has different subtypes. Damage is written this way:</p>
+<p>All damage a creature takes is either <strong>Vigor damage</strong> or <strong>Resolve damage</strong>, named after the two thresholds of the <a class="xref" href="#health-pool">Health Pool</a>: this is the damage's <strong>pool</strong>. Vigor damage breaks the body (wounds, bruises, broken bones). Resolve damage breaks the will to fight (fear, pain, despair).</p>
+<p>The pool is what the damage breaks; its <a class="xref" href="#damage-subtypes">subtype</a> is what it is made of. Any subtype can deal either pool: a cut that opens the arm is [V] <span class="dcode" style="--dc:#4a5058;--dcd:#c3c9d1">Sl</span>, and a shallow cut that shakes the target's nerve is [R] <span class="dcode" style="--dc:#4a5058;--dcd:#c3c9d1">Sl</span>. Damage is written this way:</p>
 <ul>
 <li><strong>[V]:</strong> Vigor damage.</li>
 <li><strong>[R]:</strong> Resolve damage.</li>
@@ -2346,7 +2347,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#damage-types"><strong>[V], [R]</strong></a></td>
-<td>Vigor damage or Resolve damage.</td>
+<td>Vigor damage or Resolve damage: the damage's pool. Any subtype can deal either.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#rules-language"><strong>[Trait]</strong></a></td>

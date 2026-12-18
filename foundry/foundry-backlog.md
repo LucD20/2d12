@@ -6,6 +6,10 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## AN NPC'S WEAPON AS AN ITEM (book 2026-12-18, `pack-damage-pool`; Foundry not yet)
+
+- [ ] Check an NPC can hold a Gear weapon item and link its Actions to it (the `weaponId` flag, `actions.mjs`) while each Action keeps its own damage and Distance; an Action linked to a weapon not in hand is off; one linked to none always works (book: Chapter 14, "What an Action attacks, rolls and damages").
+
 ## LUCAS'S 13 NOTES AFTER v0.0.801 (and his report of v0.0.803: Arming Doublet's line fixed in v0.0.804; Foundry's #postNotification error not counted by the auto tests) (2026-12-16: "Log and start"; built in v0.0.802 and v0.0.803, not tried in Foundry)
 
 - [x] **(v0.0.814: effects.mjs combatTurnChange)** An Effect ending at a turn's end with a linked condition (Afterglow's Vulnerable 1) raised "ActiveEffect … does not exist": the loop deleted the child too; it is now left to the parent's cascade. Found by the smite-light recipe.

@@ -223,7 +223,7 @@ Every NPC Action that attacks makes **three separate choices**:
 **An [Arms] Action against Armor Defense that deals [V]**, and **a [Power] Action against Ward Defense that deals [R]**, are the usual sets, not a limit.
 
 - **Distance.** An NPC's melee Action has Distance Reach (X), X its Reach: written "Reach (1)". A ranged one has its squares (see [[Weapon Range]]). A melee Action has the Melee trait, a ranged one the Ranged trait.
-- **Its [Weapon] Actions need the weapon its entry describes**, in hand: the weapon gives them their nature, not their numbers. A [Power] Action needs no weapon.
+- **Its weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes its hands and has its properties. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
 - **Threatening.** An NPC threatens every enemy within the Distance of its melee Basic attack while it could use it (see [[Flanking]]); one with no melee Basic attack threatens no one.
 
 ### Basic attacks
@@ -237,7 +237,7 @@ Every NPC Action that attacks makes **three separate choices**:
 > [!tbd]
 > Disarming and breaking weapons are not written yet.
 
-One that loses its weapon (disarmed, the weapon broken) can't use its [Weapon] Actions and makes Basic Attacks with its [[Fists]] instead. A Basic Attack with its Fists deals the Fists' own damage, [V] 0 / 2 / 1d4!, and its Arms Modifier on Tiers 2 and 3; it can make one while armed too, with a free hand. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts its Actions in the middle of the fight (usually the damage type, or the damage dice a step).
+One that loses its weapon (disarmed, the weapon broken) can't use the Actions linked to it and makes Basic Attacks with its [[Fists]] instead. A Basic Attack with its Fists deals the Fists' own damage, [V] 0 / 2 / 1d4!, and its Arms Modifier on Tiers 2 and 3; it can make one while armed too, with a free hand. If it takes up another weapon of the same kind, nothing changes; another kind of weapon, and the GM adjusts the linked Actions in the middle of the fight (usually the damage type, or the damage dice a step lower for a weaker weapon).
 
 ### Its other Actions
 

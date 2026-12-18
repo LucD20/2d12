@@ -487,6 +487,8 @@ Lucas, on the Elite's open rule (K6): "Ok, lets settle it and start." **Proposed
 
 ### An NPC losing its weapon (B3-033, B3-065, B3-069; 2026-11-26; OPEN, for MUCH LATER: Lucas, 2026-11-28: "Losing weapon is something so specific, log it for much later")
 
+**Decided (Lucas, 2026-12-18; in Chapter 14):** the weapon is a Gear item linked to the Actions that use it, their damage from the card; another weapon, the GM improvises. Disarming and breaking stay unwritten (the box in Chapter 14).
+
 Lucas: "We need to work more on it. Save it for when we are done running the audit." Nothing is decided and nothing is in the book or in Foundry.
 
 **Claude's proposal (proposed, not decided):** a stat block names a weapon only when the creature can lose it; only the cards that use it write "Requirement: its axe in hand", and the rest still work; it always has the Fists Basic Action; it takes the weapon back with Interact (1 AP) when it is within its Reach; another weapon of the same kind meets the Requirement, another kind doesn't; the GM adjusts nothing mid-fight.
