@@ -1,5 +1,5 @@
 // What a movement costs and who pays it: the pure rules (no Foundry document is written; a rule list or a movement is read as given). Split out
-// of move.mjs in v0.0.819 (the movement reorganization, step 3; foundry/move-audit.md); move.mjs exports every name here again.
+// of move.mjs in v0.0.828 (the movement reorganization, step 3; foundry/move-audit.md); move.mjs exports every name here again.
 //   - paying: payMove (free squares, then the Advance's squares left, then a new Advance at 1 AP; a whole Advance always moves 1 square),
 //     wholeCost (whole squares on a grid), oneSquareApart
 //   - one piece of a movement: movedLeg (the part of Foundry's movement this update moves), legSquares (its length plus its Difficult Terrain)
@@ -124,7 +124,7 @@ export function diagonalStep(prevPar, diagonals) {
 }
 
 /**
- * The squares to add to what a piece was priced for the creatures on its path (pure; v0.0.821: move.mjs extraCost, which hands it whether
+ * The squares to add to what a piece was priced for the creatures on its path (pure; v0.0.830: move.mjs extraCost, which hands it whether
  * Foundry's ruler took this system's step cost). way: creaturesOnPath's answer ({ extra, cornerDT }); foundryCounted: the piece's price holds
  * Difficult Terrain already; countsAll: this system's cost function is in Foundry's, so everything was counted.
  */

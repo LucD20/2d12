@@ -75,18 +75,18 @@ const endBtn = c => `<button type="button" class="endmove" data-twod12="endMove"
 const num = v => Number(v) || 0;
 
 /* ------------------------------------------------------------------ */
-/* Forced Movement's geometry: forcedgeo.mjs (v0.0.818); what a Forced  */
+/* Forced Movement's geometry: forcedgeo.mjs (v0.0.827); what a Forced  */
 /* Movement meets and Break Free's Check stay here                     */
 /* ------------------------------------------------------------------ */
 import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
-// v0.0.819: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
+// v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, extraCostOf, diagonalsOn } from "./movepay.mjs";
-import { planMove } from "./moveplan.mjs";   // v0.0.821: the drag's checks and price
+import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
 export * from "./distance.mjs";
-export { stillThreatens } from "./unthreatened.mjs";   // v0.0.820: the Effects that end when their origin stops threatening
+export { stillThreatens } from "./unthreatened.mjs";   // v0.0.829: the Effects that end when their origin stops threatening
 
 /**
  * v0.0.532 (book, Chapter 3, Collision: "A Prone, an Unconscious or a dead creature never causes a Collision"): how a creature meets a Forced Movement
@@ -2080,7 +2080,7 @@ export function registerMovement() {
   Hooks.on("deleteCombat", () => { clearLooseMove(); clearMoveUndo(); });
   Hooks.on("canvasReady", () => { clearLooseMove(); clearMoveUndo(); });
   // After a move (every client): an undone movement leaves its Trail, and the undo entry takes Foundry's movement id. (The Effects that end
-  // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.820.)
+  // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.829.)
   Hooks.on("moveToken", (doc, movement, operation) => {
     if (operation?.twod12Lean) return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
@@ -2107,7 +2107,7 @@ export function registerMovement() {
         return;
       }
       if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
-      // v0.0.821: the checks and the price are moveplan.mjs planMove (pure); here its facts are gathered, each read only when its check is reached
+      // v0.0.830: the checks and the price are moveplan.mjs planMove (pure); here its facts are gathered, each read only when its check is reached
       const c = currentCombatantFor(doc);
       let pc = null;
       const plan = planMove({

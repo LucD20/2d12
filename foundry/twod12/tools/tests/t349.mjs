@@ -9,7 +9,7 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 const { Hooks: HK, handlers } = hookHarness();
 const GS = 100, warns = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, Canvas: { polygonBackends: { sight: { testCollision: () => false }, move: { testCollision: () => false } } } };
-globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order (hookharness.mjs)
+globalThis.Hooks = HK;   // v0.0.825: every handler of a hook, in order (hookharness.mjs)
 globalThis.ui = { notifications: { info() {}, warn: m => warns.push(m), error() {} } };
 globalThis.ChatMessage = { create: async () => ({}), getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

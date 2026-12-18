@@ -2,7 +2,7 @@
 import { hookHarness } from "./hookharness.mjs";
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 globalThis.Combat = class {}; globalThis.CONFIG = { TextEditor: { enrichers: [] } };
-const { Hooks: HK, handlers } = hookHarness(); globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order
+const { Hooks: HK, handlers } = hookHarness(); globalThis.Hooks = HK;   // v0.0.825: every handler of a hook, in order
 const warns = [], msgs = [];
 globalThis.ui = { notifications: { warn: m => warns.push(m), info() {} } };
 globalThis.ChatMessage = { getSpeaker: () => ({}), create: async d => { msgs.push(d.content.replace(/<[^>]+>/g, "").replace(/&rarr;/g, "→")); return { update: async u => { msgs[msgs.length - 1] = u.content.replace(/<[^>]+>/g, ""); } }; } };

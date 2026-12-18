@@ -1,4 +1,4 @@
-// The tests' stand-in for Foundry's Hooks (v0.0.816, the movement reorganization's step 0). It keeps EVERY handler registered on a hook, in
+// The tests' stand-in for Foundry's Hooks (v0.0.825, the movement reorganization's step 0). It keeps EVERY handler registered on a hook, in
 // the order of registration, and calls them the way Foundry's Hooks.call does: in order, stopping at the first that returns false.
 // handlers.<hook>(...args) runs the whole chain and returns false when one refused, otherwise what the last handler returned.
 // Before, the tests kept one handler a hook (handlers[n] = f): the last registered, so they depended on the order of registration.

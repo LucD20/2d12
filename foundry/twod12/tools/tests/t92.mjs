@@ -5,7 +5,7 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 const { Hooks: HK, handlers } = hookHarness();
 const GS = 100, warns = [], chat = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, Canvas: { polygonBackends: { sight: { testCollision: () => false }, move: { testCollision: () => false } } } };
-globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order (hookharness.mjs)
+globalThis.Hooks = HK;   // v0.0.825: every handler of a hook, in order (hookharness.mjs)
 globalThis.ui = { notifications: { info() {}, warn: m => warns.push(m), error() {} } };
 globalThis.ChatMessage = { create: async m => { chat.push(m.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()); return {}; }, getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
@@ -80,5 +80,5 @@ console.log("Cut Through's Setup in the compendium:", pack.system.setup.slice(0,
 console.log("diagonals on a path:", M.diagonalsOn([{ i: 0, j: 0 }, { i: 1, j: 1 }, { i: 3, j: 2 }], p => p));
 const area = par => M.reachableCells([{ i: 0, j: 0 }], 1, () => false, par).length;
 console.log("1 square left, after an even number of diagonals:", area(0), "squares | after an odd number (the next diagonal costs 2):", area(1), "squares");
-const mvsrc = (await import("node:fs")).readFileSync(ROOT + "module/move.mjs", "utf8"), plansrc = (await import("node:fs")).readFileSync(ROOT + "module/moveplan.mjs", "utf8");   // v0.0.821: the drag's checks are moveplan.mjs planMove
+const mvsrc = (await import("node:fs")).readFileSync(ROOT + "module/move.mjs", "utf8"), plansrc = (await import("node:fs")).readFileSync(ROOT + "module/moveplan.mjs", "utf8");   // v0.0.830: the drag's checks are moveplan.mjs planMove
 console.log("the drag pays the second diagonal and can't pass the Evade:", plansrc.includes("squares += step.extra;")   /* v0.0.532: diagonalStep */ && plansrc.includes("if (squares > left + 1e-6) return no(`Evade has"));

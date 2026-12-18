@@ -1697,7 +1697,7 @@ export function registerInlineSocket() {
     registerSocketHandler("saveResult", async data => {
       await storeSaveResult(data.messageId, data.idx, data.result);
     }, { gmOnly: true });
-    // Reload on an ally's weapon you don't own (the chip above sends it): the GM loads it. v0.0.820: it was registered by move.mjs
+    // Reload on an ally's weapon you don't own (the chip above sends it): the GM loads it. v0.0.829: it was registered by move.mjs
     registerSocketHandler("reloadWeapon", async data => { const w = await fromUuid(data.uuid); if (w) await w.update({ "system.unloaded": false }); }, { gmOnly: true });
   }).catch(() => {});
 }

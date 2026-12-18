@@ -41,7 +41,7 @@ console.log("the creature whose turn it is:", MV.currentCombatantFor({ id: "tO" 
   "| a creature off its turn with none:", MV.currentCombatantFor({ id: "tD" }) ?? "not tracked",
   "| v0.0.421: squares left from its own turn (no Reaction this turn):", MV.currentCombatantFor({ id: "tL" }) ?? "not tracked");
 game.combat = null;
-console.log("beyond its free squares off its turn: refused:", (src("module/moveplan.mjs").includes("if (c.offTurn && squares > offFree + 1e-6)") && mvs.includes("offTurn: game.combat?.combatant?.id !== c.id"))   /* v0.0.821: moveplan.mjs planMove */);
+console.log("beyond its free squares off its turn: refused:", (src("module/moveplan.mjs").includes("if (c.offTurn && squares > offFree + 1e-6)") && mvs.includes("offTurn: game.combat?.combatant?.id !== c.id"))   /* v0.0.830: moveplan.mjs planMove */);
 
 console.log("--- G4 Judge with no target");
 console.log("the chip:", JSON.stringify(IN.parseInline("Mark", "judge")), "| it marks the targeted creature:", inl.includes('if (kind === "Mark") return handleMark(cfg, ctx);') && inl.includes("await setQuarry(user, tok, cfg.kind ?? \"\");"),

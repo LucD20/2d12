@@ -12,7 +12,7 @@ globalThis.CONST ??= {};
 const P = await import(ROOTURL + "module/pathfind.mjs");
 const M = await import(ROOTURL + "module/move.mjs");
 const s = c => `${c.i},${c.j}`;
-const aim = (a, w, h, cells) => M.chargeAims(a, w, h, cells)[0] ?? { i: a.i, j: a.j };   // v0.0.820: chargeAim (the first of chargeAims) left move.mjs
+const aim = (a, w, h, cells) => M.chargeAims(a, w, h, cells)[0] ?? { i: a.i, j: a.j };   // v0.0.829: chargeAim (the first of chargeAims) left move.mjs
 console.log("a Large creature at rows 4-5 (top-left 4,10), the target at 5,2 (level with its lower row):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 2 }])), "(row 4: a straight line; it was 5,2, a slant)");
 console.log("level with its upper row (4,2):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 4, j: 2 }])));
 console.log("to its right (5,18):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 5, j: 18 }])), "| below it (12,11):", s(aim({ i: 4, j: 10 }, 2, 2, [{ i: 12, j: 11 }])));

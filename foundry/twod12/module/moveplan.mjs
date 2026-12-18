@@ -1,5 +1,5 @@
 // The plan of one piece of a creature's own movement: is the drag refused, and what does it cost? Pure: it reads the facts it is given and
-// writes nothing. Taken out of move.mjs's preMoveToken hook in v0.0.821 (the movement reorganization, step 5; foundry/move-audit.md): the hook
+// writes nothing. Taken out of move.mjs's preMoveToken hook in v0.0.830 (the movement reorganization, step 5; foundry/move-audit.md): the hook
 // gathers the facts (the combat, the mover's flags, the piece Foundry is about to move, the creatures on its path), asks planMove, then acts
 // on the answer (the warning, the Encounter Log's line, the charge). The checks run in the order the hook ran them, and a fact that costs
 // something to read is a function, called only when its check is reached, so nothing is read that the hook did not read.

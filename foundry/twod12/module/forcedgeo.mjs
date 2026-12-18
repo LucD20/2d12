@@ -1,4 +1,4 @@
-// Forced Movement's geometry, in squares (pure: no Foundry document is read or written). Split out of move.mjs in v0.0.818 (the movement
+// Forced Movement's geometry, in squares (pure: no Foundry document is read or written). Split out of move.mjs in v0.0.827 (the movement
 // reorganization, step 2; foundry/move-audit.md); move.mjs exports every name here again, so its importers and the tests read them as before.
 // A "shift" is where the moved creature's top-left square ends, counted from where it stands: { di, dj } (rows, columns).
 //   - Pushed: awayDirs, pushShifts (every square it can end on, each step farther from the origin, inside the cone)

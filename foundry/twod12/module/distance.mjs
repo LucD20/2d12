@@ -1,4 +1,4 @@
-// Distances between creatures, in squares, and a weapon's Range bands. Split out of move.mjs in v0.0.819 (the movement reorganization, step 3;
+// Distances between creatures, in squares, and a weapon's Range bands. Split out of move.mjs in v0.0.828 (the movement reorganization, step 3;
 // foundry/move-audit.md): they measure for Ranges, not for movement. move.mjs exports both names again, so its importers read them as before.
 import { tokenCells } from "./template.mjs";
 import { verticalSquares, withHeight } from "./light.mjs";

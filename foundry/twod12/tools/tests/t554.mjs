@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t554.mjs)
-// v0.0.816 (the movement reorganization, step 0; foundry/move-audit.md): a token's drag through EVERY handler move.mjs registers, in Foundry's
+// v0.0.825 (the movement reorganization, step 0; foundry/move-audit.md): a token's drag through EVERY handler move.mjs registers, in Foundry's
 // order (hookharness.mjs), so the suite no longer depends on which handler was registered last. It also pins what the audit found and later
 // steps change on purpose: the 300 ms fallback's simpler price (T1), two pieces of one movement read the same squares (T2), a check that
 // throws lets the move through (step 7 refuses it). A line marked "today" is the behavior as it stands, not the rule.
@@ -8,7 +8,7 @@ import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL(".
 const { Hooks: HK, handlers, count: HKcount } = hookHarness();
 const GS = 100, warns = [], settings = { lightDimBelow: 0.7, lightDarkBelow: 0.4, moveOutsideCombat: false };
 globalThis.Combat = class {}; globalThis.CONFIG = { time: {}, TextEditor: { enrichers: [] }, Canvas: { polygonBackends: { sight: { testCollision: () => false }, move: { testCollision: () => false } } } };
-globalThis.Hooks = HK;   // v0.0.816: every handler of a hook, in order (hookharness.mjs)
+globalThis.Hooks = HK;   // v0.0.825: every handler of a hook, in order (hookharness.mjs)
 globalThis.ui = { notifications: { info() {}, warn: m => warns.push(m), error() {} } };
 globalThis.ChatMessage = { create: async () => ({}), getSpeaker: () => ({}) };
 globalThis.foundry = { applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async h => h } } } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

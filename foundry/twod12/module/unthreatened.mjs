@@ -1,7 +1,7 @@
 // Effects that end when their origin stops threatening their bearer (an Effect's end "originStopsThreatening", from a chip's |threaten: Pressed).
-// Split out of move.mjs in v0.0.820 (the movement reorganization, step 4; foundry/move-audit.md): it is an Effect's end that listens to the map,
+// Split out of move.mjs in v0.0.829 (the movement reorganization, step 4; foundry/move-audit.md): it is an Effect's end that listens to the map,
 // not movement. The active GM checks after a token's position or height changes, a token is deleted, or a creature goes Unconscious or dead.
-// Since v0.0.820 a move is checked once, in updateToken (it was checked twice: in moveToken too, with the same destination).
+// Since v0.0.829 a move is checked once, in updateToken (it was checked twice: in moveToken too, with the same destination).
 import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { tokenDistance } from "./light.mjs";

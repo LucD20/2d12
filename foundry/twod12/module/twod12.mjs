@@ -555,7 +555,7 @@ Hooks.once("ready", async () => {
   registerConditionRules();
   registerCombatHooks();
   registerMovement();
-  registerUnthreatened();   // v0.0.820: the Effects that end when their origin stops threatening (it was inside registerMovement)
+  registerUnthreatened();   // v0.0.829: the Effects that end when their origin stops threatening (it was inside registerMovement)
   registerBasicHooks();
   registerCarousel();
   registerDragCopy();

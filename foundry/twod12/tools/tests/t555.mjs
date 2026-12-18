@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t555.mjs)
-// v0.0.821 (the movement reorganization, step 5; foundry/move-audit.md): moveplan.mjs planMove, the checks and the price of one piece of a
+// v0.0.830 (the movement reorganization, step 5; foundry/move-audit.md): moveplan.mjs planMove, the checks and the price of one piece of a
 // creature's own movement, taken out of move.mjs's preMoveToken hook. Pure: every case here is a plain object of facts, no Foundry stand-in.
 // The hook's own behavior (the same answers through Foundry's order of calls) is t26, t30, t92, t349 and t554.
 const ROOTURL = new URL("../../", import.meta.url).href;
