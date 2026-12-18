@@ -388,6 +388,43 @@
   "after": [],
   "passive": false
  },
+ "Bite": {
+  "name": "Bite",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "It goes for the leg, and the leg goes out from under you.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10 Pi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1 + 1d12 Pi; Prone."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Pi."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Blade and Bow": {
   "name": "Blade and Bow",
   "ranks": null,
@@ -521,6 +558,44 @@
    {
     "label": "Special",
     "text": "You don't take the off-hand Bane on this Strike."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Brand of Dread": {
+  "name": "Brand of Dread",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "It cuts shallow, close to the eyes, and lets you feel the heat.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1 + 1d10! Sl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 7 + 1d12! Sl."
+   },
+   {
+    "label": "Critical",
+    "text": "[R] 1d10! Sl."
    }
   ],
   "blocks": [],
@@ -697,6 +772,77 @@
   ],
   "passive": false
  },
+ "Call of the Pyre": {
+  "name": "Call of the Pyre",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "It raises the sword, and the flames lean toward you.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 8 + 1d12 Ps; Pulled 2."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 17 + 1d12 Ps; Pulled 3."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Censer Swing": {
+  "name": "Censer Swing",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "The censer swings on its chain, and the smoke follows it.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10! Bl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 4 + 1d12! Bl."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Bl."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Charge": {
   "name": "Charge",
   "ranks": null,
@@ -822,6 +968,39 @@
    {
     "label": "Tier 3",
     "text": "[R] 2 + 1d4! Co; Daunted of the Grave Wisp (EoT)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Choking Smoke": {
+  "name": "Choking Smoke",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The censer pours out more smoke than it could ever hold.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "Up to two creatures",
+  "traits": [
+   "power",
+   "ranged",
+   "strike"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 3 + 1d10! Ps."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 7 + 1d12! Ps; Hindered (EoT)."
    }
   ],
   "blocks": [],
@@ -1953,6 +2132,43 @@
   "after": [],
   "passive": false
  },
+ "Ember Toss": {
+  "name": "Ember Toss",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "It flings a fistful of coals from the pouch at its belt.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "ranged",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10 Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1 + 1d12 Fi."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Fi."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Evade": {
   "name": "Evade",
   "ranks": null,
@@ -1985,6 +2201,31 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Feed the Pyre": {
+  "name": "Feed the Pyre",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "One of the faithful falls, and the priest makes sure you know whose fault it is.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "An Ashbound ally goes Down."
+   },
+   {
+    "label": "Effect",
+    "text": "The priest uses Word of Ash against the target."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -3025,6 +3266,27 @@
   "after": [],
   "passive": false
  },
+ "Hit and Run": {
+  "name": "Hit and Run",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "It is never quite where you swung.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "After the wolf uses Bite, it can Evade 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Hold the Line": {
   "name": "Hold the Line",
   "ranks": null,
@@ -3137,6 +3399,44 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Howl": {
+  "name": "Howl",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "The sound comes from everywhere at once.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "fear"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d10 Ps."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 2d6 Ps."
+   },
+   {
+    "label": "Critical",
+    "text": "[R] 1d10! Ps."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -3888,6 +4188,31 @@
   "after": [],
   "passive": false
  },
+ "Not One Step": {
+  "name": "Not One Step",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Turn",
+  "flavor": "You move, and the spear is already there.",
+  "distance": "Reach (2)",
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "An enemy within 2 squares of the guard moves."
+   },
+   {
+    "label": "Effect",
+    "text": "The guard uses Spear Thrust against the target."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Oath of Burden": {
   "name": "Oath of Burden",
   "ranks": null,
@@ -4114,6 +4439,43 @@
   "after": [],
   "passive": false
  },
+ "Pitch Pot": {
+  "name": "Pitch Pot",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "A clay pot of burning pitch, thrown underhand.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "ranged",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10! Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 4 + 1d12! Fi."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Fi."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Point Out": {
   "name": "Point Out",
   "ranks": null,
@@ -4154,6 +4516,44 @@
   "after": [],
   "passive": false
  },
+ "Pounce": {
+  "name": "Pounce",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You see it gather itself, and then it is on you.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "move",
+   "melee",
+   "strike"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Setup",
+    "text": "The wolf Advances up to its Speed in a straight line and ends adjacent to the target."
+   },
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 5 + 1d12 Pi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 11 + 1d12 Pi."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Push Through": {
   "name": "Push Through",
   "ranks": null,
@@ -4173,6 +4573,43 @@
    {
     "label": "Effect",
     "text": "You don't gain that condition. If you would gain several of them at once, choose one."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Pyre Burst": {
+  "name": "Pyre Burst",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Fire pours off its armor in a ring.",
+  "distance": null,
+  "area": "1 Emanation",
+  "target": "All creatures in the Area",
+  "traits": [
+   "power",
+   "save",
+   "area"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] 17 + 2d12 Fi."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 9 + 1d12 Fi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
    }
   ],
   "blocks": [],
@@ -4923,6 +5360,44 @@
   "after": [],
   "passive": true
  },
+ "Searing Cut": {
+  "name": "Searing Cut",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "The blade is on fire, and so is the cut.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1 + 1d10! Sl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 7 + 1d12! Sl."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Sl."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Seek": {
   "name": "Seek",
   "ranks": null,
@@ -5005,6 +5480,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Sermon of Ash": {
+  "name": "Sermon of Ash",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "It never stops preaching, and its faithful never stop listening.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Shake Off": {
   "name": "Shake Off",
@@ -5162,6 +5658,31 @@
   "after": [],
   "passive": false
  },
+ "Shield the Faithful": {
+  "name": "Shield the Faithful",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Strike one of its faithful, and you have its attention.",
+  "distance": "2 sq.",
+  "area": null,
+  "target": "The triggering creature",
+  "traits": [],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Trigger",
+    "text": "An enemy's [Strike] Action damages an ally within 2 squares of the templar."
+   },
+   {
+    "label": "Effect",
+    "text": "The templar Advances up to 2 toward the target, then makes a Basic attack against it."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Shifting Aim": {
   "name": "Shifting Aim",
   "ranks": null,
@@ -5295,6 +5816,44 @@
     "text": "You can Advance up to the number of squares the target was Pushed (after Steadiness), in a straight line toward the last square of the Push, as part of this Shove."
    }
   ],
+  "passive": false
+ },
+ "Sickle": {
+  "name": "Sickle",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "A field tool, kept sharp for other work.",
+  "distance": "Reach (1)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10 Sl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1 + 1d12 Sl."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Sl."
+   }
+  ],
+  "blocks": [],
+  "after": [],
   "passive": false
  },
  "Slip Away": {
@@ -5523,6 +6082,44 @@
    {
     "label": "Effect",
     "text": "Advance half your Speed (rounded down)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Spear Thrust": {
+  "name": "Spear Thrust",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "It keeps you at the end of the spear, where it wants you.",
+  "distance": "Reach (2)",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1d10! Pi."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 4 + 1d12! Pi."
+   },
+   {
+    "label": "Critical",
+    "text": "[V] 1d10! Pi."
    }
   ],
   "blocks": [],
@@ -5865,6 +6462,40 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Sweep the Legs": {
+  "name": "Sweep the Legs",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The shaft comes round low, and the ground comes up to meet you.",
+  "distance": "Reach (2)",
+  "area": null,
+  "target": "Up to two creatures",
+  "traits": [
+   "arms",
+   "weapon",
+   "melee",
+   "strike"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 3 + 1d12 Bl."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 7 + 1d12 Bl; Prone."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Swing and a Miss": {
   "name": "Swing and a Miss",
@@ -6476,6 +7107,43 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Word of Ash": {
+  "name": "Word of Ash",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "It names the pyre, and you see yourself on it.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d10! Ps."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 4 + 1d12! Ps; Half-Blinded (EoT)."
+   },
+   {
+    "label": "Critical",
+    "text": "[R] 1d10! Ps."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Word of Radiance": {
   "name": "Word of Radiance",

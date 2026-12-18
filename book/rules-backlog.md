@@ -13,6 +13,11 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 - [x] **(book and Foundry v0.0.815)** Blinded: your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight (listening at a door) isn't, at the GM's call (Chapter 8). [Unsighted] is a Keyword (Chapter 7, the glossary); Break Free has it. Chapter 3's other senses don't keep your Rolls from being Doomed while Blinded. Replaces "Any Roll that needs sight is Doomed" and closes PACK AU's question 3 below.
 - [ ] **Which other cards are Unsighted** (candidates, not applied): Seek (finding by sound is the blind creature's main tool), Steel Yourself, a Grab on the creature already holding you. Decided card by card.
+## THE DAMAGE'S POOL, AND AN NPC'S WEAPON AS AN ITEM (Lucas, 2026-12-18: "apply, keep Fists"; book applied on `pack-damage-pool`; Foundry: see `foundry-backlog.md`)
+
+- [x] **(book: 01-roll "Damage Types", 09-glossary)** The pool is defined: Vigor damage breaks the body, Resolve damage the will to fight; the pool is what the damage breaks, the subtype what it is made of, and any subtype can deal either ("[R] Sl" is fine). No default pool by subtype (Lucas: "I think that's bad").
+- [x] **(book: 14-bestiary "What an Action attacks", "Losing its weapon")** Lucas: "We give the weapon as an item, but when writing the damage, it uses the one from the bestiary list"; a different weapon: "the GMs job is to improvise". An NPC's weapon is a Gear item (its hands, its properties); an Action linked to it needs it in hand, its numbers stay the card's. An Action linked to no weapon (a bite) needs nothing: no natural-weapon rule (Lucas: "if we say the weapon is already linked to that attack, i dont think its necessary"). Fists keeps its name (a tentacle already counts as a hand).
+- [ ] **Not yet (Lucas, 2026-12-18):** a set of cards that exploit Bloodied and Strained in each class, and an NPC's Dominant Damage deciding how it goes Down (Resolve: it breaks, flees or surrenders). See also "LEVEL 1 LOAD AND THE HURT STATES" (3).
 
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (Lucas, 2026-12-16: his review notes, then "Do branch and backlog. Foundry we need to wait another branch to finish"; book applied on `pack-ch1-readability`; Foundry not yet)
 

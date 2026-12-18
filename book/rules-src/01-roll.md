@@ -175,7 +175,9 @@ When a [Weapon] Action adds your Modifier to its damage, the Modifier joins the 
 
 ### Damage Types
 
-All damage a creature takes is either **Vigor damage** (wounds, bruises, broken bones) or **Resolve damage** (fear, pain, despair), named after the two thresholds of the [[Health Pool]]; each of those has different subtypes. Damage is written this way:
+All damage a creature takes is either **Vigor damage** or **Resolve damage**, named after the two thresholds of the [[Health Pool]]: this is the damage's **pool**. Vigor damage breaks the body (wounds, bruises, broken bones). Resolve damage breaks the will to fight (fear, pain, despair).
+
+The pool is what the damage breaks; its [[Damage Subtypes|subtype]] is what it is made of. Any subtype can deal either pool: a cut that opens the arm is [V] Sl, and a shallow cut that shakes the target's nerve is [R] Sl. Damage is written this way:
 
 - **[V]:** Vigor damage.
 - **[R]:** Resolve damage.

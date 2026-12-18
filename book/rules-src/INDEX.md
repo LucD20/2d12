@@ -4,7 +4,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
-| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.3 | 326 |
+| 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.6 | 328 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.3 | 424 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 60.7 | 616 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.4 | 239 |
@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 3.8 | 95 |
 | 13-archer.md | Archer | archer |  | 4.1 | 95 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.2 | 384 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 34.5 | 384 |
 | 15-gear.md | Gear | gear |  | 21.4 | 320 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.6 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.5 | 66 |
@@ -42,14 +42,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 - 166:   ### Damage on a Card
 - 170:   ### Modifier Damage [Mod]
 - 176:   ### Damage Types
-- 185:   ### Damage Subtypes
-- 196:   ### Resistance, Weakness and Immunity
-- 209:   ### Riders
-- 213: ## Several Targets
-- 236: ## Rounding
-- 242: ## Reading an Action
-- 284:   ### Notation
-- 305:   ### Rules Language
+- 187:   ### Damage Subtypes
+- 198:   ### Resistance, Weakness and Immunity
+- 211:   ### Riders
+- 215: ## Several Targets
+- 238: ## Rounding
+- 244: ## Reading an Action
+- 286:   ### Notation
+- 307:   ### Rules Language
 
 ## 02-turns.md: Chapter 2: Turns and Actions
 
