@@ -447,3 +447,22 @@ Run on the ruler's own functions (`book/ruler/core/dice.mjs`: its exploding-die 
 **Lucas (2026-12-18): "Mattock Tier 3 to d6". THE MATTOCK'S ROW CHANGES:** `[V] 0 / 4 + 1d6! / 9 + 1d6!` (8 / 13 on the ruler's dice; the Tier 3 die a d6!, so its [D] is a d6! too: Raven's Beak's dice shrink with it). Its worth 11.8 against the Longsword's 11.4 (+3.4%; it was +8.5%). The whole tree above is updated; decision 4's table keeps the row as first decided, for the history.
 
 **Raven's Beak on the new row (ruler, Arms +2):** as decided, −5% against a standing foe (under the band), +33% against a Prone one. **The lift, exactly:** *Tier 2: [V] 1[W] + 1[D] + [Mod]. Tier 3: [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].* Standing **+12%**, Prone **+33%**: both inside the band. The Prone bonus moves to Tier 3 only, so the card still wants a foe on the ground.
+
+**Lucas (2026-12-18): "I think I prefer to make it vs prone only, including an extra on Tier 1."** Raven's Beak gets a Requirement (the target is Prone), so it is priced only against a Basic Attack on a Prone foe (1 Boon: Tiers 22% / 46% / 32%; 11.8). The Mattock's Tier 1 has no die, so "add 1[D]" on Tier 1 would add nothing: Tier 1's extra is a written die. On the ruler (Arms +2, the new row):
+
+| | Tier 1 | Tier 2 | Tier 3 | Against a Basic Attack on a Prone foe |
+|---|---|---|---|---|
+| As it stood, Prone | [Mod] | 1[W] + 1[D] + [Mod] | 1[W] + 3[D] + [Mod] | +33% |
+| A: the same, Tier 1 + 1d4! | [Mod] + 1d4! | 1[W] + 1[D] + [Mod] | 1[W] + 3[D] + [Mod] | +38% (over the band) |
+| **B (Claude's pick): Tier 1 + 1d4!, Tier 3 one [D] less** | [Mod] + 1d4! | 1[W] + 1[D] + [Mod] | 1[W] + 2[D] + [Mod] | **+27%** |
+| D: Tier 1 1d6! instead of [Mod] | 1d6! | 1[W] + 1[D] + [Mod] | 1[W] + 3[D] + [Mod] | +36% (over) |
+
+> **Raven's Beak** (B) · Round · 1 AP
+> *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Requirement:** The target is Prone.
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** [V] 1d4! + [Mod].
+> **Tier 2:** [V] 1[W] + 1[D] + [Mod].
+> **Tier 3:** [V] 1[W] + 2[D] + [Mod].
