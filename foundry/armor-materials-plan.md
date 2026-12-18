@@ -1,0 +1,46 @@
+# Foundry: armor materials, Puncture, Vicious, and the armor pass's last step (the plan, 2026-12-18; nothing built)
+
+The book is done (`book/rules-backlog.md`, "ARMOR MATERIALS, PUNCTURE AND THE GREATPICK"; Chapters 4, 14, 15). This plan covers the open items of `foundry/foundry-backlog.md` "ARMOR MATERIALS, PUNCTURE AND VICIOUS" and "The armor pass, what is left" (`armor-pass-plan.md` 2.3). Per the Effects gate, extensions M1 to M5 wait for Lucas's yes, each on its own.
+
+## 1. The audit (what exists today)
+
+- `ArmorData` (`module/data.mjs:594`): `category`, `bonus`, `ward`, `worn`, `dropped`, `rules[]`. No material.
+- `wornArmorOf` (`module/passives.mjs:102`): the worn armor and its category. The category's drawbacks reach PCs only (`categorySources`). An armor's own `rules[]` (its passive) reach any wearer, NPCs included (`passiveSources`, line 80).
+- An NPC's Defenses come from its Builder numbers, never from a worn armor (`data.mjs:183-187`). `NpcSheet` extends the PC sheet, so a dropped armor should already land in its Inventory (to check while building).
+- Facts: `self:armor:<category>` (`facts.mjs:126`, self only). The creature families `bloodied`, `strained`, `condition` loop over self / target / user / origin (`facts.mjs:106`). `weapon:property:<trait>` (R1, R2, U1, U2) and `roll:critical` (R2) exist.
+- Guard: `ignoresGuard` is a Version's on/off (`data.mjs:523`, Gap Thrust in `book/cards/stage0/gear.json`), read in `damage.mjs:85`, the preview `ccdamage.mjs:70-72`, `actions.mjs:1659`. `absorbGuard` (`guard.mjs:20`) has no "count as N lower".
+- Extra damage: `rolls` `extraDamage[]` with `tiers`, read in `bonus.mjs:20-40` against the roll's facts with the target.
+- Weapon properties are plain trait keys (`config.mjs:41`); a valued one has its own field (`shieldValue`, `data.mjs:577`). The Greatpick: `tools/content.mjs:381`, neither Puncture nor Vicious.
+- Drop Prone and Grab: `fx.all` empty (`module/basic-data.mjs:33-34`; source `book/cards/basic-actions.json:324` and `:355`, "bronze"). Grabbed exists (`tools/content.mjs:149`). No willing chip in `rollinput.mjs` or `inline.mjs`.
+
+## 2. The extensions (each needs Lucas's yes)
+
+- **M1. A material on every armor (data, no rule).** `ArmorData.material`: cloth, leather, mail, scale, plate (the list `TWOD12.armorMaterials` in `config.mjs`). The 17 `armorDoc` lines get theirs from Chapter 15's table. The item sheet gets a select; the inventory row shows it beside the category.
+- **M2. A fact family `material`** for self, target, user and origin (in the loop at `facts.mjs:106`), read by `creatureView` like `armor` (`rulequery.mjs:483`): the worn armor's material, else a Natural Armor rule's (M3), else "none". Words: "against a target in Mail", "while they wear Mail". Readable wherever `target:bloodied` is. Unlike `self:armor`, an NPC with nothing answers "none", not unknown.
+- **M3. Natural Armor: a `stats` rule `stat: "material"`** with `material: <one of the five>` ("counts as wearing Scale"). The smallest fit: an option on an existing type, no field on the Feature. A worn armor wins over it (the book: "a creature that wears no armor"). Content: five Features in the NPC Features compendium, "Natural Armor (Cloth)" to "(Plate)", with the book's Flavor line.
+- **M4. Ignoring N Guard: a `rolls` part `ignoresGuard`** (a number), read at point D for each target. `absorbGuard` takes an `ignore` value: the Guard counts as `max(0, Guard − N)`, takes at most that, and the rest of it stays. Gap Thrust's Version flag stays as "all". Two sources: the highest counts (the Stacking rule's reading). The damage card's preview and line show it ("Guard 5, 3 ignored").
+- **M5. Rules that come from a weapon property** (as the drawbacks come from an armor category): `config.mjs weaponPropertyRules`, built-in sources from each wielded weapon in `passives.mjs`, for PCs and NPCs alike. **Vicious:** `extraDamage` 1[D] on a Critical of a [Strike, Weapon] Action with it. **Puncture:** two values on the weapon (`puncture: { amount, material }`, as `shieldValue` holds Shield X), and its rule is `ignoresGuard: amount` against `target:material:<material>`, read only for that weapon's Strikes (the rule's source weapon). The Greatpick gets Puncture 3 (Mail) and Vicious.
+
+## 3. No extension needed
+
+- **NPC armor gives the material only:** `passiveSources` skips a worn armor's `rules[]` on an NPC (the category is already PC-only). That is a reader's filter, not a new rule.
+- **Drop Prone:** its Version's `fx.all` gives Prone (as Raise Shield gives its Effect); Stand and Crawl are already offered by Prone. "bronze" becomes "gold".
+- **Grab:** 1 AP Tier 3 and 2 AP Tiers 2 and 3 give Grabbed, origin the user, 1 round. The Requirement is already checked (`config.mjs:692`). To check: the holder's busy hand.
+- **The willing rule:** a core roll rule, so chips, not an Effect. A roll against a creature: "Willing target (Favored)" per target, offered for one of the roller's side, off by default; on by itself against an Unconscious target (the book: an Unconscious creature counts as willing). A Save or a Check: "I want to fail (Doomed)", off. Chosen before the dice; no chat line. Foot Combat's "when you are willing" then reads the chip.
+
+## 4. The order of work (branch `pack-armor-materials-fx`; the newest release is v0.0.849)
+
+1. **v0.0.850, no extension:** Drop Prone, Grab, the NPC armor filter. Test t573.
+2. **v0.0.851, M1 + M2 + M3:** the material, the fact, Natural Armor, the five Features. Test t574.
+3. **v0.0.852, M4:** ignoring N Guard, Gap Thrust kept. Test t575.
+4. **v0.0.853, M5:** Vicious, Puncture, the Greatpick. Test t576.
+5. **v0.0.854, the willing rule:** the two chips, Foot Combat's line. Test t577.
+
+Each step goes through the protocol's Step 3 layers in order, then the tests, the lint, `to-test.md` and `build-checklist.mjs`. Before each bump: the releases list and the other `pack-*` branches' versions. To update with care: t476 to t479 (armor), t507 (zero issues), t503 (fact words), t493 (editor lines), t264 (no new hover text), the roll window's chip lists, t501's frozen fields if a part joins `rolls`. At the end: the backlogs ticked, HANDOFF, MASTER-PLAN, README.
+
+## 5. Open points and assumptions
+
+- **Assumptions I made (revert any):** worn armor wins over Natural Armor; two Guard ignores don't add, the highest counts; an NPC with no armor or Natural Armor is "none"; an Unconscious target's willing chip starts on; Natural Armor ships as five Features, not one with a choice.
+- **To check while building, not a decision:** whether `bonus.mjs`'s roll facts carry the Critical (`roll:critical` is set for Chain links today), and whether `extraDamage` reads "1[D]" (the weapon's die); if not, each is a reader fix, no new key.
+- **Still Lucas's, from the book:** which creatures wear which armor or have Natural Armor; Leather split or not; the Greatpick's material; a shield's material; a one-handed War Pick.
+- **Not tried in Foundry by me:** everything above. A browser smoke test is no substitute for his checklist.
