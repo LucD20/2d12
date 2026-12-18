@@ -26,9 +26,9 @@ differ):
 
 ## Now
 
-### n840-lean-click · v0.0.840 · Clicking a corner leans again
-Do: On the turn of **Aveline (level 1)**, next to a wall's end, use Leaning, select her token and click one of the four dots on the corners of her square. Click another dot, then the same dot again. Then drag her 1 square.
-Expect: Each click nudges her toward that corner (the dot turns pale) and what she sees changes; the same dot again puts her back in the middle. No movement is spent and no Reaction opens. The drag ends Leaning. No error in the console.
+### n843-lean-bar · v0.0.843 · Leaning: the corner bar and the gold brackets
+Do: On the turn of **Aveline (level 1)**, stand her beside the end of a wall with a **Goblin** behind it, and use Leaning. Hover each corner on the bar, then each gold bracket on the map. Press numpad 3, then Change, click another corner on the map, click the mark at the square's center, then Stop Leaning. Also try it in the light interface theme.
+Expect: The bar (in the HUD's Situational tab) shows the four corners as on the map, each saying what it changes ("Goblin: Total → No cover" or "No change"); a corner the wall closes is dimmer. A hover shows a faint ghost of her at that corner, green and red lines to the Goblin and a "Total → No cover" label. A pick folds the bar to "Leaning · Bottom-right corner. Your cover is 1 level lower." with Change and Stop Leaning. The center mark puts her back in the middle, still Leaning. Stop Leaning ends the condition and the bar goes. No movement spent, no error in the console.
 
 ### n837-pictures · v0.0.837 · The playtest actors' pictures and the token ring
 Do: In a new world, import **Durnik Hearthguard (level 1)**, **Tirza (level 1)**, **Ragde (level 1)** and **Thaugrim (level 1)** from the PCs compendium, and the **Ash Acolyte**, **Ash Priest**, **Pyre Guard**, **Ash Templar** and **Wolf** from the NPCs compendium. Open each sheet, then drag each onto a scene.

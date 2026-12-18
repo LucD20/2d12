@@ -1,0 +1,21 @@
+--- the bar open: the four corners as on the map
+|Lean|Pick a corner of Aveline's square.|7|Top-left|No change|9|Top-right|No change|1|Bottom-left|No change|3|Bottom-right|Goblin: Total → No cover|Stop Leaning|
+order tl tr bl br: tl tr bl br | keys: 7 9 1 3
+the closed corner dim (still a button, not off): true | Stop Leaning, no Change: true
+Change pressed: the corner picked is marked: true
+--- folded after a pick
+|Leaning|Bottom-right corner. Your cover is 1 level lower.|Change|Stop Leaning|
+no corners: true | Change and Stop Leaning: true
+--- what a corner changes
+["No change","Goblin: Total → No cover","Medium → High, +2 more"]
+--- the keys
+numpad 7 9 1 3: tl tr bl br | digit 7: null | numpad 5: null | in a text field: null | with Ctrl: null | in a contenteditable: null
+--- the cover as if from a corner (coverBetween's from)
+not Leaning: Total cover | from the center: Total cover | from bottom-right: No cover | from top-right: Total cover | from bottom-left: High cover
+the origin from bottom-right is past the corner: {"x":310,"y":410}
+--- wired
+registered: true | the bar waits behind any question: true
+brackets: a box 0.56 of a square, gold, hover previews: true
+the center mark goes home: true | the old notice gone: true
+Stop Leaning removes the condition: true | Escape not bound: true
+CSS: no hex in the bar's rules: true

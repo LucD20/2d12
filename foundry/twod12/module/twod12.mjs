@@ -4,6 +4,7 @@ import { registerConditionRules } from "./conditions.mjs";   // v0.0.314 (pack A
 import { registerZoneHooks } from "./zone.mjs";   // v0.0.261 (Consecrated Ground)
 import { rxRender, rxClick, registerReactionSettings, registerMomentHooks, closeStale } from "./moment.mjs";   // v0.0.272 (pack RX): the Reactions message
 import { registerLeanHooks } from "./lean.mjs";
+import { registerLeanBar } from "./leanbar.mjs";   // v0.0.843 (the Lean redesign)
 import { registerMasteryHooks } from "./mastery.mjs";
 import { registerChatScroll } from "./chatscroll.mjs";   // v0.0.343
 import { registerFearLine } from "./fearline.mjs";   // v0.0.345
@@ -122,6 +123,7 @@ Hooks.once("init", () => {
   import("./areafx.mjs").then(m => m.registerAreaHooks()).catch(e => console.warn("twod12 | area hooks", e));   // v0.0.327 (PACK ZONE)
   import("./trail.mjs").then(m => m.registerTrailHooks()).catch(e => console.warn("twod12 | Trail hooks", e));   // v0.0.613 (Cinder Stride: a Trail)
   registerLeanHooks();
+  registerLeanBar();
   registerMasteryHooks();
   registerChatScroll();   // v0.0.343: the chat stays at its bottom when a card grows
   registerFearLine();   // v0.0.345: a selected Frightened creature shows its source on the map

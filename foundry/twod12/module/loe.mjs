@@ -12,7 +12,7 @@ import * as MK from "./mapmark.mjs";
 
 const NAME = "twod12-loe";
 const TOL = 0xefe7d3;   // v0.0.617: the Wall tolerance's inner square (a light ink, faint)
-const GREEN = 0x34d399, RED = 0xf0473a, AMBER = 0xff6b2b, CASE = 0x111315, RING = 0x141210;   // v0.0.496 (Lucas: Option B): high-contrast emerald/crimson dashed rays with dark casing, ringed dots & X on blocked corners
+export const GREEN = 0x34d399, RED = 0xf0473a, AMBER = 0xff6b2b, CASE = 0x111315, RING = 0x141210;   // v0.0.496 (Lucas: Option B): high-contrast emerald/crimson dashed rays with dark casing, ringed dots & X on blocked corners
 let state = null;   // { tokenId } while the lines are on for one token (the shortcut), { follow: true } for the toolbar's toggle (your selected token)
 let queued = false;
 

@@ -16,10 +16,10 @@ class Node_ {
   on(ev, fn) { this.handlers[ev] = fn; return this; }
   destroy() { this.destroyed = true; }
 }
-class Graphics extends Node_ { lineStyle() {} beginFill() {} drawCircle() {} endFill() {} }
+class Graphics extends Node_ { lineStyle() { return this; } beginFill() { return this; } drawCircle() { return this; } endFill() { return this; } moveTo() { return this; } lineTo() { return this; } }   // v0.0.843: the brackets are lines
 const host = new Node_(); host.eventMode = "passive";   // Foundry's interface group
 const hooks = {}, updates = [];
-globalThis.PIXI = { Container: Node_, Graphics, Circle: class { constructor(x, y, r) { this.r = r; } } };
+globalThis.PIXI = { Container: Node_, Graphics, Circle: class { constructor(x, y, r) { this.r = r; } }, Rectangle: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } } };
 globalThis.Hooks = { on: (h, f) => { (hooks[h] ??= []).push(f); } };
 globalThis.foundry = { utils: {} };
 const actor = { effects: [], items: [], documentName: "Actor" };

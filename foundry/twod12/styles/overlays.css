@@ -544,6 +544,23 @@
 /* v0.0.593 (G4): the area bar's "You too" toggle (the floating bar, no HUD): a small box, filled in gold when on */
 .twod12-linebar button.lb-you .lb-box { width: 10px; height: 10px; box-sizing: border-box; border: 1px solid var(--ui-mute); display: inline-block; margin-right: 4px; vertical-align: -1px; }
 .twod12-linebar button.lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }
+/* v0.0.843 (the Lean redesign, foundry/mockups/lean-rework, Lucas's "B with A visual"): the four corners two a row, as on the map; each a ruled
+   line (its numpad key, its name, what it changes), no box; the corner picked in gold, a corner a wall closes faint. Here and in the HUD's slot. */
+.twod12-linebar.twod12-leanbar:not(.in-hud) { width: min(460px, calc(100vw - 340px)); box-sizing: border-box; }
+.twod12-linebar.twod12-leanbar .lb-side.lb-opts.lb-corners { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; width: 100%; }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 4px;
+  border-bottom: 1px solid var(--ui-hairline); cursor: pointer; color: var(--ui-ink); font: 400 12px/15px var(--ui-font-body);
+}
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner kbd { flex: none; }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner .tx { display: flex; flex-direction: column; min-width: 0; }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner .why { font-size: 10.5px; line-height: 12px; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner:hover,
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner:focus-visible { outline: 2px solid var(--ui-btn-primary-bg); outline-offset: -2px; background: var(--ui-hover); }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.on { border-bottom-color: var(--ui-rule-gold); }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.on .nm { color: var(--ui-gold); }
+.twod12-linebar.twod12-leanbar .lb-corners button.lb-corner.dim :is(.nm, kbd) { color: var(--ui-faint); }
 
 /* ============================================================================
    v0.0.621: THE EFFECT DOCK'S HOVER CARD (#twod12-fxtip; Lucas picked mockup effect-dock-tip B, and asked for this hover text):

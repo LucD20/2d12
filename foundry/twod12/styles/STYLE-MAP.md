@@ -44,7 +44,7 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | **Active Reaction Stack & Resolved Reaction Cards** | `module/stackpanel.mjs`, `module/moment.mjs`, `module/startstack.mjs` | `styles/stack.css` (`#twod12-stack`, `.twod12.chat.rx2`) |
 | **Bottom Token HUD & Party Strip** | `module/hud.mjs`, `module/hudview.mjs`, `module/marks.mjs`, `module/hide.mjs` | `styles/hud.css` (`.twod12-hud`) |
 | **Top Combat Strip, Turn Dock, Status Palette, Tools Drawer & the combat tracker's Encounter Score** | `module/carousel.mjs`, `module/turndock.mjs`, `module/hudhp.mjs`, `module/statuspal.mjs`, `module/toolbox.mjs`, `module/combat.mjs` (`renderCombatTracker`) | `styles/chrome.css` |
-| **HTML Map Overlays (Effects Tray, Zone Tip, Time Bar, Light, Linebars)** | `module/effects.mjs`, `module/zonetip.mjs`, `module/clock.mjs`, `module/lightlabel.mjs`, `module/pickbar.mjs`, `module/setup.mjs`, `module/linearea.mjs` | `styles/overlays.css` |
+| **HTML Map Overlays (Effects Tray, Zone Tip, Time Bar, Light, Linebars)** | `module/effects.mjs`, `module/zonetip.mjs`, `module/clock.mjs`, `module/lightlabel.mjs`, `module/pickbar.mjs`, `module/setup.mjs`, `module/linearea.mjs`, `module/leanbar.mjs` (v0.0.843) | `styles/overlays.css` |
 | **PIXI Map Overlays (Reaction Arrows/Pins, Alt Conditions, Zone Placement)** | `module/rxoverlay.mjs`, `module/condline.mjs`, `module/mapmark.mjs`, `module/template.mjs`, `module/healthbar.mjs` | `module/config.mjs` (`UI_HEX`) + `module/mapmark.mjs` |
 
 ---

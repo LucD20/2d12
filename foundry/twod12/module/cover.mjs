@@ -78,7 +78,9 @@ export function segmentHitsRect(a, b, r) {
 // pack TALENTS-PT: a placed solid object (objects.mjs)
 const solidPlaced = t => !!(t?.document?.flags?.twod12?.placed && t?.actor?.getFlag?.("twod12", "object")?.solid);
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
-export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, others = null } = {}) {
+// v0.0.843 (the Lean redesign's preview): `from` counts the cover as if the attacker leaned from that corner ("tl", "tr", "br", "bl") or stood
+// in its square's center ("center"), whatever it does now; leave it out for the attacker as it is
+export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, others = null, from = null } = {}) {
   if (!attacker || !target || !canvas?.grid?.isSquare) return null;
   const ar = rectOf(attacker), tr = rectOf(target);
   const blockedFn = bf;
@@ -86,8 +88,9 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
   const targetSquares = squareRects(tr);
   // Leaning: you calculate cover from your corner instead of the center of your square. v0.0.166: from the SAME point vision uses (lean.mjs pickPeek:
   // just past the corner, or nudged inside the square when walls don't allow it), so a wall that ends at the corner doesn't block every line.
-  const leaning = hasCore(attacker.actor, "cornerPeek");
-  const chosen = leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
+  const asIf = from === "center" ? "center" : CORNERS[from] ? from : null;
+  const leaning = asIf ? asIf !== "center" : hasCore(attacker.actor, "cornerPeek");
+  const chosen = asIf ? (leaning ? asIf : "") : leaning ? (leanOf(attacker.document)?.corner ?? "") : "";   // the corner picked on the map, if any
   const peek = k => { const p = pickPeek(ar, k, canvas.grid.size, blockedFn); return { x: p.x + ar.w / 2, y: p.y + ar.h / 2 }; };
   const origins = leaning ? (chosen ? [peek(chosen)] : Object.keys(CORNERS).map(peek)) : squareCenters(ar);
   const crowd = others ?? (canvas.tokens?.placeables ?? []).filter(t => t.id !== attacker.id && t.id !== target.id && !t.document.hidden && !liesLow(t) && sameLevel(t, target));

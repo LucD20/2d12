@@ -1160,7 +1160,7 @@ export const hudAsking = (on, side = false) => {
 function syncNext(slot) {
   slot.querySelectorAll(":scope > .lb-next").forEach(e => e.remove());
   const bars = [...slot.querySelectorAll(":scope > .twod12-linebar:not(.ask-mid)")];
-  const k = shownAsk(bars.map(b => ({ free: b.classList.contains("twod12-freebar") })));
+  const k = shownAsk(bars.map(b => ({ free: b.classList.contains("twod12-freebar") || b.classList.contains("twod12-leanbar") })));   // v0.0.843: the Lean bar waits behind any question too
   bars.forEach((b, i) => b.classList.toggle("ask-wait", i !== k));
   if (bars.length < 2) return;
   const nx = bars.find((b, i) => i !== k), line = document.createElement("span");

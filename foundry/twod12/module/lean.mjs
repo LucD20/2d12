@@ -6,7 +6,7 @@
 // It ends with the Leaning condition, when the token really moves, or when you click the chosen corner again (back to the best corner).
 import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { hasCore, effectRules } from "./rulequery.mjs";
-import { addOnTop, Z } from "./mapmark.mjs";
+import { addOnTop, Z, GOLD, GOLD_HI } from "./mapmark.mjs";
 import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
 export const LEAN_NUDGE = 0.4;   // the fallback: toward the corner but still inside its own square (when walls don't allow more)
@@ -102,37 +102,80 @@ async function goHome(doc) {
 export function leanHome(doc) { return leanOf(doc)?.home ? queue(doc, () => goHome(doc)) : Promise.resolve(); }
 
 let layer = null, queued = false;
+// v0.0.843 (the Lean redesign, Lucas: "B with A visual"): leanbar.mjs hands in the bar, the hover preview and the wall test (it needs cover.mjs,
+// which imports this file): ui = { sync(token), preview(doc, corner | null), closed(rect, corner) }
+let ui = {};
+export const setLeanUi = o => { ui = { ...ui, ...o }; redraw(); };
+export const redrawLean = () => redraw();
 const redraw = () => {
   if (queued) return;
   queued = true;
   queueMicrotask(() => { queued = false; try { drawCorners(); } catch (e) { console.warn("twod12 | Leaning corners", e); } });
 };
-function dot(g, r, color, alpha) {
-  if (typeof g.beginFill === "function") { g.lineStyle(2, 0xffffff, 0.95); g.beginFill(color, alpha); g.drawCircle(0, 0, r); g.endFill(); }   // Pixi
-  else { g.circle(0, 0, r); g.fill({ color, alpha }); g.stroke({ width: 2, color: 0xffffff, alpha: 0.95 }); }   // PixiJS 8
-}
 const hasCornerPeek = a => hasCore(a, "cornerPeek");
 const isCornerPeekFx = e => effectRules(e).some(r => r.ruleType === "coreBehavior" && r.behavior === "cornerPeek");
+/** The Leaning effects of an actor (Stop Leaning removes them). */
+export const leaningEffects = a => [...(a?.effects ?? [])].filter(isCornerPeekFx);
 
+/**
+ * v0.0.843: whose corners and bar are shown: in an encounter, the creature whose turn it is, when it is Leaning and this user owns it (a GM only
+ * when the token is selected or no player who owns it is on); else a selected token of this user's that is Leaning. One token, or null.
+ */
+export function leanSubject() {
+  const ok = t => !!t?.document && t.document.isOwner && hasCornerPeek(t.actor) && (!t.document.parent || t.document.parent === canvas?.scene);
+  const sel = (canvas?.tokens?.controlled ?? []).filter(ok);
+  try {
+    const cb = game.combat?.started ? game.combat.combatant : null, t = cb?.token?.object ?? null;
+    if (t && ok(t)) {
+      const playerOn = () => (game.users ?? []).some(u => u.active && !u.isGM && t.actor?.testUserPermission?.(u, "OWNER"));
+      if (!game.user?.isGM || t.controlled || !playerOn()) return t;
+    }
+  } catch (e) { /* no encounter */ }
+  return sel[0] ?? null;
+}
+
+// v0.0.843 (option A's look): gold L-brackets on the four corners of the square, each a box 0.56 of a square around its corner (the token's middle
+// stays free to select and drag it); the corner picked brighter, a corner a wall closes dimmer (still clickable); hovering one shows the preview
+// (leanbar.mjs); with a corner picked, a mark at the square's center takes it back there (still Leaning)
+const HIT = 0.56;
+function bracket(g, cx, cy, len, color, alpha, width) {
+  const sx = cx ? -1 : 1, sy = cy ? -1 : 1;   // the bracket's arms point into the square
+  g.lineStyle(width + 3, 0x111315, alpha * 0.6); g.moveTo(sx * len, 0); g.lineTo(0, 0); g.lineTo(0, sy * len);
+  g.lineStyle(width, color, alpha); g.moveTo(sx * len, 0); g.lineTo(0, 0); g.lineTo(0, sy * len);
+}
 function drawCorners() {
   if (!canvas?.ready || !canvas.grid?.isSquare) return;
   // v0.0.840 (Lucas, checklist on v0.0.835: "clicking to lean stopped working"): the layer was "none", and PIXI then skips its children too, so
   // no corner took a click. "passive": the layer takes no click itself and its corners (static) do.
   if (!layer || layer.destroyed) { layer = new PIXI.Container(); layer.eventMode = "passive"; addOnTop(layer, Z.FLANK); }   // v0.0.613 (B2): above the tokens
   for (const c of layer.removeChildren()) c.destroy?.();
-  const s = canvas.grid.size;
-  for (const t of canvas.tokens?.controlled ?? []) {
-    const d = t.document;
-    if (!hasCornerPeek(t.actor) || !d?.isOwner) continue;
-    const home = homePos(d), w = d.width * s, h = d.height * s, cur = leanOf(d)?.corner;
-    for (const [k, [cx, cy]] of Object.entries(CORNERS)) {
-      const g = new PIXI.Graphics();
-      dot(g, s * 0.11, cur === k ? 0xf3c9ee : 0xb05aa0, cur === k ? 0.95 : 0.75);
-      g.position.set(home.x + cx * w, home.y + cy * h);
-      g.eventMode = "static"; g.cursor = "pointer"; g.hitArea = new PIXI.Circle(0, 0, s * 0.2);
-      g.on("pointerdown", ev => { ev.stopPropagation(); leanTo(d, k); });   // queued: a quick second click waits
-      layer.addChild(g);
-    }
+  const t = leanSubject();
+  try { ui.sync?.(t); } catch (e) { console.warn("twod12 | Leaning bar", e); }
+  if (!t) return;
+  const s = canvas.grid.size, d = t.document;
+  const home = homePos(d), w = d.width * s, h = d.height * s, cur = leanOf(d)?.corner;
+  for (const [k, [cx, cy]] of Object.entries(CORNERS)) {
+    const g = new PIXI.Graphics(), on = cur === k;
+    let shut = false;
+    try { shut = !!ui.closed?.({ x: home.x, y: home.y, w, h }, k); } catch (e) { shut = false; }
+    bracket(g, cx, cy, s * 0.2, on ? GOLD_HI : GOLD, on ? 1 : shut ? 0.45 : 0.95, on ? 5 : 3.5);
+    g.position.set(home.x + cx * w, home.y + cy * h);
+    g.eventMode = "static"; g.cursor = "pointer"; g.hitArea = new PIXI.Rectangle(-HIT * s / 2, -HIT * s / 2, HIT * s, HIT * s);
+    g.on("pointerdown", ev => { ev.stopPropagation(); ui.preview?.(d, null); leanTo(d, k); });   // queued: a quick second click waits
+    g.on("pointerover", () => ui.preview?.(d, k));
+    g.on("pointerout", () => ui.preview?.(d, null));
+    layer.addChild(g);
+  }
+  if (cur) {
+    const g = new PIXI.Graphics(), r = s * 0.09;
+    g.lineStyle(2.5, GOLD, 0.95); g.beginFill(0x111315, 0.55); g.drawCircle(0, 0, r); g.endFill();
+    g.beginFill(GOLD, 0.95); g.drawCircle(0, 0, r * 0.3); g.endFill();
+    g.position.set(home.x + w / 2, home.y + h / 2);
+    g.eventMode = "static"; g.cursor = "pointer"; g.hitArea = new PIXI.Circle(0, 0, s * 0.16);
+    g.on("pointerdown", ev => { ev.stopPropagation(); ui.preview?.(d, null); leanHome(d); });
+    g.on("pointerover", () => ui.preview?.(d, "center"));
+    g.on("pointerout", () => ui.preview?.(d, null));
+    layer.addChild(g);
   }
 }
 
@@ -140,13 +183,9 @@ function drawCorners() {
 const docsOf = actor => (actor?.isToken ? [actor.token] : (actor?.getActiveTokens?.() ?? []).map(t => t.document)).filter(Boolean);
 
 export function registerLeanHooks() {
-  for (const h of ["controlToken", "refreshToken", "canvasReady", "createActiveEffect", "deleteActiveEffect", "updateToken"]) Hooks.on(h, redraw);
+  for (const h of ["controlToken", "refreshToken", "canvasReady", "createActiveEffect", "deleteActiveEffect", "updateToken", "updateCombat", "deleteCombat", "targetToken", "createWall", "updateWall", "deleteWall"]) Hooks.on(h, redraw);
   Hooks.on("canvasTearDown", () => { layer = null; });
-  Hooks.on("createActiveEffect", (effect, options, userId) => {
-    const a = effect.parent;
-    if (!isCornerPeekFx(effect) || a?.documentName !== "Actor" || !a.isOwner || (game.user.isGM && userId !== game.user.id)) return;
-    if (docsOf(a).length) ui.notifications.info("Leaning: click a corner of your square on the map to lean toward it.");
-  });
+  // v0.0.843: the Foundry notice is gone: the bar (leanbar.mjs) says what to do
   // Leaning ends: the token goes back to its square (done by the active GM, who can always do it).
   Hooks.on("deleteActiveEffect", async effect => {
     const a = effect.parent;
