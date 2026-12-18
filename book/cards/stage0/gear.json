@@ -186,11 +186,11 @@
      "sub": [
       [
        "@Condition[pressed|value:1|eot]",
-       "@Condition[pressed|value:1|eot|threaten:yes]"
+       "@Condition[pressed|value:1|eot|threaten:yes|to:targets]"
       ],
       [
        "@Condition[pressed|value:2|eot]",
-       "@Condition[pressed|value:2|eot|threaten:yes]"
+       "@Condition[pressed|value:2|eot|threaten:yes|to:targets]"
       ]
      ]
     }

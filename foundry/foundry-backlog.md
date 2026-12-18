@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.848**. Tests: `node tools/tests/run.mjs` (557 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.849**. Tests: `node tools/tests/run.mjs` (558 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -22,7 +22,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.841: the actions only; three install ways and the Token method's wrap gone)** **The ruler's cost install (n833-ruler-info, his line):** on Foundry 14.368 every `actions.<mode>.getCostFunction` holds ours ("already") and `Token#_getMovementCostFunction` is undefined; countsDifficult true.
   - Built: `move.mjs adoptCostFunction` assigns, else defines the property (an older Foundry of his held it read-only; his line said "already", so which took isn't known). The copies of the action, the actions and the movement settings are gone, and no Token or TokenDocument method is wrapped. `rulerInfo` now names the way; a locked action means the ruler isn't trusted. t90, t560; to-test n841-ruler-counts.
   - [ ] When his report names "assigned" or "defined" (n841-ruler-counts), drop the other.
-- [ ] **A chip's button applies to the selected token (n829-pressed-walks-away FAIL):** "It applied to the orc, button presses apply to the selected token. Should we make a 'target:' entry?" To answer: a chip option naming who it applies to.
+- [x] **(v0.0.849: `to:targets` on `@Condition`, `@Damage`, `@Heal`, `@EndEffect`, `inline.mjs chipTokens`/`chipOrigin`; Thwart Cut's Pressed uses it; t572, n829-pressed-walks-away Rev 1)** **A chip's button applies to the selected token (n829-pressed-walks-away FAIL):** "It applied to the orc, button presses apply to the selected token. Should we make a 'target:' entry?" To answer: a chip option naming who it applies to.
 - [x] **(v0.0.847: pickbar.mjs, an option's `area` drawn on hover and focus; actions.mjs gives Seek's two options their squares; t570)** **The "How far?" squares (n811-ask-panel, works):** "the sq should likely show an area on the map on hover, to see the distance".
 - [x] **(v0.0.846: settingswin.mjs colorText, a color setting reads back as a Color; settingsui.mjs warns only when the tab should have been organized; t569)** **The Settings window (settings-window FAIL):** "the colors say 'isnt default' even though it is"; console: "the 2d12 settings were not found in the settings window" (tabs listed twice).
 - [x] **(v0.0.846: turndock.mjs noteLift, the notes lifted above the floating strip too, measured; dockInfo names the lift; t569)** **The turn strip still covers new chat cards (n810-dock-notes FAIL):** the floating dock at `bottom: 186px` over the notes (his HTML in the report).

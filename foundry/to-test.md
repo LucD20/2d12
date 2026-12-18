@@ -91,9 +91,10 @@ Expect: Advance instead turns the Evade's squares into an Advance's (the area re
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
 Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
 
-### n829-pressed-walks-away · v0.0.829 · An Effect that ends when its origin stops threatening is checked once a move
-Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.
-Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console.
+### n829-pressed-walks-away · v0.0.849 · An Effect that ends when its origin stops threatening is checked once a move; to:targets
+Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead. Last, clear your targets and click the button once more.
+Expect: Pressed goes on Aveline, not the Orc, with the Orc Warrior as its origin. Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console. With no target: the warning "This button applies to your targeted tokens: target one first." and nothing applied.
+Rev: 1
 
 ### settings-window · v0.0.846 · The 2d12 Settings window's colors
 Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed) with the console open. On Me, open the Turn order colors group without touching it; then change one color, Save, and press its Reset.

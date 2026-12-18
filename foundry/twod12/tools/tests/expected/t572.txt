@@ -1,0 +1,7 @@
+parsed: targets true 1 | without: (none)
+the other kinds read it: targets targets targets
+to:targets goes to the targeted: Aveline | without to:, the selected first (as before): Orc Warrior
+the origin is the selected token: Orc Warrior
+none targeted: nothing: 0 | the warning: This button applies to your targeted tokens: target one first.
+each handler warns and stops: true true
+Thwart Cut's Pressed names its targets: 2

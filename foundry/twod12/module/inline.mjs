@@ -94,6 +94,8 @@ export function parseInline(kind, inner) {
     cfg.nonlethal = segs.slice(1).some(s => s.toLowerCase() === "nonlethal");
     const lab = segs.slice(1).find(s => /^label\s*:/i.test(s));
     if (lab) cfg.label = lab.replace(/^label\s*:\s*/i, "");
+    const to = segs.slice(1).find(s => /^to\s*:/i.test(s));   // v0.0.849: to:targets (chipTokens)
+    if (to) cfg.to = to.replace(/^to\s*:\s*/i, "").trim().toLowerCase();
     return cfg;
   }
   if (kind === "Mark") { cfg.kind = String(segs[0] ?? "").trim().toLowerCase(); return cfg; }   // v0.0.418: @Mark[judge]
@@ -192,6 +194,7 @@ export function parseInline(kind, inner) {
     else if (key === "difficultfor" || key === "dfor") cfg.dfor = val.toLowerCase();
     else if (/^t[123]$/.test(key)) cfg.tiers[key] = val;
     else if (key === "self") cfg.self = yes(val);
+    else if (key === "to") cfg.to = val.toLowerCase();   // v0.0.849: to:targets, the user's targeted tokens (chipTokens: @Heal, @EndEffect)
     else if (key === "places" || key === "keep") cfg.places = yes(val);
     else if (key === "targets") cfg.targets = val.toLowerCase();
     else if (key === "at") cfg.at = val.toLowerCase();
@@ -769,12 +772,15 @@ async function doDamage(cfg, ctx = {}) {
   // v0.0.694 (Lucas's fight with the Ogre Chieftain: Backhand's damage on Durgan logged as "?", "[twod12 B14] ... originUuid: \"\""): a chip
   // clicked on an Action's card is that card's creature's damage, named by its card, as a chain's is
   const card = ctx?.message?.documentName === "ChatMessage" ? ctx.message : null, cardF = card?.getFlag?.("twod12", "action") ?? null;
-  const actor = ctx?.actor?.documentName === "Actor" ? ctx.actor : (card ? actorOfDoc(card) : null);
+  const actor = (ctx?.actor?.documentName === "Actor" ? ctx.actor : (card ? actorOfDoc(card) : null)) ?? (cfg.to === "targets" ? chipOrigin(ctx) : null);   // v0.0.849
+  // v0.0.849: to:targets, clicked by hand: the user's targets, never the selected token
+  const handT = !chainT.length && !reactionCardTokens(ctx).length && cfg.to === "targets" ? chipTokens(ctx, cfg) : null;
+  if (handT && !handT.length) return ui.notifications.warn(TO_TARGETS_WARN);
   const cardName = cardF?.itemId ? (actor?.items?.get?.(cardF.itemId)?.name ?? "") : "";
   await postDamageCard({
     actor, title: ctx?.source || cardName || "Damage", comps, rolls, texts: await Promise.all(cfg.parts.texts.map(t => enrich(t))),
     fx: cfg.parts.uuids.map(u => ({ uuid: u, mode: "auto" })), originUuid: actor?.uuid ?? "",
-    targets: chainT.length ? chainT.map(t => ({ uuid: t.uuid, name: t.name ?? "" })) : (reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({})).map(t => ({ uuid: t.document.uuid, name: t.name }))   // v0.0.252: the selected tokens first (v0.0.543: a Reaction's card: its target)
+    targets: chainT.length ? chainT.map(t => ({ uuid: t.uuid, name: t.name ?? "" })) : (handT ?? (reactionCardTokens(ctx).length ? reactionCardTokens(ctx) : handTargetTokens({}))).map(t => ({ uuid: t.document.uuid, name: t.name }))   // v0.0.252: the selected tokens first (v0.0.543: a Reaction's card: its target)
   });
 }
 
@@ -798,6 +804,20 @@ export function reactionCardTokens(ctx) {
   const rx = ctx?.message?.getFlag?.("twod12", "action");
   return rx?.triggerUuid && rx.targets?.length ? cardTargetTokens({ message: ctx.message }) : [];
 }
+/**
+ * v0.0.849 (Lucas, n829-pressed-walks-away: "It applied to the orc, button presses apply to the selected token. Should we make a 'target:'
+ * entry?"): a chip with to:targets clicked by hand goes to the user's targeted tokens only, never the selected one (that one stays the origin,
+ * chipOrigin); none targeted: [] (the chip warns and applies nothing). Without to:, handTargetTokens (selected, else targeted, else the card's).
+ */
+export function chipTokens(ctx, cfg) {
+  if (cfg?.to !== "targets") return handTargetTokens(ctx);
+  return [...(game.user?.targets ?? [])].filter(t => t.actor);
+}
+/** v0.0.849: who a to:targets chip comes from: the Action behind it, else the selected token, else the card's speaker. */
+export function chipOrigin(ctx) {
+  return (ctx?.actor?.documentName === "Actor" ? ctx.actor : null) ?? actorOfDoc(ctx?.message) ?? canvas.tokens?.controlled?.[0]?.actor ?? null;
+}
+export const TO_TARGETS_WARN = "This button applies to your targeted tokens: target one first.";
 export function handTargetTokens(ctx) {
   if (ctx?.targets) return cardTargetTokens(ctx);
   const sel = (canvas.tokens?.controlled ?? []).filter(t => t.actor);
@@ -997,7 +1017,8 @@ export function sideTargets(ctx, side) {
  */
 async function handleHeal(cfg, ctx) {
   const origin = originActor(ctx);
-  const targets = ctx.targets?.length ? ctx.targets : handTargetTokens(ctx).map(t => ({ uuid: t.document.uuid, name: t.name }));
+  const targets = ctx.targets?.length ? ctx.targets : chipTokens(ctx, cfg).map(t => ({ uuid: t.document.uuid, name: t.name }));
+  if (!targets.length && cfg.to === "targets") return ui.notifications.warn(TO_TARGETS_WARN);   // v0.0.849
   const list = targets.length ? targets : (origin ? [{ uuid: origin.uuid, name: origin.name }] : []);
   if (!list.length) return ui.notifications.warn("Target the creatures that heal first.");
   const formula = stagedFormula(cfg, Number(origin?.system?.stage) || 0);
@@ -1021,8 +1042,8 @@ async function handleHeal(cfg, ctx) {
 /** v0.0.250: the @EndEffect chip: each target's answerer ends one effect (eot1: EoT or 1 round left; any: every non-permanent one) in a window. */
 async function handleEndEffect(cfg, ctx) {
   const origin = originActor(ctx);
-  const targets = ctx.targets?.length ? ctx.targets : handTargetTokens(ctx).map(t => ({ uuid: t.document.uuid, name: t.name }));
-  if (!targets.length) return ui.notifications.warn("Target the creature first.");
+  const targets = ctx.targets?.length ? ctx.targets : chipTokens(ctx, cfg).map(t => ({ uuid: t.document.uuid, name: t.name }));
+  if (!targets.length) return ui.notifications.warn(cfg.to === "targets" ? TO_TARGETS_WARN : "Target the creature first.");
   const source = ctx.message?.getFlag?.("twod12", "action")?.itemId ? (origin?.items?.get(ctx.message.getFlag("twod12", "action").itemId)?.name ?? "") : (ctx.source ?? "");
   const { promptEndEffect } = await import("./healwin.mjs");
   for (const t of targets) { try { const d = await fromUuid(t.uuid); const a = d?.documentName === "Actor" ? d : d?.actor; if (a) await promptEndEffect(a, cfg.which ?? "any", { source }); } catch (e) { /* gone */ } }
@@ -1371,15 +1392,16 @@ async function handleCondition(cfg, ctx = {}) {
     } catch (e) { /* no map: apply */ }
   }
   else if (ctx.targets?.length) actors = await Promise.all(ctx.targets.filter(t => !cfg.crit || t.crit).map(t => toActor(t.uuid)));   // v0.0.249: the chain's targets (crit:yes: the Criticals only)
-  else actors = handTargetTokens(ctx).map(t => t.actor);   // v0.0.252 (Lucas): a hand click goes to the selected tokens, else the targeted, else the card's (the card's Self no longer wins)
+  else actors = chipTokens(ctx, cfg).map(t => t.actor);   // v0.0.252 (Lucas): a hand click goes to the selected tokens, else the targeted, else the card's (the card's Self no longer wins); v0.0.849: to:targets, the targeted only
   actors = actors.filter(Boolean);
+  if (!actors.length && cfg.to === "targets" && !ctx.targets?.length) return ui.notifications.warn(TO_TARGETS_WARN);
   if (!actors.length) return cfg.crit && ctx.targets?.length ? ui.notifications.info("No Critical: nothing to apply.") : ui.notifications.warn("Target or select a token first.");
-  let src = ctx.actor ?? (f?.actorUuid ? await fromUuid(f.actorUuid) : (game.combat?.combatant?.actor ?? null));
+  let src = ctx.actor ?? (f?.actorUuid ? await fromUuid(f.actorUuid) : ((cfg.to === "targets" ? chipOrigin(ctx) : null) ?? game.combat?.combatant?.actor ?? null));   // v0.0.849: to:targets, the selected token or the speaker
   // v0.0.316 (Lucas): a condition that needs an origin (Daunted, Provoked, Grabbed) takes the Action's user only when its Effect says so and an
   // Action is behind the chip; otherwise it always asks (click a token)
   const condIt = await conditionItem(cfg.cond);
   if (condIt && needsOrigin(condIt.system)) {
-    const user = ctx.actor ?? (f?.actorUuid ? await fromUuid(f.actorUuid) : null);
+    const user = ctx.actor ?? (f?.actorUuid ? await fromUuid(f.actorUuid) : null) ?? (cfg.to === "targets" ? chipOrigin(ctx) : null);   // v0.0.849
     if (user) src = user;   // v0.0.324 (Lucas: "isn't this the default?"): with an Action behind the chip, its user is the origin (the old switch is gone)
     else {
       const { askOrigin } = await import("./conditions.mjs");

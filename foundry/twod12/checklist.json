@@ -133,10 +133,10 @@
     },
     {
      "id": "n829-pressed-walks-away",
-     "v": "v0.0.829",
-     "title": "An Effect that ends when its origin stops threatening is checked once a move",
-     "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.",
-     "expect": "Each time Pressed leaves Aveline at once with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"), never two, and no error in the console.",
+     "v": "v0.0.849",
+     "title": "An Effect that ends when its origin stops threatening is checked once a move; to:targets",
+     "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead. Last, clear your targets and click the button once more.",
+     "expect": "Pressed goes on Aveline, not the Orc, with the Orc Warrior as its origin. Each time Pressed leaves Aveline at once with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"), never two, and no error in the console. With no target: the warning \"This button applies to your targeted tokens: target one first.\" and nothing applied.",
      "rev": 1
     },
     {
