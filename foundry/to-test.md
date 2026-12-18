@@ -26,14 +26,6 @@ differ):
 
 ## Now
 
-### n835-split-files · v0.0.835 · The pickers and Forced Movement still work from their own files
-Do: Reload Foundry (F5) and look at the console. In a combat: use the Charge of **Aveline (level 1)** on the **Goblin Sneak** and click a destination; have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away (its straight-line Advance); post `@Move[pushed|distance:2]` with the **Orc Warrior** selected and two creatures targeted, and resolve both; as the GM, Alt-drag the **Goblin Sneak** 3 squares.
-Expect: No error at load ("twod12 |" lines only). The Charge picker and the line picker open, show their squares and move the token. The Push asks for each creature in turn, shows its squares and moves it. The Alt-drag shows its preview and moves the token as Forced Movement. Nothing spent that wasn't before.
-
-### n834-charge-reaction · v0.0.834 · A Charge's movement offers movement Reactions
-Do: In a combat, put the **Orc Warrior** where the Charge of **Aveline (level 1)** leaves its Reach on the way to another enemy (the **Goblin Sneak**, 5 squares away). Use her Charge and click the destination. Then have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away, his line Advance passing out of the Orc Warrior's Reach.
-Expect: Each time the Orc Warrior is offered its movement Reaction (Opportunity Attack) as for a dragged Advance, once for the movement. After the Charge its Basic Attack (1A) is still offered. Before v0.0.834 neither movement offered anything. Say if the Reaction window and the Charge's Basic Attack get in each other's way.
-
 ### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
 Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z. Last, give her Leaning (Lean on a corner), then end it.
 Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. The Lean nudges the token and back with no movement spent and no Reaction. No error in the console.
@@ -66,25 +58,9 @@ Expect: Advance instead turns the Evade's squares into an Advance's (the area re
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
 Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
 
-### n830-drag-plan · v0.0.830 · A drag is refused and priced as before (its checks moved to moveplan.mjs)
-Do: In a combat, on the turn of **Aveline (level 1)**: drag her 3 squares in the open; drag her through the space of the **Orc Warrior**; drag her onto the square of **Sylwen (level 1)**; drag her one square diagonally, drop, and one more diagonal. Then use her Evade and drag her 1 square farther than it gives.
-Expect: The first drag spends 1 AP and the bar counts the squares left. The Orc Warrior's space and Sylwen's square refuse the drag with their warnings (the token goes back, nothing spent). The second diagonal costs 2 squares. The long Evade is refused ("Evade has … squares left"). No error in the console.
-
-### n830-drag-held · v0.0.830 · An Immobilized or Prone creature's drag is still refused
-Do: In a combat, give the **Orc Warrior** Immobilized and drag it on its turn and off its turn; remove it, give it Prone and drag it; then end the combat and drag it.
-Expect: Immobilized: "is Immobilized and can't move: Break Free (1 AP) first", on its turn or not. Prone: "can't move (Prone)". Out of combat the drag goes through.
-
 ### n829-pressed-walks-away · v0.0.829 · An Effect that ends when its origin stops threatening is checked once a move
 Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead.
 Expect: Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console.
-
-### n829-reload-ally · v0.0.829 · A player reloads an ally's weapon (the GM's client does it)
-Do: With a second browser logged in as a player who owns only **Sylwen (level 1)** (Skip this test without one): put an unloaded crossbow in the hands of **Aveline (level 1)**, next to Sylwen; as the player, use Sylwen's Reload and pick Aveline's crossbow.
-Expect: Aveline's crossbow is loaded again (her sheet no longer says Unloaded), with no error on either browser.
-
-### n815-blinded-unsighted · v0.0.815 · Blinded Dooms every Roll but Saves and [Unsighted]
-Do: Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.
-Expect: The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.
 
 ### n811-ask-panel · v0.0.811 · The HUD's question panel is one box
 Do: With nothing selected, make the **Goblin Sneak** use Seek while one creature is Hidden; then select the Goblin Sneak and do it again.
@@ -103,29 +79,14 @@ Expect: The Jeer card shows above "Orc Warrior's Turn" (the turn strip), never u
 Do: Open **Smite** (Aveline's Action) and her armor, in dark and then light mode.
 Expect: The title bar is the sheets' thin glass bar, with no frame or margin around the sheet. In light mode the tab bar is the light panel color, not dark brown. The Details tab reads "Done by hand" (not "Players do") and "Requirement · Flanks the target".
 
-### n802-npc-basic · v0.0.805 · An NPC's Basic Attack: its Fists, at their own Tiers (a new world)
-Do: In a new world, open the **Orc Warrior**'s sheet and its token HUD (armed: war axe in hand); roll its Basic Attack.
-Expect: The auto run (n802-npc-basic-auto) checks the Fists and the Tiers in the roll window; look at the sheet and the token HUD: the Basic Attack card is there and names its Fists (Blunt), never the war axe.
-Rev: 4
-
 ### batch-a-ui-stability · v0.0.773 · Buffed stats green, HUD popovers Escape & right-edge chrome clear
 Do: On **Durgan (level 1)** with Raised Shield active, check AD on both his scrolled sheet and Token HUD (in Dark and Light themes); click AD, Surge, and `+N` Conditions on the HUD and press `Escape` each time; open the 2d12 Tools drawer and click outside it. In combat with **Aveline (level 1)** and an **Orc Warrior**, switch the sidebar off the Chat tab (floating Turn Dock) and trigger a Reaction while a Trigger callout fires.
 Expect: Buffed AD renders in muted green (`15`) in both Dark and Light themes; clicking AD on a scrolled sheet opens the popover right next to AD; `Escape` closes HUD popovers and Action cards cleanly; clicking outside closes the 2d12 Tools drawer; the Reaction Stack, floating Turn Dock, and Trigger Feed stack cleanly without covering each other's buttons.
 Rev: 2
 
-### batch-3-ergonomics-and-css · v0.0.778 · Target Glance range/cover/ping, Combat Strip & Toolbox, Overlays & narrow layouts
-Do: Select **Sylwen (level 1)** and target an **Orc Warrior** behind a corner, click the target's name in Target Glance, then deselect all tokens while **Durgan (level 1)** has an AD/Speed buff active. On the Combat Strip, Shift+click the **Goblin Sneak** plate, click Swap on the acting plate, and hover a creature without Reaction AP as GM. Open the 2d12 Tools drawer, resize the window, press `Escape`; toggle Weapon Range Rings on light/dark maps, right-click vs Shift+right-click a non-valued effect in the Effects Tray, and narrow **Aveline (level 1)**'s Skills tab and **Orc Warrior**'s Builder below 560px.
-Expect: Target Glance shows distance + weapon range band (warn color if out of range/max/dead-zone), live Cover level, and clicking the name pings the token; Party Strip reflects modified AD/WD/Speed with up/down colors; Combat Strip Shift+click toggles targeting, Swap changes to Cancel while active, and `#twod12-apfloat` sits above chrome with no dangling separator; Tools drawer repositions on resize and `Escape` closes it without pausing Foundry; Range Rings stay legible with dark halos; plain right-click on a non-valued effect warns to Shift+right-click; narrow sheets wrap cleanly without horizontal clipping.
-Rev: 2
-
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
 Do: In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click "+ Extra damage", type "abc" and press `Enter`, then type "1d6". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.
 Expect: Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on "+ Extra damage", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads "Standard · Medium" (not "Standard · 3").
-Rev: 2
-
-### rx7d-editor · v0.0.774 · The Reaction section as a listing: Rebuke within 3
-Do: Open **Durgan (level 1)**'s Rebuke (his sheet, the Action's Details), the Reaction section: click the line "the creature is within 2 squares", press + once. Then start a combat with Durgan and an **Orc Warrior** 3 squares away and move the orc 1 square (it leaves a square 3 away); then once from 4 squares.
-Expect: The section reads like a rule: "is a Trigger", "on a creature moves", "if the creature is an enemy" then the distance line (its "if" shown once), "used on", "card"; above it "An enemy within 2 squares moves." becomes "An enemy within 3 squares moves."; the step from 3 offers Rebuke to Durgan, the one from 4 doesn't.
 Rev: 2
 
 ### rx7d-light · v0.0.774 · The Reaction listing in the light theme
@@ -146,26 +107,7 @@ Rev: 1
 Do: Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again (if it fails, mark the Fail right then: the report's trace has a "regain" line saying what Slowed took); then through its next turn and end that one.
 Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.
 
-### n802-leftover · v0.0.804 · Nothing left on the map after Run open auto
-Do: As the GM, Run open auto; when it ends, look at the map.
-Expect: No line, ring or faint circle left where the test tokens stood. Since v0.0.812 every auto test that makes a Region, template or drawing checks they are gone ("Nothing it made is left on the map"): look for what isn't one (a ring or circle drawn on the canvas). If one is left: a screenshot, and whether it moves or is selectable.
-Rev: 3
-
 ## Playtest: Aveline
-
-### batch-a-pixi-stability · v0.0.773 · Overlapping hits/slams keep camera and token art aligned
-Do: Have **Aveline (level 1)** land a two-pool Smite (Vigor + Resolve) on an **Orc Warrior**, and Shove a **Goblin Sneak** into a wall while panning the canvas slightly.
-Expect: Both tokens return to their exact resting scale and grid alignment with no camera pivot drift or snap-back.
-
-### rx7b-load · v0.0.771 · Stage 7b: Reactions read their stored trigger (a new world)
-Do: In a new world, open **Aveline (level 1)**'s Shield of Faith sheet (its Reaction section), then start a combat with Aveline, **Durgan (level 1)** and the **Orc Warrior**. Aveline Judges the Orc Warrior; the Orc Warrior's War Axe Strikes Durgan for damage that gets past his Guard.
-Expect: The sheet shows Moment "Damage", the terms in words ("with a [Strike] Action, …"), Used on, Held "half", the card line; no console error. Shield of Faith is offered to Aveline before the damage lands; Use halves it. The console has a "[twod12 Reactions] damage: offered …" line.
-Rev: 2
-
-### rx7b-shield-wall · v0.0.771 · Shield Wall before the roll
-Do: When the **Orc Warrior** makes a [Strike] Action against an ally of **Aveline (level 1)** while her shield is raised (drag Shield Wall onto her).
-Expect: The auto run (rx7b-shield-wall-auto) checks the offer with and without the raised shield; in a fight: it comes before the orc's roll window.
-Rev: 1
 
 ### rx7b-judge · v0.0.771 · Judge's 0R when the mark goes Down
 Do: When the creature **Aveline (level 1)** Judged goes Down.
@@ -337,9 +279,4 @@ Expect: The auto run (stack-two-auras-auto) checks the instances, the +1 and tha
 Rev: 1
 
 ## To automate
-
-### smite-light · v0.0.814 · Smite's light and its chat line
-Do: When **Aveline (level 1)** uses the 3 AP Smite.
-Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
-Rev: 2
 

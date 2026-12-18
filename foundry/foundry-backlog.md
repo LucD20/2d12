@@ -6,6 +6,21 @@ Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## LUCAS'S CHECKLIST ON v0.0.835 (2026-12-18: 14 pass, 8 fail, 45 open; the passed ones deleted from `to-test.md`)
+
+- [ ] **Lean stopped working (n834-take-back FAIL):** "clicking to lean stopped working. Lets rework it so it looks more intuitive and easy to click." A regression of the movement steps (likely v0.0.834's `twod12Move`), then a redesign: mockup first (Fable).
+- [ ] **The ruler's cost install (n833-ruler-info, his line):** on Foundry 14.368 every `actions.<mode>.getCostFunction` holds ours ("already") and `Token#_getMovementCostFunction` is undefined; countsDifficult true. Reduce `adoptCostFunction` to the actions' way (the audit's step 8 rest).
+- [ ] **A chip's button applies to the selected token (n829-pressed-walks-away FAIL):** "It applied to the orc, button presses apply to the selected token. Should we make a 'target:' entry?" To answer: a chip option naming who it applies to.
+- [ ] **The "How far?" squares (n811-ask-panel, works):** "the sq should likely show an area on the map on hover, to see the distance".
+- [ ] **The Settings window (settings-window FAIL):** "the colors say 'isnt default' even though it is"; console: "the 2d12 settings were not found in the settings window" (tabs listed twice).
+- [ ] **The turn strip still covers new chat cards (n810-dock-notes FAIL):** the floating dock at `bottom: 186px` over the notes (his HTML in the report).
+- [ ] **The item window (n802-itemsheet FAIL):** "It looks better but now it has a weird transparent outline".
+- [ ] **Buffed stats and light mode (batch-a-ui-stability FAIL):** "On the sheet it doesnt show the muted green, only in the HUD. Also, light mode isnt working."
+- [ ] **Reload shows a damage button** (his note).
+- [ ] **Right-click an Action, Send to the chat:** "isnt well formated. It sent in light mode."
+- [ ] **Hidden applied by hand (his note):** "it should just be a general Hidden to all and Seek can change it to singular target, mimicking the overlay for the Stealth, but showing whom it is different to: If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obscured only." Effects gate: audit first.
+- [ ] **Forced Movement of several creatures asks the order** (his note on n835-split-files, "test 2"), as [Chain] does.
+
 ## THE MOVEMENT CODE'S AUDIT (Lucas, 2026-12-17: "Is the code behind several movement bugs a mess? If it is, we can run a fable on it to organize it", then "Run the audit"; Fable, read-only: `foundry/move-audit.md`)
 
 - [ ] **(steps 0 to 9 built and step 10 in part, v0.0.825 to v0.0.835, none tried in Foundry)** **The reorganization, 11 small steps** (the audit's section 6). The verdict was: the rules are sound and tested, the wiring isn't (one cost rule written five times, a 135-line drag hook, flag state with no owner). Built, step by step:
