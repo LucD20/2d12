@@ -22,7 +22,7 @@
 - **Subtypes:** a weapon may list more than one (`Pierce / Blunt`); the first is the default, the wielder picks any listed one (knives decision 6).
 - **Properties a pick can use, in the book:** **Puncture X (material)** (damage from a [Strike, Weapon] Action ignores X Guard of a target that wears that material), **Vicious** (1[D] more on a Critical), **Trip** and **Shove** (the Basic Action without a free hand, at the weapon's Reach), **Long**, **Two-handed**, **Tool**, **Concealable**. **Approved as a concept, not written:** **Hooked** (1 Boon on Trip against a creature you hit with this weapon this turn; knives decision 2).
 - **Armor materials** (Chapter 15): Cloth, Leather, Mail, Scale, Plate. An NPC's armor is a Gear item that gives only its material; **Natural Armor (material)** is a Feature. **No armor gives Guard** (it comes from Stone Blood, Bulwark of Faith, Second Wind and the like), so Puncture matters only when something else gave the target Guard.
-- **A Technique** is a Round card in the Structure, one roll, the weapon's own thing seen on most uses, a choice attached to using it; it writes `1[W]`; a Tier 3 adds something; no second Version that is only bigger; no copy of a class card or its name.
+- **A Technique** is a Round card in the Structure, one roll (more only when the card says so: decision 3), the weapon's own thing seen on most uses, a choice attached to using it; it writes `1[W]`; a Tier 3 adds something; no second Version that is only bigger; no copy of a class card or its name.
 - **Today's placeholder:** the **Greatpick** (Hammers, Basic placeholder): `Melee, Puncture 3 (Mail), Two-handed, Vicious`, Pierce, `[V] 0 / 5 + 1d6! / 9 + 1d8!`; its draft Technique **Raven's Beak** (1[D] / 2[D] more against a Prone target) lives in `playtest-drafts/party-1.md` only. Thaugrim (Dwarf, draft Fighter, Stone Blood) carries it. Placeholders are not design: they are a margin, never the measure.
 - **Hammers** (Mace, Maul, Greatpick) is still a placeholder group; this pass is its first written piece.
 
@@ -135,7 +135,7 @@
 **New Weapon Property, Unassuming:**
 > Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
 
-## Decision 3: the Nadziak's Weapon Technique (way 2's idea DECIDED 2026-12-18, in Lucas's shape; its numbers waiting for him)
+## Decision 3: the Nadziak's Weapon Technique (DECIDED 2026-12-18: Hammer Then Beak, his version A)
 
 **What the Technique should show** (the research): the hammer face "designed to deliver a stunning blow on a steel helmet" (the Met, item 1); hammer first, then the beak (item 9); the blow behind the ear (Kitowicz, item 10). The hook belongs to the Horseman's Pick and the two-handers, the finishing blow on a Prone foe to the Mattock (Raven's Beak, its draft).
 
@@ -242,3 +242,32 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 - **The yardstick moved under it.** On 2026-11-22 (the core rework, batch 3) the Weapon Attack became the Basic Attack and gained a Tier 1 of 1d4! and 1[D] on its Tier 3: about a third more damage. The Techniques kept the old measure (the knives, 2026-12-07, priced against it), so today they sit at about one Basic Attack, some below. Claude's "about even" in this record made the same slip.
 - **Today's numbers** (Arms +2 against Defense 13, damage only): Arming Sword Basic Attack 8.6, Seizing Cut 5.6 plus its riders; Dirk Basic Attack 7.7, Gap Thrust 6.4 plus ignoring Guard. Their riders have to make up a sixth to a third just to tie.
 - **Logged for his decision:** `rules-backlog.md`, "A TECHNIQUE'S WORTH AGAINST TODAY'S BASIC ATTACK".
+
+**Lucas's answer (2026-12-18): "10 to 35 percent more".** A Technique is worth 10% to 35% more than today's Basic Attack; a 2 AP one, than two. His version A (about +31%) is inside it, so it stands as he wrote it; B (+11%) would sit at the floor. **Claude's reading, his to revert:** A is decided, and its two rolls are allowed (he proposed them; "one roll" stays the default for other Techniques). **HAMMER THEN BEAK IS DECIDED; THE NADZIAK IS DONE:**
+
+> **Hammer Then Beak** · Round · 2 AP
+> *You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.*
+> Weapon · Melee
+> Distance: Weapon | Target: One creature
+> **Effect:** Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce. Each adds 1[D] on its Tier 2 and Tier 3.
+
+## Decision 4: the Mattock's table row (proposed 2026-12-18, waiting for Lucas)
+
+**The level it has to sit on.** The two-handed Basic sword: the Longsword's `0 / 6 + 1d4! / 9 + 1d6!`, about 9.3 on a Tier 2 and 13.2 on a Tier 3 (a d8! averages 5.1). Today's placeholder Greatpick: `0 / 5 + 1d6! / 9 + 1d8!` (9.2 / 14.1) with Puncture 3 (Mail) and Vicious, for nothing.
+
+**The damage.** Your rule from the Nadziak: Tier 2 and Tier 3 well apart. The Nadziak's shape (a low Tier 2, a big Tier 3: the point goes in, or it doesn't) carried to two hands. Puncture 3 (Mail) is worth about +0.3 a Strike and Vicious about +0.15 `[judgment]`.
+
+| | Row | Tier 2 / Tier 3 | Gap | Against the Longsword, a Strike |
+|---|---|---|---|---|
+| 1 | 0 / 5 + 1d4! / 9 + 1d6! | 8.3 / 13.2 | about 5 | −0.45 on Tier 2, +0.45 properties: **about even** |
+| **2 (Claude's pick)** | 0 / 4 + 1d6! / 9 + 1d8! | 8.2 / 14.1 | about 6 | −0.5 on Tier 2, +0.25 on Tier 3, +0.45: **about +0.2** |
+| 3 | 0 / 5 + 1d6! / 9 + 1d8! (the placeholder) | 9.2 / 14.1 | about 5 | +0.25 on Tier 3, +0.45: **about +0.7**, the properties for nothing |
+
+**The rest of the row:**
+- **Pierce / Slash:** a mattock is a pick on one side and an adze (a cutting blade set across the haft) on the other; the Roman dolabra had an axe blade there (research item 15). It mirrors the Nadziak's Pierce / Blunt. Option: Pierce alone, as the placeholder.
+- **Puncture 3 (Mail):** the placeholder's, one more than the Nadziak's 2 (two hands drive harder).
+- **Vicious:** kept from the placeholder: the big Tier 3 grows again on a Critical. Option: drop it and keep the row.
+- **Tool:** a mattock is a digging tool, so the Tool property fits (its Checks: "chopping, clearing brush, dressing game, and similar activities": digging is one). New to it; the placeholder didn't have it.
+- **Two-handed, Melee, Range 1, Basic.** The name **Mattock** replaces "Greatpick" in Chapter 15 and in `playtest-drafts/party-1.md` (Thaugrim's "Matilda").
+
+**For Lucas:** the damage (1, 2 or 3); Pierce / Slash or Pierce; Vicious, yes or no; Tool, yes or no.

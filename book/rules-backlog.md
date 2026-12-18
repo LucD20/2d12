@@ -24,9 +24,11 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **Open, Lucas's to decide:** which playtest creatures wear which armor or have Natural Armor (none has either, so Puncture does nothing against them yet); whether Leather splits into soft and hardened; the Greatpick's material (Mail today: among the 17 armors only the Hauberk); a shield's material; a one-handed War Pick's number; the Greatpick's name and the Hammers pass (the Pick tree, 2026-12-18: `cards/picks-redesign.md`; Picks a group of their own, the Greatpick to become the Mattock); Thaugrim's own armor.
 - [ ] **Said to Lucas, not a decision:** no armor in the book gives Guard (it comes from Stone Blood, Bulwark of Faith, Second Wind), so Puncture works only when another effect gave a target in that material Guard.
 
-## A TECHNIQUE'S WORTH AGAINST TODAY'S BASIC ATTACK (Lucas, 2026-12-18, on the Nadziak's Technique: "techniques require investment and such, they should be worth more"; nothing applied)
+## A TECHNIQUE'S WORTH AGAINST TODAY'S BASIC ATTACK (Lucas, 2026-12-18, on the Nadziak's Technique: "techniques require investment and such, they should be worth more"; the band decided, not in the book yet)
 
-- [ ] **The band is stale.** The bows set it (2026-11-16): a Technique is worth a Weapon Attack to about a third more. The core rework (2026-11-22) made the Basic Attack about a third stronger (Tier 1 1d4!, Tier 3 1[D] more); the Techniques kept the old measure, so the eight in the book (Seizing Cut, Thwart Cut, Hacking Draw, Gap Thrust, Boss Punch, Shield Wall, the two bows') sit at about one Basic Attack. To decide: the new band against today's Basic Attack, then a price pass on the eight (`cards/picks-redesign.md`, decision 3).
+- [x] **Decided (Lucas, 2026-12-18): "10 to 35 percent more".** A Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP Technique: than two). It replaces the bows' band of 2026-11-16 (a Weapon Attack to a third more), which predates the Basic Attack's rework of 2026-11-22. The record: `cards/picks-redesign.md`, decision 3.
+- [ ] **The price pass:** the eight Techniques in the book (Seizing Cut, Thwart Cut, Hacking Draw, Gap Thrust, Boss Punch, Shield Wall, the two bows') against the new band; most sit at about one Basic Attack today. Each change is his.
+- [x] **(record only) A Technique may make more than one roll** when the card says so: the Nadziak's Hammer Then Beak, in his words, is two Basic Attacks. Claude's reading of his answer; the bows' "one roll" stays the default.
 
 ## FORCED MOVEMENT OF SEVERAL CREATURES: WHO CHOOSES THE ORDER (a question, 2026-12-18; not in the book yet)
 
