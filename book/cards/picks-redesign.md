@@ -280,7 +280,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 
 **Nothing is applied until he has seen the whole tree** (after decision 5, the full set in one place).
 
-## Decision 5: the Mattock's Weapon Technique (proposed 2026-12-18, waiting for Lucas)
+## Decision 5: the Mattock's Weapon Technique (DECIDED 2026-12-18: way 2, Raven's Beak; and a new property, Relocate)
 
 **The band** (decided above): 10% to 35% over today's Basic Attack. The Mattock's Basic Attack at Arms +2 against Defense 13 (28% / 45% / 27%): Tier 1 1d4! (3.3), Tier 2 1[W] + [Mod] (10.2), Tier 3 1[W] + 1[D] + [Mod] (21.3): **about 11.3**. The band: **about 12.4 to 15.2**. Riders priced with Chapter 14's table, as a margin (Prone 4) `[judgment]`.
 
@@ -340,3 +340,48 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 | Boons, Banes, AP, light, Provoked, Daunted | nothing in a mattock says them |
 
 **For Lucas:** way 1, 2 or 3. After it, the whole tree in one place for his look before anything is applied.
+
+**Lucas's answer (2026-12-18): "I like way 2, and we can sprinkle some reposition if anything, like hook and move around you. Wait better, a trait like shove/trip that allows you to reposition with the weapon."** Raven's Beak as written in way 2 (the re-priced card, not party-1's draft); its band question (−3% standing, +38% Prone) is his to watch at the table.
+
+**The new property, in the Shove and Trip pattern.** The book's Basic Action for Reposition is **Relocate** (At-will, a [Handle] Action: Reposition 1 / 2 at 1 AP, up to 5 at 3 AP; the target's SR at most 1 higher). A [Handle] Action needs a free hand, which a Two-handed weapon never leaves. So:
+
+> **Relocate (property):** You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+
+- **On the Mattock** (his "hook and move around you"). **Claude's choices, his to revert:** the property's name is the Action's, as Shove and Trip are (the other name: **Hook**); only the Mattock has it (the Nadziak leaves a hand free, so it needs none); its row doesn't pay for it, as the Round Shield doesn't pay for Shove (it saves letting go of the haft, not an AP).
+- **With Raven's Beak:** Relocate places a foe; Prone comes from elsewhere (Trip, a Shove into a wall, an ally). A Mattock with the **Trip** property too would make the pair self-sufficient: not proposed, the row was decided.
+
+## The Picks: the whole tree (for his look before anything is applied)
+
+**The group:** **Picks**, the eleventh Weapon Group (Hammers keeps the Mace and the Maul). Six picks in two lines:
+- **One-handed:** **Nadziak** (Basic), Horseman's Pick (Advanced), Zaghnal (Exotic).
+- **Two-handed:** **Mattock** (Basic), Bec de Corbin (Advanced), Ge (Exotic).
+
+| Name | Group | Properties | Subtype | Range | Damage | Rung |
+|---|---|---|---|---|---|---|
+| **Nadziak** | Picks | Melee, Puncture 2 (Mail), Unassuming | Pierce / Blunt | 1 | [V] 0 / 2 + 1d4! / 5 + 1d6! | Basic |
+| **Mattock** | Picks | Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious | Pierce / Slash | 1 | [V] 0 / 4 + 1d6! / 9 + 1d8! | Basic |
+
+**New Weapon Properties:**
+- **Unassuming:** Checks to carry this weapon openly where weapons aren't welcome (a gate, a hall, a court) are Favored: it passes for a walking stick or a tool.
+- **Relocate (property):** You can use the Relocate Basic Action while wielding a weapon with the Relocate property without needing a free hand (using the weapon's Reach if it is greater than yours).
+
+**Weapon Techniques (Mastery 10):**
+
+> **Hammer Then Beak** (Nadziak) · Round · 2 AP
+> *You ring the hammer face off your foe's head, turn the head in your hand and drive the beak in behind it.*
+> Weapon · Melee
+> Distance: Weapon | Target: One creature
+> **Effect:** Make two Basic Attacks against the target with the Nadziak. The first deals Blunt damage, the second Pierce. Each adds 1[D] on its Tier 2 and Tier 3.
+
+> **Raven's Beak** (Mattock) · Round · 1 AP
+> *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** [V] [Mod].
+> **Tier 2:** [V] 1[W] + [Mod]; if the target is Prone, add 1[D].
+> **Tier 3:** [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].
+
+**Decided along the way:** a Technique is worth 10% to 35% more than today's Basic Attack (a 2 AP one, than two); a Technique may make more than one roll when its card says so.
+
+**What applying would touch** (when he says so): `rules-src/15-gear.md` (eleven groups; Picks in the Melee table, the Greatpick's row gone; the two properties; the two Techniques and a line on the group; Puncture's example names the Mattock), `rules-src/09-glossary.md` (Picks, Unassuming, Relocate (property)), `cards/stage0/gear.json` (the two cards), `playtest-drafts/party-1.md` (Thaugrim's Greatpick "Matilda" becomes a Mattock, its row and Raven's Beak), `rules-backlog.md`, `foundry/foundry-backlog.md` (the Foundry follow-up: the two weapons, two properties, two Techniques, Hammer Then Beak's two Basic Attacks), the book build. The Foundry pass is a separate version.
