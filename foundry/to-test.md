@@ -26,7 +26,7 @@ differ):
 
 ## Now
 
-### n813-blinded-unsighted · v0.0.813 · Blinded Dooms every Roll but Saves and [Unsighted]
+### n815-blinded-unsighted · v0.0.815 · Blinded Dooms every Roll but Saves and [Unsighted]
 Do: Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.
 Expect: The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.
 
@@ -277,101 +277,8 @@ Rev: 1
 
 ## To automate
 
-### cinder-mantle · v0.0.756 · Cinder Mantle's numbers
-Do: When **Kaela (level 1)** casts Cinder Mantle.
-Expect: Guard 2 + her Power Modifier, and Fire Resistance of the same.
-
-### unburnt · v0.0.756 · Her own fire doesn't burn her
-Do: When **Kaela (level 1)**'s own fire area covers her.
-Expect: She takes none of it (Unburnt).
-
-### burning-ground · v0.0.750 · Burning Ground hurts who walks in
-Do: When **Kaela (level 1)** places Burning Ground and a creature moves in.
-Expect: The creature takes its Hazardous Terrain.
-
-### fix-living-stone-gate · v0.0.787 · Living Stone ends when the Gate switches
-Do: When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.
-Expect: Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.
-
-### p2-surge · v0.0.772 · Draining: the starting Surge and Heavy's first spell
-Do: Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.
-Expect: Starting Surge: full, 1 lower, 1 lower (the Surge log says "Encounter start (−1 Draining)"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.
-Rev: 2
-
-### ch1-save-two-attr · v0.0.797 · A Save Action with two Attribute traits: the user's pick sets the DC
-Do: GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.
-Expect: The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.
-
-### smite-light · v0.0.769 · Smite's light and its chat line
+### smite-light · v0.0.814 · Smite's light and its chat line
 Do: When **Aveline (level 1)** uses the 3 AP Smite.
 Expect: The chat card's Effect line reads "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round."; the target gains the light, and it goes out when the Effect ends.
-
-### fx6-vtabs-ink · v0.0.769 · The Rally card without repeats
-Do: When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.
-Expect: One pool: "Durgan heals N Vigor · 1 Rally Point · X left", no second "N Vigor" line; two pools: "Durgan heals N" then "A Vigor, B Resolve".
 Rev: 2
 
-### armor-arming-doublet · v0.0.804 · Arming Doublet: Evade 1 after Stand or Break Free
-Do: When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.
-Expect: The Stand card has the line "Arming Doublet: you can Evade 1." with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).
-Rev: 2
-
-### armor-milanese · v0.0.793 · Milanese Harness: a Bloodied wearer still blocks
-Do: Give **Aveline (level 1)** the Milanese Harness (worn); make her Bloodied; drag the **Goblin Sneak** through her space. Then take the armor off and drag again.
-Expect: Worn: the goblin can't move through her space. Off: it can (a Bloodied enemy's space is Difficult Terrain).
-
-### rx7c-push · v0.0.772 · Push Through keeps a short condition off
-Do: When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).
-Expect: Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).
-
-### rx7b-unbound · v0.0.771 · Unbound Mind on a [Magical] Save
-Do: When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.
-Expect: Unbound Mind is offered before the Save; against a non-magical Save it is not.
-
-### rx7b-backhand · v0.0.771 · Backhand
-Do: When a PC ends its turn adjacent to the **Ogre Chieftain**.
-Expect: Backhand is offered after the turn ends, on that PC.
-
-### stack-two-auras-auto · v0.0.812 · Two allies' same aura: the numbers
-Do: Run auto: **Aveline (level 1)** and **Durgan (level 1)** carry the same hand-made Aura; **Sylwen (level 1)** stands in both, then Aveline walks away.
-Expect: Sylwen has two instances, one that doesn't apply, and Armor Defense +1, not +2; after Aveline leaves one instance, still +1, and nothing was put back on her.
-
-### audit-faint-disc-auto · v0.0.812 · A faint instance: one Vulnerable shown
-Do: Run auto: the **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round.
-Expect: The token's shown Effects hold one Vulnerable, its number 2.
-
-### ai-enclog-auto · v0.0.812 · The Encounter Log's tile words
-Do: Run auto: **Aveline (level 1)** and the **Orc Warrior** in a fight; the Encounter Log opens.
-Expect: Its summary reads "Damage the party took", "Damage prevented", "PC damage a round", "Reactions used / offered", "Health Pool", "before reductions", "per PC a round", "Rally Points spent"; no "Max HP", "HP", "raw", "PC-turn" on the tiles.
-
-### armor-cuir-bouilli-auto · v0.0.812 · Cuir Bouilli: the Evade's terrain rule
-Do: Run auto: **Sylwen (level 1)** in her Buff Coat, then in the Cuir Bouilli.
-Expect: Buff Coat: her Evade ignores no Difficult Terrain; Cuir Bouilli: its first square of Difficult Terrain costs no extra; her Advance pays it as usual.
-
-### n802-npc-basic-auto · v0.0.812 · An NPC's Basic Attack: its Fists and Tiers
-Do: Run auto: the **Orc Warrior**, war axe in hand, opens its Basic Attack against **Aveline (level 1)**.
-Expect: Its weapon is its Fists, never the axe; Tiers 0 / 2 + its Arms Modifier, Blunt / 1d4! + its Arms Modifier; Hamstringing Axe and Barbed Javelin still there.
-
-### n802-leftover-auto · v0.0.812 · The runner deletes a test's Regions, templates and drawings
-Do: Run auto: a test puts a Region, a template and a drawing (untagged) on the map next to **Kaela (level 1)**.
-Expect: Its result has "Nothing it made is left on the map (Regions, templates, drawings)" passed.
-
-### rx7b-judge-auto · v0.0.812 · Judge's 0R is offered in the Down's stack
-Do: Run auto: the **Orc Warrior** **Aveline (level 1)** Judged takes lethal damage from her (Durgan nearby).
-Expect: Judge is offered to Aveline in the stack keyed to the orc's Down, one card for it.
-
-### rx7b-shield-wall-auto · v0.0.812 · Shield Wall's offer
-Do: Run auto: the **Orc Warrior**'s Basic Attack would be used on **Durgan (level 1)**, next to **Aveline (level 1)** (Shield Wall given), without then with Raised Shield on her.
-Expect: Without: not offered; with: Shield Wall is offered to Aveline.
-
-### rx7b-rebuke-auto · v0.0.812 · Rebuke's offer and its Move back square
-Do: Run auto: the **Orc Warrior** moves from 1 to 4 squares from **Durgan (level 1)**, then from 4 to 5.
-Expect: The first move offers Rebuke, its Move back on the square 2 from Durgan; the second offers nothing.
-
-### rx7b-rooted-auto · v0.0.812 · Rooted Line's offers
-Do: Run auto: **Durgan (level 1)** (Rooted Line given), **Aveline (level 1)** beside him and **Sylwen (level 1)** 5 squares away would each be pushed by the **Orc Warrior**.
-Expect: Offered for Durgan and Aveline, not for Sylwen.
-
-### rx7b-shriek-auto · v0.0.812 · Goblin Shriek's offer
-Do: Run auto: a second **Goblin Sneak** takes lethal damage from **Aveline (level 1)**.
-Expect: Goblin Shriek is offered to the first goblin, in the Down's stack, on Aveline.

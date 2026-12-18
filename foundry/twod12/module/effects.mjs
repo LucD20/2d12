@@ -869,13 +869,18 @@ export function registerEffectHooks() {
     const ended = combat.combatants.get(prior?.combatantId)
       ?? (prior?.tokenId ? combat.combatants.find(c => c.tokenId === prior.tokenId) : null)
       ?? (Number.isInteger(prior?.turn) ? combat.turns?.[prior.turn] : null);
-    const done = [];
+    const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
-    for (const x of pendingSteps(combat, ended, prior)) {
+    const steps = pendingSteps(combat, ended, prior);
+    for (const x of steps) if (x.step === "end" && x.doc?.id) endedIds.add(x.doc.id);
+    for (const x of steps) {
       // v0.0.616 (Lucas, checklist v0.0.615: "the duration of Vulnerable 1 on Goblin Sneak … does not exist"): an effect ended earlier in this loop
       // (with its parent: Grabbed's Immobilized and Vulnerable 1) or meanwhile is skipped, not updated
       if (gone(x.doc)) continue;
+      // v0.0.814 (the smite-light recipe: "ActiveEffect … does not exist" on Afterglow's Vulnerable 1): a linked condition whose parent this loop just
+      // ends is deleted with it (the deleteActiveEffect hook), maybe not yet gone here: it is left to that hook, whichever comes first
+      if (endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) { done.push({ ...x, step: "end" }); continue; }
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)

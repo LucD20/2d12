@@ -122,7 +122,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     const t = String(r.line ?? "").trim();
     if (!t || r.spendForDice || lineState(r)) continue;
     const m = t.match(/^([^:@[]{1,40}):\s*(.+)$/);
-    top.push(L(m ? m[1] : (src?.name ?? "Special"), m ? m[2] : t, "rich"));
+    top.push({ ...L(m ? m[1] : (src?.name ?? "Special"), m ? m[2] : t, "rich"), worn: true });   // v0.0.813: kept on a rolled card too (chatcards.mjs)
   }
   if (rl && !modes) top.push(L(rl.label, rl.text, "esc"));
   // v0.0.525 (B2-015, Shake Off): a Version whose roll a button makes writes the book's roll line, the button at its end (rich: it is enriched)

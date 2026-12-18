@@ -370,7 +370,8 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   const dpart = din && !inMain ? din.part : "";
   // v0.0.561: Attack chat cards keep ONLY Effect, Setup (before applying), triggered Bloodied/Strained, and interactive Area button
   // v0.0.678 (Cheap Distraction, Low Blow): a Bloodied / Strained line written above the roll (the card's top) shows too, as the ones after
-  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label))) : [];
+  // v0.0.813 (the armor-arming-doublet recipe: Break Free's card lost it): a line an item adds, named by its source (worn), shows too
+  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label))) : [];
   const beforeLines = m.card ? (m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label)) : [];
   const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : "";
   const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
@@ -553,7 +554,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
       : `<div class="cc-crow"><span class="cc-pill">&ndash;</span><span class="cc-cname">${esc(cs[0].name)}</span><span class="cc-cdef">${view.owns(cs[0].uuid) ? rollBtn(0) : '<span class="cc-muted">Waiting…</span>'}</span></div>`;
     body = `${quiet}${waitRow}`;
   }
-  const topLines = m.card ? cardLinesHtml((m.card.top ?? []).filter(l => l.label === "Effect" || l.label === "Trigger" || l.label === "Interrupt" || (!settled && l.label === "Setup"))) : "";
+  const topLines = m.card ? cardLinesHtml((m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || l.label === "Trigger" || l.label === "Interrupt" || (!settled && l.label === "Setup"))) : "";
   const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : triggerLineHtml(m);
   const special = "";
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);

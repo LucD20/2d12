@@ -154,7 +154,7 @@ cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the on
 cond("Blinded", CI("blinded"), "<p>You can't see: for your Sight, everything is Darkness. Every square is Difficult Terrain for you. Creatures you only hear are Hidden to you, and you can't target a creature you don't perceive. Your Rolls are Doomed, except your Saves and the Rolls of [Unsighted] Actions; a skill Check that needs no sight isn't, at the GM's call. Actions with the Area trait still affect the creatures in their area.</p>", [
   { ruleType: "senses", sight: "cantSee" },
   { ruleType: "limits", allTerrainDifficult: true },
-  // v0.0.813 (the book, Chapters 7 and 8): every Roll Doomed but Saves and [Unsighted] Actions
+  // v0.0.815 (the book, Chapters 7 and 8): every Roll Doomed but Saves and [Unsighted] Actions
   { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { doomed: true }, when: [{ not: "roll:save" }, { not: "action:trait:unsighted" }] }
 ]);
 // v0.0.414 (book, Chapter 8): Bleed is renamed Lingering (any damage type lingers); its key stays bleed; Shake Off ends it

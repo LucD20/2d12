@@ -4,8 +4,8 @@
    "name": "Now",
    "items": [
     {
-     "id": "n813-blinded-unsighted",
-     "v": "v0.0.813",
+     "id": "n815-blinded-unsighted",
+     "v": "v0.0.815",
      "title": "Blinded Dooms every Roll but Saves and [Unsighted]",
      "do": "Give **Aveline (level 1)** Blinded. Open her Basic Attack against the **Orc Warrior** (adjacent), then an Athletics Check, then a Body Save; then make her Immobilized and use Break Free.",
      "expect": "The Basic Attack and the Athletics Check open Doomed (Blinded named as the cause); the Save and Break Free don't. Break Free's card shows Unsighted among its traits, with its hover text.",
@@ -462,196 +462,12 @@
    "name": "To automate",
    "items": [
     {
-     "id": "cinder-mantle",
-     "v": "v0.0.756",
-     "title": "Cinder Mantle's numbers",
-     "do": "When **Kaela (level 1)** casts Cinder Mantle.",
-     "expect": "Guard 2 + her Power Modifier, and Fire Resistance of the same.",
-     "rev": 1
-    },
-    {
-     "id": "unburnt",
-     "v": "v0.0.756",
-     "title": "Her own fire doesn't burn her",
-     "do": "When **Kaela (level 1)**'s own fire area covers her.",
-     "expect": "She takes none of it (Unburnt).",
-     "rev": 1
-    },
-    {
-     "id": "burning-ground",
-     "v": "v0.0.750",
-     "title": "Burning Ground hurts who walks in",
-     "do": "When **Kaela (level 1)** places Burning Ground and a creature moves in.",
-     "expect": "The creature takes its Hazardous Terrain.",
-     "rev": 1
-    },
-    {
-     "id": "fix-living-stone-gate",
-     "v": "v0.0.787",
-     "title": "Living Stone ends when the Gate switches",
-     "do": "When **Ragde (level 1)** channels his Earth Gate, put the Living Stone (Earth Gate) Effect on him; later he uses Channel Elements (1 AP) to switch to Fire.",
-     "expect": "Armor Defense and Steadiness +1 while it lasts; the Effect ends on the switch (both back), else at the end of the encounter.",
-     "rev": 1
-    },
-    {
-     "id": "p2-surge",
-     "v": "v0.0.772",
-     "title": "Draining: the starting Surge and Heavy's first spell",
-     "do": "Start an encounter with **Kaela (level 1)** in her Buff Coat, then in a Brigandine, then in a Gothic Harness (both from the compendium). In the Harness, cast Fire Bolt twice in her turn, then once in her next turn; once, cast a spell on another creature's turn.",
-     "expect": "Starting Surge: full, 1 lower, 1 lower (the Surge log says \"Encounter start (−1 Draining)\"). In the Harness the first spell of each of her turns costs 1 more Surge, the second doesn't; a spell off her turn costs its card's Surge and doesn't use up her next turn's first.",
-     "rev": 2
-    },
-    {
-     "id": "ch1-save-two-attr",
-     "v": "v0.0.797",
-     "title": "A Save Action with two Attribute traits: the user's pick sets the DC",
-     "do": "GM: on **Tobin (level 1)**, make an Action with the traits Save, Body and Appeal and a Save line; Tobin uses it on the **Orc Warrior**, picking Appeal, then again picking Body.",
-     "expect": "The Orc Warrior's Save DC is 11 + Tobin's Appeal, then 11 + his Body.",
-     "rev": 1
-    },
-    {
      "id": "smite-light",
-     "v": "v0.0.769",
+     "v": "v0.0.814",
      "title": "Smite's light and its chat line",
      "do": "When **Aveline (level 1)** uses the 3 AP Smite.",
      "expect": "The chat card's Effect line reads \"Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round.\"; the target gains the light, and it goes out when the Effect ends.",
-     "rev": 1
-    },
-    {
-     "id": "fx6-vtabs-ink",
-     "v": "v0.0.769",
-     "title": "The Rally card without repeats",
-     "do": "When **Durgan (level 1)** uses Steel Yourself and heals only Vigor; once when he heals Vigor and Resolve.",
-     "expect": "One pool: \"Durgan heals N Vigor · 1 Rally Point · X left\", no second \"N Vigor\" line; two pools: \"Durgan heals N\" then \"A Vigor, B Resolve\".",
      "rev": 2
-    },
-    {
-     "id": "armor-arming-doublet",
-     "v": "v0.0.804",
-     "title": "Arming Doublet: Evade 1 after Stand or Break Free",
-     "do": "When **Sylwen (level 1)** wears the Arming Doublet and Stands up from Prone; when she Breaks Free.",
-     "expect": "The Stand card has the line \"Arming Doublet: you can Evade 1.\" with a clickable Evade 1; the Break Free card has its line (click it only if she ended Immobilized).",
-     "rev": 2
-    },
-    {
-     "id": "armor-milanese",
-     "v": "v0.0.793",
-     "title": "Milanese Harness: a Bloodied wearer still blocks",
-     "do": "Give **Aveline (level 1)** the Milanese Harness (worn); make her Bloodied; drag the **Goblin Sneak** through her space. Then take the armor off and drag again.",
-     "expect": "Worn: the goblin can't move through her space. Off: it can (a Bloodied enemy's space is Difficult Terrain).",
-     "rev": 1
-    },
-    {
-     "id": "rx7c-push",
-     "v": "v0.0.772",
-     "title": "Push Through keeps a short condition off",
-     "do": "When **Sylwen (level 1)** uses Harrying Shot on **Aveline (level 1)** (Daunted, EoT); later **Tobin (level 1, Cheap Distraction)** uses Cheap Distraction on her (Dazed 1, 1 round).",
-     "expect": "Push Through is offered before Daunted is put on; used, no Daunted and a chat line says so; the second time nothing is offered (spent for the encounter).",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-unbound",
-     "v": "v0.0.771",
-     "title": "Unbound Mind on a [Magical] Save",
-     "do": "When **Sylwen (level 1)** (Unbound Mind dragged onto her) makes a Save against **Kaela (level 1)**'s [Magical] Action.",
-     "expect": "Unbound Mind is offered before the Save; against a non-magical Save it is not.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-backhand",
-     "v": "v0.0.771",
-     "title": "Backhand",
-     "do": "When a PC ends its turn adjacent to the **Ogre Chieftain**.",
-     "expect": "Backhand is offered after the turn ends, on that PC.",
-     "rev": 1
-    },
-    {
-     "id": "stack-two-auras-auto",
-     "v": "v0.0.812",
-     "title": "Two allies' same aura: the numbers",
-     "do": "Run auto: **Aveline (level 1)** and **Durgan (level 1)** carry the same hand-made Aura; **Sylwen (level 1)** stands in both, then Aveline walks away.",
-     "expect": "Sylwen has two instances, one that doesn't apply, and Armor Defense +1, not +2; after Aveline leaves one instance, still +1, and nothing was put back on her.",
-     "rev": 1
-    },
-    {
-     "id": "audit-faint-disc-auto",
-     "v": "v0.0.812",
-     "title": "A faint instance: one Vulnerable shown",
-     "do": "Run auto: the **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round.",
-     "expect": "The token's shown Effects hold one Vulnerable, its number 2.",
-     "rev": 1
-    },
-    {
-     "id": "ai-enclog-auto",
-     "v": "v0.0.812",
-     "title": "The Encounter Log's tile words",
-     "do": "Run auto: **Aveline (level 1)** and the **Orc Warrior** in a fight; the Encounter Log opens.",
-     "expect": "Its summary reads \"Damage the party took\", \"Damage prevented\", \"PC damage a round\", \"Reactions used / offered\", \"Health Pool\", \"before reductions\", \"per PC a round\", \"Rally Points spent\"; no \"Max HP\", \"HP\", \"raw\", \"PC-turn\" on the tiles.",
-     "rev": 1
-    },
-    {
-     "id": "armor-cuir-bouilli-auto",
-     "v": "v0.0.812",
-     "title": "Cuir Bouilli: the Evade's terrain rule",
-     "do": "Run auto: **Sylwen (level 1)** in her Buff Coat, then in the Cuir Bouilli.",
-     "expect": "Buff Coat: her Evade ignores no Difficult Terrain; Cuir Bouilli: its first square of Difficult Terrain costs no extra; her Advance pays it as usual.",
-     "rev": 1
-    },
-    {
-     "id": "n802-npc-basic-auto",
-     "v": "v0.0.812",
-     "title": "An NPC's Basic Attack: its Fists and Tiers",
-     "do": "Run auto: the **Orc Warrior**, war axe in hand, opens its Basic Attack against **Aveline (level 1)**.",
-     "expect": "Its weapon is its Fists, never the axe; Tiers 0 / 2 + its Arms Modifier, Blunt / 1d4! + its Arms Modifier; Hamstringing Axe and Barbed Javelin still there.",
-     "rev": 1
-    },
-    {
-     "id": "n802-leftover-auto",
-     "v": "v0.0.812",
-     "title": "The runner deletes a test's Regions, templates and drawings",
-     "do": "Run auto: a test puts a Region, a template and a drawing (untagged) on the map next to **Kaela (level 1)**.",
-     "expect": "Its result has \"Nothing it made is left on the map (Regions, templates, drawings)\" passed.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-judge-auto",
-     "v": "v0.0.812",
-     "title": "Judge's 0R is offered in the Down's stack",
-     "do": "Run auto: the **Orc Warrior** **Aveline (level 1)** Judged takes lethal damage from her (Durgan nearby).",
-     "expect": "Judge is offered to Aveline in the stack keyed to the orc's Down, one card for it.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-shield-wall-auto",
-     "v": "v0.0.812",
-     "title": "Shield Wall's offer",
-     "do": "Run auto: the **Orc Warrior**'s Basic Attack would be used on **Durgan (level 1)**, next to **Aveline (level 1)** (Shield Wall given), without then with Raised Shield on her.",
-     "expect": "Without: not offered; with: Shield Wall is offered to Aveline.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-rebuke-auto",
-     "v": "v0.0.812",
-     "title": "Rebuke's offer and its Move back square",
-     "do": "Run auto: the **Orc Warrior** moves from 1 to 4 squares from **Durgan (level 1)**, then from 4 to 5.",
-     "expect": "The first move offers Rebuke, its Move back on the square 2 from Durgan; the second offers nothing.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-rooted-auto",
-     "v": "v0.0.812",
-     "title": "Rooted Line's offers",
-     "do": "Run auto: **Durgan (level 1)** (Rooted Line given), **Aveline (level 1)** beside him and **Sylwen (level 1)** 5 squares away would each be pushed by the **Orc Warrior**.",
-     "expect": "Offered for Durgan and Aveline, not for Sylwen.",
-     "rev": 1
-    },
-    {
-     "id": "rx7b-shriek-auto",
-     "v": "v0.0.812",
-     "title": "Goblin Shriek's offer",
-     "do": "Run auto: a second **Goblin Sneak** takes lethal damage from **Aveline (level 1)**.",
-     "expect": "Goblin Shriek is offered to the first goblin, in the Down's stack, on Aveline.",
-     "rev": 1
     }
    ]
   }

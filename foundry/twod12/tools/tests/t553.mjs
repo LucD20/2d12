@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t553.mjs)
-// v0.0.813 (the book, Chapters 7 and 8): Blinded Dooms every Roll of its bearer but Saves and the Rolls of [Unsighted] Actions (Break Free is
+// v0.0.815 (the book, Chapters 7 and 8): Blinded Dooms every Roll of its bearer but Saves and the Rolls of [Unsighted] Actions (Break Free is
 // Unsighted). Built in data: one `rolls` rule, `when: [{ not: roll:save }, { not: action:trait:unsighted }]`; the trait is a Keyword.
 import * as K from "./t501-corpus.mjs";
 K.stubs();

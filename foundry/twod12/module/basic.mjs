@@ -16,7 +16,9 @@ const toItem = (key, d) => ({
 /** v0.0.805 (Lucas on v0.0.804: "Doesnt fist already is written in the book with its own tiers? go with it"): an NPC's Basic Attack is made with its
  *  Fists only (book, Chapter 14), so its Tiers are the Fists' own, [V] 0 / 2 / 1d4! (one [W] on each Tier, no [D]); the Arms Modifier adds on Tiers 2 and 3. */
 const W1 = { pool: "B", useW: true, wCount: 1, useD: false, dCount: 1, dice: "", useAt: false, subtype: "" };
-const forNpc = (key, d) => (key === "basicWeaponAttack" ? { ...d, versions: (d.versions ?? []).map(v => ({ ...v, t1: [{ ...W1 }], t2: [{ ...W1 }], t3: [{ ...W1 }] })) } : d);
+// v0.0.813 (the n802-npc-basic-auto recipe: Tier 3 read "1d4!" alone): an NPC's roll adds no Modifier by itself (rollsource.mjs: its cards write their
+//   [Mod]), so its Basic Attack writes the Arms Modifier on Tiers 2 and 3 (book, Chapter 14: the Fists' 0 / 2 / 1d4!, the Arms Modifier on Tiers 2 and 3)
+const forNpc = (key, d) => (key === "basicWeaponAttack" ? { ...d, versions: (d.versions ?? []).map(v => ({ ...v, t1: [{ ...W1 }], t2: [{ ...W1, useAt: true }], t3: [{ ...W1, useAt: true }] })) } : d);
 /** The data of a Basic Action as an embedded Item (used to build the NPC compendium: npc true). */
 export const basicItemData = (key, { npc = false } = {}) => toItem(key, npc ? forNpc(key, BASIC_ACTIONS[key]) : BASIC_ACTIONS[key]);
 

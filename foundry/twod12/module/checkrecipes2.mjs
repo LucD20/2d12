@@ -386,7 +386,7 @@ export function moreRecipes2(h) {
         a.check("It is Aveline's turn", await turnOf(ctx, AVE), turnKey(ctx));
         const light0 = { b: Number(ot.light?.bright) || 0, d: Number(ot.light?.dim) || 0 };
         const msgs = newMessages(ctx);
-        await useQuick(ctx, a, AVE, /^smite$/i, [ORC], { rdState: { ap: 3 }, ap: 3 });
+        await useQuick(ctx, a, AVE, /^smite$/i, [ORC], { rdState: { ap: 3, forceTier: 2 }, ap: 3 });   // v0.0.813: a Tier 2 (Afterglow lands from Tier 2; a real roll can miss)
         const want = "Afterglow: Sheds Bright light in a 2 Emanation and Dim light 2 squares further. Is Vulnerable 1. Lasts 1 round.";
         const card = msgs().find(m => m.getFlag(F, "action")?.actorUuid === ave.uuid);
         const txt = card ? `${textOf(card.content)} ${JSON.stringify(card.getFlag(F, "cc") ?? {})}` : "";
@@ -395,6 +395,7 @@ export function moreRecipes2(h) {
         await waitFor(() => glow(), { timeout: 2500 });
         a.check("The Orc Warrior gains Afterglow", Boolean(glow()), [...orc.effects].map(e => e.name).join(", "));
         const lit = () => (Number(ot.light?.bright) || 0) > light0.b && (Number(ot.light?.dim) || 0) > light0.d;
+        await waitFor(() => lit(), { timeout: 2500 });
         a.check("Its token sheds the light", lit(), `bright ${ot.light?.bright}, dim ${ot.light?.dim}`);
         await endTurnOf(ctx, AVE);
         await waitFor(() => !glow(), { timeout: 2500 });
@@ -420,14 +421,14 @@ export function moreRecipes2(h) {
           await sleep(300);
           return msgs().find(m => /heals/.test(m.content ?? ""));
         };
-        const bdt = Number(dur.system?.bdt) || 0, mdt = Number(dur.system?.mdt) || 0;
+        const bdt = Number(dur.system?.bdt) || 0;
         await dur.update({ "system.damage.bodyLethal": bdt, "system.damage.mindLethal": 0 });
         let m = await go(), t = textOf(m?.content);
         a.check("Vigor only: \"Durgan heals N Vigor · 1 Rally Point · X left\"", /^Durgan heals \d+ Vigor 1 Rally Point \u00b7 \d+ left$/.test(t), t || "no Rally line");
         a.check("Vigor only: no second \"N Vigor\" line", (t.match(/Vigor/g) ?? []).length === 1, t);
-        await dur.update({ "system.damage.bodyLethal": 1, "system.damage.mindLethal": Math.max(1, mdt - 1) });
+        await dur.update({ "system.damage.bodyLethal": 1, "system.damage.mindLethal": 1 });   // v0.0.813: 1 of each, so any heal of 2+ fills both, whichever pool comes first
         m = await go(); t = textOf(m?.content);
-        a.check("Vigor and Resolve: \"Durgan heals N\" then \"A Vigor, B Resolve\"", /^Durgan heals \d+ 1 Rally Point \u00b7 \d+ left ?1 Vigor, \d+ Resolve$/.test(t), t || "no Rally line");
+        a.check("Vigor and Resolve: \"Durgan heals N\" then \"A Vigor, B Resolve\"", /^Durgan heals 2 ?1 Rally Point \u00b7 \d+ left ?1 Vigor, 1 Resolve$/.test(t), t || "no Rally line");
       }
     },
 
@@ -541,7 +542,7 @@ export function moreRecipes2(h) {
         const RD = await import("./rolldlg.mjs"), v = r.app.inp?.versions?.[0], mod = Number(r.roll?.mod) || 0;
         const tier = n => RD.poolLines(v?.tiers?.[n], []).flatMap(l => l.segs.map(s => `${s.t} ${s.sub}`)).join(" + ");
         a.check("Tier 1: 0", !/[1-9]/.test(tier(1)), tier(1));
-        a.check(`Tier 2: 2 + its Arms Modifier (${mod}), Blunt`, /\b2\b/.test(tier(2)) && tier(2).includes(String(mod)) && /\bBl\b/.test(tier(2)), tier(2));
+        a.check(`Tier 2: 2 + its Arms Modifier (${mod}), Blunt`, (/\+/.test(tier(2)) ? (tier(2).match(new RegExp(`\\b(2|${mod})\\b`, "g")) ?? []).length >= 2 : new RegExp(`\\b${2 + mod}\\b`).test(tier(2))) && /\bBl\b/.test(tier(2)), tier(2));
         a.check(`Tier 3: 1d4! + its Arms Modifier (${mod})`, (tier(3).match(/1d4!/g) ?? []).length === 1 && tier(3).includes(String(mod)), tier(3));
         await closeRoll(r);
       }
@@ -722,6 +723,10 @@ export function moreRecipes2(h) {
         await ctx.startCombat();
         const rx = await rxWatch(ctx);
         await noGuard(g2);
+        // v0.0.813 (Lucas's run: no offer): the Goblin Sneak is a Minion; a hit takes 1 tick whatever its size, so it starts on its last tick
+        await g2.update({ "system.damage.bodyLethal": Math.max(0, (Number(g2.system?.ticksMax) || 3) - 1), "system.damage.mindLethal": 0, "system.damage.bodyNonlethal": 0, "system.damage.mindNonlethal": 0 });
+        await sleep(150);
+        a.equal("The second goblin is on its last tick", Number(g2.system?.ticksLeft), 1);
         const { applyToActor } = await import("./damage.mjs");
         const o = await rx.offer(() => applyToActor(g2, { B: { l: 999, n: 0 }, M: { l: 0, n: 0 } }, { from: { uuid: ave.uuid, direct: true, traits: ["strike"] } }), /^goblin shriek$/i, g1.uuid, { timeout: 6000, passHolds: true });
         a.check("Goblin Shriek is offered to the Goblin Sneak", Boolean(o.row), o.lines);

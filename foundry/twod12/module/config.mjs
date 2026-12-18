@@ -32,7 +32,7 @@ const actionTraits = sortObj({
   signature: "Signature",
   split: "Split",
   strike: "Strike",
-  unsighted: "Unsighted",   // v0.0.813 (the book, Chapter 7): needs no sight, so Blinded doesn't Doom its Rolls
+  unsighted: "Unsighted",   // v0.0.815 (the book, Chapter 7): needs no sight, so Blinded doesn't Doom its Rolls
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
@@ -918,7 +918,7 @@ const doomedRuleEffect = (actor, forKind = "") => {
     for (const r of fxRulesRaw(e)) {
       // v0.0.750 (stage 5): a rolls rule (theirs) with Doomed; its `when` names the rolls (roll:save, roll:check) or none (every roll)
       if (r?.ruleType !== "rolls" || r.whoseRolls !== "theirs" || !r.boonsAndBanes?.doomed) continue;
-      // v0.0.813 (Blinded: not roll:save, not action:trait:unsighted): only plain fact terms are read here; a rule with not / or terms is
+      // v0.0.815 (Blinded: not roll:save, not action:trait:unsighted): only plain fact terms are read here; a rule with not / or terms is
       // read by the rule engine (effects.mjs modifierList), which tests its `when` on the roll.
       if (!(r.when ?? []).every(t => typeof t === "string")) continue;
       const w = JSON.stringify(r.when ?? []);

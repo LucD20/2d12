@@ -676,7 +676,7 @@ function sortTerms(terms) {
     // v0.0.772 (P2: Noisy, "your Stealth Checks and your Hide; v0.0.781: Sneak, which has no roll, left out"): an `or` of roll kinds and Action names, said in its order
     else if (t && typeof t === "object" && Array.isArray(t.or) && t.or.every(x => KIND_W[famOf(x)] || famOf(x) === "action:name")) o.anyOf.push(t.or.map(x => (famOf(x) === "action:name" ? `⟦a:${nameW(valOf(x))}⟧` : kindW(x))));
     else if (t && typeof t === "object" && typeof t.not === "string" && ACTION_TAG_FAM[famOf(t.not)]) o.notTraits.push({ fam: ACTION_TAG_FAM[famOf(t.not)], val: valOf(t.not) });
-    // v0.0.813 (Blinded: "Their Rolls, except Saves and [Unsighted] Actions, are Doomed"): a roll kind left out
+    // v0.0.815 (Blinded: "Their Rolls, except Saves and [Unsighted] Actions, are Doomed"): a roll kind left out
     else if (t && typeof t === "object" && typeof t.not === "string" && (famOf(t.not) === "roll:save" || famOf(t.not) === "roll:check")) o.notKinds.push(t.not);
     else o.other.push(t);
   }
