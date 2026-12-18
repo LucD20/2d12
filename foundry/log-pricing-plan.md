@@ -64,7 +64,7 @@ A test (the next free number after the merge: `pack-picks` uses t579, so t580 or
 - `ccdamage.mjs` (the Guard before the hit, `actLog`), `actions.mjs` (both damage cards pass `actLog: f.logId`; `logAction` gets `traits` and `weapon`).
 - `book/ruler/sim/logreader.mjs`: `actionTotals` sums the rows over the fights; the report's "## Actions"; `--json` adds `actions`; its self-test.
 - Test t580 (new); t313 (the Actions table in its report), t348 and t390 (their source checks) updated.
-- **At the merge:** the code comments say v0.0.858: change them to the version taken. Then add the changelog entry and the to-test item below.
+- **At the merge:** the code comments say v0.0.858, but `pack-picks` released v0.0.858 itself on 2026-12-18: change them to the version taken (v0.0.859 or above). Then add the changelog entry and the to-test item below.
 
 Changelog draft: "The Encounter Log prices Actions. An Action's line keeps its card (traits, Frequency, the weapon and its properties, Technique); a damage line keeps the Action it came from, the Guard it ignored and the named parts it added (Vicious). Copy for Analysis gets an Actions table (uses, AP, Tiers, damage a use and an AP, Guard ignored, named parts) and the JSON its rows; the SIM's log reader sums them over fights. No rule changes."
 
