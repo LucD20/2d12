@@ -191,6 +191,13 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 
 An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Its Speed is a [[Ratings|rating]] and moves its CV: a fast creature chooses its fights. [[Size]] and [[Steadiness]] are free: a big or heavy creature can have a larger Size and Steadiness 1 or more.
 
+### An NPC's armor
+
+An NPC that wears armor has an "Armor:" line on its stat block with the armor's [[Armor Materials|material]]: "Armor: Metal". The line changes none of its numbers: its Defenses are its stat block's. Rules that name a material read it. An NPC with no "Armor:" line wears no material.
+
+> [!tbd]
+> The playtest creatures have no "Armor:" line yet.
+
 ### Assess and Common knowledge
 
 Every stat block has two more lines, for the players' side of the table:

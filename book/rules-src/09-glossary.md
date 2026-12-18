@@ -18,6 +18,8 @@
 | [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
+| [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather or Metal. It does nothing by itself: other rules name it ("a target that wears Metal armor"). An NPC's is on its stat block's "Armor:" line. |
+| [[Armor-piercing\|**Armor-piercing**]] | A weapon property with a value (Armor-piercing 3): damage from its Strikes ignores that much Guard of a target that wears Metal armor. |
 | [[Save Actions\|**Arms DC, Power DC**]] | The DC of your [Save] Action: 11 + the Modifier its other traits name (Arms, Power or Signature). |
 | [[Arms, Power and Signature Modifiers\|**Arms Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Arms] Actions roll it. |
 | [[Rolls\|**Arms roll**]] | An Action with the Arms trait. |
@@ -116,6 +118,7 @@
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to it) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
 | [[Hindered\|**Hindered**]] | Your Speed is halved; halving and a reduction of your Speed don't stack (the lower applies). |
+| [[Ignoring Guard\|**Ignoring Guard**]] | Damage that ignores Guard goes past it and leaves it as it is. Damage that ignores N Guard counts the Guard as N lower: the Guard takes, and loses, only what it would at that value. |
 | [[Immobilized\|**Immobilized**]] | No Move Actions or Evade, and a movement you are making ends; Break Free (1 AP [Move], a Body or Instinct roll against the Action DC of the Action that Immobilized you) ends it; Forced Movement without a roll fails on you. |
 | [[Resistance, Weakness and Immunity\|**Immunity**]] | Immunity (subtype): damage of that subtype is 0 for you. |
 | [[Imperiled\|**Imperiled**]] | Barely avoided a Deadly Hazard: all your Rolls are Doomed and you are Vulnerable 3 until you are no longer in the hazard. |
@@ -168,7 +171,7 @@
 | [[Named Boons and Banes\|**Pressure**]] | A named Bane an effect of another creature puts on you. Up to 2. |
 | [[Projectile\|**Projectile**]] | A trait and a weapon property: the weapon shoots (a bow), and a Projectile Action needs one. |
 | [[Prone\|**Prone**]] | A condition: your [Melee] Actions take 1 Bane (Field); [Melee] Actions against you gain 1 Boon (Field) and [Ranged] Actions against you take 1 Bane (Field); you can't Evade, and your only [Move] Actions are Crawl, Stand and Break Free. |
-| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip. |
+| [[Properties\|**Properties**]] | The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Armor-piercing, Vicious. |
 | [[Provoked\|**Provoked**]] | A condition with a value, by a creature: that many Banes on your Actions against anyone else; none on an Action whose targets include it. |
 | [[Pulled\|**Pulled**]] | Forced Movement toward the origin, up to its value, inside a 45° cone. |
 | [[Pushed\|**Pushed**]] | Forced Movement away from the origin, up to its value, inside a 45° cone. |
@@ -270,6 +273,7 @@
 | [[Reading an Action\|**Version**]] | The same Action at another cost. |
 | [[Defenses\|**Vs.**]] | What an Action rolls against: a Defense (Armor Defense, Ward Defense), an Attribute DC of the target ("Body vs. Body DC") or a set DC. |
 | [[Forced Movement and Height\|**Vertical**]] | Before a Forced Movement ("Vertical Pushed 2"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map. |
+| [[Vicious\|**Vicious**]] | A weapon property: on a Critical, a Strike with the weapon adds 1[D]. |
 | [[Vulnerable\|**Vulnerable**]] | A condition with a value: Actions against you gain that many Boons. |
 | [[Defenses\|**Ward**]] | Ward Defense (WD) — 12 + Defense points in it + Ward value + other items + bonuses − penalties. The Defense a [Power] Action usually attacks. |
 | [[Resistance, Weakness and Immunity\|**Weakness**]] | Weakness (subtype) N: each Action's damage of that subtype, both pools together, is increased by N once. |

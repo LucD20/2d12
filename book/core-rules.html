@@ -1801,6 +1801,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li>It ends at the end of the encounter (see <a class="xref" href="#end-of-encounter">End of Encounter</a>).</li>
 </ul>
 <div class="callout example"><div class="ctitle">Example</div><p>Zack has <span class="kw-guard">Guard 6</span> and takes 8 Vigor damage: his <span class="kw-guard">Guard</span> takes 6 and ends, and he takes 2 Vigor damage.</p></div>
+<h3 id="ignoring-guard">Ignoring Guard</h3>
+<p>Damage that <strong>ignores <span class="kw-guard">Guard</span></strong> isn't taken by your <span class="kw-guard">Guard</span>: all of it reaches your Health, and your <span class="kw-guard">Guard</span> stays as it is.</p>
+<p>Damage that <strong>ignores a number of <span class="kw-guard">Guard</span></strong> ("ignores 3 <span class="kw-guard">Guard</span>") counts your <span class="kw-guard">Guard</span> as that much lower for that damage, to a minimum of 0. Your <span class="kw-guard">Guard</span> takes only what it would at that lower value, and loses only that.</p>
+<div class="callout example"><div class="ctitle">Example</div><p>Dave has <span class="kw-guard">Guard 5</span> and takes 9 Vigor damage that ignores 3 <span class="kw-guard">Guard</span>. His <span class="kw-guard">Guard</span> counts as 2: it takes 2 and drops to 3, and he takes 7 Vigor damage.</p></div>
 <h2 id="recovery">Recovery</h2>
 <p>There are two ways to recover, from shorter to longer: a Sleep and a Rest.</p>
 <h3 id="sleep">Sleep</h3>
@@ -2396,6 +2400,14 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [<span class="trhl" style="--tc:var(--g-roll)">Arms</span>] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2.</td>
 </tr>
 <tr>
+<td><a class="xref" href="gear.html#armor-materials"><strong>Armor Materials</strong></a></td>
+<td>What an armor is made of: Cloth, Leather or Metal. It does nothing by itself: other rules name it ("a target that wears Metal armor"). An NPC's is on its stat block's "Armor:" line.</td>
+</tr>
+<tr>
+<td><a class="xref" href="gear.html#armor-piercing"><strong>Armor-piercing</strong></a></td>
+<td>A weapon property with a value (Armor-piercing 3): damage from its Strikes ignores that much <span class="kw-guard">Guard</span> of a target that wears Metal armor.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#save-actions"><strong>Arms DC, Power DC</strong></a></td>
 <td>The DC of your [<span class="trhl" style="--tc:var(--g-roll)">Save</span>] Action: 11 + the Modifier its other traits name (Arms, Power or Signature).</td>
 </tr>
@@ -2788,6 +2800,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>Your Speed is halved; halving and a reduction of your Speed don't stack (the lower applies).</td>
 </tr>
 <tr>
+<td><a class="xref" href="#ignoring-guard"><strong>Ignoring <span class="kw-guard">Guard</span></strong></a></td>
+<td>Damage that ignores <span class="kw-guard">Guard</span> goes past it and leaves it as it is. Damage that ignores N <span class="kw-guard">Guard</span> counts the <span class="kw-guard">Guard</span> as N lower: the <span class="kw-guard">Guard</span> takes, and loses, only what it would at that value.</td>
+</tr>
+<tr>
 <td><a class="xref" href="#immobilized"><strong>Immobilized</strong></a></td>
 <td>No Move Actions or Evade, and a movement you are making ends; Break Free (<span class="kw-ap">1 AP</span> [Move], a <span class="at-body">Body</span> or <span class="at-instinct">Instinct</span> roll against the Action DC of the Action that Immobilized you) ends it; Forced Movement without a roll fails on you.</td>
 </tr>
@@ -2997,7 +3013,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#properties"><strong>Properties</strong></a></td>
-<td>The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip.</td>
+<td>The properties of a weapon (Actions have traits, creatures have Tags): Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Armor-piercing, Vicious.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#provoked"><strong>Provoked</strong></a></td>
@@ -3402,6 +3418,10 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><a class="xref" href="#forced-movement-and-height"><strong>Vertical</strong></a></td>
 <td>Before a Forced Movement ("Vertical <span class="kw-mv">Pushed 2</span>"): it can move the creature up or down as well. Without it, Forced Movement and Reposition move a creature along what it stands on, measured on the map.</td>
+</tr>
+<tr>
+<td><a class="xref" href="gear.html#vicious"><strong>Vicious</strong></a></td>
+<td>A weapon property: on a Critical, a Strike with the weapon adds 1[D].</td>
 </tr>
 <tr>
 <td><a class="xref" href="#vulnerable"><strong><span class="kw-neg">Vulnerable</span></strong></a></td>

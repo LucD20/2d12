@@ -55,7 +55,15 @@
   - **Health:** **31 Vigor / 16 Resolve** (Total 47, from 28/14 base) · **Rally Points:** 7 (heals 16).
   - **Modifiers (Locked):** **Arms +2, Power +1** (Signature +2, Ward Defense 12) · **Base AD:** 14 · **Speed:** 4 *(before any Bulky armor)* · **Steadiness:** 1 *(before armor)*.
 - **Gear:**
-  - **Greatpick "Matilda" *(Draft Weapon)*:** `Melee, Two-handed, Vicious` *(+1[D] on Critical)*, Pierce, Range 1, **`[V] 0 / 5 + 1d6! / 9 + 1d8!`**.
+  - **Greatpick "Matilda" *(Draft Weapon; Chapter 15, Hammers, placeholder)*:** `Armor-piercing 3, Melee, Two-handed, Vicious` *(ignores 3 Guard of a target that wears Metal armor; +1[D] on a Critical)*, Pierce, Range 1, **`[V] 0 / 5 + 1d6! / 9 + 1d8!`**.
+  - **Draft Weapon Technique** *(not in the book: a placeholder weapon has none until the Hammers pass)*:
+    > **Raven's Beak** · Weapon Technique · Greatpick · Mastery 10 · `Round · 1 AP` · `[Arms, Melee, Strike, Weapon]`
+    > *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
+    > **Distance:** Weapon · **Target:** One creature.
+    > **Attack:** Arms vs. Armor Defense.
+    > **Tier 1:** `[V] [Mod]`.
+    > **Tier 2:** `[V] 1[W]`; if the target is Prone, add `1[D]`.
+    > **Tier 3:** `[V] 1[W] + [Mod]`; if the target is Prone, add `2[D]`.
   - **Armor:** Flexible (`armor-passives` branch; default Gothic Harness).
 
 ### Draft Fighter Features
