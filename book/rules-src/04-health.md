@@ -119,6 +119,15 @@ Some effects give you **Guard**, written with a value: **Guard 6**. When you tak
 > [!example]
 > Zack has Guard 6 and takes 8 Vigor damage: his Guard takes 6 and ends, and he takes 2 Vigor damage.
 
+### Ignoring Guard
+
+Damage that **ignores Guard** isn't taken by your Guard: all of it reaches your Health, and your Guard stays as it is.
+
+Damage that **ignores a number of Guard** ("ignores 3 Guard") counts your Guard as that much lower for that damage, to a minimum of 0. Your Guard takes only what it would at that lower value, and loses only that.
+
+> [!example]
+> Dave has Guard 5 and takes 9 Vigor damage that ignores 3 Guard. His Guard counts as 2: it takes 2 and drops to 3, and he takes 7 Vigor damage.
+
 
 ## Recovery
 

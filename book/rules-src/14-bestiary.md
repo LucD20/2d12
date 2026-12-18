@@ -191,6 +191,19 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 
 An NPC has **Speed 5**, is **Medium** (3) and has **Steadiness 0** unless its entry says otherwise. Its Speed is a [[Ratings|rating]] and moves its CV: a fast creature chooses its fights. [[Size]] and [[Steadiness]] are free: a big or heavy creature can have a larger Size and Steadiness 1 or more.
 
+### An NPC's armor
+
+**Its armor is an item** from the [[Gear]] document, worn as a PC wears one and written on its entry: "It wears a Hauberk". **The armor gives it its [[Armor Materials|material]] and nothing else:** not the armor's passive, not its category's drawbacks, and none of its numbers (its Defenses, Speed and Resistances are its stat block's). An NPC with no armor wears no material.
+
+**Natural Armor.** A creature that wears no armor can have a hide, a shell or a body that counts as a material, with this Feature:
+
+- **Natural Armor (material)** (Feature). *Its hide turns a blade as well as a smith's work.* The creature counts as wearing that material: "Natural Armor (Scale)".
+
+This Feature is free: it isn't the one Feature a rank's numbers leave room for.
+
+> [!tbd]
+> The playtest creatures have no armor and no Natural Armor yet.
+
 ### Assess and Common knowledge
 
 Every stat block has two more lines, for the players' side of the table:

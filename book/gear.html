@@ -438,6 +438,15 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <td>Basic (placeholder)</td>
 </tr>
 <tr>
+<td>Greatpick</td>
+<td>Hammers</td>
+<td>Melee, Puncture 3 (Mail), Two-handed, Vicious</td>
+<td><span class="dmgword" style="--dc:#44513f;--dcd:#a9b8a4">Pierce</span></td>
+<td>1</td>
+<td><span class="pool-b">[V] 0 / 5 + 1d6! / 9 + 1d8!</span></td>
+<td>Basic (placeholder)</td>
+</tr>
+<tr>
 <td>Spear</td>
 <td>Polearms</td>
 <td>Melee, Thrown</td>
@@ -565,7 +574,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>A weapon with the <strong>Two-handed</strong> property must be held with both hands: [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Actions with it held in one hand <strong>take <span class="kw-bane">3 Banes</span>, and the off-hand <span class="kw-bane">Banes</span> too if that hand is your off hand</strong>. A weapon or your Fists in the other hand don't take them.</p>
 <p>Actions with the <a class="xref" href="core-rules.html#handle">Handle</a> trait need a free hand; <a class="xref" href="core-rules.html#card-release">Release</a> and <a class="xref" href="core-rules.html#card-regrip">Regrip</a> change what your hands hold.</p>
 <h3 id="properties">Properties</h3>
-<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove and Trip. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
+<p>Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.</p>
 <p>An Action with the <span class="trhl" style="--tc:var(--g-requires)">Weapon</span> trait and the <span class="trhl" style="--tc:var(--g-requires)">Melee</span> or <span class="trhl" style="--tc:var(--g-requires)">Ranged</span> trait needs a weapon with that property.</p>
 <h4 id="barehanded">Barehanded</h4>
 <p>A <strong>Barehanded</strong> weapon can't be disarmed and doesn't occupy a hand (or a similar appendage), but you must still have a free hand to use it. Fists are Barehanded. A hidden blade, a Knuckle Dagger or a spiked buckle could be too.</p>
@@ -597,6 +606,11 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>You can use the <a class="xref" href="core-rules.html#card-shove">Shove</a> Basic Action while wielding a weapon with the <strong>Shove</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
 <h4 id="trip-property">Trip (property)</h4>
 <p>You can use the <a class="xref" href="core-rules.html#card-trip">Trip</a> Basic Action while wielding a weapon with the <strong>Trip</strong> property without needing a free hand (using the weapon's Reach if it is greater than yours).</p>
+<h4 id="puncture">Puncture</h4>
+<p>A weapon with the <strong>Puncture</strong> property has a value and an <a class="xref" href="#armor-materials">armor material</a>, such as <strong>Puncture 3 (Mail)</strong>. Damage from a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action with it <a class="xref" href="core-rules.html#ignoring-guard">ignores that much <span class="kw-guard">Guard</span></a> of a target that wears that material.</p>
+<div class="callout example"><div class="ctitle">Example</div><p>Mark's Greatpick has Puncture 3 (Mail). He deals 9 damage to a soldier with <span class="kw-guard">Guard 5</span> who wears a Hauberk (Mail): the <span class="kw-guard">Guard</span> counts as 2 and takes 2, and the soldier takes 7. Against a knight with <span class="kw-guard">Guard 5</span> in a Field Harness (Plate), the <span class="kw-guard">Guard</span> takes 5 and the knight takes 4.</p></div>
+<h4 id="vicious">Vicious</h4>
+<p>On a <a class="xref" href="core-rules.html#critical">Critical</a>, a [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>, <span class="trhl" style="--tc:var(--g-requires)">Weapon</span>] Action with a <strong>Vicious</strong> weapon adds <strong>1[D]</strong> to its damage: the weapon's die on that Tier, rolled once more (see <a class="xref" href="#weapon-damage-w">Weapon Damage</a>).</p>
 <h3 id="weapon-groups">Weapon Groups</h3>
 <p>Every weapon belongs to one of ten <strong>Weapon Groups</strong>: <strong>Swords</strong>, <strong>Knives</strong>, <strong>Shields</strong>, <strong>Axes</strong>, <strong>Hammers</strong>, <strong>Polearms</strong>, <strong>Bows</strong>, <strong>Crossbows</strong>, <strong>Firearms</strong> and <strong>Unarmed</strong> (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see <a class="xref" href="#mastery">Mastery</a>.</p>
 <h3 id="mastery">Mastery</h3>
@@ -685,12 +699,48 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <li><strong>Noisy:</strong> your Stealth Checks and your <a class="xref" href="core-rules.html#card-hide">Hide</a> take <span class="kw-bane">1 Bane</span>.</li>
 <li><strong>Stiff:</strong> your Athletics Checks to climb and to swim take <span class="kw-bane">1 Bane</span>.</li>
 </ul>
+<h3 id="armor-materials">Armor Materials</h3>
+<p>Every armor has a <strong>material</strong>: what stops the blow. It is written in the table of <a class="xref" href="#the-armors">The Armors</a>.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Material</th>
+<th>What stops the blow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cloth</strong></td>
+<td>Quilted layers of linen or wool.</td>
+</tr>
+<tr>
+<td><strong>Leather</strong></td>
+<td>Hide, oil-tanned or hardened.</td>
+</tr>
+<tr>
+<td><strong>Mail</strong></td>
+<td>Riveted rings.</td>
+</tr>
+<tr>
+<td><strong>Scale</strong></td>
+<td>Small plates held together by cloth, rivets or lacing.</td>
+</tr>
+<tr>
+<td><strong>Plate</strong></td>
+<td>Large shaped plates.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A material does nothing by itself: other rules name it, such as the <a class="xref" href="#puncture">Puncture</a> property.</p>
+<p>You <strong>wear</strong> a material while you wear an armor of it. With no armor, you wear no material. An NPC has the material of the armor it wears, or of its Natural Armor (see <a class="xref" href="bestiary.html#an-npcs-armor">An NPC's armor</a>).</p>
+<div class="callout tbd"><div class="ctitle">To be decided</div><p>Not written yet: a shield's material.</p></div>
 <h3 id="the-armors">The Armors</h3>
 <div class="tablewrap"><table>
 <thead>
 <tr>
 <th>Name</th>
 <th>Category</th>
+<th>Material</th>
 <th>Passive</th>
 </tr>
 </thead>
@@ -698,86 +748,103 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <tr>
 <td><strong>Buff Coat</strong></td>
 <td>Light</td>
+<td>Leather</td>
 <td>Speed +1 while you aren't Engaged</td>
 </tr>
 <tr>
 <td><strong>Arming Doublet</strong></td>
 <td>Light</td>
+<td>Cloth</td>
 <td>When you Stand or Break Free, you <span class="kw-mv">Evade 1</span></td>
 </tr>
 <tr>
 <td><strong>Cuir Bouilli</strong></td>
 <td>Light</td>
+<td>Leather</td>
 <td>Your Evade Action can enter Difficult Terrain</td>
 </tr>
 <tr>
 <td><strong>Gambeson</strong></td>
 <td>Light</td>
+<td>Cloth</td>
 <td>Saves to end Lingering gain <span class="kw-boon">2 Boons</span></td>
 </tr>
 <tr>
 <td><strong>Brigandine</strong></td>
 <td>Medium</td>
+<td>Scale</td>
 <td>Resistance <span class="dmgword" style="--dc:#44513f;--dcd:#a9b8a4">Pierce</span> 1</td>
 </tr>
 <tr>
 <td><strong>Lamellar</strong></td>
 <td>Medium</td>
+<td>Scale</td>
 <td>Resistance <span class="dmgword" style="--dc:#5a4a36;--dcd:#b9a58c">Blunt</span> 1</td>
 </tr>
 <tr>
 <td><strong>Almain Rivet</strong></td>
 <td>Medium</td>
+<td>Plate</td>
 <td>Flanking gives no <span class="kw-boon">Boon</span> against you</td>
 </tr>
 <tr>
 <td><strong>Coat of Plates</strong></td>
 <td>Medium</td>
+<td>Scale</td>
 <td>A Feint or a Tumble against you takes <span class="kw-bane">2 Banes</span></td>
 </tr>
 <tr>
 <td><strong>Reiver's Jack</strong></td>
 <td>Medium</td>
+<td>Scale</td>
 <td>Quiet, and harder to find</td>
 </tr>
 <tr>
 <td><strong>Hauberk</strong></td>
 <td>Medium</td>
+<td>Mail</td>
 <td>Harder to hold</td>
 </tr>
 <tr>
 <td><strong>Corslet</strong></td>
 <td>Medium</td>
+<td>Plate</td>
 <td>A Shove or a Trip against you takes <span class="kw-bane">1 Bane</span></td>
 </tr>
 <tr>
 <td><strong>Field Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>Steadiness +1</td>
 </tr>
 <tr>
 <td><strong>Gothic Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>Melee Strikes are <span class="kw-neg">Doomed</span> while you're Prone</td>
 </tr>
 <tr>
 <td><strong>Milanese Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>No enemy passes through you while you're Bloodied</td>
 </tr>
 <tr>
 <td><strong>Foot Combat Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>Larger and steadier against holds and moves</td>
 </tr>
 <tr>
 <td><strong>Lancer's Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>No Bulky when you Charge</td>
 </tr>
 <tr>
 <td><strong>Maximilian Harness</strong></td>
 <td>Heavy</td>
+<td>Plate</td>
 <td>Fists in gauntlets</td>
 </tr>
 </tbody>
@@ -819,7 +886,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 - <strong>Passive:</strong> Bulky doesn't apply to your <a class="xref" href="core-rules.html#card-charge">Charge</a>.</p>
 <p><strong>Maximilian Harness.</strong> <em>Fluted plate down to heavy gauntlets that can close on a blade or a face.</em>
 - <strong>Passive:</strong> your <a class="xref" href="#fists">Fists</a> need no free hand: you can use them with both hands full, and they take no <span class="kw-bane">Bane</span> for your hands. Your Fists lose the <a class="xref" href="#non-threatening">Non-threatening</a> property. Your Fists don't free a hand for anything else (a [<span class="trhl" style="--tc:var(--g-requires)">Handle</span>] Action still needs one).</p></div></details></section>
-<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#reading-the-weapon-tables">Reading the Weapon Tables</a>: <strong>Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder</strong>, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those eight are the model.</li><li><a href="#barehanded">Barehanded</a>: How a creature is disarmed, or a weapon broken, is not written yet.</li><li><a href="#mastery">Mastery</a>: Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).</li><li><a href="#armor">Armor</a>: Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning and doffing times, and Special Materials come in later passes.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<section class="chapter"><details open><summary><h1 id="open-items">Appendix: Open Items</h1></summary><div class="cbody"><p>Rules that are not decided or not written yet. They are collected from the "To be decided" boxes in the chapters.</p><ol class="openitems"><li><a href="#reading-the-weapon-tables">Reading the Weapon Tables</a>: <strong>Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder</strong>, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those eight are the model.</li><li><a href="#barehanded">Barehanded</a>: How a creature is disarmed, or a weapon broken, is not written yet.</li><li><a href="#mastery">Mastery</a>: Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, how classes or Talents grant Mastery beyond the Archer's starting Mastery (5 with one Projectile weapon), and Spell Mastery for casters (D4).</li><li><a href="#armor">Armor</a>: Wards (a holy symbol, a charm, a ring) and their Ward values are not written yet: a character's Ward value is 0 for now. Armor prices, donning and doffing times, and Special Materials come in later passes.</li><li><a href="#armor-materials">Armor Materials</a>: Not written yet: a shield's material.</li></ol></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this

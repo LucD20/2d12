@@ -41,6 +41,7 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 | Greataxe | Axes | Melee, Two-handed | Slash | 1 | [V] 0 / 4 + 1d6! / 10 + 1d8! | Basic (placeholder) |
 | Mace | Hammers | Melee | Blunt | 1 | [V] 0 / 3 + 1d4! / 5 + 1d4! | Basic (placeholder) |
 | Maul | Hammers | Melee, Two-handed | Blunt | 1 | [V] 0 / 6 + 1d4! / 9 + 1d6! | Basic (placeholder) |
+| Greatpick | Hammers | Melee, Puncture 3 (Mail), Two-handed, Vicious | Pierce | 1 | [V] 0 / 5 + 1d6! / 9 + 1d8! | Basic (placeholder) |
 | Spear | Polearms | Melee, Thrown | Pierce | 1, Thrown 4 / 8 / 12 | [V] 0 / 2 + 1d4! / 4 + 1d4! | Basic (placeholder) |
 | Pike | Polearms | Long, Melee, Two-handed | Pierce | 3 | [V] 0 / 4 + 1d6! / 6 + 1d8! | Basic (placeholder) |
 | Knuckle Dagger | Unarmed | Barehanded, Melee | Pierce | 1 | [V] 0 / 2 + 1d4! / 3 + 1d4! | Basic (placeholder) |
@@ -115,7 +116,7 @@ Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] c
 
 ### Properties
 
-Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove and Trip. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
+Weapons have properties instead of traits: Melee, Ranged, Light, Long, Projectile, Firearm, Strung, Thrown, Reload, Two-handed, Barehanded, Non-threatening, Concealable, Tool, Shield, Shove, Trip, Puncture and Vicious. Every weapon has the property of its kind: a melee weapon has Melee, a ranged weapon has Ranged.
 
 An Action with the Weapon trait and the Melee or Ranged trait needs a weapon with that property.
 
@@ -180,6 +181,17 @@ You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove*
 
 You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's Reach if it is greater than yours).
 
+#### Puncture
+
+A weapon with the **Puncture** property has a value and an [[Armor Materials|armor material]], such as **Puncture 3 (Mail)**. Damage from a [Strike, Weapon] Action with it [[Ignoring Guard|ignores that much Guard]] of a target that wears that material.
+
+> [!example]
+> Mark's Greatpick has Puncture 3 (Mail). He deals 9 damage to a soldier with Guard 5 who wears a Hauberk (Mail): the Guard counts as 2 and takes 2, and the soldier takes 7. Against a knight with Guard 5 in a Field Harness (Plate), the Guard takes 5 and the knight takes 4.
+
+#### Vicious
+
+On a [[Critical]], a [Strike, Weapon] Action with a **Vicious** weapon adds **1[D]** to its damage: the weapon's die on that Tier, rolled once more (see [[Weapon Damage]]).
+
 ### Weapon Groups
 
 Every weapon belongs to one of ten **Weapon Groups**: **Swords**, **Knives**, **Shields**, **Axes**, **Hammers**, **Polearms**, **Bows**, **Crossbows**, **Firearms** and **Unarmed** (Fists and the Knuckle Dagger). Weapons of a group are used the same way, so what you learn with one helps with the others: see [[Mastery]].
@@ -239,27 +251,46 @@ Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense P
 - **Noisy:** your Stealth Checks and your [[Hide]] take 1 Bane.
 - **Stiff:** your Athletics Checks to climb and to swim take 1 Bane.
 
+### Armor Materials
+
+Every armor has a **material**: what stops the blow. It is written in the table of [[The Armors]].
+
+| Material | What stops the blow |
+|---|---|
+| **Cloth** | Quilted layers of linen or wool. |
+| **Leather** | Hide, oil-tanned or hardened. |
+| **Mail** | Riveted rings. |
+| **Scale** | Small plates held together by cloth, rivets or lacing. |
+| **Plate** | Large shaped plates. |
+
+A material does nothing by itself: other rules name it, such as the [[Puncture]] property.
+
+You **wear** a material while you wear an armor of it. With no armor, you wear no material. An NPC has the material of the armor it wears, or of its Natural Armor (see [[An NPC's armor]]).
+
+> [!tbd]
+> Not written yet: a shield's material.
+
 ### The Armors
 
-| Name | Category | Passive |
-|---|---|---|
-| **Buff Coat** | Light | Speed +1 while you aren't Engaged |
-| **Arming Doublet** | Light | When you Stand or Break Free, you Evade 1 |
-| **Cuir Bouilli** | Light | Your Evade Action can enter Difficult Terrain |
-| **Gambeson** | Light | Saves to end Lingering gain 2 Boons |
-| **Brigandine** | Medium | Resistance Pierce 1 |
-| **Lamellar** | Medium | Resistance Blunt 1 |
-| **Almain Rivet** | Medium | Flanking gives no Boon against you |
-| **Coat of Plates** | Medium | A Feint or a Tumble against you takes 2 Banes |
-| **Reiver's Jack** | Medium | Quiet, and harder to find |
-| **Hauberk** | Medium | Harder to hold |
-| **Corslet** | Medium | A Shove or a Trip against you takes 1 Bane |
-| **Field Harness** | Heavy | Steadiness +1 |
-| **Gothic Harness** | Heavy | Melee Strikes are Doomed while you're Prone |
-| **Milanese Harness** | Heavy | No enemy passes through you while you're Bloodied |
-| **Foot Combat Harness** | Heavy | Larger and steadier against holds and moves |
-| **Lancer's Harness** | Heavy | No Bulky when you Charge |
-| **Maximilian Harness** | Heavy | Fists in gauntlets |
+| Name | Category | Material | Passive |
+|---|---|---|---|
+| **Buff Coat** | Light | Leather | Speed +1 while you aren't Engaged |
+| **Arming Doublet** | Light | Cloth | When you Stand or Break Free, you Evade 1 |
+| **Cuir Bouilli** | Light | Leather | Your Evade Action can enter Difficult Terrain |
+| **Gambeson** | Light | Cloth | Saves to end Lingering gain 2 Boons |
+| **Brigandine** | Medium | Scale | Resistance Pierce 1 |
+| **Lamellar** | Medium | Scale | Resistance Blunt 1 |
+| **Almain Rivet** | Medium | Plate | Flanking gives no Boon against you |
+| **Coat of Plates** | Medium | Scale | A Feint or a Tumble against you takes 2 Banes |
+| **Reiver's Jack** | Medium | Scale | Quiet, and harder to find |
+| **Hauberk** | Medium | Mail | Harder to hold |
+| **Corslet** | Medium | Plate | A Shove or a Trip against you takes 1 Bane |
+| **Field Harness** | Heavy | Plate | Steadiness +1 |
+| **Gothic Harness** | Heavy | Plate | Melee Strikes are Doomed while you're Prone |
+| **Milanese Harness** | Heavy | Plate | No enemy passes through you while you're Bloodied |
+| **Foot Combat Harness** | Heavy | Plate | Larger and steadier against holds and moves |
+| **Lancer's Harness** | Heavy | Plate | No Bulky when you Charge |
+| **Maximilian Harness** | Heavy | Plate | Fists in gauntlets |
 
 #### Light Armor
 

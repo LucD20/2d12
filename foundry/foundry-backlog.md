@@ -6,6 +6,13 @@ Current version: **v0.0.849**. Tests: `node tools/tests/run.mjs` (558 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## ARMOR MATERIALS, PUNCTURE AND VICIOUS (book 2026-12-18, `pack-armor-materials`; Foundry not yet: every item is behind the Effects gate, so Lucas approves each extension first)
+
+- [ ] A `material` on `ArmorData` (cloth, leather, mail, scale, plate): the list in `config.mjs`, the 17 `armorDoc` lines in `tools/content.mjs`, the item sheet and the inventory row. An NPC gets its material from an armor item dropped on its sheet, as it holds a weapon (the item gives the material only: no passive, no drawbacks, no Defense), or from the **Natural Armor (material)** Feature.
+- [ ] A target-side fact for the worn armor's material. Today only `self:armor:<category>` exists (`facts.mjs`), and nothing reads the target's armor: the protocol's step 3.
+- [ ] Ignoring N Guard. `ignoresGuard` is on or off today (`damage.mjs` `applyToActor`, `guard.mjs` `absorbGuard`, the preview in `ccdamage.mjs`). The book: the Guard counts as N lower and loses only what it took (Chapter 4, "Ignoring Guard").
+- [ ] `Vicious` (1[D] more on a Critical) and `Puncture 3 (Mail)` on the Greatpick (`tools/content.mjs` has it as melee, two-handed, pierce, with neither). Raven's Beak is a draft in `book/playtest-drafts/party-1.md`, not built. Until then: by hand at the table.
+
 ## THE ASH CULT AND THE PLAYTEST SCENES (v0.0.836, `pack-playtest-prep`; not tried in Foundry)
 
 - [ ] **(v0.0.836, unverified)** The compendium Playtest Scenes (3 scenes, `tools/scenes.mjs`, art from `tools/scenes/draw-scenes.py`): the V14 Level, wall, light and region data was written from the API docs and checked through the CLI only. If a scene doesn't import, its error names the field.
