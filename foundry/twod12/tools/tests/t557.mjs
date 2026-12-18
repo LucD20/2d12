@@ -1,8 +1,8 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t557.mjs)
 // v0.0.825 (the movement reorganization, step 0; foundry/move-audit.md): a token's drag through EVERY handler move.mjs registers, in Foundry's
-// order (hookharness.mjs), so the suite no longer depends on which handler was registered last. It also pins what the audit found and later
-// steps change on purpose: the 300 ms fallback's simpler price (T1), two pieces of one movement read the same squares (T2), a check that
-// throws lets the move through (step 7 refuses it). A line marked "today" is the behavior as it stands, not the rule.
+// order (hookharness.mjs), so the suite no longer depends on which handler was registered last.
+// v0.0.832 (step 7): one route. The 300 ms fallback is gone (T1), a creature's payments run one after another (T2: two pieces of one movement
+// no longer read the same squares), and a check that throws refuses the move.
 import { hookHarness } from "./hookharness.mjs";
 import { fileURLToPath as rootPath } from "node:url"; const ROOTURL = new URL("../../", import.meta.url).href, ROOT = rootPath(ROOTURL);
 const { Hooks: HK, handlers, count: HKcount } = hookHarness();
@@ -50,12 +50,11 @@ const at = (col, row) => ({ x: col * GS, y: row * GS });
 const state = () => `AP ${flags.ap}, free ${flags.freeMove ?? 0}, Evade ${flags.evadeMove ?? 0}, Speed left ${flags.moveLeft ?? 0}, diagonals ${flags.diagPar ?? 0}`;
 const reset = (o = {}) => { for (const k of Object.keys(flags)) delete flags[k]; Object.assign(flags, { ap: 3, freeMove: 0, evadeMove: 0, moveLeft: 0, diagPar: 0 }, o); doc.x = 9 * GS; doc.y = 6 * GS; warns.length = 0; said.warn.length = 0; said.error.length = 0; lag = 0; alt = false; game.user.isGM = false; };
 const movement = (from, to) => { const m = measurePath([from, to]); return { origin: from, destination: to, passed: { waypoints: [to], distance: m.distance, cost: m.distance }, pending: { waypoints: [], distance: 0, cost: 0 } }; };
-// Foundry's order for one update of a token's position: preMoveToken (every handler), then preUpdateToken, then the token is there
-const drop = (to, { mv = null, pre = true } = {}) => {
+// Foundry's order for one update of a token's position: preMoveToken (every handler), then the token is there
+const drop = (to, { mv = null } = {}) => {
   const from = { x: doc.x, y: doc.y };
-  const r = pre ? handlers.preMoveToken(doc, mv ?? movement(from, to), {}) : undefined;
+  const r = handlers.preMoveToken(doc, mv ?? movement(from, to), {});
   if (r === false) return false;
-  handlers.preUpdateToken(doc, { x: to.x, y: to.y }, {}, "u1");
   doc.x = to.x; doc.y = to.y;
   return r;
 };
@@ -63,7 +62,7 @@ const drop = (to, { mv = null, pre = true } = {}) => {
 console.log("--- what move.mjs registers (the order is Foundry's order of calls)");
 for (const h of ["refreshToken", "preMoveToken", "preUpdateToken", "moveToken", "updateToken", "deleteToken", "createActiveEffect", "combatTurnChange", "deleteCombat", "canvasReady"]) console.log(`${h}:`, HKcount(h));
 
-console.log("--- a plain Advance through every handler: charged once (the fallback finds it marked)");
+console.log("--- a plain Advance through every handler: charged once");
 reset();
 console.log("3 squares west:", String(drop(at(6, 6))), "|", await wait(450).then(state));
 
@@ -71,31 +70,30 @@ console.log("--- the GM's Alt-drag: the first handler refuses Foundry's move, th
 reset(); game.user.isGM = true; alt = true;
 console.log("Alt-drag 3 squares:", String(drop(at(6, 6))), "|", await wait(450).then(state), "| the token stayed:", doc.x === 9 * GS);
 
-console.log("--- T1: the two routes price the same move differently (today)");
+console.log("--- T1: one route, one price (the fallback and its simpler price are gone)");
 reset({ diagPar: 1 });
 console.log("main route, one diagonal after an odd count (the second diagonal: 2):", String(drop(at(8, 5))), "|", await wait(450).then(state));
-reset({ diagPar: 1 });
-console.log("fallback alone (no preMoveToken), the mirrored step (today: 1, the count not carried):", String(drop(at(10, 5), { pre: false })), "|", await wait(450).then(state));
 reset({ evadeMove: 2 });
 console.log("main route, an Evade 2 dragged 3 squares:", drop(at(6, 6)) === false ? `REFUSED (${warns.at(-1)})` : "moved", "|", await wait(450).then(state));
-reset({ evadeMove: 2 });
-console.log("fallback alone, 3 squares east (today: moved, an Advance bought for the third square):", drop(at(12, 6), { pre: false }) === false ? "REFUSED" : "moved", "|", await wait(450).then(state));
 
-console.log("--- T2: two pieces of one movement in a row, the combatant's update 30 ms away (today: both read the same squares)");
+console.log("--- T2: two pieces of one movement in a row, the combatant's update 30 ms away: the second waits for the first");
 reset({ freeMove: 3 }); lag = 30;
 drop(at(7, 6)); drop(at(5, 6));
 console.log("3 free squares, 2 + 2 moved:", await wait(500).then(state), "(the rule: free 0, AP 2, Speed left 5)");
+reset({ evadeMove: 3 }); lag = 30;
+drop(at(7, 6)); const second = drop(at(5, 6));
+console.log("an Evade 3, 2 + 2 dragged at once: the second piece is", second === false ? `REFUSED (${warns.at(-1)})` : "moved", "|", await wait(500).then(state));
 reset({ freeMove: 3 }); lag = 30;
 drop(at(7, 6)); await wait(100); drop(at(5, 6));
 console.log("the same, the second piece after the first's answer:", await wait(500).then(state));
 
-console.log("--- a check that throws (today: the move goes through, the fallback charges it by its simpler price; step 7 refuses it)");
+console.log("--- a check that throws: the move is refused, nothing is charged");
 reset({ diagPar: 1 });
 const bad = movement({ x: doc.x, y: doc.y }, at(10, 7)); Object.defineProperty(bad, "passed", { get() { throw new Error("broken movement"); } });
-console.log("a diagonal after an odd count, the pipeline throwing:", String(drop(at(10, 7), { mv: bad })), "|", await wait(450).then(state), "| said:", said.error.join("; "));
+console.log("a diagonal after an odd count, the pipeline throwing:", String(drop(at(10, 7), { mv: bad })), "|", await wait(450).then(state), "| said:", said.error.join("; "), "| warned:", warns.at(-1), "| the token stayed:", doc.x === 9 * GS && doc.y === 6 * GS);
 
 console.log("--- Foundry's own undo of a move: never charged as a new movement");
 reset(); drop(at(6, 6)); await wait(450);
 const before = state();
-handlers.preMoveToken(doc, { method: "undo", origin: at(6, 6), destination: at(9, 6) }, {}); handlers.preUpdateToken(doc, { x: 9 * GS }, {}, "u1"); doc.x = 9 * GS;
+handlers.preMoveToken(doc, { method: "undo", origin: at(6, 6), destination: at(9, 6) }, {}); doc.x = 9 * GS;
 console.log("after the Advance:", before, "| after its undo:", await wait(450).then(state));

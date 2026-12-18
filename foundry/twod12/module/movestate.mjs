@@ -13,7 +13,7 @@ const key = name => `flags.${F}.${name}`;
 
 /** Every movement flag a combatant holds. */
 export const MOVE_FLAGS = ["evadeMove", "freeMove", "moveLeft", "diagPar", "ignoreTerrain", "passEnemies", "noFarther", "lineTo", "charge", "sneaking", "offTurnAt",
-  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse"];
+  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo"];
 
 /** The combatant's movement flags, as one plain object (what planMove's `mover` gets). */
 export const moveState = (c, names = MOVE_FLAGS) => Object.fromEntries(names.map(n => [n, c?.getFlag?.(F, n)]));
@@ -47,7 +47,7 @@ const ENDS = {
   ended: { zero: ["freeMove", "evadeMove", "moveLeft"], drop: ["ignoreTerrain", "passEnemies", "noFarther", "lineTo"] },   // End movement (endMoveFor)
   givenUp: { zero: ["freeMove", "evadeMove"], drop: ["charge", "ignoreTerrain", "passEnemies", "noFarther", "lineTo"] },   // End movement of a card's button, a Charge given up (endMovement)
   action: { zero: ["evadeMove"], drop: ["ignoreTerrain", "thenMove"] },                                  // another Action is used (combat.mjs spendAP)
-  turn: { zero: ["diagPar", "moveLeft", "freeMove", "evadeMove"], drop: ["ignoreTerrain", "thenMove", "chargeUse"] },   // the creature's turn starts
+  turn: { zero: ["diagPar", "moveLeft", "freeMove", "evadeMove"], drop: ["ignoreTerrain", "thenMove", "chargeUse", "sneakAt", "moveUndo"] },   // the creature's turn starts
 };
 export const END_WAYS = Object.keys(ENDS);
 
@@ -81,3 +81,22 @@ export function grantUpdate(g) {
 }
 /** Cuir Bouilli's first free square of Difficult Terrain was used ("dt0"). */
 export const setTerrainFlag = (c, value) => c.setFlag(F, "ignoreTerrain", value);
+
+/**
+ * v0.0.832 (Sneak; foundry/move-audit.md 2.4): the square a Sneak's piece ends on, written with the piece's payment. The payment reaches the
+ * other clients before the token's move does, so on a Sneak's last square hide.mjs read "no free squares left" and ended Hide. A move is a
+ * Sneak's while the creature is sneaking and either free squares are left or the token arrives on that square.
+ */
+export function sneakPiece(c, at) {
+  if (!c?.getFlag?.(F, "sneaking")) return false;
+  if (num(c.getFlag(F, "freeMove")) > 0) return true;
+  const s = c.getFlag(F, "sneakAt");
+  return !!s && !!at && Math.hypot(num(at.x) - num(s.x), num(at.y) - num(s.y)) <= 2;
+}
+
+/* The undo list (v0.0.832, Lucas: the list is shared and survives a reload): flags.twod12.moveUndo on the combatant, the newest entry last. */
+export const UNDO_MAX = 10;
+/** Pure: the entries of a list that belong to this turn of this combat. */
+export const currentUndo = (list, combatId, turnKey) => (Array.isArray(list) ? list.filter(e => !!e && e.combatId === combatId && e.turnKey === turnKey) : []);
+/** Pure: the list with one more entry (the oldest dropped past UNDO_MAX). */
+export const undoWith = (list, entry) => [...list, entry].slice(-UNDO_MAX);

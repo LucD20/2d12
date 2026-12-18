@@ -8,6 +8,7 @@
 //   - who can't start a move: advanceBlockedBy, dragBlockedBy (the limit rules that block the Advance, or a drag)
 import { CLUMSY_BY_DEFAULT } from "./fxrules.mjs";
 import { useFacts, ruleHolds } from "./rulequery.mjs";
+import { terrainMode } from "./movestate.mjs";
 
 const num = v => Number(v) || 0;
 
@@ -26,6 +27,27 @@ export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = fa
   if (floorOk && !useFree && need > left + walk) return { free, left: 0, spent: 1, useFree, floor: true };
   let spent = 0; while (need > left + 1e-9) { left += walk; spent++; } left -= need;
   return { free, left, spent, useFree, floor: false };
+}
+
+/**
+ * v0.0.832 (pure; the movement reorganization, step 7): what a move of `cost` squares does to a combatant's movement state. st: its flags
+ * (evadeMove, freeMove, moveLeft, diagPar, ignoreTerrain, passEnemies, noFarther; the others are carried). An Evade's squares pay first (v0.0.182:
+ * square by square, over several drags), then payMove. An Evade that ends drops its terrain flag, passEnemies and noFarther; a Crawl's flag ("dt")
+ * ends with its free squares (v0.0.532). chargeMovement writes `next`; the drag's hook reads it for the piece that follows before the write is
+ * back (two pieces of one movement read the same squares: foundry/move-audit.md T2).
+ * Returns { next, useEvade, useFree, spent, short, evadeEnded, crawlEnded }.
+ */
+export function spendState(st = {}, { cost = 0, walk = 0, oneSquare = false, par = null } = {}) {
+  let evade = num(st.evadeMove), need = num(cost);
+  const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
+  const paid = payMove({ need, free: num(st.freeMove), left: num(st.moveLeft), walk, oneSquare, evading: useEvade > 0 });
+  const evadeEnded = useEvade > 0 && evade <= 0;
+  const crawlEnded = !evadeEnded && paid.useFree > 0 && paid.free <= 0 && terrainMode(st.ignoreTerrain) === "dt";
+  const next = { ...st, evadeMove: evade, freeMove: paid.free, moveLeft: Math.round(paid.left * 100) / 100 };
+  if (par !== null && par !== undefined) next.diagPar = num(par) % 2;
+  if (evadeEnded) { next.ignoreTerrain = undefined; next.passEnemies = undefined; next.noFarther = undefined; }
+  if (crawlEnded) next.ignoreTerrain = undefined;
+  return { next, useEvade, useFree: paid.useFree, spent: paid.spent, short: !!paid.short, evadeEnded, crawlEnded };
 }
 
 /** v0.0.792 (pure): two grid offsets one square apart (a king's step). */

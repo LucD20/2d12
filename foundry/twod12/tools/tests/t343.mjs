@@ -21,7 +21,7 @@ if (onLineToward) {
   const from = { x: 0, y: 0 }, tgt = { x: 400, y: 200 };
   console.log("on the line (2,1):", onLineToward(from, tgt, { x: 200, y: 100 }, 100), "| off it (0,2):", onLineToward(from, tgt, { x: 0, y: 200 }, 100), "| where it starts:", onLineToward(from, tgt, from, 100), "| straight ahead (3,0) toward (4,0):", onLineToward(from, { x: 400, y: 0 }, { x: 300, y: 0 }, 100));
 } else console.log("move.mjs needs the canvas: checked by its source:", src("module/move.mjs").includes("export function onLineToward("));
-console.log("the card's words become the setting:", src("module/gen.mjs").includes("@Move[advance|distance:${n}|line:target]"), "| read by the drag:", (src("module/moveplan.mjs").includes("const lt = f.lineTo;") && src("module/move.mjs").includes('"noFarther", "lineTo", "charge"]) }')));
+console.log("the card's words become the setting:", src("module/gen.mjs").includes("@Move[advance|distance:${n}|line:target]"), "| read by the drag:", (src("module/moveplan.mjs").includes("const lt = f.lineTo;") && src("module/move.mjs").includes('"noFarther", "lineTo", "charge"];')));
 
 console.log("--- (3) Reactions only from the combat's creatures");
 const M = await import(ROOTURL + "module/moment.mjs").catch(() => null);

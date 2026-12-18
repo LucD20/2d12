@@ -26,6 +26,18 @@ differ):
 
 ## Now
 
+### n832-drag-queue · v0.0.832 · Several pieces of one movement are each paid once
+Do: In a combat, on the turn of **Aveline (level 1)**: hold Ctrl and click 3 waypoints, then drop her at the end of a path about 5 squares long; drag her 2 squares, drop, and drag 2 more at once, as fast as you can; then use her Evade and drag her 1 square twice, quickly.
+Expect: The movement bar counts every square once: the waypoint path costs its length, the two quick drags cost 4 squares in all, and the Evade ends after its squares (a third quick square is refused or starts an Advance, never free). No error in the console.
+
+### n832-undo-shared · v0.0.832 · Undo is shared: the GM and the owner undo a creature's last move
+Do: With a player logged in as **Sylwen (level 1)** (or a second browser), on her turn have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z. Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM again. Last, have the player drag and press Ctrl+Z right after dropping.
+Expect: Each undo puts her back where that drag started and gives back its squares and AP, on both screens (her bar may take a moment on the player's screen). The undo after the reload still works. The player's quick Ctrl+Z undoes the drag just made. A player who doesn't own her can't undo her move.
+
+### n832-sneak-last · v0.0.832 · A Sneak's last square keeps Hide
+Do: With the **Goblin Sneak** Hidden behind cover (Hide), use Sneak and drag it its full distance, one square at a time, staying out of sight. Then drag it one more square (an Advance).
+Expect: Hide holds on every square of the Sneak, the last one too (before v0.0.832 the last square could post "Moved without Sneak: no longer Hidden"). The extra Advance ends Hide with that line.
+
 ### n831-move-ends · v0.0.831 · A movement still ends the same ways (its flags now have one owner)
 Do: In a combat, on the turn of **Aveline (level 1)**: use Evade, click Advance instead on its bar and drag her; use Evade again, drag 1 square and click End movement; give her Prone, use Crawl through the square of **Sylwen (level 1)**, then Stand and Advance through that square again.
 Expect: Advance instead turns the Evade's squares into an Advance's (the area redraws, no AP spent). End movement closes the bar and the area, and the next drag starts a new Advance (1 AP). The Crawl pays nothing extra for Sylwen's square; the Advance after it pays 1 more there. No error in the console.

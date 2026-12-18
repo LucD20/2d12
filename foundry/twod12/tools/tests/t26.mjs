@@ -35,22 +35,17 @@ const b = await import(ROOTURL + "module/builder.mjs"); console.log(b.buildComma
 // movement hooks
 const mv = await import(ROOTURL + "module/move.mjs");
 globalThis.canvas = { grid: { distance: 5, size: 100, getOffset: ({ x, y }) => ({ i: Math.floor(y / 100), j: Math.floor(x / 100) }), getCenterPoint: ({ i, j }) => ({ x: j * 100 + 50, y: i * 100 + 50 }), measurePath: ([a, b]) => ({ cost: Math.hypot(b.x - a.x, b.y - a.y) / 100 * 5 }) }, scene: { grid: { distance: 5 } } };
+const noUndo = (k, v) => (k === "moveUndo" ? undefined : v);   // v0.0.832: the undo list is on the combatant; not what these lines check
 const flags = { ap: 5, freeMove: 0, moveLeft: 0 };
 const c = { id: "c1", name: "Orc", tokenId: "t1", actor: { system: { walk: 5 } }, getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = v; }, update: async d => { for (const [p, v] of Object.entries(d)) flags[p.split(".").pop()] = v; } };
 globalThis.game = { user: { id: "u1", isActiveGM: true }, socket: { on() {}, emit() {} }, combat: { started: true, combatant: c } };
 mv.registerMovement();
 const doc = { id: "t1", x: 0, y: 0 };
 handlers.preMoveToken(doc, { destination: { x: 300, y: 0 }, pending: { cost: 15 } }, {}); await new Promise(r => setTimeout(r, 20));
-console.log("preMoveToken 15 units on a 5-unit grid = 3 sq:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+console.log("preMoveToken 15 units on a 5-unit grid = 3 sq:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 handlers.preMoveToken(doc, { destination: { x: 200, y: 0 }, origin: { x: 0, y: 0 }, pending: {} }, {}); await new Promise(r => setTimeout(r, 20));
-console.log("pending without cost -> measured fallback 2 sq:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+console.log("pending without cost -> measured fallback 2 sq:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 handlers.preMoveToken(doc, { destination: { x: 100, y: 0 }, pending: { cost: 5 } }, { twod12Forced: true }); await new Promise(r => setTimeout(r, 20));
-console.log("forced move ignored:", JSON.stringify(flags));
-// fallback route: only preUpdateToken fires
-flags.moveLeft = 0; flags.ap = 5; const doc2 = { id: "t1", x: 0, y: 0 };
-handlers.preUpdateToken(doc2, { x: 400 }, {}, "u1"); await new Promise(r => setTimeout(r, 450));
-console.log("preUpdateToken fallback 4 sq:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
-// both fire for the same move -> charged once
-flags.moveLeft = 0; flags.ap = 5;
-handlers.preUpdateToken(doc2, { x: 300 }, {}, "u1"); handlers.preMoveToken(doc2, { destination: { x: 300, y: 0 }, pending: { cost: 15 } }, {}); await new Promise(r => setTimeout(r, 450));
-console.log("both routes, charged once:", JSON.stringify(flags), "| messages:", msgs.splice(0).length);
+console.log("forced move ignored:", JSON.stringify(flags, noUndo));
+// v0.0.832: the fallback route (preUpdateToken alone, 300 ms later) is gone: a move is charged by the pipeline or refused
+console.log("no preUpdateToken handler of move.mjs:", typeof handlers.preUpdateToken);

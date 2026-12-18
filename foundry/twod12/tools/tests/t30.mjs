@@ -7,6 +7,7 @@ const warns = [], msgs = [];
 globalThis.ui = { notifications: { warn: m => warns.push(m), info() {} } };
 globalThis.foundry = { applications: { api: { DialogV2: {} } }, utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };
 globalThis.ChatMessage = { create: async d => msgs.push(d.content.replace(/<button.*?<\/button>/g, "[BUTTON]").replace(/<[^>]+>/g, "")) };
+const noUndo = (k, v) => (k === "moveUndo" ? undefined : v);   // v0.0.832: the undo list is on the combatant; not what these lines check
 const flags = { ap: 5, freeMove: 0, evadeMove: 0, moveLeft: 0 };
 const c = { id: "c1", name: "Orc", tokenId: "t1", isOwner: true, actor: { system: { walk: 5, level: 1, attributes: { body: 1 } } }, getFlag: (s, k) => flags[k], setFlag: async (s, k, v) => { flags[k] = v; }, update: async d => { for (const [p, v] of Object.entries(d)) flags[p.split(".").pop()] = v; } };
 globalThis.game = { user: { id: "u1", isActiveGM: true }, socket: { on() {}, emit() {} }, combat: { started: true, combatant: c, combatants: { find: f => [c].find(f), get: () => c } },
@@ -17,19 +18,19 @@ const mv = await import(ROOTURL + "module/move.mjs"); mv.registerMovement();
 const doc = { id: "t1", x: 0, y: 0 };
 // Evade half the Walk (5/2 rounds up to 3)
 await mv.handleMove({ kind: "evade", distance: 0, distanceExpr: "walk/2" }, {});
-console.log("grant:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+console.log("grant:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 // move 2 squares: uses Evade, no AP
 handlers.preMoveToken(doc, { destination: { x: 200, y: 0 }, pending: { cost: 2, distance: 2 } }, {}); await new Promise(r => setTimeout(r, 20));
-console.log("evade move 2:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+console.log("evade move 2:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 // try to cross difficult terrain (cost 4 for length 2) while Evade remains
 const r = handlers.preMoveToken(doc, { destination: { x: 200, y: 0 }, pending: { cost: 4, distance: 2 } }, {});
 console.log("difficult terrain with Evade left -> blocked:", r === false, "|", warns.splice(0).join(""));
-await mv.endMovement("c1"); console.log("after End movement:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+await mv.endMovement("c1"); console.log("after End movement:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 const r2 = handlers.preMoveToken(doc, { destination: { x: 200, y: 0 }, pending: { cost: 4, distance: 2 } }, {}); await new Promise(r => setTimeout(r, 20));
-console.log("difficult terrain, no Evade -> allowed:", r2 !== false, JSON.stringify(flags), "|", msgs.splice(0).join(""));
+console.log("difficult terrain, no Evade -> allowed:", r2 !== false, JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 // walk grant with plain number and Traverse-style expression
 flags.ap = 5; flags.moveLeft = 0; flags.freeMove = 0;
-await mv.handleMove({ kind: "walk", distance: 0, distanceExpr: "walk" }, {}); console.log("Traverse grant:", JSON.stringify(flags), "|", msgs.splice(0).join(""));
+await mv.handleMove({ kind: "walk", distance: 0, distanceExpr: "walk" }, {}); console.log("Traverse grant:", JSON.stringify(flags, noUndo), "|", msgs.splice(0).join(""));
 await mv.handleMove({ kind: "walk", distance: 0, distanceExpr: "banana" }, {}); console.log("bad expression:", warns.splice(0).join(""));
 // basic actions
 const { BASIC_ACTIONS } = await import(ROOTURL + "module/basic.mjs");

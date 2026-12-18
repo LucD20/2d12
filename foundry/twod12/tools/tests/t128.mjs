@@ -52,7 +52,7 @@ console.log("past the corner by", Math.round((past.x + 20 - 120) * 100) / 100, "
 const big = L.pickPeek({ x: 0, y: 0, w: 80, h: 80 }, "br", 40, () => false);
 console.log("a 2x2 token moves at most 0.6 squares:", big.x <= 24 && big.y <= 24 && big.x > 0, JSON.stringify(big));
 const leanSrc = src("module/lean.mjs"), mvSrc = src("module/move.mjs");
-console.log("leanTo uses pickPeek with the walls:", leanSrc.includes("pickPeek({ x: home.x, y: home.y, w: doc.width * s, h: doc.height * s }, corner, s, blocked)"), "| movement starts from the home square:", mvSrc.includes("const origin = leanOf(doc) ? homePos(doc)") && mvSrc.includes("const from = homePos(doc), to ="));
+console.log("leanTo uses pickPeek with the walls:", leanSrc.includes("pickPeek({ x: home.x, y: home.y, w: doc.width * s, h: doc.height * s }, corner, s, blocked)"), "| movement starts from the home square:", mvSrc.includes("const origin = leanOf(doc) ? homePos(doc)"));
 
 // v0.0.152: the token never moves in a straight line between two peeks: back to the center along its old L, then out along the new one.
 const H = { x: 80, y: 120 }, P = (label, pts) => `${label}: ${pts.map(p => `(${p.x},${p.y})`).join(" -> ")}`;

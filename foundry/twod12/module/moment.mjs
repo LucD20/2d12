@@ -1047,7 +1047,7 @@ async function moveBack(msg, st, toStart = false) {
   const steps = chosen ? chosen.steps : b.steps, whole = toStart || !b.start || !b.total || steps >= b.total;
   const to = whole ? (b.start ?? { x: b.x, y: b.y }) : (chosen ? { x: chosen.x, y: chosen.y } : { x: b.x, y: b.y });
   // v0.0.498 (Pass 3): reset Foundry V14's movement ruler/history for this drag and clear Ctrl+Z undo stack
-  try { const { clearMoveUndo } = await import("./move.mjs"); clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
+  try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
   let reverted = false;
   const moveId = String(b.movementId ?? "");
   const hist = Array.isArray(doc.movementHistory) ? doc.movementHistory : [];

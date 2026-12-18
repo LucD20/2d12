@@ -49,12 +49,11 @@ const at = (col, row) => ({ x: col * GS, y: row * GS });
 const state = () => `AP ${flags.ap}, free ${flags.freeMove ?? 0}, Evade ${flags.evadeMove ?? 0}, Speed left ${flags.moveLeft ?? 0}, diagonals ${flags.diagPar ?? 0}`;
 const reset = (o = {}) => { for (const k of Object.keys(flags)) delete flags[k]; Object.assign(flags, { ap: 3, freeMove: 0, evadeMove: 0, moveLeft: 0, diagPar: 0 }, o); doc.x = 9 * GS; doc.y = 6 * GS; warns.length = 0; said.warn.length = 0; said.error.length = 0; lag = 0; alt = false; game.user.isGM = false; };
 const movement = (from, to) => { const m = measurePath([from, to]); return { origin: from, destination: to, passed: { waypoints: [to], distance: m.distance, cost: m.distance }, pending: { waypoints: [], distance: 0, cost: 0 } }; };
-// Foundry's order for one update of a token's position: preMoveToken (every handler), then preUpdateToken, then the token is there
-const drop = (to, { mv = null, pre = true } = {}) => {
+// Foundry's order for one update of a token's position: preMoveToken (every handler), then the token is there
+const drop = (to, { mv = null } = {}) => {
   const from = { x: doc.x, y: doc.y };
-  const r = pre ? handlers.preMoveToken(doc, mv ?? movement(from, to), {}) : undefined;
+  const r = handlers.preMoveToken(doc, mv ?? movement(from, to), {});
   if (r === false) return false;
-  handlers.preUpdateToken(doc, { x: to.x, y: to.y }, {}, "u1");
   doc.x = to.x; doc.y = to.y;
   return r;
 };
@@ -97,6 +96,6 @@ console.log("--- wired");
 import fs from "node:fs";
 const mv = fs.readFileSync(ROOT + "module/move.mjs", "utf8"), cb = fs.readFileSync(ROOT + "module/combat.mjs", "utf8"), pl = fs.readFileSync(ROOT + "module/moveplan.mjs", "utf8");
 const byHand = t => (t.match(/unset\(`flags\.\$\{F\}\.ignoreTerrain`\)/g) ?? []).length;
-console.log("ends of a movement written by hand in move.mjs:", byHand(mv), "(the undo's restore) | in combat.mjs:", byHand(cb));
+console.log("ends of a movement written by hand in move.mjs:", byHand(mv), "| in combat.mjs:", byHand(cb));
 console.log("the terrain flag's values are compared in movestate.mjs only:", !/"dt[01]"/.test(mv.replace(/\/\/.*$/gm, "").replace(/^ \*.*$/gm, "").replace(/out = "dt1"/, "")) , "|", !/=== "dt[01]"/.test(pl));
 console.log("a granted movement is one update:", mv.includes("await c.update(grantUpdate({"), "| setFlag calls left in grantFreeMove:", (mv.slice(mv.indexOf("async function grantFreeMove"), mv.indexOf("let freeBar = null")).match(/c\.setFlag\(/g) ?? []).length, "(the Charge's own record)");

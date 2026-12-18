@@ -81,8 +81,8 @@ const num = v => Number(v) || 0;
 import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShifts, lineShifts, pathChoice, analyzePath, pathStepProblem } from "./forcedgeo.mjs";
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
-import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, extraCostOf, diagonalsOn } from "./movepay.mjs";
-import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
+import { spendState, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag, currentUndo, undoWith } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -140,44 +140,62 @@ export function breakFreeCheck(actor) {
 /** v0.0.418 (playtest 5): while a Setup's movement is made, the Action it belongs to (the Encounter Log writes it inside that Action). */
 let setupLogName = "";
 export const setSetupLog = name => { setupLogName = String(name ?? ""); };
-/** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414). */
-export async function chargeMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
+/* v0.0.832 (the movement reorganization, step 7; foundry/move-audit.md T2): one creature's payments run one after another. A drag's payment was
+   started and not waited for, so two pieces of one movement both read the squares as they were before the first was written. Every payment, and
+   an undo, goes through the creature's queue; `state` is the movement state as it will be once every queued payment is written (the drag's hook
+   reads it for the next piece); it goes when the queue is empty, when a payment fails or when an undo runs. */
+const moveQueue = new Map();   // a combatant's id -> { tail, n, state }
+function queueMove(c, job, state = undefined) {
+  const id = c?.id ?? "";
+  const q = moveQueue.get(id) ?? { tail: Promise.resolve(), n: 0, state: null };
+  moveQueue.set(id, q); q.n++;
+  if (state !== undefined) q.state = state;
+  const run = q.n === 1 ? (async () => job())() : q.tail.then(job);   // nothing before it: it starts now, as it did before the queue
+  q.tail = run.catch(() => { q.state = null; }).then(() => { if (--q.n <= 0 && moveQueue.get(id) === q) moveQueue.delete(id); });
+  return run;
+}
+/** The flags planMove reads (and what a payment changes), as they will be once the creature's queued payments are written. */
+const PLAN_FLAGS = ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "moveLeft", "diagPar", "noFarther", "lineTo", "charge"];
+const latestMoveState = c => moveQueue.get(c?.id ?? "")?.state ?? moveState(c, PLAN_FLAGS);
+const stepIsOneSquare = (f, t) => { try { return !!f && !!t && !!globalThis.canvas?.grid?.isSquare && oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { return false; } };
+const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
+
+/** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
+ *  v0.0.832: in the creature's queue (queueMove), after the payments started before it. */
+export function chargeMovement(c, cost, dest = null, opts = {}) { return queueMove(c, () => payMovement(c, cost, dest, opts)); }
+async function payMovement(c, cost, dest = null, { par = null, logMode = "", undoCtx = null, logVs = "", at = null } = {}) {
   // v0.0.631 (playtest 25, B1: a Grave Wisp's strip read "Move 5.74 sq", and its next drag paid an AP with squares left): on a square grid a
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
-  const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
-  let evade = num(c.getFlag(F, "evadeMove")), free = num(c.getFlag(F, "freeMove")), left = num(c.getFlag(F, "moveLeft"));
-  let need = cost;
+  const walk = advanceSpeed(c);
   // v0.0.182: an Evade goes on square by square (its area stays shown) until the creature uses another Action or ends the movement:
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
-  const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
+  // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove). v0.0.832: the sums are spendState's (movepay.mjs)
+  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
+  const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
-  // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove)
-  let oneSquare = false;
-  try { const f = undoCtx?.from ?? null, t = undoCtx?.to ?? null; if (f && t && globalThis.canvas?.grid?.isSquare) oneSquare = oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { oneSquare = false; }
-  const paid = payMove({ need, free, left, walk, oneSquare, evading: useEvade > 0 });
-  const useFree = paid.useFree, spent = paid.spent; free = paid.free; left = paid.left;
   if (paid.short) warn(`${c.name} has no Speed.`);
   // v0.0.223: the Encounter Log; v0.0.631 (playtest 25, B6: "Advance 10" with Speed 5): with the AP the drag spent
   // v0.0.712: the squares it moved from and to (an undone movement's line is struck, its squares with it)
   const sqs = at ?? (undoCtx?.doc ? { from: tokenSquare(undoCtx.doc, undoCtx.from), to: tokenSquare(undoCtx.doc, undoCtx.to) } : null);
   try { enclogId = logMove(c.token?.object ?? c.actor, logMode || (useEvade ? "Evade" : "Advance"), cost, setupLogName, logVs, useEvade ? 0 : spent, sqs) || ""; } catch (e) { /* no log */ }
-  if (snap) snap.enclogId = enclogId;
   // v0.0.736: a new Advance is a new Action: the Effects that lasted through the last one end (bonus.mjs endArmed), started before any await so
   // the deletion goes out ahead of the move's Reactions (moment.mjs moveMoment)
   if (spent && !useEvade) { newMoveAction(c.id); endArmed(c.actor).catch(() => {}); }   // v0.0.274: a drag that spends AP is a new Advance (a new Move Action for the Reactions); before any await
-  const evadeEnded = useEvade > 0 && evade <= 0;
-  // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares; it stayed for the
-  // rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
-  const crawlEnded = !evadeEnded && useFree > 0 && free <= 0 && terrainOf(c) === "dt";
-  await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: Math.round(left * 100) / 100, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
+  // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares (crawlEnded); it
+  // stayed for the rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
+  // v0.0.832: the undo entry goes in the same update, on the combatant (Lucas: the list is shared and survives a reload); a Sneak's piece
+  // leaves the square it ends on (movestate.mjs sneakPiece)
+  if (snap) { snap.enclogId = enclogId; snap.spentAp = spent; snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0; }
+  const sneakAt = c.getFlag(F, "sneaking") && useFree > 0 && dest ? { [`flags.${F}.sneakAt`]: { x: dest.x, y: dest.y } } : (c.getFlag(F, "sneakAt") ? unset(`flags.${F}.sneakAt`) : {});
+  await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: left, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}), ...sneakAt, ...(snap?.tokenId ? { [`flags.${F}.moveUndo`]: undoWith(undoList(c), snap) } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
   if (evadeEnded) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
   if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true }).catch(() => {});
-  const rem = free + evade + Math.round(left * 100) / 100;
+  const rem = free + evade + left;
   if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
   const ap = getAP(c);
   const sq = Math.round(cost * 100) / 100;
@@ -186,11 +204,7 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   // v0.0.196 (Lucas): while the movement banner is up it says what is left, so the drags post nothing; a drag that spends AP (moving the
   // token without using Advance first) is an Advance: it opens the banner, and its Speed left counts there.
   if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(walk * spent, spent); else moveBanner(c, "walk", walk * spent, "Advance", { drag: true, ap: spent }); }
-  if (snap) {
-    snap.spentAp = spent;
-    snap.openedBanner = !snap.bannerBefore && spent > 0 && !useEvade && walk > 0;
-    recordMoveUndo(snap);
-  }
+  if (snap) refreshUndoButton();
   // v0.0.418 (Lucas, playtest 5, C6): no chat line for a drag of free movement ("Advance 2 sq. 4 sq left"): the movement bar and the strip say it
   if (spent && ap < spent) warn(`${c.name} did not have enough AP for that movement.`);
 }
@@ -809,7 +823,7 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
 
 /** v0.0.200: another Action is about to be used: a movement under way writes its Turn Log line first (it goes on tracking its squares). */
 export async function closeMoveLine(c) {
-  if (c?.tokenId) clearMoveUndo(c.tokenId);
+  if (c?.tokenId) await clearMoveUndo(c.tokenId);
   if (moveBar?.c?.id === c?.id) await moveBar.writeLine();
 }
 
@@ -1572,14 +1586,10 @@ async function handleMoveIn(cfg, ctx = {}) {
   return grantFreeMove(cfg, ctx, cfg.kind === "evade" ? "evade" : (cfg.kind === "charge" ? "charge" : "walk"));
 }
 
-/* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). Two routes (registerMovement): the
-   pipeline, preMoveToken, refuses an illegal move, prices the piece and marks its destination here; the fallback, preUpdateToken, waits 300 ms
-   and charges a move the pipeline did not mark (it threw, or Foundry sent no preMoveToken) by a simpler price: no diagonal count, no creatures
-   in the way, no refusal. A destination stays marked 3 seconds. */
-const handled = new Map();
-const keyOf = (doc, x, y) => `${doc.id}|${Math.round(x)}|${Math.round(y)}`;
-const seen = k => { const t = handled.get(k); return t && Date.now() - t < 3000; };
-const mark = k => { handled.set(k, Date.now()); if (handled.size > 50) for (const [kk, t] of handled) if (Date.now() - t > 3000) handled.delete(kk); };
+/* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). One route since v0.0.832
+   (registerMovement, the second preMoveToken): it refuses an illegal move, prices the piece and queues its payment. The fallback that charged,
+   300 ms later and by a simpler price, a move this route had not marked is gone with its marks (Lucas, 2026-12-17): a move whose check throws
+   is refused instead. */
 /** The combatant whose movement a drag of this token is: the one whose turn it is, or (v0.0.418, playtest 5, G6: Slip Away's Evade 1 wasn't
  *  counted) a creature off its turn that a Reaction gave free squares (an Evade, an Advance). */
 export function currentCombatantFor(doc) {
@@ -1855,7 +1865,9 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   return { squares: 0, par: 0, kind: "walk" };
 }
 
-const moveUndoStack = [];
+/* The undo list. v0.0.832 (Lucas, 2026-12-17: the list is shared; the GM and the creature's owner can undo its last move): it is kept on the
+   combatant (flags.twod12.moveUndo, written with the move's payment), so every client reads the same list and it survives a reload. It was a
+   list in the memory of the client that moved. Its entries are this turn's (the turn's start removes it). */
 const undoingTokens = new Set();
 const cloneVal = v => { try { return globalThis.foundry?.utils?.deepClone ? foundry.utils.deepClone(v) : JSON.parse(JSON.stringify(v ?? null)); } catch (e) { return v; } };
 
@@ -1863,6 +1875,7 @@ const cloneVal = v => { try { return globalThis.foundry?.utils?.deepClone ? foun
 export function snapshotMoveUndo(c, undoCtx, cost) {
   const combat = globalThis.game?.combat;
   return {
+    at: Date.now(),
     combatId: combat?.id ?? "",
     turnKey: turnStamp(combat),
     tokenId: undoCtx.doc?.id ?? c?.tokenId ?? "",
@@ -1894,45 +1907,40 @@ export function snapshotMoveUndo(c, undoCtx, cost) {
   };
 }
 
-const isUndoCurrent = e => !!e && e.combatId === (globalThis.game?.combat?.id ?? "") && e.turnKey === turnStamp(globalThis.game?.combat);
-const pruneMoveUndo = () => { for (let i = moveUndoStack.length - 1; i >= 0; i--) if (!isUndoCurrent(moveUndoStack[i])) moveUndoStack.splice(i, 1); };
-export function recordMoveUndo(entry) {
-  if (!entry?.tokenId) return;
-  pruneMoveUndo();
-  moveUndoStack.push(entry);
-  if (moveUndoStack.length > 30) moveUndoStack.shift();
-  try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+const lastMovementId = new Map();   // a token's id -> the id of Foundry's last movement of it (an entry written before Foundry gave the id)
+const everyCombatant = () => { const cs = globalThis.game?.combat?.started ? globalThis.game.combat.combatants : null; return cs?.contents ?? (cs instanceof Map ? [...cs.values()] : [...(cs ?? [])]); };
+const undoCombatant = tokenId => (tokenId ? (everyCombatant().find(x => x.tokenId === tokenId) ?? null) : null);
+const undoList = c => currentUndo(c?.getFlag?.(F, "moveUndo"), globalThis.game?.combat?.id ?? "", turnStamp(globalThis.game?.combat));
+const refreshUndoButton = () => { try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ } };
+/** A token's undo entries are dropped (another Action was used, Move back took the move back). Written by its owner or the GM. */
+export async function clearMoveUndo(tokenId = null) {
+  const c = undoCombatant(tokenId);
+  try { if (c?.getFlag?.(F, "moveUndo")?.length && (c.isOwner || globalThis.game?.user?.isGM)) await c.unsetFlag(F, "moveUndo"); } catch (e) { /* not ours to write */ }
+  refreshUndoButton();
 }
-export function clearMoveUndo(tokenId = null) {
-  if (!tokenId) moveUndoStack.length = 0;
-  else for (let i = moveUndoStack.length - 1; i >= 0; i--) if (moveUndoStack[i].tokenId === tokenId) moveUndoStack.splice(i, 1);
-  try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+/** An entry made outside a payment goes on its creature's list (a payment writes its own, in its update). */
+export async function recordMoveUndo(entry) {
+  const c = undoCombatant(entry?.tokenId);
+  if (c) await c.update({ [`flags.${F}.moveUndo`]: undoWith(undoList(c), entry) });
+  refreshUndoButton();
 }
+/** The newest undo entry of a token (no id: of any creature in the combat). */
 export function peekMoveUndo(tokenId = null) {
-  pruneMoveUndo();
-  for (let i = moveUndoStack.length - 1; i >= 0; i--) if (!tokenId || moveUndoStack[i].tokenId === tokenId) return moveUndoStack[i];
-  return null;
+  if (tokenId) return undoList(undoCombatant(tokenId)).at(-1) ?? null;
+  let top = null;
+  for (const c of everyCombatant()) { const e = undoList(c).at(-1); if (e && (!top || num(e.at) > num(top.at))) top = e; }
+  return top;
 }
 export const canUndoMove = (tokenId = null) => !!peekMoveUndo(tokenId);
 
-function popMoveUndo(tokenId = null) {
-  pruneMoveUndo();
-  for (let i = moveUndoStack.length - 1; i >= 0; i--) {
-    if (!tokenId || moveUndoStack[i].tokenId === tokenId) return moveUndoStack.splice(i, 1)[0];
-  }
-  return null;
-}
-
 /** Pick which token's combat movement Ctrl+Z should undo (selected token, or active combatant if none selected). */
 export function pickUndoTokenId() {
-  pruneMoveUndo();
-  if (!moveUndoStack.length || !globalThis.game?.combat?.started) return "";
+  if (!globalThis.game?.combat?.started) return "";
   const controlled = (globalThis.canvas?.tokens?.controlled ?? []).filter(t => t?.isOwner || globalThis.game?.user?.isGM);
   if (controlled.length === 1) return canUndoMove(controlled[0].id) ? controlled[0].id : "";
   if (controlled.length > 1) {
-    const ids = new Set(controlled.map(t => t.id));
-    for (let i = moveUndoStack.length - 1; i >= 0; i--) if (ids.has(moveUndoStack[i].tokenId)) return moveUndoStack[i].tokenId;
-    return "";
+    const tops = controlled.map(t => peekMoveUndo(t.id)).filter(Boolean).sort((x, y) => num(y.at) - num(x.at));
+    return tops[0]?.tokenId ?? "";
   }
   const active = globalThis.game.combat.combatant;
   if (active?.tokenId && (active.isOwner || globalThis.game.user?.isGM) && canUndoMove(active.tokenId)) return active.tokenId;
@@ -1943,14 +1951,21 @@ export function pickUndoTokenId() {
  * v0.0.496 (Lucas): Undo the last combat movement for `target` (Token, TokenDocument, tokenId, or auto-picked).
  * Reverts both 2d12 movement/AP/banner/range/logs AND Foundry V14's built-in movementHistory/ruler via revertRecordedMovement(movementId).
  */
-export async function undoLastMove(target = null, { alreadyMoved = false } = {}) {
+export async function undoLastMove(target = null, { alreadyMoved = false, backTo = null } = {}) {
   const tokenId = typeof target === "string"
     ? target
     : (target?.document?.id ?? target?.id ?? pickUndoTokenId());
   if (!tokenId) return false;
-  const entry = popMoveUndo(tokenId);
+  const c = undoCombatant(tokenId);
+  if (!c) return false;
+  // v0.0.832: after the creature's queued payments (an undo right after a drag finds that drag's entry), and in the queue itself
+  return queueMove(c, () => undoNow(c, tokenId, target, { alreadyMoved, backTo }), null);
+}
+async function undoNow(c, tokenId, target, { alreadyMoved, backTo }) {
+  const list = undoList(c), entry = list.at(-1);
   if (!entry) return false;
-  const c = globalThis.game?.combat?.combatants?.get?.(entry.combatantId) ?? null;
+  // Foundry's own undo (backTo: where it puts the token) is this entry's only when it goes back to where the entry's move started
+  if (backTo && Math.hypot(num(backTo.x) - entry.from.x, num(backTo.y) - entry.from.y) > 2) return false;
   const doc = (typeof target === "object" && target ? (target.document ?? (target.x !== undefined ? target : null)) : null)
     ?? globalThis.canvas?.tokens?.get?.(entry.tokenId)?.document
     ?? c?.token
@@ -1961,11 +1976,10 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
   try {
     clearDragRange();
     if (!alreadyMoved && doc) {
-      mark(keyOf(doc, entry.from.x, entry.from.y));
       let reverted = false;
       const hist = Array.isArray(doc.movementHistory) ? doc.movementHistory : [];
       const lastW = hist.length ? hist[hist.length - 1] : null;
-      const moveId = String(lastW?.movementId || entry.movementId || "");
+      const moveId = String(lastW?.movementId || entry.movementId || lastMovementId.get(entry.tokenId) || "");
       // v0.0.497 (Lucas): pass the exact movementId to Foundry V14 revertRecordedMovement(movementId) so ONLY this drag is undone
       // directly to entry.from via displace (omitting movementId reverts the entire turn's history back to the start square!).
       if (typeof doc.revertRecordedMovement === "function" && hist.length > entry.histLen && (moveId || entry.histLen === 0)) {
@@ -1997,8 +2011,10 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
         [`flags.${F}.advOwn`]: f.advOwn,
         [`flags.${F}.advInteract`]: f.advInteract,
         [`flags.${F}.turnLog`]: entry.turnLog,
-        ...(f.ignoreTerrain ? { [`flags.${F}.ignoreTerrain`]: f.ignoreTerrain } : unset(`flags.${F}.ignoreTerrain`)),
-        ...(f.noFarther ? { [`flags.${F}.noFarther`]: f.noFarther } : unset(`flags.${F}.noFarther`))
+        // v0.0.832: passEnemies too (it was kept in the entry and never put back: an undone last square of a Tumble's Evade lost it)
+        ...["ignoreTerrain", "passEnemies", "noFarther"].reduce((o, k) => ({ ...o, ...(f[k] ? { [`flags.${F}.${k}`]: f[k] } : unset(`flags.${F}.${k}`)) }), {}),
+        ...unset(`flags.${F}.sneakAt`),
+        [`flags.${F}.moveUndo`]: list.slice(0, -1)
       };
       await c.update(patch);
       if (entry.bannerBefore) {
@@ -2013,7 +2029,7 @@ export async function undoLastMove(target = null, { alreadyMoved = false } = {})
       else clearRange();
     }
     if (entry.enclogId) { try { patchLine(entry.enclogId, { off: true, why: "Undone" }); } catch (e) { /* no log */ } }
-    try { freeBar?._refreshUndo?.(); } catch (e) { /* ignore */ }
+    refreshUndoButton();
     const apNote = entry.spentAp > 0 ? `, +${entry.spentAp} AP` : "";
     globalThis.ui?.notifications?.info?.(`Undid ${entry.name}'s movement (${entry.squares} sq${apNote}).`);
     return true;
@@ -2077,46 +2093,40 @@ export function registerMovement() {
     } catch (e) { return; }
   });
   // The movement area never outlives its use: it goes when the combat ends, when the scene changes, and (outside combat) when its token moves.
-  Hooks.on("combatTurnChange", () => { clearDragRange(); clearMoveUndo(); });
-  Hooks.on("deleteCombat", () => { clearLooseMove(); clearMoveUndo(); });
-  Hooks.on("canvasReady", () => { clearLooseMove(); clearMoveUndo(); });
+  Hooks.on("combatTurnChange", () => { clearDragRange(); refreshUndoButton(); });   // v0.0.832: the undo list is the combatant's (its turn's start removes it)
+  Hooks.on("deleteCombat", () => { clearLooseMove(); refreshUndoButton(); });
+  Hooks.on("canvasReady", () => { clearLooseMove(); refreshUndoButton(); });
+  Hooks.on("updateCombatant", (cb, ch) => { if (ch?.flags?.[F] && "moveUndo" in ch.flags[F]) refreshUndoButton(); });   // another client moved it or undid its move
   // After a move (every client): an undone movement leaves its Trail, and the undo entry takes Foundry's movement id. (The Effects that end
   // when their origin stops threatening are checked by unthreatened.mjs, once a move, since v0.0.829.)
   Hooks.on("moveToken", (doc, movement, operation) => {
     if (operation?.twod12Lean) return;
     // v0.0.613 (Trail): an undone movement takes its steps off an open Trail
     if ((movement?.method === "undo" || operation?.twod12Undo) && movement?.destination) import("./trail.mjs").then(m => m.trailUndo(doc, movement.destination)).catch(e => console.warn("twod12 | Trail undo", e));
-    if (movement?.id && movement?.method !== "undo") {
-      const top = peekMoveUndo(doc.id);
-      if (top && !top.movementId) top.movementId = String(movement.id);
-    }
+    if (movement?.id && movement?.method !== "undo") lastMovementId.set(doc.id, String(movement.id));
   });
   Hooks.on("updateToken", (doc, changes, options) => {
     if (!options?.twod12Lean && looseId && doc.id === looseId && ("x" in changes || "y" in changes)) clearLooseMove();
   });
   Hooks.on("preMoveToken", (doc, movement, operation) => {
+    if (movement?.method === "undo") {
+      // Foundry's own undo of a move: never charged as a new movement, and this system's state is given back too (the entry whose move started
+      // where the undo ends; undoLastMove waits for the payments still queued)
+      try { if (!undoingTokens.has(doc.id) && movement?.destination) undoLastMove(doc, { alreadyMoved: true, backTo: { x: movement.destination.x, y: movement.destination.y } }).catch(e => console.warn("twod12 | undo movement refund", e)); } catch (e) { console.warn("twod12 | undo movement refund", e); }
+      return;
+    }
+    if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
+    // v0.0.832 (Lucas, 2026-12-17: "Yes, recommended"): a move whose check throws is refused, the token stays. Before, it went through and a
+    // fallback charged it 300 ms later by a simpler price.
     try {
-      if (movement?.method === "undo") {
-        // Never let the 300ms preUpdateToken fallback charge an undo as new movement; and if Foundry's own undo triggered it, refund 2d12 state too.
-        if (movement?.destination) mark(keyOf(doc, movement.destination.x, movement.destination.y));
-        if (!undoingTokens.has(doc.id)) {
-          const top = peekMoveUndo(doc.id);
-          if (top && movement?.destination && Math.hypot(movement.destination.x - top.from.x, movement.destination.y - top.from.y) <= 2) {
-            undoLastMove(doc, { alreadyMoved: true }).catch(e => console.warn("twod12 | undo movement refund", e));
-          }
-        }
-        return;
-      }
-      if (operation?.twod12Forced || operation?.twod12Lean || operation?.twod12Undo) return;
-      // v0.0.830: the checks and the price are moveplan.mjs planMove (pure); here its facts are gathered, each read only when its check is reached
       const c = currentCombatantFor(doc);
-      let pc = null;
+      let pc = null, st0 = null;
       const plan = planMove({
         name: doc.name, actor: doc.actor, started: game.combat?.started,
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
-        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: moveState(c, ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "diagPar", "noFarther", "lineTo", "charge"]) } : null),
+        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: (st0 = latestMoveState(c)) } : null),
         piece: () => {
           const to = movement?.destination ?? { x: doc.x, y: doc.y };
           const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
@@ -2135,8 +2145,10 @@ export function registerMovement() {
         tokenAt: id => { const tgt = canvas.tokens?.get?.(id); return tgt ? { x: tgt.document.x, y: tgt.document.y } : null; },
         get gridSize() { return canvas?.grid?.size ?? 100; }, rulerCountsDifficult
       });
-      if (plan.setTerrain) setTerrainFlag(c, plan.setTerrain).catch(() => {});   // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used
+      // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used ("dt0"); v0.0.832: written in the creature's queue
+      const st1 = plan.setTerrain ? { ...st0, ignoreTerrain: plan.setTerrain } : st0;
       if (!plan.ok) {
+        if (plan.setTerrain) queueMove(c, () => setTerrainFlag(c, plan.setTerrain), st1).catch(() => {});
         warn(plan.why);
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
         if (plan.openCharge) { try { if (!chargePick) openChargePicker(c, doc.object); } catch (e) { /* no canvas */ } }
@@ -2144,37 +2156,22 @@ export function registerMovement() {
       }
       if (!plan.charge) return;
       const { origin, to, path } = pc, { squares, par } = plan;
-      mark(keyOf(doc, to.x, to.y));
       const undoCtx = { doc, from: { x: origin.x, y: origin.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: to.elevation ?? doc.elevation ?? 0 }, histLen: Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0, movementId: movement?.id ?? "" };
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
-      const trailOn = !!c.getFlag(F, "trail") && num(c.getFlag(F, "freeMove")) > 0;
-      (async () => {
+      const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
+      // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
+      const after = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }).next;
+      queueMove(c, async () => {
+        if (plan.setTerrain) await setTerrainFlag(c, plan.setTerrain);
         if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);
-        await chargeMovement(c, squares, to, { par, undoCtx });
+        await payMovement(c, squares, to, { par, undoCtx });
         if (trailOn) await (await import("./trail.mjs")).trailAfterPiece(c);
-      })().catch(e => console.error("twod12 | could not charge movement", e));
-    } catch (e) { console.error("twod12 | movement tracking failed", e); }
-  });
-  // The fallback (see `handled` above): 300 ms after the update, a move the pipeline did not mark is charged by its length and its own Difficult Terrain.
-  Hooks.on("preUpdateToken", (doc, changes, options, userId) => {
-    try {
-      if (userId !== game.user.id || options?.twod12Forced || options?.twod12Lean || options?.twod12Undo || undoingTokens.has(doc.id) || !("x" in changes || "y" in changes)) return;
-      const c = currentCombatantFor(doc);
-      if (!c) return;
-      const from = homePos(doc), to = { x: changes.x ?? doc.x, y: changes.y ?? doc.y };
-      if (from.x === to.x && from.y === to.y) return;
-      const k = keyOf(doc, to.x, to.y);
-      const histLen = Array.isArray(doc.movementHistory) ? doc.movementHistory.length : 0;
-      setTimeout(() => {
-        if (seen(k) || undoingTokens.has(doc.id)) return;
-        const own = ownLeg(doc, [from, to]);   // v0.0.599: its Difficult Terrain too
-        const squares = legSquares({ ownDist: own.distance, ownCost: own.cost, unit: gridUnit(), ignoring: ignoresTerrain(doc) }).squares || measureSquares(from, to);
-        if (squares <= 0) return;
-        mark(k);
-        const undoCtx = { doc, from: { x: from.x, y: from.y, elevation: doc.elevation ?? 0 }, to: { x: to.x, y: to.y, elevation: changes.elevation ?? doc.elevation ?? 0 }, histLen };
-        chargeMovement(c, squares, to, { undoCtx }).catch(e => console.error("twod12 | could not charge movement", e));
-      }, 300);
-    } catch (e) { console.error("twod12 | movement tracking failed", e); }
+      }, after).catch(e => console.error("twod12 | could not charge movement", e));
+    } catch (e) {
+      console.error("twod12 | the move could not be checked: refused", e);
+      warn(`${doc?.name ?? "That token"}'s move could not be checked, so it was refused (the error is in the console, F12). The GM's Alt-drag still moves it, as Forced Movement.`);
+      return false;
+    }
   });
   import("./socket.mjs").then(({ registerSocketHandler }) => {
     registerSocketHandler("pushPath", async data => { const d = await fromUuid(data.tokenUuid); if (d) await moveThrough(d, data.points ?? []); }, { gmOnly: true });

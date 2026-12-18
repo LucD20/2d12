@@ -26,7 +26,7 @@ console.log(`along the row: (0,2) ${has(stops, "0,2")} (2 + 1), (0,3) ${has(stop
 console.log(`stops ${stops.length}, crossed ${through.length}, the area ${area.length}`);
 const ms = src("module/move.mjs");
 console.log("drawn from rangeStops, the crossed squares hatched:", ms.includes("const { stops: area, through } = rangeStops(area0, whoAt, own);") && ms.includes("for (const x of through) hatch(x, MK.INK, 0.35);"));
-console.log("a Crawl's 'dt' ends with its squares:", ms.includes('const crawlEnded = !evadeEnded && useFree > 0 && free <= 0 && terrainOf(c) === "dt";'));
+console.log("a Crawl's 'dt' ends with its squares:", src("module/movepay.mjs").includes('const crawlEnded = !evadeEnded && paid.useFree > 0 && paid.free <= 0 && terrainMode(st.ignoreTerrain) === "dt";'));
 console.log("--- 3. The second diagonal across drags");
 for (const [p, d] of [[0, 1], [1, 1], [1, 2], [1, 3], [0, 2], [0, 0], [1, 0]]) console.log(`after a count of ${p}, a drag with ${d} diagonal${d === 1 ? "" : "s"}: ${JSON.stringify(mv.diagonalStep(p, d))}`);
 // one movement of 2 diagonals in two drags: the second costs 2, as in one drag (1 + 2 = 3)
