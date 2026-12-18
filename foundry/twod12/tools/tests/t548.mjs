@@ -87,7 +87,7 @@ console.log("actionTerrain: Evade", JSON.stringify(MV.actionTerrain(cb, "Evade")
 check("Evade: dt1; any other Action or no armor: none", MV.actionTerrain(cb, "Evade") === "dt1" && MV.actionTerrain(cb, "Advance") === "" && MV.actionTerrain(foe, "Evade") === "");
 check("it isn't a standing ignore (the walk still pays Difficult Terrain)", MV.ignoresDtAlways(cb) === false);
 const mv = src("module/move.mjs");
-check("the move reads it: the flag from actionTerrain, the first square off, then dt0", mv.includes("actionTerrain(") && mv.includes('"dt0"') && mv.includes('it0 === "dt1"'));
+check("the move reads it: the flag from actionTerrain, the first square off, then dt0", mv.includes("actionTerrain(") && src("module/moveplan.mjs").includes('setTerrain = "dt0"') && src("module/moveplan.mjs").includes('tm === "firstFree"'));
 
 console.log("--- 7. P5: Maximilian: the Fists need no free hand, and aren't Non-threatening");
 const mx = armor("Maximilian Harness").system.rules.map(r => FR.normRule(r));

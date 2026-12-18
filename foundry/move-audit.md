@@ -1,5 +1,7 @@
 # Movement code audit (read-only), 2026-12-17
 
+**Status (v0.0.831):** steps 0 to 6 of section 6 are built (v0.0.825 to v0.0.831), none tried in Foundry; steps 7 to 10 are open. The text below is the audit as written, before any step.
+
 Scope: `foundry/twod12/module/move.mjs` (3,381 lines, 105 exports), `pathfind.mjs` (255), `roundrules.mjs` (306), `hide.mjs` (282), `cover.mjs` (149), plus the hooks of `moment.mjs`, `hooks.mjs`, `lean.mjs`, `areafx.mjs`, `zone.mjs` that fire on the same token move. Nothing in the repository was changed (`git status` clean).
 
 Marks: **[V]** = verified by reading the code or running a command. **[I]** = inferred (needs a live Foundry drag to confirm; Foundry's own source is not in the repo).

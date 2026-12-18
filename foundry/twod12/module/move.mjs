@@ -82,6 +82,7 @@ import { DIRS, shiftKey, pushShifts, pullShifts, pullIntoOrigin, repositionShift
 export * from "./forcedgeo.mjs";   // the facade: move.mjs's importers and the tests find every name here, as before
 // v0.0.828: the pure rules of what a movement costs (movepay.mjs) and the distances between creatures (distance.mjs), exported again the same way
 import { payMove, oneSquareApart, wholeCost, clumsyIn, hardStepCost, movedLeg, legSquares, extraCostOf, diagonalsOn } from "./movepay.mjs";
+import { moveState, terrainOf, terrainFree, terrainFirst, endUpdate, endMoveState, grantUpdate, setTerrainFlag } from "./movestate.mjs";   // v0.0.831: the combatant's movement state
 import { planMove } from "./moveplan.mjs";   // v0.0.830: the drag's checks and price
 export { planMove };
 export * from "./movepay.mjs";
@@ -169,8 +170,8 @@ export async function chargeMovement(c, cost, dest = null, { par = null, logMode
   const evadeEnded = useEvade > 0 && evade <= 0;
   // v0.0.532 (playtest 11, the Advance's area): a Crawl's "ignores Difficult Terrain" (the flag "dt") ends with its free squares; it stayed for the
   // rest of the turn, so a later Advance's area and cost ignored Difficult Terrain (an ally's space too)
-  const crawlEnded = !evadeEnded && useFree > 0 && free <= 0 && c.getFlag(F, "ignoreTerrain") === "dt";
-  await c.update({ ...(crawlEnded ? unset(`flags.${F}.ignoreTerrain`) : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: Math.round(left * 100) / 100, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? { ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`) } : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
+  const crawlEnded = !evadeEnded && useFree > 0 && free <= 0 && terrainOf(c) === "dt";
+  await c.update({ ...(crawlEnded ? endUpdate("crawlSpent") : {}), [`flags.${F}.evadeMove`]: evade, [`flags.${F}.freeMove`]: free, [`flags.${F}.moveLeft`]: Math.round(left * 100) / 100, ...(spent && !useEvade ? { [`flags.${F}.advOwn`]: true, [`flags.${F}.advInteract`]: false } : {}), ...(evadeEnded ? endUpdate("evadeSpent") : {}), ...(par !== null && par !== undefined ? { [`flags.${F}.diagPar`]: num(par) % 2 } : {}) });   // v0.0.532 (playtest 11): the diagonals' count of every drag, not only an Evade's
   if (evadeEnded) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   if (evadeEnded) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: Slip Away's Advance 2 after its Evade 1
   clearRange();
@@ -265,7 +266,7 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
 function hardStep(doc, to, step, cost, from = null) {
   try {
     if (!doc?.actor || !to) return cost;
-    if (ignoresTerrain(doc)) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through) the terrain costs nothing extra
+    if (ignoresTerrain(doc)) return Number.isFinite(step) && step > 0 ? step : cost;   // (Cut Through, a Crawl) the terrain costs nothing extra; v0.0.831: Cuir Bouilli's Evade pays it (its first square is taken off by planMove)
     // v0.0.453 assumed Foundry gives the square of the token's CENTER; v0.0.468 (Lucas, checklist v0.0.467: a Large token still paid nothing on the
     // ruler) reads it from the drag itself: its first step starts where the token stands, at its top-left square or at its center square, and that
     // tells how every step of this drag is given (remembered for the token; until then, the center)
@@ -406,8 +407,9 @@ export function rulerInfo() {
   return info;
 }
 
-/** A creature whose free movement ignores terrain (Cut Through's Evade): it may move through creatures (not end in one) and Difficult Terrain costs nothing extra. */
-const ignoresTerrain = doc => { try { const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === doc?.id) : null; return !!c?.getFlag(F, "ignoreTerrain"); } catch (e) { return false; } };
+/** A creature whose free movement pays nothing extra for Difficult Terrain: Cut Through's Evade (it also moves through creatures), a Crawl. v0.0.831: read from terrainMode
+ *  (movestate.mjs); Cuir Bouilli's "first square" flag counted as this, so its Evade paid nothing in this system's Difficult Terrain. */
+const ignoresTerrain = doc => { try { const c = game.combat?.started ? game.combat.combatants.find(x => x.tokenId === doc?.id) : null; return terrainFree(terrainOf(c)); } catch (e) { return false; } };
 
 /**
  * Solid corners for a creature's own movement (Advance, Evade, Charge) are a world setting, off by default (v0.0.171): Foundry's own movement already
@@ -582,23 +584,10 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   if (!inCombat) { await looseMove(token, n, kind, cfg); return true; }
   const key = kind === "evade" ? "evadeMove" : "freeMove";
   if (kind !== "evade") newMoveAction(c.id);   // v0.0.274: a Move Action's movement (Advance, Charge, Crawl): a new one for the Reactions
-  await c.setFlag(F, key, num(c.getFlag(F, key)) + n);
-  if (combat?.combatant?.id !== c.id) await c.setFlag(F, "offTurnAt", turnStamp(combat));   // v0.0.421: granted off its turn (a Reaction): tracked during this turn only
-  // v0.0.532 (book, Chapter 3: "the count continues through your whole turn, across every Action that moves you. If you move when it isn't your
-  // turn, you calculate it from the start"): a movement off the creature's turn starts its diagonals from 0 (v0.0.183 did it for every new Evade)
-  if (combat?.combatant?.id !== c.id) await c.setFlag(F, "diagPar", 0);
-  if (cfg.ignoreTerrain) await c.setFlag(F, "ignoreTerrain", cfg.ignoreTerrain === "dt" ? "dt" : true);   // true: Cut Through; v0.0.528 "dt": Difficult Terrain only (Crawl)
-  else { const dt = actionTerrain(actor, actionNameOf(ctx, actor)); if (dt) await c.setFlag(F, "ignoreTerrain", dt); }   // v0.0.793 (Cuir Bouilli)
-  if (cfg.passEnemies) await c.setFlag(F, "passEnemies", true);   // batch 4: Tumble
-  if (cfg.sneak) await c.setFlag(F, "sneaking", true);   // v0.0.513 (Sneak): Hide holds during this movement (hide.mjs reviewHide); cleared at the turn's end
-  else if (c.getFlag(F, "sneaking")) await c.unsetFlag(F, "sneaking");   // v0.0.726: another movement after a Sneak is not a Sneak
   const fAct = ctx?.message?.getFlag?.(F, "action");
   // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
   const actName = actionNameOf(ctx, actor);
-  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
-  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
-  if (cfg.stow && fAct?.drawnWeaponId) await c.setFlag(F, "stowAfter", { weaponId: fAct.drawnWeaponId, source: actName });
-  let noFar = null, lineTo = "";
+  let noFar = null, lineTo = "", noFarFlag = null, lineFlag = null, lineTok = null;
   if (cfg.noFarther === "target" && token) {
     const tRef = (ctx?.targets ?? fAct?.targets ?? [])[0];
     let tgtTok = null;
@@ -606,7 +595,7 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
     if (tgtTok) {
       const maxDist = Math.round(tokenDistance(token, tgtTok));
-      await c.setFlag(F, "noFarther", { targetId: tgtTok.id, targetName: tgtTok.name, maxDist });
+      noFarFlag = { targetId: tgtTok.id, targetName: tgtTok.name, maxDist };
       noFar = { name: tgtTok.name, dist: maxDist };
     }
   }
@@ -619,14 +608,26 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     if (!tgtTok && cfg.line === "target") { try { const d = tRef?.uuid ? fromUuidSync(tRef.uuid) : null; tgtTok = d?.object ?? d?.getActiveTokens?.()[0] ?? null; } catch (e) { tgtTok = null; } }
     if (cfg.line === "target") tgtTok ??= [...(game.user.targets ?? [])].find(t => t.id !== token.id) ?? null;
     trace("move", { op: "lineTo", who: token.name, line: cfg.line, target: tgtTok?.name ?? "" });
-    if (tgtTok) { await c.setFlag(F, "lineTo", { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }); lineTo = tgtTok.name; }
-    // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
-    // the free squares it doesn't use end with it
-    if (tgtTok && kind === "walk" && globalThis.canvas?.ready) {
-      const ok = await pickStraightLine(actor, token, { max: n, target: tgtTok, title: actName || "Advance" });
-      await endMoveFor(c.id);
-      return ok !== false;
-    }
+    if (tgtTok) { lineFlag = { targetId: tgtTok.id, targetName: tgtTok.name, x: token.document.x, y: token.document.y }; lineTo = tgtTok.name; lineTok = tgtTok; }
+  }
+  // v0.0.831 (movestate.mjs grantUpdate): all a granted movement sets, in one update (it was up to eight writes, each one a round trip the next
+  // drag could fall between). Its squares (an Evade's or free ones); off its turn (a Reaction, v0.0.421: tracked during this turn only) its diagonals
+  // start from 0 (v0.0.532; book, Chapter 3); the terrain flag (true: Cut Through; v0.0.528 "dt": a Crawl; v0.0.793 Cuir Bouilli's, from its rules);
+  // Tumble's passEnemies; Sneak (v0.0.513: Hide holds during this movement, hide.mjs; v0.0.726: another movement after a Sneak is not one); the
+  // weapon to stow after; the "no farther" target; the straight line's target
+  const offTurn = combat?.combatant?.id !== c.id;
+  await c.update(grantUpdate({ kind, had: c.getFlag(F, key), n, offTurn, stamp: offTurn ? turnStamp(combat) : null,
+    terrain: cfg.ignoreTerrain ? (cfg.ignoreTerrain === "dt" ? "dt" : true) : actionTerrain(actor, actName),
+    passEnemies: !!cfg.passEnemies, sneak: !!cfg.sneak, wasSneaking: !!c.getFlag(F, "sneaking"),
+    stowAfter: cfg.stow && fAct?.drawnWeaponId ? { weaponId: fAct.drawnWeaponId, source: actName } : null, noFarther: noFarFlag, lineTo: lineFlag }));
+  // v0.0.613 (book, Chapter 3, Trail; Cinder Stride): @Move[advance|...|trail:<Effect>]: the squares this movement leaves become that Effect's Zone
+  if (cfg.trail && token && kind !== "evade" && kind !== "charge") { try { await (await import("./trail.mjs")).armTrail(c, token, { fx: cfg.trail, name: actName, actUuid: actionUuidOf(ctx, actor) }); } catch (e) { console.warn("twod12 | Trail", e); } }
+  // v0.0.727 (Lucas, shove-follow): a chip's straight line uses the straight-line picker (as Lay On Hands' Setup, v0.0.714), not a free drag;
+  // the free squares it doesn't use end with it
+  if (lineTok && kind === "walk" && globalThis.canvas?.ready) {
+    const ok = await pickStraightLine(actor, token, { max: n, target: lineTok, title: actName || "Advance" });
+    await endMoveFor(c.id);
+    return ok !== false;
   }
   if (kind === "charge") {
     // v0.0.219 (Lucas): giving up a Charge before it moves refunds the AP its Action cost (from its card).
@@ -726,7 +727,7 @@ export async function evadeAsAdvance(combatantId, { quiet = false } = {}) {
   if (!c?.isOwner) return warn("Only the owner can change this movement.");
   const n = num(c.getFlag(F, "evadeMove"));
   if (!n) return warn("There is no Evade movement left.");
-  await c.update({ [`flags.${F}.evadeMove`]: 0, [`flags.${F}.freeMove`]: num(c.getFlag(F, "freeMove")) + n, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`) });
+  await endMoveState(c, "advanceInstead", { [`flags.${F}.freeMove`]: num(c.getFlag(F, "freeMove")) + n });
   if (!quiet) await post(`<b>${esc(c.name)}</b> uses the movement as an Advance of up to ${n} square${n === 1 ? "" : "s"} instead of an Evade.`);
   showRange(c, n, null, diagParOf(c));
 }
@@ -779,7 +780,7 @@ export function moveBanner(c, kind, granted, name, { drag = false, ap = 0, skipL
     if (!teardown()) return;
     lastBar = { id: c.id, until: Date.now() + 2500 };
     const l = left();
-    if (drop && l > 0 && c.isOwner && game.combat?.combatants?.has?.(c.id)) await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...(drag ? { [`flags.${F}.moveLeft`]: 0 } : {}), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`) });
+    if (drop && l > 0 && c.isOwner && game.combat?.combatants?.has?.(c.id)) await endMoveState(c, drag ? "bannerDrag" : "banner");
     clearRange();
     await writeLine();
     if (drop) runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: End movement on a chained movement starts the next one
@@ -821,7 +822,7 @@ export async function endMoveFor(combatantId) {
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const hadStow = !!c.getFlag(F, "stowAfter");
   if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, [`flags.${F}.moveLeft`]: 0, ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
+  await endMoveState(c, "ended");
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   runThenMove(c).catch(e => console.warn("twod12 | the next movement", e));   // v0.0.512: ending a chained movement starts the next one
@@ -853,7 +854,7 @@ export async function endMovement(combatantId) {
   if (!c.isOwner) return warn("Only the owner can end this movement.");
   const charging = c.getFlag(F, "charge"), hadStow = !!c.getFlag(F, "stowAfter");
   if (c.getFlag(F, "trail")) await (await import("./trail.mjs")).finishTrail(c);   // v0.0.613: the Trail ends with its movement
-  await c.update({ [`flags.${F}.freeMove`]: 0, [`flags.${F}.evadeMove`]: 0, ...unset(`flags.${F}.charge`), ...unset(`flags.${F}.ignoreTerrain`), ...unset(`flags.${F}.passEnemies`), ...unset(`flags.${F}.noFarther`), ...unset(`flags.${F}.lineTo`) });
+  await endMoveState(c, "givenUp");
   clearRange();
   if (hadStow) promptStowAfter(c).catch(e => console.warn("twod12 | stow after Evade", e));
   // v0.0.219 (Lucas): giving up a Charge before it moves takes it back: its AP are refunded.
@@ -2115,7 +2116,7 @@ export function registerMovement() {
         holdsToken: () => game.combat.combatants?.some?.(x => x.tokenId === doc.id),
         forcedMoveLock: () => hasCore(doc.actor, "forcedMoveLock"),
         limitRules: () => rulesOfType(doc.actor, "limits"),
-        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: Object.fromEntries(["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "diagPar", "noFarther", "lineTo", "charge"].map(k => [k, c.getFlag(F, k)])) } : null),
+        mover: () => (c ? { name: c.name, offTurn: game.combat?.combatant?.id !== c.id, flags: moveState(c, ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "diagPar", "noFarther", "lineTo", "charge"]) } : null),
         piece: () => {
           const to = movement?.destination ?? { x: doc.x, y: doc.y };
           const origin = leanOf(doc) ? homePos(doc) : (movement?.origin ?? { x: doc.x, y: doc.y });   // a Leaning token is nudged: it moves from its own square
@@ -2134,7 +2135,7 @@ export function registerMovement() {
         tokenAt: id => { const tgt = canvas.tokens?.get?.(id); return tgt ? { x: tgt.document.x, y: tgt.document.y } : null; },
         get gridSize() { return canvas?.grid?.size ?? 100; }, rulerCountsDifficult
       });
-      if (plan.setTerrain) c.setFlag(F, "ignoreTerrain", plan.setTerrain).catch(() => {});   // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used
+      if (plan.setTerrain) setTerrainFlag(c, plan.setTerrain).catch(() => {});   // v0.0.793 (Cuir Bouilli): its first square of Difficult Terrain is used
       if (!plan.ok) {
         warn(plan.why);
         if (plan.log) { try { logBlocked(doc, plan.log.what, plan.log.mode); } catch (e) { /* no log */ } }
@@ -2291,9 +2292,9 @@ export function moveRulesFor(tok, c, o) {
   const pt = ({ i, j }) => cellCenter(i, j);
   // v0.0.224: Difficult Terrain for this creature (Darkness it can't see in, a Difficult Terrain area, an unwilling creature's space): an Advance
   // pays 1 more to enter it, an Evade can't enter it (unless it ignores terrain, Cut Through).
-  const it0 = c?.getFlag?.(F, "ignoreTerrain"), firstSq = it0 === "dt1" || it0 === "dt0";   // v0.0.793 (Cuir Bouilli)
-  const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", it = firstSq ? null : it0, ignoring = !!it;
-  const passing = (ignoring && it !== "dt") || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
+  const tm = terrainOf(c), firstSq = terrainFirst(tm);   // v0.0.793 (Cuir Bouilli); v0.0.831: terrainMode
+  const evading = num(c?.getFlag?.(F, "evadeMove")) > 0 || c?.kind === "evade", ignoring = terrainFree(tm);
+  const passing = tm === "all" || !!c?.getFlag?.(F, "passEnemies");   // batch 4: Tumble passes enemies' spaces; v0.0.528: a "dt" movement (Crawl) doesn't
   const senses = sightSenses(tok.actor), memo = new Map();
   // the core rework batch 4: a creature's square: an enemy's blocks (unless it passes), an ally's or a Down creature's is Difficult Terrain (an Evade can cross it); dead ("none") tokens occupy no square
   const whoAt = cell => {
@@ -2329,7 +2330,7 @@ export function moveRulesFor(tok, c, o) {
   // v0.0.709 (book, Tumble): during a Tumble a Bloodied enemy's space counts as a normal square (tumbleNormal)
   const tumbling = !!c?.getFlag?.(F, "passEnemies");
   const tumbleFree = cell => { if (!tumbling) return false; const o2 = creatureIn(cell, [tok.id]); return !!o2 && tumbleNormal({ tumbling, unwilling: unwillingTo(o2, tok.document), down: downTok(o2), bloodied: !!o2.actor?.system?.bloodied }); };
-  const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? (firstSq ? (it0 === "dt1" ? 0 : 1) : Infinity) : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" && !tumbleFree(cell) ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
+  const enterCost = cell => (ignoring ? 0 : difficult(cell) ? (evading ? (firstSq ? (tm === "firstFree" ? 0 : 1) : Infinity) : 1) : (!own.has(`${cell.i},${cell.j}`) && whoAt(cell) === "dt" && !tumbleFree(cell) ? (evading ? (evadeShut(cell) ? (passing ? 1 : Infinity) : 0) : 1) : 0));   // v0.0.589: an ally's space costs an Evade nothing
   const betweenTwo = (a, b) => a.i !== b.i && a.j !== b.j && whoAt({ i: a.i, j: b.j }) === "block" && whoAt({ i: b.i, j: a.j }) === "block";   // batch 4: two enemies corner to corner
   const cornerShut = (a, b) => ownCorners() && a.i !== b.i && a.j !== b.j && solidCorner(a, b);
   const blocked = (a, b) => wallBetween(pt(a), pt(b)) || cornerShut(a, b) || (!own.has(`${b.i},${b.j}`) && (cantCell(b) || (!passing && (whoAt(b) === "block" || betweenTwo(a, b)))));

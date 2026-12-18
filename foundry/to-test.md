@@ -26,6 +26,14 @@ differ):
 
 ## Now
 
+### n831-move-ends · v0.0.831 · A movement still ends the same ways (its flags now have one owner)
+Do: In a combat, on the turn of **Aveline (level 1)**: use Evade, click Advance instead on its bar and drag her; use Evade again, drag 1 square and click End movement; give her Prone, use Crawl through the square of **Sylwen (level 1)**, then Stand and Advance through that square again.
+Expect: Advance instead turns the Evade's squares into an Advance's (the area redraws, no AP spent). End movement closes the bar and the area, and the next drag starts a new Advance (1 AP). The Crawl pays nothing extra for Sylwen's square; the Advance after it pays 1 more there. No error in the console.
+
+### n831-cuir-terrain · v0.0.831 · Cuir Bouilli's Evade pays for Difficult Terrain after its first square
+Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
+Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
+
 ### n830-drag-plan · v0.0.830 · A drag is refused and priced as before (its checks moved to moveplan.mjs)
 Do: In a combat, on the turn of **Aveline (level 1)**: drag her 3 squares in the open; drag her through the space of the **Orc Warrior**; drag her onto the square of **Sylwen (level 1)**; drag her one square diagonally, drop, and one more diagonal. Then use her Evade and drag her 1 square farther than it gives.
 Expect: The first drag spends 1 AP and the bar counts the squares left. The Orc Warrior's space and Sylwen's square refuse the drag with their warnings (the token goes back, nothing spent). The second diagonal costs 2 squares. The long Evade is refused ("Evade has … squares left"). No error in the console.

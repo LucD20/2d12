@@ -13,7 +13,7 @@ console.log("--- 1. hide-drag");
 const hide = src("module/hide.mjs"), move = src("module/move.mjs");
 console.log("a move is a Sneak only while its free squares last:", hide.includes('Number(cb?.getFlag?.(F, "freeMove")) > 0'), "| traced:", hide.includes('trace("hide"'));
 console.log("a willing system move ends Hide:", hide.includes("opts?.twod12Willing"), move.includes("moveThrough(doc, points, { twod12Willing: true })"));
-console.log("another movement clears sneaking:", move.includes('else if (c.getFlag(F, "sneaking")) await c.unsetFlag(F, "sneaking")'));
+console.log("another movement clears sneaking:", move.includes('wasSneaking: !!c.getFlag(F, "sneaking")'));
 
 console.log("--- 2. Raise Shield and Sneak");
 console.log("raiseShield:", JSON.stringify(M.basicUnavailable("raiseShield", {})), JSON.stringify(M.basicUnavailable("raiseShield", { shield: true })));

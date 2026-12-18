@@ -17,4 +17,4 @@ console.log("Follow names its target:", mv.includes("|line:${target.id ?? target
 console.log("Tumble DC from the card:", inl.includes("const cardTargets = () =>"));
 // v0.0.730: the HUD draws its own bar from Foundry's data (hudhotbar.mjs) in place of docking the live element
 console.log("hotbar live element:", src("module/hudhotbar.mjs").includes("game.user?.getHotbarMacros?.(pageNow())"), src("module/hud.mjs").includes('op: "render", page'));
-console.log("a chip's straight line opens the picker:", mv.includes('const ok = await pickStraightLine(actor, token, { max: n, target: tgtTok, title: actName || "Advance" });'));
+console.log("a chip's straight line opens the picker:", mv.includes('const ok = await pickStraightLine(actor, token, { max: n, target: lineTok, title: actName || "Advance" });'));
