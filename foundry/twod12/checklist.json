@@ -504,6 +504,35 @@
      "do": "In a combat, with **Thaugrim (level 1)** holding his Mattock in both hands, make him use Relocate on an adjacent **Orc Warrior**.",
      "expect": "No \"no free hand\" question and no Release offered: the Relocate rolls as usual. A Shove still asks for a free hand.",
      "rev": 1
+    },
+    {
+     "id": "n862-opportunity-attack",
+     "v": "v0.0.862",
+     "title": "Opportunity Attack is offered when an adjacent enemy leaves",
+     "do": "In a combat, put **Thaugrim (level 1)** next to an **Orc Warrior**; on the orc's turn, drag it one square away. Use Opportunity Attack from the Reactions message, then its Basic Attack button.",
+     "expect": "The Reactions message offers Opportunity Attack before the orc leaves its square; Use spends 1R and the button rolls the Mattock's Basic Attack against the orc (no AP). An orc 2 squares away that moves: no offer.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Tirza",
+   "items": [
+    {
+     "id": "n862-mind-needle",
+     "v": "v0.0.862",
+     "title": "Mind Needle ignores Low Cover",
+     "do": "With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.",
+     "expect": "Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.",
+     "rev": 1
+    },
+    {
+     "id": "n862-frays-surge",
+     "v": "v0.0.862",
+     "title": "Frays of Sleep spends 1 Surge",
+     "do": "In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.",
+     "expect": "At 0 Surge it is refused (\"needs 1 Surge\"); with 1 it is used and her Surge drops to 0. On a Tier 1 the goblin takes 2d6! Psychic and is Exhausted 1 for 2 rounds.",
+     "rev": 1
     }
    ]
   },
@@ -544,6 +573,38 @@
   {
    "name": "Playtest: Ragde",
    "items": [
+    {
+     "id": "n862-channel-elements",
+     "v": "v0.0.862",
+     "title": "Channel Elements: the Gates, one at a time",
+     "do": "Start a combat with **Ragde (level 1)** and an **Orc Warrior**. In the start stack, answer Channel Elements and pick Earth Gate. On his turn, use Channel Elements again (1 AP) and pick Fire Gate.",
+     "expect": "At the start it costs 0 AP and Ragde gains Living Stone (Earth Gate): his sheet shows Armor Defense and Steadiness 1 higher. The second use costs 1 AP: Fire Gate replaces it and both values go back.",
+     "rev": 1
+    },
+    {
+     "id": "n862-living-stone",
+     "v": "v0.0.862",
+     "title": "Living Stone's Interrupt",
+     "do": "With **Ragde (level 1)**'s Earth Gate on, make an **Orc Warrior** Strike him; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.",
+     "expect": "The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands (the damage takes it first). With the Fire Gate on, no offer.",
+     "rev": 1
+    },
+    {
+     "id": "n862-elemental-blast",
+     "v": "v0.0.862",
+     "title": "Elemental Blast's Gates are Modes",
+     "do": "With **Ragde (level 1)**, use Elemental Blast on a **Goblin Sneak** 2 squares away: pick Earth Gate; then on one 6 squares away: pick Fire Gate. Then, on a Bloodied goblin, use the Fire Gate until a Tier 3.",
+     "expect": "A pick between Earth Gate and Fire Gate. Earth: Blunt damage, the 6-square goblin is out of range (3). Fire: [Ranged], Fire damage, 4 / 8 / 12. The Fire Gate's Tier 3 on a Bloodied goblin pushes nothing.",
+     "rev": 1
+    },
+    {
+     "id": "n862-stonebind",
+     "v": "v0.0.862",
+     "title": "Stonebind Grit's Hindered and Steadiness",
+     "do": "With **Ragde (level 1)**, use Stonebind Grit on an **Orc Warrior** until it fails the Save with a Tier 1, then on another with a Tier 2.",
+     "expect": "Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and Steadiness 1 lower for 1 round.",
+     "rev": 1
+    },
     {
      "id": "merge-ot-zone",
      "v": "v0.0.786",

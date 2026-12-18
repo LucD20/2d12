@@ -925,7 +925,7 @@ export async function useAction(actor, item, opts = {}) {
       const covLow = ignoredBy(actor, "coverLower", useTraits), covHi = ignoredBy(a, "coverHigher", new Set());
       const cov = covBanesOn ? adjustCover(cov0, { lower: covLow.length, higher: covHi.length }) : { ...(cov0 ?? {}), banes: 0 };
       if (covBanesOn) pushCoverChanges(cov0, cov, covLow, covHi, tk.name, a.uuid);
-      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
+      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item)) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
       if (cov?.banes && covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane against ${tk.name}`, for: a.uuid, showInDialog: true });
       // v0.0.301 (PACK BB; Ch. 3 Cover): Low 1 and Medium 2 Field Banes; High cover makes the roll Doomed (and gives no Field Banes)
       else if (cov?.banes >= 3) { row.doomed = true; row.note.push({ text: "High cover", cls: "bane" }); }
@@ -982,7 +982,7 @@ export async function useAction(actor, item, opts = {}) {
     } else if (covBanesOn) {
       pushCoverChanges(cov0, cov, covLow, covHi, targetToken.name);
       if (cov?.banes) {
-        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null);   // v0.0.266 (Aim); v0.0.270: a grant's own use only
+        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item));   // v0.0.266 (Aim); v0.0.270: a grant's own use only
         if (covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane` });
         // v0.0.301 (PACK BB): High cover is Doomed and no Field Banes; Low 1, Medium 2 Field Banes
         else if (cov.banes >= 3) extraMods.push({ id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true, bb: "field", match: true, predicate: `${coverWhy(cov)}${covHi.length && cov.banes > (cov0?.banes ?? 0) ? ` (${covHi.join(", ")})` : ""}: High cover makes the roll Doomed (and gives no Field Banes)` });
@@ -2302,7 +2302,11 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const empKind = win?.emp?.kind && !reuse ? { pool: win.emp.kind.pool === "M" ? "M" : "B", sub: win.emp.kind.sub ?? "" } : null;   // v0.0.764: its damage, picked in the window
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
   const basicLines = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
-  const mergedStateLines = mergeBasicStateLines(item.system.stateLines, basicLines);
+  // v0.0.862 (Elemental Blast's Gates): an Art's Mode runs a Bloodied / Strained line only when it is the first Mode that writes it (the card
+  // model draws it in that block: cardmodel.mjs ownedBy); a card without Modes keeps every line (Get Under Its Skin's 3 AP Version)
+  const firstOwner = k => (item.system.versions ?? []).find(o => (o.ownState ?? []).includes(k));
+  const ownLines = version.mode ? Object.fromEntries(Object.entries(item.system.stateLines ?? {}).filter(([k]) => { const o = firstOwner(k); return !o || o === version; })) : item.system.stateLines;
+  const mergedStateLines = mergeBasicStateLines(ownLines, basicLines);
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   let releaseDone = !!again;   // v0.0.604 (Stoke): the released dice go to one creature (the first target), once; a re-roll doesn't spend them again

@@ -15,6 +15,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
 - [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
+## PARTY 1'S CLASSES IN FOUNDRY (v0.0.862, `pack-party1-auto`; the plan `foundry/party1-auto-plan.md`; not tried in Foundry)
+
+- [x] **(v0.0.862: data only in `tools/party1-playtest.mjs`; Gold 4, Silver 9, Bronze 9)** Thaugrim's, Tirza's and Ragde's cards: Opportunity Attack, Mind Needle's Low cover, Frays of Sleep's Exhausted and Surge, Stonebind Grit, Channel Elements (two Gates as Modes, 0 AP at the start), Elemental Blast's Modes, Living Stone's Guard. The table: the plan, section 1.
+- [ ] **Waiting on Lucas: extensions E1 to E15** (the plan, section 2): the Bronze cards and the Silver cards' hand-kept lines need small engine extensions (the Effects gate's step 3). Proposed order: E1, E2, E3, then E4, E6, E7.
+
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 
 - [x] **(v0.0.857: `tools/content.mjs` (Puncture 2 / 3 (Mail), Vicious on the Mattock), Thaugrim's Mattock "Matilda" with Mastery 10, Durgan's recipe; the Greatpick gone)** Two weapons replace the Greatpick: the Nadziak and the Mattock.

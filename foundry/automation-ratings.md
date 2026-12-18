@@ -161,6 +161,32 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Heckle | Gold | v0.0.687: 2R. v0.0.684 (E7): offered as an Interrupt when an enemy within 5 squares that can hear you would use a Round or Encounter Action (held before its roll); you pick one of its targets: the Action is Doomed against it (Heckle (Doomed)), and Riled 1. Riled counts from the creature's next roll (the held Action's Modifier is already set) |
 | Swing and a Miss (Feature, level 2) | Bronze | the Escalation +1 (deferred, plan section 3) |
 
+## Party 1's draft classes (v0.0.862; `tools/party1-playtest.mjs`, `book/playtest-drafts/party-1.md`; what waits: `foundry/party1-auto-plan.md`)
+| Card | Rating | What is by hand |
+|---|---|---|
+| Combat Hallmark (Fighter) | Bronze | the chosen Talent, its Signature Modifier, the daily Unfailing or −1 AP (E12, E13) |
+| Fundamentals (Fighter) | Gold | (the class window's pick of 2) |
+| Battering Charge (Fighter) | Bronze | the 2-square Charge, Difficult Terrain, the Push and Prone (E11) |
+| Brutish Grip (Fighter) | Bronze | Shove and Trip without a free hand, the Reach, the Signature Modifier (E12) |
+| Opportunity Attack (Talent) | Silver | Reach 2 or more, the Stand trigger (E14) |
+| Vicious Swing (Talent) | Silver | the 2 extra damage against Guard (E1) |
+| Evil Eye (Witch) | Gold | |
+| Hold the Hex (Witch) | Bronze | the extension and its Line of Effect end (E8) |
+| Feed on Misery (Witch) | Bronze | the 1d4! (E2) |
+| Mind Needle | Silver | the Strained line (E3); its Overcast |
+| Crooked Step | Bronze | the movement curse (E9) |
+| Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10) |
+| Frays of Sleep | Silver | the 1d6 less Strike damage (E6); its Overcast |
+| Reach Spell (Talent) | Bronze | the +3 Distance (E7) |
+| Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
+| Elemental Blast (Kineticist) | Silver | the Fire Gate's burning square (E4) |
+| Living Stone (Kineticist) | Silver | the Difficult Terrain on your square (E4) |
+| Heat Haze (Kineticist) | Silver | the 0 AP Medium Cover (E15) |
+| Fault Line | Silver | the Stone Slab (E5) |
+| Stonebind Grit | Silver | the Difficult Terrain square (E4); its Overcast |
+| Heat Shimmer | Gold | its Overcast |
+| Weapon Infusion (Talent) | Bronze | the weapon form (E7) |
+
 ## Totals
 | | Gold | Silver | Bronze |
 |---|---|---|---|
@@ -173,7 +199,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
 | Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold; v0.0.684: Heckle Gold; v0.0.685: Get Under Its Skin Gold) | 8 | 0 | 1 |
-| **All (97)** | **57** | **22** | **18** |
+| Party 1's draft classes (22; v0.0.862) | 4 | 9 | 9 |
+| **All (119)** | **61** | **31** | **27** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

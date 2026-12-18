@@ -25,7 +25,7 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind." }
     ],
-    foundry: { img: "icons/svg/combat.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Grants your 2 chosen Fundamentals upgrades." }
+    foundry: { img: "icons/svg/combat.svg", folder: "Fighter (Playtest)", automation: "gold", automationNote: "the class window's pick of 2 upgrades (its Fundamentals Upgrades section); each upgrade has its own rating." }
   },
   {
     name: "Battering Charge (Fighter)",
@@ -65,7 +65,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
       { label: "Effect", text: "Make a Basic Attack against the target." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Use when an enemy leaves a square within Reach or uses Stand, then roll Basic Attack." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", trigger: { moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 1] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "silver", automationNote: "offered by itself in the Reactions message when an enemy adjacent to you would leave a square with its own Move Action; Use: the Basic Attack against it (its button on the card, no AP). By hand: a weapon whose Reach is 2 or more (only adjacent enemies are offered), and an enemy that uses Stand." }
   },
   {
     name: "Vicious Swing",
@@ -108,7 +108,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 2", text: "Riled 1 (1 round)." },
       { label: "Tier 3", text: "No effect." }
     ],
-    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "Mind Save runs; apply Riled 2 / Riled 1 (1 round) on Tier 1 / Tier 2." }
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round." }
   },
   {
     name: "Hold the Hex",
@@ -159,7 +159,8 @@ export const PARTY1_CARDS = [
       { label: "Strained", text: "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also ignores Medium Cover." }
     ],
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", automation: "silver", automationNote: "Attack and Resolve Psychic damage run; apply Low Cover ignore, Crit Riled 1, Strained Cover drop, and Overcast by hand." }
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "silver", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT). By hand: the Strained line (the target's Cover against your allies' Actions 1 level lower, EoT), its Overcast (not at rank 1)." }
+
   },
   {
     name: "Crooked Step",
@@ -223,7 +224,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[R] 1d4! Ps." },
       { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts." }
     ],
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", automation: "silver", automationNote: "Mind Save and Resolve Psychic damage run; spend 1 Surge and track −1d6 Strike damage / Exhausted 1 by hand." }
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["it is Exhausted 1 (2 rounds)", "it is @Condition[exhausted|value:1|rounds:2]{Exhausted 1} (2 rounds)"]] }, automation: "silver", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier and Exhausted 1 (2 rounds) on a Tier 1. By hand: the 1d6 less damage on the target's [Strike] Actions, its Overcast (not at rank 1)." }
   },
   {
     name: "Reach Spell",
@@ -249,14 +250,19 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "You open yourself to the raw element, and it answers.",
     frequency: "At-will",
-    cost: "0 or 1 AP",
+    cost: "1 AP",
     traits: ["kineticist", "focus", "magical"],
-    body: [],
-    blocks: [
-      { heading: "0 AP", body: [{ label: "Special", text: "Usable only at the start of an encounter (or in a stressful situation outside combat). Activate **one** of your open Gates (EoE). Only one Gate can be active at a time." }] },
-      { heading: "1 AP", body: [{ label: "Effect", text: "Switch your active Gate to another open Gate (EoE)." }] }
+    target: "You",
+    body: [
+      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other." }
     ],
-    foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Track active Gate (Earth or Fire) by hand." }
+    // v0.0.862 (automating Party 1): the draft's 0 AP / 1 AP blocks as one Action with a Mode for each open Gate (Lantern of Faith's shape); its 0 AP
+    // use at the start of an encounter is the start stack's question (Judge's grant)
+    blocks: [
+      { heading: "Earth Gate", body: [{ label: "Effect", text: "Your Earth Gate is active (EoE)." }], foundry: { fx: { all: ["{{fx:Living Stone (Earth Gate)}}"] } } },
+      { heading: "Fire Gate", body: [{ label: "Effect", text: "Your Fire Gate is active (EoE)." }], foundry: { fx: { all: ["{{fx:Fire Gate}}"] } } }
+    ],
+    foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "grants", action: { name: "Channel Elements" }, moment: "encounterStart", actionAs: "known", apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
   },
   {
     name: "Elemental Blast",
@@ -271,7 +277,7 @@ export const PARTY1_CARDS = [
     body: [],
     blocks: [
       {
-        heading: "1 AP · Earth Gate",
+        heading: "Earth Gate",
         distance: "3 sq.",
         body: [
           { label: "Attack", text: "Power vs. Armor Defense" },
@@ -283,7 +289,7 @@ export const PARTY1_CARDS = [
         ]
       },
       {
-        heading: "1 AP · Fire Gate",
+        heading: "Fire Gate",
         traits: ["ranged"],
         distance: "4 / 8 / 12 sq.",
         body: [
@@ -296,7 +302,7 @@ export const PARTY1_CARDS = [
         ]
       }
     ],
-    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "Earth and Fire Gate versions roll Attack and damage; apply Bloodied/Crit Push or [HT] square by hand." }
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the Mode's pick (Earth Gate: 3 squares; Fire Gate: [Ranged], 4 / 8 / 12), the attack and the damage by Tier, the Critical's damage, the Earth Gate's Pushes (Critical, and Tier 3 on a Bloodied target). By hand: the Fire Gate's burning square (Critical, and Tier 3 on a Bloodied target)." }
   },
   {
     name: "Living Stone",
@@ -313,7 +319,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "Living Stone (Earth Gate) Effect: put it on when you channel Earth; it ends at EoE or when you use Channel Elements. Its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. Apply 4 Guard + Difficult Terrain on the 1R Interrupt by hand." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]" }, automation: "silver", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands. By hand: the Difficult Terrain on your square (EoE)." }
   },
   {
     name: "Heat Haze",
@@ -403,7 +409,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also affects one adjacent enemy." }
     ],
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", automation: "bronze", automationNote: "Body Save runs; apply Hindered, Steadiness penalty, and Difficult Terrain square by hand." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"]] }, automation: "silver", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2. By hand: the Difficult Terrain on the target's square (2 rounds), its Overcast (not at rank 1)." }
   },
   {
     name: "Heat Shimmer",
@@ -421,7 +427,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves." },
       { label: "Overcast", text: "Carry, Echo." }
     ],
-    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "silver", automationNote: "Places 2 Burst [OT: Obscured] Zone for 1 round automatically; a creature inside it has Shimmering Heat, and after it uses an Action that doesn't move it, a [V] 2 Fi damage card targets it." }
+    foundry: { img: "icons/svg/fog.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 1 }, version: { fx: { all: ["{{fx:Heat Shimmer}}"] } }, automation: "gold", automationNote: "the 2 Burst Zone (1 round): [OT: Obscured] for everyone; a creature inside it has Shimmering Heat, and after it uses an Action that doesn't move it, a [V] 2 Fi damage card targets it. By hand: its Overcast (not at rank 1)." }
   },
   {
     name: "Weapon Infusion",
@@ -583,13 +589,33 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   }, "Spells");
   track();
 
+  // v0.0.862 (automating Party 1): the Kineticist's active Gate, one at a time (Channel Elements' Mode gives it; the exclusiveGroup ends the other,
+  // which replaces v0.0.787's "ends when you use Channel Elements"). The Earth Gate is v0.0.788's Living Stone (Earth Gate), its name kept; Living
+  // Stone's Interrupt asks for it
+  const GATE = { exclusiveGroup: "kineticist-gate", exclusiveGroupMax: 1 };
   add("effects", "effect", "Living Stone (Earth Gate)", "icons/svg/mountain.svg", fxSys(
-    "<p>While your Earth Gate is active, you are on solid ground, and you wear no Heavy armor: +1 Armor Defense and +1 Steadiness. Put it on when you channel your Earth Gate; it ends at the end of the encounter or when you use Channel Elements (switching your Gate). Standing on a creature isn't solid ground: switch it off by hand.</p>",
+    "<p>Your Earth Gate is active (Channel Elements). Living Stone: while you are on solid ground and wear no Heavy armor, +1 Armor Defense and +1 Steadiness, and you can use its Interrupt. Standing on a creature isn't solid ground: switch it off by hand. It ends at the end of the encounter or when you switch Gates.</p>",
     [
       { ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "increase", when: ["self:solid-ground", { not: "self:armor:heavy" }] },   // v0.0.788
       { ruleType: "stats", stat: "defense", defense: "steadiness", amount: 1, countsAs: "increase", when: ["self:solid-ground", { not: "self:armor:heavy" }] }
     ],
-    { ends: { duration: { until: "endOfEncounter" }, theyUseAction: { when: ["action:name:channel-elements"] } }, appliedToUser: true }
+    { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: GATE, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
+  add("effects", "effect", "Fire Gate", "icons/svg/fire.svg", fxSys(
+    "<p>Your Fire Gate is active (Channel Elements): you can use Heat Haze. It ends at the end of the encounter or when you switch Gates.</p>",
+    [],
+    { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: GATE, appliedToUser: true }
+  ), "Kineticist (Playtest)");
+  track();
+
+  // v0.0.862: Stonebind Grit's Steadiness penalty, its value (2 on a Tier 1, 1 on a Tier 2); one Effect for each duration the Tiers write
+  for (const [name, rounds] of [["Stonebind Grit (2 rounds)", 2], ["Stonebind Grit (1 round)", 1]]) {
+    add("effects", "effect", name, "icons/svg/net.svg", fxSys(
+      `<p>Your Steadiness is reduced by this Effect's value (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
+      [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
+      { ends: { duration: { until: "rounds", rounds } }, hasValue: true, maxValue: 2 }
+    ), "Spells");
+    track();
+  }
 }

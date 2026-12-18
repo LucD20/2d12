@@ -122,14 +122,15 @@ export function ignoredBy(actor, rule, traits) {
 
 const COVER_KEY = { low: "lowCover", medium: "mediumCover", high: "highCover" };
 /** v0.0.266 (Lucas, Aim): the names of what lets the creature's matching Actions ignore this cover level ("low", "medium", "high"). */
-export function coverIgnored(actor, level, traits, grantEffectId = null) {
+/** v0.0.862 (Mind Needle: an Action's own rule, `action:name:<its slug>`): `name`, the Action's name, so its own rules can hold. */
+export function coverIgnored(actor, level, traits, grantEffectId = null, name = "") {
   const out = [], seen = new Set();
   let facts = null;
   for (const { rule: r, effect: e } of rulesOfType(actor, "rolls")) {
     if (r.whoseRolls !== "theirs" || !r.ignores?.[COVER_KEY[level]]) continue;
     // v0.0.270 (Lucas, Aim): an effect that grants a use keeps its other settings for that use: on another roll they don't count
     if ((flagOf(e, "grants") ?? []).some(g => g.left > 0) && e.id !== grantEffectId) continue;
-    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
+    if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits, { name }))) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }
   return out;

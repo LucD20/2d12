@@ -526,6 +526,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       versions: new ArrayField(
         new SchemaField({
           ap: int(1, 0),   // 0: a 0 AP Action (only on your turn), or a 0R Reaction
+          surge: int(0, 0),   // v0.0.862 (Party 1, Frays of Sleep: "2 AP · 1 Surge"): the Surge this Version spends on use (hooks.mjs effectiveSurge)
           // a Split Action's versions ("weapon" / "power"); v0.0.409 (pack F2): any other text is an Art's Mode (its name), with its own traits,
           // Distance, Target and roll (empty: the Action's); "" for the others
           mode: str(), modeTraits: new ArrayField(str()), modeDistance: str(), modeTargets: str(), modeVs: str(),

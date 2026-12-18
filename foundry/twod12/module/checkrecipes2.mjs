@@ -223,32 +223,34 @@ export function moreRecipes2(h) {
 
     "fix-living-stone-gate": {
       mode: "auto",
-      summary: "Ragde with Living Stone (Earth Gate): AD and Steadiness +1; Channel Elements (1 AP) ends it (both back); again, the end of the encounter ends it",
+      // v0.0.862: the Gate comes from Channel Elements' Mode, one at a time (the Fire Gate ends the Earth Gate); no longer "any use of Channel Elements"
+      summary: "Ragde: Channel Elements (Earth Gate) gives Living Stone (Earth Gate): AD and Steadiness +1; Channel Elements (Fire Gate) ends it (both back) and gives the Fire Gate; the end of the encounter ends the Fire Gate",
       async run(ctx, a) {
         if (!ctx.hasScene()) { a.check("An active scene", false, "no active scene"); return; }
         const { actor: rag } = await ctx.spawn(RAG, { col: 0, row: 0 });
         await ctx.spawn(ORC, { col: 4, row: 0 });
-        const ls = await packEffect(ctx, /^living stone \(earth gate\)$/i);
-        a.check("Living Stone (Earth Gate) is in the Effects compendium", Boolean(ls));
-        if (!ls) return;
+        const ls = await packEffect(ctx, /^living stone \(earth gate\)$/i), fg = await packEffect(ctx, /^fire gate$/i);
+        a.check("Living Stone (Earth Gate) and Fire Gate are in the Effects compendium", Boolean(ls && fg));
+        if (!ls || !fg) return;
         await ctx.startCombat();
         a.check("It is Ragde's turn", await turnOf(ctx, RAG), turnKey(ctx));
         const b0 = await breakdowns(rag);
-        await put(rag, ls);
+        await useQuick(ctx, a, RAG, /^channel elements$/i, [], { mode: "Earth Gate" });
+        await waitFor(() => instancesOf(rag, ls).length, { timeout: 2500 });
+        a.check("Channel Elements (Earth Gate) gives it", instancesOf(rag, ls).length === 1);
         let b = await breakdowns(rag);
         a.equal("While it lasts: Armor Defense +1", b.ad.total, b0.ad.total + 1);
         a.equal("While it lasts: Steadiness +1", b.steady.total, b0.steady.total + 1);
-        await useQuick(ctx, a, RAG, /^channel elements$/i, [], { rdState: { ap: 1 }, ap: 1 });
-        await waitFor(() => !instancesOf(rag, ls).length, { timeout: 2500 });
-        a.check("Channel Elements ends it", !instancesOf(rag, ls).length, instancesOf(rag, ls).map(e => e.name).join(", "));
+        await useQuick(ctx, a, RAG, /^channel elements$/i, [], { mode: fg.name });
+        await waitFor(() => !instancesOf(rag, ls).length && instancesOf(rag, fg).length, { timeout: 2500 });
+        a.check("The Fire Gate ends it", !instancesOf(rag, ls).length, instancesOf(rag, ls).map(e => e.name).join(", "));
+        a.check("Ragde has the Fire Gate", instancesOf(rag, fg).length === 1);
         b = await breakdowns(rag);
         a.equal("Armor Defense back", b.ad.total, b0.ad.total);
         a.equal("Steadiness back", b.steady.total, b0.steady.total);
-        await put(rag, ls);
-        a.check("Put on again", instancesOf(rag, ls).length === 1);
         await endCombat(ctx);
-        await waitFor(() => !instancesOf(rag, ls).length, { timeout: 2500 });
-        a.check("The end of the encounter ends it", !instancesOf(rag, ls).length);
+        await waitFor(() => !instancesOf(rag, fg).length, { timeout: 2500 });
+        a.check("The end of the encounter ends the Fire Gate", !instancesOf(rag, fg).length);
       }
     },
 

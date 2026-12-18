@@ -302,6 +302,20 @@ Expect: The first time the roll window warns "Orc Warrior isn't Prone (its Requi
 Do: In a combat, with **Thaugrim (level 1)** holding his Mattock in both hands, make him use Relocate on an adjacent **Orc Warrior**.
 Expect: No "no free hand" question and no Release offered: the Relocate rolls as usual. A Shove still asks for a free hand.
 
+### n862-opportunity-attack · v0.0.862 · Opportunity Attack is offered when an adjacent enemy leaves
+Do: In a combat, put **Thaugrim (level 1)** next to an **Orc Warrior**; on the orc's turn, drag it one square away. Use Opportunity Attack from the Reactions message, then its Basic Attack button.
+Expect: The Reactions message offers Opportunity Attack before the orc leaves its square; Use spends 1R and the button rolls the Mattock's Basic Attack against the orc (no AP). An orc 2 squares away that moves: no offer.
+
+## Playtest: Tirza
+
+### n862-mind-needle · v0.0.862 · Mind Needle ignores Low Cover
+Do: With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.
+Expect: Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.
+
+### n862-frays-surge · v0.0.862 · Frays of Sleep spends 1 Surge
+Do: In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.
+Expect: At 0 Surge it is refused ("needs 1 Surge"); with 1 it is used and her Surge drops to 0. On a Tier 1 the goblin takes 2d6! Psychic and is Exhausted 1 for 2 rounds.
+
 ## Playtest: Goblin Sneak
 
 ### audit-faint-disc · v0.0.781 · A faint instance gets no disc
@@ -322,6 +336,22 @@ Expect: No Reaction window before the damage; the damage card lands, the wisp is
 Rev: 2
 
 ## Playtest: Ragde
+
+### n862-channel-elements · v0.0.862 · Channel Elements: the Gates, one at a time
+Do: Start a combat with **Ragde (level 1)** and an **Orc Warrior**. In the start stack, answer Channel Elements and pick Earth Gate. On his turn, use Channel Elements again (1 AP) and pick Fire Gate.
+Expect: At the start it costs 0 AP and Ragde gains Living Stone (Earth Gate): his sheet shows Armor Defense and Steadiness 1 higher. The second use costs 1 AP: Fire Gate replaces it and both values go back.
+
+### n862-living-stone · v0.0.862 · Living Stone's Interrupt
+Do: With **Ragde (level 1)**'s Earth Gate on, make an **Orc Warrior** Strike him; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.
+Expect: The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands (the damage takes it first). With the Fire Gate on, no offer.
+
+### n862-elemental-blast · v0.0.862 · Elemental Blast's Gates are Modes
+Do: With **Ragde (level 1)**, use Elemental Blast on a **Goblin Sneak** 2 squares away: pick Earth Gate; then on one 6 squares away: pick Fire Gate. Then, on a Bloodied goblin, use the Fire Gate until a Tier 3.
+Expect: A pick between Earth Gate and Fire Gate. Earth: Blunt damage, the 6-square goblin is out of range (3). Fire: [Ranged], Fire damage, 4 / 8 / 12. The Fire Gate's Tier 3 on a Bloodied goblin pushes nothing.
+
+### n862-stonebind · v0.0.862 · Stonebind Grit's Hindered and Steadiness
+Do: With **Ragde (level 1)**, use Stonebind Grit on an **Orc Warrior** until it fails the Save with a Tier 1, then on another with a Tier 2.
+Expect: Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and Steadiness 1 lower for 1 round.
 
 ### merge-ot-zone · v0.0.786 · Heat Shimmer places an [OT: Obscured] Zone that Sight reads
 Do: With **Ragde (level 1)**, use Heat Shimmer on a square between him and a **Goblin Sneak** in bright light; hover the placed area, then target the goblin with Ragde.

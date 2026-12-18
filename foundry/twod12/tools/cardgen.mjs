@@ -212,6 +212,8 @@ export function cardSystem(c, resolve = s => s) {
   if (prose) sys.description = resolve(prose);
   if (c.category === "Basic attack") sys.basicAttack = true;   // an NPC's Basic attack stands in for the Weapon Attack NPCs don't have
   sys.versions = versionsOf(c).map((v, i) => { const d = versionData(c, v, resolve); if (area && i > 0 && area.sizes[i] && area.sizes[i] !== area.sizes[0]) d.areaSize = area.sizes[i]; return d; });
+  // v0.0.862 (Party 1, Frays of Sleep): a cost that adds Surge ("2 AP · 1 Surge") is each Version's Surge (actions.mjs pays it on use)
+  { const sg = Number(c.surgeCost ?? String(c.cost ?? "").match(/(\d+)\s*Surge\b/i)?.[1] ?? 0); if (sg > 0) for (const d of sys.versions) d.surge = sg; }
   if (c.flavor) sys.flavor = c.flavor;
   // v0.0.411 (pack F2, the card's look): a Structure card's labeled lines and Special, for the card (its prose stays the description for the other surfaces)
   if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); if (c.linesAfter?.length) sys.linesAfter = c.linesAfter.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); }   // v0.0.604: linesAfter (Overcast)
