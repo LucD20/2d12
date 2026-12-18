@@ -18,6 +18,7 @@ Fast, exact math on today's finalized rules (4 AP end-of-turn, Doomed At-will St
   - `node book/ruler/cli.mjs report` (regenerates `book/ruler/current-report.md`)
   - `node book/ruler/test.mjs` (fast self-test)
   - `node book/ruler/weapon-worth.mjs [--mod 1]` (2026-12-18): each finished weapon's row and properties in one unit; the result: `book/cards/weapon-worth.md`
+  - `node book/ruler/technique-worth.mjs [--mod 1]` (2026-12-18): each Weapon Technique against a Basic Attack with its weapon (the band, 10% to 35% more); the result: `book/cards/technique-worth.md`
 
 ### Folder Layout & Archived Legacy
 - **Kept in place for Foundry tests & frozen SIM:** `spec.mjs` (`t177`, `t178`), `map.mjs` + `maps/` (`t246`, `t247`), `bestiary-today.mjs` + `sim/` (`t246`), `fights.txt`, `rework/`, `classes/`, `catalogue/`, `encounter-score/`.
