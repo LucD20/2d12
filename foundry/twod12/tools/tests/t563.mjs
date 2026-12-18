@@ -9,7 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const { LAYOUTS, sceneDocs, wallSegments, rectShapes, cellsOf } = await import("../scenes.mjs");
 
 // pure pieces
-assert.deepEqual(wallSegments(["...", ".O.", "..."]).length, 4, "a lone pillar: 4 walls");
+assert.deepEqual(wallSegments(["...", ".O.", "..."]), [[150, 114, 186, 150], [186, 150, 150, 186], [150, 186, 114, 150], [114, 150, 150, 114]], "a lone pillar (v0.0.860): 4 walls in a diamond inside its square");
+assert.ok(wallSegments(["...", ".O.", "..."]).flat().every(v => v % 100 !== 0), "the pillar's walls reach no square's edge or corner (Chapter 3, Corners)");
+assert.equal(wallSegments(["#O."]).length, 5, "a pillar against a wall: the wall keeps its face (1) and the pillar its diamond (4)");
 assert.deepEqual(wallSegments(["....", ".##.", "...."]).sort(), [[100, 100, 300, 100], [100, 200, 300, 200], [100, 100, 100, 200], [300, 100, 300, 200]].sort(), "a 2-square wall: joined edges");
 assert.equal(wallSegments(["#..", "...", "..."]).length, 2, "the map's border gets no wall");
 assert.deepEqual(rectShapes([{ i: 0, j: 0 }, { i: 0, j: 1 }, { i: 0, j: 3 }]).map(s => [s.x, s.width]), [[0, 200], [300, 100]], "runs of squares");

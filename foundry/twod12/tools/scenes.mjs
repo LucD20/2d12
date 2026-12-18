@@ -2,7 +2,8 @@
 // tools/scenes/layouts.json (one character a square; its legend there). The picture (art/scenes/<slug>.webp) is drawn from the same file by
 // tools/scenes/draw-scenes.py, so the walls, the terrain and the picture agree. Foundry V14 keeps a scene's picture on a Level (Scene.levels), not on
 // the Scene. What each character gives:
-//   # O t A   solid: walls on every side it shares with a square that isn't solid (they block movement, sight, light and sound)
+//   # t A     solid: walls on every side it shares with a square that isn't solid (they block movement, sight, light and sound)
+//   O         a pillar, grave or standing stone: four walls in a small diamond inside its square (v0.0.860; wallSegments)
 //   ~ w       Difficult Terrain: one Region with Foundry's own modifyMovementCost behavior (move.mjs dtRegions reads it), drawn on the picture
 //   r         Difficult Terrain (above) and [OT: Obscured]: a Region carrying this system's Zone (areafx.mjs areasNow reads flags.twod12.zone)
 //   f         [HT: Entering, Turn], [V] 1d8! Fi: a Region carrying a Zone with a hazardousTerrain row (as an ad hoc [HT] area)
@@ -15,15 +16,18 @@ import { idOf } from "./ids.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const LAYOUTS = JSON.parse(fs.readFileSync(path.join(here, "scenes", "layouts.json"), "utf8"));
-const S = 100, SOLID = new Set(["#", "O", "t", "A"]), DIFFICULT = new Set(["~", "w", "r"]);
+const S = 100, SOLID = new Set(["#", "O", "t", "A"]), EDGED = new Set(["#", "t", "A"]), PILLAR_R = 36, DIFFICULT = new Set(["~", "w", "r"]);
 const MOVE = 20, SENSE = 20;   // CONST.WALL_MOVEMENT_TYPES.NORMAL, CONST.WALL_SENSE_TYPES.NORMAL
 
 /** Pure: the cells of a grid holding one of the characters, as { i, j }. */
 export const cellsOf = (grid, chars) => grid.flatMap((row, i) => [...row].map((ch, j) => (chars.has(ch) ? { i, j } : null)).filter(Boolean));
 
-/** Pure: the wall segments around the solid squares, joined where they run on in a straight line: [[x1, y1, x2, y2], ...]. */
+/** Pure: the wall segments around the solid squares, joined where they run on in a straight line: [[x1, y1, x2, y2], ...].
+ * v0.0.860 (Lucas, 2026-12-18: "Pillars can simply use 4 walls in a small diamond shape"): a pillar (O) is four walls in a diamond inside its square,
+ * its points 36 px from the centre (the drawn stone's size), not its square's edges: Chapter 3's Corners, "a small object in the middle of a square
+ * doesn't reach the corner", so the diagonals past it stay open; the square itself still can't be entered. Walls, trees and the altar keep their edges. */
 export function wallSegments(grid) {
-  const H = grid.length, W = grid[0].length, solid = (i, j) => i >= 0 && j >= 0 && i < H && j < W && SOLID.has(grid[i][j]);
+  const H = grid.length, W = grid[0].length, solid = (i, j) => i >= 0 && j >= 0 && i < H && j < W && EDGED.has(grid[i][j]);
   const h = new Map(), v = new Map();   // edge rows / columns -> sorted unit edges
   const push = (m, k, a) => { if (!m.has(k)) m.set(k, []); m.get(k).push(a); };
   for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
@@ -37,6 +41,10 @@ export function wallSegments(grid) {
   const runs = (m, make) => { for (const [k, list] of m) { const xs = [...new Set(list)].sort((a, b) => a - b); let a = xs[0], b = xs[0]; for (const x of xs.slice(1)) { if (x === b + 1) { b = x; continue; } out.push(make(k, a, b)); a = b = x; } out.push(make(k, a, b)); } };
   runs(h, (i, a, b) => [a * S, i * S, (b + 1) * S, i * S]);
   runs(v, (j, a, b) => [j * S, a * S, j * S, (b + 1) * S]);
+  for (const { i, j } of cellsOf(grid, new Set(["O"]))) {
+    const cx = (j + 0.5) * S, cy = (i + 0.5) * S, r = PILLAR_R, n = [cx, cy - r], e = [cx + r, cy], s = [cx, cy + r], w = [cx - r, cy];
+    out.push([...n, ...e], [...e, ...s], [...s, ...w], [...w, ...n]);
+  }
   return out;
 }
 

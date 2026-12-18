@@ -3,7 +3,7 @@
  "legend": {
   ".": "open ground",
   "#": "wall (solid)",
-  "O": "pillar, grave or standing stone (solid)",
+  "O": "pillar, grave or standing stone (solid: four walls in a small diamond inside its square, so the diagonals past it stay open)",
   "t": "tree (solid)",
   "A": "altar (solid)",
   "~": "Difficult Terrain (rubble, pews, scree, mud)",

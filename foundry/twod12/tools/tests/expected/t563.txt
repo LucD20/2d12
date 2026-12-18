@@ -1,4 +1,4 @@
-Playtest: The Burnt Chapel: Normal (Encounter Score 35); walls 84; lights 0; Darkness 0; regions: Difficult Terrain (45); starts: 1 Ash Acolyte (squad A), 2 Ash Acolyte (squad A), 3 Ash Priest, 4 Pyre Guard, 5 Wolf
+Playtest: The Burnt Chapel: Normal (Encounter Score 35); walls 86; lights 0; Darkness 0; regions: Difficult Terrain (45); starts: 1 Ash Acolyte (squad A), 2 Ash Acolyte (squad A), 3 Ash Priest, 4 Pyre Guard, 5 Wolf
 Playtest: The Pyre on the Hill: Hard (Encounter Score 54); walls 40; lights 2; Darkness 0.85; regions: Difficult Terrain (18), The pyre [HT: Entering, Turn] (9); starts: 1 Ash Templar, 2 Ash Priest, 3 Ash Acolyte (squad A), 4 Ash Acolyte (squad A)
 Playtest: The Sunken Road: Normal, the top of the band (Encounter Score 44); walls 19; lights 0; Darkness 0; regions: Difficult Terrain (214), Reeds [OT: Obscured] (22), Deadly Hazard: the ravine (28); starts: 1 Pyre Guard, 2 Wolf, 3 Ash Acolyte (squad A), 4 Ash Acolyte (squad B), 5 Ash Acolyte (squad C)
 the pyre's Zone: {"row":"hazardousTerrain","affects":"everyone","alsoOrigin":true,"patterns":["entering","turn"],"damage":[{"dice":"1d8!","pool":"B","subtype":"Fi"}],"note":""} 9 cells
