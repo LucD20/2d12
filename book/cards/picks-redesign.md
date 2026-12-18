@@ -251,7 +251,7 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 > Distance: Weapon | Target: One creature
 > **Effect:** Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce. Each adds 1[D] on its Tier 2 and Tier 3.
 
-## Decision 4: the Mattock's table row (proposed 2026-12-18, waiting for Lucas)
+## Decision 4: the Mattock's table row (DECIDED 2026-12-18: row 2, Pierce / Slash, Vicious, Tool)
 
 **The level it has to sit on.** The two-handed Basic sword: the Longsword's `0 / 6 + 1d4! / 9 + 1d6!`, about 9.3 on a Tier 2 and 13.2 on a Tier 3 (a d8! averages 5.1). Today's placeholder Greatpick: `0 / 5 + 1d6! / 9 + 1d8!` (9.2 / 14.1) with Puncture 3 (Mail) and Vicious, for nothing.
 
@@ -271,3 +271,72 @@ Way 2 as first written was about +0.7 on a 1 AP card; the knives' and swords' Te
 - **Two-handed, Melee, Range 1, Basic.** The name **Mattock** replaces "Greatpick" in Chapter 15 and in `playtest-drafts/party-1.md` (Thaugrim's "Matilda").
 
 **For Lucas:** the damage (1, 2 or 3); Pierce / Slash or Pierce; Vicious, yes or no; Tool, yes or no.
+
+**Lucas's answer (2026-12-18): "Yes. Of course show me all before applying anything".** Row 2 with everything as proposed. **THE MATTOCK'S ROW IS DECIDED:**
+
+| Name | Group | Properties | Subtype | Range | Damage | Rung |
+|---|---|---|---|---|---|---|
+| **Mattock** | Picks | Melee, Puncture 3 (Mail), Tool, Two-handed, Vicious | Pierce / Slash | 1 | [V] 0 / 4 + 1d6! / 9 + 1d8! | Basic |
+
+**Nothing is applied until he has seen the whole tree** (after decision 5, the full set in one place).
+
+## Decision 5: the Mattock's Weapon Technique (proposed 2026-12-18, waiting for Lucas)
+
+**The band** (decided above): 10% to 35% over today's Basic Attack. The Mattock's Basic Attack at Arms +2 against Defense 13 (28% / 45% / 27%): Tier 1 1d4! (3.3), Tier 2 1[W] + [Mod] (10.2), Tier 3 1[W] + 1[D] + [Mod] (21.3): **about 11.3**. The band: **about 12.4 to 15.2**. Riders priced with Chapter 14's table, as a margin (Prone 4) `[judgment]`.
+
+**What it should show:** the two-handed line's job (decision 1): the haft that hooks, and the blow on a foe who is down. The Nadziak's card is the hammer and the beak in one turn; the Mattock's should play differently.
+
+**Way 1, Haul Down (Claude's pick):** the beak hooks behind a knee and the haft drags the foe down.
+
+> **Haul Down** · Round · 1 AP
+> *You hook the beak behind your foe's knee and haul on the haft until it hits the ground.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Requirement:** The target's SR is at most 1 higher than yours.
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** [V] [Mod].
+> **Tier 2:** [V] 1[W]; Prone.
+> **Tier 3:** [V] 1[W] + [Mod]; add 1[D]; Prone.
+
+- **Priced:** damage about 10.0; Prone on 72% of uses (4 each) about +2.9: **about 12.9, +14%**.
+- **The decision it gives:** a big foe can't be hauled down (Trip's own size limit); a Prone foe takes a Boon on every ally's melee Strike and can't Evade, so the turn after it is the party's.
+- **Against:** it folds the Trip Basic Action (Round, 1 AP) into a Strike, as Seizing Cut folded Shove; the swords' measure priced that fold at about a third of a Weapon Attack, which would put it near the band's top.
+
+**Way 2, Raven's Beak** (Thaugrim's draft, re-priced): the blow on a foe already down.
+
+> **Raven's Beak** · Round · 1 AP
+> *You turn the head in your hands and bring the beak down on a foe who can't get out from under it.*
+> Weapon · Melee · Strike
+> Distance: Weapon | Target: One creature
+> **Attack:** Arms vs. Armor Defense
+> **Tier 1:** [V] [Mod].
+> **Tier 2:** [V] 1[W] + [Mod]; if the target is Prone, add 1[D].
+> **Tier 3:** [V] 1[W] + 1[D] + [Mod]; if the target is Prone, add 2[D].
+
+- **Priced:** against a standing foe about 10.9 (**−3%**, under a Basic Attack); against a Prone one about 15.6 (**+38%**). In the band only if a third of its uses or more find a Prone target.
+- **Against:** empty without a partner (Trip, a Shove into a wall, an ally's card); the band can't hold it in both cases. It reads the research best (item 9: the armored man was finished on the ground).
+
+**Way 3, Haft Hook:** the long haft drags the foe to you.
+
+> **Haft Hook** · Round · 1 AP
+> Tier 1: Pulled 1. Tier 2: [V] 1[W]; Pulled 2. Tier 3: [V] 1[W] + [Mod]; add 1[D]; Pulled 2.
+
+- **Priced:** Pulled is not in the table; about 1.5 `[judgment]`: **about 11.2, −1%**, under the band.
+- **Against:** a Range 1 weapon pulling 2 squares pulls the foe past you; hooking at a distance is the Bec de Corbin's and the Ge's (pole weapons), not a Basic pick's.
+
+**Every candidate the rules offer, with its reason:**
+
+| Candidate | In or out |
+|---|---|
+| Prone | **way 1**, and the condition of way 2 |
+| Pulled, Pushed, Slid, Reposition | way 3; Shove and Seizing Cut own pushing and sliding |
+| Hindered | Trip's 2 AP Version on a Tier 1: a hooked leg; weaker than Prone, kept as a fallback for way 1's Tier 1 |
+| Immobilized, Grabbed | the haft holds nothing; Seizing Cut's |
+| Vulnerable | Prone already gives melee Boons; both would stack on one foe |
+| Dazed, Staggered | the Nadziak's hammer face (Ring the Helm, not taken) |
+| Winded, Pressed | Hacking Draw's, Thwart Cut's |
+| Guard (ignore, break) | Puncture is the pick's word for Guard; Gap Thrust ignores it |
+| Two rolls (the Nadziak's shape) | the two Basic picks would play alike |
+| Boons, Banes, AP, light, Provoked, Daunted | nothing in a mattock says them |
+
+**For Lucas:** way 1, 2 or 3. After it, the whole tree in one place for his look before anything is applied.
