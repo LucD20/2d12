@@ -36,11 +36,11 @@
      "rev": 1
     },
     {
-     "id": "n833-ruler-info",
-     "v": "v0.0.833",
-     "title": "Paste the ruler's console line (so the cost function's install can be reduced)",
-     "do": "Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with \"twod12 | ruler\" and paste it into the report (a Fail with the line in its note works too).",
-     "expect": "A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line \"twod12 | ruler {...}\". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.",
+     "id": "n841-ruler-counts",
+     "v": "v0.0.841",
+     "title": "The ruler still counts Difficult Terrain (its cost is on the movement actions only)",
+     "do": "After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.",
+     "expect": "The ruler reads 4 (Sylwen's square counts 1 more) and the bar takes 4 squares. The notification ends in \"the ruler counts it\" and names each action with \"assigned\" or \"defined\": note which word in the report. No error in the console.",
      "rev": 1
     },
     {

@@ -21,7 +21,7 @@ the grid fails to give a square's center: no darkness, but the enemy still count
 
 --- the cost function (the ruler)
 before: false
-installed: ["actions.walk.getCostFunction","actions.fly.getCostFunction","actions.crawl.getCostFunction","TokenDocument#getMovementCostFunction"] | counts Difficult Terrain: true | the teleport action is left alone: true
+installed: ["actions.walk.getCostFunction","actions.fly.getCostFunction","actions.crawl.getCostFunction"] | counts Difficult Terrain: true | the teleport action is left alone: true
 bright scene, empty square: 1
 the other shape, (cost, from, to, distance): bright 1 | an action with no cost function of its own: 1
 ... in the dark: 2 | the crawl action: 2 | a base cost of 3 over a distance of 1 stays 3: 3 | distance 5, base 5 (a 5-foot grid: v0.0.533, 1 square more = 5): 10
@@ -30,17 +30,16 @@ dark scene: 2 | 5-foot squares: 10 | given the document instead of the token: 2 
 a square with an enemy: 1 (as an action: 1) | with a friend (willing): 2 | a hidden token: 1 | an empty square next to it: 1
 an enemy in the dark: counts double, not four times: 2
 a 2x2 creature (v0.0.468: its steps read as Foundry gives them, the center until a drag's first step says): 1 (its squares are at 0,1 and 0,2: the Orc is on 0,2) | one step away from it: 1
-installing again does not wrap twice: ["actions.walk.getCostFunction","actions.fly.getCostFunction","actions.crawl.getCostFunction","TokenDocument#getMovementCostFunction"] | an enemy square still costs 1
+installing again does not wrap twice: ["actions.walk.getCostFunction","actions.fly.getCostFunction","actions.crawl.getCostFunction"] | an enemy square still costs 1
 a base cost that is already double stays double: 2
-through a TokenDocument method: ["TokenDocument#getMovementCostFunction"] | a dark step costs 2
-a method that doesn't return a function is left alone: 7 [Function (anonymous)]
---- a setting that Foundry has locked (as in your Foundry: the property is read-only)
-the property is read-only but can be defined               → {"actions.walk.getCostFunction":"defined","actions.fly.getCostFunction":"assigned"} | a dark step costs 2 | counts: true 
-the action is frozen (the other action is not)             → {"actions.walk.getCostFunction":"replaced the action","actions.fly.getCostFunction":"assigned"} | a dark step costs 2 | counts: true 
-the action and the actions are frozen                      → {"actions.walk.getCostFunction":"replaced the actions"} | a dark step costs 2 | counts: true 
-the whole movement settings are frozen                     → {"actions.walk.getCostFunction":"replaced the movement settings"} | a dark step costs 2 | counts: true 
-everything frozen, even CONFIG.Token:                      → installed [] | counts: false | failed: {"actions.walk.getCostFunction":"the setting is locked in every way tried"} | hints: {"movementKeys":["actions"],"actionKeys":["label","getCostFunction"],"walkFrozen":true,"actionsFrozen":true,"movementFrozen":true,"TokenDocument":[],"Token":[],"TokenRuler":[],"rulerClass":null}
-one action locked in the way above, one fine: both attach: {"actions.walk.getCostFunction":"replaced the action","actions.crawl.getCostFunction":"assigned"}
+a TokenDocument method is left alone: [] | its dark step costs 1 | counts: false
+--- a setting that Foundry has locked: reported, the cost is then added when the move is made
+nothing locked (Foundry 14.368)                    → {"actions.walk.getCostFunction":"assigned","actions.fly.getCostFunction":"assigned"} | a dark step on the ruler costs 2 | counts: true 
+asked again (rulerInfo): the way it took, kept     → {"actions.walk.getCostFunction":"assigned","actions.fly.getCostFunction":"assigned"} | a dark step on the ruler costs 2 | counts: true 
+the property is read-only but can be defined       → {"actions.walk.getCostFunction":"defined","actions.swim.getCostFunction":"assigned"} | a dark step on the ruler costs 2 | counts: true 
+the walk action is frozen, the fly action is not   → {"actions.fly.getCostFunction":"assigned"} | a dark step on the ruler costs 1 | counts: false | failed: {"actions.walk.getCostFunction":"the action is locked (assigning and defining both failed)"}
+the only action is frozen                          → {} | a dark step on the ruler costs 1 | counts: false | failed: {"actions.walk.getCostFunction":"the action is locked (assigning and defining both failed)"}
+... its hints: {"movementKeys":["actions"],"actionKeys":["label","getCostFunction"],"walkFrozen":true,"actionsFrozen":false,"movementFrozen":false,"TokenDocument":[],"Token":[],"TokenRuler":[],"rulerClass":null}
 --- Foundry with nothing to attach to
 installed: ["actions.walk.getCostFunction"] | counts: true | what it reports for the developer: {}
 the console line is plain text to copy: undefined | notice: info: Difficult Terrain is part of Foundry's movement cost (actions.wa...

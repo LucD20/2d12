@@ -346,11 +346,7 @@ const hardCost = (base, doc) => (...a) => {
   const cost = typeof base === "function" ? base(...a) : (action ? a[0] : step);
   return hardStep(doc, to, step, cost, from);
 };
-const wrapCost = (orig, docOf) => function (...args) {
-  const base = orig.apply(this, args);
-  return typeof base === "function" ? hardCost(base, docOf(this, args)) : base;
-};
-const COST_METHOD = /cost.*function$/i, HINTS = /cost|terrain|difficult|measure|waypoint|label|ruler/i;
+const HINTS = /cost|terrain|difficult|measure|waypoint|label|ruler/i;
 const protoNames = (start, re) => {
   const out = new Set();
   for (let p = start; p && p !== Object.prototype; p = Object.getPrototypeOf(p))
@@ -359,25 +355,26 @@ const protoNames = (start, re) => {
 };
 
 /**
- * Put a cost function on an action. Foundry may have locked the setting (read-only, or a sealed object), so this tries, in order: plain assignment, defining the property,
- * a copy of the action in its place, a copy of the actions in their place, and a copy of the movement settings in their place. Returns how it worked, or "".
+ * Put a cost function on a movement action. Two ways, in order: plain assignment, then defining the property (an older Foundry of Lucas's held
+ * it read-only). v0.0.841: three more went (a copy of the action, of the actions, of the movement settings in their place): Lucas's `rulerInfo`
+ * line on Foundry 14.368 shows every action holding ours. That line read "already", so which of the two took is not known yet: rulerInfo now
+ * names it (firstHow), and the one not used can go. Returns "assigned", "defined", or "" when the action is locked (rulerInfo then says so).
  */
+const firstHow = new Map();   // an action's label -> how its cost function was put there
 function adoptCostFunction(name, wrapped) {
-  const token = CONFIG.Token, took = () => token?.movement?.actions?.[name]?.getCostFunction === wrapped;
-  const cfg = token?.movement?.actions?.[name];
-  try { cfg.getCostFunction = wrapped; if (took()) return "assigned"; } catch (e) { /* locked */ }
+  const cfg = CONFIG.Token?.movement?.actions?.[name], took = () => CONFIG.Token?.movement?.actions?.[name]?.getCostFunction === wrapped;
+  try { cfg.getCostFunction = wrapped; if (took()) return "assigned"; } catch (e) { /* read-only */ }
   try { Object.defineProperty(cfg, "getCostFunction", { value: wrapped, writable: true, configurable: true, enumerable: true }); if (took()) return "defined"; } catch (e) { /* locked */ }
-  const copy = { ...cfg, getCostFunction: wrapped };
-  try { token.movement.actions[name] = copy; if (took()) return "replaced the action"; } catch (e) { /* locked */ }
-  try { token.movement.actions = { ...token.movement.actions, [name]: copy }; if (took()) return "replaced the actions"; } catch (e) { /* locked */ }
-  try { token.movement = { ...token.movement, actions: { ...token.movement.actions, [name]: copy } }; if (took()) return "replaced the movement settings"; } catch (e) { /* locked */ }
   return "";
 }
 
 /**
  * Make Difficult Terrain of this system part of the movement cost that Foundry measures, so its ruler shows 2 for a dark square or an enemy's square.
- * Two places are tried: the cost function of each movement action (CONFIG.Token.movement.actions.*.getCostFunction), and Token or TokenDocument methods whose name ends in "CostFunction".
- * If Foundry has neither, or they are locked, nothing changes (the cost is added when the move is made). Returns { installed, how, failed, candidates, hints }.
+ * One place (v0.0.841): the cost function of each movement action (CONFIG.Token.movement.actions.*.getCostFunction), which is the one V14's ruler
+ * and its measured path call. Before, a Token or TokenDocument method whose name ends in "CostFunction" was wrapped too: on 14.368 that was
+ * Token#_getMovementCostFunction, which builds its cost from the actions' (so V13's source reads; 14.368's was not read from here): a step
+ * was then priced twice, and the second time changed nothing. If a ruler ever stops counting Difficult Terrain, `game.twod12.rulerInfo()`.
+ * If an action is locked, nothing changes for it (the cost is added when the move is made). Returns { installed, how, failed, candidates, hints }.
  */
 export function installDarknessCost() {
   const installed = [], how = {}, failed = {}, candidates = [], hints = {};
@@ -389,7 +386,7 @@ export function installDarknessCost() {
         if (!cfg || typeof cfg !== "object" || cfg.teleport) continue;   // a teleport has no path to be hard
         const label = `actions.${name}.getCostFunction`, had = typeof cfg.getCostFunction === "function";
         if (had) candidates.push(label);
-        if (cfg.getCostFunction?.twod12Hard) { installed.push(label); how[label] = "already"; continue; }
+        if (cfg.getCostFunction?.twod12Hard) { installed.push(label); how[label] = firstHow.get(label) ?? "already"; continue; }   // v0.0.841: rulerInfo names the way it took at the start
         const orig = had ? cfg.getCostFunction : null;
         const wrapped = function (token, options) {   // an action without a cost function gets one that only adds the Difficult Terrain
           const base = orig ? orig.call(this ?? cfg, token, options) : null;
@@ -397,17 +394,8 @@ export function installDarknessCost() {
         };
         wrapped.twod12Hard = true;
         const result = adoptCostFunction(name, wrapped);
-        if (result) { installed.push(label); how[label] = result; } else failed[label] = "the setting is locked in every way tried";
+        if (result) { installed.push(label); how[label] = result; firstHow.set(label, result); } else failed[label] = "the action is locked (assigning and defining both failed)";
       } catch (e) { failed[`actions.${name}`] = String(e?.message ?? e); }
-    }
-    for (const [label, proto, docOf] of [["TokenDocument", CONFIG?.Token?.documentClass?.prototype, self => self], ["Token", CONFIG?.Token?.objectClass?.prototype, self => self?.document]]) {
-      if (!proto) continue;
-      for (const n of protoNames(proto, COST_METHOD)) {
-        candidates.push(`${label}#${n}`);
-        const orig = proto[n];
-        if (orig.twod12Hard) { installed.push(`${label}#${n}`); continue; }
-        try { const wrapped = wrapCost(orig, docOf); wrapped.twod12Hard = true; proto[n] = wrapped; installed.push(`${label}#${n}`); how[`${label}#${n}`] = "assigned"; } catch (e) { failed[`${label}#${n}`] = String(e?.message ?? e); }
-      }
     }
   } catch (e) { console.warn("twod12 | Difficult Terrain cost", e); }
   if (!installed.length) {   // what is there to look at, for the developer
@@ -423,7 +411,8 @@ export function installDarknessCost() {
       hints.rulerClass = CONFIG?.Token?.rulerClass?.name ?? null;
     } catch (e) { hints.error = String(e?.message ?? e); }
   }
-  rulerCountsDifficult = installed.length > 0;
+  // v0.0.841: counted only when every action took it. One locked action would leave its steps unpriced on the ruler while the payment trusted it.
+  rulerCountsDifficult = installed.length > 0 && !Object.keys(failed).length;
   return { installed, how, failed, candidates, hints };
 }
 
@@ -431,10 +420,13 @@ export function installDarknessCost() {
 export function rulerInfo() {
   const info = { countsDifficult: rulerCountsDifficult, ...installDarknessCost() };
   console.log("twod12 | ruler " + JSON.stringify(info));
+  const locked = Object.keys(info.failed);
   ui.notifications.info(
-    info.installed.length
+    info.installed.length && !locked.length
       ? `Difficult Terrain is part of Foundry's movement cost (${info.installed.map(n => `${n}: ${info.how[n]}`).join("; ")}): the ruler counts it.`
-      : "Foundry's movement cost function was not found, so the ruler does not count Darkness or enemies' squares (the cost is added when the move is made). Copy the console line that starts with \"twod12 | ruler\" and send it to the developer."
+      : locked.length
+        ? `Foundry locked the cost of ${locked.join(", ")}, so the ruler is not trusted for Difficult Terrain (the cost is added when the move is made). Copy the console line that starts with "twod12 | ruler" and send it to the developer.`
+        : "Foundry's movement cost function was not found, so the ruler does not count Darkness or enemies' squares (the cost is added when the move is made). Copy the console line that starts with \"twod12 | ruler\" and send it to the developer."
   );
   return info;
 }

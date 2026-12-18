@@ -43,9 +43,9 @@ Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warr
 Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. No error in the console.
 Rev: 1
 
-### n833-ruler-info · v0.0.833 · Paste the ruler's console line (so the cost function's install can be reduced)
-Do: Open a scene with the token of **Aveline (level 1)** on it, press F12, type `game.twod12.rulerInfo()` in the console and press Enter. Copy the line that starts with "twod12 | ruler" and paste it into the report (a Fail with the line in its note works too).
-Expect: A notification says whether Difficult Terrain is part of Foundry's movement cost, and the console holds one line "twod12 | ruler {...}". That line tells which of the five install ways this Foundry takes; the other four can go once it is known.
+### n841-ruler-counts · v0.0.841 · The ruler still counts Difficult Terrain (its cost is on the movement actions only)
+Do: After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.
+Expect: The ruler reads 4 (Sylwen's square counts 1 more) and the bar takes 4 squares. The notification ends in "the ruler counts it" and names each action with "assigned" or "defined": note which word in the report. No error in the console.
 
 ### n833-one-cost · v0.0.833 · The ruler, the area and the counter agree
 Do: On a map with a Difficult Terrain region (the ford), in a combat: on the turn of **Aveline (level 1)**, show her Advance's area, then drag her 4 squares through 2 squares of the ford and read the ruler before dropping. Use her Evade and drag her through the square of **Sylwen (level 1)**. Then drag the **Ogre Chieftain** (a Large token) 3 squares through the ford on its turn.

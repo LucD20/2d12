@@ -38,4 +38,4 @@ Cuir Bouilli's Evade, its free square unused: step 2, enter 0, hard true
 Cuir Bouilli's Evade, after it: step 2, enter 1, hard true
 --- wired
 the ruler, the area and the Charge's line ask the one rule: true true true
-every install way of the cost function is kept (not reduced before Lucas's rulerInfo line): true | rulerCountsDifficult and bigMode kept: true
+the cost function is put on the actions only (v0.0.841, after Lucas's rulerInfo line): true | rulerCountsDifficult and bigMode kept: true

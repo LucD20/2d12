@@ -72,30 +72,26 @@ console.log("\n--- the cost function (the ruler)");
   const big = mk("Ogre", 0, 6, 1, {}, 2); console.log("a 2x2 creature (v0.0.468: its steps read as Foundry gives them, the center until a drag's first step says):", step({ i: 1, j: 2 }, big, 1), "(its squares are at 0,1 and 0,2: the Orc is on 0,2)", "| one step away from it:", step({ i: 1, j: 6 }, big, 1));
   const again = M.installDarknessCost(); console.log("installing again does not wrap twice:", JSON.stringify(again.installed), "| an enemy square still costs", step({ i: 0, j: 2 }));
   console.log("a base cost that is already double stays double:", (CONFIG.Token.movement.actions.walk.getCostFunction = Object.assign(() => (f, t, s) => 2 * s, {}), M.installDarknessCost(), step({ i: 0, j: 2 })));
-  // the other place: a Token or TokenDocument method that ends in CostFunction
+  // v0.0.841 (Lucas's rulerInfo line on Foundry 14.368: every action holds ours): the actions are the one place. A Token or TokenDocument
+  // method that ends in CostFunction is no longer wrapped, and a frozen action is reported: no copy of it is put in its place
   CONFIG.Token = { documentClass: FakeTokenDocument, objectClass: class FakeToken2 {}, movement: { actions: {} } };
   const viaDoc = M.installDarknessCost(); canvas.environment.darknessLevel = 1;
-  console.log("through a TokenDocument method:", JSON.stringify(viaDoc.installed), "| a dark step costs", new FakeTokenDocument(me.actor).getMovementCostFunction()({ i: 0, j: 0 }, { i: 0, j: 1 }, 1));
-  class Broken { constructor(a) { this.actor = a; } getMovementCostFunction() { return 7; } }
-  CONFIG.Token = { documentClass: Broken, movement: { actions: { walk: { getCostFunction: () => 9 } } } }; M.installDarknessCost();
-  console.log("a method that doesn't return a function is left alone:", new Broken(me.actor).getMovementCostFunction(), CONFIG.Token.movement.actions.walk.getCostFunction());
-  console.log("--- a setting that Foundry has locked (as in your Foundry: the property is read-only)");
+  console.log("a TokenDocument method is left alone:", JSON.stringify(viaDoc.installed), "| its dark step costs", new FakeTokenDocument(me.actor).getMovementCostFunction()({ i: 0, j: 0 }, { i: 0, j: 1 }, 1), "| counts:", M.rulerCountsDifficult);
+  canvas.environment.darknessLevel = 0;
+  console.log("--- a setting that Foundry has locked: reported, the cost is then added when the move is made");
   {
     const dark = () => { canvas.environment.darknessLevel = 1; const v = CONFIG.Token.movement.actions.walk.getCostFunction(me)({ i: 0, j: 0 }, { i: 0, j: 1 }, 1); canvas.environment.darknessLevel = 0; return v; };
-    const report = (label, r) => console.log(label.padEnd(58), "→", JSON.stringify(r.how), "| a dark step costs", dark(), "| counts:", M.rulerCountsDifficult, Object.keys(r.failed).length ? "| failed: " + JSON.stringify(r.failed) : "");
+    const report = (label, r) => console.log(label.padEnd(50), "→", JSON.stringify(r.how), "| a dark step on the ruler costs", dark(), "| counts:", M.rulerCountsDifficult, Object.keys(r.failed).length ? "| failed: " + JSON.stringify(r.failed) : "");
+    CONFIG.Token = { movement: { actions: { walk: { label: "Walk", getCostFunction: () => plain }, fly: { getCostFunction: () => plain } } } };
+    const first = M.installDarknessCost(); report("nothing locked (Foundry 14.368)", first);
+    report("asked again (rulerInfo): the way it took, kept", M.installDarknessCost());
     const lockedProp = () => { const c = { label: "Walk" }; Object.defineProperty(c, "getCostFunction", { value: () => plain, writable: false, configurable: true, enumerable: true }); return c; };
-    CONFIG.Token = { movement: { actions: { walk: lockedProp(), fly: { getCostFunction: () => plain } } } };
+    CONFIG.Token = { movement: { actions: { walk: lockedProp(), swim: { getCostFunction: () => plain } } } };
     report("the property is read-only but can be defined", M.installDarknessCost());
     CONFIG.Token = { movement: { actions: { walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }), fly: { getCostFunction: () => plain } } } };
-    report("the action is frozen (the other action is not)", M.installDarknessCost());
-    CONFIG.Token = { movement: { actions: Object.freeze({ walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) }) } };
-    report("the action and the actions are frozen", M.installDarknessCost());
-    CONFIG.Token = { movement: Object.freeze({ actions: Object.freeze({ walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) }) }) };
-    report("the whole movement settings are frozen", M.installDarknessCost());
-    CONFIG.Token = Object.freeze({ movement: Object.freeze({ actions: Object.freeze({ walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) }) }) });
-    const stuck = M.installDarknessCost(); console.log("everything frozen, even CONFIG.Token:".padEnd(58), "→ installed", JSON.stringify(stuck.installed), "| counts:", M.rulerCountsDifficult, "| failed:", JSON.stringify(stuck.failed), "| hints:", JSON.stringify(stuck.hints));
-    CONFIG.Token = { movement: { actions: { walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }), crawl: { label: "none" } } } };
-    const mixed = M.installDarknessCost(); console.log("one action locked in the way above, one fine: both attach:", JSON.stringify(mixed.how));
+    report("the walk action is frozen, the fly action is not", M.installDarknessCost());
+    CONFIG.Token = { movement: { actions: { walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) } } };
+    const stuck = M.installDarknessCost(); report("the only action is frozen", stuck); console.log("... its hints:", JSON.stringify(stuck.hints));
   }
   console.log("--- Foundry with nothing to attach to");
   CONFIG.Token = { documentClass: class NoCost { measureThings() {} getTerrainDifficulty() {} }, objectClass: class T2 { _onDragLeftMove() {} }, rulerClass: class R { _getWaypointLabelContext() {} _getSegmentStyle() {} }, movement: { actions: { walk: { label: "Walk" } }, defaultAction: "walk" } };
