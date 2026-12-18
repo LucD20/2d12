@@ -2,9 +2,15 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.791**. Tests: `node tools/tests/run.mjs` (500 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.836**. Tests: `node tools/tests/run.mjs` (549 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE ASH CULT AND THE PLAYTEST SCENES (v0.0.836, `pack-playtest-prep`; not tried in Foundry)
+
+- [ ] **(v0.0.836, unverified)** The compendium Playtest Scenes (3 scenes, `tools/scenes.mjs`, art from `tools/scenes/draw-scenes.py`): the V14 Level, wall, light and region data was written from the API docs and checked through the CLI only. If a scene doesn't import, its error names the field.
+- [ ] **(v0.0.836)** The Deadly Hazard of the Sunken Road is a region with no behavior: the GM applies it by hand (Chapter 3; not automated anywhere).
+- [x] **(v0.0.836)** Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar and the Wolf in the NPCs compendium; Sermon of Ash is the first shipped Aura rule (its words: `words-table.md`; triggers: t518).
 
 ## THE MOVEMENT CODE'S AUDIT (Lucas, 2026-12-17: "Is the code behind several movement bugs a mess? If it is, we can run a fable on it to organize it", then "Run the audit"; Fable, read-only: `foundry/move-audit.md`)
 
@@ -18,6 +24,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
   - **Still open, each needing Foundry at hand:** the two pickers as one function; the bars, the undo and the drag's hooks in their own files, and move.mjs's `export *` lines gone; `adoptCostFunction` down to one install way, with `extraCost`, `rulerCountsDifficult` and `bigMode`, after Lucas pastes the `rulerInfo` line (n833-ruler-info).
 - [x] **Lucas's three questions before steps 7 to 9 (all answered 2026-12-17, all built):** (a) "Yes": a Charge's movement offers movement Reactions (**v0.0.834**: it moves as `twod12Move: "own"`, Lay On Hands' line Advance too). (b) "Yes, recommended": a move whose check throws is refused with a warning, and the 300 ms fallback goes (**v0.0.832**). (c) Same words: the undo list is shared, on the combatant (`flags.twod12.moveUndo`, survives a reload); the GM and the owner undo (**v0.0.832**; Move back shares its snapshot and revert since v0.0.834, its refund rules are its own).
 - [x] **The four likely live bugs, all fixed (not tried in Foundry):** Cuir Bouilli's `dt1` read as "ignores all terrain" (v0.0.831, `movestate.mjs terrainMode`, t558); Charge and Lay On Hands' line Advance offered no movement Reaction (v0.0.834, t561); Undo didn't restore `passEnemies` (v0.0.832, t559); Sneak's last square could end Hide (v0.0.832, `movestate.mjs sneakPiece`, t559).
+
 ## AN NPC'S WEAPON AS AN ITEM (book 2026-12-18, `pack-damage-pool`; Foundry not yet)
 
 - [ ] Check an NPC can hold a Gear weapon item and link its Actions to it (the `weaponId` flag, `actions.mjs`) while each Action keeps its own damage and Distance; an Action linked to a weapon not in hand is off; one linked to none always works (book: Chapter 14, "What an Action attacks, rolls and damages").

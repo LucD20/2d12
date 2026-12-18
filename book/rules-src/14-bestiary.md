@@ -381,3 +381,47 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 - **Hurled Goblin** (Round, 2 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *The goblin has time to look surprised.* Requirement: a willing Minion ally is within the ogre's Reach. Tier 2: [V] 1 + 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Effect: the ogre places the Minion in an empty square adjacent to the target (hit or miss); it takes no damage and triggers no Reactions.
 - **Crack the Ground** (its Encounter Action; Encounter, 2 AP; [Arms, Weapon, Save, Area]; Area: Line 3; all creatures in the Area; Instinct Save against its Arms DC, 13). *It brings the club down two-handed, and the floor gives.* Tier 1: [V] 17 + 2d12 Bl. Tier 2: [V] 9 + 1d12 Bl. Tier 3: no effect. Effect: the squares of the Line are Difficult Terrain for every creature (EoE).
 - **Backhand** (Reaction; Turn, 1R; the triggering creature). *You stood in its reach as if it weren't looking.* Trigger: an enemy ends its turn adjacent to the ogre. Effect: the target takes [V] 1d6 Bl and is Pushed 2.
+
+## The second playtest set (Stage 0, level 1)
+
+The creatures of the next playtests: the Ash Cult, a sect that burns its dead and its enemies on the same pyre, and its hounds. The hounds are the [[Building a creature, step by step|Wolf]] built above. **Their numbers are playtest values.** The Flavor line of each card is in italics.
+
+### Ash Acolyte
+
+**Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +1, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 1, Medium. 3 AP. It acts in squads of 2. Tags: Ashbound, Humanoid. A sickle in one hand. Assess: Religion DC 13. Common knowledge: the Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.
+
+- **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
+- **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [V] 1d10 Fi. Tier 3: [V] 1 + 1d12 Fi. Critical: [V] 1d10! Fi.
+
+### Ash Priest
+
+**Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 20, Resolve 30). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand. Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
+
+*Its CV:* Power Modifier High +3%, damage Low −12%, a point moved from Armor Defense to Ward Defense 0: −9%, 91, rounded to **90**.
+
+- **Censer Swing** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The censer swings on its chain, and the smoke follows it.* Tier 2: [V] 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Critical: [V] 1d10! Bl.
+- **Word of Ash** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It names the pyre, and you see yourself on it.* Tier 2: [R] 1d10! Ps. Tier 3: [R] 4 + 1d12! Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
+- **Choking Smoke** (Round, 2 AP; [Power, Ranged, Strike]; 6 sq.; up to two creatures; Power vs. Ward Defense). *The censer pours out more smoke than it could ever hold.* Tier 2: [R] 3 + 1d10! Ps. Tier 3: [R] 7 + 1d12! Ps; Hindered (EoT).
+- **Sermon of Ash** (Feature). *It never stops preaching, and its faithful never stop listening.* The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves.
+- **Feed the Pyre** (Reaction; Round, 1R; 6 sq.; the triggering creature). *One of the faithful falls, and the priest makes sure you know whose fault it is.* Trigger: an Ashbound ally goes Down. Effect: the priest uses Word of Ash against the target.
+
+### Pyre Guard
+
+**Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 41, Resolve 22). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand, pots of pitch at its belt. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; it waits for you to walk past.
+
+*Its CV:* Health High +12%, damage Low −12%, Armor Defense High +2%: +2%, 102, rounded to **100**.
+
+- **Spear Thrust** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *It keeps you at the end of the spear, where it wants you.* Tier 2: [V] 1d10! Pi. Tier 3: [V] 4 + 1d12! Pi. Critical: [V] 1d10! Pi.
+- **Pitch Pot** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *A clay pot of burning pitch, thrown underhand.* Tier 2: [V] 1d10! Fi. Tier 3: [V] 4 + 1d12! Fi. Critical: [V] 1d10! Fi.
+- **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Arms vs. Armor Defense). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 3 + 1d12 Bl. Tier 3: [V] 7 + 1d12 Bl; Prone.
+- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target.
+
+### Ash Templar
+
+**Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 55, Resolve 44). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand, the other free. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
+
+- **Searing Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The blade is on fire, and so is the cut.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl. Critical: [V] 1d10! Sl.
+- **Brand of Dread** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It cuts shallow, close to the eyes, and lets you feel the heat.* Tier 2: [R] 1 + 1d10! Sl. Tier 3: [R] 7 + 1d12! Sl. Critical: [R] 1d10! Sl.
+- **Call of the Pyre** (Round, 2 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It raises the sword, and the flames lean toward you.* Tier 2: [R] 8 + 1d12 Ps; Pulled 2. Tier 3: [R] 17 + 1d12 Ps; Pulled 3.
+- **Pyre Burst** (its Encounter Action; Encounter, 2 AP; [Power, Save, Area]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *Fire pours off its armor in a ring.* Tier 1: [V] 17 + 2d12 Fi. Tier 2: [V] 9 + 1d12 Fi. Tier 3: no effect.
+- **Shield the Faithful** (Reaction; Round, 1R; 2 sq.; the triggering creature). *Strike one of its faithful, and you have its attention.* Trigger: an enemy's [Strike] Action damages an ally within 2 squares of the templar. Effect: the templar Advances up to 2 toward the target, then makes a Basic attack against it.

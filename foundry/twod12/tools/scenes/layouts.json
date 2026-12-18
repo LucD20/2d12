@@ -1,0 +1,166 @@
+{
+ "_about": "The playtest maps (v0.0.836, 2026-12-18): one character a square, 24 x 16 squares, 100 px each. tools/scenes/draw-scenes.py draws art/scenes/<slug>.webp from them; tools/scenes.mjs builds the Playtest Scenes compendium (walls, Regions, lights) from them. Change a map here, then run both. The book: book/playtest-kit-ash-cult.md.",
+ "legend": {
+  ".": "open ground",
+  "#": "wall (solid)",
+  "O": "pillar, grave or standing stone (solid)",
+  "t": "tree (solid)",
+  "A": "altar (solid)",
+  "~": "Difficult Terrain (rubble, pews, scree, mud)",
+  "w": "water: Difficult Terrain",
+  "r": "reeds: Difficult Terrain and [OT: Obscured]",
+  "X": "ravine: a Deadly Hazard",
+  "=": "bridge (open ground)",
+  "f": "the pyre: Hazardous Terrain [HT: Entering, Turn], [V] 1d8! Fi",
+  "P": "a PC's start square",
+  "1-9": "an enemy's start square (each map's starts list)"
+ },
+ "scenes": [
+  {
+   "slug": "burnt-chapel",
+   "name": "Playtest: The Burnt Chapel",
+   "fight": "Normal (Encounter Score 35)",
+   "darkness": 0,
+   "grid": [
+    "..t............~~~...t..",
+    "......##########~~####..",
+    ".O....#..O.....O.5...#..",
+    "......#.~~~~..~~~~...#O.",
+    "P..O..#.~~~~..~~~~...#..",
+    "P.......1..........A.#..",
+    "P.......2.........3A.#..",
+    "P.....#.~~~~..~~~~...#..",
+    "..O...#.~~~~..~~~~...#..",
+    "......#..O.....O.....#..",
+    "....O.#.....4........#..",
+    "......######~~########..",
+    "...........~~~..........",
+    ".O.....O...~~~..........",
+    "....O............t......",
+    ".........t............t."
+   ],
+   "starts": {
+    "1": "Ash Acolyte (squad A)",
+    "2": "Ash Acolyte (squad A)",
+    "3": "Ash Priest",
+    "4": "Pyre Guard",
+    "5": "Wolf"
+   },
+   "lights": [],
+   "style": {
+    "ground": [
+     92,
+     110,
+     64
+    ],
+    "difficult": "rubble"
+   },
+   "floors": [
+    [
+     2,
+     7,
+     10,
+     20
+    ]
+   ]
+  },
+  {
+   "slug": "pyre-on-the-hill",
+   "name": "Playtest: The Pyre on the Hill",
+   "fight": "Hard (Encounter Score 54)",
+   "darkness": 0.85,
+   "grid": [
+    "ttttttttt......ttttttttt",
+    "....~~~.........~~~.....",
+    "...~~O.....O.....O~~....",
+    "...........2............",
+    ".......O........O.......",
+    "........................",
+    ".......3..fff..4........",
+    "..........fff...........",
+    "..........fff...........",
+    ".......O...1....O.......",
+    "...~.................~..",
+    "..~~~.....O...O.....~~..",
+    "...~....................",
+    "........................",
+    ".........PP..PP.........",
+    "........................"
+   ],
+   "starts": {
+    "1": "Ash Templar",
+    "2": "Ash Priest",
+    "3": "Ash Acolyte (squad A)",
+    "4": "Ash Acolyte (squad A)"
+   },
+   "lights": [
+    {
+     "i": 7,
+     "j": 11,
+     "bright": 6,
+     "dim": 6,
+     "color": "#ff8a3d",
+     "animation": "torch"
+    },
+    {
+     "i": 3,
+     "j": 11,
+     "bright": 1,
+     "dim": 2,
+     "color": "#ffb36b",
+     "animation": "torch"
+    }
+   ],
+   "style": {
+    "ground": [
+     84,
+     96,
+     58
+    ],
+    "difficult": "rubble"
+   },
+   "floors": []
+  },
+  {
+   "slug": "sunken-road",
+   "name": "Playtest: The Sunken Road",
+   "fight": "Normal, the top of the band (Encounter Score 44)",
+   "darkness": 0,
+   "grid": [
+    "..~~wwwww~~~XX~~wwww~~..",
+    ".t~~wwwww~~~XX~~wwww~~t.",
+    "..~~wwwww~~~XX~~wwww~~..",
+    "..~~~~~~rrr~XX~rr~~~~~..",
+    "..~~~~~~rrr~XX~rr~~2~~.t",
+    "P.........5.XX...3......",
+    "P...........==.1.....4..",
+    "P...........==.......4..",
+    "P.........5.XX...3......",
+    "..~~rrr~~~~~XX~~~~~2~~..",
+    "..~~rrr~~~~~XX~~~rrr~~..",
+    "..~~~~~~~~~~XX~~~rrr~~..",
+    "..~~~wwwww~~XX~~~~~~~~..",
+    "..~~~wwwww~~XX~wwwww~~..",
+    ".t~~~wwwww~~XX~wwwww~~t.",
+    "..~~~wwwww~~XX~wwwww~~.."
+   ],
+   "starts": {
+    "1": "Pyre Guard",
+    "2": "Wolf",
+    "3": "Ash Acolyte (squad A)",
+    "4": "Ash Acolyte (squad B)",
+    "5": "Ash Acolyte (squad C)"
+   },
+   "lights": [],
+   "style": {
+    "ground": [
+     96,
+     100,
+     62
+    ],
+    "difficult": "mud"
+   },
+   "floors": []
+  }
+ ]
+}

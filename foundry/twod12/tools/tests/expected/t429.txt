@@ -16,5 +16,5 @@ skills: Arcana M/I, Athletics B/I, Craft M/B, Insight I/A, Intimidation A/B, Med
 book card: At-will instinct/mind/subtle Assess DC No effect. / You learn one group of your choice. / You learn two groups of your choice.
 Foundry: assess instinct/mind/subtle | groups: utility utility
 Chapter 6 shows it: true | Quick Study's box gone: true
-compendium lines: true true true true 4
+compendium lines: true true true true 9
 wiring: true true true true true

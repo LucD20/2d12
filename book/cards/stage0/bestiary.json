@@ -908,7 +908,7 @@
    }
   },
   {
-   "name": "Sickle",
+   "name": "Sickle Cut",
    "category": "Basic attack",
    "npc": "Ash Acolyte",
    "book": false,
@@ -1135,7 +1135,8 @@
         "affects": "allies",
         "alsoOrigin": true,
         "effect": {
-         "uuid": "{{fx:Sermon of Ash (Boon on Saves)}}"
+         "uuid": "{{fx:Sermon of Ash (Boon on Saves)}}",
+         "name": "Sermon of Ash (Boon on Saves)"
         }
        }
       ],

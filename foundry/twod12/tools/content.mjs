@@ -20,7 +20,8 @@ export const PACKS = {
   effects: { label: "Effects", types: ["effect"] },
   conditions: { label: "Conditions", types: ["effect"] },
   npcs: { label: "NPCs", documentName: "Actor", types: ["npc"] },
-  pcs: { label: "Player Characters", documentName: "Actor", types: ["character"] }
+  pcs: { label: "Player Characters", documentName: "Actor", types: ["character"] },
+  scenes: { label: "Playtest Scenes", documentName: "Scene", types: [] }   // v0.0.836: tools/scenes.mjs
 };
 
 // v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)

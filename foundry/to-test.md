@@ -22,9 +22,13 @@ differ):
 - **Each test's Do names the creature to test it with** (Lucas, 2026-11-18: "When asking for an action on the checklist, write which PC has it").
 - The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
   she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, no armor: Durnik Hearthguard, Paladin;
-  Thaugrim, Fighter; Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain.
+  Thaugrim, Fighter; Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
 ## Now
+
+### n836-scenes · v0.0.836 · The Playtest Scenes import and play
+Do: In a new world, import the three scenes of the compendium **Playtest Scenes** and open each. On **The Burnt Chapel**, drag **Durnik Hearthguard (level 1)** across a pew; on **The Pyre on the Hill**, move **Kaela (level 1)** into the pyre; on **The Sunken Road**, move **Tirza (level 1)** into the reeds and look at her from another PC.
+Expect: Each scene shows its picture, the grid on its squares, and walls on the stones, trees and chapel walls (sight blocked). The pew costs 1 more square. The pyre deals [V] 1d8! Fi on entering. Tirza in the reeds is Obscured. The Pyre on the Hill is dark but lit around the pyre. No error in the console.
 
 ### n835-split-files · v0.0.835 · The pickers and Forced Movement still work from their own files
 Do: Reload Foundry (F5) and look at the console. In a combat: use the Charge of **Aveline (level 1)** on the **Goblin Sneak** and click a destination; have **Durgan (level 1)** use Lay On Hands on an ally 4 squares away (its straight-line Advance); post `@Move[pushed|distance:2]` with the **Orc Warrior** selected and two creatures targeted, and resolve both; as the GM, Alt-drag the **Goblin Sneak** 3 squares.
@@ -291,6 +295,24 @@ Expect: On: Ragde makes the Save too, and at the end of his turn inside he takes
 ### heat-shimmer-damage · v0.0.788 · Heat Shimmer burns a creature that acts without moving
 Do: When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.
 Expect: The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.
+
+## Playtest: Ash Cult
+
+### ash-priest · v0.0.836 · Ash Priest
+Do: When the **Ash Priest** acts: Word of Ash, Choking Smoke on two PCs, its Sermon of Ash Aura on an ally's Save, Feed the Pyre when an Acolyte goes Down.
+Expect: [R] Psychic damage; Half-Blinded (EoT) or Hindered (EoT) on a Tier 3; an ally in the Aura (2 squares) has 1 Boon on its Save; Feed the Pyre is offered and rolls Word of Ash on the one who downed the Acolyte.
+
+### pyre-guard · v0.0.836 · Pyre Guard
+Do: When a PC moves within 2 squares of the **Pyre Guard**, and when it uses Sweep the Legs on two PCs.
+Expect: Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs hits up to two within Reach 2, Prone on a Tier 3.
+
+### ash-templar · v0.0.836 · Ash Templar
+Do: When the **Ash Templar** uses Brand of Dread, Call of the Pyre and Pyre Burst, and when a PC's Strike damages an Acolyte within 2 squares of it.
+Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of the Pyre's Pulled button on a Tier 2 or 3; Pyre Burst's 1 Emanation asks each creature's Instinct Save; Shield the Faithful is offered (Advance 2, then a Basic attack).
+
+### ash-acolyte · v0.0.836 · Ash Acolyte and Wolf
+Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the ravine of The Sunken Road.
+Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
 
 ## Playtest: GM
 

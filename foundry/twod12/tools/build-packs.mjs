@@ -58,7 +58,7 @@ const counts = {};
 for (const [pack, def] of Object.entries(PACKS)) {
   const dir = path.join(root, "packs", "_source", pack);
   fs.mkdirSync(dir, { recursive: true });
-  const mine = (pack === "npcs" || pack === "pcs") ? [] : docs.filter(d => d.pack === pack);
+  const mine = (pack === "npcs" || pack === "pcs" || pack === "scenes") ? [] : docs.filter(d => d.pack === pack);
   // v0.0.728 (Lucas: "Organize the compendiums. Put some color on the folders, do folder like 'Class -> Archer, Paladin...', 'Folk -> Human,
   // Elf...', 'Spells -> Evocation...', 'Weapons -> Sword, Knife...'"): each document's folder is a path (folderPath), every folder colored by its top
   const paths = new Map();   // "A/B" -> [A, B]
@@ -89,6 +89,14 @@ for (const [pack, def] of Object.entries(PACKS)) {
     });
     counts[pack] = people.length;
   }
+}
+
+// v0.0.836: the Playtest Scenes (tools/scenes.mjs, from tools/scenes/layouts.json; the pictures in art/scenes/)
+{
+  const { sceneDocs } = await import("./scenes.mjs");
+  const dir = path.join(root, "packs", "_source", "scenes"), list = sceneDocs(stats);
+  for (const d of list) fs.writeFileSync(path.join(dir, `${slug(d.name)}.scene.json`), JSON.stringify(d, null, 2));
+  counts.scenes = list.length;
 }
 
 let compilePack;

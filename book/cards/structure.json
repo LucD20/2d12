@@ -5818,8 +5818,8 @@
   ],
   "passive": false
  },
- "Sickle": {
-  "name": "Sickle",
+ "Sickle Cut": {
+  "name": "Sickle Cut",
   "ranks": null,
   "escalation": null,
   "frequency": "At-will",

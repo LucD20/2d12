@@ -4,7 +4,7 @@ Written by `foundry/twod12/tools/words-table.mjs` from `packs/_source` (system v
 
 Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's line say) · **today's hover** (`hoverCardText`, the host's whole card, on its first row) · **today's why not** (the gate's reason with nothing open, else the roll dialog's n/a chip, else none) · **new words** · **new why not**.
 
-## 1. Rules (103 on 72 hosts)
+## 1. Rules (105 on 74 hosts)
 
 | Host · rule | Today's sentence | Today's hover | Today's why not | New words | New why not |
 |---|---|---|---|---|---|
@@ -112,6 +112,8 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Climb r1 | Climbing costs them 1 square a square. | Climbing costs them 1 square a square. Their Climb is Favored. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
 | Climb r2 | Their Climb is Favored. | (same card) | n/a chip: only their Climb | as today (v0.0.791: added after the freeze, Lucas 2026-12-16) | as today |
 | Shimmering Heat r1 | After they use an Action that didn't move them: they take 2 [V] Fire damage. | After they use an Action that didn't move them: they take 2 [V] Fire damage. Lasts until removed. | none (it deals no damage after an Action that moved them) | as today (v0.0.788: Heat Shimmer's Zone gives it, Lucas 2026-12-15 "Approve all") | as today |
+| Sermon of Ash r1 | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
+| Sermon of Ash (Boon on Saves) r1 | Their Saves: 1 Boon. | Their Saves: 1 Boon. Lasts until removed. | n/a chip: only their Saves | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 

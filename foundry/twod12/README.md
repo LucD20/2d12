@@ -39,3 +39,5 @@ The Foundry VTT system of the 2d12 homebrew RPG (id `twod12`). The version is in
 
 ## Compendiums
 The starting content is written in `tools/content.mjs` and compiled with the Foundry CLI: install `@foundryvtt/foundryvtt-cli` outside this folder (`npm install @foundryvtt/foundryvtt-cli` in its parent), then run `node twod12/tools/build-packs.mjs` from there.
+
+**Playtest Scenes** (v0.0.836): three maps for the Ash Cult fights, written by `tools/scenes.mjs` from `tools/scenes/layouts.json` (walls, lights, Difficult Terrain and Zone regions); their art is drawn by `python3 tools/scenes/draw-scenes.py` (Pillow) into `art/scenes/`. The fights: `book/playtest-kit-ash-cult.md`.

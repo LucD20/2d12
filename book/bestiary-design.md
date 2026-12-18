@@ -1046,3 +1046,14 @@ From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attrib
 ### An NPC's Attributes (2026-12-04; DECIDED, Lucas: "3, but with guidance: usually the sum is 3-4 at stage 0 (later stages tbd)"; the book: Chapter 14 "An NPC's numbers" and the guide's step 4)
 
 **The gap (found on the NPC Builder mockup):** Attributes were a free move with no limit, while Attribute DCs are now Defenses (Shove, Trip, every Save Action, Quick Study's lowest Defense, Assess's Weak spot). Claude offered three ways: a total held (free inside it), a rating for all four, or free with a range. **DECIDED: free, with a range, plus a guide:** each Attribute −1 to +3, no CV; a level 1 creature's four usually add up to +3 or +4, like a PC's. [Claude's assumption: the range −1 to +3, the example given with the option.] Later Stages: to be decided (they must match the PCs' Stage increases).
+
+## The Ash Cult (2026-12-18; Lucas: "Lets prepare the next playtests [...] lets create new NPCs and playtest maps", "Build straight away")
+
+Four creatures at level 1 for the second playtest set, with the Wolf of Chapter 14's guide. Their stat blocks: Chapter 14, "The second playtest set"; their cards: `book/cards/stage0/bestiary.json`; the fights: `book/playtest-kit-ash-cult.md`.
+
+- Ash Acolyte (Minion, 3 ticks): a sickle and a thrown ember. Comes in squads.
+- Ash Priest (Standard controller, CV 90): Low damage; Sermon of Ash (an Aura 2, 1 Boon on Saves), Choking Smoke, and Feed the Pyre when an Ashbound ally goes Down.
+- Pyre Guard (Standard soldier, CV 100): Reach 2, Sweep the Legs, Not One Step (a Turn Reaction when an enemy moves within 2 squares).
+- Ash Templar (Elite, CV 200): Call of the Pyre pulls, Pyre Burst once an encounter, Shield the Faithful.
+
+What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.

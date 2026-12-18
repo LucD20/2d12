@@ -21,5 +21,9 @@ export const TRIGGERS = {
   "Goblin Shriek": ["stateChange", ["target:ally", "target:tag:goblin", "target:becomes:down"], "user"],
   "Judge": ["stateChange", ["target:mark:judge", "target:becomes:down"], "pick"],
   "Rooted Line": ["forcedMovement", [{ or: ["target:is:self", { and: ["target:ally", { atMost: ["target:distance", "reach"] }] }] }], "group"],
-  "Unbound Mind": ["save", ["source:trait:magical", "target:is:self"], "self"]
+  "Unbound Mind": ["save", ["source:trait:magical", "target:is:self"], "self"],
+  // v0.0.836: the Ash Cult (the second playtest set)
+  "Feed the Pyre": ["stateChange", ["target:ally", "target:tag:ashbound", "target:becomes:down"], "user"],
+  "Not One Step": ["movement", ["user:enemy", { atMost: ["user:distance", 2] }], "user"],
+  "Shield the Faithful": ["damage", ["source:trait:strike", "source:direct", "user:enemy", "target:ally", { atMost: ["target:distance", 2] }], "user"]
 };

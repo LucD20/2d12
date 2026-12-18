@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n836-scenes",
+     "v": "v0.0.836",
+     "title": "The Playtest Scenes import and play",
+     "do": "In a new world, import the three scenes of the compendium **Playtest Scenes** and open each. On **The Burnt Chapel**, drag **Durnik Hearthguard (level 1)** across a pew; on **The Pyre on the Hill**, move **Kaela (level 1)** into the pyre; on **The Sunken Road**, move **Tirza (level 1)** into the reeds and look at her from another PC.",
+     "expect": "Each scene shows its picture, the grid on its squares, and walls on the stones, trees and chapel walls (sight blocked). The pew costs 1 more square. The pyre deals [V] 1d8! Fi on entering. Tirza in the reeds is Obscured. The Pyre on the Hill is dark but lit around the pyre. No error in the console.",
+     "rev": 1
+    },
+    {
      "id": "n835-split-files",
      "v": "v0.0.835",
      "title": "The pickers and Forced Movement still work from their own files",
@@ -497,6 +505,43 @@
      "title": "Heat Shimmer burns a creature that acts without moving",
      "do": "When **Ragde (level 1)** places Heat Shimmer over a **Goblin Sneak**: on the goblin's turn it makes a Basic Attack, then Advances out of the area.",
      "expect": "The goblin has Shimmering Heat while inside; after the Basic Attack's card, a [V] 2 Fi damage card targets it (from Ragde); the Advance posts none, and the Effect goes when it leaves.",
+     "rev": 1
+    }
+   ]
+  },
+  {
+   "name": "Playtest: Ash Cult",
+   "items": [
+    {
+     "id": "ash-priest",
+     "v": "v0.0.836",
+     "title": "Ash Priest",
+     "do": "When the **Ash Priest** acts: Word of Ash, Choking Smoke on two PCs, its Sermon of Ash Aura on an ally's Save, Feed the Pyre when an Acolyte goes Down.",
+     "expect": "[R] Psychic damage; Half-Blinded (EoT) or Hindered (EoT) on a Tier 3; an ally in the Aura (2 squares) has 1 Boon on its Save; Feed the Pyre is offered and rolls Word of Ash on the one who downed the Acolyte.",
+     "rev": 1
+    },
+    {
+     "id": "pyre-guard",
+     "v": "v0.0.836",
+     "title": "Pyre Guard",
+     "do": "When a PC moves within 2 squares of the **Pyre Guard**, and when it uses Sweep the Legs on two PCs.",
+     "expect": "Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs hits up to two within Reach 2, Prone on a Tier 3.",
+     "rev": 1
+    },
+    {
+     "id": "ash-templar",
+     "v": "v0.0.836",
+     "title": "Ash Templar",
+     "do": "When the **Ash Templar** uses Brand of Dread, Call of the Pyre and Pyre Burst, and when a PC's Strike damages an Acolyte within 2 squares of it.",
+     "expect": "Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of the Pyre's Pulled button on a Tier 2 or 3; Pyre Burst's 1 Emanation asks each creature's Instinct Save; Shield the Faithful is offered (Advance 2, then a Basic attack).",
+     "rev": 1
+    },
+    {
+     "id": "ash-acolyte",
+     "v": "v0.0.836",
+     "title": "Ash Acolyte and Wolf",
+     "do": "When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the ravine of The Sunken Road.",
+     "expect": "The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.",
      "rev": 1
     }
    ]

@@ -19,6 +19,12 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: 14-bestiary "What an Action attacks", "Losing its weapon")** Lucas: "We give the weapon as an item, but when writing the damage, it uses the one from the bestiary list"; a different weapon: "the GMs job is to improvise". An NPC's weapon is a Gear item (its hands, its properties); an Action linked to it needs it in hand, its numbers stay the card's. An Action linked to no weapon (a bite) needs nothing: no natural-weapon rule (Lucas: "if we say the weapon is already linked to that attack, i dont think its necessary"). Fists keeps its name (a tentacle already counts as a hand).
 - [ ] **Not yet (Lucas, 2026-12-18):** a set of cards that exploit Bloodied and Strained in each class, and an NPC's Dominant Damage deciding how it goes Down (Resolve: it breaks, flees or surrenders). See also "LEVEL 1 LOAD AND THE HURT STATES" (3).
 
+## THE SECOND PLAYTEST SET: THE ASH CULT (Lucas, 2026-12-18: "Lets prepare the next playtests [...] lets create new NPCs and playtest maps"; "Build straight away")
+
+- [x] **(book and Foundry v0.0.836)** Four creatures at level 1 in Chapter 14 ("The second playtest set"): Ash Acolyte (Minion), Ash Priest (Standard controller, CV 90), Pyre Guard (Standard soldier, CV 100), Ash Templar (Elite, CV 200). Their numbers are playtest values, priced by Chapter 14's ratings.
+- [x] **(v0.0.836)** The tag Ashbound (Feed the Pyre's trigger reads it). The fights and the maps: `book/playtest-kit-ash-cult.md`.
+- [ ] After the three fights: keep, change or drop each creature (the record: `bestiary-design.md`, "The Ash Cult").
+
 ## CHAPTERS 1 AND 2: THE READABILITY PASS (Lucas, 2026-12-16: his review notes, then "Do branch and backlog. Foundry we need to wait another branch to finish"; book applied on `pack-ch1-readability`; Foundry not yet)
 
 - [x] **(book) Wording only, no rule change:** Boons and Banes as one paragraph (Five Boons or Banes merged in); the named table made broad; the Rolls table split in two; Attribute DCs, Save Actions, Resistance, Versions and Modes, Swapping Initiative and Action Points reworded.
