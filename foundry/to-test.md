@@ -39,7 +39,7 @@ Do: Have **Ragde (level 1)** use Elemental Blast from the Token HUD on the **Ash
 Expect: The Mode card opens beside the click (not at the top right). The slash on the Acolyte's token fades away in under a second. Hovering a line shows its Use stamps over the line's end, and no column or line moves.
 
 ### n865-small-text · v0.0.865 · Small text, the Save window and the token ring
-Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
+Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Hexing Stare on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
 Expect: Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no "done" by its title. Folded "Your side" is empty when nothing changes the Save (no "nothing for the targets"). The Save window's bar has no "One roll against DC N", and "vs DC" sits on the line of the sum's numbers.
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
@@ -216,6 +216,14 @@ Expect: Before the Orc stands, the Reactions message offers Opportunity Attack; 
 
 ## Playtest: Tirza
 
+### n883-lay-a-hex · v0.0.883 · Lay a Hex makes the next spell a hex for Hold the Hex
+Do: When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crooked Step on the Acolyte (it fails its Save); next turn, use Hold the Hex on it and press Extend. Another turn, Crooked Step it without Lay a Hex, then try Hold the Hex.
+Expect: After Lay a Hex, Crooked Step's card shows [Witch] and the line "Lay a Hex: it has the [Witch] trait."; the Lay a Hex Effect is gone once the spell is rolled. Hold the Hex adds 1 round to Crooked Step's curse. Without Lay a Hex, Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.
+
+### n883-witch-cards · v0.0.883 · Hexing Stare, Crooked Step and Feed on Misery
+Do: Open **Tirza (level 1)**'s sheet and the Witch's class window; read Hexing Stare, Lay a Hex, Crooked Step and Feed on Misery.
+Expect: Evil Eye is gone: Hexing Stare has its text. The class window's Features are Hexing Stare, Lay a Hex, Hold the Hex and Feed on Misery. Crooked Step has no [Witch]; Feed on Misery shows [Witch].
+
 ### n879-borrowed-pace · v0.0.879 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Do: In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).
 Expect: Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.
@@ -230,16 +238,16 @@ Expect: The first Mind Needle warns "… is out of range: 14 squares away, the D
 Rev: 1
 
 ### n867-hold-the-hex · v0.0.867 · Hold the Hex extends a Witch condition by 1 round
-Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).
+Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).
 Expect: Riled shows one more round left and the card reads "Ash Acolyte ✓ Riled 2 +1 round". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).
 
 ### n865-witch-targets · v0.0.865 · The Witch's Targets and Crooked Step's Tier 2
-Do: When **Tirza (level 1)** opens Evil Eye, Crooked Step or Hold the Hex, read the card.
+Do: When **Tirza (level 1)** opens Hexing Stare, Crooked Step or Hold the Hex, read the card.
 Expect: Target reads "One enemy" (Hold the Hex: "One enemy suffering from…"), no "you perceive"; Crooked Step's Tier 2 reads "As Tier 1, but 1 round."
 
 ### n862-mind-needle · v0.0.862 · Mind Needle ignores Low Cover
-Do: With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.
-Expect: Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.
+Do: With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Hexing Stare.
+Expect: Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Hexing Stare is a Save, so no Cover row at all.
 
 ### n863-feed-on-misery · v0.0.863 · Feed on Misery adds 1d4! once a round
 Do: With **Tirza (level 1)**, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
@@ -278,6 +286,10 @@ Expect: The damage card lands and the wisp is Down; the Reactions window offers 
 Rev: 3
 
 ## Playtest: Ragde
+
+### n883-channel-elements · v0.0.883 · Channel Elements names no Gate; the class window by Gate
+Do: When **Ragde (level 1)** is in a combat, open Channel Elements' card, use it for 1 AP and pick the Fire Gate, then again for the Earth Gate. Open the Kineticist's class window.
+Expect: The card's Effect reads "One of your Gates becomes your active Gate (EoE)." and no Effect names a Gate; the pick still offers Earth Gate and Fire Gate, each gives its Gate and ends the other. The class window has Features (Channel Elements, Elemental Blast), Earth Gate (Living Stone) and Fire Gate (Heat Haze).
 
 ### n878-fault-line · v0.0.881 · Fault Line: the Line within 4 squares, the Stone Slab
 Do: In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.

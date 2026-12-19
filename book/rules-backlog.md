@@ -5,6 +5,15 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE GATES AND THE HEXES (Lucas, 2026-12-19, his review of the Kineticist and Witch pages; `pack-gates-hexes`, book and Foundry v0.0.883)
+
+- [x] **(book `20-kineticist.md`, `kineticist.json`; v0.0.883)** **Channel Elements names no Gate** (Lucas: "it should just say 'you activate one of your gates', since there will be more"): "One of your Gates becomes your active Gate (EoE)." Foundry keeps a Mode per Gate as the pick.
+- [x] **(book `20-kineticist.md`; v0.0.883 the class window)** **The Kineticist page by Gate** (Lucas: "categorize per gate"): an Earth Gate and a Fire Gate section, each with its Feature and its spells.
+- [x] **(book `21-witch.md`, `witch.json`, `party-1.md`; v0.0.883)** **Evil Eye is renamed Hexing Stare** (Lucas: "Evil Eye is PF2e name").
+- [x] **(book `21-witch.md`, `witch.json`, `party-1.md`; v0.0.883)** **Lay a Hex, the Witch's hex mechanic** (Lucas chose option C: "Crooked Step has Witch trait, it is just a spell so it shouldnt have it"; "a Witch action that works similar to Reach [Spell]"): a Round, 0 AP Witch Feature, "Your next [Spell] Action this turn gains the [Witch] trait." Your [Witch] Actions are your hexes; Hexing Stare is always one. Crooked Step loses [Witch]; Feed on Misery gains it (Lucas: "add the witch trait").
+- [x] **(book `21-witch.md`)** **The Witch page's layout** (Lucas: "Fix the layout"): the at-a-glance box first, then "Witches", as on the Kineticist page and most class pages.
+- [ ] **Weapon Infusion and Reach Spell in the book** (Lucas: "I will tackle this after the pack"): Party 1's Combat Talents are in Foundry and `party-1.md` only; a playtest box on the class pages, or the Talents chapter.
+
 ## PARTY 1'S DRAFT CLASSES AS BOOK PAGES (Lucas, 2026-12-19: "create as their own class page, just like the others")
 
 - [x] **(book: `rules-src/19-fighter.md`, `20-kineticist.md`, `21-witch.md`, `cards/stage0/fighter.json`, `kineticist.json`, `witch.json`)** The Fighter, the Kineticist and the Witch have their own documents, level 1 only, marked as draft classes. Their cards are Foundry's (`tools/party1-playtest.mjs`) without the foundry block. Press the Advantage and Second Wind are book-only. The Talents stay off the class pages, as on the others.

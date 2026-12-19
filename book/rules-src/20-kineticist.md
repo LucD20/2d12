@@ -32,7 +32,7 @@ One Gate is active at a time ([[Channel Elements]]). The active Gate decides how
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Channel Elements, Elemental Blast, Living Stone, Heat Haze | Dual or Single Gate, three spells, a Skill Talent |
+| 1 | Channel Elements, Elemental Blast, your Gates' Features (Living Stone, Heat Haze) | Dual or Single Gate, three spells, a Skill Talent |
 
 Levels 2 and up are not written yet. The draft writes the Earth and Fire Gates only.
 
@@ -46,20 +46,18 @@ Every Kineticist has these two. **Channel Elements** picks your active Gate; **E
 
 @@CARD:Elemental Blast@@
 
-### Level 1: Gate Features
+Each Gate you open brings a Feature, which works while that Gate is your active Gate, and its spells. **Choose three spells** from your Gates. The draft writes only these, for its Earth and Fire playtest PC.
 
-Each works while its Gate is your active Gate.
+### Level 1: Earth Gate
 
 @@CARD:Living Stone@@
-
-@@CARD:Heat Haze@@
-
-### Level 1: Spells
-
-**Choose three.** The draft has only these three, written for its Earth and Fire playtest PC.
 
 @@CARD:Fault Line@@
 
 @@CARD:Stonebind Grit@@
+
+### Level 1: Fire Gate
+
+@@CARD:Heat Haze@@
 
 @@CARD:Heat Shimmer@@

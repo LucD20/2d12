@@ -4,9 +4,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-18)
+## Now (2026-12-19)
 
-- **Foundry v0.0.882** (main): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-867 Lucas's notes of 12-19; 880 and 881 fix his reports (`foundry/fix-plan-863-report.md`, `fix-plan-880-notes.md`); 882 fixed Attribute increases. Old worlds break: v0.0.793, v0.0.852, v0.0.862 (Ragde).
+- **Foundry v0.0.883** (`pack-gates-hexes`): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-881 Lucas's notes and reports (`foundry/fix-plan-*.md`); 882 fixed Attribute increases; 883 his class-page review (Lay a Hex, Hexing Stare). Old worlds break: v0.0.793, v0.0.852, v0.0.862 (Ragde).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** the Ash Cult playtests (`book/playtest-kit-ash-cult.md`); the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto (24 new recipes in v0.0.812); n850-n857; the movement checks (n829-n842; n841's rulerInfo line), n843, n848, then step 10's rest (`foundry/move-audit.md`); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Fighter, Kineticist, Witch, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Eleven HTML documents; Talents aside. The build: 0 unresolved refs.

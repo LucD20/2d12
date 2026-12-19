@@ -7,13 +7,6 @@
 > [!note]
 > **A draft class** of the Party 1 playtest (its record: `playtest-drafts/party-1.md`, Tirza). Only level 1 is written, and every number here is provisional until the playtest. The familiar is flavor only for now. Its magic follows [[Chapter 10: Magic|Magic]], itself a trial.
 
-## Witches
-
-- **Magic:** you start with rank 1 in one Path and two Schools.
-- **Evil Eye is your hex:** it has the Innate trait (see [[Innate]]), so you can use it whatever your ranks.
-- **No Hallmark Reaction and no Power Basic attack:** your spells take their place. You have the [[Basic Attack]] with a weapon, as everyone does.
-- Your class's cards have the **Witch** trait.
-
 <div class="statblock">
 <div class="sbt">The Witch at a glance</div>
 <div class="sbr"><span class="lbl">Attributes</span><span>Mind +1, Body or Instinct +1</span></div>
@@ -26,11 +19,18 @@
 <div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at rank 1</span></div>
 </div>
 
+## Witches
+
+- **Magic:** you start with rank 1 in one Path and two Schools.
+- **Your hexes:** your [Witch] Actions are your hexes, and [[Hold the Hex]] keeps what they do going. [[Hexing Stare]] is always one: it has the Innate trait (see [[Innate]]), so you can use it whatever your ranks. [[Lay a Hex]] makes your next spell one too.
+- **No Hallmark Reaction and no Power Basic attack:** your spells take their place. You have the [[Basic Attack]] with a weapon, as everyone does.
+- Your class's cards have the **Witch** trait. Your other spells don't, unless Lay a Hex gives it to one.
+
 ## The Witch by Level
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Evil Eye, Hold the Hex, Feed on Misery | four spells, a Skill Talent |
+| 1 | Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery | four spells, a Skill Talent |
 
 Levels 2 and up are not written yet.
 
@@ -38,9 +38,11 @@ Levels 2 and up are not written yet.
 
 ### Level 1: Features
 
-Every Witch has these three. **Evil Eye** rattles a foe, **Hold the Hex** keeps your curse on it longer, and **Feed on Misery** makes your spells hurt more against a foe that already suffers.
+Every Witch has these four. **Hexing Stare** rattles a foe, **Lay a Hex** turns your next spell into a hex, **Hold the Hex** keeps a hex on its target longer, and **Feed on Misery** makes your spells hurt more against a foe that already suffers.
 
-@@CARD:Evil Eye@@
+@@CARD:Hexing Stare@@
+
+@@CARD:Lay a Hex@@
 
 @@CARD:Hold the Hex@@
 

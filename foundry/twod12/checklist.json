@@ -23,7 +23,7 @@
      "id": "n865-small-text",
      "v": "v0.0.865",
      "title": "Small text, the Save window and the token ring",
-     "do": "In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold \"Your side\"; roll the Ash Acolyte's Mind Save from it.",
+     "do": "In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Hexing Stare on the Ash Acolyte and fold \"Your side\"; roll the Ash Acolyte's Mind Save from it.",
      "expect": "Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no \"done\" by its title. Folded \"Your side\" is empty when nothing changes the Save (no \"nothing for the targets\"). The Save window's bar has no \"One roll against DC N\", and \"vs DC\" sits on the line of the sum's numbers.",
      "rev": 1
     },
@@ -348,6 +348,22 @@
    "name": "Playtest: Tirza",
    "items": [
     {
+     "id": "n883-lay-a-hex",
+     "v": "v0.0.883",
+     "title": "Lay a Hex makes the next spell a hex for Hold the Hex",
+     "do": "When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crooked Step on the Acolyte (it fails its Save); next turn, use Hold the Hex on it and press Extend. Another turn, Crooked Step it without Lay a Hex, then try Hold the Hex.",
+     "expect": "After Lay a Hex, Crooked Step's card shows [Witch] and the line \"Lay a Hex: it has the [Witch] trait.\"; the Lay a Hex Effect is gone once the spell is rolled. Hold the Hex adds 1 round to Crooked Step's curse. Without Lay a Hex, Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.",
+     "rev": 1
+    },
+    {
+     "id": "n883-witch-cards",
+     "v": "v0.0.883",
+     "title": "Hexing Stare, Crooked Step and Feed on Misery",
+     "do": "Open **Tirza (level 1)**'s sheet and the Witch's class window; read Hexing Stare, Lay a Hex, Crooked Step and Feed on Misery.",
+     "expect": "Evil Eye is gone: Hexing Stare has its text. The class window's Features are Hexing Stare, Lay a Hex, Hold the Hex and Feed on Misery. Crooked Step has no [Witch]; Feed on Misery shows [Witch].",
+     "rev": 1
+    },
+    {
      "id": "n879-borrowed-pace",
      "v": "v0.0.879",
      "title": "Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed",
@@ -375,7 +391,7 @@
      "id": "n867-hold-the-hex",
      "v": "v0.0.867",
      "title": "Hold the Hex extends a Witch condition by 1 round",
-     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).",
+     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).",
      "expect": "Riled shows one more round left and the card reads \"Ash Acolyte ✓ Riled 2 +1 round\". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).",
      "rev": 1
     },
@@ -383,7 +399,7 @@
      "id": "n865-witch-targets",
      "v": "v0.0.865",
      "title": "The Witch's Targets and Crooked Step's Tier 2",
-     "do": "When **Tirza (level 1)** opens Evil Eye, Crooked Step or Hold the Hex, read the card.",
+     "do": "When **Tirza (level 1)** opens Hexing Stare, Crooked Step or Hold the Hex, read the card.",
      "expect": "Target reads \"One enemy\" (Hold the Hex: \"One enemy suffering from…\"), no \"you perceive\"; Crooked Step's Tier 2 reads \"As Tier 1, but 1 round.\"",
      "rev": 1
     },
@@ -391,8 +407,8 @@
      "id": "n862-mind-needle",
      "v": "v0.0.862",
      "title": "Mind Needle ignores Low Cover",
-     "do": "With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.",
-     "expect": "Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.",
+     "do": "With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Hexing Stare.",
+     "expect": "Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Hexing Stare is a Save, so no Cover row at all.",
      "rev": 1
     },
     {
@@ -466,6 +482,14 @@
   {
    "name": "Playtest: Ragde",
    "items": [
+    {
+     "id": "n883-channel-elements",
+     "v": "v0.0.883",
+     "title": "Channel Elements names no Gate; the class window by Gate",
+     "do": "When **Ragde (level 1)** is in a combat, open Channel Elements' card, use it for 1 AP and pick the Fire Gate, then again for the Earth Gate. Open the Kineticist's class window.",
+     "expect": "The card's Effect reads \"One of your Gates becomes your active Gate (EoE).\" and no Effect names a Gate; the pick still offers Earth Gate and Fire Gate, each gives its Gate and ends the other. The class window has Features (Channel Elements, Elemental Blast), Earth Gate (Living Stone) and Fire Gate (Heat Haze).",
+     "rev": 1
+    },
     {
      "id": "n878-fault-line",
      "v": "v0.0.881",

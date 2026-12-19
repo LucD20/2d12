@@ -15,6 +15,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
 - [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
+## THE GATES AND THE HEXES (v0.0.883, `pack-gates-hexes`; the book's decisions: `book/rules-backlog.md`, same heading; not tried in Foundry)
+
+- [x] **(v0.0.883: `party1-playtest.mjs`, the Lay a Hex Effect: `changesAction` traits gains witch, Reach Spell's NEXT ending)** Lay a Hex; Hexing Stare (was Evil Eye); Crooked Step without [Witch], Feed on Misery with it; Channel Elements' one Effect line with a Mode per Gate; the Kineticist class window's Earth Gate and Fire Gate sections.
+- [ ] **Channel Elements' Modes are the Gates Foundry knows (Earth, Fire), not the PC's own:** a Single Gate Kineticist sees both. A pick from the PC's opened Gates needs a Gate choice on the class (an extension: ask Lucas first, Effects protocol step 3).
+
 ## LUCAS'S NOTES OF 2026-12-19 (sent during `pack-party1-auto`; built in v0.0.865 to v0.0.867; Fault Line's Line with a Distance in v0.0.878)
 
 - [x] **(v0.0.866: `aura.mjs` reads a moving token at its movement's destination, as `zone.mjs`)** **Auras refresh late:** the Ash Acolyte's Aura did not apply when its movement ended; it applied at the start of its next movement to whoever was in it when that movement started, and it was removed at the end of the turn. Investigate first (the Ash Cult playtests).

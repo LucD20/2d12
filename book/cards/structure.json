@@ -948,33 +948,18 @@
    "magical"
   ],
   "cost": "1 AP",
-  "body": [],
-  "blocks": [
+  "body": [
    {
-    "heading": "Earth Gate",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Your Earth Gate is active (EoE)."
-     }
-    ]
+    "label": "Effect",
+    "text": "One of your Gates becomes your active Gate (EoE)."
    },
    {
-    "heading": "Fire Gate",
-    "body": [
-     {
-      "label": "Effect",
-      "text": "Your Fire Gate is active (EoE)."
-     }
-    ]
-   }
-  ],
-  "after": [
-   {
     "label": "Special",
-    "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other."
+    "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active."
    }
   ],
+  "blocks": [],
+  "after": [],
   "passive": false
  },
  "Charge": {
@@ -1710,7 +1695,6 @@
   "area": null,
   "target": "One enemy",
   "traits": [
-   "witch",
    "power",
    "save",
    "focus",
@@ -2495,47 +2479,6 @@
   "after": [],
   "passive": false
  },
- "Evil Eye": {
-  "name": "Evil Eye",
-  "ranks": "Astral 1 • Thaumaturgy 1",
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "Your gaze settles on them, and their thoughts turn sour and clumsy.",
-  "distance": "6 sq.",
-  "area": null,
-  "target": "One enemy",
-  "traits": [
-   "witch",
-   "power",
-   "save",
-   "focus",
-   "magical",
-   "spell",
-   "innate"
-  ],
-  "cost": "1 AP",
-  "body": [
-   {
-    "label": "Save",
-    "text": "Mind"
-   },
-   {
-    "label": "Tier 1",
-    "text": "Riled 2 (1 round)."
-   },
-   {
-    "label": "Tier 2",
-    "text": "Riled 1 (1 round)."
-   },
-   {
-    "label": "Tier 3",
-    "text": "No effect."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Fault Line": {
   "name": "Fault Line",
   "ranks": "Earth 1 • Alteration 1",
@@ -2623,7 +2566,9 @@
   "distance": null,
   "area": null,
   "target": null,
-  "traits": [],
+  "traits": [
+   "witch"
+  ],
   "cost": "",
   "body": [
    {
@@ -3801,6 +3746,47 @@
   "after": [],
   "passive": false
  },
+ "Hexing Stare": {
+  "name": "Hexing Stare",
+  "ranks": "Astral 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Your gaze settles on them, and their thoughts turn sour and clumsy.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "witch",
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell",
+   "innate"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Mind"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Riled 2 (1 round)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Riled 1 (1 round)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Hidden Ways": {
   "name": "Hidden Ways",
   "ranks": null,
@@ -4469,6 +4455,31 @@
     }
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Lay a Hex": {
+  "name": "Lay a Hex",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You knot a little spite into the words before you speak them.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "witch",
+   "focus",
+   "magical"
+  ],
+  "cost": "0 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Your next [Spell] Action this turn gains the [Witch] trait."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },

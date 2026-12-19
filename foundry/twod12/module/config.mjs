@@ -183,7 +183,7 @@ export const TWOD12 = {
     paladin: "A class trait: a Paladin Action, one the Paladin class gives. No rules of its own: other rules, Features and Talents refer to it.",
     scoundrel: "A class trait: a Scoundrel Action, one the Scoundrel class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-05 (a playtest trial)
     sorcerer: "A class trait: a Sorcerer Action, one the Sorcerer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-01 (a playtest trial)
-    witch: "A class trait: a Witch Action, one the Witch class gives. No rules of its own: other rules, Features and Talents refer to it.",
+    witch: "A class trait: a Witch Action, one the Witch class gives, or a spell Lay a Hex gave it to. No rules of its own: other rules, Features and Talents refer to it.",
     kineticist: "A class trait: a Kineticist Action, one the Kineticist class gives. No rules of its own: other rules, Features and Talents refer to it.",
     woven: "Held magic: lasts until its duration ends or you go Down, Bloodied, or Strained.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",

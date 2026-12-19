@@ -1,5 +1,5 @@
 {
- "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/20-kineticist.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Two cards order their lines as Foundry draws them: Channel Elements' Special under the Modes, Heat Haze's Save at the top.",
+ "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/20-kineticist.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Heat Haze orders its lines as Foundry draws them (its Save at the top). Channel Elements differs on purpose (v0.0.883): Foundry adds a Mode per Gate, with no text of its own, as the pick of which Gate.",
  "structure": 2,
  "cards": [
   {
@@ -15,33 +15,16 @@
     "magical"
    ],
    "target": "You",
-   "blocks": [
+   "body": [
     {
-     "heading": "Earth Gate",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your Earth Gate is active (EoE)."
-      }
-     ]
+     "label": "Effect",
+     "text": "One of your Gates becomes your active Gate (EoE)."
     },
     {
-     "heading": "Fire Gate",
-     "body": [
-      {
-       "label": "Effect",
-       "text": "Your Fire Gate is active (EoE)."
-      }
-     ]
-    }
-   ],
-   "after": [
-    {
      "label": "Special",
-     "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other."
+     "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active."
     }
-   ],
-   "body": []
+   ]
   },
   {
    "name": "Elemental Blast",

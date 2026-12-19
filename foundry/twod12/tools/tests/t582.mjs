@@ -52,7 +52,7 @@ console.log(`  Guard 4: ${JSON.stringify(g4.map(x => [x.dmg, x.pool, x.sub]))} |
 check("+2 against a target with Guard, of the weapon's subtype (W) and Vigor; none without Guard or on another Action", g4.length === 1 && g4[0].dmg === "2" && g4[0].pool === "B" && g4[0].sub === "W" && !g0.length && !other.length);
 
 console.log("--- 3. Feed on Misery: 1d4! of the spell's pool and subtype against a target with a condition, once a round");
-const fom = read("features", "Feed on Misery", "feature"), mn = read("actions", "Mind Needle", "action"), evil = read("actions", "Evil Eye", "action");
+const fom = read("features", "Feed on Misery", "feature"), mn = read("actions", "Mind Needle", "action"), evil = read("actions", "Hexing Stare", "action");
 const tirza = creature("Tirza", { type: "character", items: [item(fom, "feature")] });
 const spell = new Set(mn.system.traits);
 const fomOn = (target, tier, version = mn.system.versions[0], traits = spell) => BO.collectBonuses(tirza, traits, tier, { target, version }).filter(b => b.effect === "Feed on Misery");

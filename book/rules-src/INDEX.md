@@ -23,8 +23,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.5 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 2.4 | 55 |
-| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 66 |
-| 21-witch.md | Witch | witch |  | 2.5 | 60 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.9 | 64 |
+| 21-witch.md | Witch | witch |  | 2.8 | 62 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -483,17 +483,17 @@ Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter
 - 31: ## The Kineticist by Level
 - 39: ## Level 1
 - 41:   ### Level 1: Features
-- 49:   ### Level 1: Gate Features
-- 57:   ### Level 1: Spells
+- 51:   ### Level 1: Earth Gate
+- 59:   ### Level 1: Fire Gate
 
-Action cards: Channel Elements (45, Kineticist Feature 1, At-will); Elemental Blast (47, Kineticist Feature 1, At-will); Living Stone (53, Kineticist Feature 1, Encounter); Heat Haze (55, Kineticist Feature 1, Encounter); Fault Line (61, Spell 1, Round); Stonebind Grit (63, Spell 1, Round); Heat Shimmer (65, Spell 1, Round)
+Action cards: Channel Elements (45, Kineticist Feature 1, At-will); Elemental Blast (47, Kineticist Feature 1, At-will); Living Stone (53, Kineticist Feature 1, Encounter); Fault Line (55, Spell 1, Round); Stonebind Grit (57, Spell 1, Round); Heat Haze (61, Kineticist Feature 1, Encounter); Heat Shimmer (63, Spell 1, Round)
 
 ## 21-witch.md: Witch
 
-- 10: ## Witches
+- 22: ## Witches
 - 29: ## The Witch by Level
 - 37: ## Level 1
 - 39:   ### Level 1: Features
-- 49:   ### Level 1: Spells
+- 51:   ### Level 1: Spells
 
-Action cards: Evil Eye (43, Witch Feature 1, Round); Hold the Hex (45, Witch Feature 1, Round); Feed on Misery (47, Witch Feature 1); Mind Needle (53, Spell 1, At-will); Crooked Step (55, Spell 1, Round); Borrowed Pace (57, Spell 1, Round); Frays of Sleep (59, Spell 1, Round)
+Action cards: Hexing Stare (43, Witch Feature 1, Round); Lay a Hex (45, Witch Feature 1, Round); Hold the Hex (47, Witch Feature 1, Round); Feed on Misery (49, Witch Feature 1); Mind Needle (55, Spell 1, At-will); Crooked Step (57, Spell 1, Round); Borrowed Pace (59, Spell 1, Round); Frays of Sleep (61, Spell 1, Round)

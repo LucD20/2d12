@@ -170,7 +170,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Brutish Grip (Fighter) | Bronze | Shove and Trip without a free hand, the Reach, the Signature Modifier (E12) |
 | Opportunity Attack (Talent) | Gold | (v0.0.868: Reach and Stand, E14) |
 | Vicious Swing (Talent) | Gold | v0.0.863: its 2 extra damage against Guard runs (E1) |
-| Evil Eye (Witch) | Gold | |
+| Hexing Stare (Witch; Evil Eye until v0.0.883) | Gold | |
+| Lay a Hex (Witch) | Gold | v0.0.883: the next [Spell] Action gains [Witch] (`changesAction` traits), so Hold the Hex can extend it |
 | Hold the Hex (Witch) | Gold | v0.0.867: `@Extend[witch|rounds:1|loe:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
 | Feed on Misery (Witch) | Gold | v0.0.863: its 1d4!, once a round, runs (E2) |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |

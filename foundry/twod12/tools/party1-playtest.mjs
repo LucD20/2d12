@@ -109,7 +109,7 @@ export const PARTY1_CARDS = [
 
   /* ------------------------------------------------------------------ Witch (Tirza) */
   {
-    name: "Evil Eye",
+    name: "Hexing Stare",
     category: "Witch Feature",
     level: 1,
     structure: 2,
@@ -127,6 +127,24 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "No effect." }
     ],
     foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the Mind Save, then Riled 2 (Tier 1) or Riled 1 (Tier 2) for 1 round." }
+  },
+  {
+    name: "Lay a Hex",
+    category: "Witch Feature",
+    level: 1,
+    structure: 2,
+    flavor: "You knot a little spite into the words before you speak them.",
+    frequency: "Round",
+    cost: "0 AP",
+    traits: ["witch", "focus", "magical"],
+    target: "You",
+    body: [
+      { label: "Effect", text: "Your next [Spell] Action this turn gains the [Witch] trait." }
+    ],
+    // v0.0.883 (Lucas, 2026-12-19: the Witch's hex mechanic; "Crooked Step [...] is just a spell so it shouldnt have it"): the Lay a Hex Effect on the
+    // user; its changesAction traits rule gives the next [Spell] Action [Witch] (Weapon Infusion's shape), so what that spell gives carries the trait
+    // in its cause and Hold the Hex can extend it; it ends once the spell is rolled (Reach Spell's NEXT)
+    foundry: { img: "icons/svg/eye.svg", folder: "Witch (Playtest)", version: { fx: { all: ["{{fx:Lay a Hex}}"] } }, automation: "gold", automationNote: "the Lay a Hex Effect on you until your next [Spell] Action this turn is rolled: that spell has the [Witch] trait (its card shows it and says Lay a Hex gave it), so a condition or effect it gives can be extended with Hold the Hex (v0.0.883)." }
   },
   {
     name: "Hold the Hex",
@@ -152,6 +170,7 @@ export const PARTY1_CARDS = [
     level: 1,
     structure: 2,
     flavor: "Every bruise and tremor makes the next curse bite deeper.",
+    traits: ["witch"],
     body: [
       { label: "Passive", text: "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)." }
     ],
@@ -193,7 +212,7 @@ export const PARTY1_CARDS = [
     flavor: "Every stride feels a half-inch too short, and the floor tilts under their heel.",
     frequency: "Round",
     cost: "2 AP",
-    traits: ["witch", "power", "save", "focus", "magical", "spell"],
+    traits: ["power", "save", "focus", "magical", "spell"],
     distance: "6 sq.",
     target: "One enemy",
     body: [
@@ -280,13 +299,16 @@ export const PARTY1_CARDS = [
     traits: ["kineticist", "focus", "magical"],
     target: "You",
     body: [
-      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other." }
+      { label: "Effect", text: "One of your Gates becomes your active Gate (EoE)." },
+      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active." }
     ],
     // v0.0.862 (automating Party 1): the draft's 0 AP / 1 AP blocks as one Action with a Mode for each open Gate (Lantern of Faith's shape); its 0 AP
     // use at the start of an encounter is the start stack's question (Judge's grant)
+    // v0.0.883 (Lucas, 2026-12-19: "it should just say 'you activate one of your gates', since there will be more"): the card's one Effect line is
+    // every Gate's; a Mode per Gate stays, with no text of its own, as the pick of which Gate (a new Gate adds a Mode here, not a line on the card)
     blocks: [
-      { heading: "Earth Gate", body: [{ label: "Effect", text: "Your Earth Gate is active (EoE)." }], foundry: { fx: { all: ["{{fx:Living Stone (Earth Gate)}}"] } } },
-      { heading: "Fire Gate", body: [{ label: "Effect", text: "Your Fire Gate is active (EoE)." }], foundry: { fx: { all: ["{{fx:Fire Gate}}"] } } }
+      { heading: "Earth Gate", body: [], foundry: { fx: { all: ["{{fx:Living Stone (Earth Gate)}}"] } } },
+      { heading: "Fire Gate", body: [], foundry: { fx: { all: ["{{fx:Fire Gate}}"] } } }
     ],
     foundry: { img: "icons/svg/sun.svg", folder: "Kineticist (Playtest)", rules: [{ ruleType: "grants", action: { name: "Channel Elements" }, moment: "encounterStart", actionAs: "known", apCost: 0 }], automation: "gold", automationNote: "the Mode's pick (Earth Gate or Fire Gate), the Gate's Effect on you until the end of the encounter, one at a time (the other ends); the 0 AP use at the start of an encounter (a row of the start stack, its question in the Situational tab). By hand: the Single Gate choice (one open Gate)." }
   },
@@ -513,7 +535,7 @@ export function registerParty1Classes({ add, sec, U }) {
       {
         sections: [
           sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", ""], ["body", "instinct"]] }),
-          sec("wit1core", "Features", "items", { mode: "granted", items: U(["Evil Eye", "Hold the Hex", "Feed on Misery"]) }),
+          sec("wit1core", "Features", "items", { mode: "granted", items: U(["Hexing Stare", "Lay a Hex", "Hold the Hex", "Feed on Misery"]) }),
           sec("wit1spells", "Spells", "items", { pick: 4, items: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
           sec("wit1skill", "Skill Talent", "talent")
         ]
@@ -534,7 +556,10 @@ export function registerParty1Classes({ add, sec, U }) {
       {
         sections: [
           sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
-          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast", "Living Stone", "Heat Haze"]) }),
+          sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast"]) }),
+          // v0.0.883 (Lucas, 2026-12-19: "categorize per gate"): each Gate's Feature in its own section, as the book's page has them
+          sec("kin1earth", "Earth Gate", "items", { mode: "granted", items: U(["Living Stone"]) }),
+          sec("kin1fire", "Fire Gate", "items", { mode: "granted", items: U(["Heat Haze"]) }),
           sec("kin1spells", "Elemental Spells", "items", { pick: 3, items: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]), quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
         ]
@@ -606,6 +631,13 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     "<p>Your next [Spell] Action this turn has double its Distance (with range bands, only the first band doubles).</p>",
     [{ ruleType: "changesAction", what: "distance", times: 2, when: ["action:trait:spell"] },
      { ruleType: "changesAction", what: "actionLine", line: "Reach Spell: its Distance is doubled.", when: ["action:trait:spell"] }],
+    NEXT(["action:trait:spell"])), "Witch (Playtest)");
+  track();
+  // v0.0.883: Lay a Hex, the Witch's: the next [Spell] Action this turn gains [Witch] (a hex Hold the Hex can extend), then it ends
+  add("effects", "effect", "Lay a Hex", "icons/svg/eye.svg", fxSys(
+    "<p>Your next [Spell] Action this turn gains the [Witch] trait.</p>",
+    [{ ruleType: "changesAction", what: "traits", gains: ["witch"], when: ["action:trait:spell"] },
+     { ruleType: "changesAction", what: "actionLine", line: "Lay a Hex: it has the [Witch] trait.", when: ["action:trait:spell"] }],
     NEXT(["action:trait:spell"])), "Witch (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Reach)", "icons/svg/sword.svg", fxSys(

@@ -3,7 +3,7 @@
  "structure": 2,
  "cards": [
   {
-   "name": "Evil Eye",
+   "name": "Hexing Stare",
    "category": "Witch Feature",
    "level": 1,
    "ranks": "Astral 1 • Thaumaturgy 1",
@@ -41,6 +41,26 @@
    ]
   },
   {
+   "name": "Lay a Hex",
+   "category": "Witch Feature",
+   "level": 1,
+   "flavor": "You knot a little spite into the words before you speak them.",
+   "frequency": "Round",
+   "cost": "0 AP",
+   "traits": [
+    "witch",
+    "focus",
+    "magical"
+   ],
+   "target": "You",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Your next [Spell] Action this turn gains the [Witch] trait."
+    }
+   ]
+  },
+  {
    "name": "Hold the Hex",
    "category": "Witch Feature",
    "level": 1,
@@ -66,6 +86,9 @@
    "category": "Witch Feature",
    "level": 1,
    "flavor": "Every bruise and tremor makes the next curse bite deeper.",
+   "traits": [
+    "witch"
+   ],
    "body": [
     {
      "label": "Passive",
@@ -136,7 +159,6 @@
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
-    "witch",
     "power",
     "save",
     "focus",

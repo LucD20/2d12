@@ -113,17 +113,21 @@
   - **Magic:** Opens **1 Path + 2 Schools** at rank 1 (**Astral 1**, **Thaumaturgy 1**, **Enchantment 1**). No Power Basic attack, no Hallmark Reaction.
 
 ### Draft Witch Features
-> **Evil Eye** · Witch Innate Hex · `Round · 1 AP` · `[Witch, Power, Save, Astral, Thaumaturgy, Focus, Handle, Incanted, Magical, Spell, Innate]`
+> **Hexing Stare** · Witch Innate Hex · `Round · 1 AP` · `[Witch, Power, Save, Astral, Thaumaturgy, Focus, Handle, Incanted, Magical, Spell, Innate]`
 > *Your gaze settles on them, and their thoughts turn sour and clumsy.*
 > **Distance:** `6 sq.` · **Target:** One enemy · **Save:** Mind Save vs. Power DC.
 > **Tier 1:** **Riled 2** `(1 round)`. · **Tier 2:** **Riled 1** `(1 round)`. · **Tier 3:** No effect.
+
+> **Lay a Hex** · Witch Feature · `Round · 0 AP` · `[Witch, Focus, Magical]`
+> *You knot a little spite into the words before you speak them.*
+> **Target:** You. **Effect:** Your next `[Spell]` Action this turn gains the `[Witch]` trait.
 
 > **Hold the Hex** · Witch Feature · `Round · 1 AP` · `[Witch, Focus, Magical]`
 > *You keep your eye fixed on the crack in their nerve.*
 > **Distance:** `6 sq.` · **Target:** One enemy suffering from a condition or ongoing effect from one of your `[Witch]` Actions.
 > **Effect:** Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal).
 
-> **Feed on Misery** · Witch Feature · `Passive`
+> **Feed on Misery** · Witch Feature · `Passive` · `[Witch]`
 > *Every bruise and tremor makes the next curse bite deeper.*
 > **Passive:** Once per round, when your `[Spell]` targets a creature that already has a condition and deals damage on the Tier rolled, it deals **`1d4!`** more damage (same pool and subtype as the spell).
 
@@ -133,7 +137,7 @@
    - **Attack:** Power vs. Ward Defense · **T1:** `[R] 1d4! Ps` · **T2:** `[R] 1d6! Ps` · **T3:** `[R] 2d6! Ps` · **Crit:** **Riled 1** `(EoT)`.
    - **Strained** *(after Tiers)*: On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level `(EoT)`.
    - **Overcast:** Carry. **+1 Surge:** Also ignores Medium Cover.
-2. **Crooked Step** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP` · `[Witch, Power, Save, Focus, Magical, Spell]`)*
+2. **Crooked Step** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Instinct Save vs. Power DC.
    - **T1:** The first `[Move]` Action the target uses on its turn costs **1 extra AP**, or it falls **Prone** after its first square and the Action ends `(2 rounds)`.
    - **T2:** As T1, but `1 round`.
