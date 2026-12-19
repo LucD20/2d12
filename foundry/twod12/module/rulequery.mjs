@@ -487,7 +487,9 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     actor, uuid: actor.uuid ?? null,
     get bloodied() { return !!actor.system?.bloodied; },
     get strained() { return !!actor.system?.strained; },
-    condition: slug => { const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    // v0.0.863 (E2): "any" is any applied Effect whose source is a Condition (Chapter 8), not Bloodied or Strained
+    condition: slug => { if (slug === "any") return (actor.effects ?? []).some(e => !e?.disabled && !!flagOf(e, "source")?.isCondition); const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },
     get movedSinceStrike() { return turnNow().moved; },

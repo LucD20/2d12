@@ -512,6 +512,14 @@
      "do": "In a combat, put **Thaugrim (level 1)** next to an **Orc Warrior**; on the orc's turn, drag it one square away. Use Opportunity Attack from the Reactions message, then its Basic Attack button.",
      "expect": "The Reactions message offers Opportunity Attack before the orc leaves its square; Use spends 1R and the button rolls the Mattock's Basic Attack against the orc (no AP). An orc 2 squares away that moves: no offer.",
      "rev": 1
+    },
+    {
+     "id": "n863-vicious-swing",
+     "v": "v0.0.863",
+     "title": "Vicious Swing's extra damage against Guard",
+     "do": "With **Thaugrim (level 1)**, use Vicious Swing on an **Orc Warrior** with 3 Guard (type it on its sheet), then on one with no Guard.",
+     "expect": "Against the guarded orc the damage window lists Vicious Swing: +2 of the Mattock's subtype; against the other orc it isn't there.",
+     "rev": 1
     }
    ]
   },
@@ -524,6 +532,22 @@
      "title": "Mind Needle ignores Low Cover",
      "do": "With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.",
      "expect": "Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.",
+     "rev": 1
+    },
+    {
+     "id": "n863-feed-on-misery",
+     "v": "v0.0.863",
+     "title": "Feed on Misery adds 1d4! once a round",
+     "do": "With **Tirza (level 1)**, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.",
+     "expect": "The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.",
+     "rev": 1
+    },
+    {
+     "id": "n863-mind-needle-exposed",
+     "v": "v0.0.863",
+     "title": "Mind Needle's Strained line lowers the target's Cover",
+     "do": "With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
+     "expect": "The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.",
      "rev": 1
     },
     {

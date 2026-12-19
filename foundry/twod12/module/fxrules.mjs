@@ -301,7 +301,7 @@ const msgOf = m => ({ to: m?.to === "everyone" ? "everyone" : "ownersAndGm", tex
 const effectValueOf = v => { const o = { how: oneOf(v.how, ["raiseTo", "raiseBy", "halfLevel"], "raiseTo") }; if (o.how !== "halfLevel") o.amount = clamp(v.amount ?? 1, 1, 20) || 1; if (clamp(v.max, 0, 20) > 0) o.max = clamp(v.max, 0, 20); return o; };
 const bbOf = b => ({ boons: clamp(b.boons, 0, 5), banes: clamp(b.banes, 0, 5), favored: !!b.favored, doomed: !!b.doomed, named: oneOf(b.named, NAMED, ""), timesValue: !!b.timesValue });
 const IGNORES = ["lowCover", "mediumCover", "highCover", "oneCoverLevel", "engagedBane", "engagedTargetBane"];
-const dmgOf = d => { const e = { dice: String(d?.dice ?? ""), pool: d?.pool === "M" ? "M" : "B", subtype: d?.subtype === "W" ? "W" : subOk(d?.subtype), tiers: tiersOf(d?.tiers ?? [1, 2, 3]) }; const fx = ref(d?.effect); if (fx.uuid || fx.name) e.effect = fx; if (d?.text) e.text = String(d.text); return e; };
+const dmgOf = d => { const e = { dice: String(d?.dice ?? ""), pool: d?.pool === "M" ? "M" : "B", subtype: d?.subtype === "W" ? "W" : subOk(d?.subtype), tiers: tiersOf(d?.tiers ?? [1, 2, 3]) }; const fx = ref(d?.effect); if (fx.uuid || fx.name) e.effect = fx; if (d?.text) e.text = String(d.text); if (d?.asAction) e.asAction = true; return e; };   // v0.0.863 (E2): asAction, the pool and subtype of the Action's damage on the Tier rolled (bonus.mjs)
 const lightOf = l => {
   const o = { bright: clamp(l.bright ?? 1, 0, 30), dim: clamp(l.dim ?? 2, 0, 30), color: String(l.color || "#ffd27a"), alpha: Math.min(1, Math.max(0, Number(l.alpha ?? 0.5) || 0)) };
   if (isObj(l.animation) && l.animation.type) o.animation = { type: String(l.animation.type), speed: clamp(l.animation.speed ?? 5, 0, 10), intensity: clamp(l.animation.intensity ?? 5, 0, 10) };
@@ -543,7 +543,7 @@ const tiersT = t => (t.length === 3 || !t.length ? "" : ` on ${t.map(x => `T${x}
 const bbWord = (n, name, w) => bbAmount(n, name, w);   // v0.0.780: "1 Bane (Pressure)", the name after the amount
 const ORIGIN = o => o?.originName || "the origin";
 const an = w => (/^[AEIOU]/i.test(String(w).replace(/^\[/, "")) ? "an" : "a");
-const dmgPhrase = d => (!String(d.dice).trim() ? "" : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
+const dmgPhrase = d => (!String(d.dice).trim() ? "" : d.asAction ? `${formulaWords(d.dice)} damage (the same pool and subtype as the Action's)${tiersT(d.tiers)}` : `⟦d:${POOL(d.pool)}:${formulaWords(d.dice)} [${POOL(d.pool)}]⟧${d.subtype && d.subtype !== "W" ? ` ⟦s:${d.subtype}⟧` : ""} damage${d.subtype === "W" ? " (the same subtype as the weapon)" : ""}${tiersT(d.tiers)}`);
 const COVER_W = { lowCover: "Low", mediumCover: "Medium", highCover: "High" };
 /** The payload of a `rolls` rule: ["1 Boon", "Empowered 1", "ignore Low cover", ...]. */
 function payload(r, withDmg = true) {
@@ -574,6 +574,7 @@ function payload(r, withDmg = true) {
     if (r.flanksWithAnyAlly) p.push("flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too)");
     if (r.ignoresGuard !== undefined) p.push(r.ignoresGuard === "all" ? "deal damage that ignores ⟦a:Guard⟧" : `deal damage that ignores ${r.ignoresGuard} ⟦a:Guard⟧`);   // v0.0.852 (M4)
   }
+  if (!theirs && r.ignores?.oneCoverLevel) p.push("ignore one level of their Cover");   // v0.0.863 (E3): read on the bearer (automation.mjs coverLoweredOn)
   if (r.showsNote?.title) p.push(`show the note ⟦a:${r.showsNote.title}⟧`);
   if (withDmg && (r.extraDamage ?? []).some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.extraDamage.map(dmgPhrase).filter(Boolean))}`);
   return p.filter(x => !/^\(/.test(x)).length ? p.reduce((a, x) => (/^\(/.test(x) && a.length ? [...a.slice(0, -1), `${a.at(-1)} ${x}`] : [...a, x]), []) : [];
@@ -943,7 +944,7 @@ export function ruleLabel(rIn, ctx = {}) {
 export function partSummary(rIn, key) {
   const r = normRule(rIn);
   if (r[key] === undefined) return "off";
-  if (key === "extraDamage") return r.extraDamage.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(", ");
+  if (key === "extraDamage") return r.extraDamage.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.asAction ? " (the Action's)" : d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(", ");
   if (key === "showsNote") return r.showsNote.title || "(no title)";
   const only = { ruleType: "rolls", whoseRolls: "theirs", [key]: r[key] };
   const t = andJoin(payload(only, false).map(plainText));
@@ -1192,7 +1193,7 @@ export const TYPES = {
     },
     label(r) {
       const pl = payload(r, false).map(plainText);
-      for (const d of r.extraDamage ?? []) pl.push(`+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.subtype ? ` ${SUB(d.subtype)}` : ""}`);
+      for (const d of r.extraDamage ?? []) pl.push(`+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.asAction ? " (the Action's)" : d.subtype ? ` ${SUB(d.subtype)}` : ""}`);
       return pl.join(", ") || "(empty)";
     },
     isEmpty: r => !payload(r).length,
@@ -1205,7 +1206,8 @@ export const TYPES = {
       }
       if (r.empowered) buff++;
       if (r.extraDamage) { if (theirs) buff++; else debuff++; }
-      if (r.ignores || r.raisesOwnCover || r.flanksWithAnyAlly || (theirs && r.ignoresGuard !== undefined)) buff++;
+      if (!theirs && r.ignores?.oneCoverLevel) debuff++;   // v0.0.863 (E3): their Cover lowered against others
+      else if (r.ignores || r.raisesOwnCover || r.flanksWithAnyAlly || (theirs && r.ignoresGuard !== undefined)) buff++;
       return { buff, debuff };
     }
   },

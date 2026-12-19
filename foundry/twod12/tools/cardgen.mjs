@@ -264,7 +264,8 @@ export function talentSystem(c, resolve = s => s) {
   if (actions.length) sys.actions = actions.map(n => resolve(`{{action:${n}}}`));
   if (t.modifiers) sys.modifiers = t.modifiers;
   if (t.choiceLabel) { sys.choiceLabel = t.choiceLabel; sys.choiceCount = t.choiceCount ?? 1; sys.choiceOptions = (t.choiceOptions ?? []).map(n => resolve(`{{action:${n}}}`)); }
-  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
+  // v0.0.863: an Action's rules are the Action's (it is granted, above); the Talent carrying them too would apply them twice (Vicious Swing)
+  if (c.foundry?.rules && !isAction(c)) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.flavor) sys.flavor = c.flavor;
   for (const k of ["automation", "automationNote"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   return sys;

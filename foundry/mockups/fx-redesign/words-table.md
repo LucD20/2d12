@@ -121,6 +121,9 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Gap Thrust r1 | This Action's roll deals damage that ignores Guard. | (none: an Action) | none (it works or does nothing, silently) | as today (v0.0.852: Gap Thrust's ignoresGuard became a rule, Lucas 2026-12-18) | as today |
 | Channel Elements r1 | At the start of each encounter, it can use Channel Elements once for 0 AP. | At the start of each encounter, it can use Channel Elements once for 0 AP. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.862: added after the freeze, Party 1's automation) | as today |
 | Mind Needle r1 | This Action's roll ignores Low cover. | This Action's roll ignores Low cover. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.862: added after the freeze, Party 1's automation) | as today |
+| Mind Needle (Exposed) r1 | Rolls against them made by any creature but Nari ignore one level of their Cover, made by an enemy. | Rolls against them made by any creature but Nari ignore one level of their Cover, made by an enemy. Lasts until the end of their turn. | none (it works or does nothing, silently) | as today (v0.0.863: added after the freeze, E1 to E3) | as today |
+| Feed on Misery r1 | Their [Spell] Actions: +1d4! damage (the same pool and subtype as the Action's), once a round, against a target with a condition. | Their [Spell] Actions: +1d4! damage (the same pool and subtype as the Action's), once a round, against a target with a condition. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.863: added after the freeze, E1 to E3) | as today |
+| Vicious Swing r1 | This Action's roll: +2 damage (the same pool and subtype as the Action's), against a target with Guard. | This Action's roll: +2 damage (the same pool and subtype as the Action's), against a target with Guard. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.863: added after the freeze, E1 to E3) | as today |
 | Shimmering Heat r1 | After they use an Action that didn't move them: they take 2 [V] Fire damage. | After they use an Action that didn't move them: they take 2 [V] Fire damage. Lasts until removed. | none (it deals no damage after an Action that moved them) | as today (v0.0.788: Heat Shimmer's Zone gives it, Lucas 2026-12-15 "Approve all") | as today |
 | Sermon of Ash r1 | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 | Sermon of Ash (Boon on Saves) r1 | Their Saves: 1 Boon. | Their Saves: 1 Boon. Lasts until removed. | n/a chip: only their Saves | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
@@ -177,6 +180,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Fire Gate · time | Lasts until EoE. | EoE | as today (v0.0.862: added after the freeze, Party 1's automation) |
 | Stonebind Grit (2 rounds) · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.862: added after the freeze, Party 1's automation) |
 | Stonebind Grit (1 round) · time | Lasts 1 round. | 1 round | as today (v0.0.862: added after the freeze, Party 1's automation) |
+| Mind Needle (Exposed) · time | Lasts until the end of their turn. | EoT | as today (v0.0.863: added after the freeze, E1 to E3) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

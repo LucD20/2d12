@@ -13,7 +13,7 @@ Lucas, 2026-12-18: "We need to automate the new classes. It is hard to playtest 
 | Living Stone | Silver | Silver | offered as an Interrupt when a [Strike] would damage Ragde with the Earth Gate on: 4 Guard before it lands. By hand: Difficult Terrain on his square |
 | Opportunity Attack | Bronze | Silver | offered as an Interrupt when an adjacent enemy would leave a square: the Basic Attack's button. By hand: Reach 2 or more, and Stand |
 | Elemental Blast | Silver | Silver | the Gates are Modes with their own Distance (the Earth Gate had none; the Fire block could not be picked: both were "1 AP"). By hand: the Fire Gate's burning square |
-| Mind Needle | Silver | Silver | ignores Low Cover (its own rule; the Cover check now passes the Action's name). By hand: the Strained line |
+| Mind Needle | Silver | Gold (v0.0.863) | ignores Low Cover (its own rule; the Cover check now passes the Action's name); v0.0.863: the Strained line (E3) |
 | Frays of Sleep | Silver | Silver | pays its 1 Surge (a cost's Surge is now each Version's), Exhausted 1 (2 rounds). By hand: the 1d6 less Strike damage |
 | Stonebind Grit | Bronze | Silver | Hindered with its duration, Steadiness −2 / −1 (valued Effects). By hand: the Difficult Terrain square |
 
@@ -25,9 +25,9 @@ Each line: the card, what it needs, why today's rules can't say it, the smallest
 
 | # | Card | Needs | Why not today | Proposed extension |
 |---|---|---|---|---|
-| E1 | Vicious Swing | +2 damage if the target has Guard | no fact reads a creature's Guard | a fact family `X:guard` (number: `{ atLeast: ["target:guard", 1] }`), read at R2; then a `rolls` extraDamage rule on the Action |
-| E2 | Feed on Misery | 1d4! more when the target already has a condition, same pool and subtype as the spell, once a round | `X:condition` names one Condition; `extraDamage` has a fixed pool and subtype ("W" is the weapon's) | `target:condition:any` (a value of the existing family), and an extraDamage subtype "the Action's" (its first damage's pool and subtype) |
-| E3 | Mind Needle (Strained line) | the target's Cover against your allies is 1 level lower (EoT) | `ignores` is read only on the roller's own rules | read `ignores.oneCoverLevel` on `againstThem` rules too (the target's Effect lowers its own Cover), in `coverIgnored` / the cover shift |
+| E1 | **Built (v0.0.863).** Vicious Swing | +2 damage if the target has Guard | no fact reads a creature's Guard | a fact family `X:guard` (number: `{ atLeast: ["target:guard", 1] }`), read at R2; then a `rolls` extraDamage rule on the Action |
+| E2 | **Built (v0.0.863).** Feed on Misery | 1d4! more when the target already has a condition, same pool and subtype as the spell, once a round | `X:condition` names one Condition; `extraDamage` has a fixed pool and subtype ("W" is the weapon's) | `target:condition:any` (a value of the existing family), and an extraDamage subtype "the Action's" (its first damage's pool and subtype) |
+| E3 | **Built (v0.0.863).** Mind Needle (Strained line) | the target's Cover against your allies is 1 level lower (EoT) | `ignores` is read only on the roller's own rules | read `ignores.oneCoverLevel` on `againstThem` rules too (the target's Effect lowers its own Cover), in `coverIgnored` / the cover shift |
 | E4 | Stonebind Grit, Living Stone, Elemental Blast (Fire) | Difficult Terrain or [HT] on one square (the target's, or yours) | `@Template` places an area by hand or around the user, at least 1 square out | `@Template[...|at:target]` and a size 0 (the creature's own squares) |
 | E5 | Fault Line (3 AP) | a Stone Slab in an empty square of the Line, 2 rounds, breaks on 5 damage | `@Place` only offers squares next to the target, and objects melt only at the encounter's end | `@Place[...|in:area|rounds:2]` (squares of the placed area); a Stone Slab object actor like the Ice Pillar |
 | E6 | Frays of Sleep | the target's [Strike] Actions deal 1d6 less | extraDamage dice can't be negative; Enfeebled is gone | a `rolls` key `lessDamage` (dice, min 0), on the target's Effect |
@@ -41,4 +41,4 @@ Each line: the card, what it needs, why today's rules can't say it, the smallest
 | E14 | Opportunity Attack | Reach 2 or more; the Stand trigger | a trigger has one moment; `user:distance` is a number, not "within your Reach" | a fact `user:within-reach` (the reactor's Reach), and a trigger that may list two moments |
 | E15 | Heat Haze (0 AP) | you give Medium Cover instead of Low | the cover a creature gives is code | a `stats` `coverGiven` (`medium`) on the Fire Gate's toggle Effect |
 
-**The order I'd propose:** E1, E2, E3 (small, one fact or one reader each), then E4 and E6, then E7, then the rest with their cards' next playtest.
+**The order:** E1, E2, E3 built in v0.0.863 (Lucas, 2026-12-18: "Build E1 to E3"). Next, if Lucas agrees: E4 and E6, then E7, then the rest with their cards' next playtest.

@@ -49,9 +49,17 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
       const perBoon = hasBoonsToken(d.dice);
       const dmg = dieDamage(boonsDamage(modDamage(d.dice || "", opts.mod), opts.boons), opts.weapon, tier);
       if (dmg === null) continue;
+      // v0.0.863 (E2, Feed on Misery: "deals damage on the Tier rolled ... same pool and subtype as the spell"): asAction takes the first damage
+      // of the Version's Tier (opts.version); with none on that Tier it adds nothing; without a Version (a preview) it shows as it is
+      let pool = d.pool || "B", sub = d.subtype || "";
+      if (d.asAction && opts.version) {
+        const inst = (opts.version[`t${tier}`] ?? []).find(x => x?.useW || x?.useD || String(x?.dice ?? "").trim() || x?.useAt);
+        if (!inst) continue;
+        pool = inst.pool === "M" ? "M" : "B"; sub = inst.subtype || (inst.useW ? "W" : "");
+      }
       out.push({
         ...(r.nextRollOnly && r.id ? { spend: `${e.id}|${r.id}` } : {}), ...(perBoon ? { perBoon: true, dmgKey: d.dice } : {}),
-        effectId: e.id, effect: shortName(e.name), dmg, pool: d.pool || "B", sub: d.subtype || "", text: d.text || "", fxUuid: d.effect?.uuid || "",
+        effectId: e.id, effect: shortName(e.name), dmg, pool, sub, text: d.text || "", fxUuid: d.effect?.uuid || "",
         hover: hoverOf(flagOf(e, "hover"), flagOf(e, "description")), srcUuid: e.srcUuid || flagOf(e, "effectUuid") || e.uuid || "",
         ...(once ? { once } : {}), ...(used ? { used: true } : {})
       });

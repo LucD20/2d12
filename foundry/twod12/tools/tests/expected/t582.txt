@@ -1,0 +1,30 @@
+--- 1. The facts: X:guard (a number) and X:condition:any
+  {"atLeast":["target:guard",1]}: "against a target with Guard" | issues: []
+ok   {"atLeast":["target:guard",1]} is a valid term
+  {"atLeast":["self:guard",3]}: "while they have 3 Guard or more" | issues: []
+ok   {"atLeast":["self:guard",3]} is a valid term
+  "target:condition:any": "against a target with a condition" | issues: []
+ok   "target:condition:any" is a valid term
+  {"not":"self:condition:any"}: "while they have no condition" | issues: []
+ok   {"not":"self:condition:any"} is a valid term
+ok   a bare target:guard is refused (a number)
+ok   the editor offers Any condition first
+  guard: 0 / 4 | any condition: false / true
+ok   the view reads Guard and any condition
+--- 2. Vicious Swing: 2 extra damage against a target with Guard (the Action's pool and subtype)
+ok   the rule is the Action's only (the Talent grants it)
+  Guard 4: [["2","B","W"]] | no Guard: 0 | another Action against Guard: 0
+ok   +2 against a target with Guard, of the weapon's subtype (W) and Vigor; none without Guard or on another Action
+--- 3. Feed on Misery: 1d4! of the spell's pool and subtype against a target with a condition, once a round
+  a target with Riled: [["1d4!","M","Ps","once"]] | no condition: 0 | not a [Spell]: 0 | no Version (a preview): [["B",""]]
+ok   1d4! of Mind Needle's pool (Resolve) and subtype (Psychic), once a round
+ok   nothing against a target with no condition, nor on an Action that isn't a [Spell]
+ok   nothing on a Tier that deals no damage
+  its words: +1d4! (the Action's)
+ok   its words say the Action's
+--- 4. Mind Needle (Exposed): the target's Cover 1 level lower against the origin's allies
+  Ragde: ["Mind Needle (Exposed)"] | the Orc's ally: [] | Tirza (its origin): [] | no target: []
+ok   an enemy of the bearer lowers its Cover; its origin and its allies don't
+ok   no bearer: nothing
+ok   its rule is valid and ends at the end of the turn
+ok   Mind Needle's Strained line applies it on Tier 3

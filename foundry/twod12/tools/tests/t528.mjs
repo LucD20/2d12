@@ -62,7 +62,8 @@ const frozen = JSON.parse(fs.readFileSync(FROZEN, "utf8"));
 const ARMORS = /^weapons:(Buff Coat|Arming Doublet|Cuir Bouilli|Gambeson|Brigandine|Lamellar|Almain Rivet|Coat of Plates|Reiver's Jack|Hauberk|Corslet|Field Harness|Gothic Harness|Milanese Harness|Foot Combat Harness|Lancer's Harness|Maximilian Harness)#/;
 const GONE = k => ARMORS.test(k) || /\|card:(fists|climb)\|/.test(k) || /^(features|book:stage0\/bestiary\.json):Climb#/.test(k)   // v0.0.791: the Climb Feature is new (its Favored rule's answers)
   || /^(actions|book:stage0\/gear\.json|pcs-item|npcs-item):Gap Thrust#/.test(k)   // v0.0.852 (M4): Gap Thrust's ignoresGuard is a rule now (its answers are new)
-  || /^(actions|pcs-item):Mind Needle#/.test(k);   // v0.0.862 (Party 1): Mind Needle ignores Low Cover, a rule about itself (its answers are new)
+  || /^(actions|pcs-item):Mind Needle#/.test(k)
+  || /^(effects:Mind Needle \(Exposed\)|(actions|pcs-item):Vicious Swing|(features|pcs-item):Feed on Misery)#/.test(k);   // v0.0.863 (E1 to E3): new rules, their answers new   // v0.0.862 (Party 1): Mind Needle ignores Low Cover, a rule about itself (its answers are new)
 const MEANT = k => /Buff Coat#1\|chip:tumble:/.test(k) || /^conditions:Blinded#2\|/.test(k) || GONE(k);   // v0.0.815: Blinded's new rule
 const diffs = Object.keys({ ...frozen, ...ans }).filter(k => frozen[k] !== ans[k]);
 console.log(`--- ${RULES.length} shipped rolls rules over ${Object.keys(ROLLS).length} rolls: ${Object.keys(ans).length} answers, ${Object.values(ans).filter(a => a === "holds").length} hold`);

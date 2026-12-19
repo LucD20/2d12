@@ -331,7 +331,8 @@ export function valuesFor(famKey, { roles = null } = {}) {
   if (F.values === "roles") return (roles ?? F.only ?? []).map(ro => [ro, ROLE_WORDS[ro] ?? ro]);
   if (F.values === "closed") return F.closed.map(v => [v, cap(v)]);
   const t = slugTable(F.values);
-  return t ? [...t.label.entries()].map(([s, l]) => [s, String(l).replace(/\s*\[[^\]]*\]\s*/g, " ").trim()]) : [];
+  const list = t ? [...t.label.entries()].map(([s, l]) => [s, String(l).replace(/\s*\[[^\]]*\]\s*/g, " ").trim()]) : [];
+  return F.values === "condition" ? [["any", "Any condition"], ...list] : list;   // v0.0.863 (E2): X:condition:any
 }
 const ROLE_WORDS = { origin: "its origin", aim: "the creature it is aimed at", self: "them", target: "the target", user: "the creature" };
 /** The words "+ Add" says before a value is picked ("has a trait…"), and the number words of a comparison. */

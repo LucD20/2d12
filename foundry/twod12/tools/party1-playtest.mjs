@@ -86,7 +86,8 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[V] 1[W] + 3[D] + [Mod]." },
       { label: "Special", text: "This Action deals **2 extra damage** if the target has Guard." }
     ],
-    foundry: { img: "icons/svg/axe.svg", folder: "Fighter (Playtest)", automation: "silver", automationNote: "Attack and Tier damage run; add +2 damage by hand if the target has Guard." }
+    foundry: { img: "icons/svg/axe.svg", folder: "Fighter (Playtest)", automation: "gold", automationNote: "the Attack and each Tier's damage; against a target with Guard, 2 extra damage of the Action's pool and subtype (v0.0.863: target:guard).",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:name:vicious-swing", { atLeast: ["target:guard", 1] }], extraDamage: [{ dice: "2", asAction: true }] }] }
   },
 
   /* ------------------------------------------------------------------ Witch (Tirza) */
@@ -135,7 +136,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Add +1d4! (same pool/subtype) once per round when damaging a conditioned target with a Spell." }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, your [Spell] against a target with a condition adds 1d4! of the spell's pool and subtype on a Tier that deals damage (v0.0.863: target:condition:any).",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:condition:any"], extraDamage: [{ dice: "1d4!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",
@@ -159,7 +161,8 @@ export const PARTY1_CARDS = [
       { label: "Strained", text: "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also ignores Medium Cover." }
     ],
-    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "silver", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT). By hand: the Strained line (the target's Cover against your allies' Actions 1 level lower, EoT), its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: its Cover 1 level lower against your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at rank 1).",
+      stateLines: { strained: "On Tier 3, @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{the target's Cover against your allies' Actions is reduced by 1 level} (EoT)." } }
 
   },
   {
@@ -555,6 +558,14 @@ export function registerParty1Pcs({ pc }) {
 }
 
 export function registerParty1Effects({ add, fxSys, track = () => {} }) {
+  // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; E3): Mind Needle's Strained line, on the target: its Cover is 1 level lower against the
+  // Actions of the creatures it is an enemy of, its origin's excepted (automation.mjs coverLoweredOn)
+  add("effects", "effect", "Mind Needle (Exposed)", "icons/svg/lightning.svg", fxSys(
+    "<p>Your Cover against the Actions of its origin's allies is reduced by 1 level (EoT).</p>",
+    [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { oneCoverLevel: true }, when: ["user:enemy", { not: "user:is:origin" }] }],
+    { ends: { duration: { until: "endOfTurn" } } }), "Spells");
+  track();
+
   add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
     description: "<p>Shimmering heat (1 round): the Area is [OT: Obscured] (In, Out and Through). Whenever a creature inside it uses an Action that doesn't move it, it takes [V] 2 Fi after the Action resolves.</p>",
     where: "onMap",

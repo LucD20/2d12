@@ -95,7 +95,7 @@ export const FIELDS = {
       ["Engaged", tog("ignores.engagedBane", ig.engagedBane, "The Engaged Bane") + tog("ignores.engagedTargetBane", ig.engagedTargetBane, "Target Engaged with another")],
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
-      ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
+      ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["", tog(`extraDamage.${i}.asAction`, d.asAction, "The Action's pool and subtype")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
       ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
       + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("Formulas: <code>@origin.pow</code>, <code>[Mod]</code>"); },
     showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Text")]])

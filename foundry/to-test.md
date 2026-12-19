@@ -306,11 +306,23 @@ Expect: No "no free hand" question and no Release offered: the Relocate rolls as
 Do: In a combat, put **Thaugrim (level 1)** next to an **Orc Warrior**; on the orc's turn, drag it one square away. Use Opportunity Attack from the Reactions message, then its Basic Attack button.
 Expect: The Reactions message offers Opportunity Attack before the orc leaves its square; Use spends 1R and the button rolls the Mattock's Basic Attack against the orc (no AP). An orc 2 squares away that moves: no offer.
 
+### n863-vicious-swing · v0.0.863 · Vicious Swing's extra damage against Guard
+Do: With **Thaugrim (level 1)**, use Vicious Swing on an **Orc Warrior** with 3 Guard (type it on its sheet), then on one with no Guard.
+Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the Mattock's subtype; against the other orc it isn't there.
+
 ## Playtest: Tirza
 
 ### n862-mind-needle · v0.0.862 · Mind Needle ignores Low Cover
 Do: With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.
 Expect: Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Evil Eye is a Save, so no Cover row at all.
+
+### n863-feed-on-misery · v0.0.863 · Feed on Misery adds 1d4! once a round
+Do: With **Tirza (level 1)**, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
+Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.
+
+### n863-mind-needle-exposed · v0.0.863 · Mind Needle's Strained line lowers the target's Cover
+Do: With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
+Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
 
 ### n862-frays-surge · v0.0.862 · Frays of Sleep spends 1 Surge
 Do: In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.

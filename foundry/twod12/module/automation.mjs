@@ -10,7 +10,7 @@ import { turnCycleBlocked } from "./usage.mjs";
 import { oneAtATime } from "./util.mjs";
 import { grantedValue, capValue } from "./fxrules.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
-import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, ruleHolds, sameKey, effectOriginActor } from "./rulequery.mjs";
+import { effectRules, effectEnds, spendableIds, rulesOfType, shortName, flagOf, afterActionRules, rollFacts, againstFacts, ruleHolds, sameKey, effectOriginActor } from "./rulequery.mjs";
 import { whenNames } from "./facts.mjs";
 const F = "twod12";
 
@@ -116,6 +116,23 @@ export function ignoredBy(actor, rule, traits) {
     if (!ignFilterHolds(r, e, facts ??= rollFacts(actor, traits))) continue;
     if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
     if (rule === "rangeBane" && r.ignores.rangeBanes === "all") out.all = true;
+  }
+  return out;
+}
+
+/**
+ * v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Mind Needle's Strained line: "the target's Cover against your allies' Actions is reduced by 1 level"):
+ * the names of the target's own Effects that lower its Cover by one level against this roller (a `rolls` rule whoseRolls "againstThem" with
+ * ignores.oneCoverLevel, its `when` read on the roll against the bearer: rulequery.mjs againstFacts).
+ */
+export function coverLoweredOn(bearer, roller, traits) {
+  const out = [], seen = new Set();
+  if (!bearer) return out;
+  let facts = null;
+  for (const { rule: r, effect: e } of rulesOfType(bearer, "rolls", { target: roller })) {
+    if (r.whoseRolls !== "againstThem" || !r.ignores?.oneCoverLevel) continue;
+    if (!ruleHolds(r, facts ??= againstFacts(bearer, roller, traits), e, ["roll", "target"])) continue;
+    if (!seen.has(e)) { seen.add(e); out.push(shortName(e.name)); }
   }
   return out;
 }
