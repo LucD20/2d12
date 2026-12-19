@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n865-small-text",
+     "v": "v0.0.865",
+     "title": "Small text, the Save window and the token ring",
+     "do": "In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold \"Your side\"; roll the Ash Acolyte's Mind Save from it.",
+     "expect": "Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no \"done\" by its title. Folded \"Your side\" is empty when nothing changes the Save (no \"nothing for the targets\"). The Save window's bar has no \"One roll against DC N\", and \"vs DC\" sits on the line of the sum's numbers.",
+     "rev": 1
+    },
+    {
      "id": "n859-log-actions",
      "v": "v0.0.859",
      "title": "The Encounter Log's Actions table",
@@ -463,6 +471,19 @@
    ]
   },
   {
+   "name": "Playtest: Durnik Hearthguard",
+   "items": [
+    {
+     "id": "n865-judge-range",
+     "v": "v0.0.865",
+     "title": "Judge reaches any enemy Durnik can see",
+     "do": "When **Durnik Hearthguard (level 1)** Judges at the start of an encounter, pick an enemy more than 10 squares away that he can see.",
+     "expect": "The card reads \"Target: An enemy you can see\" with no Distance, and the far enemy is Judged.",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "Playtest: Thaugrim",
    "items": [
     {
@@ -526,6 +547,14 @@
   {
    "name": "Playtest: Tirza",
    "items": [
+    {
+     "id": "n865-witch-targets",
+     "v": "v0.0.865",
+     "title": "The Witch's Targets and Crooked Step's Tier 2",
+     "do": "When **Tirza (level 1)** opens Evil Eye, Crooked Step or Hold the Hex, read the card.",
+     "expect": "Target reads \"One enemy\" (Hold the Hex: \"One enemy suffering from…\"), no \"you perceive\"; Crooked Step's Tier 2 reads \"As Tier 1, but 1 round.\"",
+     "rev": 1
+    },
     {
      "id": "n862-mind-needle",
      "v": "v0.0.862",

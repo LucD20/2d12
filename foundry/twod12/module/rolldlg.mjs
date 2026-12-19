@@ -662,7 +662,7 @@ export function ledger(inp, st) {
   const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
   const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
   const dice = (multi && anyThree(inp, st)) || k.state ? "3d12" : "2d12";
-  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
+  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, ""),   // v0.0.865 (Lucas): no "nothing for the targets"
     add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
     foldText: `${multi && bbShort(k) ? "on every target: " : ""}${bbShort(k)}`, foldHtml: `${multi && bbShort(k) ? "on every target: " : ""}${bbHtml(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });

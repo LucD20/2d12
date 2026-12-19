@@ -102,7 +102,7 @@ export const PARTY1_CARDS = [
     cost: "1 AP",
     traits: ["witch", "power", "save", "focus", "magical", "spell", "innate"],
     distance: "6 sq.",
-    target: "One enemy you perceive",
+    target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
       { label: "Tier 1", text: "Riled 2 (1 round)." },
@@ -121,7 +121,7 @@ export const PARTY1_CARDS = [
     cost: "1 AP",
     traits: ["witch", "focus", "magical"],
     distance: "6 sq.",
-    target: "One enemy you perceive suffering from a condition or ongoing effect from one of your [Witch] Actions",
+    target: "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
     body: [
       { label: "Effect", text: "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
@@ -176,11 +176,11 @@ export const PARTY1_CARDS = [
     cost: "2 AP",
     traits: ["witch", "power", "save", "focus", "magical", "spell"],
     distance: "6 sq.",
-    target: "One enemy you perceive",
+    target: "One enemy",
     body: [
       { label: "Save", text: "Instinct" },
       { label: "Tier 1", text: "Whenever the target leaves a square during a [Move] Action, it falls Prone after its first square unless it spends 1 extra AP to steady itself (once per turn) (2 rounds)." },
-      { label: "Tier 2", text: "The same (1 round)." },
+      { label: "Tier 2", text: "As Tier 1, but 1 round." },
       { label: "Tier 3", text: "Its next [Move] Action before EoT costs 1 extra square to start." },
       { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1." }
     ],
@@ -197,7 +197,7 @@ export const PARTY1_CARDS = [
     cost: "1 AP",
     traits: ["power", "save", "focus", "magical", "spell", "woven"],
     distance: "6 sq.",
-    target: "One enemy you perceive",
+    target: "One enemy",
     body: [
       { label: "Save", text: "Appeal" },
       { label: "Tier 1", text: "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition (2 rounds)." },
@@ -219,7 +219,7 @@ export const PARTY1_CARDS = [
     cost: "2 AP · 1 Surge",
     traits: ["power", "save", "focus", "magical", "spell"],
     distance: "6 sq.",
-    target: "One enemy you perceive",
+    target: "One enemy",
     body: [
       { label: "Save", text: "Mind" },
       { label: "Tier 1", text: "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)." },

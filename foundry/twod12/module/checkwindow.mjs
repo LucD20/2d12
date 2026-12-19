@@ -155,8 +155,8 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const tgt = st.canTarget ? `<button type="button" class="rd-tgtbtn" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Target</button>` : "";
   const routineOk = !!st.allowRoutine && canTakeRoutine({ total: k.total ?? ((Number(st.baseMod) || 0) + (Number(st.adj) || 0) + (Number(k.net) || 0)), dc, doomed: k.state === "doom" && !k.cancel, isSkillTalent: !!st.isSkillTalent });
   const routineBtn = routineOk ? `<button type="button" class="rd-tgtbtn" data-act="routine" aria-label="11 + total ≥ DC: succeed with Tier 2 without rolling (Ch. 18)">Routine (Tier 2)</button>` : "";
-  const live = `<span class="rd-foot-live" role="status">One roll against <b>DC ${dc}</b></span>`;
-  const bar = `<footer class="rd-bar">${modes}${tgt}${live}<span class="rd-bar-act">${routineBtn}<button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
+  // v0.0.865 (Lucas, 2026-12-19): the bar's "One roll against DC N" is gone (the sum row says it)
+  const bar = `<footer class="rd-bar">${modes}${tgt}<span class="rd-bar-act">${routineBtn}<button type="button" class="rd-go" data-act="roll">Roll</button></span></footer>`;
   return `<div class="rd-body rd-cardbody">${card}${ledger}${res}</div>${bar}`;
 }
 /** Pure (P1b, C3; mockup B): the window of a split Check: the card part, "The roll" (yours, on every creature), the "Each creature" list, the bar

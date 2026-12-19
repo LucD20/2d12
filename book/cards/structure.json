@@ -3623,9 +3623,9 @@
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
-  "distance": "10 sq.",
+  "distance": null,
   "area": null,
-  "target": "One enemy you can see",
+  "target": "An enemy you can see",
   "traits": [
    "divine",
    "paladin"

@@ -34,7 +34,7 @@
 ### Draft Combat Talent — `Shared Burden` *(from `cards/talents-playtest.md`)*
 > **Oath of Burden** · `Round · 0 AP` · `[Focus]`
 > *You set your shoulder beside theirs: whatever comes for them comes through you.*
-> **Target:** One ally you perceive.
+> **Target:** One ally.
 > **Effect:** The target is your **Bound Ally** `(EoE)`. If another creature was your Bound Ally, it no longer is. While you have a Bound Ally, you have the Reaction **Bear the Blow**.
 >
 > **Bear the Blow** · `Turn · 0R`
@@ -115,12 +115,12 @@
 ### Draft Witch Features
 > **Evil Eye** · Witch Innate Hex · `Round · 1 AP` · `[Witch, Power, Save, Astral, Thaumaturgy, Focus, Handle, Incanted, Magical, Spell, Innate]`
 > *Your gaze settles on them, and their thoughts turn sour and clumsy.*
-> **Distance:** `6 sq.` · **Target:** One enemy you perceive · **Save:** Mind Save vs. Power DC.
+> **Distance:** `6 sq.` · **Target:** One enemy · **Save:** Mind Save vs. Power DC.
 > **Tier 1:** **Riled 2** `(1 round)`. · **Tier 2:** **Riled 1** `(1 round)`. · **Tier 3:** No effect.
 
 > **Hold the Hex** · Witch Feature · `Round · 1 AP` · `[Witch, Focus, Magical]`
 > *You keep your eye fixed on the crack in their nerve.*
-> **Distance:** `6 sq.` · **Target:** One enemy you perceive suffering from a condition or ongoing effect from one of your `[Witch]` Actions.
+> **Distance:** `6 sq.` · **Target:** One enemy suffering from a condition or ongoing effect from one of your `[Witch]` Actions.
 > **Effect:** Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal).
 
 > **Feed on Misery** · Witch Feature · `Passive`
@@ -134,20 +134,20 @@
    - **Strained** *(after Tiers)*: On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level `(EoT)`.
    - **Overcast:** Carry. **+1 Surge:** Also ignores Medium Cover.
 2. **Crooked Step** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP` · `[Witch, Power, Save, Focus, Magical, Spell]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Instinct Save vs. Power DC.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Instinct Save vs. Power DC.
    - **T1:** Whenever the target leaves a square during a `[Move]` Action, it falls **Prone** after its first square unless it spends **1 extra AP** to steady itself (once per turn) `(2 rounds)`.
-   - **T2:** The same `(1 round)`.
+   - **T2:** As T1, but `1 round`.
    - **T3:** Its next `[Move]` Action before EoT costs **1 extra square** to start.
    - **Overcast:** Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1.
 3. **Borrowed Pace** *(Astral 1 • Enchantment 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell, Woven]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Appeal Save vs. Power DC.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Appeal Save vs. Power DC.
    - **T1:** While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition `(2 rounds)`.
    - **T2:** While you hold this spell, the target's Speed can't exceed yours `(2 rounds)`.
    - **T3:** No effect.
    - **Special:** If the target's Speed is higher than yours, you gain **+1 Speed (Support)**.
    - **Overcast:** Carry. **+1 Surge:** Whenever the target uses a `[Move]` Action while held, you may `Evade 1` (once per round).
 4. **Frays of Sleep** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP · 1 Surge` · `[Power, Save, Focus, Magical, Spell]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Mind Save vs. Power DC.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Mind Save vs. Power DC.
    - **T1:** `[R] 2d6! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) and it is **Exhausted 1** `(2 rounds)`.
    - **T2:** `[R] 1d8! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) `(1 round)`.
    - **T3:** `[R] 1d4! Ps`.

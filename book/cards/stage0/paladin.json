@@ -19,8 +19,7 @@
     "divine",
     "paladin"
    ],
-   "distance": "10 sq.",
-   "target": "One enemy you can see",
+   "target": "An enemy you can see",
    "blocks": [
     {
      "heading": "0 AP",

@@ -311,6 +311,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep the system's compendiums unlocked", hint: "A system update rebuilds them and loses any edit.", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once
+  game.settings.register("twod12", "ringFitGridV865", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.865: core ring fit mode Grid, once
 
   // Initiative is an Attribute Check rolled by TwoD12Combat#rollInitiative; this formula is only a fallback.
   CONFIG.Combat.initiative = { formula: "1d12 + @attributes.instinct", decimals: 0 };
@@ -677,6 +678,15 @@ Hooks.once("ready", async () => {
     for (const key of ["core.tokenAutoRotate", "core.autoRotate", "core.tokenRotation"]) if (game.settings.settings.has(key)) { const [ns, k] = key.split("."); await game.settings.set(ns, k, false); }
     await game.settings.set("twod12", "tokenDefaultsV215", true);
   } catch (e) { console.warn("twod12 | token rotation default", e); }
+});
+
+// v0.0.865 (Lucas, 2026-12-19: "Set 'dynamic token rings fit modes' to Grid by default"): once per world (the GM can change it back in Core settings)
+Hooks.once("ready", async () => {
+  try {
+    if (!game.user.isActiveGM || game.settings.get("twod12", "ringFitGridV865")) return;
+    if (game.settings.settings.has("core.dynamicTokenRingFitMode")) await game.settings.set("core", "dynamicTokenRingFitMode", "grid");
+    await game.settings.set("twod12", "ringFitGridV865", true);
+  } catch (e) { console.warn("twod12 | token ring fit mode default", e); }
 });
 
 Hooks.once("ready", () => { try { registerLightLabel(); } catch (e) { console.warn("twod12 | light level label", e); } });

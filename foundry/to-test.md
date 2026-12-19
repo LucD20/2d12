@@ -26,6 +26,10 @@ differ):
 
 ## Now
 
+### n865-small-text · v0.0.865 · Small text, the Save window and the token ring
+Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
+Expect: Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no "done" by its title. Folded "Your side" is empty when nothing changes the Save (no "nothing for the targets"). The Save window's bar has no "One roll against DC N", and "vs DC" sits on the line of the sum's numbers.
+
 ### n859-log-actions · v0.0.859 · The Encounter Log's Actions table
 Do: Drag the **Mattock** from the Weapons compendium (folder Picks) onto **Aveline (level 1)** and wield it. In a combat, on her turn, attack the **Orc Warrior** with it and apply the damage, then attack once more with her Longsword. Press Copy for Analysis and the JSON button.
 Expect: The Mattock's damage line ends "(ignored N Guard)" when the Orc Warrior had Guard; "## Actions" has one Aveline row for each attack, the Mattock's with "Mattock: … Puncture 3 (Mail), … Vicious", each with uses, AP, Tiers and damage; the JSON has `actions`. No error in the console.
@@ -277,6 +281,10 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 
 ## Playtest: Durnik Hearthguard
 
+### n865-judge-range · v0.0.865 · Judge reaches any enemy Durnik can see
+Do: When **Durnik Hearthguard (level 1)** Judges at the start of an encounter, pick an enemy more than 10 squares away that he can see.
+Expect: The card reads "Target: An enemy you can see" with no Distance, and the far enemy is Judged.
+
 ## Playtest: Thaugrim
 
 ### n856-two-weapons · v0.0.856 · Puncture counts only with its own weapon
@@ -311,6 +319,10 @@ Do: With **Thaugrim (level 1)**, use Vicious Swing on an **Orc Warrior** with 3 
 Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the Mattock's subtype; against the other orc it isn't there.
 
 ## Playtest: Tirza
+
+### n865-witch-targets · v0.0.865 · The Witch's Targets and Crooked Step's Tier 2
+Do: When **Tirza (level 1)** opens Evil Eye, Crooked Step or Hold the Hex, read the card.
+Expect: Target reads "One enemy" (Hold the Hex: "One enemy suffering from…"), no "you perceive"; Crooked Step's Tier 2 reads "As Tier 1, but 1 round."
 
 ### n862-mind-needle · v0.0.862 · Mind Needle ignores Low Cover
 Do: With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Evil Eye.

@@ -682,7 +682,7 @@
 .twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-box { border: 0; background: none; }
 .twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-amt { color: var(--ui-mute); font-weight: 600; }
 .twod12-type .twod12.rolldlg.ckd .rd-line.note .rd-l2 { color: var(--ui-ink); }
-.twod12-type .twod12.rolldlg.ckd .rd-term.vs .rd-dcin { font-size: 15px; font-weight: 700; }
+.twod12-type .twod12.rolldlg.ckd .rd-term.vs .rd-dcin { font-size: 15px; font-weight: 700; margin-top: -3px; }   /* v0.0.865 (Lucas, 2026-12-19: "vs DC X" sat under the sum's line): up to the sum's numbers */
 
 /* P1b (Lucas, 2026-12-16, "Build mockup B"; foundry/mockups/p1b-check-window/B.html): a split Check's "Each creature" list, one row a creature
    (its own lines as words, its DC, its ×, its total and the short Tier bar; a click on its name opens its add row and lines). checkwindow.mjs splitListHtml */
