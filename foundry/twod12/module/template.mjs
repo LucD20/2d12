@@ -10,7 +10,7 @@ import { homePos } from "./lean.mjs";
 import { tokenDistance } from "./light.mjs";
 import { coverFromPoint, wallBlocks } from "./cover.mjs";
 import { parseSpellRanks } from "./config.mjs";
-import { lineFromSpace, cutLine, inLineHeight } from "./linearea.mjs";
+import { lineFromSpace, lineFromPoint, halfWithin, cutLine, inLineHeight } from "./linearea.mjs";
 import { solidTile } from "./corners.mjs";
 import { shapesForCells } from "./regionshape.mjs";
 import * as MK from "./mapmark.mjs";
@@ -159,9 +159,27 @@ export function lineCompute(user, n, pos, side = "left") {
   };
 }
 
+/**
+ * v0.0.878 (E5, book Chapter 3, Line: With a Distance): a Line from a Point of Origin square (start: { i, j }) toward a square; the start is its first
+ * square. The same walls cut it. Returns lineCompute's shape (line.atPoint: true).
+ */
+export function lineComputeAt(start, n, pos, side = "left", user = null) {
+  if (!start) return null;
+  const s = size(), aimC = cellAt(pos), tl = cTL(aimC.i, aimC.j), st = { x: start.j, y: start.i }, aim = { x: aimC.j, y: aimC.i };
+  const cells = lineFromPoint(st, aim, n, side);
+  if (!cells.length) return null;
+  const toIJ = c => ({ i: c.y, j: c.x });
+  const kept = [cells[0], ...cutLine(cells.slice(1), st, (a, b) => wallBlocks(cellCenter(a.y, a.x), cellCenter(b.y, b.x)) || solidCell(toIJ(b)))];
+  return {
+    cells: kept.map(toIJ), passed: kept.filter(c => c.other).map(c => toIJ(c.other)), hasTie: cells.some(c => c.tie), cut: kept.length < cells.length,
+    origin: null, point: cellCenter(st.y, st.x), line: { origin: st, target: aim, value: n, side, atPoint: true }, user, aimPoint: { x: aim.x + (pos.x - tl.x) / s, y: aim.y + (pos.y - tl.y) / s }
+  };
+}
+
 /** The squares of a placed Line, rebuilt from what its region keeps ({ origin, target, value, side }; the same walls cut it). */
 export function lineCellsFromFlag(flag, user) {
   if (!flag?.origin || !flag?.target) return [];
+  if (flag.atPoint) { const tl = cTL(flag.target.y, flag.target.x), s = size(); return lineComputeAt({ i: flag.origin.y, j: flag.origin.x }, flag.value, { x: tl.x + s / 2, y: tl.y + s / 2 }, flag.side)?.cells ?? []; }   // v0.0.878 (E5)
   const tl = cTL(flag.target.y, flag.target.x), s = size();
   const tk = user ?? { document: { x: cTL(flag.origin.y, flag.origin.x).x, y: cTL(flag.origin.y, flag.origin.x).y, width: 1, height: 1 } };
   return lineCompute(tk, flag.value, { x: tl.x + s / 2, y: tl.y + s / 2 }, flag.side)?.cells ?? [];
@@ -237,6 +255,11 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
     const prevInteractive = holdTokenClicks();   // v0.0.617: counted (util.mjs)
     let current = null, side = "left", lastPos = null, you = !!you0;
     const isLine = shape === "line", isEm = shape === "emanation";
+    // v0.0.878 (E5, book Chapter 3, Line: With a Distance): two clicks: the Point of Origin (a square within the Distance you have Line of Effect to),
+    // then the aim from it; at least half of the Line's squares (rounded up) must be within the Distance. Esc goes back to the first click.
+    const atPoint = isLine && within > 0 && !!user;
+    let start = null, hover = null;
+    const comp = pos => (atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side }));
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
     // v0.0.593 (the Situational tab's build, step 6; decisions.md G4 / P20, P12 C; sitframe.mjs areaBarModel): the title (the Action, its shape at the
@@ -250,21 +273,26 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
       const count = current ? (parts.length ? parts.join(", ") : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`) : "";
       const around = isEm && !!current?.origin;
       return areaBarModel({ shape, n, within, act, placed: !!current, far, dist: current ? placementDistance(user, current) : 0, count, cut: !!current?.cut,
-        tie: isLine && !!current?.hasTie, side, around, self: !around || current.origin.id === user?.id, you });
+        tie: isLine && !!current?.hasTie, side, around, self: !around || current.origin.id === user?.id, you, atPoint, started: !!start,
+        inside: atPoint && current ? current.cells.filter(inReach).length : 0, total: current?.cells?.length ?? 0 });
     };
     bar.innerHTML = areaBarHtml(model(), isLine ? "fa-arrow-right-long" : "fa-burst");
     const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
     if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
-    const flip = () => { side = side === "left" ? "right" : "left"; if (lastPos) current = compute(shape, n, lastPos, { user, side }); draw(); };
+    const flip = () => { side = side === "left" ? "right" : "left"; if (lastPos) current = comp(lastPos); draw(); };
     const toggleYou = () => { if (!isEm || !current?.origin) return; you = !you; draw(); };
     const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
     bar.querySelector(".lb-tie")?.addEventListener("click", ev => { stop(ev); if (current?.hasTie) flip(); });
     bar.querySelector(".lb-you")?.addEventListener("click", ev => { stop(ev); toggleYou(); });
     bar.querySelector(".lb-give").addEventListener("click", ev => { stop(ev); done(null); });
     // "Within N sq.": the Point of Origin can be at most that far from the creature using the Action (a spot that is too far is shown in red).
-    const tooFar = c => !!(within && user && c && placementDistance(user, c) > within);
-    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev); if (current && !tooFar(current) && (!isLine || current.cells?.length)) done(current); });   // the spot last aimed at
     const limit = within && user ? emanationCells(tokenCells(user), within) : [];   // v0.0.249 (Lucas): the reach of the placement, outlined in gold like a Charge's
+    const limitKeys = new Set(limit.map(key)), inReach = c => limitKeys.has(key(c));
+    const startOk = c => !!c && inReach(c) && !wallBlocks(spaceCenter(user), cellCenter(c.i, c.j)) && !tokenCells(user).some(u => u.i === c.i && u.j === c.j);   // v0.0.878 (E5)
+    const tooFar = c => !!(within && user && c && (atPoint ? !halfWithin(c.cells ?? [], inReach) : placementDistance(user, c) > within));
+    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev);
+      if (atPoint && !start) { if (startOk(hover)) { start = hover; current = null; draw(); } return; }   // v0.0.878 (E5): the Point of Origin first
+      if (current && !tooFar(current) && (!isLine || current.cells?.length)) done(current); });   // the spot last aimed at
     const previewHits = () => {
       if (!current?.cells?.length) return { affected: [], blocked: [] };
       const gm = !!game.user?.isGM;
@@ -281,6 +309,8 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
       const far = tooFar(current), hits = current && !far ? previewHits() : { affected: [], blocked: [] };
       setAreaBar(bar, model(hits, far));   // v0.0.593: only the sentence, the toggles and Place change; nothing moves
       try { canvas.app.view.style.cursor = far ? "not-allowed" : "crosshair"; } catch (e) { /* no view */ }
+      if (atPoint && !start && hover) { const ok = startOk(hover); fillCells(gfx, [hover], ok ? COLOR : MK.RED, ok ? 0.45 : 0.35); outlineCells(gfx, [hover], { color: ok ? 0xe6c67c : MK.RED }); }   // v0.0.878 (E5)
+      if (atPoint && start && !current) outlineCells(gfx, [start], { color: 0xe6c67c });
       if (!current) return;
       fillCells(gfx, current.cells, far ? MK.RED : COLOR, far ? 0.35 : 0.45);
       outlineCells(gfx, current.cells, { color: far ? MK.RED : 0xe6c67c });
@@ -299,7 +329,8 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
       }
     };
     const move = ev => { if (offMap(ev, canvas.app?.view)) return; lastPos = localPos(ev);   // v0.0.530: not while the mouse is on the HUD (sf-area)
-      current = compute(shape, n, lastPos, { user, side }); draw(); };
+      if (atPoint && !start) hover = cellAt(lastPos); else current = comp(lastPos);
+      draw(); };
     const done = result => {
       bar.remove();
       try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
@@ -314,14 +345,20 @@ function place(shape, n, { within = 0, user = null, act = "", you: you0 = false 
       // v0.0.403 (Lucas: "Right click is still canceling area placement, it shouldn't, since we need to move the screen"): a right-drag pans the
       // map; Esc (or the bar's Cancel) cancels
       if (ev.button !== 0) return;
-      lastPos = localPos(ev); current = compute(shape, n, lastPos, { user, side });
-      if (isLine && !current?.cells?.length) { ui.notifications.warn("Aim the Line at a square outside your space."); return; }
-      if (tooFar(current)) { ui.notifications.warn(`Too far: the Point of Origin is ${placementDistance(user, current)} squares away, and the Action says within ${within}.`); draw(); return; }
+      lastPos = localPos(ev);
+      if (atPoint && !start) {   // v0.0.878 (E5): the Point of Origin
+        const c = cellAt(lastPos);
+        if (!startOk(c)) { ui.notifications.warn(`The Point of Origin must be a square within ${within} squares, outside your space, that you have Line of Effect to.`); return; }
+        start = c; hover = null; current = null; draw(); return;
+      }
+      current = comp(lastPos);
+      if (isLine && !current?.cells?.length) { ui.notifications.warn(atPoint ? "Aim the Line at another square." : "Aim the Line at a square outside your space."); return; }
+      if (tooFar(current)) { ui.notifications.warn(atPoint ? `Too far: at least half of the Line's squares must be within ${within} squares.` : `Too far: the Point of Origin is ${placementDistance(user, current)} squares away, and the Action says within ${within}.`); draw(); return; }
       done(current);
     };
     // v0.0.593 (G4): Tab flips a Line's Ties, toggles "You too" on an Emanation around a creature (a Line never holds its user: one job each time)
     const key_ = ev => {
-      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); done(null); }
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); if (atPoint && start) { start = null; current = null; if (lastPos) hover = cellAt(lastPos); draw(); } else done(null); }   // v0.0.878 (E5): back to the Point of Origin
       if ((isLine || isEm) && ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); if (isLine) { if (current?.hasTie) flip(); } else toggleYou(); }   // before Foundry's own Tab
     };
     canvas.stage.on("pointermove", move);
@@ -417,7 +454,7 @@ export async function startTemplate(cfg, ctx = {}) {
   } else {
     const back = await stepAside();   // the sheets and dialogs get out of the way of the map, and come back after
     if (shape === "line" && !user) { await back(); return ui.notifications.warn("Select your token first: a Line starts from your square."); }
-    try { placed = await place(shape, n, { within: shape === "line" ? 0 : Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self }); } finally { await back(); }
+    try { placed = await place(shape, n, { within: Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self }); } finally { await back(); }   // v0.0.878 (E5): a Line with a Distance too
   }
   if (!placed) return;
   // v0.0.593 (G4): an Emanation placed around a creature: the bar's toggle decided whether that creature is affected (the Action's setting its default)

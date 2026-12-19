@@ -413,6 +413,10 @@ Rev: 2
 
 ## Playtest: Ragde
 
+### n878-fault-line · v0.0.878 · Fault Line: the Line within 4 squares, the Stone Slab
+Do: In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.
+Expect: A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with "Too far: X of 6 squares within 4 sq.". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.
+
 ### n875-weapon-infusion · v0.0.875 · Weapon Infusion's Reach and Thrown forms
 Do: When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
 Expect: Reach: the Blast card reads Distance 2 sq. and [Melee], not [Ranged]; the Effect ends after it. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a "Weapon Infusion (Thrown): on Tier 3, the target is Pushed 1" line with a Push button.

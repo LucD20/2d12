@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## FAULT LINE'S STONE SLAB (Lucas, 2026-12-19, building E5 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.878)** The Stone Slab ends when its Line ends (the same 2 rounds), and its Armor and Ward Defense are the Power DC. The draft says both.
+
 ## BATTERING CHARGE'S LINE (Lucas, 2026-12-19, building E11 in `pack-party1-auto`)
 
 - [x] **(Foundry v0.0.877; the draft's words unchanged)** "Your Charge requires only 2 squares": squares moved, not movement spent. "Can pass through Difficult Terrain": at its usual cost (1 extra square), so it counts against the Charge's Speed.

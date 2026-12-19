@@ -409,13 +409,14 @@ export const PARTY1_CARDS = [
           { label: "Tier 1", text: "[V] 2 + 1d6! Bl; Prone." },
           { label: "Tier 2", text: "[V] 2 + 1d4! Bl." },
           { label: "Tier 3", text: "[V] 1d4! Bl." },
-          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (2 rounds; blocks movement & LoE, gives Cover like a wall; breaks if one Action deals 5+ damage)." }
+          { label: "Effect", text: "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)." }
         ],
-        foundry: { fx: { all: ["{{fx:Fault Line}}"] } }
+        // v0.0.878 (E5): the Stone Slab button (in:area: a square of this Line; it goes with the Line; its Defense is the Power DC)
+        foundry: { fx: { all: ["{{fx:Fault Line}}"] }, sub: [["Stone Slab", "@Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab}"]] }
       }
     ],
-    after: [{ label: "Overcast", text: "Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line." }],
-    foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "silver", automationNote: "Body Save, damage, Prone, and 2-round Difficult Terrain Line Zone run automatically; place Stone Slab(s) by hand." }
+    after: [{ label: "Overcast", text: "Echo, Safe. **+1 Surge:** Raise a second @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in another empty square of the Line." }],
+    foundry: { img: "icons/svg/ruins.svg", folder: "Spells", areaCfg: { targets: "all", keep: true, rounds: 2 }, automation: "gold", automationNote: "Body Save, damage, Prone and the 2-round Difficult Terrain Line run automatically; the Line starts on a square within 4; the Stone Slab buttons place each slab in the Line (the Overcast's Surge is paid by hand)." }
   },
   {
     name: "Stonebind Grit",

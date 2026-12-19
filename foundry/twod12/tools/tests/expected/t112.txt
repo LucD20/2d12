@@ -1,4 +1,4 @@
-documents: 258
+documents: 259
 references: 173 | broken: none
 Paladin features:  | Divine Connection kept for testing (not in the class): false | its id is the old one: undefined
 Level 1: Attribute increases (attr: body or appeal, mind or instinct) | Features (items, granted): Judge, Smite, Sworn Blade, Drawing Light | Hallmark Action (items, choice, pick 1): Binding Light, Lay On Hands | Hallmark Reaction (items, choice, pick 1): Shield of Faith, Rebuke | Skill Talent (talent, pick 1)
@@ -46,6 +46,7 @@ Ice Pillar (minion, speed 0):
 Ogre Chieftain (elite, speed 5): Crushing Grip atwill, Roar atwill, Great Sweep round, Hurled Goblin round, Crack the Ground encounter, Backhand turn reaction
 Orc Warrior (standard, speed 5): Hamstringing Axe atwill, Barbed Javelin atwill, Cleaving Arc round, Blood for Blood round reaction
 Pyre Guard (standard, speed 5): Spear Thrust atwill, Pitch Pot atwill, Sweep the Legs round, Not One Step turn reaction
+Stone Slab (minion, speed 0): 
 Wolf (grunt, speed 7): Bite atwill, Howl atwill, Pounce round
 keys unique in each pack (embedded Items too): yes
-NPC Speed, typed (v0.0.665): Ash Acolyte 5, Ash Priest 5, Ash Templar 5, Goblin Sneak 6, Grave Wisp 6, Ice Pillar 0, Ogre Chieftain 5, Orc Warrior 5, Pyre Guard 5, Wolf 7
+NPC Speed, typed (v0.0.665): Ash Acolyte 5, Ash Priest 5, Ash Templar 5, Goblin Sneak 6, Grave Wisp 6, Ice Pillar 0, Ogre Chieftain 5, Orc Warrior 5, Pyre Guard 5, Stone Slab 0, Wolf 7

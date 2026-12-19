@@ -723,6 +723,14 @@
    "name": "Playtest: Ragde",
    "items": [
     {
+     "id": "n878-fault-line",
+     "v": "v0.0.878",
+     "title": "Fault Line: the Line within 4 squares, the Stone Slab",
+     "do": "In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.",
+     "expect": "A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with \"Too far: X of 6 squares within 4 sq.\". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.",
+     "rev": 1
+    },
+    {
      "id": "n875-weapon-infusion",
      "v": "v0.0.875",
      "title": "Weapon Infusion's Reach and Thrown forms",

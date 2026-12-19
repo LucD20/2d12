@@ -15,13 +15,13 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
 - [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
-## LUCAS'S NOTES OF 2026-12-19 (sent during `pack-party1-auto`; built in v0.0.865 to v0.0.867 but Fault Line's Line with a Distance, which waits with E5)
+## LUCAS'S NOTES OF 2026-12-19 (sent during `pack-party1-auto`; built in v0.0.865 to v0.0.867; Fault Line's Line with a Distance in v0.0.878)
 
 - [x] **(v0.0.866: `aura.mjs` reads a moving token at its movement's destination, as `zone.mjs`)** **Auras refresh late:** the Ash Acolyte's Aura did not apply when its movement ended; it applied at the start of its next movement to whoever was in it when that movement started, and it was removed at the end of the turn. Investigate first (the Ash Cult playtests).
 - [x] **(v0.0.866: drawn only for a token seen now, its edges and squares in sight)** **An Aura shows through the fog of war** in an area already explored.
 - [x] **(v0.0.866: `impactfx.mjs playHitSlash`, the jolt's end stopped its ticker)** **The damage slash stays on the token** after the damage.
 - [x] **(v0.0.866: `artcard.mjs anchorRect`, the point pressed; `hud.css`, the stamps out of the line's flow)** **Token HUD:** Elemental Blast's Mode pick opens at the top right of the screen, not by the click; hovering its entries moves the list slightly.
-- [ ] **Fault Line: a Line with a Distance** (the book, Chapter 3, Line: its Point of Origin within the Distance, half its squares within it) is not built; Foundry places every Line from the user.
+- [x] **(v0.0.878: `template.mjs` two clicks, the Point of Origin then the aim; `linearea.mjs lineFromPoint`, `halfWithin`)** **Fault Line: a Line with a Distance** (the book, Chapter 3, Line: its Point of Origin within the Distance, half its squares within it) is not built; Foundry places every Line from the user.
 - [x] **(v0.0.865)** **Small text and defaults:** no "done" on the Start of the Encounter message; no "nothing for the targets" in the roll dialog; no "One roll against DC X" in the Save roll dialog; its "vs DC X" raised to line up with the sum; Dynamic Token Ring fit mode Grid by default; Crooked Step's Tier 2 "As Tier 1, but 1 round". The ring default is set once per world through `core.dynamicTokenRingFitMode` (the key not tried in Foundry).
 - [x] **(v0.0.867: `chatcards.mjs footHtml` draws `tline.applied`, `actions.mjs appliedOnCard` writes it; the marks use it)** **Judge's chat card:** "X is Judged by Y" goes inside the Judge card (its Targets part), as the pattern for every Action that applies something.
 - [x] **(v0.0.865: `cards/stage0/paladin.json`, `playtest-drafts/party-1.md`, `tools/party1-playtest.mjs`)** **Rules, book first (Lucas, 2026-12-19):** Judge targets "An enemy you can see", no range (was 10 sq.). The Witch draft's "One enemy you perceive" becomes "One enemy" (Lucas: "just 'one enemy/creature/ally' is enough"; targeting already needs Line of Effect and can't reach an Unsensed creature).
@@ -42,7 +42,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.875: E7, Reach Spell and Weapon Infusion: `changesAction` `distance` and `traits`, the out-of-range warning for Power and [Spell] Actions)**
 - [x] **(v0.0.876: E9, Crooked Step: `changesAction` `toll` asked on the bottom bar when a [Move] Action's movement starts; Tier 3 a Speed penalty)**
 - [x] **(v0.0.877: E11, Battering Charge: `changesAction` `chargeLine`, the fact `action:via`; the Charge card's deprecated `has(Battering Charge)` removed)**
-- [ ] **Waiting on Lucas: extensions E5, E10** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E5, E10.
+- [x] **(v0.0.878: E5, `@Place[...|in:area]` and the Stone Slab)** Extension E5.
+- [ ] **Waiting on Lucas: extension E10** (the plan, section 2).
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

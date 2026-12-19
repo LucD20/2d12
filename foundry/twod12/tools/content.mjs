@@ -872,6 +872,11 @@ add("effects", "effect", "Unbound Mind", "icons/svg/aura.svg", fxSys(
 actors.push({ name: "Ice Pillar", img: "icons/svg/frozen.svg", tokenExtra: { disposition: 0, displayBars: 0 }, flags: { twod12: { object: { solid: true, breakAt: 5, saveTier: 1 } } },
   system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, reachBase: 1, attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 },
     vigor: 5, resolve: 5, armorDef: 13, wardDef: 13, arms: 2, power: 2, damageRating: "low", useEscalation: false }, items: [] });
+// v0.0.878 (E5, Fault Line's 3 AP Version): the Stone Slab, an object like the Ice Pillar (solid, one Action's 5 damage breaks it); placed with
+// @Place[...|in:area|defense:action], it goes when its Fault Line area goes
+actors.push({ name: "Stone Slab", img: "icons/svg/ruins.svg", tokenExtra: { disposition: 0, displayBars: 0 }, flags: { twod12: { object: { solid: true, breakAt: 5, saveTier: 1 } } },
+  system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, reachBase: 1, attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 },
+    vigor: 5, resolve: 5, armorDef: 13, wardDef: 13, arms: 2, power: 2, damageRating: "low", useEscalation: false }, items: [] });
 
 /* ------------------------------------------------------------------ the cards of book/cards/*.json (pack CS, 2026-11-03): one source for the book, Foundry and the ruler.
    A card with Versions is an Action item, one without is a Feature; {{fx:Name}} and {{action:Name}} in a card are the compendium uuids. The Basic Actions

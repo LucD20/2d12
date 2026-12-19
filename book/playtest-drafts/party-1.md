@@ -190,7 +190,7 @@
 1. **Fault Line** *(Earth 1 • Alteration 1 · `Round · 2 or 3 AP` · `[Power, Area, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` (Line starts anywhere in range) · *Save:* Body Save vs. Power DC.
    - **2 AP (`Line 4`):** **T1:** `[V] 2 + 1d6! Bl`; **Prone**. · **T2:** `[V] 2 + 1d4! Bl`. · **T3:** `[V] 1d4! Bl`. The Line becomes **Difficult Terrain** `(2 rounds)`.
-   - **3 AP (`Line 6`):** As 2 AP in a **Line 6**, plus raise a **Stone Slab** in one empty square of the Line `(2 rounds)` *(blocks movement & LoE, gives Cover like a wall; breaks if one Action deals 5+ damage)*.
+   - **3 AP (`Line 6`):** As 2 AP in a **Line 6**, plus raise a **Stone Slab** in one empty square of the Line *(it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)*.
    - **Overcast:** Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line.
 2. **Stonebind Grit** *(Earth 1 • Alteration 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` · *Target:* One creature · *Save:* Body Save vs. Power DC.
