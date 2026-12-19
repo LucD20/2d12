@@ -1,0 +1,26 @@
+--- 1. The applied word on the card
+ok   one target: its name, then the word
+ok   nothing applied: the name alone
+ok   several: their count
+ok   the words of a mark
+ok   the mark goes on the card, not a line after it
+ok   the @Mark button too
+ok   appliedOnCard draws the card again from its model
+--- 2. @Extend
+ok   parsed: the trait, the rounds, the Line of Effect
+ok   rounds default 1, no Line of Effect
+ok   hers, from a [Witch] Action, in rounds: extendable
+ok   another creature's: not
+ok   not a [Witch] Action's: not
+ok   until the end of a turn or the encounter: not
+ok   extended: 2 rounds left, the extension kept apart
+ok   extended again: the extensions add up and keep the Line of Effect ending
+ok   Line of Effect lost before the first count: back to its own 1 round
+ok   lost once only the extra round is left: it ends
+ok   a player's click: the GM writes it
+ok   checked after moves, walls and turns
+ok   no card name in the module
+--- 3. Hold the Hex
+ok   its Effect is the button
+ok   gold
+all ok

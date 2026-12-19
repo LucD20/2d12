@@ -318,7 +318,11 @@ export function metaLineHtml(m, { areaOnly = false } = {}) {
 export function footHtml(m, view = FULL_VIEW, { damage = "rollDamage", hasDamage = m.hasDamage, locked = m.locked, target = true } = {}) {   // v0.0.287: the Save card's too
   if (!target) return hasDamage ? `<div class="cc-foot">${`<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>`}</div>` : "";
   const t = m.tline ?? {}, n = t.names ?? [];
-  const names = n.length === 1 ? `<b class="cc-tname">${esc(n[0])}</b>` : n.length ? `<b class="cc-tname">${n.length} targets</b>` : '<span class="cc-muted">No target</span>';
+  // v0.0.867 (Lucas, 2026-12-19: "X is Judged by Y" goes "inside the Judge chat card [...] a template for future abilities that apply things"):
+  // what the Action applied to a target is a word beside its name (t.applied: { name: word }), not a line of its own after the card
+  const ap = t.applied ?? {}, apWords = n.map(x => ap[x]).filter(Boolean);
+  const apHtml = w => `<span class="cc-fapp"><i class="fa-solid fa-check" aria-hidden="true"></i> ${esc(w)}</span>`;
+  const names = n.length === 1 ? `<b class="cc-tname">${esc(n[0])}</b>${ap[n[0]] ? apHtml(ap[n[0]]) : ""}` : n.length ? `<b class="cc-tname">${n.length} targets</b>${apWords.length ? apHtml(`${apWords.length} ${apWords[0]}`) : ""}` : '<span class="cc-muted">No target</span>';
   const re = view.author && !locked && t.retarget !== false ? `<button type="button" class="cc-icon" data-twod12="${esc(t.retargetKind ?? "retargetAction")}" aria-label="Target the selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i></button>` : "";
   const dmg = hasDamage ? `<button type="button" class="cc-btn small primary" data-twod12="${damage}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Damage</button>` : "";
   return `<div class="cc-foot">${re}<span class="cc-ftgt">${names}</span>${dmg}</div>`;

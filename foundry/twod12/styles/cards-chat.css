@@ -712,6 +712,8 @@
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-foot.cc-dfoot .cc-trow { width: 100%; border-top: 0; padding: 0; }
 .twod12-type .twod12.chat.cc .cc-card .cc-ftgt { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* v0.0.867: what the Action applied to its target, beside the name ("Ash Acolyte ✓ Judged") */
+.twod12-type .twod12.chat.cc .cc-card .cc-fapp { margin-left: 6px; color: var(--ui-ok-ink); font-size: 11.5px; font-weight: 700; }
 
 .twod12-type .twod12.chat.cc .cc-card .cc-trow {
   display: flex;

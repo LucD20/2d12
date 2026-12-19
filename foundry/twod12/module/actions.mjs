@@ -1,7 +1,7 @@
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
-import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
+import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
@@ -1854,9 +1854,11 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.631 (I3): a mark placed another way (the sheet) answers the Situational tab's question still open for this creature
   if (it.marksTarget && !opts.markToken) { try { (await import("./encstart.mjs")).closeAsk(actor.uuid); } catch (e) { /* none open */ } }
   const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets].find(markOk) ?? null : null);
+  // v0.0.867 (Lucas, 2026-12-19): the mark is written on the Action's card, beside its target's name (chatcards.mjs footHtml), not in a line after it
+  const markOnCard = async t => { if (cmsg) await appliedOnCard(cmsg, t.name, markedWord(it.markKind), `<b>${esc(t.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); };
   if (it.marksTarget && markTok) {
     try { await setQuarry(actor, markTok, it.markKind ?? ""); await logMark(markTok); } catch (e) { console.warn("twod12 | marking", e); }
-    if (opts.markToken && cmsg) { try { await (await import("./followup.mjs")).postFollow(cmsg, "fa-crosshairs", `<b>${esc(markTok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); } catch (e) { /* no line */ } }
+    try { await markOnCard(markTok); } catch (e) { /* no card */ }
     // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
   // v0.0.418 (playtest 5, G4: Judge with no target did nothing): used with no target, it asks on the map (click the creature's token); skipped,
@@ -1878,7 +1880,7 @@ export async function useAction(actor, item, opts = {}) {
       const id = optsMark.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: optsMark, cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
       const tok = id && id !== "done" ? optsMark.find(o => o.id === id && !o.off)?.token ?? null : null;
       const { postFollow } = await import("./followup.mjs");
-      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
+      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); await markOnCard(tok); }
       // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of
       // the encounter, a granted use) skipped in the pick leaves one line: its card goes, and the Encounter Log writes nothing
       else if (opts.free) {
@@ -2597,6 +2599,19 @@ export async function openDamage(message, { shift = false } = {}) {
   const win = await askDamage(inp);
   if (!win) return;   // closed: nothing is spent
   return rollDamage(message, { win });
+}
+
+/**
+ * v0.0.867 (Lucas, 2026-12-19: "X is Judged by Y" belongs "inside the Judge chat card [...] a template for future abilities that apply things"):
+ * what an Action applied to a creature is a word beside that creature's name in the card's target line (tline.applied), the card drawn again.
+ * A message with no card model (an old one) gets the follow-up line `fallback` instead.
+ */
+export async function appliedOnCard(msg, name, word, fallback = "") {
+  const old = msg?.getFlag?.("twod12", "cc");
+  if (!old?.kind) { if (fallback) await (await import("./followup.mjs")).postFollow(msg, "fa-crosshairs", fallback); return; }
+  const m = foundry.utils.deepClone(old), names = m.tline?.names ?? [];
+  m.tline = { ...(m.tline ?? {}), names: names.includes(name) ? names : [...names, name], applied: { ...(m.tline?.applied ?? {}), [name]: word } };
+  await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
 }
 
 /** The bullseye on an Action card: its targets become the tokens targeted now (or selected), for the damage, Saves and Cleave that follow. */

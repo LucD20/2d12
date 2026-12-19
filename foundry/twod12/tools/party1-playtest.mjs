@@ -125,7 +125,9 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Effect", text: "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
-    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Extend the condition/effect duration by 1 round by hand; cancel the extension if LoE breaks." }
+    // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round a condition or effect that one of your [Witch] Actions gave the target and that lasts a number of rounds; if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
+      version: { sub: [["Extend that condition or effect by 1 round", "@Extend[witch|rounds:1|loe:yes]{Extend that condition or effect by 1 round}"]] } }
   },
   {
     name: "Feed on Misery",

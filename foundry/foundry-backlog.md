@@ -15,7 +15,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.856: the fact `weapon:is:host`, "with this weapon"; one property source for each weapon; Lucas, 2026-12-18: "Build weapon is host")** Two wielded weapons that both have Puncture with different materials: the roll marked the property, not which weapon, so a Strike with either read both rules.
 - [ ] **(v0.0.855)** The Orc Warrior, Ogre Chieftain, Ash Priest and Pyre Guard carry placeholder weapons (Handaxe, Mace, Spear: the book's Gear table, not the compendium, `foundry/deprecated/`); a GM can't drag them from the compendium until the weapon passes (Lucas: "a warpick pass will bring the correct weapons").
 
-## LUCAS'S NOTES OF 2026-12-19 (sent during `pack-party1-auto`; groups 1 and 2 built in v0.0.865 and v0.0.866)
+## LUCAS'S NOTES OF 2026-12-19 (sent during `pack-party1-auto`; built in v0.0.865 to v0.0.867 but Fault Line's Line with a Distance, which waits with E5)
 
 - [x] **(v0.0.866: `aura.mjs` reads a moving token at its movement's destination, as `zone.mjs`)** **Auras refresh late:** the Ash Acolyte's Aura did not apply when its movement ended; it applied at the start of its next movement to whoever was in it when that movement started, and it was removed at the end of the turn. Investigate first (the Ash Cult playtests).
 - [x] **(v0.0.866: drawn only for a token seen now, its edges and squares in sight)** **An Aura shows through the fog of war** in an area already explored.
@@ -23,7 +23,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.866: `artcard.mjs anchorRect`, the point pressed; `hud.css`, the stamps out of the line's flow)** **Token HUD:** Elemental Blast's Mode pick opens at the top right of the screen, not by the click; hovering its entries moves the list slightly.
 - [ ] **Fault Line: a Line with a Distance** (the book, Chapter 3, Line: its Point of Origin within the Distance, half its squares within it) is not built; Foundry places every Line from the user.
 - [x] **(v0.0.865)** **Small text and defaults:** no "done" on the Start of the Encounter message; no "nothing for the targets" in the roll dialog; no "One roll against DC X" in the Save roll dialog; its "vs DC X" raised to line up with the sum; Dynamic Token Ring fit mode Grid by default; Crooked Step's Tier 2 "As Tier 1, but 1 round". The ring default is set once per world through `core.dynamicTokenRingFitMode` (the key not tried in Foundry).
-- [ ] **Judge's chat card:** "X is Judged by Y" goes inside the Judge card (its Targets part), as the pattern for every Action that applies something.
+- [x] **(v0.0.867: `chatcards.mjs footHtml` draws `tline.applied`, `actions.mjs appliedOnCard` writes it; the marks use it)** **Judge's chat card:** "X is Judged by Y" goes inside the Judge card (its Targets part), as the pattern for every Action that applies something.
 - [x] **(v0.0.865: `cards/stage0/paladin.json`, `playtest-drafts/party-1.md`, `tools/party1-playtest.mjs`)** **Rules, book first (Lucas, 2026-12-19):** Judge targets "An enemy you can see", no range (was 10 sq.). The Witch draft's "One enemy you perceive" becomes "One enemy" (Lucas: "just 'one enemy/creature/ally' is enough"; targeting already needs Line of Effect and can't reach an Unsensed creature).
 
 ## PARTY 1'S CLASSES IN FOUNDRY (v0.0.862, `pack-party1-auto`; the plan `foundry/party1-auto-plan.md`; not tried in Foundry)
@@ -31,7 +31,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.862: data only in `tools/party1-playtest.mjs`; Gold 4, Silver 9, Bronze 9)** Thaugrim's, Tirza's and Ragde's cards: Opportunity Attack, Mind Needle's Low cover, Frays of Sleep's Exhausted and Surge, Stonebind Grit, Channel Elements (two Gates as Modes, 0 AP at the start), Elemental Blast's Modes, Living Stone's Guard. The table: the plan, section 1.
 - [x] **(v0.0.863: `X:guard`, `X:condition:any`, extraDamage `asAction`, `automation.mjs coverLoweredOn`; t582)** E1 to E3 (Lucas, 2026-12-18: "Build E1 to E3"): Vicious Swing, Feed on Misery, Mind Needle's Strained line.
 - [x] **(v0.0.864: `@Template[...|distance:0|at:target|one:yes|htdamage:|expire:eoe]`, a Mode's own Bloodied / Strained line, `rolls` lessDamage; t583)** E4 and E6 (Lucas, 2026-12-19: "Build E4 and E6"): Stonebind Grit, Living Stone, the Fire Gate's square, Frays of Sleep.
-- [ ] **Waiting on Lucas: extensions E5 and E7 to E15** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): group 2 of his notes, then E8 with the Judge card's pattern, E14, E15, E12, E13, E7, E9, E11, E5, E10.
+- [x] **(v0.0.867: `@Extend[witch|rounds:1|loe:yes]`, `extend.mjs`; t585)** E8 (Lucas, 2026-12-19: "Build it directly"): Hold the Hex extends an Effect of the Witch's [Witch] Actions by 1 round; the round comes off when she loses Line of Effect.
+- [ ] **Waiting on Lucas: extensions E5, E7 and E9 to E15** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E14, E15, E12, E13, E7, E9, E11, E5, E10.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

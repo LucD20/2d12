@@ -289,6 +289,10 @@ Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window ope
 
 ## Playtest: Durnik Hearthguard
 
+### n867-judge-card · v0.0.867 · Judge's card says who is Judged
+Do: When **Durnik Hearthguard (level 1)** Judges the **Ash Acolyte** (at the start of the encounter, and once with no target, using the card's Apply effect button).
+Expect: The Judge card's target line reads "Ash Acolyte ✓ Judged"; no "Ash Acolyte is Judged by Durnik…" line appears under it.
+
 ### n865-judge-range · v0.0.865 · Judge reaches any enemy Durnik can see
 Do: When **Durnik Hearthguard (level 1)** Judges at the start of an encounter, pick an enemy more than 10 squares away that he can see.
 Expect: The card reads "Target: An enemy you can see" with no Distance, and the far enemy is Judged.
@@ -327,6 +331,10 @@ Do: With **Thaugrim (level 1)**, use Vicious Swing on an **Orc Warrior** with 3 
 Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the Mattock's subtype; against the other orc it isn't there.
 
 ## Playtest: Tirza
+
+### n867-hold-the-hex · v0.0.867 · Hold the Hex extends a Witch condition by 1 round
+Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).
+Expect: Riled shows one more round left and the card reads "Ash Acolyte ✓ Riled 2 +1 round". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).
 
 ### n865-witch-targets · v0.0.865 · The Witch's Targets and Crooked Step's Tier 2
 Do: When **Tirza (level 1)** opens Evil Eye, Crooked Step or Hold the Hex, read the card.

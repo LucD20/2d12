@@ -99,6 +99,13 @@ export function parseInline(kind, inner) {
     return cfg;
   }
   if (kind === "Mark") { cfg.kind = String(segs[0] ?? "").trim().toLowerCase(); return cfg; }   // v0.0.418: @Mark[judge]
+  // v0.0.867 (E8, Hold the Hex): @Extend[witch|rounds:1|loe:yes] extends an Effect your [Witch] Action gave the target (extend.mjs)
+  if (kind === "Extend") {
+    cfg.trait = String(segs[0] ?? "").trim().toLowerCase();
+    for (const s of segs.slice(1)) { const [k, v] = s.split(":").map(x => String(x ?? "").trim()); if (/^rounds$/i.test(k)) cfg.rounds = Math.max(1, Number(v) || 1); if (/^loe$/i.test(k)) cfg.loe = yes(v); }
+    cfg.rounds ??= 1;
+    return cfg;
+  }
   // pack TALENTS-PT: @Place[<actor uuid>|adjacent:yes|one:yes|eoe:yes|defense:action] places an object (the Ice Pillar: objects.mjs);
   // @Bounce[2|half] sends half of the damage dealt to the target to a creature within 2 squares of it (Ricochet: bounce.mjs)
   if (kind === "Place" || kind === "Bounce") {
@@ -374,7 +381,7 @@ export function registerInline() {
   if (!list) return console.warn("twod12 | text enrichers are not available");
   list.push({
     id: "twod12-inline",
-    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
+    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce|Extend)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
     enricher: async (match, options) => {
       const kind = match[1];
       const cfg = stampChip(kind, parseInline(kind, match[2]), options?.relativeTo);   // v0.0.771 (P1): its card's Action
@@ -391,6 +398,7 @@ export function registerInline() {
       if (kind === "Swap") return inlineEl("Swap", cfg, match[3] ?? "Swap squares", "fa-right-left");   // v0.0.410 (Hold the Line, Trade Places)
       if (kind === "ShakeOff") return inlineEl("ShakeOff", cfg, match[3] ?? "Shake Off: the Save", "fa-droplet-slash");   // v0.0.414 (book, Shake Off)
       if (kind === "Mark") return inlineEl("Mark", cfg, match[3] ?? "Apply effect", "fa-crosshairs");
+      if (kind === "Extend") return inlineEl("Extend", cfg, match[3] ?? `Extend +${cfg.rounds} round${cfg.rounds === 1 ? "" : "s"}`, "fa-hourglass-half");   // v0.0.867 (E8)
       if (kind === "Place") return inlineEl("Place", cfg, cfg.label ?? match[3] ?? "Place it", "fa-cube");   // pack TALENTS-PT (the Ice Pillar)
       if (kind === "Bounce") return inlineEl("Bounce", cfg, cfg.label ?? match[3] ?? "Bounce", "fa-share");   // pack TALENTS-PT (Ricochet)   // v0.0.418 (playtest 5, G4: Judge with no target)
       if (kind === "EndEffect") return inlineEl("EndEffect", cfg, cfg.label ?? match[3] ?? (cfg.which === "any" ? "End one effect" : "End one effect (EoT or 1 round left)"), "fa-wand-magic-sparkles");
@@ -1194,6 +1202,7 @@ export async function handleInline(kind, cfg0, ctx = {}) {
   if (kind === "EndEffect") return handleEndEffect(cfg, ctx);
   if (kind === "ShakeOff") return handleShakeOff(cfg, ctx);
   if (kind === "Mark") return handleMark(cfg, ctx);
+  if (kind === "Extend") return (await import("./extend.mjs")).handleExtend(cfg, ctx);   // v0.0.867 (E8)
   if (kind === "Place") return (await import("./objects.mjs")).handlePlace(cfg, ctx);   // pack TALENTS-PT
   if (kind === "Bounce") return (await import("./bounce.mjs")).handleBounce(cfg, ctx);   // pack TALENTS-PT
   if (kind === "Guard") return handleGuard(cfg, ctx);
@@ -1233,11 +1242,11 @@ async function handleMark(cfg, ctx = {}) {
     const { coverBetween } = await import("./cover.mjs");
     if (coverBetween(selfTok, tok)?.noLoE) return ui.notifications.warn(`No Line of Effect to ${tok.name}: all four corners are blocked.`);
   }
-  const { setQuarry, markWords } = await import("./mark.mjs");
+  const { setQuarry, markWords, markedWord } = await import("./mark.mjs");
   await setQuarry(user, tok, cfg.kind ?? "");
-  const { postFollow } = await import("./followup.mjs");
+  // v0.0.867 (Lucas, 2026-12-19): the mark is a word beside the creature on the Action's card (actions.mjs appliedOnCard), not a line after it
   const what = markWords(cfg.kind ?? "");
-  if (ctx.message) await postFollow(ctx.message, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${what} <b>${esc(user.name)}</b>.`);
+  if (ctx.message) await (await import("./actions.mjs")).appliedOnCard(ctx.message, tok.name, markedWord(cfg.kind ?? ""), `<b>${esc(tok.name)}</b> ${what} <b>${esc(user.name)}</b>.`);
 }
 
 /**

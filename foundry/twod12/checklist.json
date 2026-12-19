@@ -490,6 +490,14 @@
    "name": "Playtest: Durnik Hearthguard",
    "items": [
     {
+     "id": "n867-judge-card",
+     "v": "v0.0.867",
+     "title": "Judge's card says who is Judged",
+     "do": "When **Durnik Hearthguard (level 1)** Judges the **Ash Acolyte** (at the start of the encounter, and once with no target, using the card's Apply effect button).",
+     "expect": "The Judge card's target line reads \"Ash Acolyte ✓ Judged\"; no \"Ash Acolyte is Judged by Durnik…\" line appears under it.",
+     "rev": 1
+    },
+    {
      "id": "n865-judge-range",
      "v": "v0.0.865",
      "title": "Judge reaches any enemy Durnik can see",
@@ -563,6 +571,14 @@
   {
    "name": "Playtest: Tirza",
    "items": [
+    {
+     "id": "n867-hold-the-hex",
+     "v": "v0.0.867",
+     "title": "Hold the Hex extends a Witch condition by 1 round",
+     "do": "When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).",
+     "expect": "Riled shows one more round left and the card reads \"Ash Acolyte ✓ Riled 2 +1 round\". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).",
+     "rev": 1
+    },
     {
      "id": "n865-witch-targets",
      "v": "v0.0.865",
