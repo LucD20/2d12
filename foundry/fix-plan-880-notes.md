@@ -1,6 +1,6 @@
 # Fix plan: Lucas's notes on v0.0.880 and the Ash Cult encounter report (2026-12-19)
 
-Status: reviewed, nothing applied. Sources: Lucas's list, the encounter report "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)", three code reviews (HUD, magic, movement and report). Paths are under `foundry/twod12/` unless named.
+Status: reviewed; Lucas answered Batch B on 2026-12-19 ("Answers" below); nothing applied yet. Sources: Lucas's list, the encounter report "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)", three code reviews (HUD, magic, movement and report). Paths are under `foundry/twod12/` unless named.
 
 New standing rule, recorded in `.claude/rules/foundry.md` ("Button labels"): a chip or button label is at most 3 words, numbers not counted; the rest of the sentence is plain text.
 
@@ -39,3 +39,14 @@ New standing rule, recorded in `.claude/rules/foundry.md` ("Button labels"): a c
 - The Wolf looks over its 3 AP (Advance 7, Advance 6, Pounce at 2 AP). Pounce's own Setup Advance may be logged as a separate Advance line, or the Move back gap (A5) doubled a line. To check in the next report; not traced.
 - Balance: Thaugrim took 91% and Durnik 94%; the Ash Templar's Searing Cut is where it came from. Exhausted and part of Frays doing nothing to it (A6) made it hit harder than written. Judge the CV after A6 is fixed, not on this fight.
 - Untested in Foundry: everything since v0.0.865. Batch D of the v0.0.863 plan (Cuir Bouilli, Living Stone, the CombatTracker error) still needs its run.
+
+## Answers (Lucas, 2026-12-19)
+
+- Q1 Reach Spell: **Double the Distance** (first band only for banded spells). Needs a `times` field on `changesAction` distance: a protocol Step 3 extension, proposed before building.
+- Q2: **ends when the changed Action resolves** (Reach Spell and Weapon Infusion). Check that Weapon Infusion's damage and traits are read before it ends.
+- Q3: **a static line**; no new word, the category stays "Talents That Modify Actions".
+- Q5 Pounce: **any path, ends adjacent**.
+- Q6 Frays of Sleep: **the second Strike had no "less damage" line**: a bug to trace (first suspect: the traits passed at `actions.mjs` ~2441).
+- Q7 Exhausted: **a valued Condition for every creature**, with its duration.
+- Q8 Features tab: **Features, passive Talents and Folk traits, PCs and NPCs**; a click shows the card.
+- Q9: **Apply damage automatically defaults to on.**

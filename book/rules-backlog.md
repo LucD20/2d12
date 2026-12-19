@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `foundry/fix-plan-880-notes.md`)
+
+- [ ] **Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".
+- [ ] **Pounce** (Wolf): it Advances up to its Speed on any path and ends adjacent to the target ("Any path, ends adjacent"; was "in a straight line").
+- [ ] **Ember Toss** (Ash Acolyte) deals [R] Fire instead of [V] on all three rows.
+- [ ] **Exhausted** becomes a valued Condition for every creature, with its rules and its duration ("Condition for everyone"; today a PC-only counter tied to Sleep).
+
 ## TARGET WORDING: JUDGE AND THE WITCH (Lucas, 2026-12-19, sent during `pack-party1-auto`: Judge "An enemy you can see", no range; "just 'one enemy/creature/ally' is enough")
 
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
