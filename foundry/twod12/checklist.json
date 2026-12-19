@@ -511,6 +511,14 @@
    "name": "Playtest: Thaugrim",
    "items": [
     {
+     "id": "n873-brutish-grip",
+     "v": "v0.0.873",
+     "title": "Brutish Grip: Shove and Trip with both hands full, rolled with Signature",
+     "do": "Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.",
+     "expect": "No Release question. Shove's dialog has \"Roll · Body\" and \"Roll · Signature vs. Body\"; Trip's also has \"Signature vs. Instinct\". A Signature roll uses his Signature Modifier against the Defense on the button, and adds nothing to the damage.",
+     "rev": 1
+    },
+    {
      "id": "n868-oa-reach",
      "v": "v0.0.868",
      "title": "Opportunity Attack reaches as far as his weapon",

@@ -410,7 +410,10 @@ const NORMALIZE = {
     part(x, "message", msgOf);
   },
   changesAction(x) {
-    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost"], "startingMastery");
+    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice"], "startingMastery");
+    // v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): rollChoice, the Actions in its `when` may roll this Modifier instead (the roll dialog's
+    // Roll buttons; the user chooses the Defense among those the Action lists: hooks.mjs rollChoicesFor, actions.mjs)
+    if (x.what === "rollChoice") x.modifier = "signature"; else delete x.modifier;
     // v0.0.772 (P2, X3): surgeCost, the Surge a use costs changes by `amount` (may be negative; never below 0), once a turn or an encounter if oncePer
     if (x.what === "surgeCost") { x.amount = Math.trunc(Number(x.amount)) || 0; if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer; } else { delete x.oncePer; delete x.amount; }
     if (x.cardLine !== undefined) { if (TARGET_STATES[x.cardLine]) x.cardLine = String(x.cardLine); else delete x.cardLine; }
@@ -1216,6 +1219,12 @@ const MOMENT_LABEL = { turnStart: "Turn start", turnEnd: "Turn end", encounterSt
 const GRANT_W = { turnStart: "At the start of each of its turns, ", encounterStart: "At the start of each encounter, ", damage: "" };
 /** v0.0.771: a grant's moment in words ("When the creature it marked goes Down, "), from its terms on stateChange. */
 const grantW = r => (r.moment === "stateChange" ? `${MOMENT_TRIG(r)}, ` : GRANT_W[r.moment ?? ""] ?? "");
+/** v0.0.873 (E12): the Actions a rollChoice rule names, in its `when` or one `{ or }` of it: "⟦a:Shove⟧ or ⟦a:Trip⟧" ("Shove or Trip" plain). */
+function rcNames(r, mark = true) {
+  const terms = whenOf(r).flatMap(t => (t && typeof t === "object" && Array.isArray(t.or) ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => nameW(valOf(t)));
+  return terms.map(n => (mark ? `⟦a:${n}⟧` : n)).join(" or ");
+}
+
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
@@ -1414,14 +1423,15 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
-    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1" }[r.what] ?? "S"),
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
       if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
       else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
+      else if (r.what === "rollChoice") s = `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), n = Number(r.amount) || 0;
         const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, ownT = whenOf(r).includes("self:own-turn");
@@ -1443,6 +1453,7 @@ export const TYPES = {
       if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
+      if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}rolls Signature`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
       if (r.what === "surgeCost") return `${name ? `${name} ` : ""}Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}${r.oncePer ? ` (first each ${r.oncePer})` : ""}`;
       if (r.what === "actionLine") return `${lineName(r)}${r.cardLine ? ` (${TARGET_STATES[r.cardLine]})` : ""}`;

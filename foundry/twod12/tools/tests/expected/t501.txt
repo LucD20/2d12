@@ -1,6 +1,6 @@
 --- lists
-corpus: 197 hosts and shapes, 237 rules, 50 endings, 13 row sets, 0 Reactions | 26 roll contexts | 43338 answers, 169 distinct
-shipped: 90 hosts with 123 rules; 50 ending parts on 39 hosts; 12 rows on 8 Zones
+corpus: 198 hosts and shapes, 240 rules, 50 endings, 13 row sets, 0 Reactions | 26 roll contexts | 43358 answers, 169 distinct
+shipped: 91 hosts with 126 rules; 50 ending parts on 39 hosts; 12 rows on 8 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -15,7 +15,7 @@ shipped: 90 hosts with 123 rules; 50 ending parts on 39 hosts; 12 rows on 8 Zone
 --   insideFor: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 ok   saveRowMods: 21 keys x 3 contexts answer as frozen
 ok   blockingEffect: 25 keys x 26 contexts answer as frozen
-ok   offersOf: 199 keys x 2 contexts answer as frozen
+ok   offersOf: 200 keys x 2 contexts answer as frozen
 --   hoverCardText: replaced by the words table (t506; 4.6 row 9)
 ok   modifierList: 68 keys x 260 contexts answer as frozen
 ok   modifierList:against: 68 keys x 260 contexts answer as frozen
@@ -23,8 +23,8 @@ ok   ignoredBy: 11 keys x 182 contexts answer as frozen
 ok   collectBonuses: 11 keys x 234 contexts answer as frozen
 ok   collectBonuses:against: 11 keys x 234 contexts answer as frozen
 ok   bonusesNotNow: 11 keys x 26 contexts answer as frozen
-ok   basicLineRules: 21 keys x 6 contexts answer as frozen
-ok   effectiveAp: 21 keys x 12 contexts answer as frozen
+ok   basicLineRules: 22 keys x 6 contexts answer as frozen
+ok   effectiveAp: 22 keys x 12 contexts answer as frozen
 --   reactionFields: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)
 --- the named exceptions met (final-spec 4.6)
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule

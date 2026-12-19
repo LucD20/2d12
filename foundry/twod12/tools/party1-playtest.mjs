@@ -45,9 +45,15 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "You don't need a free hand when the haft of your weapon hits just as hard.",
     body: [
-      { label: "Passive", text: "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct." }
+      { label: "Passive", text: "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "No-free-hand Shove/Trip with weapon Reach and Signature Modifier applied by hand." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "gold",
+      automationNote: "v0.0.873: your weapons gain the Shove and Trip properties (no free hand); the roll dialog adds Roll buttons \"Signature vs. Body\" (and \"vs. Instinct\" for Trip). Reach: Shove and Trip's range isn't checked by Foundry.",
+      rules: [
+        { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "shove" },
+        { ruleType: "changesAction", what: "weaponProperty", weapons: "all", gainsOrLoses: "gains", property: "trip" },
+        { ruleType: "changesAction", what: "rollChoice", modifier: "signature", when: [{ or: ["action:name:shove", "action:name:trip"] }] }
+      ] }
   },
   {
     name: "Opportunity Attack",

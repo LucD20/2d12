@@ -38,6 +38,26 @@ function rollSourceOf(s, it, pref = "") {
   return { kind: null, attrKey: "", mod: null, label: "", chip: "", attrMode: "none" };
 }
 
+/** v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19: "The one doing the action chooses the defense it is targeting"): the Defenses an Action lists
+ *  ("roll": its Attribute traits; one Attribute; none: [""], its own Defense), and its roll made with the Signature Modifier instead: the roll a
+ *  Signature Action makes (nothing added to the damage), facing vsKey. A choice key: "signature:body", or "signature". */
+export function listedDefenses(it) {
+  const traits = it?.traits ?? new Set(), A = ["body", "mind", "appeal", "instinct"];
+  if (it?.vs === "roll") { const l = A.filter(k => traits.has?.(k)); return l.length ? l : ["body"]; }
+  return A.includes(it?.vs) ? [it.vs] : [""];
+}
+export const signatureChoiceKey = vsKey => `signature${vsKey ? `:${vsKey}` : ""}`;
+export function signatureInstead(s, it, choice) {
+  const m = /^signature(?::(\w+))?$/.exec(String(choice ?? ""));
+  if (!m) return null;
+  const vsKey = m[1] ?? "", vs = listedDefenses(it);
+  if (!vs.includes(vsKey)) return null;
+  const vals = s?.modSource === "class" || s?.modSource === "role" || s?.modSource === "typed";
+  const L = TWOD12.attributes[s?.signatureAttribute] ?? "";
+  return { kind: "signature", attrKey: vals ? "" : (s?.signatureAttribute ?? ""), mod: Number(s?.signatureMod) || 0, label: `Signature Modifier${!vals && L ? ` \u2022 ${L}` : ""}`, chip: "Signature Modifier",
+    attrMode: "none", from: s?.signatureFrom === "power" ? "power" : "weapon", vsKey, choice: signatureChoiceKey(vsKey) };
+}
+
 /** The lowest Tier on which the Attribute is added to the damage (Infinity: never). Old cards and callers pass isWeapon. */
 export const attrFromTier = ctx => (ctx?.attrMode === "all" ? 1 : ctx?.attrMode === "t2" ? 2 : ctx?.attrMode === "none" ? Infinity : (ctx?.isWeapon ? 2 : Infinity));
 

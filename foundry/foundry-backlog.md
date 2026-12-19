@@ -37,7 +37,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.870: a Version's `noArea`, `split.mjs noAreaView`, the roll dialog's `areaOf`; t588)** A Version without its Action's Area (Lucas, 2026-12-19: "Add it"): Heat Haze's 0 AP puts Heat Haze (Smoke) on its user with no Area to place. Its two rules questions (Toggle, the Encounter use) are in `book/rules-backlog.md`.
 - [x] **(v0.0.871: `ifAppliedAgain.toggles`, `effects.mjs createEffect` and `toggleOff`; t589)** Toggle in Foundry (Lucas, 2026-12-19: "Build it"; the book, Chapter 2, Toggle): a Toggle applied again by its origin is switched off; `useAction` does it first, at no cost and with no turn question. Heat Haze (Smoke) is one. No "End it" button: removing the Effect by hand already works at any time.
 - [x] **(v0.0.872: a Version's `noFrequency`; t590)** Heat Haze's toggle doesn't spend the Encounter use (Lucas, 2026-12-19): the 0 AP keeps the Frequency and the dialog doesn't warn it as spent. Also fixed: the roll dialog's Versions didn't carry `noArea` (v0.0.870), so it still showed the Area for the 0 AP.
-- [ ] **Waiting on Lucas: extensions E5, E7 and E9 to E13** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E12, E13, E7, E9, E11, E5, E10.
+- [x] **(v0.0.873: `changesAction` rollChoice, `hooks.mjs rollChoicesFor`, `rollsource.mjs signatureInstead`; `hands.mjs` reads a rule's weapon properties; t591)** E12 (Lucas, 2026-12-19: "Yes"): Brutish Grip gives its weapons the Shove and Trip properties and adds Roll buttons "Signature vs. Body" (and "vs. Instinct" for Trip): the user chooses the Defense. The Signature trait's tooltip no longer says the Attribute is added to damage.
+- [ ] **Waiting on Lucas: extensions E5, E7, E9 to E11 and E13** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E13, E7, E9, E11, E5, E10.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

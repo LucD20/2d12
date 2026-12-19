@@ -5,11 +5,11 @@ import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { actionLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
-import { rollSource, rollTraits, saveDcOf } from "./rollsource.mjs";
+import { rollSource, rollTraits, saveDcOf, signatureInstead, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { parseArea, actsOnUser, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
@@ -644,7 +644,10 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.871 (the book, Chapter 2, Toggle): one Version whose Toggle its user has on: it is switched off, at no cost and at any time (no AP, no question)
   if (versions.length === 1 && !opts.free) { try { if (await (await import("./effects.mjs")).toggleOff(actor, versions[0])) return; } catch (e) { console.warn("twod12 | Toggle", e); } }
   // What the Action rolls (Signature, Weapon, Power or an Attribute) and what its damage adds: rollsource.mjs.
-  const src = rollSource(s, it, opts.attrKey ?? "");   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
+  // v0.0.873 (E12, Brutish Grip): a rule lets it roll the Signature Modifier instead (the dialog's Roll buttons; a choice key "signature:body")
+  let rollChoices = [];
+  try { rollChoices = rollChoicesFor(actor, item); } catch (e) { console.warn("twod12 | roll choices", e); }
+  const src = (rollChoices.includes("signature") && signatureInstead(s, it, opts.attrKey)) || rollSource(s, it, opts.attrKey ?? "");   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
   const preAttr = src.attrKey;
   // A granted use (from an Effect such as Double Shot) is free and does not count. v0.0.182: it is used without asking (the roll dialog says so
   // at the top); a normal use with one waiting: Shift-click the use button (opts.noGrant).
@@ -1133,9 +1136,12 @@ export async function useAction(actor, item, opts = {}) {
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
     // v0.0.812 (book, Chapter 1, Save Actions: "with two Attribute traits, the one you choose"): a [Save] Action offers the pick too; it sets the DC
-    if (src.kind === "attribute") {
-      const keys = ["body", "mind", "appeal", "instinct"].filter(k => it.traits.has(k));
-      if (keys.length > 1) inp.attrs = { current: src.attrKey, list: [src.attrKey, ...keys.filter(k => k !== src.attrKey)].map(k => ({ key: k, label: TWOD12.attributes[k] ?? k, mod: Number(s.attributes?.[k]) || 0 })) };
+    if (src.kind === "attribute" || src.choice) {
+      const keys = ["body", "mind", "appeal", "instinct"].filter(k => it.traits.has(k)), cur = src.choice ?? src.attrKey;
+      // v0.0.873 (E12): with a rollChoice rule, one Roll button more for each Defense the Action lists ("Signature vs. Body")
+      const list = [...keys.map(k => ({ key: k, label: TWOD12.attributes[k] ?? k, mod: Number(s.attributes?.[k]) || 0 })),
+        ...(rollChoices.includes("signature") ? listedDefenses(it).map(k => ({ key: signatureChoiceKey(k), label: `Signature${k ? ` vs. ${TWOD12.attributes[k] ?? k}` : ""}`, mod: Number(s.signatureMod) || 0 })) : [])];
+      if (list.length > 1) inp.attrs = { current: cur, list: [...list.filter(x => x.key === cur), ...list.filter(x => x.key !== cur)] };
     }
     if ((opts.dual ?? []).length > 1 && it.traits.has("weapon") && !linkedW) {
       try {
@@ -1337,7 +1343,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!attrKey && src.kind !== "attribute" && !["class", "role", "typed"].includes(actor.system?.modSource)) ui.notifications.warn(`No ${src.chip}: add a Class to this character.`);
   }
 
-  if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
+  if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[src.vsKey || attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
   // v0.0.283: Lethal switched to Nonlethal (or back) in the dialog: a Bane on the roll, and the damage follows the choice
   const nlSwitched = data.switchNl === "on", dealsNl = it.traits.has("nonlethal") !== nlSwitched;
   if (nlSwitched && !saveAct) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
@@ -1555,7 +1561,7 @@ export async function useAction(actor, item, opts = {}) {
     const dice = mres ? multiRoll.dice : { d: [{ faces: chk.d1 }, { faces: chk.d2 }, ...(chk.dropped ? [{ faces: chk.dropped }] : [])].map(x => ({ faces: x.faces, total: CC.dieValue(x.faces), first: x.faces[0] })), boonFaces: chk.boonFaces, baneFaces: chk.baneFaces };
     ccRoll = { dice: { d: dice.d.map(x => ({ faces: x.faces, total: x.total ?? CC.dieValue(x.faces), first: x.first ?? x.faces[0] })), boonFaces: dice.boonFaces ?? [], baneFaces: dice.baneFaces ?? [] },
       mod, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), manualBoons: manB, manualBanes: manN, favored: data.favored === "on" || data.reloadshot === "on", doomed: data.doomed === "on",
-      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip };
+      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}) };
   }
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot
@@ -2670,7 +2676,7 @@ async function retargetCc(msg, toks) {
   const f = msg.getFlag("twod12", "action"), model = foundry.utils.deepClone(msg.getFlag("twod12", "cc")), roll = foundry.utils.deepClone(msg.getFlag("twod12", "ccRoll"));
   const actor = f?.actorUuid ? await fromUuid(f.actorUuid) : null, item = actor?.items?.get?.(f.itemId);
   if (!actor || !item || !roll) return ui.notifications.warn("The Action of this card no longer exists.");
-  const src = rollSource(actor.system, item.system), traits = new Set(f.traits ?? []), selfToken = actor.getActiveTokens?.()[0] ?? null;
+  const src = { ...rollSource(actor.system, item.system), ...(roll.vsKey ? { vsKey: roll.vsKey } : {}) }, traits = new Set(f.traits ?? []), selfToken = actor.getActiveTokens?.()[0] ?? null;   // v0.0.873: the Defense chosen
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {

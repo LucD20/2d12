@@ -25,6 +25,13 @@ export function startSurgeOf(actor, base) {
   const sum = hits.reduce((t, x) => t + x.n, 0);
   return { surge: Math.max(0, (Number(base) || 0) + sum), why: hits.length ? `Encounter start (${hits.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`).join(", ")})` : "Encounter start" };
 }
+/** v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): the Modifiers this Action may roll instead of its own, from the `changesAction`
+ *  rollChoice rules its use answers (["signature"] or []). */
+export function rollChoicesFor(actor, item, { basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "" } = {}) {
+  const f = useFacts(actor, item?.system?.traits ?? [], { basicKey, name: actionSlugOf(item), ranks: item?.system?.ranks ?? "", ap: 0 }), out = new Set();
+  for (const { rule: r, effect: e } of rulesOfType(actor, "changesAction", { event: f })) if (r.what === "rollChoice" && ruleHolds(r, f, e, ["roll", "target"])) out.add(r.modifier || "signature");
+  return [...out];
+}
 /** v0.0.772 (P2, X3): the Surge a use of an Action Version costs: its printed cost changed by the `changesAction` surgeCost rules its use answers
  *  (Heavy armor's Draining: the first [Spell] Action on each of the caster's turns, +1), never below 0. A once-a-turn (or -encounter) rule counts only
  *  if not yet used in the turn (or encounter) in progress, and never outside one. opts: basicKey, combat. Returns { cost, base, changes: [{ name, n }],

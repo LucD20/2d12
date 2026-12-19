@@ -176,7 +176,7 @@ export const TWOD12 = {
     subtle: "Doesn't draw attention: it doesn't end Hide. On a [Spell], removes both Handle and Incanted.",
     subtleh: "On a [Spell], removes Handle only.",
     subtlei: "On a [Spell], removes Incanted only.",
-    signature: "Rolls your Signature Modifier (the higher of Weapon and Power). On every Tier, Tier 1 included, your Signature Attribute is added to the first damage instance. Never needs a weapon.",
+    signature: "Rolls your Signature Modifier (the higher of Arms and Power). It keeps its other traits: with Weapon it still needs a weapon.",   // v0.0.873: the book (Chapter 7); nothing is added to the damage
     split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's trait and is an Action of that mode for every rule (a Weapon Action needs a weapon; a Power Action doesn't). Frequency, target, trigger and Critical are shared; the damage and traits are the mode's.",
     fear: "No rules of its own: other features refer to it.",
     archer: "A class trait: an Archer Action, one the Archer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // v0.0.522

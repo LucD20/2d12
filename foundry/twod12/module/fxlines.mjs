@@ -64,7 +64,7 @@ export const MOMENT_W = { turnStart: "at the start of each of their turns", turn
 // v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
 const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
-const WHAT_W = { surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
+const WHAT_W = { rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
@@ -133,6 +133,7 @@ export const TYPE_LINES = {
     // v0.0.772 (P2, X3): the Surge cost changes by an amount, once a turn or an encounter if chosen
     L("amount", "cost", "The Surge it adds", { head: true, applies: r => r.what === "surgeCost", seed: () => ({ amount: 1 }), words: r => `costs ${Math.abs(Number(r.amount) || 0)} ${Number(r.amount) < 0 ? "less" : "more"} Surge` }),
     L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
+    L("modifier", "roll", "The Modifier it may roll", { head: true, applies: r => r.what === "rollChoice", seed: () => ({ modifier: "signature" }), words: () => "the Signature Modifier instead" }),   // v0.0.873 (E12)
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),
     L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all its weapons" : "its Fists"} ${r.gainsOrLoses} ${r.property}` }),
     L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `one with ${r.masteryProperty}, at ${r.masteryValue} Mastery` }),

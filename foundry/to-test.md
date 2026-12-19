@@ -299,6 +299,11 @@ Expect: The card reads "Target: An enemy you can see" with no Distance, and the 
 
 ## Playtest: Thaugrim
 
+### n873-brutish-grip · v0.0.873 · Brutish Grip: Shove and Trip with both hands full, rolled with Signature
+Rev: 1
+Do: Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.
+Expect: No Release question. Shove's dialog has "Roll · Body" and "Roll · Signature vs. Body"; Trip's also has "Signature vs. Instinct". A Signature roll uses his Signature Modifier against the Defense on the button, and adds nothing to the damage.
+
 ### n868-oa-reach · v0.0.868 · Opportunity Attack reaches as far as his weapon
 Rev: 1
 Do: Set the Range of **Thaugrim (level 1)**'s Mattock to 2 on his sheet (no compendium weapon reaches 2 yet). In a started combat, put him 2 squares from the **Orc Warrior**, then move the Orc away.
