@@ -24,7 +24,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Fault Line: a Line with a Distance** (the book, Chapter 3, Line: its Point of Origin within the Distance, half its squares within it) is not built; Foundry places every Line from the user.
 - [ ] **Small text and defaults:** no "done" on the Start of the Encounter message; no "nothing for the targets" in the roll dialog; no "One roll against DC X" in the Save roll dialog; its "vs DC X" raised to line up with the sum; Dynamic Token Ring fit mode Grid by default; Crooked Step's Tier 2 "As Tier 1, but 1 round".
 - [ ] **Judge's chat card:** "X is Judged by Y" goes inside the Judge card (its Targets part), as the pattern for every Action that applies something.
-- [ ] **Rules, book first:** Judge targets "A creature you can see", no range (now "One enemy you can see", 10 sq.). Question: the Witch draft's "One enemy you perceive" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep).
+- [ ] **Rules, book first (Lucas, 2026-12-19):** Judge targets "An enemy you can see", no range (was 10 sq.). The Witch draft's "One enemy you perceive" becomes "One enemy" (Lucas: "just 'one enemy/creature/ally' is enough"; targeting already needs Line of Effect and can't reach an Unsensed creature).
 
 ## PARTY 1'S CLASSES IN FOUNDRY (v0.0.862, `pack-party1-auto`; the plan `foundry/party1-auto-plan.md`; not tried in Foundry)
 
