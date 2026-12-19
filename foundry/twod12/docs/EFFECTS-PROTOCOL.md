@@ -72,6 +72,7 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 ### 4. If it's applied again (`ifAppliedAgain` in `fxrules.mjs`)
 - `stacking`: none (v0.0.779: each instance keeps its own time and the highest applies; one that another covers, a value at least as high ending no sooner, is never made or goes; an Aura's, a Zone's or a linked instance is never covered), `onePerSubtype` (Lingering), `stackSeparately`, `replace`
 - `exclusiveGroup` + `exclusiveGroupMax` (enforced via `rulequery.mjs enforceExclusivity`)
+- `toggles` (v0.0.871; the book, Chapter 2, Toggle): applied again by the same origin, the one it has ends instead (`effects.mjs createEffect`); `useAction` switches it off first, at no cost (`effects.mjs toggleOff`)
 
 ### 5. Zones and Auras (`system.zone` on an Effect, an `aura` rule; `areafx.mjs` / `zone.mjs`)
 - One row list, `inside[]` (`normRow`): `{ row, affects, alsoOrigin, when, ... }`, `row` givesEffect (`effect`) / heals (`amount`) / hazardousTerrain (`damage[]`, `patterns`) / difficultTerrain / gainsGuard (`amount`), `affects` allies / enemies / everyone (from the origin's side). A Zone adds `area` (fromAction / setHere), `shape`, `size`, `outlineColor`, `fillColor`, `drawn`; its endings are its Effect's Ends.

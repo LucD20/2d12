@@ -423,11 +423,12 @@ export function fxTabHtml(m) {
   const endsSec = `<section class="fr-sec"><h3>Ends at the first of:</h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
   const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
-  const againOpen = !!again.stacking || !!again.exclusiveGroup;
+  const againOpen = !!again.stacking || !!again.exclusiveGroup || !!again.toggles;
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
     ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Each keeps its own time; the highest applies"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
     ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "grab, woven, summon", "wide")],
-    again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null
+    again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null,
+    ["Toggle", tog("ifAppliedAgain.toggles", again.toggles, "Applied again by its origin: it is switched off")]   // v0.0.871 (the book, Chapter 2, Toggle)
   ])}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>

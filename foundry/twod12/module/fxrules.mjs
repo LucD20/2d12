@@ -515,12 +515,14 @@ export function normIfAppliedAgain(a = {}) {
   if (STACKING_MODES[x.stacking]) o.stacking = x.stacking;
   const g = String(x.exclusiveGroup ?? "").trim();
   if (g) { o.exclusiveGroup = g; const n = clamp(x.exclusiveGroupMax ?? 1, 1, 20); if (n !== 1) o.exclusiveGroupMax = n; }
+  if (x.toggles) o.toggles = true;   // v0.0.871 (the book, Chapter 2, Toggle): applied again by the same origin, the one it has ends instead (effects.mjs createEffect)
   return o;
 }
 export function ifAppliedAgainSummary(aIn) {
   const a = normIfAppliedAgain(aIn), bits = [];
   if (a.stacking) bits.push(STACKING_MODES[a.stacking].split(" (")[0]);
   if (a.exclusiveGroup) bits.push(`Max ${a.exclusiveGroupMax ?? 1} in "${a.exclusiveGroup}"`);
+  if (a.toggles) bits.push("Toggle: switched off");
   return bits.join(" · ") || "Default";
 }
 

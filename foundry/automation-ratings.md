@@ -181,7 +181,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
 | Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |
-| Heat Haze (Kineticist) | Silver | toggling the smoke off by hand (v0.0.870: the 0 AP puts it on with no Area); the Encounter use of the toggle waits on Lucas |
+| Heat Haze (Kineticist) | Gold | (v0.0.871: the 0 AP Toggle on and off, E15) |
 | Fault Line | Silver | the Stone Slab (E5) |
 | Stonebind Grit | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
 | Heat Shimmer | Gold | its Overcast |
@@ -199,8 +199,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
 | Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold; v0.0.684: Heckle Gold; v0.0.685: Get Under Its Skin Gold) | 8 | 0 | 1 |
-| Party 1's draft classes (22; v0.0.868) | 13 | 2 | 7 |
-| **All (119)** | **70** | **24** | **25** |
+| Party 1's draft classes (22; v0.0.871) | 14 | 1 | 7 |
+| **All (119)** | **71** | **23** | **25** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

@@ -354,7 +354,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-870): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active. By hand: toggling it off (remove the Effect)." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "gold", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). By hand: whether the toggle spends the Encounter use (open)." }
   },
   {
     name: "Fault Line",
@@ -623,11 +623,11 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: GATE, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
-  // v0.0.869 (E15): Heat Haze's 0 AP toggle: Medium cover given while the Fire Gate is active (its rule reads the Gate: off without it); taken off by hand
+  // v0.0.869 (E15): Heat Haze's 0 AP toggle: Medium cover given while the Fire Gate is active (its rule reads the Gate: off without it); v0.0.871: a Toggle (used again: switched off)
   add("effects", "effect", "Heat Haze (Smoke)", "icons/svg/fire.svg", fxSys(
-    "<p>Smoke and shimmering heat rise off you: while your Fire Gate is active, you give Medium cover (instead of Low cover) to creatures behind you. Remove this Effect to toggle it off.</p>",
+    "<p>Smoke and shimmering heat rise off you: while your Fire Gate is active, you give Medium cover (instead of Low cover) to creatures behind you. A Toggle: use Heat Haze's 0 AP again to switch it off, at no cost and at any time.</p>",
     [{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium", when: ["self:effect:fire-gate"] }],
-    { ends: { duration: { until: "endOfEncounter" } }, appliedToUser: true }
+    { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: { toggles: true }, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
 

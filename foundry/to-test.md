@@ -391,6 +391,11 @@ Rev: 2
 
 ## Playtest: Ragde
 
+### n871-heat-haze-toggle · v0.0.871 · Heat Haze's 0 AP switches the smoke off
+Rev: 1
+Do: With Heat Haze (Smoke) on **Ragde (level 1)**, use Heat Haze's 0 AP again from the Token HUD, once on his turn and once on another creature's turn.
+Expect: The smoke Effect is removed both times, with no AP spent and no "not your turn" question. Used once more, it comes back.
+
 ### n869-heat-haze-cover · v0.0.870 · Heat Haze's smoke gives Medium cover
 Rev: 2
 Do: In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then use Heat Haze's 0 AP Version (from the roll dialog, and once from the Token HUD). Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.

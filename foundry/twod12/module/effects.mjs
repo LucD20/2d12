@@ -433,8 +433,31 @@ async function askGain(actor, list, origin) {
     return await M.effectGainMoment(actor, list.map(x => gainView(x.item, x.over, x.extra)), { by: origin?.actorUuid ?? "", traits: origin?.cause?.traits ?? [], direct: !list[0].extra?.zoneFrom && !list[0].extra?.auraFrom && !list[0].extra?.turnStart });
   } catch (e) { console.warn("twod12 | effectGain", e); return new Set(); }
 }
+/**
+ * v0.0.871 (the book, Chapter 2, Toggle: "Using its Action again switches it off instead. Switching it off costs nothing"): the Effects of a
+ * Version that are Toggles (ifAppliedAgain.toggles) its user already has from itself are switched off; true when one was. useAction asks it
+ * before anything is paid or asked.
+ */
+export async function toggleOff(actor, version) {
+  const uuids = (version?.fx?.all ?? []).map(u => u?.uuid).filter(Boolean);
+  if (!actor || !uuids.length) return false;
+  const off = [];
+  for (const u of uuids) {
+    let it = null; try { it = await fromUuid(u); } catch (e) { it = null; }
+    if (!it || !normIfAppliedAgain(it.system?.ifAppliedAgain).toggles) continue;
+    off.push(...actor.effects.filter(e => e.getFlag(F, "effectUuid") === u && String(e.origin ?? "") === actor.uuid).map(e => e.id));
+  }
+  if (!off.length) return false;
+  await deleteEffects(actor, off);
+  return true;
+}
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  // v0.0.871 (the book, Chapter 2, Toggle): a Toggle applied again by the same origin: the one it has ends instead (nothing is put on)
+  if (normIfAppliedAgain(s.ifAppliedAgain).toggles && origin?.actorUuid) {
+    const mine = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid && String(e.origin ?? "") === String(origin.actorUuid));
+    if (mine.length) { await deleteEffects(actor, mine.map(e => e.id)); return; }
+  }
   // v0.0.772 (stage 7c): asked once before it is put on (applyEffects asks for all of an Action's at once: gainAsked); a linked one is its parent's
   if (!over?.gainAsked && !extra.linkedTo && (await askGain(actor, [{ item, over, extra }], origin)).size) return;
   let rules = itemRules(s, "effect");

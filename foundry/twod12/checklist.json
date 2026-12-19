@@ -683,6 +683,14 @@
    "name": "Playtest: Ragde",
    "items": [
     {
+     "id": "n871-heat-haze-toggle",
+     "v": "v0.0.871",
+     "title": "Heat Haze's 0 AP switches the smoke off",
+     "do": "With Heat Haze (Smoke) on **Ragde (level 1)**, use Heat Haze's 0 AP again from the Token HUD, once on his turn and once on another creature's turn.",
+     "expect": "The smoke Effect is removed both times, with no AP spent and no \"not your turn\" question. Used once more, it comes back.",
+     "rev": 1
+    },
+    {
      "id": "n869-heat-haze-cover",
      "v": "v0.0.870",
      "title": "Heat Haze's smoke gives Medium cover",
