@@ -1,0 +1,20 @@
+--- 1. An Aura reads a moving token where its movement ends
+ok   on its way: read at the destination
+ok   its other data kept (size, elevation)
+ok   the document itself untouched
+ok   arrived, or no movement: the token itself
+ok   the distance follows the destination (5 squares at the start, 1 at the end)
+ok   moveToken records the destination and refreshes
+ok   the refresh measures through atLanding
+ok   drawn only for a token seen now, only its edges and squares in sight
+--- 2. The hit slash ends on its own
+ok   the mesh's release ends only the jolt, not the drawing
+ok   the slash is removed at its end
+--- 3. An Art's card stands by what was pressed
+ok   the element on the screen: its box
+ok   the element gone or empty: the point pressed
+ok   neither: the middle
+--- 4. The HUD's stamps don't change the line's size
+ok   out of the flow, hidden until a hover
+ok   the Distance hides without leaving its room
+all ok
