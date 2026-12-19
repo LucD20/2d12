@@ -40,4 +40,4 @@ const mv = (src("module/move.mjs") + src("module/chargepick.mjs")), su = src("mo
 console.log("pickStraightLine exported:", mv.includes("export async function pickStraightLine(") && mv.includes("chargeAims(a, W, H, tokenCells(t))"),
   "| setup routes line:target:", su.includes('cfg.line === "target"') && su.includes("pickStraightLine(actor, token"));
 // v0.0.776: the straight line's max is the card's distance capped at the Speed (moveDistance(cfg, actor); the arguments were swapped, always 1)
-console.log("| setup line max moveDistance(cfg, actor):", su.includes("max: moveDistance(cfg, actor)") && !su.includes("moveDistance(actor"));
+console.log("| setup line max moveDistance(cfg, actor):", su.includes("const max = moveDistance(cfg, actor)") && !su.includes("moveDistance(actor"));

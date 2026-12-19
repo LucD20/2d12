@@ -219,13 +219,15 @@ export function oddsOf(calc, crit = false) {
 export const oddsLine = o => (o.length === 4 ? `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}% · Crit ${o[3]}%` : `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}%`);
 
 /* ------------------------------------------------------------------ Versions, blocked Roll */
+/** v0.0.870: the Action's Area for this Version: none for a Version that places no Area (noArea: rollinput.mjs area.off). */
+export const areaOf = (inp, v) => (inp.area && !(inp.area.off ?? []).includes(Number(v?.ap)) ? inp.area : null);
 export const versionOf = (inp, st) => (inp.versions ?? []).find(v => Number(v.ap) === Number(st.ap)) ?? inp.versions?.[0] ?? null;
 /** Why Roll can't be pressed now ("" when it can). */
 export function blockedReason(inp, st) {
   const v = versionOf(inp, st);
   // v0.0.399 (Lucas: "with creatures targeted, Word of Radiance asks to place a burst and doesn't allow me to roll"): Roll places the area now
   // (v0.0.397), so nothing blocks it; a caller that can't place it (noPlace unknown) keeps the old rule
-  if (inp.area && !inp.area.placed && inp.area.noPlace !== false && !liveCreatures(inp, st).some(c => c.uuid === "none")) return "Place the area first";   // v0.0.340: or roll against a DC
+  if (areaOf(inp, v) && !inp.area.placed && inp.area.noPlace !== false && !liveCreatures(inp, st).some(c => c.uuid === "none")) return "Place the area first";   // v0.0.340: or roll against a DC
   if (v && !v.noTiers && !liveCreatures(inp, st).length && !inp.self) return "No target: target a creature";
   return "";
 }
@@ -236,6 +238,7 @@ export function blockedReason(inp, st) {
 export function warnings(inp, st) {
   const v = versionOf(inp, st), out = [];
   if (v?.disabled) out.push(v.why || "Not enough AP for this Version");
+  if (inp.freqWhy && !v?.noFrequency) out.push(inp.freqWhy);   // v0.0.872: a Version that doesn't count toward the Frequency (noFrequency) isn't warned
   out.push(...(inp.blocked ?? []));
   for (const c of liveCreatures(inp, st)) if (c.blocked) out.push(`${c.name}: ${c.blocked}`);
   return out;
@@ -386,7 +389,7 @@ const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<butto
 export const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
-  if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
+  if (areaOf(inp, v) && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
   if (!live.length) return '<div class="rd-none">No target.</div>';
   if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
   // v0.0.647 (option D, step 3): no creature lines: what counts against each target is the ledger's "Each target" ("Their Saves"), its sum the result box
@@ -423,7 +426,7 @@ function sumRowHtml(inp, st, c) {
 }
 /** The result box: never folded; a sum row and its Tier bar a creature (its name over it with several). Not for a Save Action or a roll with no Tiers. */
 export function resultHtml(inp, st, v) {
-  if (inp.save || v?.noTiers || (inp.area && !inp.area.placed)) return "";
+  if (inp.save || v?.noTiers || (areaOf(inp, v) && !inp.area.placed)) return "";
   const live = liveCreatures(inp, st).filter(c => c.uuid !== "self" || !inp.multi), crit = !!v?.crit, hide = !!inp.hideDef;
   if (!live.length || (!inp.multi && live.length > 1)) return "";
   const many = inp.multi && live.length > 1;
@@ -467,7 +470,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
-  const area = inp.area ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
+  const area = areaOf(inp, v) ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
   const left = [m.dist && !/^self$/i.test(m.dist) && !inp.dual ? `<span><b>Distance:</b> ${esc(m.dist)}</span>` : "", area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
   const grid = left || m.targets ? `<div class="rdc-grid"><span class="rdc-gl">${left}</span>${m.targets ? `<span><b>Target:</b> ${esc(m.targets)}</span>` : ""}</div>` : "";
   const line = (label, html, cls = "") => `<div class="rdc-l${cls}"><b>${label}</b><span>${html}</span></div>`;
@@ -662,7 +665,7 @@ export function ledger(inp, st) {
   const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
   const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
   const dice = (multi && anyThree(inp, st)) || k.state ? "3d12" : "2d12";
-  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, "") || "nothing for the targets",
+  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, ""),   // v0.0.865 (Lucas): no "nothing for the targets"
     add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
     foldText: `${multi && bbShort(k) ? "on every target: " : ""}${bbShort(k)}`, foldHtml: `${multi && bbShort(k) ? "on every target: " : ""}${bbHtml(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
@@ -760,7 +763,7 @@ export function dialogHtml(inp, st) {
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
-  const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
+  const ws = [...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement after the roll.</span></div>' : "";
   const subCur = subChosen(inp, st);

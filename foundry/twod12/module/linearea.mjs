@@ -88,3 +88,15 @@ export function lineFromSpace(space, aim, value, side = "left", point = null) {
 
 /** Does a creature reach into a Line's height? The Line is `height` squares high from the user's elevation (squares); a creature is as tall as it is wide. */
 export const inLineHeight = (userElev, elev, tall = 1, height = 1) => elev < userElev + height - 1e-9 && elev + Math.max(1, tall) > userElev + 1e-9;
+
+/**
+ * v0.0.878 (E5, book Chapter 3, Line: With a Distance): a Line placed at a Point of Origin within the Action's Distance. The Point of Origin is its
+ * first square, so a Line 4 has 4 squares straight: the start, then the squares up to value - 1 from it. start, aim: { x, y }. Aiming at the start: [].
+ */
+export function lineFromPoint(start, aim, value, side = "left") {
+  if (!start || !aim || (start.x === aim.x && start.y === aim.y)) return [];
+  const n = Math.max(1, Math.floor(Number(value) || 0));
+  return [{ x: start.x, y: start.y, tie: false }, ...lineSquares(start, aim, n - 1, side)];
+}
+/** v0.0.878 (E5): the book's limit on a Line with a Distance: at least half of its squares (rounded up) are within the Distance. inReach(cell) -> bool. */
+export const halfWithin = (cells, inReach) => !!cells?.length && cells.filter(c => inReach(c)).length >= Math.ceil(cells.length / 2);

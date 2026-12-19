@@ -5,6 +5,60 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## PARTY 1'S DRAFT CLASSES AS BOOK PAGES (Lucas, 2026-12-19: "create as their own class page, just like the others")
+
+- [x] **(book: `rules-src/19-fighter.md`, `20-kineticist.md`, `21-witch.md`, `cards/stage0/fighter.json`, `kineticist.json`, `witch.json`)** The Fighter, the Kineticist and the Witch have their own documents, level 1 only, marked as draft classes. Their cards are Foundry's (`tools/party1-playtest.mjs`) without the foundry block. Press the Advantage and Second Wind are book-only. The Talents stay off the class pages, as on the others.
+- [ ] **Two numbers differ between the record and Foundry's class data:** the Witch's and the Kineticist's Attribute increases (record: Mind +1, Appeal +1 and Body +1, Instinct +1; Foundry: Mind or Appeal +1 and Body or Instinct +1, Body or Instinct +1 and Mind or Appeal +1), and the Kineticist's Rally (record: Ragde's 7 Rally Points, so Rally 6; Foundry: 7). The pages follow the record for the Attributes and Foundry for Rally and Defense points. Lucas decides.
+
+## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `foundry/fix-plan-880-notes.md`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.881: `changesAction` distance `times`, an `actionLine` on the changed card, ends once the spell is rolled) Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".
+- [x] **(Chapter 14, `bestiary.json` and Foundry v0.0.881) Pounce** (Wolf): it Advances up to its Speed on any path and ends adjacent to the target ("Any path, ends adjacent"; was "in a straight line").
+- [x] **(Chapter 14, `bestiary.json` and Foundry v0.0.881) Ember Toss** (Ash Acolyte) deals [R] Fire instead of [V] on all three rows.
+- [x] **(Foundry v0.0.881: the Condition item Exhausted; data.mjs exhaustedNowOf, the highest of a card's and the Sleep counter; the book's text unchanged) Exhausted** becomes a valued Condition for every creature, with its rules and its duration ("Condition for everyone"; today a PC-only counter tied to Sleep).
+
+## TARGET WORDING: JUDGE AND THE WITCH (Lucas, 2026-12-19, sent during `pack-party1-auto`: Judge "An enemy you can see", no range; "just 'one enemy/creature/ally' is enough")
+
+- [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
+- [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
+
+## HAMMER THEN BEAK'S TWO ATTACKS (Lucas, 2026-12-19, his report on v0.0.863: "Tab only, any target")
+
+- [x] **(the card, `book/cards/stage0/gear.json`, and Foundry v0.0.880)** Hammer Then Beak's two Basic Attacks can each go against any creature (was "against the target"). In Foundry they wait on the HUD's Situational tab, Blunt then Pierce, until the end of the turn.
+
+## BORROWED PACE (Lucas, 2026-12-19, building E10 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.879)** Tier 1's copied Prone or Hindered lasts as long as the caster's ("Same as hers"). The Special is checked live: +1 Speed (Support) while the target's Speed, before the spell's limit, is higher than the caster's. Until [Woven] is written, the spell ends after 2 rounds or when the caster goes Down, becomes Bloodied or becomes Strained (`magic-design.md`); a second [Woven] spell ending it, and ending it by choice, are by hand.
+
+## FAULT LINE'S STONE SLAB (Lucas, 2026-12-19, building E5 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.878)** The Stone Slab ends when its Line ends (the same 2 rounds), and its Armor and Ward Defense are the Power DC. The draft says both.
+
+## BATTERING CHARGE'S LINE (Lucas, 2026-12-19, building E11 in `pack-party1-auto`)
+
+- [x] **(Foundry v0.0.877; the draft's words unchanged)** "Your Charge requires only 2 squares": squares moved, not movement spent. "Can pass through Difficult Terrain": at its usual cost (1 extra square), so it counts against the Charge's Speed.
+
+## CROOKED STEP'S CURSE (Lucas, 2026-12-19, building E9 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.876)** Tier 1 reworded (Lucas: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first square [and] their Action ends"): "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)." Foundry asks it when that Action's movement starts, so a Stand or a Break Free (no square left) doesn't use it up.
+
+## REACH SPELL, WEAPON INFUSION AND THE RANGE WARNING (Lucas, 2026-12-19, building E7 in `pack-party1-auto`: "Build with the warning")
+
+- [x] **(Foundry v0.0.875; no book change)** A Power or [Spell] Action whose target is beyond its Distance in squares gets a warning in Foundry, never a block (the table rules on it). Only a Distance in squares changes with Reach Spell or Weapon Infusion: Self, Reach and Weapon stay as written.
+
+## TALENT CATEGORIES (Lucas, 2026-12-19, building E13 in `pack-party1-auto`: "No, just add categories. Talents will gain categories")
+
+- [x] **(the book, Chapter 5, Talents; Foundry v0.0.874: the Combat category)** Every Talent has a category written on its card (Combat Talent, Skill Talent); a card naming one ("one of your Combat Talents", Combat Hallmark) means your Talents of that category. Not a definition by what the Talent does: the card says its category.
+
+## BRUTISH GRIP: THE DEFENSE OF A SIGNATURE ROLL (Lucas, 2026-12-19, building E12 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.873)** Rolling the Signature Modifier instead of Body or Instinct: "The one doing the action chooses the defense it is targeting", among the Defenses the Action lists (Shove: Body; Trip: Body or Instinct). Only the roll changes: nothing is added to the damage. The Signature trait adds nothing to damage either (Chapter 7; Foundry's tooltip said it did, fixed in v0.0.873).
+
+## HEAT HAZE'S TOGGLE: OPEN QUESTIONS (found 2026-12-19 building E15 in `pack-party1-auto`)
+
+- [x] **(book: Chapter 2, Toggle)** "Toggle" (Lucas, 2026-12-19: "yes and yes"): using its Action again switches it off, and switching it off costs nothing and can be done at any time, even outside your turn. It also ends with the encounter and when what it needs stops. Foundry v0.0.871: using it again switches it off (`ifAppliedAgain.toggles`).
+- [x] **(the draft already said it: `playtest-drafts/party-1.md`, Encounter on the 1 AP only; Foundry v0.0.872)** Heat Haze's 0 AP toggle doesn't spend the Encounter use (Lucas, 2026-12-19: "It doesn't use no"). Its card in Foundry now says so.
+
 ## HIDDEN TO EVERY CREATURE (Lucas, 2026-12-18, checklist on v0.0.835: "it should just be a general Hidden to all and Seek can change it to singular target [...] If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obsucred only"; then "Build both"; applied, Foundry v0.0.848)
 
 - [x] **Chapter 3, Hiding:** a Hidden given by the GM or an effect with no creature named is Hidden from Hide to every creature; Seek and Point Out change it only for the creature that finds it (its own senses again: Obscured in dim light, Clear in bright); moving without Sneak or a non-[Subtle] Action ends it against all.

@@ -146,9 +146,14 @@ export function versionData(c, v, resolve = s => s) {
   const faceText = t => resolve(boldHtml(foundryLinks(t ?? "")));
   if (v.adds) { out.adds = faceText(v.adds); out.base = Number(v.base) || 0; out.face = (v.face ?? []).map(l => ({ label: l.label ?? "", text: faceText(l.text) })); }
   if (v.ownState?.length) out.ownState = v.ownState;   // v0.0.678: the Bloodied / Strained lines its block writes (the card model draws them there)
+  // v0.0.864 (E4): a Mode's own Bloodied / Strained text (load.mjs stateText), its buttons made as the card's; foundry.sub replaces in it and in the Critical too
+  if (v.stateText) out.stateLines = Object.fromEntries(Object.entries(v.stateText).map(([k, t]) => [k, resolve(fxText(t))]));
+  for (const [a, b] of v.foundry?.sub ?? []) { if (out.critical) out.critical = out.critical.split(a).join(resolve(b)); for (const k of Object.keys(out.stateLines ?? {})) out.stateLines[k] = out.stateLines[k].split(a).join(resolve(b)); }
   if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
-  if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
+  if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;
+  if (v.foundry?.noArea) out.noArea = true;
+  if (v.foundry?.noFrequency) out.noFrequency = true;   // v0.0.872: a Version that doesn't count toward the Action's Frequency (Heat Haze's 0 AP toggle)   // v0.0.870 (Lucas, 2026-12-19: "Add it"): a Version that places no Area and acts on its user (Heat Haze's 0 AP)   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
   // v0.0.426 (the audit: Rescue's Reposition 2 was held within the Paladin's Reach; book, Chapter 3: "Your Reach and the creature's Size don't limit
   // it"): only a card that says so keeps the target within its Reach (Relocate: "must remain within your Reach throughout the whole movement")
   if (!/remain within your Reach/i.test(String(c.requirements ?? ""))) for (const k of ["effects", "x1", "x2", "x3", "critical", "after"]) if (typeof out[k] === "string") out[k] = out[k].replace(/(@Move\[reposition\|[^\]]*?)\|reach:yes/g, "$1");
@@ -212,6 +217,8 @@ export function cardSystem(c, resolve = s => s) {
   if (prose) sys.description = resolve(prose);
   if (c.category === "Basic attack") sys.basicAttack = true;   // an NPC's Basic attack stands in for the Weapon Attack NPCs don't have
   sys.versions = versionsOf(c).map((v, i) => { const d = versionData(c, v, resolve); if (area && i > 0 && area.sizes[i] && area.sizes[i] !== area.sizes[0]) d.areaSize = area.sizes[i]; return d; });
+  // v0.0.862 (Party 1, Frays of Sleep): a cost that adds Surge ("2 AP · 1 Surge") is each Version's Surge (actions.mjs pays it on use)
+  { const sg = Number(c.surgeCost ?? String(c.cost ?? "").match(/(\d+)\s*Surge\b/i)?.[1] ?? 0); if (sg > 0) for (const d of sys.versions) d.surge = sg; }
   if (c.flavor) sys.flavor = c.flavor;
   // v0.0.411 (pack F2, the card's look): a Structure card's labeled lines and Special, for the card (its prose stays the description for the other surfaces)
   if (c.structure) { sys.structure = true; if (c.lines?.length) sys.lines = c.lines.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); if (c.notes) sys.special = resolve(fxText(c.notes)); if (c.linesAfter?.length) sys.linesAfter = c.linesAfter.map(l => ({ label: l.label, text: resolve(fxText(l.text)) })); }   // v0.0.604: linesAfter (Overcast)
@@ -238,7 +245,7 @@ export function featureSystem(c, resolve = s => s) {
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.foundry?.actions) sys.actions = c.foundry.actions.map(n => resolve(`{{action:${n}}}`));
   if (c.flavor) sys.flavor = c.flavor;
-  for (const k of ["automation", "automationNote", "talents"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
+  for (const k of ["automation", "automationNote", "talents", "choosesOnRest"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.874: choosesOnRest (E13)
   if (/escalation/i.test(category) || c.foundry?.escalationPassive) sys.escalationPassive = true;
   if (c.structure && Number(c.escalation) > 0) sys.escalationRung = Number(c.escalation);   // v0.0.409: a Structure card's rung (2 / 4 / 6)
   return sys;
@@ -262,7 +269,8 @@ export function talentSystem(c, resolve = s => s) {
   if (actions.length) sys.actions = actions.map(n => resolve(`{{action:${n}}}`));
   if (t.modifiers) sys.modifiers = t.modifiers;
   if (t.choiceLabel) { sys.choiceLabel = t.choiceLabel; sys.choiceCount = t.choiceCount ?? 1; sys.choiceOptions = (t.choiceOptions ?? []).map(n => resolve(`{{action:${n}}}`)); }
-  if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
+  // v0.0.863: an Action's rules are the Action's (it is granted, above); the Talent carrying them too would apply them twice (Vicious Swing)
+  if (c.foundry?.rules && !isAction(c)) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.flavor) sys.flavor = c.flavor;
   for (const k of ["automation", "automationNote"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
   return sys;

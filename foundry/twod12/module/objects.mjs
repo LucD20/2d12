@@ -6,6 +6,8 @@
 // of Effect, a line ending in it excepted), breakAt (one Action's damage of at least this breaks it,
 // less does nothing: damage.mjs), saveTier (its Tier against a Save: by hand for now). one:yes: one at a time per user (a new one melts the old);
 // eoe:yes: it melts when the encounter ends; defense:action: its Armor and Ward Defense are the Action DC (11 + the Modifier the Action used).
+// v0.0.878 (E5, Fault Line's Stone Slab): in:area: an empty square of the area the same Action placed (its user's newest one), and the object goes
+// when that area goes (its rounds, or removed by hand).
 import { sysLine } from "./sysmsg.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -20,6 +22,11 @@ export function ringCells(cells) {
 export const squareWalls = (x, y, s) => [[x, y, x + s, y], [x + s, y, x + s, y + s], [x + s, y + s, x, y + s], [x, y + s, x, y]];
 /** Pure: the Defense of a placed object: the Action DC (11 + the Modifier the Action used), 13 when the Modifier isn't known. */
 export const actionDcOf = mod => (Number.isFinite(Number(mod)) && mod !== null && mod !== "" ? 11 + Number(mod) : 13);
+/** Pure (v0.0.878, E5): the area an in:area object goes in: the newest of the regions whose Zone the user placed with that Action ({ flags }). */
+export function areaOfAction(regions, originUuid, actionName) {
+  const mine = (regions ?? []).filter(r => { const z = r?.flags?.[F]?.zone; return z && z.originUuid === originUuid && (!actionName || z.srcName === actionName || z.name === actionName); });
+  return mine.at(-1) ?? null;
+}
 /** Pure: what one Action's damage does to an object that breaks at `breakAt`: "breaks" or "nothing". */
 export const hitOutcome = (dmg, breakAt) => ((Number(dmg) || 0) >= (Number(breakAt) || Infinity) ? "breaks" : "nothing");
 
@@ -40,13 +47,21 @@ export async function handlePlace(cfg, ctx = {}) {
   if (cfg.adjacent && !target) return ui.notifications.warn(`${src.name}: no target on the card to place it next to.`);
   const occupied = new Set((canvas.tokens?.placeables ?? []).flatMap(t => T.tokenCells(t)).map(c => `${c.i},${c.j}`));
   const from = me.center;
-  const cells = (cfg.adjacent ? ringCells(T.tokenCells(target)) : []).filter(c => !occupied.has(`${c.i},${c.j}`) && !wallBlocks(from, T.cellCenter(c.i, c.j)));
-  if (!cells.length) return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-cube", `<b>${esc(src.name)}</b>: no empty square next to <b>${esc(target?.name)}</b> in ${esc(user.name)}'s Line of Effect.`, "fxm") });
+  // v0.0.878 (E5): in:area, the squares of the area this Action placed (no Line of Effect asked: the area already checked it)
+  const inArea = cfg.in === "area";
+  const actName = (() => { try { const f = ctx.message?.getFlag?.(F, "action"); return user.items?.get?.(f?.itemId)?.name ?? ctx.source ?? ""; } catch (e) { return ctx.source ?? ""; } })();
+  const area = inArea ? areaOfAction((canvas.scene?.regions?.contents ?? [...(canvas.scene?.regions ?? [])]), user.uuid, actName) : null;
+  if (inArea && !area) return ui.notifications.warn(`${src.name}: no area of ${actName || "this Action"} on the map: place the area first.`);
+  const areaCells = (area?.flags?.[F]?.zone?.cells ?? []).map(k => { const [i, j] = String(k).split(",").map(Number); return { i, j }; });
+  const cells = inArea ? areaCells.filter(c => !occupied.has(`${c.i},${c.j}`))
+    : (cfg.adjacent ? ringCells(T.tokenCells(target)) : []).filter(c => !occupied.has(`${c.i},${c.j}`) && !wallBlocks(from, T.cellCenter(c.i, c.j)));
+  if (!cells.length) return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: user }), content: sysLine("fa-cube", inArea ? `<b>${esc(src.name)}</b>: no empty square in the area.` : `<b>${esc(src.name)}</b>: no empty square next to <b>${esc(target?.name)}</b> in ${esc(user.name)}'s Line of Effect.`, "fxm") });
   const { pickBar } = await import("./pickbar.mjs");
-  const id = await pickBar({ icon: "fa-cube", text: `<b>${esc(src.name)}</b>: A square next to ${esc(target?.name ?? "the target")}.`, options: cells.map(c => ({ id: `${c.i},${c.j}`, label: "Here", cells: [c], mapOnly: true })), cancel: "Cancel" });   // v0.0.476: the squares are clicked on the map, one Cancel button
+  const id = await pickBar({ icon: "fa-cube", text: inArea ? `<b>${esc(src.name)}</b>: An empty square of the area.` : `<b>${esc(src.name)}</b>: A square next to ${esc(target?.name ?? "the target")}.`, options: cells.map(c => ({ id: `${c.i},${c.j}`, label: "Here", cells: [c], mapOnly: true })), cancel: "Cancel" });   // v0.0.476: the squares are clicked on the map, one Cancel button
   if (!id || id === "no" || id === "done") return;
   const [i, j] = id.split(",").map(Number), tl = canvas.grid.getTopLeftPoint({ i, j });
-  const data = { type: "placeObject", uuid: cfg.uuid, sceneId: canvas.scene.id, x: tl.x, y: tl.y, by: user.uuid, byName: user.name, one: !!cfg.one, eoe: !!cfg.eoe, dc: cfg.defense === "action" ? actionDcOf(ctx.attrVal) : null };
+  const data = { type: "placeObject", uuid: cfg.uuid, sceneId: canvas.scene.id, x: tl.x, y: tl.y, by: user.uuid, byName: user.name, one: !!cfg.one, eoe: !!cfg.eoe, area: area?.id ?? "",
+    dc: cfg.defense === "action" ? actionDcOf(ctx.attrVal ?? (await import("./inline.mjs")).modForDoc(ctx.message)) : null };
   if (game.user.isActiveGM) return placeHere(data);
   game.socket.emit(SOCKET, data);
 }
@@ -68,14 +83,14 @@ export async function placeHere(d) {
   if (d.one) { const old = scene.tokens.filter(t => t.flags?.[F]?.placed?.by === d.by && t.flags?.[F]?.placed?.from === d.uuid).map(t => t.id); if (old.length) await scene.deleteEmbeddedDocuments("Token", old); }
   const o = actor.getFlag(F, "object") ?? {};
   const proto = (await actor.getTokenDocument({ x: d.x, y: d.y })).toObject();
-  const tok = { ...proto, x: d.x, y: d.y, actorLink: false, disposition: 0, flags: { ...(proto.flags ?? {}), [F]: { ...(proto.flags?.[F] ?? {}), placed: { by: d.by, from: d.uuid, eoe: !!d.eoe, dc: d.dc } } },
+  const tok = { ...proto, x: d.x, y: d.y, actorLink: false, disposition: 0, flags: { ...(proto.flags ?? {}), [F]: { ...(proto.flags?.[F] ?? {}), placed: { by: d.by, from: d.uuid, eoe: !!d.eoe, dc: d.dc, ...(d.area ? { area: d.area } : {}) } } },
     ...(Number.isFinite(d.dc) ? { delta: { system: { armorDef: d.dc, wardDef: d.dc } } } : {}) };
   const [made] = await scene.createEmbeddedDocuments("Token", [tok]);
   if (made && o.solid) {
     const s = scene.grid?.size ?? canvas.grid.size, W = CONST.WALL_SENSE_TYPES ?? {}, MV = CONST.WALL_MOVEMENT_TYPES ?? {};
     await scene.createEmbeddedDocuments("Wall", squareWalls(d.x, d.y, s).map(c => ({ c, move: MV.NORMAL ?? 20, sight: W.NONE ?? 0, light: W.NONE ?? 0, sound: W.NONE ?? 0, flags: { [F]: { solidOf: made.id } } })));
   }
-  await ChatMessage.create({ content: sysLine("fa-cube", `<b>${esc(actor.name)}</b> rises for <b>${esc(d.byName)}</b>${Number.isFinite(d.dc) ? ` (its Defense ${d.dc})` : ""}${o.breakAt ? `: one Action's ${o.breakAt} damage breaks it` : ""}${o.saveTier ? `; against a Save it gets Tier ${o.saveTier}` : ""}${d.eoe ? " (EoE)" : ""}.`, "fxm") });
+  await ChatMessage.create({ content: sysLine("fa-cube", `<b>${esc(actor.name)}</b> rises for <b>${esc(d.byName)}</b>${Number.isFinite(d.dc) ? ` (its Defense ${d.dc})` : ""}${o.breakAt ? `: one Action's ${o.breakAt} damage breaks it` : ""}${o.saveTier ? `; against a Save it gets Tier ${o.saveTier}` : ""}${d.eoe ? " (EoE)" : d.area ? " (it ends with its area)" : ""}.`, "fxm") });
 }
 
 /** A damage reaches a placed object (damage.mjs): one Action's damage of at least its breakAt breaks it (the token goes, its walls with it). */
@@ -102,6 +117,12 @@ export function registerObjects() {
     if (!game.user.isActiveGM || !doc?.flags?.[F]?.placed) return;
     const scene = doc.parent, ids = (scene?.walls ?? []).filter(w => w.flags?.[F]?.solidOf === doc.id).map(w => w.id);
     if (ids.length) await scene.deleteEmbeddedDocuments("Wall", ids);
+  });
+  // v0.0.878 (E5): an in:area object goes with its area
+  Hooks.on("deleteRegion", async doc => {
+    if (!game.user.isActiveGM) return;
+    const scene = doc.parent, ids = (scene?.tokens ?? []).filter(t => t.flags?.[F]?.placed?.area === doc.id).map(t => t.id);
+    if (ids.length) await scene.deleteEmbeddedDocuments("Token", ids);
   });
 }
 export async function onObjectSocket(data) {

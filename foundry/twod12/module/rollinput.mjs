@@ -1,9 +1,10 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
+import { apLessOf } from "./hooks.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList } from "./effects.mjs";
-import { bonusesNotNow } from "./bonus.mjs";
+import { bonusesNotNow, guardIgnoredBy } from "./bonus.mjs";
 import { isFaded } from "./usage.mjs";
 import { combatantOf, getAP, getRAP } from "./combat.mjs";
 import { applyTalentMods } from "./preview.mjs";
@@ -65,11 +66,12 @@ export async function rollDialogInput(c) {
   for (const v0 of c.versions) {
     const v = c.talentMods ? applyTalentMods(v0, c.talentMods) : v0;
     const parts = await c.partsFor(v);
-    const vb = versionButtons([v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free })[0];   // v0.0.297: the sheet card's check
+    // v0.0.874: the daily 1 AP less (Combat Hallmark) shows its cost
+    const vb = versionButtons([c.opts.useOption === "apLess" ? apLessOf(v.ap, !!it.reaction) : v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free })[0];   // v0.0.297: the sheet card's check
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }
-    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, areaSize: Number(v.areaSize) || 0, card });   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
+    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
   }
   // the creatures (several: each its own Defense; one: the target, or the DC of an Action with no target)
   let creatures;
@@ -148,10 +150,22 @@ export async function rollDialogInput(c) {
     seenNames.add(b.effect);
     chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
   }
+  // v0.0.880 (Lucas, 2026-12-19: "It should show how much guard it ignored in the roll dialog"): each target's Guard that this roll's damage
+  // ignores (the roller's ignoresGuard rules, bonus.mjs guardIgnoredBy, as the damage reads them), shown only, never a switch
+  if (c.rollsAtOthers && !c.saveAct) for (const cr of creatures) {
+    if (!cr.uuid || cr.uuid === "none" || cr.uuid === "self") continue;
+    let tgt = null; try { tgt = targetActors.find(a => a?.uuid === cr.uuid) ?? fromUuidSync(cr.uuid); } catch (e) { tgt = null; }
+    const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt) : 0;
+    if (!ig) continue;
+    const g = Math.max(0, Number(tgt.system?.guard) || 0);
+    chips.push({ id: `syn:ig|${cr.uuid}`, scope: c.multi ? cr.uuid : "shared", row: "passives", kind: "pass", n: 0, pinned: true, label: c.multi ? `Ignores Guard (${cr.name})` : "Ignores Guard",
+      tag: ig === "all" ? (g ? `all ${g}` : "all") : g ? `${Math.min(ig, g)} of ${g}` : `${ig}`, start: "on", tip: "" });
+  }
   // what blocks the Roll: a spent Frequency (a granted use is free), a target out of range
   const blocked = [];
   const fd = c.opts.free ? null : isFaded(actor, item);
-  if (fd?.faded) blocked.push(fd.why);
+  // v0.0.872 (Lucas, 2026-12-19: "It doesn't use" the Encounter use): a spent Frequency is the warning of the Versions that count toward it (freqWhy)
+  const freqWhy = fd?.faded ? fd.why : "";
   blocked.push(...(c.warns ?? []));   // v0.0.453: what the Action breaks but may still do (a weapon the card doesn't name): a warning, never a stop
   let hideDef = false, designer = false, stats = "all";
   try { hideDef = !game.user.isGM && game.settings.get("twod12", "hideEnemyDefenses") === true; designer = game.settings.get("twod12", "designerMode") === true; stats = game.settings.get("twod12", "rollDialogStats") ?? "all"; } catch (e) { /* settings not ready */ }
@@ -181,11 +195,11 @@ export async function rollDialogInput(c) {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],
     versions, ap: c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap,
     roll: { mod: Number(src.mod) || 0, name: String(src.chip ?? "").replace(/\s*Modifier$/i, "") || "Modifier" },
-    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { label: `${c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`, placed: !!c.areaOutcome?.ok,
+    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { off: versions.filter(v => v.noArea).map(v => Number(v.ap)), label: `${c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`, placed: !!c.areaOutcome?.ok,
       // v0.0.397: the size of each Version (the dialog's Version buttons choose it before the area is placed); no square grid: nothing to place
       labels: Object.fromEntries(versions.map(v => [v.ap, `${v.areaSize || c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`])),
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,
-    nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
+    nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, freqWhy, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
     save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,

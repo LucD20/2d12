@@ -110,7 +110,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     // v0.0.444 (group 2): the other weapon's Roll: the Action runs again with that weapon and these choices, and rolls at once
     if (!this.done && weaponId && this.inp.dual && weaponId !== this.inp.dual.current && !RD.blockedReason(this.inp, this.st)) return this._finish({ restart: true, rollAfter: true, weaponId, state: this.st });
     // v0.0.397 (Lucas): an Area Action's Roll places the area first (the dialog's choices kept), then rolls
-    if (!this.done && this.inp.area && !this.inp.area.placed && !this.inp.area.noPlace) return this._finish({ restart: true, place: true, rollAfter: true, state: this.st });
+    if (!this.done && RD.areaOf(this.inp, RD.versionOf(this.inp, this.st)) && !this.inp.area.placed && !this.inp.area.noPlace) return this._finish({ restart: true, place: true, rollAfter: true, state: this.st });
     if (this.done || RD.blockedReason(this.inp, this.st)) return;
     this._finish({ ...RD.result(this.inp, this.st), state: this.st });
   }

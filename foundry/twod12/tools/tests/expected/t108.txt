@@ -11,7 +11,7 @@ dagger, target adjacent: melee 1 | 5 squares away: ranged 4/8/12 thrown | a [Ran
 a [Melee] Action with a crossbow: (can't)  | pike: melee 3 Long
 bands: lance at 1/2/3: 0 bane, 1 bane, out | greatsword at 2: out | pike at 1/3/4: 0 bane, 0 bane, out (plus 1 bane adjacent for Long)
 --- the card's Distance
-"1" "2 / 3" "10 / 20 / 40" "1, thrown 4 / 8 / 12" "4 / 8 / 12 (thrown)" "Weapon" | an old card with Reach: "1 / 2"
+"Weapon (1 sq.)" "Weapon (2 / 3 sq.)" "Weapon (10 / 20 / 40 sq.)" "Weapon (1 sq., thrown 4 / 8 / 12 sq.)" "Weapon (4 / 8 / 12 sq., thrown)" "Weapon" | an old card with Reach: "1 / 2"
 --- threatening
 greatsword                         {"min":1,"max":1}
 lance (far range doesn't count)    {"min":1,"max":1}

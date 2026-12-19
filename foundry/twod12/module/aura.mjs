@@ -61,6 +61,15 @@ export function sourcesOf(tokens) {
 }
 
 let timer = null, running = false, again = false;
+// v0.0.866 (Lucas, 2026-12-19: the Ash Acolyte's Aura applied one movement late): a movement says where it ends, and the document can still be on
+// its way when the hooks fire (zone.mjs found the same in v0.0.270). Each moving token's destination is read in its place until it gets there.
+const landing = new Map();
+/** Pure: the token as the Auras read it: at its movement's destination while it is on its way there (dest: { x, y } or none). */
+export function atLanding(t, dest) {
+  const d = t?.document ?? t;
+  if (!dest || !d || (d.x === dest.x && d.y === dest.y)) return t;
+  return { id: t.id, document: Object.create(d, { x: { value: dest.x }, y: { value: dest.y } }) };
+}
 export function scheduleAuraRefresh() { clearTimeout(timer); timer = setTimeout(refreshAuras, 250); }
 
 export async function refreshAuras() {
@@ -70,7 +79,9 @@ export async function refreshAuras() {
   try {
     const { createEffect, originInfo } = await import("./effects.mjs");
     const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && !t.actor.statuses?.has?.("dead") && !t.combatant?.isDefeated);
-    const want = auraPlan(sourcesOf(tokens), tokens, (a, b) => (sameLevel(a, b) ? tokenDistance(a, b) : Infinity), t => Number(t.document?.disposition ?? 0));
+    for (const [id, dest] of landing) { const d = canvas.scene.tokens?.get?.(id); if (!d || (d.x === dest.x && d.y === dest.y)) landing.delete(id); }
+    const at = t => atLanding(t, landing.get(t.id));
+    const want = auraPlan(sourcesOf(tokens), tokens, (a, b) => (sameLevel(a, b) ? tokenDistance(at(a), at(b)) : Infinity), t => Number(t.document?.disposition ?? 0));
     const items = new Map();
     const itemOf = async uuid => { if (!items.has(uuid)) items.set(uuid, await fromUuid(uuid)); return items.get(uuid); };
     const done = new Set();
@@ -145,7 +156,10 @@ export function redrawAuras() {
   if (!gridOk()) return;
   try {
     const inCombat = !!game.combat?.started && outlinesOn(), gs = canvas.grid.size;
-    const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && (game.user.isGM || (!t.document.hidden && t.visible !== false)));
+    // v0.0.866 (Lucas, 2026-12-19: "I can see the aura through the fog of war"): the interface layer is over the fog, so an Aura is drawn only for a
+    // token seen now, and only its edges and squares in sight (Foundry's test; with no vision on, as the GM with no token, everything is in sight)
+    const tokens = (canvas.tokens?.placeables ?? []).filter(t => t.actor && t.visible !== false && (game.user.isGM || !t.document.hidden));
+    const seen = p => { try { const v = canvas.visibility; return !v?.tokenVision || !v.testVisibility || v.testVisibility(p, { tolerance: gs / 4 }); } catch (e) { return true; } };
     for (const t of tokens) {
       if (!inCombat && t.id !== hoveredId) continue;
       const sources = sourcesOf([t]);
@@ -154,13 +168,13 @@ export function redrawAuras() {
       for (const src of sources) {
         if (src.aura.show === false) continue;   // v0.0.323: "Shown on the map" off: it works, it isn't drawn
         const cells = auraCells(t, Math.max(1, Number(src.aura.size) || 1), gs, tokenDistance), { outline, fill } = auraColors(src.aura);
-        const segs = outlineSegments(cells, gs), glow = new PIXI.Graphics(), line = new PIXI.Graphics();
+        const segs = outlineSegments(cells, gs).filter(([x1, y1, x2, y2]) => seen({ x: (x1 + x2) / 2, y: (y1 + y2) / 2 })), glow = new PIXI.Graphics(), line = new PIXI.Graphics();
         strokeSegments(glow, segs, outline, 8, 0.22);
         strokeSegments(line, segs, outline, 3, 0.95);
         holder.addChild(glow, line);
         if (t.id === hoveredId && grid?.highlightPosition) {   // the squares it covers, only on hover
           if (!grid.highlightLayers?.[LAYER]) grid.addHighlightLayer(LAYER);
-          for (const c of cells) grid.highlightPosition(LAYER, { x: c.x, y: c.y, color: fill, border: fill, alpha: 0.22 });
+          for (const c of cells) if (seen({ x: c.x + gs / 2, y: c.y + gs / 2 })) grid.highlightPosition(LAYER, { x: c.x, y: c.y, color: fill, border: fill, alpha: 0.22 });
         }
       }
       holder.eventMode = "none"; addOnTop(holder, Z.RINGS);   // v0.0.613 (B2): a perimeter on the floor, as the range rings
@@ -177,6 +191,7 @@ export function registerAuraHooks() {
   Hooks.on("hoverToken", (token, hovered) => { hoveredId = hovered ? token.id : (hoveredId === token.id ? null : hoveredId); hoverDraw(); });
   Hooks.on("canvasTearDown", () => { clearTimeout(drawTimer); clearAura(); });
   Hooks.on("updateToken", (doc, ch) => { if (["x", "y", "elevation", "width", "height", "hidden", "disposition"].some(k => k in ch)) poke(); });
+  Hooks.on("moveToken", (doc, movement) => { const d = movement?.destination; if (d && Number.isFinite(d.x) && Number.isFinite(d.y)) landing.set(doc.id, { x: d.x, y: d.y }); poke(); });   // v0.0.866
   for (const h of ["createToken", "deleteToken", "canvasReady", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "createCombat", "deleteCombat", "combatStart", "createItem", "deleteItem", "updateItem"]) Hooks.on(h, poke);
   Hooks.on("updateCombat", (combat, ch) => { if (!logOnlyChange(ch)) poke(); });   // D40: not on a log line
   Hooks.on("sightRefresh", scheduleAuraDraw);

@@ -197,20 +197,22 @@ export function areaTag(shape, n, within = 0) {
  */
 export function areaBarModel(a = {}) {
   const line = a.shape === "line", emanation = a.shape === "emanation";
-  const tagW = areaTag(a.shape, a.n, line || a.confirm ? 0 : a.within);
+  const tagW = areaTag(a.shape, a.n, (line && !a.atPoint) || a.confirm ? 0 : a.within);   // v0.0.878 (E5): a Line with a Distance shows it
   const head = a.act ? a.act : tagW, tag = a.act ? tagW : "";
   let text = "", warn = false, note = "";
   if (a.confirm) {
     text = a.targets ? `Targets: ${a.targets}.` : "No creature in the area.";
     note = a.noLoE ? `No Line of Effect: ${a.noLoE}.` : "";
-  } else if (a.placed && a.far) { text = `Too far: ${Number(a.dist) || 0} sq. (max ${Number(a.within) || 0}).`; warn = true; }
+  } else if (a.atPoint && !a.started) text = `Choose the Point of Origin (within ${Number(a.within) || 0} sq.). Esc goes back.`;   // v0.0.878 (E5, book: Line, With a Distance)
+  else if (a.atPoint && a.placed && a.far) { text = `Too far: ${Number(a.inside) || 0} of ${Number(a.total) || 0} squares within ${Number(a.within) || 0} sq. (half needed).`; warn = true; }
+  else if (a.placed && a.far) { text = `Too far: ${Number(a.dist) || 0} sq. (max ${Number(a.within) || 0}).`; warn = true; }
   else if (a.placed) text = `${a.count ?? ""}${a.cut ? " · cut by a wall" : ""}`;
   const youShow = emanation && (!!a.confirm ? !!a.around : true);
   return {
     head, tag, text, warn, note,
     tie: { show: line, on: line && !!a.tie, side: a.side === "right" ? "right" : "left" },
     you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too" },
-    main: { label: a.confirm ? "Apply" : "Place", off: !a.confirm && (!a.placed || !!a.far) }
+    main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far) }
   };
 }
 /** G4: the "You too" toggle: a small box, filled when on (aria-pressed); off (an outline, in its place) while the area is around no creature. */

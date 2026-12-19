@@ -151,7 +151,7 @@ export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 export function derivedMods(actor) {
   const out = [];
   if ((actor?.itemTypes?.weapon ?? []).some(w => w.system.wielded && w.system.traits?.has?.("twohanded") && (w.system.hands ?? 1) < 2)) out.push({ id: "syn:onehand", name: "Two-handed weapon in one hand", boons: 0, banes: 3, all: ["strike", "weapon", "__twohanded"], any: [], none: [] });
-  const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhausted ?? 0)) || 0);
+  const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhaustedNow ?? actor?.system?.exhausted ?? 0)) || 0);   // v0.0.881: a card's Exhausted too
   const hasExhRule = exh > 0 && [...(actor?.effects ?? [])].some(e => !e.disabled && isExhaustedFx(e) && effectRules(e).some(r => r.ruleType === "rolls" && r.boonsAndBanes));
   if (exh && !hasExhRule) out.push({ id: "syn:exh", name: `Exhausted ${exh}`, boons: 0, banes: exh, all: [], any: [], none: [] });
   return out;
@@ -433,8 +433,31 @@ async function askGain(actor, list, origin) {
     return await M.effectGainMoment(actor, list.map(x => gainView(x.item, x.over, x.extra)), { by: origin?.actorUuid ?? "", traits: origin?.cause?.traits ?? [], direct: !list[0].extra?.zoneFrom && !list[0].extra?.auraFrom && !list[0].extra?.turnStart });
   } catch (e) { console.warn("twod12 | effectGain", e); return new Set(); }
 }
+/**
+ * v0.0.871 (the book, Chapter 2, Toggle: "Using its Action again switches it off instead. Switching it off costs nothing"): the Effects of a
+ * Version that are Toggles (ifAppliedAgain.toggles) its user already has from itself are switched off; true when one was. useAction asks it
+ * before anything is paid or asked.
+ */
+export async function toggleOff(actor, version) {
+  const uuids = (version?.fx?.all ?? []).map(u => u?.uuid).filter(Boolean);
+  if (!actor || !uuids.length) return false;
+  const off = [];
+  for (const u of uuids) {
+    let it = null; try { it = await fromUuid(u); } catch (e) { it = null; }
+    if (!it || !normIfAppliedAgain(it.system?.ifAppliedAgain).toggles) continue;
+    off.push(...actor.effects.filter(e => e.getFlag(F, "effectUuid") === u && String(e.origin ?? "") === actor.uuid).map(e => e.id));
+  }
+  if (!off.length) return false;
+  await deleteEffects(actor, off);
+  return true;
+}
 export async function createEffect(actor, item, origin, over = null, extra = {}) {
   const s = item.system;
+  // v0.0.871 (the book, Chapter 2, Toggle): a Toggle applied again by the same origin: the one it has ends instead (nothing is put on)
+  if (normIfAppliedAgain(s.ifAppliedAgain).toggles && origin?.actorUuid) {
+    const mine = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid && String(e.origin ?? "") === String(origin.actorUuid));
+    if (mine.length) { await deleteEffects(actor, mine.map(e => e.id)); return; }
+  }
   // v0.0.772 (stage 7c): asked once before it is put on (applyEffects asks for all of an Action's at once: gainAsked); a linked one is its parent's
   if (!over?.gainAsked && !extra.linkedTo && (await askGain(actor, [{ item, over, extra }], origin)).size) return;
   let rules = itemRules(s, "effect");
@@ -507,6 +530,14 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
   const grants = grantsFromRules(rules);
+  // v0.0.880 (Hammer Then Beak): a grant made "with the weapon of the Action that applied this effect": that Action's weapon (its weaponId flag), now
+  if (grants.some(g => g.causeWeapon) && origin?.actorUuid) {
+    try {
+      const by = await fromUuid(origin.actorUuid), oa = by?.documentName === "Actor" ? by : by?.actor, nm = causeFrom(origin).actionName;
+      const wid = nm ? oa?.items?.find?.(i => i.type === "action" && i.name === nm)?.getFlag?.(F, "weaponId") : "";
+      if (wid) for (const g of grants) if (g.causeWeapon) g.weaponId = wid;
+    } catch (e) { console.warn("twod12 | the cause's weapon", e); }
+  }
   const hover = resolveHoverText({ ...s, rules, ends }, origin?.actorUuid ?? "");
   const isImmob = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
   const guardRule = rules.find(r => r.ruleType === "stats" && r.stat === "guard") ?? null;
@@ -555,6 +586,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
     await syncActorGuard(actor);
   }
+  if (made) { try { await (await import("./effectcopy.mjs")).afterEffectGained(actor, item, origin, over, extra); } catch (e) { console.warn("twod12 | effectGain copies", e); } }   // v0.0.879 (E10, Borrowed Pace)
   return made;
 }
 
@@ -1161,8 +1193,8 @@ export function valuedHud(app, html) {
   return n;
 }
 
-/** Bare statuses that are NOT Condition items (health states, stealth markers, Exhausted). All other Conditions MUST apply a Condition item. */
-const BARE_STATUSES = new Set(["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead", "hidden", "obscured", "unsensed", "exhausted"]);
+/** Bare statuses that are NOT Condition items (health states, stealth markers). All other Conditions MUST apply a Condition item. */
+const BARE_STATUSES = new Set(["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead", "hidden", "obscured", "unsensed"]);   // v0.0.881: Exhausted is a Condition item
 
 export async function applyCondition(cond, actors, dur, origin, value = null, extra = {}) {   // extra (v0.0.314): { bleed } (a card's Bleed values), { endWhenUnthreatened }
   const id = String(cond).trim().toLowerCase();
@@ -1192,7 +1224,7 @@ export function wrapConditions(proto, deps = {}) {
   if (typeof inner !== "function" || inner.twod12Conditions) return false;
   const find = deps.find ?? conditionItem, apply = deps.apply ?? applyEffects;
   const wrapped = async function (statusId, options = {}) {
-    if (statusId === "exhausted" || options?.twod12Raw) return inner.call(this, statusId, options);
+    if ((statusId === "exhausted" && this.type === "character") || options?.twod12Raw) return inner.call(this, statusId, options);   // v0.0.881: a PC's HUD click is the Sleep counter (sleep.mjs); an NPC's applies the Condition
     if (statusId === "dead" && options?.overlay) return inner.call(this, statusId, { ...options, overlay: false });
     // A condition with a value that is already on (Empowered 2): a click is +1 (Shift: settings, Ctrl: remove) and a right-click (Foundry passes overlay: true) is -1, whatever `active` says.
     const valued = appliesOf([...(this.effects ?? [])].filter(x => x.statuses?.has?.(statusId) && isValued(x) && !x.disabled));   // v0.0.779 (C14): the instance that applies

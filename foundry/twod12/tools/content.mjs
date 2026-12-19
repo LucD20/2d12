@@ -145,6 +145,9 @@ cond("Riled", CI("riled"), "<p>Riled always has a value, such as Riled 1. Your M
 cond("Winded", CI("winded"), "<p>Winded always has a value, such as Winded 1. Your Body and Instinct are lower by that value, for everything they set: your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Mind and Appeal, is Riled.</p>", [{ ruleType: "stats", stat: "attributes", attributes: ["body", "instinct"], amount: -1, timesValue: true }], { hoverText: "Body and Instinct lower by its value, for everything they set.", hasValue: true });
 // Chapter 8, Staggered (X): one condition; what it names is chosen when it is applied (the condition window's type, a card's x:), each its own
 cond("Staggered", CI("staggered"), "<p>Staggered always names what you can't use, such as Staggered (Reactions): you can't use Reactions. It can name Reactions, a trait (Staggered ([Spell]): your [Spell] Actions) or a Frequency (Staggered (Round): your Round Actions, a Reaction whose Frequency is Round included), nothing else. A Staggered that names something else is a separate condition, with its own duration.</p>", [{ ruleType: "limits", chosenWhenApplied: true }], { hoverText: "You can't use what it names: Reactions, a Frequency or a trait." });
+// v0.0.881 (Lucas, 2026-12-19: Exhausted "Condition for everyone"; book, Chapter 8): a card's Exhausted (Frays of Sleep) on any creature, with its value
+// and duration; data.mjs exhaustedNowOf applies the highest of it and a PC's Sleep counter (sleep.mjs): Speed, Banes on all Rolls, Resolve
+cond("Exhausted", CI("exhausted"), "<p>Exhausted always has a value, such as Exhausted 2. While you are Exhausted, your Speed is reduced by the value (to a minimum of 1), all your Rolls take as many Banes as the value, and your Resolve is reduced by 4 times the value. If your Resolve reaches 0, you make a Mind Save DC 13 (Chapter 8).</p>", [{ ruleType: "coreBehavior", behavior: "exhaustedSleep" }], { hasValue: true, hoverText: "Speed lowered by the value (minimum 1), as many Banes on all your Rolls, and Resolve lowered by 4 times the value." });
 cond("Dazed", CI("dazed"), "<p>Dazed always has a value, such as Dazed 1. When you become Dazed, you lose that many AP right away (on another creature's turn, from the AP you regained for your next turn). If you have fewer AP than the value, you lose the AP you have, and the rest is taken from the AP you regain at the end of your turn; then Dazed ends.</p>", [{ ruleType: "actionPoints", how: "losesNow", amount: 1, timesValue: true, restFromNextRegain: true }], { hasValue: true });
 cond("Grabbed", CI("grabbed"), "<p>A creature within its Reach holds you (the one that applied it): you are Immobilized and Vulnerable 1 (a higher Vulnerable applies instead), and only the holder can Force Move or Reposition you. Grabbed ends when the holder lets go (no Action), leaves your Reach, goes Down or is Unconscious, or when you end Immobilized (1 AP [Move]: Break Free, a Body or Instinct Check against the Action DC of the Action that grabbed you). The holder can't use the hand or limb that holds you for anything else.</p>", [
   { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Immobilized"), name: "Immobilized" } },
@@ -245,6 +248,15 @@ add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
   ],
   { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:strike", "action:targets:aim"] } }, hoverText: "Boons equal to its value on your next [Strike] Action against the target (EoT).", hasValue: true, appliedToUser: true }
 ), "General");
+// v0.0.880 (Lucas, 2026-12-19, n857: "it should give them on the situational tab"; "Tab only, any target"): Hammer Then Beak's two Basic Attacks
+add("effects", "effect", "Hammer Then Beak (Attacks)", "icons/svg/sword.svg", fxSys(
+  "<p>Two Basic Attacks with the weapon of Hammer Then Beak, free: the first deals Blunt damage, the second Pierce (the HUD's Situational tab, until the end of your turn).</p>",
+  [
+    { ruleType: "grants", action: { name: "Basic Attack" }, actionAs: "uses", useCount: 1, damageSubtype: "Bl", withCauseWeapon: true, askOnHud: true },
+    { ruleType: "grants", action: { name: "Basic Attack" }, actionAs: "uses", useCount: 1, damageSubtype: "Pi", withCauseWeapon: true, askOnHud: true }
+  ],
+  { ends: { duration: { until: "endOfTurn" } }, hoverText: "Two Basic Attacks with the weapon, free: Blunt, then Pierce (EoT).", appliedToUser: true }
+), "General");
 add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
   "<p>One Interact, free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
   [{ ruleType: "grants", action: { name: "Interact" }, actionAs: "uses", askOnHud: true }],
@@ -333,7 +345,6 @@ add("effects", "effect", "Sermon of Ash (Boon on Saves)", "icons/svg/aura.svg", 
 ), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
 add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }] }, ends: { duration: { until: "endOfEncounter" } } }, "Bestiary");
-const wa = "@Use[Weapon Attack|label:[Ranged, Projectile] Weapon Attack (1A)]";
 add("actions", "action", "Precise Aim", "icons/svg/eye.svg", {
   category: "Sharpshooter", level: 1, traits: ["focus"], frequency: "round", distance: "self",
   versions: [noRoll(1, "You gain 1 Boon on your next [Ranged, Projectile, Strike, Weapon] Action.", [uuidOf("effects", "Precise Aim (1 Boon)")]), noRoll(2, "You gain 2 Boons on your next [Ranged, Projectile, Strike, Weapon] Action.", [uuidOf("effects", "Precise Aim (2 Boons)")])]
@@ -872,6 +883,11 @@ add("effects", "effect", "Unbound Mind", "icons/svg/aura.svg", fxSys(
 actors.push({ name: "Ice Pillar", img: "icons/svg/frozen.svg", tokenExtra: { disposition: 0, displayBars: 0 }, flags: { twod12: { object: { solid: true, breakAt: 5, saveTier: 1 } } },
   system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, reachBase: 1, attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 },
     vigor: 5, resolve: 5, armorDef: 13, wardDef: 13, arms: 2, power: 2, damageRating: "low", useEscalation: false }, items: [] });
+// v0.0.878 (E5, Fault Line's 3 AP Version): the Stone Slab, an object like the Ice Pillar (solid, one Action's 5 damage breaks it); placed with
+// @Place[...|in:area|defense:action], it goes when its Fault Line area goes
+actors.push({ name: "Stone Slab", img: "icons/svg/ruins.svg", tokenExtra: { disposition: 0, displayBars: 0 }, flags: { twod12: { object: { solid: true, breakAt: 5, saveTier: 1 } } },
+  system: { level: 1, size: 3, role: "minion", npcRole: "", speed: 0, reachBase: 1, attributes: { body: 0, mind: 0, appeal: 0, instinct: 0 },
+    vigor: 5, resolve: 5, armorDef: 13, wardDef: 13, arms: 2, power: 2, damageRating: "low", useEscalation: false }, items: [] });
 
 /* ------------------------------------------------------------------ the cards of book/cards/*.json (pack CS, 2026-11-03): one source for the book, Foundry and the ruler.
    A card with Versions is an Action item, one without is a Feature; {{fx:Name}} and {{action:Name}} in a card are the compendium uuids. The Basic Actions
@@ -995,6 +1011,8 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // showed under "Other"): in its class section's slot, as the class window and the creation window give it
   if (skillTalent) { const sk = lv1.find(x => x.kind === "talent" && /skill/i.test(x.title ?? "")); if (sk) give(skillTalent, sk.id, "talent", 1); else items.push(copyDoc(name, "talent", skillTalent)); }
   for (const n of talents) { const it = copyDoc(name, "talent", n, { playtest: true }); items.push(it); for (const u of (it.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { talentId: it._id })); } }
+  // v0.0.874 (E13): a pregen's Feature that chooses on a Rest (Combat Hallmark) starts with its first Talent of that category chosen
+  for (const f of items.filter(x => x.type === "feature" && x.system?.choosesOnRest && !x.system.chosenId)) { const t = items.find(x => x.type === "talent" && x.system?.group === f.system.choosesOnRest); if (t) f.system.chosenId = t._id; }
   if (weapon) {
     const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
     if (weaponName) w.name = weaponName;

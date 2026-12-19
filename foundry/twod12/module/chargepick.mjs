@@ -126,20 +126,22 @@ export function openChargePicker(c, token) {
     return first ?? computeAim(tgt, sd, { i: a.i, j: a.j });
   };
   const computeAim = (tgt, sd, aim) => {
-    const full = chargePath(doc, a, aim, sd);
-    const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c)));
+    // v0.0.877 (E11, Battering Charge): a line that may cross Difficult Terrain (ch.allowDt); its minimum counts squares moved (sqs), its maximum
+    // the movement spent (cost: Difficult Terrain at its usual price)
+    const full = chargePath(doc, a, aim, sd, { allowDt: !!ch.allowDt });
+    const sqs = full.cells.map(c => measureSquares(tl0(a), tl0(c))), cost = full.sqs ?? sqs;
     let reachAt = -1;
     for (let n = 1; n < full.cells.length; n++) { if (tokenDistance(virtAt(full.cells[n]), tgt) <= reach) { reachAt = n; break; } }
     const blockedFirst = full.bad >= 0 && (reachAt < 0 || full.bad <= reachAt);
     let end = blockedFirst ? full.bad : (reachAt >= 0 ? reachAt : full.cells.length - 1), tooFar = false;
     // Beyond its maximum (Speed): it goes as far as it can and the target is not in Reach (disrupted).
     const lim = blockedFirst ? end - 1 : end;
-    if (sqs[lim] > ch.max + 1e-6) { let n = lim; while (n > 0 && sqs[n] > ch.max + 1e-6) n--; end = n; tooFar = true; }
+    if (cost[lim] > ch.max + 1e-6) { let n = lim; while (n > 0 && cost[n] > ch.max + 1e-6) n--; end = n; tooFar = true; }
     const blocked = blockedFirst && !tooFar, occ = taken();
     if (!blocked) end = freeBack(full.cells, end, occ);
     // L2 B: the squares it may end on: legal (before a block, within its maximum, not in a creature's space), from the minimum on
     let last = full.bad >= 0 ? full.bad - 1 : full.cells.length - 1;
-    while (last > 0 && sqs[last] > ch.max + 1e-6) last--;
+    while (last > 0 && cost[last] > ch.max + 1e-6) last--;
     const ends = chargeEnds(sqs, ch.min, last).filter(n => !footOf(full.cells[n]).some(k => occ.has(k)));
     const cells = full.cells.slice(0, end + 1);
     const stop = blocked ? cells[end - 1] : cells[end], stopSq = measureSquares(tl0(a), tl0(stop));

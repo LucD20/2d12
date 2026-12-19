@@ -270,6 +270,27 @@
   "after": [],
   "passive": false
  },
+ "Battering Charge (Fighter)": {
+  "name": "Battering Charge (Fighter)",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You lower your shoulder and plow straight through the press.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Beacon": {
   "name": "Beacon",
   "ranks": null,
@@ -522,6 +543,54 @@
   "after": [],
   "passive": false
  },
+ "Borrowed Pace": {
+  "name": "Borrowed Pace",
+  "ranks": "Astral 1 • Enchantment 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You tie their stride to yours, dragging them down to your step.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell",
+   "woven"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Appeal"
+   },
+   {
+    "label": "Tier 1",
+    "text": "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts (2 rounds)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "While you hold this spell, the target's Speed can't exceed yours (2 rounds)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Special",
+    "text": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Boss Punch": {
   "name": "Boss Punch",
   "ranks": null,
@@ -671,6 +740,27 @@
    {
     "label": "Tier 3",
     "text": "[V] 4 + 1d6 Sl; Prone."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Brutish Grip": {
+  "name": "Brutish Grip",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You don't need a free hand when the haft of your weapon hits just as hard.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
    }
   ],
   "blocks": [],
@@ -841,6 +931,50 @@
   ],
   "blocks": [],
   "after": [],
+  "passive": false
+ },
+ "Channel Elements": {
+  "name": "Channel Elements",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You open yourself to the raw element, and it answers.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "kineticist",
+   "focus",
+   "magical"
+  ],
+  "cost": "1 AP",
+  "body": [],
+  "blocks": [
+   {
+    "heading": "Earth Gate",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Your Earth Gate is active (EoE)."
+     }
+    ]
+   },
+   {
+    "heading": "Fire Gate",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Your Fire Gate is active (EoE)."
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "label": "Special",
+    "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other."
+   }
+  ],
   "passive": false
  },
  "Charge": {
@@ -1276,6 +1410,31 @@
   "after": [],
   "passive": true
  },
+ "Combat Hallmark": {
+  "name": "Combat Hallmark",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You drill one move until your hands find it without thought.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When you finish a Rest, choose one of your Combat Talents as your **Combat Hallmark**. You use your **Signature Modifier** for its rolls and DCs."
+   },
+   {
+    "label": "Daily",
+    "text": "When you use your Combat Hallmark, before rolling, choose one: the Action gains the [Unfailing] trait; or if it costs more than 1 AP, reduce its cost by 1 AP (a Reaction is reduced to 0R)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Commandment": {
   "name": "Commandment",
   "ranks": null,
@@ -1539,6 +1698,50 @@
     "text": "Your Crawl ignores Difficult Terrain."
    }
   ],
+  "passive": false
+ },
+ "Crooked Step": {
+  "name": "Crooked Step",
+  "ranks": "Astral 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Every stride feels a half-inch too short, and the floor tilts under their heel.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "witch",
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "As Tier 1, but 1 round."
+   },
+   {
+    "label": "Tier 3",
+    "text": "Its next [Move] Action before EoT costs 1 extra square to start."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
   "passive": false
  },
  "Crushing Grip": {
@@ -2136,6 +2339,90 @@
   "after": [],
   "passive": false
  },
+ "Elemental Blast": {
+  "name": "Elemental Blast",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+  "distance": null,
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "kineticist",
+   "power",
+   "strike"
+  ],
+  "cost": "1 AP",
+  "body": [],
+  "blocks": [
+   {
+    "heading": "Earth Gate",
+    "distance": "3 sq.",
+    "body": [
+     {
+      "label": "Attack",
+      "text": "Power vs. Armor Defense"
+     },
+     {
+      "label": "Tier 1",
+      "text": "[V] 2 Bl."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 3 + 1d4! Bl."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 5 + 1d6! Bl."
+     },
+     {
+      "label": "Critical",
+      "text": "[V] 1d8! Bl; Pushed 1."
+     },
+     {
+      "label": "Bloodied",
+      "text": "On Tier 3, Pushed 1."
+     }
+    ]
+   },
+   {
+    "heading": "Fire Gate",
+    "traits": [
+     "ranged"
+    ],
+    "distance": "4 / 8 / 12 sq.",
+    "body": [
+     {
+      "label": "Attack",
+      "text": "Power vs. Armor Defense"
+     },
+     {
+      "label": "Tier 1",
+      "text": "[R] 1d4! Fi."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[R] 1d8! Fi."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[R] 1d12! Fi."
+     },
+     {
+      "label": "Critical",
+      "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+     },
+     {
+      "label": "Bloodied",
+      "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+     }
+    ]
+   }
+  ],
+  "after": [],
+  "passive": false
+ },
  "Ember Toss": {
   "name": "Ember Toss",
   "ranks": null,
@@ -2158,15 +2445,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d10 Fi."
+    "text": "[R] 1d10 Fi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1 + 1d12 Fi."
+    "text": "[R] 1 + 1d12 Fi."
    },
    {
     "label": "Critical",
-    "text": "[V] 1d10! Fi."
+    "text": "[R] 1d10! Fi."
    }
   ],
   "blocks": [],
@@ -2205,6 +2492,146 @@
     ]
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Evil Eye": {
+  "name": "Evil Eye",
+  "ranks": "Astral 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Your gaze settles on them, and their thoughts turn sour and clumsy.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "witch",
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell",
+   "innate"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Mind"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Riled 2 (1 round)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Riled 1 (1 round)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Fault Line": {
+  "name": "Fault Line",
+  "ranks": "Earth 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The ground splits along a jagged seam and heaves upward.",
+  "distance": "4 sq.",
+  "area": null,
+  "target": "All creatures in the Area",
+  "traits": [
+   "power",
+   "area",
+   "save",
+   "focus",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 or 3 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   }
+  ],
+  "blocks": [
+   {
+    "heading": "2 AP",
+    "area": "4 Line",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "[V] 2 + 1d6! Bl; Prone."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 2 + 1d4! Bl."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1d4! Bl."
+     },
+     {
+      "label": "Effect",
+      "text": "The Line becomes Difficult Terrain (2 rounds)."
+     }
+    ]
+   },
+   {
+    "heading": "3 AP",
+    "area": "6 Line",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "[V] 2 + 1d6! Bl; Prone."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 2 + 1d4! Bl."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1d4! Bl."
+     },
+     {
+      "label": "Effect",
+      "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+     }
+    ]
+   }
+  ],
+  "after": [
+   {
+    "label": "Overcast",
+    "text": "Echo, Safe. **+1 Surge:** Raise a second **Stone Slab** in another empty square of the Line."
+   }
+  ],
+  "passive": false
+ },
+ "Feed on Misery": {
+  "name": "Feed on Misery",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Every bruise and tremor makes the next curse bite deeper.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -2520,6 +2947,70 @@
     }
    }
   ],
+  "after": [],
+  "passive": false
+ },
+ "Frays of Sleep": {
+  "name": "Frays of Sleep",
+  "ranks": "Astral 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You unspool their wakefulness; their thoughts drag through fog and their arms feel stuffed with wet wool.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 AP · 1 Surge",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Mind"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d8! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) (1 round)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 1d4! Ps."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Fundamentals": {
+  "name": "Fundamentals",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Every soldier learns the basics; you never stopped sharpening them.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
+   }
+  ],
+  "blocks": [],
   "after": [],
   "passive": false
  },
@@ -2947,7 +3438,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce."
+    "text": "Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature. The first deals Blunt damage, the second Pierce."
    }
   ],
   "blocks": [],
@@ -3194,6 +3685,95 @@
   "after": [],
   "passive": false
  },
+ "Heat Haze": {
+  "name": "Heat Haze",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Shimmering smoke pours from your shoulders, then detonates in a ring of flame.",
+  "distance": null,
+  "area": "2 Emanation",
+  "target": "All creatures in the Area (allies included)",
+  "traits": [
+   "kineticist",
+   "power",
+   "area",
+   "save",
+   "magical"
+  ],
+  "cost": "0 or 1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   }
+  ],
+  "blocks": [
+   {
+    "heading": "0 AP",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
+     }
+    ]
+   },
+   {
+    "heading": "1 AP",
+    "body": [
+     {
+      "label": "Tier 1",
+      "text": "[V] 2d8! Fi."
+     },
+     {
+      "label": "Tier 2",
+      "text": "[V] 2d6! Fi."
+     },
+     {
+      "label": "Tier 3",
+      "text": "[V] 1d6! Fi."
+     },
+     {
+      "label": "Effect",
+      "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
+     }
+    ]
+   }
+  ],
+  "after": [],
+  "passive": false
+ },
+ "Heat Shimmer": {
+  "name": "Heat Shimmer",
+  "ranks": "Fire 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "The air warps like a desert road at noon; anyone who stops moving starts to blister.",
+  "distance": "6 sq.",
+  "area": "2 Burst",
+  "target": null,
+  "traits": [
+   "power",
+   "area",
+   "focus",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Heckle": {
   "name": "Heckle",
   "ranks": null,
@@ -3314,6 +3894,31 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Hold the Hex": {
+  "name": "Hold the Hex",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You keep your eye fixed on the crack in their nerve.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
+  "traits": [
+   "witch",
+   "focus",
+   "magical"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Hold the Line": {
   "name": "Hold the Line",
@@ -3623,9 +4228,9 @@
   "escalation": null,
   "frequency": "At-will",
   "flavor": "You pronounce a foe guilty before your god, and holy light marks it for your blows.",
-  "distance": "10 sq.",
+  "distance": null,
   "area": null,
-  "target": "One enemy you can see",
+  "target": "An enemy you can see",
   "traits": [
    "divine",
    "paladin"
@@ -3932,6 +4537,38 @@
   "after": [],
   "passive": false
  },
+ "Living Stone": {
+  "name": "Living Stone",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Encounter",
+  "flavor": "Stone rises up your shins and locks you to the earth.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "kineticist",
+   "magical"
+  ],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**."
+   },
+   {
+    "label": "Interrupt",
+    "text": "A [Strike] would damage you (while Earth Gate is active)."
+   },
+   {
+    "label": "Effect",
+    "text": "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Look at Me": {
   "name": "Look at Me",
   "ranks": null,
@@ -4111,6 +4748,63 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Mind Needle": {
+  "name": "Mind Needle",
+  "ranks": "Astral 1 • Evocation 1",
+  "escalation": null,
+  "frequency": "At-will",
+  "flavor": "A splinter of psychic pressure threads straight past shields and low cover.",
+  "distance": "8 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "ranged",
+   "strike",
+   "focus",
+   "magical",
+   "spell",
+   "innate"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Special",
+    "text": "Ignores Low Cover."
+   },
+   {
+    "label": "Attack",
+    "text": "Power vs. Ward Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[R] 1d4! Ps."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[R] 1d6! Ps."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[R] 2d6! Ps."
+   },
+   {
+    "label": "Critical",
+    "text": "Riled 1 (EoT)."
+   },
+   {
+    "label": "Strained",
+    "text": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** Also ignores Medium Cover."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Miraculous Recovery": {
   "name": "Miraculous Recovery",
@@ -4668,7 +5362,7 @@
   "body": [
    {
     "label": "Setup",
-    "text": "The wolf Advances up to its Speed in a straight line and ends adjacent to the target."
+    "text": "The wolf Advances up to its Speed and ends adjacent to the target."
    },
    {
     "label": "Attack",
@@ -4686,6 +5380,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Press the Advantage": {
+  "name": "Press the Advantage",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "Every step it gives up, you take.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push it 2. When you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Push Through": {
   "name": "Push Through",
@@ -5572,6 +6287,27 @@
   "blocks": [],
   "after": [],
   "passive": false
+ },
+ "Second Wind": {
+  "name": "Second Wind",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You've been hit before. You know how to breathe through it.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
  },
  "Seek": {
   "name": "Seek",
@@ -6547,6 +7283,53 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Stonebind Grit": {
+  "name": "Stonebind Grit",
+  "ranks": "Earth 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "Coarse sand crusts around their ankles and drags at their stance.",
+  "distance": "4 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "save",
+   "focus",
+   "magical",
+   "spell"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Hindered (2 rounds) and Steadiness −2 (2 rounds)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Hindered (1 round) and Steadiness −1 (1 round)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   },
+   {
+    "label": "Effect",
+    "text": "The square the target occupies becomes Difficult Terrain (2 rounds)."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry. **+1 Surge:** Also affects one adjacent enemy."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Strafe": {
   "name": "Strafe",

@@ -4,9 +4,9 @@
  *  ("Before") if it already was so before this Action's damage (pre), after the Tiers if it is so now (now). Returns the lines' texts. */
 const tierOk = (t, tier) => {
   if (!(tier > 0)) return true;
-  if (/^on a tier 3\b/i.test(t)) return tier === 3;
-  if (/^on a tier 2 or 3\b/i.test(t)) return tier >= 2;
-  if (/^on a tier 2\b/i.test(t)) return tier === 2;
+  if (/^on (a )?tier 3\b/i.test(t)) return tier === 3;   // v0.0.881: "On Tier 3" too (Mind Needle)
+  if (/^on (a )?tier 2 or 3\b/i.test(t)) return tier >= 2;
+  if (/^on (a )?tier 2\b/i.test(t)) return tier === 2;
   return true;
 };
 export function stateLinesFor(lines, pre = {}, now = {}, tier = 0) {

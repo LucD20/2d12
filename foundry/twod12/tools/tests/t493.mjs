@@ -61,7 +61,7 @@ check("every control writes a path of its line", !wild.length, wild);
 // v0.0.774 (stage 7d): the Reaction's listing (fxlines.mjs TRIGGER_LINES, fxreaction.mjs TRIGGER_FIELDS): every key a Reaction stores is on exactly
 // one line, a line owns nothing else, and every control writes a path of its line; "+ Only when…" offers, at each moment, only what its point reads.
 const RX = await import(ROOTURL + "module/fxreaction.mjs");
-const RX_KEYS = ["reactionKind", "trigger.moment", "reactsTo", "heldDamage", "heldEffects", "triggerText"];
+const RX_KEYS = ["reactionKind", "trigger.moment", "reactsTo", "heldDamage", "heldEffects", "trigger.also", "triggerText"];   // v0.0.868: trigger.also (E14)
 const rxUnowned = RX_KEYS.filter(k => X.TRIGGER_LINES.filter(l => l.paths.includes(k)).length !== 1), rxStray = X.TRIGGER_LINES.flatMap(l => l.paths.filter(p => !RX_KEYS.includes(p)).map(p => `${l.key}: ${p}`));
 const rxWild = [], rxNoLine = [];
 for (const [key, fn] of Object.entries(RX.TRIGGER_FIELDS)) { const l = X.triggerLineOf(key); if (!l) { rxNoLine.push(key); continue; } for (const p of pathsIn(fn.toString())) if (!l.paths.includes(p)) rxWild.push(`${key}: ${p}`); }

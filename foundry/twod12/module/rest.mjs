@@ -3,7 +3,8 @@ import { clockText } from "./clock.mjs";
 // Recovery (see Recovery in the rules): Sleep (8 hours) or Rest (24 hours in a safe place); v0.0.582: the Breather is deleted.
 import { performCheck, checkHtml, combineRolls, sgn, esc } from "./roll.mjs";
 import { sysCard } from "./sysmsg.mjs";
-import { pickConfirm } from "./pickwindow.mjs";
+import { pickConfirm, pickOne } from "./pickwindow.mjs";
+import { TWOD12 } from "./config.mjs";
 
 export async function completeRest(actor) {
   const s = actor.system;
@@ -23,10 +24,12 @@ export async function completeRest(actor) {
     upd[`system.${key}Wounds`] = wounds - removed;
     blocks.push(`${checkHtml(`${label} Wounds`, r, [`Modifier ${sgn(mod)}`, "DC 13"], { showTier: true })}<div>Removes <b>${removed}</b> Wound${removed === 1 ? "" : "s"} (${wounds - removed} left).</div>`);
   }
+  upd["flags.twod12.restCount"] = (Number(actor.getFlag?.("twod12", "restCount")) || 0) + 1;   // v0.0.874: renews the once-a-day rules (hooks.mjs useOptionsFor)
   upd[`flags.twod12.restSwap`] = true;   // v0.0.407 (book, Swapping on a Rest): the Build tab's Swap until the next encounter starts
   await actor.update(upd);
   // v0.0.243: a Rest uses up the party's Momentum; v0.0.407 (book, Momentum): you leave a Rest with Momentum 0 (a player's Rest: the GM's client, escalation.mjs momentumRequest)
   try { const { momentumEvent, momentumRequest } = await import("./escalation.mjs"); if (game.user.isGM) await momentumEvent({ rest: true }, "the party rested"); else momentumRequest({ rest: true }, "the party rested"); } catch (e) { /* no setting */ }
+  await chooseOnRest(actor);   // v0.0.874 (E13): a Feature's choice made on a Rest (Combat Hallmark)
   const slept = await sleepEffects(actor);   // a Rest includes a Sleep
   const all = combineRolls(rolls);
   await ChatMessage.create({
@@ -51,7 +54,7 @@ export async function completeRoughRest(actor) {
     text: "A Rough Rest is 24 undisturbed hours outside a safe place. You remove all your damage, regain Rally Points up to half your maximum (rounded down) and keep your Wounds; party Momentum is cleared. Includes a Sleep. Complete the Rough Rest?" });
   if (!ok) return false;
   const maxR = Number(s.rallyMax) || 0, prevUsed = Number(s.rallyUsed) || 0, nextUsed = roughRestRallyUsed(maxR, prevUsed);
-  await actor.update({ "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": nextUsed });
+  await actor.update({ "system.damage": { bodyLethal: 0, bodyNonlethal: 0, mindLethal: 0, mindNonlethal: 0 }, "system.rallyUsed": nextUsed, "flags.twod12.restCount": (Number(actor.getFlag?.("twod12", "restCount")) || 0) + 1 });   // v0.0.874: Daily renewed
   try { const { momentumEvent, momentumRequest } = await import("./escalation.mjs"); if (game.user.isGM) await momentumEvent({ rest: true }, "the party took a rough Rest"); else momentumRequest({ rest: true }, "the party took a rough Rest"); } catch (e) { /* no setting */ }
   const slept = await sleepEffects(actor);
   const left = Math.max(0, maxR - nextUsed);
@@ -93,3 +96,21 @@ export async function chooseRecovery(actor) {
   return false;
 }
 
+
+/** Pure (v0.0.874, E13): the Talents a Feature that chooses on a Rest can choose from: the owner's Talents of its category. [{ id, name }] */
+export const restChoices = (actor, feature) => {
+  const g = feature?.system?.choosesOnRest || "";
+  return g ? (actor?.itemTypes?.talent ?? []).filter(t => t.system?.group === g).map(t => ({ id: t.id, name: t.name })) : [];
+};
+/** v0.0.874 (E13, Combat Hallmark: "When you finish a Rest, choose one of your Combat Talents"): each of the creature's Features with choosesOnRest asks
+ *  which of its Talents of that category it chooses (a pick window; the one chosen before is marked). Closed: the choice stays. */
+export async function chooseOnRest(actor) {
+  for (const f of actor?.itemTypes?.feature ?? []) {
+    const list = restChoices(actor, f);
+    if (!f.system?.choosesOnRest || !list.length) continue;
+    const cat = TWOD12.talentGroups?.[f.system.choosesOnRest] ?? f.system.choosesOnRest;
+    const k = await pickOne({ title: `${f.name}: ${actor.name}`, name: f.name, sub: actor.name, icon: "fa-star", text: `Choose one of your ${cat} Talents.`,
+      options: list.map(t => ({ k: t.id, l: t.name, tag: t.id === f.system.chosenId ? "Now" : "" })) });
+    if (k && k !== f.system.chosenId) await f.update({ "system.chosenId": k });
+  }
+}

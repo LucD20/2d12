@@ -1,5 +1,5 @@
 --- 1. every shipped Reaction: its sentence and its lines (frozen)
-the shipped Reactions read: true (14)
+the shipped Reactions read: true (16)
 Bear the Blow: A creature would deal damage, from the Action itself, against the creature they Bound, adjacent to them.
    [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] from the Action itself | the target is the creature they Bound | the target is adjacent to them | [used on] the creature it is done to | [holds] half to you (rounded up) | [card] An Action would damage your Bound Ally.
 Bulwark of Faith: An enemy would deal damage with a [Strike] Action, from the Action itself, against an ally.
@@ -8,6 +8,10 @@ Heckle: An enemy that can hear them would use an Action, a Round Action or an En
    [is] an Interrupt (before it happens) | [on] a creature would use an Action | [if] a Round Action | [or] an Encounter Action | [unless] a Reaction | [if] the creature is an enemy | the creature can hear them | [used on] the triggering creature | [card] The target would use a Round or Encounter Action (not a Reaction).
 Judge: The creature they Judged goes Down.
    [is] a Trigger (after it happens) | [on] a creature becomes Bloodied or Strained, or goes Down | [if] the target is the creature they Judged | that makes it Down | [used on] a creature you pick | [card] none: the sentence above is shown
+Living Stone: A creature would deal damage with a [Strike] Action, against them, while they have Living Stone Earth Gate.
+   [is] an Interrupt (before it happens) | [on] a creature would deal damage | [if] with a [Strike] Action | against them | they have Living Stone Earth Gate | [used on] you | [card] A [Strike] would damage you (while Earth Gate is active).
+Opportunity Attack: An enemy would leave a square, or an enemy would use the Stand Action.
+   [is] an Interrupt (before it happens) | [on] a creature would leave a square | [if] the creature is an enemy | [used on] the triggering creature | [or] An enemy would use the Stand Action | [card] An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action.
 Push Through: They would gain an Effect, that would give them Daunted, that would give them Dazed 1, that would give them Exhausted 1 or that would give them Slowed 1, that would last 1 round at most.
    [is] an Interrupt (before it happens) | [on] a creature would gain an Effect | [if] against them | that would give them Daunted | [or] that would give them Dazed 1 | [or] that would give them Exhausted 1 | [or] that would give them Slowed 1 | [if] that would last 1 round at most | [used on] you | [holds] one of them isn't put on (you choose) | [card] You would gain Daunted, Dazed 1, Exhausted 1 or Slowed 1, and it would last 1 round at most: until the end of a turn, for 1 round, or with no duration of its own (Dazed, a card's Slowed). A condition a Zone or an Aura gives lasts while you are inside it, so it isn't one.
 Rebuke: An enemy within 2 squares moves.
@@ -50,18 +54,18 @@ the moment keeps its terms: true
 held lines: an Interrupt's, at its moment: true 
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
-   encounterStart: 12 families
-   turnStart: 25 families
-   turnEnd: 25 families
-   actionUse: 49 families
-   actionRoll: 54 families
-   damage: 46 families
-   stateChange: 46 families
-   movement: 25 families
-   entering: 25 families
-   forcedMovement: 40 families
-   save: 40 families
-   effectGain: 44 families
+   encounterStart: 13 families
+   turnStart: 27 families
+   turnEnd: 27 families
+   actionUse: 54 families
+   actionRoll: 59 families
+   damage: 49 families
+   stateChange: 49 families
+   movement: 27 families
+   entering: 27 families
+   forcedMovement: 43 families
+   save: 43 families
+   effectGain: 47 families
 no offered term is refused: true 
 a role its moment lacks: not offered, and refused: true 
    a Tag picked: {"fam":"user:tag","ws":"trigger","mode":"","i":-1,"op":"atLeast","n":2,"roles":null} | then goblin: {"system.trigger":{"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]},"user:tag:goblin"]}}

@@ -5,7 +5,8 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
-import { rollSource, saveDcOf, chipTraits } from "./rollsource.mjs";
+import { saveDcOf, chipTraits } from "./rollsource.mjs";
+import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -99,6 +100,13 @@ export function parseInline(kind, inner) {
     return cfg;
   }
   if (kind === "Mark") { cfg.kind = String(segs[0] ?? "").trim().toLowerCase(); return cfg; }   // v0.0.418: @Mark[judge]
+  // v0.0.867 (E8, Hold the Hex): @Extend[witch|rounds:1|loe:yes] extends an Effect your [Witch] Action gave the target (extend.mjs)
+  if (kind === "Extend") {
+    cfg.trait = String(segs[0] ?? "").trim().toLowerCase();
+    for (const s of segs.slice(1)) { const [k, v] = s.split(":").map(x => String(x ?? "").trim()); if (/^rounds$/i.test(k)) cfg.rounds = Math.max(1, Number(v) || 1); if (/^loe$/i.test(k)) cfg.loe = yes(v); }
+    cfg.rounds ??= 1;
+    return cfg;
+  }
   // pack TALENTS-PT: @Place[<actor uuid>|adjacent:yes|one:yes|eoe:yes|defense:action] places an object (the Ice Pillar: objects.mjs);
   // @Bounce[2|half] sends half of the damage dealt to the target to a creature within 2 squares of it (Ricochet: bounce.mjs)
   if (kind === "Place" || kind === "Bounce") {
@@ -198,6 +206,9 @@ export function parseInline(kind, inner) {
     else if (key === "difficultfor" || key === "dfor") cfg.dfor = val.toLowerCase();
     else if (/^t[123]$/.test(key)) cfg.tiers[key] = val;
     else if (key === "self") cfg.self = yes(val);
+    else if (key === "within") cfg.within = Math.max(0, Number(val) || 0);   // v0.0.881: @Template[line|...|within:4]: placed within that Distance (Fault Line's chip)
+    else if (key === "one") cfg.one = yes(val);   // v0.0.864 (E4): @Template[...|distance:0|at:target|one:yes]: one of the creature's squares
+    else if (key === "htdamage") cfg.htDamage = val;   // v0.0.864 (E4): what the [HT] deals, as the book writes it ("[V] 2 Fi")
     else if (key === "to") cfg.to = val.toLowerCase();   // v0.0.849: to:targets, the user's targeted tokens (chipTokens: @Heal, @EndEffect)
     else if (key === "places" || key === "keep") cfg.places = yes(val);
     else if (key === "targets") cfg.targets = val.toLowerCase();
@@ -286,7 +297,7 @@ function saveDcFor(doc) {
     // v0.0.520 (the cleanup audit, B1-006; book, Chapter 1, Saves): only a Save Action's DC is 11 + its Modifier; any other Save a card asks for
     // uses the DC it writes (dc:N), or 13
     if (!doc.system.traits?.has?.("save")) return TWOD12.baseDC ?? 13;
-    return saveDcOf(rollSource(actor.system, doc.system), actor.system.attributes);
+    return saveDcOf(rollSourceFor(actor, doc), actor.system.attributes);
   } catch (e) { return null; }
 }
 
@@ -334,7 +345,7 @@ export function modForDoc(doc) {
       return Number.isFinite(d?.originMod) ? d.originMod : null;
     }
     const actor = actorOfDoc(doc);
-    if (doc.documentName === "Item" && actor?.system?.attributes && doc.system?.versions) { const src = rollSource(actor.system, doc.system); return src.kind ? (Number(src.mod) || 0) : null; }
+    if (doc.documentName === "Item" && actor?.system?.attributes && doc.system?.versions) { const src = rollSourceFor(actor, doc); return src.kind ? (Number(src.mod) || 0) : null; }
   } catch (e) { /* no creature to read it from */ }
   return null;
 }
@@ -372,7 +383,7 @@ export function registerInline() {
   if (!list) return console.warn("twod12 | text enrichers are not available");
   list.push({
     id: "twod12-inline",
-    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
+    pattern: /@(Check|Damage|Save|Template|Move|Rally|Guard|Effect|Condition|Use|Cleave|Reload|Release|Regrip|Boon|Book|Heal|EndEffect|Reduce|Pause|Swap|ShakeOff|Mark|Place|Bounce|Extend)\[((?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*)\](?:\{([^}]+)\})?/g,
     enricher: async (match, options) => {
       const kind = match[1];
       const cfg = stampChip(kind, parseInline(kind, match[2]), options?.relativeTo);   // v0.0.771 (P1): its card's Action
@@ -389,6 +400,7 @@ export function registerInline() {
       if (kind === "Swap") return inlineEl("Swap", cfg, match[3] ?? "Swap squares", "fa-right-left");   // v0.0.410 (Hold the Line, Trade Places)
       if (kind === "ShakeOff") return inlineEl("ShakeOff", cfg, match[3] ?? "Shake Off: the Save", "fa-droplet-slash");   // v0.0.414 (book, Shake Off)
       if (kind === "Mark") return inlineEl("Mark", cfg, match[3] ?? "Apply effect", "fa-crosshairs");
+      if (kind === "Extend") return inlineEl("Extend", cfg, match[3] ?? `Extend +${cfg.rounds} round${cfg.rounds === 1 ? "" : "s"}`, "fa-hourglass-half");   // v0.0.867 (E8)
       if (kind === "Place") return inlineEl("Place", cfg, cfg.label ?? match[3] ?? "Place it", "fa-cube");   // pack TALENTS-PT (the Ice Pillar)
       if (kind === "Bounce") return inlineEl("Bounce", cfg, cfg.label ?? match[3] ?? "Bounce", "fa-share");   // pack TALENTS-PT (Ricochet)   // v0.0.418 (playtest 5, G4: Judge with no target)
       if (kind === "EndEffect") return inlineEl("EndEffect", cfg, cfg.label ?? match[3] ?? (cfg.which === "any" ? "End one effect" : "End one effect (EoT or 1 round left)"), "fa-wand-magic-sparkles");
@@ -455,7 +467,12 @@ export function registerInline() {
         // A distance that is calculated (floor(speed/2)) shows its number for the creature whose card or sheet this is, with a calculator.
         const calc = !!cfg.distanceExpr && !cfg.label && !match[3];
         const who = calc ? actorOfDoc(options?.relativeTo) : null, value = who ? moveDistance(cfg, who) : null;
-        const n = cfg.distanceExpr ? (value || cfg.distanceExpr.replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1))) : (cfg.distance || 1);
+        let n = cfg.distanceExpr ? (value || cfg.distanceExpr.replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1))) : (cfg.distance || 1);
+        // v0.0.880 (Lucas, Lay On Hands' "Advance 5" with Speed 4): on a creature's own card or sheet, a number above its Speed shows the Speed
+        if (!calc && !cfg.uncapped && ["advance", "evade", "charge"].includes(cfg.kind) && Number(cfg.distance) > 0) {
+          const me = actorOfDoc(options?.relativeTo), cap = me ? moveDistance(cfg, me) : null;
+          if (Number.isFinite(cap) && cap > 0 && cap < Number(cfg.distance)) n = cap;
+        }
         const name = { pushed: "Pushed", pulled: "Pulled", slid: "Slid", evade: "Evade", charge: "Charge", reposition: "Reposition" }[cfg.kind] ?? "Advance", icon = { pushed: "fa-hand", pulled: "fa-hand-back-fist", slid: "fa-route", evade: "fa-wind", charge: "fa-person-running-fast", reposition: "fa-arrows-up-down-left-right" }[cfg.kind] ?? "fa-person-running";
         const el = inlineEl("Move", cfg, cfg.label ?? match[3] ?? `${name} ${n}`, icon);
         if (calc) el.classList.add("calc");   // v0.0.352
@@ -888,6 +905,12 @@ async function handleEffect(cfg, ctx) {
     }
     if (one) over = { ...(over ?? {}), aim: one.actorUuid };
   }
+  // v0.0.880 (Lucas, Boss Punch: "the 2 boons was giving to anyone targeted, not the original target [...] likely should get the token ID"): a
+  // clicked who:targets chip with no targets passed takes its card's own targets (the Action's), so the Effect is aimed at them
+  if (cfg.who === "targets" && !ctx.targets?.length) {
+    const card = (ctx.message?.getFlag?.("twod12", "action")?.targets ?? []).filter(t => t?.uuid);
+    if (card.length) ctx = { ...ctx, targets: card.map(t => ({ uuid: t.uuid, name: t.name })) };
+  }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {
     const origin = originActor(ctx), mod = Number.isFinite(ctx.attrVal) ? ctx.attrVal : null;
@@ -1192,6 +1215,7 @@ export async function handleInline(kind, cfg0, ctx = {}) {
   if (kind === "EndEffect") return handleEndEffect(cfg, ctx);
   if (kind === "ShakeOff") return handleShakeOff(cfg, ctx);
   if (kind === "Mark") return handleMark(cfg, ctx);
+  if (kind === "Extend") return (await import("./extend.mjs")).handleExtend(cfg, ctx);   // v0.0.867 (E8)
   if (kind === "Place") return (await import("./objects.mjs")).handlePlace(cfg, ctx);   // pack TALENTS-PT
   if (kind === "Bounce") return (await import("./bounce.mjs")).handleBounce(cfg, ctx);   // pack TALENTS-PT
   if (kind === "Guard") return handleGuard(cfg, ctx);
@@ -1231,11 +1255,11 @@ async function handleMark(cfg, ctx = {}) {
     const { coverBetween } = await import("./cover.mjs");
     if (coverBetween(selfTok, tok)?.noLoE) return ui.notifications.warn(`No Line of Effect to ${tok.name}: all four corners are blocked.`);
   }
-  const { setQuarry, markWords } = await import("./mark.mjs");
+  const { setQuarry, markWords, markedWord } = await import("./mark.mjs");
   await setQuarry(user, tok, cfg.kind ?? "");
-  const { postFollow } = await import("./followup.mjs");
+  // v0.0.867 (Lucas, 2026-12-19): the mark is a word beside the creature on the Action's card (actions.mjs appliedOnCard), not a line after it
   const what = markWords(cfg.kind ?? "");
-  if (ctx.message) await postFollow(ctx.message, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${what} <b>${esc(user.name)}</b>.`);
+  if (ctx.message) await (await import("./actions.mjs")).appliedOnCard(ctx.message, tok.name, markedWord(cfg.kind ?? ""), `<b>${esc(tok.name)}</b> ${what} <b>${esc(user.name)}</b>.`);
 }
 
 /**
@@ -1679,7 +1703,7 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls });
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;

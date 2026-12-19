@@ -8,4 +8,4 @@ Relocate property: true false true false
 roll window subtype: Bl Bl Pi Pi ""
 Requirement: ["Prone","",""]
 target Prone: true false
-cards: Nadziak silver 2 Mattock gold
+cards: Nadziak gold 0 Mattock gold

@@ -261,6 +261,7 @@
 | [[Thrown\|**Thrown**]] | A weapon property: the weapon can be used in hand or thrown, with a Range for each. A thrown weapon leaves your hand and lands in the target's space; Interact picks it up. |
 | [[Ticks\|**Ticks**]] | A Minion's staying power instead of Health (3 by default): an Action removes its Tier's ticks once, damage with no Tier removes 1, a heal restores 1; at 0 it is Down. |
 | [[Outcome Tiers\|**Tier**]] | The outcome of a roll: 1, 2 or 3. |
+| [[Toggle\|**Toggle**]] | A duration: until you switch it off. Using its Action again switches it off, at no cost and at any time, even outside your turn. It also ends with the encounter. |
 | [[Tool\|**Tool**]] | A weapon property: Survival and Craft Checks that use this weapon for chopping, clearing brush, dressing game, and similar activities are Favored. |
 | [[Trail\|**Trail**]] | An area: the squares a creature leaves during one movement (the starting square and those it passed through, not the last). One area, with no Point of Origin. |
 | [[Reactions\|**Trigger**]] | A Reaction that happens after the moment it names, which can be in the middle of an Action. |

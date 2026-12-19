@@ -81,11 +81,12 @@ export const stamp = line => {
  * Writing needs an owner of the combatant. lines: the Turn Log already written with the event's own update (setAP's patch).
  */
 // v0.0.462 (Lucas's console, checklist v0.0.459: "The Combat ... does not exist" from the turn log): every writer skips a combat already deleted
-const combatGone = c => !!(c?.parent?.id && globalThis.game?.combats?.has && !game.combats.has(c.parent.id));
+// v0.0.880 (Lucas's console: "turn log Error: undefined id [...] does not exist in the EmbeddedCollection"): and a combatant already removed from it
+const combatGone = c => !!(c?.parent?.id && globalThis.game?.combats?.has && (!game.combats.has(c.parent.id) || (c.id && c.parent.combatants?.has && !c.parent.combatants.has(c.id))));
 export async function logEvent(c, line, { lines: written = null } = {}) {
   if (!c) return null;
   // v0.0.277 (Lucas: "The Combat ... does not exist" when an encounter ended mid-movement): a combat already deleted gets no line
-  if (c.parent?.id && globalThis.game?.combats?.has && !game.combats.has(c.parent.id)) return null;
+  if (combatGone(c)) return null;
   const lines = written ?? nextLog(c.getFlag?.(F, "turnLog") ?? [], stamp(line));
   try { if (c.isOwner && !written) await c.setFlag(F, "turnLog", lines); } catch (e) { console.warn("twod12 | turn log", e); }
   return lines;

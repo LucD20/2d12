@@ -145,7 +145,8 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
     const ownedBy = k => versions.find(o => (o.ownState ?? []).includes(k));
     for (const [k, label] of [["bloodied", "Bloodied"], ["strained", "Strained"], ["either", "Bloodied/Strained"]]) {
       const own = ownedBy(k) ?? versions[versions.length - 1], mine = String(SL[k] ?? "").trim() && (v === own || (String(v.adds ?? "").trim() && Number(v.base) === Number(own.ap)));
-      const txt = [mine ? SL[k] : "", RL[k] ?? ""].filter(x => String(x).trim()).join(" ");
+      const vOwn = String(v.stateLines?.[k] ?? "").trim();   // v0.0.864 (E4): a Mode's own line (Elemental Blast's Fire Gate)
+      const txt = [vOwn ? v.stateLines[k] : mine ? SL[k] : "", RL[k] ?? ""].filter(x => String(x).trim()).join(" ");
       if (txt) lines.push(L(label, txt, "rich"));
     }   // v0.0.688 (playtest 26): a Version built on the owner shows it too, in full (its face says "As the 2 AP Version")
     for (const x of v.extraLines ?? []) lines.push(L(x.label, x.text, "rich"));   // v0.0.613: a block's own labeled line (Smite's Afterglow)

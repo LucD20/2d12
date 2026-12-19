@@ -66,14 +66,14 @@ const chipRow = (f, list, opts, addLabel = "+ add") => {
 export { PART_NEW };
 const lastKey = f => String(f).split(".").pop().replace(/^\d+$/, "");
 const DEF = () => [["every", "every Defense"], ["armor", "Armor (AD)"], ["ward", "Ward (WD)"], ["body", "Vs. Body"], ["mind", "Vs. Mind"], ["appeal", "Vs. Appeal"], ["instinct", "Vs. Instinct"], ["steadiness", "Steadiness (being moved)"]];
-const STATS = [["material", "Material"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
+const STATS = [["material", "Material"], ["coverGiven", "Cover Given"], ["sizeRank", "Size Rank"], ["surgeStart", "Starting Surge"], ["defense", "Defense"], ["speed", "Speed"], ["guard", "Guard"], ["rally", "Rally Points"], ["resistance", "Resistance"], ["weakness", "Weakness"], ["immunity", "Immunity"], ["frequencyUses", "Frequency Uses"], ["attributes", "Attributes"]];
 const COUNTS = [["bonus", "A bonus"], ["increase", "An increase"], ["setTo", "Set to"]];
-const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier" };   // v0.0.771 (stage 7b): the one list
-const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation" };
+const MOMENT_LABELS = { turnStart: "Start of each of their turns", turnEnd: "End of each of their turns", encounterStart: "Start of each encounter", damage: "When they deal damage", stateChange: "When a creature becomes Bloodied or Strained, or goes Down", actionUse: "After they use an Action", actionRoll: "When an Action's roll gets its Tier", effectGain: "When a creature gains an Effect" };   // v0.0.771 (stage 7b): the one list
+const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMessage: "Message", raisesEscalation: "+1 Escalation", copiesApplied: "Gains the same" };
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
-const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"]];
+const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"], ["chargeLine", "Charge line"]];
 const SWL = [["Torch", "#ff9b3d"], ["Holy", "#ffd27a"], ["Moon", "#b8c8ff"], ["Fire", "#ff5a1f"], ["Arcane", "#b07cff"], ["Fey", "#7dffb0"]];
 const WHO_OPTS = [["allies", "Allies"], ["enemies", "Enemies"], ["everyone", "Everyone"]];
 const ta = (f, v, ph) => `<textarea class="fr-ta" data-fr-in="${f}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v ?? "")}</textarea>`;
@@ -88,6 +88,7 @@ export const FIELDS = {
       ["Named", seg("boonsAndBanes.named", b.named ?? "", NAMES, "w")],
       (m.valuedHost || b.timesValue) ? ["Value", tog("boonsAndBanes.timesValue", b.timesValue, "Times its value")] : null]); },
     empowered: r => grid([["Empowered", step("empowered.amount", r.empowered.amount ?? 1, 1, 5)]]),
+    lessDamage: r => grid([["Less damage", text("lessDamage.dice", r.lessDamage?.dice ?? "1d6", "1d6", "amt") + help("Rolled once; the damage is never below 0")]]),   // v0.0.864 (E6)
     ignoresGuard: r => grid([["Guard", text("ignoresGuard", r.ignoresGuard ?? "all", "all, or a number", "amt") + help("<code>all</code>: it goes past the Guard; a number: the Guard counts as that much lower")]]),   // v0.0.852 (M4)
     ignores: r => { const ig = r.ignores; return grid([
       ["Cover", [["lowCover", "Low"], ["mediumCover", "Medium"], ["highCover", "High"], ["oneCoverLevel", "1 level lower"]].map(([k, l]) => tog(`ignores.${k}`, ig[k], l)).join("")],
@@ -95,7 +96,7 @@ export const FIELDS = {
       ["Engaged", tog("ignores.engagedBane", ig.engagedBane, "The Engaged Bane") + tog("ignores.engagedTargetBane", ig.engagedTargetBane, "Target Engaged with another")],
       ["Conditions", chipRow("ignores.conditions", ig.conditions ?? [], COMMON_CONDS.map(c => [c, cap(c)]), "+ condition")]]); },
     extraDamage: (r, m) => { const xd = r.extraDamage ?? []; return xd.map((d, i) => `<div class="fr-dent">${grid([
-      ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
+      ["Damage", dmgRow(`extraDamage.${i}`, d, "w")], ["", tog(`extraDamage.${i}.asAction`, d.asAction, "The Action's pool and subtype")], ["On", tiersRow(`extraDamage.${i}.tiers`, d.tiers)],
       ["Then", `${dropped(m, `extraDamage.${i}.effect`, d.effect, "Drop an Effect the target gains (optional)")}${d.text ? `<span class="fr-m">The card adds: ${esc(d.text)}</span>` : ""}${xd.length > 1 ? `<button type="button" class="fr-rm" data-fr="splice" data-f="extraDamage" data-i="${i}">Remove this damage</button>` : ""}`]])}</div>`).join("")
       + `<button type="button" class="fr-addd" data-fr="push" data-f="extraDamage">+ Another damage</button>` + help("Formulas: <code>@origin.pow</code>, <code>[Mod]</code>"); },
     showsNote: r => grid([["Title", text("showsNote.title", r.showsNote.title ?? "", "Title", "wide")], ["Text", ta("showsNote.text", r.showsNote.text, "Text")]])
@@ -106,8 +107,9 @@ export const FIELDS = {
     subtype: r => sel("subtype", r.subtype ?? "", SUBS().map(([k, v]) => [k, k ? v : "Choose a type"]), "Damage type"),
     attributes: r => chipRow("attributes", r.attributes ?? [], Object.entries(TWOD12.attributes ?? {}), "+ Attribute"),
     material: r => seg("material", r.material ?? "cloth", Object.entries(TWOD12.armorMaterials ?? {}), "w"),   // v0.0.851 (M3)
+    coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
-    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -6 : -4, r.stat === "speed" ? 6 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
+    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
     countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),
@@ -147,6 +149,12 @@ export const FIELDS = {
     what: r => seg("what", r.what, WHAT, "g"),
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
+    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")} <span class="fr-m">or times</span> ${step("times", r.times ?? 0, 0, 4)}`,   // v0.0.875 (E7); v0.0.881: times
+    chargeLine: r => `<span class="fr-m">at least</span> ${step("minSquares", r.minSquares ?? 3, 1, 10)} <span class="fr-m">sq.</span> ${seg("throughDifficult", r.throughDifficult ? "1" : "", [["", "Not through DT"], ["1", "Through DT"]], "w")}`,   // v0.0.877 (E11)
+    toll: (r, m) => `+${step("ap", r.ap ?? 1, 1, 4)} <span class="fr-m">AP, or</span> ${step("orSquares", r.orSquares ?? 1, 0, 10)} <span class="fr-m">sq., then</span> ${dropped(m, "orEffect", r.orEffect, "Drop the Effect it gains")}`,   // v0.0.876 (E9)
+    traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)
+    options: r => seg("options", (r.options ?? []).join(","), [["unfailing,apLess", "Unfailing or 1 AP less"], ["unfailing", "Unfailing"], ["apLess", "1 AP less"]], "w"),   // v0.0.874 (E13): once a day
+    modifier: r => `<span class="fr-m">may roll</span> ${sel("modifier", r.modifier ?? "signature", [["signature", "Signature Modifier"]], "Modifier")} <span class="fr-m">instead</span>`,   // v0.0.873 (E12)
     amount: r => `${amount("amount", r.amount ?? 1, -4, 4)} <span class="fr-m">Surge</span>`,   // v0.0.772 (P2, X3)
     oncePer: r => seg("oncePer", r.oncePer, [["turn", "First each turn"], ["encounter", "First each encounter"]], "w"),
     weaponProperty: r => `${sel("weapons", r.weapons ?? "fists", [["fists", "Fists"], ["all", "All its weapons"]], "Weapon")} ${seg("gainsOrLoses", r.gainsOrLoses ?? "loses", [["loses", "Loses"], ["gains", "Gains"]])} ${sel("property", r.property ?? "", ALL_WPROPS(), "Property")}`,
@@ -421,11 +429,12 @@ export function fxTabHtml(m) {
   const endsSec = `<section class="fr-sec"><h3>Ends at the first of:</h3><div data-scope="ends">${endsListHtml(ends, { ...m, names: ctx.names, originName: ctx.originName, zoneMode: onMap })}</div></section>`;
   const whereSec = `<section class="fr-sec"><h3>Where</h3>${seg("@where", onMap ? "onMap" : "onCreature", [["onCreature", "On a creature"], ["onMap", "On the map (a Zone)"]], "w")}</section>`;
   const body = onMap ? zoneHtml(m.zone, { ...m, names: ctx.names, originName: m.originName }) : what;
-  const againOpen = !!again.stacking || !!again.exclusiveGroup;
+  const againOpen = !!again.stacking || !!again.exclusiveGroup || !!again.toggles;
   const againSec = `<details class="fr-adv"${againOpen ? " open" : ""}><summary>If it's applied again <span class="fr-psum">${esc(R.ifAppliedAgainSummary(again))}</span></summary>${grid([
     ["Stacking", sel("ifAppliedAgain.stacking", again.stacking ?? NONE, [[NONE, "Each keeps its own time; the highest applies"], ...Object.entries(R.STACKING_MODES)], "Stacking")],
     ["Exclusive group", text("ifAppliedAgain.exclusiveGroup", again.exclusiveGroup ?? "", "grab, woven, summon", "wide")],
-    again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null
+    again.exclusiveGroup ? ["Max active", `${step("ifAppliedAgain.exclusiveGroupMax", again.exclusiveGroupMax ?? 1, 1, 10)} <span class="fr-m">per origin</span>`] : null,
+    ["Toggle", tog("ifAppliedAgain.toggles", again.toggles, "Applied again by its origin: it is switched off")]   // v0.0.871 (the book, Chapter 2, Toggle)
   ])}</details>`;
   const a = m.auto ?? {}, dia = a.note ? "half" : "full";
   const autoSec = `<details class="fr-auto"><summary><span class="fr-dia ${dia}" aria-hidden="true"></span>${a.note ? "Partly automated" : "Automated"}</summary>
@@ -552,7 +561,7 @@ export function wireFxTab(sheet, root) {
   };
   /** After a change: a stat, a `what`, a `does` or a save's DC that needs its own keys; then the parts that no longer apply are cleared. */
   const fixUp = (r, p) => {
-    if (p === "stat") { if (!["immunity", "frequencyUses"].includes(r.stat) && r.amount === undefined) r.amount = 1; if (["defense", "speed"].includes(r.stat)) { r.countsAs ??= "bonus"; if (r.stat === "defense") r.defense ??= "every"; } if (r.stat === "frequencyUses") r.frequency ??= "round"; if (r.stat === "attributes") r.attributes ??= ["body"]; }
+    if (p === "stat") { if (!["immunity", "frequencyUses"].includes(r.stat) && r.amount === undefined) r.amount = 1; if (["defense", "speed"].includes(r.stat)) { r.countsAs ??= "bonus"; if (r.stat === "defense") r.defense ??= "every"; } if (r.stat === "frequencyUses") r.frequency ??= "round"; if (r.stat === "coverGiven") { r.coverLevel ??= "medium"; delete r.amount; } if (r.stat === "attributes") r.attributes ??= ["body"]; }
     if (p === "save.dc" && r.save && r.save.dc === "number") r.save.dc = 13;
     if (p === "does" && r.does === "damage") r.dice ??= "1d6";
     if (p === "duration.until" && r.duration?.until === "rounds") r.duration.rounds ??= 1;

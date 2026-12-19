@@ -193,8 +193,11 @@ export function playHitSlash(token, { color = 0xe0968f, crit = false } = {}) {
   addOnTop(g, Z.FLOAT);   // v0.0.613 (B2)
   const mesh = token.mesh;
   const fx = claimMeshFx(token);
-  let settled = false;
-  fx.stop = runTicker(el => {
+  // v0.0.866 (Lucas, 2026-12-19: "The slash on the token after dealing damage doesn't disappear"): the jolt's end (fx.restore) stopped this
+  // ticker too, at 160 ms, so the slash was never removed. Giving the mesh back (here or to the next effect) now only ends the jolt.
+  let settled = false, joltOn = true;
+  fx.stop = () => { joltOn = false; };
+  runTicker(el => {
     if (g.destroyed || token.destroyed) { fx.restore(); if (!g.destroyed) { g.parent?.removeChild(g); g.destroy(); } return false; }
     const dur = crit ? 280 : 220;
     if (el >= dur) {
@@ -203,10 +206,10 @@ export function playHitSlash(token, { color = 0xe0968f, crit = false } = {}) {
       return false;
     }
     const u = el / dur;
-    if (mesh && !mesh.destroyed && el < 160) {
+    if (joltOn && mesh && !mesh.destroyed && el < 160) {
       const ju = el / 160, p = joltAt(token.x ?? 0, token.y ?? 0, fx.rel, Math.sin(ju * Math.PI * 2) * (crit ? 7 : 5) * (1 - ju), 0);
       mesh.position.set(p.x, p.y);
-    } else if (mesh && !mesh.destroyed && !settled) { settled = true; fx.restore(); }
+    } else if (joltOn && mesh && !mesh.destroyed && !settled) { settled = true; fx.restore(); }
     const c = token.center ?? { x: (token.x ?? 0) + (token.w ?? 100) / 2, y: (token.y ?? 0) + (token.h ?? 100) / 2 };
     g.clear();
     const alpha = Math.sin(u * Math.PI);

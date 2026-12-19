@@ -1,15 +1,15 @@
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
-import { setQuarry, markWords, clearMarkNudge } from "./mark.mjs";
-import { ignoredBy, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
+import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
+import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
-import { actionLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
+import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
 import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
-import { rollSource, rollTraits, saveDcOf } from "./rollsource.mjs";
+import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
 import { parseArea, actsOnUser, TWOD12, poolTag, expandAsText, areaButton, areaConfigOf, autoChip } from "./config.mjs";
 import { weaponsFor, hasProp, heldFirst } from "./fists.mjs";
@@ -23,7 +23,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
-import { collectBonuses, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
+import { collectBonuses, collectLessDamage, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -50,7 +50,7 @@ import { squaresBetween, rangeBand } from "./distance.mjs";
 import { setupFor } from "./setup.mjs";
 import { coverBetween, coverWhy } from "./cover.mjs";
 import { reactionsOffWhy, useBlockedWhy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered
-import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest } from "./rulequery.mjs";
+import { hasCore, effectRules, rulesOfType, shortName, useFacts, ruleHolds, momentFacts, triggerTest, itemIdMarks } from "./rulequery.mjs";
 import { consumeGrant, attachGrantCard, withGrantLine } from "./freeuse.mjs";
 import { zoneOf } from "./zone.mjs";   // v0.0.261 (Consecrated Ground): the zone a Version's effects describe goes on the placed area
 import { updateOdds, applyTalentMods, tierLines, liveAvg } from "./preview.mjs";
@@ -615,12 +615,18 @@ export async function useAction(actor, item, opts = {}) {
       if (!mode) {
         // v0.0.454 (Lucas, playtest 6, D4): the Art's card opens by what was clicked (artcard.mjs); a Mode's Use button uses it (was a pick window)
         const { openArtCard } = await import("./artcard.mjs");
-        await openArtCard(actor, item, (m, ap, o = {}) => { if (modes.includes(m)) useAction(actor, item, { ...opts, mode: m, skipDialog: !o.dialog }); });   // v0.0.460: straight to the chat; Shift, the roll dialog
+        await openArtCard(actor, item, (m, ap, o = {}) => { if (modes.includes(m)) useAction(actor, item, { ...opts, mode: m, skipDialog: !o.dialog }); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.460: straight to the chat; Shift, the roll dialog
         return;
       }
       return useAction(actor, modeView(item, mode), { ...opts, splitMode: mode, _earlyWarns: earlyWarns });
     }
   }
+  // v0.0.870 (Lucas, 2026-12-19: "Add it"): a chosen Version that places no Area (noArea) is used as that Version alone, on its user
+  if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null) { const nv = noAreaView(item, opts.rdState?.ap ?? opts.quickAp); if (nv) return useAction(actor, nv, opts); }
+  // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
+  // dialog, an Area's placement range, its traits for every rule)
+  if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
+  if (!item.changedView) { const cv = changedView(item, actionChangesFor(actor, item)); if (cv) return useAction(actor, cv, opts); }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
   // v0.0.392 (Lucas: "Remove the target | no target: DC prompt. If you dont have a target, simply open the roll dialog"): the dialog shows
@@ -639,15 +645,33 @@ export async function useAction(actor, item, opts = {}) {
   if (item.getFlag?.("twod12", "basic") === "basicWeaponAttack" && !item.getFlag("twod12", "weaponId") && !weaponsFor(actor, item).length) return ui.notifications.warn(`${actor.name} holds no weapon: the Basic Attack isn't made with the Fists (use the Fists Basic Action).`);
   let versions = [...it.versions].sort((a, b) => a.ap - b.ap);
   if (!versions.length) return ui.notifications.warn(`${item.name} has no versions yet.`);
+  // v0.0.871 (the book, Chapter 2, Toggle): one Version whose Toggle its user has on: it is switched off, at no cost and at any time (no AP, no question)
+  if (versions.length === 1 && !opts.free) { try { if (await (await import("./effects.mjs")).toggleOff(actor, versions[0])) return; } catch (e) { console.warn("twod12 | Toggle", e); } }
   // What the Action rolls (Signature, Weapon, Power or an Attribute) and what its damage adds: rollsource.mjs.
-  const src = rollSource(s, it, opts.attrKey ?? "");   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
+  // v0.0.874 (E13, Combat Hallmark's Daily: "When you use your Combat Hallmark, before rolling, choose one"): a useOption rule not used since the last
+  // Rest asks once (a pick window; "Not now" keeps it); the choice rides on opts through the restarts and is stamped once the use is paid
+  if (!opts.restart && !opts.free && opts.useOption === undefined) {
+    const uo = useOptionFor(actor, item);
+    const offers = (uo?.options ?? []).filter(o => o !== "apLess" || versions.some(v => apLessOf(v.ap, !!it.reaction) !== (Number(v.ap) || 0)));
+    if (offers.length) {
+      const { pickOne } = await import("./pickwindow.mjs");
+      const k = await pickOne({ title: `${uo.name}: ${item.name}`, name: uo.name, sub: "Once a day, before rolling", icon: "fa-star", text: `Choose one for this use of ${item.name}, or keep it for later.`,
+        options: [...offers.map(o => ({ k: o, l: o === "unfailing" ? "It gains Unfailing" : "It costs 1 AP less" })), { k: "none", l: "Not now" }] });
+      if (!k) return;
+      opts = { ...opts, useOption: k === "none" ? "" : k, useOptionKey: uo.key, useOptionNow: uo.now };
+    }
+  }
+  // v0.0.873 (E12, Brutish Grip): a rule lets it roll the Signature Modifier instead (the dialog's Roll buttons; a choice key "signature:body")
+  let rollChoices = [];
+  try { rollChoices = rollChoicesFor(actor, item); } catch (e) { console.warn("twod12 | roll choices", e); }
+  const src = rollSourceFor(actor, item, opts.attrKey ?? "");   // v0.0.874: and an always rule (Combat Hallmark: its rolls and DCs)   // v0.0.520 (B2-046): the Attribute chosen with the roll dialog's other Roll button
   const preAttr = src.attrKey;
   // A granted use (from an Effect such as Double Shot) is free and does not count. v0.0.182: it is used without asking (the roll dialog says so
   // at the top); a normal use with one waiting: Shift-click the use button (opts.noGrant).
   if (!opts.free && !opts.noGrant) {
     // v0.0.269 (Lucas): a ticket or a card's button names its own grant (opts.grantKey); the Action's plain use button takes the first waiting
     const all = activeGrants(actor, item), g = opts.grantKey ? (all.find(x => x.effect.id === opts.grantKey.effectId && x.index === Number(opts.grantKey.index)) ?? all[0]) : all[0];
-    if (g) { const { grantOpts } = await import("./freeuse.mjs"); opts = { ...opts, ...grantOpts(g) }; }   // v0.0.294: one pure source (tested)
+    if (g) { const { grantOpts } = await import("./freeuse.mjs"), go = grantOpts(g); opts = { ...opts, ...go, ...(go.rdState ? { rdState: { ...(opts.rdState ?? {}), ...go.rdState } } : {}) }; }   // v0.0.294: one pure source (tested)
   }
   // An Action that needs a free hand (Handle, "free hand" in its Requirements, such as Reload): with both hands full, offer Release first (v0.0.138).
   if (!opts.noHandle && !(await ensureFreeHand(actor, item))) return;
@@ -863,7 +887,7 @@ export async function useAction(actor, item, opts = {}) {
   const throwIt = !!opts.throwIt && !!previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee");
   const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, throwIt ? new Set([...it.traits, "ranged"]) : it.traits, s.reach ?? 1, wpnSquares) : null;
   const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
-  const useTraits = new Set([...it.traits, ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
+  const useTraits = new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
   // v0.0.410 (pack F2; book, Setup): with a Setup (its own, or Hallowed Stance's), the Distance and the targets are checked after it: out of range now is a note
@@ -875,7 +899,7 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUse = new Set([...useTraits, ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon?.id ? [`__weapon:${previewWeapon.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUse = new Set([...useTraits, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon?.id ? [`__weapon:${previewWeapon.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick
@@ -922,10 +946,10 @@ export async function useAction(actor, item, opts = {}) {
       if (row.dcInfo.untrained) { row.favored = true; row.note.push({ text: "Untrained armor", cls: "boon" }); }   // its armor is beyond its training: Actions against its Armor or Ward are Favored
       const cov0 = areaOutcome?.cover?.[tk.id] ?? (selfToken && String(it.targets ?? "").trim() ? coverBetween(selfToken, tk) : null);   // an area: cover from its Point of Origin
       if (cov0?.noLoE && !noLoENeeded) { skipped.push(`${tk.name}: no Line of Effect`); continue; }
-      const covLow = ignoredBy(actor, "coverLower", useTraits), covHi = ignoredBy(a, "coverHigher", new Set());
+      const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(a, actor, useTraits)], covHi = ignoredBy(a, "coverHigher", new Set());   // v0.0.863 (E3): and the target's own
       const cov = covBanesOn ? adjustCover(cov0, { lower: covLow.length, higher: covHi.length }) : { ...(cov0 ?? {}), banes: 0 };
       if (covBanesOn) pushCoverChanges(cov0, cov, covLow, covHi, tk.name, a.uuid);
-      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
+      const covIgn = cov?.banes ? coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item)) : [];   // v0.0.266 (Aim): a cover level the Action ignores; v0.0.270: a grant's own use only
       if (cov?.banes && covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane against ${tk.name}`, for: a.uuid, showInDialog: true });
       // v0.0.301 (PACK BB; Ch. 3 Cover): Low 1 and Medium 2 Field Banes; High cover makes the roll Doomed (and gives no Field Banes)
       else if (cov?.banes >= 3) { row.doomed = true; row.note.push({ text: "High cover", cls: "bane" }); }
@@ -975,14 +999,14 @@ export async function useAction(actor, item, opts = {}) {
   let seen = "", seenWhy = "", outOfRange = "";   // how you perceive the target (the GM's Obscured / Hidden / Unsensed statuses); [Area] Actions ignore Senses
   if (!multi && rollsAtOthers && targetToken && selfToken && String(it.targets ?? "").trim()) {
     const cov0 = areaOutcome?.cover?.[targetToken?.id] ?? coverBetween(selfToken, targetToken);
-    const covLow = ignoredBy(actor, "coverLower", useTraits), covHi = targetToken.actor ? ignoredBy(targetToken.actor, "coverHigher", new Set()) : [];
+    const covLow = [...ignoredBy(actor, "coverLower", useTraits), ...coverLoweredOn(targetToken.actor, actor, useTraits)], covHi = targetToken.actor ? ignoredBy(targetToken.actor, "coverHigher", new Set()) : [];
     const cov = covBanesOn ? adjustCover(cov0, { lower: covLow.length, higher: covHi.length }) : { ...(cov0 ?? {}), banes: 0 };
     if (cov?.noLoE && !noLoENeeded) {
       dlgWarns.push(`No Line of Effect to ${targetToken.name}: all four corners are blocked`);   // v0.0.453 (R3): a warning in the dialog (it was a stop, or the GM's window)
     } else if (covBanesOn) {
       pushCoverChanges(cov0, cov, covLow, covHi, targetToken.name);
       if (cov?.banes) {
-        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null);   // v0.0.266 (Aim); v0.0.270: a grant's own use only
+        const covIgn = coverIgnored(actor, ["", "low", "medium", "high"][cov.banes] ?? "", useTraits, opts.grant?.effect?.id ?? null, actionSlugOf(item));   // v0.0.266 (Aim); v0.0.270: a grant's own use only
         if (covIgn.length) coverNotices.push({ text: `${cov.label} ignored`, icon: "fa-shield-halved", active: true, tone: "boon", why: `${covIgn.join(", ")}: ${cov.label} gives no Bane` });
         // v0.0.301 (PACK BB): High cover is Doomed and no Field Banes; Low 1, Medium 2 Field Banes
         else if (cov.banes >= 3) extraMods.push({ id: "syn:cover", name: "High cover (Doomed)", boons: 0, banes: 0, doomed: true, bb: "field", match: true, predicate: `${coverWhy(cov)}${covHi.length && cov.banes > (cov0?.banes ?? 0) ? ` (${covHi.join(", ")})` : ""}: High cover makes the roll Doomed (and gives no Field Banes)` });
@@ -1010,6 +1034,12 @@ export async function useAction(actor, item, opts = {}) {
   if (youGain(seen, mine) === "boon") extraMods.push({ id: "syn:obscured-you", name: "Obscured", full: true, boons: 1, banes: 0, bb: "field", match: true, predicate: `Your target perceives you as Obscured: ${mineWhy || "status"}` });
   const unseenYou = youGain(seen, mine) === "favored";   // v0.0.410 (book, Senses): only when it perceives you worse than you perceive it, never against a creature Hidden to you
   const untrainedTarget = !multi && rollsAtOthers && !!dcInfo.untrained;   // the target wears armor beyond its training: Favored
+  // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
+  // longest is a warning (the dialog's and a notification), never a block
+  if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
+    const dn = distanceNums(it.distance), sq = squaresBetween(selfToken, targetToken);
+    if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
+  }
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
     if (band?.out && withSetup) setupNotices.push({ text: `Out of range now: the Setup first`, icon: "fa-person-walking-arrow-right", why: `${targetToken.name} is ${band.squares} squares away (the maximum is ${band.max}). The Distance is checked after the Setup: if no valid target is in range then, the rest of the Action doesn't happen and its cost is still paid.` });
@@ -1129,9 +1159,12 @@ export async function useAction(actor, item, opts = {}) {
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
     // v0.0.812 (book, Chapter 1, Save Actions: "with two Attribute traits, the one you choose"): a [Save] Action offers the pick too; it sets the DC
-    if (src.kind === "attribute") {
-      const keys = ["body", "mind", "appeal", "instinct"].filter(k => it.traits.has(k));
-      if (keys.length > 1) inp.attrs = { current: src.attrKey, list: [src.attrKey, ...keys.filter(k => k !== src.attrKey)].map(k => ({ key: k, label: TWOD12.attributes[k] ?? k, mod: Number(s.attributes?.[k]) || 0 })) };
+    if (src.kind === "attribute" || src.choice) {
+      const keys = ["body", "mind", "appeal", "instinct"].filter(k => it.traits.has(k)), cur = src.choice ?? src.attrKey;
+      // v0.0.873 (E12): with a rollChoice rule, one Roll button more for each Defense the Action lists ("Signature vs. Body")
+      const list = [...(src.always ? [] : keys).map(k => ({ key: k, label: TWOD12.attributes[k] ?? k, mod: Number(s.attributes?.[k]) || 0 })),
+        ...(rollChoices.includes("signature") ? listedDefenses(it).map(k => ({ key: signatureChoiceKey(k), label: `Signature${k ? ` vs. ${TWOD12.attributes[k] ?? k}` : ""}`, mod: Number(s.signatureMod) || 0 })) : [])];
+      if (list.length > 1) inp.attrs = { current: cur, list: [...list.filter(x => x.key === cur), ...list.filter(x => x.key !== cur)] };
     }
     if ((opts.dual ?? []).length > 1 && it.traits.has("weapon") && !linkedW) {
       try {
@@ -1177,6 +1210,8 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.398 (Lucas): live: false: the targets change only with the dialog's Target button
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
     if (!rdData) return;
+    // v0.0.870: the dialog chose a Version that places no Area: run again as it (noAreaView), with the dialog's choices, rolled at once
+    if (areaSet && !item.noAreaAp && noAreaView(item, rdData.ap ?? rdData.state?.ap)) return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.532 (Lucas, playtest 11, Judge: "if I just target while the dialog is opened, without clicking on 'Target' on the roll dialog, it targets
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,
@@ -1244,7 +1279,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.264 (Lucas): a Grant's "On [a result], the card says [line]" goes on the granted use's card rows (freeuse.mjs withGrantLine)
   if (opts.grant?.grant) version = withGrantLine(version, opts.grant.grant);
   if (basicKey === "crawl" && version.ap >= 2 && (await import("./speedmods.mjs")).basicSpeed(actor, "crawl") < 5) ui.notifications.warn(`${actor.name}'s Speed is under 5: Crawl moves 3 squares only with Speed 5 or higher (use the 1 AP version).`);
-  const apCost = opts.free ? (opts.ap ?? 0) : effectiveAp(actor, item, version);   // Pack 3: canonical modact apCost rule
+  const apCost = opts.free ? (opts.ap ?? 0) : opts.useOption === "apLess" ? apLessOf(effectiveAp(actor, item, version), !!(it.reaction || opts.asReaction)) : effectiveAp(actor, item, version);   // v0.0.874: Combat Hallmark's 1 AP less   // Pack 3: canonical modact apCost rule
   // An Escalation Action (the Apex): its Escalation is a requirement, checked before the AP is spent; nothing is spent (pack R, v0.0.243).
   const escCost = opts.free ? 0 : Math.max(0, Number(it.escalation) || 0);
   if (escCost) { const pay = canPayEscalation(actor, escCost); if (!pay.ok) return ui.notifications.warn(pay.why); }
@@ -1281,6 +1316,8 @@ export async function useAction(actor, item, opts = {}) {
     const once = Object.keys(sc.stamps).length ? { "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), ...sc.stamps } } : {};
     await actor.update({ "system.surge": leftSurge, ...once });
   }
+  // v0.0.874 (E13): the daily choice is spent with the use (afterOnce, until the next Rest's restCount)
+  if (opts.useOption && opts.useOptionKey) { try { await actor.update({ "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), [opts.useOptionKey]: opts.useOptionNow } }); } catch (e) { console.warn("twod12 | daily choice", e); } }
   if (apCost > 0 && !(await spendAP(actor, apCost, item.name, { quiet: moveQuiet, reaction: !!(it.reaction || opts.asReaction), force: !!rdData, kind: basicKey ?? "" }))) return;   // v0.0.293: the roll dialog already warned about the AP
   // v0.0.736 (Lucas, Never the Same Way Twice: an Action is over once its user starts another): a new Action (not a use its card grants) ends the
   // Effects that lasted through the last one (bonus.mjs endArmed), before the would-use Reactions see it
@@ -1331,7 +1368,7 @@ export async function useAction(actor, item, opts = {}) {
     if (!attrKey && src.kind !== "attribute" && !["class", "role", "typed"].includes(actor.system?.modSource)) ui.notifications.warn(`No ${src.chip}: add a Class to this character.`);
   }
 
-  if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
+  if (title && it.vs) title += ` vs. ${it.vs === "roll" ? (TWOD12.attributes[src.vsKey || attrKey] ?? "") : it.vs === "armor" ? "AD" : it.vs === "ward" ? "WD" : TWOD12.attributes[it.vs]}`;
   // v0.0.283: Lethal switched to Nonlethal (or back) in the dialog: a Bane on the roll, and the damage follows the choice
   const nlSwitched = data.switchNl === "on", dealsNl = it.traits.has("nonlethal") !== nlSwitched;
   if (nlSwitched && !saveAct) { extraMods.push({ id: "syn:nlswitch", name: dealsNl ? "Nonlethal instead" : "Lethal instead", boons: 0, banes: 1, match: true, predicate: "Book, Chapter 4: changing Lethal and Nonlethal costs a Bane" }); data.fx = [...(data.fx ?? []), "syn:nlswitch"]; }
@@ -1415,8 +1452,8 @@ export async function useAction(actor, item, opts = {}) {
   // extraChoices); its use is spent when that button rolls the damage (rollDamage). It lands on any landed Tier (v0.0.678, S12a).
   const keepNow = list => splitOnce(list).now.filter(b => !bonusOff.has(bonusKey(b)));   // v0.0.187: and not unticked in the dialog
   const keepHeld = (list, t) => (t > 0 && !version.noTiers ? splitOnce(list).held : []);
-  if (mres) for (const r of mres) { const all = collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, crit: !!r.chk.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(r.chk), again: againFor(r.token?.actor) , keepUsed: true }); r.bonuses = keepNow(all); r.held = keepHeld(all, r.chk.tier); }   // v0.0.678 (E3): each target's own Boons
-  const allOne = !mres && tier && !version.noTiers ? collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, crit: !!chk?.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null) , keepUsed: true }) : [];
+  if (mres) for (const r of mres) { const all = collectBonuses(actor, rt, r.chk.tier, { target: r.token?.actor ?? null, mod: src.mod, crit: !!r.chk.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(r.chk), again: againFor(r.token?.actor), keepUsed: true, version }); r.bonuses = keepNow(all); r.held = keepHeld(all, r.chk.tier); }   // v0.0.678 (E3): each target's own Boons
+  const allOne = !mres && tier && !version.noTiers ? collectBonuses(actor, rt, tier, { target: rollsAtOthers ? (aimed[0]?.actor ?? null) : null, mod: src.mod, crit: !!chk?.crit, weapon: it.traits.has("weapon") ? previewWeapon : null, boons: countedBoons(chk), again: againFor(rollsAtOthers ? aimed[0]?.actor : null), keepUsed: true, version }) : [];
   const bonuses = mres ? [...new Map(mres.flatMap(r => r.bonuses).map(b => [`${b.effect}|${b.dmg}|${b.text}`, b])).values()] : keepNow(allOne);
   const held = mres ? [] : keepHeld(allOne, tier);
   // v0.0.678 (E8): each use keeps the creatures it was against (Low Blow's "a target that isn't the creature you used it on first")
@@ -1549,7 +1586,7 @@ export async function useAction(actor, item, opts = {}) {
     const dice = mres ? multiRoll.dice : { d: [{ faces: chk.d1 }, { faces: chk.d2 }, ...(chk.dropped ? [{ faces: chk.dropped }] : [])].map(x => ({ faces: x.faces, total: CC.dieValue(x.faces), first: x.faces[0] })), boonFaces: chk.boonFaces, baneFaces: chk.baneFaces };
     ccRoll = { dice: { d: dice.d.map(x => ({ faces: x.faces, total: x.total ?? CC.dieValue(x.faces), first: x.first ?? x.faces[0] })), boonFaces: dice.boonFaces ?? [], baneFaces: dice.baneFaces ?? [] },
       mod, adj: Number(data.mod) || 0, adjLabel: adjLabelOf(data), manualBoons: manB, manualBanes: manN, favored: data.favored === "on" || data.reloadshot === "on", doomed: data.doomed === "on",
-      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip };
+      general: resolveModifiers(actor, (data.fx ?? []).filter(id => CC_GENERAL(String(id))), extraMods).sources, attrKey, srcKind: src.kind, forced: forcedTier || 0, chip: src.chip, ...(src.vsKey ? { vsKey: src.vsKey } : {}) };
   }
   // v0.0.294 (chat cards addendum, brief section 13): an Action that makes no roll gets the new card too: no category line, no Effects box,
   // the Trigger under the meta lines, the granted Action's row, the numbered steps of its chain, the Flavor at the foot
@@ -1600,6 +1637,7 @@ export async function useAction(actor, item, opts = {}) {
   // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
   let chainRun = null;
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
+  if (ccModel && dlgWarns.length) ccModel.warns = [...new Set(dlgWarns)];   // v0.0.880: the card's ⚠ (chatcards.mjs warnMark)
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
@@ -1664,6 +1702,7 @@ export async function useAction(actor, item, opts = {}) {
           reloadShot,   // v0.0.582 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
           actorUuid: actor.uuid,
           itemId: item.id,
+          via: item.viaAction ?? "",   // v0.0.877 (E11): the Action whose card it was used from (its damage's lines read action:via)
           logId,
           ap: version.ap,
           apPaid: apCost,   // v0.0.219: what was really spent (a granted use: its own cost), for a Charge given up
@@ -1783,6 +1822,7 @@ export async function useAction(actor, item, opts = {}) {
     try {
       const { postSaveFor, saveActionCfg } = await import("./inline.mjs");
       const cfg = saveActionCfg(actor, item, version, src);
+      cfg.logId = logId;   // v0.0.881 (the Ash Cult report: Save Actions showed "0 (0)"): its damage lines name this use's log line
       cfg.empOn = stepOf(data.empowered) > 0;   // v0.0.468 (Lucas, checklist v0.0.467: "if I click on empowered on the roll dialog, it doesnt ask"): the dialog's Empowered (the condition's chip or one added by hand)
       cfg.nonlethal = dealsNl;   // v0.0.458: its damage Nonlethal when it has the trait or was switched to it
       if (nlSwitched) { cfg.boon = (Number(cfg.boon) || 0) + 1; cfg.nlSwitched = true; }   // the switch: every creature gains 1 Boon on its Save (book, Chapter 4)
@@ -1854,9 +1894,11 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.631 (I3): a mark placed another way (the sheet) answers the Situational tab's question still open for this creature
   if (it.marksTarget && !opts.markToken) { try { (await import("./encstart.mjs")).closeAsk(actor.uuid); } catch (e) { /* none open */ } }
   const markTok = opts.markToken ?? (game.user.targets.size ? [...game.user.targets].find(markOk) ?? null : null);
+  // v0.0.867 (Lucas, 2026-12-19): the mark is written on the Action's card, beside its target's name (chatcards.mjs footHtml), not in a line after it
+  const markOnCard = async t => { if (cmsg) await appliedOnCard(cmsg, t.name, markedWord(it.markKind), `<b>${esc(t.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); };
   if (it.marksTarget && markTok) {
     try { await setQuarry(actor, markTok, it.markKind ?? ""); await logMark(markTok); } catch (e) { console.warn("twod12 | marking", e); }
-    if (opts.markToken && cmsg) { try { await (await import("./followup.mjs")).postFollow(cmsg, "fa-crosshairs", `<b>${esc(markTok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); } catch (e) { /* no line */ } }
+    try { await markOnCard(markTok); } catch (e) { /* no card */ }
     // v0.0.613 (playtest 24, M1: Lucas, remove the line): no follow-up line with an Apply effect after a mark lands (the Situational tab's Marks entry removes it; a missed mark is placed again from the card with no target)
   }
   // v0.0.418 (playtest 5, G4: Judge with no target did nothing): used with no target, it asks on the map (click the creature's token); skipped,
@@ -1878,7 +1920,7 @@ export async function useAction(actor, item, opts = {}) {
       const id = optsMark.length ? await pickBar({ icon: "fa-crosshairs", text: `<b>${cardLink(item.name, item.uuid)}</b>: Which creature?`, options: optsMark, cancel: "Cancel" }) : null;   // v0.0.591 (the Situational tab, R6, R11 / P2: Lucas, "Judge: Change from later to Cancel"): no "Click its token."
       const tok = id && id !== "done" ? optsMark.find(o => o.id === id && !o.off)?.token ?? null : null;
       const { postFollow } = await import("./followup.mjs");
-      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); if (cmsg) await postFollow(cmsg, "fa-crosshairs", `<b>${esc(tok.name)}</b> ${markWords(it.markKind)} <b>${esc(actor.name)}</b>.`); }
+      if (tok) { await setQuarry(actor, tok, it.markKind ?? ""); await logMark(tok); await markOnCard(tok); }
       // v0.0.613 (playtest 24, B6: "Skipping Judge fills the chat: one line, not a message per step"): a free use (its 0 AP use at the start of
       // the encounter, a granted use) skipped in the pick leaves one line: its card goes, and the Encounter Log writes nothing
       else if (opts.free) {
@@ -1967,7 +2009,8 @@ export async function useAction(actor, item, opts = {}) {
   // Actions used because of another Action do not count toward Frequency or the Strike limit.
   // v0.0.453 (playtest 6; the book, Chapter 7): an Unfailing Action that gets a Tier 1 (every target) keeps its Frequency; its Strike still counts
   const unfailed = useTraits.has("unfailing") && !!(mres ? mres.length && mres.every(r => r.chk.tier === 1) : chk && tier === 1);
-  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed });
+  // v0.0.872 (Lucas, 2026-12-19): a Version that doesn't count toward the Frequency (noFrequency: Heat Haze's toggle) keeps it too
+  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed || !!version?.noFrequency });
   if (unfailed && !opts.free) {
     try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again, but not this turn.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
     try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(item, { kind: "gold", kicker: `${actor.name} · Unfailing`, sub: `Tier 1 — ${item.name} is not spent`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }
@@ -2123,7 +2166,9 @@ export async function useAction(actor, item, opts = {}) {
       const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = stampChip("Move", parseInline("Move", autoEvade), item);   // v0.0.781: its Action
       mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
-      handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
+      // v0.0.880 (Lucas, last-gasp: "The evade appeared before dying flare triggered"): it waits for the card's damage and the stacks it opens
+      const { startAfterLanding } = await import("./evadeafter.mjs");
+      startAfterLanding(cmsg, () => handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e)));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
   return !markSkipped;   // v0.0.613 (B6): a skipped free mark is not "used" (the start-of-encounter stack marks its row skipped)
@@ -2301,8 +2346,12 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const empOn = hadEmp || (win?.emp && !reuse ? !!win.emp.on : (stepOf(f.empowered) > 0 && empoweredNow(actor)));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs); v0.0.764: the window's tick (by hand, or left out)
   const empKind = win?.emp?.kind && !reuse ? { pool: win.emp.kind.pool === "M" ? "M" : "B", sub: win.emp.kind.sub ?? "" } : null;   // v0.0.764: its damage, picked in the window
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
-  const basicLines = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
-  const mergedStateLines = mergeBasicStateLines(item.system.stateLines, basicLines);
+  const basicLines = actionLineRules(actor, viaView(item, f.via));   // v0.0.763: any Action's card lines; v0.0.877: from the Charge's card (action:via)
+  // v0.0.862 (Elemental Blast's Gates): an Art's Mode runs a Bloodied / Strained line only when it is the first Mode that writes it (the card
+  // model draws it in that block: cardmodel.mjs ownedBy); a card without Modes keeps every line (Get Under Its Skin's 3 AP Version)
+  const firstOwner = k => (item.system.versions ?? []).find(o => (o.ownState ?? []).includes(k));
+  const ownLines = version.mode ? { ...Object.fromEntries(Object.entries(item.system.stateLines ?? {}).filter(([k]) => { const o = firstOwner(k); return !o || o === version; })), ...(version.stateLines ?? {}) } : item.system.stateLines;   // v0.0.864 (E4): and the Mode's own
+  const mergedStateLines = mergeBasicStateLines(ownLines, basicLines);
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
   let releaseDone = !!again;   // v0.0.604 (Stoke): the released dice go to one creature (the first target), once; a re-roll doesn't spend them again
@@ -2358,7 +2407,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
         if (ans.apply && ans.row) {
           for (const d of C.critRowDice(rowText)) comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
-          critConds = (await import("./inline.mjs")).tierConditionChips(rowText);
+          { const I = await import("./inline.mjs"); critConds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
           C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
           const gainAp = C.critRowAp(rowText);
           if (gainAp > 0 && game.combat?.started) {
@@ -2384,10 +2433,20 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (crit && critApplied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,
     // read from the card's text, so a homebrew card gets it too): the chips, kept for the damage card (ccdamage.mjs applyRow)
-    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
+    // v0.0.880 (Lucas, Boss Punch: "It didn't apply automatically"): a damaging Tier's @Effect chips land with its damage too, aimed at that target
+    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
-    return { comps, fx, chip, rolls, riders: riderHtml, conds, move };
+    // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
+    let lessComps = comps;
+    for (const l of collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), null)) {
+      try {
+        const roll = await new Roll(String(l.dice)).evaluate(); rolls.push(roll);
+        lessComps = lowerDamage(lessComps, roll.total);
+        riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
+      } catch (e) { console.warn("twod12 | less damage", e); }
+    }
+    return { comps: lessComps, fx, chip, rolls, riders: riderHtml, conds, move };
   };
   const byHandNames = [...(steadyName ? [steadyName] : []), ...keep.hand.filter(h => h?.dice).map(h => `${h.name || "Extra damage"}, by hand`)];   // v0.0.764: named in the encounter log
   if (f.results?.length) {
@@ -2473,7 +2532,7 @@ export async function damageInput(message, actor = null) {
   const item = actor?.items?.get(f.itemId), version = item?.system?.versions?.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
   if (!version) return null;
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null, wSub = f.weaponSub || weapon?.system?.subtype || "";
-  const lines = actionLineRules(actor, item), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
+  const lines = actionLineRules(actor, viaView(item, f.via)), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
   const docOf = u => { try { return u ? fromUuidSync(u) : null; } catch (e) { return null; } };
   const imgOf = u => { const d = docOf(u); return d?.texture?.src ?? d?.actor?.img ?? d?.img ?? ""; };
   const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);
@@ -2586,6 +2645,19 @@ export async function openDamage(message, { shift = false } = {}) {
   return rollDamage(message, { win });
 }
 
+/**
+ * v0.0.867 (Lucas, 2026-12-19: "X is Judged by Y" belongs "inside the Judge chat card [...] a template for future abilities that apply things"):
+ * what an Action applied to a creature is a word beside that creature's name in the card's target line (tline.applied), the card drawn again.
+ * A message with no card model (an old one) gets the follow-up line `fallback` instead.
+ */
+export async function appliedOnCard(msg, name, word, fallback = "") {
+  const old = msg?.getFlag?.("twod12", "cc");
+  if (!old?.kind) { if (fallback) await (await import("./followup.mjs")).postFollow(msg, "fa-crosshairs", fallback); return; }
+  const m = foundry.utils.deepClone(old), names = m.tline?.names ?? [];
+  m.tline = { ...(m.tline ?? {}), names: names.includes(name) ? names : [...names, name], applied: { ...(m.tline?.applied ?? {}), [name]: word } };
+  await msg.update({ content: CC.replaceCard(msg.content, old, m), "flags.twod12.cc": m });
+}
+
 /** The bullseye on an Action card: its targets become the tokens targeted now (or selected), for the damage, Saves and Cleave that follow. */
 export async function retargetAction(msg) {
   const toks = game.user.targets.size ? [...game.user.targets] : (canvas.tokens?.controlled ?? []);
@@ -2635,7 +2707,7 @@ async function retargetCc(msg, toks) {
   const f = msg.getFlag("twod12", "action"), model = foundry.utils.deepClone(msg.getFlag("twod12", "cc")), roll = foundry.utils.deepClone(msg.getFlag("twod12", "ccRoll"));
   const actor = f?.actorUuid ? await fromUuid(f.actorUuid) : null, item = actor?.items?.get?.(f.itemId);
   if (!actor || !item || !roll) return ui.notifications.warn("The Action of this card no longer exists.");
-  const src = rollSource(actor.system, item.system), traits = new Set(f.traits ?? []), selfToken = actor.getActiveTokens?.()[0] ?? null;
+  const src = { ...rollSourceFor(actor, item), ...(roll.vsKey ? { vsKey: roll.vsKey } : {}) }, traits = new Set(f.traits ?? []), selfToken = actor.getActiveTokens?.()[0] ?? null;   // v0.0.873: the Defense chosen
   const VS2 = { body: "Bo", mind: "Mi", appeal: "Ap", instinct: "In" };
   const label = info => (info?.defense === "armor" ? "AD" : info?.defense === "ward" ? "WD" : info?.defense === "vs" && VS2[info.vs] ? VS2[info.vs] : "DC");
   const specs = toks.map(t => {

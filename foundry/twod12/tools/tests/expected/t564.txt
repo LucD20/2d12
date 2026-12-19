@@ -17,4 +17,5 @@ npcs | Ice Pillar: icons/svg/frozen.svg
 npcs | Ogre Chieftain: systems/twod12/art/npcs/ogre-chieftain.png
 npcs | Orc Warrior: systems/twod12/art/npcs/orc-warrior.png
 npcs | Pyre Guard: systems/twod12/art/npcs/pyre-guard.png
+npcs | Stone Slab: icons/svg/ruins.svg
 npcs | Wolf: systems/twod12/art/npcs/wolf.png

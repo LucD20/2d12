@@ -14,6 +14,8 @@ export const SHARED_KINDS = ["", "judge"];
 export const markOf = (actor, kind = "") => (SHARED_KINDS.includes(String(kind ?? "")) ? quarryOf(actor) : (actor?.getFlag?.(F, "marks")?.[kind] ?? null));
 /** Pure: the chat line's words for a mark ("is Judged by", "is the Bound Ally of", "is marked by"). */
 export const markWords = kind => (kind === "judge" ? "is Judged by" : kind === "bound" ? "is the Bound Ally of" : "is marked by");
+/** Pure (v0.0.867): the word on the Action's card beside the creature it marked ("Judged", "Bound Ally", "Marked"). */
+export const markedWord = kind => (kind === "judge" ? "Judged" : kind === "bound" ? "Bound Ally" : "Marked");
 /** Pure: the ring's color of a mark (red for a foe's mark, gold for an ally's bond). */
 export const markColor = kind => (SHARED_KINDS.includes(String(kind ?? "")) ? 0xb3261e : 0xd2a75a);
 const uuidOfToken = t => t?.document?.uuid ?? t?.uuid ?? "";

@@ -1,0 +1,17 @@
+--- 1. The view
+ok   Heat Haze: its 0 AP places no Area, its 1 AP does
+ok   as its 0 AP: that Version alone, no Area, Target You, Distance Self
+ok   acts on its user (config.mjs actsOnUser)
+ok   the same item otherwise (its name, its id)
+ok   the 1 AP Version: no view (it places the Area)
+ok   its 0 AP puts Heat Haze (Smoke) on its user
+--- 2. Used
+ok   useAction enters the view once the Version is chosen (the dialog's, the HUD's)
+ok   the dialog's choice runs it again as that Version, at once
+ok   cardgen writes it from a block's foundry
+--- 3. The roll dialog
+ok   no Area for the 0 AP, the Area for the 1 AP
+ok   the input lists the Versions without one
+ok   its readers ask areaOf (Roll's block, the place button, the result, the card line)
+ok   Roll isn't blocked by an unplaced Area on the 0 AP
+all ok

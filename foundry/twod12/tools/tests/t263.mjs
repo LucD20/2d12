@@ -33,4 +33,4 @@ for (const a of C.actors) for (const x of a.items ?? []) if (["Hamstringing Axe"
 for (const x of C.OLD_CLASS_DOCS) if (["Club", "Overhead Smash", "Dirty Trick"].includes(x.name)) { const v = x.system.versions[0]; console.log(`(old) ${x.name} | Tier 2 ${v.x2} | Tier 3 ${v.x3} | Effect "${v.effects}" | after ${v.after ?? "-"}`); }
 console.log("the book's bullets:", (fs.readFileSync(ROOT + "../../archive/book-drafts/14-bestiary-to-2026-11-25.md", "utf8").match(/, and Pushed \d\./g) ?? []).length, "Pushed (archived) |", (book("rules-src/14-bestiary.md").match(/Reach \((1|2)\)/g) ?? []).length, "Reach (X)");
 const CF = src("module/config.mjs");
-console.log("Foundry's Distance: an NPC's melee \"Reach (X)\":", CF.includes("return npcOf && !String(r.melee).includes(\"/\") ? `Reach (${r.melee})` : sp(r.melee);") && CF.includes("return a?.type === \"npc\" && n > 0 ? `Reach (${n})` : \"Reach\";"));
+console.log("Foundry's Distance: an NPC's melee \"Reach (X)\":", CF.includes("if (wants === \"melee\" && r.melee && npcOf && !String(r.melee).includes(\"/\")) return `Reach (${r.melee})`;") && CF.includes("return a?.type === \"npc\" && n > 0 ? `Reach (${n})` : \"Reach\";"));

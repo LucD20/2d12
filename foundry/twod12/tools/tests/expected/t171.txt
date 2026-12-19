@@ -13,4 +13,5 @@ Ice Pillar: Weapon Attack false, Fists Action false, Fists weapon false, Basic a
 Ogre Chieftain: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Crushing Grip, Roar
 Orc Warrior: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Hamstringing Axe, Barbed Javelin
 Pyre Guard: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Spear Thrust, Pitch Pot
+Stone Slab: Weapon Attack false, Fists Action false, Fists weapon false, Basic attacks: 
 Wolf: Weapon Attack false, Fists Action false, Fists weapon true, Basic attacks: Bite, Howl

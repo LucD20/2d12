@@ -61,7 +61,7 @@ console.log("--- 4. the damage card's row");
 const comps = [{ pool: "B", sub: "Pi", total: 9 }];
 const shown = ig => CD.rowPreview(comps, soldier, { ig }).mods.filter(m => m.kind === "guard").map(m => `${m.label} ${m.v}`).join(", ") || "no Guard line";
 console.log(`  ig 0: ${shown(0)} | ig 3: ${shown(3)} | ig all: ${shown("all")}`);
-check("it names what it ignores", shown(0) === "Guard -5" && shown(3) === "Guard (3 ignored) -2" && shown("all") === "no Guard line");
+check("it names what it ignores", shown(0) === "Guard -5" && shown(3) === "Guard (3 ignored) -2" && shown("all") === "Guard (all ignored) 0");   // v0.0.880: "all" names itself (was: no Guard line)
 check("each row keeps its own ig; a retarget asks the rules again", /\.\.\.\(ig \? \{ ig \} : \{\}\)/.test(src("module/ccdamage.mjs")) && src("module/ccdamage.mjs").includes("guardIgnoredBy(user, s.igTraits, t.actor"));
 
 console.log("--- 5. Gap Thrust moved onto the rule");

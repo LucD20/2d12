@@ -15,7 +15,7 @@ import { autoChip, TWOD12, traitGroupOf, highlightText, effectiveFrequency, pret
 import { rawTierLine, modifierBlocks, actionOnlyTalent } from "./preview.mjs";
 import { prereqLine } from "./talents.mjs";
 import { actionChanges, unloadedWeapon, traitsFor } from "./actionrows.mjs";
-import { rollSource } from "./rollsource.mjs";
+import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: a rollChoice `always` rule (Combat Hallmark)
 import { modifierList, damageSteps } from "./effects.mjs";
 import { collectBonuses, bonusesNotNow } from "./bonus.mjs";
 import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview.mjs";
@@ -51,7 +51,7 @@ async function cell(item, v, n, ch) {
 
 /** The roll dialog's own sources for the "Your roll" chips, about you only (no target): see rollStripChips in cardview.mjs. */
 export function rollStripSources(actor, item) {
-  const traits = traitsFor(actor, item), src = rollSource(actor.system ?? {}, item.system);
+  const traits = traitsFor(actor, item), src = rollSourceFor(actor, item);
   const safe = (f, d) => { try { return f(); } catch (e) { console.warn("twod12 | Your roll", e); return d; } };
   const bonuses = [];
   for (const t of [1, 2, 3]) bonuses.push(...safe(() => collectBonuses(actor, traits, t, { target: null, mod: src.mod }), []));
@@ -60,7 +60,7 @@ export function rollStripSources(actor, item) {
     chips: rollStripChips({
       mods: safe(() => modifierList(actor, traits, [], null), []),
       doom: safe(() => doomStatus(actor) || (actor.system?.armorUntrained ? "Untrained armor" : ""), ""),
-      exhausted: Number(actor.system?.exhausted ?? 0),
+      exhausted: Number(actor.system?.exhaustedNow ?? actor.system?.exhausted ?? 0),
       steps: safe(() => damageSteps(actor, traits, null), {}),
       bonuses,
       notNow: safe(() => bonusesNotNow(actor, traits), []),
@@ -100,7 +100,7 @@ const stLine = (label, html, cls = "") => `<div class="st-l${cls ? ` ${cls}` : "
 /** item: an Action. actor (optional): the creature that has it. use: the Version buttons are buttons (false on the Build tab and with no actor).
  *  short (v0.0.441, pack SHEETS-HUD): the sheets' short card under an Action's bar (cardmodel.mjs SHORT_CARD: no Flavor, rank word, Distance,
  *  Attack / Save line, Your roll, Ruler or Use button; the bar's stamps are the Use buttons). */
-export async function buildActionCard(item, { actor = null, use = true, short = false } = {}) {
+export async function buildActionCard(item, { actor = null, use = true, short = false, freeAp = null } = {}) {
   if (short) use = false;
   const it = item.system, versions = it.versions ?? [];
   const ch = actor ? actionChanges(actor, item) : null;
@@ -108,8 +108,10 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   const canUse = !!actor && use;
   const now = canUse ? await apNow(actor) : null;
   const btns = versionButtons(versions.map(v => v.ap), { reaction: !!it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });
-  const offAt = ap => btns.find(b => b.ap === (Number(ap) || 0)) ?? { off: false, why: "" };
-  const costOf = v => (it.reaction ? `${v.ap}R` : `${v.ap} AP`);
+  // v0.0.880 (Lucas, Channel Elements in the start stack: "it doesn't use AP but it says it is"): a free use shows its own cost and is never off
+  const free = freeAp !== null && freeAp !== undefined;
+  const offAt = ap => (free ? { off: false, why: "" } : btns.find(b => b.ap === (Number(ap) || 0)) ?? { off: false, why: "" });
+  const costOf = v => (free ? `${Number(freeAp) || 0} AP` : it.reaction ? `${v.ap}R` : `${v.ap} AP`);
   // the Use button (outlined; struck and dashed with its reason); a Mode's button carries the Mode
   const useBtn = v => {
     if (!canUse) return "";

@@ -4,8 +4,15 @@
 // or a click elsewhere closes it and spends nothing. It replaces the pick window with the Modes' names.
 import { esc } from "./util.mjs";
 
-let lastEl = null, open = null;
-if (typeof document !== "undefined") document.addEventListener("pointerdown", ev => { if (!open?.contains?.(ev.target)) lastEl = ev.target; }, true);
+let lastEl = null, lastPt = null, open = null;
+if (typeof document !== "undefined") document.addEventListener("pointerdown", ev => { if (!open?.contains?.(ev.target)) { lastEl = ev.target; lastPt = { x: ev.clientX, y: ev.clientY }; } }, true);
+/** Pure (v0.0.866, Lucas, 2026-12-19: from the Token HUD the card opened at the top right): what the card stands beside. The element pressed when it is
+ *  still on the screen with a size; else the point pressed (the HUD redraws its list, so the pressed element can be gone or empty); else the middle. */
+export function anchorRect(rect, pt, vw, vh) {
+  if (rect && (rect.width > 0 || rect.height > 0)) return rect;
+  if (pt && Number.isFinite(pt.x) && Number.isFinite(pt.y)) return { left: pt.x, top: pt.y, right: pt.x, bottom: pt.y };
+  return { left: vw / 2 - 180, top: vh / 2, right: vw / 2 + 180, bottom: vh / 2 };
+}
 
 const ONCE = { atwill: "At-will", turn: "Once per turn", round: "Once per round", encounter: "Once per encounter", daily: "Once per day" };
 
@@ -16,7 +23,7 @@ export const artHeadHtml = (name, freq, kind = "Art") => `<div class="ac-top"><b
 // v0.0.465 (Lucas, checklist v0.0.464: "clicking it again should close it (right click too)"): the press on what opened it closes it, and that
 // click doesn't open it again; a right-click there closes it too (its menu doesn't open)
 let closedFrom = { item: "", t: 0 };
-export async function openArtCard(actor, item, pick, at = lastEl) {
+export async function openArtCard(actor, item, pick, at = lastEl, { freeAp = null } = {}) {
   if (typeof document === "undefined") return null;
   if (closedFrom.item && closedFrom.item === item?.uuid && Date.now() - closedFrom.t < 600) { closedFrom = { item: "", t: 0 }; return null; }
   open?._closeArt?.();
@@ -24,9 +31,9 @@ export async function openArtCard(actor, item, pick, at = lastEl) {
   const { effectiveFrequency } = await import("./config.mjs");
   const div = document.createElement("div");
   div.className = "twod12-hudcard twod12-artcard";
-  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${artHeadHtml(item.name, effectiveFrequency(item.system), item.system?.category)}${await buildActionCard(item, { actor })}`;
+  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${artHeadHtml(item.name, effectiveFrequency(item.system), item.system?.category)}${await buildActionCard(item, { actor, freeAp })}`;
   document.body.append(div);
-  const r = at?.isConnected ? at.getBoundingClientRect() : { left: window.innerWidth / 2 - 180, top: window.innerHeight / 2, right: window.innerWidth / 2 + 180, bottom: window.innerHeight / 2 };
+  const r = anchorRect(at?.isConnected ? at.getBoundingClientRect() : null, at === lastEl ? lastPt : null, window.innerWidth, window.innerHeight);
   const w = div.offsetWidth, h = div.offsetHeight;
   // v0.0.465 (Lucas: "it should first appear next to the action, not all the way up the window"): beside what was clicked (its right, else its
   // left), its bottom level with it so it grows upward from there; always on the screen

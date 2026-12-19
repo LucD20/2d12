@@ -25,7 +25,7 @@ removing the last term leaves no when: true
 a roll's rule offers the Action's traits and the target: true 
 a standing number offers no Action and no target: true 
 a flag already in the list isn't offered again: true 
-   a standing rule: While they… 13, Its origin 6, What gave it 5 | not offered: 57
+   a standing rule: While they… 15, Its origin 7, What gave it 5 | not offered: 61
 the menu lists the parts and the slots (v0.0.761: no "Not offered here" note): true 
 the menu offers no family the rule can't read: true 
 --- 4. the editor's markup

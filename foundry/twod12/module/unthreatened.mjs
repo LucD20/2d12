@@ -63,6 +63,8 @@ export function registerUnthreatened() {
   });
   Hooks.on("deleteToken", doc => { checkUnthreatenedEffects(null, new Set([doc.id])).catch(fail); });
   Hooks.on("createActiveEffect", fx => {
-    if (fx?.statuses?.has?.("unconscious") || fx?.statuses?.has?.("dead")) checkUnthreatenedEffects().catch(fail);
+    // v0.0.880 (Lucas, n829: "if I click to apply while not threatening it still does it until I move my token around"): such an Effect is
+    // checked as it is made, so one given without a threat ends at once
+    if (fx?.statuses?.has?.("unconscious") || fx?.statuses?.has?.("dead") || effectEnds(fx).originStopsThreatening) checkUnthreatenedEffects().catch(fail);
   });
 }

@@ -3,7 +3,7 @@
 // A creature on the line to the target's center gives Low cover. A Large attacker uses its best square; a Large target uses its outer corners.
 
 import { homePos, leanOf, pickPeek, CORNERS, CORNER_LABEL } from "./lean.mjs";
-import { hasCore } from "./rulequery.mjs";
+import { hasCore, coverGivenBy } from "./rulequery.mjs";
 import { sameLevel } from "./levels.mjs";
 
 export const COVER_LABELS = ["No cover", "Low cover", "Medium cover", "High cover", "Total cover"];
@@ -41,6 +41,8 @@ const centerOf = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
 /** The core rework D5 (book, Chapter 3): a Prone or dead creature gives no cover (it lies too low to be in the way). */
 export const liesLow = t => { const st = t?.actor?.statuses; return !!(hasCore(t?.actor, "lowPosture") || st?.has?.("prone") || st?.has?.("dead") || t?.document?.hasStatusEffect?.("dead")); };
 const inset = (r, f) => { const e = f * canvas.grid.size; return { x: r.x + e, y: r.y + e, w: Math.max(1, r.w - 2 * e), h: Math.max(1, r.h - 2 * e) }; };
+/** v0.0.869 (E15): the cover the creatures in the way give: Low, or the most one of them gives (rulequery.mjs coverGivenBy: Heat Haze's Medium). */
+export const givenBy = (blockers, of = coverGivenBy) => Math.max(1, ...blockers.map(t => of(t?.actor)));
 const cornersOf = r => [{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }];
 
 /** The centers of the squares a token occupies (the possible starting squares of a Large attacker). */
@@ -103,7 +105,7 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
       // v0.0.350: a creature whose square the center line crosses is in the way; a line along an edge or through a corner point doesn't count
       const blockers = blocked < 4 ? crowd.filter(t => segmentHitsRect(origin, tc, inset(rectOf(t), WAY_INSET))) : [];
       const inWay = blockers.length > 0;
-      const rawLevel = Math.min(4, Math.max(blocked, inWay ? 1 : 0));
+      const rawLevel = Math.min(4, Math.max(blocked, inWay ? givenBy(blockers) : 0));
       if (!best || rawLevel < best.rawLevel || (rawLevel === best.rawLevel && blocked < best.blocked)) {
         best = { rawLevel, blocked, origin, sqCorners, tc, blockers, inWay };
       }
@@ -132,8 +134,9 @@ export function coverFromPoint(point, target, { blockedFn: bf = wallBlocks, othe
   let best = null;
   for (const sq of squareRects(tr)) {
     const blocked = cornersOf(inset(sq, cornerInset())).filter(c => blockedFn(point, c)).length;
-    const inWay = blocked < 4 && crowd.some(t => segmentHitsRect(point, centerOf(sq), inset(rectOf(t), WAY_INSET)));   // v0.0.350
-    const rawLevel = Math.min(4, Math.max(blocked, inWay ? 1 : 0));
+    const blockers = blocked < 4 ? crowd.filter(t => segmentHitsRect(point, centerOf(sq), inset(rectOf(t), WAY_INSET))) : [];   // v0.0.350
+    const inWay = blockers.length > 0;
+    const rawLevel = Math.min(4, Math.max(blocked, inWay ? givenBy(blockers) : 0));
     if (!best || rawLevel < best.rawLevel || (rawLevel === best.rawLevel && blocked < best.blocked)) {
       best = { rawLevel, blocked, inWay };
     }

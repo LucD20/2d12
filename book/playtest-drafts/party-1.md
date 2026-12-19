@@ -34,7 +34,7 @@
 ### Draft Combat Talent — `Shared Burden` *(from `cards/talents-playtest.md`)*
 > **Oath of Burden** · `Round · 0 AP` · `[Focus]`
 > *You set your shoulder beside theirs: whatever comes for them comes through you.*
-> **Target:** One ally you perceive.
+> **Target:** One ally.
 > **Effect:** The target is your **Bound Ally** `(EoE)`. If another creature was your Bound Ally, it no longer is. While you have a Bound Ally, you have the Reaction **Bear the Blow**.
 >
 > **Bear the Blow** · `Turn · 0R`
@@ -80,7 +80,7 @@
 > **Fundamentals** · Fighter Feature · Level 1
 > Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0).
 > - **Battering Charge** *(Thaugrim's Pick 1)*: Your `Charge` requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On **Tier 2 or 3** of its `Basic Attack`, the target is **Pushed 1** (and **Prone** on Tier 3 if it is **Bloodied**).
-> - **Brutish Grip** *(Thaugrim's Pick 2)*: You can use `Shove` and `Trip` without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct.
+> - **Brutish Grip** *(Thaugrim's Pick 2)*: You can use `Shove` and `Trip` without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists.
 > - **Press the Advantage** *(menu option)*: Your `Basic Attack` gains, after its Tiers: **Tier 2:** You can **Push 1**. **Tier 3:** You can **Push 2**. Whenever you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push.
 > - **Second Wind** *(menu option)*: When you use `Steel Yourself`, you also gain **3 Guard** (`4 Guard` on the 2 AP Version).
 
@@ -115,12 +115,12 @@
 ### Draft Witch Features
 > **Evil Eye** · Witch Innate Hex · `Round · 1 AP` · `[Witch, Power, Save, Astral, Thaumaturgy, Focus, Handle, Incanted, Magical, Spell, Innate]`
 > *Your gaze settles on them, and their thoughts turn sour and clumsy.*
-> **Distance:** `6 sq.` · **Target:** One enemy you perceive · **Save:** Mind Save vs. Power DC.
+> **Distance:** `6 sq.` · **Target:** One enemy · **Save:** Mind Save vs. Power DC.
 > **Tier 1:** **Riled 2** `(1 round)`. · **Tier 2:** **Riled 1** `(1 round)`. · **Tier 3:** No effect.
 
 > **Hold the Hex** · Witch Feature · `Round · 1 AP` · `[Witch, Focus, Magical]`
 > *You keep your eye fixed on the crack in their nerve.*
-> **Distance:** `6 sq.` · **Target:** One enemy you perceive suffering from a condition or ongoing effect from one of your `[Witch]` Actions.
+> **Distance:** `6 sq.` · **Target:** One enemy suffering from a condition or ongoing effect from one of your `[Witch]` Actions.
 > **Effect:** Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal).
 
 > **Feed on Misery** · Witch Feature · `Passive`
@@ -134,20 +134,20 @@
    - **Strained** *(after Tiers)*: On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level `(EoT)`.
    - **Overcast:** Carry. **+1 Surge:** Also ignores Medium Cover.
 2. **Crooked Step** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP` · `[Witch, Power, Save, Focus, Magical, Spell]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Instinct Save vs. Power DC.
-   - **T1:** Whenever the target leaves a square during a `[Move]` Action, it falls **Prone** after its first square unless it spends **1 extra AP** to steady itself (once per turn) `(2 rounds)`.
-   - **T2:** The same `(1 round)`.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Instinct Save vs. Power DC.
+   - **T1:** The first `[Move]` Action the target uses on its turn costs **1 extra AP**, or it falls **Prone** after its first square and the Action ends `(2 rounds)`.
+   - **T2:** As T1, but `1 round`.
    - **T3:** Its next `[Move]` Action before EoT costs **1 extra square** to start.
    - **Overcast:** Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1.
 3. **Borrowed Pace** *(Astral 1 • Enchantment 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell, Woven]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Appeal Save vs. Power DC.
-   - **T1:** While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition `(2 rounds)`.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Appeal Save vs. Power DC.
+   - **T1:** While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts `(2 rounds)`.
    - **T2:** While you hold this spell, the target's Speed can't exceed yours `(2 rounds)`.
    - **T3:** No effect.
-   - **Special:** If the target's Speed is higher than yours, you gain **+1 Speed (Support)**.
+   - **Special:** While the target's Speed (before this spell limits it) is higher than yours, you have **+1 Speed (Support)**.
    - **Overcast:** Carry. **+1 Surge:** Whenever the target uses a `[Move]` Action while held, you may `Evade 1` (once per round).
 4. **Frays of Sleep** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP · 1 Surge` · `[Power, Save, Focus, Magical, Spell]`)*
-   - *Distance:* `6 sq.` · *Target:* One enemy you perceive · *Save:* Mind Save vs. Power DC.
+   - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Mind Save vs. Power DC.
    - **T1:** `[R] 2d6! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) and it is **Exhausted 1** `(2 rounds)`.
    - **T2:** `[R] 1d8! Ps`; the target's `[Strike]` Actions deal `1d6` less damage (min 0) `(1 round)`.
    - **T3:** `[R] 1d4! Ps`.
@@ -156,7 +156,7 @@
 ### Draft Combat Talent — `Reach Spell`
 > **Reach Spell** · Talent · Stage 0 · `Round · 1 AP` · `[Focus]`
 > *You stretch your casting across the field.*
-> **Effect:** Your next `[Spell]` Action this turn increases its Distance by **+3 squares** (or **+2 squares** to each range band).
+> **Effect:** Your next `[Spell]` Action this turn has **double** its Distance (with range bands, only the first band doubles).
 
 ---
 
@@ -190,7 +190,7 @@
 1. **Fault Line** *(Earth 1 • Alteration 1 · `Round · 2 or 3 AP` · `[Power, Area, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` (Line starts anywhere in range) · *Save:* Body Save vs. Power DC.
    - **2 AP (`Line 4`):** **T1:** `[V] 2 + 1d6! Bl`; **Prone**. · **T2:** `[V] 2 + 1d4! Bl`. · **T3:** `[V] 1d4! Bl`. The Line becomes **Difficult Terrain** `(2 rounds)`.
-   - **3 AP (`Line 6`):** As 2 AP in a **Line 6**, plus raise a **Stone Slab** in one empty square of the Line `(2 rounds)` *(blocks movement & LoE, gives Cover like a wall; breaks if one Action deals 5+ damage)*.
+   - **3 AP (`Line 6`):** As 2 AP in a **Line 6**, plus raise a **Stone Slab** in one empty square of the Line *(it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)*.
    - **Overcast:** Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line.
 2. **Stonebind Grit** *(Earth 1 • Alteration 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` · *Target:* One creature · *Save:* Body Save vs. Power DC.

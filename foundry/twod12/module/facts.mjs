@@ -92,6 +92,13 @@ const classOfSubject = s => (s === "self" || s === "origin" || s === "cause" ? "
 
 const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const who = s => ({ self: "they", target: "the target", user: "the creature", origin: "its origin" }[s] ?? s);
+/** v0.0.863: a Guard comparison's words ("against a target with Guard", "while they have 3 Guard or more"). */
+function guardW(X, op, n, yes) {
+  const amt = op === "atLeast" && Number(n) === 1 ? "Guard" : `${n} Guard${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`;
+  const none = op === "atLeast" && Number(n) === 1 ? "no Guard" : `not ${amt}`;
+  const what = yes ? amt : none;
+  return X === "target" ? `against a target with ${what}` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${what}`;
+}
 const theirs = s => ({ self: "they're", target: "the target is", user: "the creature is", origin: "its origin is" }[s] ?? `${s} is`);
 const isnt = s => ({ self: "they aren't", target: "the target isn't", user: "the creature isn't", origin: "its origin isn't" }[s] ?? `${s} isn't`);
 const W = (clause, not) => ({ clause, not });
@@ -110,7 +117,12 @@ for (const X of ["self", "target", "user", "origin"]) {
   const st = w => (X === "target" ? W(() => `against a ${w} target`, () => `against a target that isn't ${w}`) : W(() => `while ${theirs(X)} ${w}`, () => `while ${isnt(X)} ${w}`));
   fam(X, "bloodied", { marks: X === "self" ? "S" : "E", words: st("Bloodied") });
   fam(X, "strained", { marks: "E", words: st("Strained") });
-  fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => `while ${theirs(X)} ${slugLabel("condition", v)}`, v => `while ${isnt(X)} ${slugLabel("condition", v)}`) });
+  // v0.0.863 (Lucas, 2026-12-18, "Build E1 to E3"; Feed on Misery: "a creature that already has a condition"): the value "any" is any of Chapter 8's
+  // conditions (an applied Effect whose source is a Condition: rulequery.mjs creatureView)
+  const anyC = yes => (X === "target" ? `against a target with ${yes ? "a" : "no"} condition` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${yes ? "a" : "no"} condition`);
+  fam(X, "condition", { values: "condition", numeric: true, marks: "E", words: W(v => (v === "any" ? anyC(true) : `while ${theirs(X)} ${slugLabel("condition", v)}`), v => (v === "any" ? anyC(false) : `while ${isnt(X)} ${slugLabel("condition", v)}`)) });
+  // v0.0.863 (E1; Vicious Swing: "if the target has Guard"): the Guard the creature has now (book, Chapter 4, Guard)
+  fam(X, "guard", { type: "number", marks: "E", words: W((op, n) => guardW(X, op, n, true), (op, n) => guardW(X, op, n, false)) });
   // v0.0.793 (the armor pass, P3; Lucas 2026-12-14, "Yes": new facts, Engaged; book, Chapter 5, Engaged; Buff Coat): adjacent to an enemy, both
   // able to be Engaged, read on the map (escalation.mjs mapGate "engaged", set by twod12.mjs); no map or no token: unknown
   fam(X, "engaged", { marks: "S", words: st("Engaged") });
@@ -130,6 +142,9 @@ fam("self", "own-turn", { marks: "E", words: W(() => "on their own turn", () => 
 // ground (the book, Chapter 3, Solid Ground: not while flying, swimming or climbing, nor on an area that says so: a Zone or Aura row notSolidGround;
 // standing on a creature is the GM's). Read by the bearer's view (rulequery.mjs creatureView; the ground through escalation.mjs setGroundGate, set by areafx.mjs solidGroundOf)
 fam("self", "armor", { values: "armor", marks: "S", words: W(v => (v === "none" ? "while they wear no armor" : `while they wear ${slugLabel("armor", v)} armor`), v => (v === "none" ? "while they wear armor" : `while they don't wear ${slugLabel("armor", v)} armor`)) });
+// v0.0.879 (E10, Borrowed Pace's Special; Lucas, 2026-12-19: "Checked live"): the creature the Effect is aimed at is faster than them (its Speed
+// before any cap, against theirs without the rules this fact gates: speedmods.mjs outpacedBy)
+fam("self", "outpaced", { type: "relation", values: "roles", only: ["aim"], class: "now", marks: "S", words: W((v, nm) => `while ${roleW(v, nm)} is faster than them`, (v, nm) => `while ${roleW(v, nm)} isn't faster than them`) });
 fam("self", "solid-ground", { marks: "S", words: W(() => "while they're on solid ground", () => "while they aren't on solid ground") });
 fam("target", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", "U2", "F", "V", "G"], marks: "S", words: W((v, nm) => `against ${roleW(v, nm)}`, (v, nm) => `against any creature but ${roleW(v, nm)}`) });
 fam("user", "is", { type: "relation", values: "roles", only: ["origin", "aim", "self"], points: ["R1", "R2", "D", "C", ...MOMENT_PTS], marks: "E S", words: W((v, nm) => (v === "self" ? "from their own Action" : `made by ${roleW(v, nm)}`), (v, nm) => (v === "self" ? "from another creature's" : `made by any creature but ${roleW(v, nm)}`)) });
@@ -185,6 +200,11 @@ fam("roll", "critical", { points: ["R2"], marks: "R", words: W(() => "on a Criti
 fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`, v => `not with ${/^[aeiou]/.test(v) ? "an" : "a"} ${slugLabel("property", v)} weapon`) });
 // v0.0.856 (Lucas, 2026-12-18: "Build weapon is host"): the roll is made with the weapon the rule comes from (its host: a weapon's own rules, or a
 // built-in property source of that weapon). Unknown when the roll names no weapon or the rule has no weapon host
+// v0.0.874 (E13, Combat Hallmark; Lucas, 2026-12-19): the Action is the item its rule's host chose (a Feature's `chosenId`, chosen on a Rest: rest.mjs),
+// or one its chosen Talent gives. Unknown when the use names no item or the host chose none
+// v0.0.877 (E11, Battering Charge: "On Tier 2 or 3 of its Basic Attack"): the Action whose card this use came from (an @Use button: the Charge's Basic Attack)
+fam("action", "via", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `used from their ${slugLabel("name", v)}`, v => `not used from their ${slugLabel("name", v)}`) });
+fam("action", "chosen", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(() => "with the Talent its Feature chose", () => "not with the Talent its Feature chose") });
 fam("weapon", "is", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(() => "with this weapon", () => "not with this weapon") });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
@@ -205,17 +225,17 @@ export const SLOTS = [
 ];
 const SLOT_OF = { action: "action", source: "roll", roll: "roll", weapon: "weapon", target: "against", user: "against", damage: "damage", self: "self", origin: "origin", cause: "cause", applied: "cause" };
 const MENU = {
-  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…",
-  "self:sees": "see its origin", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:material": "wear a material…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
+  "self:bloodied": "are Bloodied", "self:strained": "are Strained", "self:condition": "have a Condition…", "self:effect": "have an Effect…", "self:escalation": "their Escalation is…", "self:guard": "have Guard…",
+  "self:sees": "see its origin", "self:outpaced": "are slower than the creature it is aimed at", "self:moved-since-strike": "have moved since their last Strike this turn", "self:left-square": "have left their square this turn", "self:own-turn": "it is their own turn", "self:armor": "wear armor of a category…", "self:material": "wear a material…", "self:solid-ground": "are on solid ground", "self:engaged": "are Engaged", "self:threatens": "threaten the target",
   "target:bloodied": "a Bloodied target", "target:strained": "a Strained target", "target:condition": "a target with a Condition…", "target:effect": "a target with an Effect…", "target:is": "the target is…", "target:material": "a target in a material…",
-  "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:engaged": "an Engaged target", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
+  "target:mark": "a target they marked…", "target:tag": "a target with a Tag…", "target:distance": "a target within N squares", "target:guard": "a target with Guard…", "target:engaged": "an Engaged target", "target:ally": "an ally", "target:enemy": "an enemy", "target:becomes": "the damage makes it…",
   "user:bloodied": "made by a Bloodied creature", "user:strained": "made by a Strained creature", "user:condition": "made by a creature with a Condition…", "user:effect": "made by a creature with an Effect…", "user:is": "made by…", "user:material": "made by a creature in a material…",
-  "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
-  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:engaged": "is Engaged", "origin:material": "wears a material…",
+  "user:mark": "made by a creature they marked…", "user:tag": "made by a creature with a Tag…", "user:distance": "made by a creature within N squares", "user:guard": "made by a creature with Guard…", "user:ally": "made by an ally", "user:enemy": "made by an enemy", "user:hears": "made by a creature that can hear them", "user:flanks": "made by a creature flanking them", "user:engaged": "made by an Engaged creature",
+  "origin:bloodied": "is Bloodied", "origin:strained": "is Strained", "origin:condition": "has a Condition…", "origin:effect": "has an Effect…", "origin:engaged": "is Engaged", "origin:guard": "has Guard…", "origin:material": "wears a material…",
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
-  "weapon:property": "has a property…", "weapon:is": "is this weapon", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
+  "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
@@ -401,6 +421,7 @@ export function numberOf(s, facts) {
   if (CREATURES.has(f.subject) && f.subject !== "self" && facts.get("self")?.uuid && v.uuid === facts.get("self").uuid) return null;
   switch (f.family.key) {
     case "self:escalation": return v.escalation ?? null;
+    case "self:guard": case "target:guard": case "user:guard": case "origin:guard": return v.guard ?? null;   // v0.0.863 (E1)
     case "self:condition": case "target:condition": case "user:condition": case "origin:condition": { const c = v.condition?.(f.value); return c === true ? 1 : Number(c) || 0; }
     case "target:distance": case "user:distance": return v.distance ?? null;
     case "action:ap": return v.ap ?? null;
@@ -469,6 +490,8 @@ function testFact(s, facts) {
     case "roll:critical": return yes(v.critical === undefined ? null : !!v.critical);   // v0.0.784
     case "weapon:property": return yes(has(v.properties, val));
     case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
+    case "action:via": return yes(v.via === undefined ? null : v.via === val);   // v0.0.877: no mark, not from a card (null: no use read)
+    case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));
     case "cause:trait": return yes(has(v.traits, val));

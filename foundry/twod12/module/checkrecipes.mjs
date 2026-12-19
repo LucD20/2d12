@@ -120,8 +120,8 @@ export function recipeHelpers({ sleep, waitFor, findCompendiumDoc }) {
   }); }
   /** v0.0.801: a die's value from its faces (a 12 counts 11 and rolls again: Chapter 1, Exploding Dice). */
   function dieValue(faces) { return faces.map(f => Number(String(f).replace(/\D+/g, ""))).filter(Number.isFinite).reduce((s, f) => s + (f === 12 ? 11 : f), 0); }
-  /** The DC of a one-creature Check window (its bar: "One roll against DC N"). */
-  function RDcOf(app) { return Number((app.element.querySelector(".rd-foot-live")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
+  /** The DC of a one-creature Check window (its sum row's "vs DC N", or its DC field; v0.0.865: the bar no longer says it). */
+  function RDcOf(app) { const f = app.element.querySelector(".rd-term.vs input"); return Number(f ? f.value : (app.element.querySelector(".rd-term.vs")?.textContent ?? "").match(/DC (\d+)/)?.[1]); }
 
   /* ---- v0.0.807 (Lucas: "Write the recipes"): a roll or Save window opened as the selected token, read, closed without rolling */
   function rollWindows() { return [...(foundry.applications?.instances?.values?.() ?? [])].filter(x => ["RollWindow", "CheckRollWindow"].includes(x?.constructor?.name)); }

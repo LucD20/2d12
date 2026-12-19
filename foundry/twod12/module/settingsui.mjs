@@ -413,11 +413,11 @@ export function registerSettingsUi() {
   if (typeof game !== "undefined" && game.settings?.register) {
     game.settings.register(F, "autoApplyDamage", {
       name: "Apply damage automatically",
-      hint: "Off: each target waits for a click on Apply. A Vigor or Resolve choice always waits for its pick.",
+      hint: "On: damage lands on each target as soon as it is rolled. Off: each target waits for a click on Apply. A Vigor or Resolve choice always waits for its pick.",
       scope: "world",
       config: true,
       type: Boolean,
-      default: false
+      default: true   // v0.0.881 (Lucas, 2026-12-19: "Put apply damage automatically on for playtest"; "Default on")
     });
   }
   if (typeof Hooks !== "undefined") {

@@ -9,8 +9,10 @@ import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
-import { UI_HEX } from "./config.mjs";
+import { UI_HEX, TWOD12 as TWOD12_CFG } from "./config.mjs";
+const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
+import { weaponsFor as hudWeaponsFor } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -79,6 +81,9 @@ async function actionsOf(actor) {
   try { const { pcModel } = await import("./pcsheet.mjs"); pc = await pcModel(actor.sheet, {}); } catch (e) { console.warn("twod12 | HUD: the sheet's model", e); }
   const rows = new Map([...(pc?.sections ?? []).flatMap(s => s.rows ?? []), ...(pc?.basic ?? []).flatMap(c => c.rows ?? [])].map(r => [r.id, r]));
   const now = await apNow(actor), quick = quickKeys(actor), escNow = Number(actor.system?.escalation) || 0;
+  // v0.0.881 (Lucas: "The ranges on the HUD didnt update with Reach Spell"): the Distance as its `changesAction` rules change it now
+  const { actionChangesFor } = await import("./hooks.mjs"), { changedView } = await import("./split.mjs");
+  const changedSys = i => { try { return changedView(i, actionChangesFor(actor, i))?.system ?? i.system; } catch (e) { return i.system; } };
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
@@ -86,7 +91,7 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: it.reaction ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(it, actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? null), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(changedSys(i), actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? (it.traits?.has?.("weapon") ? (hudWeaponsFor(actor, i)[0] ?? null) : null)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
@@ -227,7 +232,8 @@ async function barModel(actor, token = null) {
     const source = String(ef.name ?? "").replace(/\s*\([^)]*\)\s*$/, "");
     (ef.getFlag?.(F, "grants") ?? []).forEach((g, index) => {
       if (!(g.left > 0)) return;
-      const action = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
+      const action0 = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
+      const action = g.sub ? `${action0} (${TWOD12_SUBS?.[g.sub] ?? g.sub})` : action0;   // v0.0.880 (Hammer Then Beak): "Basic Attack (Blunt)"
       let free = [];
       try { free = FU.grantTargetOrder(FU.grantCardTargets(actor, ef.id), g.used ?? [], 0).filter(t => !(g.used ?? []).includes(t?.uuid)); } catch (e) { free = []; }
       for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: UI_HEX.gold, sub: `from ${source}`, wait: !!g.wait, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }
@@ -251,13 +257,18 @@ async function barModel(actor, token = null) {
   });
   const wait = myRxs[0] ?? null;
   for (const w of myRxs) rx.forEach(l => { if (l.id === w.itemId) l.ready = true; });
+  // v0.0.881 (Lucas, 2026-12-19: "A new Features tab in the Token HUD"; "Features + passives"): the creature's Features (its class's, its Folk's,
+  // an NPC's traits) and its Talents, a column each; a click shows the card (buildFeatureCard)
+  const featLine = i => ({ id: i.id, name: i.name, freq: "none", pass: true, feat: true, state: "", dist: "", stamps: [] });
+  const byName = (x, y) => String(x.name).localeCompare(String(y.name));
+  const featCols = [["feature", "Features"], ["talent", "Talents"]].map(([type, label]) => ({ key: type, label, fq: UI_HEX.gold, lines: [...(actor.itemTypes?.[type] ?? [])].sort(byName).map(featLine) })).filter(c => c.lines.length);
   // v0.0.621 (Lucas: "Remove the number of actions on the token hud"): the tabs no longer show the count (hudview.mjs); it stays in the model
-  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : basic.filter(usable).length }));
+  const tabs = (npc ? HUD_TABS_NPC : HUD_TABS_PC).map(([k, label]) => ({ k, label, count: k === "act" ? act.filter(usable).length : k === "rx" ? rx.filter(usable).length : k === "feat" ? featCols.reduce((n, c) => n + c.lines.length, 0) : basic.filter(usable).length }));
   if (!tabs.some(t => t.k === st.tab)) st.tab = "act";
   // v0.0.441 (the HUD mockup's decision 2, R4): a waiting Reaction no longer opens the Reactions tab: it shows in the Situational section
   const tab = st.tab;
   if (grants.length && !st.tabChosen) st.tab = "act";
-  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : colsOf(act, { grouped: true });
+  const cols = tab === "rx" ? colsOf(rx) : tab === "basic" ? colsOf(basic, { maxCols: 4 }) : tab === "feat" ? featCols : colsOf(act, { grouped: true });
   // the identity column
   const sg = v => (Number(v) > 0 ? `+${Number(v)}` : Number(v) < 0 ? `−${-Number(v)}` : "0");
   const { statBreakdowns } = await import("./statbreak.mjs");
@@ -831,10 +842,10 @@ async function showCard(actor, item, at) {
 }
 async function showCardNow(actor, item, at) {
   closePop();
-  const { buildActionCard } = await import("./actioncard.mjs");
+  const { buildActionCard, buildFeatureCard } = await import("./actioncard.mjs");
   const div = document.createElement("div");
   div.className = "twod12-hudcard";
-  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${await buildActionCard(item, { actor })}`;
+  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${item.type === "action" ? await buildActionCard(item, { actor }) : await buildFeatureCard(item, { actor })}`;   // v0.0.881: a Feature's or Talent's card
   document.body.append(div);
   const r = at.getBoundingClientRect();
   div.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - div.offsetWidth - 8))}px`;
@@ -1037,6 +1048,7 @@ async function onClick(ev) {
   if (!actor) return;
   const item = actor.items.get(b.closest("[data-item-id]")?.dataset.itemId ?? b.dataset.item ?? "");
   if (kind === "use" && item) { closePop(); return use(actor, item, Number(b.dataset.ap) || 0, ev.shiftKey); }
+  if (kind === "feat" && item) { if (st.cardId === item.id && st.card?.isConnected) return closePop({ keepOpen: true }); return showCard(actor, item, b); }   // v0.0.881: the Features tab
   if (kind === "line" && item && !ev.target.closest(".hb-st")) { const vs0 = (await actionsOf(actor)).list.find(x => x.id === item.id)?.versions ?? [], first = vs0.find(v => !v.off) ?? vs0.find(v => !v.lock); /* v0.0.453: a spent one too (the dialog warns) */ if (first) { closePop(); return use(actor, item, Number(first.ap) || 0, ev.shiftKey); } return; }
   if (kind === "hidefold") {   // v0.0.518: the Hiding entry folded to its title (or unfolded), for this viewer only
     let folded = []; try { folded = JSON.parse(localStorage.getItem("twod12.hideFold") ?? "[]"); } catch (e) { folded = []; }

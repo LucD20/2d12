@@ -68,7 +68,8 @@ console.log("shipped Reactions:", reactions.length, reactions.map(r => r.name).j
 const frozenUrl = new URL("t518-frozen.json", import.meta.url);
 const parity = {}, same = [];
 // v0.0.772 (stage 7c): a Reaction offered since the freeze (no answer frozen for it; its own test)
-const SINCE = { "Push Through": "v0.0.772, effectGain (t520)" };
+// v0.0.862 (automating Party 1): Living Stone's Interrupt and Opportunity Attack are offered now (their sentences: t524)
+const SINCE = { "Push Through": "v0.0.772, effectGain (t520)", "Living Stone": "v0.0.862, damage (t524)", "Opportunity Attack": "v0.0.862, movement (t524)" };
 for (const it of reactions) {
   if (SINCE[it.name]) { console.log(`  new since the freeze: ${it.name} (${SINCE[it.name]})`); continue; }
   // v0.0.771 (stage 7b): the shipped Reactions carry their triggers (book/cards, tools/cardgen.mjs): the same as the parity's of 7a

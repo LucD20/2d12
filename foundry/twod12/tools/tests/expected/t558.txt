@@ -13,10 +13,10 @@ crawlSpent: -=ignoreTerrain
 advanceInstead: evadeMove=0 -=ignoreTerrain -=passEnemies
 banner: freeMove=0 evadeMove=0 -=ignoreTerrain -=passEnemies
 bannerDrag: freeMove=0 evadeMove=0 moveLeft=0 -=ignoreTerrain -=passEnemies
-ended: freeMove=0 evadeMove=0 moveLeft=0 -=ignoreTerrain -=passEnemies -=noFarther -=lineTo
-givenUp: freeMove=0 evadeMove=0 -=charge -=ignoreTerrain -=passEnemies -=noFarther -=lineTo
-action: evadeMove=0 -=ignoreTerrain -=thenMove
-turn: diagPar=0 moveLeft=0 freeMove=0 evadeMove=0 -=ignoreTerrain -=thenMove -=chargeUse -=sneakAt -=moveUndo
+ended: freeMove=0 evadeMove=0 moveLeft=0 -=ignoreTerrain -=passEnemies -=noFarther -=lineTo -=tollFall
+givenUp: freeMove=0 evadeMove=0 -=charge -=ignoreTerrain -=passEnemies -=noFarther -=lineTo -=tollFall
+action: evadeMove=0 -=ignoreTerrain -=thenMove -=tollFall
+turn: diagPar=0 moveLeft=0 freeMove=0 evadeMove=0 -=ignoreTerrain -=thenMove -=chargeUse -=sneakAt -=moveUndo -=tollFall
 with other keys of the same update: evadeMove=0 -=ignoreTerrain -=passEnemies freeMove=4
 an unknown way throws: twod12 | no such end of a movement: nope
 --- a granted movement, one update (grantUpdate)

@@ -176,7 +176,7 @@ export const TWOD12 = {
     subtle: "Doesn't draw attention: it doesn't end Hide. On a [Spell], removes both Handle and Incanted.",
     subtleh: "On a [Spell], removes Handle only.",
     subtlei: "On a [Spell], removes Incanted only.",
-    signature: "Rolls your Signature Modifier (the higher of Weapon and Power). On every Tier, Tier 1 included, your Signature Attribute is added to the first damage instance. Never needs a weapon.",
+    signature: "Rolls your Signature Modifier (the higher of Arms and Power). It keeps its other traits: with Weapon it still needs a weapon.",   // v0.0.873: the book (Chapter 7); nothing is added to the damage
     split: "Two modes, Weapon and Power: choose one each time you use it. In that mode it takes the mode's trait and is an Action of that mode for every rule (a Weapon Action needs a weapon; a Power Action doesn't). Frequency, target, trigger and Critical are shared; the damage and traits are the mode's.",
     fear: "No rules of its own: other features refer to it.",
     archer: "A class trait: an Archer Action, one the Archer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // v0.0.522
@@ -255,7 +255,8 @@ export const TWOD12 = {
   automationRanks: { "": "(not set)", none: "Not implemented", bronze: "Bronze", silver: "Silver", gold: "Gold", mithril: "Mithril (retired)", diamond: "Diamond (retired)" },   // v0.0.315 (Lucas): Diamond, a Mithril card changed since (even only its text or buttons): to revise with him   // v0.0.250 (Lucas): Mithril, a card written with him (book/cards/with-lucas.txt)
   automationHints: { diamond: "Diamond: written with Lucas (Mithril), then changed by a later pack; it needs his quick revision (book/cards/with-lucas.txt lists what changed)", none: "Not implemented: read the card and do it by hand", bronze: "Bronze: a main part of the card is by hand", silver: "Silver: it runs; one limit or a minor part is by hand", gold: "Gold: the whole card runs, every limit it states checked", mithril: "Mithril: written with Lucas, card by card; what the rules leave by hand is listed" },
   // v0.0.186 (pack OT in the book, 16-talents.md): a Talent's Category, and the kinds of Prerequisite the Talent picker can check.
-  talentGroups: { skill: "Skill" },   // v0.0.590 (Lucas, 2026-11-30: placeholders until the Talents pass; "the only so far that I am sure will exist is Skill Talents"): Combat, Mobility and Magic removed
+  talentGroups: { combat: "Combat", skill: "Skill" },   // v0.0.874 (Lucas, 2026-12-19: "just add categories. Talents will gain categories"): Combat back for Combat Hallmark
+    // v0.0.590 (Lucas, 2026-11-30: placeholders until the Talents pass; "the only so far that I am sure will exist is Skill Talents"): Combat, Mobility and Magic removed
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5, Talents): the Talents are set aside: the class window offers none (every Talent slot stays empty;
   // the slots and the compendium's Talent items stay, and a Talent dropped on a sheet still works). book/cards/set-aside.txt lists them.
   talentsSetAside: true,
@@ -780,8 +781,8 @@ export function areaConfigOf(d) {
   if (!a) return null;
   // v0.0.215 (Lucas, playtest 2): an Emanation with no Distance is always around its user (Ground Slam, not only Self Actions): shown, not placed.
   const onSelf = a.shape === "emanation" && !a.within && !c?.withinRange;
-  const line = a.shape === "line";   // v0.0.214: a Line starts from you: no Distance
-  return { shape: a.shape, distance: a.size, targets: c?.targets || "all", self: !!c?.center && !line, keep: !!c?.keep, rounds: c?.rounds || 0, at: onSelf ? "self" : "", withinRange: line ? "" : c?.withinRange || "", ht: c?.ht || "", ...(line ? { within: 0 } : {}) };
+  const line = a.shape === "line";   // v0.0.214: a Line starts from you; v0.0.881 (Fault Line): unless the card gives it a Distance (two clicks, template.mjs)
+  return { shape: a.shape, distance: a.size, targets: c?.targets || "all", self: !!c?.center && !line, keep: !!c?.keep, rounds: c?.rounds || 0, at: onSelf ? "self" : "", withinRange: line ? "" : c?.withinRange || "", ht: c?.ht || "", ...(line ? { within: a.within || 0 } : {}) };
 }
 
 export const areaButton = d => {
@@ -790,7 +791,7 @@ export const areaButton = d => {
   if (!a) return "";
   // An Emanation with no "within" (no Distance) is centered on you: no placing needed (v0.0.215: not only Self Actions).
   const onSelf = a.shape === "emanation" && !a.within && !c?.withinRange;
-  const opts = [a.shape, `distance:${a.size}`, `targets:${c?.targets || "all"}`, `self:${c?.center && a.shape !== "line" ? "yes" : "no"}`, c?.keep ? "keep:yes" : "", c?.rounds ? `rounds:${c.rounds}` : "", c?.ht ? `ht:${c.ht}` : "", onSelf ? "at:self" : "", set ? "quick:yes" : "", `label:${onSelf ? "Apply Area" : "Place Area"}`];
+  const opts = [a.shape, `distance:${a.size}`, `targets:${c?.targets || "all"}`, `self:${c?.center && a.shape !== "line" ? "yes" : "no"}`, c?.keep ? "keep:yes" : "", c?.rounds ? `rounds:${c.rounds}` : "", c?.ht ? `ht:${c.ht}` : "", a.within > 0 ? `within:${a.within}` : "", onSelf ? "at:self" : "", set ? "quick:yes" : "", `label:${onSelf ? "Apply Area" : "Place Area"}`];
   return `@Template[${opts.filter(Boolean).join("|")}]`;
 };
 /** An Action that is a Talent: its category starts with "Talent" (Aim, Cut Through...). It goes in the Talents and Features tab, not only in Actions. */
@@ -895,11 +896,16 @@ export function distanceText(d, weapon = null) {
     const wants = d?.traits?.has?.("melee") ? "melee" : d?.traits?.has?.("ranged") ? "ranged" : "";
     // v0.0.419 (Lucas, playtest 5, A4: "Distance: Reach" sent him to the sheet's Reach): an NPC's melee attack reads "Reach (X)"
     const npcOf = weapon.parent?.type === "npc" || d?.parent?.parent?.type === "npc";
-    if (wants === "melee" && r.melee) return npcOf && !String(r.melee).includes("/") ? `Reach (${r.melee})` : sp(r.melee);
-    if (wants === "ranged" && r.ranged) return `${sp(r.ranged)}${r.thrown ? " (thrown)" : ""}`;
-    if (r.melee && r.ranged) return `${sp(r.melee)}, thrown ${sp(r.ranged)}`;
-    if (r.melee || r.ranged) return sp(r.melee || r.ranged);
-    if (weapon.system.range) return sp(weapon.system.range);   // a weapon with a Range but no Melee or Ranged property
+    if (wants === "melee" && r.melee && npcOf && !String(r.melee).includes("/")) return `Reach (${r.melee})`;
+    // v0.0.880 (Lucas, 2026-12-19: "I like the 'Weapon (1 sq.)' idea"): a PC's "Distance: Weapon" names the word and the weapon's Range, on every face
+    const sq = x => (/^[\d\s/]+$/.test(String(x)) ? `${x} sq.` : String(x));
+    const named = x => (low === "weapon" && !npcOf ? `Weapon (${sq(x)})` : x);
+    if (wants === "melee" && r.melee) return named(sp(r.melee));
+    const pc = low === "weapon" && !npcOf;
+    if (wants === "ranged" && r.ranged) return pc ? `Weapon (${sq(sp(r.ranged))}${r.thrown ? ", thrown" : ""})` : `${sp(r.ranged)}${r.thrown ? " (thrown)" : ""}`;
+    if (r.melee && r.ranged) return pc ? `Weapon (${sq(sp(r.melee))}, thrown ${sq(sp(r.ranged))})` : `${sp(r.melee)}, thrown ${sp(r.ranged)}`;
+    if (r.melee || r.ranged) return named(sp(r.melee || r.ranged));
+    if (weapon.system.range) return named(sp(weapon.system.range));   // a weapon with a Range but no Melee or Ranged property
   }
   if (low === "reach") { const a = d?.parent?.parent, n = Number(a?.system?.reach); return a?.type === "npc" && n > 0 ? `Reach (${n})` : "Reach"; }   // v0.0.419 (A4): an NPC's Reach (v0.0.421: NPCs only, as decided)
   if (low === "self") return "Self";

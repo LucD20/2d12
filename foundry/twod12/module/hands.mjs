@@ -3,6 +3,7 @@
 import { handsUsed, grabbedBy } from "./config.mjs";
 import { handSlots } from "./loadout.mjs";
 import { esc } from "./util.mjs";
+import { gainedProps } from "./fists.mjs";
 
 /** Does this Action need a free hand? */
 export const needsFreeHand = item => !!(item?.system?.traits?.has?.("handle") || /free hand|hand free/i.test(String(item?.system?.requirements ?? "")));   // v0.0.412: "at least one hand free" (Seizing Cut)
@@ -80,7 +81,8 @@ export async function ensureHandsFor(actor, weapon, need) {
 export function hasWeaponManeuverProp(actor, item) {
   const basic = item?.getFlag?.("twod12", "basic");
   if (!["shove", "trip", "relocate"].includes(basic)) return false;
-  return (actor?.itemTypes?.weapon ?? []).some(w => w.system?.wielded && (w.system?.traits?.has?.(basic) || (Array.isArray(w.system?.traits) && w.system.traits.includes(basic))));
+  // v0.0.873 (E12, Brutish Grip): or a `changesAction` weaponProperty rule gives its weapons the property (fists.mjs gainedProps; "all": any of them)
+  return (actor?.itemTypes?.weapon ?? []).some(w => (w.system?.wielded && (w.system?.traits?.has?.(basic) || (Array.isArray(w.system?.traits) && w.system.traits.includes(basic)))) || gainedProps(actor, w).has(basic));
 }
 
 /** Before an Action that needs a free hand: true to go on, false to stop. Both hands full: offer Release (or, not enforced, only warn). */

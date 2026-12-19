@@ -1,0 +1,34 @@
+--- 1. The trigger's options
+ok   no issue
+ok   its options: its own first, then also
+ok   the option at a moment
+ok   none at another moment
+ok   no moment: no option
+ok   the same moment twice
+ok   an alternative's own issues, numbered
+ok   an Interrupt's alternative must be one
+ok   also is a list, never empty
+ok   no also inside an also
+--- 2. Its words
+ok   one sentence, the options joined by or
+ok   one named Action names it (no also)
+ok   a trigger without also reads as before
+--- 3. Stored and edited
+ok   sparseTrigger keeps also
+ok   an empty alternative list is left out
+ok   the listing shows the alternative (its or line)
+ok   + Add never offers it (the code view writes it)
+ok   taking it out keeps the rest of the trigger
+ok   another moment keeps its also
+ok   the code view writes it
+--- 4. Read at each moment
+ok   collectTriggered reads its option at the moment
+ok   effectGain, the mark's fall and the squares of a movement read it too
+ok   a square of a movement holds only within its Distance
+ok   Weapon on a [Melee] Action: its threat, Reach 2 included
+--- 5. Opportunity Attack
+ok   its trigger: movement, or Stand
+ok   no adjacent-only term (its Distance, Weapon, says how far)
+ok   Gold
+ok   Stand's slug is stand
+all ok

@@ -12,7 +12,7 @@ const act = src("module/actions.mjs"), use = src("module/usage.mjs");
 console.log("--- Unfailing");
 console.log("a Keywords trait:", /key: "keywords"[^\n]*"unfailing"/.test(src("module/config.mjs")), "| on Smite in the book:", JSON.parse(src("../../book/cards/stage0/paladin.json")).cards?.find?.(c => c.name === "Smite")?.traits?.includes("unfailing") ?? src("../../book/cards/stage0/paladin.json").includes('"unfailing"'),
   "| the book's rule:", src("../../book/rules-src/07-traits.md").includes("### Unfailing"));
-console.log("a Tier 1 keeps its Frequency, its Strike counts:", act.includes('const unfailed = useTraits.has("unfailing")') && act.includes("await markUsed(actor, item, { keepFrequency: unfailed });") && use.includes('const f = keepFrequency ? "" : effectiveFrequency(item.system);') && use.includes('if (item.system.traits.has("strike")) {'));
+console.log("a Tier 1 keeps its Frequency, its Strike counts:", act.includes('const unfailed = useTraits.has("unfailing")') && act.includes("await markUsed(actor, item, { keepFrequency: unfailed || !!version?.noFrequency });") && use.includes('const f = keepFrequency ? "" : effectiveFrequency(item.system);') && use.includes('if (item.system.traits.has("strike")) {'));
 console.log("--- an Effect line whatever the roll");
 console.log("the card's Effects and fx.all on a Tier 1:", act.includes("const effectsOff = false;") && act.includes("...[...(version.fx?.all ?? []), ...(version.fx?.[`t${tier}`] ?? [])"), "| the chat card from Tier 1:", src("module/chatcards.mjs").includes("r.tier >= (m.effectsFrom ?? 1)"),
   "| the after-chain keeps its gate (Club's Push):", act.includes('after: f.tier >= 2 ? chainOf(f, version) : ""'));

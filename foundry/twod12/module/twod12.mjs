@@ -12,7 +12,9 @@ import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } fro
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
 import { registerMarkHooks } from "./mark.mjs";
-import { registerObjects } from "./objects.mjs";   // pack TALENTS-PT: a placed object's walls
+import { registerObjects } from "./objects.mjs";
+import { registerEvadeAfter } from "./evadeafter.mjs";   // v0.0.880: an Action's own Evade waits for its damage and the stacks it opens
+import { registerSpeedLinks } from "./speedmods.mjs";   // v0.0.879 (E10, Borrowed Pace): a Speed that reads another creature's   // pack TALENTS-PT: a placed object's walls
 import { registerLoE } from "./loe.mjs";
 import { registerFlankOverlay } from "./flankoverlay.mjs";
 import { registerMapFacts } from "./mapfacts.mjs";   // v0.0.793 (P3): X:engaged, user:flanks, a roll's user:ally / user:enemy
@@ -60,6 +62,7 @@ import { TWOD12 } from "./config.mjs";
 import { TwoD12Combat, registerCombatHooks } from "./combat.mjs";
 import { registerPathfinding } from "./pathfind.mjs";   // v0.0.689 (playtest 26): the route a drag takes
 import { registerUnthreatened } from "./unthreatened.mjs";
+import { registerExtend } from "./extend.mjs";   // v0.0.867 (E8): an Effect's time extended, and the extension's Line of Effect
 import { registerMovement, endMovement, evadeAsAdvance, clearLooseMove, rulerInfo, undoMoveShortcut, undoLastMove } from "./move.mjs";
 import { registerBasicHooks, refreshAllBasics } from "./basic.mjs";
 import { catalog } from "./catalog.mjs";
@@ -132,6 +135,8 @@ Hooks.once("init", () => {
   try { registerChecklist(); } catch (e) { console.warn("twod12 | test checklist", e); }   // v0.0.425: the Test checklist (GM, a world setting)
   registerMarkHooks();
   registerObjects();
+  registerSpeedLinks();
+  registerEvadeAfter();
   registerLoE();   // Line of Effect, Cover height and Show flanking in the token controls (v0.0.165; moved from the token HUD in v0.0.302)
   registerFlankOverlay();   // v0.0.302
   registerRangeOverlay();
@@ -287,9 +292,10 @@ Hooks.once("init", () => {
   const Base = foundry.data?.regionBehaviors?.ModifyMovementCostRegionBehaviorType;
   if (Base && CONFIG.RegionBehavior) {
     const f = foundry.data.fields;
+    // v0.0.880 (Lucas's console: "targets: 0 is not a valid choice"): the choices are an object, so Foundry's form saves the key, not its place
     class DifficultTerrainBehavior extends Base {
       static defineSchema() {
-        return { ...super.defineSchema(), targets: new f.StringField({ initial: "all", choices: ["all", "allies", "enemies"] }), originDisposition: new f.NumberField({ initial: 1, integer: true }) };
+        return { ...super.defineSchema(), targets: new f.StringField({ initial: "all", choices: { all: "Everyone", allies: "Allies", enemies: "Enemies" }, label: "Affects" }), originDisposition: new f.NumberField({ initial: 1, integer: true }) };
       }
       _getTerrainEffects(token, segment) {
         const d = token.disposition ?? token.document?.disposition ?? 0, od = this.originDisposition;
@@ -311,6 +317,7 @@ Hooks.once("init", () => {
   game.settings.register("twod12", "diagonalsApplied", { scope: "world", config: false, type: Boolean, default: false });
   game.settings.register("twod12", "unlockPacks", { name: "Keep the system's compendiums unlocked", hint: "A system update rebuilds them and loses any edit.", scope: "world", config: true, type: Boolean, default: true, onChange: () => import("./basic.mjs").then(m => m.unlockSystemPacks()) });   // v0.0.191
   game.settings.register("twod12", "tokenDefaultsV215", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.215: core token rotation off, once
+  game.settings.register("twod12", "ringFitGridV865", { scope: "world", config: false, type: Boolean, default: false });   // v0.0.865: core ring fit mode Grid, once
 
   // Initiative is an Attribute Check rolled by TwoD12Combat#rollInitiative; this formula is only a fallback.
   CONFIG.Combat.initiative = { formula: "1d12 + @attributes.instinct", decimals: 0 };
@@ -560,6 +567,7 @@ Hooks.once("ready", async () => {
   registerConditionRules();
   registerCombatHooks();
   registerMovement();
+  registerExtend();   // v0.0.867 (E8, Hold the Hex)
   registerUnthreatened();   // v0.0.829: the Effects that end when their origin stops threatening (it was inside registerMovement)
   registerBasicHooks();
   registerCarousel();
@@ -677,6 +685,15 @@ Hooks.once("ready", async () => {
     for (const key of ["core.tokenAutoRotate", "core.autoRotate", "core.tokenRotation"]) if (game.settings.settings.has(key)) { const [ns, k] = key.split("."); await game.settings.set(ns, k, false); }
     await game.settings.set("twod12", "tokenDefaultsV215", true);
   } catch (e) { console.warn("twod12 | token rotation default", e); }
+});
+
+// v0.0.865 (Lucas, 2026-12-19: "Set 'dynamic token rings fit modes' to Grid by default"): once per world (the GM can change it back in Core settings)
+Hooks.once("ready", async () => {
+  try {
+    if (!game.user.isActiveGM || game.settings.get("twod12", "ringFitGridV865")) return;
+    if (game.settings.settings.has("core.dynamicTokenRingFitMode")) await game.settings.set("core", "dynamicTokenRingFitMode", "grid");
+    await game.settings.set("twod12", "ringFitGridV865", true);
+  } catch (e) { console.warn("twod12 | token ring fit mode default", e); }
 });
 
 Hooks.once("ready", () => { try { registerLightLabel(); } catch (e) { console.warn("twod12 | light level label", e); } });

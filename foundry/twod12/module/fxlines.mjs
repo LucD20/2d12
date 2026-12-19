@@ -38,14 +38,14 @@ export const termStored = t => (typeof t === "string" ? t : !isObj(t) ? JSON.str
 const L = (key, kw, title, o = {}) => ({ key, kw, title, paths: o.paths ?? [key], pre: !!o.pre, head: !!o.head, applies: o.applies ?? (() => true), words: o.words ?? (() => title.toLowerCase()), seed: o.seed ?? (() => ({ [key]: PART_NEW[key]?.() ?? true })) });
 /** The default each part, ending and optional key gets when it is added (the editor's "+ Add"). */
 export const PART_NEW = {
-  boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], ignores: () => ({ lowCover: true }),
+  boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], lessDamage: () => ({ dice: "1d6" }), ignores: () => ({ lowCover: true }),
   raisesOwnCover: () => true, flanksWithAnyAlly: () => true, ignoresGuard: () => "all", showsNote: () => ({ title: "", text: "" }),
   blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
   movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true, firstSquareOnly: () => true, spaceBlocksEnemies: () => true,
   light: () => ({ bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5 }), givesSense: () => ({ name: "Sense", range: 6, perceivesAs: "hidden" }),
-  timesValue: () => true, endsAtTurnEnd: () => true, restFromNextRegain: () => true, exceptOrigin: () => true, nextRollOnly: () => true,
-  distinctTargets: () => true, askOnHud: () => true, asReaction: () => true, message: () => ({ to: "ownersAndGm", text: "" }), effectValue: () => ({ how: "raiseTo", amount: 1 }),
+  timesValue: () => true, endsAtTurnEnd: () => true, restFromNextRegain: () => true, exceptOrigin: () => true, nextRollOnly: () => true, always: () => true,
+  distinctTargets: () => true, askOnHud: () => true, withCauseWeapon: () => true, damageSubtype: () => "Bl", asReaction: () => true, message: () => ({ to: "ownersAndGm", text: "" }), effectValue: () => ({ how: "raiseTo", amount: 1 }),
   effect: () => ({}), action: () => ({}), lastsThroughIt: () => true, alsoOrigin: () => true, drawn: () => false, oncePer: () => "round", tierRiders: () => [{ tiers: [3], text: "" }],
   sight: () => "obscured", named: () => "field", minimum: () => 1, alliesWithin: () => 2, cardLine: () => "bloodied", line: () => "", secondUseOf: () => "",
   criticalText: () => "", effectsText: () => "",
@@ -56,20 +56,20 @@ export const PART_NEW = {
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { material: "Material worn (Natural Armor)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
-export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier" };
+export const MOMENT_W = { turnStart: "at the start of each of their turns", turnEnd: "at the end of each of their turns", encounterStart: "at the start of each encounter", actionUse: "after they use an Action", damage: "when they deal damage", stateChange: "when a creature becomes Bloodied or Strained, or goes Down", actionRoll: "when an Action's roll gets its Tier", effectGain: "when a creature gains an Effect" };
 // v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
-const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
+const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike", "Origin gains Prone/Hindered": "when their origin gains Prone or Hindered" };
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
-const WHAT_W = { surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
-const needsAmount = r => !["immunity", "frequencyUses", "material"].includes(r.stat);
+const WHAT_W = { chargeLine: "a Charge's straight line", toll: "a price on an Action, or it is cut short", distance: "an Action's Distance", traits: "an Action's traits", useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
+const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
 const doesW = (r, ctx) => (r.does === "damage" ? `deals ${r.dice || "…"}${r.pool ? ` [${r.pool === "M" ? "R" : "V"}]` : ""}${r.subtype ? ` ${slugLabel("subtype", r.subtype) || r.subtype}` : ""} damage`
-  : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : "raises their Escalation by 1");
+  : r.does === "givesEffect" ? `gives ${refN(r.effect, ctx, "an Effect (drop one)")}` : r.does === "postsMessage" ? `posts “${r.message?.text || "…"}”` : r.does === "copiesApplied" ? "gains the same, for as long" : "raises their Escalation by 1");
 const LIMIT_W = { blocksActions: "blocks the Actions its “if” lines name", cantReactToOrigin: "can't use Reactions its origin triggers", cantWillinglyMove: "can't willingly move", allTerrainDifficult: "all terrain is Difficult Terrain", ignoresDifficultTerrain: "ignores Difficult Terrain", passesThroughCreatures: "passes through creatures without Collision", creaturesNotDifficultTerrain: "creatures aren't Difficult Terrain", movementTriggersNoReactions: "its movement triggers no enemy Reactions", actionsTriggerNoReactions: "its Actions trigger no enemy Reactions", cantUseConsumables: "can't use consumables", chosenWhenApplied: "blocks what is chosen when it is applied" , firstSquareOnly: "Difficult Terrain: only its first square a movement is free (with Ignores Difficult Terrain)", spaceBlocksEnemies: "no enemy moves through its space, even Bloodied"};
 
 export const TYPE_LINES = {
@@ -82,6 +82,7 @@ export const TYPE_LINES = {
     L("raisesOwnCover", "does", "Raises their own Cover", { applies: theirs, words: () => "raises their own Cover by one level, up to High" }),
     L("flanksWithAnyAlly", "does", "Flanks with any ally", { applies: theirs, words: () => "flanks with any ally who threatens the target" }),
     L("extraDamage", "adds", "Extra damage", { words: r => R.partSummary(r, "extraDamage") }),
+    L("lessDamage", "does", "Less damage", { applies: theirs, words: r => R.partSummary(r, "lessDamage") }),   // v0.0.864 (E6)
     L("showsNote", "shows", "Shows a note", { words: r => `the note “${r.showsNote?.title || "…"}”` }),
     L("oncePer", "limit", "Once a round", { applies: r => !r.nextRollOnly || r.oncePer, words: () => "once a round" }),
     L("nextRollOnly", "limit", "On the next roll only", { applies: r => !r.oncePer || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })
@@ -91,6 +92,7 @@ export const TYPE_LINES = {
     L("defense", "which", "Which Defense", { pre: true, head: true, applies: r => r.stat === "defense", words: r => DEF_W[r.defense] ?? r.defense }),
     L("subtype", "type", "The damage type", { pre: true, head: true, applies: r => ["resistance", "weakness", "immunity"].includes(r.stat), words: r => (r.subtype ? slugLabel("subtype", toSlug("subtype", r.subtype)) : "choose a damage type") }),
     L("material", "counts as", "The material", { pre: true, head: true, applies: r => r.stat === "material", words: r => `wearing ${slugLabel("material", r.material)}` }),
+    L("coverLevel", "gives", "The cover it gives", { pre: true, head: true, applies: r => r.stat === "coverGiven", words: r => `${(R.COVER_GIVEN[r.coverLevel] ?? r.coverLevel).replace(/^./, c => c.toLowerCase())} to the creatures behind them` }),   // v0.0.869 (E15)
     L("attributes", "which", "Which Attributes", { pre: true, head: true, applies: r => r.stat === "attributes", words: r => (r.attributes ?? []).map(a => slugLabel("attribute", a)).join(" and ") || "choose the Attributes" }),
     L("frequency", "gives", "Which Frequency", { pre: true, head: true, applies: r => r.stat === "frequencyUses", words: r => (r.frequency === "encounter" ? "their Encounter Actions a second time" : "their Round Actions twice a round") }),
     L("amount", "value", "The amount", { head: true, applies: needsAmount, words: r => (r.stat === "rally" ? `each Rally Point heals ${amountW(r.amount)} more` : amountW(r.amount)) }),
@@ -121,6 +123,9 @@ export const TYPE_LINES = {
     L("boonsAndBanes", "roll", "A Boon or a Bane on it", { applies: usesNoMoment, words: r => (r.boonsAndBanes.banes ? `${r.boonsAndBanes.banes} Bane` : `${r.boonsAndBanes.boons ?? 0} Boon`) }),
     L("distinctTargets", "limit", "A different creature each time", { applies: usesNoMoment, words: () => "a different creature each time" }),
     L("askOnHud", "limit", "Waits on the HUD", { applies: usesNoMoment, words: () => "waits on the HUD (can be cancelled)" }),
+    // v0.0.880 (Hammer Then Beak): the granted use's weapon and damage subtype
+    L("withCauseWeapon", "limit", "With the cause's weapon", { applies: usesNoMoment, words: () => "with the weapon of the Action that applied this effect" }),
+    L("damageSubtype", "limit", "Its damage subtype", { applies: usesNoMoment, words: r => `its damage ${r.damageSubtype ?? "…"}` }),
     L("asReaction", "limit", "Used as a Reaction", { applies: r => !!r.action && !!r.moment, words: () => "used as a Reaction" }),
     L("tierRiders", "tiers", "On its Tiers", { applies: usesNoMoment, words: r => (r.tierRiders ?? []).map(t => `${t.onCritical ? "Critical" : `T${(t.tiers ?? []).join("/")}`}: ${t.text || "…"}`).join("; ") }),
     L("message", "posts", "Posts a message", { applies: r => !!r.moment, words: r => `“${r.message?.text || "…"}”` })
@@ -130,7 +135,16 @@ export const TYPE_LINES = {
     L("toAp", "cost", "The new cost", { head: true, applies: r => r.what === "apCost", words: r => `costs ${r.toAp} AP` }),
     // v0.0.772 (P2, X3): the Surge cost changes by an amount, once a turn or an encounter if chosen
     L("amount", "cost", "The Surge it adds", { head: true, applies: r => r.what === "surgeCost", seed: () => ({ amount: 1 }), words: r => `costs ${Math.abs(Number(r.amount) || 0)} ${Number(r.amount) < 0 ? "less" : "more"} Surge` }),
-    L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
+    // v0.0.876 (E9, Crooked Step): a toll, more AP or the Action is cut short and its user gains an Effect
+    L("toll", "cost", "The price, or else", { head: true, paths: ["ap", "orSquares", "orEffect"], applies: r => r.what === "toll", seed: () => ({ ap: 1, orSquares: 1, oncePer: "turn" }), words: (r, ctx) => `${r.ap} AP more, or ${r.orSquares} sq. then ${r.orEffect?.uuid || r.orEffect?.name ? refN(r.orEffect, ctx, "an Effect") : "nothing"}` }),
+    L("chargeLine", "line", "Its straight line", { head: true, paths: ["minSquares", "throughDifficult"], applies: r => r.what === "chargeLine", seed: () => ({ minSquares: 2 }), words: r => [r.minSquares ? `at least ${r.minSquares} sq.` : "", r.throughDifficult ? "through Difficult Terrain" : ""].filter(Boolean).join(", ") || "…" }),   // v0.0.877 (E11)
+    L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost" || r.what === "toll", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
+    L("modifier", "roll", "The Modifier it may roll", { head: true, applies: r => r.what === "rollChoice", seed: () => ({ modifier: "signature" }), words: () => "the Signature Modifier instead" }),   // v0.0.873 (E12)
+    // v0.0.875 (E7): an Action's Distance (plus / bands / set to) and its traits (gains / loses)
+    L("distance", "distance", "The Distance", { head: true, paths: ["plus", "bandsPlus", "setTo", "ifShorter", "times"], applies: r => r.what === "distance", seed: () => ({ plus: 3 }), words: r => (r.setTo ? `${r.setTo} sq.${r.ifShorter ? " if shorter" : ""}` : r.times ? `×${r.times} (first band only)` : [r.plus ? `+${r.plus} sq.` : "", r.bandsPlus ? `+${r.bandsPlus} sq. a band` : ""].filter(Boolean).join(", ")) }),
+    L("traitChange", "traits", "The traits", { head: true, paths: ["gains", "loses"], applies: r => r.what === "traits", seed: () => ({ gains: ["melee"] }), words: r => [r.gains?.length ? `gains ${r.gains.join(", ")}` : "", r.loses?.length ? `loses ${r.loses.join(", ")}` : ""].filter(Boolean).join("; ") || "…" }),
+    L("always", "limit", "Always (its rolls and DCs)", { applies: r => r.what === "rollChoice", words: () => "always, for its rolls and DCs: no choice" }),   // v0.0.874 (E13)
+    L("options", "choice", "What it may choose", { head: true, applies: r => r.what === "useOption", seed: () => ({ options: ["unfailing", "apLess"], oncePer: "rest" }), words: r => `${(r.options ?? []).map(o => ({ unfailing: "gains Unfailing", apLess: "1 AP less" })[o]).join(" or ")}, once a day` }),   // v0.0.874 (E13)
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),
     L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all its weapons" : "its Fists"} ${r.gainsOrLoses} ${r.property}` }),
     L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `one with ${r.masteryProperty}, at ${r.masteryValue} Mastery` }),
@@ -331,7 +345,8 @@ export function valuesFor(famKey, { roles = null } = {}) {
   if (F.values === "roles") return (roles ?? F.only ?? []).map(ro => [ro, ROLE_WORDS[ro] ?? ro]);
   if (F.values === "closed") return F.closed.map(v => [v, cap(v)]);
   const t = slugTable(F.values);
-  return t ? [...t.label.entries()].map(([s, l]) => [s, String(l).replace(/\s*\[[^\]]*\]\s*/g, " ").trim()]) : [];
+  const list = t ? [...t.label.entries()].map(([s, l]) => [s, String(l).replace(/\s*\[[^\]]*\]\s*/g, " ").trim()]) : [];
+  return F.values === "condition" ? [["any", "Any condition"], ...list] : list;   // v0.0.863 (E2): X:condition:any
 }
 const ROLE_WORDS = { origin: "its origin", aim: "the creature it is aimed at", self: "them", target: "the target", user: "the creature" };
 /** The words "+ Add" says before a value is picked ("has a trait…"), and the number words of a comparison. */
@@ -405,6 +420,8 @@ export const TRIGGER_LINES = [
   L("reactsTo", "used on", "Who it is used on", { head: true, applies: s => !!momentOf(s), words: s => (R.REACTS_TO[s.reactsTo ?? "user"] ?? String(s.reactsTo)).toLowerCase() }),
   L("heldDamage", "holds", "What it does to the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldDamage: "halve" }), words: s => (R.HELD_DAMAGE[s.heldDamage] ?? s.heldDamage).replace(/^./, c => c.toLowerCase()) }),
   L("heldEffects", "holds", "What it does to the Effects it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "effectGain", seed: () => ({ heldEffects: "preventOne" }), words: s => (R.HELD_EFFECTS[s.heldEffects] ?? s.heldEffects).replace(/^./, c => c.toLowerCase()) }),
+  // v0.0.868 (E14): the other moments it may come at (`also`), shown when set; written in the code view ({ }), taken out here
+  L("also", "or", "Another moment it comes at", { paths: ["trigger.also"], applies: () => false, words: s => (Array.isArray(s.trigger?.also) ? s.trigger.also : []).map(a => R.triggerSentence(a, kindOf(s)).replace(/\.$/, "")).join("; or ") || "none" }),
   L("triggerText", "card", "The card's line", { head: true, words: s => R.plainText(s.triggerText ?? "") || "none: the sentence above is shown" })
 ];
 export const triggerLineOf = key => TRIGGER_LINES.find(l => l.key === key) ?? null;
@@ -433,5 +450,7 @@ export function triggerListing(s = {}, ctx = {}) {
 /** The stored trigger after an edit: { moment, when } in that order, an empty `when` left out; null when it has no moment (the key is removed). */
 export function sparseTrigger(tr) {
   if (!isObj(tr) || !R.MOMENT_LIST[tr.moment]) return null;
-  return { moment: tr.moment, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}) };
+  // v0.0.868 (E14): `also` stays (each alternative sparse; an empty list left out)
+  const also = (Array.isArray(tr.also) ? tr.also : []).map(sparseTrigger).filter(Boolean);
+  return { moment: tr.moment, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}), ...(also.length ? { also } : {}) };
 }

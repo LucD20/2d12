@@ -110,7 +110,9 @@ const ALLOW = {
   "pcsheet.mjs:slowed": "the sheet's Slowed row merges valued Slowed effects (the plan's Leave list)",
   "hud.mjs:grabbed": "the Break Free line's lead word when no rule names it (a label, no behaviour)",
   "move.mjs:daunted": "an Action that ignores Daunted skips Daunted's own moveDir",
-  "senses.mjs:blinded": "the GM's senses diagnostic prints the status"
+  "senses.mjs:blinded": "the GM's senses diagnostic prints the status",
+  "rulequery.mjs:exhausted": "v0.0.881: endsWithEncounter keeps a bare Exhausted status (the Sleep counter); a card's, with its value, ends",
+  "sleep.mjs:exhausted": "v0.0.881: a PC's Sleep counter from a bare token status (no value flag), told apart from the Exhausted Condition"
 };
 const DIR = ROOT + "module/";
 const found = [];

@@ -845,17 +845,26 @@
 }
 /* v0.0.627 (Lucas, v0.0.626 report: "a weird bar next to the button"): the stamps take the Distance's place in the line on a hover, with no strip of
    their own (the strip was the panel's color over the hovered line's) */
+/* v0.0.866 (Lucas, 2026-12-19: "hovering over each thing in the token hud slightly moves the list around"): the stamps were wider than the
+   Distance, so a column sized by its content grew on a hover. They now lie over the line's end, out of its flow, on the hovered line's own color
+   (the panel under the hover tint); the Distance keeps its room, unseen. Nothing changes size. */
 .twod12-hud .hb-ln:not(.pass) > .hb-sts {
-  display: none;
+  display: inline-flex;
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 5px;
   align-items: center;
   gap: 3px;
-  margin-left: auto;
   padding-left: 6px;
-  flex: none;
+  background: linear-gradient(var(--ui-hover), var(--ui-hover)), var(--ui-panel);
 }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { display: inline-flex; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-dist,
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { display: none; }
+.twod12-hud .hb-ln.ready:not(.pass) > .hb-sts { background: linear-gradient(var(--ui-rx-bg), var(--ui-rx-bg)), var(--ui-panel); }
+/* v0.0.881 (Lucas: "sometimes leave the AP buttons there for a moment"): a clicked stamp kept the line open through :focus-within; only keyboard focus does now */
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .hb-sts { visibility: visible; }
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-dist,
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-esc { visibility: hidden; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
 .twod12-hud .h3-dist {
   margin-left: auto;
@@ -2201,3 +2210,6 @@
 
 /* v0.0.730 (Lucas: "Lets fix the hotbar"): while the HUD draws its own macro bar (hudhotbar.mjs), Foundry's bar stays hidden in its place */
 body.twod12-hot-docked #hotbar { display: none !important; }
+/* v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or Talent's line opens its card on a click */
+.twod12-hud .hb-ln[data-hud="feat"] { cursor: pointer; }
+.twod12-hud .hb-ln[data-hud="feat"]:is(:hover, :focus-visible) > b { color: var(--ui-gold); }

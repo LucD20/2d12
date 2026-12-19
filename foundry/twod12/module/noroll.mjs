@@ -51,11 +51,12 @@ export function splitUse(html) {
   if (!m) return { html: String(html ?? ""), anchor: "", name: "", target: "" };
   let target = "";
   const cfg = /data-cfg="([^"]*)"/.exec(m[0]);
-  if (cfg) { try { target = JSON.parse(cfg[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")).target ?? ""; } catch (e) { target = ""; } }
+  let same = "";   // v0.0.880 (Hammer Then Beak's Blunt then Pierce): what makes two @Use the same: the Action and the rest of its settings
+  if (cfg) { try { const c = JSON.parse(cfg[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")); target = c.target ?? ""; same = JSON.stringify(c); } catch (e) { target = ""; } }
   const label = m[0].replace(/<[^>]+>/g, "").trim();
   const name = (label || target).replace(/\s*\(.*\)\s*$/, "").trim();
   const rest = String(html).replace(m[0], "").replace(/\s+([.,;])/g, "$1").replace(/<p>\s*<\/p>/g, "").trim();
-  return { html: rest, anchor: m[0], name, target };
+  return { html: rest, anchor: m[0], name, target, same: same || target };
 }
 /**
  * v0.0.613 (playtest 24, I7: "a card has either Apply Effect or the button in its text, never an extra one"): a no-roll card keeps its granted
@@ -69,7 +70,7 @@ export function inlineUse(html, { off = "", name = "" } = {}) {
   const at = s.indexOf(u.anchor), head = s.slice(0, at + u.anchor.length);
   let tail = s.slice(at + u.anchor.length);
   const re = /<a[^>]*data-twod12-inline="Use"[^>]*>[\s\S]*?<\/a>/g;
-  tail = tail.replace(re, a => (splitUse(a).target === u.target ? "" : a)).replace(/\s+([.,;])/g, "$1");
+  tail = tail.replace(re, a => (splitUse(a).same === u.same ? "" : a)).replace(/\s+([.,;])/g, "$1");
   const offHtml = `<span class="cc-gwhy" data-tooltip="${String(off).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}"><i class="fa-solid fa-ban" aria-hidden="true"></i> ${String(name || u.name).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}</span>`;
   return (off ? head.slice(0, at) + offHtml : head) + tail;
 }

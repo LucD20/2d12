@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL } from "./fxrules.mjs";
 import { allEffects, isBaseSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -153,6 +153,7 @@ export function grantsFromRules(rules) {
       spec, count: n, left: n, ap: r.apCost || 0,
       boons: r.boonsAndBanes?.boons || 0, banes: r.boonsAndBanes?.banes || 0,
       distinct: !!r.distinctTargets, wait: !!r.askOnHud,
+      ...(r.damageSubtype ? { sub: r.damageSubtype } : {}), ...(r.withCauseWeapon ? { causeWeapon: true } : {}),   // v0.0.880 (Hammer Then Beak)
       on: a ? RIDER_ON({ tiers: a.tiers ?? [], onCritical: a.onCritical }) : "", text: String(a?.text ?? "").trim(),
       on2: b ? RIDER_ON({ tiers: b.tiers ?? [], onCritical: b.onCritical }) : "", text2: String(b?.text ?? "").trim(),
       used: []
@@ -192,6 +193,16 @@ export function materialOf(actor) {
   if (worn) return worn.system?.material || "cloth";
   const nat = rulesOfType(actor, "stats").find(x => x.rule.stat === "material" && x.rule.material);
   return nat ? nat.rule.material : "none";
+}
+/**
+ * v0.0.869 (E15, Heat Haze; book, Chapter 3, Cover: a creature in the way gives Low cover): the cover level a creature gives when it is in the way:
+ * Low (1), or the highest of its `stats` coverGiven rules' coverLevel (Medium 2, High 3). Read by cover.mjs for each creature in the way.
+ */
+export function coverGivenBy(actor) {
+  if (!actor) return 1;
+  let lv = 1;
+  for (const { rule: r } of rulesOfType(actor, "stats")) if (r.stat === "coverGiven") lv = Math.max(lv, COVER_GIVEN_LEVEL[r.coverLevel] ?? 1);
+  return lv;
 }
 /**
  * v0.0.750 (the Effect redesign, stage 5): every active rule of `type` across `actor`'s applied Effects and item passives, with its `when`'s now
@@ -347,10 +358,10 @@ export function maxGuardOf(actor) {
 /**
  * Pure (v0.0.611): does an ActiveEffect end when an encounter ends? Every effect measured in combat time (end of turn, rounds, Fading, end of
  * encounter), Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag keepsAfterEncounter, from its
- * item) or it is a Wound / Exhausted. Effects measured outside combat stay.
+ * item) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
  */
 export function endsWithEncounter(effect) {
-  if (!effect || flagOf(effect, "wound") || effect.statuses?.has?.("exhausted")) return false;
+  if (!effect || flagOf(effect, "wound") || flagOf(effect, "counter") === "exhausted" || (effect.statuses?.has?.("exhausted") && flagOf(effect, "value") == null)) return false;   // v0.0.881: the Sleep counter (or a bare status) stays; a card's Exhausted (2 rounds, a value) ends with the encounter
   if (flagOf(effect, "keepsAfterEncounter")) return false;
   const ends = effectEnds(effect);
   const until = flagOf(effect, "duration")?.until || ends.duration?.until || "";
@@ -487,7 +498,9 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     actor, uuid: actor.uuid ?? null,
     get bloodied() { return !!actor.system?.bloodied; },
     get strained() { return !!actor.system?.strained; },
-    condition: slug => { const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    // v0.0.863 (E2): "any" is any applied Effect whose source is a Condition (Chapter 8), not Bloodied or Strained
+    condition: slug => { if (slug === "any") return (actor.effects ?? []).some(e => !e?.disabled && !!flagOf(e, "source")?.isCondition); const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },
     get movedSinceStrike() { return turnNow().moved; },
@@ -547,13 +560,17 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   const attrs = ATTR_KEYS(), aT = TWOD12.actionTraits ?? {}, wT = TWOD12.weaponTraits ?? {};
   const atr = new Set(), props = new Set(), attributes = new Set();
   let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "", weaponId = "";
+  const ids = new Set();
+  let via = "";
   for (const k of set) {
     const s = String(k);
     if (s.startsWith("__name:")) { if (!nm) nm = slugOf(s.slice(7)); continue; }
     if (s.startsWith("__skill:")) { skill = toSlug("skill", s.slice(8)); continue; }
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
-    if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }   // v0.0.856: the weapon the roll is made with (weapon:is:host)
+    if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
+    if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
+    if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
     if (s.startsWith("__")) continue;
     if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
     if (s in aT || attrs.includes(s)) atr.add(toSlug("trait", s));
@@ -562,7 +579,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   }
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved, ids, via } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill };
   let source = null;
@@ -704,23 +721,30 @@ export const standingFacts = (actor, point = "S", opts = {}) => { const me = cre
 export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it)
 /** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
 export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
+/** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
+export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)
 /**
  * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (flags.twod12.cause), aim (flags.twod12.aimUuid) and
  * self:sees:origin, each resolved when first asked and kept for this use. On a passive host they don't exist (null).
  */
+/** v0.0.879 (E10): the reader of self:outpaced (speedmods.mjs outpacedBy registers it: speedmods reads this module). */
+let outpacedFn = null;
+export const setOutpacedReader = f => { outpacedFn = f; };
 export function hostFacts(facts, e, rule = null) {
   if (!e) return facts;
   const aimUuid = flagOf(e, "aimUuid") || "";
   const originUuid = e.origin || "";
   const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}`;
   if (cache.has(key)) return cache.get(key);
-  const self = facts.get("self"), w = facts.get("weapon");
+  const self = facts.get("self"), w = facts.get("weapon"), act = e.hostChosenId ? facts.get("action") : null;
   const out = facts.with({
     ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
+    ...(act ? { action: { ...act, chosenId: e.hostChosenId } } : {}),   // v0.0.874: action:chosen:host
     origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
     cause: e.passive ? null : () => causeOf(causeFlagOf(e)),
     aim: aimUuid ? { uuid: aimUuid } : null
-  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null) } });
+  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),
+    "self:outpaced:aim": () => { const a = aimUuid ? effectOriginActor({ origin: aimUuid }) : null; return self?.actor && a && outpacedFn ? outpacedFn(self.actor, a) : null; } } });   // v0.0.879 (E10)
   cache.set(key, out);
   return out;
 }

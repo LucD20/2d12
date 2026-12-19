@@ -166,11 +166,17 @@ export function seekCandidates(seekerTok, squares) {
   return (canvas.tokens?.placeables ?? []).filter(t => t.actor && t.id !== seekerTok?.id && hideStateOf(t.actor.getFlag?.(F, "hide"), seekerTok?.id)
     && tokenDistance(seekerTok, t) <= squares);
 }
+/** v0.0.880: the token ids of the combat started on this scene, or null (no combat: every token counts). */
+export function fightTokenIds(combat = game.combat, sceneId = canvas.scene?.id) {
+  if (!combat?.started || (combat.scene?.id ?? combat.sceneId ?? sceneId) !== sceneId) return null;
+  return new Set([...(combat.combatants ?? [])].map(c => c.tokenId).filter(Boolean));
+}
 /** v0.0.514: Hide's targets: each creature (not the hider, not Down) that can't see the hider, or against which the hider has High Cover (no Line of Effect needed). */
 export async function hideCandidates(hiderTok) {
-  const out = [];
+  const out = [], inFight = fightTokenIds();
   for (const t of canvas.tokens?.placeables ?? []) {
     if (!t.actor || t.id === hiderTok?.id || t.document?.hidden || t.actor.statuses?.has?.("dead")) continue;
+    if (inFight && !inFight.has(t.id)) continue;   // v0.0.880 (Lucas, 2026-12-19: "Hide is also considering tokens out of combat, should be in combat only")
     if (!(await seesBySight(t, hiderTok)) || await highCoverAgainst(t, hiderTok)) out.push(t);
   }
   return out;

@@ -34,6 +34,7 @@ import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
+import { tollFor, chargeLineFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step); v0.0.877 (E11, Battering Charge)
 import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
 // v0.0.361 (PACK PERF, D34): a drag measures many steps in a row, each asking for the mover's limits (8 of its 8.4 µs a step went to allEffects):
@@ -197,6 +198,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   // "Until it uses a Move Action": the effect lasts through this move and ends once it is resolved (an Evade is not a Move Action).
   if (!useEvade) await expireOnUse(c.actor, new Set(["move"]), new Set(), { use: true }).catch(() => {});
   const rem = free + evade + left;
+  if (rem <= 0 && !useEvade && c.getFlag(F, "tollFall")) await tollFall(c);   // v0.0.876 (E9): a refused toll's squares are moved: it falls
   if (rem > 0 && dest) showRange(c, rem, dest, num(par) % 2);   // v0.0.532: the next diagonal's cost carries over
   const ap = getAP(c);
   const sq = Math.round(cost * 100) / 100;
@@ -376,6 +378,7 @@ function adoptCostFunction(name, wrapped) {
  * was then priced twice, and the second time changed nothing. If a ruler ever stops counting Difficult Terrain, `game.twod12.rulerInfo()`.
  * If an action is locked, nothing changes for it (the cost is added when the move is made). Returns { installed, how, failed, candidates, hints }.
  */
+const OWN_PRICED = ["climb", "swim", "burrow"];   // v0.0.880: the movement actions our rules price (fxrules.mjs MOVE_MODES, without walk and fly)
 export function installDarknessCost() {
   const installed = [], how = {}, failed = {}, candidates = [], hints = {};
   try {
@@ -387,7 +390,9 @@ export function installDarknessCost() {
         const label = `actions.${name}.getCostFunction`, had = typeof cfg.getCostFunction === "function";
         if (had) candidates.push(label);
         if (cfg.getCostFunction?.twod12Hard) { installed.push(label); how[label] = firstHow.get(label) ?? "already"; continue; }   // v0.0.841: rulerInfo names the way it took at the start
-        const orig = had ? cfg.getCostFunction : null;
+        // v0.0.880 (Lucas, rules-climb-cost: "the foundry drag ruler calculation still showed as if it was difficult terrain"): Foundry's own price
+        // of climbing, swimming and burrowing is left out; our rule prices them (a mode the creature is clumsy in: every square is Difficult Terrain)
+        const orig = had && !OWN_PRICED.includes(name) ? cfg.getCostFunction : null;
         const wrapped = function (token, options) {   // an action without a cost function gets one that only adds the Difficult Terrain
           const base = orig ? orig.call(this ?? cfg, token, options) : null;
           return hardCost(typeof base === "function" ? base : null, token?.document ?? token);
@@ -587,6 +592,37 @@ export function actionTerrain(actor, name) {
   } catch (e) { return ""; }
   return out;
 }
+/** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
+ *  square and their Action ends"): a `changesAction` toll this Move Action's movement owes (hooks.mjs tollFor) is asked on the bottom bar: pay its AP,
+ *  or move its squares and then gain its Effect (the combatant's flag tollFall, read by payMovement). Without the AP, no question. Stamped once asked.
+ *  Returns { cap } (null: paid or no toll; a number: the squares it may move) or null when the bar is cancelled. */
+async function tollAsk(c, actor, a) {
+  const t = c ? tollFor(actor, a) : null;
+  if (!t) return { cap: null };
+  const need = t.rule.ap ?? 1, sq = t.rule.orSquares ?? 1, fx = t.rule.orEffect?.name || "an Effect", ap = getAP(c);
+  let pay = false;
+  if (ap >= need) {
+    const { pickBar } = await import("./pickbar.mjs");
+    const k = await pickBar({ icon: "fa-person-falling", text: `<b>${esc(t.name)}</b>: ${esc(actor.name)} pays ${need} more AP, or moves ${sq} square${sq === 1 ? "" : "s"}, then gains ${esc(fx)} and the Action ends.`,
+      options: [{ id: "pay", label: `Pay ${need} AP` }, { id: "fall", label: `Move ${sq}, then ${fx}` }] });
+    if (!k) return null;
+    pay = k === "pay";
+  }
+  if (t.key) await actor.update({ [`flags.${F}.afterOnce.${t.key}`]: t.now });
+  if (pay) { await setAP(c, Math.max(0, ap - need), `${t.name}: ${need} more AP`); return { cap: null }; }
+  await c.update({ [`flags.${F}.tollFall`]: { effect: t.rule.orEffect ?? null, name: t.name } });
+  return { cap: sq };
+}
+/** v0.0.876 (E9): a refused toll's end: the movement ends (the Action with it) and the creature gains the toll's Effect. */
+async function tollFall(c) {
+  const tf = c?.getFlag?.(F, "tollFall");
+  if (!tf) return;
+  await endMoveState(c, "ended");
+  if (tf.effect?.uuid && c.actor) { try { const { applyEffects } = await import("./effects.mjs"); await applyEffects([tf.effect.uuid], [c.actor.uuid], null); } catch (e) { console.warn("twod12 | toll", e); } }
+}
+/** v0.0.876 (E9): a drag the toll refuses (pure): one that starts a Move Action (it spends AP) while a toll is due (asked through Advance, not a drag),
+ *  or one that goes beyond the squares of a refused toll. */
+export const tollRefusesDrag = ({ spent, useEvade, due, falling }) => (!!spent && !useEvade && (due || falling));
 async function grantFreeMove(cfg, ctx, kind = "walk") {
   const token = moverToken(ctx, cfg);
   const actor = token?.actor ?? contextActor(ctx), combat = game.combat;
@@ -599,11 +635,18 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
   // v0.0.411 (pack F3, Fleet: hooks.mjs evadeMore): each Evade of the creature moves it 1 more square (beyond its Speed: the ability says so)
   let fleet = 0;
   if (kind === "evade") { try { const { evadeBonus } = await import("./hooks.mjs"); fleet = evadeBonus(actor); } catch (e) { fleet = 0; } }
-  const n = moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0);
+  let n = moveDistance(cfg, actor) + (fleet && moveDistance(cfg, actor) > 0 ? fleet : 0);
   if (!n && moveDistance({ ...cfg, uncapped: true }, actor) > 0) return refuse(`${actor.name} has Speed 0 and can't move.`);   // the distance is fine, but the cap (your Speed) leaves nothing
   if (!n) return refuse(`Could not work out the distance "${cfg.distanceExpr}".`);
   if (!inCombat) { await looseMove(token, n, kind, cfg); return true; }
   const key = kind === "evade" ? "evadeMove" : "freeMove";
+  // v0.0.876 (E9): a toll on this Move Action's movement (Crooked Step): paid, or the movement is cut to its squares and the creature falls after them
+  if (kind !== "evade" && n > 0) {
+    const tl = await tollAsk(c, actor, { traits: ["move"], basicKey: cfg.kind === "charge" ? "charge" : "advance" });
+    if (!tl) return false;
+    if (tl.cap !== null) n = Math.min(n, tl.cap);
+    if (!n) { await tollFall(c); return true; }
+  }
   if (kind !== "evade") newMoveAction(c.id);   // v0.0.274: a Move Action's movement (Advance, Charge, Crawl): a new one for the Reactions
   const fAct = ctx?.message?.getFlag?.(F, "action");
   // v0.0.591 (the Situational tab, R1 / P29 A): the Action's name, the free movement's title (and the stow question's)
@@ -658,7 +701,9 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     // v0.0.525 (the cleanup audit, B2-014; book, Charge): it stops where the target is within the normal Range of the weapon it attacks with; the
     // pick bar asks which when its ways differ (a sword and a bow, a Thrown weapon in hand or thrown, an NPC's two Basic attacks)
     const stop = await chargeStopRange(actor);
-    await c.setFlag(F, "charge", { min: cfg.min || 3, max: n, refund: Math.max(0, num(f?.apPaid ?? f?.ap)), itemId: f?.itemId ?? "", actorUuid: f?.actorUuid ?? "", targetId, messageId: ctx?.message?.id ?? "", stopRange: stop.normal, stopWith: stop.label, use: stop.use ?? {} });   // v0.0.532: use, the granted Basic Attack's weapon   // v0.0.343: its card (deleted when given up)
+    // v0.0.877 (E11, Battering Charge): its chargeLine rules (the fewest squares; through Difficult Terrain at its usual cost)
+    const cl = chargeLineFor(actor, f?.itemId ? actor?.items?.get?.(f.itemId) : null);
+    await c.setFlag(F, "charge", { min: Math.min(cfg.min || 3, cl.min ?? Infinity), allowDt: cl.allowDt, max: n, refund: Math.max(0, num(f?.apPaid ?? f?.ap)), itemId: f?.itemId ?? "", actorUuid: f?.actorUuid ?? "", targetId, messageId: ctx?.message?.id ?? "", stopRange: stop.normal, stopWith: stop.label, use: stop.use ?? {} });   // v0.0.532: use, the granted Basic Attack's weapon   // v0.0.343: its card (deleted when given up)
   }
   const sq = `${n} square${n === 1 ? "" : "s"}`;
   if (cfg.quiet && kind !== "charge") { showRange(c, n, null, diagParOf(c)); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line
@@ -1218,6 +1263,8 @@ export async function recordMoveUndo(entry) {
   if (c) await c.update({ [`flags.${F}.moveUndo`]: undoWith(undoList(c), entry) });
   refreshUndoButton();
 }
+/** v0.0.881: a token's undo entries, oldest first (Move back finds its move's log line). */
+export const undoEntries = tokenId => undoList(undoCombatant(tokenId));
 /** The newest undo entry of a token (no id: of any creature in the combat). */
 export function peekMoveUndo(tokenId = null) {
   if (tokenId) return undoList(undoCombatant(tokenId)).at(-1) ?? null;
@@ -1454,7 +1501,13 @@ export function registerMovement() {
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
       const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
       // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
-      const after = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }).next;
+      const paidNow = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }), after = paidNow.next;
+      // v0.0.876 (E9): a toll (Crooked Step) is asked through the Advance on the HUD (its bar), never by a drag that starts a Move Action
+      const falling = !!c.getFlag(F, "tollFall"), due = !!paidNow.spent && !falling && !!tollFor(doc.actor, { traits: ["move"], basicKey: "advance" });
+      if (tollRefusesDrag({ spent: paidNow.spent, useEvade: paidNow.useEvade, due, falling })) {
+        warn(falling ? `${doc.name} moves only the squares the toll left, then falls: this drag goes farther.` : `${doc.name}'s Move Action has a price to choose first: use Advance from the HUD.`);
+        return false;
+      }
       queueMove(c, async () => {
         if (plan.setTerrain) await setTerrainFlag(c, plan.setTerrain);
         if (trailOn) await (await import("./trail.mjs")).trailPiece(c, path);

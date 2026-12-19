@@ -1,0 +1,39 @@
+--- 1. Fault Line: a Line with a Distance is placed within it
+ok   areaConfigOf keeps the Line's Distance
+ok   a Line with no Distance still starts from you
+ok   the Place Area chip carries it
+ok   the chip's within is read
+--- 2. Reach Spell doubles the Distance
+ok   times kept, no default plus
+ok   times clamped to 4, 1 dropped
+ok   its sentence
+ok   6 becomes 12, 8 sq. becomes 16
+ok   bands: the first doubles, the next never shorter
+ok   an Area's placement range doubles too
+ok   Reach Spell ends when the spell is rolled (not through it)
+ok   the changed spell's card says so
+ok   the HUD's Distance reads the change
+--- 3. A card's state line by its Tier
+ok   "On Tier 3" only on a Tier 3
+ok   "On a Tier 2 or 3" still
+--- 4. A Minion's ticks
+ok   −1 Tick, −2 Ticks NL, +1 Tick
+ok   used for Minions
+--- 5. Exhausted for every creature
+ok   a valued Condition with its hover text
+ok   the highest of the counter and the cards
+ok   the counter's own effect isn't counted twice
+ok   an NPC's Resolve and Speed read it
+ok   a card's Exhausted ends with the encounter, the counter doesn't
+ok   an NPC's HUD click applies the Condition
+--- 6. The report and Move back
+ok   a Save Action's damage names its log line
+ok   Move back takes its move's log line back
+--- 7. The HUD
+ok   a Features tab for PCs and NPCs
+ok   a Feature's line opens its card
+ok   the AP stamps stay only for keyboard focus
+ok   apply damage automatically: on by default
+--- 8. Short chip labels (at most 3 words, numbers not counted)
+ok   no chip over 3 words (37 read)
+all ok
