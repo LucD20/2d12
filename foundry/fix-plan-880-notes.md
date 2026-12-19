@@ -37,7 +37,7 @@ New standing rule, recorded in `.claude/rules/foundry-style.md` ("Button labels"
 
 - The Ash Acolyte becoming Strained is correct: the book makes a Minion with 1 tick left Bloodied or Strained by the pool of the damage (14-bestiary.md:97). Frays of Sleep took 2 ticks as Resolve.
 - The Wolf looks over its 3 AP (Advance 7, Advance 6, Pounce at 2 AP). Pounce's own Setup Advance may be logged as a separate Advance line, or the Move back gap (A5) doubled a line. To check in the next report; not traced.
-- Balance: Thaugrim took 91% and Durnik 94%; the Ash Templar's Searing Cut is where it came from. Exhausted and part of Frays doing nothing to it (A6) made it hit harder than written. Judge the CV after A6 is fixed, not on this fight.
+- Balance: reviewed in `book/playtest-ash-cult-1.md`. The fight scored 66 (Fight 2 plus the Wolf) and took 64%; Pyre Burst (46), not Searing Cut, was the Templar's main damage.
 - Untested in Foundry: everything since v0.0.865. Batch D of the v0.0.863 plan (Cuir Bouilli, Living Stone, the CombatTracker error) still needs its run.
 
 ## Answers (Lucas, 2026-12-19)
