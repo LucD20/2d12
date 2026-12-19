@@ -6,10 +6,10 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 
 - **Price and judge against the whole game, never today's content (Lucas, 2026-12-02, raised to the top 2026-12-05 because it "keeps happening"):** a card, a class or a rule is judged against the Standard and every creature, class, party and situation the game will have. Never argue from today's four classes, today's creatures, one creature's numbers (its Vigor / Resolve split), the last playtest, an old example or a deprecated card (the Bandit Thug and everything in `foundry/deprecated/` don't exist). They are a margin, never the measure. Before writing a finding, ask: "would this still hold with every creature and class the game will have?"; if not, drop it.
 - **The system's purpose (Lucas, 2026-11-15):** fun, engaging, tactical, and **with the least ambiguity possible** (ambiguity is what caused the most problems in the games he has played). When a card needs a word the rules don't define, the rule gets written, not left to the table.
-- **Effects gate (mandatory, `v0.0.608+`):** before adding or changing ANY Effect, Condition, Passive, Aura, Zone or item rule, read `foundry/twod12/docs/EFFECTS-PROTOCOL.md` and follow its four steps:
+- **Effects gate (mandatory, `v0.0.608+`):** before adding or changing any Effect, Condition, Passive, Aura, Zone or item rule, read `foundry/twod12/docs/EFFECTS-PROTOCOL.md` and follow its four steps:
   1. Audit what already exists first.
   2. If it composes cleanly, build it in data only (`rules[]`: `ruleType` + `when`). Never add one-off flags, parallel schema fields, legacy `settings` / `hooks` / `modifiers`, or card-name checks in `module/`.
-  3. If it cannot be done cleanly, STOP and go step by step with Lucas: say what the mechanic needs, propose the smallest reusable extension, wait for his approval, then build every layer in the protocol's order.
+  3. If it cannot be done cleanly, stop and go step by step with Lucas: say what the mechanic needs, propose the smallest reusable extension, wait for his approval, then build every layer in the protocol's order.
   4. Merging branches: the protocol's Step 4 (never bring back the deleted legacy files or the retired keys).
 
 ## How to work (Lucas's rules)
