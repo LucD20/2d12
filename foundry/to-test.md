@@ -352,6 +352,10 @@ Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the
 
 ## Playtest: Tirza
 
+### n875-reach-spell · v0.0.875 · Reach Spell lengthens the next Spell; the range warning
+Do: When **Tirza (level 1)** has an enemy 11 squares away, use Mind Needle at it; then use Reach Spell and Mind Needle again; then Mind Needle a third time in the same turn.
+Expect: The first Mind Needle warns "… is out of range: 11 squares away, the Distance is 8 sq." and still rolls. After Reach Spell her card shows the Reach Spell Effect, the second Mind Needle reads Distance 11 sq. with no warning, and the Effect is gone after it; the third warns again.
+
 ### n867-hold-the-hex · v0.0.867 · Hold the Hex extends a Witch condition by 1 round
 Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).
 Expect: Riled shows one more round left and the card reads "Ash Acolyte ✓ Riled 2 +1 round". When she loses Line of Effect, a line says the extension ends and Riled is back to its own time (or ends, if only the extra round was left).
@@ -400,6 +404,10 @@ Expect: No Reaction window before the damage; the damage card lands, the wisp is
 Rev: 2
 
 ## Playtest: Ragde
+
+### n875-weapon-infusion · v0.0.875 · Weapon Infusion's Reach and Thrown forms
+Do: When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
+Expect: Reach: the Blast card reads Distance 2 sq. and [Melee], not [Ranged]; the Effect ends after it. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a "Weapon Infusion (Thrown): on Tier 3, the target is Pushed 1" line with a Push button.
 
 ### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
 Rev: 1

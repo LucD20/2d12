@@ -410,12 +410,23 @@ const NORMALIZE = {
     part(x, "message", msgOf);
   },
   changesAction(x) {
-    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice", "useOption"], "startingMastery");
+    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice", "useOption", "distance", "traits"], "startingMastery");
     // v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): rollChoice, the Actions in its `when` may roll this Modifier instead (the roll dialog's
     // Roll buttons; the user chooses the Defense among those the Action lists: hooks.mjs rollChoicesFor, actions.mjs)
     if (x.what === "rollChoice") { x.modifier = "signature"; flag(x, "always"); } else { delete x.modifier; delete x.always; }   // v0.0.874 (E13): always, no choice (its rolls and DCs)
     // v0.0.874 (E13, Combat Hallmark's Daily): useOption, once a day (renewed on a Rest), before rolling one of `options`: "unfailing" (it gains the
     // trait) or "apLess" (1 AP less: a Version of 2 AP or more, or a Reaction); hooks.mjs useOptionsFor, actions.mjs asks
+    // v0.0.875 (E7, Reach Spell and Weapon Infusion; Lucas, 2026-12-19: "Build with the warning"): distance, the Actions in its `when` have their
+    // Distance in squares changed: `plus` (a single number), `bandsPlus` (each range band), or `setTo` (a Distance text), `ifShorter`; traits: `gains` /
+    // `loses` (trait keys). Read as a view of the Action while it is used (hooks.mjs actionChangesFor, split.mjs changedView)
+    if (x.what === "distance") {
+      for (const k of ["plus", "bandsPlus"]) { const n = Math.trunc(Number(x[k])) || 0; if (n) x[k] = n; else delete x[k]; }
+      const to = String(x.setTo ?? "").replace(/\s+/g, "").replace(/(sq\.?|squares?)$/i, ""); if (/^\d+(\/\d+)*$/.test(to)) x.setTo = to; else delete x.setTo;
+      flag(x, "ifShorter"); if (!x.setTo) delete x.ifShorter;
+      if (!x.plus && !x.bandsPlus && !x.setTo) x.plus = 1;
+    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; }
+    if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } }
+    else { delete x.gains; delete x.loses; }
     if (x.what === "useOption") { const o = [...new Set((Array.isArray(x.options) ? x.options : String(x.options ?? "").split(",")).map(v => String(v).trim()).filter(v => USE_OPTIONS.includes(v)))]; x.options = o.length ? o : [...USE_OPTIONS]; } else delete x.options;
     // v0.0.772 (P2, X3): surgeCost, the Surge a use costs changes by `amount` (may be negative; never below 0), once a turn or an encounter if oncePer
     if (x.what === "surgeCost") { x.amount = Math.trunc(Number(x.amount)) || 0; if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer; } else if (x.what === "useOption") { x.oncePer = "rest"; delete x.amount; } else { delete x.oncePer; delete x.amount; }
@@ -899,7 +910,13 @@ function afterSaid(r, ctx, who) {
   return `${head}: ${act}${r.oncePer === "turn" ? ", once a turn" : ""}${nowClauses([...c.vs, ...c.from, ...c.gate], nmz)}.`;
 }
 const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied-before", strainedBefore: "Strained-before", either: "Bloodied-or-Strained", eitherBefore: "Bloodied-or-Strained-before" };
-const lineName = r => { const t = whenGroups(whenOf(r)).filter.find(x => famOf(x) === "action:name"); return t ? nameW(valOf(t)) : "every Action"; };   // v0.0.763: any Action's card; no name: all of them
+// v0.0.763: any Action's card; no name: all of them (v0.0.875: or the Actions of its traits, Weapon Infusion's "[Power] [Strike] Actions")
+const lineName = r => {
+  const f = whenGroups(whenOf(r)).filter, t = f.find(x => famOf(x) === "action:name");
+  if (t) return nameW(valOf(t));
+  const tr = f.filter(x => famOf(x) === "action:trait").map(x => `[${T().actionTraits?.[valOf(x)] ?? cap(valOf(x))}]`);
+  return tr.length ? `${tr.join(" ")} Actions` : "every Action";
+};
 const plainLine = r => String(r.line ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
 /** An Action's card line (`changesAction` actionLine; v0.0.763: any Action) with its slot: "Their Basic Attack, on its Strained line: You can Slide the target 1." */
 function lineSaid(r, ctx, who) {
@@ -1222,6 +1239,13 @@ const MOMENT_LABEL = { turnStart: "Turn start", turnEnd: "Turn end", encounterSt
 const GRANT_W = { turnStart: "At the start of each of its turns, ", encounterStart: "At the start of each encounter, ", damage: "" };
 /** v0.0.771: a grant's moment in words ("When the creature it marked goes Down, "), from its terms on stateChange. */
 const grantW = r => (r.moment === "stateChange" ? `${MOMENT_TRIG(r)}, ` : GRANT_W[r.moment ?? ""] ?? "");
+/** v0.0.875 (E7): who a distance / traits rule changes: named Actions or the chosen Talent (one), else "Their [Spell] Actions" from its trait terms. */
+function chSubj(r, g) {
+  const n = rcNames(r);
+  if (n) return { subj: n, one: true };
+  const tr = (g?.filter ?? []).filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`);
+  return { subj: `Their ${tr.length ? `${tr.join(" ")} ` : ""}Actions`, one: false };
+}
 /** v0.0.874 (E13): what a useOption rule may offer before the roll, and its words. */
 export const USE_OPTIONS = ["unfailing", "apLess"];
 const USE_OPTION_WORDS = { unfailing: "it gains the ⟦a:Unfailing⟧ trait", apLess: "it costs 1 AP less (a Version of 2 AP or more; a 1R Reaction costs 0R)" };
@@ -1430,8 +1454,8 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
-    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1" }[r.what] ?? "S"),
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
@@ -1439,6 +1463,8 @@ export const TYPES = {
       else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "The Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
+      else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
+      else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), n = Number(r.amount) || 0;
@@ -1454,7 +1480,7 @@ export const TYPES = {
         const bits = [r.criticalText ? `Critical: ${r.criticalText}` : "", r.effectsText ?? ""].filter(Boolean);
         s = `Modifies ⟦a:${name || "matching Actions"}⟧: ${bits.join("; ") || "…"}`;
       }
-      return `${s}${/chosen Talent/.test(s) ? gc.replace(/,? ?with the Talent its Feature chose/, "") : gc}${esc0}.`;   // v0.0.874: said once
+      return `${s}${/chosen Talent/.test(s) ? gc.replace(/,? ?with the Talent its Feature chose/, "") : gc}${esc0}.`.replace(/sq\.\.$/, "sq.");   // v0.0.874: said once (v0.0.875: "2 sq.")
     },
     label(r) {
       const nameT = whenOf(r).find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
@@ -1462,6 +1488,8 @@ export const TYPES = {
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
+      if (r.what === "distance") return r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : `Distance +${r.plus ?? r.bandsPlus}`;
+      if (r.what === "traits") return `${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
       if (r.what === "useOption") return `Daily: ${(r.options ?? USE_OPTIONS).map(o => ({ unfailing: "Unfailing", apLess: "1 AP less" })[o]).join(" or ")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;
       if (r.what === "surgeCost") return `${name ? `${name} ` : ""}Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}${r.oncePer ? ` (first each ${r.oncePer})` : ""}`;

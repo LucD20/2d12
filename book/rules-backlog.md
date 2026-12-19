@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## REACH SPELL, WEAPON INFUSION AND THE RANGE WARNING (Lucas, 2026-12-19, building E7 in `pack-party1-auto`: "Build with the warning")
+
+- [x] **(Foundry v0.0.875; no book change)** A Power or [Spell] Action whose target is beyond its Distance in squares gets a warning in Foundry, never a block (the table rules on it). Only a Distance in squares changes with Reach Spell or Weapon Infusion: Self, Reach and Weapon stay as written.
+
 ## TALENT CATEGORIES (Lucas, 2026-12-19, building E13 in `pack-party1-auto`: "No, just add categories. Talents will gain categories")
 
 - [x] **(the book, Chapter 5, Talents; Foundry v0.0.874: the Combat category)** Every Talent has a category written on its card (Combat Talent, Skill Talent); a card naming one ("one of your Combat Talents", Combat Hallmark) means your Talents of that category. Not a definition by what the Talent does: the card says its category.

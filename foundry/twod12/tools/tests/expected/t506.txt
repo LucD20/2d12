@@ -1,13 +1,13 @@
 --- sentences (the table's rules)
-ok   128 rules say the table's words
+ok   133 rules say the table's words
   of them said from their terms: 51 (the table's proposals: 27)
 --- endings (44 parts on 32 hosts)
-ok   50 ending parts say the table's words
+ok   56 ending parts say the table's words
 ok   an applied Feint (Boon)'s ending names its creature
 --- Zone rows (11 on 8 Zones)
 ok   12 rows say the table's words
 --- hover texts (the host's whole card)
-ok   92 hover texts are the table's sentences and endings
+ok   95 hover texts are the table's sentences and endings
 --- why not (the table's last column, from the reader that says it)
 ok   Daunted r1: "they don't see Nari"
 ok   Daunted r2: "they don't see Nari"

@@ -73,7 +73,7 @@ const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMes
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
-const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"]];
+const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"]];
 const SWL = [["Torch", "#ff9b3d"], ["Holy", "#ffd27a"], ["Moon", "#b8c8ff"], ["Fire", "#ff5a1f"], ["Arcane", "#b07cff"], ["Fey", "#7dffb0"]];
 const WHO_OPTS = [["allies", "Allies"], ["enemies", "Enemies"], ["everyone", "Everyone"]];
 const ta = (f, v, ph) => `<textarea class="fr-ta" data-fr-in="${f}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v ?? "")}</textarea>`;
@@ -149,6 +149,8 @@ export const FIELDS = {
     what: r => seg("what", r.what, WHAT, "g"),
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
+    distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")}`,   // v0.0.875 (E7)
+    traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)
     options: r => seg("options", (r.options ?? []).join(","), [["unfailing,apLess", "Unfailing or 1 AP less"], ["unfailing", "Unfailing"], ["apLess", "1 AP less"]], "w"),   // v0.0.874 (E13): once a day
     modifier: r => `<span class="fr-m">may roll</span> ${sel("modifier", r.modifier ?? "signature", [["signature", "Signature Modifier"]], "Modifier")} <span class="fr-m">instead</span>`,   // v0.0.873 (E12)
     amount: r => `${amount("amount", r.amount ?? 1, -4, 4)} <span class="fr-m">Surge</span>`,   // v0.0.772 (P2, X3)

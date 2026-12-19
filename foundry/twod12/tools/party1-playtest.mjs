@@ -252,10 +252,12 @@ export const PARTY1_CARDS = [
     frequency: "Round",
     cost: "1 AP",
     traits: ["focus"],
+    target: "You",
     body: [
       { label: "Effect", text: "Your next [Spell] Action this turn increases its Distance by **+3 squares** (or **+2 squares** to each range band)." }
     ],
-    foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", automation: "bronze", automationNote: "Apply +3 sq. (or +2 sq. per range band) to your next Spell this turn by hand." }
+    // v0.0.875 (E7, Lucas: "Build with the warning"): the Reach Spell Effect on the user; changesAction distance lengthens the next Spell's Distance
+    foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", version: { fx: { all: ["{{fx:Reach Spell}}"] } }, automation: "gold", automationNote: "the Reach Spell Effect on you until your next [Spell] Action this turn ends: its Distance in squares is +3 (each range band +2), and a Burst within N squares reaches 3 farther; a target beyond the Distance is warned, never blocked." }
   },
 
   /* ------------------------------------------------------------------ Kineticist (Ragde) */
@@ -457,10 +459,14 @@ export const PARTY1_CARDS = [
     frequency: "Round",
     cost: "0 AP",
     traits: ["focus"],
-    body: [
-      { label: "Effect", text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: **Reach** (Distance becomes 2 sq., loses [Ranged] if any, gains [Melee]); or **Thrown** (Distance becomes 4 / 8 / 12 sq. if shorter, and on Tier 3 the target is Pushed 1)." }
+    target: "You",
+    // v0.0.875 (E7): the draft's "choose one" as one Version per form (Channel Elements' shape); each puts its Effect on the user until its next
+    // [Power, Strike] Action ends. Draft text: "Your next [Power, Strike] Action this turn takes a weapon form—choose one: Reach (...); or Thrown (...)."
+    blocks: [
+      { heading: "Reach", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Reach)}}"] } } },
+      { heading: "Thrown", body: [{ label: "Effect", text: "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and its Tier 3 pushes the target 1 square." }], foundry: { fx: { all: ["{{fx:Weapon Infusion (Thrown)}}"] } } }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "bronze", automationNote: "Apply Reach or Thrown form to your next [Power, Strike] this turn by hand." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the form's pick (a Version); its Effect on you until your next [Power, Strike] Action this turn ends: Reach sets the Distance to 2 sq. and swaps [Ranged] for [Melee]; Thrown sets 4 / 8 / 12 sq. if shorter and adds a Push 1 button to the card. By hand: press the Push only on Tier 3." }
   }
 ];
 
@@ -579,6 +585,27 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     "<p>Your Cover against the Actions of its origin's allies is reduced by 1 level (EoT).</p>",
     [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { oneCoverLevel: true }, when: ["user:enemy", { not: "user:is:origin" }] }],
     { ends: { duration: { until: "endOfTurn" } } }), "Spells");
+  track();
+
+  // v0.0.875 (E7, Lucas: "Build with the warning"): Reach Spell and Weapon Infusion, on the user until its next matching Action this turn ends
+  const NEXT = when => ({ ends: { duration: { until: "endOfTurn" }, theyUseAction: { when, lastsThroughIt: true } }, appliedToUser: true });
+  const PS = ["action:trait:power", "action:trait:strike"];
+  add("effects", "effect", "Reach Spell", "icons/svg/target.svg", fxSys(
+    "<p>Your next [Spell] Action this turn has +3 sq. Distance (or +2 sq. to each range band).</p>",
+    [{ ruleType: "changesAction", what: "distance", plus: 3, bandsPlus: 2, when: ["action:trait:spell"] }],
+    NEXT(["action:trait:spell"])), "Witch (Playtest)");
+  track();
+  add("effects", "effect", "Weapon Infusion (Reach)", "icons/svg/sword.svg", fxSys(
+    "<p>Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee].</p>",
+    [{ ruleType: "changesAction", what: "distance", setTo: "2", when: PS },
+     { ruleType: "changesAction", what: "traits", gains: ["melee"], loses: ["ranged"], when: PS }],
+    NEXT(PS)), "Kineticist (Playtest)");
+  track();
+  add("effects", "effect", "Weapon Infusion (Thrown)", "icons/svg/sword.svg", fxSys(
+    "<p>Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter; on Tier 3 the target is Pushed 1.</p>",
+    [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", ifShorter: true, when: PS },
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
+    NEXT(PS)), "Kineticist (Playtest)");
   track();
 
   add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {

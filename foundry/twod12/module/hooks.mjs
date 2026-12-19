@@ -59,6 +59,13 @@ export function useOptionFor(actor, item) {
   }
   return null;
 }
+/** v0.0.875 (E7): the `changesAction` distance and traits rules a use of this item answers: { distance: [rules], gains, loses } (split.mjs changedView). */
+export function actionChangesFor(actor, item) {
+  try {
+    const t = useRules(actor, item, "traits").map(x => x.rule);
+    return { distance: useRules(actor, item, "distance").map(x => x.rule), gains: [...new Set(t.flatMap(r => r.gains ?? []))], loses: [...new Set(t.flatMap(r => r.loses ?? []))] };
+  } catch (e) { console.warn("twod12 | distance and traits rules", e); return null; }
+}
 /** Pure (v0.0.874): a Version's AP after "1 AP less": a Version of 2 AP or more, or a Reaction's (1R to 0R); else unchanged. */
 export const apLessOf = (ap, reaction = false) => { const n = Math.max(0, Number(ap) || 0); return n >= 2 || (reaction && n >= 1) ? n - 1 : n; };
 /** v0.0.772 (P2, X3): the Surge a use of an Action Version costs: its printed cost changed by the `changesAction` surgeCost rules its use answers

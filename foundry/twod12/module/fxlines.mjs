@@ -64,7 +64,7 @@ export const MOMENT_W = { turnStart: "at the start of each of their turns", turn
 // v0.0.771 (stage 7b): a stateChange or actionRoll rule's moment in its old words, from its terms (fxrules.mjs momentTerms' label)
 const SAID_W = { "Mark Down": "when the creature they marked goes Down", "Damaged Down": "when an enemy they damaged goes Down", "Ally Bloodied/Down": "when an ally becomes Bloodied or goes Down", "Enemy Strike miss": "when an enemy misses them with a Strike" };
 const momentW = r => SAID_W[R.momentLabel(r)] ?? MOMENT_W[r.moment] ?? r.moment;
-const WHAT_W = { useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
+const WHAT_W = { distance: "an Action's Distance", traits: "an Action's traits", useOption: "a choice before the roll, once a day", rollChoice: "the Modifier an Action rolls", surgeCost: "an Action's Surge cost", actionLine: "an Action's card line", apCost: "an Action's AP cost", evadeSquares: "the Evade distance", weaponProperty: "a weapon's property", startingMastery: "a starting Mastery", actionText: "an Action's text" };
 const needsAmount = r => !["immunity", "frequencyUses", "material", "coverGiven"].includes(r.stat);
 const usesLine = r => !!r.action && (r.actionAs === "uses" || !!r.moment);
 const usesNoMoment = r => !!r.action && r.actionAs === "uses" && !r.moment;
@@ -134,6 +134,9 @@ export const TYPE_LINES = {
     L("amount", "cost", "The Surge it adds", { head: true, applies: r => r.what === "surgeCost", seed: () => ({ amount: 1 }), words: r => `costs ${Math.abs(Number(r.amount) || 0)} ${Number(r.amount) < 0 ? "less" : "more"} Surge` }),
     L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
     L("modifier", "roll", "The Modifier it may roll", { head: true, applies: r => r.what === "rollChoice", seed: () => ({ modifier: "signature" }), words: () => "the Signature Modifier instead" }),   // v0.0.873 (E12)
+    // v0.0.875 (E7): an Action's Distance (plus / bands / set to) and its traits (gains / loses)
+    L("distance", "distance", "The Distance", { head: true, paths: ["plus", "bandsPlus", "setTo", "ifShorter"], applies: r => r.what === "distance", seed: () => ({ plus: 3 }), words: r => (r.setTo ? `${r.setTo} sq.${r.ifShorter ? " if shorter" : ""}` : [r.plus ? `+${r.plus} sq.` : "", r.bandsPlus ? `+${r.bandsPlus} sq. a band` : ""].filter(Boolean).join(", ")) }),
+    L("traitChange", "traits", "The traits", { head: true, paths: ["gains", "loses"], applies: r => r.what === "traits", seed: () => ({ gains: ["melee"] }), words: r => [r.gains?.length ? `gains ${r.gains.join(", ")}` : "", r.loses?.length ? `loses ${r.loses.join(", ")}` : ""].filter(Boolean).join("; ") || "…" }),
     L("always", "limit", "Always (its rolls and DCs)", { applies: r => r.what === "rollChoice", words: () => "always, for its rolls and DCs: no choice" }),   // v0.0.874 (E13)
     L("options", "choice", "What it may choose", { head: true, applies: r => r.what === "useOption", seed: () => ({ options: ["unfailing", "apLess"], oncePer: "rest" }), words: r => `${(r.options ?? []).map(o => ({ unfailing: "gains Unfailing", apLess: "1 AP less" })[o]).join(" or ")}, once a day` }),   // v0.0.874 (E13)
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),

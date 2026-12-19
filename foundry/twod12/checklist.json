@@ -604,6 +604,14 @@
    "name": "Playtest: Tirza",
    "items": [
     {
+     "id": "n875-reach-spell",
+     "v": "v0.0.875",
+     "title": "Reach Spell lengthens the next Spell; the range warning",
+     "do": "When **Tirza (level 1)** has an enemy 11 squares away, use Mind Needle at it; then use Reach Spell and Mind Needle again; then Mind Needle a third time in the same turn.",
+     "expect": "The first Mind Needle warns \"… is out of range: 11 squares away, the Distance is 8 sq.\" and still rolls. After Reach Spell her card shows the Reach Spell Effect, the second Mind Needle reads Distance 11 sq. with no warning, and the Effect is gone after it; the third warns again.",
+     "rev": 1
+    },
+    {
      "id": "n867-hold-the-hex",
      "v": "v0.0.867",
      "title": "Hold the Hex extends a Witch condition by 1 round",
@@ -698,6 +706,14 @@
   {
    "name": "Playtest: Ragde",
    "items": [
+    {
+     "id": "n875-weapon-infusion",
+     "v": "v0.0.875",
+     "title": "Weapon Infusion's Reach and Thrown forms",
+     "do": "When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.",
+     "expect": "Reach: the Blast card reads Distance 2 sq. and [Melee], not [Ranged]; the Effect ends after it. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a \"Weapon Infusion (Thrown): on Tier 3, the target is Pushed 1\" line with a Push button.",
+     "rev": 1
+    },
     {
      "id": "n872-heat-haze-frequency",
      "v": "v0.0.872",
