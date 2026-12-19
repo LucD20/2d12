@@ -31,6 +31,17 @@ export function damageTexts(prev, now) {
   return out;
 }
 
+/** Pure (v0.0.881, Lucas: "On the minions, show -1 Tick when health is lost"): a Minion's lost ticks as one callout per pool, "−1 Tick" / "−2 Ticks";
+ *  ticks given back read "+1 Tick". Each tick is 1 point of damage in the Minion's record (roundrules.mjs tickBuckets). */
+export function tickTexts(texts) {
+  return texts.map(t => {
+    const m = String(t.text).match(/^([\u2212+])(\d+)( NL)?$/);
+    if (!m) return t;
+    const n = Number(m[2]);
+    return { ...t, text: `${m[1]}${n} ${n === 1 ? "Tick" : "Ticks"}${m[3] ?? ""}` };
+  });
+}
+
 /** Pure: the callout for a change in Guard (muted steel-blue). */
 export function guardTexts(prev, now) {
   const d = (Number(now) || 0) - (Number(prev) || 0);
@@ -200,7 +211,7 @@ export function registerFloatText() {
   });
   Hooks.on("updateActor", (actor, changes, options) => {
     const out = [];
-    if (options?.twod12Prev && has(changes, "system.damage")) out.push(...damageTexts(options.twod12Prev, actor.system?.damage));
+    if (options?.twod12Prev && has(changes, "system.damage")) { const d = damageTexts(options.twod12Prev, actor.system?.damage); out.push(...(actor.system?.isMinion ? tickTexts(d) : d)); }
     if (options?.twod12PrevGuard != null && has(changes, "system.guard")) out.push(...guardTexts(options.twod12PrevGuard, actor.system?.guard));
     if (out.length) floatOver(actor, out);
   });

@@ -114,6 +114,14 @@
      "do": "In a combat, delete a combatant's token mid-turn, then move another token; open a Difficult Terrain area's behavior (an area placed by **Ragde (level 1)**'s Stonebind or the GM) and save it; change a combatant token's disposition and end a turn.",
      "expect": "No \"turn log … does not exist in the EmbeddedCollection\", no \"targets: 0 is not a valid choice\", no \"Cannot use 'in' operator to search for 'turn'\" in the console. The behavior's Affects list shows Everyone / Allies / Enemies.",
      "rev": 1
+    },
+    {
+     "id": "n881-hud",
+     "v": "v0.0.881",
+     "title": "The Features tab, and the AP stamps let go",
+     "do": "Select **Durnik Hearthguard (level 1)**; open the HUD's Features tab and click a Feature, then a Talent; click it again. Then on the Actions tab click an Action's AP stamp, close the roll window, and move the mouse off the line. Select the **Ash Templar** and open its Features tab.",
+     "expect": "Features and Talents each have a column; a click shows the card above the line, a second click closes it. The stamps hide as soon as the mouse leaves the line. The Templar's tab lists its traits (or \"Nothing here.\").",
+     "rev": 1
     }
    ]
   },
@@ -349,10 +357,10 @@
     },
     {
      "id": "n875-reach-spell",
-     "v": "v0.0.875",
-     "title": "Reach Spell lengthens the next Spell; the range warning",
-     "do": "When **Tirza (level 1)** has an enemy 11 squares away, use Mind Needle at it; then use Reach Spell and Mind Needle again; then Mind Needle a third time in the same turn.",
-     "expect": "The first Mind Needle warns \"… is out of range: 11 squares away, the Distance is 8 sq.\" and still rolls. After Reach Spell her card shows the Reach Spell Effect, the second Mind Needle reads Distance 11 sq. with no warning, and the Effect is gone after it; the third warns again.",
+     "v": "v0.0.881",
+     "title": "Reach Spell doubles the next Spell's Distance, then ends",
+     "do": "When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.",
+     "expect": "The first Mind Needle warns \"… is out of range: 14 squares away, the Distance is 8 sq.\" and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line \"Reach Spell: its Distance is doubled.\", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.",
      "rev": 1
     },
     {
@@ -389,18 +397,18 @@
     },
     {
      "id": "n863-mind-needle-exposed",
-     "v": "v0.0.863",
+     "v": "v0.0.881",
      "title": "Mind Needle's Strained line lowers the target's Cover",
-     "do": "With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
+     "do": "With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's \"reduced by 1 level\" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
      "expect": "The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.",
      "rev": 1
     },
     {
      "id": "n864-frays-less-damage",
-     "v": "v0.0.864",
-     "title": "Frays of Sleep makes the target's Strikes weaker",
-     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; then have the orc attack Thaugrim.",
-     "expect": "The orc gains Frays of Sleep (2 rounds) with Exhausted 1. Its Strike's damage card lists \"Frays of Sleep (2 rounds): N less damage\" and its damage is lower by that much, never below 0. On a Tier 2 it lasts 1 round.",
+     "v": "v0.0.881",
+     "title": "Frays of Sleep weakens every Strike, and Exhausted works on an NPC",
+     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.",
+     "expect": "The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists \"Frays of Sleep (2 rounds): N less damage\", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.",
      "rev": 1
     },
     {
@@ -452,7 +460,7 @@
    "items": [
     {
      "id": "n878-fault-line",
-     "v": "v0.0.878",
+     "v": "v0.0.881",
      "title": "Fault Line: the Line within 4 squares, the Stone Slab",
      "do": "In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.",
      "expect": "A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with \"Too far: X of 6 squares within 4 sq.\". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.",
@@ -460,10 +468,10 @@
     },
     {
      "id": "n875-weapon-infusion",
-     "v": "v0.0.875",
+     "v": "v0.0.881",
      "title": "Weapon Infusion's Reach and Thrown forms",
      "do": "When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.",
-     "expect": "Reach: the Blast card reads Distance 2 sq. and [Melee], not [Ranged]; the Effect ends after it. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a \"Weapon Infusion (Thrown): on Tier 3, the target is Pushed 1\" line with a Push button.",
+     "expect": "Reach: the HUD line and the Blast card read Distance 2 sq. and [Melee], not [Ranged]; the card has the line \"Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged].\"; the Effect is gone once the Blast is rolled. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a \"Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is Pushed 1.\" line with a Push button; that Effect ends when Ragde starts his next Action.",
      "rev": 1
     },
     {
@@ -585,10 +593,10 @@
     },
     {
      "id": "ash-acolyte",
-     "v": "v0.0.836",
+     "v": "v0.0.881",
      "title": "Ash Acolyte and Wolf",
-     "do": "When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the ravine of The Sunken Road.",
-     "expect": "The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.",
+     "do": "When an **Ash Acolyte** or a **Wolf** acts, when an Acolyte loses a tick, and when one is Pushed into the ravine of The Sunken Road.",
+     "expect": "The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats \"−1 Tick\"; its Ember Toss deals Resolve damage. The Wolf's Bite has the Evade 1 button and Prone on a Tier 3; Pounce's \"Advances\" button moves it on any path. The ravine is the GM's: a Minor enemy pushed in dies.",
      "rev": 1
     }
    ]

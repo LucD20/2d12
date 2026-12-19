@@ -83,7 +83,7 @@ console.log("the push path to 2,4 is one side:", mv.pathTo(pmap, pkey).map(n => 
 console.log("--- the Action's Area setting and text");
 console.log("parseArea:", JSON.stringify(cf.parseArea("Line 10")), JSON.stringify(cf.parseArea("2 Burst")));
 const lineAct = { areaCfg: { size: 6, shape: "line", within: 5, targets: "enemies", center: true, withinRange: "normal" }, traits: new Set(["area"]) };
-console.log("areaConfigOf a Line (no Distance, no center):", JSON.stringify(cf.areaConfigOf(lineAct)));
+console.log("areaConfigOf a Line (v0.0.881: its Distance kept, placed within it; no center):", JSON.stringify(cf.areaConfigOf(lineAct)));
 console.log("its button:", cf.areaButton(lineAct));
 const data = src("module/data.mjs"), tpl = src("module/template.mjs"), sheet = (src("templates/item-sheet.hbs") + src("module/actionsheet.mjs")), inl = src("module/inline.mjs"), act = src("module/actions.mjs");
 console.log("data: the Line shape and its text", data.includes('line: "Line" }, "emanation")') && data.includes("c.shape === \"line\" ? `Line ${sz}`"), "| no Distance line:", data.includes('c.size > 0 && c.shape !== "line"'));

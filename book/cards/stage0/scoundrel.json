@@ -152,7 +152,7 @@
     "automation": "gold",
     "basicAttack": true,
     "stateLines": {
-     "strained": "On a Tier 2 or 3, @Effect[{{fx:Needling Word (Boon)}}|who:targets|value:2]{it has 2 Boons instead}."
+     "strained": "On a Tier 2 or 3, it has @Effect[{{fx:Needling Word (Boon)}}|who:targets|value:2]{2 Boons} instead."
     },
     "version": {
      "after": "@Effect[{{fx:Needling Word (Boon)}}|who:targets|on:2,3]"

@@ -20,7 +20,8 @@ export function hoursText(seconds) {
 }
 
 /** Is this effect the Exhausted condition? Recognized by its status, by our flag, or by its name ("Exhausted", "Exhausted 2"). */
-export const isExhaustedFx = e => !!e && (!!e.statuses?.has?.("exhausted") || e.getFlag?.(F, "counter") === "exhausted" || e.flags?.[F]?.counter === "exhausted" || /^\s*Exhausted(\s+\d+)?\s*$/i.test(e.name ?? ""));
+// v0.0.881: a card's Exhausted Condition (a value flag, no counter flag) is not the counter (data.mjs exhaustedNowOf reads both)
+export const isExhaustedFx = e => !!e && (e.getFlag?.(F, "counter") === "exhausted" || e.flags?.[F]?.counter === "exhausted" || ((!!e.statuses?.has?.("exhausted") || /^\s*Exhausted(\s+\d+)?\s*$/i.test(e.name ?? "")) && (e.getFlag?.(F, "value") ?? e.flags?.[F]?.value) == null));
 
 /** Set Exhausted to a value: the number on the creature, and an "Exhausted N" condition to show it. */
 export async function setExhausted(actor, n) {

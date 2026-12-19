@@ -1050,12 +1050,17 @@ async function moveBack(msg, st, toStart = false) {
   const steps = chosen ? chosen.steps : b.steps, whole = toStart || !b.start || !b.total || steps >= b.total;
   const to = whole ? (b.start ?? { x: b.x, y: b.y }) : (chosen ? { x: chosen.x, y: chosen.y } : { x: b.x, y: b.y });
   // v0.0.498 (Pass 3): reset Foundry V14's movement ruler/history for this drag and clear Ctrl+Z undo stack
+  // v0.0.881 (the Ash Cult report: the Ash Priest's Advance logged twice "from N7"): the move's Encounter Log line, read before its undo entry goes
+  let logId = "";
+  try { const { peekMoveUndo, undoEntries } = await import("./move.mjs"); const list = undoEntries?.(doc.id) ?? []; logId = (list.findLast?.(e => b.movementId && e.movementId === b.movementId) ?? peekMoveUndo(doc.id))?.enclogId ?? ""; } catch (e) { logId = ""; }
   try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
   // v0.0.834: Foundry's recorded movement is taken back the way Ctrl+Z takes it (moveops.mjs revertRecorded)
   const res = await revertRecorded(doc, b.movementId, b.histLen), reverted = res !== undefined && res !== false;
   if (!whole || !reverted || Math.abs((doc.x ?? 0) - to.x) > 1 || Math.abs((doc.y ?? 0) - to.y) > 1) {
     await doc.update({ x: to.x, y: to.y }, { twod12Move: "undo", animate: !reverted });
   }
+  // all the way back: the line is off ("Moved back"); part of the way: it keeps the squares moved and ends where the creature now stands
+  if (logId) { try { const E = await import("./enclog.mjs"); if (whole) E.patchLine(logId, { off: true, why: "Moved back" }); else { const left = Math.max(0, Math.round((Number(b.total) || 0) - (Number(steps) || 0))); E.patchLine(logId, left > 0 ? { "d.n": left, "d.to": E.tokenSquare(doc, to) } : { off: true, why: "Moved back" }); } } catch (e) { console.warn("twod12 | Move back's log line", e); } }
   const c = game.combat?.combatants?.get?.(b.combatantId);
   if (c && b.flags) {
     const now = Object.fromEntries(Object.keys(b.flags).map(k => [k, Number(c.getFlag(F, k)) || 0]));

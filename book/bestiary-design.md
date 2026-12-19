@@ -1051,9 +1051,11 @@ From Stage 1 a PC adds +1 to two Attributes' Saves, Attribute Actions and Attrib
 
 Four creatures at level 1 for the second playtest set, with the Wolf of Chapter 14's guide. Their stat blocks: Chapter 14, "The second playtest set"; their cards: `book/cards/stage0/bestiary.json`; the fights: `book/playtest-kit-ash-cult.md`.
 
-- Ash Acolyte (Minion, 3 ticks): a sickle and a thrown ember. Comes in squads.
+- Ash Acolyte (Minion, 3 ticks): a sickle and a thrown ember. Comes in squads. Its Ember Toss deals Resolve damage (Lucas, 2026-12-19, his notes on v0.0.880).
 - Ash Priest (Standard controller, CV 90): Low damage; Sermon of Ash (an Aura 2, 1 Boon on Saves), Choking Smoke, and Feed the Pyre when an Ashbound ally goes Down.
 - Pyre Guard (Standard soldier, CV 100): Reach 2, Sweep the Legs, Not One Step (a Turn Reaction when an enemy moves within 2 squares).
 - Ash Templar (Elite, CV 200): Call of the Pyre pulls, Pyre Burst once an encounter, Shield the Faithful.
+
+The Wolf's Pounce Advances on any path, no longer a straight line (Lucas, 2026-12-19: "Pounce shouldnt be a straight line").
 
 What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.

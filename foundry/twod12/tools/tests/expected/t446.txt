@@ -29,7 +29,7 @@
 --- the Scoundrel's data (v0.0.678)
   Dirty Fighting: rolls [Boons]d4! Ps round + changesAction mastery light 5 | needs: ["action:trait:weapon","weapon:property:light"]
   Gang Up flanks with any ally: true | Low Blow: eitherBefore Dirty Fighting
-  Needling Word: after @Effect[…|who:targets|on:2,3] | Strained: On a Tier 2 or 3, @Effect[…|who:targets|value:2]{it has 2 Boons instead}. | no per-Tier slot: true
+  Needling Word: after @Effect[…|who:targets|on:2,3] | Strained: On a Tier 2 or 3, it has @Effect[…|who:targets|value:2]{2 Boons} instead. | no per-Tier slot: true
   Needling Word (Boon): self true | valued true | when ["action:trait:weapon","target:is:aim"] | timesValue true
   Get Under Its Skin: the Strained line drawn in the block of 2 AP | 3 AP Tiers: 2 fading / 3 fading / 3 fading
   Cheap Distraction: Bloodied before: On a Tier 2, it is @Condition[dazed|value:1|rounds:1]{Dazed 1} too. | 3 AP Vulnerable on every Tier: true

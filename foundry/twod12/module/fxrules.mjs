@@ -24,6 +24,7 @@ export const newRuleId = () => `r${Date.now().toString(36)}${(seq++).toString(36
 
 /* ------------------------------------------------------------------ the types (final-spec 2.2) */
 /** The ten rule types, with the editor's tile. */
+const TIMES_WORD = { 2: "double", 3: "triple" };   // v0.0.881: changesAction distance `times`
 export const RULE_TYPES = {
   rolls:         { title: "On matching Rolls", tile: "±", cls: "bb", group: "Rolls & Combat" },
   stats:         { title: "Changes a value", tile: "V", cls: "rule", group: "Rolls & Combat" },
@@ -428,8 +429,10 @@ const NORMALIZE = {
       for (const k of ["plus", "bandsPlus"]) { const n = Math.trunc(Number(x[k])) || 0; if (n) x[k] = n; else delete x[k]; }
       const to = String(x.setTo ?? "").replace(/\s+/g, "").replace(/(sq\.?|squares?)$/i, ""); if (/^\d+(\/\d+)*$/.test(to)) x.setTo = to; else delete x.setTo;
       flag(x, "ifShorter"); if (!x.setTo) delete x.ifShorter;
-      if (!x.plus && !x.bandsPlus && !x.setTo) x.plus = 1;
-    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; }
+      // v0.0.881 (Lucas, 2026-12-19: Reach Spell "Double the Distance"): `times` (2 to 4) multiplies a single number; with range bands, only the first
+      { const t = Math.trunc(Number(x.times)) || 0; if (t >= 2) x.times = Math.min(4, t); else delete x.times; }
+      if (!x.plus && !x.bandsPlus && !x.setTo && !x.times) x.plus = 1;
+    } else { delete x.plus; delete x.bandsPlus; delete x.setTo; delete x.ifShorter; delete x.times; }
     if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } }
     else { delete x.gains; delete x.loses; }
     if (x.what === "useOption") { const o = [...new Set((Array.isArray(x.options) ? x.options : String(x.options ?? "").split(",")).map(v => String(v).trim()).filter(v => USE_OPTIONS.includes(v)))]; x.options = o.length ? o : [...USE_OPTIONS]; } else delete x.options;
@@ -1486,7 +1489,7 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
     point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1", chargeLine: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
@@ -1495,7 +1498,7 @@ export const TYPES = {
       else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "The Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
-      else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
+      else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
       else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
       else if (r.what === "chargeLine") s = `${chSubj(r, g).subj} ${[r.minSquares ? `${chSubj(r, g).one ? "needs" : "need"} only ${plural(r.minSquares, "square")}` : "", r.throughDifficult ? `can pass through ⟦a:Difficult Terrain⟧ (at its usual cost)` : ""].filter(Boolean).join(" and ")}`;   // v0.0.877 (E11)
@@ -1530,7 +1533,7 @@ export const TYPES = {
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
       if (r.what === "chargeLine") return [r.minSquares ? `Min ${r.minSquares} sq.` : "", r.throughDifficult ? "Through DT" : ""].filter(Boolean).join(", ");
       if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
-      if (r.what === "distance") return r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : `Distance +${r.plus ?? r.bandsPlus}`;
+      if (r.what === "distance") return r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : r.times ? `Distance ×${r.times}` : `Distance +${r.plus ?? r.bandsPlus}`;
       if (r.what === "traits") return `${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
       if (r.what === "useOption") return `Daily: ${(r.options ?? USE_OPTIONS).map(o => ({ unfailing: "Unfailing", apLess: "1 AP less" })[o]).join(" or ")}`;
       if (r.what === "apCost") return `${name || "Action"} (${r.toAp} AP)`;

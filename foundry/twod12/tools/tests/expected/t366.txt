@@ -15,8 +15,8 @@ all: [ 'autoApplyDamage', 'hudHotbar', 'hideEnemyDefenses' ]
 world only: [ 'autoApplyDamage', 'hideEnemyDefenses' ]
 reload only: [ 'hudHotbar' ]
 search damage: [ 'autoApplyDamage' ]
---- 3. registerSettingsUi registers autoApplyDamage off by default
-autoApplyDamage registered: { scope: 'world', config: true, default: false }
+--- 3. registerSettingsUi registers autoApplyDamage on by default (v0.0.881)
+autoApplyDamage registered: { scope: 'world', config: true, default: true }
 --- 4. autoApplyRows skips applied, choice, and [C] pool rows
 eligible rows: [ 0, 4 ]
 --- 5. hudHotbar requiresReload flag in hud.mjs

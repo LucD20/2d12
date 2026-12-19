@@ -10,7 +10,11 @@ differ):
 - The groups (since v0.0.760, Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): **"## Now"**
   first (what must be checked before more work), then **"## Playtest: <name>"**, one per creature and one for the GM: watch these when that
   creature acts. In Foundry, the List's "Show a group" row puts a group's first open test in the bar. Since the triage of 2026-12-16
-  (Lucas: "Apply the triage"; `foundry/checklist-triage.md`): "Now" holds about 10, in sitting order; **"## To automate"** last holds the tests
+  (Lucas: "Apply the triage"; `foundry/checklist-triage.md`): "Now" holds about 10, in sitting order; **"### n881-report · v0.0.881 · The Encounter Report: Save damage, Move back, damage applied by itself
+Do: In a new world, start a combat; have **Tirza (level 1)** hit an **Ash Acolyte** with Frays of Sleep, then move the **Ash Priest** past **Thaugrim (level 1)** so his Opportunity Attack triggers, and press Move back to the start; move it again. Open the Encounter Report.
+Expect: Damage lands without an Apply click (the world setting Apply damage automatically is on). The Actions table shows Frays of Sleep's damage dealt (not "0 (0)"). The Priest's first Advance is gone from the log; only the second remains, from where it really started.
+
+## To automate"** last holds the tests
   Run open auto checks (Lucas doesn't run them by hand: each has a recipe since v0.0.807; one leaves the list when its auto result passes).
 - `### id · vX · Title`, then `Do:` and `Expect:` (a field can go on over several lines), and `Rev: N` when a test's text is rewritten so that
   it must be tried again (its old answer no longer counts). A playtest item is one line each: `Do: When <creature> …`, `Expect: …`.
@@ -86,6 +90,10 @@ Rev: 1
 ### n880-console · v0.0.880 · Three console errors gone
 Do: In a combat, delete a combatant's token mid-turn, then move another token; open a Difficult Terrain area's behavior (an area placed by **Ragde (level 1)**'s Stonebind or the GM) and save it; change a combatant token's disposition and end a turn.
 Expect: No "turn log … does not exist in the EmbeddedCollection", no "targets: 0 is not a valid choice", no "Cannot use 'in' operator to search for 'turn'" in the console. The behavior's Affects list shows Everyone / Allies / Enemies.
+
+### n881-hud · v0.0.881 · The Features tab, and the AP stamps let go
+Do: Select **Durnik Hearthguard (level 1)**; open the HUD's Features tab and click a Feature, then a Talent; click it again. Then on the Actions tab click an Action's AP stamp, close the roll window, and move the mouse off the line. Select the **Ash Templar** and open its Features tab.
+Expect: Features and Talents each have a column; a click shows the card above the line, a second click closes it. The stamps hide as soon as the mouse leaves the line. The Templar's tab lists its traits (or "Nothing here.").
 
 ## Playtest: Aveline
 
@@ -212,9 +220,10 @@ Expect: Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals
 Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick "Move 1, then Prone"; on a later turn pick "Pay 1 AP"; once, drag it without Advance first.
 Expect: The bottom bar asks before it moves. "Move 1": it moves 1 square, then is Prone and the movement ends. "Pay 1 AP": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with "use Advance from the HUD".
 
-### n875-reach-spell · v0.0.875 · Reach Spell lengthens the next Spell; the range warning
-Do: When **Tirza (level 1)** has an enemy 11 squares away, use Mind Needle at it; then use Reach Spell and Mind Needle again; then Mind Needle a third time in the same turn.
-Expect: The first Mind Needle warns "… is out of range: 11 squares away, the Distance is 8 sq." and still rolls. After Reach Spell her card shows the Reach Spell Effect, the second Mind Needle reads Distance 11 sq. with no warning, and the Effect is gone after it; the third warns again.
+### n875-reach-spell · v0.0.881 · Reach Spell doubles the next Spell's Distance, then ends
+Do: When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.
+Expect: The first Mind Needle warns "… is out of range: 14 squares away, the Distance is 8 sq." and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line "Reach Spell: its Distance is doubled.", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.
+Rev: 1
 
 ### n867-hold-the-hex · v0.0.867 · Hold the Hex extends a Witch condition by 1 round
 Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Evil Eye, use Hold the Hex on it and click its Extend button; later, move Tirza behind a wall (no Line of Effect to it).
@@ -232,13 +241,15 @@ Expect: Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as
 Do: With **Tirza (level 1)**, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
 Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.
 
-### n863-mind-needle-exposed · v0.0.863 · Mind Needle's Strained line lowers the target's Cover
-Do: With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
+### n863-mind-needle-exposed · v0.0.881 · Mind Needle's Strained line lowers the target's Cover
+Do: With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's "reduced by 1 level" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
 Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
+Rev: 1
 
-### n864-frays-less-damage · v0.0.864 · Frays of Sleep makes the target's Strikes weaker
-Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; then have the orc attack Thaugrim.
-Expect: The orc gains Frays of Sleep (2 rounds) with Exhausted 1. Its Strike's damage card lists "Frays of Sleep (2 rounds): N less damage" and its damage is lower by that much, never below 0. On a Tier 2 it lasts 1 round.
+### n864-frays-less-damage · v0.0.881 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
+Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.
+Expect: The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists "Frays of Sleep (2 rounds): N less damage", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.
+Rev: 1
 
 ### n862-frays-surge · v0.0.862 · Frays of Sleep spends 1 Surge
 Do: In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.
@@ -264,13 +275,15 @@ Rev: 3
 
 ## Playtest: Ragde
 
-### n878-fault-line · v0.0.878 · Fault Line: the Line within 4 squares, the Stone Slab
+### n878-fault-line · v0.0.881 · Fault Line: the Line within 4 squares, the Stone Slab
 Do: In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.
 Expect: A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with "Too far: X of 6 squares within 4 sq.". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.
+Rev: 1
 
-### n875-weapon-infusion · v0.0.875 · Weapon Infusion's Reach and Thrown forms
+### n875-weapon-infusion · v0.0.881 · Weapon Infusion's Reach and Thrown forms
 Do: When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
-Expect: Reach: the Blast card reads Distance 2 sq. and [Melee], not [Ranged]; the Effect ends after it. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a "Weapon Infusion (Thrown): on Tier 3, the target is Pushed 1" line with a Push button.
+Expect: Reach: the HUD line and the Blast card read Distance 2 sq. and [Melee], not [Ranged]; the card has the line "Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged]."; the Effect is gone once the Blast is rolled. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a "Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is Pushed 1." line with a Push button; that Effect ends when Ragde starts his next Action.
+Rev: 1
 
 ### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
 Rev: 1
@@ -335,9 +348,10 @@ Expect: Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs
 Do: When the **Ash Templar** uses Brand of Dread, Call of the Pyre and Pyre Burst, and when a PC's Strike damages an Acolyte within 2 squares of it.
 Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of the Pyre's Pulled button on a Tier 2 or 3; Pyre Burst's 1 Emanation asks each creature's Instinct Save; Shield the Faithful is offered (Advance 2, then a Basic attack).
 
-### ash-acolyte · v0.0.836 · Ash Acolyte and Wolf
-Do: When an **Ash Acolyte** or a **Wolf** acts, and when one is Pushed into the ravine of The Sunken Road.
-Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the Evade 1 button and Prone on a Tier 3, Pounce's Advance button. The ravine is the GM's: a Minor enemy pushed in dies.
+### ash-acolyte · v0.0.881 · Ash Acolyte and Wolf
+Do: When an **Ash Acolyte** or a **Wolf** acts, when an Acolyte loses a tick, and when one is Pushed into the ravine of The Sunken Road.
+Expect: The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats "−1 Tick"; its Ember Toss deals Resolve damage. The Wolf's Bite has the Evade 1 button and Prone on a Tier 3; Pounce's "Advances" button moves it on any path. The ravine is the GM's: a Minor enemy pushed in dies.
+Rev: 1
 
 ## Playtest: GM
 

@@ -53,12 +53,14 @@ export const viaView = (item, via) => (via && item && !item.viaAction ? over(ite
 /** Pure: the numbers of a Distance in squares ("6", "4 / 8 / 12 sq."), or null (Self, Reach, Weapon, a text). */
 export const distanceNums = text => { const t = String(text ?? "").trim(); return /^\d+(\s*\/\s*\d+)*\s*(sq\.?|squares?)?$/i.test(t) ? t.match(/\d+/g).map(Number) : null; };
 /** Pure: a Distance after `changesAction` distance rules (in order): plus to a single number, bandsPlus (else plus) to each band, setTo (ifShorter: only
- *  when the longest is shorter). Only a Distance in squares changes. Returns the new text ("9", "6/10/14") or the text unchanged. */
+ *  when the longest is shorter), times (v0.0.881). Only a Distance in squares changes. Returns the new text ("9", "6/10/14") or the text unchanged. */
 export function changedDistance(text, rules = []) {
   let n = distanceNums(text);
   if (!n) return text;
   for (const r of rules) {
     if (r.setTo) { const to = distanceNums(r.setTo); if (to && (!r.ifShorter || Math.max(...n) < Math.max(...to))) n = to; continue; }
+    // v0.0.881 (Reach Spell, "Double the Distance"): times multiplies a single number; with bands, only the first (the next ones never shorter than it)
+    if (r.times > 1) { const f = n[0] * r.times; n = [f, ...n.slice(1).map(x => Math.max(x, f))]; continue; }
     const add = n.length > 1 ? (Number(r.bandsPlus ?? r.plus) || 0) : (Number(r.plus ?? r.bandsPlus) || 0);
     n = n.map(x => x + add);
   }
@@ -73,8 +75,8 @@ export function changedView(item, ch) {
   if (ch.distance?.length) {
     const d = changedDistance(sys.distance, ch.distance);
     if (d !== sys.distance) extra.distance = d;
-    const w = Number(sys.areaCfg?.within) || 0, plus = ch.distance.reduce((t, r) => t + (r.setTo ? 0 : Number(r.plus ?? r.bandsPlus) || 0), 0);
-    if (w > 0 && plus) extra.areaCfg = { ...sys.areaCfg, within: w + plus };
+    const w = Number(sys.areaCfg?.within) || 0;
+    if (w > 0) { const nw = ch.distance.reduce((t, r) => (r.setTo ? t : r.times > 1 ? t * r.times : t + (Number(r.plus ?? r.bandsPlus) || 0)), w); if (nw !== w) extra.areaCfg = { ...sys.areaCfg, within: nw }; }
   }
   if (ch.gains?.length || ch.loses?.length) extra.traits = new Set([...[...(sys.traits ?? [])].filter(t => !(ch.loses ?? []).includes(t)), ...(ch.gains ?? [])]);
   if (!Object.keys(extra).length) return null;

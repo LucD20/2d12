@@ -67,8 +67,10 @@ console.log("--- 6. The cards");
 const J = f => JSON.parse(src(`packs/_source/${f}`));
 const reach = J("effects/reach-spell.effect.json"), wr = J("effects/weapon-infusion-reach.effect.json"), wt = J("effects/weapon-infusion-thrown.effect.json");
 const strip = x => x.system.rules.map(({ id, ...y }) => y);
-check("Reach Spell's Effect", JSON.stringify(strip(reach)) === JSON.stringify([RS]) && reach.system.appliedToUser && reach.system.ends.theyUseAction?.lastsThroughIt && reach.system.ends.duration.until === "endOfTurn");
-check("Weapon Infusion (Reach)", JSON.stringify(strip(wr)) === JSON.stringify([{ ruleType: "changesAction", what: "distance", setTo: "2", when: PS }, RE]) && wr.system.ends.theyUseAction?.lastsThroughIt);
+// v0.0.881 (Lucas, 2026-12-19: "Double the Distance"; "When the Action resolves"): times 2 and a card line; it ends once the spell is rolled
+check("Reach Spell's Effect", JSON.stringify(strip(reach)) === JSON.stringify([{ ruleType: "changesAction", what: "distance", times: 2, when: ["action:trait:spell"] }, { ruleType: "changesAction", what: "actionLine", line: "Reach Spell: its Distance is doubled.", when: ["action:trait:spell"] }]) && reach.system.appliedToUser && reach.system.ends.theyUseAction && !reach.system.ends.theyUseAction.lastsThroughIt && reach.system.ends.duration.until === "endOfTurn");
+check("Weapon Infusion (Reach)", JSON.stringify(strip(wr).slice(0, 2)) === JSON.stringify([{ ruleType: "changesAction", what: "distance", setTo: "2", when: PS }, RE]) && strip(wr)[2]?.what === "actionLine" && !wr.system.ends.theyUseAction?.lastsThroughIt);
+check("Weapon Infusion (Thrown) lasts through its Action (its Push is read with the damage)", !!wt.system.ends.theyUseAction?.lastsThroughIt);
 check("Weapon Infusion (Thrown): Distance and the Push line", JSON.stringify(strip(wt)[0]) === JSON.stringify(TH) && strip(wt)[1].what === "actionLine" && /@Move\[pushed\|distance:1\]/.test(strip(wt)[1].line));
 const ra = J("actions/reach-spell.action.json"), wa = J("actions/weapon-infusion.action.json");
 check("Reach Spell's Action applies it", ra.system.versions[0].fx.all[0]?.uuid?.endsWith(reach._id) && ra.system.automation === "gold");

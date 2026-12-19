@@ -144,7 +144,7 @@ export const PARTY1_CARDS = [
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
     foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round a condition or effect that one of your [Witch] Actions gave the target and that lasts a number of rounds; if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
-      version: { sub: [["Extend that condition or effect by 1 round", "@Extend[witch|rounds:1|loe:yes]{Extend that condition or effect by 1 round}"]] } }
+      version: { sub: [["Extend that condition or effect by 1 round", "@Extend[witch|rounds:1|loe:yes]{Extend} that condition or effect by 1 round"]] } }
   },
   {
     name: "Feed on Misery",
@@ -181,7 +181,7 @@ export const PARTY1_CARDS = [
       { label: "Overcast", text: "Carry. **+1 Surge:** Also ignores Medium Cover." }
     ],
     foundry: { img: "icons/svg/lightning.svg", folder: "Spells", rules: [{ ruleType: "rolls", whoseRolls: "theirs", ignores: { lowCover: true }, when: ["action:name:mind-needle"] }], automation: "gold", automationNote: "the attack (Low Cover ignored), the damage by Tier, its Critical's Riled 1 (EoT); Strained, on Tier 3, Mind Needle (Exposed) on the target: its Cover 1 level lower against your allies' Actions (EoT; v0.0.863). Its Overcast (not usable at rank 1).",
-      stateLines: { strained: "On Tier 3, @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{the target's Cover against your allies' Actions is reduced by 1 level} (EoT)." } }
+      stateLines: { strained: "On Tier 3, the target's Cover against your allies' Actions is @Effect[{{fx:Mind Needle (Exposed)}}|who:targets|on:3]{reduced by 1 level} (EoT)." } }
 
   },
   {
@@ -262,10 +262,10 @@ export const PARTY1_CARDS = [
     traits: ["focus"],
     target: "You",
     body: [
-      { label: "Effect", text: "Your next [Spell] Action this turn increases its Distance by **+3 squares** (or **+2 squares** to each range band)." }
+      { label: "Effect", text: "Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)." }
     ],
     // v0.0.875 (E7, Lucas: "Build with the warning"): the Reach Spell Effect on the user; changesAction distance lengthens the next Spell's Distance
-    foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", version: { fx: { all: ["{{fx:Reach Spell}}"] } }, automation: "gold", automationNote: "the Reach Spell Effect on you until your next [Spell] Action this turn ends: its Distance in squares is +3 (each range band +2), and a Burst within N squares reaches 3 farther; a target beyond the Distance is warned, never blocked." }
+    foundry: { img: "icons/svg/target.svg", folder: "Witch (Playtest)", version: { fx: { all: ["{{fx:Reach Spell}}"] } }, automation: "gold", automationNote: "the Reach Spell Effect on you until your next [Spell] Action this turn is rolled (v0.0.881: it ends then): its Distance in squares doubles (with range bands, the first band), an Area placed within N squares too, the HUD shows the doubled Distance, and the spell's card says Reach Spell changed it; a target beyond the Distance is warned, never blocked." }
   },
 
   /* ------------------------------------------------------------------ Kineticist (Ragde) */
@@ -347,7 +347,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "@Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{your square becomes Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "your square becomes @Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
   },
   {
     name: "Heat Haze",
@@ -438,7 +438,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also affects one adjacent enemy." }
     ],
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "@Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{The square the target occupies becomes Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Heat Shimmer",
@@ -597,24 +597,29 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   track();
 
   // v0.0.875 (E7, Lucas: "Build with the warning"): Reach Spell and Weapon Infusion, on the user until its next matching Action this turn ends
-  const NEXT = when => ({ ends: { duration: { until: "endOfTurn" }, theyUseAction: { when, lastsThroughIt: true } }, appliedToUser: true });
+  // v0.0.881 (Lucas, 2026-12-19: "Reach Spell didnt automatically remove after using the next actions. Same with weapon infusion"; "When the Action
+  // resolves"): they end once the changed Action is rolled (its Distance and traits are read before); Weapon Infusion (Thrown) still lasts through it,
+  // its Tier 3 Push is read when the damage is rolled
+  const NEXT = (when, through = false) => ({ ends: { duration: { until: "endOfTurn" }, theyUseAction: { when, ...(through ? { lastsThroughIt: true } : {}) } }, appliedToUser: true });
   const PS = ["action:trait:power", "action:trait:strike"];
   add("effects", "effect", "Reach Spell", "icons/svg/target.svg", fxSys(
-    "<p>Your next [Spell] Action this turn has +3 sq. Distance (or +2 sq. to each range band).</p>",
-    [{ ruleType: "changesAction", what: "distance", plus: 3, bandsPlus: 2, when: ["action:trait:spell"] }],
+    "<p>Your next [Spell] Action this turn has double its Distance (with range bands, only the first band doubles).</p>",
+    [{ ruleType: "changesAction", what: "distance", times: 2, when: ["action:trait:spell"] },
+     { ruleType: "changesAction", what: "actionLine", line: "Reach Spell: its Distance is doubled.", when: ["action:trait:spell"] }],
     NEXT(["action:trait:spell"])), "Witch (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Reach)", "icons/svg/sword.svg", fxSys(
     "<p>Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee].</p>",
     [{ ruleType: "changesAction", what: "distance", setTo: "2", when: PS },
-     { ruleType: "changesAction", what: "traits", gains: ["melee"], loses: ["ranged"], when: PS }],
+     { ruleType: "changesAction", what: "traits", gains: ["melee"], loses: ["ranged"], when: PS },
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged].", when: PS }],
     NEXT(PS)), "Kineticist (Playtest)");
   track();
   add("effects", "effect", "Weapon Infusion (Thrown)", "icons/svg/sword.svg", fxSys(
     "<p>Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter; on Tier 3 the target is Pushed 1.</p>",
     [{ ruleType: "changesAction", what: "distance", setTo: "4/8/12", ifShorter: true, when: PS },
-     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
-    NEXT(PS)), "Kineticist (Playtest)");
+     { ruleType: "changesAction", what: "actionLine", line: "Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: PS }],
+    NEXT(PS, true)), "Kineticist (Playtest)");
   track();
 
   add("effects", "effect", "Heat Shimmer", "icons/svg/fog.svg", {
