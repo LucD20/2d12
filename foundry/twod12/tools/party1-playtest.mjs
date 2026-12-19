@@ -512,7 +512,7 @@ export function registerParty1Classes({ add, sec, U }) {
     levels: [
       {
         sections: [
-          sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", "appeal"], ["body", "instinct"]] }),
+          sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", ""], ["body", "instinct"]] }),
           sec("wit1core", "Features", "items", { mode: "granted", items: U(["Evil Eye", "Hold the Hex", "Feed on Misery"]) }),
           sec("wit1spells", "Spells", "items", { pick: 4, items: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
           sec("wit1skill", "Skill Talent", "talent")
@@ -533,7 +533,7 @@ export function registerParty1Classes({ add, sec, U }) {
     levels: [
       {
         sections: [
-          sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }),
+          sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
           sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast", "Living Stone", "Heat Haze"]) }),
           sec("kin1spells", "Elemental Spells", "items", { pick: 3, items: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]), quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")

@@ -16,7 +16,7 @@
 
 <div class="statblock">
 <div class="sbt">The Witch at a glance</div>
-<div class="sbr"><span class="lbl">Attributes</span><span>Mind +1, Appeal +1</span></div>
+<div class="sbr"><span class="lbl">Attributes</span><span>Mind +1, Body or Instinct +1</span></div>
 <div class="sbr"><span class="lbl">Health</span><span>high 24, low 12 (the Stage steps come with the later levels)</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>5</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>

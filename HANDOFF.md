@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-18)
 
-- **Foundry v0.0.881** (`pack-party1-auto`): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-867 Lucas's notes of 12-19; 880 and 881 fix his reports (`foundry/fix-plan-863-report.md`, `fix-plan-880-notes.md`). Old worlds break: v0.0.793, v0.0.852, v0.0.862 (Ragde).
+- **Foundry v0.0.882** (main): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-867 Lucas's notes of 12-19; 880 and 881 fix his reports (`foundry/fix-plan-863-report.md`, `fix-plan-880-notes.md`); 882 a fixed Attribute increase (Witch Mind, Kineticist Body). Old worlds break: v0.0.793, v0.0.852, v0.0.862 (Ragde).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** the Ash Cult playtests (`book/playtest-kit-ash-cult.md`); the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto (24 new recipes in v0.0.812); n850-n857; the movement checks (n829-n842; n841's rulerInfo line), n843, n848, then step 10's rest (`foundry/move-audit.md`); the core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Fighter, Kineticist, Witch, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Eleven HTML documents; Talents aside. The build: 0 unresolved refs.

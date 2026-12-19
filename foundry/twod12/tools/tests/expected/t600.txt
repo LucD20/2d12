@@ -1,0 +1,9 @@
+ok   the fixed pair needs no choice: Choose 1
+ok   the fixed pair is chosen already
+ok   the Attribute list counts it with no pick
+ok   with the choice made
+ok   the class line reads it
+ok   the class sheet reads it
+ok   another pair can't take the fixed Attribute
+ok   two-Attribute pairs are unchanged
+all ok

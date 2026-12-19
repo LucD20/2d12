@@ -10,7 +10,7 @@ import { TWOD12, SIZE_NAMES, effectiveFrequency } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { healthLine, defensePointsOf } from "./data.mjs";
 import { classTrack } from "./modifiers.mjs";
-import { levelModel, setAttr, attrList, levelPlan, sectionsAt } from "./classlevels.mjs";
+import { levelModel, setAttr, attrList, levelPlan, sectionsAt, pairOpts } from "./classlevels.mjs";
 import { skillCap, skillPoints, pointsSpent, stepSkill, KNOWLEDGE_START } from "./skillstab.mjs";
 import { costWords } from "./cardmodel.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
@@ -175,7 +175,7 @@ function classPane(src, st, n) {
   const rail = `<div class="rail">${src.classes.map(x => btn("cls", x.uuid, x.uuid === st.cls, `<b>${mark}${esc(x.name)}</b><span>Health ${esc(x.sys.healthHigh)} and ${esc(x.sys.healthLow)} · ${esc(ARMOR[x.sys.armorTraining] ?? x.sys.armorTraining ?? "")}</span>`)).join("")}</div>`;
   if (!c) return `<div class="two-c">${rail}<p class="mu">Choose a class.</p></div>`;
   const s = c.sys, secs = sectionsAt(s, 1).filter(x => x.kind === "attr");
-  const attrs = secs.flatMap(x => (x.pairs ?? []).map((p, i) => `${seg([p.a, p.b].map(k => ({ act: "attr", v: x.id, on: st.attrs[x.id]?.[i] === k, l: AN[k] ?? k, extra: ` data-w="${i}" data-x="${esc(k)}"` })))}<span class="mu">+1</span><span class="gap"></span>`)).join("");
+  const attrs = secs.flatMap(x => (x.pairs ?? []).map((p, i) => `${seg(pairOpts(p).map((k, _j, o) => ({ act: o.length === 1 ? "" : "attr", v: x.id, on: o.length === 1 || st.attrs[x.id]?.[i] === k, l: AN[k] ?? k, extra: o.length === 1 ? " disabled" : ` data-w="${i}" data-x="${esc(k)}"` })))}<span class="mu">+1</span><span class="gap"></span>`)).join("");
   const f = folkOf(src, st), hv = side => healthLine({ high: s.healthHigh, low: s.healthLow, stage: 0, highSide: side, bonus: { v: f?.sys.vigor ?? 0, r: f?.sys.resolve ?? 0, pick: !!f?.sys.pickHealth, side: st.hSide } });
   const health = `<span class="mu">high ${esc(s.healthHigh)}, low ${esc(s.healthLow)}</span>${seg(["vigor", "resolve"].map(k => { const h = hv(k); return { act: "hh", v: k, on: st.healthHigh === k, html: vr(h.vigor, h.resolve) }; }))}`;
   // v0.0.800 (book, Chapter 5, Defense Points): one choice a point

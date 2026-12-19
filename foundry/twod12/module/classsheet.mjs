@@ -4,6 +4,7 @@
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
 // the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
+import { pairText } from "./classlevels.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
 import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
@@ -24,7 +25,7 @@ export function modText(sys = {}) {
 
 /** Pure: the level 1 Attribute pairs ("Body or Appeal +1, Mind or Instinct +1"; level 1's attr section). */
 export const attrPairs = sys => (sys?.levels?.[0]?.sections ?? []).filter(s => s.kind === "attr").flatMap(s => s.pairs ?? []);
-export const attrText = sys => attrPairs(sys).map(p => `${A(p.a)} or ${A(p.b)} +1`).join(", ") || "none";
+export const attrText = sys => attrPairs(sys).map(p => pairText(p, TWOD12.attributes)).join(", ") || "none";
 
 /** Pure: a pair after a click on an Attribute: one already in it stays; another takes the place of the older one (two different, always). */
 export function pairClick(pair = {}, attr) {

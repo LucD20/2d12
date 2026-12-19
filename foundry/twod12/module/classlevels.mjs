@@ -10,6 +10,9 @@ export const SECTION_KINDS = { items: "Items I drop", attr: "Attribute increase"
 export const SECTION_FREQS = { any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };
 export const ATTR_KEYS = ["body", "mind", "appeal", "instinct"];
 const ATTR_NAMES = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
+/** Pure: a pair's options. A pair with one Attribute (b empty) is a fixed increase: no choice (v0.0.882). */
+export const pairOpts = p => [...new Set([p?.a, p?.b].filter(Boolean))];
+export const pairText = (p, names = ATTR_NAMES) => `${pairOpts(p).map(k => names[k] ?? k).join(" or ") || "?"} +1`;
 
 let seq = 0;
 export const newSectionId = () => `s${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -63,10 +66,11 @@ export function levelModel(cls, level, { owned = [], picks = {}, attrs = {}, pri
   for (const s of sections) {
     if (s.kind === "attr") {
       const chosen = attrs[s.id] ?? [];
+      const fixedHere = sections.filter(x => x.kind === "attr").flatMap(x => (x.pairs ?? []).map(pairOpts).filter(o => o.length === 1).flat());   // a class's increases go to different Attributes
       const pairs = (s.pairs ?? []).map((p, i) => {
-        const opts = [p.a, p.b].filter(Boolean);
-        const free = opts.filter(k => !priorAttrs.includes(k));
-        return { i, opts, free, chosen: chosen[i] ?? null };
+        const opts = pairOpts(p), fixed = opts.length === 1;
+        const free = fixed ? [] : opts.filter(k => !priorAttrs.includes(k) && !fixedHere.includes(k));
+        return { i, opts, free, fixed, chosen: fixed ? opts[0] : chosen[i] ?? null };
       });
       const need = pairs.filter(p => p.free.length).length, made = pairs.filter(p => p.free.length && p.chosen).length;
       out.push({ s, kind: "attr", pairs, need, made, pill: made >= need ? "Chosen" : `Choose ${need}`, done: made >= need,
@@ -124,7 +128,7 @@ export function setAttr(attrs, sections, secId, pair, key, priorAttrs = []) {
 }
 
 /** The Attribute increases chosen, in section and pair order. */
-export const attrList = (cls, level, attrs) => sectionsAt(cls, level).filter(s => s.kind === "attr").flatMap(s => (s.pairs ?? []).map((p, i) => attrs[s.id]?.[i]).filter(Boolean));
+export const attrList = (cls, level, attrs) => sectionsAt(cls, level).filter(s => s.kind === "attr").flatMap(s => (s.pairs ?? []).map((p, i) => (pairOpts(p).length === 1 ? pairOpts(p)[0] : attrs[s.id]?.[i])).filter(Boolean));
 
 /** What a confirmed level gives: the items to add (each with its section) and the Attribute increases. */
 export function levelPlan(cls, level, model) {
@@ -137,7 +141,7 @@ export function levelPlan(cls, level, model) {
 }
 
 /** "Body or Appeal +1, Mind or Instinct +1": the Attribute increases of a level (read-only on the Details tab). */
-export const attrLine = (cls, level = 1) => sectionsAt(cls, level).filter(s => s.kind === "attr").flatMap(s => s.pairs ?? []).map(p => `${ATTR_NAMES[p.a] ?? "?"} or ${ATTR_NAMES[p.b] ?? "?"} +1`).join(", ");
+export const attrLine = (cls, level = 1) => sectionsAt(cls, level).filter(s => s.kind === "attr").flatMap(s => s.pairs ?? []).map(p => pairText(p)).join(", ");
 
 /** The other sections of the level that hold this item ("also in: ..." in the Levels window). */
 export const alsoIn = (cls, level, sec, uuid) => sectionsAt(cls, level).filter(o => o !== sec && o.kind === "items" && (o.items ?? []).includes(uuid)).map(o => o.title);
@@ -154,7 +158,7 @@ export function choicesToMake(cls, level, info = () => null) {
 /** What the designer reads under a section: "Player sees: ..." or a warning. */
 export function playerSees(cls, level, sec, info = () => null) {
   const nameOf = u => info(u)?.name ?? "(missing item)";
-  if (sec.kind === "attr") return { text: (sec.pairs ?? []).map(p => `${ATTR_NAMES[p.a] ?? "?"} or ${ATTR_NAMES[p.b] ?? "?"} +1`).join(" · ") || "No pairs yet.", warn: !(sec.pairs ?? []).length };
+  if (sec.kind === "attr") return { text: (sec.pairs ?? []).map(p => pairText(p)).join(" · ") || "No pairs yet.", warn: !(sec.pairs ?? []).length };
   if (sec.kind === "talent") return { text: `Choose ${sec.pick} Talent${sec.pick === 1 ? "" : "s"}${sec.category ? ` (${sec.category})` : ""}`, warn: false };
   if (sec.kind === "repertoire") {
     const grantedAll = new Set((cls.levels ?? []).flatMap((l, i) => [...grantedAt(cls, i + 1)]));

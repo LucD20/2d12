@@ -95,6 +95,10 @@ Expect: No "turn log … does not exist in the EmbeddedCollection", no "targets:
 Do: Select **Durnik Hearthguard (level 1)**; open the HUD's Features tab and click a Feature, then a Talent; click it again. Then on the Actions tab click an Action's AP stamp, close the roll window, and move the mouse off the line. Select the **Ash Templar** and open its Features tab.
 Expect: Features and Talents each have a column; a click shows the card above the line, a second click closes it. The stamps hide as soon as the mouse leaves the line. The Templar's tab lists its traits (or "Nothing here.").
 
+### n882-fixed-attr · v0.0.882 · A fixed Attribute increase in character creation
+Do: Create a new PC with the **Witch** class (Party 1 playtest), then another with the **Kineticist**; also level a new Witch from the class window.
+Expect: The Witch shows Mind +1 already set (greyed: it is not a choice) and asks only Body or Instinct; the Kineticist shows Body +1 set and asks Mind or Appeal. The PC's Attributes include the fixed +1. The class sheet reads "Mind +1, Body or Instinct +1".
+
 ## Playtest: Aveline
 
 ### n857-hammer-then-beak · v0.0.880 · Hammer Then Beak: two Basic Attacks on the Situational tab

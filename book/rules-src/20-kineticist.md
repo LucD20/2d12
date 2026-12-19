@@ -9,7 +9,7 @@
 
 <div class="statblock">
 <div class="sbt">The Kineticist at a glance</div>
-<div class="sbr"><span class="lbl">Attributes</span><span>Body +1, Instinct +1</span></div>
+<div class="sbr"><span class="lbl">Attributes</span><span>Body +1, Mind or Appeal +1</span></div>
 <div class="sbr"><span class="lbl">Health</span><span>high 30, low 15 (the Stage steps come with the later levels)</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>7</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
