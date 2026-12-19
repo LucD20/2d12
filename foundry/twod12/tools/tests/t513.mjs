@@ -64,7 +64,7 @@ check("a rolled one needs nothing", !I.needsRoll([{ total: 7 }]) && !I.needsRoll
 const il = src("module/inline.mjs");
 check("the Action's Save card rolls nothing when posted", il.includes("tierDmg: await prerollTiers(cfg, rows, { roll: false })"));
 check("the Save roll keeps it unrolled on that card", (il.match(/st\.cc \? \{ comps: unrolledComps\(parts\.damage, cfg\.nonlethal\), rolls: \[\] \}/g) ?? []).length === 2);
-check("the Damage button rolls it, once a Tier, its dice on the card", il.includes("if (!needsRoll(g.comps)) continue;") && il.includes("save: true, rolls: dmgRolls });") && il.includes("...rolledNow, ...(st.tierDmg?.emp"));
+check("the Damage button rolls it, once a Tier, its dice on the card", il.includes("if (!needsRoll(g.comps)) continue;") && il.includes("save: true, rolls: dmgRolls, actLog: cfg.logId ?? \"\" });") && il.includes("...rolledNow, ...(st.tierDmg?.emp"));
 
 console.log("--- formula-numbers: the sheet's Slowed square is the combat strip's");
 const hbs = src("templates/actor-sheet-pc.hbs"), sheetCss = src("styles/actor-sheets.css"), strip = src("styles/chrome.css"), tok = src("styles/tokens.css");

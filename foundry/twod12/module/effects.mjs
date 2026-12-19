@@ -151,7 +151,7 @@ export const shortName = n => String(n ?? "").replace(/^\s*Effect:\s*/i, "");
 export function derivedMods(actor) {
   const out = [];
   if ((actor?.itemTypes?.weapon ?? []).some(w => w.system.wielded && w.system.traits?.has?.("twohanded") && (w.system.hands ?? 1) < 2)) out.push({ id: "syn:onehand", name: "Two-handed weapon in one hand", boons: 0, banes: 3, all: ["strike", "weapon", "__twohanded"], any: [], none: [] });
-  const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhausted ?? 0)) || 0);
+  const exh = Math.max(0, Math.trunc(Number(actor?.system?.exhaustedNow ?? actor?.system?.exhausted ?? 0)) || 0);   // v0.0.881: a card's Exhausted too
   const hasExhRule = exh > 0 && [...(actor?.effects ?? [])].some(e => !e.disabled && isExhaustedFx(e) && effectRules(e).some(r => r.ruleType === "rolls" && r.boonsAndBanes));
   if (exh && !hasExhRule) out.push({ id: "syn:exh", name: `Exhausted ${exh}`, boons: 0, banes: exh, all: [], any: [], none: [] });
   return out;
@@ -1193,8 +1193,8 @@ export function valuedHud(app, html) {
   return n;
 }
 
-/** Bare statuses that are NOT Condition items (health states, stealth markers, Exhausted). All other Conditions MUST apply a Condition item. */
-const BARE_STATUSES = new Set(["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead", "hidden", "obscured", "unsensed", "exhausted"]);
+/** Bare statuses that are NOT Condition items (health states, stealth markers). All other Conditions MUST apply a Condition item. */
+const BARE_STATUSES = new Set(["bloodied", "strained", "desperate", "dying", "shattered", "unconscious", "dead", "hidden", "obscured", "unsensed"]);   // v0.0.881: Exhausted is a Condition item
 
 export async function applyCondition(cond, actors, dur, origin, value = null, extra = {}) {   // extra (v0.0.314): { bleed } (a card's Bleed values), { endWhenUnthreatened }
   const id = String(cond).trim().toLowerCase();
@@ -1224,7 +1224,7 @@ export function wrapConditions(proto, deps = {}) {
   if (typeof inner !== "function" || inner.twod12Conditions) return false;
   const find = deps.find ?? conditionItem, apply = deps.apply ?? applyEffects;
   const wrapped = async function (statusId, options = {}) {
-    if (statusId === "exhausted" || options?.twod12Raw) return inner.call(this, statusId, options);
+    if ((statusId === "exhausted" && this.type === "character") || options?.twod12Raw) return inner.call(this, statusId, options);   // v0.0.881: a PC's HUD click is the Sleep counter (sleep.mjs); an NPC's applies the Condition
     if (statusId === "dead" && options?.overlay) return inner.call(this, statusId, { ...options, overlay: false });
     // A condition with a value that is already on (Empowered 2): a click is +1 (Shift: settings, Ctrl: remove) and a right-click (Foundry passes overlay: true) is -1, whatever `active` says.
     const valued = appliesOf([...(this.effects ?? [])].filter(x => x.statuses?.has?.(statusId) && isValued(x) && !x.disabled));   // v0.0.779 (C14): the instance that applies

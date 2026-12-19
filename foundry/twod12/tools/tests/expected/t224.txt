@@ -40,7 +40,7 @@ Lasts until a Save with the better of Mind / Appeal (the origin's DC) at the end
 Lasts until they use a [Strike] Action. | {"duration":"off","save":"off","originBecomes":"off","theyUseAction":"use a [Strike] Action","theyRoll":"off"}
 Lasts until Ogre Chieftain goes Down, or until they use an Action. | {"duration":"off","save":"off","originBecomes":"Ogre Chieftain","theyUseAction":"use an Action","theyRoll":"off"}
 --- canonical rules across every Effect, Feature and Talent of the packs
-80 items checked; differ: none
+81 items checked; differ: none
 --- the Action filter (Chapter 1: an Attribute's Rolls are its Checks, Saves and Attribute Actions; Save and Check by roll kind)
 [Body]                               Body Check: yes | Body Save: yes | Body Action (Shove): yes | Weapon Strike (no Attribute: pack MOD): no | Mind Save: no
 [Save]                               Body Check: no | Body Save: yes | Body Action (Shove): no | Weapon Strike (no Attribute: pack MOD): no | Mind Save: yes

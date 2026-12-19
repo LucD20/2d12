@@ -43,7 +43,7 @@ check("neither: the middle", AC.anchorRect(null, null, 1000, 800).left === 320);
 console.log("--- 4. The HUD's stamps don't change the line's size");
 const css = src("styles/hud.css"), at = css.indexOf(".twod12-hud .hb-ln:not(.pass) > .hb-sts {"), rule = css.slice(at, css.indexOf("}", at));
 check("out of the flow, hidden until a hover", /position: absolute/.test(rule) && /visibility: hidden/.test(rule) && !/display: none/.test(rule));
-check("the Distance hides without leaving its room", /:is\(:hover, :focus-within\) > \.h3-esc \{ visibility: hidden; \}/.test(css));
+check("the Distance hides without leaving its room", /:is\(:hover, :has\(:focus-visible\)\) > \.h3-esc \{ visibility: hidden; \}/.test(css));
 
 console.log(fails ? `${fails} failed` : "all ok");
 if (fails) process.exitCode = 1;

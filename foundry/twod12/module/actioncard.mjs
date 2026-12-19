@@ -60,7 +60,7 @@ export function rollStripSources(actor, item) {
     chips: rollStripChips({
       mods: safe(() => modifierList(actor, traits, [], null), []),
       doom: safe(() => doomStatus(actor) || (actor.system?.armorUntrained ? "Untrained armor" : ""), ""),
-      exhausted: Number(actor.system?.exhausted ?? 0),
+      exhausted: Number(actor.system?.exhaustedNow ?? actor.system?.exhausted ?? 0),
       steps: safe(() => damageSteps(actor, traits, null), {}),
       bonuses,
       notNow: safe(() => bonusesNotNow(actor, traits), []),

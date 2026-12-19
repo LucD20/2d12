@@ -344,7 +344,7 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 - **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, it can Evade 1.
 - **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
 - **Howl** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *The sound comes from everywhere at once.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 2d6 Ps. Critical: [R] 1d10! Ps.
-- **Pounce** (Round, 2 AP; [Arms, Move, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You see it gather itself, and then it is on you.* Setup: the wolf Advances up to its Speed in a straight line and ends adjacent to the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
+- **Pounce** (Round, 2 AP; [Arms, Move, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You see it gather itself, and then it is on you.* Setup: the wolf Advances up to its Speed and ends adjacent to the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
 
 ## The playtest creatures (Stage 0, level 1)
 
@@ -402,7 +402,7 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 **Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +1, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 1, Medium. 3 AP. It acts in squads of 2. Tags: Ashbound, Humanoid. A sickle in one hand (a Kukri). It wears a Gambeson. Assess: Religion DC 13. Common knowledge: the Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.
 
 - **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
-- **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [V] 1d10 Fi. Tier 3: [V] 1 + 1d12 Fi. Critical: [V] 1d10! Fi.
+- **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [R] 1d10 Fi. Tier 3: [R] 1 + 1d12 Fi. Critical: [R] 1d10! Fi.
 
 ### Ash Priest
 

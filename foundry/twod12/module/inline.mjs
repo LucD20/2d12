@@ -206,6 +206,7 @@ export function parseInline(kind, inner) {
     else if (key === "difficultfor" || key === "dfor") cfg.dfor = val.toLowerCase();
     else if (/^t[123]$/.test(key)) cfg.tiers[key] = val;
     else if (key === "self") cfg.self = yes(val);
+    else if (key === "within") cfg.within = Math.max(0, Number(val) || 0);   // v0.0.881: @Template[line|...|within:4]: placed within that Distance (Fault Line's chip)
     else if (key === "one") cfg.one = yes(val);   // v0.0.864 (E4): @Template[...|distance:0|at:target|one:yes]: one of the creature's squares
     else if (key === "htdamage") cfg.htDamage = val;   // v0.0.864 (E4): what the [HT] deals, as the book writes it ("[V] 2 Fi")
     else if (key === "to") cfg.to = val.toLowerCase();   // v0.0.849: to:targets, the user's targeted tokens (chipTokens: @Heal, @EndEffect)
@@ -1702,7 +1703,7 @@ export async function saveDamage(msg) {
   // creature (its only one took its own d8 roll above) is not shown
   { const used = [...new Set(gOf)].sort((x, y) => x - y), map = new Map(used.map((g, n) => [g, n])); if (used.length < groups.length) { const kept = used.map(g => groups[g]); groups.length = 0; groups.push(...kept); for (let j = 0; j < gOf.length; j++) gOf[j] = map.get(gOf[j]); } }
   const { postCcDamage } = await import("./ccdamage.mjs");
-  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls });
+  await postCcDamage({ actor, title: cfg.source || m?.name || "Save", groups, targets: ready.map(({ r }, i) => ({ uuid: r.uuid, name: r.name, tier: r.result.tier, g: gOf[i] })), nl: !!cfg.nonlethal, originUuid: cfg.actorUuid ?? "", traits: cfg.actionTraits ?? [], srcId: msg.id, into: msg, after: cfg.after ?? "", save: true, rolls: dmgRolls, actLog: cfg.logId ?? "" });   // v0.0.881: credited to its Action in the Encounter Report
   // v0.0.715 (B1): re-read the live message and saveCard flag after postCcDamage so concurrent Save rolls are never overwritten back to "Roll"
   const liveMsg = globalThis.game?.messages?.get?.(msg.id) ?? msg;
   const stNow = foundry.utils.deepClone(liveMsg.getFlag("twod12", "saveCard")) ?? st;

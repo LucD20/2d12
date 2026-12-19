@@ -1263,6 +1263,8 @@ export async function recordMoveUndo(entry) {
   if (c) await c.update({ [`flags.${F}.moveUndo`]: undoWith(undoList(c), entry) });
   refreshUndoButton();
 }
+/** v0.0.881: a token's undo entries, oldest first (Move back finds its move's log line). */
+export const undoEntries = tokenId => undoList(undoCombatant(tokenId));
 /** The newest undo entry of a token (no id: of any creature in the combat). */
 export function peekMoveUndo(tokenId = null) {
   if (tokenId) return undoList(undoCombatant(tokenId)).at(-1) ?? null;

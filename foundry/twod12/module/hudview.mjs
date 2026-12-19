@@ -8,8 +8,8 @@ import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the ma
 import { esc, condGlyphHtml } from "./util.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
-export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"]];
-export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"]];
+export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
+export const HUD_TABS_NPC = [["act", "Attacks"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];
 export const FREQ_ORDER = ["granted", "atwill", "turn", "round", "encounter", "daily", "none"];
 export const FREQ_LABEL = { granted: "Granted", atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily", none: "No Frequency" };
 const n0 = v => Math.max(0, Math.trunc(Number(v)) || 0);
@@ -87,7 +87,8 @@ export function lineHtml(l) {
   const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : "";
   // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
   const dist = l.dist ? `<span class="h3-dist">${esc(l.dist)}</span>` : "";
-  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
+  // v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or a Talent's line (l.feat) shows its card on a click
+  return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.feat ? ' data-hud="feat" role="button" tabindex="0"' : l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */
 export const colsHtml = cols => (cols.length

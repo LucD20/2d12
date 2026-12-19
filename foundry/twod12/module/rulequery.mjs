@@ -358,10 +358,10 @@ export function maxGuardOf(actor) {
 /**
  * Pure (v0.0.611): does an ActiveEffect end when an encounter ends? Every effect measured in combat time (end of turn, rounds, Fading, end of
  * encounter), Guard, Lingering, or `fromEscalation` ends with the encounter, UNLESS it keeps after the encounter (flag keepsAfterEncounter, from its
- * item) or it is a Wound / Exhausted. Effects measured outside combat stay.
+ * item) or it is a Wound / the Sleep counter of Exhausted. Effects measured outside combat stay.
  */
 export function endsWithEncounter(effect) {
-  if (!effect || flagOf(effect, "wound") || effect.statuses?.has?.("exhausted")) return false;
+  if (!effect || flagOf(effect, "wound") || flagOf(effect, "counter") === "exhausted" || (effect.statuses?.has?.("exhausted") && flagOf(effect, "value") == null)) return false;   // v0.0.881: the Sleep counter (or a bare status) stays; a card's Exhausted (2 rounds, a value) ends with the encounter
   if (flagOf(effect, "keepsAfterEncounter")) return false;
   const ends = effectEnds(effect);
   const until = flagOf(effect, "duration")?.until || ends.duration?.until || "";

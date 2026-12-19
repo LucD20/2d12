@@ -278,7 +278,7 @@
    "after": [
     {
      "label": "Overcast",
-     "text": "Echo, Safe. **+1 Surge:** Raise a second @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in another empty square of the Line."
+     "text": "Echo, Safe. **+1 Surge:** Raise a second **Stone Slab** in another empty square of the Line."
     }
    ]
   },

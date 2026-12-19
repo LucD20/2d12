@@ -861,9 +861,10 @@
   background: linear-gradient(var(--ui-hover), var(--ui-hover)), var(--ui-panel);
 }
 .twod12-hud .hb-ln.ready:not(.pass) > .hb-sts { background: linear-gradient(var(--ui-rx-bg), var(--ui-rx-bg)), var(--ui-panel); }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .hb-sts { visibility: visible; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-dist,
-.twod12-hud .hb-ln:not(.pass):is(:hover, :focus-within) > .h3-esc { visibility: hidden; }
+/* v0.0.881 (Lucas: "sometimes leave the AP buttons there for a moment"): a clicked stamp kept the line open through :focus-within; only keyboard focus does now */
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .hb-sts { visibility: visible; }
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-dist,
+.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-esc { visibility: hidden; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
 .twod12-hud .h3-dist {
   margin-left: auto;
@@ -2209,3 +2210,6 @@
 
 /* v0.0.730 (Lucas: "Lets fix the hotbar"): while the HUD draws its own macro bar (hudhotbar.mjs), Foundry's bar stays hidden in its place */
 body.twod12-hot-docked #hotbar { display: none !important; }
+/* v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or Talent's line opens its card on a click */
+.twod12-hud .hb-ln[data-hud="feat"] { cursor: pointer; }
+.twod12-hud .hb-ln[data-hud="feat"]:is(:hover, :focus-visible) > b { color: var(--ui-gold); }

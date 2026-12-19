@@ -1,8 +1,8 @@
 # Fix plan: Lucas's notes on v0.0.880 and the Ash Cult encounter report (2026-12-19)
 
-Status: reviewed; Lucas answered Batch B on 2026-12-19 ("Answers" below); nothing applied yet. Sources: Lucas's list, the encounter report "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)", three code reviews (HUD, magic, movement and report). Paths are under `foundry/twod12/` unless named.
+Status: built in v0.0.881 (Lucas: "Build v0.0.881"), all of Batch A and the answers; Q6 (Frays of Sleep on a second Strike) not found in the code: a checklist test watches it (n864-frays-less-damage Rev 1). Sources: Lucas's list, the encounter report "vs Ash Acolyte, Wolf, Ash Priest, Ash Templar (4 rounds)", three code reviews (HUD, magic, movement and report). Paths are under `foundry/twod12/` unless named.
 
-New standing rule, recorded in `.claude/rules/foundry.md` ("Button labels"): a chip or button label is at most 3 words, numbers not counted; the rest of the sentence is plain text.
+New standing rule, recorded in `.claude/rules/foundry-style.md` ("Button labels"; t599 checks every chip): a chip or button label is at most 3 words, numbers not counted; the rest of the sentence is plain text.
 
 ## Batch A: plain bugs (no decision needed)
 

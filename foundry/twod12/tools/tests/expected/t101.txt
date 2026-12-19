@@ -20,6 +20,6 @@ Vulnerable 2 and Prone together (Prone is another condition): Vulnerable 2 (Gobl
 two targets, each with its own value: Vulnerable 1 (Goblin): 1 ; Vulnerable 3 (Orc): 3
 the chosen modifier counts the value: {"boons":2,"banes":0,"sources":[{"name":"Vulnerable 2","boons":2,"banes":0,"bb":""}],"groups":{},"favored":false,"doomed":false,"favBy":[],"doomBy":[]}
 --- the compendium
-Conditions: blinded, daunted, dazed, empowered, grabbed, half-blinded, hindered, immobilized, imperiled, leaning, lingering, pressed, prone, provoked, quickened, riled, slowed, squeezing, staggered, vulnerable, winded
+Conditions: blinded, daunted, dazed, empowered, exhausted, grabbed, half-blinded, hindered, immobilized, imperiled, leaning, lingering, pressed, prone, provoked, quickened, riled, slowed, squeezing, staggered, vulnerable, winded
 Vulnerable: valued true | condition true | modifier: [{"against":true,"boons":1,"byValue":true}]
 Imperiled: its own modifiers [{"id":"r1","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boons":0,"banes":0,"favored":false,"doomed":true,"named":"","timesValue":false}}] | applies: [{"name":"Vulnerable","value":3,"valued":true,"uuidOfVulnerable":true}]

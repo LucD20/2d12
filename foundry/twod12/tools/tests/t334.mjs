@@ -49,7 +49,7 @@ console.log("halving 15 Vigor and 1 Resolve (the half taken rounded up):", M.hal
 console.log("--- (4) Strained, Bloodied (Chapter 4)");
 console.log("a Bloodied enemy's space: passable as Difficult Terrain:", R.creatureWay({ unwilling: true, bloodied: true }), "| a healthy enemy's:", R.creatureWay({ unwilling: true }), "| an ally's:", R.creatureWay({}));
 const dm = src("module/data.mjs");
-console.log("Speed -2 from Strained (not Bloodied), PC and NPC:", dm.includes("(this.strained ? 2 : 0) });") && dm.includes("minus: this.strained ? 2 : 0") && !dm.includes("this.bloodied ? 2 : 0"));
+console.log("Speed -2 from Strained (not Bloodied), PC and NPC:", dm.includes("(this.strained ? 2 : 0) });") && dm.includes("minus: (this.strained ? 2 : 0) + this.exhaustedNow") && !dm.includes("this.bloodied ? 2 : 0"));
 
 console.log("--- (5) the cards");
 const all = [...C.docs, ...C.pcs.flatMap(a => a.items ?? []), ...C.actors.flatMap(a => a.items ?? [])];

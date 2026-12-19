@@ -28,7 +28,7 @@ console.log("world only:", rows.filter(r => SU.matchesSettingsFilter(r, { scope:
 console.log("reload only:", rows.filter(r => SU.matchesSettingsFilter(r, { reloadOnly: true })).map(r => r.key));
 console.log("search damage:", rows.filter(r => SU.matchesSettingsFilter(r, { query: "damage" })).map(r => r.key));
 
-console.log("--- 3. registerSettingsUi registers autoApplyDamage off by default");
+console.log("--- 3. registerSettingsUi registers autoApplyDamage on by default (v0.0.881)");
 const reg = {};
 globalThis.game = { settings: { register: (ns, key, cfg) => { reg[`${ns}.${key}`] = cfg; } } };
 SU.registerSettingsUi();

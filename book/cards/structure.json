@@ -2445,15 +2445,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1d10 Fi."
+    "text": "[R] 1d10 Fi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 1 + 1d12 Fi."
+    "text": "[R] 1 + 1d12 Fi."
    },
    {
     "label": "Critical",
-    "text": "[V] 1d10! Fi."
+    "text": "[R] 1d10! Fi."
    }
   ],
   "blocks": [],
@@ -2609,7 +2609,7 @@
   "after": [
    {
     "label": "Overcast",
-    "text": "Echo, Safe. **+1 Surge:** Raise a second @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in another empty square of the Line."
+    "text": "Echo, Safe. **+1 Surge:** Raise a second **Stone Slab** in another empty square of the Line."
    }
   ],
   "passive": false
@@ -5362,7 +5362,7 @@
   "body": [
    {
     "label": "Setup",
-    "text": "The wolf Advances up to its Speed in a straight line and ends adjacent to the target."
+    "text": "The wolf Advances up to its Speed and ends adjacent to the target."
    },
    {
     "label": "Attack",

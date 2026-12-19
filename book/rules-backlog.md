@@ -12,10 +12,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `foundry/fix-plan-880-notes.md`)
 
-- [ ] **Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".
-- [ ] **Pounce** (Wolf): it Advances up to its Speed on any path and ends adjacent to the target ("Any path, ends adjacent"; was "in a straight line").
-- [ ] **Ember Toss** (Ash Acolyte) deals [R] Fire instead of [V] on all three rows.
-- [ ] **Exhausted** becomes a valued Condition for every creature, with its rules and its duration ("Condition for everyone"; today a PC-only counter tied to Sleep).
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.881: `changesAction` distance `times`, an `actionLine` on the changed card, ends once the spell is rolled) Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".
+- [x] **(Chapter 14, `bestiary.json` and Foundry v0.0.881) Pounce** (Wolf): it Advances up to its Speed on any path and ends adjacent to the target ("Any path, ends adjacent"; was "in a straight line").
+- [x] **(Chapter 14, `bestiary.json` and Foundry v0.0.881) Ember Toss** (Ash Acolyte) deals [R] Fire instead of [V] on all three rows.
+- [x] **(Foundry v0.0.881: the Condition item Exhausted; data.mjs exhaustedNowOf, the highest of a card's and the Sleep counter; the book's text unchanged) Exhausted** becomes a valued Condition for every creature, with its rules and its duration ("Condition for everyone"; today a PC-only counter tied to Sleep).
 
 ## TARGET WORDING: JUDGE AND THE WITCH (Lucas, 2026-12-19, sent during `pack-party1-auto`: Judge "An enemy you can see", no range; "just 'one enemy/creature/ally' is enough")
 

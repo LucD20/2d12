@@ -156,7 +156,7 @@
 ### Draft Combat Talent — `Reach Spell`
 > **Reach Spell** · Talent · Stage 0 · `Round · 1 AP` · `[Focus]`
 > *You stretch your casting across the field.*
-> **Effect:** Your next `[Spell]` Action this turn increases its Distance by **+3 squares** (or **+2 squares** to each range band).
+> **Effect:** Your next `[Spell]` Action this turn has **double** its Distance (with range bands, only the first band doubles).
 
 ---
 

@@ -781,8 +781,8 @@ export function areaConfigOf(d) {
   if (!a) return null;
   // v0.0.215 (Lucas, playtest 2): an Emanation with no Distance is always around its user (Ground Slam, not only Self Actions): shown, not placed.
   const onSelf = a.shape === "emanation" && !a.within && !c?.withinRange;
-  const line = a.shape === "line";   // v0.0.214: a Line starts from you: no Distance
-  return { shape: a.shape, distance: a.size, targets: c?.targets || "all", self: !!c?.center && !line, keep: !!c?.keep, rounds: c?.rounds || 0, at: onSelf ? "self" : "", withinRange: line ? "" : c?.withinRange || "", ht: c?.ht || "", ...(line ? { within: 0 } : {}) };
+  const line = a.shape === "line";   // v0.0.214: a Line starts from you; v0.0.881 (Fault Line): unless the card gives it a Distance (two clicks, template.mjs)
+  return { shape: a.shape, distance: a.size, targets: c?.targets || "all", self: !!c?.center && !line, keep: !!c?.keep, rounds: c?.rounds || 0, at: onSelf ? "self" : "", withinRange: line ? "" : c?.withinRange || "", ht: c?.ht || "", ...(line ? { within: a.within || 0 } : {}) };
 }
 
 export const areaButton = d => {
@@ -791,7 +791,7 @@ export const areaButton = d => {
   if (!a) return "";
   // An Emanation with no "within" (no Distance) is centered on you: no placing needed (v0.0.215: not only Self Actions).
   const onSelf = a.shape === "emanation" && !a.within && !c?.withinRange;
-  const opts = [a.shape, `distance:${a.size}`, `targets:${c?.targets || "all"}`, `self:${c?.center && a.shape !== "line" ? "yes" : "no"}`, c?.keep ? "keep:yes" : "", c?.rounds ? `rounds:${c.rounds}` : "", c?.ht ? `ht:${c.ht}` : "", onSelf ? "at:self" : "", set ? "quick:yes" : "", `label:${onSelf ? "Apply Area" : "Place Area"}`];
+  const opts = [a.shape, `distance:${a.size}`, `targets:${c?.targets || "all"}`, `self:${c?.center && a.shape !== "line" ? "yes" : "no"}`, c?.keep ? "keep:yes" : "", c?.rounds ? `rounds:${c.rounds}` : "", c?.ht ? `ht:${c.ht}` : "", a.within > 0 ? `within:${a.within}` : "", onSelf ? "at:self" : "", set ? "quick:yes" : "", `label:${onSelf ? "Apply Area" : "Place Area"}`];
   return `@Template[${opts.filter(Boolean).join("|")}]`;
 };
 /** An Action that is a Talent: its category starts with "Talent" (Aim, Cut Through...). It goes in the Talents and Features tab, not only in Actions. */
