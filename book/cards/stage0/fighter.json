@@ -1,0 +1,84 @@
+{
+ "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/19-fighter.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Press the Advantage and Second Wind are the book's only (the record's Fundamentals with no Foundry card yet).",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Combat Hallmark",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "You drill one move until your hands find it without thought.",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "When you finish a Rest, choose one of your Combat Talents as your **Combat Hallmark**. You use your **Signature Modifier** for its rolls and DCs."
+    },
+    {
+     "label": "Daily",
+     "text": "When you use your Combat Hallmark, before rolling, choose one: the Action gains the [Unfailing] trait; or if it costs more than 1 AP, reduce its cost by 1 AP (a Reaction is reduced to 0R)."
+    }
+   ]
+  },
+  {
+   "name": "Fundamentals",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "Every soldier learns the basics; you never stopped sharpening them.",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
+    }
+   ]
+  },
+  {
+   "name": "Battering Charge (Fighter)",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "You lower your shoulder and plow straight through the press.",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+    }
+   ]
+  },
+  {
+   "name": "Brutish Grip",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "You don't need a free hand when the haft of your weapon hits just as hard.",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
+    }
+   ]
+  },
+  {
+   "name": "Press the Advantage",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "Every step it gives up, you take.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Your [[Basic Attack]] gains, after its Tiers: **Tier 2:** you can Push the target 1. **Tier 3:** you can Push it 2. When you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push."
+    }
+   ]
+  },
+  {
+   "name": "Second Wind",
+   "category": "Fighter Feature",
+   "level": 1,
+   "flavor": "You've been hit before. You know how to breathe through it.",
+   "cost": "Passive",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "When you use [[Steel Yourself]], you also gain 3 Guard (4 Guard on its 2 AP Version)."
+    }
+   ]
+  }
+ ]
+}

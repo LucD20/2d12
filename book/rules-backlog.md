@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## PARTY 1'S DRAFT CLASSES AS BOOK PAGES (Lucas, 2026-12-19: "create as their own class page, just like the others")
+
+- [x] **(book: `rules-src/19-fighter.md`, `20-kineticist.md`, `21-witch.md`, `cards/stage0/fighter.json`, `kineticist.json`, `witch.json`)** The Fighter, the Kineticist and the Witch have their own documents, level 1 only, marked as draft classes. Their cards are Foundry's (`tools/party1-playtest.mjs`) without the foundry block. Press the Advantage and Second Wind are book-only. The Talents stay off the class pages, as on the others.
+- [ ] **Two numbers differ between the record and Foundry's class data:** the Witch's and the Kineticist's Attribute increases (record: Mind +1, Appeal +1 and Body +1, Instinct +1; Foundry: Mind or Appeal +1 and Body or Instinct +1, Body or Instinct +1 and Mind or Appeal +1), and the Kineticist's Rally (record: Ragde's 7 Rally Points, so Rally 6; Foundry: 7). The pages follow the record for the Attributes and Foundry for Rally and Defense points. Lucas decides.
+
 ## LUCAS'S NOTES ON v0.0.880 (Lucas, 2026-12-19, answers to `foundry/fix-plan-880-notes.md`)
 
 - [ ] **Reach Spell** doubles the next [Spell] Action's Distance; with range bands, only the first band doubles ("Double the Distance"). It ends when that Action resolves (Weapon Infusion too). The changed spell shows a static card line. "Metamagic" gets no new word: the category stays "Talents That Modify Actions".

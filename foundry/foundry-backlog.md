@@ -44,6 +44,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.877: E11, Battering Charge: `changesAction` `chargeLine`, the fact `action:via`; the Charge card's deprecated `has(Battering Charge)` removed)**
 - [x] **(v0.0.878: E5, `@Place[...|in:area]` and the Stone Slab)** Extension E5.
 - [x] **(v0.0.879: E10, Borrowed Pace: `stats` speed `countsAs` atMost, `atMoment` effectGain / copiesApplied (`effectcopy.mjs`), the fact `self:outpaced:aim`)** Extension E10. Every extension of the plan is built; none tried in Foundry.
+- [ ] **The book's draft class pages show two lines Foundry's card leaves out (t260, t272):** Elemental Blast's Attack line in each Gate Mode, and Living Stone's Passive line. The card model (`module/cardmodel.mjs`) drops them; the cards' data has them.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

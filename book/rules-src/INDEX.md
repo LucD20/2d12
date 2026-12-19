@@ -22,6 +22,9 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 3.6 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.5 | 66 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
+| 19-fighter.md | Fighter | fighter |  | 2.4 | 55 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 66 |
+| 21-witch.md | Witch | witch |  | 2.5 | 60 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -464,3 +467,33 @@ Action cards: Fireblood (46, Sorcerer Feature 1); Stoke (48, Sorcerer Feature 1,
 - 140:   ### Sworn Before the Gods
 
 Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 and 15 you pick an Art "
+
+## 19-fighter.md: Fighter
+
+- 21: ## The Fighter by Level
+- 29: ## Level 1
+- 31:   ### Level 1: Features
+- 39:   ### Level 1: Fundamentals
+
+Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter Feature 1); Battering Charge (Fighter) (48, Fighter Feature 1); Brutish Grip (50, Fighter Feature 1); Press the Advantage (52, Fighter Feature 1); Second Wind (54, Fighter Feature 1)
+
+## 20-kineticist.md: Kineticist
+
+- 22: ## Kineticists
+- 31: ## The Kineticist by Level
+- 39: ## Level 1
+- 41:   ### Level 1: Features
+- 49:   ### Level 1: Gate Features
+- 57:   ### Level 1: Spells
+
+Action cards: Channel Elements (45, Kineticist Feature 1, At-will); Elemental Blast (47, Kineticist Feature 1, At-will); Living Stone (53, Kineticist Feature 1, Encounter); Heat Haze (55, Kineticist Feature 1, Encounter); Fault Line (61, Spell 1, Round); Stonebind Grit (63, Spell 1, Round); Heat Shimmer (65, Spell 1, Round)
+
+## 21-witch.md: Witch
+
+- 10: ## Witches
+- 29: ## The Witch by Level
+- 37: ## Level 1
+- 39:   ### Level 1: Features
+- 49:   ### Level 1: Spells
+
+Action cards: Evil Eye (43, Witch Feature 1, Round); Hold the Hex (45, Witch Feature 1, Round); Feed on Misery (47, Witch Feature 1); Mind Needle (53, Spell 1, At-will); Crooked Step (55, Spell 1, Round); Borrowed Pace (57, Spell 1, Round); Frays of Sleep (59, Spell 1, Round)

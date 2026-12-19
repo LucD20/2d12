@@ -1,0 +1,257 @@
+{
+ "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/21-witch.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Evil Eye",
+   "category": "Witch Feature",
+   "level": 1,
+   "ranks": "Astral 1 • Thaumaturgy 1",
+   "flavor": "Your gaze settles on them, and their thoughts turn sour and clumsy.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "witch",
+    "power",
+    "save",
+    "focus",
+    "magical",
+    "spell",
+    "innate"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Mind"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Riled 2 (1 round)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Riled 1 (1 round)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ]
+  },
+  {
+   "name": "Hold the Hex",
+   "category": "Witch Feature",
+   "level": 1,
+   "flavor": "You keep your eye fixed on the crack in their nerve.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "witch",
+    "focus",
+    "magical"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+    }
+   ]
+  },
+  {
+   "name": "Feed on Misery",
+   "category": "Witch Feature",
+   "level": 1,
+   "flavor": "Every bruise and tremor makes the next curse bite deeper.",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)."
+    }
+   ]
+  },
+  {
+   "name": "Mind Needle",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Evocation 1",
+   "flavor": "A splinter of psychic pressure threads straight past shields and low cover.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "ranged",
+    "strike",
+    "focus",
+    "magical",
+    "spell",
+    "innate"
+   ],
+   "distance": "8 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Special",
+     "text": "Ignores Low Cover."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Ward Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 1d4! Ps."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d6! Ps."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 2d6! Ps."
+    },
+    {
+     "label": "Critical",
+     "text": "Riled 1 (EoT)."
+    },
+    {
+     "label": "Strained",
+     "text": "On Tier 3, the target's Cover against your allies' Actions is reduced by 1 level (EoT)."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+1 Surge:** Also ignores Medium Cover."
+    }
+   ]
+  },
+  {
+   "name": "Crooked Step",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Thaumaturgy 1",
+   "flavor": "Every stride feels a half-inch too short, and the floor tilts under their heel.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "witch",
+    "power",
+    "save",
+    "focus",
+    "magical",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "As Tier 1, but 1 round."
+    },
+    {
+     "label": "Tier 3",
+     "text": "Its next [Move] Action before EoT costs 1 extra square to start."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1."
+    }
+   ]
+  },
+  {
+   "name": "Borrowed Pace",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Enchantment 1",
+   "flavor": "You tie their stride to yours, dragging them down to your step.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "magical",
+    "spell",
+    "woven"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Appeal"
+    },
+    {
+     "label": "Tier 1",
+     "text": "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts (2 rounds)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "While you hold this spell, the target's Speed can't exceed yours (2 rounds)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    },
+    {
+     "label": "Special",
+     "text": "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)."
+    }
+   ]
+  },
+  {
+   "name": "Frays of Sleep",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Astral 1 • Thaumaturgy 1",
+   "flavor": "You unspool their wakefulness; their thoughts drag through fog and their arms feel stuffed with wet wool.",
+   "frequency": "Round",
+   "cost": "2 AP · 1 Surge",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "magical",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One enemy",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Mind"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 2d6! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) and it is Exhausted 1 (2 rounds)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d8! Ps; the target's [Strike] Actions deal 1d6 less damage (min 0) (1 round)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 1d4! Ps."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts."
+    }
+   ]
+  }
+ ]
+}

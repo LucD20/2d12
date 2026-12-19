@@ -1,0 +1,358 @@
+{
+ "_about": "A DRAFT CLASS of playtest Party 1 (the record: book/playtest-drafts/party-1.md). THE BOOK reads these (rules-src/20-kineticist.md). Each card is foundry/twod12/tools/party1-playtest.mjs's (PARTY1_CARDS) without its foundry block, so the book shows the card Foundry builds (t260 compares them): change both together. Two cards order their lines as Foundry draws them: Channel Elements' Special under the Modes, Heat Haze's Save at the top.",
+ "structure": 2,
+ "cards": [
+  {
+   "name": "Channel Elements",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You open yourself to the raw element, and it answers.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "focus",
+    "magical"
+   ],
+   "target": "You",
+   "blocks": [
+    {
+     "heading": "Earth Gate",
+     "body": [
+      {
+       "label": "Effect",
+       "text": "Your Earth Gate is active (EoE)."
+      }
+     ]
+    },
+    {
+     "heading": "Fire Gate",
+     "body": [
+      {
+       "label": "Effect",
+       "text": "Your Fire Gate is active (EoE)."
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "label": "Special",
+     "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate can be active at a time: activating one ends the other."
+    }
+   ],
+   "body": []
+  },
+  {
+   "name": "Elemental Blast",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "strike"
+   ],
+   "target": "One creature",
+   "body": [],
+   "blocks": [
+    {
+     "heading": "Earth Gate",
+     "distance": "3 sq.",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Power vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[V] 2 Bl."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 3 + 1d4! Bl."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 5 + 1d6! Bl."
+      },
+      {
+       "label": "Critical",
+       "text": "[V] 1d8! Bl; Pushed 1."
+      },
+      {
+       "label": "Bloodied",
+       "text": "On Tier 3, Pushed 1."
+      }
+     ]
+    },
+    {
+     "heading": "Fire Gate",
+     "traits": [
+      "ranged"
+     ],
+     "distance": "4 / 8 / 12 sq.",
+     "body": [
+      {
+       "label": "Attack",
+       "text": "Power vs. Armor Defense"
+      },
+      {
+       "label": "Tier 1",
+       "text": "[R] 1d4! Fi."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[R] 1d8! Fi."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[R] 1d12! Fi."
+      },
+      {
+       "label": "Critical",
+       "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+      },
+      {
+       "label": "Bloodied",
+       "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Living Stone",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "Stone rises up your shins and locks you to the earth.",
+   "frequency": "Encounter",
+   "cost": "1R",
+   "traits": [
+    "kineticist",
+    "magical"
+   ],
+   "target": "You",
+   "body": [
+    {
+     "label": "Passive",
+     "text": "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**."
+    },
+    {
+     "label": "Interrupt",
+     "text": "A [Strike] would damage you (while Earth Gate is active)."
+    },
+    {
+     "label": "Effect",
+     "text": "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+    }
+   ]
+  },
+  {
+   "name": "Heat Haze",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "Shimmering smoke pours from your shoulders, then detonates in a ring of flame.",
+   "frequency": "Encounter",
+   "cost": "0 or 1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "area",
+    "save",
+    "magical"
+   ],
+   "area": "2 Emanation",
+   "target": "All creatures in the Area (allies included)",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    }
+   ],
+   "blocks": [
+    {
+     "heading": "0 AP",
+     "body": [
+      {
+       "label": "Effect",
+       "text": "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use."
+      }
+     ]
+    },
+    {
+     "heading": "1 AP",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "[V] 2d8! Fi."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 2d6! Fi."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1d6! Fi."
+      },
+      {
+       "label": "Effect",
+       "text": "The Area becomes [HT: Turn]: [V] 1d4! Fi (1 round)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fault Line",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Earth 1 • Alteration 1",
+   "flavor": "The ground splits along a jagged seam and heaves upward.",
+   "frequency": "Round",
+   "cost": "2 or 3 AP",
+   "traits": [
+    "power",
+    "area",
+    "save",
+    "focus",
+    "magical",
+    "spell"
+   ],
+   "distance": "4 sq.",
+   "target": "All creatures in the Area",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    }
+   ],
+   "blocks": [
+    {
+     "heading": "2 AP",
+     "area": "4 Line",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "[V] 2 + 1d6! Bl; Prone."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 2 + 1d4! Bl."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1d4! Bl."
+      },
+      {
+       "label": "Effect",
+       "text": "The Line becomes Difficult Terrain (2 rounds)."
+      }
+     ]
+    },
+    {
+     "heading": "3 AP",
+     "area": "6 Line",
+     "body": [
+      {
+       "label": "Tier 1",
+       "text": "[V] 2 + 1d6! Bl; Prone."
+      },
+      {
+       "label": "Tier 2",
+       "text": "[V] 2 + 1d4! Bl."
+      },
+      {
+       "label": "Tier 3",
+       "text": "[V] 1d4! Bl."
+      },
+      {
+       "label": "Effect",
+       "text": "The Line becomes Difficult Terrain (2 rounds), plus raise a **Stone Slab** in one empty square of the Line (it ends with the Line; blocks movement & LoE, gives Cover like a wall; its Defenses are your Power DC; breaks if one Action deals 5+ damage)."
+      }
+     ]
+    }
+   ],
+   "after": [
+    {
+     "label": "Overcast",
+     "text": "Echo, Safe. **+1 Surge:** Raise a second @Place[{{npc:Stone Slab}}|in:area|defense:action]{Stone Slab} in another empty square of the Line."
+    }
+   ]
+  },
+  {
+   "name": "Stonebind Grit",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Earth 1 • Alteration 1",
+   "flavor": "Coarse sand crusts around their ankles and drags at their stance.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "focus",
+    "magical",
+    "spell"
+   ],
+   "distance": "4 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Hindered (2 rounds) and Steadiness −2 (2 rounds)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Hindered (1 round) and Steadiness −1 (1 round)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    },
+    {
+     "label": "Effect",
+     "text": "The square the target occupies becomes Difficult Terrain (2 rounds)."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry. **+1 Surge:** Also affects one adjacent enemy."
+    }
+   ]
+  },
+  {
+   "name": "Heat Shimmer",
+   "category": "Spell",
+   "level": 1,
+   "ranks": "Fire 1 • Alteration 1",
+   "flavor": "The air warps like a desert road at noon; anyone who stops moving starts to blister.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "focus",
+    "magical",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "2 Burst",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 1 round, the Area is **[OT: Obscured]**, and whenever a creature inside it uses an Action that doesn't move it, it takes **[V] 2 Fi** after the Action resolves."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo."
+    }
+   ]
+  }
+ ]
+}
