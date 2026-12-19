@@ -65,7 +65,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action." },
       { label: "Effect", text: "Make a Basic Attack against the target." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", trigger: { moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 1] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "silver", automationNote: "offered by itself in the Reactions message when an enemy adjacent to you would leave a square with its own Move Action; Use: the Basic Attack against it (its button on the card, no AP). By hand: a weapon whose Reach is 2 or more (only adjacent enemies are offered), and an enemy that uses Stand." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", trigger: { moment: "movement", when: ["user:enemy"], also: [{ moment: "actionUse", when: ["user:enemy", "action:name:stand"] }] }, reactsTo: "user", version: { sub: [["Make a Basic Attack", "Make a @Use[Basic Attack|ap:0|label:Basic Attack]"]] }, automation: "gold", automationNote: "v0.0.868 (E14): offered by itself in the Reactions message when an enemy within your weapon's Reach (its Distance, Weapon) would leave a square with its own Move Action, or would use Stand; Use: the Basic Attack against it (its button on the card, no AP)." }
   },
   {
     name: "Vicious Swing",

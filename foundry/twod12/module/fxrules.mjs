@@ -118,6 +118,14 @@ const HEAD_ROLE = { turnStart: "user", turnEnd: "user", actionUse: "user", damag
  * creature its words open with named by its terms ("An enemy within 2 squares moves"), the Action's traits after it, then the other terms.
  */
 export function triggerSentence(tr, kind = "trigger", names = null) {
+  // v0.0.868 (E14): with `also`, each option's sentence, joined by "or" ("An enemy would leave a square, or an enemy would use Stand.")
+  if (isObj(tr) && Array.isArray(tr.also) && tr.also.length) {
+    const parts = triggerOptions(tr).map(o => oneTriggerSentence(o, kind, names).replace(/\.$/, ""));
+    return `${parts.map((x, i) => (i ? x.replace(/^./, c => c.toLowerCase()) : x)).join(", or ")}.`;
+  }
+  return oneTriggerSentence(tr, kind, names);
+}
+function oneTriggerSentence(tr, kind = "trigger", names = null) {
   const m = MOMENT_LIST[tr?.moment];
   if (!m) return "Used by hand.";
   const would = kind === "interrupt" && m.interrupt;
@@ -133,6 +141,8 @@ export function triggerSentence(tr, kind = "trigger", names = null) {
     if (me) head = head.replace(/^a creature would (\w+)/, (x, v) => `they would ${v}`);
     else head = head.replace(/^a creature/, `${noun}${post.length ? ` ${post.join(" ")}` : ""}`);
   }
+  // v0.0.868 (E14): one named Action names the Action its words say ("would use the Stand Action")
+  if (/\ban Action\b/.test(head) && rest.filter(fam("action:name")).length === 1) { const nm = take(fam("action:name")); head = head.replace(/\ban Action\b/, `the ${nameW(nm.split(":")[2])} Action`); }
   // entering: its distance is the square it enters ("would enter a square adjacent to them")
   if (tr.moment === "entering") { const d = take(fam("user:distance")); if (d) head = head.replace(/a square$/, `a square ${triggerTermWords(d, { names, mode: "said" })}`); }
   // stateChange: the state its terms name is the verb ("The creature they Judged goes Down")
@@ -151,12 +161,29 @@ export function triggerIssues(tr, { kind = "trigger", host = "action", known = n
   const m = MOMENT_LIST[tr.moment];
   if (!m) return [`"${tr.moment}" isn't a moment`];
   const out = [];
-  for (const k of Object.keys(tr)) if (k !== "moment" && k !== "when") out.push(`"${k}" isn't a key of a trigger`);
+  for (const k of Object.keys(tr)) if (k !== "moment" && k !== "when" && k !== "also") out.push(`"${k}" isn't a key of a trigger`);
   if (kind === "interrupt" && !m.interrupt) out.push(`an Interrupt can't come before "${tr.moment}" (a Trigger only)`);
   if (Array.isArray(tr.when) && !tr.when.length) out.push("an empty when is never stored");
   out.push(...whenProblems(tr.when, [m.point], { host, known }));
+  // v0.0.868 (E14, Opportunity Attack: "would leave a square ..., or would use the Stand Action"): `also`, the other moments it may come at, each { moment, when }
+  if (tr.also !== undefined) {
+    if (!Array.isArray(tr.also) || !tr.also.length) out.push("also is a list of { moment, when } (left out when empty)");
+    else {
+      const seen = new Set([tr.moment]);
+      tr.also.forEach((a, i) => {
+        if (isObj(a) && a.also !== undefined) { out.push(`also ${i + 1}: an alternative has no also of its own`); return; }
+        if (isObj(a) && seen.has(a.moment)) out.push(`also ${i + 1}: "${a.moment}" is already one of its moments`);
+        if (isObj(a)) seen.add(a.moment);
+        out.push(...triggerIssues(a, { kind, host, known }).map(x => `also ${i + 1}: ${x}`));
+      });
+    }
+  }
   return out;
 }
+/** v0.0.868 (E14): a trigger's options, its own { moment, when } first, then each of `also` ([] when it has no moment). */
+export const triggerOptions = tr => (isObj(tr) && MOMENT_LIST[tr.moment] ? [{ moment: tr.moment, when: Array.isArray(tr.when) ? tr.when : [] }, ...(Array.isArray(tr.also) ? tr.also.filter(a => isObj(a) && MOMENT_LIST[a.moment]).map(a => ({ moment: a.moment, when: Array.isArray(a.when) ? a.when : [] })) : [])] : []);
+/** v0.0.868 (E14): the option of a trigger at this moment ({ moment, when }), null when it doesn't come at it. */
+export const triggerFor = (tr, moment) => triggerOptions(tr).find(o => o.moment === moment) ?? null;
 /**
  * v0.0.783 ([Chain], Lucas 2026-12-15; the book, Chapter 7, Chain): the issues of a [Chain] Action's stop (`chainStops`, a `when` list read after each
  * link over that link's roll, R2: rulequery.mjs chainStopHolds). The trait needs the field ([] = it never stops early; absent in a card file: an

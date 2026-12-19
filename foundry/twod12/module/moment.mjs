@@ -9,6 +9,7 @@
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
+import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
 import { tokenDistance } from "./light.mjs";
 import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you threaten" (Opportunity Attack)
@@ -411,8 +412,8 @@ export async function collectTriggered(ev) {
       const down = isDown(actor) || tk.combatant?.isDefeated || tk.combatant?.defeated;
       if (e.user?.actor && actor.uuid === e.user.actor.uuid) continue;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
       for (const item of actor.itemTypes?.action ?? []) {
-        const tr = item.system?.trigger;
-        if (!tr || typeof tr !== "object" || tr.moment !== e.moment || !(item.system.reaction || item.system.reactionUse)) continue;
+        const tr = triggerFor(item.system?.trigger, e.moment);   // v0.0.868 (E14): its option at this moment (a trigger's own, or one of its `also`)
+        if (!tr || !(item.system.reaction || item.system.reactionUse)) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;
@@ -963,7 +964,7 @@ export async function runHere(data) {
  *  number or a formula: "reach"), else its Distance line; 0: none. */
 export async function groupRange(item, actor) {
   const find = t => (Array.isArray(t) ? t.map(find).find(x => x !== undefined) : t && typeof t === "object" ? (t.atMost?.[0] === "target:distance" ? t.atMost[1] : find(t.or ?? t.and ?? (t.not !== undefined ? [t.not] : []))) : undefined);
-  const raw = find(item?.system?.trigger?.when ?? []);
+  const raw = find(triggerOptions(item?.system?.trigger).map(o => o.when));
   if (raw !== undefined) { if (typeof raw === "number") return raw; try { return Math.max(0, Number((await import("./rulequery.mjs")).numberOf(String(raw), { actor })) || 0); } catch (e) { return 0; } }
   return distanceReach(item, actor)?.max ?? 0;
 }
@@ -1403,7 +1404,7 @@ export async function effectGainMoment(actor, gains, { by = "", traits = [], dir
     const who = d?.documentName === "Actor" ? d : d?.actor, it = who?.items?.get?.(u.itemId) ?? null, h = it?.system?.heldEffects;
     if (!it || !h) continue;
     const side = sideOf(tokenOf(who)?.document?.disposition, dispOf(target), who.uuid === actor.uuid);
-    const held = gains.map((g, k) => k).filter(k => RQ.triggerTest(it.system.trigger?.when ?? [], RQ.momentFacts("effectGain", { self: who, user, targets: [{ ...target, side, distance: 0 }], source, applied: gains[k] })).answer === "holds");
+    const held = gains.map((g, k) => k).filter(k => RQ.triggerTest(triggerFor(it.system.trigger, "effectGain")?.when ?? [], RQ.momentFacts("effectGain", { self: who, user, targets: [{ ...target, side, distance: 0 }], source, applied: gains[k] })).answer === "holds");
     if (h === "preventAll") { for (const k of held) out.add(k); continue; }
     let k = held[0];
     if (held.length > 1) {
@@ -1430,7 +1431,7 @@ export async function markedDownMoment(marker, fallen, { here = false, kind = ""
     if (other && other.host !== game.user.id && game.users.get(other.host)?.active) { game.socket.emit(SOCKET, { type: "rxMarkDown", userId: other.host, markerUuid: marker.uuid, fallenUuid: fallen.uuid, kind }); return; }
   }
   const { whenNames } = await import("./facts.mjs");
-  const keys = new Set((marker.itemTypes?.action ?? []).filter(i => i.system?.trigger?.moment === "stateChange" && whenNames(i.system.trigger.when ?? [], "target:mark") && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
+  const keys = new Set((marker.itemTypes?.action ?? []).filter(i => (w => w && whenNames(w, "target:mark"))(triggerFor(i.system?.trigger, "stateChange")?.when) && (i.system.reaction || i.system.reactionUse)).map(i => `${marker.uuid}|${i.id}`));
   if (!keys.size) return;
   const plain = `<b>${nameOf(target)}</b>, the creature <b>${nameOf(me)}</b> marked, goes Down`;
   const base = { kind: "markdown", label: "Mark fell", face: faceOf(target), keepDown: true };
@@ -1593,8 +1594,11 @@ export function moveMoment(doc, origin, dest, { stand = false, before = null, wa
 function squareHolds(RQ, r, actor, tok, sq) {
   try {
     const user = { actor, token: tok, side: sideOf(r.token?.document?.disposition, dispOf({ token: tok }), false), distance: tokenDistance(r.token, sq) };
+    // v0.0.868 (E14): the Distance line too (Opportunity Attack's Weapon: the weapon's Reach), as collectTriggered reads it
+    const rch = (r.item.system?.reactsTo ?? "user") === "user" ? distanceReach(r.item, r.actor) : null;
+    if (rch && !(user.distance <= rch.max && user.distance >= rch.min)) return false;
     const mf = RQ.momentFacts(r.moment, { self: r.actor, user, formula: raw => RQ.numberOf(raw, { actor: r.actor }) });
-    return RQ.triggerTest(r.item.system?.trigger?.when ?? [], mf).answer === "holds";
+    return RQ.triggerTest(triggerFor(r.item.system?.trigger, r.moment)?.when ?? [], mf).answer === "holds";
   } catch (e) { return false; }
 }
 const moving = new Map();   // token id -> { forced, evading }, on the client that moves it

@@ -299,6 +299,16 @@ Expect: The card reads "Target: An enemy you can see" with no Distance, and the 
 
 ## Playtest: Thaugrim
 
+### n868-oa-reach · v0.0.868 · Opportunity Attack reaches as far as his weapon
+Rev: 1
+Do: Set the Range of **Thaugrim (level 1)**'s Mattock to 2 on his sheet (no compendium weapon reaches 2 yet). In a started combat, put him 2 squares from the **Orc Warrior**, then move the Orc away.
+Expect: The Reactions message offers Opportunity Attack; with the Orc 3 squares away it doesn't. Move back stops on the last square within his Reach.
+
+### n868-oa-stand · v0.0.868 · Opportunity Attack on Stand
+Rev: 1
+Do: Make the **Orc Warrior** Prone next to **Thaugrim (level 1)** in a started combat, then have the Orc use Stand.
+Expect: Before the Orc stands, the Reactions message offers Opportunity Attack; using it, its Basic Attack button hits the Orc. An ally of Thaugrim's standing up next to him offers nothing.
+
 ### n856-two-weapons · v0.0.856 · Puncture counts only with its own weapon
 Rev: 1
 Do: Give **Thaugrim (level 1)** a Dirk in his other hand by hand (hold the Mattock in one hand if needed), then Strike the **Orc Warrior** (Hauberk, Guard 5 by hand) with the Dirk.

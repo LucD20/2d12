@@ -511,6 +511,22 @@
    "name": "Playtest: Thaugrim",
    "items": [
     {
+     "id": "n868-oa-reach",
+     "v": "v0.0.868",
+     "title": "Opportunity Attack reaches as far as his weapon",
+     "do": "Set the Range of **Thaugrim (level 1)**'s Mattock to 2 on his sheet (no compendium weapon reaches 2 yet). In a started combat, put him 2 squares from the **Orc Warrior**, then move the Orc away.",
+     "expect": "The Reactions message offers Opportunity Attack; with the Orc 3 squares away it doesn't. Move back stops on the last square within his Reach.",
+     "rev": 1
+    },
+    {
+     "id": "n868-oa-stand",
+     "v": "v0.0.868",
+     "title": "Opportunity Attack on Stand",
+     "do": "Make the **Orc Warrior** Prone next to **Thaugrim (level 1)** in a started combat, then have the Orc use Stand.",
+     "expect": "Before the Orc stands, the Reactions message offers Opportunity Attack; using it, its Basic Attack button hits the Orc. An ally of Thaugrim's standing up next to him offers nothing.",
+     "rev": 1
+    },
+    {
      "id": "n856-two-weapons",
      "v": "v0.0.856",
      "title": "Puncture counts only with its own weapon",

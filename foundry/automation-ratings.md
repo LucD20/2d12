@@ -168,7 +168,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Fundamentals (Fighter) | Gold | (the class window's pick of 2) |
 | Battering Charge (Fighter) | Bronze | the 2-square Charge, Difficult Terrain, the Push and Prone (E11) |
 | Brutish Grip (Fighter) | Bronze | Shove and Trip without a free hand, the Reach, the Signature Modifier (E12) |
-| Opportunity Attack (Talent) | Silver | Reach 2 or more, the Stand trigger (E14) |
+| Opportunity Attack (Talent) | Gold | (v0.0.868: Reach and Stand, E14) |
 | Vicious Swing (Talent) | Gold | v0.0.863: its 2 extra damage against Guard runs (E1) |
 | Evil Eye (Witch) | Gold | |
 | Hold the Hex (Witch) | Gold | v0.0.867: `@Extend[witch|rounds:1|loe:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
@@ -199,8 +199,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
 | Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold; v0.0.684: Heckle Gold; v0.0.685: Get Under Its Skin Gold) | 8 | 0 | 1 |
-| Party 1's draft classes (22; v0.0.867) | 12 | 3 | 7 |
-| **All (119)** | **69** | **25** | **25** |
+| Party 1's draft classes (22; v0.0.868) | 13 | 2 | 7 |
+| **All (119)** | **70** | **24** | **25** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

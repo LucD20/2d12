@@ -407,6 +407,8 @@ export const TRIGGER_LINES = [
   L("reactsTo", "used on", "Who it is used on", { head: true, applies: s => !!momentOf(s), words: s => (R.REACTS_TO[s.reactsTo ?? "user"] ?? String(s.reactsTo)).toLowerCase() }),
   L("heldDamage", "holds", "What it does to the damage it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "damage", seed: () => ({ heldDamage: "halve" }), words: s => (R.HELD_DAMAGE[s.heldDamage] ?? s.heldDamage).replace(/^./, c => c.toLowerCase()) }),
   L("heldEffects", "holds", "What it does to the Effects it holds", { applies: s => kindOf(s) === "interrupt" && momentOf(s) === "effectGain", seed: () => ({ heldEffects: "preventOne" }), words: s => (R.HELD_EFFECTS[s.heldEffects] ?? s.heldEffects).replace(/^./, c => c.toLowerCase()) }),
+  // v0.0.868 (E14): the other moments it may come at (`also`), shown when set; written in the code view ({ }), taken out here
+  L("also", "or", "Another moment it comes at", { paths: ["trigger.also"], applies: () => false, words: s => (Array.isArray(s.trigger?.also) ? s.trigger.also : []).map(a => R.triggerSentence(a, kindOf(s)).replace(/\.$/, "")).join("; or ") || "none" }),
   L("triggerText", "card", "The card's line", { head: true, words: s => R.plainText(s.triggerText ?? "") || "none: the sentence above is shown" })
 ];
 export const triggerLineOf = key => TRIGGER_LINES.find(l => l.key === key) ?? null;
@@ -435,5 +437,7 @@ export function triggerListing(s = {}, ctx = {}) {
 /** The stored trigger after an edit: { moment, when } in that order, an empty `when` left out; null when it has no moment (the key is removed). */
 export function sparseTrigger(tr) {
   if (!isObj(tr) || !R.MOMENT_LIST[tr.moment]) return null;
-  return { moment: tr.moment, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}) };
+  // v0.0.868 (E14): `also` stays (each alternative sparse; an empty list left out)
+  const also = (Array.isArray(tr.also) ? tr.also : []).map(sparseTrigger).filter(Boolean);
+  return { moment: tr.moment, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}), ...(also.length ? { also } : {}) };
 }

@@ -32,7 +32,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.863: `X:guard`, `X:condition:any`, extraDamage `asAction`, `automation.mjs coverLoweredOn`; t582)** E1 to E3 (Lucas, 2026-12-18: "Build E1 to E3"): Vicious Swing, Feed on Misery, Mind Needle's Strained line.
 - [x] **(v0.0.864: `@Template[...|distance:0|at:target|one:yes|htdamage:|expire:eoe]`, a Mode's own Bloodied / Strained line, `rolls` lessDamage; t583)** E4 and E6 (Lucas, 2026-12-19: "Build E4 and E6"): Stonebind Grit, Living Stone, the Fire Gate's square, Frays of Sleep.
 - [x] **(v0.0.867: `@Extend[witch|rounds:1|loe:yes]`, `extend.mjs`; t585)** E8 (Lucas, 2026-12-19: "Build it directly"): Hold the Hex extends an Effect of the Witch's [Witch] Actions by 1 round; the round comes off when she loses Line of Effect.
-- [ ] **Waiting on Lucas: extensions E5, E7 and E9 to E15** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E14, E15, E12, E13, E7, E9, E11, E5, E10.
+- [x] **(v0.0.868: a trigger's `also`, fxrules.mjs triggerOptions / triggerFor; t586)** E14 (Lucas, 2026-12-19: "Yes"): Opportunity Attack comes when an enemy within its Distance (Weapon: the weapon's threat, Reach included) would leave a square, or would use Stand.
+- [ ] **Waiting on Lucas: extensions E5, E7, E9 to E13 and E15** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E15, E12, E13, E7, E9, E11, E5, E10.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

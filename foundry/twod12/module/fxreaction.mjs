@@ -33,6 +33,7 @@ export const TRIGGER_FIELDS = {
   reactsTo: s => seg("reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w"),
   heldDamage: s => sel("heldDamage", s.heldDamage ?? "", Object.entries(R.HELD_DAMAGE), "What it does to the damage"),
   heldEffects: s => sel("heldEffects", s.heldEffects ?? "", Object.entries(R.HELD_EFFECTS), "What it does to the Effects"),
+  also: () => "",   // v0.0.868 (E14): no control: the code view ({ }) writes it; its line only takes it out
   triggerText: s => text("triggerText", s.triggerText ?? "", "An enemy within 2 squares of you moves.", "wide")
 };
 
@@ -91,7 +92,7 @@ const closeMenus = st => { st.add = false; st.pick = null; st.orAt = null; st.se
  */
 export function reactionEdit(s = {}, d = {}, st = {}) {
   const tr = s.trigger ?? {}, a = d.fr, i = Number(d.i), j = Number(d.j ?? -1);
-  const setWhen = fn => { const w = fn(tr.when); return triggerUpdate({ moment: tr.moment, ...(w ? { when: w } : {}) }); };
+  const setWhen = fn => { const w = fn(tr.when); return triggerUpdate({ moment: tr.moment, ...(w ? { when: w } : {}), ...(tr.also ? { also: tr.also } : {}) }); };   // v0.0.868: its `also` kept
   const cur = () => { const t = j >= 0 ? tr.when?.[i]?.or?.[j] : tr.when?.[i], c = t?.not ?? t, k = ["atLeast", "atMost", "equals"].find(x => Array.isArray(c?.[x])); return Number(c?.[k]?.[1]) || 0; };
   switch (a) {
     case "line": st.line = st.line === d.ln ? "" : d.ln; closeMenus(st); return null;
@@ -103,12 +104,14 @@ export function reactionEdit(s = {}, d = {}, st = {}) {
     case "codesave": { const res = C.checkTrigger(st.codeText ?? C.triggerToCode(tr), { kind: kindOf(s), known: st.known ?? null }); if (!res.trigger) return null; st.codeText = null; return triggerUpdate(res.trigger); }
     case "set": {
       const f = d.f, v = d.v;
-      if (f === "trigger.moment") return triggerUpdate(v === NONE || !v ? null : { moment: v, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}) });   // its terms stay (an issue names one its new moment can't read)
+      if (f === "trigger.moment") return triggerUpdate(v === NONE || !v ? null : { moment: v, ...(Array.isArray(tr.when) && tr.when.length ? { when: tr.when } : {}), ...(tr.also ? { also: tr.also } : {}) });   // its terms stay (an issue names one its new moment can't read)
       if (!X.TRIGGER_LINES.some(l => l.paths.includes(f))) return null;
       return { [`system.${f}`]: v === NONE ? "" : v };
     }
     case "addpart": { const l = X.triggerLineOf(d.part); if (!l || l.head) return null; st.line = `p:${l.key}`; closeMenus(st); return Object.fromEntries(Object.entries(l.seed(s, {})).map(([k, v]) => [`system.${k}`, v])); }
-    case "rmpart": { const l = X.triggerLineOf(d.part); if (!l || l.head) return null; st.line = ""; return Object.fromEntries(l.paths.map(p => [`system.${p}`, ""])); }
+    case "rmpart": { const l = X.triggerLineOf(d.part); if (!l || l.head) return null; st.line = "";
+      if (l.key === "also") return triggerUpdate({ ...tr, also: undefined });   // v0.0.868: the trigger is stored whole
+      return Object.fromEntries(l.paths.map(p => [`system.${p}`, ""])); }
     case "addfam": {
       const F = X.familyOf(d.fam);
       if (!F) return null;
