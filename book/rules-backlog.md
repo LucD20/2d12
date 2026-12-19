@@ -12,7 +12,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## HEAT HAZE'S TOGGLE: OPEN QUESTIONS (found 2026-12-19 building E15 in `pack-party1-auto`)
 
-- [ ] **"Toggle" has no rule.** Heat Haze's 0 AP block says "Toggle while your Fire Gate is active", and no chapter defines Toggle: does using it again switch it off, and can it be switched off outside your turn? Foundry v0.0.870: using it puts Heat Haze (Smoke) on you; it is taken off by hand.
+- [x] **(book: Chapter 2, Toggle)** "Toggle" (Lucas, 2026-12-19: "yes and yes"): using its Action again switches it off, and switching it off costs nothing and can be done at any time, even outside your turn. It also ends with the encounter and when what it needs stops. Foundry: switching off by using it again waits on Lucas (an extension); taken off by hand until then.
 - [ ] **Does the 0 AP toggle spend Heat Haze's Encounter use?** The card has one Frequency (Encounter). As built, either Version spends it, so toggling the smoke on locks out the 1 AP blast for the encounter.
 
 ## HIDDEN TO EVERY CREATURE (Lucas, 2026-12-18, checklist on v0.0.835: "it should just be a general Hidden to all and Seek can change it to singular target [...] If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obsucred only"; then "Build both"; applied, Foundry v0.0.848)

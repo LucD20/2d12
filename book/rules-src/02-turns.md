@@ -357,7 +357,7 @@ When an effect gives **another creature** its next roll or its next Action ("its
 
 A **round** is one full cycle of turns. It starts with the first creature's turn and ends when the last creature ends their turn.
 
-An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. A duration is not a [[Turns and Rounds|turn-cycle]]: a [[Round]] Action comes back at the start of your turn, but an effect you apply for 1 round on your turn lasts until the end of your next turn, so it still holds while you use that Action again. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
+An effect that lasts a number of rounds counts down by 1 at the end of the initiative slot in which it was applied (the origin's own slot when it was applied on its turn, the current slot when it was applied as a Reaction or out of turn), starting with that slot's next turn: the end of the turn in which it was applied doesn't count. A duration is not a [[Turns and Rounds|turn-cycle]]: a [[Round]] Action comes back at the start of your turn, but an effect you apply for 1 round on your turn lasts until the end of your next turn, so it still holds while you use that Action again. An effect that lasts 2 rounds is written "for 2 rounds", or with the rounds in parentheses after it: "Provoked 1 by you (1 round)". A duration is one of these: [[End of Turn|EoT]]; a number of rounds; [[End of Encounter|EoE]] (until the encounter ends); a [[Toggle]]; or a condition's own end (Prone lasts until you Stand). Nothing else lasts until the start of your next turn.
 
 > [!example]
 > On the first round of combat, Victor (the first creature in the turn order) causes an effect on Wes that lasts 2 rounds. The effect ends at the end of Victor's turn on the third round.
@@ -382,6 +382,10 @@ An EoT effect you gain on your own turn ends at the end of that turn; one you ga
 When an effect lasts until the encounter ends, it is marked **EoE**.
 
 **When an encounter ends, every effect measured in turns or rounds ends with it** (EoT, a number of rounds, [[Fading]], EoE), and so do [[Guard]] and [[Lingering]]. An effect that lasts beyond a fight says so in time outside an encounter (minutes, hours, until a Rest).
+
+### Toggle
+
+An effect marked **Toggle** lasts until you switch it off. Using its Action again switches it off instead. Switching it off costs nothing, and you can do it at any time, even outside your turn. It also ends when the encounter ends, and when what it needs stops ("while your Fire Gate is active").
 
 ### When a Creature Dies
 
