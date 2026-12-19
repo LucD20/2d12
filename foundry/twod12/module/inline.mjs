@@ -198,6 +198,8 @@ export function parseInline(kind, inner) {
     else if (key === "difficultfor" || key === "dfor") cfg.dfor = val.toLowerCase();
     else if (/^t[123]$/.test(key)) cfg.tiers[key] = val;
     else if (key === "self") cfg.self = yes(val);
+    else if (key === "one") cfg.one = yes(val);   // v0.0.864 (E4): @Template[...|distance:0|at:target|one:yes]: one of the creature's squares
+    else if (key === "htdamage") cfg.htDamage = val;   // v0.0.864 (E4): what the [HT] deals, as the book writes it ("[V] 2 Fi")
     else if (key === "to") cfg.to = val.toLowerCase();   // v0.0.849: to:targets, the user's targeted tokens (chipTokens: @Heal, @EndEffect)
     else if (key === "places" || key === "keep") cfg.places = yes(val);
     else if (key === "targets") cfg.targets = val.toLowerCase();

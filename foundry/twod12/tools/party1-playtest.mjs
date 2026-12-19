@@ -227,7 +227,7 @@ export const PARTY1_CARDS = [
       { label: "Tier 3", text: "[R] 1d4! Ps." },
       { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Target can't use Evade while the spell lasts." }
     ],
-    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["it is Exhausted 1 (2 rounds)", "it is @Condition[exhausted|value:1|rounds:2]{Exhausted 1} (2 rounds)"]] }, automation: "silver", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier and Exhausted 1 (2 rounds) on a Tier 1. By hand: the 1d6 less damage on the target's [Strike] Actions, its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/sleep.svg", folder: "Spells", version: { sub: [["it is Exhausted 1 (2 rounds)", "it is @Condition[exhausted|value:1|rounds:2]{Exhausted 1} (2 rounds)"]], fx: { t1: ["{{fx:Frays of Sleep (2 rounds)}}"], t2: ["{{fx:Frays of Sleep (1 round)}}"] } }, automation: "gold", automationNote: "its 1 Surge, paid on use (refused without it); the Mind Save, the Resolve Psychic damage by Tier and Exhausted 1 (2 rounds) on a Tier 1; v0.0.864: the target's [Strike] Actions deal 1d6 less damage, not below 0 (Frays of Sleep, 2 rounds on a Tier 1, 1 round on a Tier 2). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Reach Spell",
@@ -294,6 +294,8 @@ export const PARTY1_CARDS = [
       {
         heading: "Fire Gate",
         traits: ["ranged"],
+        // v0.0.864 (E4): the burning square, a button on the Critical and on this Mode's Bloodied line
+        foundry: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "@Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{one square the target occupies becomes [HT: Turn]: [V] 2 Fi} (1 round)"]] },
         distance: "4 / 8 / 12 sq.",
         body: [
           { label: "Attack", text: "Power vs. Armor Defense" },
@@ -305,7 +307,7 @@ export const PARTY1_CARDS = [
         ]
       }
     ],
-    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "silver", automationNote: "the Mode's pick (Earth Gate: 3 squares; Fire Gate: [Ranged], 4 / 8 / 12), the attack and the damage by Tier, the Critical's damage, the Earth Gate's Pushes (Critical, and Tier 3 on a Bloodied target). By hand: the Fire Gate's burning square (Critical, and Tier 3 on a Bloodied target)." }
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", automation: "gold", automationNote: "the Mode's pick (Earth Gate: 3 squares; Fire Gate: [Ranged], 4 / 8 / 12), the attack and the damage by Tier, the Critical's damage, the Earth Gate's Pushes (Critical, and Tier 3 on a Bloodied target); v0.0.864: the Fire Gate's burning square, a button on its Critical and its Bloodied line ([HT: Turn] 2 Fi, 1 round, on the target's square nearest to you)." }
   },
   {
     name: "Living Stone",
@@ -322,7 +324,7 @@ export const PARTY1_CARDS = [
       { label: "Interrupt", text: "A [Strike] would damage you (while Earth Gate is active)." },
       { label: "Effect", text: "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)." }
     ],
-    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]" }, automation: "silver", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands. By hand: the Difficult Terrain on your square (EoE)." }
+    foundry: { img: "icons/svg/mountain.svg", folder: "Kineticist (Playtest)", trigger: { moment: "damage", when: ["source:trait:strike", "target:is:self", "self:effect:living-stone-earth-gate"] }, reactsTo: "self", version: { after: "@Guard[4|self:yes]", sub: [["your square becomes Difficult Terrain (EoE)", "@Template[emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes]{your square becomes Difficult Terrain} (EoE)"]] }, automation: "gold", automationNote: "the passive is the Effect Living Stone (Earth Gate), from Channel Elements: its +1 AD and +1 Steadiness turn on and off by themselves with solid ground (flying, swimming, climbing, a Zone that isn't solid ground) and Heavy armor; standing on a creature by hand. The Interrupt is offered by itself in the Reactions message when a [Strike] would damage you while your Earth Gate is active (the damage waits); Use: 4 Guard before it lands; v0.0.864: the button on its Effect makes your square Difficult Terrain until the end of the encounter." }
   },
   {
     name: "Heat Haze",
@@ -412,7 +414,7 @@ export const PARTY1_CARDS = [
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also affects one adjacent enemy." }
     ],
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"]] }, automation: "silver", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2. By hand: the Difficult Terrain on the target's square (2 rounds), its Overcast (not at rank 1)." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "@Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{The square the target occupies becomes Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Heat Shimmer",
@@ -626,6 +628,16 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
       `<p>Your Steadiness is reduced by this Effect's value (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
       [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
       { ends: { duration: { until: "rounds", rounds } }, hasValue: true, maxValue: 2 }
+    ), "Spells");
+    track();
+  }
+  // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 1d6 less damage (min 0)", 2 rounds
+  // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2
+  for (const [name, rounds] of [["Frays of Sleep (2 rounds)", 2], ["Frays of Sleep (1 round)", 1]]) {
+    add("effects", "effect", name, "icons/svg/sleep.svg", fxSys(
+      `<p>Your [Strike] Actions deal 1d6 less damage, not below 0 (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
+      [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "1d6" } }],
+      { ends: { duration: { until: "rounds", rounds } } }
     ), "Spells");
     track();
   }

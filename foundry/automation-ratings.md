@@ -176,14 +176,14 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
 | Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10) |
-| Frays of Sleep | Silver | the 1d6 less Strike damage (E6); its Overcast |
+| Frays of Sleep | Gold | its Overcast (not usable at rank 1); v0.0.864: the 1d6 less Strike damage runs (E6) |
 | Reach Spell (Talent) | Bronze | the +3 Distance (E7) |
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
-| Elemental Blast (Kineticist) | Silver | the Fire Gate's burning square (E4) |
-| Living Stone (Kineticist) | Silver | the Difficult Terrain on your square (E4) |
+| Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
+| Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |
 | Heat Haze (Kineticist) | Silver | the 0 AP Medium Cover (E15) |
 | Fault Line | Silver | the Stone Slab (E5) |
-| Stonebind Grit | Silver | the Difficult Terrain square (E4); its Overcast |
+| Stonebind Grit | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
 | Heat Shimmer | Gold | its Overcast |
 | Weapon Infusion (Talent) | Bronze | the weapon form (E7) |
 
@@ -199,8 +199,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Folk features (9; v0.0.658) | 0 | 0 | 9 |
 | Skill Talents (4; v0.0.663) | 0 | 0 | 4 |
 | Scoundrel (9; v0.0.678; v0.0.683: Take the Opening Gold; v0.0.684: Heckle Gold; v0.0.685: Get Under Its Skin Gold) | 8 | 0 | 1 |
-| Party 1's draft classes (22; v0.0.863) | 7 | 7 | 8 |
-| **All (119)** | **64** | **29** | **26** |
+| Party 1's draft classes (22; v0.0.864) | 11 | 3 | 8 |
+| **All (119)** | **68** | **25** | **26** |
 
 **The Bronze ones, the first to raise:** Opening Shot (the ally's 1R Weapon Attack as a
 button on the line), Weight of Judgment (a Speed −2 effect on the Judged creature), Interact (the draw / stow / swap as its choices), Hide (waits

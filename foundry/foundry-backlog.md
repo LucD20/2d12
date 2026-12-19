@@ -19,7 +19,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.0.862: data only in `tools/party1-playtest.mjs`; Gold 4, Silver 9, Bronze 9)** Thaugrim's, Tirza's and Ragde's cards: Opportunity Attack, Mind Needle's Low cover, Frays of Sleep's Exhausted and Surge, Stonebind Grit, Channel Elements (two Gates as Modes, 0 AP at the start), Elemental Blast's Modes, Living Stone's Guard. The table: the plan, section 1.
 - [x] **(v0.0.863: `X:guard`, `X:condition:any`, extraDamage `asAction`, `automation.mjs coverLoweredOn`; t582)** E1 to E3 (Lucas, 2026-12-18: "Build E1 to E3"): Vicious Swing, Feed on Misery, Mind Needle's Strained line.
-- [ ] **Waiting on Lucas: extensions E4 to E15** (the plan, section 2): the cards' other hand-kept lines. Proposed order: E4 and E6, then E7.
+- [x] **(v0.0.864: `@Template[...|distance:0|at:target|one:yes|htdamage:|expire:eoe]`, a Mode's own Bloodied / Strained line, `rolls` lessDamage; t583)** E4 and E6 (Lucas, 2026-12-19: "Build E4 and E6"): Stonebind Grit, Living Stone, the Fire Gate's square, Frays of Sleep.
+- [ ] **Waiting on Lucas: extensions E5 and E7 to E15** (the plan, section 2). Proposed next: E7.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

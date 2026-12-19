@@ -55,6 +55,24 @@ export const cellAt = p => { const o = canvas.grid.getOffset(p); return { i: o.i
 const cTL = (i, j) => canvas.grid.getTopLeftPoint({ i, j });
 const cost = (di, dj) => { const a = Math.max(Math.abs(di), Math.abs(dj)), b = Math.min(Math.abs(di), Math.abs(dj)); return a + Math.floor(b / 2); };
 
+/** v0.0.864 (E4): an [HT]'s damage written as the book does ("[V] 2 Fi", "[R] 1d6! Co") as a Hazardous Terrain row's damage list ([] if it isn't one). Pure. */
+export function htDamageOf(text) {
+  const m = String(text ?? "").trim().match(/^\[(V|R)\]\s*([^\s]+)(?:\s+([A-Za-z]{2}))?\.?$/);
+  return m ? [{ dice: m[2], pool: m[1] === "R" ? "M" : "B", subtype: m[3] ? m[3][0].toUpperCase() + m[3][1].toLowerCase() : "" }] : [];
+}
+/** v0.0.864 (E4): of a creature's squares, the one nearest to these squares (the user's); with none, the first. Pure. */
+export function nearestCells(base, from) {
+  if (!base.length) return [];
+  if (!from?.length) return [base[0]];
+  const d = c => Math.min(...from.map(o => cost(c.i - o.i, c.j - o.j)));
+  return [base.reduce((b, c) => (d(c) < d(b) ? c : b))];
+}
+/** v0.0.864 (E4): the token an at:target area is on: the card's first target (its chain's, its Action card's or its damage card's), else the one you target. */
+function targetTokenOf(ctx) {
+  const list = ctx?.targets ?? ctx?.message?.getFlag?.("twod12", "action")?.targets ?? ctx?.message?.getFlag?.("twod12", "dmgCard")?.targets ?? [];
+  for (const t of list) { try { const o = fromUuidSync(t.uuid)?.object; if (o) return o; } catch (e) { /* gone */ } }
+  return [...(game.user?.targets ?? [])][0] ?? null;
+}
 export function tokenCells(token) {
   const doc = token.document ?? token;
   const home = homePos(doc), tl = cellAt({ x: home.x + 2, y: home.y + 2 });   // a nudged (Leaning) token is in its own square
@@ -360,7 +378,11 @@ function cardToken(ctx) {
 export async function startTemplate(cfg, ctx = {}) {
   if (!canvas.ready || !canvas.grid?.isSquare) return ui.notifications.warn("Templates need a scene with a square grid.");
   const shape = ["burst", "line"].includes(cfg.shape) ? cfg.shape : "emanation";
-  const n = Number(cfg.distance) || 1;
+  // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E4): distance:0 on a creature (at:self or at:target) is its own squares (Living Stone's "your
+  // square", Stonebind Grit's "the square the target occupies"); with one:yes, one of them, the nearest to the user (Elemental Blast's "one square
+  // the target occupies")
+  const onCreature = cfg.at === "self" || cfg.at === "target";
+  const n = cfg.distance === 0 && !cfg.distanceExpr && onCreature ? 0 : Number(cfg.distance) || 1;
   const user = cardToken(ctx) ?? canvas.tokens.controlled[0] ?? game.user.character?.getActiveTokens()[0] ?? null;
   // at:self: an Emanation centered on the user (a Self Action), no placing needed.
   let placed, preview = null;
@@ -375,14 +397,18 @@ export async function startTemplate(cfg, ctx = {}) {
     const cells = (cfg.cells ?? []).map(c => (typeof c === "string" ? (([i, j]) => ({ i, j }))(c.split(",").map(Number)) : { i: Number(c.i), j: Number(c.j) })).filter(c => Number.isFinite(c.i) && Number.isFinite(c.j));
     if (!cells.length) return;
     placed = { cells, origin: null, point: null };
-  } else if (cfg.at === "self") {
-    if (!user) return ui.notifications.warn("Select your token first.");
-    if (!cfg.auto) back0 = await stepAside();   // v0.0.251 (Lucas): the windows step aside while the area is shown, as when one is placed
-    const base = tokenCells(user), all = emanationCells(base, n), baseKeys = new Set(base.map(key));
-    const cells = cfg.ring ? all.filter(c => !baseKeys.has(key(c))) : all;
-    placed = { cells, origin: user, baseCells: base, point: spaceCenter(user) };
+  } else if (onCreature) {
+    // v0.0.864 (E4): at:target, around the Action's target (the card's first target, else the one you target): its squares are fixed, so nothing is
+    // shown to confirm and the targets are kept
+    const who = cfg.at === "target" ? targetTokenOf(ctx) : user;
+    if (!who) return ui.notifications.warn(cfg.at === "target" ? "Target a creature first." : "Select your token first.");
+    const fixed = cfg.at === "target" || n === 0;   // v0.0.864: a creature's own squares or another's: nothing to show first
+    if (!cfg.auto && !fixed) back0 = await stepAside();   // v0.0.251 (Lucas): the windows step aside while the area is shown, as when one is placed
+    const base = tokenCells(who), all = emanationCells(base, n), baseKeys = new Set(base.map(key));
+    const cells = n === 0 && cfg.one ? nearestCells(base, user ? tokenCells(user) : []) : cfg.ring ? all.filter(c => !baseKeys.has(key(c))) : all;
+    placed = { cells, origin: who, baseCells: base, point: spaceCenter(who) };
     // Show it on the map before applying, so everyone sees what it covers.
-    if (!cfg.auto) {
+    if (!cfg.auto && !fixed) {
       preview = new PIXI.Graphics();
       preview.eventMode = "none"; MK.addOnTop(preview, MK.Z.AREA);   // v0.0.613 (B2)
       fillCells(preview, placed.cells, COLOR, 0.5);
@@ -408,12 +434,12 @@ export async function startTemplate(cfg, ctx = {}) {
     ? {
         targets: cfg.targets ?? "all",
         self: !!cfg.self,
-        keep: !!cfg.places || (cfg.rounds ?? 0) > 0,
+        keep: !!cfg.places || (cfg.rounds ?? 0) > 0 || cfg.expire === "eoe",
         rounds: cfg.rounds ?? 0,
         expire: cfg.expire ?? "",
-        difficult: false,
-        dfor: "all",
-        dtypes: [],
+        difficult: (cfg.difficult ?? []).length > 0,   // v0.0.864 (E4): a quick area's own Difficult Terrain (difficult:yes)
+        dfor: ["allies", "enemies"].includes(cfg.dfor) ? cfg.dfor : "all",
+        dtypes: cfg.difficult ?? [],
         ht: htDef, httext: htText
       }
     : await areaOptions({ shape, n, center, cfg, targetsDef, htDef, htText });   // v0.0.415 (pack CL): the pick window (was a DialogV2)
@@ -456,13 +482,14 @@ export async function startTemplate(cfg, ctx = {}) {
   // origin among its creatures), puts the origin in the Zone it places too (fxrules.mjs insideWithOrigin); off, the rows keep their own alsoOrigin
   const youToo = !!(centerTok && origin && centerTok.id === origin.id && tokens.some(t => t.id === centerTok.id));
   // Restart the targeting: release every current target, then target the tokens in the area (unless cfg.auto places a fixed self-zone silently).
-  if (!cfg.auto) {
+  const keepTargets = cfg.at === "target" || (onCreature && n === 0);   // v0.0.864 (E4): a square under a creature leaves the targets as they are
+  if (!cfg.auto && !keepTargets) {
     for (const t of [...game.user.targets]) t.setTarget(false, { releaseOthers: false, groupSelection: true });
     for (const t of tokens) t.setTarget(true, { releaseOthers: false, groupSelection: true });
   }
   if (ctx?.outcome) { ctx.outcome.ok = true; ctx.outcome.count = tokens.length; ctx.outcome.point = placed.point ?? null; }   // the caller knows it was placed and applied
   // The Action's card lists the creatures in the area as its targets.
-  if (tokens.length && ctx?.message?.getFlag?.("twod12", "action")) { try { const { retargetAction } = await import("./actions.mjs"); await retargetAction(ctx.message); } catch (e) { console.warn("twod12 | card targets", e); } }
+  if (tokens.length && !keepTargets && ctx?.message?.getFlag?.("twod12", "action")) { try { const { retargetAction } = await import("./actions.mjs"); await retargetAction(ctx.message); } catch (e) { console.warn("twod12 | card targets", e); } }
   const timed = data.expire === "eot" || data.rounds > 0;
   const difficult = data.difficult && data.dtypes.length;
   const hazard = (data.ht ?? []).length > 0;
@@ -470,7 +497,7 @@ export async function startTemplate(cfg, ctx = {}) {
   if (data.keep || timed || difficult || hazard || zone) {
     const comb = game.combat?.combatants.find(c => c.tokenId === origin?.id);
     const cur = game.combat?.combatant;
-    const flags = { twod12: { template: true, ...(placed.line ? { line: placed.line } : {}) } };   // a Line keeps { origin, target, value, side }: lineCellsFromFlag rebuilds it
+    const flags = { twod12: { template: true, ...(placed.line ? { line: placed.line } : {}), ...(data.expire === "eoe" ? { eoe: true } : {}) } };   // v0.0.864 (E4): expire:eoe, it ends with the encounter (areafx.mjs endEncounterZones)   // a Line keeps { origin, target, value, side }: lineCellsFromFlag rebuilds it
     // v0.0.604: the placing Action's traits (Unburnt: its origin immune to its own [Fire, Spell] area) and its name (a recast ends the earlier one)
     const srcItem = (() => { try { return actInfo?.uuid ? fromUuidSync(actInfo.uuid) : null; } catch (e) { return null; } })();
     // v0.0.742 (the Effects engine, Stage 6): the placing Action's context, for the Effects the Zone gives (effects.mjs contextFrom; no Tier);
@@ -490,7 +517,7 @@ export async function startTemplate(cfg, ctx = {}) {
         originUuid: origin?.actor?.uuid ?? "",
         originDisposition: Number(origin?.document?.disposition ?? 1),
         cause: zcause,
-        inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn", "movement"].filter(k => pats.has(k)), damage: [], note: data.httext ?? "", ...(cfg.htSave ? { appearHandled: true } : {}) }]
+        inside: [{ row: "hazardousTerrain", affects: "everyone", alsoOrigin: true, patterns: ["entering", "turn", "movement"].filter(k => pats.has(k)), damage: htDamageOf(cfg.htDamage), note: data.httext ?? "", ...(cfg.htSave ? { appearHandled: true } : {}) }]
       };
     }
     // v0.0.604 (Burning Ground's Special): a Zone whose Ends say "a recast ends the earlier one": the origin's earlier Zone of the same name goes

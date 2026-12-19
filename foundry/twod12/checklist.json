@@ -551,6 +551,14 @@
      "rev": 1
     },
     {
+     "id": "n864-frays-less-damage",
+     "v": "v0.0.864",
+     "title": "Frays of Sleep makes the target's Strikes weaker",
+     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; then have the orc attack Thaugrim.",
+     "expect": "The orc gains Frays of Sleep (2 rounds) with Exhausted 1. Its Strike's damage card lists \"Frays of Sleep (2 rounds): N less damage\" and its damage is lower by that much, never below 0. On a Tier 2 it lasts 1 round.",
+     "rev": 1
+    },
+    {
      "id": "n862-frays-surge",
      "v": "v0.0.862",
      "title": "Frays of Sleep spends 1 Surge",
@@ -611,6 +619,14 @@
      "title": "Living Stone's Interrupt",
      "do": "With **Ragde (level 1)**'s Earth Gate on, make an **Orc Warrior** Strike him; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.",
      "expect": "The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands (the damage takes it first). With the Fire Gate on, no offer.",
+     "rev": 1
+    },
+    {
+     "id": "n864-squares",
+     "v": "v0.0.864",
+     "title": "Difficult and burning squares under a creature",
+     "do": "With **Ragde (level 1)**: cast Stonebind Grit on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.",
+     "expect": "The orc's square becomes Difficult Terrain (2 rounds); Ragde's own square becomes Difficult Terrain; one square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round. No window asks first, and the targets stay. Ending the combat removes all three.",
      "rev": 1
     },
     {

@@ -1,0 +1,27 @@
+--- 1. E4: the squares of an area on a creature
+  a Large creature's own squares: 4 | the one nearest a user at (7,4): [{"i":5,"j":4}] | no user: [{"i":4,"j":4}]
+ok   distance 0 is the creature's own squares; one:yes the nearest to the user
+  htDamageOf: [{"dice":"2","pool":"B","subtype":"Fi"}] | [{"dice":"1d6!","pool":"M","subtype":"Co"}] | []
+ok   an [HT]'s damage as the book writes it
+  the Fire Gate's: {"at":"target","distance":0,"one":true,"htDamage":"[V] 2 Fi","rounds":1} | Living Stone's: {"at":"self","difficult":["walk"],"expire":"eoe"}
+ok   the chip's keys are read
+ok   a quick area keeps its Difficult Terrain; an area on a creature keeps the targets
+ok   expire:eoe and timed areas end with the encounter
+--- 2. E4 on the cards
+  Stonebind Grit: emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes | Living Stone: emanation|distance:0|at:self|one:yes|difficult:yes|expire:eoe|quick:yes
+ok   Stonebind Grit: the target's square, Difficult Terrain, 2 rounds
+ok   Living Stone: your square, Difficult Terrain, to the end of the encounter
+  Fire Gate's Critical: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | its own Bloodied line: emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes | the Earth Gate's own: null
+ok   the Fire Gate's burning square on its Critical and on its own Bloodied line
+ok   the Earth Gate keeps the card's line (its Push), with no copy of its own
+ok   a Mode's own line is read by the roll and drawn by the card model
+ok   the Version schema stores it
+--- 3. E6: lessDamage
+  sentence: Their [Strike] Actions deal 1d6 less damage (not below 0). | summary: 1d6 less damage | issues: []
+ok   a valid rule; an empty dice is 1d6
+  6 less off 3 + 5: [2,0] | 9 less: [0,0]
+ok   the largest first, never below 0
+ok   Frays of Sleep gives 2 rounds on a Tier 1, 1 round on a Tier 2
+  on a [Strike]: [{"effect":"Frays of Sleep (2 rounds)","dice":"1d6"}] | on a Save spell: [] | no Effect: []
+ok   its [Strike] Actions only
+ok   the damage roll takes it off

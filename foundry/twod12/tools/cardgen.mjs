@@ -146,6 +146,9 @@ export function versionData(c, v, resolve = s => s) {
   const faceText = t => resolve(boldHtml(foundryLinks(t ?? "")));
   if (v.adds) { out.adds = faceText(v.adds); out.base = Number(v.base) || 0; out.face = (v.face ?? []).map(l => ({ label: l.label ?? "", text: faceText(l.text) })); }
   if (v.ownState?.length) out.ownState = v.ownState;   // v0.0.678: the Bloodied / Strained lines its block writes (the card model draws them there)
+  // v0.0.864 (E4): a Mode's own Bloodied / Strained text (load.mjs stateText), its buttons made as the card's; foundry.sub replaces in it and in the Critical too
+  if (v.stateText) out.stateLines = Object.fromEntries(Object.entries(v.stateText).map(([k, t]) => [k, resolve(fxText(t))]));
+  for (const [a, b] of v.foundry?.sub ?? []) { if (out.critical) out.critical = out.critical.split(a).join(resolve(b)); for (const k of Object.keys(out.stateLines ?? {})) out.stateLines[k] = out.stateLines[k].split(a).join(resolve(b)); }
   if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
   if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area

@@ -83,6 +83,33 @@ export function collectBonuses(actor, traits, tier, opts = {}) {
   return out;
 }
 /**
+ * v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep): what makes this creature's damage lower on this roll: its `rolls` rules
+ * (whoseRolls "theirs") with lessDamage whose roll terms hold. [{ effect, dice }]; actions.mjs rollDamage rolls each once and takes it off the damage.
+ */
+export function collectLessDamage(actor, traits, target = null) {
+  const out = [];
+  let facts = null;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "rolls", { target })) {
+    if (r.whoseRolls !== "theirs" || !r.lessDamage?.dice) continue;
+    facts ??= forTarget(rollFacts(actor, traits), target);
+    if (!ruleHolds(r, facts, e, ["roll", "target"])) continue;
+    out.push({ effect: shortName(e.name), dice: r.lessDamage.dice });
+  }
+  return out;
+}
+/** v0.0.864 (E6): take `amount` off these damage components, the largest first, none below 0 (so the whole is at least 0). Pure; returns new components. */
+export function lowerDamage(comps, amount) {
+  let left = Math.max(0, Number(amount) || 0);
+  const out = comps.map(c => ({ ...c }));
+  for (const c of [...out].sort((a, b) => (Number(b.total) || 0) - (Number(a.total) || 0))) {
+    if (left <= 0) break;
+    const t = Math.max(0, Number(c.total) || 0), cut = Math.min(t, left);
+    if (cut) { c.total = t - cut; c.lessBy = (c.lessBy ?? 0) + cut; left -= cut; }
+  }
+  return out;
+}
+
+/**
  * v0.0.292 (PACK ROLL-DIALOG): the Bonus Damage of the creature's effects and Passives that does NOT apply to this roll, with the reason, for the
  * roll dialog's "n/a" chips ("Not this time: Word of Radiance is not a Strike") and its "already used this round" chips (off).
  * label(k): a trait's name. [{ effect, why, used, dmg, sub, pool, tiers, srcUuid }]

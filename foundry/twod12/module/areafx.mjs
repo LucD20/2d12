@@ -342,7 +342,8 @@ export const zoneEndsWithEncounter = z => !!z?.ends?.duration;
 export async function endEncounterZones() {
   if (!game.user.isActiveGM) return;
   for (const s of game.scenes ?? []) {
-    const gone = (s.regions ?? []).filter(r => zoneEndsWithEncounter(r.getFlag?.(F, "zone"))).map(r => r.id);
+    // v0.0.864 (E4): and an area kept until the end of the encounter (expire:eoe) or for some rounds (Chapter 2, Durations)
+    const gone = (s.regions ?? []).filter(r => zoneEndsWithEncounter(r.getFlag?.(F, "zone")) || !!r.getFlag?.(F, "eoe") || !!r.getFlag?.(F, "duration")).map(r => r.id);
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }

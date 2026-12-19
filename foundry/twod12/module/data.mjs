@@ -537,6 +537,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
           adds: str(), base: int(0, 0), face: new ArrayField(new SchemaField({ label: str(), text: str() })), extraLines: new ArrayField(new SchemaField({ label: str(), text: str() })),
           // v0.0.678 (Get Under Its Skin): the Bloodied / Strained lines this block writes itself (the card model draws them in this block)
           ownState: new ArrayField(str()),
+          stateLines: new ObjectField(),   // v0.0.864 (E4): an Art's Mode's own Bloodied / Strained lines (Elemental Blast's Fire Gate); read before the card's
           requirements: str(),   // v0.0.520 (the cleanup audit, B2-015): a Version's own Requirement line (Crawl's 2 AP: "Your Speed is 5 or higher.")
           diceRule: str(),   // v0.0.409: "smite" (Smite's dice by Escalation, d8s against a Profane creature) or "profane" (d6s become d8s against one)
           noTiers: bool(),

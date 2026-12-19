@@ -38,7 +38,7 @@ export const termStored = t => (typeof t === "string" ? t : !isObj(t) ? JSON.str
 const L = (key, kw, title, o = {}) => ({ key, kw, title, paths: o.paths ?? [key], pre: !!o.pre, head: !!o.head, applies: o.applies ?? (() => true), words: o.words ?? (() => title.toLowerCase()), seed: o.seed ?? (() => ({ [key]: PART_NEW[key]?.() ?? true })) });
 /** The default each part, ending and optional key gets when it is added (the editor's "+ Add"). */
 export const PART_NEW = {
-  boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], ignores: () => ({ lowCover: true }),
+  boonsAndBanes: () => ({ boons: 1 }), empowered: () => ({ amount: 1 }), extraDamage: () => [{ dice: "1d4", pool: "B", tiers: [1, 2, 3] }], lessDamage: () => ({ dice: "1d6" }), ignores: () => ({ lowCover: true }),
   raisesOwnCover: () => true, flanksWithAnyAlly: () => true, ignoresGuard: () => "all", showsNote: () => ({ title: "", text: "" }),
   blocksActions: () => true, cantReactToOrigin: () => true, cantWillinglyMove: () => true, movement: () => ({ direction: "closerToOrigin", is: "difficultTerrain" }), movementMode: () => ({ mode: "climb", is: "native" }),
   allTerrainDifficult: () => true, ignoresDifficultTerrain: () => true, passesThroughCreatures: () => true, creaturesNotDifficultTerrain: () => true,
@@ -82,6 +82,7 @@ export const TYPE_LINES = {
     L("raisesOwnCover", "does", "Raises their own Cover", { applies: theirs, words: () => "raises their own Cover by one level, up to High" }),
     L("flanksWithAnyAlly", "does", "Flanks with any ally", { applies: theirs, words: () => "flanks with any ally who threatens the target" }),
     L("extraDamage", "adds", "Extra damage", { words: r => R.partSummary(r, "extraDamage") }),
+    L("lessDamage", "does", "Less damage", { applies: theirs, words: r => R.partSummary(r, "lessDamage") }),   // v0.0.864 (E6)
     L("showsNote", "shows", "Shows a note", { words: r => `the note “${r.showsNote?.title || "…"}”` }),
     L("oncePer", "limit", "Once a round", { applies: r => !r.nextRollOnly || r.oncePer, words: () => "once a round" }),
     L("nextRollOnly", "limit", "On the next roll only", { applies: r => !r.oncePer || r.nextRollOnly, words: () => "on the next roll only, then it is spent" })

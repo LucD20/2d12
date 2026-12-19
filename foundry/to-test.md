@@ -324,6 +324,10 @@ Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the secon
 Do: With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
 Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
 
+### n864-frays-less-damage · v0.0.864 · Frays of Sleep makes the target's Strikes weaker
+Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; then have the orc attack Thaugrim.
+Expect: The orc gains Frays of Sleep (2 rounds) with Exhausted 1. Its Strike's damage card lists "Frays of Sleep (2 rounds): N less damage" and its damage is lower by that much, never below 0. On a Tier 2 it lasts 1 round.
+
 ### n862-frays-surge · v0.0.862 · Frays of Sleep spends 1 Surge
 Do: In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.
 Expect: At 0 Surge it is refused ("needs 1 Surge"); with 1 it is used and her Surge drops to 0. On a Tier 1 the goblin takes 2d6! Psychic and is Exhausted 1 for 2 rounds.
@@ -356,6 +360,10 @@ Expect: At the start it costs 0 AP and Ragde gains Living Stone (Earth Gate): hi
 ### n862-living-stone · v0.0.862 · Living Stone's Interrupt
 Do: With **Ragde (level 1)**'s Earth Gate on, make an **Orc Warrior** Strike him; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.
 Expect: The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands (the damage takes it first). With the Fire Gate on, no offer.
+
+### n864-squares · v0.0.864 · Difficult and burning squares under a creature
+Do: With **Ragde (level 1)**: cast Stonebind Grit on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.
+Expect: The orc's square becomes Difficult Terrain (2 rounds); Ragde's own square becomes Difficult Terrain; one square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round. No window asks first, and the targets stay. Ending the combat removes all three.
 
 ### n862-elemental-blast · v0.0.862 · Elemental Blast's Gates are Modes
 Do: With **Ragde (level 1)**, use Elemental Blast on a **Goblin Sneak** 2 squares away: pick Earth Gate; then on one 6 squares away: pick Fire Gate. Then, on a Bloodied goblin, use the Fire Gate until a Tier 3.

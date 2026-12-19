@@ -202,6 +202,8 @@ export function fromStructure(c) {
     if (face) { v.adds = b.adds; v.base = b.base; v.face = face; if (extraLines.length) v.extraLines = extraLines; }
     else if ((b.lines ?? []).some(x => x.label)) v.extraLines = b.lines.filter(x => x.label);   // a block's own labeled line (not Tier / Effect / Special)
     { const own = STATE_KEYS.filter(k => parsed[bi][k] !== undefined && !face); if (own.length) v.ownState = own; }   // v0.0.678: the lines this block writes (drawn in it)
+    // v0.0.864 (E4, Elemental Blast's Fire Gate): an Art's Mode that writes a line in other words than the card's first keeps its own text
+    if (extra.mode && !face) { const st = Object.fromEntries(STATE_KEYS.filter(k => parsed[bi][k] !== undefined && parsed[bi][k] !== out[k]).map(k => [k, parsed[bi][k]])); if (Object.keys(st).length) v.stateText = st; }
     return v;
   });
   return out;

@@ -315,6 +315,9 @@ const NORMALIZE = {
     part(x, "boonsAndBanes", bbOf);
     part(x, "empowered", e => ({ amount: clamp(e.amount ?? 1, 1, 5) || 1 }));
     if (Array.isArray(x.extraDamage)) x.extraDamage = x.extraDamage.map(dmgOf); else delete x.extraDamage;
+    // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6, Frays of Sleep: "the target's [Strike] Actions deal 1d6 less damage (min 0)"): the damage of
+    // the roll is lower by these dice (rolled once, the whole damage at least 0: actions.mjs rollDamage, bonus.mjs collectLessDamage)
+    part(x, "lessDamage", d => ({ dice: String(d.dice ?? "").trim() || "1d6" }));
     part(x, "ignores", i => {
       const o = Object.fromEntries(IGNORES.map(k => [k, !!i[k]]));
       o.rangeBanes = oneOf(i.rangeBanes, ["one", "all"], "");
@@ -574,6 +577,7 @@ function payload(r, withDmg = true) {
     if (r.flanksWithAnyAlly) p.push("flank a creature with any ally who threatens it, wherever the ally stands (you must threaten it too)");
     if (r.ignoresGuard !== undefined) p.push(r.ignoresGuard === "all" ? "deal damage that ignores ⟦a:Guard⟧" : `deal damage that ignores ${r.ignoresGuard} ⟦a:Guard⟧`);   // v0.0.852 (M4)
   }
+  if (theirs && r.lessDamage) p.push(`deal ${formulaWords(r.lessDamage.dice)} less damage (not below 0)`);   // v0.0.864 (E6)
   if (!theirs && r.ignores?.oneCoverLevel) p.push("ignore one level of their Cover");   // v0.0.863 (E3): read on the bearer (automation.mjs coverLoweredOn)
   if (r.showsNote?.title) p.push(`show the note ⟦a:${r.showsNote.title}⟧`);
   if (withDmg && (r.extraDamage ?? []).some(d => String(d.dice).trim())) p.push(`an extra ${andJoin(r.extraDamage.map(dmgPhrase).filter(Boolean))}`);
@@ -944,6 +948,7 @@ export function ruleLabel(rIn, ctx = {}) {
 export function partSummary(rIn, key) {
   const r = normRule(rIn);
   if (r[key] === undefined) return "off";
+  if (key === "lessDamage") return `${formulaWords(r.lessDamage.dice)} less damage`;   // v0.0.864 (E6)
   if (key === "extraDamage") return r.extraDamage.map(d => `+${formulaWords(d.dice).replace(/the origin's /g, "")}${d.asAction ? " (the Action's)" : d.subtype ? ` ${SUB(d.subtype)}` : ""}`).join(", ");
   if (key === "showsNote") return r.showsNote.title || "(no title)";
   const only = { ruleType: "rolls", whoseRolls: "theirs", [key]: r[key] };
@@ -1180,7 +1185,7 @@ const grantW = r => (r.moment === "stateChange" ? `${MOMENT_TRIG(r)}, ` : GRANT_
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
-    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), ignores: p("R1", "automation"), raisesOwnCover: p("R1", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
+    parts: { boonsAndBanes: p("R1", "effects"), empowered: p("R1", "effects"), extraDamage: p("R2", "bonus actionrows"), lessDamage: p("R2", "bonus"), ignores: p("R1", "automation"), raisesOwnCover: p("R1", "automation"), flanksWithAnyAlly: p("R1", "flanking"), ignoresGuard: p("R2", "bonus ccdamage"), showsNote: p("R1", "effects") },
     keys: { oncePer: "effects bonus", nextRollOnly: "rulequery effects" },
     sentence(r, ctx, { nm, esc0, gc }) {
       const pl = payload(r);
@@ -1206,6 +1211,7 @@ export const TYPES = {
       }
       if (r.empowered) buff++;
       if (r.extraDamage) { if (theirs) buff++; else debuff++; }
+      if (r.lessDamage) { if (theirs) debuff++; else buff++; }   // v0.0.864 (E6)
       if (!theirs && r.ignores?.oneCoverLevel) debuff++;   // v0.0.863 (E3): their Cover lowered against others
       else if (r.ignores || r.raisesOwnCover || r.flanksWithAnyAlly || (theirs && r.ignoresGuard !== undefined)) buff++;
       return { buff, debuff };

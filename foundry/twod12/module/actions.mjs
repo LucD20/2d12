@@ -23,7 +23,7 @@ import { buildRollAnim, buildSharedRollAnim } from "./rollanim.mjs";
 import { fxTipHtml, hoverOf, tipAttrs, unset, deleteEffects } from "./util.mjs";   // v0.0.253: the effects' hover cards
 import { effectWhat, itemEnds } from "./rulequery.mjs";
 import { cardVars, cardHead, flavorHtml, apIcon, traitChevrons, categoryText, highlightText, metaRowHtml, effectiveFrequency, distanceText, distanceNote, areaText, cardColorFor, vsText, targetsRowHtml, targetEntries, requirementProblem, requirementTargetCondition, doomStatus } from "./config.mjs";
-import { collectBonuses, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
+import { collectBonuses, collectLessDamage, lowerDamage, expireOnUse, endArmed, countedBoons, splitOnce, withChosen } from "./bonus.mjs";
 import { notesFor, useOnceModifiers, resolveModifiers, applyEffects, originInfo, damageSteps, modifierList } from "./effects.mjs";
 import { spendAP, combatantOf, getAP } from "./combat.mjs";
 import { computeDC } from "./defense.mjs";
@@ -2305,7 +2305,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   // v0.0.862 (Elemental Blast's Gates): an Art's Mode runs a Bloodied / Strained line only when it is the first Mode that writes it (the card
   // model draws it in that block: cardmodel.mjs ownedBy); a card without Modes keeps every line (Get Under Its Skin's 3 AP Version)
   const firstOwner = k => (item.system.versions ?? []).find(o => (o.ownState ?? []).includes(k));
-  const ownLines = version.mode ? Object.fromEntries(Object.entries(item.system.stateLines ?? {}).filter(([k]) => { const o = firstOwner(k); return !o || o === version; })) : item.system.stateLines;
+  const ownLines = version.mode ? { ...Object.fromEntries(Object.entries(item.system.stateLines ?? {}).filter(([k]) => { const o = firstOwner(k); return !o || o === version; })), ...(version.stateLines ?? {}) } : item.system.stateLines;   // v0.0.864 (E4): and the Mode's own
   const mergedStateLines = mergeBasicStateLines(ownLines, basicLines);
   const preStrained = new Set(f.preStrained ?? []);
   let empUsed = false, empLater = false;   // v0.0.426: with several targets the Empowered die is rolled once, after the Tiers, for one creature
@@ -2391,7 +2391,16 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
-    return { comps, fx, chip, rolls, riders: riderHtml, conds, move };
+    // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)
+    let lessComps = comps;
+    for (const l of collectLessDamage(actor, new Set(f.igTraits ?? f.traits ?? []), null)) {
+      try {
+        const roll = await new Roll(String(l.dice)).evaluate(); rolls.push(roll);
+        lessComps = lowerDamage(lessComps, roll.total);
+        riderHtml.push(`<span class="fxname">${esc(l.effect)}</span>: ${esc(String(roll.total))} less damage`);
+      } catch (e) { console.warn("twod12 | less damage", e); }
+    }
+    return { comps: lessComps, fx, chip, rolls, riders: riderHtml, conds, move };
   };
   const byHandNames = [...(steadyName ? [steadyName] : []), ...keep.hand.filter(h => h?.dice).map(h => `${h.name || "Extra damage"}, by hand`)];   // v0.0.764: named in the encounter log
   if (f.results?.length) {
