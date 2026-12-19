@@ -9,8 +9,10 @@ import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
-import { UI_HEX } from "./config.mjs";
+import { UI_HEX, TWOD12 as TWOD12_CFG } from "./config.mjs";
+const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
+import { weaponsFor as hudWeaponsFor } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads
 
 const F = "twod12";
 const st = { open: "", actorUuid: "", pop: null, card: null, cardId: "", tab: "act", rx: null, rxs: new Map(), chimed: new Set(), view: "main", rview: "main", sitWas: false, sitKey: "", targetIdx: 0 };   // v0.0.446: the right column's tab
@@ -86,7 +88,7 @@ async function actionsOf(actor) {
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
     const list = vs.map((v, k) => ({ ap: v.ap, label: it.reaction ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
-    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(it, actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? null), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
+    return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), dist: hudDistance(it, actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? (it.traits?.has?.("weapon") ? (hudWeaponsFor(actor, i)[0] ?? null) : null)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };
   };
   // v0.0.418 (playtest 5, D6: Seizing Cut showed though Durgan lacked the Mastery): a Technique not unlocked is left out, as on the sheet
@@ -227,7 +229,8 @@ async function barModel(actor, token = null) {
     const source = String(ef.name ?? "").replace(/\s*\([^)]*\)\s*$/, "");
     (ef.getFlag?.(F, "grants") ?? []).forEach((g, index) => {
       if (!(g.left > 0)) return;
-      const action = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
+      const action0 = FU.actionsFor(actor, g.spec)[0]?.name ?? String(g.spec ?? "").replace(/^(category|trait):/i, "");
+      const action = g.sub ? `${action0} (${TWOD12_SUBS?.[g.sub] ?? g.sub})` : action0;   // v0.0.880 (Hammer Then Beak): "Basic Attack (Blunt)"
       let free = [];
       try { free = FU.grantTargetOrder(FU.grantCardTargets(actor, ef.id), g.used ?? [], 0).filter(t => !(g.used ?? []).includes(t?.uuid)); } catch (e) { free = []; }
       for (let k = 0; k < g.left; k++) { const t = free[k]; grants.push({ id: "", name: t?.name ? `${action} \u2192 ${t.name}` : action, freq: "granted", fqColor: UI_HEX.gold, sub: `from ${source}`, wait: !!g.wait, grant: { effect: ef.id, index, target: t?.uuid ?? "" }, stamps: [{ ap: nn(g.ap), label: `${nn(g.ap)} AP` }] }); }

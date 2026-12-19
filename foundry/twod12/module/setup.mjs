@@ -110,7 +110,9 @@ export async function runSetup(actor, item, token, deps = {}) {
       if (cfg.line === "target" && !deps.dialog && !deps.handleMove && token && globalThis.canvas?.ready) {
         const { pickStraightLine } = await import("./chargepick.mjs"), { moveDistance } = await import("./move.mjs");
         const tgt = [...(game.user?.targets ?? [])].find(t => t.id !== token.id) ?? null;
-        const ok = await pickStraightLine(actor, token, { max: moveDistance(cfg, actor), target: tgt, title: item.name, text: plainSetup(text), item });
+        // v0.0.880 (Lucas, Lay On Hands: "Why does the action say 'Advance 5' if Durgan only has 4 Speed?"): capped by the Speed, the bar says "up to N"
+        const max = moveDistance(cfg, actor), capped = max < (Number(cfg.distance) || 0);
+        const ok = await pickStraightLine(actor, token, { max, target: tgt, title: item.name, text: capped ? "" : plainSetup(text), item });
         if (!ok) return { ok: false, done: false };
         done = true;
         continue;

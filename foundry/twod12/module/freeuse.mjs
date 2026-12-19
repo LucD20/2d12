@@ -200,13 +200,15 @@ export function grantCardTargets(actor, effectId) {
 /** v0.0.295 (Lucas): a Weapon Attack (or an NPC's Basic attack) gets a sword (Foundry's own icon), the other granted Actions the bolt. */
 export const grantIcon = name => (/weapon attack|basic attack/i.test(String(name ?? "")) ? '<img class="cc-gico" src="icons/svg/sword.svg" alt="" aria-hidden="true">' : '<i class="fa-solid fa-bolt" aria-hidden="true"></i>');
 /** v0.0.294: pure: what a granted use brings to the Action (useAction's opts): free, its AP, its Boons and Banes, the source's name, the creatures it can't take again. */
-export const grantOpts = (g, label = "") => ({ free: true, ap: g?.grant?.ap ?? 0, boons: g?.grant?.boons ?? 0, banes: g?.grant?.banes ?? 0, label: label || g?.effect?.name || "Granted use", grant: g, excludeTargets: g?.grant?.distinct ? (g.grant.used ?? []) : [] });
+// v0.0.880 (Hammer Then Beak): a grant's damage subtype (the roll window's) and the weapon it is made with
+export const grantOpts = (g, label = "") => ({ ...(g?.grant?.sub ? { rdState: { weaponSub: g.grant.sub } } : {}), ...(g?.grant?.weaponId ? { weaponId: g.grant.weaponId } : {}), free: true, ap: g?.grant?.ap ?? 0, boons: g?.grant?.boons ?? 0, banes: g?.grant?.banes ?? 0, label: label || g?.effect?.name || "Granted use", grant: g, excludeTargets: g?.grant?.distinct ? (g.grant.used ?? []) : [] });
 /** After an Action's card applied its effects: the grants those effects brought become rows on the card (nothing when they brought none). */
 export async function attachGrantCard(msg, actor, effectUuids) {
   const effects = [];
   for (const e of actor?.effects ?? []) {
     if (!effectUuids.includes(e.getFlag(F, "effectUuid"))) continue;
-    (e.getFlag(F, "grants") ?? []).forEach((g, index) => { if (g.left > 0) effects.push({ id: e.id, index, name: cleanName(e.name), spec: g.spec, count: g.count ?? g.left, ap: g.ap ?? 0, actionName: actionsFor(actor, g.spec)[0]?.name ?? String(g.spec).replace(/^(category|trait):/i, "") }); });
+    // v0.0.880 (Lucas, Hammer Then Beak: "Tab only"): a grant that waits on the HUD (askOnHud) is not a row of the card
+    (e.getFlag(F, "grants") ?? []).forEach((g, index) => { if (g.left > 0 && !g.wait) effects.push({ id: e.id, index, name: cleanName(e.name), spec: g.spec, count: g.count ?? g.left, ap: g.ap ?? 0, actionName: actionsFor(actor, g.spec)[0]?.name ?? String(g.spec).replace(/^(category|trait):/i, "") }); });
   }
   if (!effects.length) return;
   // v0.0.347: the card's targets, in order (Double Shot: one use against each)

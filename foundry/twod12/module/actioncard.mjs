@@ -100,7 +100,7 @@ const stLine = (label, html, cls = "") => `<div class="st-l${cls ? ` ${cls}` : "
 /** item: an Action. actor (optional): the creature that has it. use: the Version buttons are buttons (false on the Build tab and with no actor).
  *  short (v0.0.441, pack SHEETS-HUD): the sheets' short card under an Action's bar (cardmodel.mjs SHORT_CARD: no Flavor, rank word, Distance,
  *  Attack / Save line, Your roll, Ruler or Use button; the bar's stamps are the Use buttons). */
-export async function buildActionCard(item, { actor = null, use = true, short = false } = {}) {
+export async function buildActionCard(item, { actor = null, use = true, short = false, freeAp = null } = {}) {
   if (short) use = false;
   const it = item.system, versions = it.versions ?? [];
   const ch = actor ? actionChanges(actor, item) : null;
@@ -108,8 +108,10 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   const canUse = !!actor && use;
   const now = canUse ? await apNow(actor) : null;
   const btns = versionButtons(versions.map(v => v.ap), { reaction: !!it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });
-  const offAt = ap => btns.find(b => b.ap === (Number(ap) || 0)) ?? { off: false, why: "" };
-  const costOf = v => (it.reaction ? `${v.ap}R` : `${v.ap} AP`);
+  // v0.0.880 (Lucas, Channel Elements in the start stack: "it doesn't use AP but it says it is"): a free use shows its own cost and is never off
+  const free = freeAp !== null && freeAp !== undefined;
+  const offAt = ap => (free ? { off: false, why: "" } : btns.find(b => b.ap === (Number(ap) || 0)) ?? { off: false, why: "" });
+  const costOf = v => (free ? `${Number(freeAp) || 0} AP` : it.reaction ? `${v.ap}R` : `${v.ap} AP`);
   // the Use button (outlined; struck and dashed with its reason); a Mode's button carries the Mode
   const useBtn = v => {
     if (!canUse) return "";

@@ -896,11 +896,16 @@ export function distanceText(d, weapon = null) {
     const wants = d?.traits?.has?.("melee") ? "melee" : d?.traits?.has?.("ranged") ? "ranged" : "";
     // v0.0.419 (Lucas, playtest 5, A4: "Distance: Reach" sent him to the sheet's Reach): an NPC's melee attack reads "Reach (X)"
     const npcOf = weapon.parent?.type === "npc" || d?.parent?.parent?.type === "npc";
-    if (wants === "melee" && r.melee) return npcOf && !String(r.melee).includes("/") ? `Reach (${r.melee})` : sp(r.melee);
-    if (wants === "ranged" && r.ranged) return `${sp(r.ranged)}${r.thrown ? " (thrown)" : ""}`;
-    if (r.melee && r.ranged) return `${sp(r.melee)}, thrown ${sp(r.ranged)}`;
-    if (r.melee || r.ranged) return sp(r.melee || r.ranged);
-    if (weapon.system.range) return sp(weapon.system.range);   // a weapon with a Range but no Melee or Ranged property
+    if (wants === "melee" && r.melee && npcOf && !String(r.melee).includes("/")) return `Reach (${r.melee})`;
+    // v0.0.880 (Lucas, 2026-12-19: "I like the 'Weapon (1 sq.)' idea"): a PC's "Distance: Weapon" names the word and the weapon's Range, on every face
+    const sq = x => (/^[\d\s/]+$/.test(String(x)) ? `${x} sq.` : String(x));
+    const named = x => (low === "weapon" && !npcOf ? `Weapon (${sq(x)})` : x);
+    if (wants === "melee" && r.melee) return named(sp(r.melee));
+    const pc = low === "weapon" && !npcOf;
+    if (wants === "ranged" && r.ranged) return pc ? `Weapon (${sq(sp(r.ranged))}${r.thrown ? ", thrown" : ""})` : `${sp(r.ranged)}${r.thrown ? " (thrown)" : ""}`;
+    if (r.melee && r.ranged) return pc ? `Weapon (${sq(sp(r.melee))}, thrown ${sq(sp(r.ranged))})` : `${sp(r.melee)}, thrown ${sp(r.ranged)}`;
+    if (r.melee || r.ranged) return named(sp(r.melee || r.ranged));
+    if (weapon.system.range) return named(sp(weapon.system.range));   // a weapon with a Range but no Melee or Ranged property
   }
   if (low === "reach") { const a = d?.parent?.parent, n = Number(a?.system?.reach); return a?.type === "npc" && n > 0 ? `Reach (${n})` : "Reach"; }   // v0.0.419 (A4): an NPC's Reach (v0.0.421: NPCs only, as decided)
   if (low === "self") return "Self";

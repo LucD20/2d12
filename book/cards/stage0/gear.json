@@ -397,21 +397,20 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Make two [[Basic Attack|Basic Attacks]] against the target with the Nadziak. The first deals Blunt damage, the second Pierce."
+     "text": "Make two [[Basic Attack|Basic Attacks]] with the Nadziak, each against any creature. The first deals Blunt damage, the second Pierce."
     }
    ],
    "foundry": {
     "img": "icons/svg/sword.svg",
     "version": {
-     "sub": [
-      [
-       "The first deals Blunt damage, the second Pierce.",
-       "The first deals Blunt damage, the second Pierce: @Use[Basic Attack|subtype:blunt|weapon:card|label:Basic Attack (Blunt)] then @Use[Basic Attack|subtype:pierce|weapon:card|label:Basic Attack (Pierce)]."
+     "fx": {
+      "all": [
+       "{{fx:Hammer Then Beak (Attacks)}}"
       ]
-     ]
+     }
     },
-    "automation": "silver",
-    "automationNote": "two buttons on its card, each a Linked Basic Attack with the Nadziak (no AP; not Doomed, not counted toward the 3 Strikes), its roll dialog set to Blunt, then to Pierce. You target the same creature for both."
+    "automation": "gold",
+    "automationNote": "gives its user two Basic Attacks with the Nadziak on the HUD's Situational tab, one Blunt and one Pierce (no AP; not Doomed, not counted toward the 3 Strikes), against any creature, until the end of the turn."
    }
   },
   {

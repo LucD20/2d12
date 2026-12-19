@@ -378,6 +378,7 @@ function adoptCostFunction(name, wrapped) {
  * was then priced twice, and the second time changed nothing. If a ruler ever stops counting Difficult Terrain, `game.twod12.rulerInfo()`.
  * If an action is locked, nothing changes for it (the cost is added when the move is made). Returns { installed, how, failed, candidates, hints }.
  */
+const OWN_PRICED = ["climb", "swim", "burrow"];   // v0.0.880: the movement actions our rules price (fxrules.mjs MOVE_MODES, without walk and fly)
 export function installDarknessCost() {
   const installed = [], how = {}, failed = {}, candidates = [], hints = {};
   try {
@@ -389,7 +390,9 @@ export function installDarknessCost() {
         const label = `actions.${name}.getCostFunction`, had = typeof cfg.getCostFunction === "function";
         if (had) candidates.push(label);
         if (cfg.getCostFunction?.twod12Hard) { installed.push(label); how[label] = firstHow.get(label) ?? "already"; continue; }   // v0.0.841: rulerInfo names the way it took at the start
-        const orig = had ? cfg.getCostFunction : null;
+        // v0.0.880 (Lucas, rules-climb-cost: "the foundry drag ruler calculation still showed as if it was difficult terrain"): Foundry's own price
+        // of climbing, swimming and burrowing is left out; our rule prices them (a mode the creature is clumsy in: every square is Difficult Terrain)
+        const orig = had && !OWN_PRICED.includes(name) ? cfg.getCostFunction : null;
         const wrapped = function (token, options) {   // an action without a cost function gets one that only adds the Difficult Terrain
           const base = orig ? orig.call(this ?? cfg, token, options) : null;
           return hardCost(typeof base === "function" ? base : null, token?.document ?? token);

@@ -153,6 +153,7 @@ export function grantsFromRules(rules) {
       spec, count: n, left: n, ap: r.apCost || 0,
       boons: r.boonsAndBanes?.boons || 0, banes: r.boonsAndBanes?.banes || 0,
       distinct: !!r.distinctTargets, wait: !!r.askOnHud,
+      ...(r.damageSubtype ? { sub: r.damageSubtype } : {}), ...(r.withCauseWeapon ? { causeWeapon: true } : {}),   // v0.0.880 (Hammer Then Beak)
       on: a ? RIDER_ON({ tiers: a.tiers ?? [], onCritical: a.onCritical }) : "", text: String(a?.text ?? "").trim(),
       on2: b ? RIDER_ON({ tiers: b.tiers ?? [], onCritical: b.onCritical }) : "", text2: String(b?.text ?? "").trim(),
       used: []

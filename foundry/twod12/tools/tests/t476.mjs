@@ -24,7 +24,7 @@ const guarded = { system: { guard: 5, reduceNext: 0 }, effects: [], itemTypes: {
 const comps = [{ pool: "B", sub: "Pi", total: 8 }];
 const pNorm = rowPreview(comps, guarded, { ignoresGuard: false });
 const pIgn = rowPreview(comps, guarded, { ignoresGuard: true });
-console.log("ignoresGuard preview:", pNorm.mods.some(m => m.kind === "guard"), "->", pIgn.mods.some(m => m.kind === "guard"));
+console.log("ignoresGuard preview:", pNorm.mods.some(m => m.kind === "guard" && m.v), "->", pIgn.mods.some(m => m.kind === "guard" && m.v));
 
 // 2. Armor pass (Architecture A + C)
 const classes = ["Paladin", "Scoundrel", "Archer", "Sorcerer: Fire Bloodline"].map(n => `${n}:${byName("class", n)?.system?.defensePoints}`);

@@ -15,6 +15,10 @@ import { endUpdate, endMoveState } from "./movestate.mjs";   // v0.0.831: how a 
 import { payReaction } from "./sheetmodel.mjs";
 import { rulesOfType, effectRules, numberOf } from "./rulequery.mjs";
 import { trace } from "./trace.mjs";
+// v0.0.880 (Lucas's console: "Cannot use 'in' operator to search for 'turn' in undefined at CombatTracker._onRender"): our redraws of the
+// tracker are gathered into one, after Foundry's own redraw of the same change, never in the middle of it
+let trackerTimer = null;
+const trackerRender = () => { if (trackerTimer) clearTimeout(trackerTimer); trackerTimer = setTimeout(() => { trackerTimer = null; ui.combat?.render(); }, 80); };
 const F = "twod12";
 const warn = m => ui.notifications.warn(m);
 
@@ -734,8 +738,8 @@ export function registerCombatHooks() {
         mo.type = "button"; mo.className = `twod12-momentum${n ? " on" : ""}`;
         mo.innerHTML = `<i class="fa-solid fa-fire"></i> Momentum ${n}`;
         mo.setAttribute("aria-label", `The party's Momentum (0 to 4): every PC starts this encounter at Escalation ${1 + n}. Left-click +1, right-click -1.`);
-        mo.addEventListener("click", async () => { await setMomentum(momentumNow() + 1, "set by the GM"); ui.combat?.render(); });
-        mo.addEventListener("contextmenu", async ev => { ev.preventDefault(); await setMomentum(momentumNow() - 1, "set by the GM"); ui.combat?.render(); });
+        mo.addEventListener("click", async () => { await setMomentum(momentumNow() + 1, "set by the GM"); trackerRender(); });
+        mo.addEventListener("contextmenu", async ev => { ev.preventDefault(); await setMomentum(momentumNow() - 1, "set by the GM"); trackerRender(); });
         (el.querySelector("header") ?? el).append(mo);
       }
     }
@@ -759,8 +763,8 @@ export function registerCombatHooks() {
     }
   });
   const inCombat = id => !!game.combat?.combatants?.some(c => c.tokenId === id || c.actorId === id);
-  Hooks.on("updateToken", (doc, ch) => { if (game.user.isGM && "disposition" in (ch ?? {}) && inCombat(doc.id)) ui.combat?.render(); });
-  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings", "vigor", "resolve", "armorDef", "wardDef", "arms", "power", "speed", "damageRating", "cvTyped"].some(k => k in ch.system) && inCombat(a.id)) ui.combat?.render(); });
+  Hooks.on("updateToken", (doc, ch) => { if (game.user.isGM && "disposition" in (ch ?? {}) && inCombat(doc.id)) trackerRender(); });
+  Hooks.on("updateActor", (a, ch) => { if (game.user.isGM && ch?.system && ["role", "level", "ratings", "vigor", "resolve", "armorDef", "wardDef", "arms", "power", "speed", "damageRating", "cvTyped"].some(k => k in ch.system) && inCombat(a.id)) trackerRender(); });
 }
 
 

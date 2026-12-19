@@ -193,7 +193,7 @@ console.log("with V14's ForcedDeletion:", Object.keys(un).join(), un["flags.twod
 delete globalThis.foundry.data;
 const T = await import(ROOTURL + "module/ticker.mjs");
 game.combats = { has: id => id === "live" };
-console.log("a Turn Log line for a deleted combat is skipped:", await T.logEvent({ parent: { id: "gone" }, getFlag: () => [] }, { k: "move" }), "| ticker.mjs checks it:", src("module/ticker.mjs").includes("!game.combats.has(c.parent.id)) return null;"));
+console.log("a Turn Log line for a deleted combat is skipped:", await T.logEvent({ parent: { id: "gone" }, getFlag: () => [] }, { k: "move" }), "| ticker.mjs checks it:", src("module/ticker.mjs").includes("if (combatGone(c)) return null;") && src("module/ticker.mjs").includes("!c.parent.combatants.has(c.id)"));
 
 console.log("--- v0.0.278 (Lucas tested v0.0.277)");
 console.log("the snapshot's positions are a list (a uuid key would be split by Foundry's flags):", Array.isArray(rx.snap.pos), rx.snap.pos.map(p => p.u.split(".").at(-1)).join(","), "| drawn from it:", (M.snapshotSvg(rx).match(/<circle /g) ?? []).length, "circles");

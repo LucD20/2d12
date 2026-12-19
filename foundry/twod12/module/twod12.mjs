@@ -13,6 +13,7 @@ import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.4
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
 import { registerMarkHooks } from "./mark.mjs";
 import { registerObjects } from "./objects.mjs";
+import { registerEvadeAfter } from "./evadeafter.mjs";   // v0.0.880: an Action's own Evade waits for its damage and the stacks it opens
 import { registerSpeedLinks } from "./speedmods.mjs";   // v0.0.879 (E10, Borrowed Pace): a Speed that reads another creature's   // pack TALENTS-PT: a placed object's walls
 import { registerLoE } from "./loe.mjs";
 import { registerFlankOverlay } from "./flankoverlay.mjs";
@@ -135,6 +136,7 @@ Hooks.once("init", () => {
   registerMarkHooks();
   registerObjects();
   registerSpeedLinks();
+  registerEvadeAfter();
   registerLoE();   // Line of Effect, Cover height and Show flanking in the token controls (v0.0.165; moved from the token HUD in v0.0.302)
   registerFlankOverlay();   // v0.0.302
   registerRangeOverlay();
@@ -290,9 +292,10 @@ Hooks.once("init", () => {
   const Base = foundry.data?.regionBehaviors?.ModifyMovementCostRegionBehaviorType;
   if (Base && CONFIG.RegionBehavior) {
     const f = foundry.data.fields;
+    // v0.0.880 (Lucas's console: "targets: 0 is not a valid choice"): the choices are an object, so Foundry's form saves the key, not its place
     class DifficultTerrainBehavior extends Base {
       static defineSchema() {
-        return { ...super.defineSchema(), targets: new f.StringField({ initial: "all", choices: ["all", "allies", "enemies"] }), originDisposition: new f.NumberField({ initial: 1, integer: true }) };
+        return { ...super.defineSchema(), targets: new f.StringField({ initial: "all", choices: { all: "Everyone", allies: "Allies", enemies: "Enemies" }, label: "Affects" }), originDisposition: new f.NumberField({ initial: 1, integer: true }) };
       }
       _getTerrainEffects(token, segment) {
         const d = token.disposition ?? token.document?.disposition ?? 0, od = this.originDisposition;

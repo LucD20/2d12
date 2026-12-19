@@ -45,7 +45,7 @@ export const PART_NEW = {
   movementTriggersNoReactions: () => true, actionsTriggerNoReactions: () => true, cantUseConsumables: () => true, chosenWhenApplied: () => true, firstSquareOnly: () => true, spaceBlocksEnemies: () => true,
   light: () => ({ bright: 1, dim: 2, color: "#ffd27a", alpha: 0.5 }), givesSense: () => ({ name: "Sense", range: 6, perceivesAs: "hidden" }),
   timesValue: () => true, endsAtTurnEnd: () => true, restFromNextRegain: () => true, exceptOrigin: () => true, nextRollOnly: () => true, always: () => true,
-  distinctTargets: () => true, askOnHud: () => true, asReaction: () => true, message: () => ({ to: "ownersAndGm", text: "" }), effectValue: () => ({ how: "raiseTo", amount: 1 }),
+  distinctTargets: () => true, askOnHud: () => true, withCauseWeapon: () => true, damageSubtype: () => "Bl", asReaction: () => true, message: () => ({ to: "ownersAndGm", text: "" }), effectValue: () => ({ how: "raiseTo", amount: 1 }),
   effect: () => ({}), action: () => ({}), lastsThroughIt: () => true, alsoOrigin: () => true, drawn: () => false, oncePer: () => "round", tierRiders: () => [{ tiers: [3], text: "" }],
   sight: () => "obscured", named: () => "field", minimum: () => 1, alliesWithin: () => 2, cardLine: () => "bloodied", line: () => "", secondUseOf: () => "",
   criticalText: () => "", effectsText: () => "",
@@ -123,6 +123,9 @@ export const TYPE_LINES = {
     L("boonsAndBanes", "roll", "A Boon or a Bane on it", { applies: usesNoMoment, words: r => (r.boonsAndBanes.banes ? `${r.boonsAndBanes.banes} Bane` : `${r.boonsAndBanes.boons ?? 0} Boon`) }),
     L("distinctTargets", "limit", "A different creature each time", { applies: usesNoMoment, words: () => "a different creature each time" }),
     L("askOnHud", "limit", "Waits on the HUD", { applies: usesNoMoment, words: () => "waits on the HUD (can be cancelled)" }),
+    // v0.0.880 (Hammer Then Beak): the granted use's weapon and damage subtype
+    L("withCauseWeapon", "limit", "With the cause's weapon", { applies: usesNoMoment, words: () => "with the weapon of the Action that applied this effect" }),
+    L("damageSubtype", "limit", "Its damage subtype", { applies: usesNoMoment, words: r => `its damage ${r.damageSubtype ?? "…"}` }),
     L("asReaction", "limit", "Used as a Reaction", { applies: r => !!r.action && !!r.moment, words: () => "used as a Reaction" }),
     L("tierRiders", "tiers", "On its Tiers", { applies: usesNoMoment, words: r => (r.tierRiders ?? []).map(t => `${t.onCritical ? "Critical" : `T${(t.tiers ?? []).join("/")}`}: ${t.text || "…"}`).join("; ") }),
     L("message", "posts", "Posts a message", { applies: r => !!r.moment, words: r => `“${r.message?.text || "…"}”` })

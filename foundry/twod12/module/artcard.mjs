@@ -23,7 +23,7 @@ export const artHeadHtml = (name, freq, kind = "Art") => `<div class="ac-top"><b
 // v0.0.465 (Lucas, checklist v0.0.464: "clicking it again should close it (right click too)"): the press on what opened it closes it, and that
 // click doesn't open it again; a right-click there closes it too (its menu doesn't open)
 let closedFrom = { item: "", t: 0 };
-export async function openArtCard(actor, item, pick, at = lastEl) {
+export async function openArtCard(actor, item, pick, at = lastEl, { freeAp = null } = {}) {
   if (typeof document === "undefined") return null;
   if (closedFrom.item && closedFrom.item === item?.uuid && Date.now() - closedFrom.t < 600) { closedFrom = { item: "", t: 0 }; return null; }
   open?._closeArt?.();
@@ -31,7 +31,7 @@ export async function openArtCard(actor, item, pick, at = lastEl) {
   const { effectiveFrequency } = await import("./config.mjs");
   const div = document.createElement("div");
   div.className = "twod12-hudcard twod12-artcard";
-  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${artHeadHtml(item.name, effectiveFrequency(item.system), item.system?.category)}${await buildActionCard(item, { actor })}`;
+  div.innerHTML = `<button type="button" class="hc-x" aria-label="Close the card">&times;</button>${artHeadHtml(item.name, effectiveFrequency(item.system), item.system?.category)}${await buildActionCard(item, { actor, freeAp })}`;
   document.body.append(div);
   const r = anchorRect(at?.isConnected ? at.getBoundingClientRect() : null, at === lastEl ? lastPt : null, window.innerWidth, window.innerHeight);
   const w = div.offsetWidth, h = div.offsetHeight;

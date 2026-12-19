@@ -38,13 +38,10 @@ Expect: The Mode card opens beside the click (not at the top right). The slash o
 Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
 Expect: Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no "done" by its title. Folded "Your side" is empty when nothing changes the Save (no "nothing for the targets"). The Save window's bar has no "One roll against DC N", and "vs DC" sits on the line of the sum's numbers.
 
-### n847-seek-area · v0.0.847 · Seek's "How far?" shows its squares
-Do: With nothing selected, make the **Goblin Sneak** use Seek while **Aveline (level 1)** is Hidden from it. Hover "1 AP: 5 squares", then "2 AP: 10 squares", then move the mouse off the panel; pick one.
-Expect: Each hover draws faint gold squares around the Goblin Sneak, 5 or 10 squares out, the edge outlined; off the panel and after the pick the squares are gone. The question still sits in one panel, as in v0.0.811.
-
-### n846-light · v0.0.846 · Light mode
-Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token (the HUD), start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Then set both back to Dark, without reloading.
-Expect: In Light the sheet, the HUD, the turn strip and the chat cards are all on the light vellum with dark ink; back on Dark they all turn dark. If any stays in the other scheme, run `game.twod12.themeInfo()` in the console and paste its line.
+### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
+Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.
+Expect: In Light the sheet, the HUD, the turn strip and the chat cards are on the light vellum with dark ink; on Dark they all turn dark. A sheet with its own theme keeps it (Durgan's light while the rest is dark), and its Configure Sheet shows the same. If any stays in the other scheme, run `game.twod12.themeInfo()` and paste its line.
+Rev: 2
 
 ### n841-ruler-counts · v0.0.841 · The ruler still counts Difficult Terrain (its cost is on the movement actions only)
 Do: After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.
@@ -66,10 +63,10 @@ Expect: Each undo puts her back where that drag started and gives back its squar
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
 Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
 
-### n829-pressed-walks-away · v0.0.849 · An Effect that ends when its origin stops threatening is checked once a move; to:targets
-Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead. Last, clear your targets and click the button once more.
-Expect: Pressed goes on Aveline, not the Orc, with the Orc Warrior as its origin. Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console. With no target: the warning "This button applies to your targeted tokens: target one first." and nothing applied.
-Rev: 1
+### n829-pressed-walks-away · v0.0.880 · An Effect that ends when its origin stops threatening; applied without a threat
+Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Click the button again from there (no threat).
+Expect: Pressed goes on Aveline with the Orc Warrior as its origin, and leaves her at once when the orc walks away, with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"). Applied from 3 squares away, it ends at once with that same line, without anyone moving.
+Rev: 2
 
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
 Do: In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click "+ Extra damage", type "abc" and press `Enter`, then type "1d6". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.
@@ -86,42 +83,58 @@ Do: When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Ka
 Expect: One head "Body Save · DC 14 · Chain 4 creatures" (then "Chain 2 of 4" while it runs), the Tier lines, "The chain stops on a Critical.", then one row a creature (no second "Chain" head, nobody twice); "4 Saves, top first" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll ("X makes its Save."), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.
 Rev: 1
 
+### n880-console · v0.0.880 · Three console errors gone
+Do: In a combat, delete a combatant's token mid-turn, then move another token; open a Difficult Terrain area's behavior (an area placed by **Ragde (level 1)**'s Stonebind or the GM) and save it; change a combatant token's disposition and end a turn.
+Expect: No "turn log … does not exist in the EmbeddedCollection", no "targets: 0 is not a valid choice", no "Cannot use 'in' operator to search for 'turn'" in the console. The behavior's Affects list shows Everyone / Allies / Enemies.
+
 ## Playtest: Aveline
 
-### n857-hammer-then-beak · v0.0.857 · Hammer Then Beak: two Basic Attacks, Blunt then Pierce
-Do: Drop the **Nadziak** from the Weapons compendium (folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10 on her sheet; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Click "Basic Attack (Blunt)" on its card, roll; then "Basic Attack (Pierce)", roll.
-Expect: Each opens the Basic Attack's roll window with the Nadziak and its damage subtype already on Blunt, then on Pierce, at no AP; neither is Doomed, and a Basic Attack after them in the same turn isn't Doomed either. Each button is used once.
+### n857-hammer-then-beak · v0.0.880 · Hammer Then Beak: two Basic Attacks on the Situational tab
+Do: Drop the **Nadziak** (Weapons, folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Open her HUD's Situational tab; use "Basic Attack (Blunt)", then "Basic Attack (Pierce)".
+Expect: The card has no buttons. The tab lists both, each at 0 AP; each opens the Basic Attack's roll window with the Nadziak and its subtype on Blunt, then Pierce; neither is Doomed, and either can go against any creature. Both leave the tab when used, or at the end of her turn.
+Rev: 1
+
+### n880-warn-mark · v0.0.880 · A card used against its Requirement shows a ⚠
+Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.
+Expect: The roll window warns; the chat card has a small muted ⚠ after its name, the reason on hover. Against a Prone orc: no ⚠.
+
+### n880-weapon-distance · v0.0.880 · "Weapon (1 sq.)"
+Do: When **Aveline (level 1)** looks at Raven's Beak and her Basic Attack on her sheet, her HUD and their chat cards.
+Expect: Each reads "Weapon (1 sq.)" (the wielded weapon's reach); with no weapon wielded, "Weapon".
 
 ## Playtest: Durgan
 
-### loh-line-distance · v0.0.776 · Lay On Hands' straight line reaches 5 squares
-Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
-Expect: The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.
+### loh-line-distance · v0.0.880 · Lay On Hands' straight line, capped by the Speed
+Do: When **Durgan (level 1)** (Speed 4) uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
+Expect: The card's chip reads "Advance 4" on his card, and the straight-line bar says "Advance up to 4 squares in a straight line toward the target"; he moves up to 4.
+Rev: 1
 
-### rx7d-code · v0.0.774 · The trigger's code view
-Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
-Expect: The stored trigger shows one term a line; with "within" Save is off and the message says Line 3 "within" isn't a key of a trigger; fixed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
-Rev: 2
+### rx7d-code · v0.0.880 · The trigger's code view
+Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3 after the moment, then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
+Expect: With "within" in it, Save is off and the message says Line 3 "within" isn't a key of a trigger (this is the right result). Once it is removed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
+Rev: 3
 
 ## Playtest: Sylwen
 
-### n858-wounding-shot · v0.0.861 · Wounding Shot: Lingering 2 / 3
-Do: Drop the **Hunting Bow** from the Weapons compendium on **Sylwen (level 1)**, wield it with Mastery 10; without moving, use Wounding Shot on the **Orc Warrior**.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Lingering lands on the Orc as Piercing (Bo/In).
-Rev: 1
+### n858-wounding-shot · v0.0.880 · Wounding Shot after moving: a warning, not a stop
+Do: Drop the **Hunting Bow** on **Sylwen (level 1)**, wield it with Mastery 10; in a combat, on her turn, move her 1 square, then use Wounding Shot on the **Orc Warrior**.
+Expect: The roll window warns that she left her square this turn (its Requirement); she can still roll. The chat card shows a small muted ⚠ by its name, the reason on hover. Without moving: no warning, no ⚠.
+Rev: 2
 
-### armor-cuir-bouilli · v0.0.793 · Cuir Bouilli: an Evade into Difficult Terrain
-Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat); next to Difficult Terrain, use Evade into it; then Advance through it.
-Expect: The auto run (armor-cuir-bouilli-auto) checks the rule (the Evade's first square of Difficult Terrain free, the Advance as usual); look at the Evade's area: the Difficult Terrain square shows at no extra and she can end there; without the armor the Evade can't enter it.
-Rev: 1
+### armor-cuir-bouilli · v0.0.880 · Cuir Bouilli: an Evade into Difficult Terrain, in combat
+Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat); in a combat, on her turn, next to Difficult Terrain, use Evade into it; then Advance through it.
+Expect: The Evade's area shows the Difficult Terrain square at no extra and she can end there; the Advance pays as usual; without the armor the Evade can't enter it. If it fails, paste `game.combat.combatant.getFlag("twod12","ignoreTerrain")` after clicking Evade.
+Rev: 2
 
-### rules-one-square · v0.0.792 · A whole Advance always moves 1 square
-Do: In combat, give **Sylwen (level 1)** Speed 1 (a stats rule, Speed −5, or the GM's edit), set her movement action to **Climb**, start her turn and drag her 1 square.
+### rules-one-square · v0.0.880 · A whole Advance always moves 1 square
+Do: In combat, give **Sylwen (level 1)** Speed 1 (an Effect's stats rule, Speed −7: her Speed is 8 out of an Engagement; the stepper now goes to −20), set her movement action to **Climb**, start her turn and drag her 1 square.
 Expect: The movement area shows the 8 squares around her; the drag costs 1 AP (one Advance), not 2. A drag 2 squares away still costs 2 AP per climbed square.
+Rev: 1
 
-### rules-climb-cost · v0.0.791 · Climbing costs 2 squares a square, 1 with the Climb Feature
-Do: In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** (the token HUD) and drag her 2 squares; then drag the **Climb** Feature (compendium Features, Creature Features) onto her sheet and do it again.
-Expect: Without the Feature the ruler and the movement area count 4 squares (2 a square, as Difficult Terrain); with it, 2. With Walk, 2 either way.
+### rules-climb-cost · v0.0.880 · Climbing costs 2 squares a square, 1 with the Climb Feature; Foundry's ruler too
+Do: In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** and drag her 2 squares; then drag the **Climb** Feature (Features, Creature Features) onto her sheet and do it again.
+Expect: Without the Feature the ruler and the movement area count 4 squares; with it, both count 2 (the ruler no longer adds Foundry's own climbing cost). With Walk, 2 either way.
+Rev: 1
 
 ## Playtest: Kaela
 
@@ -132,10 +145,10 @@ Rev: 2
 
 ## Playtest: Tobin
 
-### n858-boss-punch · v0.0.861 · Boss Punch: 2 Boons on Tier 2
-Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); use Boss Punch on the **Orc Warrior**, then a Basic Attack with the Dirk.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: no off-hand Bane on the punch, and the Boons reach the Dirk's Basic Attack against it this turn.
-Rev: 1
+### n858-boss-punch · v0.0.880 · Boss Punch: its Boons, on its own
+Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); in a combat with two **Orc Warriors**, use Boss Punch on one, then a Basic Attack with the Dirk against the other, then against the punched one.
+Expect: When the punch's damage lands, Boss Punch (Boon) goes on Tobin by itself, aimed at the punched orc. The Basic Attack against the other orc has no Boon; the one against the punched orc has them. Clicking the card's chip instead aims it at the card's target, whatever you have targeted.
+Rev: 2
 
 ### chain-order · v0.0.783 · The order: drag, arrows, remove, target again
 Do: On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.
@@ -148,6 +161,10 @@ Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link
 ### chain-gm · v0.0.783 · The player logged out: the GM rolls
 Do: Repeat the test chain-begin with **Tobin**'s player logged out, the GM clicking Begin: Instinct.
 Expect: The GM gets every window, each against that creature's Instinct DC.
+
+### n880-guard-ignored · v0.0.880 · The roll window names the Guard ignored
+Do: When **Tobin (level 1)** uses Gap Thrust (the Dirk) on an **Orc Warrior** with Guard.
+Expect: The roll window's passives show "Ignores Guard: all N"; the damage card's ledger has a line "Guard (all ignored) 0".
 
 ## Playtest: Durnik Hearthguard
 
@@ -229,17 +246,21 @@ Expect: At 0 Surge it is refused ("needs 1 Surge"); with 1 it is used and her Su
 
 ## Playtest: Goblin Sneak
 
-### rx7b-shriek · v0.0.771 · Goblin Shriek
-Do: When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).
-Expect: The auto run (rx7b-shriek-auto) checks the offer in sight; look: it is offered too when the goblin can't see the one that went Down.
-Rev: 1
+### rx7b-shriek · v0.0.880 · Goblin Shriek needs Line of Effect to the one who downed its ally
+Do: When a goblin ally of the **Goblin Sneak** goes Down: once with the Sneak in the open within 6 squares of the attacker, once behind a wall from the attacker.
+Expect: In the open: Goblin Shriek is offered (Jeer against the attacker). Behind the wall: not offered; the chat names why (no Line of Effect). It doesn't matter whether the Sneak sees the fallen goblin.
+Rev: 2
+
+### n880-hide-combat · v0.0.880 · Hide counts only the combat's creatures
+Do: When the **Goblin Sneak** Hides in a combat while a token that isn't in the combat stands on the scene.
+Expect: The Hide card and the Hidden marks list only creatures in the combat; out of combat, every token counts as before.
 
 ## Playtest: Grave Wisp
 
-### last-gasp · v0.0.775 · Last Gasp: Dying Flare after the wisp goes Down
-Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down (its Evade waits). Then again with a second wisp, Sylwen Hidden or out of its sight and hearing (12 squares, behind a wall) with a ranged attack. Then have **Tobin (level 1)** Assess a third wisp and get a Tier 2.
-Expect: No Reaction window before the damage; the damage card lands, the wisp is Down, then the Reactions window offers Dying Flare (the stack keyed to its fall); used, its 1 Emanation hits Sylwen (her Save), and only then does her Evade happen. From the unseen spot it is offered too. Assess lists a fifth group, Last Gasp, which names Dying Flare. The wisp's sheet shows the Last Gasp trait. No console error.
-Rev: 2
+### last-gasp · v0.0.880 · Last Gasp: Dying Flare before the Evade
+Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down. Then have **Tobin (level 1)** Assess a second wisp and get a Tier 2.
+Expect: The damage card lands and the wisp is Down; the Reactions window offers Dying Flare; used, its 1 Emanation hits Sylwen (her Save). Only once that window is done does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.
+Rev: 3
 
 ## Playtest: Ragde
 
@@ -266,13 +287,15 @@ Rev: 2
 Do: In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then use Heat Haze's 0 AP Version (from the roll dialog, and once from the Token HUD). Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.
 Expect: No Area to place and no Area button in the dialog; Heat Haze (Smoke) is on Ragde. The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. Without the Fire Gate, or with the Effect removed, it is Low again. The 1 AP Version still places its 2 Emanation.
 
-### n862-channel-elements · v0.0.862 · Channel Elements: the Gates, one at a time
+### n862-channel-elements · v0.0.880 · Channel Elements: the Gates, one at a time
 Do: Start a combat with **Ragde (level 1)** and an **Orc Warrior**. In the start stack, answer Channel Elements and pick Earth Gate. On his turn, use Channel Elements again (1 AP) and pick Fire Gate.
-Expect: At the start it costs 0 AP and Ragde gains Living Stone (Earth Gate): his sheet shows Armor Defense and Steadiness 1 higher. The second use costs 1 AP: Fire Gate replaces it and both values go back.
+Expect: At the start its card's buttons read "Use · 0 AP" and it costs 0 AP: Ragde gains Living Stone (Earth Gate), Armor Defense and Steadiness 1 higher. The second use reads and costs 1 AP: Fire Gate replaces it and both values go back.
+Rev: 1
 
-### n862-living-stone · v0.0.862 · Living Stone's Interrupt
-Do: With **Ragde (level 1)**'s Earth Gate on, make an **Orc Warrior** Strike him; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.
-Expect: The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands (the damage takes it first). With the Fire Gate on, no offer.
+### n862-living-stone · v0.0.880 · Living Stone's Interrupt
+Do: With **Ragde (level 1)**'s Earth Gate on and his Reaction Point unspent, make an **Orc Warrior** Strike him for damage past his Guard; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.
+Expect: The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands. With the Fire Gate on, no offer. If it isn't offered, paste the console line that starts `[twod12 Reactions] damage:` (it names what failed).
+Rev: 1
 
 ### n864-squares · v0.0.864 · Difficult and burning squares under a creature
 Do: With **Ragde (level 1)**: cast Stonebind Grit on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.

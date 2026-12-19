@@ -286,14 +286,26 @@ export function resultStripHtml(r, { hide = false, id = "r0", save = false } = {
 
 /** Pure: a card title's size by its length (the head's rule; v0.0.597: the damage card's too, so a long Lingering title wraps, smaller, never cut). */
 export const nameCls = name => { const n = String(name ?? "").length; return n >= 20 ? " xlong" : n >= 14 ? " long" : ""; };
+/**
+ * v0.0.880 (Lucas, 2026-12-19: "When an action isn't supposed to be used, like Raven's Beak against a non-prone creature, it should show a small
+ * mark on the chat card, just a subtle warning symbol"; the reason on hover, as he chose): the warnings the use broke (its Requirement, a target
+ * out of range...), the same the roll window showed (actions.mjs dlgWarns), kept on the card model. Pure.
+ */
+export function warnMark(warns) {
+  const w = (warns ?? []).map(x => String(x ?? "").trim()).filter(Boolean);
+  if (!w.length) return "";
+  const why = w.join(" · ");
+  return ` <i class="fa-solid fa-triangle-exclamation cc-warn" role="img" aria-label="${esc(why)}" data-tooltip="${esc(why)}"></i>`;
+}
 export function headHtml(m, { cardBtn = true } = {}) {
   const fqKey = isRxCost(m) ? "reaction" : (m.freq || "");
   const chip = [FREQ[m.freq] ?? "", m.cost].filter(Boolean).join(" · ");
   const fqDot = fqKey && fqKey !== "none" ? `<i class="cc-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : "";
   const ncls = nameCls(m.name);
-  const title = cardBtn
+  const title0 = cardBtn
     ? `<button type="button" class="cc-name${ncls}" data-twod12="ccCard">${esc(m.name)}${m.auto ?? ""}</button>`
     : `<b class="cc-name${ncls}">${esc(m.name)}${m.auto ?? ""}</b>`;
+  const title = `${title0}${warnMark(m.warns)}`;
   if (m.traitsHtml) {
     return `<div class="cc-head">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span></div>`;
   }
@@ -927,10 +939,10 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   for (const x of insts) {
     const p = x.pool === "M" ? "M" : "B", dice = x.dice.flatMap(d => d.results ?? []);
     const f = String(x.formula ?? "").replace(/\s.*$/, "");
-    const bits = [dice.length ? `${f}${x.formula ? ": " : ""}${dice.join(", ")}` : "", ...x.mods.filter(m => m.label).map(m => `${m.label} ${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)}`)].filter(Boolean);
+    const bits = [dice.length ? `${f}${x.formula ? ": " : ""}${dice.join(", ")}` : "", ...x.mods.filter(m => m.label && (Number(m.v) || m.kind !== "guard")).map(m => `${m.label} ${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)}`)].filter(Boolean);
     const head = `${x.sub ? subName(x.sub) : "Damage"}${x.src ? ` \u00b7 ${x.src}` : ""}`;
     const diceSvg = (x.dice ?? []).flatMap(d => (d.results ?? []).map((v, k) => polyDieHtml(d.faces, v, { cls: "cc-ddie", ex: !!d.ex?.[k] }))).join("");
-    const modHtml = x.mods.filter(m => m.label).map(m => `<span class="${modCls(m.v)}">${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)} ${esc(m.label)}</span>`).join(" ");
+    const modHtml = x.mods.filter(m => m.label && (Number(m.v) || m.kind !== "guard")).map(m => `<span class="${modCls(m.v)}">${m.v < 0 ? "\u2212" : "+"}${Math.abs(m.v)} ${esc(m.label)}</span>`).join(" ");
     const html = `${esc(head)}${f ? ` <span class="cc-iform">${esc(f)}</span>` : ""}${diceSvg ? ` <span class="cc-lgdice">${diceSvg}</span>` : ""}${modHtml ? ` ${modHtml}` : ""}`;
     pools[p].lines.push({ label: `${head}${bits.length ? ` (${bits.join(", ")})` : ""}`, html, v: `${x.total}` });
     pools[p].v += x.total; (bySub[x.sub] ??= { B: 0, M: 0 })[p] += x.total;
@@ -952,6 +964,8 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   }
   for (const m of (mods ?? []).filter(x => x.kind === "reduce" || x.kind === "guard")) {
     let g = Math.abs(Number(m.v) || 0);
+    // v0.0.880: "Guard (all ignored)": a line of its own at 0, so the reader sees why no Guard was taken
+    if (m.kind === "guard" && !g) { const p = ["B", "M"].find(k => pools[k].lines.length); if (p) pools[p].lines.push({ label: m.label, v: "0" }); continue; }
     // a reduction is spent whole by this damage: its full value is written once (Lucas: "2 Pi − 3 Shield of Faith = 0"); Guard writes what it takes
     if (m.kind === "reduce") { const p = ["B", "M"].find(k => pools[k].v > 0) ?? (pools.B.lines.length ? "B" : "M"); pools[p].lines.push({ label: m.label, v: sg(-g) }); for (const k of [p, p === "B" ? "M" : "B"]) { const n = Math.min(g, Math.max(0, pools[k].v)); pools[k].v -= n; g -= n; } continue; }
     for (const p of ["B", "M"]) { const n = Math.min(g, Math.max(0, pools[p].v)); if (n) { pools[p].lines.push({ label: m.label, v: sg(-n) }); pools[p].v -= n; g -= n; } }

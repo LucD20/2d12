@@ -72,6 +72,7 @@ export function rowPreview(comps, actor, src = null) {
   const ig = src?.ig ?? (src?.ignoresGuard ? "all" : 0), gNow = Math.max(0, Number(actor?.system?.guard) || 0), seen = guardSeen(gNow, ig), n = guardIgnoreN(ig);
   const g = Math.min(seen, a.B + a.M - red);
   if (g > 0) mods.push({ v: -g, label: n > 0 ? `Guard (${Math.min(n, gNow)} ignored)` : "Guard", kind: "guard" });
+  else if (ig === "all" && gNow > 0) mods.push({ v: 0, label: "Guard (all ignored)", kind: "guard" });   // v0.0.880: "all" says so, not a missing line
   return { mods, choice: CC.choiceOf(comps, dm, seen + (Number(actor?.system?.reduceNext) || 0)) };
 }
 

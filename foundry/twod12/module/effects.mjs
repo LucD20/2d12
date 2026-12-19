@@ -530,6 +530,14 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const own = combatantOf(actor);
   const slotInit = own?.initiative ?? null;
   const grants = grantsFromRules(rules);
+  // v0.0.880 (Hammer Then Beak): a grant made "with the weapon of the Action that applied this effect": that Action's weapon (its weaponId flag), now
+  if (grants.some(g => g.causeWeapon) && origin?.actorUuid) {
+    try {
+      const by = await fromUuid(origin.actorUuid), oa = by?.documentName === "Actor" ? by : by?.actor, nm = causeFrom(origin).actionName;
+      const wid = nm ? oa?.items?.find?.(i => i.type === "action" && i.name === nm)?.getFlag?.(F, "weaponId") : "";
+      if (wid) for (const g of grants) if (g.causeWeapon) g.weaponId = wid;
+    } catch (e) { console.warn("twod12 | the cause's weapon", e); }
+  }
   const hover = resolveHoverText({ ...s, rules, ends }, origin?.actorUuid ?? "");
   const isImmob = rules.some(r => r.ruleType === "coreBehavior" && r.behavior === "forcedMoveLock") || statuses.includes("immobilized");
   const guardRule = rules.find(r => r.ruleType === "stats" && r.stat === "guard") ?? null;

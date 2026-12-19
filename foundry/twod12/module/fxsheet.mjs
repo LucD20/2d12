@@ -109,7 +109,7 @@ export const FIELDS = {
     material: r => seg("material", r.material ?? "cloth", Object.entries(TWOD12.armorMaterials ?? {}), "w"),   // v0.0.851 (M3)
     coverLevel: r => seg("coverLevel", r.coverLevel ?? "medium", Object.entries(R.COVER_GIVEN), "w"),   // v0.0.869 (E15)
     frequency: r => seg("frequency", r.frequency, [["round", "Own Round Actions twice"], ["encounter", "Own Encounter Actions again"]], "w"),
-    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -6 : -4, r.stat === "speed" ? 6 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
+    amount: r => (r.stat === "rally" || r.stat === "guard" ? text("amount", r.amount, "2 + @origin.pow", "wide") : amount("amount", r.amount, r.stat === "speed" ? -20 : -4, r.stat === "speed" ? 20 : ["resistance", "weakness"].includes(r.stat) ? 20 : 4)) + help("Formulas: <code>@origin.pow</code>, <code>@value</code>"),
     countsAs: r => seg("countsAs", r.countsAs, COUNTS, "w"),
     named: r => seg("named", r.named ?? "field", NAMES.slice(1), "w"),
     minimum: r => step("minimum", r.minimum ?? 1, 0, 30),

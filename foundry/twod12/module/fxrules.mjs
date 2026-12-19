@@ -406,6 +406,11 @@ const NORMALIZE = {
     if (x.apCost !== undefined) x.apCost = clamp(x.apCost, 0, 4);
     part(x, "boonsAndBanes", b => (b.banes ? { banes: clamp(b.banes, 0, 5) } : { boons: clamp(b.boons, 0, 5) }));
     flag(x, "distinctTargets"); flag(x, "askOnHud"); flag(x, "asReaction");
+    // v0.0.880 (Hammer Then Beak; Lucas, 2026-12-19: "Tab only, any target"): a granted use made with the weapon of the Action that applied the
+    // Effect (withCauseWeapon) and its damage of one subtype (damageSubtype: a subtype key, the roll window's damage subtype)
+    flag(x, "withCauseWeapon");
+    if (x.damageSubtype !== undefined) { const k = String(x.damageSubtype ?? "").trim(); if (/^[A-Za-z]{1,4}$/.test(k)) x.damageSubtype = k; else delete x.damageSubtype; }
+    if (x.actionAs !== "uses") { delete x.withCauseWeapon; delete x.damageSubtype; }
     if (Array.isArray(x.tierRiders)) x.tierRiders = x.tierRiders.slice(0, 2).map(rd => { const o = { tiers: tiersOf(rd?.tiers ?? [3]), text: String(rd?.text ?? "") }; if (rd?.onCritical) o.onCritical = true; return o; }); else delete x.tierRiders;
     part(x, "message", msgOf);
   },
@@ -1435,7 +1440,7 @@ export const TYPES = {
   grants: {
     heads: ["effect", "action"],
     parts: { effect: p("", "automation rulequery effects"), action: p("", "automation rulequery") },
-    keys: { effectValue: "effects", moment: "automation triggers", actionAs: "automation rulequery", useCount: "rulequery", apCost: "automation rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", asReaction: "automation", tierRiders: "rulequery", message: "automation" },
+    keys: { effectValue: "effects", moment: "automation triggers", actionAs: "automation rulequery", useCount: "rulequery", apCost: "automation rulequery", boonsAndBanes: "rulequery", distinctTargets: "rulequery", askOnHud: "rulequery", withCauseWeapon: "rulequery", damageSubtype: "rulequery", asReaction: "automation", tierRiders: "rulequery", message: "automation" },
     point: r => (r.moment ? MOMENT_POINT[r.moment] : "S"),
     sentence(r, ctx, { esc0, gc }) {
       const isAct = !!r.action, x = r.action ?? r.effect ?? {}, name = refName(x, ctx, "") || (x.uuid ? (isAct ? "an Action" : "an Effect") : "");
@@ -1452,6 +1457,8 @@ export const TYPES = {
           const b = r.boonsAndBanes;
           if (b?.boons) s += `, with ⟦o:${plural(b.boons, "Boon")}⟧`; else if (b?.banes) s += `, with ⟦b:${plural(b.banes, "Bane")}⟧`;
           if (r.distinctTargets) s += ", a different creature each time";
+          if (r.damageSubtype) s += `, its damage ⟦s:${r.damageSubtype}⟧`;
+          if (r.withCauseWeapon) s += ", with the weapon of the Action that applied this effect";
           if (r.askOnHud) s += " (waits on HUD)";
           for (const rd of r.tierRiders ?? []) s += `; ${rd.onCritical ? "on a Critical" : (tiersT(rd.tiers).trim() || "on any tier")}, ${rd.text || "…"}`;
         }

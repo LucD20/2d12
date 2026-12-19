@@ -92,7 +92,8 @@ for (const f of handlers.updateToken) f({ id: "to1" }, { x: 5 });
 for (const f of handlers.updateToken) f({ id: "elsewhere" }, { disposition: 1 });
 for (const f of handlers.updateActor) f({ id: "orc" }, { system: { role: "elite" } });
 for (const f of handlers.updateActor) f({ id: "orc" }, { system: { vigor: 3 } });
-console.log("drawn again on a combatant token's side change and an NPC's rank change, not on other changes (2):", renders);
+await new Promise(r => setTimeout(r, 150));   // v0.0.880: the redraws are gathered into one (combat.mjs trackerRender)
+console.log("drawn again on a combatant token's side change and an NPC's rank change, not on other changes, gathered into one redraw:", renders);
 
 console.log("\nThe NPC Builder's CV tooltip (npcbuilder.mjs cvTip):");
 const NB = await import(ROOTURL + "module/npcbuilder.mjs"), CF = await import(ROOTURL + "module/config.mjs");

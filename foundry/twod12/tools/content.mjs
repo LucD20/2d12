@@ -245,6 +245,15 @@ add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
   ],
   { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:strike", "action:targets:aim"] } }, hoverText: "Boons equal to its value on your next [Strike] Action against the target (EoT).", hasValue: true, appliedToUser: true }
 ), "General");
+// v0.0.880 (Lucas, 2026-12-19, n857: "it should give them on the situational tab"; "Tab only, any target"): Hammer Then Beak's two Basic Attacks
+add("effects", "effect", "Hammer Then Beak (Attacks)", "icons/svg/sword.svg", fxSys(
+  "<p>Two Basic Attacks with the weapon of Hammer Then Beak, free: the first deals Blunt damage, the second Pierce (the HUD's Situational tab, until the end of your turn).</p>",
+  [
+    { ruleType: "grants", action: { name: "Basic Attack" }, actionAs: "uses", useCount: 1, damageSubtype: "Bl", withCauseWeapon: true, askOnHud: true },
+    { ruleType: "grants", action: { name: "Basic Attack" }, actionAs: "uses", useCount: 1, damageSubtype: "Pi", withCauseWeapon: true, askOnHud: true }
+  ],
+  { ends: { duration: { until: "endOfTurn" } }, hoverText: "Two Basic Attacks with the weapon, free: Blunt, then Pierce (EoT).", appliedToUser: true }
+), "General");
 add("effects", "effect", "Slip Away (Interact)", "icons/svg/wing.svg", fxSys(
   "<p>One Interact, free, to swap the weapon you hold for another you carry (Slip Away). Skip it with the HUD's Cancel.</p>",
   [{ ruleType: "grants", action: { name: "Interact" }, actionAs: "uses", askOnHud: true }],

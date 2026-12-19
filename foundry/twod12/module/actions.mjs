@@ -615,7 +615,7 @@ export async function useAction(actor, item, opts = {}) {
       if (!mode) {
         // v0.0.454 (Lucas, playtest 6, D4): the Art's card opens by what was clicked (artcard.mjs); a Mode's Use button uses it (was a pick window)
         const { openArtCard } = await import("./artcard.mjs");
-        await openArtCard(actor, item, (m, ap, o = {}) => { if (modes.includes(m)) useAction(actor, item, { ...opts, mode: m, skipDialog: !o.dialog }); });   // v0.0.460: straight to the chat; Shift, the roll dialog
+        await openArtCard(actor, item, (m, ap, o = {}) => { if (modes.includes(m)) useAction(actor, item, { ...opts, mode: m, skipDialog: !o.dialog }); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.460: straight to the chat; Shift, the roll dialog
         return;
       }
       return useAction(actor, modeView(item, mode), { ...opts, splitMode: mode, _earlyWarns: earlyWarns });
@@ -671,7 +671,7 @@ export async function useAction(actor, item, opts = {}) {
   if (!opts.free && !opts.noGrant) {
     // v0.0.269 (Lucas): a ticket or a card's button names its own grant (opts.grantKey); the Action's plain use button takes the first waiting
     const all = activeGrants(actor, item), g = opts.grantKey ? (all.find(x => x.effect.id === opts.grantKey.effectId && x.index === Number(opts.grantKey.index)) ?? all[0]) : all[0];
-    if (g) { const { grantOpts } = await import("./freeuse.mjs"); opts = { ...opts, ...grantOpts(g) }; }   // v0.0.294: one pure source (tested)
+    if (g) { const { grantOpts } = await import("./freeuse.mjs"), go = grantOpts(g); opts = { ...opts, ...go, ...(go.rdState ? { rdState: { ...(opts.rdState ?? {}), ...go.rdState } } : {}) }; }   // v0.0.294: one pure source (tested)
   }
   // An Action that needs a free hand (Handle, "free hand" in its Requirements, such as Reload): with both hands full, offer Release first (v0.0.138).
   if (!opts.noHandle && !(await ensureFreeHand(actor, item))) return;
@@ -1637,6 +1637,7 @@ export async function useAction(actor, item, opts = {}) {
   // (chainrun.mjs; the state is flags.twod12.chainRun, drawn for each viewer by twod12.mjs ccRender); its dc:targets chips become its Begin buttons
   let chainRun = null;
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
+  if (ccModel && dlgWarns.length) ccModel.warns = [...new Set(dlgWarns)];   // v0.0.880: the card's ⚠ (chatcards.mjs warnMark)
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
@@ -2164,7 +2165,9 @@ export async function useAction(actor, item, opts = {}) {
       const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
       const mcfg = stampChip("Move", parseInline("Move", autoEvade), item);   // v0.0.781: its Action
       mcfg.who = "self";   // v0.0.582: the user moves (was the Self trait)
-      handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e));
+      // v0.0.880 (Lucas, last-gasp: "The evade appeared before dying flare triggered"): it waits for the card's damage and the stacks it opens
+      const { startAfterLanding } = await import("./evadeafter.mjs");
+      startAfterLanding(cmsg, () => handleMove(mcfg, { actor, token: selfToken, message: cmsg }).catch(e => console.warn("twod12 | auto-Evade", e)));
     } catch (e) { console.warn("twod12 | auto-Evade", e); }
   }
   return !markSkipped;   // v0.0.613 (B6): a skipped free mark is not "used" (the start-of-encounter stack marks its row skipped)
@@ -2403,7 +2406,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
         const ans = win?.crit && !reuse ? (win.crit.apply && rowText ? { apply: true, row: true, ...(win.crit.kind ? { kind: { pool: win.crit.kind.pool === "M" ? "M" : "B", sub: win.crit.kind.sub ?? "" } } : {}) } : { apply: false }) : await C.askCritical({ actor, item, comps, rowText });
         if (ans.apply && ans.row) {
           for (const d of C.critRowDice(rowText)) comps.push(await C.critComponent(C.critDieFor(d, ans.kind), rolls));
-          critConds = (await import("./inline.mjs")).tierConditionChips(rowText);
+          { const I = await import("./inline.mjs"); critConds = [...I.tierConditionChips(rowText), ...I.tierEffectChips(rowText)]; }   // v0.0.880: its Effects too
           C.runCritUses(rowText, actor);   // v0.0.539: a Linked Action in the row (Quick Shots' Basic Attack (1A))
           const gainAp = C.critRowAp(rowText);
           if (gainAp > 0 && game.combat?.started) {
@@ -2429,7 +2432,8 @@ export async function rollDamage(message, { again = false, fresh = false, extras
     if (crit && critApplied && String(version.critical ?? "").trim()) riderHtml.push(`<b class="cc-critl">Critical:</b> ${await enrich(String(version.critical).trim(), item)}`);
     // v0.0.418 (Lucas, playtest 5, G1-G3): the conditions written in the Tier's text are applied when its damage lands (a rule of the system,
     // read from the card's text, so a homebrew card gets it too): the chips, kept for the damage card (ccdamage.mjs applyRow)
-    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
+    // v0.0.880 (Lucas, Boss Punch: "It didn't apply automatically"): a damaging Tier's @Effect chips land with its damage too, aimed at that target
+    const conds = [...(await import("./inline.mjs")).tierConditionChips(xt), ...(await import("./inline.mjs")).tierEffectChips(xt), ...critConds];   // v0.0.421: not one written after a movement; the core rework: a Critical row's
     // v0.0.440 (Seizing Cut): a forced movement in the Tier runs when its damage lands, then the conditions written after it (ccdamage.mjs)
     const move = (await import("./inline.mjs")).tierMoveThen(xt) ? String(xt) : "";
     // v0.0.864 (E6, Frays of Sleep): the damage made lower by the user's own Effects (each rolled once, never below 0)

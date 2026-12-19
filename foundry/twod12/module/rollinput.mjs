@@ -4,7 +4,7 @@
 import { apLessOf } from "./hooks.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList } from "./effects.mjs";
-import { bonusesNotNow } from "./bonus.mjs";
+import { bonusesNotNow, guardIgnoredBy } from "./bonus.mjs";
 import { isFaded } from "./usage.mjs";
 import { combatantOf, getAP, getRAP } from "./combat.mjs";
 import { applyTalentMods } from "./preview.mjs";
@@ -149,6 +149,17 @@ export async function rollDialogInput(c) {
     if (seenNames.has(b.effect)) continue;
     seenNames.add(b.effect);
     chips.push({ id: `passna:${b.effect}`, scope: "shared", row: "passives", kind: "pass", n: 0, label: b.effect, tag: b.dmg ? `+${b.dmg}${b.sub ? ` ${b.sub}` : ""}` : "", tiers: b.tiers, pool: b.pool, start: "na", why: b.why, tip: "", rule: b.srcUuid ? { uuid: b.srcUuid, label: b.effect } : null });
+  }
+  // v0.0.880 (Lucas, 2026-12-19: "It should show how much guard it ignored in the roll dialog"): each target's Guard that this roll's damage
+  // ignores (the roller's ignoresGuard rules, bonus.mjs guardIgnoredBy, as the damage reads them), shown only, never a switch
+  if (c.rollsAtOthers && !c.saveAct) for (const cr of creatures) {
+    if (!cr.uuid || cr.uuid === "none" || cr.uuid === "self") continue;
+    let tgt = null; try { tgt = targetActors.find(a => a?.uuid === cr.uuid) ?? fromUuidSync(cr.uuid); } catch (e) { tgt = null; }
+    const ig = tgt ? guardIgnoredBy(actor, c.dlgTraits, tgt) : 0;
+    if (!ig) continue;
+    const g = Math.max(0, Number(tgt.system?.guard) || 0);
+    chips.push({ id: `syn:ig|${cr.uuid}`, scope: c.multi ? cr.uuid : "shared", row: "passives", kind: "pass", n: 0, pinned: true, label: c.multi ? `Ignores Guard (${cr.name})` : "Ignores Guard",
+      tag: ig === "all" ? (g ? `all ${g}` : "all") : g ? `${Math.min(ig, g)} of ${g}` : `${ig}`, start: "on", tip: "" });
   }
   // what blocks the Roll: a spent Frequency (a granted use is free), a target out of range
   const blocked = [];

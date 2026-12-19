@@ -466,7 +466,12 @@ export function registerInline() {
         // A distance that is calculated (floor(speed/2)) shows its number for the creature whose card or sheet this is, with a calculator.
         const calc = !!cfg.distanceExpr && !cfg.label && !match[3];
         const who = calc ? actorOfDoc(options?.relativeTo) : null, value = who ? moveDistance(cfg, who) : null;
-        const n = cfg.distanceExpr ? (value || cfg.distanceExpr.replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1))) : (cfg.distance || 1);
+        let n = cfg.distanceExpr ? (value || cfg.distanceExpr.replace(/[a-z]+/g, w => w[0].toUpperCase() + w.slice(1))) : (cfg.distance || 1);
+        // v0.0.880 (Lucas, Lay On Hands' "Advance 5" with Speed 4): on a creature's own card or sheet, a number above its Speed shows the Speed
+        if (!calc && !cfg.uncapped && ["advance", "evade", "charge"].includes(cfg.kind) && Number(cfg.distance) > 0) {
+          const me = actorOfDoc(options?.relativeTo), cap = me ? moveDistance(cfg, me) : null;
+          if (Number.isFinite(cap) && cap > 0 && cap < Number(cfg.distance)) n = cap;
+        }
         const name = { pushed: "Pushed", pulled: "Pulled", slid: "Slid", evade: "Evade", charge: "Charge", reposition: "Reposition" }[cfg.kind] ?? "Advance", icon = { pushed: "fa-hand", pulled: "fa-hand-back-fist", slid: "fa-route", evade: "fa-wind", charge: "fa-person-running-fast", reposition: "fa-arrows-up-down-left-right" }[cfg.kind] ?? "fa-person-running";
         const el = inlineEl("Move", cfg, cfg.label ?? match[3] ?? `${name} ${n}`, icon);
         if (calc) el.classList.add("calc");   // v0.0.352
@@ -898,6 +903,12 @@ async function handleEffect(cfg, ctx) {
       one = held[Number(k)] ?? held[0];
     }
     if (one) over = { ...(over ?? {}), aim: one.actorUuid };
+  }
+  // v0.0.880 (Lucas, Boss Punch: "the 2 boons was giving to anyone targeted, not the original target [...] likely should get the token ID"): a
+  // clicked who:targets chip with no targets passed takes its card's own targets (the Action's), so the Effect is aimed at them
+  if (cfg.who === "targets" && !ctx.targets?.length) {
+    const card = (ctx.message?.getFlag?.("twod12", "action")?.targets ?? []).filter(t => t?.uuid);
+    if (card.length) ctx = { ...ctx, targets: card.map(t => ({ uuid: t.uuid, name: t.name })) };
   }
   // v0.0.250: a chain's chip for a side (side:enemies) goes to those creatures, no question asked (Hallowed Dawn's light on the enemies)
   if (ctx.targets?.length && (cfg.side || cfg.who === "targets")) {

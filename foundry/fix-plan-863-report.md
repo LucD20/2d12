@@ -1,6 +1,6 @@
 # Fix plan: Lucas's report of 2026-12-19 (tested on v0.0.863)
 
-The code was checked as it is now (v0.0.879). The 50 passed tests are already off `to-test.md`. Size: S = a few lines, M = several files or async order.
+**Status: built in v0.0.880** (Batch A, B and the checklist changes of C and D); none of it tried in Foundry yet. The code was checked as it was then (v0.0.879). The 50 passed tests are already off `to-test.md`. Size: S = a few lines, M = several files or async order.
 
 ## Batch A: plain bugs (no decision needed)
 
@@ -27,14 +27,14 @@ The code was checked as it is now (v0.0.879). The 50 passed tests are already of
 |---|---|---|---|
 | B1 | Hacking Draw shows "1 sq." | "I like the Weapon (1 sq.) idea." The HUD shows "Weapon" (it reads no weapon), the sheet and the chat show "1 sq.": one rule in `config.mjs distanceText` for every face: "Weapon (1 sq.)", or "Weapon" when no weapon is wielded | S |
 | B2 | A muted ⚠ on a card used against its Requirement | "Icon + hover reason" (the new hover text is allowed; t264 gets it). The reason comes from the card's own Requirement check (`warnOnly`, `targetMeets`), never from a card name; stored on the card model, drawn by every face | S–M |
-| B3 | Goblin Shriek behind a wall | "Needs sight": no code change; the card's "even out of its sight" goes (the book first, then the data) | S |
+| B3 | Goblin Shriek behind a wall | "Needs sight": no code change. The card never said "even out of its sight"; only the checklist test did, so the test is rewritten (rx7b-shriek, Rev 2) | S |
 | B4 | Hammer Then Beak | "Tab only, any target": an Effect on Aveline grants two uses on the Situational tab (Basic Attack, Blunt, then Pierce); the chat buttons go. The `grants` rule gets a subtype key (a reusable extension: the Effects gate applies) | M |
 
 Lucas also asked how the card knows to write "Judged by you". Answer: not a card-name check. Judge's data has `markKind: "judge"`; `mark.mjs markedWord` and `marks.mjs markLabel` turn the kind into its word from a 3-entry table (judge, bound, other). That table is a fixed list in `module/`, older than `rules[]`; a later cleanup can move the word into the card's data.
 
 ## Batch C: answered, no code
 
-- **Seek no longer asks "How far?"**: expected. The HUD's 1 AP / 2 AP Version picks the range; the question shows only from a path with no Version. n847 is rewritten to the HUD.
+- **Seek no longer asks "How far?"**: expected. The HUD's 1 AP / 2 AP Version picks the range; the question shows only from a path with no Version. n847 is deleted (what it tested no longer happens from the HUD).
 - **rx7d-code**: the message "within isn't a key of a trigger" is the expected result (Save is off). The test is reworded so the message reads as the outcome; the rest of its steps are still to try.
 - **Wounding Shot after moving**: a Requirement only warns, never blocks (Lucas, v0.0.440), and only in a combat on her own turn. Retest that way and look for the warning in the roll window.
 

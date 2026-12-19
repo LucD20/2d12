@@ -104,6 +104,15 @@ export function themeInfo() {
  * (the cause is still unknown: the PC and NPC sheets share their classes, template and code).
  */
 const told = new Set();
+/**
+ * v0.0.880 (Lucas, n846: "Durgan's sheet looks dark theme, but clicking to edit it shows 'theme: light'"): the sheet's own theme, set in its
+ * Configure Sheet window, read where Foundry may keep it: the window's own option, the document's core flag "theme", or the older "sheetTheme".
+ * Before, only "sheetTheme" was read, so a sheet set to Light was drawn in the Applications' scheme instead. "" when it has none.
+ */
+export function ownSheetTheme(app) {
+  const ok = v => (v === "light" || v === "dark" ? v : "");
+  try { return ok(app?.options?.theme) || ok(app?.document?.getFlag?.("core", "theme")) || ok(app?.document?.getFlag?.("core", "sheetTheme")); } catch (e) { return ""; }
+}
 export function sheetSchemeOf({ docTheme = "", applications = "", iface = "dark" } = {}) {
   if (docTheme === "light" || docTheme === "dark") return docTheme;
   if (applications === "light" || applications === "dark") return applications;
@@ -112,7 +121,7 @@ export function sheetSchemeOf({ docTheme = "", applications = "", iface = "dark"
 export function forceSheetTheme(el, app = null) {
   if (!el?.classList) return "";
   let applications = ""; try { applications = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { applications = ""; }
-  let docTheme = ""; try { docTheme = app?.document?.getFlag?.("core", "sheetTheme") ?? ""; } catch (e) { docTheme = ""; }
+  const docTheme = ownSheetTheme(app);
   const target = sheetSchemeOf({ docTheme, applications, iface: interfaceTheme() });
   const had = el.classList.contains("theme-light") ? "light" : el.classList.contains("theme-dark") ? "dark" : "";
   if (had !== target) {
@@ -137,7 +146,7 @@ export function syncDefaultAppTheme(el, app = null, theme = interfaceTheme()) {
   let appScheme = "";
   try { appScheme = game.settings.get("core", "uiConfig")?.colorScheme?.applications ?? ""; } catch (e) { appScheme = ""; }
   if (appScheme === "light" || appScheme === "dark") return false;
-  const perApp = app?.options?.theme ?? app?.document?.getFlag?.("core", "sheetTheme") ?? "";
+  const perApp = ownSheetTheme(app);
   if (perApp === "light" || perApp === "dark") return false;
   return ensureWindowTheme(el, "", { fallback: theme, force: true });
 }
