@@ -726,6 +726,9 @@ export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "tal
  * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (flags.twod12.cause), aim (flags.twod12.aimUuid) and
  * self:sees:origin, each resolved when first asked and kept for this use. On a passive host they don't exist (null).
  */
+/** v0.0.879 (E10): the reader of self:outpaced (speedmods.mjs outpacedBy registers it: speedmods reads this module). */
+let outpacedFn = null;
+export const setOutpacedReader = f => { outpacedFn = f; };
 export function hostFacts(facts, e, rule = null) {
   if (!e) return facts;
   const aimUuid = flagOf(e, "aimUuid") || "";
@@ -739,7 +742,8 @@ export function hostFacts(facts, e, rule = null) {
     origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
     cause: e.passive ? null : () => causeOf(causeFlagOf(e)),
     aim: aimUuid ? { uuid: aimUuid } : null
-  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null) } });
+  }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),
+    "self:outpaced:aim": () => { const a = aimUuid ? effectOriginActor({ origin: aimUuid }) : null; return self?.actor && a && outpacedFn ? outpacedFn(self.actor, a) : null; } } });   // v0.0.879 (E10)
   cache.set(key, out);
   return out;
 }

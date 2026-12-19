@@ -221,13 +221,13 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Appeal" },
-      { label: "Tier 1", text: "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition (2 rounds)." },
+      { label: "Tier 1", text: "While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts (2 rounds)." },
       { label: "Tier 2", text: "While you hold this spell, the target's Speed can't exceed yours (2 rounds)." },
       { label: "Tier 3", text: "No effect." },
-      { label: "Special", text: "If the target's Speed is higher than yours, you gain +1 Speed (Support)." },
+      { label: "Special", text: "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)." }
     ],
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", automation: "bronze", automationNote: "Appeal Save runs; track Woven hold, Speed cap, and +1 Speed (Support) by hand." }
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 it gains your Prone or Hindered with its duration; you have +1 Speed (Support) while it is faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. By hand: a second [Woven] spell ending it, ending it by choice, the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",
@@ -699,6 +699,25 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     "<p>Your next [Move] Action before EoT costs 1 extra square to start: 1 less Speed for it.</p>",
     [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
     { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
+  track();
+  // v0.0.879 (E10; Lucas, 2026-12-19: "Build both", the copy "Same as hers", the Special "Checked live", the Woven endings "Yes, that way"):
+  // Borrowed Pace. On the target: its Speed can't exceed the caster's (Tier 1 also copies the caster's Prone or Hindered, with its duration); on the
+  // caster: +1 Speed (Support) while the target is faster. 2 rounds, ending early when the caster goes Down or becomes Bloodied or Strained ([Woven])
+  const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] };
+  const CAP = { ruleType: "stats", stat: "speed", amount: "@origin.speed", countsAs: "atMost" };
+  const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
+  add("effects", "effect", "Borrowed Pace (Bound)", "icons/svg/wing.svg", fxSys(
+    "<p>Your Speed can't exceed the caster's, and when the caster becomes Prone or Hindered, you gain the same, for as long (2 rounds, while the caster holds the spell).</p>",
+    [CAP, COPY], { ends: WOVEN }), "Spells");
+  track();
+  add("effects", "effect", "Borrowed Pace", "icons/svg/wing.svg", fxSys(
+    "<p>Your Speed can't exceed the caster's (2 rounds, while the caster holds the spell).</p>",
+    [CAP], { ends: WOVEN }), "Spells");
+  track();
+  add("effects", "effect", "Borrowed Pace (Pace)", "icons/svg/wing.svg", fxSys(
+    "<p>+1 Speed (Support) while the creature you hold with Borrowed Pace is faster than you (2 rounds, while you hold the spell).</p>",
+    [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus", named: "support", when: ["self:outpaced:aim"] }],
+    { ends: WOVEN, appliedToUser: true }), "Spells");
   track();
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 1d6 less damage (min 0)", 2 rounds
   // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2

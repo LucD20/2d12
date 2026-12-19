@@ -578,6 +578,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
     await expireHigherGuard(actor, guardLeft, { excludeId: made.id });
     await syncActorGuard(actor);
   }
+  if (made) { try { await (await import("./effectcopy.mjs")).afterEffectGained(actor, item, origin, over, extra); } catch (e) { console.warn("twod12 | effectGain copies", e); } }   // v0.0.879 (E10, Borrowed Pace)
   return made;
 }
 

@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## BORROWED PACE (Lucas, 2026-12-19, building E10 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.879)** Tier 1's copied Prone or Hindered lasts as long as the caster's ("Same as hers"). The Special is checked live: +1 Speed (Support) while the target's Speed, before the spell's limit, is higher than the caster's. Until [Woven] is written, the spell ends after 2 rounds or when the caster goes Down, becomes Bloodied or becomes Strained (`magic-design.md`); a second [Woven] spell ending it, and ending it by choice, are by hand.
+
 ## FAULT LINE'S STONE SLAB (Lucas, 2026-12-19, building E5 in `pack-party1-auto`)
 
 - [x] **(the playtest draft `party-1.md` and Foundry v0.0.878)** The Stone Slab ends when its Line ends (the same 2 rounds), and its Armor and Ward Defense are the Power DC. The draft says both.

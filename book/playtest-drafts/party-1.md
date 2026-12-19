@@ -141,10 +141,10 @@
    - **Overcast:** Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1.
 3. **Borrowed Pace** *(Astral 1 • Enchantment 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell, Woven]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Appeal Save vs. Power DC.
-   - **T1:** While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition `(2 rounds)`.
+   - **T1:** While you hold this spell, the target's Speed can't exceed yours, and whenever you become Prone or Hindered, the target gains the same condition, for as long as yours lasts `(2 rounds)`.
    - **T2:** While you hold this spell, the target's Speed can't exceed yours `(2 rounds)`.
    - **T3:** No effect.
-   - **Special:** If the target's Speed is higher than yours, you gain **+1 Speed (Support)**.
+   - **Special:** While the target's Speed (before this spell limits it) is higher than yours, you have **+1 Speed (Support)**.
    - **Overcast:** Carry. **+1 Surge:** Whenever the target uses a `[Move]` Action while held, you may `Evade 1` (once per round).
 4. **Frays of Sleep** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP · 1 Surge` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Mind Save vs. Power DC.

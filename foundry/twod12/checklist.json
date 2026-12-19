@@ -612,6 +612,14 @@
    "name": "Playtest: Tirza",
    "items": [
     {
+     "id": "n879-borrowed-pace",
+     "v": "v0.0.879",
+     "title": "Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed",
+     "do": "In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).",
+     "expect": "Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.",
+     "rev": 1
+    },
+    {
      "id": "n876-crooked-step",
      "v": "v0.0.876",
      "title": "Crooked Step's curse asks a price on the first Move",

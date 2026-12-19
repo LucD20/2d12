@@ -43,7 +43,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.876: E9, Crooked Step: `changesAction` `toll` asked on the bottom bar when a [Move] Action's movement starts; Tier 3 a Speed penalty)**
 - [x] **(v0.0.877: E11, Battering Charge: `changesAction` `chargeLine`, the fact `action:via`; the Charge card's deprecated `has(Battering Charge)` removed)**
 - [x] **(v0.0.878: E5, `@Place[...|in:area]` and the Stone Slab)** Extension E5.
-- [ ] **Waiting on Lucas: extension E10** (the plan, section 2).
+- [x] **(v0.0.879: E10, Borrowed Pace: `stats` speed `countsAs` atMost, `atMoment` effectGain / copiesApplied (`effectcopy.mjs`), the fact `self:outpaced:aim`)** Extension E10. Every extension of the plan is built; none tried in Foundry.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

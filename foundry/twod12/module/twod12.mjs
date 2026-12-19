@@ -12,7 +12,8 @@ import { renderFollow, renderDamageUsed, registerDamageUsed, addHealButton } fro
 import { registerChecklist, startChecklist } from "./checklist.mjs";   // v0.0.425
 import { registerZoneTip } from "./zonetip.mjs";   // v0.0.350   // v0.0.347
 import { registerMarkHooks } from "./mark.mjs";
-import { registerObjects } from "./objects.mjs";   // pack TALENTS-PT: a placed object's walls
+import { registerObjects } from "./objects.mjs";
+import { registerSpeedLinks } from "./speedmods.mjs";   // v0.0.879 (E10, Borrowed Pace): a Speed that reads another creature's   // pack TALENTS-PT: a placed object's walls
 import { registerLoE } from "./loe.mjs";
 import { registerFlankOverlay } from "./flankoverlay.mjs";
 import { registerMapFacts } from "./mapfacts.mjs";   // v0.0.793 (P3): X:engaged, user:flanks, a roll's user:ally / user:enemy
@@ -133,6 +134,7 @@ Hooks.once("init", () => {
   try { registerChecklist(); } catch (e) { console.warn("twod12 | test checklist", e); }   // v0.0.425: the Test checklist (GM, a world setting)
   registerMarkHooks();
   registerObjects();
+  registerSpeedLinks();
   registerLoE();   // Line of Effect, Cover height and Show flanking in the token controls (v0.0.165; moved from the token HUD in v0.0.302)
   registerFlankOverlay();   // v0.0.302
   registerRangeOverlay();

@@ -72,7 +72,7 @@ export const MOMENT_LIST = {
 };
 /** v0.0.771 (stage 7b): the moments an atMoment rule can name (the one list; its readers: automation, states, mark, triggers, condrules, actions, blood),
  *  and a grant's. A rule at turnStart, turnEnd, actionUse or damage says whose (`user:is:self`: the bearer's own; ruleIssues asks for it). */
-export const MOMENTS = ["turnStart", "turnEnd", "encounterStart", "actionUse", "actionRoll", "damage", "stateChange"];
+export const MOMENTS = ["turnStart", "turnEnd", "encounterStart", "actionUse", "actionRoll", "damage", "stateChange", "effectGain"];   // v0.0.879 (E10, Borrowed Pace): effectGain (its origin gains an Effect: effectcopy.mjs)
 export const GRANT_MOMENTS = ["turnStart", "encounterStart", "damage", "stateChange"];
 export const OWN_MOMENTS = ["turnStart", "turnEnd", "actionUse", "damage"];
 /** The point each moment is read at (2.5). */
@@ -204,7 +204,7 @@ export const chainSentence = (stops, names = null) => (Array.isArray(stops) && s
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
 export const MOMENT_PAIRS = {
   turnStart: ["givesEffect", "postsMessage"], turnEnd: ["damage"], encounterStart: ["givesEffect", "postsMessage"], damage: ["givesEffect"], stateChange: ["raisesEscalation", "postsMessage"],
-  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
+  actionUse: ["givesEffect", "damage"], actionRoll: ["raisesEscalation"], effectGain: ["copiesApplied"]   // v0.0.788 (Lucas, "Approve all"; Heat Shimmer): actionUse deals damage (automation.mjs applyAfterActionDamage)
 };
 // v0.0.678 (E9, Low Blow; book, Chapter 2: one "Bloodied/Strained:" line): a card line's slot (`cardLine`: the Action's own stateLines names)
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
@@ -370,7 +370,7 @@ const NORMALIZE = {
     if (x.stat === "coverGiven") { x.coverLevel = oneOf(x.coverLevel, Object.keys(COVER_GIVEN), "medium"); delete x.amount; } else delete x.coverLevel;
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
-    if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, ["bonus", "increase", "setTo"], "bonus");
+    if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, x.stat === "speed" ? ["bonus", "increase", "setTo", "atMost"] : ["bonus", "increase", "setTo"], "bonus");   // v0.0.879 (E10, Borrowed Pace): a Speed's atMost (a cap: "can't exceed")
     if (x.named !== undefined) { if (NAMED.includes(x.named)) x.named = String(x.named); else delete x.named; }
     flag(x, "timesValue");
     if (x.minimum !== undefined) { if (x.minimum === "" || x.minimum === null) delete x.minimum; else x.minimum = clamp(x.minimum, 0, 30); }
@@ -386,7 +386,7 @@ const NORMALIZE = {
   },
   atMoment(x) {
     x.moment = oneOf(x.moment, MOMENTS, "turnEnd");
-    x.does = oneOf(x.does, ["damage", "givesEffect", "postsMessage", "raisesEscalation"], "damage");
+    x.does = oneOf(x.does, ["damage", "givesEffect", "postsMessage", "raisesEscalation", "copiesApplied"], "damage");   // v0.0.879: copiesApplied (the Effect gained, with its duration)
     if (x.dice !== undefined) x.dice = String(x.dice);
     if (x.pool !== undefined) { if (x.pool === "B" || x.pool === "M") x.pool = String(x.pool); else delete x.pool; }
     if (x.subtype !== undefined) { if (subOk(x.subtype)) x.subtype = String(x.subtype); else delete x.subtype; }
@@ -660,7 +660,8 @@ const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
     damage: `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
     stateChange: d.said || "When a creature becomes Bloodied or Strained, or goes Down",
     actionUse: `After it uses ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}${r.oncePer === "turn" ? " (once a turn)" : ""}`,
-    actionRoll: d.said || "When an Action's roll gets its Tier"
+    actionRoll: d.said || "When an Action's roll gets its Tier",
+    effectGain: d.said || "When a creature gains an Effect"
   }[r.moment] ?? "At the trigger";
 };
 /** The terms a moment's trigger says itself (a damage's pool, subtype and Tag; an ally's distance), and the rest. */
@@ -680,6 +681,14 @@ function momentTerms(r) {
     if (m === "damage" && k === "damage:pool" && !out.pool) { out.pool = valOf(t) === "resolve" ? "M" : "B"; out.used.add(t); }
     else if (m === "damage" && k === "damage:subtype" && !out.sub) { out.sub = toKeyOf("subtype", valOf(t)); out.used.add(t); }
     else if (m === "damage" && k === "target:tag" && !out.tag) { out.tag = slugLabel("", valOf(t)); out.used.add(t); }
+  }
+  // v0.0.879 (E10, Borrowed Pace): "When its origin gains Prone or Hindered" (target:is:origin and the applied:condition terms)
+  if (m === "effectGain" && w.includes("target:is:origin")) {
+    const conds = [];
+    for (const t of w) { const l = t?.or ? t.or : [t]; if (l.length && l.every(x => famOf(x) === "applied:condition")) { conds.push(...l.map(x => slugLabel("condition", valOf(x)))); out.used.add(t); } }
+    out.used.add("target:is:origin");
+    out.said = `When its origin gains ${conds.length ? orJoin(conds) : "an Effect"}`; out.label = `Origin gains ${conds.length ? conds.join("/") : "an Effect"}`;
+    return out;
   }
   for (const s of m === "stateChange" ? STATE_SAID : m === "actionRoll" ? ROLL_SAID : []) {
     const hit = s.terms.map(x => w.find(t => J(t) === J(x)));
@@ -1246,7 +1255,7 @@ export function previewCells(shape, size, k = 5) {
 // effectPolarity dispatch here. A part's `readers` (t493) are the modules that read it at play time.
 const p = (point, readers, x = {}) => ({ point, readers: readers.split(" ").filter(Boolean).map(f => `${f}.mjs`), ...x });
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", steadiness: "Steadiness" };
-const MOMENT_LABEL = { turnStart: "Turn start", turnEnd: "Turn end", encounterStart: "Encounter", damage: "On damage", stateChange: "Bloodied/Down", actionUse: "After an Action", actionRoll: "On a roll" };
+const MOMENT_LABEL = { turnStart: "Turn start", turnEnd: "Turn end", encounterStart: "Encounter", damage: "On damage", stateChange: "Bloodied/Down", actionUse: "After an Action", actionRoll: "On a roll", effectGain: "On gaining an Effect" };
 const GRANT_W = { turnStart: "At the start of each of its turns, ", encounterStart: "At the start of each encounter, ", damage: "" };
 /** v0.0.771: a grant's moment in words ("When the creature it marked goes Down, "), from its terms on stateChange. */
 const grantW = r => (r.moment === "stateChange" ? `${MOMENT_TRIG(r)}, ` : GRANT_W[r.moment ?? ""] ?? "");
@@ -1332,7 +1341,7 @@ export const TYPES = {
       }
       const what = r.stat === "defense" ? (DEF_W[r.defense] ?? `Defense ${T().defenseKinds?.[r.defense] ?? r.defense}`) : "every Speed";
       const numeric = typeof amount === "number", amt = formulaWords(String(amount)), n = Number(amount), named = bbTag(r.named);   // v0.0.780 (Lucas, Q4): "+1 bonus to every Defense (Support)"
-      let s = r.countsAs === "setTo" ? `${cap(what)} becomes ${amt}` : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
+      let s = r.countsAs === "atMost" ? `${cap(what)} can't exceed ${amt}` : r.countsAs === "setTo" ? `${cap(what)} becomes ${amt}` : r.countsAs === "increase" ? `${numeric && n < 0 ? `Decrease ${what} by ${Math.abs(n)}` : `Increase ${what} by ${amt}`}`
         : numeric ? `⟦o:${n >= 0 ? "+" : ""}${amt} bonus⟧ to ${what}${named}` : `⟦o:A bonus⟧ to ${what}${named} equal to ${formulaWords(amount)}`;
       if (r.countsAs === "bonus" && numeric && n < 0) s = `⟦b:${amt} penalty⟧ to ${what}${named}`;
       // v0.0.781: one parenthesis after a name's ("penalty to every Speed (Pressure), times its value, minimum 0")
@@ -1370,6 +1379,7 @@ export const TYPES = {
       if (["rally", "frequencyUses", "guard", "resistance", "immunity", "coverGiven"].includes(r.stat)) buff++;
       else if (r.stat === "weakness") debuff++;
       else if (r.stat === "attributes") { if ((n || 0) < 0) debuff++; else buff++; }
+      else if (r.countsAs === "atMost" && r.stat === "speed") debuff++;   // v0.0.879 (E10): a cap
       else if (r.countsAs === "setTo" && r.stat === "speed") { if (String(r.amount).includes("/") || (Number.isFinite(n) && n === 0)) debuff++; else buff++; }
       else if (typeof r.amount === "number") { if (n > 0) buff++; else if (n < 0) debuff++; }
       else buff++;
@@ -1411,11 +1421,12 @@ export const TYPES = {
         }
       } else if (r.does === "postsMessage") act = `posts “${r.message?.text || "…"}” to ${r.message?.to === "everyone" ? "everyone" : "its owners and the GM"}`;
       else if (r.does === "raisesEscalation") act = "once an encounter, its Escalation rises by 1";
+      else if (r.does === "copiesApplied") act = "it gains the same, for as long";   // v0.0.879 (E10)
       return `${trig}${gc}: ${act}${esc0}.`;
     },
     label(r, ctx) {
       const ev = r.effectValue, up = r.moment === "actionUse" && r.does === "givesEffect" && ev ? (ev.how === "raiseBy" ? ` +${ev.amount}` : ev.amount > 1 ? ` ${ev.amount}` : "") : "";
-      const act = r.does === "damage" ? `${r.dice ?? ""}${r.subtype ? ` ${SUB(r.subtype)}` : ""}` : r.does === "givesEffect" ? `${refName(r.effect, ctx, "(empty)")}${up}` : r.does === "raisesEscalation" ? "Escalation +1" : "Message";
+      const act = r.does === "damage" ? `${r.dice ?? ""}${r.subtype ? ` ${SUB(r.subtype)}` : ""}` : r.does === "givesEffect" ? `${refName(r.effect, ctx, "(empty)")}${up}` : r.does === "raisesEscalation" ? "Escalation +1" : r.does === "copiesApplied" ? "the same" : "Message";
       return `${momentTerms(r).label || (MOMENT_LABEL[r.moment] ?? r.moment)}: ${act}`;
     },
     isEmpty: r => r.does === "givesEffect" && !r.effect?.uuid && !r.effect?.name,
