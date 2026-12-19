@@ -135,7 +135,7 @@
    - **Overcast:** Carry. **+1 Surge:** Also ignores Medium Cover.
 2. **Crooked Step** *(Astral 1 • Thaumaturgy 1 · `Round · 2 AP` · `[Witch, Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Instinct Save vs. Power DC.
-   - **T1:** Whenever the target leaves a square during a `[Move]` Action, it falls **Prone** after its first square unless it spends **1 extra AP** to steady itself (once per turn) `(2 rounds)`.
+   - **T1:** The first `[Move]` Action the target uses on its turn costs **1 extra AP**, or it falls **Prone** after its first square and the Action ends `(2 rounds)`.
    - **T2:** As T1, but `1 round`.
    - **T3:** Its next `[Move]` Action before EoT costs **1 extra square** to start.
    - **Overcast:** Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1.

@@ -13,7 +13,7 @@ const key = name => `flags.${F}.${name}`;
 
 /** Every movement flag a combatant holds. */
 export const MOVE_FLAGS = ["evadeMove", "freeMove", "moveLeft", "diagPar", "ignoreTerrain", "passEnemies", "noFarther", "lineTo", "charge", "sneaking", "offTurnAt",
-  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo"];
+  "advOwn", "advInteract", "thenMove", "trail", "stowAfter", "chargeUse", "sneakAt", "moveUndo", "tollFall"];   // v0.0.876: tollFall (E9, a toll refused)
 
 /** The combatant's movement flags, as one plain object (what planMove's `mover` gets). */
 export const moveState = (c, names = MOVE_FLAGS) => Object.fromEntries(names.map(n => [n, c?.getFlag?.(F, n)]));
@@ -44,10 +44,10 @@ const ENDS = {
   advanceInstead: { zero: ["evadeMove"], drop: ["ignoreTerrain", "passEnemies"] },                       // an Evade used as an Advance
   banner: { zero: ["freeMove", "evadeMove"], drop: ["ignoreTerrain", "passEnemies"] },                   // the movement banner's End
   bannerDrag: { zero: ["freeMove", "evadeMove", "moveLeft"], drop: ["ignoreTerrain", "passEnemies"] },   // the same, of a dragged Advance
-  ended: { zero: ["freeMove", "evadeMove", "moveLeft"], drop: ["ignoreTerrain", "passEnemies", "noFarther", "lineTo"] },   // End movement (endMoveFor)
-  givenUp: { zero: ["freeMove", "evadeMove"], drop: ["charge", "ignoreTerrain", "passEnemies", "noFarther", "lineTo"] },   // End movement of a card's button, a Charge given up (endMovement)
-  action: { zero: ["evadeMove"], drop: ["ignoreTerrain", "thenMove"] },                                  // another Action is used (combat.mjs spendAP)
-  turn: { zero: ["diagPar", "moveLeft", "freeMove", "evadeMove"], drop: ["ignoreTerrain", "thenMove", "chargeUse", "sneakAt", "moveUndo"] },   // the creature's turn starts
+  ended: { zero: ["freeMove", "evadeMove", "moveLeft"], drop: ["ignoreTerrain", "passEnemies", "noFarther", "lineTo", "tollFall"] },   // End movement (endMoveFor)
+  givenUp: { zero: ["freeMove", "evadeMove"], drop: ["charge", "ignoreTerrain", "passEnemies", "noFarther", "lineTo", "tollFall"] },   // End movement of a card's button, a Charge given up (endMovement)
+  action: { zero: ["evadeMove"], drop: ["ignoreTerrain", "thenMove", "tollFall"] },                                  // another Action is used (combat.mjs spendAP)
+  turn: { zero: ["diagPar", "moveLeft", "freeMove", "evadeMove"], drop: ["ignoreTerrain", "thenMove", "chargeUse", "sneakAt", "moveUndo", "tollFall"] },   // the creature's turn starts
 };
 export const END_WAYS = Object.keys(ENDS);
 

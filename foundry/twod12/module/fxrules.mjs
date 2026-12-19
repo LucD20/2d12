@@ -410,7 +410,7 @@ const NORMALIZE = {
     part(x, "message", msgOf);
   },
   changesAction(x) {
-    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice", "useOption", "distance", "traits"], "startingMastery");
+    x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice", "useOption", "distance", "traits", "toll"], "startingMastery");
     // v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): rollChoice, the Actions in its `when` may roll this Modifier instead (the roll dialog's
     // Roll buttons; the user chooses the Defense among those the Action lists: hooks.mjs rollChoicesFor, actions.mjs)
     if (x.what === "rollChoice") { x.modifier = "signature"; flag(x, "always"); } else { delete x.modifier; delete x.always; }   // v0.0.874 (E13): always, no choice (its rolls and DCs)
@@ -428,8 +428,15 @@ const NORMALIZE = {
     if (x.what === "traits") { for (const k of ["gains", "loses"]) { const l = [...new Set((Array.isArray(x[k]) ? x[k] : String(x[k] ?? "").split(",")).map(v => String(v).trim().toLowerCase()).filter(v => v in (T().actionTraits ?? {})))]; if (l.length) x[k] = l; else delete x[k]; } }
     else { delete x.gains; delete x.loses; }
     if (x.what === "useOption") { const o = [...new Set((Array.isArray(x.options) ? x.options : String(x.options ?? "").split(",")).map(v => String(v).trim()).filter(v => USE_OPTIONS.includes(v)))]; x.options = o.length ? o : [...USE_OPTIONS]; } else delete x.options;
+    // v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
+    // square and their Action ends"): toll, the Actions in its `when` cost `ap` more AP, or (the user's choice, on the bottom bar) their movement is
+    // `orSquares` squares and then the user gains `orEffect` and the Action ends (move.mjs tollAsk / tollFall); `oncePer` turn: the first one only
+    if (x.what === "toll") {
+      x.ap = clamp(x.ap ?? 1, 1, 4); x.orSquares = clamp(x.orSquares ?? 1, 0, 10);
+      if (x.orEffect !== undefined) x.orEffect = ref(x.orEffect);
+    } else { delete x.ap; delete x.orSquares; delete x.orEffect; }
     // v0.0.772 (P2, X3): surgeCost, the Surge a use costs changes by `amount` (may be negative; never below 0), once a turn or an encounter if oncePer
-    if (x.what === "surgeCost") { x.amount = Math.trunc(Number(x.amount)) || 0; if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer; } else if (x.what === "useOption") { x.oncePer = "rest"; delete x.amount; } else { delete x.oncePer; delete x.amount; }
+    if (x.what === "surgeCost") { x.amount = Math.trunc(Number(x.amount)) || 0; if (!["turn", "encounter"].includes(x.oncePer)) delete x.oncePer; } else if (x.what === "useOption") { x.oncePer = "rest"; delete x.amount; } else if (x.what === "toll") { if (x.oncePer !== "turn") delete x.oncePer; delete x.amount; } else { delete x.oncePer; delete x.amount; }
     if (x.cardLine !== undefined) { if (TARGET_STATES[x.cardLine]) x.cardLine = String(x.cardLine); else delete x.cardLine; }
     for (const k of ["line", "secondUseOf", "spendForDice", "criticalText", "effectsText", "property"]) if (x[k] !== undefined) x[k] = String(x[k]);
     if (x.extraDice !== undefined) { x.extraDice = clamp(x.extraDice, 0, 4); x.extraDiceTier = clamp(x.extraDiceTier || 3, 1, 3); }
@@ -1327,7 +1334,10 @@ export const TYPES = {
       // v0.0.781: one parenthesis after a name's ("penalty to every Speed (Pressure), times its value, minimum 0")
       { const more = [r.stat === "speed" && r.timesValue ? "times its value" : "", r.stat === "speed" && r.minimum !== undefined ? `minimum ${r.minimum}` : ""].filter(Boolean);
         if (more.length) s += named ? `, ${more.join(", ")}` : ` (${more.join(", ")})`; }
-      if (r.stat === "speed") { const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`); if (nms.length) s += ` for their ${orJoin(nms)}`; }   // v0.0.772 (P2, C12): a Speed for one Action's use
+      if (r.stat === "speed") {
+        const nms = g.filter.filter(t => famOf(t) === "action:name").map(t => `⟦a:${nameW(valOf(t))}⟧`), trs = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`);
+        if (nms.length) s += ` for their ${orJoin(nms)}`; else if (trs.length) s += ` for their ${trs.join(" ")} Actions`;   // v0.0.876 (E9): or their traits (Crooked Step's Stumble)
+      }   // v0.0.772 (P2, C12): a Speed for one Action's use
       let vsW = "";
       if (r.stat === "defense") {
         const tags = [];
@@ -1454,8 +1464,8 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
-    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1" }[r.what] ?? "S"),
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
@@ -1466,6 +1476,12 @@ export const TYPES = {
       else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
       else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
       else if (r.what === "useOption") s = `Once a day, before rolling ${(rcNames(r) || "the Action").replace(/^The /, "the ")}, choose one: ${(r.options ?? USE_OPTIONS).map(o => USE_OPTION_WORDS[o]).join("; or ")}`;
+      else if (r.what === "toll") {   // v0.0.876 (E9): "The first [Move] Action on each of their turns costs 1 more AP, or it moves 1 square, then they gain Prone and it ends"
+        const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), ownT = whenOf(r).includes("self:own-turn");
+        const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, fx = r.orEffect?.uuid || r.orEffect?.name ? refName(r.orEffect, ctx ?? {}, "…") : "";
+        s = `${r.oncePer ? `The first ${what} ${ownT ? "on each of their turns" : "each turn"}` : name ? what : `Each ${what}`} costs ${r.ap} more AP, or it moves only ${plural(r.orSquares, "square")}${fx ? `, then they gain ⟦a:${fx}⟧` : ""} and it ends (their choice)`;
+        return `${s}${gc.replace(/,? ?on their own turn/, "")}${esc0}.`;
+      }
       else if (r.what === "surgeCost") {   // v0.0.772 (P2, X3): "The first [Spell] Action on each of their turns costs 1 more Surge"
         const tr = g.filter.filter(t => famOf(t) === "action:trait").map(t => `[${T().actionTraits?.[valOf(t)] ?? cap(valOf(t))}]`), n = Number(r.amount) || 0;
         const what = name ? `⟦a:${name}⟧` : `${tr.length ? `${tr.join(" ")} ` : ""}Action`, ownT = whenOf(r).includes("self:own-turn");
@@ -1488,6 +1504,7 @@ export const TYPES = {
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
+      if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
       if (r.what === "distance") return r.setTo ? `Distance ${r.setTo}${r.ifShorter ? " (if shorter)" : ""}` : `Distance +${r.plus ?? r.bandsPlus}`;
       if (r.what === "traits") return `${(r.gains ?? []).map(k => `+${T().actionTraits?.[k] ?? k}`).concat((r.loses ?? []).map(k => `\u2212${T().actionTraits?.[k] ?? k}`)).join(" ") || "Traits"}`;
       if (r.what === "useOption") return `Daily: ${(r.options ?? USE_OPTIONS).map(o => ({ unfailing: "Unfailing", apLess: "1 AP less" })[o]).join(" or ")}`;

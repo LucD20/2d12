@@ -604,6 +604,14 @@
    "name": "Playtest: Tirza",
    "items": [
     {
+     "id": "n876-crooked-step",
+     "v": "v0.0.876",
+     "title": "Crooked Step's curse asks a price on the first Move",
+     "do": "When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick \"Move 1, then Prone\"; on a later turn pick \"Pay 1 AP\"; once, drag it without Advance first.",
+     "expect": "The bottom bar asks before it moves. \"Move 1\": it moves 1 square, then is Prone and the movement ends. \"Pay 1 AP\": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with \"use Advance from the HUD\".",
+     "rev": 1
+    },
+    {
      "id": "n875-reach-spell",
      "v": "v0.0.875",
      "title": "Reach Spell lengthens the next Spell; the range warning",

@@ -91,6 +91,21 @@ export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?
   out.cost = Math.max(0, out.cost);
   return out;
 }
+/** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
+ *  square and their Action ends"): the `changesAction` toll a movement of this Move Action owes now (asked once: a oncePer "turn" rule stamped this turn
+ *  is paid). a = { traits, basicKey, name } of the Action the movement comes from (a drag: the Advance). Returns { rule, effect, key, now, name } or null. */
+export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}) {
+  if (!actor) return null;
+  const once = actor.getFlag?.("twod12", "afterOnce") ?? actor.flags?.twod12?.afterOnce ?? {}, turn = turnNowKey(combat);
+  const f = useFacts(actor, a.traits ?? ["move"], { basicKey: a.basicKey ?? "advance", name: a.name ?? "", ap: 0 });
+  for (const { rule: r, effect: e, index } of rulesOfType(actor, "changesAction", { event: f })) {
+    if (r.what !== "toll" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
+    const key = onceKey(e, "t", index);
+    if (r.oncePer === "turn" && (!turn || afterOnceBlocked(once[key], turn))) continue;
+    return { rule: r, effect: e, key: r.oncePer === "turn" ? key : "", now: turn, name: shortName(e?.name ?? "") };
+  }
+  return null;
+}
 /** v0.0.763 (Lucas: "Build it so a card line works on any Action"): the `changesAction` (what: actionLine) rules on this Action's card: their
  *  `when` names it (its name, its Basic Action, its traits); a rule with no `when` is on every Action's card. */
 export function actionLineRules(actor, item) {

@@ -40,7 +40,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.873: `changesAction` rollChoice, `hooks.mjs rollChoicesFor`, `rollsource.mjs signatureInstead`; `hands.mjs` reads a rule's weapon properties; t591)** E12 (Lucas, 2026-12-19: "Yes"): Brutish Grip gives its weapons the Shove and Trip properties and adds Roll buttons "Signature vs. Body" (and "vs. Instinct" for Trip): the user chooses the Defense. The Signature trait's tooltip no longer says the Attribute is added to damage.
 - [x] **(v0.0.874: Talent category Combat; a Feature's `choosesOnRest` / `chosenId`, `rest.mjs chooseOnRest`; fact `action:chosen:host`; `rollChoice` `always`; `changesAction` `useOption`; t592)** E13 (Lucas, 2026-12-19: "No, just add categories. Talents will gain categories"): Combat Hallmark chosen on a Rest; its Talent rolls Signature for rolls and DCs; once a day Unfailing or 1 AP less. Not built: an editor for `choosesOnRest` on the Feature sheet.
 - [x] **(v0.0.875: E7, Reach Spell and Weapon Infusion: `changesAction` `distance` and `traits`, the out-of-range warning for Power and [Spell] Actions)**
-- [ ] **Waiting on Lucas: extensions E5, E9 to E11** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E9, E11, E5, E10.
+- [x] **(v0.0.876: E9, Crooked Step: `changesAction` `toll` asked on the bottom bar when a [Move] Action's movement starts; Tier 3 a Speed penalty)**
+- [ ] **Waiting on Lucas: extensions E5, E10, E11** (the plan, section 2). Order (Lucas, 2026-12-19: "yes"): E11, E5, E10.
 
 ## THE PICKS (book 2026-12-18; Foundry v0.0.857, `pack-picks`; the record `book/cards/picks-redesign.md`)
 

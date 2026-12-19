@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## CROOKED STEP'S CURSE (Lucas, 2026-12-19, building E9 in `pack-party1-auto`)
+
+- [x] **(the playtest draft `party-1.md` and Foundry v0.0.876)** Tier 1 reworded (Lucas: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first square [and] their Action ends"): "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)." Foundry asks it when that Action's movement starts, so a Stand or a Break Free (no square left) doesn't use it up.
+
 ## REACH SPELL, WEAPON INFUSION AND THE RANGE WARNING (Lucas, 2026-12-19, building E7 in `pack-party1-auto`: "Build with the warning")
 
 - [x] **(Foundry v0.0.875; no book change)** A Power or [Spell] Action whose target is beyond its Distance in squares gets a warning in Foundry, never a block (the table rules on it). Only a Distance in squares changes with Reach Spell or Weapon Infusion: Self, Reach and Weapon stay as written.

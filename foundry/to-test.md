@@ -352,6 +352,10 @@ Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the
 
 ## Playtest: Tirza
 
+### n876-crooked-step · v0.0.876 · Crooked Step's curse asks a price on the first Move
+Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick "Move 1, then Prone"; on a later turn pick "Pay 1 AP"; once, drag it without Advance first.
+Expect: The bottom bar asks before it moves. "Move 1": it moves 1 square, then is Prone and the movement ends. "Pay 1 AP": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with "use Advance from the HUD".
+
 ### n875-reach-spell · v0.0.875 · Reach Spell lengthens the next Spell; the range warning
 Do: When **Tirza (level 1)** has an enemy 11 squares away, use Mind Needle at it; then use Reach Spell and Mind Needle again; then Mind Needle a third time in the same turn.
 Expect: The first Mind Needle warns "… is out of range: 11 squares away, the Distance is 8 sq." and still rolls. After Reach Spell her card shows the Reach Spell Effect, the second Mind Needle reads Distance 11 sq. with no warning, and the Effect is gone after it; the third warns again.

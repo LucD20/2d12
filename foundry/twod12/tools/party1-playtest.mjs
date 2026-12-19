@@ -192,12 +192,14 @@ export const PARTY1_CARDS = [
     target: "One enemy",
     body: [
       { label: "Save", text: "Instinct" },
-      { label: "Tier 1", text: "Whenever the target leaves a square during a [Move] Action, it falls Prone after its first square unless it spends 1 extra AP to steady itself (once per turn) (2 rounds)." },
+      { label: "Tier 1", text: "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)." },
       { label: "Tier 2", text: "As Tier 1, but 1 round." },
       { label: "Tier 3", text: "Its next [Move] Action before EoT costs 1 extra square to start." },
       { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1." }
     ],
-    foundry: { img: "icons/svg/falling.svg", folder: "Spells", automation: "bronze", automationNote: "Instinct Save runs; track the movement curse and Overcast Slide by hand." }
+    // v0.0.876 (E9; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first square the their
+    // Action ends"): the curse is a changesAction toll on the target (move.mjs tollAsk: the bottom bar); Tier 3 a Speed penalty for its next [Move] Action
+    foundry: { img: "icons/svg/falling.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Crooked Step (2 rounds)}}"], t2: ["{{fx:Crooked Step (1 round)}}"], t3: ["{{fx:Crooked Step (Stumble)}}"] } }, automation: "silver", automationNote: "the Instinct Save; the curse on the target by Tier: when it starts the movement of its first [Move] Action on its turn (Advance, Charge, Crawl from the HUD or a card), the bottom bar asks: pay 1 more AP, or move 1 square, then Prone and the Action ends (a drag that would start it is refused); Tier 3: its next [Move] Action this turn has 1 less Speed. By hand: the Overcast Slide." }
   },
   {
     name: "Borrowed Pace",
@@ -678,6 +680,19 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     ), "Spells");
     track();
   }
+  // v0.0.876 (E9): Crooked Step's curse (Tier 1: 2 rounds; Tier 2: 1 round) and its Tier 3 ("costs 1 extra square to start": 1 less Speed for it)
+  const TOLL = { ruleType: "changesAction", what: "toll", ap: 1, orSquares: 1, orEffect: { uuid: uuidOf("conditions", "Prone"), name: "Prone" }, oncePer: "turn", when: ["action:trait:move", "self:own-turn"] };
+  for (const [name, rounds] of [["Crooked Step (2 rounds)", 2], ["Crooked Step (1 round)", 1]]) {
+    add("effects", "effect", name, "icons/svg/falling.svg", fxSys(
+      `<p>The first [Move] Action you use on your turn costs 1 extra AP, or you fall Prone after its first square and the Action ends (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
+      [TOLL], { ends: { duration: { until: "rounds", rounds } } }), "Spells");
+    track();
+  }
+  add("effects", "effect", "Crooked Step (Stumble)", "icons/svg/falling.svg", fxSys(
+    "<p>Your next [Move] Action before EoT costs 1 extra square to start: 1 less Speed for it.</p>",
+    [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
+    { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
+  track();
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 1d6 less damage (min 0)", 2 rounds
   // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2
   for (const [name, rounds] of [["Frays of Sleep (2 rounds)", 2], ["Frays of Sleep (1 round)", 1]]) {
