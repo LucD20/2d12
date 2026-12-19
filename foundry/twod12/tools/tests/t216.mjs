@@ -83,7 +83,7 @@ game.combat.started = false;
 console.log("out of combat with 0 AP: nothing struck:", !/st-use no|st-b off/.test(await buildActionCard(smite, { actor })));
 console.log("--- the sheet");
 const sh = src("module/actor-sheets.mjs"), css = src("styles/system.css");
-console.log("the Version button's action:", sh.includes("useVersion: CharacterSheet.useVersion") && sh.includes("rdState: { ap: Number(target.dataset.ap) || 0 }"), "| the row's AP check shared:", sh.includes("!!versionCant(minCost, getAP(cbt)"), "| the roll dialog's too:", src("module/rollinput.mjs").includes("versionButtons([v.ap]"),
+console.log("the Version button's action:", sh.includes("useVersion: CharacterSheet.useVersion") && sh.includes("rdState: { ap: Number(target.dataset.ap) || 0 }"), "| the row's AP check shared:", sh.includes("!!versionCant(minCost, getAP(cbt)"), "| the roll dialog's too:", /versionButtons\(\[(?:c\.opts\.useOption === "apLess" \? apLessOf\(v\.ap, !!it\.reaction\) : )?v\.ap\]/.test(src("module/rollinput.mjs")),
   "| CSS block:", css.includes("v0.0.297 PACK ACTION-PREVIEW") && css.includes(".twod12.sheet.pcs .ar.open > .ps-line .ps-nm"));
 console.log("--- v0.0.298 (Lucas tested v0.0.297)");
 const ps = src("module/pcsheet.mjs");

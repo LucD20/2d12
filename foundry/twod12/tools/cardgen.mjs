@@ -245,7 +245,7 @@ export function featureSystem(c, resolve = s => s) {
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
   if (c.foundry?.actions) sys.actions = c.foundry.actions.map(n => resolve(`{{action:${n}}}`));
   if (c.flavor) sys.flavor = c.flavor;
-  for (const k of ["automation", "automationNote", "talents"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];
+  for (const k of ["automation", "automationNote", "talents", "choosesOnRest"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.874: choosesOnRest (E13)
   if (/escalation/i.test(category) || c.foundry?.escalationPassive) sys.escalationPassive = true;
   if (c.structure && Number(c.escalation) > 0) sys.escalationRung = Number(c.escalation);   // v0.0.409: a Structure card's rung (2 / 4 / 6)
   return sys;

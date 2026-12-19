@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## TALENT CATEGORIES (Lucas, 2026-12-19, building E13 in `pack-party1-auto`: "No, just add categories. Talents will gain categories")
+
+- [x] **(the book, Chapter 5, Talents; Foundry v0.0.874: the Combat category)** Every Talent has a category written on its card (Combat Talent, Skill Talent); a card naming one ("one of your Combat Talents", Combat Hallmark) means your Talents of that category. Not a definition by what the Talent does: the card says its category.
+
 ## BRUTISH GRIP: THE DEFENSE OF A SIGNATURE ROLL (Lucas, 2026-12-19, building E12 in `pack-party1-auto`)
 
 - [x] **(the playtest draft `party-1.md` and Foundry v0.0.873)** Rolling the Signature Modifier instead of Body or Instinct: "The one doing the action chooses the defense it is targeting", among the Defenses the Action lists (Shove: Body; Trip: Body or Instinct). Only the roll changes: nothing is added to the damage. The Signature trait adds nothing to damage either (Chapter 7; Foundry's tooltip said it did, fixed in v0.0.873).

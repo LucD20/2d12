@@ -43,6 +43,7 @@ function itemSources(it) {
     srcUuid,
     itemType: it.type,
     ...(it.type === "weapon" ? { hostWeaponId: it.id } : {}),   // v0.0.856: weapon:is:host
+    ...(s.chosenId ? { hostChosenId: s.chosenId } : {}),   // v0.0.874: action:chosen:host (a Feature's choice made on a Rest)
     slug: s.slug || "",   // v0.0.778 (the new Stacking): rulequery.mjs sameKey (two of the same item count once)
     passive: true,
     rules,

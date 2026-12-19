@@ -995,6 +995,8 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // showed under "Other"): in its class section's slot, as the class window and the creation window give it
   if (skillTalent) { const sk = lv1.find(x => x.kind === "talent" && /skill/i.test(x.title ?? "")); if (sk) give(skillTalent, sk.id, "talent", 1); else items.push(copyDoc(name, "talent", skillTalent)); }
   for (const n of talents) { const it = copyDoc(name, "talent", n, { playtest: true }); items.push(it); for (const u of (it.system.actions ?? [])) { const a = byUuid(u); if (a) items.push(copyDoc(name, "action", a.name, { talentId: it._id })); } }
+  // v0.0.874 (E13): a pregen's Feature that chooses on a Rest (Combat Hallmark) starts with its first Talent of that category chosen
+  for (const f of items.filter(x => x.type === "feature" && x.system?.choosesOnRest && !x.system.chosenId)) { const t = items.find(x => x.type === "talent" && x.system?.group === f.system.choosesOnRest); if (t) f.system.chosenId = t._id; }
   if (weapon) {
     const w = copyDoc(name, "weapon", weapon, {}, { wielded: true });
     if (weaponName) w.name = weaponName;

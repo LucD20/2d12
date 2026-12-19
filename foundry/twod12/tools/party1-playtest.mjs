@@ -14,7 +14,12 @@ export const PARTY1_CARDS = [
       { label: "Passive", text: "When you finish a Rest, choose one of your Combat Talents as your **Combat Hallmark**. You use your **Signature Modifier** for its rolls and DCs." },
       { label: "Daily", text: "When you use your Combat Hallmark, before rolling, choose one: the Action gains the [Unfailing] trait; or if it costs more than 1 AP, reduce its cost by 1 AP (a Reaction is reduced to 0R)." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "Daily choice (Unfailing or −1 AP / 0R) and Signature Modifier swap are applied by hand." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Fighter (Playtest)", automation: "gold", choosesOnRest: "combat",
+      automationNote: "v0.0.874: a Rest asks which Combat Talent is the Hallmark (a pick window); its Actions roll the Signature Modifier, and their DCs use it. Once a day, before its roll, a pick window offers Unfailing or 1 AP less (renewed by a Rest).",
+      rules: [
+        { ruleType: "changesAction", what: "rollChoice", modifier: "signature", always: true, when: ["action:chosen:host"] },
+        { ruleType: "changesAction", what: "useOption", options: ["unfailing", "apLess"], oncePer: "rest", when: ["action:chosen:host"] }
+      ] }
   },
   {
     name: "Fundamentals",

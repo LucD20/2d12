@@ -299,6 +299,11 @@ Expect: The card reads "Target: An enemy you can see" with no Distance, and the 
 
 ## Playtest: Thaugrim
 
+### n874-combat-hallmark · v0.0.874 · Combat Hallmark: chosen on a Rest, Signature, once a day Unfailing or 1 AP less
+Rev: 1
+Do: With **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick "It costs 1 AP less". Use it again later, then Rest and use it again.
+Expect: The Rest window lists only his Combat Talents. Vicious Swing rolls his Signature Modifier. The first use costs 1 AP (the dialog shows Use · 1 AP); the second asks nothing; after the Rest it asks again. "It gains Unfailing" instead: a Tier 1 keeps its Frequency.
+
 ### n873-brutish-grip · v0.0.873 · Brutish Grip: Shove and Trip with both hands full, rolled with Signature
 Rev: 1
 Do: Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.

@@ -416,6 +416,8 @@ export class FeatureData extends foundry.abstract.TypeDataModel {
       // A choice: when the item is granted, the player picks "choiceCount" of these (Actions, Features or Talents).
       choiceLabel: str(), choiceCount: int(1, 1), choiceOptions: new ArrayField(str()),
       category: str(), level: int(1, 0),
+      // v0.0.874 (E13, Combat Hallmark): on a Rest its owner chooses one of their Talents of this category (rest.mjs); its rules name it with action:chosen:host
+      choosesOnRest: str(), chosenId: str(),
       // How many Talents this Feature gives: each one is a Talent slot on the character sheet.
       talents: int(0, 0),
       // v0.0.187: an Escalation Passive (the Features tab shows it in its Escalation section).

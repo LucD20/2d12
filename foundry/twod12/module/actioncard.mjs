@@ -15,7 +15,7 @@ import { autoChip, TWOD12, traitGroupOf, highlightText, effectiveFrequency, pret
 import { rawTierLine, modifierBlocks, actionOnlyTalent } from "./preview.mjs";
 import { prereqLine } from "./talents.mjs";
 import { actionChanges, unloadedWeapon, traitsFor } from "./actionrows.mjs";
-import { rollSource } from "./rollsource.mjs";
+import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: a rollChoice `always` rule (Combat Hallmark)
 import { modifierList, damageSteps } from "./effects.mjs";
 import { collectBonuses, bonusesNotNow } from "./bonus.mjs";
 import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview.mjs";
@@ -51,7 +51,7 @@ async function cell(item, v, n, ch) {
 
 /** The roll dialog's own sources for the "Your roll" chips, about you only (no target): see rollStripChips in cardview.mjs. */
 export function rollStripSources(actor, item) {
-  const traits = traitsFor(actor, item), src = rollSource(actor.system ?? {}, item.system);
+  const traits = traitsFor(actor, item), src = rollSourceFor(actor, item);
   const safe = (f, d) => { try { return f(); } catch (e) { console.warn("twod12 | Your roll", e); return d; } };
   const bonuses = [];
   for (const t of [1, 2, 3]) bonuses.push(...safe(() => collectBonuses(actor, traits, t, { target: null, mod: src.mod }), []));

@@ -1,6 +1,7 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
+import { apLessOf } from "./hooks.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList } from "./effects.mjs";
 import { bonusesNotNow } from "./bonus.mjs";
@@ -65,7 +66,8 @@ export async function rollDialogInput(c) {
   for (const v0 of c.versions) {
     const v = c.talentMods ? applyTalentMods(v0, c.talentMods) : v0;
     const parts = await c.partsFor(v);
-    const vb = versionButtons([v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free })[0];   // v0.0.297: the sheet card's check
+    // v0.0.874: the daily 1 AP less (Combat Hallmark) shows its cost
+    const vb = versionButtons([c.opts.useOption === "apLess" ? apLessOf(v.ap, !!it.reaction) : v.ap], { reaction: !!it.reaction, inCombat: !!cbt, ap: have, rap, free: !!c.opts.free })[0];   // v0.0.297: the sheet card's check
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }

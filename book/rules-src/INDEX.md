@@ -8,7 +8,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.6 | 428 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.9 | 248 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.7 | 150 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.9 | 152 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.2 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
@@ -200,15 +200,15 @@ Open (to be decided) boxes: 89: "The entries of the Dying and Shattered Tables a
 - 37:   ### Hallmarks and Picks
 - 52:   ### Leveling Up
 - 65:   ### Talents
-- 74:   ### Swapping on a Rest
-- 82:   ### Stages
-- 101:   ### Stage Increases
-- 110:   ### Distinct Choices
-- 114:   ### Arms, Power and Signature Modifiers
-- 127:   ### Defense Points
-- 143:   ### Escalation Abilities
+- 76:   ### Swapping on a Rest
+- 84:   ### Stages
+- 103:   ### Stage Increases
+- 112:   ### Distinct Choices
+- 116:   ### Arms, Power and Signature Modifiers
+- 129:   ### Defense Points
+- 145:   ### Escalation Abilities
 
-Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 71: "The Talents are set aside for now: none is in the book while the first"; 98: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 140: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 147: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 73: "The Talents are set aside for now: none is in the book while the first"; 100: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 142: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 149: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 

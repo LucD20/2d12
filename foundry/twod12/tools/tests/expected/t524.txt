@@ -57,8 +57,8 @@ held lines: an Interrupt's, at its moment: true
    encounterStart: 13 families
    turnStart: 27 families
    turnEnd: 27 families
-   actionUse: 52 families
-   actionRoll: 57 families
+   actionUse: 53 families
+   actionRoll: 58 families
    damage: 49 families
    stateChange: 49 families
    movement: 27 families

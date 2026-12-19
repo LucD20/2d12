@@ -47,7 +47,7 @@ check("a Defense the Action doesn't list, or an Attribute pick: null", RS.signat
 const tripItem = { system: tripSys };
 check("defenseOf: the chosen Defense, not the Signature Attribute", JSON.stringify(DF.defenseOf(tripItem, x, x.attrKey)) === '{"type":"vs","key":"instinct"}' && JSON.stringify(DF.defenseOf(tripItem, null, "body")) === '{"type":"vs","key":"body"}');
 const act = src("module/actions.mjs");
-check("actions.mjs: the source from the rule, the Roll buttons, the title and the card's Defense", act.includes('(rollChoices.includes("signature") && signatureInstead(s, it, opts.attrKey)) || rollSource(s, it, opts.attrKey ?? "")') && act.includes("listedDefenses(it).map(k => ({ key: signatureChoiceKey(k)") && act.includes("TWOD12.attributes[src.vsKey || attrKey]") && act.includes("...(src.vsKey ? { vsKey: src.vsKey } : {})") && act.includes("...(roll.vsKey ? { vsKey: roll.vsKey } : {})"));
+check("actions.mjs: the source from the rule, the Roll buttons, the title and the card's Defense", act.includes('const src = rollSourceFor(actor, item, opts.attrKey ?? "");') && /if \(hits\.length\) \{ const x = signatureInstead\(s, it, pref\)/.test(src("module/hooks.mjs")) && act.includes("listedDefenses(it).map(k => ({ key: signatureChoiceKey(k)") && act.includes("TWOD12.attributes[src.vsKey || attrKey]") && act.includes("...(src.vsKey ? { vsKey: src.vsKey } : {})") && act.includes("...rollSourceFor(actor, item), ...(roll.vsKey ? { vsKey: roll.vsKey } : {})"));
 check("the Signature trait's tooltip says nothing is added to the damage (book, Chapter 7)", !/Signature Attribute is added to the first damage/.test(src("module/config.mjs")));
 
 console.log("--- 4. No free hand");

@@ -5,7 +5,8 @@ import { BASIC_ACTIONS } from "./basic-data.mjs";
 // @Check[body|dc:14|adj:2|boon:1|bane:2|traits:divine]   @Damage[(1d4+1)[body,slash],1d6[mind,holy]]
 // @Save[appeal|dc:13|t1:1d6[mind,holy]|t2:"text"|t3:0]   @Template[emanation|distance:2|targets:enemies|self:no|places:yes]
 import { releaseOptions, regripPrompt } from "./hands.mjs";
-import { rollSource, saveDcOf, chipTraits } from "./rollsource.mjs";
+import { saveDcOf, chipTraits } from "./rollsource.mjs";
+import { rollSourceFor } from "./hooks.mjs";   // v0.0.874: the DC and Modifier of an always-Signature Action (Combat Hallmark)
 import { coverFromPoint } from "./cover.mjs";
 import { TWOD12, unconsciousDoom, doomStatus, cardVars, cardHead, prettyDamage, poolIcon, dtypeIcon } from "./config.mjs";
 import { performCheck, performMultiCheck, checkHtml, esc, sgn, showDice, combineRolls, rollModeData } from "./roll.mjs";
@@ -295,7 +296,7 @@ function saveDcFor(doc) {
     // v0.0.520 (the cleanup audit, B1-006; book, Chapter 1, Saves): only a Save Action's DC is 11 + its Modifier; any other Save a card asks for
     // uses the DC it writes (dc:N), or 13
     if (!doc.system.traits?.has?.("save")) return TWOD12.baseDC ?? 13;
-    return saveDcOf(rollSource(actor.system, doc.system), actor.system.attributes);
+    return saveDcOf(rollSourceFor(actor, doc), actor.system.attributes);
   } catch (e) { return null; }
 }
 
@@ -343,7 +344,7 @@ export function modForDoc(doc) {
       return Number.isFinite(d?.originMod) ? d.originMod : null;
     }
     const actor = actorOfDoc(doc);
-    if (doc.documentName === "Item" && actor?.system?.attributes && doc.system?.versions) { const src = rollSource(actor.system, doc.system); return src.kind ? (Number(src.mod) || 0) : null; }
+    if (doc.documentName === "Item" && actor?.system?.attributes && doc.system?.versions) { const src = rollSourceFor(actor, doc); return src.kind ? (Number(src.mod) || 0) : null; }
   } catch (e) { /* no creature to read it from */ }
   return null;
 }
