@@ -151,7 +151,8 @@ export function versionData(c, v, resolve = s => s) {
   for (const [a, b] of v.foundry?.sub ?? []) { if (out.critical) out.critical = out.critical.split(a).join(resolve(b)); for (const k of Object.keys(out.stateLines ?? {})) out.stateLines[k] = out.stateLines[k].split(a).join(resolve(b)); }
   if (v.extraLines?.length) out.extraLines = v.extraLines.map(l => ({ label: l.label, text: faceText(l.text) }));
   if (v.foundry?.areaSize) out.areaSize = v.foundry.areaSize;
-  if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
+  if (v.foundry?.areaRounds) out.areaRounds = v.foundry.areaRounds;
+  if (v.foundry?.noArea) out.noArea = true;   // v0.0.870 (Lucas, 2026-12-19: "Add it"): a Version that places no Area and acts on its user (Heat Haze's 0 AP)   // v0.0.261 (Consecrated Ground): this version's rounds for the kept area
   // v0.0.426 (the audit: Rescue's Reposition 2 was held within the Paladin's Reach; book, Chapter 3: "Your Reach and the creature's Size don't limit
   // it"): only a card that says so keeps the target within its Reach (Relocate: "must remain within your Reach throughout the whole movement")
   if (!/remain within your Reach/i.test(String(c.requirements ?? ""))) for (const k of ["effects", "x1", "x2", "x3", "critical", "after"]) if (typeof out[k] === "string") out[k] = out[k].replace(/(@Move\[reposition\|[^\]]*?)\|reach:yes/g, "$1");

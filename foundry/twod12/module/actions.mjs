@@ -3,7 +3,7 @@ import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the nam
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView } from "./split.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { actionLineRules, lineState, spendDeCount, effectiveAp } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
@@ -621,6 +621,8 @@ export async function useAction(actor, item, opts = {}) {
       return useAction(actor, modeView(item, mode), { ...opts, splitMode: mode, _earlyWarns: earlyWarns });
     }
   }
+  // v0.0.870 (Lucas, 2026-12-19: "Add it"): a chosen Version that places no Area (noArea) is used as that Version alone, on its user
+  if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null) { const nv = noAreaView(item, opts.rdState?.ap ?? opts.quickAp); if (nv) return useAction(actor, nv, opts); }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
   // v0.0.392 (Lucas: "Remove the target | no target: DC prompt. If you dont have a target, simply open the roll dialog"): the dialog shows
@@ -1177,6 +1179,8 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.398 (Lucas): live: false: the targets change only with the dialog's Target button
     rdData = await askAction({ inp, state: opts.rdState ?? null, live: false, card: () => item.sheet?.render(true), skip: (!!opts.skipDialog && !opts.restart) || !!opts.rollAfterPlace });   // v0.0.376: the HUD's Skip roll dialog; v0.0.397: Roll placed the area: roll at once
     if (!rdData) return;
+    // v0.0.870: the dialog chose a Version that places no Area: run again as it (noAreaView), with the dialog's choices, rolled at once
+    if (areaSet && !item.noAreaAp && noAreaView(item, rdData.ap ?? rdData.state?.ap)) return useAction(actor, item, { ...opts, rdState: { ...(rdData.state ?? {}), ap: Number(rdData.ap ?? rdData.state?.ap) }, restart: true, noHandle: true, weaponId: rdData.weaponId ?? wKey ?? opts.weaponId, attrKey: rdData.attrKey ?? opts.attrKey, rollAfterPlace: true });
     // v0.0.532 (Lucas, playtest 11, Judge: "if I just target while the dialog is opened, without clicking on 'Target' on the roll dialog, it targets
     // correctly but the chat card still says Grave Wisp"): the dialog keeps the creatures it opened on (v0.0.398, live: false), but the Action is
     // resolved on the creatures targeted when Roll is pressed (Judge's mark went there): targets changed on the map run it again on them, at once,

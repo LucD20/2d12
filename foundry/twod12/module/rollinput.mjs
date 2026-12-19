@@ -181,7 +181,7 @@ export async function rollDialogInput(c) {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],
     versions, ap: c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap,
     roll: { mod: Number(src.mod) || 0, name: String(src.chip ?? "").replace(/\s*Modifier$/i, "") || "Modifier" },
-    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { label: `${c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`, placed: !!c.areaOutcome?.ok,
+    multi: !!c.multi, self: !c.rollsAtOthers, area: c.areaSet ? { off: versions.filter(v => v.noArea).map(v => Number(v.ap)), label: `${c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`, placed: !!c.areaOutcome?.ok,
       // v0.0.397: the size of each Version (the dialog's Version buttons choose it before the area is placed); no square grid: nothing to place
       labels: Object.fromEntries(versions.map(v => [v.ap, `${v.areaSize || c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`])),
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,

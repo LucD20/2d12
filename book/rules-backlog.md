@@ -10,6 +10,11 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## HEAT HAZE'S TOGGLE: OPEN QUESTIONS (found 2026-12-19 building E15 in `pack-party1-auto`)
+
+- [ ] **"Toggle" has no rule.** Heat Haze's 0 AP block says "Toggle while your Fire Gate is active", and no chapter defines Toggle: does using it again switch it off, and can it be switched off outside your turn? Foundry v0.0.870: using it puts Heat Haze (Smoke) on you; it is taken off by hand.
+- [ ] **Does the 0 AP toggle spend Heat Haze's Encounter use?** The card has one Frequency (Encounter). As built, either Version spends it, so toggling the smoke on locks out the 1 AP blast for the encounter.
+
 ## HIDDEN TO EVERY CREATURE (Lucas, 2026-12-18, checklist on v0.0.835: "it should just be a general Hidden to all and Seek can change it to singular target [...] If I apply Hidden Aveline and then a Goblin Seeks, it should then show her as obsucred only"; then "Build both"; applied, Foundry v0.0.848)
 
 - [x] **Chapter 3, Hiding:** a Hidden given by the GM or an effect with no creature named is Hidden from Hide to every creature; Seek and Point Out change it only for the creature that finds it (its own senses again: Obscured in dim light, Clear in bright); moving without Sneak or a non-[Subtle] Action ends it against all.

@@ -219,13 +219,15 @@ export function oddsOf(calc, crit = false) {
 export const oddsLine = o => (o.length === 4 ? `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}% · Crit ${o[3]}%` : `T1 ${o[0]}% · T2 ${o[1]}% · T3 ${o[2]}%`);
 
 /* ------------------------------------------------------------------ Versions, blocked Roll */
+/** v0.0.870: the Action's Area for this Version: none for a Version that places no Area (noArea: rollinput.mjs area.off). */
+export const areaOf = (inp, v) => (inp.area && !(inp.area.off ?? []).includes(Number(v?.ap)) ? inp.area : null);
 export const versionOf = (inp, st) => (inp.versions ?? []).find(v => Number(v.ap) === Number(st.ap)) ?? inp.versions?.[0] ?? null;
 /** Why Roll can't be pressed now ("" when it can). */
 export function blockedReason(inp, st) {
   const v = versionOf(inp, st);
   // v0.0.399 (Lucas: "with creatures targeted, Word of Radiance asks to place a burst and doesn't allow me to roll"): Roll places the area now
   // (v0.0.397), so nothing blocks it; a caller that can't place it (noPlace unknown) keeps the old rule
-  if (inp.area && !inp.area.placed && inp.area.noPlace !== false && !liveCreatures(inp, st).some(c => c.uuid === "none")) return "Place the area first";   // v0.0.340: or roll against a DC
+  if (areaOf(inp, v) && !inp.area.placed && inp.area.noPlace !== false && !liveCreatures(inp, st).some(c => c.uuid === "none")) return "Place the area first";   // v0.0.340: or roll against a DC
   if (v && !v.noTiers && !liveCreatures(inp, st).length && !inp.self) return "No target: target a creature";
   return "";
 }
@@ -386,7 +388,7 @@ const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<butto
 export const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
-  if (inp.area && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
+  if (areaOf(inp, v) && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;
   if (!live.length) return '<div class="rd-none">No target.</div>';
   if (!inp.multi && live.length > 1) return live.map(c => `<div class="rd-cbox one"><div class="rd-c1"><span class="rd-cname">${cImg(c)}<b>${esc(c.name)}</b>${c.size ? ` <small>${esc(c.size)}</small>` : ""}</span></div></div>`).join("");
   // v0.0.647 (option D, step 3): no creature lines: what counts against each target is the ledger's "Each target" ("Their Saves"), its sum the result box
@@ -423,7 +425,7 @@ function sumRowHtml(inp, st, c) {
 }
 /** The result box: never folded; a sum row and its Tier bar a creature (its name over it with several). Not for a Save Action or a roll with no Tiers. */
 export function resultHtml(inp, st, v) {
-  if (inp.save || v?.noTiers || (inp.area && !inp.area.placed)) return "";
+  if (inp.save || v?.noTiers || (areaOf(inp, v) && !inp.area.placed)) return "";
   const live = liveCreatures(inp, st).filter(c => c.uuid !== "self" || !inp.multi), crit = !!v?.crit, hide = !!inp.hideDef;
   if (!live.length || (!inp.multi && live.length > 1)) return "";
   const many = inp.multi && live.length > 1;
@@ -467,7 +469,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
-  const area = inp.area ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
+  const area = areaOf(inp, v) ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
   const left = [m.dist && !/^self$/i.test(m.dist) && !inp.dual ? `<span><b>Distance:</b> ${esc(m.dist)}</span>` : "", area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
   const grid = left || m.targets ? `<div class="rdc-grid"><span class="rdc-gl">${left}</span>${m.targets ? `<span><b>Target:</b> ${esc(m.targets)}</span>` : ""}</div>` : "";
   const line = (label, html, cls = "") => `<div class="rdc-l${cls}"><b>${label}</b><span>${html}</span></div>`;

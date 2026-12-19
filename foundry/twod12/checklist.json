@@ -684,11 +684,11 @@
    "items": [
     {
      "id": "n869-heat-haze-cover",
-     "v": "v0.0.869",
+     "v": "v0.0.870",
      "title": "Heat Haze's smoke gives Medium cover",
-     "do": "In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then drag the Heat Haze (Smoke) Effect from the compendium onto him. Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.",
-     "expect": "The roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. Without the Fire Gate, or with the Effect removed, it is Low again.",
-     "rev": 1
+     "do": "In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then use Heat Haze's 0 AP Version (from the roll dialog, and once from the Token HUD). Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.",
+     "expect": "No Area to place and no Area button in the dialog; Heat Haze (Smoke) is on Ragde. The Orc's roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. Without the Fire Gate, or with the Effect removed, it is Low again. The 1 AP Version still places its 2 Emanation.",
+     "rev": 2
     },
     {
      "id": "n862-channel-elements",

@@ -24,6 +24,15 @@ export function splitView(item, mode) {
 /* ---- v0.0.409 (pack F2; book, Reading an Action: Modes): an Art has three Modes, one chosen each time it is used ---- */
 /** The Modes of an Action (its Versions' mode names that are not Weapon or Power), in their order. */
 export const artModes = item => [...new Set((item?.system?.versions ?? []).map(v => String(v.mode ?? "")).filter(m => m && !SPLIT_TRAIT[m]))];
+/**
+ * v0.0.870 (Lucas, 2026-12-19: "Add it"): the Action as one Version that places no Area (`noArea`: Heat Haze's 0 AP toggle): that Version alone,
+ * no Area, Target You, Distance Self (config.mjs actsOnUser). null when that Version has an Area of its own (no noArea).
+ */
+export function noAreaView(item, ap) {
+  const sys = item?.system, v = (sys?.versions ?? []).find(x => Number(x.ap) === Number(ap));
+  if (!v?.noArea) return null;
+  return over(item, { system: over(sys, { versions: [v], area: "", areaCfg: { ...(sys.areaCfg ?? {}), size: 0, keep: false }, targets: "You", distance: "self" }), noAreaAp: Number(ap) });
+}
 /** The Action as it is in one Mode: that Mode's Version only, with the Mode's own traits, Distance, Target and roll (the card's when it writes none). */
 export function modeView(item, mode) {
   const sys = item.system, v = (sys.versions ?? []).find(x => x.mode === mode);

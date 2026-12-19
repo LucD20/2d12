@@ -341,7 +341,7 @@ export const PARTY1_CARDS = [
     target: "All creatures in the Area (allies included)",
     body: [],
     blocks: [
-      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you." }] },
+      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you." }], foundry: { noArea: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
       {
         heading: "1 AP",
         body: [
@@ -354,7 +354,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). v0.0.869 (E15): the Heat Haze (Smoke) Effect gives Medium cover while the Fire Gate is active; put it on and take it off by hand (a Version without its Action's Area waits on Lucas)." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-870): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active. By hand: toggling it off (remove the Effect)." }
   },
   {
     name: "Fault Line",

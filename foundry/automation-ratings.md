@@ -181,7 +181,7 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
 | Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |
-| Heat Haze (Kineticist) | Silver | the 0 AP toggle by hand (v0.0.869: its cover automated once the Effect is on; a Version without the Area waits on Lucas) |
+| Heat Haze (Kineticist) | Silver | toggling the smoke off by hand (v0.0.870: the 0 AP puts it on with no Area); the Encounter use of the toggle waits on Lucas |
 | Fault Line | Silver | the Stone Slab (E5) |
 | Stonebind Grit | Gold | its Overcast (not usable at rank 1); v0.0.864: the Difficult Terrain square is a button (E4) |
 | Heat Shimmer | Gold | its Overcast |
