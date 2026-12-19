@@ -210,6 +210,9 @@ export const MOMENT_PAIRS = {
 export const TARGET_STATES = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bloodied before the roll", strainedBefore: "Strained before the roll", either: "Bloodied/Strained", eitherBefore: "Bloodied/Strained before the roll" };
 /** E1: the Frequencies a block can name (book, Chapter 8, Staggered (X)). */
 export const BLOCK_FREQS = { round: "Round", encounter: "Encounter" };
+/** v0.0.869 (E15): the cover a creature in the way gives (`stats` coverGiven's coverLevel), by its cover level (cover.mjs COVER_LABELS: Low 1, Medium 2, High 3). */
+export const COVER_GIVEN = { low: "Low cover", medium: "Medium cover", high: "High cover" };
+export const COVER_GIVEN_LEVEL = { low: 1, medium: 2, high: 3 };
 export const STACKING_MODES = { onePerSubtype: "Separate per damage subtype (Lingering)", stackSeparately: "Stack separately", replace: "Always replace" };
 
 /** A trait's name ("Strike"). */
@@ -360,9 +363,11 @@ const NORMALIZE = {
     part(x, "showsNote", n => ({ title: String(n.title ?? ""), text: String(n.text ?? "") }));
   },
   stats(x) {
-    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank", "material"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
+    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank", "material", "coverGiven"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
     // v0.0.851 (Lucas, 2026-12-18, M3; book, Chapter 14, Natural Armor): "counts as wearing" a material, read by passives.mjs materialOf
     if (x.stat === "material") { x.material = oneOf(x.material, Object.keys(T().armorMaterials ?? {}), "cloth"); delete x.amount; } else delete x.material;
+    // v0.0.869 (E15, Heat Haze; book, Chapter 3: a creature in the way gives Low cover): the cover this creature gives when it is in the way, read by rulequery.mjs coverGivenBy
+    if (x.stat === "coverGiven") { x.coverLevel = oneOf(x.coverLevel, Object.keys(COVER_GIVEN), "medium"); delete x.amount; } else delete x.coverLevel;
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
     if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, ["bonus", "increase", "setTo"], "bonus");
@@ -1247,7 +1252,7 @@ export const TYPES = {
   stats: {
     heads: ["stat"],
     parts: { amount: p("S", "defense speedmods attrmods automation ccdamage hooks") },
-    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation", material: "passives" },
+    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation", material: "passives", coverLevel: "rulequery" },
     // v0.0.772 (P2): surgeStart is read at an encounter's start (N); a Speed rule that names an Action (C12, "+2 Speed when action:name:charge") at its use (U1)
     point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
     sentence(r, ctx, { who, esc0, gc, g }) {
@@ -1258,6 +1263,7 @@ export const TYPES = {
         return `${andJoin(names)} ${names.length > 1 ? "are" : "is"} ${Math.abs(n)} ${n < 0 ? "lower" : "higher"}${r.timesValue ? " (times its value)" : ""}, for everything ${names.length > 1 ? "they set" : "it sets"}${gc}${esc0}.`;
       }
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}${gc}${esc0}.`;   // v0.0.851 (M3)
+      if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
       if (r.stat === "guard") return typeof amount === "number" ? `Grants ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
@@ -1297,6 +1303,7 @@ export const TYPES = {
       if (r.stat === "frequencyUses") return r.frequency === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
       if (r.stat === "rally") return "Rally Points heal more";
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
+      if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel}`;
       if (r.stat === "surgeStart") return `Starting Surge ${Number(r.amount) >= 0 ? "+" : "\u2212"}${Math.abs(Number(r.amount) || 0)}`;
       return plainText(sentence(r, ctx)).replace(/\.$/, "").replace(/, while.*/, "").replace(/ damage from their own (.*)$/, " (own $1)").replace(/^Immune to /, "Immune ").replace(/^Has /, "");
     },
@@ -1304,7 +1311,7 @@ export const TYPES = {
     polarity(r) {
       let buff = 0, debuff = 0;
       const n = Number(r.amount);
-      if (["rally", "frequencyUses", "guard", "resistance", "immunity"].includes(r.stat)) buff++;
+      if (["rally", "frequencyUses", "guard", "resistance", "immunity", "coverGiven"].includes(r.stat)) buff++;
       else if (r.stat === "weakness") debuff++;
       else if (r.stat === "attributes") { if ((n || 0) < 0) debuff++; else buff++; }
       else if (r.countsAs === "setTo" && r.stat === "speed") { if (String(r.amount).includes("/") || (Number.isFinite(n) && n === 0)) debuff++; else buff++; }
@@ -1616,7 +1623,7 @@ export function ruleIssues(rIn, ctx = {}) {
   else for (const h of heads) if (rIn[h] === undefined) out.push(`its head ${h} isn't written`);
   if (rIn.ruleType === "grants" && rIn.action && rIn.actionAs === undefined) out.push("its actionAs isn't written");
   if ((rIn.stat === "defense" || rIn.stat === "speed") && rIn.ruleType === "stats" && rIn.countsAs === undefined) out.push("its countsAs isn't written");
-  if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.amount === undefined) out.push("its amount isn't written");
+  if (rIn.ruleType === "stats" && rIn.stat !== "immunity" && rIn.stat !== "frequencyUses" && rIn.stat !== "attributes" && rIn.stat !== "material" && rIn.stat !== "coverGiven" && rIn.amount === undefined) out.push("its amount isn't written");
   const allowed = new Set(["id", "ruleType", "when", ...heads, ...Object.keys(t.parts), ...Object.keys(t.keys)]);
   for (const k of Object.keys(rIn)) if (!allowed.has(k)) out.push(`"${k}" isn't a key of ${rIn.ruleType}`);
   if (Array.isArray(rIn.when) && !rIn.when.length) out.push("an empty when is never stored");

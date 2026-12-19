@@ -126,6 +126,7 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Vicious Swing r1 | This Action's roll: +2 damage (the same pool and subtype as the Action's), against a target with Guard. | This Action's roll: +2 damage (the same pool and subtype as the Action's), against a target with Guard. Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.863: added after the freeze, E1 to E3) | as today |
 | Frays of Sleep (2 rounds) r1 | Their [Strike] Actions deal 1d6 less damage (not below 0). | Their [Strike] Actions deal 1d6 less damage (not below 0). Lasts 2 rounds. | none (it works or does nothing, silently) | as today (v0.0.864: added after the freeze, E4 and E6) | as today |
 | Frays of Sleep (1 round) r1 | Their [Strike] Actions deal 1d6 less damage (not below 0). | Their [Strike] Actions deal 1d6 less damage (not below 0). Lasts 1 round. | none (it works or does nothing, silently) | as today (v0.0.864: added after the freeze, E4 and E6) | as today |
+| Heat Haze (Smoke) r1 | Gives Medium cover (instead of Low cover) to the creatures behind them, while they have Fire Gate. | Gives Medium cover (instead of Low cover) to the creatures behind them, while they have Fire Gate. Lasts until the end of the encounter. | none (it works or does nothing, silently) | as today (v0.0.869: added after the freeze, E15) | as today |
 | Shimmering Heat r1 | After they use an Action that didn't move them: they take 2 [V] Fire damage. | After they use an Action that didn't move them: they take 2 [V] Fire damage. Lasts until removed. | none (it deals no damage after an Action that moved them) | as today (v0.0.788: Heat Shimmer's Zone gives it, Lucas 2026-12-15 "Approve all") | as today |
 | Sermon of Ash r1 | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 | Sermon of Ash (Boon on Saves) r1 | Their Saves: 1 Boon. | Their Saves: 1 Boon. Lasts until removed. | n/a chip: only their Saves | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
@@ -185,6 +186,7 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Mind Needle (Exposed) · time | Lasts until the end of their turn. | EoT | as today (v0.0.863: added after the freeze, E1 to E3) |
 | Frays of Sleep (2 rounds) · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.864: added after the freeze, E4 and E6) |
 | Frays of Sleep (1 round) · time | Lasts 1 round. | 1 round | as today (v0.0.864: added after the freeze, E4 and E6) |
+| Heat Haze (Smoke) · time | Lasts until EoE. | EoE | as today (v0.0.869: added after the freeze, E15) |
 
 ## 3. Zone rows (11 on 8 Zones)
 

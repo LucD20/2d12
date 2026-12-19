@@ -354,7 +354,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does); toggle Medium Cover by hand." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "silver", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). v0.0.869 (E15): the Heat Haze (Smoke) Effect gives Medium cover while the Fire Gate is active; put it on and take it off by hand (a Version without its Action's Area waits on Lucas)." }
   },
   {
     name: "Fault Line",
@@ -621,6 +621,13 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     "<p>Your Fire Gate is active (Channel Elements): you can use Heat Haze. It ends at the end of the encounter or when you switch Gates.</p>",
     [],
     { ends: { duration: { until: "endOfEncounter" } }, ifAppliedAgain: GATE, appliedToUser: true }
+  ), "Kineticist (Playtest)");
+  track();
+  // v0.0.869 (E15): Heat Haze's 0 AP toggle: Medium cover given while the Fire Gate is active (its rule reads the Gate: off without it); taken off by hand
+  add("effects", "effect", "Heat Haze (Smoke)", "icons/svg/fire.svg", fxSys(
+    "<p>Smoke and shimmering heat rise off you: while your Fire Gate is active, you give Medium cover (instead of Low cover) to creatures behind you. Remove this Effect to toggle it off.</p>",
+    [{ ruleType: "stats", stat: "coverGiven", coverLevel: "medium", when: ["self:effect:fire-gate"] }],
+    { ends: { duration: { until: "endOfEncounter" } }, appliedToUser: true }
   ), "Kineticist (Playtest)");
   track();
 

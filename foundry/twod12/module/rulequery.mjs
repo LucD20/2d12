@@ -1,7 +1,7 @@
 // Pack 2 (v0.0.606, Effects Unification): single pure runtime query layer over the ten rule types (`rules[]`, by `ruleType`),
 // `ends` and `ifAppliedAgain`. Replaces legacy `appliedflags.mjs` fan-out across all runtime readers.
 // Pure module (no Foundry globals required; tests load it directly).
-import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST } from "./fxrules.mjs";
+import { TYPES, normRule, normEnds, normIfAppliedAgain, hoverCardText, plainText, whyNotWords, MOMENT_LIST, COVER_GIVEN_LEVEL } from "./fxrules.mjs";
 import { allEffects, isBaseSource, wornArmorOf } from "./passives.mjs";
 import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } from "./escalation.mjs";
 import { deleteEffects } from "./util.mjs";
@@ -192,6 +192,16 @@ export function materialOf(actor) {
   if (worn) return worn.system?.material || "cloth";
   const nat = rulesOfType(actor, "stats").find(x => x.rule.stat === "material" && x.rule.material);
   return nat ? nat.rule.material : "none";
+}
+/**
+ * v0.0.869 (E15, Heat Haze; book, Chapter 3, Cover: a creature in the way gives Low cover): the cover level a creature gives when it is in the way:
+ * Low (1), or the highest of its `stats` coverGiven rules' coverLevel (Medium 2, High 3). Read by cover.mjs for each creature in the way.
+ */
+export function coverGivenBy(actor) {
+  if (!actor) return 1;
+  let lv = 1;
+  for (const { rule: r } of rulesOfType(actor, "stats")) if (r.stat === "coverGiven") lv = Math.max(lv, COVER_GIVEN_LEVEL[r.coverLevel] ?? 1);
+  return lv;
 }
 /**
  * v0.0.750 (the Effect redesign, stage 5): every active rule of `type` across `actor`'s applied Effects and item passives, with its `when`'s now

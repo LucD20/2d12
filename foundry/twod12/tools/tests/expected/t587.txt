@@ -1,0 +1,19 @@
+--- 1. The rule
+ok   kept, with no amount
+ok   an unknown level is Medium
+ok   another stat has no coverLevel
+ok   no issue
+  "Gives Medium cover (instead of Low cover) to the creatures behind them." | "Gives Medium cover"
+ok   its sentence and label
+ok   the editor: its line and control
+--- 2. Read
+ok   a creature gives Low (1)
+ok   a coverGiven rule: its level
+ok   the highest of several
+ok   its when not met (no Fire Gate): Low
+ok   cover.mjs givenBy: Low, or the most a creature in the way gives
+ok   an attacker's line and an area's point both read it
+--- 3. Heat Haze
+ok   Heat Haze (Smoke): Medium while the Fire Gate is active, to the end of the encounter
+ok   the Fire Gate's slug is fire-gate
+all ok

@@ -391,6 +391,11 @@ Rev: 2
 
 ## Playtest: Ragde
 
+### n869-heat-haze-cover · v0.0.869 · Heat Haze's smoke gives Medium cover
+Rev: 1
+Do: In a started combat, give **Ragde (level 1)** his Fire Gate (Channel Elements), then drag the Heat Haze (Smoke) Effect from the compendium onto him. Put Ragde between the **Orc Warrior** and an ally, and have the Orc Strike the ally.
+Expect: The roll dialog shows Medium cover (2 Field Banes) from Ragde, not Low. Without the Fire Gate, or with the Effect removed, it is Low again.
+
 ### n862-channel-elements · v0.0.862 · Channel Elements: the Gates, one at a time
 Do: Start a combat with **Ragde (level 1)** and an **Orc Warrior**. In the start stack, answer Channel Elements and pick Earth Gate. On his turn, use Channel Elements again (1 AP) and pick Fire Gate.
 Expect: At the start it costs 0 AP and Ragde gains Living Stone (Earth Gate): his sheet shows Armor Defense and Steadiness 1 higher. The second use costs 1 AP: Fire Gate replaces it and both values go back.
