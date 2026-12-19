@@ -299,6 +299,10 @@ Expect: The card reads "Target: An enemy you can see" with no Distance, and the 
 
 ## Playtest: Thaugrim
 
+### n877-battering-charge · v0.0.877 · Battering Charge: 2 squares, through Difficult Terrain, its Tier lines
+Do: When **Thaugrim (level 1)** Charges an enemy 2 squares away, then one behind an ally (his space on the line), then uses the Basic Attack from the Charge card on a Bloodied enemy; once, Basic Attack from the HUD.
+Expect: The picker accepts 2 squares and the line through the ally (1 extra square). The Charge's Basic Attack card shows "On Tier 2 or 3, the target is Pushed 1" and, on the Bloodied target, "On Tier 3, the target is Prone", with buttons; the HUD's Basic Attack shows neither. His Charge moves no farther than his Speed (no +2).
+
 ### n874-combat-hallmark · v0.0.874 · Combat Hallmark: chosen on a Rest, Signature, once a day Unfailing or 1 AP less
 Rev: 1
 Do: With **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick "It costs 1 AP less". Use it again later, then Rest and use it again.

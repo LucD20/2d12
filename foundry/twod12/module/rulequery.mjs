@@ -560,6 +560,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   const atr = new Set(), props = new Set(), attributes = new Set();
   let nm = basicKey ? toSlug("name", basicKey) : name ? slugOf(name) : "", skill = "", weaponId = "";
   const ids = new Set();
+  let via = "";
   for (const k of set) {
     const s = String(k);
     if (s.startsWith("__name:")) { if (!nm) nm = slugOf(s.slice(7)); continue; }
@@ -567,6 +568,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
     if (s === "__light") { props.add("light"); continue; }
     if (s === "__twohanded") { props.add("two-handed"); continue; }
     if (s.startsWith("__weapon:")) { weaponId = s.slice(9); continue; }
+    if (s.startsWith("__via:")) { via = slugOf(s.slice(6)); continue; }   // v0.0.877 (E11): the Action whose card it was used from (action:via)
     if (s.startsWith("__id:")) { ids.add(s.slice(5)); continue; }   // v0.0.874: the item used and the Talent that gives it (action:chosen:host)   // v0.0.856: the weapon the roll is made with (weapon:is:host)
     if (s.startsWith("__")) continue;
     if (attrs.includes(s)) attributes.add(toSlug("attribute", s));
@@ -576,7 +578,7 @@ export function eventOf(traits, { basicKey = "", name = "", from = null, fromRan
   }
   addImpliedSpellTraits(atr);
   const am = extractSpellMeta(set, ranks, paths, schools);
-  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved, ids } : null;   // v0.0.788: moved (action:moved-user), given at U2
+  const action = isAction ? { traits: atr, paths: am.paths, schools: am.schools, name: nm, ap, paid, frequency: freq ? toSlug("frequency", freq) : "", reaction: !!reaction, withRelease: !!released, targets: targets ? new Set(listOf(targets)) : null, movedUser: moved === null ? null : !!moved, ids, via } : null;   // v0.0.788: moved (action:moved-user), given at U2
   const weapon = isAction && !chip && (set.has("weapon") || props.size || weaponId) ? { properties: props, id: weaponId } : null;
   const roll = use ? null : { save, check, attributes, skill };
   let source = null;
@@ -719,7 +721,7 @@ export { causeOf };   // v0.0.747: moved to facts.mjs (insideFor, pure, reads it
 /** Z: a Zone's or an Aura's row: the creature it would affect (target) and what placed it (cause: zone.ctx or the Effect's context). */
 export const rowFacts = (cause, target = null, opts = {}) => new FactSet("Z", { target: target ? creatureView(target) : null, cause: causeOf(cause), origin: opts.origin ? { uuid: opts.origin } : null, aim: null }, { fills: ["target", "cause", "origin", "aim"], strict: !!opts.strict });
 /** v0.0.874 (E13): the item marks a use carries (eventOf "__id:"): the Action's own id and the Talent that gives it (action:chosen:host). */
-export const itemIdMarks = item => [item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`);
+export const itemIdMarks = item => [...[item?.id, item?.getFlag?.("twod12", "talentId") ?? item?.flags?.twod12?.talentId].filter(Boolean).map(id => `__id:${id}`), ...(item?.viaAction ? [`__via:${item.viaAction}`] : [])];   // v0.0.877 (E11): and the Action whose card it was used from (split.mjs viaView)
 /**
  * The facts of a rule's own Effect, over a point's facts: origin (its creature), cause (flags.twod12.cause), aim (flags.twod12.aimUuid) and
  * self:sees:origin, each resolved when first asked and kept for this use. On a passive host they don't exist (null).

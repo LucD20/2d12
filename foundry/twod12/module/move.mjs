@@ -34,7 +34,7 @@ import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
 import { rulesOfType, effectRules, hasCore, useFacts, ruleHolds } from "./rulequery.mjs";
-import { tollFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step)
+import { tollFor, chargeLineFor } from "./hooks.mjs";   // v0.0.876 (E9, Crooked Step); v0.0.877 (E11, Battering Charge)
 import { askHtml, freeMoveText, swapState } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
 /** The Movement limits of a creature that work now, each with its origin's token: [{ dir, name, token }] (Frightened: can't move closer to its source). */
 // v0.0.361 (PACK PERF, D34): a drag measures many steps in a row, each asking for the mover's limits (8 of its 8.4 µs a step went to allEffects):
@@ -698,7 +698,9 @@ async function grantFreeMove(cfg, ctx, kind = "walk") {
     // v0.0.525 (the cleanup audit, B2-014; book, Charge): it stops where the target is within the normal Range of the weapon it attacks with; the
     // pick bar asks which when its ways differ (a sword and a bow, a Thrown weapon in hand or thrown, an NPC's two Basic attacks)
     const stop = await chargeStopRange(actor);
-    await c.setFlag(F, "charge", { min: cfg.min || 3, max: n, refund: Math.max(0, num(f?.apPaid ?? f?.ap)), itemId: f?.itemId ?? "", actorUuid: f?.actorUuid ?? "", targetId, messageId: ctx?.message?.id ?? "", stopRange: stop.normal, stopWith: stop.label, use: stop.use ?? {} });   // v0.0.532: use, the granted Basic Attack's weapon   // v0.0.343: its card (deleted when given up)
+    // v0.0.877 (E11, Battering Charge): its chargeLine rules (the fewest squares; through Difficult Terrain at its usual cost)
+    const cl = chargeLineFor(actor, f?.itemId ? actor?.items?.get?.(f.itemId) : null);
+    await c.setFlag(F, "charge", { min: Math.min(cfg.min || 3, cl.min ?? Infinity), allowDt: cl.allowDt, max: n, refund: Math.max(0, num(f?.apPaid ?? f?.ap)), itemId: f?.itemId ?? "", actorUuid: f?.actorUuid ?? "", targetId, messageId: ctx?.message?.id ?? "", stopRange: stop.normal, stopWith: stop.label, use: stop.use ?? {} });   // v0.0.532: use, the granted Basic Attack's weapon   // v0.0.343: its card (deleted when given up)
   }
   const sq = `${n} square${n === 1 ? "" : "s"}`;
   if (cfg.quiet && kind !== "charge") { showRange(c, n, null, diagParOf(c)); return true; }   // v0.0.224: a Setup's movement (its bar says it), no chat line

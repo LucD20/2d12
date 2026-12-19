@@ -199,6 +199,8 @@ fam("weapon", "property", { values: "property", points: ["R1", "R2", "U1", "U2"]
 // built-in property source of that weapon). Unknown when the roll names no weapon or the rule has no weapon host
 // v0.0.874 (E13, Combat Hallmark; Lucas, 2026-12-19): the Action is the item its rule's host chose (a Feature's `chosenId`, chosen on a Rest: rest.mjs),
 // or one its chosen Talent gives. Unknown when the use names no item or the host chose none
+// v0.0.877 (E11, Battering Charge: "On Tier 2 or 3 of its Basic Attack"): the Action whose card this use came from (an @Use button: the Charge's Basic Attack)
+fam("action", "via", { values: "open", points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(v => `used from their ${slugLabel("name", v)}`, v => `not used from their ${slugLabel("name", v)}`) });
 fam("action", "chosen", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S", words: W(() => "with the Talent its Feature chose", () => "not with the Talent its Feature chose") });
 fam("weapon", "is", { values: "closed", closed: ["host"], points: ["R1", "R2", "U1", "U2"], marks: "S W", words: W(() => "with this weapon", () => "not with this weapon") });
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
@@ -230,7 +232,7 @@ const MENU = {
   "action:targets": "an Action whose targets include…", "action:trait": "has a trait…", "action:path": "is of a Path…", "action:school": "is of a School…", "action:name": "is a named Action…", "action:ap": "its printed AP is…", "action:paid": "the AP it cost is…",
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
-  "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
+  "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
   "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
@@ -485,6 +487,7 @@ function testFact(s, facts) {
     case "roll:critical": return yes(v.critical === undefined ? null : !!v.critical);   // v0.0.784
     case "weapon:property": return yes(has(v.properties, val));
     case "weapon:is": return yes(!v.id || !v.hostId ? null : v.id === v.hostId);   // v0.0.856: val is "host"
+    case "action:via": return yes(v.via === undefined ? null : v.via === val);   // v0.0.877: no mark, not from a card (null: no use read)
     case "action:chosen": return yes(!v.ids?.size || !v.chosenId ? null : v.ids.has(v.chosenId));   // v0.0.874: val is "host"
     case "damage:pool": return yes(has(v.pools, val));
     case "damage:subtype": return yes(has(v.subtypes, val));

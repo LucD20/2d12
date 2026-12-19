@@ -41,7 +41,13 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)." }
     ],
-    foundry: { img: "icons/svg/charge.svg", folder: "Fighter (Playtest)", automation: "bronze", automationNote: "2-square Charge, Difficult Terrain ignore, and Push 1 / Prone rider applied by hand." }
+    // v0.0.877 (E11; Lucas, 2026-12-19: "Build it"; Difficult Terrain at its usual cost, the 2 squares moved): chargeLine on the Charge; the Basic
+    // Attack used from the Charge's card (action:via) gets its Tier line and its Bloodied line
+    foundry: { img: "icons/svg/charge.svg", folder: "Fighter (Playtest)", rules: [
+      { ruleType: "changesAction", what: "chargeLine", minSquares: 2, throughDifficult: true, when: ["action:name:charge"] },
+      { ruleType: "changesAction", what: "actionLine", line: "On Tier 2 or 3, the target is @Move[pushed|distance:1]{Pushed 1}.", when: ["action:name:basic-attack", "action:via:charge"] },
+      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodied", line: "On Tier 3, the target is @Condition[prone]{Prone}.", when: ["action:name:basic-attack", "action:via:charge"] }
+    ], automation: "silver", automationNote: "the Charge picker takes 2 squares moved and crosses Difficult Terrain at its usual cost (allies' and Bloodied creatures' spaces, never an enemy's); the Basic Attack from the Charge's card shows a Push 1 button (Tier 2 or 3) and, on a Bloodied target, a Prone button (Tier 3). By hand: press them on the right Tier." }
   },
   {
     name: "Brutish Grip",

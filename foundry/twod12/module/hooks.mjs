@@ -91,6 +91,14 @@ export function effectiveSurge(actor, item, version, { basicKey = item?.getFlag?
   out.cost = Math.max(0, out.cost);
   return out;
 }
+/** v0.0.877 (E11, Battering Charge): the straight line of a use of this Action (the Charge) as its `changesAction` chargeLine rules change it:
+ *  { min } (the fewest squares any rule asks, else null) and allowDt (one lets it cross Difficult Terrain). */
+export function chargeLineFor(actor, item) {
+  let hits = [];
+  try { hits = useRules(actor, item, "chargeLine").map(x => x.rule); } catch (e) { console.warn("twod12 | chargeLine", e); }
+  const mins = hits.map(r => Number(r.minSquares)).filter(n => n > 0);
+  return { min: mins.length ? Math.min(...mins) : null, allowDt: hits.some(r => r.throughDifficult) };
+}
 /** v0.0.876 (E9, Crooked Step; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first
  *  square and their Action ends"): the `changesAction` toll a movement of this Move Action owes now (asked once: a oncePer "turn" rule stamped this turn
  *  is paid). a = { traits, basicKey, name } of the Action the movement comes from (a drag: the Advance). Returns { rule, effect, key, now, name } or null. */
@@ -111,7 +119,7 @@ export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}
 export function actionLineRules(actor, item) {
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic ?? "";
-  const f = useFacts(actor, item.system?.traits ?? [], { basicKey, name: actionSlugOf(item) });
+  const f = useFacts(actor, [...(item.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item) });   // v0.0.877: and its marks (action:via)
   return rulesOfType(actor, "changesAction")
     .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(r, f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));

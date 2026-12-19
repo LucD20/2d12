@@ -3,7 +3,7 @@ import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the nam
 import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
-import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums } from "./split.mjs";
+import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
@@ -625,6 +625,7 @@ export async function useAction(actor, item, opts = {}) {
   if (!item.noAreaAp && (opts.rdState?.ap ?? opts.quickAp) != null) { const nv = noAreaView(item, opts.rdState?.ap ?? opts.quickAp); if (nv) return useAction(actor, nv, opts); }
   // v0.0.875 (E7, Reach Spell, Weapon Infusion): the Action as its `changesAction` distance and traits rules change it while it is used (its card, the
   // dialog, an Area's placement range, its traits for every rule)
+  if (opts.via && !item.viaAction) return useAction(actor, viaView(item, opts.via), opts);   // v0.0.877 (E11): used from another Action's card (action:via)
   if (!item.changedView) { const cv = changedView(item, actionChangesFor(actor, item)); if (cv) return useAction(actor, cv, opts); }
   const s = actor.system, it = item.system;
   // v0.0.189 asked for the targets on the map (targeting.mjs) here; v0.0.392 (Lucas) opens the roll dialog instead (its Target button and its DC).
@@ -1700,6 +1701,7 @@ export async function useAction(actor, item, opts = {}) {
           reloadShot,   // v0.0.582 (Lucas, 2026-11-29, B3-011: "Yes"; book, Chapter 15, Reload): its damage adds 1[D] (reloadExtraD)
           actorUuid: actor.uuid,
           itemId: item.id,
+          via: item.viaAction ?? "",   // v0.0.877 (E11): the Action whose card it was used from (its damage's lines read action:via)
           logId,
           ap: version.ap,
           apPaid: apCost,   // v0.0.219: what was really spent (a granted use: its own cost), for a Charge given up
@@ -2340,7 +2342,7 @@ export async function rollDamage(message, { again = false, fresh = false, extras
   const empOn = hadEmp || (win?.emp && !reuse ? !!win.emp.on : (stepOf(f.empowered) > 0 && empoweredNow(actor)));   // v0.0.407: Empowered's 1d6!, once a turn (explode.mjs); v0.0.764: the window's tick (by hand, or left out)
   const empKind = win?.emp?.kind && !reuse ? { pool: win.emp.kind.pool === "M" ? "M" : "B", sub: win.emp.kind.sub ?? "" } : null;   // v0.0.764: its damage, picked in the window
   // core rework batch 3: class lines on Basic Attack (Sworn Blade: Strained Slide 1; Steady Draw: pre-roll Strained +1[D] on Tier 3)
-  const basicLines = actionLineRules(actor, item);   // v0.0.763: any Action's card lines
+  const basicLines = actionLineRules(actor, viaView(item, f.via));   // v0.0.763: any Action's card lines; v0.0.877: from the Charge's card (action:via)
   // v0.0.862 (Elemental Blast's Gates): an Art's Mode runs a Bloodied / Strained line only when it is the first Mode that writes it (the card
   // model draws it in that block: cardmodel.mjs ownedBy); a card without Modes keeps every line (Get Under Its Skin's 3 AP Version)
   const firstOwner = k => (item.system.versions ?? []).find(o => (o.ownState ?? []).includes(k));
@@ -2525,7 +2527,7 @@ export async function damageInput(message, actor = null) {
   const item = actor?.items?.get(f.itemId), version = item?.system?.versions?.find(v => v.ap === f.ap && (!f.mode || v.mode === f.mode));
   if (!version) return null;
   const weapon = f.weaponId ? actor.items.get(f.weaponId) : null, wSub = f.weaponSub || weapon?.system?.subtype || "";
-  const lines = actionLineRules(actor, item), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
+  const lines = actionLineRules(actor, viaView(item, f.via)), preStrained = new Set(f.preStrained ?? []), attrVal = Number(f.attrVal) || 0;
   const docOf = u => { try { return u ? fromUuidSync(u) : null; } catch (e) { return null; } };
   const imgOf = u => { const d = docOf(u); return d?.texture?.src ?? d?.actor?.img ?? d?.img ?? ""; };
   const attrFrom = actor.type === "npc" && item.getFlag?.("twod12", "basic") !== "basicWeaponAttack" ? Infinity : f.attrMode === "all" ? 1 : f.attrMode === "t2" ? 2 : f.attrMode === "none" ? Infinity : (f.isWeapon ? 2 : Infinity);

@@ -10,6 +10,10 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book: `cards/stage0/paladin.json`, Foundry v0.0.865)** Judge's Target is "An enemy you can see" and it has no Distance (was 10 sq., "One enemy you can see"). Seeing it is the only limit.
 - [x] **(`playtest-drafts/party-1.md`, Foundry v0.0.865)** The Witch's Targets drop "you perceive": "One enemy" (Evil Eye, Hold the Hex, Crooked Step, Borrowed Pace, Frays of Sleep), "One ally". Line of Effect and Unsensed already limit a Target, so the words added nothing. Crooked Step's T2 reads "As T1, but 1 round".
 
+## BATTERING CHARGE'S LINE (Lucas, 2026-12-19, building E11 in `pack-party1-auto`)
+
+- [x] **(Foundry v0.0.877; the draft's words unchanged)** "Your Charge requires only 2 squares": squares moved, not movement spent. "Can pass through Difficult Terrain": at its usual cost (1 extra square), so it counts against the Charge's Speed.
+
 ## CROOKED STEP'S CURSE (Lucas, 2026-12-19, building E9 in `pack-party1-auto`)
 
 - [x] **(the playtest draft `party-1.md` and Foundry v0.0.876)** Tier 1 reworded (Lucas: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first square [and] their Action ends"): "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)." Foundry asks it when that Action's movement starts, so a Stand or a Break Free (no square left) doesn't use it up.

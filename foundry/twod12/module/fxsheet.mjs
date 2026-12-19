@@ -73,7 +73,7 @@ const DOES_LABELS = { damage: "Damage", givesEffect: "Gives an Effect", postsMes
 const TO_OPTS = [["ownersAndGm", "Owners and GM"], ["everyone", "Everyone"]];
 const GRANT_WHEN = [[NONE, "While this effect lasts"], ...R.GRANT_MOMENTS.map(k => [k, MOMENT_LABELS[k] ?? k])];
 const ALL_WPROPS = () => Object.entries({ ...(TWOD12.removableProps ?? {}), ...(TWOD12.gainableProps ?? {}), ...(TWOD12.weaponTraits ?? {}) });   // v0.0.793 (P5): gainableProps
-const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"]];
+const WHAT = [["surgeCost", "Surge cost"], ["actionLine", "Action card line"], ["apCost", "AP cost"], ["evadeSquares", "Evade distance"], ["weaponProperty", "Weapon property"], ["startingMastery", "Starting Mastery"], ["actionText", "Action text"], ["rollChoice", "Roll choice"], ["useOption", "Daily choice"], ["distance", "Distance"], ["traits", "Traits"], ["toll", "Move toll"], ["chargeLine", "Charge line"]];
 const SWL = [["Torch", "#ff9b3d"], ["Holy", "#ffd27a"], ["Moon", "#b8c8ff"], ["Fire", "#ff5a1f"], ["Arcane", "#b07cff"], ["Fey", "#7dffb0"]];
 const WHO_OPTS = [["allies", "Allies"], ["enemies", "Enemies"], ["everyone", "Everyone"]];
 const ta = (f, v, ph) => `<textarea class="fr-ta" data-fr-in="${f}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(v ?? "")}</textarea>`;
@@ -150,6 +150,7 @@ export const FIELDS = {
     toAp: r => `<span class="fr-m">to</span> ${step("toAp", r.toAp ?? 0, 0, 4)} <span class="fr-m">AP</span>`,
     squares: r => `+${step("squares", r.squares ?? 1, 1, 6)} <span class="fr-m">squares</span>`,
     distance: r => `+${step("plus", r.plus ?? 0, 0, 12)} <span class="fr-m">sq., a band</span> +${step("bandsPlus", r.bandsPlus ?? 0, 0, 12)} <span class="fr-m">or set to</span> ${text("setTo", r.setTo ?? "", "2 or 4/8/12", "dice")} ${seg("ifShorter", r.ifShorter ? "1" : "", [["", "Always"], ["1", "If shorter"]], "w")}`,   // v0.0.875 (E7)
+    chargeLine: r => `<span class="fr-m">at least</span> ${step("minSquares", r.minSquares ?? 3, 1, 10)} <span class="fr-m">sq.</span> ${seg("throughDifficult", r.throughDifficult ? "1" : "", [["", "Not through DT"], ["1", "Through DT"]], "w")}`,   // v0.0.877 (E11)
     toll: (r, m) => `+${step("ap", r.ap ?? 1, 1, 4)} <span class="fr-m">AP, or</span> ${step("orSquares", r.orSquares ?? 1, 0, 10)} <span class="fr-m">sq., then</span> ${dropped(m, "orEffect", r.orEffect, "Drop the Effect it gains")}`,   // v0.0.876 (E9)
     traitChange: r => `<span class="fr-m">gains</span> ${text("gains", (r.gains ?? []).join(", "), "melee", "wide")} <span class="fr-m">loses</span> ${text("loses", (r.loses ?? []).join(", "), "ranged", "wide")}`,   // v0.0.875 (E7)
     options: r => seg("options", (r.options ?? []).join(","), [["unfailing,apLess", "Unfailing or 1 AP less"], ["unfailing", "Unfailing"], ["apLess", "1 AP less"]], "w"),   // v0.0.874 (E13): once a day

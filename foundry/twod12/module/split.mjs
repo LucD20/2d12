@@ -45,6 +45,10 @@ export function modeView(item, mode) {
   return over(item, { system: over(sys, extra), splitMode: mode, artMode: mode });
 }
 
+/** v0.0.877 (E11, Battering Charge): the Action used from another Action's card (an @Use button: the Charge's Basic Attack): its facts carry
+ *  action:via (rulequery.mjs itemIdMarks), and its card's flag keeps it (the damage's lines). via: the other Action's name. */
+export const viaView = (item, via) => (via && item && !item.viaAction ? over(item, { viaAction: String(via) }) : item);
+
 /* ---- v0.0.875 (E7, Reach Spell and Weapon Infusion; Lucas, 2026-12-19: "Build with the warning") ---- */
 /** Pure: the numbers of a Distance in squares ("6", "4 / 8 / 12 sq."), or null (Self, Reach, Weapon, a text). */
 export const distanceNums = text => { const t = String(text ?? "").trim(); return /^\d+(\s*\/\s*\d+)*\s*(sq\.?|squares?)?$/i.test(t) ? t.match(/\d+/g).map(Number) : null; };
