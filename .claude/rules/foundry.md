@@ -10,7 +10,7 @@ paths:
 
 # Foundry code: chat, windows, cards, tooltips, versions, releases
 
-Moved word for word from CLAUDE.md on 2026-12-09 (lines 18, 20, 23, 29, 36, 37, 39, 44, 63, 64, 65 of `archive/old-notes/CLAUDE-to-2026-12-09.md`). Claude Code loads this file when a file above is read; any other AI reads it by hand. When a rule here changes, change its short form in CLAUDE.md too, if it has one.
+Claude Code loads this file when a file above is read; any other AI reads it by hand. When a rule here changes, change its short form in CLAUDE.md too, if it has one.
 
 - `foundry/twod12/` = the Foundry system (module/, templates/, tools/content.mjs = the compendium content, tools/tests (the count: CLAUDE.md "Commands"); build the packs first in a fresh clone).
 - `foundry/twod12/tools/release-check.mjs` = **pre-release, card-lint & hygiene guard** (`node foundry/twod12/tools/release-check.mjs --check-gh --full`): checks version parity, `checklist.json`/`basic-data.mjs`, branch & GitHub release status, live card traits/links/`@Condition` syntax, `settingsui.mjs` coverage, export/font hygiene, Ruler tests, and Foundry hygiene tests.
