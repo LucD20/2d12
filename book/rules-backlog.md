@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE TALENTS DOCUMENT (Lucas, 2026-12-19: "make a Talents html book"; `pack-talents-book`, Foundry v0.0.884)
+
+- [x] **(book `rules-src/22-talents.md`, `cards/stage0/talents-party1.json`)** A Talents document with the playtest PCs' Combat Talents as cards (Party 1's four; the first playtest PCs' four, with the Actions they give); the Skill Talents stay in the Skills chapter, linked. Chapter 5's note points to it; every other Talent slot stays empty.
+- [x] **(`cards/stage0/talents-pt.json`; v0.0.884)** The first playtest Talents' cards say Combat Talent, not Playtest Talent (decision T20: a Talent card says its category).
+- [x] **Weapon Infusion and Reach Spell in the book** (the item of "THE GATES AND THE HEXES"): in the Talents document.
+
 ## THE CLASS PAGES' TEXT (Lucas, 2026-12-19: "Dont explain each action, they are already explained in their texts"; "Do that to all classes")
 
 - [x] **(book: the seven class pages, `pack-class-text`)** A class page's text says what kind of choice each section is, never what one card does: no per-card bullets before the cards (the Hallmark Actions and Reactions, the Encounter Picks, the Fighter's Fundamentals), no card summaries in the Features, Basic attacks or Escalation hook lines. The class's own rules ("Sorcerers", "Witches", "Kineticists") and the Archer's note on 2[W] stay. One AI-writing pass (`research/ai-writing-signs.md`): the Archer's intro loses its "not one great one".
@@ -16,7 +22,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(book `21-witch.md`, `witch.json`, `party-1.md`; v0.0.883)** **Evil Eye is renamed Hexing Stare** (Lucas: "Evil Eye is PF2e name").
 - [x] **(book `21-witch.md`, `witch.json`, `party-1.md`; v0.0.883)** **Lay a Hex, the Witch's hex mechanic** (Lucas chose option C: "Crooked Step has Witch trait, it is just a spell so it shouldnt have it"; "a Witch action that works similar to Reach [Spell]"): a Round, 0 AP Witch Feature, "Your next [Spell] Action this turn gains the [Witch] trait." Your [Witch] Actions are your hexes; Hexing Stare is always one. Crooked Step loses [Witch]; Feed on Misery gains it (Lucas: "add the witch trait").
 - [x] **(book `21-witch.md`)** **The Witch page's layout** (Lucas: "Fix the layout"): the at-a-glance box first, then "Witches", as on the Kineticist page and most class pages.
-- [ ] **Weapon Infusion and Reach Spell in the book** (Lucas: "I will tackle this after the pack"): Party 1's Combat Talents are in Foundry and `party-1.md` only; a playtest box on the class pages, or the Talents chapter.
+- [x] **(the Talents document, `rules-src/22-talents.md`) Weapon Infusion and Reach Spell in the book** (Lucas: "I will tackle this after the pack"; then "make a Talents html book").
 
 ## PARTY 1'S DRAFT CLASSES AS BOOK PAGES (Lucas, 2026-12-19: "create as their own class page, just like the others")
 

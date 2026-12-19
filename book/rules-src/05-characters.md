@@ -71,7 +71,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents".
 
 > [!tbd]
-> The Talents are set aside for now: none is in the book while the first three levels of the classes are finished. **Every Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
+> The Talents are set aside for now, apart from the playtest PCs' Talents (the [[Playtest Talents]] document) while the first three levels of the classes are finished. **Every other Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
 
 ### Swapping on a Rest
 

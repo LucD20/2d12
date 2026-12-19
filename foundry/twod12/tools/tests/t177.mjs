@@ -24,8 +24,11 @@ const check = spawnSync(process.execPath, [ROOT + "tools/gen-basic.mjs", "--chec
 console.log("module/basic-data.mjs up to date:", check.status === 0, (check.stdout + check.stderr).trim());
 // v0.0.407: a Basic Action card listed in book/cards/set-aside.txt (Opportunity Attack) is no longer generated
 const setAside = new Set(fs.readFileSync(ROOT + "../../book/cards/set-aside.txt", "utf8").split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith("#")));
-const basics = cards.filter(c => c.foundry?.basic && !setAside.has(c.name));
-console.log("set aside, not a Basic Action:", cards.filter(c => c.foundry?.basic && setAside.has(c.name)).map(c => c.name).join(", "));
+// 2026-12-19 (the Talents document): a card of book/cards/set-aside/ is never a Basic Action either (gen-basic.mjs never loads them): the old
+// Opportunity Attack card stays there, while the book shows the Talent (cards/stage0/talents-party1.json) and set-aside.txt no longer lists it
+const asideCard = c => setAside.has(c.name) || String(c._file ?? "").startsWith("set-aside/");
+const basics = cards.filter(c => c.foundry?.basic && !asideCard(c));
+console.log("set aside, not a Basic Action:", cards.filter(c => c.foundry?.basic && asideCard(c)).map(c => c.name).join(", "));
 console.log("Basic Action cards:", basics.length, "| keys in basic-data.mjs:", Object.keys(BASIC_ACTIONS).length, "| the same set:", JSON.stringify(basics.map(c => c.foundry.basic).sort()) === JSON.stringify(Object.keys(BASIC_ACTIONS).sort()));
 console.log("every Basic Action card is a Basic Action:", basics.every(c => c.category === "Basic Action"), "| every card in basic-actions.json has a key:", cards.filter(c => c._file === "basic-actions.json").every(c => c.foundry?.basic));
 const { resolveFx } = await import("../ids.mjs");   // v0.0.683: {{fx:Name}} in a Basic Action (Feint's Boon)

@@ -5143,6 +5143,36 @@
   "after": [],
   "passive": true
  },
+ "Opportunity Attack": {
+  "name": "Opportunity Attack",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You were waiting for them to look away.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "The triggering enemy",
+  "traits": [
+   "arms",
+   "melee",
+   "strike",
+   "weapon"
+  ],
+  "cost": "1R",
+  "body": [
+   {
+    "label": "Interrupt",
+    "text": "An enemy within your Reach would leave a square during a [Move] Action, or would use the Stand Action."
+   },
+   {
+    "label": "Effect",
+    "text": "Make a Basic Attack against the target."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Overhead Smash": {
   "name": "Overhead Smash",
   "ranks": null,
@@ -5710,6 +5740,29 @@
    {
     "label": "Tier 3",
     "text": "[V] 1[W] + 3[D] + [Mod]."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Reach Spell": {
+  "name": "Reach Spell",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You stretch your casting across the field.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "focus"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "Your next [Spell] Action this turn has **double** its Distance (with range bands, only the first band doubles)."
    }
   ],
   "blocks": [],
@@ -8007,6 +8060,48 @@
   "after": [],
   "passive": true
  },
+ "Vicious Swing": {
+  "name": "Vicious Swing",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You plant your boots and pour your whole weight into one crushing blow.",
+  "distance": "Weapon",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "arms",
+   "melee",
+   "strike",
+   "weapon"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Attack",
+    "text": "Arms vs. Armor Defense"
+   },
+   {
+    "label": "Tier 1",
+    "text": "[V] [Mod]."
+   },
+   {
+    "label": "Tier 2",
+    "text": "[V] 1[W] + 1[D] + [Mod]."
+   },
+   {
+    "label": "Tier 3",
+    "text": "[V] 1[W] + 3[D] + [Mod]."
+   },
+   {
+    "label": "Special",
+    "text": "This Action deals **2 extra damage** if the target has Guard."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Volley": {
   "name": "Volley",
   "ranks": null,
@@ -8053,6 +8148,43 @@
    }
   ],
   "blocks": [],
+  "after": [],
+  "passive": false
+ },
+ "Weapon Infusion": {
+  "name": "Weapon Infusion",
+  "ranks": null,
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "You shape raw power into a blade, spear, or hurled javelin.",
+  "distance": null,
+  "area": null,
+  "target": "You",
+  "traits": [
+   "focus"
+  ],
+  "cost": "0 AP",
+  "body": [],
+  "blocks": [
+   {
+    "heading": "Reach",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Your next [Power, Strike] Action this turn has a Distance of 2 sq., loses [Ranged] and gains [Melee]."
+     }
+    ]
+   },
+   {
+    "heading": "Thrown",
+    "body": [
+     {
+      "label": "Effect",
+      "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and its Tier 3 pushes the target 1 square."
+     }
+    ]
+   }
+  ],
   "after": [],
   "passive": false
  },

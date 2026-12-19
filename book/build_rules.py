@@ -1,5 +1,5 @@
-# Builds the six documents (core-rules.html, folk.html, gear.html, paladin.html, archer.html, bestiary.html; the Talents document is set aside
-# since 2026-11-12: rules-src/set-aside/16-talents.md, not built) from the chapter files in rules-src/.
+# Builds the documents of DOCS below from the chapter files in rules-src/. The Talents document (rules-src/22-talents.md, since 2026-12-19) shows the
+# playtest PCs' Talents; the old Talents chapter (rules-src/set-aside/16-talents.md) is not built.
 # A chapter file says which document it belongs to on its first line: <!-- doc: folk -->  (no tag = Core Rules).
 import re, os, sys, math, json, base64, html as H, markdown
 import rules_tools as RT
@@ -13,7 +13,7 @@ if '--where' in sys.argv:   # python3 build_rules.py --where Engaged [Cover ...]
     RT.where(SRC, sys.argv[sys.argv.index('--where') + 1:]); sys.exit()
 OUT = next((a for a in sys.argv[1:] if not a.startswith('--')), 'core-rules.html')   # where Core Rules goes; the other documents are written beside it
 OUTDIR = os.path.dirname(OUT) or '.'
-DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('folk', 'folk.html', 'Folk'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('scoundrel', 'scoundrel.html', 'Scoundrel'), ('sorcerer', 'sorcerer.html', 'Sorcerer'), ('fighter', 'fighter.html', 'Fighter'), ('kineticist', 'kineticist.html', 'Kineticist'), ('witch', 'witch.html', 'Witch'), ('bestiary', 'bestiary.html', 'Bestiary')]   # sorcerer: the Fire Bloodline, a playtest trial (2026-12-01)
+DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('folk', 'folk.html', 'Folk'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('scoundrel', 'scoundrel.html', 'Scoundrel'), ('sorcerer', 'sorcerer.html', 'Sorcerer'), ('fighter', 'fighter.html', 'Fighter'), ('kineticist', 'kineticist.html', 'Kineticist'), ('witch', 'witch.html', 'Witch'), ('talents', 'talents.html', 'Talents'), ('bestiary', 'bestiary.html', 'Bestiary')]   # sorcerer: the Fire Bloodline, a playtest trial (2026-12-01)
 DOC_FILE = {k: f for k, f, _ in DOCS}
 RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 

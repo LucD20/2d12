@@ -282,6 +282,14 @@
    "name": "Playtest: Durnik Hearthguard",
    "items": [
     {
+     "id": "n884-talent-category",
+     "v": "v0.0.884",
+     "title": "The playtest Talents' Actions say Combat Talent",
+     "do": "Open **Durnik Hearthguard (level 1)**'s sheet and read Oath of Burden and Bear the Blow (Shared Burden's Actions).",
+     "expect": "Each card's head reads \"Combat Talent 1\", not \"Playtest Talent 1\".",
+     "rev": 1
+    },
+    {
      "id": "n867-judge-card",
      "v": "v0.0.867",
      "title": "Judge's card says who is Judged",

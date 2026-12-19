@@ -8,7 +8,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.6 | 428 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.9 | 248 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.9 | 152 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 12.0 | 152 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.2 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
@@ -25,6 +25,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
 | 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 64 |
 | 21-witch.md | Witch | witch |  | 2.5 | 62 |
+| 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
 ## 01-roll.md: Chapter 1: The Roll
 
@@ -211,7 +212,7 @@ Open (to be decided) boxes: 89: "The entries of the Dying and Shattered Tables a
 - 129:   ### Defense Points
 - 145:   ### Escalation Abilities
 
-Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 73: "The Talents are set aside for now: none is in the book while the first"; 100: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 142: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 149: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 73: "The Talents are set aside for now, apart from the playtest PCs' Talent"; 100: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 142: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 149: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 
@@ -497,3 +498,10 @@ Action cards: Channel Elements (45, Kineticist Feature 1, At-will); Elemental Bl
 - 51:   ### Level 1: Spells
 
 Action cards: Hexing Stare (43, Witch Feature 1, Round); Lay a Hex (45, Witch Feature 1, Round); Hold the Hex (47, Witch Feature 1, Round); Feed on Misery (49, Witch Feature 1); Mind Needle (55, Spell 1, At-will); Crooked Step (57, Spell 1, Round); Borrowed Pace (59, Spell 1, Round); Frays of Sleep (61, Spell 1, Round)
+
+## 22-talents.md: Playtest Talents
+
+- 9: ## Combat Talents
+- 35: ## Skill Talents in the Skills Chapter
+
+Action cards: Opportunity Attack (13, Combat Talent 1, Round); Vicious Swing (15, Combat Talent 1, Round); Weapon Infusion (17, Combat Talent 1, Round); Reach Spell (19, Combat Talent 1, Round); Take Aim (21, Combat Talent 1, Round); Cold Domain (23, Combat Talent 1); Rime Strike (25, Combat Talent 1, Round); Shared Burden (27, Combat Talent 1); Oath of Burden (29, Combat Talent 1, Round); Bear the Blow (31, Combat Talent 1, Turn); Ricochet (33, Combat Talent 1, Round)

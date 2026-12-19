@@ -5,7 +5,6 @@
 # 2026-11-12, pack "Stage 0 into the book" (Lucas: "Talents are on the background until we finish Stage 0 of the two classes and understand the
 # class feel"): every Talent (their chapter is rules-src/set-aside/16-talents.md, not built), and Opportunity Attack, which left the Basic
 # Actions for PCs and NPCs (it comes back later as a Talent).
-Opportunity Attack
 Challenge
 Heavy Blows
 Whirlwind
@@ -15,7 +14,6 @@ Pummel
 Kickboxer
 Leg Sweep
 Aim
-Ricochet
 Long Draw
 Steady Nerves
 Battering Charge
@@ -71,12 +69,6 @@ Guarded Cut
 Reaping Sweep
 # 2026-11-20, pack TALENTS-PT: the four playtest Talents (book/cards/stage0/talents-pt.json; book/cards/talents-playtest.md): drafts for playtest 6, in
 # Foundry; no chapter shows them until Lucas places the Talents (Ricochet, above, is now the playtest card of that name).
-Take Aim
-Cold Domain
-Rime Strike
-Shared Burden
-Oath of Burden
-Bear the Blow
 
 # 2026-11-25 (Lucas, notes on v0.0.499: "only the old placeholder ones"): the placeholder weapons' Weapon Techniques leave the book (Foundry
 # deprecated them on 2026-11-17); each weapon gets its own when its Weapon Group is redone.

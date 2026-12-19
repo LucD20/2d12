@@ -180,6 +180,10 @@ Expect: The roll window's passives show "Ignores Guard: all N"; the damage card'
 
 ## Playtest: Durnik Hearthguard
 
+### n884-talent-category · v0.0.884 · The playtest Talents' Actions say Combat Talent
+Do: Open **Durnik Hearthguard (level 1)**'s sheet and read Oath of Burden and Bear the Blow (Shared Burden's Actions).
+Expect: Each card's head reads "Combat Talent 1", not "Playtest Talent 1".
+
 ### n867-judge-card · v0.0.867 · Judge's card says who is Judged
 Do: When **Durnik Hearthguard (level 1)** Judges the **Ash Acolyte** (at the start of the encounter, and once with no target, using the card's Apply effect button).
 Expect: The Judge card's target line reads "Ash Acolyte ✓ Judged"; no "Ash Acolyte is Judged by Durnik…" line appears under it.
