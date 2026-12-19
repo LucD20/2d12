@@ -202,6 +202,10 @@ Expect: The card reads "Target: An enemy you can see" with no Distance, and the 
 
 ## Playtest: Thaugrim
 
+### n886-strained · v0.0.886 · Strained is Speed −1
+Do: When **Thaugrim (level 1)** becomes Strained, read his Speed on the sheet and his Advance; then Hinder him too.
+Expect: His Speed is 1 lower than before (not 2); the state's text reads "Speed is lowered by 1". Hindered as well: the lower of Speed − 1 and half his Speed.
+
 ### n885-stone-blood · v0.0.885 · Stone Blood gives its Guard by itself
 Do: When an **Ash Templar** hits **Thaugrim (level 1)** with Searing Cut, use Stone Blood in the Reactions message.
 Expect: Thaugrim gains Guard 6 without a button click, and the Guard takes from that hit.

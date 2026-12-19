@@ -18,7 +18,7 @@ a Down creature is offered no Reaction (v0.0.775: but a Last Gasp one): true | t
 halving 15 Vigor and 1 Resolve (the half taken rounded up): 7 off -> {"B":{"l":8,"n":0},"M":{"l":0,"n":1}}
 --- (4) Strained, Bloodied (Chapter 4)
 a Bloodied enemy's space: passable as Difficult Terrain: dt | a healthy enemy's: block | an ally's: dt
-Speed -2 from Strained (not Bloodied), PC and NPC: true
+Speed -1 from Strained (v0.0.886; not Bloodied), PC and NPC: true
 --- (5) the cards
 Shield of Faith: turn interrupt {"moment":"damage","when":["source:trait:strike","source:direct","user:mark:judge","target:ally"]} on:target halve | 1R | The creature you Judged would damage the target with a [Strike] Action.
 Rebuke: turn trigger {"moment":"movement","when":["user:enemy",{"atMost":["user:distance",2]}]} on:user | 1R | An enemy within 2 squares of you moves.

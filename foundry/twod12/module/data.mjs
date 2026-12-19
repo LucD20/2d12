@@ -119,8 +119,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     deriveHealth(this);
     // the core rework batch 2 (book, Chapter 4, Bloodied): Speed −2 (minimum 1, with Exhausted's, before halving); Steadiness −1 (it can go below 0: defense.mjs steadinessOf)
     // v0.0.535 (Lucas, 2026-11-27): the Speed −2 moved from Bloodied to Strained (minimum 1); Bloodied keeps its Steadiness −1 and opens its space (roundrules.mjs creatureWay)
-    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.exhaustedNow ?? 0) + (this.strained ? 2 : 0) });
-    this.speedMinus = (this.exhaustedNow ?? 0) + (this.strained ? 2 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
+    // v0.0.886 (Lucas, 2026-12-19: "lets just change the strained to -1"): Speed −1
+    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.exhaustedNow ?? 0) + (this.strained ? 1 : 0) });
+    this.speedMinus = (this.exhaustedNow ?? 0) + (this.strained ? 1 : 0);   // v0.0.772 (P2): kept for the Speed of one use (speedmods.mjs speedFor)
 
     this.rallyHeal = Math.ceil((this.bdt + mdtFull) / 3);   // Rally Points use the Health Pool before Exhausted lowers Resolve; v0.0.583 (Lucas, 2026-11-30): a third (was a quarter)
     // v0.0.243 (pack R; book, Rally Points): the class's Rally value + 1 / 2 / 3 / 4 by Stage (v0.0.407: Stages 0 to 3).
@@ -337,8 +338,8 @@ export class NpcData extends CharacterData {
     this.reach = Math.max(1, Number(this.reachBase) || 1);   // the stat block's Reach (edited in the sidebar)
     this.steadiness = Math.max(0, Number(this.steadiness) || 0);
     this.attributesBase = { ...(this.attributes ?? {}) }; this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));   // E2: Riled, Winded (the typed numbers stay in attributesBase: the Builder)
-    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.strained ? 2 : 0) + this.exhaustedNow });   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer; v0.0.881: Exhausted
-    this.speedMinus = (this.strained ? 2 : 0) + this.exhaustedNow;   // v0.0.772 (P2): speedmods.mjs speedFor   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
+    this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.strained ? 1 : 0) + this.exhaustedNow });   // v0.0.535: Strained (v0.0.886: Speed −1, minimum 1); Bloodied no longer; v0.0.881: Exhausted
+    this.speedMinus = (this.strained ? 1 : 0) + this.exhaustedNow;   // v0.0.772 (P2): speedmods.mjs speedFor   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
     // NPCs do not use the Dying and Shattered tables: at 0 HP they die with more lethal damage, or fall unconscious with more nonlethal.
     if (this.atZero) this.zeroState = this.lethal > this.nonlethal ? "Dead (more Lethal damage)" : (this.nonlethal > this.lethal ? "Unconscious (more Nonlethal damage)" : "Dead or Unconscious (the GM chooses)");
     // v0.0.527 (Lucas, 2026-11-26: "Lets remove this rule"; book, Rally Points: "NPCs have no Rally Points"): none, and none an Action can let it

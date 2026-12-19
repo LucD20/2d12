@@ -419,7 +419,7 @@ export async function pcModel(sheet, ctx) {
     if (e?.getFlag?.(F, "wound")) continue;
     const base = String(c.name ?? "").replace(/\s+\d+$/, "").toLowerCase();
     const raw = e ? (e.getFlag?.(F, "description") || e.description || e.getFlag?.(F, "hover") || effectWhat(e) || ctexts[base] || "") : "";
-    const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there)." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 2 (to a minimum of 1)." : "");
+    const text = e ? (await enrich(raw, a)) || esc(plainEnrichers(hoverOf(e.getFlag?.(F, "hover"), ""))) : esc(c.name === "Bloodied" ? "Your Vigor damage is at or past your Vigor. Your Steadiness is lowered by 1, and any creature can pass through your space (it is Difficult Terrain for it, and it can't end its movement there)." : c.name === "Strained" ? "Your Resolve damage is at or past your Resolve. Your Speed is lowered by 1 (to a minimum of 1)." : "");
     const tone = e ? (effectPolarity(e) === "buff" ? "good" : "harm") : "harm";
     conditions.push({ id: c.id ?? "", name: c.name, img: c.img, glyph: isCondGlyph(c.img), initial: c.name[0], text: text + offNote(c.id), off: offFx.has(c.id), pill: c.dur || "until removed", tone, counter: !!c.counter, valued: !!(c.valued || c.counter) });
   }

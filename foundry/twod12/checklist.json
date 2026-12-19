@@ -327,6 +327,14 @@
    "name": "Playtest: Thaugrim",
    "items": [
     {
+     "id": "n886-strained",
+     "v": "v0.0.886",
+     "title": "Strained is Speed −1",
+     "do": "When **Thaugrim (level 1)** becomes Strained, read his Speed on the sheet and his Advance; then Hinder him too.",
+     "expect": "His Speed is 1 lower than before (not 2); the state's text reads \"Speed is lowered by 1\". Hindered as well: the lower of Speed − 1 and half his Speed.",
+     "rev": 1
+    },
+    {
      "id": "n885-stone-blood",
      "v": "v0.0.885",
      "title": "Stone Blood gives its Guard by itself",

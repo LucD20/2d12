@@ -180,7 +180,7 @@ You are Bloodied while your Vigor damage is equal to or more than your Vigor. Wh
 
 ### Strained
 
-You are Strained while your Resolve damage is equal to or more than your Resolve. While you are Strained, your mind frays: your **Speed** is lowered by 2 (to a minimum of 1).
+You are Strained while your Resolve damage is equal to or more than your Resolve. While you are Strained, your mind frays: your **Speed** is lowered by 1 (to a minimum of 1).
 
 Bloodied and Strained end as soon as healing brings that damage below the threshold: your Speed, your Steadiness and your space come back at once. Actions and features use them too: a card's **Bloodied** and **Strained** lines (see [[Effect Timing]]), or "when an ally becomes Bloodied".
 

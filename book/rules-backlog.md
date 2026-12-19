@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## STRAINED: SPEED −1 (Lucas, 2026-12-19, after the Ash Cult playtest: "lets just change the strained to -1"; `pack-ashcult-fixes`, Foundry v0.0.886)
+
+- [x] **(Chapter 4, Strained; the Glossary; Chapter 3's Hindered example; Foundry v0.0.886)** Strained lowers Speed by 1, was 2 (minimum 1). Why: Resolve damage lands most on the high-Vigor front line, and a flat −2 took a large share of a low Speed (4 to 2); with Hindered, Speed 4 or 5 fell to 1. Bloodied stays Steadiness −1 and an open space. The base Speed stays 5 (Lucas asked about 6: Speed is one Advance, a turn holds several).
+
 ## THE TALENTS DOCUMENT (Lucas, 2026-12-19: "make a Talents html book"; `pack-talents-book`, Foundry v0.0.884)
 
 - [x] **(book `rules-src/22-talents.md`, `cards/stage0/talents-party1.json`)** A Talents document with the playtest PCs' Combat Talents as cards (Party 1's four; the first playtest PCs' four, with the Actions they give); the Skill Talents stay in the Skills chapter, linked. Chapter 5's note points to it; every other Talent slot stays empty.
