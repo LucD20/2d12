@@ -30,6 +30,10 @@ Expect: Damage lands without an Apply click (the world setting Apply damage auto
 
 ## Now
 
+### n885-ruler-dt · v0.0.885 · Difficult Terrain costs 1 more, once, on the ruler
+Do: Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.
+Expect: The second diagonal into the Line costs 3 (not 4); the overlap square costs 2 (not 4). The ruler's total matches the squares the move uses.
+
 ### n866-aura-move · v0.0.866 · An Aura applies when its creature's movement ends
 Do: In a combat, move the **Ash Acolyte** so that **Durnik Hearthguard (level 1)** ends inside its Aura, then move it away again. Then, with Durnik's token selected (his vision on), put the Ash Acolyte out of his sight in a part of the map he has already seen.
 Expect: Durnik gains the Aura's Effect as soon as the Acolyte's movement ends and loses it as soon as the next one ends (not one movement late, not at the end of the turn). With the Acolyte out of sight, no Aura outline or squares show through the fog of war.
@@ -180,6 +184,10 @@ Expect: The roll window's passives show "Ignores Guard: all N"; the damage card'
 
 ## Playtest: Durnik Hearthguard
 
+### n885-shield-log · v0.0.885 · Shield of Faith's half in the Encounter Report
+Do: When **Durnik Hearthguard (level 1)** has Judged the **Ash Priest** and it Strikes an ally, use Shield of Faith; then open the Encounter Report.
+Expect: The ally's line names Shield of Faith in its reduction; Durnik's Prevented counts it; the Priest's "Of it, class cards" counts it and "Would reach a plain PC" is the damage before the half.
+
 ### n884-talent-category · v0.0.884 · The playtest Talents' Actions say Combat Talent
 Do: Open **Durnik Hearthguard (level 1)**'s sheet and read Oath of Burden and Bear the Blow (Shared Burden's Actions).
 Expect: Each card's head reads "Combat Talent 1", not "Playtest Talent 1".
@@ -193,6 +201,10 @@ Do: When **Durnik Hearthguard (level 1)** Judges at the start of an encounter, p
 Expect: The card reads "Target: An enemy you can see" with no Distance, and the far enemy is Judged.
 
 ## Playtest: Thaugrim
+
+### n885-stone-blood · v0.0.885 · Stone Blood gives its Guard by itself
+Do: When an **Ash Templar** hits **Thaugrim (level 1)** with Searing Cut, use Stone Blood in the Reactions message.
+Expect: Thaugrim gains Guard 6 without a button click, and the Guard takes from that hit.
 
 ### n877-battering-charge · v0.0.877 · Battering Charge: 2 squares, through Difficult Terrain, its Tier lines
 Do: When **Thaugrim (level 1)** Charges an enemy 2 squares away, then one behind an ally (his space on the line), then uses the Basic Attack from the Charge card on a Bloodied enemy; once, Basic Attack from the HUD.
@@ -291,6 +303,14 @@ Rev: 3
 
 ## Playtest: Ragde
 
+### n885-ragde-notes · v0.0.885 · Channel Elements at the start, the Gate lock, the Stone Slab, the burning square
+Do: Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter card, press Channel Elements and pick the Earth Gate. Then try Heat Haze and Heat Shimmer; use Fault Line 3 AP on an **Ash Acolyte** and let its Save settle; open Channel Elements' card; switch to the Fire Gate and Critical a creature; Tier 2 an Earth Blast on an **Ash Templar** that it Bloodies.
+Expect: The row is ticked done and the next row starts, with no extra click; long row text wraps and "More" sits under it. Heat Haze is refused ("can't use Heat Haze... Fire Gate"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads "[HT: Turn]: [V] 2 Fi". The Tier 2 card doesn't show "On Tier 3, Pushed 1".
+
+### n885-stonebind · v0.0.885 · Stonebind Grit's Steadiness −2 below 0
+Do: When **Ragde (level 1)** lands Stonebind Grit on the **Ash Templar** (Steadiness 1) at Tier 1, open its sheet, then Push it 1.
+Expect: Steadiness reads −1; the Push moves it 2 squares.
+
 ### n883-channel-elements · v0.0.883 · Channel Elements names no Gate; the class window by Gate
 Do: When **Ragde (level 1)** is in a combat, open Channel Elements' card, use it for 1 AP and pick the Fire Gate, then again for the Earth Gate. Open the Kineticist's class window.
 Expect: The card's Effect reads "One of your Gates becomes your active Gate (EoE)." and no Effect names a Gate; the pick still offers Earth Gate and Fire Gate, each gives its Gate and ends the other. The class window has Features (Channel Elements, Elemental Blast), Earth Gate (Living Stone) and Fire Gate (Heat Haze).
@@ -374,6 +394,10 @@ Expect: The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats "−
 Rev: 1
 
 ## Playtest: GM
+
+### n885-hud-discs · v0.0.885 · The HUD's [V] / [R], the condition discs under a neighbour
+Do: Select the **Ash Templar** and read its Actions tab (Searing Cut, Brand of Dread, Call of the Pyre); put a Condition on a token and move another token so it overlaps the first one's discs.
+Expect: Each line shows [V] or [R] before its Distance, in the pool's color (Brand of Dread and Call of the Pyre: [R]). The discs show above their own token but under a token drawn above it.
 
 ### batch-b-motion-perf · v0.0.773 · Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime
 Do: Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle "Hit and collision sounds" off and trigger a Reaction.

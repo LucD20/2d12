@@ -56,10 +56,11 @@ function sumParts(found) {
 
 /**
  * A creature's Steadiness (v0.0.174): its own (folk, NPC) plus `stats` rules (defense steadiness), summed as a Defense (v0.0.778).
- * Bloodied lowers it by 1 (can go below 0). Returns { base, total, parts }.
+ * Bloodied lowers it by 1. v0.0.885 (Lucas, Ash Cult playtest: Stonebind Grit's −2 did nothing on a Steadiness 1 creature; book, Chapter 3, Below 0):
+ * any penalty can take it below 0, not only Bloodied's. Returns { base, total, parts }.
  */
 export function steadinessOf(actor, opts = {}) {
-  const base = Math.max(0, Number(actor?.system?.steadiness) || 0), found = [];
+  const base = Number(actor?.system?.steadiness) || 0, found = [];
   for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly })) {
     if (r.stat !== "defense" || r.defense !== "steadiness") continue;
     const mult = r.timesValue ? Math.max(1, Number(e.getFlag?.("twod12", "value")) || 1) : 1;
@@ -69,7 +70,7 @@ export function steadinessOf(actor, opts = {}) {
   const parts = sumParts(found).parts;   // v0.0.778: as a Defense (bonuses add, a name to 2, at most 4; increases outside)
   if (!opts.baseOnly && actor?.system?.bloodied) parts.push({ name: "Bloodied", bonus: -1 });
   const sum = base + parts.reduce((s, p) => s + p.bonus, 0);
-  return { base, total: actor?.system?.bloodied ? sum : Math.max(0, sum), parts };
+  return { base, total: sum, parts };
 }
 
 /** Which Defense an Action faces: { type: "vs", key } | { type: "armor" } | { type: "ward" } | null. src: rollSource() of the user. */

@@ -18,6 +18,7 @@ console.log("a first diagonal:", mv.hardStepCost(1, 1, false), "-> Difficult:", 
 console.log("a second diagonal:", mv.hardStepCost(2, 2, false), "-> Difficult:", mv.hardStepCost(2, 2, true), "(the book: 3; it was 4)");
 console.log("Foundry's own terrain already priced it 2 (no stacking):", mv.hardStepCost(1, 2, true), "| a step with no length given:", mv.hardStepCost(NaN, 1, true));
 console.log("on a 5-foot grid (Foundry gives feet): a straight step", mv.hardStepCost(5, 5, true, 5), "| a second diagonal", mv.hardStepCost(10, 10, true, 5));
+console.log("v0.0.885: Foundry's region (x2) priced a second diagonal 4:", mv.hardStepCost(2, 4, true), "| two regions on a square (x4):", mv.hardStepCost(1, 4, true), "| a region this system missed:", mv.hardStepCost(2, 4, false), "| a wall:", mv.hardStepCost(1, Infinity, true));
 console.log("two sources on one square (Darkness and an ally's space): the price is a yes or no, once:", mv.hardStepCost(1, 1, true || true));
 console.log("the grid rules (the SIM): straight", GR.stepCost(false, 0, true), "| first diagonal", GR.stepCost(true, 0, true), "| second diagonal", GR.stepCost(true, 1, true), "| plain second diagonal", GR.stepCost(true, 1, false));
 

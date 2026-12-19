@@ -42,7 +42,7 @@ a player can't Skip all others: pass,wait
 the GM can: pass,skip | nothing used: 0
 [twod12 Reactions] damage: offered Shield (Nari), Shot (Lana)
 the damage moment's message: the base slab Strike → Krysta | 9 held | its face: Bandit | the Interrupt tag: true
-the held damage (no halving Reaction): {"half":false,"halfBy":"","vigorHalf":false,"vigorBy":"","split":null,"id":"id9","gained":0,"never":false}
+the held damage (no halving Reaction): {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"id9","gained":0,"never":false}
 --- v0.0.273: the order, the clock, Move back, the Action's link
 resolves: 0,1,2 | 2 sooner (v0.0.638: order 1 resolves first): true 0,2,1 | the first can't go sooner: false | the last can't go later: false
 who manages: true false true | time left paused: 41000 3000

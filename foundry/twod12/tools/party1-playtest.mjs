@@ -339,8 +339,9 @@ export const PARTY1_CARDS = [
       {
         heading: "Fire Gate",
         traits: ["ranged"],
-        // v0.0.864 (E4): the burning square, a button on the Critical and on this Mode's Bloodied line
-        foundry: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "@Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{one square the target occupies becomes [HT: Turn]: [V] 2 Fi} (1 round)"]] },
+        // v0.0.864 (E4): the burning square, a button on the Critical and on this Mode's Bloodied line; v0.0.885 (Lucas, Ash Cult playtest): only
+        // "[HT: Turn]: [V] 2 Fi" is the button, the rest of the line is text
+        foundry: { sub: [["one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)", "one square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|ht:turn|htdamage:[V] 2 Fi|rounds:1|quick:yes]{[HT: Turn]: [V] 2 Fi} (1 round)"]] },
         distance: "4 / 8 / 12 sq.",
         body: [
           { label: "Attack", text: "Power vs. Armor Defense" },
@@ -397,7 +398,10 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "gold", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). v0.0.872: the toggle doesn't spend the Encounter use (noFrequency)." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 },
+      // v0.0.885 (Lucas, Ash Cult playtest: "Actions of the gates arent active should be blocked"; book, Kineticist: a Gate's Feature works while that Gate is active)
+      rules: [{ ruleType: "limits", blocksActions: true, when: ["action:name:heat-haze", { not: "self:effect:fire-gate" }] }],
+      automation: "gold", automationNote: "Blocked unless the Fire Gate is active (v0.0.885). 1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). v0.0.872: the toggle doesn't spend the Encounter use (noFrequency)." }
   },
   {
     name: "Fault Line",

@@ -60,6 +60,8 @@ console.log("--- the Scoundrel's data (v0.0.678)");
   const CC = await import(ROOTURL + "module/chatcards.mjs");
   const m = b => ({ rows: [{ preB: b, preS: false }] });
   console.log("  chat: a Bloodied/Strained line shows on a Bloodied target:", CC.showStateLine(m(true), "Bloodied/Strained"), "| on a target neither:", CC.showStateLine(m(false), "Bloodied/Strained"));
+  const mt = t => ({ rows: [{ preB: true, preS: false, tier: t }] });   // v0.0.885: a line that names its Tier
+  console.log("  v0.0.885: \"On Tier 3, Pushed 1\" on a Bloodied target's Tier 2:", CC.showStateLine(mt(2), "Bloodied", "On Tier 3, Pushed 1."), "| its Tier 3:", CC.showStateLine(mt(3), "Bloodied", "On Tier 3, Pushed 1."), "| not rolled yet:", CC.showStateLine({ rows: [{ preB: true }] }, "Bloodied", "On Tier 3, Pushed 1."), "| an Effect line naming a Tier:", CC.showStateLine(mt(2), "Effect", "On Tier 3, Prone."));
 }
 {
   const fs = await import("node:fs"), src = n => fs.readFileSync(new URL(n, ROOTURL), "utf8");

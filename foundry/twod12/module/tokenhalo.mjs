@@ -10,7 +10,7 @@ import { shownEffects, effectNumber, discsOn } from "./tokenfx.mjs";
 import { shadowed } from "./rulequery.mjs";   // v0.0.781: a faint instance gets no disc
 
 const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
-const HALO_SORT = 1e6;             // above every token at its elevation
+const HALO_OVER = 0.5;            // v0.0.885 (Lucas, Ash Cult playtest: the discs drew over the tokens next to them): just above its own token (was 1e6, above every token)
 const BADGE = 96;                  // the disc's texture, in pixels
 const entries = new Map();         // token id -> { token, sprites, key }
 const badgeCache = new Map();      // texture uid | tint | value -> disc texture
@@ -212,7 +212,7 @@ function place(entry) {
     s.alpha = alpha;
     if ("elevation" in s && s.elevation !== elevation) s.elevation = elevation;
     if ("sortLayer" in s) s.sortLayer = mesh?.sortLayer ?? TOKENS_LAYER();
-    if ("sort" in s && s.sort !== HALO_SORT) s.sort = HALO_SORT;
+    if ("sort" in s) { const want = (Number(mesh?.sort) || 0) + HALO_OVER; if (s.sort !== want) s.sort = want; }
   });
 }
 const tick = () => { for (const entry of entries.values()) place(entry); };

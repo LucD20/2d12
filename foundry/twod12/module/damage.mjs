@@ -67,8 +67,11 @@ export async function applyToActor(actor, a, opts = {}) {
       // pack TALENTS-PT (Bear the Blow): the split is made before the reduction and the Guard (share.mjs): a keeps the subject's part
       if (r.split) { try { await (await import("./share.mjs")).applySplit(actor, a, r.split, opts); } catch (e) { console.warn("twod12 | the split", e); } }
       // v0.0.771 (stage 7b, Drop & Absorb): heldDamage halveVigor halves the Vigor part only
-      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the Vigor damage${r.vigorBy ? ` (${esc(r.vigorBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
-      if (r.half) { const off = M.halveHeld(a); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the damage${r.halfBy ? ` (${esc(r.halfBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
+      // v0.0.885 (Lucas, Ash Cult playtest: Shield of Faith's half was in no class card's column, Durnik "Prevented" nothing): a half is a
+      // reduction another creature's card made (opts.report, read by the Encounter Log as the others)
+      const halfMod = (off, by, uuid) => { if (off > 0 && opts.report) (opts.report.mods ??= []).push({ kind: "reduce", half: true, label: by || "Half", v: off, ...(uuid ? { byUuid: uuid } : {}) }); };
+      if (r.vigorHalf) { const off = M.halveHeld(a, ["B"]); halfMod(off, r.vigorBy, r.vigorUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the Vigor damage${r.vigorBy ? ` (${esc(r.vigorBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
+      if (r.half) { const off = M.halveHeld(a); halfMod(off, r.halfBy, r.halfUuid); if (off) ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-shield-halved", `<b>${esc(actor.name)}</b> takes <b>half</b> of the damage${r.halfBy ? ` (${esc(r.halfBy)})` : ""}: <b>${off}</b> turned away.`, "fxm") }); }
     } catch (e) { console.warn("twod12 | moment", e); }
   }
   const d = actor.system.damage, upd = {}, early = {};

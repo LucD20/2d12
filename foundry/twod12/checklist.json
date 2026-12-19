@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n885-ruler-dt",
+     "v": "v0.0.885",
+     "title": "Difficult Terrain costs 1 more, once, on the ruler",
+     "do": "Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.",
+     "expect": "The second diagonal into the Line costs 3 (not 4); the overlap square costs 2 (not 4). The ruler's total matches the squares the move uses.",
+     "rev": 1
+    },
+    {
      "id": "n866-aura-move",
      "v": "v0.0.866",
      "title": "An Aura applies when its creature's movement ends",
@@ -282,6 +290,14 @@
    "name": "Playtest: Durnik Hearthguard",
    "items": [
     {
+     "id": "n885-shield-log",
+     "v": "v0.0.885",
+     "title": "Shield of Faith's half in the Encounter Report",
+     "do": "When **Durnik Hearthguard (level 1)** has Judged the **Ash Priest** and it Strikes an ally, use Shield of Faith; then open the Encounter Report.",
+     "expect": "The ally's line names Shield of Faith in its reduction; Durnik's Prevented counts it; the Priest's \"Of it, class cards\" counts it and \"Would reach a plain PC\" is the damage before the half.",
+     "rev": 1
+    },
+    {
      "id": "n884-talent-category",
      "v": "v0.0.884",
      "title": "The playtest Talents' Actions say Combat Talent",
@@ -310,6 +326,14 @@
   {
    "name": "Playtest: Thaugrim",
    "items": [
+    {
+     "id": "n885-stone-blood",
+     "v": "v0.0.885",
+     "title": "Stone Blood gives its Guard by itself",
+     "do": "When an **Ash Templar** hits **Thaugrim (level 1)** with Searing Cut, use Stone Blood in the Reactions message.",
+     "expect": "Thaugrim gains Guard 6 without a button click, and the Guard takes from that hit.",
+     "rev": 1
+    },
     {
      "id": "n877-battering-charge",
      "v": "v0.0.877",
@@ -491,6 +515,22 @@
    "name": "Playtest: Ragde",
    "items": [
     {
+     "id": "n885-ragde-notes",
+     "v": "v0.0.885",
+     "title": "Channel Elements at the start, the Gate lock, the Stone Slab, the burning square",
+     "do": "Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter card, press Channel Elements and pick the Earth Gate. Then try Heat Haze and Heat Shimmer; use Fault Line 3 AP on an **Ash Acolyte** and let its Save settle; open Channel Elements' card; switch to the Fire Gate and Critical a creature; Tier 2 an Earth Blast on an **Ash Templar** that it Bloodies.",
+     "expect": "The row is ticked done and the next row starts, with no extra click; long row text wraps and \"More\" sits under it. Heat Haze is refused (\"can't use Heat Haze... Fire Gate\"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads \"[HT: Turn]: [V] 2 Fi\". The Tier 2 card doesn't show \"On Tier 3, Pushed 1\".",
+     "rev": 1
+    },
+    {
+     "id": "n885-stonebind",
+     "v": "v0.0.885",
+     "title": "Stonebind Grit's Steadiness −2 below 0",
+     "do": "When **Ragde (level 1)** lands Stonebind Grit on the **Ash Templar** (Steadiness 1) at Tier 1, open its sheet, then Push it 1.",
+     "expect": "Steadiness reads −1; the Push moves it 2 squares.",
+     "rev": 1
+    },
+    {
      "id": "n883-channel-elements",
      "v": "v0.0.883",
      "title": "Channel Elements names no Gate; the class window by Gate",
@@ -644,6 +684,14 @@
   {
    "name": "Playtest: GM",
    "items": [
+    {
+     "id": "n885-hud-discs",
+     "v": "v0.0.885",
+     "title": "The HUD's [V] / [R], the condition discs under a neighbour",
+     "do": "Select the **Ash Templar** and read its Actions tab (Searing Cut, Brand of Dread, Call of the Pyre); put a Condition on a token and move another token so it overlaps the first one's discs.",
+     "expect": "Each line shows [V] or [R] before its Distance, in the pool's color (Brand of Dread and Call of the Pyre: [R]). The discs show above their own token but under a token drawn above it.",
+     "rev": 1
+    },
     {
      "id": "batch-b-motion-perf",
      "v": "v0.0.773",

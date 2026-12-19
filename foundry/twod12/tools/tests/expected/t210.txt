@@ -32,7 +32,7 @@ all answered, two on the stack: waits for the GM: true | the drag (a player's re
 first to resolve: cs on Bandit
 v0.0.638: its damage still to come: the stack waits: true | its damage lands (the Bandit's source):
 then: bof on Krysta
-the moment's answer: {"half":false,"halfBy":"","vigorHalf":false,"vigorBy":"","split":null,"id":true,"gained":0,"never":false}
+the moment's answer: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":true,"gained":0,"never":false}
 edited in place, no new message: true true | no overlay for it any more (done): true
 the collapsed line: BA KR · LA NA 9 4 | faces in resolve order: Bandit, Krysta, Lana, Nari | icons (Font Awesome, v0.0.276): fa-check fa-burst fa-crosshairs fa-shield-halved fa-chevron-down | no <svg> in the content: true
 the result chip: struck held, final: <s>9</s> 4
@@ -92,7 +92,7 @@ the timer is off by default: false
 [twod12 Reactions] damage: offered Shield of Faith (Nari), Bulwark of Faith (Nari), Covering Shot (Lana)
 the GM's Cancel in the header: true | a player can't cancel: false
 confirmed, before Resolve: true | the Cancel still there: true
-the GM cancels: nothing resolved: 0 | the damage goes on as if nobody reacted: {"half":false,"halfBy":"","vigorHalf":false,"vigorBy":"","split":null,"id":"","gained":0,"never":false} | the message: BA KR · cancelled 9
+the GM cancels: nothing resolved: 0 | the damage goes on as if nobody reacted: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"never":false} | the message: BA KR · cancelled 9
 a click after it does nothing: 0
 [twod12 Reactions] damage: offered Shield of Faith (Nari), Bulwark of Faith (Nari), Covering Shot (Lana)
-its message deleted: the moment is cancelled, no timer left to resolve it: {"half":false,"halfBy":"","vigorHalf":false,"vigorBy":"","split":null,"id":"","gained":0,"never":false} | wired to the delete hook: true
+its message deleted: the moment is cancelled, no timer left to resolve it: {"half":false,"halfBy":"","halfUuid":"","vigorHalf":false,"vigorBy":"","vigorUuid":"","split":null,"id":"","gained":0,"never":false} | wired to the delete hook: true

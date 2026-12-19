@@ -26,7 +26,7 @@ export function squareHard(m = {}, sq = {}) {
 
 /**
  * The ruler's and the drag's price of one step (Foundry's units). step: the step's length; cost: what Foundry priced it (its own terrain);
- * unit: one square. Difficult Terrain costs 1 square more, once, and never stacks on Foundry's own price (hardStepCost). A mover whose
+ * unit: one square. Difficult Terrain costs 1 square more, once, in place of Foundry's own price (hardStepCost). A mover whose
  * movement ignores everything pays the bare step; one that ignores terrain pays the bare step unless a creature's space makes it dearer.
  */
 export function stepCostOf(m, sq, step, cost, unit = 1) {

@@ -22,7 +22,7 @@ stored when applied (11 + the origin's Modifier, 13 without): true | the card ke
 Dwarf 1                                            1 (base 1)
 Dwarf 1 + a Feature +1                             2 (base 1, Rooted 1)
 0 + an effect +2 and a Feature +1 (they add up, v0.0.778) 3 (base 0, Stone Skin 2, Rooted 1)
-1 + an effect -2 (never below 0)                   0 (base 1, Slippery -2)
+1 + an effect -2 (below 0, v0.0.885)               -1 (base 1, Slippery -2)
 0 + a bonus to every Defense (doesn't count)       0 (base 0)
 a Defense setting can be of the kind Steadiness: true | the side tile shows it: true
 --- Relocate keeps the target within your Reach; Reposition avoids Hazardous Terrain

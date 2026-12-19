@@ -69,11 +69,15 @@ export function clumsyIn(mode, rows = []) {
 
 /** v0.0.533 (pure; book, Chapter 3): what a step costs. step: its normal cost (1 square, a second diagonal 2), in the grid's units; cost: what
  *  Foundry priced it (its own terrain in it); hard: the square is Difficult Terrain for the mover; unit: one square in the grid's units (5 on a
- *  5-foot grid). Difficult: 1 square more than the step, once (Foundry's higher price kept, never added to). */
+ *  5-foot grid). Difficult: 1 square more than the step, once (v0.0.885: Foundry's own multiplied price is replaced, never kept or added to). */
 export function hardStepCost(step, cost, hard, unit = 1) {
-  if (!hard) return cost;
-  const u = Number(unit) > 0 ? Number(unit) : 1;
-  return Number.isFinite(step) && step > 0 ? Math.max(cost, step + u) : (Number(cost) || 0) + u;
+  const u = Number(unit) > 0 ? Number(unit) : 1, known = Number.isFinite(step) && step > 0;
+  if (!known) return hard ? (Number(cost) || 0) + u : cost;
+  if (Number(cost) === Infinity) return cost;   // a wall or a closed square stays closed
+  // v0.0.885 (Lucas, Ash Cult playtest: a Wolf's ruler read 6 for 5): Foundry's Difficult Terrain region multiplies (x2), so a second diagonal
+  // came to 4 and two regions on one square to x4; the book says 1 more, once: the step plus 1, whatever Foundry priced it
+  if (hard) return step + u;
+  return Number(cost) > step + u ? step + u : cost;   // a region this system didn't read still counts once
 }
 
 /**

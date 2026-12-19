@@ -76,6 +76,16 @@ const shortLabel = (l, s) => { const st = l.stamps ?? []; if (st.length < 2 || s
 const stampHtml = (l, s) => (s.off && (s.lock || l.grant)
   ? `<button type="button" class="hb-st no" disabled title="${esc(s.why || "")}">${esc(shortLabel(l, s))}</button>`
   : `<button type="button" class="hb-st${s.off ? " no" : ""}" data-hud="${l.grant ? "grant" : "use"}" data-ap="${n0(s.ap)}"${l.grant ? ` data-effect="${esc(l.grant.effect)}" data-index="${n0(l.grant.index)}"${l.grant.target ? ` data-target="${esc(l.grant.target)}"` : ""}` : ""} aria-label="${esc(`Use ${l.name}, ${s.label}`)}">${esc(shortLabel(l, s))}</button>`);
+/** v0.0.885 (Lucas, Ash Cult playtest: "On the HUD, I think we should include if it deals Vigor or Resolve damage"; pure): the pools an Action's
+ *  Tiers deal damage to, as the book writes them: "V", "R", "V/R" (one Tier each, or a Tier the player chooses), "" for none. */
+export function poolsOf(versions = []) {
+  const seen = new Set();
+  for (const v of versions ?? []) for (const k of ["t1", "t2", "t3"]) for (const i of v?.[k] ?? []) {
+    if (!(i?.dice || i?.useW || i?.useD || i?.useAt)) continue;
+    if (i.pool === "M") seen.add("R"); else if (i.pool === "C") { seen.add("V"); seen.add("R"); } else seen.add("V");
+  }
+  return ["V", "R"].filter(x => seen.has(x)).join("/");
+}
 export function lineHtml(l) {
   const stamp = s => stampHtml(l, s);
   // v0.0.616 (Lucas, checklist v0.0.615 pt24-versions-hud: "the HUD with multiple actions now always show the APs, instead of only on a hover"):
@@ -86,7 +96,7 @@ export function lineHtml(l) {
   // v0.0.627 (Lucas, v0.0.626 report: "Remove these numbers"): no AP hint on the line; its stamps show on a hover
   const apHint = l.escTag ? `<span class="h3-esc">${esc(l.escTag)}</span>` : "";
   // v0.0.625 (Lucas, hud-range-tabs: "Still dont show distance"): the line's roll text is hidden (.r), so the Distance has its own label
-  const dist = l.dist ? `<span class="h3-dist">${esc(l.dist)}</span>` : "";
+  const dist = l.dist || l.pools ? `<span class="h3-dist">${l.pools ? `<span class="h3-pool${l.pools === "R" ? " r" : l.pools === "V" ? " v" : ""}">${esc(`[${l.pools}]`)}</span>` : ""}${esc(l.dist ?? "")}</span>` : "";   // v0.0.885: its pools first
   // v0.0.881 (Lucas: "A new Features tab in the Token HUD"): a Feature's or a Talent's line (l.feat) shows its card on a click
   return `<div class="${cls}" data-item-id="${esc(l.id ?? "")}"${l.feat ? ' data-hud="feat" role="button" tabindex="0"' : l.pass ? "" : ` data-hud="line"${l.id ? ' draggable="true"' : ""}`}><b>${esc(l.name)}</b>${dist}${apHint}<span class="hb-sts">${stamps}</span>${l.sub ? `<span class="r">${esc(l.sub)}</span>` : ""}</div>`;
 }

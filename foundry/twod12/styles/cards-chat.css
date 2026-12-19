@@ -1426,8 +1426,9 @@
 }
 .twod12-type .twod12.chat.cc.startstack .ss-row {
   display: flex;
+  flex-wrap: wrap; /* v0.0.885 (Lucas, Ash Cult playtest: "The format is broken for longer texts"): a wide Use button goes to the next line, the name keeps its room */
   align-items: center;
-  gap: 6px;
+  gap: 4px 6px;
 }
 /* v0.0.635 (the checklist on v0.0.634, judge-start-free-map: the portraits filled the row): the row's face, as the Reactions card's (stack.css .rx2 .rx-av) */
 .twod12-type .twod12.chat.cc.startstack .rx-av {
@@ -1458,7 +1459,7 @@
   text-align: center;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-nm {
-  flex: 1 1 auto;
+  flex: 1 1 70px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1470,6 +1471,7 @@
   align-items: center;
   gap: 4px;
   flex: none;
+  margin-left: auto;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-use {
   padding: 2px 7px;
@@ -1484,6 +1486,14 @@
   margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid var(--ui-hairline);
+}
+/* v0.0.885 (Lucas, Ash Cult playtest): "More" on its own line under the folded text, never over its last line */
+.twod12-type .twod12.chat.cc.startstack .ss-desc .cc-fade-more {
+  position: static;
+  display: block;
+  width: max-content;
+  margin: 1px 0 0 auto;
+  background: none;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-ft,
 .twod12-type .twod12.chat.cc.startstack .ss-end {

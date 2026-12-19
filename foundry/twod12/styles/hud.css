@@ -875,6 +875,10 @@
   flex: none;
 }
 .twod12-hud .hb-gr .hb-ln > .h3-dist { display: none; }
+/* v0.0.885 (Lucas, Ash Cult playtest): the pools an Action damages, before its Distance, in the pools' colors */
+.twod12-hud .h3-pool { margin-right: 4px; font-weight: 700; }
+.twod12-hud .h3-pool.v { color: var(--ui-vig-ink); }
+.twod12-hud .h3-pool.r { color: var(--ui-res-ink); }
 .twod12-hud .hb-st {
   border: 0;
   background: var(--ui-btn-primary-bg);

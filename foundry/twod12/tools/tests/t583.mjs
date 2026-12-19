@@ -42,7 +42,7 @@ check("Stonebind Grit: the target's square, Difficult Terrain, 2 rounds", /at:ta
 check("Living Stone: your square, Difficult Terrain, to the end of the encounter", /distance:0\|at:self\|one:yes\|difficult:yes\|expire:eoe/.test(tmpl(ls.system.versions[0].effects)[0] ?? ""));
 const [earth, fire] = eb.system.versions;
 console.log(`  Fire Gate's Critical: ${tmpl(fire.critical)} | its own Bloodied line: ${tmpl(fire.stateLines?.bloodied)} | the Earth Gate's own: ${JSON.stringify(earth.stateLines ?? null)}`);
-check("the Fire Gate's burning square on its Critical and on its own Bloodied line", /at:target\|one:yes\|ht:turn\|htdamage:\[V\] 2 Fi\|rounds:1/.test(tmpl(fire.critical)[0] ?? "") && /^On Tier 3, @Template/.test(fire.stateLines?.bloodied ?? ""));
+check("the Fire Gate's burning square on its Critical and on its own Bloodied line", /at:target\|one:yes\|ht:turn\|htdamage:\[V\] 2 Fi\|rounds:1/.test(tmpl(fire.critical)[0] ?? "") && /^On Tier 3, one square the target occupies becomes @Template/.test(fire.stateLines?.bloodied ?? ""));
 check("the Earth Gate keeps the card's line (its Push), with no copy of its own", !earth.stateLines && /@Move\[pushed/.test(eb.system.stateLines?.bloodied ?? ""));
 check("a Mode's own line is read by the roll and drawn by the card model", /\.\.\.\(version\.stateLines \?\? \{\}\)/.test(src("module/actions.mjs")) && /v\.stateLines\?\.\[k\]/.test(src("module/cardmodel.mjs")));
 check("the Version schema stores it", /stateLines: new ObjectField\(\),\s+\/\/ v0\.0\.864/.test(src("module/data.mjs")));

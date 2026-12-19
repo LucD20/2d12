@@ -2,9 +2,22 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.857**. Tests: `node tools/tests/run.mjs` (565 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.885**. Tests: `node tools/tests/run.mjs` (587 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE ASH CULT PLAYTEST'S NOTES (Lucas, 2026-12-19; Fight 2 plus a Wolf, 6 rounds; built in v0.0.885, `pack-ashcult-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.885: `movepay.mjs hardStepCost`)** The ruler priced Difficult Terrain with Foundry's ×2 region: a second diagonal 4 (the book: 3), two regions on a square ×4. Now the step plus 1, once.
+- [ ] **The ruler's other gaps in his screenshots, not confirmed:** a 1-square move of a token beside allies read "3 sq (+2)"; a drag read "8 sq (+1)". Suspects: a big token's step read from the wrong square (`move.mjs bigMode`), the diagonal count across drags (`movepay.mjs diagonalStep`). Needs `game.twod12.rulerInfo()` and the scene's regions from his table.
+- [x] **(v0.0.885: `defense.mjs steadinessOf`)** Steadiness stopped at 0 unless Bloodied, so Stonebind Grit's −2 did nothing on Steadiness 1 (book, Chapter 3, Below 0).
+- [x] **(v0.0.885: a `limits` rule on Heat Haze, data only)** Heat Haze is blocked unless the Fire Gate is active (book: a Gate's Feature works while that Gate is active). Gate spells (Heat Shimmer) stay open: the book doesn't lock them.
+- [x] **(v0.0.885: `folk.json` version.after)** Stone Blood's Guard 6 was a button; it is given by itself, as Living Stone's.
+- [x] **(v0.0.885: `actions.mjs` waitPick, `encstart.mjs`)** Channel Elements from the Start of the Encounter card left its row unfinished (an Art's Mode card answered before the pick).
+- [x] **(v0.0.885: `chatcards.mjs`)** A settled Save card dropped its Effect lines, Fault Line's Stone Slab button with them; it keeps those with a button. A Bloodied / Strained line that names a Tier ("On Tier 3, Pushed 1") shows only once a target rolled that Tier.
+- [x] **(v0.0.885)** The Fire Gate's button is "[HT: Turn]: [V] 2 Fi"; the HUD's lines show [V] / [R]; Shield of Faith's half counts in the Encounter Log (class cards, Prevented); the condition discs sort with their token; the Start of the Encounter row wraps and its "More" sits under the text; a card's Special after its blocks has its own rule.
+- [ ] **The gallery was not reshot for v0.0.885's card change** (the Special after the blocks): its reference shots already all differ (HANDOFF, "Known to be broken").
+- [ ] **NPC Actions with more than damage (Lucas: "Lets go through each later, after corrections are done"):** the Ash Cult's, the Wolf's, one by one with him.
 
 ## ARMOR MATERIALS, PUNCTURE AND VICIOUS (book 2026-12-18, `pack-armor-materials`; Foundry built in v0.0.851 to v0.0.853, `foundry/armor-materials-plan.md`, its extensions approved by Lucas 2026-12-18)
 

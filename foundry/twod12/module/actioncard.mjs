@@ -168,6 +168,9 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   // the card's Special (a Structure card's), or an old card's prose (the description)
   let special = M.special ? stLine(M.special.label, await fmt(M.special)) : (M.prose ? `<div class="st-prose">${await enrich(M.prose, item)}</div>` : "");
   for (const l of M.after ?? []) special += stLine(l.label, await fmt(l));   // v0.0.604: the lines after the Tiers (a spell's Overcast)
+  // v0.0.885 (Lucas, Ash Cult playtest: Channel Elements' Special "seems like it is part of the Fire Gate"): after several blocks, the card's own
+  // lines sit under a rule of their own
+  if (special && M.versions.length > 1) special = `<div class="st-after">${special}</div>`;
   // Your roll (read-only), and the Use button of a one-Version card at its end
   let live = "";
   const oneBtn = M0.versions.length === 1 ? versions.map(useBtn).join("") : "";   // v0.0.520: Versions printed once (cardmodel.mjs merged) keep a Use button each

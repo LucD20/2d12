@@ -106,7 +106,7 @@ async function askOne(actor, item, { when = "start", ap = 0, asR = null } = {}) 
   const cost = Number(ap) || 0;
   if (R && cost > 0) { try { const C = await import("./combat.mjs"); if ((await C.spendAP(actor, cost, item.name, { reaction: true })) === false) return false; } catch (e) { return false; } }
   const label = down ? "Reaction (mark fell)" : when === "turn" ? "Start of the turn" : "Start of the encounter";
-  return !!(await useAction(actor, item, { free: true, ap: cost, ...(R ? { asReaction: true } : {}), label, ...(start ? { encStart: true } : {}), ...(marks ? { markToken: opt.token } : {}) }));
+  return !!(await useAction(actor, item, { free: true, ap: cost, waitPick: true, ...(R ? { asReaction: true } : {}), label, ...(start ? { encStart: true } : {}), ...(marks ? { markToken: opt.token } : {}) }));
 }
 
 /** v0.0.631: closes this client's question for one creature (it marked a creature another way: the chat card's button, the sheet). */

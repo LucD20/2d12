@@ -2631,7 +2631,6 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
    segment, so its dark blue label vanished: a lighter blue band with light text, still clearly paler than a rolled Critical's solid blue */
 /* v0.0.346 (Lucas: "copy the style of the other cards; see the Reactions card"): the start-of-the-encounter stack is an rx2 card (moment.mjs's
    look); these rules only add its row buttons and states. (v0.0.345's own look is gone.) */
-.twod12.chat.startstack .ss-it { display: flex; align-items: center; gap: 6px; }
 .twod12.chat.startstack .rx-it > b.ss-nm { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .twod12.chat.startstack .ss-btns { flex: none; display: inline-flex; align-items: center; gap: 3px; }
 .twod12.chat.startstack .ss-use { width: auto; margin: 0; }

@@ -1383,6 +1383,12 @@
   padding-top: 5px;
   border-top: 1px solid var(--ui-rule-gold);
 }
+/* v0.0.885: the card's own lines after its blocks (a Special, an Overcast) end the last block (actioncard.mjs st-after) */
+.twod12-type .twod12.acard.d2.st .st-after {
+  margin-top: 7px;
+  padding-top: 5px;
+  border-top: 1px solid var(--ui-rule-gold);
+}
 .twod12-type .twod12.acard.d2.st .st-bh {
   display: flex;
   align-items: center;

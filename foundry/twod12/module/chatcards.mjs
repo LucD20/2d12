@@ -364,7 +364,12 @@ const critLine = (m, rows, hide) => {
   return "";   // v0.0.342 (Lucas: "the Critical should only show if it has been rolled"); was: the Critical's line with how to get one ("Doubles, or 33+")
 };
 /** Pure (v0.0.489, Lucas): show Bloodied / Strained lines on targeted cards only when a target is actually Bloodied / Strained (before roll or after Apply). */
-export function showStateLine(m, label) {
+export function showStateLine(m, label, text = "") {
+  // v0.0.885 (Lucas, Ash Cult playtest: Earth Blast's "On Tier 3, Pushed 1" showed on a Tier 2 that Bloodied the Templar; book, Chapter 2,
+  // Effect Timing): a line that names its Tiers shows only once a target rolled one of them (none rolled yet: shown)
+  const named = [...String(text ?? "").replace(/<[^>]*>/g, "").matchAll(/\bTiers? ([123](?:\s*(?:,|or|and)\s*[123])*)/g)].flatMap(x => x[1].match(/[123]/g).map(Number));
+  const tiers = (m?.rows ?? []).map(r => Number(r?.tier)).filter(t => t >= 1 && t <= 3);
+  if (["Bloodied", "Strained", "Bloodied/Strained"].includes(label) && named.length && tiers.length && !tiers.some(t => named.includes(t))) return false;
   if (label === "Bloodied/Strained") return showStateLine(m, "Bloodied") || showStateLine(m, "Strained");   // v0.0.678 (E9): one line, either state
   if (label !== "Bloodied" && label !== "Strained") return true;
   const rows = m?.rows ?? [], drows = m?.dmg?.rows ?? [];
@@ -387,9 +392,9 @@ export function attackCardHtml(m, view = FULL_VIEW) {
   // v0.0.561: Attack chat cards keep ONLY Effect, Setup (before applying), triggered Bloodied/Strained, and interactive Area button
   // v0.0.678 (Cheap Distraction, Low Blow): a Bloodied / Strained line written above the roll (the card's top) shows too, as the ones after
   // v0.0.813 (the armor-arming-doublet recipe: Break Free's card lost it): a line an item adds, named by its source (worn), shows too
-  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label))) : [];
-  const beforeLines = m.card ? (m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label)) : [];
-  const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : "";
+  const topLines = m.card ? (m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || (!settled && l.label === "Setup") || (isStateLine(l) && showStateLine(m, l.label, l.html))) : [];
+  const beforeLines = m.card ? (m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label, l.html)) : [];
+  const stateAfter = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label, l.html))) : "";
   const effects = m.effectsHtml && rows.some(r => r.tier >= (m.effectsFrom ?? 1)) && !topLines.some(l => l.label === "Effect") ? `<div class="cc-effect">${m.effectsHtml}</div>` : "";
   const special = "";
   const des = designerFoot([...(m.designer?.odds ?? []).map(o => `Odds${o.name ? ` (${esc(o.name)})` : ""}: ${esc(o.text)}`), m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
@@ -571,10 +576,10 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     body = `${quiet}${waitRow}`;
   }
   const topLines = m.card ? cardLinesHtml((m.card.top ?? []).filter(l => l.label === "Effect" || l.worn || l.label === "Trigger" || l.label === "Interrupt" || (!settled && l.label === "Setup"))) : "";
-  const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label))) : triggerLineHtml(m);
+  const trig = m.card ? cardLinesHtml((m.card.before ?? []).filter(l => isStateLine(l) && showStateLine(m, l.label, l.html))) : triggerLineHtml(m);
   const special = "";
   const des = designerFoot([m.designer?.mithril ? `Automation: ${esc(m.designer.mithril)}` : ""], view);
-  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Effect" || isStateLine(l)) && showStateLine(m, l.label))) : "";
+  const after = m.card ? cardLinesHtml((m.card.after ?? []).filter(l => (l.label === "Effect" || isStateLine(l)) && showStateLine(m, l.label, l.html))) : "";
   const bestTier = rolled.length ? Math.min(...rolled.map(c => c.result.tier)) : 0;
   const mCls = bestTier ? marginClsOf(bestTier, false) : "cc-m-gold";
   const foldChips = () => {
@@ -586,9 +591,12 @@ export function saveCardHtml(m, view = FULL_VIEW) {
     list.sort((a, b) => a.t - b.t);
     return list.map(x => `<span class="cc-foldc">${tierPill(x.t, x.k)} ${x.n > 1 ? `${x.n}× ` : ""}${esc(x.s)}</span>`).join("");
   };
+  // v0.0.885 (Lucas, Ash Cult playtest: "Stone slab button should persist on the chat card, like the 'prone'"): a settled card keeps the Effect
+  // lines that hold a button (Fault Line's Stone Slab), under its result; the rest of them folds away as before
+  const kept = settled && m.card ? cardLinesHtml([...(m.card.top ?? []), ...(m.card.after ?? [])].filter(l => l.label === "Effect" && /data-twod12-inline/.test(l.html ?? ""))) : "";
   const content = settled && !one
-    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum"><span class="cc-foldchips">${foldChips()}</span>${chevSvg}</summary><div class="cc-foldbody">${body}</div></details>`
-    : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? "" : after}`;
+    ? `${saveHead}<details class="cc-fold"><summary class="cc-foldsum"><span class="cc-foldchips">${foldChips()}</span>${chevSvg}</summary><div class="cc-foldbody">${body}</div></details>${kept}`
+    : `${settled ? "" : topLines}${saveHead}${settled ? "" : trig}${body}${settled ? kept : after}`;
   return `<div class="cc-card cc-save ${mCls}${one ? "" : " many"}${settled ? " settled" : ""}${ch ? " chn" : ""}">${headHtml(m)}${settled ? "" : metaLineHtml(m, { areaOnly: true })}${special}${content}${des}</div>`;
 }
 

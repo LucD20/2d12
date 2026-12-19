@@ -1275,15 +1275,15 @@ export async function damageMoment(actor, a, from, reaches, { shared = false } =
 }
 /** What the used Interrupts do to the damage they hold (each Reaction's heldDamage; the first of each kind). */
 async function heldOf(res) {
-  let split = null, halfBy = "", vigorBy = "";
+  let split = null, halfBy = "", vigorBy = "", halfUuid = "", vigorUuid = "";
   for (const u of (res?.used ?? []).filter(x => x.ok)) {
     let it = null; try { const d = await fromUuid(u.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(u.itemId) ?? null; } catch (e) { it = null; }
     const h = it?.system?.heldDamage;
-    if (h === "halve" && !halfBy) halfBy = it.name;
-    if (h === "halveVigor" && !vigorBy) vigorBy = it.name;
+    if (h === "halve" && !halfBy) { halfBy = it.name; halfUuid = u.actorUuid ?? ""; }   // v0.0.885: who halved it (the Encounter Log credits it)
+    if (h === "halveVigor" && !vigorBy) { vigorBy = it.name; vigorUuid = u.actorUuid ?? ""; }
     if (h === "shareHalf" && !split) split = { actorUuid: u.actorUuid, by: it.name, mode: "half" };
   }
-  return { half: !!halfBy, halfBy, vigorHalf: !!vigorBy, vigorBy, split };
+  return { half: !!halfBy, halfBy, halfUuid, vigorHalf: !!vigorBy, vigorBy, vigorUuid, split };
 }
 /**
  * v0.0.771 (stage 7b): the damage, once the Guard is counted, would make the creature Bloodied, Strained or Down (becomes): the Interrupts of the

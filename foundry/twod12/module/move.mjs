@@ -278,7 +278,7 @@ const bigMode = new Map();   // v0.0.468: a token id -> how Foundry gives a big 
  * A step into a square that is Difficult Terrain for the token (Darkness its Sight can't see in, an ally's or a Down creature's square, a Zone's, a
  * "closer to the source" Movement limit) costs 1 more than it would (v0.0.533, Lucas, 2026-11-27; book, Chapter 3: "Each square of Difficult Terrain
  * counts 1 more than it would normally count: 2 for a square, 3 for a second diagonal"; it was double). Once a step, however many things make the
- * square Difficult Terrain; a step Foundry's own terrain already priced higher keeps that price (no stacking). Pure: hardStepCost.
+ * square Difficult Terrain; v0.0.885: Foundry's own multiplied price (a second diagonal at 4) gives way to it. Pure: hardStepCost.
  */
 function hardStep(doc, to, step, cost, from = null) {
   try {

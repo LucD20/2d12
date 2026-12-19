@@ -99,10 +99,10 @@
     "img": "icons/svg/stone-path.svg",
     "folder": "Folk",
     "automation": "gold",
-    "effect": "You gain @Guard[6].",
+    "version": {"after": "@Guard[6|self:yes]"},
     "trigger": {"moment":"damage","when":["source:trait:melee","source:trait:strike","source:direct","target:is:self"]},
     "reactsTo": "self",
-    "automationNote": "0R Reaction offered when a [Melee, Strike] Action damages you; posts clickable @Guard[6]."
+    "automationNote": "0R Reaction offered when a [Melee, Strike] Action damages you; used, you gain Guard 6 by itself (v0.0.885, as Living Stone's)."
    }
   },
   {

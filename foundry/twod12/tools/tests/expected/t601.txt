@@ -1,0 +1,14 @@
+--- the HUD's pools
+Vigor only: "V" | Resolve only: "R" | both (one Version each): "V/R" | a chosen pool: "V/R" | no damage: ""
+the line shows it before the Distance: true
+--- Shield of Faith's half in the Encounter Log
+a half another creature's card made counts as a card's: 4
+damage.mjs records it with who made it: true | moment.mjs returns who: true
+--- the cards
+Heat Haze is blocked without the Fire Gate: true
+Stone Blood's Guard is an after step on you: {"after":"@Guard[6|self:yes]"} | no button text left: true
+the Fire Gate's button is three words: true
+--- the chat and the start of the encounter
+a settled Save card keeps its Effect lines with a button: true
+the start list waits for the Mode picked: true true
+the discs sort above their own token: true

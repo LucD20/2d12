@@ -615,8 +615,16 @@ export async function useAction(actor, item, opts = {}) {
       if (!mode) {
         // v0.0.454 (Lucas, playtest 6, D4): the Art's card opens by what was clicked (artcard.mjs); a Mode's Use button uses it (was a pick window)
         const { openArtCard } = await import("./artcard.mjs");
-        await openArtCard(actor, item, (m, ap, o = {}) => { if (modes.includes(m)) useAction(actor, item, { ...opts, mode: m, skipDialog: !o.dialog }); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.460: straight to the chat; Shift, the roll dialog
-        return;
+        // v0.0.885 (Lucas, Ash Cult playtest: Channel Elements at the start of the encounter wasn't "complete"): with waitPick (the start-of-
+        // the-encounter list), the answer waits for the Mode picked on the card (its use's result), or nothing once the card closes unused
+        let picked = false, done = () => {};
+        const answer = opts.waitPick ? new Promise(ok => { done = ok; }) : null;
+        const div = await openArtCard(actor, item, (m, ap, o = {}) => { if (!modes.includes(m)) return; picked = true; done(useAction(actor, item, { ...opts, waitPick: false, mode: m, skipDialog: !o.dialog })); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.460: straight to the chat; Shift, the roll dialog
+        if (!answer) return;
+        if (!div) return undefined;
+        const seen = new MutationObserver(() => { if (div.isConnected) return; seen.disconnect(); if (!picked) done(undefined); });
+        seen.observe(document.body, { childList: true });
+        return await answer;
       }
       return useAction(actor, modeView(item, mode), { ...opts, splitMode: mode, _earlyWarns: earlyWarns });
     }
