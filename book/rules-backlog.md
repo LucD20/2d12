@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE CLASS PAGES' TEXT (Lucas, 2026-12-19: "Dont explain each action, they are already explained in their texts"; "Do that to all classes")
+
+- [x] **(book: the seven class pages, `pack-class-text`)** A class page's text says what kind of choice each section is, never what one card does: no per-card bullets before the cards (the Hallmark Actions and Reactions, the Encounter Picks, the Fighter's Fundamentals), no card summaries in the Features, Basic attacks or Escalation hook lines. The class's own rules ("Sorcerers", "Witches", "Kineticists") and the Archer's note on 2[W] stay. One AI-writing pass (`research/ai-writing-signs.md`): the Archer's intro loses its "not one great one".
+
 ## THE GATES AND THE HEXES (Lucas, 2026-12-19, his review of the Kineticist and Witch pages; `pack-gates-hexes`, book and Foundry v0.0.883)
 
 - [x] **(book `20-kineticist.md`, `kineticist.json`; v0.0.883)** **Channel Elements names no Gate** (Lucas: "it should just say 'you activate one of your gates', since there will be more"): "One of your Gates becomes your active Gate (EoE)." Foundry keeps a Mode per Gate as the pick.

@@ -22,7 +22,7 @@
 ## Witches
 
 - **Magic:** you start with rank 1 in one Path and two Schools.
-- **Your hexes:** your [Witch] Actions are your hexes, and [[Hold the Hex]] keeps what they do going. [[Hexing Stare]] is always one: it has the Innate trait (see [[Innate]]), so you can use it whatever your ranks. [[Lay a Hex]] makes your next spell one too.
+- **Your hexes:** your [Witch] Actions are your hexes. [[Hexing Stare]] is always one: it has the Innate trait (see [[Innate]]), so you can use it whatever your ranks. [[Lay a Hex]] makes your next spell one too.
 - **No Hallmark Reaction and no Power Basic attack:** your spells take their place. You have the [[Basic Attack]] with a weapon, as everyone does.
 - Your class's cards have the **Witch** trait. Your other spells don't, unless Lay a Hex gives it to one.
 
@@ -38,7 +38,7 @@ Levels 2 and up are not written yet.
 
 ### Level 1: Features
 
-Every Witch has these four. **Hexing Stare** rattles a foe, **Lay a Hex** turns your next spell into a hex, **Hold the Hex** keeps a hex on its target longer, and **Feed on Misery** makes your spells hurt more against a foe that already suffers.
+Every Witch has these.
 
 @@CARD:Hexing Stare@@
 

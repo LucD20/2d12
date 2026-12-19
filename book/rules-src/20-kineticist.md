@@ -26,7 +26,7 @@ A **Kineticist** opens Gates to the elements: each Gate is one of the elemental 
 - **Dual Gate:** two Gates.
 - **Single Gate:** one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability.
 
-One Gate is active at a time ([[Channel Elements]]). The active Gate decides how your [[Elemental Blast]] strikes and which Gate passive you have. Your class's cards have the **Kineticist** trait.
+One Gate is active at a time ([[Channel Elements]]). The active Gate decides how your [[Elemental Blast]] strikes and which Gate Feature works. Your class's cards have the **Kineticist** trait.
 
 ## The Kineticist by Level
 
@@ -40,7 +40,7 @@ Levels 2 and up are not written yet. The draft writes the Earth and Fire Gates o
 
 ### Level 1: Features
 
-Every Kineticist has these two. **Channel Elements** picks your active Gate; **Elemental Blast** is your Power Basic attack, shaped by that Gate.
+Every Kineticist has these.
 
 @@CARD:Channel Elements@@
 

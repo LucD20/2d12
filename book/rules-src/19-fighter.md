@@ -30,7 +30,7 @@ Levels 2 and up are not written yet.
 
 ### Level 1: Features
 
-Every Fighter has these two. **Combat Hallmark** makes one of your Combat Talents your signature move, and once a day lets it land for sure or cost less (the Talents are not written yet: Party 1's are in its record). **Fundamentals** sharpens the Basic Actions everyone has.
+Every Fighter has these. The Combat Talents are not written yet: Party 1's are in its record.
 
 @@CARD:Combat Hallmark@@
 
@@ -39,11 +39,6 @@ Every Fighter has these two. **Combat Hallmark** makes one of your Combat Talent
 ### Level 1: Fundamentals
 
 **Choose two.** *Quick build: Battering Charge and Brutish Grip* (the two Foundry has for now).
-
-- **Battering Charge:** a shorter Charge that goes through crowded ground and knocks the target back.
-- **Brutish Grip:** Shove and Trip with your weapon in hand, rolled with your Signature Modifier.
-- **Press the Advantage:** your Basic Attack pushes the target and lets you follow it.
-- **Second Wind:** Steel Yourself also gives you Guard.
 
 @@CARD:Battering Charge (Fighter)@@
 

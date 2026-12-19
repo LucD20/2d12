@@ -41,7 +41,7 @@ Levels 2 and 3 are not written yet.
 
 ### Level 1: Features
 
-Every Fire Sorcerer has these three. **Fireblood** builds heat in you each turn you cast a Fire spell of 2 AP or more; **Stoke** lets it all out into one casting. Each stack you hold makes Heartfire hit harder, and each stack Stoke lets out adds a die to the casting. **Unburnt** lets you stand in your own fire.
+Every Fire Sorcerer has these.
 
 @@CARD:Fireblood@@
 
@@ -51,10 +51,7 @@ Every Fire Sorcerer has these three. **Fireblood** builds heat in you each turn 
 
 ### Level 1: Hallmark Action
 
-**Choose one.** *Quick build: Heartfire.* Both are spells of your blood.
-
-- **Heartfire** (Round, 2 AP): a bolt that grows with the heat you hold.
-- **Blood Bloom** (Round, 2 AP): fire that bursts out where you look.
+**Choose one.** *Quick build: Heartfire.*
 
 @@CARD:Heartfire@@
 

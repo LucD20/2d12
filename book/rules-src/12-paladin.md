@@ -33,13 +33,13 @@ Level 4 brings the Apex, two class upgrades and the numbers of Stage 1 (see [[St
 
 ### Level 1: Features
 
-Every Paladin has these four. **Judge** names the foe your god's attention is on: the creature you Judged counts as **Profane** for you, which your other cards read. **Smite** is your one great blow of the fight; it grows with your [[Escalation]].
+Every Paladin has these.
 
 @@CARD:Judge@@
 
 @@CARD:Smite@@
 
-**Your Basic attacks.** Every character has the [[Basic Attack]]; your **Sworn Blade** adds a line to it, and **Drawing Light** is your own Power Basic attack: a cord of light that hauls a foe to you.
+**Your Basic attacks.** One card adds a line to the [[Basic Attack]] every character has; the other is your own Power Basic attack.
 
 @@CARD:Sworn Blade@@
 
@@ -49,9 +49,6 @@ Every Paladin has these four. **Judge** names the foe your god's attention is on
 
 **Choose one.** *Quick build: Binding Light.*
 
-- **Binding Light** (Round, 2 AP): a weapon blow with holy light that roots the foe where it stands.
-- **Lay On Hands** (Round, 1 or 2 AP): you step to an ally and give them Guard; at 2 AP they also use a Rally Point.
-
 @@CARD:Binding Light@@
 
 @@CARD:Lay On Hands@@
@@ -59,9 +56,6 @@ Every Paladin has these four. **Judge** names the foe your god's attention is on
 ### Level 1: Hallmark Reaction
 
 **Choose one.** *Quick build: Shield of Faith.*
-
-- **Shield of Faith** (Turn, 1R): when the foe you Judged would hit an ally with a Strike, the ally takes half and the foe is Provoked 1 by you.
-- **Rebuke** (Turn, 1R): when a foe near you moves, a flash of holy light burns it and weakens its next blow.
 
 @@CARD:Shield of Faith@@
 
@@ -71,17 +65,13 @@ Every Paladin has these four. **Judge** names the foe your god's attention is on
 
 ### Level 2: Escalation Hook
 
-You gain Kindled Wrath: it raises your Escalation when an ally becomes Bloodied or goes Down.
+You gain Kindled Wrath, the card that raises your [[Escalation]].
 
 @@CARD:Kindled Wrath@@
 
 ### Level 2: Encounter Pick
 
 **Choose one.** *Quick build: Bulwark of Faith.*
-
-- **Bulwark of Faith** (1R): when a blow is about to land on an ally, they gain a large Guard first, and you slide them 1 square after.
-- **Consecrated Ground** (2 AP): holy ground that is Difficult Terrain for foes and gives your side Guard, for 3 rounds.
-- **Word of Radiance** (2 AP): light around you that burns the foes near you and pushes them back.
 
 @@CARD:Bulwark of Faith@@
 

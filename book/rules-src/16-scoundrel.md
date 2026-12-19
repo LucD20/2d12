@@ -33,13 +33,13 @@ The level 2 Encounter Pick and the levels after it are not written yet.
 
 ### Level 1: Features
 
-Every Scoundrel has these four. **Dirty Fighting** turns every Boon you have into a wound to the foe's nerve: once a round, your blade deals a Psychic die more for each Boon that counts on its roll. **Gang Up** gives you those Boons: wherever an ally stands, if it threatens the foe, you flank it.
+Every Scoundrel has these.
 
 @@CARD:Dirty Fighting@@
 
 @@CARD:Gang Up@@
 
-**Your Basic attacks.** Every character has the [[Basic Attack]]; your **Low Blow** adds a line to it, and **Needling Word** is your own Power Basic attack: a jab at the foe's pride that opens a gap for your blade. It rolls against the target's Appeal DC (see [[Attribute DCs]]).
+**Your Basic attacks.** One card adds a line to the [[Basic Attack]] every character has; the other is your own Power Basic attack.
 
 @@CARD:Low Blow@@
 
@@ -49,9 +49,6 @@ Every Scoundrel has these four. **Dirty Fighting** turns every Boon you have int
 
 **Choose one.** *Quick build: Get Under Its Skin.*
 
-- **Get Under Its Skin** (Round, 2 or 3 AP): a cut and a jeer, until the foe wants nothing but you.
-- **Cheap Distraction** (Round, 2 or 3 AP): a cheap shot that makes the foe look away and lose its moment.
-
 @@CARD:Get Under Its Skin@@
 
 @@CARD:Cheap Distraction@@
@@ -59,9 +56,6 @@ Every Scoundrel has these four. **Dirty Fighting** turns every Boon you have int
 ### Level 1: Hallmark Reaction
 
 **Choose one.** *Quick build: Heckle.*
-
-- **Take the Opening** (Round, 1R): when an ally's blow leaves the foe Bloodied or Strained, you strike at the gap.
-- **Heckle** (Round, 2R): as the foe makes its big move, you spoil it.
 
 @@CARD:Take the Opening@@
 
@@ -71,6 +65,6 @@ Every Scoundrel has these four. **Dirty Fighting** turns every Boon you have int
 
 ### Level 2: Escalation Hook
 
-You gain Swing and a Miss: it raises your Escalation when a foe's Strike misses you.
+You gain Swing and a Miss, the card that raises your [[Escalation]].
 
 @@CARD:Swing and a Miss@@
