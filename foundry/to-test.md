@@ -38,14 +38,6 @@ Expect: The Mode card opens beside the click (not at the top right). The slash o
 Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Evil Eye on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
 Expect: Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no "done" by its title. Folded "Your side" is empty when nothing changes the Save (no "nothing for the targets"). The Save window's bar has no "One roll against DC N", and "vs DC" sits on the line of the sum's numbers.
 
-### n859-log-actions · v0.0.859 · The Encounter Log's Actions table
-Do: Drag the **Mattock** from the Weapons compendium (folder Picks) onto **Aveline (level 1)** and wield it. In a combat, on her turn, attack the **Orc Warrior** with it and apply the damage, then attack once more with her Longsword. Press Copy for Analysis and the JSON button.
-Expect: The Mattock's damage line ends "(ignored N Guard)" when the Orc Warrior had Guard; "## Actions" has one Aveline row for each attack, the Mattock's with "Mattock: … Puncture 3 (Mail), … Vicious", each with uses, AP, Tiers and damage; the JSON has `actions`. No error in the console.
-
-### n848-hidden-all · v0.0.848 · Hidden applied by hand is Hidden to every creature; Seek changes it for the seeker
-Do: In a combat with a **Goblin Sneak** and an **Orc Warrior** within 5 squares of **Aveline (level 1)**, in dim light, apply Hidden to Aveline from the token HUD. Select her, then hover her token. Make the Goblin Sneak use Seek (1 AP) and get a Tier 2. Hover Aveline again and open her HUD's Situational tab. Then remove the Hidden status.
-Expect: At first her plate reads "Hidden to every creature" and the HUD's Hiding entry shows "Every creature: Hidden"; the Goblin Sneak's Seek finds her. After the Seek: the plate adds "Obscured to: Goblin Sneak" (a solid line to it); her Basic Attack's roll window shows the bonus for being Hidden to the target against the Orc, not against the Goblin. Removing the status clears the plate and the entry.
-
 ### n847-seek-area · v0.0.847 · Seek's "How far?" shows its squares
 Do: With nothing selected, make the **Goblin Sneak** use Seek while **Aveline (level 1)** is Hidden from it. Hover "1 AP: 5 squares", then "2 AP: 10 squares", then move the mouse off the panel; pick one.
 Expect: Each hover draws faint gold squares around the Goblin Sneak, 5 or 10 squares out, the edge outlined; off the panel and after the pick the squares are gone. The question still sits in one panel, as in v0.0.811.
@@ -53,32 +45,6 @@ Expect: Each hover draws faint gold squares around the Goblin Sneak, 5 or 10 squ
 ### n846-light · v0.0.846 · Light mode
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token (the HUD), start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Then set both back to Dark, without reloading.
 Expect: In Light the sheet, the HUD, the turn strip and the chat cards are all on the light vellum with dark ink; back on Dark they all turn dark. If any stays in the other scheme, run `game.twod12.themeInfo()` in the console and paste its line.
-
-### n845-cards-sheets · v0.0.845 · Reload, Send to chat, the sheet's green, the item window
-Do: In a combat, make **Sylwen (level 1)** use Reload and roll a Tier 2 or 3. Right-click her Quick Shots on her sheet and pick Send to chat, with Foundry's interface Dark, then Light. Give **Durgan (level 1)** Raise Shield and look at AD on his sheet and his HUD. Open Durgan's shield and **Aveline (level 1)**'s Smite.
-Expect: Reload's chat card has no Damage button. The card sent to the chat has the system's chat frame (the speaker's line on top) and follows the interface's scheme, dark on Dark. Durgan's AD is muted green in a green-edged box on the sheet as on the HUD. The item windows have the actor sheets' look: the glass title bar, the shadow, no see-through ring around the sheet.
-
-### n843-lean-bar · v0.0.843 · Leaning: the corner bar and the gold brackets
-Do: On the turn of **Aveline (level 1)**, stand her beside the end of a wall with a **Goblin Sneak** behind it, and use Leaning. Hover each corner on the bar, then each gold bracket on the map. Press numpad 3, then Change, click another corner on the map, click the mark at the square's center, then Stop Leaning. Also try it in the light interface theme.
-Expect: The bar (in the HUD's Situational tab) shows the four corners as on the map, each saying what it changes ("Goblin: Total → No cover" or "No change"); a corner the wall closes is dimmer. A hover shows a faint ghost of her at that corner, green and red lines to the Goblin and a "Total → No cover" label. A pick folds the bar to "Leaning · Bottom-right corner. Your cover is 1 level lower." with Change and Stop Leaning. The center mark puts her back in the middle, still Leaning. Stop Leaning ends the condition and the bar goes. No movement spent, no error in the console.
-
-### n837-pictures · v0.0.837 · The playtest actors' pictures and the token ring
-Do: In a new world, import **Durnik Hearthguard (level 1)**, **Tirza (level 1)**, **Ragde (level 1)** and **Thaugrim (level 1)** from the PCs compendium, and the **Ash Acolyte**, **Ash Priest**, **Pyre Guard**, **Ash Templar** and **Wolf** from the NPCs compendium. Open each sheet, then drag each onto a scene.
-Expect: Every sheet shows its picture, none a placeholder icon. Durnik, Tirza and Ragde stand inside Foundry's token ring: the figure fills the ring and is neither tiny nor cut off, and their Token window has the Dynamic Ring on with the picture as its Subject Texture. Thaugrim and the five NPCs show their own drawn frame and no ring. No error in the console.
-
-### n836-scenes · v0.0.860 · The Playtest Scenes import and play; the pillars are diamonds
-Do: In a new world, import the three scenes of the compendium **Playtest Scenes** and open each. On **Playtest: The Burnt Chapel**, drag **Durnik Hearthguard (level 1)** across a pew; on **Playtest: The Pyre on the Hill**, move **Kaela (level 1)** into the pyre; on **Playtest: The Sunken Road**, move **Tirza (level 1)** into the reeds and look at her from another PC. Back on the Burnt Chapel, move Durnik diagonally past a pillar, then try to drag him onto it.
-Expect: Each scene shows its picture, the grid on its squares, and walls on the stones, trees and chapel walls (sight blocked); a pillar, grave or standing stone has four walls in a small diamond on its stone, not around its square. Durnik passes a pillar diagonally but can't enter its square. The pew costs 1 more square. The pyre deals [V] 1d8! Fi on entering. Tirza in the reeds is Obscured. The Pyre on the Hill is dark but lit around the pyre. No error in the console.
-Rev: 1
-
-### n834-take-back · v0.0.834 · Move back and Ctrl+Z still take a move back
-Do: On the turn of **Aveline (level 1)**, drag her 3 squares out of the Orc Warrior's Reach; when its Reaction is offered, click Move back and pick the square she left. Then drag her 2 squares elsewhere and press Ctrl+Z.
-Expect: Move back puts her on the square, gives the squares back and opens no new Reaction. Ctrl+Z puts her back with her squares and AP. No error in the console.
-Rev: 1
-
-### n842-forced-order · v0.0.842 · A Forced Movement of several creatures asks their order first
-Do: In a combat, select the **Orc Warrior**, target the **Goblin Sneak** and **Aveline (level 1)**, post `@Move[pushed|distance:2]` in the chat and click it. In the window, drag Aveline's row above the Goblin Sneak's, press an arrow, then Begin, and place both. Click the chip again, remove one creature with its X, then Begin. Click it a third time and press Cancel. Last, target one creature only and click the chip.
-Expect: A small window in the system's look lists both creatures, numbered, with their pictures; the drag and the arrows change the numbers. After Begin the map asks for each creature in the order shown. The removed creature is not asked. Cancel moves nobody. One creature: no window, the map asks at once. No error in the console.
 
 ### n841-ruler-counts · v0.0.841 · The ruler still counts Difficult Terrain (its cost is on the movement actions only)
 Do: After a reload (F5), on the turn of **Aveline (level 1)**, drag her 3 squares so that the second is the square of **Sylwen (level 1)**, and read the ruler before dropping. Then type `game.twod12.rulerInfo()` in the console (F12) and read the notification.
@@ -96,14 +62,6 @@ Expect: The movement bar counts every square once: the waypoint path costs its l
 Do: With a player logged in as **Sylwen (level 1)** (or a second browser), on her turn have the player drag her 3 squares. As the GM, select her token and press Ctrl+Z. Have the player drag her again, reload the GM's page (F5), then press Ctrl+Z as the GM again. Last, have the player drag and press Ctrl+Z right after dropping.
 Expect: Each undo puts her back where that drag started and gives back its squares and AP, on both screens (her bar may take a moment on the player's screen). The undo after the reload still works. The player's quick Ctrl+Z undoes the drag just made. A player who doesn't own her can't undo her move.
 
-### n832-sneak-last · v0.0.832 · A Sneak's last square keeps Hide
-Do: With the **Goblin Sneak** Hidden behind cover (Hide), use Sneak and drag it its full distance, one square at a time, staying out of sight. Then drag it one more square (an Advance).
-Expect: Hide holds on every square of the Sneak, the last one too (before v0.0.832 the last square could post "Moved without Sneak: no longer Hidden"). The extra Advance ends Hide with that line.
-
-### n831-move-ends · v0.0.831 · A movement still ends the same ways (its flags now have one owner)
-Do: In a combat, on the turn of **Aveline (level 1)**: use Evade, click Advance instead on its bar and drag her; use Evade again, drag 1 square and click End movement; give her Prone, use Crawl through the square of **Sylwen (level 1)**, then Stand and Advance through that square again.
-Expect: Advance instead turns the Evade's squares into an Advance's (the area redraws, no AP spent). End movement closes the bar and the area, and the next drag starts a new Advance (1 AP). The Crawl pays nothing extra for Sylwen's square; the Advance after it pays 1 more there. No error in the console.
-
 ### n831-cuir-terrain · v0.0.831 · Cuir Bouilli's Evade pays for Difficult Terrain after its first square
 Do: Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.
 Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused ("Evade has 1 square left"). Before v0.0.831 an area made by a Zone cost her nothing at all.
@@ -111,16 +69,6 @@ Expect: The first square of Difficult Terrain costs 1 of the Evade's squares and
 ### n829-pressed-walks-away · v0.0.849 · An Effect that ends when its origin stops threatening is checked once a move; to:targets
 Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Apply it again, then delete the Orc Warrior's token instead. Last, clear your targets and click the button once more.
 Expect: Pressed goes on Aveline, not the Orc, with the Orc Warrior as its origin. Each time Pressed leaves Aveline at once with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"), never two, and no error in the console. With no target: the warning "This button applies to your targeted tokens: target one first." and nothing applied.
-Rev: 1
-
-### settings-window · v0.0.846 · The 2d12 Settings window's colors
-Do: GM: Configure Settings, the 2d12 tab: press Open 2d12 Settings (no PC needed) with the console open. On Me, open the Turn order colors group without touching it; then change one color, Save, and press its Reset.
-Expect: No warning "the 2d12 settings were not found" in the console. The untouched colors carry no "changed" mark; the changed one says "changed (default #…)" until Reset puts it back and the mark goes. The rest works as before.
-Rev: 2
-
-### n810-dock-notes · v0.0.846 · The turn strip doesn't cover new chat cards
-Do: With the sidebar on another tab than the chat (the turn strip floating at the right, above the HUD), in a combat, make the **Goblin Sneak** use Jeer on **Aveline (level 1)**. If the card still hides under the strip, run `game.twod12.dockInfo()` in the console and paste its line.
-Expect: The Jeer card shows above "Goblin Sneak's Turn" (the turn strip), never under it; with the chat tab open, the strip sits above the input as before.
 Rev: 1
 
 ### batch-1-editors-and-dmgwin · v0.0.776 · Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size
@@ -133,34 +81,12 @@ Do: In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction secti
 Expect: As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.
 Rev: 2
 
-### chain-card · v0.0.783 · Tumble against three creatures: the chain's card
-Do: Make a new world. **Tobin (level 1)** targets the **Goblin Sneak**, then the **Orc Warrior**, then the **Ogre Chieftain**, and uses Tumble (1 AP).
-Expect: The card lists the three in that order, numbered, each with a drag handle, up / down arrows and a cross; the line "The chain stops on a Tier 1."; Begin: Appeal and Begin: Instinct; no roll window yet; the Special's Appeal roll / Instinct roll are plain words; one line between blocks, never two.
-
 ### chain-save · v0.0.785 · A Save chain: one list, one Save at a time, in order
 Do: When a fight has **Aveline**, **Durgan**, **Sylwen** and **Kaela** in it (Kaela's player logged out): on the **Ogre Chieftain** make a test Action (Traits Chain, Save, Power; a Body Save; Tier 1 2d6, Tier 2 1d6; the Chain field `["roll:critical"]`), target the four, use it, reorder them on its card and click Begin.
 Expect: One head "Body Save · DC 14 · Chain 4 creatures" (then "Chain 2 of 4" while it runs), the Tier lines, "The chain stops on a Critical.", then one row a creature (no second "Chain" head, nobody twice); "4 Saves, top first" and one Begin, no Roll all; each player gets its own Save window in the chosen order, the GM gets Kaela's; only the row now has Roll ("X makes its Save."), waiting rows dimmed; a rolled row shows its Tier, total, = and Apply; each Tier's damage rolled once; one line between blocks.
 Rev: 1
 
-### slowed-squares · v0.0.765 · Slowed's AP squares, kept after its Slowed ends
-Do: Give the **Orc Warrior** Slowed 2 from the token HUD (no other duration). Look at its AP squares on the combat strip and on its sheet; end its turn and look again (if it fails, mark the Fail right then: the report's trace has a "regain" line saying what Slowed took); then through its next turn and end that one.
-Expect: Before its turn ends: 4 filled, nothing added or struck. After: the Slowed is gone from its Effects, 2 filled and 2 dashed, struck squares on the strip, the HUD and the sheet (the same look). They stay while it spends AP; at the end of its next turn it regains 4 and the struck squares are gone.
-
 ## Playtest: Aveline
-
-### n858-thwart-cut · v0.0.861 · Thwart Cut: the Basic Attack's damage, Pressed 1 / 2 / 2
-Do: When **Aveline (level 1)** uses Thwart Cut with her Longsword (give it Mastery 10 on her sheet first) on the **Orc Warrior**.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: Pressed lands on the Orc at the Tier rolled, and ends when she stops threatening it.
-Rev: 1
-
-### n850-drop-prone · v0.0.850 · Drop Prone
-Do: When **Aveline (level 1)** uses Drop Prone (1 AP).
-Expect: She is Prone at once, with no button to click; her HUD's Situational tab offers Stand and Crawl.
-
-### rx7b-judge · v0.0.771 · Judge's 0R when the mark goes Down
-Do: When the creature **Aveline (level 1)** Judged goes Down.
-Expect: The auto run (rx7b-judge-auto) checks the offer in the Down's stack; use it: it goes to a creature she picks.
-Rev: 1
 
 ### n857-hammer-then-beak · v0.0.857 · Hammer Then Beak: two Basic Attacks, Blunt then Pierce
 Do: Drop the **Nadziak** from the Weapons compendium (folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10 on her sheet; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Click "Basic Attack (Blunt)" on its card, roll; then "Basic Attack (Pierce)", roll.
@@ -168,33 +94,9 @@ Expect: Each opens the Basic Attack's roll window with the Nadziak and its damag
 
 ## Playtest: Durgan
 
-### n858-seizing-cut · v0.0.861 · Seizing Cut: Reposition 2, Slid 2 then Grabbed
-Do: When **Durgan (level 1)** uses Seizing Cut with his Arming Sword (Mastery 10 on his sheet, a hand free) on the **Orc Warrior**.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Reposition stays within his Reach; on Tier 3 the Slide comes first, then Grabbed, holding one hand.
-Rev: 1
-
-### rx7b-guard · v0.0.771 · Q1: no offer when Guard takes it all
-Do: Give **Durgan (level 1)** Guard 20, then let the **Orc Warrior** (Judged by **Aveline (level 1)**) Strike him.
-Expect: No Reactions card for Shield of Faith (nothing reaches his Health); the console line says what was left out.
-Rev: 2
-
-### chain-one · v0.0.783 · Tumble with one target or none: no chain
-Do: When **Durgan (level 1)** uses Tumble with one creature targeted (the **Orc Warrior**), then with none.
-Expect: One target: the Appeal roll / Instinct roll buttons, one roll against its DC. None: DC 13. No chain list either time.
-
 ### loh-line-distance · v0.0.776 · Lay On Hands' straight line reaches 5 squares
 Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
 Expect: The straight-line bar lets him Advance up to 5 squares toward the ally (fewer if his Speed is lower), not 1.
-
-### rx7b-rebuke · v0.0.771 · Rebuke on a movement within 2
-Do: When an enemy within 2 squares of **Durgan (level 1)** moves.
-Expect: The auto run (rx7b-rebuke-auto) checks the offer and the Move back square; look: standing up offers nothing; Move back puts the creature on that square.
-Rev: 1
-
-### rx7b-rooted · v0.0.771 · Rooted Line on a Forced Movement
-Do: When **Durgan (level 1)** (Rooted Line dragged onto him) or an ally within his Reach would be pushed.
-Expect: The auto run (rx7b-rooted-auto) checks the offers; use it: it reaches him and each ally within his Reach.
-Rev: 1
 
 ### rx7d-code · v0.0.774 · The trigger's code view
 Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3, after the moment; then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
@@ -202,11 +104,6 @@ Expect: The stored trigger shows one term a line; with "within" Save is off and 
 Rev: 2
 
 ## Playtest: Sylwen
-
-### n858-circling-shot · v0.0.861 · Circling Shot: Evade 1 first, no Evade on Tier 3
-Do: When **Sylwen (level 1)** uses Circling Shot with her Recurve Bow (Mastery 10 on her sheet) on the **Goblin Sneak**.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the Setup's Evade 1 comes first, and no Tier offers a second Evade.
-Rev: 1
 
 ### n858-wounding-shot · v0.0.861 · Wounding Shot: Lingering 2 / 3
 Do: Drop the **Hunting Bow** from the Weapons compendium on **Sylwen (level 1)**, wield it with Mastery 10; without moving, use Wounding Shot on the **Orc Warrior**.
@@ -226,15 +123,6 @@ Expect: The movement area shows the 8 squares around her; the drag costs 1 AP (o
 Do: In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** (the token HUD) and drag her 2 squares; then drag the **Climb** Feature (compendium Features, Creature Features) onto her sheet and do it again.
 Expect: Without the Feature the ruler and the movement area count 4 squares (2 a square, as Difficult Terrain); with it, 2. With Walk, 2 either way.
 
-### chain-closed · v0.0.783 · A closed window, Roll, Skip and Stop
-Do: Start **Sylwen (level 1)**'s Tumble chain against two **Goblin Sneak**s and close the first window without rolling; click Roll; close it again; as the GM click Skip on that row; start another chain and click Stop the chain (GM).
-Expect: The row stays current with Roll (and Skip, Stop for the GM); Roll opens the window again; Skip marks it "Skipped" and opens the next window; Stop marks the rest "Not reached" and the last line says the GM stopped it.
-
-### ai-hints-rolls · v0.0.768 · No grey explanations in the roll and damage windows and the chat cards
-Do: In the dark theme: **Sylwen (level 1)**'s Basic Attack on the **Orc Warrior** (the roll window, then Damage: the damage window, add "+ Extra damage" and type "abc"); **Kaela (level 1)**'s Fire Bolt Save card on the Orc Warrior; the Reactions card when the **Orc Warrior**'s axe damages **Durgan (level 1)** (Stone Blood).
-Expect: No grey subtitles or explaining lines (no "what Tier 2 deals", "what you can add to this damage", "Nothing is spent", "top resolves first"); warnings ("no AP left", "Not dice … not rolled") and "Doesn't apply: …" reasons still show; no empty gap; no console error.
-Rev: 2
-
 ## Playtest: Kaela
 
 ### dsn-effects-wait · v0.0.756 · Blood Bloom with Dice So Nice (was also fx-save-vulnerable)
@@ -244,24 +132,10 @@ Rev: 2
 
 ## Playtest: Tobin
 
-### n858-hacking-draw · v0.0.861 · Hacking Draw: two dice on Tier 2, Winded 1 / 1 / 2
-Do: Drop the **Kukri** from the Weapons compendium on **Tobin (level 1)**, wield it with Mastery 10, and use Hacking Draw on the **Orc Warrior**.
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: Winded lands on the Orc at the Tier rolled and ends at the end of its turn.
-Rev: 1
-
 ### n858-boss-punch · v0.0.861 · Boss Punch: 2 Boons on Tier 2
 Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); use Boss Punch on the **Orc Warrior**, then a Basic Attack with the Dirk.
 Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: no off-hand Bane on the punch, and the Boons reach the Dirk's Basic Attack against it this turn.
 Rev: 1
-
-### n852-gap-thrust · v0.0.861 · Gap Thrust: its dice, and it still ignores Guard
-Do: When **Tobin (level 1)** hits a creature that has Guard with Gap Thrust (give the **Orc Warrior** Guard 5 by hand first if none has it).
-Expect: The auto run (n861-techniques-auto) checks its Tier lines and riders; look: the damage card shows no Guard line for that row and Apply leaves the Guard whole; his other Strikes still meet the Guard.
-Rev: 2
-
-### n850-grab · v0.0.850 · Grab gives Grabbed
-Do: When **Tobin (level 1)** uses Grab (2 AP) on the **Orc Warrior** and gets a Tier 2 or 3.
-Expect: The Orc is Grabbed by Tobin for 1 round (Immobilized, Vulnerable 1), Break Free is offered to it, one of Tobin's hands is taken; at 1 AP only a Tier 3 grabs; a creature 2 Size Ranks larger is refused.
 
 ### chain-order · v0.0.783 · The order: drag, arrows, remove, target again
 Do: On **Tobin**'s chain card, as Tobin's player drag the **Ogre Chieftain** to the top, move it down one with its arrow, remove the **Orc Warrior** with its cross, then target the Orc Warrior again and click the crosshairs; then do the same as the GM.
@@ -274,18 +148,6 @@ Expect: One window at a time on the player's screen, "(link 1 of 3)" then "(link
 ### chain-gm · v0.0.783 · The player logged out: the GM rolls
 Do: Repeat the test chain-begin with **Tobin**'s player logged out, the GM clicking Begin: Instinct.
 Expect: The GM gets every window, each against that creature's Instinct DC.
-
-### chain-stop · v0.0.783 · A Tier 1 stops the chain
-Do: Run **Tobin**'s Tumble chain against the **Goblin Sneak** and the **Orc Warrior**; in the first window set the DC to 30.
-Expect: The chain ends at the Goblin Sneak: "Stops" on its row, "Not reached" on the Orc Warrior's, no further window; the card's last line "The chain stops: Tier 1 against the Goblin Sneak. Tobin stops in the last square before it."; the Move button still works.
-
-### chain-log · v0.0.783 · A chain in the Encounter Log
-Do: When **Aveline (level 1)** Tumbles past the **Ogre Chieftain** and the **Orc Warrior** (both targeted, Begin), open the Encounter Log.
-Expect: A line a roll, each naming its creature and "(link 1 of 2)" / "(link 2 of 2)"; her Tumble line ends with how the chain ended ("chain: 2 of 2" or "stopped at ...").
-
-### chain-gone · v0.0.783 · A deleted token is skipped
-Do: Start **Tobin**'s chain against the **Goblin Sneak**, the **Grave Wisp** and the **Orc Warrior**; before the second window, delete the Grave Wisp's token.
-Expect: The Grave Wisp's row says "Skipped (gone)"; the Orc Warrior's window opens next.
 
 ## Playtest: Durnik Hearthguard
 
@@ -322,37 +184,6 @@ Expect: The Reactions message offers Opportunity Attack; with the Orc 3 squares 
 Rev: 1
 Do: Make the **Orc Warrior** Prone next to **Thaugrim (level 1)** in a started combat, then have the Orc use Stand.
 Expect: Before the Orc stands, the Reactions message offers Opportunity Attack; using it, its Basic Attack button hits the Orc. An ally of Thaugrim's standing up next to him offers nothing.
-
-### n856-two-weapons · v0.0.856 · Puncture counts only with its own weapon
-Rev: 1
-Do: Give **Thaugrim (level 1)** a Dirk in his other hand by hand (hold the Mattock in one hand if needed), then Strike the **Orc Warrior** (Hauberk, Guard 5 by hand) with the Dirk.
-Expect: The Dirk's damage row has no "Guard (3 ignored)"; a Strike with the Mattock still has it.
-
-### n853-puncture · v0.0.853 · Puncture 3 (Mail) against a Hauberk
-Rev: 2
-Do: Give the **Orc Warrior** (it wears a Hauberk since v0.0.855) Guard 5 by hand, then hit it with **Thaugrim (level 1)**'s Mattock "Matilda" (v0.0.857: the Greatpick's place); then hit the **Ash Templar** (Field Harness, Plate) with Guard 5 the same way.
-Expect: The Orc's row says "Guard (3 ignored)" and Apply takes only 2 from the Guard; against the Templar, the Guard takes its full share. The Mattock's sheet row shows "Puncture 3 (Mail)", "Relocate", "Tool", "Vicious".
-
-### n853-vicious · v0.0.853 · Vicious adds 1[D] on a Critical
-Rev: 1
-Do: Strike with **Thaugrim (level 1)**'s Mattock until a Critical.
-Expect: The damage has one more 1d6! named Vicious on that target; a hit that isn't a Critical has none.
-
-### n857-ravens-beak · v0.0.857 · Raven's Beak asks for a Prone target
-Do: In a combat, make **Thaugrim (level 1)** use Raven's Beak (1 AP) on an **Orc Warrior** that isn't Prone, then make the Orc Warrior Prone (token HUD) and use it again next round.
-Expect: The first time the roll window warns "Orc Warrior isn't Prone (its Requirement). Used anyway." and the roll still goes on; against the Prone orc, no warning. A Tier 2 deals 4 + 1d6! (the Mattock) + 1d6! + his Modifier.
-
-### n857-relocate · v0.0.857 · Relocate with both hands on the Mattock
-Do: In a combat, with **Thaugrim (level 1)** holding his Mattock in both hands, make him use Relocate on an adjacent **Orc Warrior**.
-Expect: No "no free hand" question and no Release offered: the Relocate rolls as usual. A Shove still asks for a free hand.
-
-### n862-opportunity-attack · v0.0.862 · Opportunity Attack is offered when an adjacent enemy leaves
-Do: In a combat, put **Thaugrim (level 1)** next to an **Orc Warrior**; on the orc's turn, drag it one square away. Use Opportunity Attack from the Reactions message, then its Basic Attack button.
-Expect: The Reactions message offers Opportunity Attack before the orc leaves its square; Use spends 1R and the button rolls the Mattock's Basic Attack against the orc (no AP). An orc 2 squares away that moves: no offer.
-
-### n863-vicious-swing · v0.0.863 · Vicious Swing's extra damage against Guard
-Do: With **Thaugrim (level 1)**, use Vicious Swing on an **Orc Warrior** with 3 Guard (type it on its sheet), then on one with no Guard.
-Expect: Against the guarded orc the damage window lists Vicious Swing: +2 of the Mattock's subtype; against the other orc it isn't there.
 
 ## Playtest: Tirza
 
@@ -397,11 +228,6 @@ Do: In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **
 Expect: At 0 Surge it is refused ("needs 1 Surge"); with 1 it is used and her Surge drops to 0. On a Tier 1 the goblin takes 2d6! Psychic and is Exhausted 1 for 2 rounds.
 
 ## Playtest: Goblin Sneak
-
-### audit-faint-disc · v0.0.781 · A faint instance gets no disc
-Do: The **Goblin Sneak** gets Vulnerable 1 until the end of the encounter, then Vulnerable 2 for 1 round (condition discs on, the default).
-Expect: The auto run (audit-faint-disc-auto) checks that one Vulnerable is shown, its number 2; look at the token: one disc, showing 2.
-Rev: 1
 
 ### rx7b-shriek · v0.0.771 · Goblin Shriek
 Do: When a goblin ally of the **Goblin Sneak** goes Down (even out of its sight).
@@ -492,45 +318,14 @@ Expect: The Acolyte has 3 ticks and acts in squads of 2; the Wolf's Bite has the
 
 ## Playtest: GM
 
-### n855-npc-gear · v0.0.861 · The NPCs carry Gear weapons and armor
-Do: Open the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium; make the Orc's Barbed Javelin at 6 squares and its Hamstringing Axe.
-Expect: The auto run (n861-npc-gear-auto) checks what each holds and wears; look: their Defenses, Speed and damage are the stat block's, and the Javelin at 6 squares takes no range Bane.
-Rev: 1
-
-### n854-willing · v0.0.854 · A willing target makes the roll Favored
-Do: As **Aveline (level 1)**, use an Action that rolls against **Tobin (level 1)**; then against the **Orc Warrior**, and once more after giving the Orc Warrior Unconscious.
-Expect: Against Tobin the window offers "Willing target", off; ticked, the roll is Favored. Against the Orc Warrior it isn't offered; against the Unconscious Orc Warrior it is, already on. No chat line.
-
-### n854-want-to-fail · v0.0.854 · I want to fail on a Save or a Check
-Do: Roll a Check with **Tobin (level 1)**, then answer a Save on a card.
-Expect: Both windows offer "I want to fail", off; ticked, the roll is Doomed. No chat line.
-
-### chain-begin-stack · v0.0.783 · Begin on the start stack and the Reactions card
-Do: Start an encounter with **Kaela (level 1)** and the **Orc Warrior** in it; later get two Reactions on one stack (**Durgan (level 1)**'s Rebuke and **Durnik Hearthguard**'s Shield Wall against the Orc Warrior's attack).
-Expect: The Start of the Encounter card's button says Begin ("in progress, top first" while it runs, "done" after) and works as before; the Reactions card's and the stack panel's button says Begin.
-Rev: 2
-
-### batch-2-audio-and-feedback · v0.0.777 · Default-play B2 micro-audio, Guard float & tactical feedback beats
-Do: With Roll animation off (default), have **Aveline (level 1)** roll a Strike against an **Orc Warrior**, open the Damage window and toggle an extra, apply damage that hits Guard first on **Durgan (level 1)** (give him Guard 5) and crosses Bloodied/Down on the **Goblin Sneak**, trigger a Reaction, and advance a combat turn.
-Expect: Subtle non-blocking ticks play on roll/crit, damage/heal, and Guard absorb/gain (with muted steel-blue `−N Guard` / `+N Guard` floats); Trigger callouts slide vertically above the HUD with matte rings (no neon glow); Stack pushes/steps, Bloodied/Down rim settle, Turn-start carousel handoff, HUD popovers, Escalation pip step-up, and Damage Window `.rd-res` updates each show a crisp <=200ms beat with zero delay.
-
 ### batch-b-motion-perf · v0.0.773 · Smooth pan with Reactions/Conditions/Light overlay & unified Reaction chime
 Do: Put 3 conditions on **Orc Warrior** (with Condition discs on), turn on the Light levels overlay, trigger **Shield of Faith** on **Aveline (level 1)** so the Reaction arrow is live, then pan and zoom the canvas and hover tokens. Also toggle "Hit and collision sounds" off and trigger a Reaction.
 Expect: Panning stays smooth without Reaction arrows flickering or Light levels stuttering on token hover; zooming rescales the Reaction pin cleanly; the bronze Reaction chime plays through the shared audio pipeline and mutes when "Hit and collision sounds" is off.
-
-### merge-rollanim-wait · v0.0.773 · The roll animation's new waits (pack-726 rewrote them)
-Do: With the Roll animation on (Configure Settings), **Durgan (level 1)** Shoves the **Goblin Sneak**; then Skip an animation once (click or Space) on **Kaela (level 1)**'s Fire Bolt.
-Expect: The Shove's push preview and movement wait until the dice have landed; the skipped animation ends at once and its card shows; no console error.
 
 ### chain-save-crit · v0.0.785 · A Critical Save stops it, then the card folds
 Do: When the **Ogre Chieftain** uses the test Save chain from the test chain-save on **Aveline**, **Durgan** and **Sylwen**, in Durgan's Save window set the DC to 1 (a total 20 over it is a Critical); then Damage and Apply every row.
 Expect: The head says "Chain stopped at 2"; Durgan's row has the gold Critical pill and "Stops", Sylwen's is dimmed "Not reached"; the last line "The chain stops: Durgan's Save is a Tier 3, a Critical."; the Encounter Log says "stopped at Durgan". Once every damage is applied the card folds to its head and the chips of those who rolled (Durgan's a Critical), as a finished Save card.
 Rev: 1
-
-### ai-enclog · v0.0.760 · The Encounter Log in the book's words
-Do: When a fight ends: open the Encounter log.
-Expect: The auto run (ai-enclog-auto) checks the words; look at the tiles: heads in their own case, no column cut.
-Rev: 3
 
 ### fx5-zone-light · v0.0.750 · Once: a placed Zone and an applied light follow their edits
 Do: Once, while **Kaela (level 1)**'s Burning Ground is on the map: double-click it, add a Difficult Terrain row, save. Once, while **Aveline (level 1)**'s Smite light is on: open the Effect from her dock, Bright 1 → 3, save.
@@ -548,20 +343,3 @@ Expect: The auto run (stack-two-auras-auto) checks the instances, the +1 and tha
 Rev: 1
 
 ## To automate
-
-### n861-techniques-auto · v0.0.861 · The Weapon Techniques of v0.0.858: Tier lines and riders
-Do: Run auto: **Aveline (level 1)** (Longsword), **Durgan (level 1)** (Arming Sword), **Sylwen (level 1)** (Recurve Bow, then a Hunting Bow) and **Tobin (level 1)** (Dirk, then a Kukri, then a Buckler in the off hand), each at Mastery 10, open their Technique's roll window on the **Orc Warrior**.
-Expect: Thwart Cut, Circling Shot, Wounding Shot and Boss Punch: 1d4! / 1[W] + [Mod] / 1[W] + 1[D] + [Mod]; Hacking Draw and Gap Thrust: 1d4! / 1[W] + 1[D] / 1[W] + 2[D] + [Mod]; Seizing Cut: none / 1[W] + [Mod] / 1[W] + [Mod]. Riders: Pressed 1/2/2, Reposition 2 / 2 / Slid 2 then Grabbed, no Evade on Circling Shot's Tiers, Lingering none/2/3, Winded 1/1/2, Boons 1/2/2. Each window opens.
-
-### n861-card-data-auto · v0.0.861 · Armor materials, Natural Armor, Shield Wall's text
-Do: Run auto: the compendium's **Hauberk** and **Natural Armor (Scale)**, and **Durnik Hearthguard (level 1)**'s Shield Wall.
-Expect: Five materials; the Hauberk is Mail and its text says "Medium, Mail."; Natural Armor (Scale) has a material rule, Scale, no amount, read "Counts as wearing Scale"; Shield Wall reduces "by 8 + your Arms Modifier".
-
-### n861-npc-gear-auto · v0.0.861 · The playtest NPCs' Gear
-Do: Run auto: the **Orc Warrior**, **Goblin Sneak**, **Ogre Chieftain** and **Ash Templar** from the compendium.
-Expect: The Orc holds a Handaxe, has a Spear not in hand and wears a Hauberk; the Goblin holds a Dirk and wears a Buff Coat; the Ogre holds a Mace and has Natural Armor (Leather); the Templar holds an Arming Sword and wears a Field Harness.
-
-### n861-npc-armor-auto · v0.0.861 · An NPC's armor gives no passive
-Do: Run auto: the **Orc Warrior** puts on a **Buff Coat** in a combat, next to **Aveline (level 1)**, and opens its Basic Attack on her.
-Expect: Its Armor Defense, Ward Defense and Speed don't change, none of them lists the Buff Coat or Light armor, and its Basic Attack's window shows no armor line.
-
