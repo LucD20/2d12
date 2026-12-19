@@ -1975,7 +1975,8 @@ export async function useAction(actor, item, opts = {}) {
   // Actions used because of another Action do not count toward Frequency or the Strike limit.
   // v0.0.453 (playtest 6; the book, Chapter 7): an Unfailing Action that gets a Tier 1 (every target) keeps its Frequency; its Strike still counts
   const unfailed = useTraits.has("unfailing") && !!(mres ? mres.length && mres.every(r => r.chk.tier === 1) : chk && tier === 1);
-  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed });
+  // v0.0.872 (Lucas, 2026-12-19): a Version that doesn't count toward the Frequency (noFrequency: Heat Haze's toggle) keeps it too
+  if (!opts.free) await markUsed(actor, item, { keepFrequency: unfailed || !!version?.noFrequency });
   if (unfailed && !opts.free) {
     try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-rotate-left", `<b>Unfailing</b>: a Tier 1, so ${srcLink(item.name, item.uuid)} isn't spent. ${esc(actor.name)} can use it again, but not this turn.`, "fxm") }); } catch (e) { console.warn("twod12 | Unfailing", e); }
     try { const { calloutFromDoc, emitTriggerCallout } = await import("./triggerfx.mjs"); emitTriggerCallout(calloutFromDoc(item, { kind: "gold", kicker: `${actor.name} · Unfailing`, sub: `Tier 1 — ${item.name} is not spent`, actorUuid: actor.uuid })); } catch (e) { /* no fx */ }

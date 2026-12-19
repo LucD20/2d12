@@ -391,6 +391,11 @@ Rev: 2
 
 ## Playtest: Ragde
 
+### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
+Rev: 1
+Do: In a started combat, have **Ragde (level 1)** use Heat Haze's 0 AP from the sheet (the roll dialog), then its 1 AP blast; in another encounter, the 1 AP first, then the 0 AP.
+Expect: The dialog shows no Area for the 0 AP. After the 0 AP, the 1 AP has no "Used this encounter" warning; after the 1 AP, the 0 AP has none either, and the 1 AP does.
+
 ### n871-heat-haze-toggle · v0.0.871 · Heat Haze's 0 AP switches the smoke off
 Rev: 1
 Do: With Heat Haze (Smoke) on **Ragde (level 1)**, use Heat Haze's 0 AP again from the Token HUD, once on his turn and once on another creature's turn.

@@ -531,7 +531,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
           // Distance, Target and roll (empty: the Action's); "" for the others
           mode: str(), modeTraits: new ArrayField(str()), modeDistance: str(), modeTargets: str(), modeVs: str(),
           special: str(),   // v0.0.411: a Structure block's Special line (Judge's 0 AP: when it can be used)
-          noArea: bool(),   // v0.0.870 (Lucas, 2026-12-19: "Add it"; Heat Haze's 0 AP toggle): this Version places no Area and acts on its user (split.mjs noAreaView)
+          noArea: bool(),
+          noFrequency: bool(),   // v0.0.872 (Lucas, 2026-12-19: Heat Haze's toggle "doesn't use" the Encounter use): this Version doesn't count toward the Action's Frequency   // v0.0.870 (Lucas, 2026-12-19: "Add it"; Heat Haze's 0 AP toggle): this Version places no Area and acts on its user (split.mjs noAreaView)
           // v0.0.613 (card-structure part 3 revised, mockup I9 C): a costlier Version that writes what it adds ("As the 2 AP Version, with ..."):
           // adds (that sentence), base (the AP of the Version it builds on), face (the card's lines for it, as the book writes them); its tiers,
           // effects and critical stay resolved (what Foundry rolls); extraLines: a block's own labeled lines (Smite's Afterglow)

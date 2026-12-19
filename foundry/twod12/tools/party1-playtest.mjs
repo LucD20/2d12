@@ -341,7 +341,7 @@ export const PARTY1_CARDS = [
     target: "All creatures in the Area (allies included)",
     body: [],
     blocks: [
-      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you." }], foundry: { noArea: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
+      { heading: "0 AP", body: [{ label: "Effect", text: "Toggle while your **Fire Gate** is active: smoke and shimmering heat rise off you, so you give **Medium Cover** (instead of Low Cover) to creatures behind you. It doesn't spend the Encounter use." }], foundry: { noArea: true, noFrequency: true, fx: { all: ["{{fx:Heat Haze (Smoke)}}"] } } },
       {
         heading: "1 AP",
         body: [
@@ -354,7 +354,7 @@ export const PARTY1_CARDS = [
         foundry: { fx: { all: ["{{fx:Heat Haze}}"] } }
       }
     ],
-    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "gold", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). By hand: whether the toggle spends the Encounter use (open)." }
+    foundry: { img: "icons/svg/explosion.svg", folder: "Kineticist (Playtest)", areaCfg: { targets: "all", keep: true, rounds: 1 }, automation: "gold", automationNote: "1 AP 2 Emanation Instinct Save, damage, and 1-round [HT: Turn] Zone run automatically; the Zone reaches you only if you chose You too (as the Save does). 0 AP (v0.0.869-871): puts Heat Haze (Smoke) on you, with no Area (noArea): Medium cover while the Fire Gate is active; used again, it switches it off at no cost (a Toggle). v0.0.872: the toggle doesn't spend the Encounter use (noFrequency)." }
   },
   {
     name: "Fault Line",

@@ -69,7 +69,7 @@ export async function rollDialogInput(c) {
     // Pack CARD-ONE step 3: the card's lines of this Version, from the card model, in its order (the dialog places its Tier rows among them)
     let card = null;
     try { card = await versionCardLines(item, v0, { actor, weapon: c.previewWeapon ?? null, fists: item.getFlag?.("twod12", "weaponUse") === "fists", setupHtml: parts.setup || null }); } catch (e) { console.warn("twod12 | the card's lines", e); }
-    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, areaSize: Number(v.areaSize) || 0, card });   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
+    versions.push({ ap: v.ap, cost: vb.cost, disabled: vb.off, why: vb.why, traits, meta: { ...meta, setup: parts.setup ?? "" }, tiers: parts.tiers, crit: parts.crit, effects: parts.effects, diceBy: parts.diceBy ?? null, effectsFrom: 1, noTiers: !!v.noTiers, areaSize: Number(v.areaSize) || 0, noArea: !!v.noArea, noFrequency: !!v.noFrequency, card });   // v0.0.872: noArea (v0.0.870 read it from here, where it wasn't), noFrequency   // v0.0.616 (Lucas: Burning Ground's Area didn't change between 2 and 3 AP): its size, for area.labels
   }
   // the creatures (several: each its own Defense; one: the target, or the DC of an Action with no target)
   let creatures;
@@ -151,7 +151,8 @@ export async function rollDialogInput(c) {
   // what blocks the Roll: a spent Frequency (a granted use is free), a target out of range
   const blocked = [];
   const fd = c.opts.free ? null : isFaded(actor, item);
-  if (fd?.faded) blocked.push(fd.why);
+  // v0.0.872 (Lucas, 2026-12-19: "It doesn't use" the Encounter use): a spent Frequency is the warning of the Versions that count toward it (freqWhy)
+  const freqWhy = fd?.faded ? fd.why : "";
   blocked.push(...(c.warns ?? []));   // v0.0.453: what the Action breaks but may still do (a weapon the card doesn't name): a warning, never a stop
   let hideDef = false, designer = false, stats = "all";
   try { hideDef = !game.user.isGM && game.settings.get("twod12", "hideEnemyDefenses") === true; designer = game.settings.get("twod12", "designerMode") === true; stats = game.settings.get("twod12", "rollDialogStats") ?? "all"; } catch (e) { /* settings not ready */ }
@@ -185,7 +186,7 @@ export async function rollDialogInput(c) {
       // v0.0.397: the size of each Version (the dialog's Version buttons choose it before the area is placed); no square grid: nothing to place
       labels: Object.fromEntries(versions.map(v => [v.ap, `${v.areaSize || c.areaSet.distance} ${c.areaSet.shape === "burst" ? "Burst" : c.areaSet.shape === "line" ? "Line" : "Emanation"}`])),
       noPlace: !(globalThis.canvas?.ready && globalThis.canvas?.grid?.isSquare) } : null,
-    nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
+    nonlethalAction: it.traits.has("nonlethal"), chips, creatures, hideDef, designer, canForce: !!game.user?.isGM, blocked, freqWhy, rollMode: rm.cur, rollModes: rm.list, showAvg: showStats, showOdds: showStats,
     // v0.0.293: a Save Action: the targets roll the Save named on its Vs. line against your DC (11 + your Modifier)
     save: c.saveAct ? { label: vsText(it, { src, rolls: true }) || "Save", dc: saveDcOf(src, actor.system?.attributes), targets: saveTargets } : null,
     setupPending: !!c.setupPending,

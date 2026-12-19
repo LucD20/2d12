@@ -238,6 +238,7 @@ export function blockedReason(inp, st) {
 export function warnings(inp, st) {
   const v = versionOf(inp, st), out = [];
   if (v?.disabled) out.push(v.why || "Not enough AP for this Version");
+  if (inp.freqWhy && !v?.noFrequency) out.push(inp.freqWhy);   // v0.0.872: a Version that doesn't count toward the Frequency (noFrequency) isn't warned
   out.push(...(inp.blocked ?? []));
   for (const c of liveCreatures(inp, st)) if (c.blocked) out.push(`${c.name}: ${c.blocked}`);
   return out;
@@ -762,7 +763,7 @@ export function dialogHtml(inp, st) {
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
-  const ws = [...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
+  const ws = [...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement after the roll.</span></div>' : "";
   const subCur = subChosen(inp, st);
