@@ -3,7 +3,7 @@
 // turns). The settings go on the region the Action keeps on the map (flags.twod12.zone: name, rules, cells, originUuid, originDisposition);
 // the creatures inside get the Effect (flag zoneFrom), lose it when they leave or the area ends; the region's rounds count down like an effect's.
 import { tokenCells } from "./template.mjs";
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, costsR } from "./config.mjs";
 import { logOnlyChange, deleteEffects } from "./util.mjs";
 import { normZone, normEnds, rowReaches } from "./fxrules.mjs";
 import { zoneRows } from "./fxrules.mjs";
@@ -26,7 +26,7 @@ export async function actionPlacing(uuid) {
   }
   const a = hits[0], sy = a?.system ?? {};
   const aps = [...new Set((sy.versions ?? []).map(v => Number(v.ap) || 0))].sort((x, y) => x - y);
-  const info = a ? { name: a.name, cost: aps.length ? `${aps.join("/")}${sy.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[sy.frequency] ?? "", area: String(sy.area ?? "").trim(), dist: String(sy.areaDistance ?? "").trim() || (/^\d+$/.test(String(sy.distance ?? "")) ? `${sy.distance} sq.` : String(sy.distance ?? "")), more: hits.length - 1, doc: a } : null;
+  const info = a ? { name: a.name, cost: aps.length ? `${aps.join("/")}${costsR(sy) ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[sy.frequency] ?? "", area: String(sy.area ?? "").trim(), dist: String(sy.areaDistance ?? "").trim() || (/^\d+$/.test(String(sy.distance ?? "")) ? `${sy.distance} sq.` : String(sy.distance ?? "")), more: hits.length - 1, doc: a } : null;
   placing.set(uuid, info);
   return info;
 }

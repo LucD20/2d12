@@ -107,6 +107,10 @@ Expect: The Witch shows Mind +1 already set (greyed: it is not a choice) and ask
 Do: In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it.
 Expect: No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Priest's Feed the Pyre is still offered as a Reaction. On the Acolyte's sheet, Kindling's "When and where" shows "Goes off by itself".
 
+### n888-zero-r · v0.0.888 · A Feature that goes off by itself costs 0R
+Do: Open an **Ash Acolyte**'s sheet and token HUD, then a **Grave Wisp**'s; open Kindling's and Dying Flare's cards; Assess the Acolyte for Danger until Kindling comes up.
+Expect: Kindling and Dying Flare read **0R** everywhere (sheet pill, HUD button, card head, chat card), never "0 AP"; the HUD button isn't struck when the Reaction Point is spent. The Danger line reads "Kindling, a 0R Feature".
+
 ## Playtest: Aveline
 
 ### n857-hammer-then-beak · v0.0.880 · Hammer Then Beak: two Basic Attacks on the Situational tab

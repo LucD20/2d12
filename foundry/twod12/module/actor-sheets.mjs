@@ -21,7 +21,7 @@ import { weaponRanges } from "./weaponrange.mjs";
 import { defenseBonus, steadinessOf } from "./defense.mjs";
 import { setWorn } from "./armor.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick } from "./sleep.mjs";
-import { autoChip, TWOD12, orderTraits, apLabel, traitChevrons, categoryText, unconsciousDoom, doomStatus, cardColorFor, effectiveFrequency, distanceText, areaText, lineColorFor, KIND_LINE, SIZE_NAMES, isTalentAction, tagChoices } from "./config.mjs";
+import { autoChip, costsR, TWOD12, orderTraits, apLabel, traitChevrons, categoryText, unconsciousDoom, doomStatus, cardColorFor, effectiveFrequency, distanceText, areaText, lineColorFor, KIND_LINE, SIZE_NAMES, isTalentAction, tagChoices } from "./config.mjs";
 import { rollCheck, rollTable, esc, sgn } from "./roll.mjs";
 import { useAction, askRoll, adjLabelOf } from "./actions.mjs";
 import { handleDrop } from "./grants.mjs";
@@ -367,7 +367,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v0.0.255 (Lucas): an inline Action (Beacon's Step) is a Granted ticket too, with its own icon, for as long as its effect lasts
     for (const it of actions.filter(i => i.getFlag("twod12", "inlineOf"))) {
       const e = a.effects.get(it.getFlag("twod12", "inlineOf")), dur = e ? durationText(e) : "", source = it.getFlag("twod12", "sourceName") || e?.name?.replace(/\s*\(.*\)\s*$/, "") || "";
-      const tr = orderTraits(it.system.traits).map(t => TWOD12.traits[t] ?? t), row = this._actionRow(it), v = it.system.versions?.[0], cost = v ? `${v.ap}${it.system.reaction ? "R" : " AP"}` : "";
+      const tr = orderTraits(it.system.traits).map(t => TWOD12.traits[t] ?? t), row = this._actionRow(it), v = it.system.versions?.[0], cost = v ? `${v.ap}${costsR(it.system) ? "R" : " AP"}` : "";
       granted.push({ key: `inline:${it.id}`, actionId: it.id, name: it.name, img: it.img, inline: true, apsHtml: "", cost, free: v?.ap === 0, traitShort: tr.slice(0, 3).join(" \u00b7 "), source, dur, left: 0, count: 0, badges: [], adds: [], range: row?.range ?? "", traits: tr.join(" \u00b7 "), open: !!this._openGrant?.has(`inline:${it.id}`),
         tip: [`From ${source}${dur ? ` · ${dur}` : ""}`, it.system.triggerText ? `${it.system.reactionKind === "interrupt" ? "Interrupt" : "Trigger"}: ${it.system.triggerText}` : ""].filter(Boolean).join(" · "), boxes: [] });
     }

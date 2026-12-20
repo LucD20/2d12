@@ -6,7 +6,7 @@
 // again (Danger gives the next card). What is learned holds for every creature of the same name in the encounter and is told to the whole table
 // (a card in the chat; the encounter keeps what is known: flags.twod12.assess.<name>). v0.0.775 (Lucas, 2026-12-14; book, Chapter 7 and 14): a fifth
 // group, Last Gasp (its Last Gasp Reactions, or none).
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, autoFeatureSys } from "./config.mjs";
 import { esc } from "./util.mjs";
 
 export const GROUPS = [
@@ -83,8 +83,8 @@ export function assessLines(s) {
 
 const F = "twod12";
 const actionList = a => (a?.itemTypes?.action ?? []).filter(i => !i.getFlag?.(F, "basic")).map(i => ({ name: i.name, uuid: i.uuid, frequency: i.system?.frequency ?? "",
-  ap: Math.max(0, ...[...(i.system?.versions ?? [])].map(v => Number(v.ap) || 0)), reaction: !!i.system?.reaction, lastGasp: [...(i.system?.traits ?? [])].includes("lastgasp") }));
-/** Pure (v0.0.775): the Last Gasp group's line from the creature's Actions ([{ name, uuid, lastGasp }]): its Last Gasp Reactions, linked, or none. */
+  ap: Math.max(0, ...[...(i.system?.versions ?? [])].map(v => Number(v.ap) || 0)), reaction: !!i.system?.reaction, auto: autoFeatureSys(i.system), lastGasp: [...(i.system?.traits ?? [])].includes("lastgasp") }));
+/** Pure (v0.0.775): the Last Gasp group's line from the creature's Actions ([{ name, uuid, lastGasp }]): its Last Gasp Reactions and Features, linked, or none. */
 export function lastGaspText(actions = []) {
   const list = actions.filter(a => a.lastGasp);
   return `<b>Last Gasp:</b> ${list.length ? list.map(a => (a.uuid ? `@UUID[${a.uuid}]{${esc(a.name)}}` : esc(a.name))).join(", ") : "none"}.`;
@@ -112,7 +112,7 @@ async function groupText(g, t, known, used) {
   const next = dangerNext(actionList(t), [...used, ...known.danger]);
   if (!next) return "<b>Danger:</b> nothing it hasn't shown already.";
   known.danger.push(next.name);
-  return `<b>Danger:</b> @UUID[${next.uuid}]{${esc(next.name)}}${next.frequency === "encounter" ? " (Encounter)" : ""}${next.reaction ? `, a ${next.ap}R Reaction` : `, ${next.ap} AP`}.`;
+  return `<b>Danger:</b> @UUID[${next.uuid}]{${esc(next.name)}}${next.frequency === "encounter" ? " (Encounter)" : ""}${next.reaction ? `, a ${next.ap}R Reaction` : next.auto ? `, a ${next.ap}R Feature` : `, ${next.ap} AP`}.`;
 }
 
 /** After the roll (actions.mjs): on a Tier 2 or 3 the user picks the groups, the card goes to the whole table and the encounter keeps them. */

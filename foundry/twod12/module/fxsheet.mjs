@@ -5,7 +5,7 @@
 //   and the built hover text, in one update (the item sheet, or the applied effect's editor, which writes it into the effect).
 // v0.0.750 (the Effect redesign, stage 5): the panes write the new shapes (final-spec 2.1-2.10): a part is there or not (no `.on`), each field its
 // new name. A rule's `when` (and an ending's, an area row's) is shown read-only, in its words: stage 6 (the editor as a listing) edits it.
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, costsR } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
@@ -482,7 +482,7 @@ export async function dropInfo(doc) {
     // v0.0.774 (stage 7d): a Reaction with no card line says its trigger's sentence
     const kindW = s.reactionKind === "interrupt" ? "Interrupt" : "Trigger", said = strip(s.triggerText) || (R.MOMENT_LIST[s.trigger?.moment] ? R.triggerSentence(s.trigger, s.reactionKind) : "");
     const line = said ? `${kindW}: ${said}` : (strip(s.versions?.[0]?.effects) || strip(s.description)).slice(0, 120);
-    return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${s.reaction ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
+    return { name: doc.name, type: "action", cost: aps.length ? `${aps.join("/")}${costsR(s) ? "R" : " AP"}` : "", freq: TWOD12.frequencies?.[s.frequency] ?? "", line };
   }
   if (doc.type === "effect") {
     const rs = (s.rules ?? []).map(R.normRule), en = R.normEnds(s.ends ?? {});

@@ -11,7 +11,7 @@
 // With actor: what effects add inside the cells in green or red (as before), the strip, the Version buttons. The pure pieces: cardview.mjs.
 // The chat cards are unchanged (chatcards.mjs, preview.mjs).
 import { mergeDiceLine, namesWithCount } from "./dicemerge.mjs";
-import { autoChip, TWOD12, traitGroupOf, highlightText, effectiveFrequency, prettyDamage, categoryText, doomStatus } from "./config.mjs";
+import { autoChip, costsR, TWOD12, traitGroupOf, highlightText, effectiveFrequency, prettyDamage, categoryText, doomStatus } from "./config.mjs";
 import { rawTierLine, modifierBlocks, actionOnlyTalent } from "./preview.mjs";
 import { prereqLine } from "./talents.mjs";
 import { actionChanges, unloadedWeapon, traitsFor } from "./actionrows.mjs";
@@ -107,11 +107,11 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   const weapon = actor ? (actor.items?.get?.(item.getFlag?.("twod12", "weaponId")) ?? null) : null;
   const canUse = !!actor && use;
   const now = canUse ? await apNow(actor) : null;
-  const btns = versionButtons(versions.map(v => v.ap), { reaction: !!it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });
+  const btns = versionButtons(versions.map(v => v.ap), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });
   // v0.0.880 (Lucas, Channel Elements in the start stack: "it doesn't use AP but it says it is"): a free use shows its own cost and is never off
   const free = freeAp !== null && freeAp !== undefined;
   const offAt = ap => (free ? { off: false, why: "" } : btns.find(b => b.ap === (Number(ap) || 0)) ?? { off: false, why: "" });
-  const costOf = v => (free ? `${Number(freeAp) || 0} AP` : it.reaction ? `${v.ap}R` : `${v.ap} AP`);
+  const costOf = v => (free ? `${Number(freeAp) || 0} AP` : costsR(it) ? `${v.ap}R` : `${v.ap} AP`);
   // the Use button (outlined; struck and dashed with its reason); a Mode's button carries the Mode
   const useBtn = v => {
     if (!canUse) return "";
@@ -214,7 +214,7 @@ export async function buildFeatureCard(item, { actor = null } = {}) {
   const skillT = item.type === "talent" && s.group === "skill";
   const lines = [skillT && s.theme ? stLine(/,/.test(s.theme) ? "Skills" : "Skill", esc(s.theme)) : "", pre ? stLine("Prerequisite", esc(pre)) : "", req ? stLine("Requirement", highlightText(esc(req))) : "", rung ? stLine("Escalation", `${rung} or more`) : "",
     body ? (["folk", "class"].includes(item.type) ? `<div class="st-prose">${body}</div>` : stLine(s.escalationPassive || skillT || /passive|feature/i.test(String(s.category ?? "")) ? "Passive" : "Effect", `<span class="st-prose">${body}</span>`)) : ""].join("");   // v0.0.439: a Folk or a Class reads as prose
-  const head = d => `<div class="st-bh"><span>${esc(d.name)}</span><span class="st-why">${esc(d.type === "action" ? costPill((d.system.versions ?? []).map(v => v.ap), !!d.system.reaction) : categoryText(d.system ?? {}) || d.type)}</span></div>`;
+  const head = d => `<div class="st-bh"><span>${esc(d.name)}</span><span class="st-why">${esc(d.type === "action" ? costPill((d.system.versions ?? []).map(v => v.ap), costsR(d.system)) : categoryText(d.system ?? {}) || d.type)}</span></div>`;
   const full = async d => { try { return d.type === "action" ? await buildActionCard(d, { actor, use: false }) : await buildFeatureCard(d, { actor }); } catch (e) { return ""; } };
   const blocks = [];
   const grants = await load(s.actions), options = await load(s.choiceOptions);
@@ -243,6 +243,6 @@ export async function buildSoloCard(item, { actor = null } = {}) {
   // v0.0.411 (the book's card head): the Frequency and the cost ("Encounter · 2 AP"); a Feature or Talent its kind
   const fqKey = item.type === "action" ? (s.reaction ? "reaction" : effectiveFrequency(s)) : "";
   const fq = item.type === "action" ? (TWOD12.frequencies[effectiveFrequency(s)] ?? "") : "";
-  const right = item.type === "action" ? [s.ranks ?? "", fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), !!s.reaction)].filter(Boolean).join(" \u00b7 ") : item.type === "talent" && TWOD12.talentGroups[s.group] ? categoryText({ ...s, level: 0 }) : (KIND[item.type] ?? "");   // v0.0.663: "Skill Talent"
+  const right = item.type === "action" ? [s.ranks ?? "", fq && !/^none$/i.test(fq) ? fq : "", costPill((s.versions ?? []).map(v => v.ap), costsR(s))].filter(Boolean).join(" \u00b7 ") : item.type === "talent" && TWOD12.talentGroups[s.group] ? categoryText({ ...s, level: 0 }) : (KIND[item.type] ?? "");   // v0.0.663: "Skill Talent"
   return card.replace(/^(\s*<div class="twod12 acard d2[^"]*"[^>]*>)/, `$1${soloTitle(item.name, right, fqKey)}`);
 }

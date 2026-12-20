@@ -5,7 +5,7 @@ import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the nam
 import { isBaseSource } from "./passives.mjs";
 import { matches, derivedMods, shortName } from "./effects.mjs";
 import { rollSource, rollTraits } from "./rollsource.mjs";
-import { TWOD12, effectiveFrequency, handsUsed } from "./config.mjs";
+import { TWOD12, effectiveFrequency, handsUsed, costsR } from "./config.mjs";
 import { rulesOfType, activeEntries, effectRules, effectValue, flagOf, rollFacts, ruleHolds } from "./rulequery.mjs";
 const F = "twod12";
 
@@ -90,7 +90,7 @@ export function unloadedWeapon(actor, item) {
 export function costText(item) {
   const aps = [...new Set((item.system.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
   if (!aps.length) return "\u2014";
-  if (item.system.reaction) return `${aps.join("/")}R`;
+  if (costsR(item.system)) return `${aps.join("/")}R`;
   return aps.length > 1 ? aps.join("/") : `${aps[0]}AP`;
 }
 

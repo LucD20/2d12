@@ -3,7 +3,7 @@
 // the Health line's folk button). Its selections: the two Attributes of a folk that lets you choose (Human), and the side of the bigger
 // Health bonus (Human +3 / +2: with the class's high value, Vigor or Resolve). What it grants is listed: Attributes, Health bonuses, Speed,
 // Reach, Size, Steadiness. Nothing is applied before Confirm. v0.0.521: a player's choices lock once the first class level is confirmed (folkLockReason).
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, costsR } from "./config.mjs";
 import { pickWith } from "./pickwindow.mjs";
 const AN = TWOD12.attributes, SIZE = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
 const sgn = n => `${n >= 0 ? "+" : "−"}${Math.abs(n)}`;
@@ -99,7 +99,7 @@ export async function folkFeatureInfos(item) {
     const d = await fromUuid(u).catch(() => null);
     if (!d) continue;
     const s = d.system ?? {}, ap = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
-    const cost = d.type === "action" ? ap.map(a => `${a}${s.reaction ? "R" : " AP"}`).join(" / ") : "Passive";
+    const cost = d.type === "action" ? ap.map(a => `${a}${costsR(s) ? "R" : " AP"}`).join(" / ") : "Passive";
     const freq = s.frequency && s.frequency !== "none" ? TWOD12.frequencies?.[s.frequency] ?? "" : "";
     let card = "";
     try { card = d.type === "action" ? await buildActionCard(d, { use: false, short: true }) : await buildFeatureCard(d); } catch (e) { card = ""; }

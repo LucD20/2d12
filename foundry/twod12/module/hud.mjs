@@ -9,7 +9,7 @@ import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
 import { shownAsk, nextLineHtml } from "./sitframe.mjs";   // v0.0.593 (G9 / P27 B): one question at a time
-import { UI_HEX, TWOD12 as TWOD12_CFG } from "./config.mjs";
+import { UI_HEX, costsR, TWOD12 as TWOD12_CFG } from "./config.mjs";
 const TWOD12_SUBS = TWOD12_CFG?.subtypes ?? {};   // v0.0.880: a granted use's damage subtype by its name
 import { effectPolarity as rulePolarity, hasCore, effectEnds, effectRules, offersOf } from "./rulequery.mjs";
 import { weaponsFor as hudWeaponsFor } from "./fists.mjs";   // v0.0.880: a Weapon Action's Distance on its line reads the weapon the sheet reads
@@ -87,9 +87,9 @@ async function actionsOf(actor) {
   const one = (i, onlyAps = null) => {
     const it = i.system, freq = effectiveFrequency(it), row = rows.get(i.id), vs = it.versions ?? [];
     const lock = Number(it.escalation) > 0 && escNow < Number(it.escalation);
-    const btns = versionButtons(vs.map(v => effectiveAp(actor, i, v)), { reaction: !!it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });   // v0.0.428: the cost a passive lowers
+    const btns = versionButtons(vs.map(v => effectiveAp(actor, i, v)), { reaction: costsR(it), free: costsR(it) && !it.reaction, inCombat: !!now, ap: now?.ap ?? 0, rap: now?.rap ?? 0 });   // v0.0.428: the cost a passive lowers
     const why = lock ? `Needs Escalation ${it.escalation}` : row?.offWhy ?? "";
-    const list = vs.map((v, k) => ({ ap: v.ap, label: it.reaction ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
+    const list = vs.map((v, k) => ({ ap: v.ap, label: costsR(it) ? `${v.ap}R` : `${v.ap} AP`, off: lock || !!row?.off || !!btns[k]?.off, lock, used: /used|spent/i.test(why), why: why || btns[k]?.why || "", fav: quick.has(`${i.id}:${v.ap}`) }))
       .filter(v => !onlyAps || onlyAps.includes(Number(v.ap)));
     return { id: i.id, name: i.name, freq: freq || "none", fq: FREQ_COLORS[freq] ?? FREQ_COLORS.none, roll: rollLine(actor, i), pools: poolsOf(changedSys(i)?.versions ?? vs), dist: hudDistance(changedSys(i), actor.items?.get?.(i.getFlag?.(F, "weaponId")) ?? (it.traits?.has?.("weapon") ? (hudWeaponsFor(actor, i)[0] ?? null) : null)), dim: lock || (list.length > 0 && list.every(v => v.off)),   /* playtest 7 (Quick Shots at 1 AP wasn't faded): faded when no Version can be paid, as when it is spent */ versions: list, pc: actor.type !== "npc",
       basic: !!i.getFlag(F, "basic"), bkey: i.getFlag(F, "basic") || "", basicAttack: !!it.basicAttack, reaction: !!it.reaction, grp: actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: it.category, traits: it.traits }), escalation: Number(it.escalation) || 0, minAp: Math.min(99, ...vs.map(v => Number(v.ap) || 0)) };

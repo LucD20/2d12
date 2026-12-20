@@ -4,7 +4,7 @@
 //   parseCard(text)      -> { name, ..., versions, lines: [{ text, ok, as }] }   every line says whether it was read, and as what
 //   cardSystem(card, old) -> the Action's system data (old: the Action being filled: its Versions keep their Effects and their steps)
 //   cardText(name, sys)  -> an Action written back as that text (what the window shows when it is opened on an Action)
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, costsR } from "./config.mjs";
 import { convertEffects } from "./gen.mjs";
 import { parseCardTier, humanize, tierCardText } from "./genaction.mjs";
 import * as A from "./aftersteps.mjs";
@@ -160,7 +160,7 @@ export function tierWords(raw) {
 export function cardText(name, sys) {
   const s = sys ?? {}, vs = [...(s.versions ?? [])], traits = [...(s.traits ?? [])];
   const order = (TWOD12.traitGroups ?? []).flatMap(g => g.traits).filter(k => traits.includes(k)), lab = k => TWOD12.actionTraits?.[k] ?? k;
-  const cost = vs.length ? `${vs.map(v => v.ap).join("/")}${s.reaction ? "R" : " AP"}` : "";
+  const cost = vs.length ? `${vs.map(v => v.ap).join("/")}${costsR(s) ? "R" : " AP"}` : "";
   const freq = s.frequency && s.frequency !== "none" && TWOD12.frequencies?.[s.frequency] && s.frequency !== "" ? TWOD12.frequencies[s.frequency] : "";
   const headBits = [[s.category, Number(s.level) > 0 ? s.level : ""].filter(Boolean).join(" "), freq === "Default" ? "" : freq, cost].filter(Boolean);
   const out = [`${name}${headBits.length ? `    ${headBits.join(" · ")}` : ""}`];
@@ -171,7 +171,7 @@ export function cardText(name, sys) {
   if (s.area) out.push(`Area: ${s.area}`);
   if (s.distance || s.vs) out.push(`Distance: ${plain(s.distance || "")}${s.vs && s.vs !== "roll" ? ` · Vs. ${s.vs[0].toUpperCase()}${s.vs.slice(1)}${traits.includes("save") ? " Save" : ""}` : ""}`);
   for (const v of vs) {
-    if (vs.length > 1) out.push(`${v.ap}${s.reaction ? "R" : " AP"}`);
+    if (vs.length > 1) out.push(`${v.ap}${costsR(s) ? "R" : " AP"}`);
     if (!v.noTiers) for (const n of [1, 2, 3]) { const t = tierCardText(v, n); out.push(`Tier ${n}: ${t || (traits.includes("save") && n === 3 ? "No effect." : "")}`.trimEnd()); }
     if (v.critical) out.push(`Critical: ${humanize(plain(v.critical))}`);
     if (v.effects) out.push(`Effects: ${humanize(plain(v.effects))}`);

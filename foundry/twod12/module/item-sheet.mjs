@@ -1,6 +1,6 @@
 // The item sheet (every item type; the Details tab of an Effect is written as sentences: fxdetails.mjs).
 import { rollSource } from "./rollsource.mjs";
-import { TWOD12, categoryText, traitPicker, npcDamage } from "./config.mjs";
+import { TWOD12, categoryText, traitPicker, npcDamage, costsR } from "./config.mjs";
 import { npcSuggest } from "./npcbudget.mjs";
 const CH14_BASIC = {
   minion: { low: "1d8 / 1d10", medium: "1d10 / 1 + 1d12", high: "1 + 1d12 / 4 + 1d12" },
@@ -594,5 +594,5 @@ function barInfo(doc, uuid = "") {
   if (doc.type !== "action") return { uuid: doc.uuid, name: doc.name, cost: "Passive", fq: "", fqWord: "" };
   const aps = [...new Set((s.versions ?? []).map(v => Number(v.ap) || 0))].sort((a, b) => a - b);
   const fq = info.frequency && !["none", ""].includes(info.frequency) ? info.frequency : "";
-  return { uuid: doc.uuid, name: doc.name, cost: costWords(aps.map(a => `${a}${s.reaction ? "R" : " AP"}`)), fq, fqWord: fq ? (TWOD12.frequencies[fq] ?? "") : "" };
+  return { uuid: doc.uuid, name: doc.name, cost: costWords(aps.map(a => `${a}${costsR(s) ? "R" : " AP"}`)), fq, fqWord: fq ? (TWOD12.frequencies[fq] ?? "") : "" };
 }

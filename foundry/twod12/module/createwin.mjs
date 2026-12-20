@@ -6,7 +6,7 @@
 // Create: then the actor is made, the folk (its two Attributes, its Health side, its feature) and the class (applyLevel: the Attribute choices,
 // the Modifiers' order, the Health side, the Features, the Hallmarks, the Skill Talent) are given as the Folk and class windows give them.
 // The model and the HTML are pure (the tests load them); the window (CreateWindow) gathers the compendium's folks, classes and Skill Talents.
-import { TWOD12, SIZE_NAMES, effectiveFrequency } from "./config.mjs";
+import { TWOD12, SIZE_NAMES, effectiveFrequency, costsR } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { healthLine, defensePointsOf } from "./data.mjs";
 import { classTrack } from "./modifiers.mjs";
@@ -27,7 +27,7 @@ export function rowOf(doc) {
   const s = doc.system ?? {};
   if (doc.type === "action") {
     const aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b), fq = effectiveFrequency(s);
-    return { uuid: doc.uuid, name: doc.name, type: doc.type, cost: aps.length ? costWords(aps.map(a => `${a}${s.reaction ? "R" : " AP"}`)) : "", fqKey: fq, fq: fq && fq !== "none" ? (TWOD12.frequencies[fq] ?? "") : "" };
+    return { uuid: doc.uuid, name: doc.name, type: doc.type, cost: aps.length ? costWords(aps.map(a => `${a}${costsR(s) ? "R" : " AP"}`)) : "", fqKey: fq, fq: fq && fq !== "none" ? (TWOD12.frequencies[fq] ?? "") : "" };
   }
   return { uuid: doc.uuid, name: doc.name, type: doc.type, cost: "Passive", fqKey: "passive", fq: "", theme: s.theme ?? "" };
 }

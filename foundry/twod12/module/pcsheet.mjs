@@ -7,7 +7,7 @@ const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.
 import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
-import { TWOD12, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
+import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
 import { atWillUses, strikesUsed, grantHidden } from "./usage.mjs";
@@ -321,7 +321,7 @@ export async function pcModel(sheet, ctx) {
     // v0.0.418 (Lucas, playtest 5, E2: a Reaction's row didn't show its Frequency): until the sheet's redesign, a row outside its Frequency's
     // section writes the Frequency word in its pill (v0.0.421: a Reaction only) ("Turn · 1R")
     const aps = (it.versions ?? []).map(v => v.ap), fq = effectiveFrequency(it), fqWord = reaction && FREQ_WORD[fq] ? FREQ_WORD[fq] : "";   // v0.0.421 (the audit): Reactions only (the Basic Actions' boxes and the granted rows read the same cost)
-    const pillTxt = [fqWord, costPill(aps, reaction)].filter(Boolean).join(" · ");
+    const pillTxt = [fqWord, costPill(aps, costsR(it))].filter(Boolean).join(" · ");
     return {
       id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),   // Opportunity Attack makes a Weapon Attack: a Strike
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
@@ -464,7 +464,7 @@ export async function pcModel(sheet, ctx) {
   const badIds = new Set(bad.map(c => c.id));
   const brow = async (it, slot) => {
     const isA = it.type === "action", f = effectiveFrequency(it.system ?? {});
-    return { id: it.id, slot, name: it.name, cost: isA ? costPill((it.system.versions ?? []).map(v => v.ap), !!it.system.reaction) : "", fc: (SHEET_FREQ[it.system?.reaction ? "reaction" : f] ?? SHEET_FREQ.atwill).color,
+    return { id: it.id, slot, name: it.name, cost: isA ? costPill((it.system.versions ?? []).map(v => v.ap), costsR(it.system)) : "", fc: (SHEET_FREQ[it.system?.reaction ? "reaction" : f] ?? SHEET_FREQ.atwill).color,
       freq: isA && f ? TWOD12.frequencies[f] : "—", open: !!sheet._open?.has(it.id) };   // v0.0.290 (Lucas): the row opens its card in place (no hover card)
   };
   const placed = new Set(), levelBlocks = [], escRows = [];
@@ -660,7 +660,7 @@ export function statBlockHtml(a, sysCard) {
   const s = a.system, chips = senseChips(s.senses ?? {}).map(c => c.label).join(", ");
   let dl = []; try { dl = creatureDamageLines(a); } catch (e) { dl = []; }   // v0.0.333: "Immune Psychic · Resist 3 Blunt · Weak 5 Fire"
   const acts = a.itemTypes.action.filter(i => !i.getFlag(F, "basic") || i.getFlag(F, "basic") === "opportunityAttack").map(i => {
-    const f = effectiveFrequency(i.system), cost = costPill((i.system.versions ?? []).map(v => v.ap), !!i.system.reaction);
+    const f = effectiveFrequency(i.system), cost = costPill((i.system.versions ?? []).map(v => v.ap), costsR(i.system));
     const line = plainEnrichers(hoverOf(i.system.hoverText ?? i.system.hover, i.system.description ?? i.system.versions?.[0]?.effects ?? "")).slice(0, 110);
     return `<b>${esc(i.name)}</b> (${esc(cost)}${f ? `, ${esc(TWOD12.frequencies[f])}` : ""})${line ? `: ${esc(line)}` : ""}`;
   });

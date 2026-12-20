@@ -428,6 +428,10 @@ export const TWOD12 = {
 /* ------------------------------------------------------------------ Stages and the Bestiary's tables (v0.0.181, E3; book: Bestiary, Chapter 5) */
 const r5 = x => Math.round(x * 2) / 2;
 /** The Stage of a level (book, Chapter 5; v0.0.407): 0 (levels 1-3; level 0 too), 1 (4-7), 2 (8-11), 3 (12 and up). */
+/** v0.0.888 (Lucas, 2026-12-20: "Should be 0R not 0AP"): a Feature that goes off by itself (a trigger, no Reaction, no Reaction use) is
+ *  written in R, as a Reaction is. autoFeatureSys: that Feature; costsR: a Reaction or that Feature (its cost reads "0R"). */
+export const autoFeatureSys = s => !!(s?.trigger?.moment && !s?.reaction && !s?.reactionUse);
+export const costsR = s => !!(s?.reaction || autoFeatureSys(s));
 export const stageOf = lv => { const l = Math.trunc(Number(lv)) || 0; return l >= 12 ? 3 : l >= 8 ? 2 : l >= 4 ? 1 : 0; };
 /** A Stage kept within 0 to 3 (a missing or odd value is Stage 0). */
 export const clampStage = st => Math.max(0, Math.min(3, Math.trunc(Number(st)) || 0));

@@ -16,7 +16,7 @@ import { threatProfile } from "./flanking.mjs";   // v0.0.303: "a creature you t
 import { isFaded } from "./usage.mjs";
 import { answererFor } from "./healwin.mjs";
 import { sysLine } from "./sysmsg.mjs";
-import { UI_HEX } from "./config.mjs";
+import { UI_HEX, autoFeatureSys } from "./config.mjs";
 import { esc } from "./util.mjs";
 import { scaleUp, halveSubs } from "./share.mjs";   // v0.0.797-798: halving each subtype once
 import { moveActionOf } from "./moveseq.mjs";   // v0.0.274: once per Move Action
@@ -296,7 +296,7 @@ const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unco
 /** v0.0.775 (Lucas, 2026-12-14; book, Chapter 7, Last Gasp): pure: a Reaction with the Last Gasp trait answers its user's own fall: used while Down
  *  (dying, Unconscious, dead), and its user needn't perceive the creature that took it Down. */
 /** v0.0.887: pure: an Action with a trigger that is no Reaction and has no Reaction use: a Feature that goes off by itself (Kindling, Dying Flare). */
-export const isAutoFeature = item => { const sy = item?.system ?? {}; return !!(sy.trigger?.moment && !sy.reaction && !sy.reactionUse); };
+export const isAutoFeature = item => autoFeatureSys(item?.system);
 export const isLastGasp = item => { const t = item?.system?.traits; return !!(t && (typeof t.has === "function" ? t.has("lastgasp") : [...t].includes("lastgasp"))); };
 
 /** Why this creature can't use this Reaction now ("" when it can): spent, Down, no AP left. */
