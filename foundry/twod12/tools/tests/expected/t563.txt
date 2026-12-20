@@ -2,7 +2,7 @@ Playtest: The Burnt Chapel: Normal (Encounter Score 35); walls 86; lights 0; Dar
 Playtest: The Pyre on the Hill: Hard (Encounter Score 54); walls 40; lights 2; Darkness 0.85; regions: Difficult Terrain (18), The pyre [HT: Entering, Turn] (9); starts: 1 Ash Templar, 2 Ash Priest, 3 Ash Acolyte (squad A), 4 Ash Acolyte (squad A)
 Playtest: The Sunken Road: Normal, the top of the band (Encounter Score 44); walls 19; lights 0; Darkness 0; regions: Difficult Terrain (214), Reeds [OT: Obscured] (22), Deadly Hazard: the ravine (28); starts: 1 Pyre Guard, 2 Wolf, 3 Ash Acolyte (squad A), 4 Ash Acolyte (squad B), 5 Ash Acolyte (squad C)
 the pyre's Zone: {"row":"hazardousTerrain","affects":"everyone","alsoOrigin":true,"patterns":["entering","turn"],"damage":[{"dice":"1d8!","pool":"B","subtype":"Fi"}],"note":""} 9 cells
-Ash Acolyte: Sickle Cut (Basic attack), Ember Toss (Basic attack), Anoint in Ash (Spell), Ashfall (Spell), Kindling (Feature)
+Ash Acolyte: Sickle Cut (Basic attack), Ember Toss (Basic attack), Anoint in Ash (Spell), Ashfall (Spell), Kindling (Reaction)
 Ash Priest: Censer Swing (Basic attack), Word of Ash (Basic attack), Choking Smoke (Other Action), Sermon of Ash (Feature), Feed the Pyre (Reaction)
 Ash Templar: Searing Cut (Basic attack), Brand of Dread (Basic attack), Call of the Pyre (Other Action), Pyre Burst (Encounter Action), Shield the Faithful (Reaction)
 Pyre Guard: Spear Thrust (Basic attack), Pitch Pot (Basic attack), Sweep the Legs (Other Action), Not One Step (Reaction)

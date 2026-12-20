@@ -5,19 +5,19 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | File | Chapter | Document | Part | KB | Lines |
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.6 | 328 |
-| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.6 | 428 |
+| 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.7 | 428 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.9 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 12.0 | 152 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
-| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 123 |
+| 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.5 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 84 |
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.1 | 452 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.4 | 452 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.8 | 71 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |

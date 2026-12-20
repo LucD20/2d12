@@ -418,7 +418,9 @@ export async function collectTriggered(ev) {
         if (!tr) continue;
         // v0.0.887 (Lucas, 2026-12-20: Kindling and Dying Flare "as a feature [...] an auto trigger thing"): a trigger on an Action that is no
         // Reaction (and has no Reaction use) is a Feature that goes off by itself, after the event: no Reaction Point, no question (isAutoFeature)
-        const auto = isAutoFeature(item);
+        // v0.0.889 (Lucas, 2026-12-20: "Option 2, do on all last stand cards"): a Last Gasp Reaction goes off by itself too, but it is still a
+        // Reaction: what stops Reactions (Staggered, its Frequency spent, its cost) stops it (blockedWhy below)
+        const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));
         if (!auto && !(item.system.reaction || item.system.reactionUse)) continue;
         if (down && !isLastGasp(item)) continue;
         const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
@@ -458,7 +460,11 @@ export async function collectTriggered(ev) {
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
         // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
         const ownFall = isLastGasp(item);
-        if (auto) { if (feintBy || quiet) blocked.push({ ...row, why: feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : `${cleanName(quiet.name)}: triggers no Reactions` }); else rows.push(row); continue; }
+        if (auto) {
+          const aw = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "") || (item.system.reaction ? await blockedWhy(actor, item) : "");
+          if (aw) blocked.push({ ...row, why: aw }); else rows.push(row);
+          continue;
+        }
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
           || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);

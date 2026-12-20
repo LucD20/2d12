@@ -140,19 +140,11 @@
      "rev": 1
     },
     {
-     "id": "n887-kindling",
-     "v": "v0.0.887",
-     "title": "A Feature that goes off by itself: Kindling",
-     "do": "In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it.",
-     "expect": "No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Priest's Feed the Pyre is still offered as a Reaction. On the Acolyte's sheet, Kindling's \"When and where\" shows \"Goes off by itself\".",
-     "rev": 1
-    },
-    {
-     "id": "n888-zero-r",
-     "v": "v0.0.888",
-     "title": "A Feature that goes off by itself costs 0R",
-     "do": "Open an **Ash Acolyte**'s sheet and token HUD, then a **Grave Wisp**'s; open Kindling's and Dying Flare's cards; Assess the Acolyte for Danger until Kindling comes up.",
-     "expect": "Kindling and Dying Flare read **0R** everywhere (sheet pill, HUD button, card head, chat card), never \"0 AP\"; the HUD button isn't struck when the Reaction Point is spent. The Danger line reads \"Kindling, a 0R Feature\".",
+     "id": "n889-kindling",
+     "v": "v0.0.889",
+     "title": "A Last Gasp Reaction goes off by itself: Kindling",
+     "do": "In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it. Then give a second Acolyte Staggered (Reactions) (Effect panel) and take it Down.",
+     "expect": "No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Staggered Acolyte's Kindling doesn't happen: the chat says \"No Reactions: Ash Acolyte's [Kindling]: Staggered…\". Kindling reads **Encounter · 0R** on its sheet, HUD and card; Assess's Danger line says \"a 0R Reaction\".",
      "rev": 1
     }
    ]
@@ -527,11 +519,11 @@
    "items": [
     {
      "id": "last-gasp",
-     "v": "v0.0.880",
+     "v": "v0.0.889",
      "title": "Last Gasp: Dying Flare before the Evade",
      "do": "In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down. Then have **Tobin (level 1)** Assess a second wisp and get a Tier 2.",
-     "expect": "The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.887: a Feature, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.",
-     "rev": 4
+     "expect": "The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.889: a Last Gasp Reaction, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.",
+     "rev": 5
     }
    ]
   },

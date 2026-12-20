@@ -45,4 +45,9 @@ const hit = sub => T.matchingTriggers(attacker, anointed, [{ sub, total: 5, pool
 check("Fire damage to the bearer gives it the Effect; another subtype doesn't", JSON.stringify(hit("Fi")) === '["Fx.catch"]' && hit("Sl").length === 0, [hit("Fi"), hit("Sl")]);
 check("the bearer's own rule isn't read as the dealer's", T.matchingTriggers(anointed, attacker, [{ sub: "Fi", total: 5 }]).length === 0);
 
+// v0.0.889 (Lucas: "Option 2, do on all last stand cards"): a Last Gasp Reaction goes off by itself, and what stops Reactions stops it
+{ const { readFileSync } = await import("node:fs"); const m = readFileSync(new URL("../../module/moment.mjs", import.meta.url), "utf8");
+  check("a Last Gasp Reaction is used by itself", m.includes("const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));"));
+  check("its row still passes blockedWhy (Staggered, Frequency, cost)", m.includes("(item.system.reaction ? await blockedWhy(actor, item) : \"\")")); }
+
 console.log(fails ? `${fails} FAILED` : "all ok");

@@ -2356,7 +2356,7 @@
   "name": "Dying Flare",
   "ranks": null,
   "escalation": null,
-  "frequency": null,
+  "frequency": "Encounter",
   "flavor": "It goes out the way a lamp does when it is dropped.",
   "distance": null,
   "area": "1 Emanation",
@@ -2367,11 +2367,11 @@
    "area",
    "lastgasp"
   ],
-  "cost": "Passive",
+  "cost": "0R",
   "body": [
    {
-    "label": "Passive",
-    "text": "When the wisp goes Down, it flares."
+    "label": "Trigger",
+    "text": "The wisp goes Down."
    },
    {
     "label": "Save",
@@ -2392,7 +2392,7 @@
   ],
   "blocks": [],
   "after": [],
-  "passive": true
+  "passive": false
  },
  "Elemental Blast": {
   "name": "Elemental Blast",
@@ -4372,7 +4372,7 @@
   "name": "Kindling",
   "ranks": null,
   "escalation": null,
-  "frequency": null,
+  "frequency": "Encounter",
   "flavor": "They walk into the fire smiling, and the fire stays where they fell.",
   "distance": null,
   "area": null,
@@ -4380,16 +4380,20 @@
   "traits": [
    "lastgasp"
   ],
-  "cost": "Passive",
+  "cost": "0R",
   "body": [
    {
-    "label": "Passive",
-    "text": "When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+    "label": "Trigger",
+    "text": "The acolyte goes Down."
+   },
+   {
+    "label": "Effect",
+    "text": "The square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
    }
   ],
   "blocks": [],
   "after": [],
-  "passive": true
+  "passive": false
  },
  "Knife in the Back": {
   "name": "Knife in the Back",

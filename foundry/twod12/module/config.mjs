@@ -188,7 +188,7 @@ export const TWOD12 = {
     woven: "Held magic: lasts until its duration ends or you go Down, Bloodied, or Strained.",
     spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
-    lastgasp: "A Reaction or a Feature that answers your own fall (You go Down): it happens as you go Down, even if you die or fall Unconscious (a Feature by itself), and needn't perceive the creature that took you Down. Assess reveals it.",
+    lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
     unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
     unfailing: "When its roll gets a Tier 1, that use doesn't count toward its Frequency: you can use it again, but not this turn. You still spend its AP, and its Tier 1 still happens.",
     focus: "Requires concentration. This is not a mechanic by itself, but some features affect your ability to concentrate.",

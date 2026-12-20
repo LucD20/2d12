@@ -541,12 +541,13 @@
   },
   {
    "name": "Dying Flare",
-   "category": "Feature",
+   "category": "Reaction",
    "npc": "Grave Wisp",
    "book": false,
    "ruler": false,
    "flavor": "It goes out the way a lamp does when it is dropped.",
-   "cost": "Passive",
+   "frequency": "Encounter",
+   "cost": "0R",
    "traits": [
     "power",
     "save",
@@ -557,8 +558,8 @@
    "target": "All creatures in the Area",
    "body": [
     {
-     "label": "Passive",
-     "text": "When the wisp goes Down, it flares."
+     "label": "Trigger",
+     "text": "The wisp goes Down."
     },
     {
      "label": "Save",
@@ -592,7 +593,7 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "goes off by itself once the wisp goes Down (Lucas, 2026-12-20: \"an auto trigger thing\"; a Last Gasp Feature: no Reaction Point, nothing asked); the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "goes off by itself once the wisp goes Down (Lucas, 2026-12-20: \"an auto trigger thing\", then \"Option 2\": a Last Gasp Reaction, nothing asked, but Staggered (Reactions) or its spent Encounter stops it, and the chat says why); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {
@@ -1238,19 +1239,24 @@
   },
   {
    "name": "Kindling",
-   "category": "Feature",
+   "category": "Reaction",
    "npc": "Ash Acolyte",
    "book": false,
    "ruler": false,
    "flavor": "They walk into the fire smiling, and the fire stays where they fell.",
-   "cost": "Passive",
+   "frequency": "Encounter",
+   "cost": "0R",
    "traits": [
     "lastgasp"
    ],
    "body": [
     {
-     "label": "Passive",
-     "text": "When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+     "label": "Trigger",
+     "text": "The acolyte goes Down."
+    },
+    {
+     "label": "Effect",
+     "text": "The square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
     }
    ],
    "foundry": {
@@ -1267,7 +1273,7 @@
      "after": "@Template[emanation|distance:0|at:self|ht:entering|htdamage:[V] 2 Fi|rounds:2|quick:yes]{[HT: Entering]: [V] 2 Fi (2 rounds)}"
     },
     "automation": "gold",
-    "automationNote": "goes off by itself once the acolyte goes Down (a Last Gasp Feature: no Reaction Point, nothing asked): its own square becomes the Hazardous Terrain Zone, 2 rounds."
+    "automationNote": "goes off by itself once the acolyte goes Down (a Last Gasp Reaction: nothing asked; Staggered (Reactions) or its spent Encounter stops it): its own square becomes the Hazardous Terrain Zone, 2 rounds."
    }
   },
   {

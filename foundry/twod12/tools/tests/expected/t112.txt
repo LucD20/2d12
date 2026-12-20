@@ -37,11 +37,11 @@ Aveline (level 1): Push Through, Judge, Smite, Sworn Blade, Drawing Light, Bindi
 Durgan (level 1): Stone Blood, Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back, Seizing Cut | ids unique: true
 Sylwen (level 1): Light Step, Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways, Circling Shot | ids unique: true
 Kaela (level 1): Never the Same Way Twice, Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride, Look at Me, Gap Thrust | ids unique: true
-Ash Acolyte (minion, speed 5): Sickle Cut atwill, Ember Toss atwill, Anoint in Ash round, Ashfall round, Kindling none
+Ash Acolyte (minion, speed 5): Sickle Cut atwill, Ember Toss atwill, Anoint in Ash round, Ashfall round, Kindling encounter reaction
 Ash Priest (standard, speed 5): Censer Swing atwill, Word of Ash atwill, Choking Smoke round, Feed the Pyre round reaction
 Ash Templar (elite, speed 5): Searing Cut atwill, Brand of Dread atwill, Call of the Pyre round, Pyre Burst encounter, Shield the Faithful round reaction
 Goblin Sneak (minion, speed 6): Shiv atwill, Jeer atwill, Knife in the Back round, Goblin Shriek encounter reaction
-Grave Wisp (grunt, speed 6): Slipping Touch atwill, Guttering Glance atwill, Pass Through round, Dying Flare none
+Grave Wisp (grunt, speed 6): Slipping Touch atwill, Guttering Glance atwill, Pass Through round, Dying Flare encounter reaction
 Ice Pillar (minion, speed 0): 
 Ogre Chieftain (elite, speed 5): Crushing Grip atwill, Roar atwill, Great Sweep round, Hurled Goblin round, Crack the Ground encounter, Backhand turn reaction
 Orc Warrior (standard, speed 5): Hamstringing Axe atwill, Barbed Javelin atwill, Cleaving Arc round, Blood for Blood round reaction

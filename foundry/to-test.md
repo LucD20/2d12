@@ -103,13 +103,9 @@ Expect: Features and Talents each have a column; a click shows the card above th
 Do: Create a new PC with the **Witch** class (Party 1 playtest), then another with the **Kineticist**; also level a new Witch from the class window.
 Expect: The Witch shows Mind +1 already set (greyed: it is not a choice) and asks only Body or Instinct; the Kineticist shows Body +1 set and asks Mind or Appeal. The PC's Attributes include the fixed +1. The class sheet reads "Mind +1, Body or Instinct +1".
 
-### n887-kindling · v0.0.887 · A Feature that goes off by itself: Kindling
-Do: In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it.
-Expect: No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Priest's Feed the Pyre is still offered as a Reaction. On the Acolyte's sheet, Kindling's "When and where" shows "Goes off by itself".
-
-### n888-zero-r · v0.0.888 · A Feature that goes off by itself costs 0R
-Do: Open an **Ash Acolyte**'s sheet and token HUD, then a **Grave Wisp**'s; open Kindling's and Dying Flare's cards; Assess the Acolyte for Danger until Kindling comes up.
-Expect: Kindling and Dying Flare read **0R** everywhere (sheet pill, HUD button, card head, chat card), never "0 AP"; the HUD button isn't struck when the Reaction Point is spent. The Danger line reads "Kindling, a 0R Feature".
+### n889-kindling · v0.0.889 · A Last Gasp Reaction goes off by itself: Kindling
+Do: In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it. Then give a second Acolyte Staggered (Reactions) (Effect panel) and take it Down.
+Expect: No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Staggered Acolyte's Kindling doesn't happen: the chat says "No Reactions: Ash Acolyte's [Kindling]: Staggered…". Kindling reads **Encounter · 0R** on its sheet, HUD and card; Assess's Danger line says "a 0R Reaction".
 
 ## Playtest: Aveline
 
@@ -308,10 +304,10 @@ Expect: The Hide card and the Hidden marks list only creatures in the combat; ou
 
 ## Playtest: Grave Wisp
 
-### last-gasp · v0.0.880 · Last Gasp: Dying Flare before the Evade
+### last-gasp · v0.0.889 · Last Gasp: Dying Flare before the Evade
 Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down. Then have **Tobin (level 1)** Assess a second wisp and get a Tier 2.
-Expect: The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.887: a Feature, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.
-Rev: 4
+Expect: The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.889: a Last Gasp Reaction, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.
+Rev: 5
 
 ## Playtest: Ragde
 
