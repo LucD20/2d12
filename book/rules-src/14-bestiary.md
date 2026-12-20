@@ -421,9 +421,11 @@ Its spells are at rank 1 in each Path and School they name, so it can't Overcast
 
 - **Censer Swing** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The censer swings on its chain, and the smoke follows it.* Tier 2: [V] 1d10! Bl. Tier 3: [V] 4 + 1d12! Bl. Critical: [V] 1d10! Bl.
 - **Word of Ash** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *It names the pyre, and you see yourself on it.* Tier 2: [R] 1d10! Ps. Tier 3: [R] 4 + 1d12! Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
-- **Choking Smoke** (Round, 2 AP; [Power, Ranged, Strike]; 6 sq.; up to two creatures; Power vs. Ward Defense). *The censer pours out more smoke than it could ever hold.* Tier 2: [R] 3 + 1d10! Ps. Tier 3: [R] 7 + 1d12! Ps; Hindered (EoT).
+- **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; [Power, Save, Area, Handle, Magical, Spell]; 6 sq.; Area: 1 Burst; all creatures in the Area that have no Fire Resistance or Fire Immunity; Body Save against its Power DC, 14). *It swings the censer once around its head, and the faithful breathe in while you choke.* Tier 1: Dazed 1; Half-Blinded (EoT). Tier 2: Half-Blinded (EoT). Tier 3: no effect.
 - **Sermon of Ash** (Feature). *It never stops preaching, and its faithful never stop listening.* The priest has an Aura 2: it and its allies in the Aura gain 1 Boon on Saves.
-- **Feed the Pyre** (Reaction; Round, 1R; 6 sq.; the triggering creature). *One of the faithful falls, and the priest makes sure you know whose fault it is.* Trigger: an Ashbound ally goes Down. Effect: the priest uses Word of Ash against the target.
+- **Feed the Pyre** (Reaction; Round, 1R; 6 sq.; the triggering creature). *One of the faithful falls, and the priest makes sure you know whose fault it is.* Trigger: an Ashbound ally goes Down. Effect: the target is Daunted of the priest (EoT).
+
+Its spell is at rank 1 in its Path and School, so it can't Overcast it.
 
 ### Pyre Guard
 

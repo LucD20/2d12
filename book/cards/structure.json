@@ -966,6 +966,46 @@
   "after": [],
   "passive": false
  },
+ "Censer Smoke": {
+  "name": "Censer Smoke",
+  "ranks": "Fire 1 • Thaumaturgy 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "It swings the censer once around its head, and the faithful breathe in while you choke.",
+  "distance": "6 sq.",
+  "area": "1 Burst",
+  "target": "All creatures in the Area that have no Fire Resistance or Fire Immunity",
+  "traits": [
+   "power",
+   "save",
+   "area",
+   "handle",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Body"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Dazed 1; Half-Blinded (EoT)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Half-Blinded (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Censer Swing": {
   "name": "Censer Swing",
   "ranks": null,
@@ -1158,39 +1198,6 @@
    {
     "label": "Tier 3",
     "text": "[R] 2 + 1d4! Co; Daunted of the Grave Wisp (EoT)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
- "Choking Smoke": {
-  "name": "Choking Smoke",
-  "ranks": null,
-  "escalation": null,
-  "frequency": "Round",
-  "flavor": "The censer pours out more smoke than it could ever hold.",
-  "distance": "6 sq.",
-  "area": null,
-  "target": "Up to two creatures",
-  "traits": [
-   "power",
-   "ranged",
-   "strike"
-  ],
-  "cost": "2 AP",
-  "body": [
-   {
-    "label": "Attack",
-    "text": "Power vs. Ward Defense"
-   },
-   {
-    "label": "Tier 2",
-    "text": "[R] 3 + 1d10! Ps."
-   },
-   {
-    "label": "Tier 3",
-    "text": "[R] 7 + 1d12! Ps; Hindered (EoT)."
    }
   ],
   "blocks": [],
@@ -2669,7 +2676,7 @@
    },
    {
     "label": "Effect",
-    "text": "The priest uses Word of Ash against the target."
+    "text": "The target is Daunted of the priest (EoT)."
    }
   ],
   "blocks": [],

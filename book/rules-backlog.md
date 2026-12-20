@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE ASH PRIEST (Lucas, 2026-12-20, the Ash Cult NPC review: "It's good as written"; `pack-ashcult-fixes`, Foundry v0.0.890)
+
+- [x] **(Chapter 14, Ash Priest; Foundry v0.0.890)** Choking Smoke becomes **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; a 1 Burst within 6 sq.; all creatures in it with no Fire Resistance or Fire Immunity; Body Save against its Power DC, 14): Tier 1 Dazed 1 and Half-Blinded (EoT), Tier 2 Half-Blinded (EoT), no damage. Why: a Controller "sets conditions that land", and its conditions only came on a Tier 3.
+- [x] **(Chapter 14, Ash Priest; Foundry v0.0.890)** **Feed the Pyre** puts Daunted of the priest (EoT) on the creature that downed an Ashbound ally, with no roll (it used Word of Ash). Censer Swing, Word of Ash and Sermon of Ash stay; the CV stays 90.
+- [ ] **Foundry: Censer Smoke's targets by Fire Resistance** (the Effects gate, asked of Lucas 2026-12-20): an Area can only pick its targets by side today; the GM untargets the Ashbound by hand (`foundry-backlog.md`).
+
 ## THE ACOLYTE'S SPELLS (Lucas, 2026-12-20, the Ash Cult NPC review: "ash-based spells, meaning non-evocation fire spells"; `pack-ashcult-fixes`)
 
 - [x] **(Chapter 14, Ash Acolyte)** Two spells, Anoint in Ash (Fire 1 • Alteration 1; an Instinct Save; Weakness (Fire), and a Tier 1 that catches as Lingering 1d4 Fi on the first Fire damage) and Ashfall (Fire 1 • Conjuration 1; a 1 Burst, [OT: Obscured] for every creature with no Fire Resistance or Fire Immunity), and the Feature Kindling (its square is Hazardous Terrain [V] 2 Fi when it goes Down). CV stays 30. The record: `bestiary-design.md`, "The Acolyte's spells".

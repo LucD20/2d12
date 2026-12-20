@@ -1359,39 +1359,53 @@
    }
   },
   {
-   "name": "Choking Smoke",
-   "category": "Other Action",
+   "name": "Censer Smoke",
+   "category": "Spell",
    "npc": "Ash Priest",
    "book": false,
    "ruler": false,
-   "flavor": "The censer pours out more smoke than it could ever hold.",
+   "level": 1,
+   "ranks": "Fire 1 • Thaumaturgy 1",
+   "flavor": "It swings the censer once around its head, and the faithful breathe in while you choke.",
    "frequency": "Round",
    "cost": "2 AP",
    "traits": [
     "power",
-    "ranged",
-    "strike"
+    "save",
+    "area",
+    "handle",
+    "magical",
+    "spell"
    ],
    "distance": "6 sq.",
-   "target": "Up to two creatures",
+   "area": "1 Burst",
+   "target": "All creatures in the Area that have no Fire Resistance or Fire Immunity",
    "body": [
     {
-     "label": "Attack",
-     "text": "Power vs. Ward Defense"
+     "label": "Save",
+     "text": "Body"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Dazed 1; Half-Blinded (EoT)."
     },
     {
      "label": "Tier 2",
-     "text": "[R] 3 + 1d10! Ps."
+     "text": "Half-Blinded (EoT)."
     },
     {
      "label": "Tier 3",
-     "text": "[R] 7 + 1d12! Ps; Hindered (EoT)."
+     "text": "No effect."
     }
    ],
    "foundry": {
     "img": "icons/svg/cloud.svg",
-    "automation": "gold",
-    "automationNote": "up to two targets within 6 squares, one roll; Hindered (EoT) on a Tier 3."
+    "areaCfg": {
+     "targets": "all",
+     "center": false
+    },
+    "automation": "silver",
+    "automationNote": "the 1 Burst within 6 squares, each creature's Body Save against its Power DC (14), Dazed 1 and Half-Blinded (EoT) on a Tier 1, Half-Blinded (EoT) on a Tier 2. By hand: untarget the creatures with Fire Resistance or Immunity (the Ashbound) before the Saves."
    }
   },
   {
@@ -1452,7 +1466,7 @@
     },
     {
      "label": "Effect",
-     "text": "The priest uses Word of Ash against the target."
+     "text": "The target is Daunted of the priest (EoT)."
     }
    ],
    "foundry": {
@@ -1467,14 +1481,15 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an ally with the Ashbound Tag within 6 squares goes Down; used on the creature whose Action put it Down; Word of Ash is rolled against it.",
+    "automationNote": "offered by itself when an ally with the Ashbound Tag within 6 squares goes Down; used on the creature whose Action put it Down: Daunted of the priest (EoT), no roll.",
     "version": {
      "sub": [
       [
-       "uses Word of Ash",
-       "uses @Use[Word of Ash|label:Word of Ash]"
+       "is Daunted of the priest",
+       "is @Condition[daunted|eot]{Daunted} of the priest"
       ]
-     ]
+     ],
+     "after": "@Condition[daunted|eot]"
     }
    }
   },
