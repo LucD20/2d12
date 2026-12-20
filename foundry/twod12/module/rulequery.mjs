@@ -322,6 +322,11 @@ const RW = { resistance: 1, weakness: 1, immunity: 1 };
  * v0.0.612 (Sorcerer S31, Unburnt): the active Resistance / Weakness / Immunity rules of a creature. src: the damage in hand, { originUuid (its source
  * creature), traits (its source Action's) }: a rule whose `when` asks the damage (D) counts only for that damage; with no damage in hand it is left out.
  */
+/** v0.0.887 (Ashfall): does the creature have a Resistance or an Immunity of this subtype (its slug: "fire"): its own line or a stats rule. */
+export function resistsOf(actor, slug) {
+  for (const m of String(actor?.system?.dmgMods ?? "").matchAll(/\b(?:Resistance|Resist|Immunity|Immune)\s+([A-Za-z]+)/gi)) if (slugOf(m[1]) === slug || toSlug("subtype", m[1]) === slug) return true;
+  return resistRulesFor(actor).some(x => (x.rule.stat === "resistance" || x.rule.stat === "immunity") && toSlug("subtype", x.rule.subtype) === slug);
+}
 export function resistRulesFor(actor, src = null) {
   let f = null;
   return rulesOfType(actor, "stats").filter(x => RW[x.rule.stat] && x.rule.subtype && (!hasTerms(x.rule, ["roll", "target"]) || (!!src && ruleHolds(x.rule, f ??= damageFacts(actor, src), x.effect, ["roll", "target"]))));
@@ -524,6 +529,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
       return !!m?.uuid && uuids().has(m.uuid);
     },
     tag: slug => { const t = actor.system?.tags; return !!t && listOf(t).some(x => slugOf(x) === slug); },
+    resists: slug => resistsOf(actor, slug),   // v0.0.887: X:resists
     distance: null
   };
 }

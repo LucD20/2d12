@@ -4,14 +4,15 @@
 // Each row has its own Who, judged from the origin's side (a neutral counts as an enemy) and "self" (the origin, or the Aura's creature).
 // The rules: Chapter 3 (Areas, Aura, Hazardous Terrain: one hit per turn-cycle, whatever the patterns (v0.0.431; Movement was once per Movement); Difficult Terrain),
 // Chapter 4 (Heal: the creature chooses which damage, the Heal window), Chapter 2 (a duration in rounds counts down at its slot).
-import { insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
+import { rowTargetTerms, insideFor, rowReaches, htPatterns, otDirections, evalFormula, refValues, zoneSentence, zoneEndsSentence, plainText, normEnds, zoneRows, htMayHit, entered, replaceWhole } from "./fxrules.mjs";
 export { zoneRows, htMayHit, entered };
 import { tokenCells } from "./template.mjs";
 import { auraCells } from "./aura.mjs";
 import { tokenDistance } from "./light.mjs";
 import { segmentHitsRect } from "./cover.mjs";
 import { isLeanMove } from "./lean.mjs";
-import { rulesOfType, flagOf, numberOf } from "./rulequery.mjs";
+import { rulesOfType, flagOf, numberOf, rowFacts } from "./rulequery.mjs";
+import { testWhen } from "./facts.mjs";
 import { setGroundGate } from "./escalation.mjs";
 import { moveKind } from "./moveops.mjs";   // v0.0.834: the kind of a move
 const F = "twod12";
@@ -56,7 +57,14 @@ export const forgetAreas = () => { cache = null; };
 /** Pure: is a token (its cells) in an area? */
 export const isIn = (area, cells) => (cells ?? []).some(c => area.cells.has(key(c)));
 /** Pure: does a row of this area reach this creature? (its side from the origin's; the origin itself only through "self") */
-export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) });
+export const reaches = (area, row, tokenDoc) => rowReaches(row, { originDisposition: area.od, disposition: tokenDoc?.disposition ?? 0, isOrigin: !!tokenDoc?.actor && (tokenDoc.actor.uuid === area.originUuid || tokenDoc.id === area.bearerId) }) && rowFits(area, row, tokenDoc);
+/** v0.0.887 (Ashfall: "[OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity"): a row's terms about the creature (target:…), read for it. */
+function rowFits(area, row, tokenDoc) {
+  const terms = rowTargetTerms(row);
+  if (!terms.length) return true;
+  const actor = tokenDoc?.actor;
+  return !!actor && testWhen(terms, rowFacts(area.zone?.cause ?? area.cause ?? null, actor)).answer === "holds";
+}
 
 export const HT_PATTERNS = { entering: "Entering", turn: "Turn", movement: "Movement" };
 /** "entering+turn", "Entering, Turn", "yes"... -> ["entering", "turn"]. Empty or "yes": the default, Entering and Turn. */

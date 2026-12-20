@@ -45,7 +45,7 @@ To use an Action with the Incanted trait, you must be able to speak.
 
 ### Last Gasp
 
-A Reaction with this trait answers its user's own fall: its trigger is "Trigger: You go Down." You use it as you go Down, even if you die or fall Unconscious: it is the one Action a Down creature can use. You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
+A Reaction or a Feature with this trait answers its user's own fall ("You go Down"). It happens as you go Down, even if you die or fall Unconscious: a Last Gasp Reaction is the one Action a Down creature can use, and a Last Gasp Feature happens by itself, with no Reaction Point and no choice. You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
 
 ### Melee
 

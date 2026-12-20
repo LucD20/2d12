@@ -87,7 +87,8 @@ function whenSec(m) {
     ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")]
   ]);
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
-  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reaction || !s.reactionUse ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reactionUse ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
+  const autoOn = !s.reaction && !s.reactionUse && !!s.trigger?.moment;   // v0.0.887: a trigger on no Reaction: it goes off by itself (moment.mjs isAutoFeature)
+  return sec("when", "When and where", "", `${req}<div class="fr-endlist">${part("system.reaction", s.reaction, "A Reaction", `${cap(s.reactionKind ?? "trigger")} · ${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reaction || (!s.reactionUse && !autoOn) ? rx : "")}${s.reaction ? "" : part("system.reactionUse", !!s.reactionUse, "Its cheapest Version as a Reaction", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? "by hand"}`, s.reactionUse ? rx : "")}${s.reaction || s.reactionUse ? "" : part("@auto", autoOn, "Goes off by itself (a Feature)", `${R.MOMENT_LIST[s.trigger?.moment]?.label ?? ""}`, autoOn ? rx : "")}${part("@area", areaOn, "An Area", `${sizes.join(" / ")} ${a.shape === "line" ? "Line" : cap(a.shape ?? "emanation")}${a.keep ? " · it stays" : ""}`, ar)}</div>`);
 }
 
 /* ------------------------------------------------------------------ a Version */
@@ -227,6 +228,7 @@ export function wireActionTab(sheet, root) {
   const typed = (cur, v, t) => (t === "b" || typeof cur === "boolean" ? v === true || v === "true" : t === "n" || typeof cur === "number" ? Number(v) || 0 : v);
   /** Change one path: "system.…" on the item; "v.…" in the selected Version; "step.N.…" in its chain; "@…" the special ones. */
   const change = async (f, fn) => {
+    if (f === "@auto") return upd(sys().trigger?.moment ? { "system.trigger": { moment: "", when: [] } } : { "system.reaction": false, "system.reactionUse": false, "system.trigger": { moment: "stateChange", when: ["target:is:self", "target:becomes:down"] }, "system.reactsTo": "self" });   // v0.0.887: off: no trigger; on: "when it goes Down" to start
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
     if (f === "@chainStops") {   // v0.0.783 ([Chain]): the stop's terms, saved whole when they read

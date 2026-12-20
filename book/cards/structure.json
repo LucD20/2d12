@@ -51,6 +51,46 @@
   "after": [],
   "passive": false
  },
+ "Anoint in Ash": {
+  "name": "Anoint in Ash",
+  "ranks": "Fire 1 • Alteration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.",
+  "distance": "6 sq.",
+  "area": null,
+  "target": "One creature",
+  "traits": [
+   "power",
+   "save",
+   "ranged",
+   "handle",
+   "magical",
+   "spell"
+  ],
+  "cost": "1 AP",
+  "body": [
+   {
+    "label": "Save",
+    "text": "Instinct"
+   },
+   {
+    "label": "Tier 1",
+    "text": "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+   },
+   {
+    "label": "Tier 2",
+    "text": "Weakness (Fire) 2 (EoT)."
+   },
+   {
+    "label": "Tier 3",
+    "text": "No effect."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
+ },
  "Armor of Faith": {
   "name": "Armor of Faith",
   "ranks": null,
@@ -71,6 +111,37 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Ashfall": {
+  "name": "Ashfall",
+  "ranks": "Fire 1 • Conjuration 1",
+  "escalation": null,
+  "frequency": "Round",
+  "flavor": "It opens its hands, and the ash of every pyre it has tended falls at once.",
+  "distance": "6 sq.",
+  "area": "1 Burst",
+  "target": null,
+  "traits": [
+   "power",
+   "area",
+   "incanted",
+   "magical",
+   "spell"
+  ],
+  "cost": "2 AP",
+  "body": [
+   {
+    "label": "Effect",
+    "text": "For 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity."
+   },
+   {
+    "label": "Overcast",
+    "text": "Carry, Echo."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Assess": {
   "name": "Assess",
@@ -2285,7 +2356,7 @@
   "name": "Dying Flare",
   "ranks": null,
   "escalation": null,
-  "frequency": "Encounter",
+  "frequency": null,
   "flavor": "It goes out the way a lamp does when it is dropped.",
   "distance": null,
   "area": "1 Emanation",
@@ -2296,11 +2367,11 @@
    "area",
    "lastgasp"
   ],
-  "cost": "0R",
+  "cost": "Passive",
   "body": [
    {
-    "label": "Trigger",
-    "text": "The wisp goes Down."
+    "label": "Passive",
+    "text": "When the wisp goes Down, it flares."
    },
    {
     "label": "Save",
@@ -2321,7 +2392,7 @@
   ],
   "blocks": [],
   "after": [],
-  "passive": false
+  "passive": true
  },
  "Elemental Blast": {
   "name": "Elemental Blast",
@@ -4291,6 +4362,29 @@
    {
     "label": "Passive",
     "text": "Once an encounter, when an ally becomes Bloodied or goes Down, your Escalation increases by 1."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
+ "Kindling": {
+  "name": "Kindling",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "They walk into the fire smiling, and the fire stays where they fell.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [
+   "lastgasp"
+  ],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
    }
   ],
   "blocks": [],

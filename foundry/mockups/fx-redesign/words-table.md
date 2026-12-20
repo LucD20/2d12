@@ -158,6 +158,10 @@ Columns: **today's sentence** (`sentence`, what the editor and the roll dialog's
 | Shimmering Heat r1 | After they use an Action that didn't move them: they take 2 [V] Fire damage. | After they use an Action that didn't move them: they take 2 [V] Fire damage. Lasts until removed. | none (it deals no damage after an Action that moved them) | as today (v0.0.788: Heat Shimmer's Zone gives it, Lucas 2026-12-15 "Approve all") | as today |
 | Sermon of Ash r1 | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). | Aura 2: Allies inside, and this creature, gain Sermon of Ash (Boon on Saves). Lasts until removed. | none (it works or does nothing, silently) | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
 | Sermon of Ash (Boon on Saves) r1 | Their Saves: 1 Boon. | Their Saves: 1 Boon. Lasts until removed. | n/a chip: only their Saves | as today (v0.0.836: the Ash Cult, added after the freeze) | as today |
+| Anointed in Ash r1 | Has Weak 3 Fire. | Has Weak 3 Fire. Lasts until the end of the turn. | none (it works or does nothing, silently) | as today (v0.0.887: the Acolyte's spells, added after the freeze) | as today |
+| Anointed in Ash r2 | When it takes Fire damage: it gains Ash Catches. | When it takes Fire damage: it gains Ash Catches. Lasts until the end of the turn. | none (it works or does nothing, silently) | as today (v0.0.887: the Acolyte's spells, added after the freeze) | as today |
+| Anointed in Ash (Tier 2) r1 | Has Weak 2 Fire. | Has Weak 2 Fire. Lasts until the end of the turn. | none (it works or does nothing, silently) | as today (v0.0.887: the Acolyte's spells, added after the freeze) | as today |
+| Ash Catches r1 | At the end of each of its turns: takes 1d4 [V] Fire damage. | At the end of each of its turns: takes 1d4 [V] Fire damage. Lasts until a Save ends it. | none (it works or does nothing, silently) | as today (v0.0.887: the Acolyte's spells, added after the freeze) | as today |
 
 ## 2. Endings (44 parts on 32 hosts)
 
@@ -234,6 +238,10 @@ Today's sentence is the part alone (`endsSentence`); today's hover is its Ends r
 | Frays of Sleep (2 rounds) · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.864: added after the freeze, E4 and E6) |
 | Frays of Sleep (1 round) · time | Lasts 1 round. | 1 round | as today (v0.0.864: added after the freeze, E4 and E6) |
 | Heat Haze (Smoke) · time | Lasts until EoE. | EoE | as today (v0.0.869: added after the freeze, E15) |
+| Ashfall · time | Lasts 2 rounds. | 2 rounds | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
+| Ash Catches · save | Lasts until a Save with the better of Body / Instinct (DC 13) with Shake Off (1 AP) ends it. | Body / Instinct, DC 13, Shake Off | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
+| Anointed in Ash · time | Lasts until the end of their turn. | EoT | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
+| Anointed in Ash (Tier 2) · time | Lasts until the end of their turn. | EoT | as today (v0.0.887: the Acolyte's spells, added after the freeze) |
 
 ## 3. Zone rows (11 on 8 Zones)
 
@@ -253,6 +261,7 @@ Today's sentence is the row's (`insideSentences`); today's hover is its row summ
 | Heat Haze · ht | [HT: Turn] Creatures inside take 1d4! [V] Fire damage. | Everyone · Turn · 1d4! Fire | as today (v0.0.787: its origin left out, book Chapter 3, Emanation: the origin decides; Lucas 2026-12-15 "Fix the mismatches") |
 | Heat Shimmer · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature. | Everyone · OT: Obscured | as today (v0.0.786: added after the freeze, Lucas 2026-12-15) |
 | Heat Shimmer · carries[0] | Creatures inside, and Nari, gain Shimmering Heat. | Everyone · Shimmering Heat | as today (v0.0.788: the damage after a non-moving Action, Lucas 2026-12-15 "Approve all") |
+| Ashfall · obscuringTerrain | [OT: Obscured] Sight is Obscured for every creature that has no Fire Resistance or Immunity. | Everyone · OT: Obscured · that has no Fire Resistance or Immunity | as today (v0.0.887: the Ash Acolyte's Ashfall, Lucas 2026-12-20) |
 
 ## 4. Reaction Triggers (21; stage 7, shown so the facts are proven)
 

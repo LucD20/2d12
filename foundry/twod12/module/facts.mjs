@@ -130,6 +130,9 @@ for (const X of ["self", "target", "user", "origin"]) {
   fam(X, "material", { values: "material", marks: "S", words: X === "target"
     ? W(v => (v === "none" ? "against a target in no armor" : `against a target in ${slugLabel("material", v)}`), v => (v === "none" ? "against a target in armor" : `against a target not in ${slugLabel("material", v)}`))
     : W(v => (v === "none" ? `while ${who(X)} ${X === "self" ? "wear" : "wears"} no armor` : `while ${who(X)} ${X === "self" ? "wear" : "wears"} ${slugLabel("material", v)}`), v => (v === "none" ? `while ${who(X)} ${X === "self" ? "wear" : "wears"} armor` : `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} wear ${slugLabel("material", v)}`)) });
+  // v0.0.887 (Lucas, 2026-12-20, Ashfall: "obscure to creatures who don't have fire resistance or immunity"): a Resistance or an Immunity of
+  // that subtype, its own line (system.dmgMods) or a rule (rulequery.mjs resistsOf)
+  fam(X, "resists", { values: "subtype", marks: "S", words: W(v => (X === "target" ? `that has ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("subtype", v)} Resistance or Immunity`), v => (X === "target" ? `that has no ${slugLabel("subtype", v)} Resistance or Immunity` : `while ${who(X)} ${X === "self" ? "have" : "has"} no ${slugLabel("subtype", v)} Resistance or Immunity`)) });
   fam(X, "effect", { values: "open", marks: "E", words: W(v => `while ${who(X)} ${X === "self" ? "have" : "has"} ${slugLabel("", v)}`, v => `while ${who(X)} ${X === "self" ? "don't" : "doesn't"} have ${slugLabel("", v)}`) });
 }
 fam("self", "escalation", { type: "number", marks: "E W", words: W((op, n) => `while their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`, (op, n) => `unless their Escalation is ${n}${op === "atLeast" ? " or more" : op === "atMost" ? " or less" : ""}`) });
@@ -469,6 +472,7 @@ function testFact(s, facts) {
     case "X:flanks": return yes(v.flanks);   // v0.0.793 (P3): the roller flanks the bearer   // v0.0.788: null (no token, no gate) is unknown
     case "X:mark": return yes(v.mark ? v.mark(val) : null);
     case "X:tag": return yes(v.tag ? v.tag(val) : null);
+    case "X:resists": return yes(v.resists ? v.resists(val) : null);   // v0.0.887
     case "X:ally": return yes(v.ally);
     case "X:enemy": return yes(v.enemy);
     case "X:becomes": return yes(v.becomes ? has(v.becomes, val) : null);

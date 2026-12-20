@@ -216,7 +216,7 @@ What differs for an NPC's Health: see [[Rally Points]] and [[NPCs Going Down]].
 
 ## An NPC's Actions
 
-**An NPC has no set list of Actions:** as many Actions, Reactions and Features as the GM wants, of any AP cost and any [[Frequency]], written in the same card Structure as a PC's (riders, Setup and Effect lines, Bloodied and Strained lines). **Every Basic Action is an NPC's too** (see [[Chapter 6: Basic Actions|Basic Actions]]: Shove and Trip included), except Steel Yourself and the Basic Attack card, whose place its own Basic attacks take (unless it loses its weapon and uses its Fists).
+**An NPC has no set list of Actions:** as many Actions, Reactions and Features as the GM wants, of any AP cost and any [[Frequency]], written in the same card Structure as a PC's (riders, Setup and Effect lines, Bloodied and Strained lines). **Every Basic Action is an NPC's too** (see [[Chapter 6: Basic Actions|Basic Actions]]: Shove and Trip included), except Steel Yourself and the Basic Attack card, whose place its own Basic attacks take (unless it loses its weapon and uses its Fists). **A Feature that says "When…" happens by itself** each time that happens: it uses no Reaction Point and asks nothing of the GM (Kindling, Dying Flare).
 
 - **An NPC's Tier 1 deals nothing unless its card says so:** a creature can be designed to do something on it.
 - Give every damage line a die: a flat number alone is rare.
@@ -263,7 +263,7 @@ One that loses its weapon (disarmed, the weapon broken) can't use the Actions li
 
 ### Pricing what a creature adds
 
-**A rank's numbers leave room for one Reaction and one Feature:** a creature can be given one of each, at its rank's size, and keep its CV. What it adds beyond that is priced by what it adds to a fight:
+**A rank's numbers leave room for one Reaction and one Feature:** a creature can be given one of each, at its rank's size, and keep its CV. A Feature that happens by itself on a trigger can take the Reaction's place. What it adds beyond that is priced by what it adds to a fight:
 
 - **Something that deals damage** (a second Reaction, a rider's damage, a Round Action bigger than its rank's reference): X more damage in a fight multiplies its CV by √(1 + X ÷ its damage in a fight). A creature's damage in a fight is about: a Minion 7, a Grunt 21, a Standard 42, an Elite 85.
 - **Something that keeps it standing** (a Resistance, a Feature that heals it): Y more Health it is worth multiplies its CV by √(1 + Y ÷ its Health). One that costs it Health (a Weakness) divides it the same way.
@@ -369,7 +369,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 - **Slipping Touch** (Basic attack; At-will, 1 AP; [Power, Melee, Strike]; Reach (1); one creature; Power vs. Ward Defense). *It reaches for you and is already somewhere else.* Tier 1: the wisp can Evade 1. Tier 2: [R] 1d10 Co. Tier 3: [R] 1 + 1d12 Co. Critical: [R] 1d10! Co.
 - **Guttering Glance** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike]; 6 sq.; one creature; Power vs. Ward Defense). *The light goes out behind your eyes.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 1d10 Ps; Half-Blinded (EoT). Critical: [R] 1d10! Ps.
 - **Pass Through** (Round, 2 AP; [Power, Move, Strike]; up to two enemies; Power vs. Ward Defense). *It drifts straight through you, and the cold stays.* Setup: the wisp Advances in a straight line; the targets are enemies whose space it passed through. Tier 2: [R] 1d10 Co. Tier 3: [R] 3 + 1d12 Co.
-- **Dying Flare** (Reaction; Encounter, 0R; [Power, Save, Area, Last Gasp]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *It goes out the way a lamp does when it is dropped.* Trigger: the wisp goes Down. Tier 1: [R] 1d10 Co; Hindered (EoT). Tier 2: [R] 1d10 Co. Tier 3: no effect.
+- **Dying Flare** (Feature; [Power, Save, Area, Last Gasp]; Area: 1 Emanation; all creatures in the Area; Instinct Save against its Power DC, 13). *It goes out the way a lamp does when it is dropped.* When the wisp goes Down, it flares. Tier 1: [R] 1d10 Co; Hindered (EoT). Tier 2: [R] 1d10 Co. Tier 3: no effect.
 
 ### Orc Warrior
 
@@ -407,7 +407,7 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 - **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [R] 1d10 Fi. Tier 3: [R] 1 + 1d12 Fi. Critical: [R] 1d10! Fi.
 - **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Handle, Magical, Spell]; 6 sq.; one creature; Instinct Save against its Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness (Fire) 2 (EoT). Tier 3: no effect.
 - **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Incanted, Magical, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
-- **Kindling** (Feature). *They walk into the fire smiling, and the fire stays where they fell.* When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
+- **Kindling** (Feature; [Last Gasp]). *They walk into the fire smiling, and the fire stays where they fell.* When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
 
 Its spells are at rank 1 in each Path and School they name, so it can't Overcast them.
 

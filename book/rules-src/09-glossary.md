@@ -128,7 +128,7 @@
 | [[Interact\|**Interact**]] | The Handle Action for objects and for helping others: draw, stow, swap, grab, open; help a creature stand up, get to safety or wake up. Once during an Advance Action, without ending it. Stowing or swapping needs no free hand ([[Handle]]). |
 | [[Reactions\|**Interrupt**]] | A Reaction that happens before the moment it names. Every Interrupt resolves before any Trigger on the same Action. |
 | [[Knowledge\|**Knowledge**]] | Your background as a skill: two specific subjects you write; it starts at +2, and a Knowledge Check adds it to Mind or Instinct. |
-| [[Last Gasp\|**Last Gasp**]] | A trait: a Reaction to your own fall ("Trigger: You go Down"), used as you go Down, even if you die or fall Unconscious; you needn't perceive who took you Down. Assess reveals it. |
+| [[Last Gasp\|**Last Gasp**]] | A trait: a Reaction or a Feature that answers your own fall ("You go Down"); it happens as you go Down, even if you die or fall Unconscious (a Feature by itself); you needn't perceive who took you Down. Assess reveals it. |
 | [[The Lead Check\|**Lead Check**]] | One Check for the whole party's task, rolled by the PC with the highest total. |
 | [[Lean\|**Leaning**]] | Until the end of your turn, or until you leave your square: you count Line of Effect and Cover from one of your corners, and your own cover is reduced by 1 level. You start it with the Lean Basic Action. |
 | [[Moving and Leaving Your Square\|**Left your square**]] | Any change of your position, Forced Movement and Reposition included. |

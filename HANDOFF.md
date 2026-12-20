@@ -6,9 +6,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-19)
 
-- **Foundry v0.0.886** (`pack-ashcult-fixes`): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-881 Lucas's notes and reports (`foundry/fix-plan-*.md`); 882 fixed Attribute increases; 883 his class-page review (Lay a Hex, Hexing Stare). Old worlds break: v0.0.793, v0.0.852, v0.0.862 (Ragde).
+- **Foundry v0.0.887** (`pack-ashcult-fixes`): Party 1's classes automated (`foundry/party1-auto-plan.md`; 862 data, 863-879 E1-E15); 865-881 Lucas's notes and reports (`foundry/fix-plan-*.md`); 882 fixed Attribute increases; 883 his class-page review (Lay a Hex, Hexing Stare); 887 Ash Acolyte. Old worlds break: v0.0.793, 852, 862 (Ragde).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** the Ash Cult NPCs' Actions with Lucas (Acolyte: book done, Foundry gated); Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto; n850-n857; the movement checks (n829-n842; n841's rulerInfo line), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
+- **Next:** the Ash Cult NPCs' Actions with Lucas (Acolyte done; next Priest); Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto; n850-n857; the movement checks (n829-n842; n841's rulerInfo line), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Fighter, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 

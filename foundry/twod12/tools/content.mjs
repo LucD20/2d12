@@ -343,6 +343,32 @@ add("effects", "effect", "Sermon of Ash (Boon on Saves)", "icons/svg/aura.svg", 
   "<p>1 Boon on Saves while inside the Ash Priest's Aura (Sermon of Ash).</p>",
   [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { boons: 1 }, when: ["roll:save"] }]
 ), "Bestiary");
+// v0.0.887 (Lucas, 2026-12-20, the Acolyte's spells; book, Chapter 14, Ash Acolyte): Ashfall's Zone, Anoint in Ash's Weakness, and the Lingering
+// the ash catches into (a Lingering's shape: the Lingering condition's turn-end damage, Shake Off and stacking)
+add("effects", "effect", "Ashfall", "icons/svg/fog.svg", {
+  description: "<p>Falling ash (2 rounds): the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity.</p>",
+  where: "onMap",
+  zone: { area: "fromAction", shape: "burst", size: 1, inside: [
+    { row: "obscuringTerrain", affects: "everyone", alsoOrigin: true, level: "obscured", directions: ["in", "out", "through"], when: [{ not: "target:resists:fire" }] }
+  ], outlineColor: "#7a7470", fillColor: "#7a7470" },
+  ends: { duration: { until: "rounds", rounds: 2 } }
+}, "Bestiary");
+add("effects", "effect", "Ash Catches", "icons/svg/fire.svg", fxSys(
+  "<p>Lingering [V] 1d4 Fi (Bo/In): the ash of Anoint in Ash caught fire. At the end of each of your turns, you take 1d4 Fire Vigor damage; Shake Off ends it.</p>",
+  [{ ruleType: "atMoment", moment: "turnEnd", when: ["user:is:self"], does: "damage", dice: "1d4", pool: "B", subtype: "Fi" }],
+  { ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
+), "Bestiary");
+add("effects", "effect", "Anointed in Ash", "icons/svg/fire.svg", fxSys(
+  "<p>Weakness (Fire) 3 (EoT). The first time you take Fire damage while you have this Weakness, the ash catches: you also gain Lingering [V] 1d4 Fi (Bo/In).</p>",
+  [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 3 },
+   { ruleType: "atMoment", moment: "damage", when: ["target:is:self", "damage:subtype:fire"], does: "givesEffect", effect: { uuid: uuidOf("effects", "Ash Catches"), name: "Ash Catches" } }],
+  { ends: { duration: { until: "endOfTurn" } } }
+), "Bestiary");
+add("effects", "effect", "Anointed in Ash (Tier 2)", "icons/svg/fire.svg", fxSys(
+  "<p>Weakness (Fire) 2 (EoT).</p>",
+  [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 2 }],
+  { ends: { duration: { until: "endOfTurn" } } }
+), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
 add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }] }, ends: { duration: { until: "endOfEncounter" } } }, "Bestiary");
 add("actions", "action", "Precise Aim", "icons/svg/eye.svg", {
@@ -622,22 +648,22 @@ const npc = ({ name, img, role, extra = [], npcRole = "", size = 3, sys = {} }) 
 {
   const n = "Ash Acolyte", sickle = gearWeapon(n, "Kukri"), robe = gearArmor(n, "Gambeson");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-acolyte.png", role: "minion",
-    sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle, robe] });
+    sys: { attributes: { body: 1, mind: 0, appeal: 0, instinct: 1 }, ticks: 3, dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.</p>" }, extra: [sickle, robe] });
 }
 {
   const n = "Ash Priest", censer = gearWeapon(n, "Mace");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-priest.png", role: "standard", npcRole: "controller",
-    sys: { attributes: { body: -1, mind: 2, appeal: 1, instinct: 1 }, vigor: 20, resolve: 30, armorDef: 12, wardDef: 14, power: 3, damageRating: "low", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The priests speak for the pyre, and their faithful stand firmer near them.</p>" }, extra: [censer] });
+    sys: { attributes: { body: -1, mind: 2, appeal: 1, instinct: 1 }, vigor: 20, resolve: 30, armorDef: 12, wardDef: 14, power: 3, damageRating: "low", dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>The priests speak for the pyre, and their faithful stand firmer near them.</p>" }, extra: [censer] });
 }
 {
   const n = "Pyre Guard", spear = gearWeapon(n, "Spear"), brig = gearArmor(n, "Brigandine");
   npc({ name: n, img: "systems/twod12/art/npcs/pyre-guard.png", role: "standard", npcRole: "soldier",
-    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear, brig] });
+    sys: { attributes: { body: 2, mind: 0, appeal: 0, instinct: 1 }, vigor: 41, resolve: 22, armorDef: 14, damageRating: "low", reachBase: 2, steadiness: 1, dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "survival", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A pyre guard doesn't chase you; it waits for you to walk past.</p>" }, extra: [spear, brig] });
 }
 {
   const n = "Ash Templar", sword = gearWeapon(n, "Arming Sword"), plate = gearArmor(n, "Field Harness");
   npc({ name: n, img: "systems/twod12/art/npcs/ash-templar.png", role: "elite",
-    sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword, plate] });
+    sys: { attributes: { body: 2, mind: 0, appeal: 2, instinct: 0 }, vigor: 55, resolve: 44, armorDef: 14, wardDef: 12, steadiness: 1, dmgMods: "Resistance Fire 2", tags: ["ashbound", "humanoid"], assess: { skills: [{ key: "religion", dc: 13 }], dc: 13 }, commonKnowledge: "<p>A templar has walked through the pyre once already.</p>" }, extra: [sword, plate] });
 }
 {
   npc({ name: "Wolf", img: "systems/twod12/art/npcs/wolf.png", role: "grunt", npcRole: "skirmisher",

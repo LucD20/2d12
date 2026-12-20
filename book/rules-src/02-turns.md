@@ -86,10 +86,10 @@ A **Reaction** is an Action you use in response to something another creature do
 - **In the middle of your own Action:** a Reaction you use during your own Action resolves at its moment like any other, whole; then your Action goes on with what it has left (it isn't disrupted). An orc hit mid-Advance can use its Reaction, then keep moving with the squares it has left.
 - **Reactions to Reactions:** a Reaction can trigger another Reaction. **The newest resolves first, whole;** then the one it interrupted goes on, then the Action under both (the last one in is the first one out). Every Reaction has a Frequency and costs AP, so a chain always ends.
 - You can't use an Action outside your turn unless it is a Reaction.
-- **Your own fall:** a creature that is dead or Unconscious can't use Actions, Reactions included, except a [[Last Gasp]] Reaction: "Trigger: You go Down." It happens after the damage lands, as you go Down, at the same moment as every other creature's Trigger on your fall (several at once: see above).
+- **Your own fall:** a creature that is dead or Unconscious can't use Actions, Reactions included, except a [[Last Gasp]] Reaction or Feature: "You go Down." It happens after the damage lands, as you go Down, at the same moment as every other creature's Trigger on your fall (several at once: see above).
 
 > [!example]
-> Lonny, an Archer, stabs a wisp with Darting Blade, whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Reaction: "Trigger: The wisp goes Down", a 1 Emanation around it. The damage lands and the wisp goes Down; the Flare happens there, whole, and Darting Blade's Effect line waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
+> Lonny, an Archer, stabs a wisp with Darting Blade, whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Feature: "When the wisp goes Down", a 1 Emanation around it. The damage lands and the wisp goes Down; the Flare happens there, whole, and Darting Blade's Effect line waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
 
 > [!tip]
 > You don't need to move one square at a time: make the full movement and let the reacting creature say where along it the Reaction happens. If the Reaction disrupts the movement, move the token back to that square.

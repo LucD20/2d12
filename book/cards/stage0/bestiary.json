@@ -541,13 +541,12 @@
   },
   {
    "name": "Dying Flare",
-   "category": "Reaction",
+   "category": "Feature",
    "npc": "Grave Wisp",
    "book": false,
    "ruler": false,
    "flavor": "It goes out the way a lamp does when it is dropped.",
-   "frequency": "Encounter",
-   "cost": "0R",
+   "cost": "Passive",
    "traits": [
     "power",
     "save",
@@ -558,8 +557,8 @@
    "target": "All creatures in the Area",
    "body": [
     {
-     "label": "Trigger",
-     "text": "The wisp goes Down."
+     "label": "Passive",
+     "text": "When the wisp goes Down, it flares."
     },
     {
      "label": "Save",
@@ -593,7 +592,7 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "offered by itself once the wisp goes Down (Lucas, 2026-12-14: a Last Gasp Reaction, a Trigger used while Down; the damage has landed; it needn't perceive who downed it); 0R; the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
+    "automationNote": "goes off by itself once the wisp goes Down (Lucas, 2026-12-20: \"an auto trigger thing\"; a Last Gasp Feature: no Reaction Point, nothing asked); the 1 Emanation around it, each creature's Instinct Save against its Power DC, the damage, Hindered (EoT) on a Tier 1."
    }
   },
   {
@@ -1127,6 +1126,148 @@
     "img": "icons/svg/fire.svg",
     "automation": "gold",
     "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+   }
+  },
+  {
+   "name": "Anoint in Ash",
+   "category": "Spell",
+   "npc": "Ash Acolyte",
+   "book": false,
+   "ruler": false,
+   "level": 1,
+   "ranks": "Fire 1 • Alteration 1",
+   "flavor": "It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.",
+   "frequency": "Round",
+   "cost": "1 AP",
+   "traits": [
+    "power",
+    "save",
+    "ranged",
+    "handle",
+    "magical",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Save",
+     "text": "Instinct"
+    },
+    {
+     "label": "Tier 1",
+     "text": "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+    },
+    {
+     "label": "Tier 2",
+     "text": "Weakness (Fire) 2 (EoT)."
+    },
+    {
+     "label": "Tier 3",
+     "text": "No effect."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "version": {
+     "fx": {
+      "t1": [
+       "{{fx:Anointed in Ash}}"
+      ],
+      "t2": [
+       "{{fx:Anointed in Ash (Tier 2)}}"
+      ]
+     },
+     "tiers": [
+      "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Ash Catches (a Lingering of 1d4 Fire, Bo/In).",
+      "Weakness (Fire) 2 (EoT).",
+      "No effect."
+     ]
+    },
+    "automation": "gold",
+    "automationNote": "the Instinct Save against its Power DC; Anointed in Ash on a Tier 1 (Weakness (Fire) 3, EoT; when it takes Fire damage, it gains Ash Catches, a Lingering 1d4 Fi), Weakness (Fire) 2 (EoT) on a Tier 2. Two Fire Lingerings don't stack, so the catch happens once while the Weakness lasts."
+   }
+  },
+  {
+   "name": "Ashfall",
+   "category": "Spell",
+   "npc": "Ash Acolyte",
+   "book": false,
+   "ruler": false,
+   "level": 1,
+   "ranks": "Fire 1 • Conjuration 1",
+   "flavor": "It opens its hands, and the ash of every pyre it has tended falls at once.",
+   "frequency": "Round",
+   "cost": "2 AP",
+   "traits": [
+    "power",
+    "area",
+    "incanted",
+    "magical",
+    "spell"
+   ],
+   "distance": "6 sq.",
+   "area": "1 Burst",
+   "body": [
+    {
+     "label": "Effect",
+     "text": "For 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity."
+    },
+    {
+     "label": "Overcast",
+     "text": "Carry, Echo."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fog.svg",
+    "areaCfg": {
+     "targets": "all",
+     "keep": true,
+     "rounds": 2
+    },
+    "version": {
+     "fx": {
+      "all": [
+       "{{fx:Ashfall}}"
+      ]
+     }
+    },
+    "automation": "gold",
+    "automationNote": "the 1 Burst Zone (2 rounds): [OT: Obscured] for every creature without Fire Resistance or Immunity (the Zone's row reads target:resists:fire for each viewer). By hand: its Overcast (the acolyte casts at rank 1, so it has none)."
+   }
+  },
+  {
+   "name": "Kindling",
+   "category": "Feature",
+   "npc": "Ash Acolyte",
+   "book": false,
+   "ruler": false,
+   "flavor": "They walk into the fire smiling, and the fire stays where they fell.",
+   "cost": "Passive",
+   "traits": [
+    "lastgasp"
+   ],
+   "body": [
+    {
+     "label": "Passive",
+     "text": "When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi."
+    }
+   ],
+   "foundry": {
+    "img": "icons/svg/fire.svg",
+    "trigger": {
+     "moment": "stateChange",
+     "when": [
+      "target:is:self",
+      "target:becomes:down"
+     ]
+    },
+    "reactsTo": "self",
+    "version": {
+     "after": "@Template[emanation|distance:0|at:self|ht:entering|htdamage:[V] 2 Fi|rounds:2|quick:yes]{[HT: Entering]: [V] 2 Fi (2 rounds)}"
+    },
+    "automation": "gold",
+    "automationNote": "goes off by itself once the acolyte goes Down (a Last Gasp Feature: no Reaction Point, nothing asked): its own square becomes the Hazardous Terrain Zone, 2 rounds."
    }
   },
   {

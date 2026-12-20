@@ -1,7 +1,7 @@
 --- the trait
 Last Gasp: Last Gasp | a Keyword: true | its text: true
 --- the Grave Wisp's Dying Flare (the compendium)
-traits: area, lastgasp, power, save | kind: trigger | trigger: {"moment":"stateChange","when":["target:is:self","target:becomes:down"]} | card: The wisp goes Down. | holds no damage: true | no Special: true
+traits: area, lastgasp, power, save | kind: undefined | trigger: {"moment":"stateChange","when":["target:is:self","target:becomes:down"]} | card: undefined | holds no damage: true | no Special: true
 --- offered at the goes-Down moment, after the damage
 Lonny is Unsensed to the wisp: unsensed
 offered: Dying Flare on Grave Wisp | blocked: none

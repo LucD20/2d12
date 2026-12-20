@@ -665,7 +665,7 @@ const MOMENT_TRIG = (r, g = whenGroups(whenOf(r))) => {
     turnStart: "At the start of each of its turns",
     turnEnd: "At the end of each of its turns",
     encounterStart: "At the start of each encounter",
-    damage: `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
+    damage: d.taken ? `When it takes ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage` : `When it deals ${d.pool ? `⟦d:${POOL(d.pool)}:[${POOL(d.pool)}]⟧ ` : ""}${d.sub ? `⟦s:${d.sub}⟧ ` : ""}damage to ${d.tag ? `a creature with the Tag ${d.tag}` : "a creature"}`,
     stateChange: d.said || "When a creature becomes Bloodied or Strained, or goes Down",
     actionUse: `After it uses ${oneAction(g.filter)}${g.minAp.map(t => ` ${factWords(t)}`).join("")}${r.oncePer === "turn" ? " (once a turn)" : ""}`,
     actionRoll: d.said || "When an Action's roll gets its Tier",
@@ -689,6 +689,7 @@ function momentTerms(r) {
     if (m === "damage" && k === "damage:pool" && !out.pool) { out.pool = valOf(t) === "resolve" ? "M" : "B"; out.used.add(t); }
     else if (m === "damage" && k === "damage:subtype" && !out.sub) { out.sub = toKeyOf("subtype", valOf(t)); out.used.add(t); }
     else if (m === "damage" && k === "target:tag" && !out.tag) { out.tag = slugLabel("", valOf(t)); out.used.add(t); }
+    else if (m === "damage" && t === "target:is:self") { out.taken = true; out.used.add(t); }   // v0.0.887 (Anoint in Ash): the damage it takes
   }
   // v0.0.879 (E10, Borrowed Pace): "When its origin gains Prone or Hindered" (target:is:origin and the applied:condition terms)
   if (m === "effectGain" && w.includes("target:is:origin")) {
@@ -1136,10 +1137,15 @@ const sparseRow = row => normRow(row);
 /** The rows as they work for this cause (what placed the Zone or gave the Aura's Effect: zone.cause, the Effect's cause): a row whose `when` doesn't hold is left out. Pure. */
 export function insideFor(list, cause = null) {
   const facts = new FactSet("Z", { cause: causeOf(cause), target: null, origin: null, aim: null }, { fills: ["cause", "target", "origin", "aim"] });
-  return normInside(list).filter(row => !row.when || testWhen(row.when, facts).answer === "holds");
+  // v0.0.887 (Ashfall): a term about the creature the row affects (target:…) is read for each creature (areafx.mjs reaches), not here
+  return normInside(list).filter(row => { const own = (row.when ?? []).filter(t => !aboutTarget(t)); return !own.length || testWhen(own, facts).answer === "holds"; });
 }
+const aboutTarget = t => JSON.stringify(t ?? "").includes('"target:');
+/** v0.0.887: a row's terms about the creature it affects (target:…), read for each creature it would reach. */
+export const rowTargetTerms = row => (Array.isArray(row?.when) ? row.when : []).filter(aboutTarget);
 /** A row's `when` in words (", from the 3 AP Version"); "" with none. */
-const rowWhen = row => (row?.when?.length ? `, ${andJoin(row.when.map(t => factWords(t)))}` : "");
+// v0.0.887: a term about the creature ("that has no Fire Resistance or Immunity") follows "every creature" with no comma.
+const rowWhen = row => { const ws = (row?.when ?? []).map(t => factWords(t)); if (!ws.length) return ""; const s = andJoin(ws); return s.startsWith("that ") ? ` ${s}` : `, ${s}`; };
 /** Does a row list do anything (an Effect it gives, or any other row)? */
 export const insideActive = list => normInside(list).some(r => r.row !== "givesEffect" || r.effect?.uuid || r.effect?.name);
 /** The patterns of a Hazard row (Chapter 3). */
@@ -1422,7 +1428,7 @@ export const TYPES = {
       let act = "";
       if (r.does === "damage") { const pl = r.pool || "B"; act = `takes ⟦d:${POOL(pl)}:${formulaWords(r.dice)}${r.pool ? ` [${POOL(pl)}]` : ""}⟧${r.subtype ? ` ⟦s:${r.subtype}⟧` : ""} damage`; }
       else if (r.does === "givesEffect") {
-        act = `${r.moment === "damage" ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧`;
+        act = `${r.moment === "damage" && !whenOf(r).includes("target:is:self") ? "that creature" : "it"} gains ⟦a:${refName(r.effect, ctx, "an Effect")}⟧`;
         if (r.moment === "actionUse" && ev) {
           if (ev.how === "raiseBy") act += `, its value raised by ${ev.amount}`; else if (ev.amount > 1) act += ` ${ev.amount}`;
           if (ev.max > 0) act += ` (at most ${ev.max})`;
@@ -1727,7 +1733,7 @@ export function ruleIssues(rIn, ctx = {}) {
     else for (const k of rIn.ignoresDrawbacks) if (!(k in (T().armorDrawbacks ?? {}))) out.push(`"${k}" isn't an armor drawback (${Object.keys(T().armorDrawbacks ?? {}).join(", ")})`);
   }
   // v0.0.771 (stage 7b): a moment that names who does it is the bearer's own only when the rule says so (no hidden default; its readers run on the bearer's)
-  if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && rIn.when.includes("user:is:self"))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own)`);
+  if (rIn.ruleType === "atMoment" && OWN_MOMENTS.includes(rIn.moment) && !(Array.isArray(rIn.when) && (rIn.when.includes("user:is:self") || (rIn.moment === "damage" && rIn.when.includes("target:is:self"))))) out.push(`at ${rIn.moment} its when says whose: "user:is:self" (the bearer's own; at damage, "target:is:self": the damage it takes)`);   // v0.0.887
   const pts = [...new Set(rulePoints(rIn).map(x => x.point).filter(Boolean))];
   out.push(...whenProblems(rIn.when, pts, ctx));
   if (rIn.ruleType === "aura") for (const [i, row] of (Array.isArray(rIn.inside) ? rIn.inside : []).entries()) out.push(...whenProblems(row?.when, ["Z"], { ...ctx, host: "zone", where: `row ${i + 1}` }));
@@ -1740,7 +1746,8 @@ export function itemIssues(sys, ctx = {}) {
   // v0.0.771 (stage 7b): a Reaction's trigger ({ moment, when }), who it is used on, what it does to the damage it holds
   if (isObj(sys?.trigger) && Object.keys(sys.trigger).length) {
     for (const x of triggerIssues(sys.trigger, { kind: sys.reactionKind === "interrupt" ? "interrupt" : "trigger", host: ctx.host ?? "action", known: ctx.known ?? null })) out.push(`trigger: ${x}`);
-    if (!(sys.reaction || sys.reactionUse)) out.push("trigger: only a Reaction (or an Action used as one) has a trigger");
+    // v0.0.887: a trigger on an Action that is no Reaction is a Feature that goes off by itself (moment.mjs isAutoFeature), after the event
+    if (!(sys.reaction || sys.reactionUse) && sys.reactionKind === "interrupt") out.push("trigger: a Feature that goes off by itself comes after the event: it can't be an Interrupt");
     if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
   }
   for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])

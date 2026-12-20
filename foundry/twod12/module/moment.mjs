@@ -295,6 +295,8 @@ export const faceOf = p => {
 const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));
 /** v0.0.775 (Lucas, 2026-12-14; book, Chapter 7, Last Gasp): pure: a Reaction with the Last Gasp trait answers its user's own fall: used while Down
  *  (dying, Unconscious, dead), and its user needn't perceive the creature that took it Down. */
+/** v0.0.887: pure: an Action with a trigger that is no Reaction and has no Reaction use: a Feature that goes off by itself (Kindling, Dying Flare). */
+export const isAutoFeature = item => { const sy = item?.system ?? {}; return !!(sy.trigger?.moment && !sy.reaction && !sy.reactionUse); };
 export const isLastGasp = item => { const t = item?.system?.traits; return !!(t && (typeof t.has === "function" ? t.has("lastgasp") : [...t].includes("lastgasp"))); };
 
 /** Why this creature can't use this Reaction now ("" when it can): spent, Down, no AP left. */
@@ -413,9 +415,13 @@ export async function collectTriggered(ev) {
       if (e.user?.actor && actor.uuid === e.user.actor.uuid) continue;   // a Reaction answers what another creature does (book, Chapter 2, Reactions)
       for (const item of actor.itemTypes?.action ?? []) {
         const tr = triggerFor(item.system?.trigger, e.moment);   // v0.0.868 (E14): its option at this moment (a trigger's own, or one of its `also`)
-        if (!tr || !(item.system.reaction || item.system.reactionUse)) continue;
+        if (!tr) continue;
+        // v0.0.887 (Lucas, 2026-12-20: Kindling and Dying Flare "as a feature [...] an auto trigger thing"): a trigger on an Action that is no
+        // Reaction (and has no Reaction use) is a Feature that goes off by itself, after the event: no Reaction Point, no question (isAutoFeature)
+        const auto = isAutoFeature(item);
+        if (!auto && !(item.system.reaction || item.system.reactionUse)) continue;
         if (down && !isLastGasp(item)) continue;
-        const kind = item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
+        const kind = !auto && item.system.reactionKind === "interrupt" ? "interrupt" : "trigger";
         if (e.point && e.point !== "any" && kind !== e.point) continue;
         if (e.filter && !e.filter.has(`${actor.uuid}|${item.id}`)) continue;
         const when = Array.isArray(tr.when) ? tr.when : [];
@@ -443,7 +449,7 @@ export async function collectTriggered(ev) {
         const reach = to === "user" || to === "target" ? distanceReach(item, actor) : null;
         const tDist = target.actor.uuid === actor.uuid ? 0 : (to === "user" && user ? user.distance : dist(target));
         if (reach && !(tDist <= reach.max && tDist >= reach.min)) { misses.push({ actor, item, why: `${cleanName(target.token?.name ?? target.actor.name)} is farther than its Distance` }); continue; }
-        const row = { actor, token: tk, item, kind, moment: e.moment, subject: held ?? user ?? target, target, dist: held?.distance ?? user?.distance ?? 0, fall: e.moment === "stateChange" || FC.whenNames(when, "target:becomes"),
+        const row = { actor, token: tk, item, kind, auto, moment: e.moment, subject: held ?? user ?? target, target, dist: held?.distance ?? user?.distance ?? 0, fall: e.moment === "stateChange" || FC.whenNames(when, "target:becomes"),
           role: roleOf(item, target.side), ev: e };
         // Feint's Critical, and an enemy that triggers no Reactions (Light Step: its movement; Never the Same Way Twice: its Actions): the row is blocked with why
         const trig = e.user?.actor ?? null;
@@ -452,6 +458,7 @@ export async function collectTriggered(ev) {
         // book, A Reaction's Target: Line of Effect to its target; the target and the triggering creature perceived (Q5: not another creature its trigger names);
         // v0.0.775: a Last Gasp Reaction (its own fall: Dying Flare) needs no sight of who downed it (book, Chapter 7, Last Gasp)
         const ownFall = isLastGasp(item);
+        if (auto) { if (feintBy || quiet) blocked.push({ ...row, why: feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : `${cleanName(quiet.name)}: triggers no Reactions` }); else rows.push(row); continue; }
         const why = (feintBy ? `Feinted: no Reactions vs. ${cleanName(feintBy.name)}` : "") || (quiet ? `${cleanName(quiet.name)}: triggers no Reactions` : "")
           || (await reactionSight(tk, to === "pick" || to === "group" ? null : (target.token ?? null), ownFall ? null : userTok)) || await blockedWhy(actor, item);
         if (why) blocked.push({ ...row, why }); else rows.push(row);
@@ -516,6 +523,9 @@ export async function openMoment(ev) {
     const found = await collectTriggered(ev), { rows, blocked } = found;
     // v0.0.771 (stage 7b; proposal section 5, item 10): one console line for every moment: what it offered and why each watching Reaction was left out
     if (rows.length || blocked.length || found.misses.length) console.log(`[twod12 Reactions] ${[ev.moment, ...(ev.events ?? []).map(x => x.moment)].filter(Boolean).join(" + ")}: offered ${rows.map(r => `${r.item.name} (${r.actor.name})`).join(", ") || "none"}${blocked.length ? `; blocked: ${blocked.map(b => `${b.item.name} (${b.actor.name}: ${b.why})`).join(", ")}` : ""}${found.misses.length ? `; left out: ${found.misses.map(m => `${m.item.name} (${m.actor.name}: ${m.why})`).join(", ")}` : ""}`);
+    // v0.0.887: a Feature that goes off by itself is used at once, on its owner's client, before the stack is asked (it is no row of it)
+    const autos = rows.filter(r => r.auto);
+    if (autos.length) { rows.splice(0, rows.length, ...rows.filter(r => !r.auto)); for (const r of autos) await runAuto(r, ev); }
     if (!rows.length) { if (blocked.length) await postNobody(ev.plain ?? ev.lead, blocked); return { used: [] }; }
     const into = ev.key ? [...live.values()].find(L => L.st.key === ev.key && !L.st.done && !L.st.resolving) : null;
     if (into) return joinMoment(into, ev, rows);
@@ -863,6 +873,12 @@ export function registerLateResults() {
       if (changed) rewrite(F2);
     }
   });
+}
+/** v0.0.887: a Feature that goes off by itself (isAutoFeature): used on its owner's client (the GM's for an NPC), with no question. */
+async function runAuto(r, ev) {
+  const st = rowState(r, 0, ev), who = game.users.get(st.answerer)?.active ? st.answerer : (answererFor(r.actor)?.id ?? game.user.id);
+  const data = { actorUuid: st.actorUuid, itemId: st.itemId, targetUuid: st.targetUuid, targetName: st.targetName, sourceUuid: st.sourceUuid, notEngagedBy: "", heldTargets: st.heldTargets };
+  try { return who === game.user.id ? await runHere(data) : await runRemote(who, data); } catch (e) { console.warn("twod12 | a Feature that goes off by itself", e); return { ok: false }; }
 }
 function runRemote(userId, data) {
   const reqId = foundry.utils.randomID();

@@ -188,7 +188,7 @@ export function cardSystem(c, resolve = s => s) {
   if (!isAction(c)) throw new Error(`${c.name}: an Action card needs versions`);
   const area = areaOf(c);
   const aura = /^Aura \d+$/i.test(c.area ?? "");   // v0.0.249 (Lucas): an Aura is the Area line ("Area: Aura 2"), not a Distance
-  const sys = { category: c.category, level: c.level ?? c.foundry?.level ?? 0, traits: traitKeys(c.traits), targets: stripLinks(c.target ?? ""), distance: area ? undefined : distanceKey(c), frequency: c.placeholder && !c.frequency ? "" : frequencyKey(c.frequency) };
+  const sys = { category: c.category, level: c.level ?? c.foundry?.level ?? 0, traits: traitKeys(c.traits), targets: stripLinks(c.target ?? ""), distance: area ? undefined : distanceKey(c), frequency: c.placeholder && !c.frequency ? "" : !c.frequency && /Feature/.test(String(c.category)) ? "none" : frequencyKey(c.frequency) };   // v0.0.887: a Feature that goes off by itself has no Frequency
   if (sys.distance === undefined) delete sys.distance;   // an Action with an Area places it from its areaCfg (within or the weapon's range)
   if (area) sys.areaCfg = area.cfg;
   if (aura) sys.area = c.area.trim();

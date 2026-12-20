@@ -3,7 +3,7 @@ every rule reads back the same: true
 every stored rule is already sparse: true 
 every Ends reads back the same: true 
 every ifAppliedAgain reads back the same: true 
-rules, Ends and ifAppliedAgain bytes: about 45k -> 45k (100%)
+rules, Ends and ifAppliedAgain bytes: about 46k -> 46k (100%)
 --- the shapes
 Prone's first rule: {"id":"r1","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"banes":1,"named":"field"},"when":["action:trait:melee"]}
 a gated rule: {"id":"g","ruleType":"rolls","whoseRolls":"theirs","boonsAndBanes":{"boons":1},"when":[{"atLeast":["self:escalation",2]},"self:sees:origin"]}

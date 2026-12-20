@@ -103,6 +103,10 @@ Expect: Features and Talents each have a column; a click shows the card above th
 Do: Create a new PC with the **Witch** class (Party 1 playtest), then another with the **Kineticist**; also level a new Witch from the class window.
 Expect: The Witch shows Mind +1 already set (greyed: it is not a choice) and asks only Body or Instinct; the Kineticist shows Body +1 set and asks Mind or Appeal. The PC's Attributes include the fixed +1. The class sheet reads "Mind +1, Body or Instinct +1".
 
+### n887-kindling · v0.0.887 · A Feature that goes off by itself: Kindling
+Do: In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it.
+Expect: No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Priest's Feed the Pyre is still offered as a Reaction. On the Acolyte's sheet, Kindling's "When and where" shows "Goes off by itself".
+
 ## Playtest: Aveline
 
 ### n857-hammer-then-beak · v0.0.880 · Hammer Then Beak: two Basic Attacks on the Situational tab
@@ -302,8 +306,8 @@ Expect: The Hide card and the Hidden marks list only creatures in the combat; ou
 
 ### last-gasp · v0.0.880 · Last Gasp: Dying Flare before the Evade
 Do: In combat, **Sylwen (level 1)** stands next to a **Grave Wisp** and hits it with Darting Blade so it goes Down. Then have **Tobin (level 1)** Assess a second wisp and get a Tier 2.
-Expect: The damage card lands and the wisp is Down; the Reactions window offers Dying Flare; used, its 1 Emanation hits Sylwen (her Save). Only once that window is done does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.
-Rev: 3
+Expect: The damage card lands and the wisp is Down; Dying Flare goes off by itself (v0.0.887: a Feature, no Reactions window, no click): its card posts and its 1 Emanation hits Sylwen (her Save). Only then does her Evade start. A Darting Blade that deals no damage starts the Evade at once. Assess lists Last Gasp, which names Dying Flare.
+Rev: 4
 
 ## Playtest: Ragde
 
@@ -396,6 +400,14 @@ Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of
 Do: When an **Ash Acolyte** or a **Wolf** acts, when an Acolyte loses a tick, and when one is Pushed into the ravine of The Sunken Road.
 Expect: The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats "−1 Tick"; its Ember Toss deals Resolve damage. The Wolf's Bite has the Evade 1 button and Prone on a Tier 3; Pounce's "Advances" button moves it on any path. The ravine is the GM's: a Minor enemy pushed in dies.
 Rev: 1
+
+### n887-anoint · v0.0.887 · Anoint in Ash
+Do: When an **Ash Acolyte** casts Anoint in Ash on **Thaugrim (level 1)** and he gets a Tier 1 on his Instinct Save, have the **Ash Templar** hit him with Searing Cut (Fire).
+Expect: Thaugrim gains Anointed in Ash (Weakness (Fire) 3, EoT): the Templar's Fire damage is 3 higher, and he also gains Ash Catches (a Lingering 1d4 Fi with Shake Off). A Tier 2 gives Weakness (Fire) 2 only; a Slash hit gives no Ash Catches.
+
+### n887-ashfall · v0.0.887 · Ashfall
+Do: When an **Ash Acolyte** casts Ashfall on a square between **Tirza (level 1)** and the **Ash Priest**, target the Priest with Tirza, then the Priest targets Tirza.
+Expect: A grey 1 Burst Zone (2 rounds). Tirza's roll takes the Obscured Bane (Field) and the Priest's gains the Boon: the ash obscures her (no Fire Resistance) and not the Priest (Resistance Fire 2). With Cinder Mantle on, a PC sees through it.
 
 ## Playtest: GM
 

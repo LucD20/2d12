@@ -30,7 +30,7 @@ the wiring: true
 --- 8. v0.0.639: the last Reaction waits too; a failed attack (Tier 1) lets it go on; Dying Flare (v0.0.775: a Trigger)
 missedOn: true false true false
 a reaction to its own fall is never spent by a drop: false
-Dying Flare: trigger {"moment":"stateChange","when":["target:is:self","target:becomes:down"]}
+Dying Flare: undefined {"moment":"stateChange","when":["target:is:self","target:becomes:down"]}
 --- 9. v0.0.775 (Lucas, 2026-12-14): Dying Flare is a Last Gasp Trigger after the damage: v0.0.640's "lands" setting left with its Interrupt
 landsAnyway left: true | the wisp's card: heldDamage none | Last Gasp: true | its Special left: true
 the wiring: true | the sheet: true

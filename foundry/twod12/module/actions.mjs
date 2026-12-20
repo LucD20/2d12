@@ -1607,7 +1607,7 @@ export async function useAction(actor, item, opts = {}) {
     const vHtml = vText ? await enrich(vText, item) : "", use = NR.splitUse(vHtml);
     const tActor = u => { try { const d = fromUuidSync(u); return d?.documentName === "Actor" ? d : d?.actor ?? null; } catch (e) { return null; } };
     const first = targets[0] ? tActor(targets[0].uuid) : null;
-    const after = String(version.after ?? "").trim(), from = it.trigger?.moment && after && targets.length ? 1 : 0;
+    const after = String(version.after ?? "").trim(), from = it.trigger?.moment && after && (targets.length || it.reactsTo === "self") ? 1 : 0;   // v0.0.887: "used on: you" (Kindling) needs no target
     const steps = after ? NR.stepsOf(after, { guard: /@Guard\[rally/i.test(after) && first ? (Number(first.system?.rallyHeal) || null) : null }) : [];
     // the granted Action: a PC's weapon must reach the triggering creature (Opportunity Attack); an NPC makes its Basic attack
     let useOff = "", useName = use.name;

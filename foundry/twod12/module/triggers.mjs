@@ -14,6 +14,8 @@ const dmgFilter = r => {
   return { sub: sub ? (toKey("subtype", sub) || sub) : "", tag: pick("target:tag:"), pool: pool === "vigor" ? "B" : pool === "resolve" ? "M" : "" };
 };
 const norm = s => String(s ?? "").trim().toLowerCase();
+/** v0.0.887: a damage rule about the damage its bearer takes (its `when` holds target:is:self). */
+const takenBy = r => (r.when ?? []).includes("target:is:self");
 const fxName = uuid => { try { return (typeof fromUuidSync === "function" && fromUuidSync(uuid)?.name) || "an effect"; } catch (e) { return "an effect"; } };
 
 /** The triggers of a creature (effects and passives that are on) that this damage sets off: [{ sub, tag, fxUuid, source }]. comps: [{ sub, total }]. */
@@ -31,7 +33,12 @@ export function matchingTriggers(source, target, comps) {
     out.set(fxUuid, { fxUuid, sub: sub || "", tag: tag || "", pool: p, source: String(e.name ?? ""), hover: hoverOf(flagOf(e, "hover") ?? flagOf(e, "source")?.hoverText, flagOf(e, "description")) });
   };
   for (const { rule: r, effect: e } of rulesOfType(source, "atMoment", { target })) {
-    if (r.moment === "damage" && r.does === "givesEffect") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
+    if (r.moment === "damage" && r.does === "givesEffect" && !takenBy(r)) { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
+  }
+  // v0.0.887 (Lucas, 2026-12-20, Anoint in Ash: "the first time the target takes Fire damage [...] it also gains Lingering"): a damage rule whose
+  // `when` holds target:is:self is the damaged creature's own: "when it takes [subtype] damage, it gains [Effect]"
+  if (target && target !== source) for (const { rule: r, effect: e } of rulesOfType(target, "atMoment")) {
+    if (r.moment === "damage" && r.does === "givesEffect" && takenBy(r)) { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, "", f.pool, e); }
   }
   for (const { rule: r, effect: e } of rulesOfType(source, "grants", { target })) {
     if (r.effect && r.moment === "damage") { const f = dmgFilter(r); check(r.effect?.uuid, f.sub, f.tag, f.pool, e); }
