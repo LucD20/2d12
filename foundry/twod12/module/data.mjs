@@ -517,7 +517,10 @@ export class ActionData extends foundry.abstract.TypeDataModel {
         keep: bool(),
         rounds: int(0, 0),
         withinRange: choice({ "": "A number of squares", normal: "The weapon's normal range", far: "The weapon's far range", maximum: "The weapon's maximum range" }, ""),   // v0.0.159
-        ht: str()   // Hazardous Terrain patterns of the area it leaves ("entering+turn"; empty: none)
+        ht: str(),   // Hazardous Terrain patterns of the area it leaves ("entering+turn"; empty: none)
+        // v0.0.891 (Lucas, 2026-12-20, "Build it now"; Censer Smoke): who among its creatures it affects, `when` terms about each creature (target:…),
+        // read with a Zone row's facts (rulequery.mjs areaTargetFits; checked by fxrules.mjs areaWhenIssues); [] every creature its side lets in
+        when: new ArrayField(new AnyField())
       }),
       prerequisites: str(),
       vs: choice(TWOD12.vsChoices),

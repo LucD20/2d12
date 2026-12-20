@@ -79,6 +79,7 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 - A placed Zone's flags hold `inside` and `cause` (the placing Action's traits, AP and Tier): its Hazardous Terrain damage carries them and its origin, so a resistance limited by a `when` to the bearer's own Actions answers it, and the Effects it gives store the cause.
 - **A row's `when` (Burning Ground):** terms over the cause (`{ atLeast: ["cause:ap", 3] }`), read through `insideFor(inside, cause)`: a failing row is off; no cause: off.
 - **A row's terms about the creature (v0.0.887, Ashfall):** a `target:` term (`{ not: "target:resists:fire" }`) is kept by `insideFor` and read for each creature the row would reach (`areafx.mjs reaches`, `rowFits`, with `rulequery.mjs rowFacts`). The fact `X:resists:<subtype>`: a Resistance or an Immunity of that subtype (`rulequery.mjs resistsOf`: its own line or a `stats` rule).
+- **An Area's creatures by their terms (v0.0.891, Censer Smoke):** `areaCfg.when`, terms about each creature (`target:…`, read at Z with `rulequery.mjs areaTargetFits` and `rowFacts`), filters who an Area affects after its side (`template.mjs startTemplate`). Checked by `fxrules.mjs areaWhenIssues` (an Area needed, each term about the creature); edited on the Action sheet's Area part ("Only", saved whole).
 
 ### 6. Compendium Conditions & Effects (`tools/content.mjs`)
 - Check whether an existing Condition or Effect already exists and can simply be referenced via `@Apply[...]` or a `grant` rule.

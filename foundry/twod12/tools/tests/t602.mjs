@@ -50,4 +50,11 @@ check("the bearer's own rule isn't read as the dealer's", T.matchingTriggers(ano
   check("a Last Gasp Reaction is used by itself", m.includes("const auto = isAutoFeature(item) || (!!item.system.reaction && isLastGasp(item));"));
   check("its row still passes blockedWhy (Staggered, Frequency, cost)", m.includes("(item.system.reaction ? await blockedWhy(actor, item) : \"\")")); }
 
+console.log("--- an Area's creatures by their terms (v0.0.891, Censer Smoke)");
+const W = [{ not: "target:resists:fire" }], area = { size: 1, shape: "burst", within: 6, targets: "all", when: W };
+check("Censer Smoke's Area when is no issue", FR.areaWhenIssues({ areaCfg: area }).length === 0 && FR.itemIssues({ areaCfg: area }).length === 0, FR.areaWhenIssues({ areaCfg: area }));
+check("a when with no Area, or a term not about the creature, is an issue", FR.areaWhenIssues({ areaCfg: { size: 0, when: W } }).some(x => /without an Area/.test(x)) && FR.areaWhenIssues({ areaCfg: { ...area, when: [{ atLeast: ["cause:ap", 2] }] } }).some(x => /about the creature/.test(x)));
+check("its words", /^Only a creature .*no Fire Resistance or Immunity\.$/.test(FR.areaWhenSentence(W)), FR.areaWhenSentence(W));
+check("areaTargetFits: in without Fire Resistance, out with it, in with no terms", RQ.areaTargetFits(W, mk("")) && !RQ.areaTargetFits(W, mk("Resistance Fire 2")) && RQ.areaTargetFits([], mk("Resistance Fire 2")));
+
 console.log(fails ? `${fails} FAILED` : "all ok");

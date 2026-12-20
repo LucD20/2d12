@@ -42,6 +42,11 @@ function traitsRow(traits) {
  * v0.0.783 ([Chain], Lucas 2026-12-15: the stop as `when` terms): the stop's sentence and its terms as written (`[]` never stops early), checked by
  * fxrules.mjs chainIssues; saved whole (system.chainStops). Tumble: [{"atMost":["action:tier",1]}].
  */
+/** v0.0.891 (Censer Smoke): an Area's `when`, terms about each creature it holds (fxrules.mjs areaWhenIssues); saved whole (system.areaCfg.when). */
+function areaWhenRow(s) {
+  const w = Array.isArray(s.areaCfg?.when) ? s.areaCfg.when : [], bad = R.areaWhenIssues({ ...s, areaCfg: { ...(s.areaCfg ?? {}), when: w } }).filter(x => !/^warning: /.test(x));
+  return `${w.length ? `<span class="fr-m">${esc(R.areaWhenSentence(w))}</span> ` : ""}${field("@areaWhen", JSON.stringify(w), '[{"not":"target:resists:fire"}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
+}
 function chainRow(s) {
   const stops = Array.isArray(s.chainStops) ? s.chainStops : [], bad = R.chainIssues({ ...s, traits: [...(s.traits ?? [])], chainStops: stops }).filter(x => !/^warning: /.test(x));
   return `<span class="fr-m">${esc(R.chainSentence(stops))}</span> ${field("@chainStops", JSON.stringify(stops), '[{"atMost":["action:tier",1]}]', "wide")}${bad.map(x => `<p class="fl-issue">${esc(x)}</p>`).join("")}`;
@@ -84,7 +89,8 @@ function whenSec(m) {
     ["Shape", seg("system.areaCfg.shape", a.shape ?? "emanation", [["emanation", "Emanation"], ["burst", "Burst"], ["line", "Line"]], "w")],
     a.shape === "line" ? null : ["Placed", `${seg("@placed", where, [["self", "Around you"], ["sq", "Within N sq."], ["weapon", "The weapon's range"]], "w")}${where === "weapon" ? sel('name="system.areaCfg.withinRange"', a.withinRange, [["normal", "normal"], ["far", "far"], ["maximum", "maximum"]], "Range") : where === "sq" ? step("system.areaCfg.within", a.within ?? 1, 1, 60) : ""}`],
     a.keep && zone ? ["Who", `<span class="as-auto">set by the Zone <small>${esc(zone)}</small></span>`] : ["Targets", `${seg("system.areaCfg.targets", a.targets ?? "all", [["all", "Everyone"], ["allies", "Allies"], ["enemies", "Enemies"]], "w")}${a.shape === "line" ? "" : tog("system.areaCfg.center", a.center, "and the creature it is around")}`],
-    ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")]
+    ["Stays", tog("system.areaCfg.keep", a.keep, "It stays on the map (a Zone when its Effect is one)")],
+    a.keep && zone ? null : ["Only", areaWhenRow(s)]
   ]);
   const sizes = [...new Set((s.versions ?? []).map(v => v.areaSize || a.size))];
   const autoOn = !s.reaction && !s.reactionUse && !!s.trigger?.moment;   // v0.0.887: a trigger on no Reaction: it goes off by itself (moment.mjs isAutoFeature)
@@ -231,6 +237,12 @@ export function wireActionTab(sheet, root) {
     if (f === "@auto") return upd(sys().trigger?.moment ? { "system.trigger": { moment: "", when: [] } } : { "system.reaction": false, "system.reactionUse": false, "system.trigger": { moment: "stateChange", when: ["target:is:self", "target:becomes:down"] }, "system.reactsTo": "self" });   // v0.0.887: off: no trigger; on: "when it goes Down" to start
     if (f === "@area") { const on = (Number(sys().areaCfg?.size) || 0) > 0; return upd({ "system.areaCfg.size": on ? 0 : 1 }); }
     if (f === "@placed") { const v = fn(""); return upd(v === "weapon" ? { "system.areaCfg.withinRange": sys().areaCfg?.withinRange || "normal", "system.areaCfg.within": 0 } : v === "sq" ? { "system.areaCfg.withinRange": "", "system.areaCfg.within": Math.max(1, Number(sys().areaCfg?.within) || 5) } : { "system.areaCfg.withinRange": "", "system.areaCfg.within": 0 }); }
+    if (f === "@areaWhen") {   // v0.0.891 (Censer Smoke): the Area's terms about each creature, saved whole when they read
+      let list = null; try { list = JSON.parse(String(fn("") || "[]")); } catch (e) { list = null; }
+      const bad = Array.isArray(list) ? R.areaWhenIssues({ ...sys(), areaCfg: { ...(sys().areaCfg ?? {}), when: list } }).filter(x => !/^warning: /.test(x)) : ["not a list"];
+      if (bad.length) return ui.notifications.warn(`The Area's creatures: ${bad[0]}`);
+      return upd({ "system.areaCfg.when": list });
+    }
     if (f === "@chainStops") {   // v0.0.783 ([Chain]): the stop's terms, saved whole when they read
       let list = null; try { list = JSON.parse(String(fn("") || "[]")); } catch (e) { list = null; }
       const bad = Array.isArray(list) ? R.chainIssues({ traits: ["chain"], chainStops: list, versions: [] }).filter(x => !/^warning: /.test(x)) : ["not a list"];

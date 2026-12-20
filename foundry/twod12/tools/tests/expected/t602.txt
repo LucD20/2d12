@@ -16,4 +16,9 @@ ok   Fire damage to the bearer gives it the Effect; another subtype doesn't
 ok   the bearer's own rule isn't read as the dealer's
 ok   a Last Gasp Reaction is used by itself
 ok   its row still passes blockedWhy (Staggered, Frequency, cost)
+--- an Area's creatures by their terms (v0.0.891, Censer Smoke)
+ok   Censer Smoke's Area when is no issue
+ok   a when with no Area, or a term not about the creature, is an issue
+ok   its words
+ok   areaTargetFits: in without Fire Resistance, out with it, in with no terms
 all ok

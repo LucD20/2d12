@@ -489,6 +489,9 @@ export async function startTemplate(cfg, ctx = {}) {
   let tokens = tokensIn(placed.cells).filter(t => !outOfFight(t));
   if (data.targets === "allies") tokens = tokens.filter(t => t.document.disposition === od);
   if (data.targets === "enemies") tokens = tokens.filter(t => t.document.disposition !== 0 && t.document.disposition !== od);
+  // v0.0.891 (Censer Smoke: "all creatures in the Area that have no Fire Resistance or Fire Immunity"): the Action's areaCfg.when, read for each creature
+  { const w = (() => { try { return actInfo.uuid ? fromUuidSync(actInfo.uuid)?.system?.areaCfg?.when : null; } catch (e) { return null; } })();
+    if (Array.isArray(w) && w.length) { const { areaTargetFits } = await import("./rulequery.mjs"); tokens = tokens.filter(t => areaTargetFits(w, t.actor)); } }
   const centerTok = center && tokens.find(t => t.id === center.id);   // v0.0.215: the creature it is around, if it could be affected (asked below)
   if (!data.self && center) tokens = tokens.filter(t => t.id !== center.id);
   if (shape === "line") {

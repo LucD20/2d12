@@ -401,9 +401,9 @@ Do: When an **Ash Acolyte** or a **Wolf** acts, when an Acolyte loses a tick, an
 Expect: The Acolyte has 3 ticks and acts in squads of 2; a lost tick floats "−1 Tick"; its Ember Toss deals Resolve damage. The Wolf's Bite has the Evade 1 button and Prone on a Tier 3; Pounce's "Advances" button moves it on any path. The ravine is the GM's: a Minor enemy pushed in dies.
 Rev: 1
 
-### n890-priest · v0.0.890 · The Ash Priest: Censer Smoke and Feed the Pyre
-Do: In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**; untarget the Acolyte before the Saves. Then have **Durnik (level 1)** take that Acolyte Down.
-Expect: Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest (EoT) with no roll, and his next Roll that turn takes 1 Bane while he sees the priest.
+### n890-priest · v0.0.891 · The Ash Priest: Censer Smoke and Feed the Pyre
+Do: In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Then have **Durnik (level 1)** take that Acolyte Down.
+Expect: Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows "Only a creature that has no Fire Resistance or Immunity"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest (EoT) with no roll, and his next Roll that turn takes 1 Bane while he sees the priest.
 
 ### n887-anoint · v0.0.887 · Anoint in Ash
 Do: When an **Ash Acolyte** casts Anoint in Ash on **Thaugrim (level 1)** and he gets a Tier 1 on his Instinct Save, have the **Ash Templar** hit him with Searing Cut (Fire).

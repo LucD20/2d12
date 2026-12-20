@@ -9,7 +9,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 - [x] **(Chapter 14, Ash Priest; Foundry v0.0.890)** Choking Smoke becomes **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; a 1 Burst within 6 sq.; all creatures in it with no Fire Resistance or Fire Immunity; Body Save against its Power DC, 14): Tier 1 Dazed 1 and Half-Blinded (EoT), Tier 2 Half-Blinded (EoT), no damage. Why: a Controller "sets conditions that land", and its conditions only came on a Tier 3.
 - [x] **(Chapter 14, Ash Priest; Foundry v0.0.890)** **Feed the Pyre** puts Daunted of the priest (EoT) on the creature that downed an Ashbound ally, with no roll (it used Word of Ash). Censer Swing, Word of Ash and Sermon of Ash stay; the CV stays 90.
-- [ ] **Foundry: Censer Smoke's targets by Fire Resistance** (the Effects gate, asked of Lucas 2026-12-20): an Area can only pick its targets by side today; the GM untargets the Ashbound by hand (`foundry-backlog.md`).
+- [x] **(Foundry v0.0.891; Lucas: "Build it now")** Censer Smoke's targets by Fire Resistance: an Area's `when` (`areaCfg.when`) picks its creatures, read for each one as a Zone row's terms are.
 
 ## THE ACOLYTE'S SPELLS (Lucas, 2026-12-20, the Ash Cult NPC review: "ash-based spells, meaning non-evocation fire spells"; `pack-ashcult-fixes`)
 

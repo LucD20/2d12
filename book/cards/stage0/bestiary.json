@@ -1402,10 +1402,15 @@
     "img": "icons/svg/cloud.svg",
     "areaCfg": {
      "targets": "all",
-     "center": false
+     "center": false,
+     "when": [
+      {
+       "not": "target:resists:fire"
+      }
+     ]
     },
-    "automation": "silver",
-    "automationNote": "the 1 Burst within 6 squares, each creature's Body Save against its Power DC (14), Dazed 1 and Half-Blinded (EoT) on a Tier 1, Half-Blinded (EoT) on a Tier 2. By hand: untarget the creatures with Fire Resistance or Immunity (the Ashbound) before the Saves."
+    "automation": "gold",
+    "automationNote": "the 1 Burst within 6 squares; only the creatures with no Fire Resistance or Immunity in it make the Save (its Area reads target:resists:fire for each, v0.0.891): a Body Save against its Power DC (14), Dazed 1 and Half-Blinded (EoT) on a Tier 1, Half-Blinded (EoT) on a Tier 2."
    }
   },
   {

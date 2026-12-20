@@ -200,6 +200,22 @@ export function chainIssues(sys, { host = "action" } = {}) {
   if (!has("save") && (sys?.versions ?? []).some(v => v && !v.noTiers)) out.push("a Chain Action's roll must be a chip or a Save (a card roll can't be chained yet)");
   return out;
 }
+/**
+ * v0.0.891 (Lucas, 2026-12-20, "Build it now"; Censer Smoke: "all creatures in the Area that have no Fire Resistance or Fire Immunity"): the issues
+ * of an Area's `when` (areaCfg.when): terms about each creature it holds (target:…), read at Z as a Zone row's are. [] when none.
+ */
+export function areaWhenIssues(sys, { host = "action" } = {}) {
+  const w = sys?.areaCfg?.when, out = [];
+  if (w === undefined || w === null) return out;
+  if (!Array.isArray(w)) return ["areaCfg.when is a list of terms"];
+  if (!w.length) return out;
+  if (!((Number(sys?.areaCfg?.size) || 0) > 0 || String(sys?.area ?? "").trim())) out.push("areaCfg.when without an Area");
+  if (w.some(t => !aboutTarget(t))) out.push("areaCfg.when: each term is about the creature (target:…)");
+  out.push(...whenProblems(w, ["Z"], { host, where: "areaCfg.when" }));
+  return out;
+}
+/** v0.0.891: the Area's `when` as words ("Only a creature that has no Fire Resistance or Immunity."); none: "". */
+export const areaWhenSentence = (w, names = null) => (Array.isArray(w) && w.length ? `Only a creature ${whenText(w, names)}.` : "");
 /** v0.0.783: the stop's sentence on the card ("The chain stops on a Tier 1."); none: "The chain goes to the last target." */
 export const chainSentence = (stops, names = null) => (Array.isArray(stops) && stops.length ? `The chain stops ${whenText(stops, names)}.` : "The chain goes to the last target.");
 /** Which Do each moment runs (the readers: automation, states, triggers, condrules). A pair not here does nothing. */
@@ -1751,6 +1767,7 @@ export function itemIssues(sys, ctx = {}) {
     if (sys.reactsTo !== undefined && !REACTS_TO[sys.reactsTo]) out.push(`trigger: "${sys.reactsTo}" isn't a reactsTo`);
   }
   for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])
+  for (const x of areaWhenIssues(sys, { host: ctx.host ?? "action" })) out.push(`area: ${x}`);   // v0.0.891 (Censer Smoke)
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
   const e = sys?.ends ?? {};
