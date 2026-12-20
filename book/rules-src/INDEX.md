@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.2 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 41.7 | 439 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 42.9 | 452 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.8 | 71 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
@@ -377,9 +377,9 @@ Open (to be decided) boxes: 20: "Levels 1 to 3 are written. Level 4 (the Apex an
 - 384:   ### Ogre Chieftain
 - 396: ## The second playtest set (Stage 0, level 1)
 - 400:   ### Ash Acolyte
-- 407:   ### Ash Priest
-- 419:   ### Pyre Guard
-- 430:   ### Ash Templar
+- 414:   ### Ash Priest
+- 428:   ### Pyre Guard
+- 441:   ### Ash Templar
 
 Open (to be decided) boxes: 55: "Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an ea"; 58: "How many fights a day between Rests holds: the old guide is two easy, "; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 247: "Disarming and breaking weapons are not written yet."; 294: "The old points engine, the price of a Frequency and the best-turn chec"
 

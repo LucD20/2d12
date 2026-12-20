@@ -401,12 +401,21 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 **Ash Acolyte** (Minion, CV 30, level 1). **3 ticks.** Armor Defense 13, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +1, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 1, Medium. 3 AP. It acts in squads of 2. Tags: Ashbound, Humanoid. A sickle in one hand (a Kukri). It wears a Gambeson. Assess: Religion DC 13. Common knowledge: the Ash Cult's faithful believe the pyre takes the worthy, and they walk into it when told.
 
+**Resistance** Fire 2
+
 - **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
 - **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [R] 1d10 Fi. Tier 3: [R] 1 + 1d12 Fi. Critical: [R] 1d10! Fi.
+- **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Handle, Magical, Spell]; 6 sq.; one creature; Instinct Save against its Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness (Fire) 2 (EoT). Tier 3: no effect.
+- **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Incanted, Magical, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
+- **Kindling** (Feature). *They walk into the fire smiling, and the fire stays where they fell.* When the acolyte goes Down, the square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
+
+Its spells are at rank 1 in each Path and School they name, so it can't Overcast them.
 
 ### Ash Priest
 
 **Ash Priest** (Standard, Controller, CV 90, level 1). Health 50 (Vigor 20, Resolve 30). Armor Defense 12, Ward Defense 14. Arms Modifier +2, Power Modifier +3. Mind +2, Appeal +1, Instinct +1, Body −1. Speed 5, Reach 1, Medium, Steadiness 0. 4 AP. Tags: Ashbound, Humanoid. A censer on a chain in one hand (a Mace). Assess: Religion DC 13. Common knowledge: the priests speak for the pyre, and their faithful stand firmer near them.
+
+**Resistance** Fire 2
 
 *Its CV:* Power Modifier High +3%, damage Low −12%, a point moved from Armor Defense to Ward Defense 0: −9%, 91, rounded to **90**.
 
@@ -420,6 +429,8 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 **Pyre Guard** (Standard, Soldier, CV 100, level 1). Health 63 (Vigor 41, Resolve 22). Armor Defense 14, Ward Defense 13. Arms Modifier +2, Power Modifier +2. Body +2, Instinct +1, Mind 0, Appeal 0. Speed 5, Reach 2, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A long spear in one hand (a Spear), pots of pitch at its belt. It wears a Brigandine. Assess: Survival DC 13. Common knowledge: a pyre guard doesn't chase you; it waits for you to walk past.
 
+**Resistance** Fire 2
+
 *Its CV:* Health High +12%, damage Low −12%, Armor Defense High +2%: +2%, 102, rounded to **100**.
 
 - **Spear Thrust** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *It keeps you at the end of the spear, where it wants you.* Tier 2: [V] 1d10! Pi. Tier 3: [V] 4 + 1d12! Pi. Critical: [V] 1d10! Pi.
@@ -430,6 +441,8 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 ### Ash Templar
 
 **Ash Templar** (Elite, CV 200, level 1). Health 99 (Vigor 55, Resolve 44). Armor Defense 14, Ward Defense 12. Arms Modifier +2, Power Modifier +2. Body +2, Appeal +2, Mind 0, Instinct 0. Speed 5, Reach 1, Medium, Steadiness 1. 4 AP. Tags: Ashbound, Humanoid. A burning longsword in one hand (an Arming Sword), the other free. It wears a Field Harness. Assess: Religion DC 13. Common knowledge: a templar has walked through the pyre once already.
+
+**Resistance** Fire 2
 
 - **Searing Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *The blade is on fire, and so is the cut.* Tier 2: [V] 1 + 1d10! Sl. Tier 3: [V] 7 + 1d12! Sl. Critical: [V] 1d10! Sl.
 - **Brand of Dread** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It cuts shallow, close to the eyes, and lets you feel the heat.* Tier 2: [R] 1 + 1d10! Sl. Tier 3: [R] 7 + 1d12! Sl. Critical: [R] 1d10! Sl.

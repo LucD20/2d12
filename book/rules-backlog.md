@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE ACOLYTE'S SPELLS (Lucas, 2026-12-20, the Ash Cult NPC review: "ash-based spells, meaning non-evocation fire spells"; `pack-ashcult-fixes`)
+
+- [x] **(Chapter 14, Ash Acolyte)** Two spells, Anoint in Ash (Fire 1 • Alteration 1; an Instinct Save; Weakness (Fire), and a Tier 1 that catches as Lingering 1d4 Fi on the first Fire damage) and Ashfall (Fire 1 • Conjuration 1; a 1 Burst, [OT: Obscured] for every creature with no Fire Resistance or Fire Immunity), and the Feature Kindling (its square is Hazardous Terrain [V] 2 Fi when it goes Down). CV stays 30. The record: `bestiary-design.md`, "The Acolyte's spells".
+- [x] **(Chapter 14, the four Ash Cult stat blocks)** Every Ashbound creature has Resistance Fire 2, so Ashfall's line works for any caster.
+- [ ] **Foundry:** the three Acolyte cards and the Resistances. Waits on the Effects gate: Ashfall's exception, Anoint's catch and Kindling going off by itself each need an engine piece (`foundry-backlog.md`, "THE ASH CULT PLAYTEST'S NOTES").
+- [ ] **The elemental pass** (`research/elemental-surfaces-draft.md`, undecided): rewrite Anoint in Ash ("primed, then set off" on a creature) and Ashfall (an ash Surface) on its terms when it is run.
+
 ## STRAINED: SPEED −1 (Lucas, 2026-12-19, after the Ash Cult playtest: "lets just change the strained to -1"; `pack-ashcult-fixes`, Foundry v0.0.886)
 
 - [x] **(Chapter 4, Strained; the Glossary; Chapter 3's Hindered example; Foundry v0.0.886)** Strained lowers Speed by 1, was 2 (minimum 1). Why: Resolve damage lands most on the high-Vigor front line, and a flat −2 took a large share of a low Speed (4 to 2); with Hindered, Speed 4 or 5 fell to 1. Bloodied stays Steadiness −1 and an open space. The base Speed stays 5 (Lucas asked about 6: Speed is one Advance, a turn holds several).

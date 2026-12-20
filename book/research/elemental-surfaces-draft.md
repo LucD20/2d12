@@ -73,3 +73,5 @@ An earlier prototype (v0.3) tested **5 creature-level Elemental States** with `F
 1. **Working-memory budget:** Tracking a 4th ticking counter (`State 1–3` alongside `Fireblood 1–3`, `Escalation 1–6`, and `Lingering`) inside a 3-round fight added high bookkeeping for marginal gain.
 2. **Guardrails needed for creature reactions:** Required 3 extra meta-rules (Tier 2+ attack gate so `Fire Bolt` Tier 1 failures couldn't spam-detonate; +1/turn per-source cap; and a per-Action Splash Cap to stop quadratic `Combust`/`Conduct` AoE chain-nukes).
 3. **80/20 Pareto win:** The 5 Zone Surfaces + 5 Transforms + `Draw / Dip` delivered ~85% of the *Divinity* tabletop feel at ~25% of the rules weight.
+
+**For the pass (2026-12-20):** two Ash Cult cards (Chapter 14, Ash Acolyte) are to be rewritten on its terms when it is run: **Anoint in Ash**, the first card that primes a creature for one subtype and is set off by it (here: Weakness (Fire), then Lingering Fi on the first Fire damage), and **Ashfall**, a natural candidate for an ash Surface.

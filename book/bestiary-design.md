@@ -1059,3 +1059,11 @@ Four creatures at level 1 for the second playtest set, with the Wolf of Chapter 
 The Wolf's Pounce Advances on any path, no longer a straight line (Lucas, 2026-12-19: "Pounce shouldnt be a straight line").
 
 What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.
+
+### The Acolyte's spells (2026-12-20; after the first Ash Cult playtest, Lucas: "NPCs need either more varied actions that arent just damage")
+
+- **Kindling** (Lucas: "I like the new feature"): when an Acolyte goes Down, its square is Hazardous Terrain [HT: Entering]: [V] 2 Fi for 2 rounds. Its one free Feature; the CV stays 30.
+- **Ash-based spells** (Lucas: "usually these types of enemies have some spells [...] ash-based spells, meaning non-evocation fire spells. An acolyte should have at most two spells"). Two Fire spells with no damage of their own: **Anoint in Ash** (Fire 1 • Alteration 1; Lucas: "go against instinct instead of ward") and **Ashfall** (Fire 1 • Conjuration 1). Ember Toss stays: it is Anoint's partner in the squad.
+- **Ashfall works by Fire Resistance, not by Tag** (Lucas: "spells are supposed to be picked to all, that looks more like an ability. We could give each ash bound resistance to fire and say obscure to creatures who don't have fire resistance or immunity"). So every Ashbound creature has **Resistance Fire 2**; a Resistance doesn't change the CV (Chapter 14).
+- **Price:** the CV stays 30. A spell turn deals no damage of its own, and Anoint's Weakness gives about what a Basic attack would have dealt. The Acolyte casts at rank 1, so it never Overcasts.
+- **Anoint's "primed, then set off" is left for the elemental pass** (Lucas: "Yes" to leaving it for a full pass): `research/elemental-surfaces-draft.md` is to rewrite it with Ashfall when that pass is run.
