@@ -1060,6 +1060,13 @@ The Wolf's Pounce Advances on any path, no longer a straight line (Lucas, 2026-1
 
 What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.
 
+### The Templar's Actions (2026-12-20; Lucas took the four and set Pyre Burst's pattern: "end [...] not entering")
+
+- **Searing Cut deals Fire;** **Brand of Dread** gives Daunted of the templar (EoT) on a Tier 3, a Basic attack's rider like the Ogre's Roar.
+- **Shield the Faithful shields:** an Interrupt that splits an enemy's [Strike] on an Ashbound ally within 2 squares, the templar taking half. The Elite's Health protects the Acolytes and the Priest; the players choose to bait it, Stagger it or kill it first.
+- **Pyre Burst leaves its ring burning:** [HT: Turn], [V] 2 Fi, 2 rounds. Turn, not Entering: the creatures it just burned aren't hit again on the spot, but staying costs them; the Ashbound stand in it (Resistance Fire 2). Tier 1 [V] 13 + 2d12 to keep the Encounter Action about a turn.
+- **Kept:** Call of the Pyre (its answer to the back line; the pull into the pyre stays on the watch list). CV 200.
+
 ### The Priest's Actions (2026-12-20; Lucas: "It's good as written")
 
 - **A Controller's conditions land on a Save** (Chapter 14's roles: a Controller "sets conditions that land"). The Priest's conditions only came on a Tier 3 of an attack roll, so most turns it dealt Low damage. **Censer Smoke** (Fire 1 • Thaumaturgy 1, the School of the senses) is a Save spell on a 1 Burst: Dazed 1 and Half-Blinded on a Tier 1, Half-Blinded on a Tier 2, no damage. It hits only creatures with no Fire Resistance or Immunity, Ashfall's rule, so the Priest can drop it on a melee where its Acolytes fight.

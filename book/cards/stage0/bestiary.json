@@ -1691,15 +1691,15 @@
     },
     {
      "label": "Tier 2",
-     "text": "[V] 1 + 1d10! Sl."
+     "text": "[V] 1 + 1d10! Fi."
     },
     {
      "label": "Tier 3",
-     "text": "[V] 7 + 1d12! Sl."
+     "text": "[V] 7 + 1d12! Fi."
     },
     {
      "label": "Critical",
-     "text": "[V] 1d10! Sl."
+     "text": "[V] 1d10! Fi."
     }
    ],
    "foundry": {
@@ -1737,7 +1737,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[R] 7 + 1d12! Sl."
+     "text": "[R] 7 + 1d12! Sl; Daunted of the templar (EoT)."
     },
     {
      "label": "Critical",
@@ -1747,8 +1747,16 @@
    "foundry": {
     "img": "icons/svg/terror.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!).",
-    "npcWeapon": "Arming Sword"
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Daunted of the templar (EoT) on a Tier 3.",
+    "npcWeapon": "Arming Sword",
+    "version": {
+     "sub": [
+      [
+       "Daunted of the templar (EoT)",
+       "@Condition[daunted|eot]{Daunted} of the templar (EoT)"
+      ]
+     ]
+    }
    }
   },
   {
@@ -1810,7 +1818,7 @@
     },
     {
      "label": "Tier 1",
-     "text": "[V] 17 + 2d12 Fi."
+     "text": "[V] 13 + 2d12 Fi."
     },
     {
      "label": "Tier 2",
@@ -1819,6 +1827,10 @@
     {
      "label": "Tier 3",
      "text": "No effect."
+    },
+    {
+     "label": "Effect",
+     "text": "The Area becomes Hazardous Terrain for 2 rounds [HT: Turn]: [V] 2 Fi."
     }
    ],
    "foundry": {
@@ -1828,7 +1840,10 @@
      "center": false
     },
     "automation": "gold",
-    "automationNote": "the 1 Emanation around the templar, each creature's Instinct Save against its Power DC and its damage."
+    "automationNote": "the 1 Emanation around the templar, each creature's Instinct Save against its Power DC and its damage; then the same squares become the Hazardous Terrain Zone [HT: Turn], [V] 2 Fi, 2 rounds (the Ashbound's Resistance Fire 2 takes it all).",
+    "version": {
+     "after": "@Template[emanation|distance:1|at:self|self:yes|ht:turn|htdamage:[V] 2 Fi|rounds:2|quick:yes]{[HT: Turn]: [V] 2 Fi (2 rounds)}"
+    }
    }
   },
   {
@@ -1842,15 +1857,15 @@
    "cost": "1R",
    "traits": [],
    "distance": "2 sq.",
-   "target": "The triggering creature",
+   "target": "The ally",
    "body": [
     {
-     "label": "Trigger",
-     "text": "An enemy's [Strike] Action damages an ally within 2 squares of the templar."
+     "label": "Interrupt",
+     "text": "An enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar."
     },
     {
      "label": "Effect",
-     "text": "The templar Advances up to 2 toward the target, then makes a Basic attack against it."
+     "text": "The templar takes half of that damage (rounded up), and the ally takes the rest."
     }
    ],
    "foundry": {
@@ -1862,6 +1877,7 @@
       "source:direct",
       "user:enemy",
       "target:ally",
+      "target:tag:ashbound",
       {
        "atMost": [
         "target:distance",
@@ -1870,21 +1886,10 @@
       }
      ]
     },
-    "reactsTo": "user",
+    "reactsTo": "target",
+    "heldDamage": "shareHalf",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy's [Strike] Action damages an ally within 2 squares of the templar; Use: the Advance button, then the Basic attack (the button takes the Basic attack that reaches the target; both reach: the GM picks).",
-    "version": {
-     "sub": [
-      [
-       "Advances up to 2 toward the target",
-       "@Move[advance|distance:2]{Advances up to 2} toward the target"
-      ],
-      [
-       "makes a Basic attack against it",
-       "makes a @Use[Basic Attack|label:Basic attack] against it"
-      ]
-     ]
-    }
+    "automationNote": "offered by itself in the Reactions message when an enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar (the damage waits); Use: the templar takes half of it, rounded up by subtype, and the ally the rest (Chapter 1, Halving and splitting damage)."
    }
   },
   {

@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE ASH TEMPLAR (Lucas, 2026-12-20, the Ash Cult NPC review; `pack-ashcult-fixes`, Foundry v0.0.892)
+
+- [x] **(Chapter 14, Ash Templar; Foundry v0.0.892)** Searing Cut deals Fire (its Flavor's burning blade; it works with Anoint in Ash's Weakness). Brand of Dread's Tier 3 adds Daunted of the templar (EoT).
+- [x] **(Chapter 14, Ash Templar; Foundry v0.0.892)** Shield the Faithful becomes an Interrupt that shields: an enemy's [Strike] that would damage an Ashbound ally within 2 squares is split, the templar taking the rounded-up half (it was an Advance and a Basic attack).
+- [x] **(Chapter 14, Ash Templar; Foundry v0.0.892; Lucas: "4 I think it's best if it's end [...] not entering")** Pyre Burst's ring becomes Hazardous Terrain [HT: Turn], [V] 2 Fi, for 2 rounds; its Tier 1 drops to [V] 13 + 2d12 Fi (was 17) to keep the Encounter Action at its size. The CV stays 200.
+
 ## THE ASH PRIEST (Lucas, 2026-12-20, the Ash Cult NPC review: "It's good as written"; `pack-ashcult-fixes`, Foundry v0.0.890)
 
 - [x] **(Chapter 14, Ash Priest; Foundry v0.0.890)** Choking Smoke becomes **Censer Smoke** (Spell; Round, 2 AP; Fire 1 • Thaumaturgy 1; a 1 Burst within 6 sq.; all creatures in it with no Fire Resistance or Fire Immunity; Body Save against its Power DC, 14): Tier 1 Dazed 1 and Half-Blinded (EoT), Tier 2 Half-Blinded (EoT), no damage. Why: a Controller "sets conditions that land", and its conditions only came on a Tier 3.
