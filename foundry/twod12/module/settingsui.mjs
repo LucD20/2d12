@@ -22,8 +22,7 @@ export const SETTINGS_GROUPS = [
     defaultOpen: true,
     keys: [
       "autoApplyDamage",
-      "enforceHands",
-      "restSwapAttributes"
+      "enforceHands"
     ]
   },
   {

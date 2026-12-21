@@ -109,7 +109,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleFeat: CharacterSheet.toggleFeat, foldAll: CharacterSheet.foldAll, newGear: CharacterSheet.newGear, reloadWeapon: CharacterSheet.reloadWeapon,
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
       // v0.0.289 (PACK SHEET): Down mode's buttons, the Upkeep tab's Recovery, the Build tab's Review and the class card's Choices
-      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass, swapRest: CharacterSheet.swapRest,
+      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass,
       rollSkill: CharacterSheet.rollSkill, stepSkill: CharacterSheet.stepSkill, toggleSkills: CharacterSheet.toggleSkills   // v0.0.662: the Skills tab
     }
   };
@@ -1240,11 +1240,17 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
   /** v0.0.662: the Skills tab's Edit / Done (offered only when skillEditLock allows) and its steppers (skillstab.mjs stepSkill keeps the rules). */
-  static toggleSkills() { this._skillsEdit = !this._skillsEdit; this.render(); }
+  // v0.0.902 (Lucas: "No changing after picking"): Edit remembers the points it opened with; a player's later points only go on top of them
+  static toggleSkills() {
+    this._skillsEdit = !this._skillsEdit;
+    this._skillsBase = this._skillsEdit ? { ...(this.actor.system.skills ?? {}), knowledge: this.actor.system.knowledge?.value } : null;
+    this.render();
+  }
   static async stepSkill(event, target) {
     const { stepSkill } = await import("./skillstab.mjs");
     const key = target.dataset.skill, v = stepSkill(this.actor.system, key, target.dataset.d, this.actor.system.level);
     if (v === null) return;
+    if (!game.user.isGM && this.actor.itemTypes?.class?.length && v < (Number(this._skillsBase?.[key]) || 0)) return ui.notifications.warn("A skill point spent before can't move (the GM can still move it).");
     await this.actor.update({ [key === "knowledge" ? "system.knowledge.value" : `system.skills.${key}`]: v });
   }
   /** A Prototype Token button in the window header (or the token's own settings for an unlinked token). */
@@ -1598,23 +1604,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
   /** v0.0.289: the class card's Choices: the class (its levels, lists and choices) in its own window. */
   static openClass() { this.actor.itemTypes.class[0]?.sheet.render(true); }
-  /** v0.0.407 (book, Chapter 5, Swapping on a Rest): change a level's choices after a Rest (the GM: at any time). */
-  static async swapRest() {
-    const { swapOnRest, canSwapNow } = await import("./classwindow.mjs");
-    if (!canSwapNow(this.actor) && !game.user.isGM) return ui.notifications.warn("Swapping comes with a Rest: complete one first.");
-    const lv = Math.max(1, Number(this.actor.system.level) || 1);
-    // v0.0.661 (book, Chapter 11): during Stage 0 the folk feature can be changed on a Rest too
-    const folk = (Math.trunc(Number(this.actor.system.stage)) || 0) === 0 && (this.actor.itemTypes.folk?.[0]?.system?.features?.length ?? 0) > 0;
-    let level = "1";
-    if (lv > 1 || folk) {
-      const { pickOne } = await import("./pickwindow.mjs");
-      level = await pickOne({ title: `Swap on a Rest: ${this.actor.name}`, name: "Swap on a Rest", sub: "which choices", icon: "fa-right-left",
-        text: "Change the choices a level of your class gave you: each new choice must be one you could have made at that level.", options: [...Array.from({ length: lv }, (x, k) => ({ k: String(k + 1), l: `Level ${k + 1}` })), ...(folk ? [{ k: "folk", l: "Folk feature" }] : [])] });
-      if (!level) return;
-    }
-    if (level === "folk") return (await import("./folkwindow.mjs")).editFolk(this.actor);
-    await swapOnRest(this.actor, Number(level));
-  }
   static async deleteItem(event, target) { await this._item(target)?.delete(); }
   static async confirmDelete(event, target) {
     const item = this._item(target);

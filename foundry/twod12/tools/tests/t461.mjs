@@ -37,9 +37,8 @@ const impComb = { id: "c1", combat: { round: 2 }, getFlag: () => undefined };
 assert.equal(slowedOf(impActor, impComb), 1);
 
 // 4. skillEditLock allows spending unspent points on level-up
-assert.equal(skillEditLock({ gm: false, hasClass: true, stage: 0, rested: false, unspent: true }), "");
-assert.equal(skillEditLock({ gm: false, hasClass: true, stage: 1, rested: false, unspent: true }), "");
-assert.notEqual(skillEditLock({ gm: false, hasClass: true, stage: 0, rested: false, unspent: false }), "");
+assert.equal(skillEditLock({ gm: false, hasClass: true, unspent: true }), "");
+assert.notEqual(skillEditLock({ gm: false, hasClass: true, unspent: false }), "");
 
 // 5. checkwindow showOddsEnabled reads rollDialogStats
 assert.equal(showOddsEnabled(), true);

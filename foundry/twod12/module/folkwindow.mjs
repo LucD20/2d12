@@ -30,7 +30,7 @@ export function folkPickModel(sp, state, { adding = true, className = "", locked
   // v0.0.661 (the sheets pass, item 2, phase 6; Chapter 11: a character has one of its folk's three features): feats: [{ uuid, name, sub, gist, card }]
   // v0.0.675 (Lucas on v0.0.673, folk-feature-choice: "cant see the actual actions, just the name"; mockup checklist-673 feature-B, "All B"):
   // three rows (a square, the cost, the name, the Effect's first line, the Frequency); the chosen row unfolds its card (featRowsHtml)
-  if (feats.length) sections.push({ title: "Folk feature", pill: `${feature ? 1 : 0} / 1`, done: !!feature, sub: featLocked || "Choose one. During Stage 0 it can be changed on a Rest (Build tab, Swap on a Rest).",
+  if (feats.length) sections.push({ title: "Folk feature", pill: `${feature ? 1 : 0} / 1`, done: !!feature, sub: featLocked || "Choose one.",
     html: featRowsHtml(feats, feature, featLocked) });
   sections.push({ title: "What it grants", pill: "Granted", done: true, html: `<div class="cw-grant"><span><b>Speed</b> ${s.speed ?? 5}</span><span><b>Reach</b> ${s.reach ?? 1}</span><span><b>Size</b> ${SIZE[s.size ?? 3] ?? ""} (${s.size ?? 3})</span><span><b>Steadiness</b> ${s.steadiness ?? 0}</span></div>` });
   const complete = (!s.pickTwo || chosen.length === 2) && (!feats.length || !!feature);
@@ -112,13 +112,11 @@ export async function folkFeatureInfos(item) {
 export const folkFeatureOf = actor => (actor?.items ?? []).find(i => i.getFlag?.("twod12", "grantedBy") === "folk")?.getFlag("twod12", "sourceUuid") ?? "";
 
 /**
- * Pure (v0.0.661; book, Chapter 11: the folk feature is changed on a Rest only during Stage 0): why a player can't change the folk feature now, or "".
- * Before the first class level is confirmed it is free; then only during Stage 0, after a Rest. A GM always can.
+ * Pure (v0.0.902; Lucas, 2026-12-21: "No changing after picking"; book, Folk): why a player can't change the folk feature now, or "". Free before the
+ * first class level is confirmed; a GM always can.
  */
-export function folkFeatureLock({ gm = false, character = true, hasClass = false, stage = 0, rested = false } = {}) {
-  if (gm || !character || !hasClass) return "";
-  if ((Math.trunc(Number(stage)) || 0) > 0) return "Locked: the folk feature can only change during Stage 0.";
-  return rested ? "" : "The folk feature changes on a Rest during Stage 0: complete a Rest first.";
+export function folkFeatureLock({ gm = false, character = true, hasClass = false } = {}) {
+  return gm || !character || !hasClass ? "" : "Locked: your level 1 is confirmed, so the folk feature can't change (the GM can still change it).";
 }
 
 /** From the sheet: the character's folk copy, its choices changed in place. */
@@ -126,7 +124,7 @@ export async function editFolk(actor) {
   const sp = actor?.itemTypes?.folk?.[0];
   if (!sp) return ui.notifications.warn(`${actor?.name ?? "This character"} has no folk.`);
   const locked = folkLockReason({ gm: !!game.user?.isGM, character: actor.type === "character", hasClass: !!actor.itemTypes?.class?.length, chooses: !!(sp.system?.pickTwo || sp.system?.pickHealth) });
-  const featLocked = folkFeatureLock({ gm: !!game.user?.isGM, character: actor.type === "character", hasClass: !!actor.itemTypes?.class?.length, stage: actor.system?.stage, rested: !!actor.getFlag?.("twod12", "restSwap") });
+  const featLocked = folkFeatureLock({ gm: !!game.user?.isGM, character: actor.type === "character", hasClass: !!actor.itemTypes?.class?.length });
   const res = await chooseFolk({ item: sp, actor, adding: false, locked, featLocked });
   if (!res) return;
   if (!featLocked && res.feature && res.feature !== folkFeatureOf(actor)) await (await import("./grants.mjs")).grantFolkFeature(actor, res.feature);

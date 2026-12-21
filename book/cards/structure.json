@@ -3030,7 +3030,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
+    "text": "Choose **2** Basic Action upgrades: Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
    }
   ],
   "blocks": [],
@@ -4126,7 +4126,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 2d6 Ps."
+    "text": "[R] 2d6 Ps; Daunted of the wolf (EoT)."
    },
    {
     "label": "Critical",

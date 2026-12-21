@@ -325,12 +325,12 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 **5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
 
 > [!example]
-> Its bite is its melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For its second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). Its Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Its Feature, free, gets it out again. It gets no Reaction: I leave the free slot empty.
+> Its bite is its melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For its second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). A howl should frighten, so its Tier 3 leaves the target Daunted of the wolf until the end of its next turn: chasing a wolf that bites and backs off gets harder. Daunted costs the target about a Bane on each roll; at one time in five, that is under a point too. Its Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Its Feature, free, gets it out again. It gets no Reaction: I leave the free slot empty.
 
 **6. Price what it adds beyond that.** A second Reaction, a second Feature, a Round Action bigger than the reference, or a rider that lands often: see [[Pricing what a creature adds]]. Most creatures have nothing to price here.
 
 > [!example]
-> The wolf has one Feature and no Reaction, its Round Action is the reference and its rider rarely lands: nothing to add.
+> The wolf has one Feature and no Reaction, its Round Action is the reference and its riders rarely land: nothing to add.
 
 **7. Work out its CV.** Add up its ratings' percentages and change the rank's CV by the total; then apply what step 6 added; round to 5.
 
@@ -343,7 +343,7 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 
 - **Hit and Run** (Feature). *It is never quite where you swung.* After the wolf uses Bite, it can Evade 1.
 - **Bite** (Basic attack; At-will, 1 AP; [Arms, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *It goes for the leg, and the leg goes out from under you.* Tier 2: [V] 1d10 Pi. Tier 3: [V] 1 + 1d12 Pi; Prone. Critical: [V] 1d10! Pi.
-- **Howl** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *The sound comes from everywhere at once.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 2d6 Ps. Critical: [R] 1d10! Ps.
+- **Howl** (Basic attack; At-will, 1 AP; [Power, Ranged, Strike, Fear]; 6 sq.; one creature; Power vs. Ward Defense). *The sound comes from everywhere at once.* Tier 2: [R] 1d10 Ps. Tier 3: [R] 2d6 Ps; Daunted of the wolf (EoT). Critical: [R] 1d10! Ps.
 - **Pounce** (Round, 2 AP; [Arms, Move, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *You see it gather itself, and then it is on you.* Setup: the wolf Advances up to its Speed and ends adjacent to the target. Tier 2: [V] 5 + 1d12 Pi. Tier 3: [V] 11 + 1d12 Pi.
 
 ## The playtest creatures (Stage 0, level 1)

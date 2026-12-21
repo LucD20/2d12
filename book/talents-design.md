@@ -38,7 +38,7 @@ Fun, engaging, tactical, **the least ambiguity possible**; growth is **horizonta
 - **The level list's slots.** Level 1: a Skill Talent. Level 2: a Talent. Level 3: a Skill Talent. Level 4: a Stage Talent (and at the first level of Stages 2 and 3). **Every slot is empty:** "The Talents are set aside for now."
 - "A Talent is a feature any character can take, apart from their class."
 - "Levels give options; Stages change the numbers." Attributes don't grow with level or Stage. A Modifier is never above +4.
-- **Swapping on a Rest:** every choice of the level list, Talents included, can be changed on a Rest for one that could have been made at that level.
+- **No swapping (Lucas, 2026-12-21: "No changing after picking. This I will do later"):** a Talent chosen stays. It replaces "Swapping on a Rest" and T8's free Stage 0 retraining.
 - Effects of the same kind don't stack.
 
 ### In the set-aside chapter (`rules-src/set-aside/16-talents.md`; out of the book since the class redesign)

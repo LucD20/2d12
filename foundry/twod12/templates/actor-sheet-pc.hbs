@@ -204,7 +204,7 @@
           {{!-- Folk and Class: two ruled entries (the kind at the left, the name, Choices at the right; two lines of what it gives) --}}
           <div class="bt-origin">
             {{#each pc.build.origin}}
-            <div class="bt-ent"><div class="bt-eh"><span class="bt-ek">{{kind}}</span><b class="bt-en">{{name}}</b><span class="bt-ebtns">{{#if swap}}<button type="button" class="bt-btn quiet" data-action="swapRest" aria-label="{{swap.tip}}"><i class="fa-solid fa-right-left"></i> Swap on a Rest</button>{{/if}}<button type="button" class="bt-btn quiet" data-action="{{action}}">Choices</button></span></div>
+            <div class="bt-ent"><div class="bt-eh"><span class="bt-ek">{{kind}}</span><b class="bt-en">{{name}}</b><span class="bt-ebtns"><button type="button" class="bt-btn quiet" data-action="{{action}}">Choices</button></span></div>
               {{#each lines}}<div class="bt-el">{{#each this}}<span class="bt-kv"><span class="bt-k">{{k}}</span> <b class="{{cls}}">{{v}}</b></span>{{/each}}</div>{{/each}}
             </div>
             {{else}}<div class="ps-empty">Drop a Folk and a Class on this sheet.</div>{{/each}}

@@ -15,7 +15,7 @@ ok   a token with no outline: nothing
 ok   Foundry's own reader is asked first
 ok   no choice there: ""
 ok   Strained is −1 in the breakdown, as in the Speed
---- a Mode's stamp opens the roll window (v0.0.901)
+--- a Mode's stamp opens the roll window (v0.0.903)
 ok   a click opens it, Shift rolls at once
 ok   with the setting on, the other way round
 ok   the Art's card says only whether Shift was held

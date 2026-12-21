@@ -47,7 +47,7 @@ A **skill Check** is a [[Checks|Check]] that names a skill: an "Athletics Check"
 
 ### Skill Points
 
-Each **skill point** raises one skill of your choice by 1. **At level 1** you have **3 skill points** (your class may give more). **At each odd level from 3** (3, 5, 7, 9, 11, 13 and 15) you gain **1 skill point** (your class may give more). During Stage 0 you can move your skill points and rewrite your Knowledge subjects on a Rest (see [[Swapping on a Rest]]).
+Each **skill point** raises one skill of your choice by 1. **At level 1** you have **3 skill points** (your class may give more). **At each odd level from 3** (3, 5, 7, 9, 11, 13 and 15) you gain **1 skill point** (your class may give more).
 
 A skill can't go above **+2** in Stage 0, **+3** in Stages 1 and 2 (levels 4 to 11) and **+4** in Stage 3 (level 12 on).
 

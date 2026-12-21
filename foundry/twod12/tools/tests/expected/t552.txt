@@ -23,5 +23,5 @@ the class result's defense: ["ad","wd","vigor"]
 class step shows the rows: 12 buttons | true | summary: Defenses Armor 12 Ward 13 no armor: Armor −2 Armor Training Heavy Ma
 another class clears them: AD 12 WD 12 | Vigor 27 Resolve 14 pool 41 | dp []
 --- the wiring
-class window: rows true | locked from Stage 1 in a swap true | resolve carries it true | applyLevel writes defensePlaces true
+class window: rows true | resolve carries it true | applyLevel writes defensePlaces true
 data: no baseAd left true | no Power Modifier in WD true | Health gets the points true

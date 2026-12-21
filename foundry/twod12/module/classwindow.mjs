@@ -70,14 +70,12 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
 
   /** o: { name, img, cls (the class data), level, adding, owned, priorAttrs, data (from gather), resolve } */
   constructor(o) {
-    super({ window: { title: o.swap ? `Swap on a Rest: ${o.name}, level ${o.level}` : `Class: ${o.name}` } });
+    super({ window: { title: `Class: ${o.name}` } });
     Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "" });
-    this.healthHigh = o.swap?.healthHigh ?? "vigor";
+    this.healthHigh = "vigor";
     // v0.0.800 (book, Chapter 5, Defense Points): where each Defense point this level gives goes (Armor Defense unless placed)
-    const dpN = dpGain(o.cls, o.level), dpWas = o.swap?.defense ?? o.actor?.system?.defensePlaces?.[o.level] ?? [];
+    const dpN = dpGain(o.cls, o.level), dpWas = o.actor?.system?.defensePlaces?.[o.level] ?? [];
     this.dpl = Array.from({ length: dpN }, (_, i) => ["ad", "wd", "vigor", "resolve"].includes(dpWas[i]) ? dpWas[i] : "ad");
-    // v0.0.407 (book, Chapter 5, Swapping on a Rest): the level's choices so far, to change; what stays permanent is locked
-    if (o.swap) { this.picks = foundry.utils.deepClone(o.swap.picks ?? {}); this.attrs = foundry.utils.deepClone(o.swap.attrMap ?? {}); }   // v0.0.244 (pack R): where the class's high Health value goes (a level 1 choice); v0.0.245: a dropped class starts fresh (Vigor), never from the sheet's old state
     this.tf = { q: "", cat: "", only: true, compact: false };   // v0.0.195: the Talent filter bar
     this.choiceSel = {};   // v0.0.215: a chosen Talent or Feature with a choice (Lesser Blessing's blessing): uuid -> the options picked here
   }
@@ -162,7 +160,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     // v0.0.800 (book, Chapter 5, Defense Points): one row a point this level gives; a point in Health gives the Stage's amount
     const per = TWOD12.healthPerDefensePoint?.[stageOf(level)] ?? 4;
     const dpRows = this.dpl.map((cur, i) => `<div class="cw-attr"><span>Defense point ${i + 1}</span><div class="cw-seg">${[["ad", "Armor Defense +1"], ["wd", "Ward Defense +1"], ["vigor", `Vigor +${per}`], ["resolve", `Resolve +${per}`]].map(([k, l]) => segBtn("dp", `${i}.${k}`, cur === k, l)).join("")}</div></div>`).join("");
-    const dpSec = dpRows ? `<section class="cw-sec"><h2>Defense points <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. You can move them on a Rest during Stage 0; from Stage 1 on they are permanent.</p>${dpRows}</section>` : "";
+    const dpSec = dpRows ? `<section class="cw-sec"><h2>Defense points <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. They can't be moved later.</p>${dpRows}</section>` : "";
     const modAll = modSec + dpSec;
     let modPlaced = !modAll;   // v0.0.306 (Lucas): the Modifiers section right under the Attribute increases, above the Features
     const secs = m.sections.map(x => {
@@ -180,11 +178,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
       if (x.kind === "attr" && !modPlaced) { modPlaced = true; return html + modAll; }
       return html;
     }).join("");
-    const lockHtml = h => { const sw = this.o.swap; if (!sw) return h; let out = h;
-      if (!sw.attrs) out = out.replace(/ data-attr="/g, ' disabled data-tooltip="Permanent (the GM\'s optional rule lets it change on a Rest)" data-attr="').replace(/ data-hhigh="/g, ' disabled data-hhigh="');
-      if (!sw.modOrder) out = out.replace(/ data-prio="/g, ' disabled data-tooltip="Permanent from Stage 1 on" data-prio="').replace(/ data-dp="/g, ' disabled data-dp="');
-      return out.replace(/ data-s2="/g, ' disabled data-s2="'); };
-    const secsAll = lockHtml((modPlaced ? "" : modAll) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
+    const secsAll = ((modPlaced ? "" : modAll) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
     // The card being read.
     let detail = "";
     if (this.view) {
@@ -270,12 +264,11 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const sec = id => m.sections.find(x => x.s.id === id)?.s;
     if (b.dataset.view) this.view = { uuid: b.dataset.view, sec: b.dataset.sec };
     else if (b.dataset.pick) { const s = sec(b.dataset.pick); if (s) { this.picks = togglePick(this.picks, s, b.dataset.uuid); this.view = { uuid: b.dataset.uuid, sec: s.id }; } }
-    else if (b.dataset.attr && this.o.swap && !this.o.swap.attrs) return;   // v0.0.407: permanent in a swap
     else if (b.dataset.attr) this.attrs = setAttr(this.attrs, sectionsAt(this.o.cls, this.o.level), b.dataset.attr, Number(b.dataset.pair), b.dataset.k, this.o.priorAttrs);
     else if (b.dataset.prio) this.priority = b.dataset.prio;
     else if (b.dataset.s2) this.stage2 = b.dataset.s2;   // v0.0.305 (pack MOD): the Stage 2 +1
     else if (b.dataset.hhigh) this.healthHigh = b.dataset.hhigh;
-    else if (b.dataset.dp) { if (this.o.swap && !this.o.swap.modOrder) return; const [i, k] = b.dataset.dp.split("."); if (Number(i) < this.dpl.length) this.dpl[Number(i)] = k; }   // v0.0.800
+    else if (b.dataset.dp) { const [i, k] = b.dataset.dp.split("."); if (Number(i) < this.dpl.length) this.dpl[Number(i)] = k; }   // v0.0.800
     else if (b.dataset.choice) {
       const u = b.dataset.choice, d = this.o.data.docs.get(u), count = Math.max(1, d?.system?.choiceCount || 1), cur = this._choicesFor(u);
       this.choiceSel[u] = cur.includes(b.dataset.opt) ? cur.filter(x => x !== b.dataset.opt) : [...cur, b.dataset.opt].slice(-count);
@@ -298,49 +291,9 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
 }
 
 /** Opens the window for one level and waits: the confirmed choices, or null (Cancel or closed). */
-export async function chooseLevel({ name, img, cls, level, adding = false, owned = [], priorAttrs = [], actor = null, swap = null }) {
+export async function chooseLevel({ name, img, cls, level, adding = false, owned = [], priorAttrs = [], actor = null }) {
   const data = await gather(cls, level);
-  return new Promise(resolve => new ClassWindow({ name, img, cls, level, adding, owned, priorAttrs, data, resolve, actor, swap }).render({ force: true }));
-}
-
-/**
- * v0.0.407 (Stage 0 in Foundry; book, Chapter 5, Swapping on a Rest): after a Rest a character can change the choices its class's level list gave it
- * (Hallmarks, Picks, Escalation abilities, Talents) at any level it has, each with what that level offers. During Stage 0 the order of the Modifiers
- * can be swapped too; the Attribute choices and the high Health value stay, unless the GM's optional rule (the "restSwapAttributes" world setting)
- * lets them change. Pure: the swap's limits for a character at this Stage.
- */
-export const swapLimits = (stage, optionalRule = false) => ({ modOrder: (Math.trunc(Number(stage)) || 0) === 0, attrs: !!optionalRule });
-/** Pure: the Attribute choices of a level as the window keeps them ({ sectionId: [key per pair] }), from the list the class copy recorded. */
-export function attrMapOf(cls, level, list = []) {
-  const out = {}, rest = [...list];
-  for (const s of sectionsAt(cls, level).filter(x => x.kind === "attr")) out[s.id] = (s.pairs ?? []).map(() => rest.shift() ?? null);
-  return out;
-}
-/** Can this character swap now? (a Rest completed since its last encounter started) */
-export const canSwapNow = actor => !!actor?.getFlag?.(F, "restSwap");
-export async function swapOnRest(actor, level) {
-  const cls = actor?.itemTypes?.class?.[0];
-  if (!cls || !hasLevels(cls)) return null;
-  const lv = Math.max(1, Math.min(Math.max(1, Number(actor.system.level) || 1), Math.trunc(Number(level)) || 1));
-  let optional = false; try { optional = !!game.settings.get(F, "restSwapAttributes"); } catch (e) { optional = false; }
-  const lim = swapLimits(actor.system.stage, optional);
-  const choiceSecs = new Set(sectionsAt(cls.system, lv).filter(s => !(s.kind === "items" && s.mode === "granted") && s.kind !== "attr").map(s => s.id));
-  // what this level's choices gave (and what those gave in turn): they go if the swap is confirmed
-  const top = actor.items.filter(i => Number(i.getFlag(F, "classLevel")) === lv && choiceSecs.has(i.getFlag(F, "classSection")));
-  const ids = new Set(top.map(i => i.id));
-  for (let grew = true; grew;) { grew = false; for (const i of actor.items) if (!ids.has(i.id) && ["featureId", "talentId"].some(k => ids.has(i.getFlag(F, k)))) { ids.add(i.id); grew = true; } }
-  const owned = actor.items.filter(i => !ids.has(i.id) && i.type !== "class").map(sourceOf).filter(Boolean);
-  const picks = foundry.utils.deepClone(cls.getFlag(F, "classPicks")?.[lv] ?? {});
-  const attrsAll = cls.getFlag(F, "classAttrs") ?? {};
-  const priorAttrs = Object.entries(attrsAll).filter(([l]) => Number(l) < lv).flatMap(([, v]) => v ?? []);
-  const res = await chooseLevel({ name: cls.name, img: cls.img, cls: cls.system, level: lv, owned, priorAttrs, actor,
-    swap: { ...lim, picks, attrMap: attrMapOf(cls.system, lv, attrsAll[lv] ?? []), healthHigh: actor.system.healthHigh === "resolve" ? "resolve" : "vigor", defense: actor.system.defensePlaces?.[lv] ?? [] } });
-  if (!res) return null;
-  if (ids.size) await actor.deleteEmbeddedDocuments("Item", [...ids].filter(id => actor.items.has(id)));
-  const keepAttrs = lim.attrs ? res.attrs : (attrsAll[lv] ?? []);
-  await applyLevel(actor, lv, { ...res, grant: res.grant.filter(g => choiceSecs.has(g.section)), attrs: keepAttrs, swap: true, priority: lim.modOrder ? res.priority : cls.system.modPriority, healthHigh: lim.attrs ? res.healthHigh : null, defense: lim.modOrder ? res.defense : null });
-  try { const { sysLine } = await import("./sysmsg.mjs"); await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: sysLine("fa-right-left", `<b>${esc(actor.name)}</b> swaps the choices of level ${lv} on a Rest.`, "swaprest") }); } catch (e) { /* no chat */ }
-  return res;
+  return new Promise(resolve => new ClassWindow({ name, img, cls, level, adding, owned, priorAttrs, data, resolve, actor }).render({ force: true }));
 }
 
 const sourceOf = i => i.getFlag(F, "sourceUuid");
@@ -377,9 +330,7 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
       await actor.createEmbeddedDocuments("Item", [d]);
     }
   }
-  // v0.0.407: a swap on a Rest replaces this level's Attribute choices (the others kept, in level order)
-  const recorded = { ...(cls.getFlag(F, "classAttrs") ?? {}), [level]: res.attrs };
-  const all = res.swap ? Object.keys(recorded).map(Number).sort((a, b) => a - b).flatMap(l => recorded[l] ?? []) : [...(cls.system.chosenAttrs ?? []), ...res.attrs];
+  const all = [...(cls.system.chosenAttrs ?? []), ...res.attrs];
   const upd = { "system.chosenAttrs": all, "system.chosenA": all[0] ?? "", "system.chosenB": all[1] ?? "", [`flags.${F}.classPicks.${level}`]: res.picks, [`flags.${F}.classAttrs.${level}`]: res.attrs };
   if (level === 1 && res.priority) upd["system.modPriority"] = res.priority;
   if (level === STAGE1_LEVEL && res.stage2) upd["system.modStage2"] = res.stage2;   // v0.0.305 (pack MOD): "" keeps the default (the higher one); v0.0.407: at Stage 1 (level 4)

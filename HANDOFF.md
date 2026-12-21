@@ -6,9 +6,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-21)
 
-- **Foundry v0.0.903** (`pack-checklist-fails`, joins 898 and 899): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 Lucas's notes (`foundry/fix-plan-*.md`); 882-883 class pages; 887-892 Ash Cult; 893 armor; 894-896 Fight 2 notes; 897 checklist sittings; 898 Fight 1 notes; 899 Pyre Guard; 900 checklist. Old worlds break: v0.0.793, 852, 862 (Ragde).
+- **Foundry v0.0.903** (`pack-checklist-fails`): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes (`foundry/fix-plan-*.md`); 882-883 class pages; 887-902 Ash Cult, armor, fight notes, checklist; 902 no Rest swaps. Old worlds break: v0.0.793, 852, 862 (Ragde).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
-- **Next:** the Ash Cult NPCs' Actions with Lucas (next Wolf); Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); Run open auto; n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
+- **Next:** the Build tab outline (mockup `foundry/mockups/build-choices/`, waits for Lucas); Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Fighter, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
 - **Every number in the Bestiary is a playtest value.** The normal fight is about 3 rounds; a Rally Point heals a third of the Health Pool; a Minion has 3 ticks. The bands' edges wait on playtests (`book/bestiary-design.md`, "The bands after playtest 16").
 

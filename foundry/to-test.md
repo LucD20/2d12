@@ -22,6 +22,10 @@ differ):
 
 ## 1. New World & Creation
 
+### n902-no-swap · v0.0.902 · No swapping on a Rest, and the Folk window fits
+Do: As a player who owns **Ragde (level 1)**, open his Build tab, press Choices on Folk, then complete a Rest and look at the Build and Skills tabs. As the GM, drop the **Human** folk on a new character.
+Expect: There is no "Swap on a Rest" button, for the player or the GM. The player's Folk window is locked, with its reason, and has only Close. The Rest card says nothing of swapping, and Skills has no Edit (his points are spent). The GM's Folk window has no scrollbar at the bottom, and long feature texts end in "...".
+
 ## 2. Light Mode
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
@@ -231,6 +235,10 @@ Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of
 ### n899-not-one-step · v0.0.899 · The Pyre Guard: a movement that stops, burning pitch
 Do: In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.
 Expect: On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says "Tirza's movement is disrupted by Not One Step: it ends here", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).
+
+### n902-howl · v0.0.902 · The Wolf's Howl unnerves
+Do: In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.
+Expect: A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.
 
 ### n892-templar · v0.0.892 · The Ash Templar: Fire, Daunted, the shield and the burning ring
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.

@@ -78,7 +78,7 @@
 > - If it costs more than 1 AP, reduce its cost by 1 AP. If it is a Reaction, reduce its cost to `0R`.
 
 > **Fundamentals** · Fighter Feature · Level 1
-> Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0).
+> Choose **2** Basic Action upgrades.
 > - **Battering Charge** *(Thaugrim's Pick 1)*: Your `Charge` requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On **Tier 2 or 3** of its `Basic Attack`, the target is **Pushed 1** (and **Prone** on Tier 3 if it is **Bloodied**).
 > - **Brutish Grip** *(Thaugrim's Pick 2)*: You can use `Shove` and `Trip` without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists.
 > - **Press the Advantage** *(menu option)*: Your `Basic Attack` gains, after its Tiers: **Tier 2:** You can **Push 1**. **Tier 3:** You can **Push 2**. Whenever you Push a creature this way, you can Advance up to the number of squares it was Pushed (after Steadiness), in a straight line toward the last square of the Push.

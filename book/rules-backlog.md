@@ -5,9 +5,21 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## NO SWAPPING ON A REST (Lucas, 2026-12-21; `pack-build-choices`, Foundry v0.0.902)
+
+- [x] **(Chapters 5, 10, 11 and Skills, the Glossary, the Fighter's Fundamentals; Foundry v0.0.902)** "Lets remove all changes from Stage 0 Rest. Remove it completely. No changing after picking. This I will do later." The section "Swapping on a Rest" is gone whole: the level list's choices, the Modifiers' order, Defense points, the folk feature, skill points, Knowledge subjects, spells, and its optional rule.
+- [x] **Kept (Claude's reading):** the Fighter's Combat Hallmark still chooses its Talent on a Rest: it is what the card does, not a change to the build.
+- [ ] **Later, his design:** if and how a character changes a choice.
+- [ ] **The Kineticist's second Attribute:** Lucas chose Instinct for Ragde; the class offers Mind or Appeal (v0.0.882). Which pair the class offers is asked.
+
 ## STONEBIND GRIT'S WORDING (Lucas, 2026-12-21, his checklist on v0.0.897; `pack-checklist-fails`, Foundry v0.0.900)
 
 - [x] **(`cards/stage0/kineticist.json`, `playtest-drafts/party-1.md`)** Tier 1 reads "Hindered and Steadiness −2 (2 rounds)." and Tier 2 "Hindered and Steadiness −1 (1 round).": one duration for both. Lucas: "should just be 'Hindered and Steadiness -2 (2 rounds)'". No rule changes.
+
+## THE WOLF (Lucas, 2026-12-21, the Ash Cult NPC review: "1 and 3 is fine, hit and run isnt necessary"; Foundry v0.0.902)
+
+- [x] **(Chapter 14, Wolf and the guide's step 5; Foundry v0.0.902)** Howl's Tier 3 adds Daunted of the wolf (EoT): a howl that frightens, for its [Fear] trait. Under a point of price; the CV stays 50.
+- [x] **(Ash Cult kit, fight 1)** The Wolf stays a plain wolf (no Ashbound, no Fire Resistance): it is the book's worked example. The kit says Censer Smoke catches it. Hit and Run after Pounce: declined.
 
 ## THE PYRE GUARD (Lucas, 2026-12-21, the Ash Cult NPC review: "Both as written, build the movement stop"; `pack-ashcult-fixes`, Foundry v0.0.899)
 

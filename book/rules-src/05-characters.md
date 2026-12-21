@@ -30,7 +30,7 @@ Each [[The Skills|skill]] names two of them, the two ways of doing it. A card or
 
 Your class gives you Attribute increases, a **high** and a **low Health value** with their Stage steps (used for your Health Pool), a **Rally** value (used for Rally Points), a **Speed Modifier**, an **Arms Modifier** and a **Power Modifier**, **Defense points**, and your starting [[Armor|armor]].
 
-When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. The Attribute choices can't be changed later; the rest can, for a while (see [[Swapping on a Rest]]).
+When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. These choices can't be changed later.
 
 Each class is written in its own document: [[Paladin]], [[Archer]] and, as a playtest trial, the [[Sorcerer]] (its Fire Bloodline).
 
@@ -72,14 +72,6 @@ Every Talent has a **category**, written on its card (**Combat Talent**, **Skill
 
 > [!tbd]
 > The Talents are set aside for now, apart from the playtest PCs' Talents (the [[Playtest Talents]] document) while the first three levels of the classes are finished. **Every other Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
-
-### Swapping on a Rest
-
-When you complete a [[Rest]], you can change any of the choices your class's level list gave you: your Hallmark Action, your Hallmark Reaction, your Picks and your Talents. Each new choice must be one you could have made at that level.
-
-During Stage 0 you can also swap the order of your Modifiers and move your Defense points on a Rest, change your folk feature, move your skill points and rewrite your Knowledge subjects. From Stage 1 on, that order, your Defense points, your folk feature and the Modifier you raise at Stage 1 are permanent.
-
-**Optional rule.** If the GM allows it, on a Rest you can also change your class's Attribute choices and which of its two Health values is your Vigor.
 
 ### Stages
 

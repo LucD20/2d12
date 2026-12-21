@@ -1,7 +1,7 @@
 // v0.0.662 (the sheets pass, item 3; foundry/mockups/skills-tab/skills-A.html, variation A, Lucas's answers in its brief.md; book, Chapter 11, Skills):
 // the PC sheet's Skills tab. Pure: the sheet (pcsheet.mjs / actor-sheets.mjs) hands in the character's data and its Skill Talents' cards. One ruled table:
 // the twelve skills (the points, then the two totals: each a button that opens the Check window), Knowledge (its two subjects, one pair of totals),
-// general knowledge (Mind); then the Skill Talent(s) and the four Art slots (also on the Build tab). Edit (offered during Stage 0 on a Rest, before the
+// general knowledge (Mind); then the Skill Talent(s) and the four Art slots (also on the Build tab). Edit (offered while there are points to spend, before the
 // class is taken, or to a GM): the points as steppers, the subjects as fields. A skill uses the Attribute alone (a Stage increase never counts on a Check).
 import { TWOD12 } from "./config.mjs";
 import { esc } from "./util.mjs";
@@ -18,13 +18,11 @@ export const skillPoints = (level, extra = 0) => { const l = Math.max(1, Math.mi
 export const pointsSpent = sys => Object.keys(TWOD12.skills).reduce((n, k) => n + Math.max(0, Math.trunc(Number(sys?.skills?.[k]) || 0)), 0) + Math.max(0, (Math.trunc(Number(sys?.knowledge?.value ?? KNOWLEDGE_START)) || 0) - KNOWLEDGE_START);
 
 /**
- * Pure (Lucas's answer 2: points move only on a Rest during Stage 0): why the points can't be moved now, or "". Free before the class is taken (the
- * build); then only during Stage 0 after a Rest; a GM always can.
+ * Pure (v0.0.902; Lucas, 2026-12-21: "No changing after picking"): why the skill points can't be edited now, or "". Free before the class is taken
+ * (the build) and while there are points to spend; a GM always can.
  */
-export function skillEditLock({ gm = false, hasClass = true, stage = 0, rested = false, unspent = false } = {}) {
-  if (gm || !hasClass || unspent) return "";
-  if ((Math.trunc(Number(stage)) || 0) > 0) return "Skill points can only move during Stage 0.";
-  return rested ? "" : "Skill points move on a Rest: complete a Rest first.";
+export function skillEditLock({ gm = false, hasClass = true, unspent = false } = {}) {
+  return gm || !hasClass || unspent ? "" : "Every skill point is spent, and spent points can't move.";
 }
 
 /**

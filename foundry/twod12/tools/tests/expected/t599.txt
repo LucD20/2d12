@@ -35,5 +35,5 @@ ok   a Feature's line opens its card
 ok   the AP stamps stay only for keyboard focus
 ok   apply damage automatically: on by default
 --- 8. Short chip labels (at most 3 words, numbers not counted)
-ok   no chip over 3 words (38 read)
+ok   no chip over 3 words (39 read)
 all ok
