@@ -1,0 +1,20 @@
+// foundry/to-test.md, n879-borrowed-pace (v0.0.879): "Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed". (Do / Expect: see foundry/to-test.md.)
+import { rag, check, needsEyes, done } from "./_witch2.mjs";
+const K = await rag();
+const EC = await K.mod("effectcopy");
+const t = K.actor("Tirza (level 1)"), wolf = K.actor("Wolf"), v = K.version(t, "Borrowed Pace");
+const [bound, pace] = (v.fx.t1 ?? []).map(f => K.byUuid(f.uuid)), t2 = (v.fx.t2 ?? []).map(f => K.byUuid(f.uuid)?.name);
+check("Tier 1: Borrowed Pace (Bound) on the target and Borrowed Pace (Pace) on Tirza; Tier 2: no copying; Tier 3: nothing", bound?.name === "Borrowed Pace (Bound)" && pace?.name === "Borrowed Pace (Pace)" && JSON.stringify(t2) === '["Borrowed Pace","Borrowed Pace (Pace)"]' && !(v.fx.t3 ?? []).length, { t1: [bound?.name, pace?.name], t2 });
+check("the target's Speed can't exceed Tirza's; Bound also copies her Prone and Hindered", bound.system.rules.some(r => r.stat === "speed" && r.amount === "@origin.speed" && r.countsAs === "atMost") && bound.system.rules.some(r => r.does === "copiesApplied" && JSON.stringify(r.when).includes("applied:condition:prone") && JSON.stringify(r.when).includes("applied:condition:hindered")));
+check("Pace: +1 Speed (Support) only while the target is faster than her", pace.system.rules.some(r => r.stat === "speed" && r.amount === 1 && r.when.includes("self:outpaced:aim")));
+check("all of them end when Tirza becomes Down, Bloodied or Strained", [bound, pace].every(x => ["down", "bloodied", "strained"].every(s => x.system.ends.originBecomes.includes(s))));
+const ws = wolf.system.moveSpeed;
+await K.put(wolf, bound, t);
+check(`the Wolf (Speed ${ws}) is capped at Tirza's Speed (${t.system.moveSpeed}) (data.mjs + speedmods.mjs)`, wolf.system.moveSpeed === Math.min(ws, t.system.moveSpeed), { wolf: wolf.system.moveSpeed, tirza: t.system.moveSpeed });
+const prone = K.item("Prone", "conditions");
+const E = await K.mod("effects");
+const copies = EC.copiesFor([wolf], t, E.gainView(prone));
+check("when Tirza gains Prone (its gain as effects.mjs gainView describes it), the Wolf's Bound copies it (effectcopy.mjs copiesFor)", copies.length === 1 && copies[0].holder === wolf, copies.map(c => c.holder.name));
+check("a condition other than Prone or Hindered isn't copied", EC.copiesFor([wolf], t, E.gainView(K.item("Dazed", "conditions"))).length === 0);
+needsEyes("Tirza's +1 Speed against the faster Wolf and none against the Orc (it reads who she is aimed at, on the live combat), and the copies' durations matching hers.");
+done();
