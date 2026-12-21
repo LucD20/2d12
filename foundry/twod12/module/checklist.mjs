@@ -59,14 +59,43 @@ export function stepItem(list, id, d) {
   const all = flatItems(list), i = all.findIndex(x => x.id === id);
   return all.length ? all[((i < 0 ? 0 : i) + d + all.length) % all.length].id : null;
 }
-/** Pure: **bold** in a test's text, the rest escaped. */
-export const testText = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const LINK_ICON = { Actor: "fa-user", Item: "fa-suitcase", Scene: "fa-map" };
+/** Pure: builds a lookup Map (lowercase name -> { uuid, type, name }) from pack index entries in priority order. */
+export function buildLinkIndex(entries = []) {
+  const map = new Map();
+  for (const e of entries) {
+    if (!e?.name || !e?.uuid) continue;
+    const rec = { uuid: String(e.uuid), type: String(e.type || "Item"), name: String(e.name) };
+    const key = rec.name.toLowerCase();
+    if (!map.has(key)) map.set(key, rec);
+    // Short PC alias ("Aveline (level 1)" -> "aveline"), skipping variant pregens like Cheap Distraction
+    if (rec.type === "Actor" && /\(level\s+\d+\)$/i.test(rec.name)) {
+      const shortKey = rec.name.replace(/\s*\(level\s+\d+\)$/i, "").trim().toLowerCase();
+      if (shortKey && !map.has(shortKey)) map.set(shortKey, rec);
+    }
+  }
+  return map;
+}
+/** Pure: **bold** in a test's text, the rest escaped. When `links` (a Map from buildLinkIndex) is given, matching compendium names become draggable content-links. */
+export function testText(s, links = null) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, (_, label) => {
+    if (links instanceof Map && links.size) {
+      const k = label.trim().toLowerCase();
+      const hit = links.get(k) ?? links.get(k.replace(/s$/, ""));
+      if (hit) {
+        const ic = LINK_ICON[hit.type] ?? "fa-suitcase";
+        return `<a class="content-link tc-clink" draggable="true" data-link="" data-uuid="${esc(hit.uuid)}" data-type="${esc(hit.type)}"><i class="fa-solid ${ic}"></i> ${label}</a>`;
+      }
+    }
+    return `<b>${label}</b>`;
+  });
+}
 
 const WORD = { pass: "Passed", fail: "Failed", skip: "Skipped" };
 /** v0.0.636 (Lucas, the checklist on v0.0.635: a long note pasted, "there is no scroll and I cant click on anything there anymore"): the bar shows a
  *  note's start only (the whole note stays in the report and the List). Pure. */
 export const shortNote = (n, max = 220) => { const t = String(n ?? "").replace(/\s+/g, " ").trim(); return t.length > max ? `${t.slice(0, max)}… (${t.length - max} more characters, in the report)` : t; };
-/** Pure: the bar's HTML. m: { list, res, cursor, folded, version, busy, staged } */
+/** Pure: the bar's HTML. m: { list, res, cursor, folded, version, busy, staged, links } */
 export function stripHtml(m) {
   const all = flatItems(m.list), c = counts(m.list, m.res), it = currentItem(m.list, m.res, m.cursor);
   const n = it ? all.findIndex(x => x.id === it.id) + 1 : 0, st = it ? stateOf(it, m.res) : "open", r = it ? m.res?.[it.id] : null;
@@ -89,7 +118,7 @@ export function stripHtml(m) {
   const autoRow = autoBtns ? `<div class="tc-autorow">${autoBtns}</div>` : "";
   const busyLine = busy ? `<p class="tc-busy">${esc(busy)}</p>` : "";
   return `${head}<div class="tc-body"><div class="tc-grp">${esc(it.group)} · ${esc(it.v)}</div><div class="tc-name">${testText(it.title)}</div>`
-    + `<p class="tc-sel"><b>Do:</b> ${testText(it.do)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
+    + `<p class="tc-sel"><b>Do:</b> ${testText(it.do, m.links)}</p><p class="tc-sel"><b>Expect:</b> ${testText(it.expect)}</p>`   // v0.0.748: selectable (Lucas couldn't copy probe-p's snippet)
     + (st !== "open" ? `<p class="tc-was ${st}">${WORD[st]}${r?.note ? `: ${esc(shortNote(r.note))}` : ""}${r?.errors?.length ? ` (${r.errors.length} console error${r.errors.length > 1 ? "s" : ""} kept)` : ""}</p>` : "")
     + busyLine + done + autoRow
     + `<div class="tc-row">${btn("pass", "Pass")}${btn("fail", "Fail")}${btn("skip", "Skip")}<span class="tc-nav">`
@@ -100,7 +129,7 @@ export function stripHtml(m) {
 
 /** Pure: the List window's model (the pick window's format; each test a row with Pass / Fail / Skip and Show). */
 export function listModel(list, res, version, cursor = "", opts = {}) {
-  const c = counts(list, res), plan = autoPlan(list, res), busy = String(opts.busy ?? ""), staged = Number(opts.staged) || 0;
+  const c = counts(list, res), plan = autoPlan(list, res), busy = String(opts.busy ?? ""), staged = Number(opts.staged) || 0, links = opts.links ?? null;
   const dis = busy ? " disabled" : "";
   const row = it => {
     const st = stateOf(it, res), r = res?.[it.id], cap = capabilitiesFor(it);
@@ -108,7 +137,7 @@ export function listModel(list, res, version, cursor = "", opts = {}) {
     const badge = cap.canAuto ? ' <span class="tc-badge auto">Auto</span>' : (cap.canStage ? ' <span class="tc-badge stage">Stage</span>' : "");
     const actBtn = (cap.canAuto ? `<button type="button" data-row="${esc(it.id)}" data-k="run"${dis}><span>Run</span></button>` : "")
       + (cap.canStage ? `<button type="button" data-row="${esc(it.id)}" data-k="stage"${dis}><span>Stage</span></button><button type="button" data-row="${esc(it.id)}" data-k="stageact"${dis}><span>Use</span></button>` : "");
-    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do)} <b>Expect:</b> ${testText(it.expect)}</span>`
+    return `<div class="cw-attr tc-lrow ${st}"><span class="tc-lt"><b>${testText(it.title)}</b> <small>${esc(it.v)}</small>${badge}<span class="tc-ld"><b>Do:</b> ${testText(it.do, links)} <b>Expect:</b> ${testText(it.expect)}</span>`
       + `${r?.note && st !== "open" ? `<span class="tc-ln">${esc(WORD[st])}: ${esc(shortNote(r.note, 400))}</span>` : ""}</span>`
       + `<div class="cw-seg">${b("pass", "Pass")}${b("fail", "Fail")}${b("skip", "Skip")}${actBtn}<button type="button" data-row="${esc(it.id)}" data-k="show"><span>Show</span></button></div></div>`;
   };
@@ -175,7 +204,43 @@ export function installErrorCapture() {
   window.addEventListener("unhandledrejection", ev => keep("error", [ev.reason]));
 }
 
-let LIST = null, shownAt = Date.now(), shownId = null, dragging = null, busyMsg = "";
+let LIST = null, LINKS = null, shownAt = Date.now(), shownId = null, dragging = null, busyMsg = "";
+const LINK_PACKS = ["weapons", "features", "classes", "actions", "effects", "conditions", "pcs", "npcs", "scenes"];
+async function loadCompendiumLinks() {
+  const entries = [];
+  for (const name of LINK_PACKS) {
+    const pack = game.packs?.get?.(`${F}.${name}`);
+    if (!pack) continue;
+    try {
+      const idx = await pack.getIndex();
+      const docType = pack.documentName || pack.metadata?.type || "Item";
+      for (const e of idx) {
+        if (!e?.name || !e?._id) continue;
+        entries.push({ name: e.name, uuid: e.uuid ?? `Compendium.${pack.collection}.${docType}.${e._id}`, type: docType });
+      }
+    } catch (e) { /* pack unavailable */ }
+  }
+  LINKS = buildLinkIndex(entries);
+}
+function bindCompendiumLinks(el) {
+  if (!el || el.dataset.tcLinksBound) return;
+  el.dataset.tcLinksBound = "1";
+  el.addEventListener("click", async ev => {
+    const a = ev.target.closest("a.tc-clink[data-uuid]");
+    if (!a) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    try {
+      const doc = await fromUuid(a.dataset.uuid);
+      doc?.sheet?.render?.({ force: true });
+    } catch (e) { console.warn("twod12 | checklist link open failed", e); }
+  });
+  el.addEventListener("dragstart", ev => {
+    const a = ev.target.closest("a.tc-clink[data-uuid]");
+    if (!a || !ev.dataTransfer) return;
+    ev.dataTransfer.setData("text/plain", JSON.stringify({ type: a.dataset.type || "Item", uuid: a.dataset.uuid }));
+  });
+}
 const enabled = () => { try { return !!game.user?.isGM && !!game.settings.get(F, "testChecklist"); } catch (e) { return false; } };
 const results = () => { try { return game.settings.get(F, "testResults") ?? {}; } catch (e) { return {}; } };
 const stripState = () => { try { return game.settings.get(F, "testStrip") ?? {}; } catch (e) { return {}; } };
@@ -200,6 +265,7 @@ export async function startChecklist() {
     const url = `${foundry.utils.getRoute?.(path) ?? path}?v=${encodeURIComponent(game.system.version)}`;
     LIST = await (await fetch(url)).json();
   } catch (e) { console.warn("twod12 | the test checklist could not load checklist.json", e); LIST = { groups: [] }; }
+  await loadCompendiumLinks();
   drawStrip();
 }
 
@@ -215,11 +281,12 @@ export function drawStrip() {
     (document.getElementById("interface") ?? document.body).append(el);
     el.addEventListener("click", ev => { const b = ev.target.closest("[data-tc]"); if (b) onStrip(b.dataset.tc); });
     el.addEventListener("pointerdown", startDrag);
+    bindCompendiumLinks(el);
   }
   const cur = currentItem(LIST, results(), s.cursor)?.id ?? null;
   if (cur !== shownId) { shownId = cur; shownAt = Date.now(); }   // a Fail keeps the console errors seen since its test was shown
   el.classList.toggle("folded", !!s.folded);
-  el.innerHTML = stripHtml({ list: LIST, res: results(), cursor: s.cursor, folded: !!s.folded, version: game.system.version, busy: busyMsg, staged: countStaged() });
+  el.innerHTML = stripHtml({ list: LIST, res: results(), cursor: s.cursor, folded: !!s.folded, version: game.system.version, busy: busyMsg, staged: countStaged(), links: LINKS });
   if (Number.isFinite(s.left) && Number.isFinite(s.top)) { el.style.left = `${Math.max(0, Math.min(s.left, innerWidth - 120))}px`; el.style.top = `${Math.max(0, Math.min(s.top, innerHeight - 40))}px`; el.style.right = "auto"; }
 }
 
@@ -361,15 +428,17 @@ const refreshList = () => { if (listApp?.rendered) listApp.render(); };
 export async function openList() {
   if (!LIST) return;
   if (listApp?.rendered) return listApp.bringToFront?.();
+  if (!LINKS) await loadCompendiumLinks();
   const { PickWindow } = await import("./pickwindow.mjs");
   listApp = new PickWindow({
     title: "Test checklist",
-    model: () => listModel(LIST, results(), game.system.version, stripState().cursor, { busy: busyMsg, staged: countStaged() }),
+    model: () => listModel(LIST, results(), game.system.version, stripState().cursor, { busy: busyMsg, staged: countStaged(), links: LINKS }),
     pick: (id, k) => { void onList(id, k); },
     result: () => { void copyReport(); return true; },
     resolve: () => { listApp = null; }
   });
   await listApp.render({ force: true });
+  bindCompendiumLinks(listApp.element);
   listApp.setPosition?.({ width: 760, height: Math.round(innerHeight * 0.8) });
 }
 async function onList(id, k) {

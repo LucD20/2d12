@@ -6,6 +6,7 @@
 import { moreRecipes } from "./checkrecipes.mjs";
 import { moreRecipes2 } from "./checkrecipes2.mjs";   // v0.0.812: the second set
 import { moreRecipes3 } from "./checkrecipes3.mjs";   // v0.0.861: the third set (data and Techniques)
+import { stageRecipes } from "./checkstage.mjs";      // v0.0.897: bespoke per-test staging recipes
 const F = "twod12";
 const FOLDER_NAME = "__AutoTest";
 const flatOf = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
@@ -23,16 +24,26 @@ export const KNOWN_PCS = [
   "Sylwen (level 1)",
   "Kaela (level 1)",
   "Tobin (level 1, Cheap Distraction)",
-  "Tobin (level 1)"
+  "Tobin (level 1)",
+  "Durnik Hearthguard (level 1)",
+  "Thaugrim (level 1)",
+  "Tirza (level 1)",
+  "Ragde (level 1)"
 ];
 export const KNOWN_NPCS = [
   "Orc Warrior",
   "Goblin Sneak",
   "Grave Wisp",
-  "Ogre Chieftain"
+  "Ogre Chieftain",
+  "Ash Acolyte",
+  "Ash Priest",
+  "Pyre Guard",
+  "Ash Templar",
+  "Wolf"
 ];
 export const KNOWN_ACTORS = [...KNOWN_PCS, ...KNOWN_NPCS];
 const isNpcName = n => KNOWN_NPCS.includes(n);
+const shortOf = n => String(n).replace(/\s*\(.*$/, "").trim().toLowerCase();
 
 /** Pure: extracts unique known compendium actor names mentioned in a test's Do: text (bolded or plain). */
 export function extractActors(doText = "") {
@@ -42,8 +53,10 @@ export function extractActors(doText = "") {
   const boldRe = /\*\*(.+?)\*\*/g;
   let m;
   while ((m = boldRe.exec(text)) !== null) {
-    const raw = m[1].trim();
-    const hit = KNOWN_ACTORS.find(n => n.toLowerCase() === raw.toLowerCase());
+    const raw = m[1].trim().toLowerCase();
+    const sing = raw.replace(/s$/, "");
+    const hit = KNOWN_ACTORS.find(n => n.toLowerCase() === raw || n.toLowerCase() === sing)
+      ?? KNOWN_PCS.find(n => shortOf(n) === raw && n !== "Tobin (level 1, Cheap Distraction)");
     if (hit && !seen.has(hit)) { seen.add(hit); found.push(hit); }
   }
   if (!found.length) {
@@ -86,11 +99,15 @@ export function extractStagePlan(doText = "") {
     spawns.push({ key: ally, name: ally, side: "pc", inferred: true });
   }
 
-  // Infer a second goblin ally or second wisp if mentioned
+  // Infer a second goblin ally, second wisp, second acolyte, or second orc if mentioned
   if (/\bgoblin ally\b/i.test(text) && hasName("Goblin Sneak")) {
     spawns.push({ key: "Goblin Sneak #2", name: "Goblin Sneak", side: "npc", inferred: true });
   } else if (/\bsecond wisp\b/i.test(text) && hasName("Grave Wisp")) {
     spawns.push({ key: "Grave Wisp #2", name: "Grave Wisp", side: "npc", inferred: true });
+  } else if (/\bsecond acolyte\b/i.test(text) && hasName("Ash Acolyte")) {
+    spawns.push({ key: "Ash Acolyte #2", name: "Ash Acolyte", side: "npc", inferred: true });
+  } else if (/\btwo\s+\*\*orc warriors\*\*/i.test(text) && hasName("Orc Warrior")) {
+    spawns.push({ key: "Orc Warrior #2", name: "Orc Warrior", side: "npc", inferred: true });
   }
 
   // Smart distance between sides
@@ -100,7 +117,7 @@ export function extractStagePlan(doText = "") {
   else if (distM) distance = Math.min(8, Math.max(1, Number(distM[1]) || 2));
 
   // Decide acting token vs target token: if Do: leads with an enemy/NPC acting, select the NPC and target the PC
-  const npcLeads = /^(?:when\s+)?(?:an enemy|the\s+\*\*(?:orc|goblin|grave|ogre))/i.test(text.trim());
+  const npcLeads = /^(?:when\s+|in combat,\s*have\s+)?(?:an?\s+enemy|(?:the|an?)\s+\*\*(?:orc|goblin|grave|ogre|ash|pyre|wolf))/i.test(text.trim());
   const pcList = pcs(), npcList = npcs();
   const actorKey = npcLeads ? (npcList[0]?.key ?? spawns[0]?.key ?? null) : (pcList[0]?.key ?? spawns[0]?.key ?? null);
   const targetKey = npcLeads ? (pcList[0]?.key ?? spawns[1]?.key ?? null) : (npcList[0]?.key ?? spawns.find(s => s.key !== actorKey)?.key ?? null);
@@ -202,7 +219,8 @@ export function countStaged() {
     const actors = game.actors?.filter?.(a => a.getFlag?.(F, "autoTest"))?.length ?? 0;
     const tokens = canvas?.scene?.tokens?.filter?.(t => t.getFlag?.(F, "autoTest"))?.length ?? 0;
     const combats = game.combats?.filter?.(c => c.getFlag?.(F, "autoTest"))?.length ?? 0;
-    return actors + tokens + combats;
+    const items = game.items?.filter?.(i => i.getFlag?.(F, "autoTest"))?.length ?? 0;
+    return actors + tokens + combats + items;
   } catch (e) { return 0; }
 }
 
@@ -225,6 +243,8 @@ export async function cleanupStaged() {
       try { await a.sheet?.close?.(); } catch (e) { /* ok */ }
       try { await a.delete(); removed++; } catch (e) { /* gone */ }
     }
+    const items = game.items?.filter?.(i => i.getFlag?.(F, "autoTest")) ?? [];
+    for (const it of items) { try { await it.delete(); removed++; } catch (e) { /* gone */ } }
     const folders = game.folders?.filter?.(f => f.getFlag?.(F, "autoTest")) ?? [];
     for (const f of folders) { try { await f.delete(); } catch (e) { /* gone */ } }
   } catch (e) { console.warn("twod12 | auto-checklist cleanup warning", e); }
@@ -341,7 +361,7 @@ class StageContext {
   }
 
   /** Applies a compendium Effect or Condition by name or predicate onto a staged actor. */
-  async applyEffect(actor, effectNameOrPred) {
+  async applyEffect(actor, effectNameOrPred, opts = {}) {
     let item = null;
     if (typeof effectNameOrPred === "function") {
       for (const pid of [`${F}.effects`, `${F}.conditions`]) {
@@ -356,7 +376,88 @@ class StageContext {
     }
     if (!item) return null;
     const { createEffect } = await import("./effects.mjs");
-    return createEffect(actor, item, actor);
+    const { origin = actor, ...rest } = opts ?? {};
+    return createEffect(actor, item, origin, rest);
+  }
+
+  /** Drops a compendium weapon onto a staged actor (bringing its Technique), wields it, and optionally sets its Mastery. */
+  async dropWeapon(actor, name, { hand = "main", mastery = null } = {}) {
+    const src = await findCompendiumDoc([`${F}.weapons`], name);
+    if (!src) return null;
+    const had = new Set(actor.items.map(i => i.id));
+    const { handleDrop } = await import("./grants.mjs");
+    await handleDrop(actor, src);
+    const w = (actor.itemTypes?.weapon ?? []).find(i => !had.has(i.id) && i.name.toLowerCase() === src.name.toLowerCase())
+      ?? (actor.itemTypes?.weapon ?? []).find(i => !had.has(i.id)) ?? null;
+    if (!w) return null;
+    if (hand === "main") {
+      for (const o of actor.itemTypes?.weapon ?? []) if (o.id !== w.id && o.system?.wielded) await o.update({ "system.wielded": false });
+    }
+    await w.update({ "system.wielded": true, "system.hand": hand === "off" ? "off" : "" });
+    if (mastery != null) {
+      const M = await import("./mastery.mjs");
+      const group = M.groupOf(w);
+      if (group) await actor.setFlag(F, "mastery", { ...M.masteryOf(actor), [M.masteryKey(group)]: { name: group, value: mastery } });
+    }
+    return w;
+  }
+
+  /** Takes off any worn armor on a staged actor and equips a compendium armor by name. */
+  async wearArmor(actor, name) {
+    const src = await findCompendiumDoc([`${F}.weapons`], name);
+    if (!src) return null;
+    for (const ar of actor.itemTypes?.armor ?? []) if (ar.system?.worn) await ar.update({ "system.worn": false });
+    const data = src.toObject();
+    delete data._id;
+    data.system = foundry.utils.mergeObject(data.system ?? {}, { worn: true });
+    const [created] = await actor.createEmbeddedDocuments("Item", [data]);
+    return created ?? null;
+  }
+
+  /** Drops a compendium Item (Feature, Talent, Action, etc.) onto a staged actor via handleDrop. */
+  async dropItem(actor, packIds, nameOrPred) {
+    let src = null;
+    if (typeof nameOrPred === "function" || nameOrPred instanceof RegExp) {
+      const pred = typeof nameOrPred === "function" ? nameOrPred : d => nameOrPred.test(d.name ?? "");
+      for (const pid of packIds) {
+        const pack = game.packs?.get?.(pid);
+        if (!pack) continue;
+        const docs = await pack.getDocuments();
+        src = docs.find(pred) ?? null;
+        if (src) break;
+      }
+    } else {
+      src = await findCompendiumDoc(packIds, nameOrPred);
+    }
+    if (!src) return null;
+    const { handleDrop } = await import("./grants.mjs");
+    await handleDrop(actor, src);
+    return actor.items.find(i => i.name.toLowerCase() === src.name.toLowerCase()) ?? null;
+  }
+
+  /** Creates a temporary tagged world Effect item (deleted automatically by Clean). */
+  async createWorldEffect(name, rules = []) {
+    return Item.create({
+      name,
+      type: "effect",
+      system: { rules },
+      flags: { [F]: { autoTest: true } }
+    });
+  }
+
+  /** Sets Bloodied, Strained, or Surge state on a staged actor. */
+  async setHealth(actor, { bloodied = false, strained = false, surge = null } = {}) {
+    const patch = {};
+    if (bloodied) {
+      const maxV = Number(actor.system?.bdt ?? actor.system?.vigor) || 20;
+      patch["system.damage.bodyLethal"] = Math.ceil(maxV / 2);
+    }
+    if (strained) {
+      const maxR = Number(actor.system?.mdt ?? actor.system?.resolve) || 20;
+      patch["system.damage.mindLethal"] = Math.ceil(maxR / 2);
+    }
+    if (surge != null) patch["system.surge"] = Math.max(0, Math.trunc(Number(surge)) || 0);
+    if (Object.keys(patch).length) await actor.update(patch);
   }
 
   /** Applies the first compendium shield/AD defense buff effect onto a staged actor. */
@@ -567,6 +668,8 @@ export const RECIPES = {
     }
   },
 
+  // v0.0.897: bespoke per-test staging recipes (Party 1, Ash Cult, gear, Mastery, Features, custom test items)
+  ...stageRecipes(),
   // v0.0.795 (Lucas: "Make the automation of the current checklist, the ones you dont need my input"): checkrecipes.mjs
   ...moreRecipes({ sleep, waitFor, findCompendiumDoc }),
   ...moreRecipes2({ sleep, waitFor, findCompendiumDoc }),

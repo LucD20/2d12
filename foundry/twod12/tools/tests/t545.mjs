@@ -164,4 +164,33 @@ assert.ok(read("module/checkrecipes3.mjs").includes("recipeHelpers(h)"), "checkr
 assert.ok(read("module/checkrecipes2.mjs").includes("autoTest: true, zone"), "its Zones are tagged");
 assert.ok(read("module/checkauto.mjs").includes("Nothing it made is left on the map"), "the runner checks the Regions, templates and drawings a test made are gone");
 
+// 7. v0.0.897: Party 1 + Ash Cult smart staging, bespoke checkstage.mjs recipes, and inline compendium links
+assert.deepEqual(
+  A.extractActors("Have **Ragde (level 1)** cast Fault Line on **Ash Acolyte** and **Ash Templar**."),
+  ["Ragde (level 1)", "Ash Acolyte", "Ash Templar"],
+  "extractActors recognizes Party 1 and Ash Cult actors"
+);
+assert.deepEqual(
+  A.extractActors("On **Tobin**'s card with two **Orc Warriors**"),
+  ["Tobin (level 1)", "Orc Warrior"],
+  "extractActors resolves short PC names and plural NPC names"
+);
+const ashPlan = A.extractStagePlan("In combat, have an **Ash Priest** use Censer Smoke on **Thaugrim (level 1)** and **Tirza (level 1)**.");
+assert.equal(ashPlan.actorKey, "Ash Priest", "Ash Cult NPC leading Do: is selected as actorKey");
+for (const id of ["n857-hammer-then-beak", "n858-wounding-shot", "n858-boss-punch", "n831-cuir-terrain", "n873-brutish-grip", "n868-oa-reach", "stack-two-auras", "chain-save", "chain-begin"]) {
+  assert.equal(typeof A.recipeFor(id)?.stage, "function", `${id} has a bespoke staging recipe in checkstage.mjs`);
+}
+const linkIdx = C.buildLinkIndex([
+  { name: "Nadziak", uuid: "Compendium.twod12.weapons.Item.nad1", type: "Item" },
+  { name: "Aveline (level 1)", uuid: "Compendium.twod12.pcs.Actor.ave1", type: "Actor" },
+  { name: "Orc Warrior", uuid: "Compendium.twod12.npcs.Actor.orc1", type: "Actor" }
+]);
+const linkedHtml = C.testText("Drop **Nadziak** on **Aveline** against **Orc Warriors** and **Unknown**.", linkIdx);
+assert.ok(linkedHtml.includes('data-uuid="Compendium.twod12.weapons.Item.nad1"') && linkedHtml.includes('draggable="true"'), "testText turns compendium weapons into draggable links");
+assert.ok(linkedHtml.includes('data-uuid="Compendium.twod12.pcs.Actor.ave1"'), "testText resolves short PC aliases to Actor compendium links");
+assert.ok(linkedHtml.includes('data-uuid="Compendium.twod12.npcs.Actor.orc1"'), "testText resolves plural NPC names to Actor compendium links");
+assert.ok(linkedHtml.includes("<b>Unknown</b>"), "testText keeps unknown bold words as plain <b>");
+assert.ok(!/data-tooltip|title=/.test(linkedHtml), "compendium links have zero hover tooltips");
+assert.ok(chromeCss.includes("a.tc-clink"), "chrome.css styles inline compendium links");
+
 console.log("t545 PASS");

@@ -1444,4 +1444,8 @@
 .application.pickwin .tc-badge { display: inline-block; margin-left: 4px; padding: 1px 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); vertical-align: 1px; }
 .application.pickwin .tc-badge.auto { border-color: var(--ui-gold); color: var(--ui-gold); }
 .application.pickwin .tc-badge.stage { opacity: .75; }
+/* v0.0.897: inline clickable/draggable compendium links inside checklist Do: text */
+.twod12-tests a.tc-clink, .application.pickwin a.tc-clink { display: inline-flex; align-items: center; gap: 3px; padding: 0 4px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); font-weight: 600; text-decoration: none; color: var(--ui-gold); cursor: grab; user-select: none; }
+.twod12-tests a.tc-clink:hover, .application.pickwin a.tc-clink:hover { border-color: var(--ui-gold); }
+.twod12-tests a.tc-clink i, .application.pickwin a.tc-clink i { font-size: .85em; opacity: .8; }
 
