@@ -57,4 +57,10 @@ check("a when with no Area, or a term not about the creature, is an issue", FR.a
 check("its words", /^Only a creature .*no Fire Resistance or Immunity\.$/.test(FR.areaWhenSentence(W)), FR.areaWhenSentence(W));
 check("areaTargetFits: in without Fire Resistance, out with it, in with no terms", RQ.areaTargetFits(W, mk("")) && !RQ.areaTargetFits(W, mk("Resistance Fire 2")) && RQ.areaTargetFits([], mk("Resistance Fire 2")));
 
+console.log("--- a movement Reaction that disrupts the movement (v0.0.899, Not One Step)");
+const NOS = { reaction: true, trigger: { moment: "movement", when: ["user:enemy", { atMost: ["user:distance", 2] }] }, reactsTo: "user", disruptsMove: "t3" };
+check("disruptsAt: a Tier 3 disrupts, a Tier 2 doesn't; t2 takes a Tier 2; none never", M.disruptsAt(NOS, 3) && !M.disruptsAt(NOS, 2) && M.disruptsAt({ disruptsMove: "t2" }, 2) && !M.disruptsAt({}, 3));
+check("Not One Step's disruptsMove is no issue", FR.itemIssues(NOS).length === 0, FR.itemIssues(NOS));
+check("an unknown value, or one on a Reaction at another moment, is an issue", FR.itemIssues({ ...NOS, disruptsMove: "t4" }).some(x => /isn't one/.test(x)) && FR.itemIssues({ ...NOS, trigger: { moment: "damage", when: ["user:enemy"] } }).some(x => /only a Reaction at a movement/.test(x)));
+
 console.log(fails ? `${fails} FAILED` : "all ok");

@@ -21,4 +21,8 @@ ok   Censer Smoke's Area when is no issue
 ok   a when with no Area, or a term not about the creature, is an issue
 ok   its words
 ok   areaTargetFits: in without Fire Resistance, out with it, in with no terms
+--- a movement Reaction that disrupts the movement (v0.0.899, Not One Step)
+ok   disruptsAt: a Tier 3 disrupts, a Tier 2 doesn't; t2 takes a Tier 2; none never
+ok   Not One Step's disruptsMove is no issue
+ok   an unknown value, or one on a Reaction at another moment, is an issue
 all ok

@@ -712,6 +712,14 @@
      "rev": 1
     },
     {
+     "id": "n899-not-one-step",
+     "v": "v0.0.899",
+     "title": "The Pyre Guard: a movement that stops, burning pitch",
+     "do": "In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.",
+     "expect": "On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says \"Tirza's movement is disrupted by Not One Step: it ends here\", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).",
+     "rev": 1
+    },
+    {
      "id": "n887-anoint",
      "v": "v0.0.887",
      "title": "Anoint in Ash",

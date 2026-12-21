@@ -83,6 +83,8 @@ export const REACTS_TO = { user: "The triggering creature", target: "The creatur
 /** v0.0.772 (stage 7c): what a used Interrupt does to the Effects it holds at effectGain (`heldEffects`): one of them (its user chooses) or all. */
 export const HELD_EFFECTS = { preventOne: "One of them isn't put on (you choose)", preventAll: "None of them is put on" };
 /** v0.0.771: what a used Interrupt does to the damage it holds (`heldDamage`). */
+/** v0.0.899 (Not One Step): what a movement Reaction's roll does to the movement it answers (system.disruptsMove; moment.mjs disruptsAt). */
+export const DISRUPTS_MOVE = { t2: "On a Tier 2 or 3, its movement ends", t3: "On a Tier 3, its movement ends" };
 export const HELD_DAMAGE = { halve: "The creature takes half (rounded up)", halveVigor: "The creature takes half of the Vigor part (rounded up)", shareHalf: "Half to you (rounded up)" };   // v0.0.775: "lands" (Dying Flare's, v0.0.640) left: its own fall is a Last Gasp Trigger, after the damage
 /** A term in the dictionary's words (facts.mjs termWords), for the sheets. */
 export const factWordsOf = t => factWords(t);
@@ -1769,6 +1771,10 @@ export function itemIssues(sys, ctx = {}) {
   for (const x of chainIssues(sys, { host: ctx.host ?? "action" })) out.push(`chain: ${x}`);   // v0.0.783 ([Chain])
   for (const x of areaWhenIssues(sys, { host: ctx.host ?? "action" })) out.push(`area: ${x}`);   // v0.0.891 (Censer Smoke)
   if (sys?.heldDamage && !HELD_DAMAGE[sys.heldDamage]) out.push(`heldDamage: "${sys.heldDamage}" isn't one`);
+  if (sys?.disruptsMove) {   // v0.0.899 (Not One Step)
+    if (!DISRUPTS_MOVE[sys.disruptsMove]) out.push(`disruptsMove: "${sys.disruptsMove}" isn't one`);
+    else if (!(sys.reaction || sys.reactionUse) || !["movement", "entering"].includes(sys.trigger?.moment)) out.push("disruptsMove: only a Reaction at a movement (movement or entering) ends one");
+  }
   if (sys?.heldEffects && !HELD_EFFECTS[sys.heldEffects]) out.push(`heldEffects: "${sys.heldEffects}" isn't one`);
   const e = sys?.ends ?? {};
   if (isObj(e.theyUseAction)) out.push(...whenProblems(e.theyUseAction.when, ["U2"], { ...ctx, where: "ending theyUseAction" }));

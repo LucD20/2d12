@@ -32,6 +32,7 @@ export const TRIGGER_FIELDS = {
   })], "The moment"),
   reactsTo: s => seg("reactsTo", s.reactsTo ?? "user", Object.entries(R.REACTS_TO), "w"),
   heldDamage: s => sel("heldDamage", s.heldDamage ?? "", Object.entries(R.HELD_DAMAGE), "What it does to the damage"),
+  disruptsMove: s => sel("disruptsMove", s.disruptsMove ?? "", Object.entries(R.DISRUPTS_MOVE), "What its hit does to the movement"),   // v0.0.899
   heldEffects: s => sel("heldEffects", s.heldEffects ?? "", Object.entries(R.HELD_EFFECTS), "What it does to the Effects"),
   also: () => "",   // v0.0.868 (E14): no control: the code view ({ }) writes it; its line only takes it out
   triggerText: s => text("triggerText", s.triggerText ?? "", "An enemy within 2 squares of you moves.", "wide")
