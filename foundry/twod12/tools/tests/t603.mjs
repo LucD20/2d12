@@ -59,5 +59,12 @@ check("Foundry's own reader is asked first", TH.ownSheetTheme(app) === "light" &
 check("no choice there: \"\"", TH.ownSheetTheme({ options: {}, document: { uuid: "Actor.y", getFlag: () => undefined } }) === "");
 foundry.applications.apps = had;
 check("Strained is −1 in the breakdown, as in the Speed", /label: "Strained", val: -1/.test(src("module/statbreak.mjs")));
+
+console.log("--- a Mode's stamp opens the roll window (v0.0.903)");
+const get = game.settings.get, skipOn = on => { game.settings.get = (s, k) => (k === "hudSkipDialog" ? on : get.call(game.settings, s, k)); };
+skipOn(false); check("a click opens it, Shift rolls at once", !AX.rollsAtOnce(false) && AX.rollsAtOnce(true));
+skipOn(true); check("with the setting on, the other way round", AX.rollsAtOnce(false) && !AX.rollsAtOnce(true));
+game.settings.get = get;
+check("the Art's card says only whether Shift was held", /skipDialog: rollsAtOnce\(o\.shift\)/.test(src("module/actions.mjs")) && /\{ shift: !!ev\.shiftKey \}/.test(src("module/artcard.mjs")));
 done();
 process.exit(process.exitCode ?? 0);
