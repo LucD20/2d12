@@ -15,7 +15,9 @@ console.log("checklist.json follows foundry/to-test.md:", check.startsWith("chec
 const list = JSON.parse(src("checklist.json")), all = C.flatItems(list);
 // v0.0.897: sitting-order groups ("1. New World & Creation", …) or the older "Now" + "Playtest: <name>" groups, with "To automate" last when present
 const mid = list.groups.at(-1)?.name === "To automate" ? list.groups.slice(0, -1) : list.groups;
-const sittingOk = mid.length > 0 && mid.every((g, i) => g.name.startsWith(`${i + 1}. `));
+// v0.0.900: a sitting whose tests all passed is gone from the list, so the numbers may skip one, never repeat or go back
+const nums = mid.map(g => Number(g.name.match(/^(\d+)\. \S/)?.[1] ?? NaN));
+const sittingOk = nums.length > 0 && nums.every((n, i) => n > (nums[i - 1] ?? 0));
 const legacyOk = list.groups[0]?.name === "Now" && mid.slice(1).every(g => /^Playtest: \S/.test(g.name));
 console.log("the first group is Now; every other group is Playtest: <name>:", sittingOk || legacyOk);
 console.log("every test has an id, a version, Do and Expect:", /* v0.0.463 to v0.0.474: the list shrinks as Lucas passes tests, and can be empty */ all.every(x => /^[a-z0-9-]+$/.test(x.id) && /^v0\.0\.\d+$/.test(x.v) && x.do && x.expect));

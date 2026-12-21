@@ -41,7 +41,7 @@ export function statBreakdowns(actor) {
     if (p.set !== undefined) spRows.push({ label: p.name, val: p.set, set: p.set, kind: p.set >= spBase ? "up" : "dn" });
     else spRows.push({ label: p.name, val: p.delta, kind: p.delta >= 0 ? "up" : "dn" });
   }
-  if (s.strained && !spRows.some(r => /strained/i.test(r.label))) spRows.push({ label: "Strained", val: -2, kind: "dn" });
+  if (s.strained && !spRows.some(r => /strained/i.test(r.label))) spRows.push({ label: "Strained", val: -1, kind: "dn" });
 
   // Steadiness
   const st = steadinessOf(actor);

@@ -2676,7 +2676,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target is Daunted of the priest (EoT)."
+    "text": "The target is Daunted of the priest (1 round)."
    }
   ],
   "blocks": [],
@@ -4577,7 +4577,7 @@
    "focus",
    "magical"
   ],
-  "cost": "0 AP",
+  "cost": "1 AP",
   "body": [
    {
     "label": "Effect",
@@ -7481,11 +7481,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "Hindered (2 rounds) and Steadiness −2 (2 rounds)."
+    "text": "Hindered and Steadiness −2 (2 rounds)."
    },
    {
     "label": "Tier 2",
-    "text": "Hindered (1 round) and Steadiness −1 (1 round)."
+    "text": "Hindered and Steadiness −1 (1 round)."
    },
    {
     "label": "Tier 3",
@@ -7612,16 +7612,20 @@
   "cost": "2 AP",
   "body": [
    {
+    "label": "Requirement",
+    "text": "Each target's SR is at most 1 higher than the guard's."
+   },
+   {
     "label": "Attack",
-    "text": "Arms vs. Armor Defense"
+    "text": "Arms vs. Instinct"
    },
    {
     "label": "Tier 2",
-    "text": "[V] 3 + 1d12 Bl."
+    "text": "[V] 1d6! Bl; Prone."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 7 + 1d12 Bl; Prone."
+    "text": "[V] 2d6! Bl; Prone."
    }
   ],
   "blocks": [],

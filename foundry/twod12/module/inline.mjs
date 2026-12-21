@@ -584,19 +584,13 @@ async function tierSummary(parts) {
 /** Roll the tier's damage, deal it to the actor right away and post a card showing what happened. */
 async function resolveSaveTier(actor, title, subtitle, cfg, tier, pre = null) {
   const parts = parseParts(cfg.tiers[`t${tier}`]);
-  if (!parts.damage.length && !parts.texts.length && !parts.uuids.length) return;
+  if (!parts.damage.length && !parts.texts.length && !parts.uuids.length && !cfg.fx?.[`t${tier}`]?.length) return;
   const { comps, rolls } = pre ?? await rollParts(parts.damage, cfg.nonlethal);
   // v0.0.320 (book, Ch. 1 Riders): after Resist and Immune, a damaging Tier's effects happen only if its damage landed
   const dealt = comps.length ? await dealDamageEx(actor, comps, { tick: { tier, save: true } }) : null, summary = dealt?.text ?? "";   // the Bestiary's rebuild: a Minion's ticks by its own Save
   const names = [];
-  if (parts.uuids.length && (!dealt || dealt.landed)) {
-    await applyEffects(parts.uuids, [actor.uuid], originInfo(""));
-    for (const u of parts.uuids) names.push((await fromUuid(u))?.name ?? "?");
-  }
-  // v0.0.418 (playtest 5): the conditions written in the Tier's text, as on an attack (when its damage landed, or a Tier with no damage)
-  if (!dealt || dealt.landed) for (const chip of tierConditionChips(cfg.tiers[`t${tier}`])) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); names.push(chip.match(/^@Condition\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition", e); }
-  }
+  // v0.0.418 (playtest 5): what the Tier gives, as on an attack: when its damage landed, or a Tier with no damage
+  if (!dealt || dealt.landed) { const g = await giveSaveTier(cfg, tier, actor); names.push(...g.effects, ...g.chips); }
   const applied = dealt && !dealt.landed ? `${esc(actor.name)} takes <b>${esc(summary)}</b>: the rest of this Tier doesn't happen.`
     : `${esc(actor.name)}${summary ? ` takes <b>${summary}</b> damage` : ""}${names.length ? `${summary ? "; " : " gains "}${esc(names.join(", "))}` : ""}.`;
   await postDamageCard({ actor, title, subtitle, comps, rolls: pre ? [] : rolls, texts: await Promise.all(parts.texts.map(t => enrich(t))), applied });
@@ -1377,6 +1371,26 @@ export const tierConditionChips = text => { const s = String(text ?? ""), mi = s
 /** Pure (v0.0.683, Feint's Boon an Effect item): the Effects written in a Tier's text (@Effect[...]), before any movement, which apply by themselves
  *  when that Tier lands with no damage, as its conditions do (a damaging Tier's run from its damage card). */
 export const tierEffectChips = text => { const s = String(text ?? ""), mi = s.search(/@Move\[/); return (mi < 0 ? s : s.slice(0, mi)).match(/@Effect\[[^\]]*\]/g) ?? []; };
+/**
+ * v0.0.900 (Lucas, n887: "it didnt give Thaugrim anything"; n885: "Steadiness didnt apply automatically"): what a Save's Tier gives by itself: its
+ * Effects (the Version's by Tier, cfg.fx, and those of the Tier's parts), then the Conditions, Boons and Effects written in its text. One place for
+ * one creature's Save, everyone's and the Resolve button, so none of them leaves a kind out. Their origin is the Action's user.
+ * Returns the names it gave: { effects, chips }.
+ */
+export async function giveSaveTier(cfg, tier, actor) {
+  const text = cfg.tiers[`t${tier}`], uuids = [...new Set([...parseParts(text).uuids, ...(cfg.fx?.[`t${tier}`] ?? [])])], effects = [], given = [];
+  if (uuids.length) {
+    await applyEffects(uuids, [actor.uuid], originInfo(cfg.actorUuid ?? ""));
+    for (const u of uuids) effects.push((await fromUuid(u))?.name ?? "?");
+  }
+  const chips = saveTierChips(text), user = chips.length && cfg.actorUuid ? await Promise.resolve(fromUuid(cfg.actorUuid)).catch(() => null) : null;
+  for (const chip of chips) {
+    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: user }); given.push(chip.match(/\{([^}]*)\}/)?.[1] || chip.match(/^@\w+\[([^|\]]*)/)[1]); } catch (e) { console.warn("twod12 | a Tier's condition or Effect", e); }
+  }
+  return { effects, chips: given };
+}
+/** Pure (v0.0.900): a Save Tier's chips that apply by themselves: its Conditions and Boons, then its Effects. */
+export const saveTierChips = text => [...tierConditionChips(text), ...tierEffectChips(text)];
 /** Pure (v0.0.440, Lucas, checklist: Seizing Cut "didn't slide automatically"): a Tier's movement (Pushed, Pulled, Slid, Repositioned, Evade) and
  *  the conditions/boons written after it ("Slid 1, then Grabbed"), which run by themselves, in that order, when the Tier lands. null: none. */
 export const tierMoveThen = text => {
@@ -1648,7 +1662,7 @@ export async function saveDamage(msg) {
   const cfg = st.cfg, m = msg.getFlag("twod12", "cc");
   const tiers = [...new Set(ready.map(x => x.r.result.tier))].sort((a, b) => a - b);
   const groups = tiers.map(t => { const parts = parseParts(cfg.tiers[`t${t}`]), first = ready.find(x => x.r.result.tier === t).r.result;
-    return { tier: t, crit: false, comps: (st.tierDmg?.[`t${t}`] ?? first.ccComps ?? []).map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), fx: [...parts.uuids, ...(cfg.fx?.[`t${t}`] ?? [])].map(u => ({ uuid: u, mode: "auto", rider: true })), riders: m?.tiers?.[t]?.riders ?? [], conds: tierConditionChips(cfg.tiers[`t${t}`]) }; });
+    return { tier: t, crit: false, comps: (st.tierDmg?.[`t${t}`] ?? first.ccComps ?? []).map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), fx: [...parts.uuids, ...(cfg.fx?.[`t${t}`] ?? [])].map(u => ({ uuid: u, mode: "auto", rider: true })), riders: m?.tiers?.[t]?.riders ?? [], conds: saveTierChips(cfg.tiers[`t${t}`]) }; });
   let actor = null; try { actor = cfg.actorUuid ? await fromUuid(cfg.actorUuid) : null; } catch (e) { actor = null; }
   // v0.0.756 (Lucas: the damage "didnt wait for me to click on damage"): a Tier's damage is rolled here, once (Several Targets: the next creature
   // on that Tier takes the same), and Empowered's die with it; the dice show on the card (postCcDamage's rolls)
@@ -1836,10 +1850,7 @@ export async function saveRollAll(msg) {
     if (st.cc) {
       chk.dcLabel = "DC";
       const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-      if (!comps.length && parts.uuids.length) await applyEffects(parts.uuids, [actor.uuid], originInfo(cfg.actorUuid ?? ""));
-      if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
-        try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { /* ok */ }
-      }
+      if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);
       const result = { total: chk.total, tier: chk.tier, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };
       if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
       else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -1912,11 +1923,7 @@ async function saveRollInner(msg, idx) {
   if (st.cc) {   // v0.0.283: the new Save card: the result is drawn on the card; the damage waits for its Damage button (effects with no damage land now)
     chk.dcLabel = "DC";
     const r = ccRowOf(chk, actor.name, row.uuid, TWOD12.attributes[key]);
-    if (!comps.length && parts.uuids.length) await applyEffects(parts.uuids, [actor.uuid], originInfo(cfg.actorUuid ?? ""));
-    // v0.0.418 (playtest 5): a Tier with no damage gives its conditions now (with damage, they ride on the Damage button when it lands)
-    if (!comps.length) for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
-      try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { console.warn("twod12 | a Tier's condition", e); }
-    }
+    if (!comps.length) await giveSaveTier(cfg, chk.tier, actor);   // v0.0.418 (playtest 5): with damage, they ride on the Damage button when it lands
     const result = { total: chk.total, tier: chk.tier, crit: !!chk.crit, row: r, ccComps: comps.map(c => ({ pool: c.pool, sub: c.sub, nl: c.nl, total: c.total, formula: c.formula, dice: c.dice, kind: c.kind ?? "D" })), tierDmg: shared || needsRoll(comps) ? null : comps };   // v0.0.784: crit, the saver's own (Q4)
     if (game.user.isGM || msg.isAuthor) await storeSaveResult(msg.id, idx, result);
     else game.socket.emit("system.twod12", { type: "saveResult", messageId: msg.id, idx, result });
@@ -1927,13 +1934,7 @@ async function saveRollInner(msg, idx) {
   let dealt = null;   // v0.0.320: Resist / Weak / Immune; v0.0.432: the riders happen whatever damage is dealt (Ch. 1 Riders)
   if (comps.length) { dealt = await dealDamageEx(actor, comps, { tick: { tier: chk.tier, save: true, action: msg?.id ?? "" } }); bits.push(dealt.text); amount = comps.reduce((s, c) => s + c.total, 0); }   // the Bestiary's rebuild: a Minion's ticks by its own Save
   bits.push(...parts.texts); extras.push(...parts.texts);
-  if (parts.uuids.length) {
-    await applyEffects(parts.uuids, [actor.uuid], originInfo(""));
-    for (const u of parts.uuids) { const b = `\u2726 ${(await fromUuid(u))?.name ?? "?"}`; bits.push(b); extras.push(b); }
-  }
-  for (const chip of tierConditionChips(cfg.tiers[`t${chk.tier}`])) {
-    try { await applyConditionChip(chip, { targets: [{ uuid: actor.uuid, name: actor.name }], actor: cfg.actorUuid ? await fromUuid(cfg.actorUuid).catch(() => null) : null }); } catch (e) { console.warn("twod12 | a Tier's condition", e); }
-  }
+  for (const n of (await giveSaveTier(cfg, chk.tier, actor)).effects) { bits.push(`\u2726 ${n}`); extras.push(`\u2726 ${n}`); }
   const tip = `${TWOD12.attributes[key]} ${sgn(mod)}${chk.adj ? `, modifier ${sgn(chk.adj)}` : ""}: 2d12 ${chk.d1.join("+")} + ${chk.d2.join("+")}${chk.bo ? `, +${chk.bo} Boon${chk.bo === 1 ? "" : "s"}` : ""}${chk.ba ? `, \u2212${chk.ba} Bane${chk.ba === 1 ? "" : "s"}` : ""}${chk.five ? `, 5 b/b: ${chk.five === "favored" ? "Favored" : "Doomed"}` : ""}${chk.doubles ? ", doubles" : ""} = ${chk.total} vs DC ${dc} (${saveLabels(dc)[chk.tier - 1]})${comps.length ? `. Damage: ${comps.map(c => `${c.formula} [${c.dice.map(d => d.results.join("+")).join(" ")}] = ${c.total}`).join("; ")}` : ""}`;
   const result = {
     total: chk.total, tier: chk.tier, crit: !!chk.crit, tip, dmg: bits.join("; "), amount, extra: extras.join("; "), tierDmg: shared ? null : comps,

@@ -108,9 +108,15 @@ const told = new Set();
  * v0.0.880 (Lucas, n846: "Durgan's sheet looks dark theme, but clicking to edit it shows 'theme: light'"): the sheet's own theme, set in its
  * Configure Sheet window, read where Foundry may keep it: the window's own option, the document's core flag "theme", or the older "sheetTheme".
  * Before, only "sheetTheme" was read, so a sheet set to Light was drawn in the Applications' scheme instead. "" when it has none.
+ * v0.0.900 (Lucas, n846: Configure Sheet says Light, "but the sheet (PC sheet) keeps in dark"): V14 has its own public reader,
+ * DocumentSheetConfig.getSheetThemeForDocument (the user's choice for that document); it is asked first.
  */
 export function ownSheetTheme(app) {
   const ok = v => (v === "light" || v === "dark" ? v : "");
+  try {
+    const read = app?.document ? foundry.applications.apps.DocumentSheetConfig.getSheetThemeForDocument(app.document) : "";
+    if (ok(read)) return read;
+  } catch (e) { /* no such reader: the older places */ }
   try { return ok(app?.options?.theme) || ok(app?.document?.getFlag?.("core", "theme")) || ok(app?.document?.getFlag?.("core", "sheetTheme")); } catch (e) { return ""; }
 }
 export function sheetSchemeOf({ docTheme = "", applications = "", iface = "dark" } = {}) {

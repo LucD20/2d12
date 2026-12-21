@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## STONEBIND GRIT'S WORDING (Lucas, 2026-12-21, his checklist on v0.0.897; `pack-checklist-fails`, Foundry v0.0.900)
+
+- [x] **(`cards/stage0/kineticist.json`, `playtest-drafts/party-1.md`)** Tier 1 reads "Hindered and Steadiness −2 (2 rounds)." and Tier 2 "Hindered and Steadiness −1 (1 round).": one duration for both. Lucas: "should just be 'Hindered and Steadiness -2 (2 rounds)'". No rule changes.
+
 ## THE PYRE GUARD (Lucas, 2026-12-21, the Ash Cult NPC review: "Both as written, build the movement stop"; `pack-ashcult-fixes`, Foundry v0.0.899)
 
 - [x] **(Chapter 14, Pyre Guard; Foundry v0.0.899)** Not One Step: on a Tier 3, the target's movement is disrupted and ends in the square it was in (Chapter 2, Disrupting Actions). Why: a Soldier "holds its ground", and the card only punished. Tier 3 only, for the watch item on the Scoundrel's and the Archer's movement.

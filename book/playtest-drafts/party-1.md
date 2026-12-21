@@ -200,8 +200,8 @@
    - **Overcast:** Echo, Safe. **+1 Surge:** Raise a second Stone Slab in another empty square of the Line.
 2. **Stonebind Grit** *(Earth 1 • Alteration 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell]`)*
    - *Distance:* `4 sq.` · *Target:* One creature · *Save:* Body Save vs. Power DC.
-   - **T1:** **Hindered** `(2 rounds)` and **Steadiness −2** `(2 rounds)`.
-   - **T2:** **Hindered** `(1 round)` and **Steadiness −1** `(1 round)`.
+   - **T1:** **Hindered** and **Steadiness −2** `(2 rounds)`.
+   - **T2:** **Hindered** and **Steadiness −1** `(1 round)`.
    - **T3:** No effect.
    - **Effect:** The square the target occupies becomes **Difficult Terrain** `(2 rounds)`.
    - **Overcast:** Carry. **+1 Surge:** Also affects one adjacent enemy.

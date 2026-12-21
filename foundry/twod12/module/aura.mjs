@@ -178,11 +178,30 @@ export function redrawAuras() {
         }
       }
       holder.eventMode = "none"; addOnTop(holder, Z.RINGS);   // v0.0.613 (B2): a perimeter on the floor, as the range rings
+      const at = homePos(t.document);
+      holder.auraBase = { x: at.x, y: at.y };   // v0.0.900: where it was drawn (followToken)
       overlays.set(t.id, holder);
     }
   } catch (e) { console.warn("twod12 | aura drawing", e); }
 }
 export function scheduleAuraDraw() { clearTimeout(drawTimer); drawTimer = setTimeout(redrawAuras, 120); }
+
+/**
+ * v0.0.900 (Lucas, n866: "the aura movement isnt smooth"): the outline was redrawn only after the movement, so it jumped to the token. It now goes
+ * with the token on each frame of its animation (shifted from where it was drawn) and is redrawn in full once the token stops. A drag's preview is
+ * no movement; an outline is hidden with its token. Returns true when it moved.
+ */
+export function followToken(token) {
+  const h = overlays.get(token?.id);
+  if (!h?.auraBase || token.isPreview || !token.document) return false;
+  h.visible = token.visible !== false;
+  const p = homePos(token.document), dx = p.x - h.auraBase.x, dy = p.y - h.auraBase.y;
+  if ((h.position?.x ?? 0) === dx && (h.position?.y ?? 0) === dy) return false;
+  h.position.set(dx, dy);
+  if (token.id === hoveredId) { try { canvas?.interface?.grid?.clearHighlightLayer?.(LAYER); } catch (e) { /* nothing drawn */ } }   // its squares come back with the redraw
+  scheduleAuraDraw();
+  return true;
+}
 
 export function registerAuraHooks() {
   const poke = () => { scheduleAuraRefresh(); scheduleAuraDraw(); };
@@ -190,6 +209,7 @@ export function registerAuraHooks() {
   const hoverDraw = perFrame(redrawAuras);
   Hooks.on("hoverToken", (token, hovered) => { hoveredId = hovered ? token.id : (hoveredId === token.id ? null : hoveredId); hoverDraw(); });
   Hooks.on("canvasTearDown", () => { clearTimeout(drawTimer); clearAura(); });
+  Hooks.on("refreshToken", followToken);   // v0.0.900
   Hooks.on("updateToken", (doc, ch) => { if (["x", "y", "elevation", "width", "height", "hidden", "disposition"].some(k => k in ch)) poke(); });
   Hooks.on("moveToken", (doc, movement) => { const d = movement?.destination; if (d && Number.isFinite(d.x) && Number.isFinite(d.y)) landing.set(doc.id, { x: d.x, y: d.y }); poke(); });   // v0.0.866
   for (const h of ["createToken", "deleteToken", "canvasReady", "createActiveEffect", "deleteActiveEffect", "updateActiveEffect", "createCombat", "deleteCombat", "combatStart", "createItem", "deleteItem", "updateItem"]) Hooks.on(h, poke);

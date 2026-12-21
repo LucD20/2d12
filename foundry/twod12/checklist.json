@@ -1,82 +1,21 @@
 {
  "groups": [
   {
-   "name": "1. New World & Creation",
-   "items": [
-    {
-     "id": "n893-party1-armor",
-     "v": "v0.0.893",
-     "title": "Party 1 wears armor",
-     "do": "In a new world (or after deleting the old ones), import **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)** and **Ragde (level 1)** from the compendium and open each sheet.",
-     "expect": "Each wears its armor (Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson), the armor's passive is listed, and AD reads Durnik 14, Thaugrim 13, Tirza 11, Ragde 13 (no \"no armor\" penalty). Durnik and Thaugrim show Speed 3 and Resistance Slash 2; Thaugrim's Steadiness is 2. Ragde's Living Stone (Earth Gate) still adds +1 AD.",
-     "rev": 1
-    },
-    {
-     "id": "n865-small-text",
-     "v": "v0.0.865",
-     "title": "Small text, the Save window and the token ring",
-     "do": "In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Hexing Stare on the Ash Acolyte and fold \"Your side\"; roll the Ash Acolyte's Mind Save from it.",
-     "expect": "Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no \"done\" by its title. Folded \"Your side\" is empty when nothing changes the Save (no \"nothing for the targets\"). The Save window's bar has no \"One roll against DC N\", and \"vs DC\" sits on the line of the sum's numbers.",
-     "rev": 1
-    },
-    {
-     "id": "n881-report",
-     "v": "v0.0.881",
-     "title": "The Encounter Report: Save damage, Move back, damage applied by itself",
-     "do": "In a new world, start a combat; have **Tirza (level 1)** hit an **Ash Acolyte** with Frays of Sleep, then move the **Ash Priest** past **Thaugrim (level 1)** so his Opportunity Attack triggers, and press Move back to the start; move it again. Open the Encounter Report.",
-     "expect": "Damage lands without an Apply click (the world setting Apply damage automatically is on). The Actions table shows Frays of Sleep's damage dealt (not \"0 (0)\"). The Priest's first Advance is gone from the log; only the second remains, from where it really started.",
-     "rev": 1
-    },
-    {
-     "id": "n882-fixed-attr",
-     "v": "v0.0.882",
-     "title": "A fixed Attribute increase in character creation",
-     "do": "Create a new PC with the **Witch** class (Party 1 playtest), then another with the **Kineticist**; also level a new Witch from the class window.",
-     "expect": "The Witch shows Mind +1 already set (greyed: it is not a choice) and asks only Body or Instinct; the Kineticist shows Body +1 set and asks Mind or Appeal. The PC's Attributes include the fixed +1. The class sheet reads \"Mind +1, Body or Instinct +1\".",
-     "rev": 1
-    }
-   ]
-  },
-  {
    "name": "2. Light Mode",
    "items": [
-    {
-     "id": "batch-1-editors-and-dmgwin",
-     "v": "v0.0.776",
-     "title": "Editor Light contrast & Escape, Damage Window guards, Hotbar scrim & NPC size",
-     "do": "In Light mode, open **Kaela (level 1)**'s Fireblood Effect sheet (Details), open a rule's Code View and Try it, pick a creature and clear it back to empty, then press `Escape`. Open the Damage window on **Sylwen (level 1)**'s Basic Attack against an **Orc Warrior**, untick all parts, click \"+ Extra damage\", type \"abc\" and press `Enter`, then type \"1d6\". Drop a macro into **Durgan (level 1)**'s HUD hotbar, tab to it and press `Enter`, and target the **Orc Warrior**.",
-     "expect": "Primary Save/Add buttons show light text on bronze in Light mode and disabled buttons look muted; `Escape` closes Try it (and unmodified Code View) without closing the sheet; Damage window disables Roll when empty or with invalid hand dice, auto-focuses the new dice box on \"+ Extra damage\", keeps unticked optional extras un-struck and unclipped; HUD hotbar key digit has a readable dark scrim over the icon and runs on `Enter`; Target Glance reads \"Standard · Medium\" (not \"Standard · 3\").",
-     "rev": 2
-    },
-    {
-     "id": "rx7d-light",
-     "v": "v0.0.774",
-     "title": "The Reaction listing in the light theme",
-     "do": "In Foundry's light theme, open **Durgan (level 1)**'s Rebuke, Reaction section; click a line, then \"+ Add\".",
-     "expect": "As the rule editor's listing: readable ink on the light page, the keywords in their column, the opened line's fields under it, + Add pressed is the filled bronze button; nothing unreadable or dark-only.",
-     "rev": 2
-    },
     {
      "id": "n846-light",
      "v": "v0.0.880",
      "title": "Light mode, and a sheet set to its own theme",
      "do": "Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.",
      "expect": "In Light the sheet, the HUD, the turn strip and the chat cards are on the light vellum with dark ink; on Dark they all turn dark. A sheet with its own theme keeps it (Durgan's light while the rest is dark), and its Configure Sheet shows the same. If any stays in the other scheme, run `game.twod12.themeInfo()` and paste its line.",
-     "rev": 2
+     "rev": 3
     }
    ]
   },
   {
    "name": "3. Terrain, Ruler & Walls",
    "items": [
-    {
-     "id": "n896-ruler-dt",
-     "v": "v0.0.896",
-     "title": "The ruler counts Difficult Terrain again",
-     "do": "In a combat, run `game.twod12.rulerInfo()` once. Then drag **Thaugrim (level 1)** 2 squares straight through **Durnik Hearthguard (level 1)**'s square, then across the squares of a Fault Line (its Difficult Terrain), and drop him once each.",
-     "expect": "The notice says Difficult Terrain is part of Foundry's movement cost (Token#_getMovementCostFunction: wrapped). Through Durnik the ruler reads 3, not 2; each Fault Line square costs 1 more on the ruler; the move strip charges the same number as the ruler, never more.",
-     "rev": 1
-    },
     {
      "id": "n885-ruler-dt",
      "v": "v0.0.885",
@@ -113,49 +52,33 @@
      "id": "n831-cuir-terrain",
      "v": "v0.0.831",
      "title": "Cuir Bouilli's Evade pays for Difficult Terrain after its first square",
-     "do": "Give **Sylwen (level 1)** the Cuir Bouilli (worn, from the compendium, in place of her Buff Coat). Next to an area of Difficult Terrain at least 2 squares deep, use her Evade and drag her 2 squares into it, one square at a time.",
-     "expect": "The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). With fewer than 2 squares left the second drag is refused (\"Evade has 1 square left\"). Before v0.0.831 an area made by a Zone cost her nothing at all.",
-     "rev": 1
+     "do": "Press Stage (since v0.0.900 it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat) next to an area of Difficult Terrain at least 2 squares deep. In combat, on her turn, use her Evade's 2 AP Version from the HUD (half her Speed: 3 squares) and drag her 2 squares into it, one at a time. On her next turn, do it again, but move her 1 square along its edge first.",
+     "expect": "The first square of Difficult Terrain costs 1 of the Evade's squares and the second costs 2 (the ruler and the Evade's bar agree). The second time, 1 square is left after the first square of Difficult Terrain, so the next drag into it is refused (\"Evade has 1 square left\").",
+     "rev": 2
     },
     {
      "id": "armor-cuir-bouilli",
      "v": "v0.0.880",
      "title": "Cuir Bouilli: an Evade into Difficult Terrain, in combat",
-     "do": "Give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat); in a combat, on her turn, next to Difficult Terrain, use Evade into it; then Advance through it.",
+     "do": "Press Stage (since v0.0.900 it also makes the Difficult Terrain), or give **Sylwen (level 1)** the Cuir Bouilli (worn, in place of her Buff Coat); in a combat, on her turn, next to Difficult Terrain, use Evade from the HUD and enter it; then Advance through it.",
      "expect": "The Evade's area shows the Difficult Terrain square at no extra and she can end there; the Advance pays as usual; without the armor the Evade can't enter it. If it fails, paste `game.combat.combatant.getFlag(\"twod12\",\"ignoreTerrain\")` after clicking Evade.",
-     "rev": 2
+     "rev": 3
     },
     {
      "id": "rules-one-square",
      "v": "v0.0.880",
      "title": "A whole Advance always moves 1 square",
-     "do": "In combat, give **Sylwen (level 1)** Speed 1 (an Effect's stats rule, Speed −7: her Speed is 8 out of an Engagement; the stepper now goes to −20), set her movement action to **Climb**, start her turn and drag her 1 square.",
+     "do": "Press Stage: **Sylwen (level 1)** gets Speed 1 (an Effect's stats rule on Speed, −7, counted as an increase: a bonus or a penalty stops at 4). Check that her sheet reads Speed 1, set her movement action to **Climb**, start her turn and drag her 1 square.",
      "expect": "The movement area shows the 8 squares around her; the drag costs 1 AP (one Advance), not 2. A drag 2 squares away still costs 2 AP per climbed square.",
-     "rev": 1
-    },
-    {
-     "id": "rules-climb-cost",
-     "v": "v0.0.880",
-     "title": "Climbing costs 2 squares a square, 1 with the Climb Feature; Foundry's ruler too",
-     "do": "In combat, select **Sylwen (level 1)**'s token, set Foundry's movement action to **Climb** and drag her 2 squares; then drag the **Climb** Feature (Features, Creature Features) onto her sheet and do it again.",
-     "expect": "Without the Feature the ruler and the movement area count 4 squares; with it, both count 2 (the ruler no longer adds Foundry's own climbing cost). With Walk, 2 either way.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "log-map",
      "v": "v0.0.773",
      "title": "The Encounter Log's JSON carries the fight's map",
-     "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region (or a Zone with a Difficult Terrain row), start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list and press its JSON button; also press it during a live combat.",
+     "do": "On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region, start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list, open the **Export** tab, click **JSON** (beside Analysis Bundle and Classic Short), then Copy. Do the same during a live combat.",
      "expect": "Near the end of the JSON, a \"map\" with \"grid\": text rows the size of the scene plus a border of \"#\", \"#\" on the squares the wall passes through and under the Tile, \"~\" on the Difficult Terrain, \".\" elsewhere; \"walls\" lists the walls. A wall drawn exactly on a grid line shows in \"walls\" but no \"#\" (that is expected). On a gridless scene there is no \"map\" and nothing breaks. No console error when the fight ends.",
-     "rev": 2
-    },
-    {
-     "id": "n880-console",
-     "v": "v0.0.880",
-     "title": "Three console errors gone",
-     "do": "In a combat, delete a combatant's token mid-turn, then move another token; open a Difficult Terrain area's behavior (an area placed by **Ragde (level 1)**'s Stonebind or the GM) and save it; change a combatant token's disposition and end a turn.",
-     "expect": "No \"turn log … does not exist in the EmbeddedCollection\", no \"targets: 0 is not a valid choice\", no \"Cannot use 'in' operator to search for 'turn'\" in the console. The behavior's Affects list shows Everyone / Allies / Enemies.",
-     "rev": 1
+     "rev": 3
     }
    ]
   },
@@ -175,24 +98,8 @@
      "v": "v0.0.894",
      "title": "The HUD's stamps keep their own room",
      "do": "Select **Thaugrim (level 1)** and move the mouse up and down his Token HUD's Actions, slowly, then fast.",
-     "expect": "The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. Say whether the stamps still stay a moment after the mouse leaves when moving fast.",
-     "rev": 1
-    },
-    {
-     "id": "n881-hud",
-     "v": "v0.0.881",
-     "title": "The Features tab, and the AP stamps let go",
-     "do": "Select **Durnik Hearthguard (level 1)**; open the HUD's Features tab and click a Feature, then a Talent; click it again. Then on the Actions tab click an Action's AP stamp, close the roll window, and move the mouse off the line. Select the **Ash Templar** and open its Features tab.",
-     "expect": "Features and Talents each have a column; a click shows the card above the line, a second click closes it. The stamps hide as soon as the mouse leaves the line. The Templar's tab lists its traits (or \"Nothing here.\").",
-     "rev": 1
-    },
-    {
-     "id": "n885-hud-discs",
-     "v": "v0.0.885",
-     "title": "The HUD's [V] / [R], the condition discs under a neighbour",
-     "do": "Select the **Ash Templar** and read its Actions tab (Searing Cut, Brand of Dread, Call of the Pyre); put a Condition on a token and move another token so it overlaps the first one's discs.",
-     "expect": "Each line shows [V] or [R] before its Distance, in the pool's color (Brand of Dread and Call of the Pyre: [R]). The discs show above their own token but under a token drawn above it.",
-     "rev": 1
+     "expect": "The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. The stamps go away at once when the mouse leaves, also when moving fast.",
+     "rev": 2
     },
     {
      "id": "n866-hud",
@@ -200,38 +107,6 @@
      "title": "The hit slash, the Mode card and the HUD's hover",
      "do": "Have **Ragde (level 1)** use Elemental Blast from the Token HUD on the **Ash Acolyte** and apply its damage; then move the mouse up and down Ragde's HUD lists.",
      "expect": "The Mode card opens beside the click (not at the top right). The slash on the Acolyte's token fades away in under a second. Hovering a line shows its Use stamps over the line's end, and no column or line moves.",
-     "rev": 1
-    },
-    {
-     "id": "n894-chat-cards",
-     "v": "v0.0.894",
-     "title": "Start of the Encounter, \"More\" and the exploded dice",
-     "do": "Start a combat with **Ragde (level 1)** and **Durnik Hearthguard (level 1)** and read the Start of the Encounter card; open a long text that fades. Then have the **Ash Templar** make a Doomed Strike until a die explodes, and open its breakdown.",
-     "expect": "Each row stays on one line, a long Use button shortened with \"…\"; no \"in turn order, top first\" under the title. \"More\" sits at the end of the faded last line, on this card and on every chat card. In the breakdown, an exploded die and its roll again are one framed group ending in its total (\"11 + 4 = 15\"), apart from the other dice.",
-     "rev": 1
-    },
-    {
-     "id": "n884-talent-category",
-     "v": "v0.0.884",
-     "title": "The playtest Talents' Actions say Combat Talent",
-     "do": "Open **Durnik Hearthguard (level 1)**'s sheet and read Oath of Burden and Bear the Blow (Shared Burden's Actions).",
-     "expect": "Each card's head reads \"Combat Talent 1\", not \"Playtest Talent 1\".",
-     "rev": 1
-    },
-    {
-     "id": "n867-judge-card",
-     "v": "v0.0.867",
-     "title": "Judge's card says who is Judged",
-     "do": "When **Durnik Hearthguard (level 1)** Judges the **Ash Acolyte** (at the start of the encounter, and once with no target, using the card's Apply effect button).",
-     "expect": "The Judge card's target line reads \"Ash Acolyte ✓ Judged\"; no \"Ash Acolyte is Judged by Durnik…\" line appears under it.",
-     "rev": 1
-    },
-    {
-     "id": "n865-judge-range",
-     "v": "v0.0.865",
-     "title": "Judge reaches any enemy Durnik can see",
-     "do": "When **Durnik Hearthguard (level 1)** Judges at the start of an encounter, pick an enemy more than 10 squares away that he can see.",
-     "expect": "The card reads \"Target: An enemy you can see\" with no Distance, and the far enemy is Judged.",
      "rev": 1
     },
     {
@@ -247,24 +122,16 @@
      "v": "v0.0.866",
      "title": "An Aura applies when its creature's movement ends",
      "do": "In a combat, move the **Ash Acolyte** so that **Durnik Hearthguard (level 1)** ends inside its Aura, then move it away again. Then, with Durnik's token selected (his vision on), put the Ash Acolyte out of his sight in a part of the map he has already seen.",
-     "expect": "Durnik gains the Aura's Effect as soon as the Acolyte's movement ends and loses it as soon as the next one ends (not one movement late, not at the end of the turn). With the Acolyte out of sight, no Aura outline or squares show through the fog of war.",
-     "rev": 1
+     "expect": "The Aura's outline moves with the Acolyte, smoothly, and stops with it. Durnik gains the Aura's Effect as soon as the Acolyte's movement ends and loses it as soon as the next one ends (not one movement late, not at the end of the turn). With the Acolyte out of sight, no Aura outline or squares show through the fog of war.",
+     "rev": 2
     },
     {
      "id": "n886-strained",
      "v": "v0.0.886",
      "title": "Strained is Speed −1",
-     "do": "When **Thaugrim (level 1)** becomes Strained, read his Speed on the sheet and his Advance; then Hinder him too.",
-     "expect": "His Speed is 1 lower than before (not 2); the state's text reads \"Speed is lowered by 1\". Hindered as well: the lower of Speed − 1 and half his Speed.",
-     "rev": 1
-    },
-    {
-     "id": "n885-stone-blood",
-     "v": "v0.0.885",
-     "title": "Stone Blood gives its Guard by itself",
-     "do": "When an **Ash Templar** hits **Thaugrim (level 1)** with Searing Cut, use Stone Blood in the Reactions message.",
-     "expect": "Thaugrim gains Guard 6 without a button click, and the Guard takes from that hit.",
-     "rev": 1
+     "do": "When **Thaugrim (level 1)** becomes Strained, read his Speed on the sheet, hover it for its breakdown, and use Advance; then Hinder him too.",
+     "expect": "His Speed is 1 lower than before, and the breakdown's Strained line says −1 (it said −2); the state's text reads \"Speed is lowered by 1\". Hindered as well: the lower of Speed − 1 and half his Speed.",
+     "rev": 2
     },
     {
      "id": "n877-battering-charge",
@@ -288,38 +155,6 @@
      "title": "Brutish Grip: Shove and Trip with both hands full, rolled with Signature",
      "do": "Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.",
      "expect": "No Release question. Shove's dialog has \"Roll · Body\" and \"Roll · Signature vs. Body\"; Trip's also has \"Signature vs. Instinct\". A Signature roll uses his Signature Modifier against the Defense on the button, and adds nothing to the damage.",
-     "rev": 1
-    },
-    {
-     "id": "n868-oa-reach",
-     "v": "v0.0.868",
-     "title": "Opportunity Attack reaches as far as his weapon",
-     "do": "Set the Range of **Thaugrim (level 1)**'s Mattock to 2 on his sheet (no compendium weapon reaches 2 yet). In a started combat, put him 2 squares from the **Orc Warrior**, then move the Orc away.",
-     "expect": "The Reactions message offers Opportunity Attack; with the Orc 3 squares away it doesn't. Move back stops on the last square within his Reach.",
-     "rev": 1
-    },
-    {
-     "id": "n868-oa-stand",
-     "v": "v0.0.868",
-     "title": "Opportunity Attack on Stand",
-     "do": "Make the **Orc Warrior** Prone next to **Thaugrim (level 1)** in a started combat, then have the Orc use Stand.",
-     "expect": "Before the Orc stands, the Reactions message offers Opportunity Attack; using it, its Basic Attack button hits the Orc. An ally of Thaugrim's standing up next to him offers nothing.",
-     "rev": 1
-    },
-    {
-     "id": "n883-witch-cards",
-     "v": "v0.0.883",
-     "title": "Hexing Stare, Crooked Step and Feed on Misery",
-     "do": "Open **Tirza (level 1)**'s sheet and the Witch's class window; read Hexing Stare, Lay a Hex, Crooked Step and Feed on Misery.",
-     "expect": "Evil Eye is gone: Hexing Stare has its text. The class window's Features are Hexing Stare, Lay a Hex, Hold the Hex and Feed on Misery. Crooked Step has no [Witch]; Feed on Misery shows [Witch].",
-     "rev": 1
-    },
-    {
-     "id": "n865-witch-targets",
-     "v": "v0.0.865",
-     "title": "The Witch's Targets and Crooked Step's Tier 2",
-     "do": "When **Tirza (level 1)** opens Hexing Stare, Crooked Step or Hold the Hex, read the card.",
-     "expect": "Target reads \"One enemy\" (Hold the Hex: \"One enemy suffering from…\"), no \"you perceive\"; Crooked Step's Tier 2 reads \"As Tier 1, but 1 round.\"",
      "rev": 1
     },
     {
@@ -363,14 +198,6 @@
      "rev": 1
     },
     {
-     "id": "n862-mind-needle",
-     "v": "v0.0.862",
-     "title": "Mind Needle ignores Low Cover",
-     "do": "With **Tirza (level 1)**, target a **Goblin Sneak** behind Low Cover with Mind Needle, then with Hexing Stare.",
-     "expect": "Mind Needle's roll window has no Low Cover Bane (it names Mind Needle as what ignores it); Hexing Stare is a Save, so no Cover row at all.",
-     "rev": 1
-    },
-    {
      "id": "n863-mind-needle-exposed",
      "v": "v0.0.881",
      "title": "Mind Needle's Strained line lowers the target's Cover",
@@ -387,35 +214,11 @@
      "rev": 1
     },
     {
-     "id": "n862-frays-surge",
-     "v": "v0.0.862",
-     "title": "Frays of Sleep spends 1 Surge",
-     "do": "In a combat, with **Tirza (level 1)** at 0 Surge, use Frays of Sleep on a **Goblin Sneak**; give her 1 Surge by hand and use it again until it rolls a Tier 1.",
-     "expect": "At 0 Surge it is refused (\"needs 1 Surge\"); with 1 it is used and her Surge drops to 0. On a Tier 1 the goblin takes 2d6! Psychic and is Exhausted 1 for 2 rounds.",
-     "rev": 1
-    },
-    {
      "id": "n864-frays-less-damage",
      "v": "v0.0.881",
      "title": "Frays of Sleep weakens every Strike, and Exhausted works on an NPC",
      "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.",
      "expect": "The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists \"Frays of Sleep (2 rounds): N less damage\", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.",
-     "rev": 1
-    },
-    {
-     "id": "n883-channel-elements",
-     "v": "v0.0.883",
-     "title": "Channel Elements names no Gate; the class window by Gate",
-     "do": "When **Ragde (level 1)** is in a combat, open Channel Elements' card, use it for 1 AP and pick the Fire Gate, then again for the Earth Gate. Open the Kineticist's class window.",
-     "expect": "The card's Effect reads \"One of your Gates becomes your active Gate (EoE).\" and no Effect names a Gate; the pick still offers Earth Gate and Fire Gate, each gives its Gate and ends the other. The class window has Features (Channel Elements, Elemental Blast), Earth Gate (Living Stone) and Fire Gate (Heat Haze).",
-     "rev": 1
-    },
-    {
-     "id": "n862-channel-elements",
-     "v": "v0.0.880",
-     "title": "Channel Elements: the Gates, one at a time",
-     "do": "Start a combat with **Ragde (level 1)** and an **Orc Warrior**. In the start stack, answer Channel Elements and pick Earth Gate. On his turn, use Channel Elements again (1 AP) and pick Fire Gate.",
-     "expect": "At the start its card's buttons read \"Use · 0 AP\" and it costs 0 AP: Ragde gains Living Stone (Earth Gate), Armor Defense and Steadiness 1 higher. The second use reads and costs 1 AP: Fire Gate replaces it and both values go back.",
      "rev": 1
     },
     {
@@ -430,9 +233,9 @@
      "id": "n895-band-banes",
      "v": "v0.0.895",
      "title": "Range Banes for a Distance in bands, with no weapon",
-     "do": "Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Elemental Blast with the Earth Gate on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares.",
+     "do": "Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then **Shift-click** Elemental Blast's stamp with the Earth Gate on the Priest (a plain click rolls with no window); then, with the Fire Gate active, Shift-click Elemental Blast again from 10 squares.",
      "expect": "The first roll's window lists \"Far range (6 sq)\" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists \"Maximum range (10 sq)\": 2 Banes. At 13 squares, the out-of-range warning and no Bane.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "n875-weapon-infusion",
@@ -486,9 +289,9 @@
      "id": "n885-stonebind",
      "v": "v0.0.885",
      "title": "Stonebind Grit's Steadiness −2 below 0",
-     "do": "When **Ragde (level 1)** lands Stonebind Grit on the **Ash Templar** (Steadiness 1) at Tier 1, open its sheet, then Push it 1.",
-     "expect": "Steadiness reads −1; the Push moves it 2 squares.",
-     "rev": 1
+     "do": "When **Ragde (level 1)** casts Stonebind Grit on the **Ash Templar** (Steadiness 1) and it gets a Tier 1 on its Body Save, open its sheet, then Push it 1.",
+     "expect": "Hindered and Steadiness −2 both apply by themselves after the Save, 2 rounds each; the card reads \"Hindered and Steadiness −2 (2 rounds)\". Steadiness reads −1; the Push moves it 2 squares.",
+     "rev": 2
     },
     {
      "id": "n864-squares",
@@ -547,14 +350,6 @@
      "rev": 1
     },
     {
-     "id": "n889-kindling",
-     "v": "v0.0.889",
-     "title": "A Last Gasp Reaction goes off by itself: Kindling",
-     "do": "In combat, have **Thaugrim (level 1)** take an **Ash Acolyte** Down; then walk **Tirza (level 1)** into the square where it fell, and walk an **Ash Priest** through it. Then give a second Acolyte Staggered (Reactions) (Effect panel) and take it Down.",
-     "expect": "No Reactions window asks about Kindling: its card posts by itself and the acolyte's square becomes a fire Zone (2 rounds). Tirza takes [V] 2 Fi on entering; the Priest takes 0 (Resistance Fire 2). The Staggered Acolyte's Kindling doesn't happen: the chat says \"No Reactions: Ash Acolyte's [Kindling]: Staggered…\". Kindling reads **Encounter · 0R** on its sheet, HUD and card; Assess's Danger line says \"a 0R Reaction\".",
-     "rev": 1
-    },
-    {
      "id": "ash-acolyte",
      "v": "v0.0.881",
      "title": "Ash Acolyte and Wolf",
@@ -568,15 +363,7 @@
      "title": "Anoint in Ash",
      "do": "When an **Ash Acolyte** casts Anoint in Ash on **Thaugrim (level 1)** and he gets a Tier 1 on his Instinct Save, have the **Ash Templar** hit him with Searing Cut (Fire).",
      "expect": "Thaugrim gains Anointed in Ash (Weakness (Fire) 3, EoT): the Templar's Fire damage is 3 higher, and he also gains Ash Catches (a Lingering 1d4 Fi with Shake Off). A Tier 2 gives Weakness (Fire) 2 only; a Slash hit gives no Ash Catches.",
-     "rev": 1
-    },
-    {
-     "id": "n887-ashfall",
-     "v": "v0.0.887",
-     "title": "Ashfall",
-     "do": "When an **Ash Acolyte** casts Ashfall on a square between **Tirza (level 1)** and the **Ash Priest**, target the Priest with Tirza, then the Priest targets Tirza.",
-     "expect": "A grey 1 Burst Zone (2 rounds). Tirza's roll takes the Obscured Bane (Field) and the Priest's gains the Boon: the ash obscures her (no Fire Resistance) and not the Priest (Resistance Fire 2). With Cinder Mantle on, a PC sees through it.",
-     "rev": 1
+     "rev": 2
     },
     {
      "id": "ash-priest",
@@ -592,14 +379,6 @@
      "title": "The Ash Priest: Censer Smoke and Feed the Pyre",
      "do": "In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Then have **Durnik Hearthguard (level 1)** take that Acolyte Down.",
      "expect": "Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows \"Only a creature that has no Fire Resistance or Immunity\"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest for 1 round (v0.0.894, was EoT) with no roll, and his Rolls take 1 Bane while he sees the priest, his next turn too.",
-     "rev": 1
-    },
-    {
-     "id": "pyre-guard",
-     "v": "v0.0.836",
-     "title": "Pyre Guard",
-     "do": "When a PC moves within 2 squares of the **Pyre Guard**, and when it uses Sweep the Legs on two PCs.",
-     "expect": "Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs (v0.0.894: a trip with the spear) rolls Arms against each target's Instinct DC, up to two within Reach 2: Tier 2 [V] 1d6! Bl and Prone, Tier 3 [V] 2d6! Bl and Prone, Tier 1 nothing.",
      "rev": 1
     },
     {
@@ -631,14 +410,6 @@
   {
    "name": "5. Classic Party vs Orc / Goblin / Wisp / Ogre",
    "items": [
-    {
-     "id": "n880-weapon-distance",
-     "v": "v0.0.880",
-     "title": "\"Weapon (1 sq.)\"",
-     "do": "When **Aveline (level 1)** looks at Raven's Beak and her Basic Attack on her sheet, her HUD and their chat cards.",
-     "expect": "Each reads \"Weapon (1 sq.)\" (the wielded weapon's reach); with no weapon wielded, \"Weapon\".",
-     "rev": 1
-    },
     {
      "id": "n880-warn-mark",
      "v": "v0.0.880",

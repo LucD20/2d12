@@ -859,6 +859,9 @@
   gap: 3px;
   margin-left: 6px;
 }
+/* v0.0.900 (Lucas, n894: "still stays"): Foundry gives every button a transition, which also delays the visibility it inherits; the stamps have none */
+.twod12-hud .hb-ln > .hb-sts,
+.twod12-hud .hb-ln > .hb-sts * { transition: none; }
 /* v0.0.881 (Lucas: "sometimes leave the AP buttons there for a moment"): a clicked stamp kept the line open through :focus-within; only keyboard focus does now */
 .twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .hb-sts { visibility: visible; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */

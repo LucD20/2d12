@@ -57,6 +57,18 @@ async function addTumbleBane(ctx, target) {
   return createEffect(target, fx, target);
 }
 
+/** v0.0.900: an area of Difficult Terrain (w x h squares from col, row of the staging origin), as an Action's area makes it; deleted at cleanup. */
+async function stageDifficultTerrain(ctx, { col = 0, row = 0, w = 2, h = 2 } = {}) {
+  const { shapesForCells } = await import("./regionshape.mjs"), { TWOD12 } = await import("./config.mjs");
+  const { gs, cx, cy } = ctx.gridOrigin(), cells = [];
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) cells.push(canvas.grid.getOffset({ x: cx + (col + i) * gs + gs / 2, y: cy + (row + j) * gs + gs / 2 }));
+  const difficulties = Object.fromEntries(Object.keys(TWOD12.movementActions).map(k => [k, 2]));
+  const [r] = await canvas.scene.createEmbeddedDocuments("Region", [{ name: "Difficult Terrain (Test)", color: "#8a6d3b", visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, flags: { [F]: { autoTest: true } },
+    shapes: shapesForCells(cells, (i, j) => canvas.grid.getTopLeftPoint({ i, j }), canvas.grid.size), behaviors: [{ type: "modifyMovementCost", name: "Difficult Terrain", system: { difficulties } }] }], { twod12Area: true });
+  ctx.onCleanup(async () => { try { if (canvas.scene?.regions?.get(r?.id)) await r.delete(); } catch (e) { /* gone */ } });
+  return r ?? null;
+}
+
 /** Returns bespoke per-test `stage(ctx)` recipes keyed by checklist test id. */
 export function stageRecipes() {
   return {
@@ -77,11 +89,12 @@ export function stageRecipes() {
     // ---- 3. Terrain, Ruler & Walls ----
     "n831-cuir-terrain": {
       mode: "stage",
-      summary: "Stages Sylwen wearing Cuir Bouilli (replaces Buff Coat) in combat for Difficult Terrain Evade check",
+      summary: "Stages Sylwen wearing Cuir Bouilli (replaces Buff Coat) in combat, beside 2 x 3 squares of Difficult Terrain, for the Evade check",
       async stage(ctx) {
         const { actor: syl } = await ctx.spawn(SYL, { col: -1, row: 0 });
         await ctx.spawn(ORC, { col: 3, row: 0 });
         await ctx.wearArmor(syl, "Cuir Bouilli");
+        await stageDifficultTerrain(ctx, { col: 0, row: -1, w: 2, h: 3 });
         await ctx.startCombat();
         await ctx.select(SYL);
       }
@@ -89,11 +102,12 @@ export function stageRecipes() {
 
     "armor-cuir-bouilli": {
       mode: "stage",
-      summary: "Stages Sylwen wearing Cuir Bouilli (replaces Buff Coat) in combat for Evade/Advance DT check",
+      summary: "Stages Sylwen wearing Cuir Bouilli (replaces Buff Coat) in combat, beside 2 x 3 squares of Difficult Terrain, for the Evade/Advance check",
       async stage(ctx) {
         const { actor: syl } = await ctx.spawn(SYL, { col: -1, row: 0 });
         await ctx.spawn(ORC, { col: 3, row: 0 });
         await ctx.wearArmor(syl, "Cuir Bouilli");
+        await stageDifficultTerrain(ctx, { col: 0, row: -1, w: 2, h: 3 });
         await ctx.startCombat();
         await ctx.select(SYL);
       }
@@ -106,7 +120,7 @@ export function stageRecipes() {
         const { actor: syl } = await ctx.spawn(SYL, { col: 0, row: 0 });
         await ctx.spawn(ORC, { col: 4, row: 0 });
         const fx = await ctx.createWorldEffect("Speed −7 (Test)", [{
-          ruleType: "stats", stat: "speed", amount: -7
+          ruleType: "stats", stat: "speed", amount: -7, countsAs: "increase"   // v0.0.900: a bonus stops at −4 (book, the bonus cap)
         }]);
         const { createEffect } = await import("./effects.mjs");
         await createEffect(syl, fx, syl);
