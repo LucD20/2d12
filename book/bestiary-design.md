@@ -1060,6 +1060,11 @@ The Wolf's Pounce Advances on any path, no longer a straight line (Lucas, 2026-1
 
 What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.
 
+### The Wolf's Actions (2026-12-21; Lucas: "1 and 3 is fine, hit and run isnt necessary")
+
+- **Howl unnerves:** Tier 3 adds Daunted of the wolf (EoT); the guide's step 5 says why. Hit and Run stays on Bite alone.
+- **A plain wolf:** no Ashbound Tag or Fire Resistance in the Ash Cult's fights, so Censer Smoke catches it (the kit tells the GM). An Ash Hound waits until a playtest asks for one.
+
 ### The Pyre Guard's Actions (2026-12-21; Lucas: "Both as written, build the movement stop")
 
 - **Not One Step holds the ground on a Tier 3:** the Spear Thrust's Tier 3 disrupts the mover's movement, which ends where it was. A Soldier "holds its ground and punishes an enemy that moves"; before, it only punished. Tier 3 only, because Not One Step can come on every creature's turn (Turn, paid with the guard's AP) and the Scoundrel's and the Archer's movement is on the watch list.

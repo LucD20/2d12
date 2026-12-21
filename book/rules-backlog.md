@@ -5,6 +5,11 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE WOLF (Lucas, 2026-12-21, the Ash Cult NPC review: "1 and 3 is fine, hit and run isnt necessary"; Foundry v0.0.900)
+
+- [x] **(Chapter 14, Wolf and the guide's step 5; Foundry v0.0.900)** Howl's Tier 3 adds Daunted of the wolf (EoT): a howl that frightens, for its [Fear] trait. Under a point of price; the CV stays 50.
+- [x] **(Ash Cult kit, fight 1)** The Wolf stays a plain wolf (no Ashbound, no Fire Resistance): it is the book's worked example. The kit says Censer Smoke catches it. Hit and Run after Pounce: declined.
+
 ## THE PYRE GUARD (Lucas, 2026-12-21, the Ash Cult NPC review: "Both as written, build the movement stop"; `pack-ashcult-fixes`, Foundry v0.0.899)
 
 - [x] **(Chapter 14, Pyre Guard; Foundry v0.0.899)** Not One Step: on a Tier 3, the target's movement is disrupted and ends in the square it was in (Chapter 2, Disrupting Actions). Why: a Soldier "holds its ground", and the card only punished. Tier 3 only, for the watch item on the Scoundrel's and the Archer's movement.

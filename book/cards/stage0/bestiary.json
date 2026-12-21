@@ -1964,7 +1964,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[R] 2d6 Ps."
+     "text": "[R] 2d6 Ps; Daunted of the wolf (EoT)."
     },
     {
      "label": "Critical",
@@ -1974,7 +1974,15 @@
    "foundry": {
     "img": "icons/svg/sound.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Daunted of the wolf (EoT) on a Tier 3.",
+    "version": {
+     "sub": [
+      [
+       "Daunted of the wolf (EoT)",
+       "@Condition[daunted|eot]{Daunted} of the wolf (EoT)"
+      ]
+     ]
+    }
    }
   },
   {
