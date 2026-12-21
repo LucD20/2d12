@@ -1060,6 +1060,12 @@ The Wolf's Pounce Advances on any path, no longer a straight line (Lucas, 2026-1
 
 What to watch: whether the Priest's Aura is felt, whether Not One Step stops the Scoundrel's and the Archer's movement too often, whether the Templar's pull into the pyre reads as fair.
 
+### The Pyre Guard's Actions (2026-12-21; Lucas: "Both as written, build the movement stop")
+
+- **Not One Step holds the ground on a Tier 3:** the Spear Thrust's Tier 3 disrupts the mover's movement, which ends where it was. A Soldier "holds its ground and punishes an enemy that moves"; before, it only punished. Tier 3 only, because Not One Step can come on every creature's turn (Turn, paid with the guard's AP) and the Scoundrel's and the Archer's movement is on the watch list.
+- **Pitch Pot's pitch sticks:** Lingering [V] 1d4 Fi (Bo/In) on a Tier 3; it doesn't stack with Anoint in Ash's Fire Lingering.
+- **Kept:** Spear Thrust, Sweep the Legs; no Feature for now (an Aura of Difficult Terrain would set off Not One Step far more often). CV 100.
+
 ### The Templar's Actions (2026-12-20; Lucas took the four and set Pyre Burst's pattern: "end [...] not entering")
 
 - **Searing Cut deals Fire;** **Brand of Dread** gives Daunted of the templar (EoT) on a Tier 3, a Basic attack's rider like the Ogre's Roar.

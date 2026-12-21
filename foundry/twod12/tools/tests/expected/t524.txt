@@ -50,8 +50,8 @@ offered at 3 after, not before: true
    card line: {"system.triggerText":"An enemy within 3 squares of you moves."}
    a key no line owns: null
 the moment keeps its terms: true 
-   + Add offers (Bear the Blow, nothing held): heldDamage | Rebuke: nothing | Push Through: heldEffects
-held lines: an Interrupt's, at its moment: true 
+   + Add offers (Bear the Blow, nothing held): heldDamage | Rebuke: disruptsMove | Push Through: heldEffects
+held lines: an Interrupt's, at its moment; a movement Reaction is offered disruptsMove (v0.0.899): true 
    add / remove: {"system.heldDamage":"halve"} {"system.heldDamage":""}
 --- 4. "+ Add › Only when…": what each moment offers has no issue there
    encounterStart: 14 families

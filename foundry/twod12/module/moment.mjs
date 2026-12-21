@@ -744,6 +744,11 @@ async function resolveStack(L) {
     // v0.0.275: what it did, for the resolved message (the tier its roll card shows, a creature it took Down); nothing guessed
     const tgt = actorOf(docSync(r.targetUuid));
     r.out = { tier: Number(res.tier) || 0, crit: !!res.crit, down: r.role === "attack" && isDown(tgt) };
+    // v0.0.899 (Lucas, 2026-12-21, Not One Step: "build the movement stop"): a movement Reaction whose roll reached its disruptsMove Tier ends the movement
+    if (res.ok && (r.moment === "movement" || r.moment === "entering")) {
+      let it = null; try { const d = await fromUuid(r.actorUuid); it = (d?.documentName === "Actor" ? d : d?.actor)?.items?.get?.(r.itemId) ?? null; } catch (e) { it = null; }
+      if (disruptsAt(it?.system, r.out.tier)) { try { r.out.disrupted = await disruptMove(st, it); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
+    }
     used.push({ moment: r.moment, actorUuid: r.actorUuid, itemId: r.itemId, ok: !!res.ok });
   }
   if (st.hold && st.base?.face?.actorUuid && sourceDown(st)) st.base.never = true;
@@ -1048,6 +1053,25 @@ async function openRowItem(r) {
   item.sheet.render(true);
 }
 /** v0.0.273 (Lucas): Move back: the mover goes back to the square its movement left (the trigger), its movement as it was before (refunded). */
+/** v0.0.899 (Not One Step): pure: does this Reaction's roll, at this Tier, disrupt the movement it answers (system.disruptsMove: "t2", "t3")? */
+export const disruptsAt = (sys, tier) => { const min = { t2: 2, t3: 3 }[sys?.disruptsMove] ?? 0; return min > 0 && (Number(tier) || 0) >= min; };
+/**
+ * v0.0.899 (book, Chapter 2, Disrupting Actions: "a disrupted movement ends in the square the creature was in"): the mover goes back to the square
+ * where the Reaction came (the moment's Move back square, with no square refunded) and its movement ends (movestate.mjs "ended"). Returns true when done.
+ */
+async function disruptMove(st, item) {
+  const b = st.base?.back ?? st.back;
+  if (!b || b.used) return false;
+  let doc = null; try { doc = await fromUuid(b.tokenUuid); } catch (e) { doc = null; }
+  if (!doc) return false;
+  b.used = true;
+  if (Math.abs((doc.x ?? 0) - b.x) > 1 || Math.abs((doc.y ?? 0) - b.y) > 1) await doc.update({ x: b.x, y: b.y }, { twod12Move: "undo", animate: true });
+  try { const { clearMoveUndo } = await import("./move.mjs"); await clearMoveUndo(doc.id); } catch (e) { /* no move module */ }
+  const c = game.combat?.combatants?.get?.(b.combatantId) ?? game.combat?.combatants?.find?.(x => x.tokenId === doc.id);
+  if (c) { try { const { endMoveState } = await import("./movestate.mjs"); await endMoveState(c, "ended"); } catch (e) { console.warn("twod12 | a disrupted movement", e); } }
+  try { await ChatMessage.create({ content: sysLine("fa-hand", `<b>${esc(cleanName(doc.name))}</b>'s movement is disrupted by ${esc(item?.name ?? "a Reaction")}: it ends here.`, "rxnote") }); } catch (e) { /* no chat */ }
+  return true;
+}
 async function moveBack(msg, st, toStart = false) {
   const b = st.base?.back ?? st.back;
   if (!b || b.used) return;
