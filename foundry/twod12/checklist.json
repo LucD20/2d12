@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n895-band-banes",
+     "v": "v0.0.895",
+     "title": "Range Banes for a Distance in bands, with no weapon",
+     "do": "Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Elemental Blast with the Earth Gate on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares.",
+     "expect": "The first roll's window lists \"Far range (6 sq)\" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists \"Maximum range (10 sq)\": 2 Banes. At 13 squares, the out-of-range warning and no Bane.",
+     "rev": 1
+    },
+    {
      "id": "n894-fault-line",
      "v": "v0.0.894",
      "title": "Fault Line's Distance, and the slow table",

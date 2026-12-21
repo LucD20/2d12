@@ -30,6 +30,10 @@ Expect: Damage lands without an Apply click (the world setting Apply damage auto
 
 ## Now
 
+### n895-band-banes · v0.0.895 · Range Banes for a Distance in bands, with no weapon
+Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Elemental Blast with the Earth Gate on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares.
+Expect: The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.
+
 ### n894-fault-line · v0.0.894 · Fault Line's Distance, and the slow table
 Do: Have **Ragde (level 1)** use Fault Line (3 AP) on an **Ash Acolyte**, raise its Stone Slab, and read the chat card. Keep playing a few turns; if the table slows down, run `game.twod12.perfInfo()` in the console before refreshing and paste its line.
 Expect: The card shows Distance 4 sq. beside the Line. No deprecation warning about WALL_SENSE_TYPES when the Stone Slab rises. If it slows, the perfInfo line names what keeps running.

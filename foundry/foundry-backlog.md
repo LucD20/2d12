@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.894**. Tests: `node tools/tests/run.mjs` (588 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.895**. Tests: `node tools/tests/run.mjs` (588 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -14,7 +14,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.894: `startstack.mjs`, `cards-chat.css`)** Start of the Encounter: one line a row, no "top first"; "More" on the faded line on every chat card (Lucas: "put the more in the fading line across all chat cards").
 - [x] **(v0.0.894: `chatcards.mjs rbDieGroup`; t211)** An exploded die in the breakdown is one framed group with its total (his Doomed Spear Thrust read as three dice; the sum was right).
 - [x] **(v0.0.894: `objects.mjs`)** CONST.EDGE_SENSE_TYPES for the Stone Slab's walls.
+- [x] **(v0.0.895: `actions.mjs` bandRange)** A Distance in bands with no weapon gave no range Banes (Ragde's Elemental Blast under Weapon Infusion (Thrown), 6 squares from the Priest: only Low cover counted).
 - [ ] **The table slowed down after Fault Line until a refresh.** Not found in the code (the placement and the pick bar clean up after themselves). `game.twod12.perfInfo()` (v0.0.894, `perf.mjs`) prints the ticker's listeners, the map's pointer listeners, the hooks and the area animations: waiting on his line from a slow table (n894-fault-line).
+- [ ] **The ruler near Fault Line (Lucas, 2026-12-21: "Very weird foundry ruler bug", three drags of Thaugrim):** 3 squares down through Durnik's square onto the Stone Slab read 3 sq (Durnik's square is Difficult Terrain for him, and the slab blocks: 4 or more, or refused); 2 right through the orange square read 2; 2 right and 1 down read 4 (+4) on a bent line (2, or 3 as a second diagonal, unless a square on it is Difficult Terrain). Not reproduced; waiting on `game.twod12.rulerInfo()` from that scene (the open n841 line) and which zone the orange squares are.
 - [ ] **The HUD's stamps stay a moment when the mouse moves fast.** Pure CSS :hover, no timer found; maybe the same slowness. Waiting on n894-hud-stamps.
 
 ## THE ASH CULT PLAYTEST'S NOTES (Lucas, 2026-12-19; Fight 2 plus a Wolf, 6 rounds; built in v0.0.885, `pack-ashcult-fixes`; not tried in Foundry)

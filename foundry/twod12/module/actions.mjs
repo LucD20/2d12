@@ -894,6 +894,11 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.748: a Thrown weapon the player chose to throw is used as a Ranged weapon (its thrown Range, 1 less [W] on Tiers 2 and 3, it leaves the hand)
   const throwIt = !!opts.throwIt && !!previewWeapon && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") && !it.traits.has("melee");
   const wUse = it.traits.has("weapon") && previewWeapon ? weaponUse(previewWeapon, throwIt ? new Set([...it.traits, "ranged"]) : it.traits, s.reach ?? 1, wpnSquares) : null;
+  // v0.0.894 (Lucas, Fight 2: "shouldnt this be -2 because of cover + distance?"; book, Chapter 3, Weapon Range): a Distance written as bands
+  // ("4 / 8 / 12": Elemental Blast's Fire Gate, Weapon Infusion (Thrown)) gives the far and maximum bands' Banes with no weapon too; beyond the
+  // longest it stays the warning of v0.0.875, never a block
+  const bandNums = !wUse && (it.traits.has("power") || it.traits.has("spell")) ? distanceNums(it.distance) : null;
+  const bandRange = bandNums && bandNums.length > 1 ? bandNums.join("/") : "";
   const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
   const useTraits = new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
@@ -977,6 +982,10 @@ export async function useAction(actor, item, opts = {}) {
         if (gain === "boon") extraMods.push({ id: `syn:obscured-you|${a.uuid}`, name: `Obscured by ${tk.name}`, boons: 1, banes: 0, bb: "field", match: true, predicate: `${tk.name} perceives you as Obscured: ${pm.why}` });
         if (gain === "favored") { row.favored = true; row.note.push({ text: `${mineT === "hidden" ? "Hidden" : "Unsensed"} to it`, cls: "boon" }); }
       }
+      if (bandRange && selfToken && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon (out of range: the warning, not a skip)
+        const band = rangeBand(squaresBetween(selfToken, tk), bandRange);
+        if (band?.banes && !band.out) extraMods.push({ id: `syn:range|${a.uuid}`, name: `${band.label} (${tk.name})`, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
+      }
       if (wUse?.range && selfToken && !isAreaAction) {
         const band = rangeBand(squaresBetween(selfToken, tk), wUse.range);
         if (band?.out && !withSetup) { skipped.push(`${tk.name}: out of range (${band.squares} squares, maximum ${band.max})`); continue; }
@@ -1047,6 +1056,10 @@ export async function useAction(actor, item, opts = {}) {
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
     const dn = distanceNums(it.distance), sq = squaresBetween(selfToken, targetToken);
     if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
+  }
+  if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
+    const band = rangeBand(squaresBetween(selfToken, targetToken), bandRange);
+    if (band?.banes && !band.out) extraMods.push({ id: "syn:range", name: band.label, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
   }
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
