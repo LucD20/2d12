@@ -135,7 +135,7 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "You knot a little spite into the words before you speak them.",
     frequency: "Round",
-    cost: "0 AP",
+    cost: "1 AP",
     traits: ["witch", "focus", "magical"],
     target: "You",
     body: [
@@ -219,7 +219,7 @@ export const PARTY1_CARDS = [
       { label: "Save", text: "Instinct" },
       { label: "Tier 1", text: "The first [Move] Action the target uses on its turn costs 1 extra AP, or it falls Prone after its first square and the Action ends (2 rounds)." },
       { label: "Tier 2", text: "As Tier 1, but 1 round." },
-      { label: "Tier 3", text: "Its next [Move] Action before EoT costs 1 extra square to start." },
+      { label: "Tier 3", text: "Its next [Move] Action costs 1 extra square to start (EoT)." },
       { label: "Overcast", text: "Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1." }
     ],
     // v0.0.876 (E9; Lucas, 2026-12-19: "The first Move action on their turn, they must use 1 extra AP or they fall prone after the first square the their
@@ -737,7 +737,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     track();
   }
   add("effects", "effect", "Crooked Step (Stumble)", "icons/svg/falling.svg", fxSys(
-    "<p>Your next [Move] Action before EoT costs 1 extra square to start: 1 less Speed for it.</p>",
+    "<p>Your next [Move] Action costs 1 extra square to start (EoT): 1 less Speed for it.</p>",
     [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
     { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
   track();

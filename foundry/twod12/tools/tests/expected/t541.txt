@@ -11,7 +11,7 @@ ok   on: the [HT] reaches Ragde and the Goblin; off: the Goblin only
   on: ⟦h:HT: Turn⟧ Creatures inside, and Ragde, take ⟦d:V:1d4! [V]⟧ ⟦s:Fi⟧ damage.
   off: ⟦h:HT: Turn⟧ Creatures inside take ⟦d:V:1d4! [V]⟧ ⟦s:Fi⟧ damage.
 ok   the row's sentence names Ragde only when he is in it
-  the card over the area: on "Everyone: Hazardous Terrain, 1d4! Fire" | off "Everyone but you: Hazardous Terrain, 1d4! Fire"
+  the card over the area: on "Everyone: Hazardous Terrain [HT: Turn], 1d4! Fire" | off "Everyone but you: Hazardous Terrain [HT: Turn], 1d4! Fire"
 ok   the card over the area: Everyone (on), Everyone but you (off)
   groups: Everyone but you (Hazardous Terrain, 1d4! Fire) / Allies and you (Guard 2 at the start of their turns) / Enemies (Difficult Terrain) | foot: 1 round
 ok   the groups keep "but you" and "and you" in their heads

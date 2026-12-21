@@ -46,7 +46,7 @@
    "level": 1,
    "flavor": "You knot a little spite into the words before you speak them.",
    "frequency": "Round",
-   "cost": "0 AP",
+   "cost": "1 AP",
    "traits": [
     "witch",
     "focus",
@@ -182,7 +182,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "Its next [Move] Action before EoT costs 1 extra square to start."
+     "text": "Its next [Move] Action costs 1 extra square to start (EoT)."
     },
     {
      "label": "Overcast",

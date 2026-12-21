@@ -1,7 +1,8 @@
 // v0.0.350 (Lucas, playtest 4: "hovering over an area should show a small tooltip of what it does, for example Covering Fire: '1 Bane on Strike
 // Actions / Allies +1 Defense'"): over a placed area (a Zone's region), a small card follows the mouse: its name, then one line per thing it does
 // (an Effect it gives to allies / enemies / everyone inside, a heal, a hazard, Difficult Terrain). Nothing is saved; it reads the region's flags.
-import { zoneRows, evalFormula, refValues, otTag } from "./fxrules.mjs";
+import { zoneRows, evalFormula, refValues, otTag, htPatterns } from "./fxrules.mjs";
+const HT_WORD = { entering: "Entering", turn: "Turn", movement: "Movement" };
 import { highlightText, TWOD12 } from "./config.mjs";
 const F = "twod12";
 const WHO = { allies: "Allies", enemies: "Enemies", everyone: "Everyone" };
@@ -26,7 +27,8 @@ export function zoneTipLines(z, nameOf = () => null, origin = null) {
     const who = `${WHO[row.affects] ?? "Inside"}${row.affects === "everyone" ? (row.alsoOrigin ? "" : " but you") : row.alsoOrigin ? " and you" : ""}`;
     if (row.row === "givesEffect" && row.effect?.uuid) { const n = nameOf(row.effect.uuid); lines.push(`${who}: ${shortWords(n?.name ?? (z.names?.[row.effect.uuid] || row.effect.name || "an Effect"), n?.summary)}`); }
     else if (row.row === "heals") lines.push(`${who}: heal ${worked(row.amount, origin)} at the start of their turns`);
-    else if (row.row === "hazardousTerrain") lines.push(`${who}: Hazardous Terrain, ${(row.damage ?? []).map(d => `${worked(d.dice, origin)}${d.subtype ? ` ${TWOD12.subtypes?.[d.subtype] ?? d.subtype}` : ""}`).join(" + ") || "damage"}`);
+    // v0.0.898 (Lucas, Fight 1's notes: "HT tooltip on the map doesnt say if its Entering etc"): its triggers, as the cards write them
+    else if (row.row === "hazardousTerrain") lines.push(`${who}: Hazardous Terrain [HT: ${htPatterns(row).map(k => HT_WORD[k] ?? k).join(", ")}], ${(row.damage ?? []).map(d => `${worked(d.dice, origin)}${d.subtype ? ` ${TWOD12.subtypes?.[d.subtype] ?? d.subtype}` : ""}`).join(" + ") || "damage"}`);
     else if (row.row === "difficultTerrain") lines.push(`${who}: Difficult Terrain`);
     else if (row.row === "obscuringTerrain") lines.push(`${who}: [${otTag(row)}]`);
     else if (row.row === "notSolidGround") lines.push(`${who}: not solid ground`);

@@ -105,6 +105,10 @@ Expect: No "turn log … does not exist in the EmbeddedCollection", no "targets:
 
 ## 4. Party 1 vs Ash Cult
 
+### n898-hex · v0.0.898 · Lay a Hex at 1 AP, the hex seal, the HT tooltip
+Do: In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an **Ash Acolyte** until it fails its Save; read Crooked Step's Tier 3. Then have an **Ash Acolyte** go Down (Kindling) and hover its burning square.
+Expect: Lay a Hex costs 1 AP. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads "Its next [Move] Action costs 1 extra square to start (EoT)." The tooltip over the burning square says "Hazardous Terrain [HT: Entering]".
+
 ### n894-hud-stamps · v0.0.894 · The HUD's stamps keep their own room
 Do: Select **Thaugrim (level 1)** and move the mouse up and down his Token HUD's Actions, slowly, then fast.
 Expect: The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. Say whether the stamps still stay a moment after the mouse leaves when moving fast.

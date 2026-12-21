@@ -119,7 +119,7 @@
 > **Distance:** `6 sq.` · **Target:** One enemy · **Save:** Mind Save vs. Power DC.
 > **Tier 1:** **Riled 2** `(1 round)`. · **Tier 2:** **Riled 1** `(1 round)`. · **Tier 3:** No effect.
 
-> **Lay a Hex** · Witch Feature · `Round · 0 AP` · `[Witch, Focus, Magical]`
+> **Lay a Hex** · Witch Feature · `Round · 1 AP` · `[Witch, Focus, Magical]`
 > *You knot a little spite into the words before you speak them.*
 > **Target:** You. **Effect:** Your next `[Spell]` Action this turn gains the `[Witch]` trait.
 
@@ -142,7 +142,7 @@
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Instinct Save vs. Power DC.
    - **T1:** The first `[Move]` Action the target uses on its turn costs **1 extra AP**, or it falls **Prone** after its first square and the Action ends `(2 rounds)`.
    - **T2:** As T1, but `1 round`.
-   - **T3:** Its next `[Move]` Action before EoT costs **1 extra square** to start.
+   - **T3:** Its next `[Move]` Action costs **1 extra square** to start (EoT).
    - **Overcast:** Carry, Echo. **+1 Surge:** Before it falls Prone from this curse, you can Slide it 1.
 3. **Borrowed Pace** *(Astral 1 • Enchantment 1 · `Round · 1 AP` · `[Power, Save, Focus, Magical, Spell, Woven]`)*
    - *Distance:* `6 sq.` · *Target:* One enemy · *Save:* Appeal Save vs. Power DC.

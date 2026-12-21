@@ -1795,7 +1795,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "Its next [Move] Action before EoT costs 1 extra square to start."
+    "text": "Its next [Move] Action costs 1 extra square to start (EoT)."
    },
    {
     "label": "Overcast",

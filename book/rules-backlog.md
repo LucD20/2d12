@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE WITCH AFTER FIGHT 1 (Lucas, 2026-12-21, his notes on Fight 1; `pack-fight1-notes`, Foundry v0.0.898)
+
+- [x] **(`cards/stage0/witch.json`, `playtest-drafts/party-1.md`)** Lay a Hex costs 1 AP (was 0). Lucas: "Witch's Lay the Hex hsould cost 1 AP".
+- [x] **(Crooked Step, Tier 3)** "Its next [Move] Action costs 1 extra square to start (EoT)." (was "before EoT"; Lucas: the duration goes at the end). The only "before EoT" in the spells.
+- [ ] **Later, his order:** a fuller roll dialog for spells (Overcast untested because of it), then the Fighter ("Improving basic actions doesnt make an interesting class"). A HUD tab "Spells" sorted by Path or School.
+
 ## FIGHT 2 AGAIN: THE PRIEST AND THE GUARD (Lucas, 2026-12-21, his Fight 2 notes; `pack-fight2-rerun`, Foundry v0.0.894)
 
 - [x] **(Chapter 14, Ash Priest; Foundry v0.0.894)** Feed the Pyre: Daunted of the priest for **1 round** (was EoT). Lucas: "should be 1 round, otherwise it doesnt nothing at the end of the turn".

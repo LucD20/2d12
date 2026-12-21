@@ -55,8 +55,24 @@ function readQuarryMarks() {
       if (q?.uuid) out.set(q.uuid, [...(out.get(q.uuid) ?? []), { src, kind: String(q.kind || "quarry").toLowerCase(), color: markColor(q.kind) }]);
     }
   }
+  // v0.0.898 (Lucas, Fight 1's notes: "An indicator, like the judge, should appear on a hexed creature"): a creature with an Effect that a [Witch]
+  // Action gave (its cause's traits: the one Hold the Hex can extend) shows the Witch's seal, one a Witch, for her owners and the GM
+  for (const doc of canvas?.scene?.tokens ?? []) {
+    const seen = new Set();
+    for (const e of doc.actor?.effects ?? []) {
+      const c = e.disabled ? null : e.flags?.[F]?.cause;
+      if (!c?.originUuid || !(c.traits ?? []).map(String).includes("witch") || seen.has(c.originUuid)) continue;
+      let w = null; try { w = fromUuidSync(c.originUuid); } catch (err) { w = null; }
+      if (!w || !(game.user.isGM || w.isOwner)) continue;
+      seen.add(c.originUuid);
+      const src = (w.isToken ? w.token?.texture?.src : w.getActiveTokens?.()[0]?.document?.texture?.src) || w.prototypeToken?.texture?.src || w.img || "";
+      out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6 }]);
+    }
+  }
   return out;
 }
+/** Pure (v0.0.898): does an applied Effect's flags make its bearer hexed (given by a [Witch] Action)? */
+export const isHexEffect = flags => !!flags?.cause?.originUuid && (flags.cause.traits ?? []).map(String).includes("witch");
 
 /** Pure layout helper for right-edge Heraldic Portrait Seals so multiple marks never collide. */
 export function markSealLayout(count, tokenW = 100) {
@@ -113,6 +129,7 @@ function drawQuarryMark(token, marks = quarryMarks()) {
     const kind = typeof entry === "object" ? String(entry?.kind || "quarry") : "quarry";
     const isJudge = kind === "judge";
     const isBound = kind === "bound";
+    const isHex = kind === "hex";   // v0.0.898: a violet seal with an eye
     const { x, y, r } = slots[k];
 
     const box = new PIXI.Container();
@@ -134,6 +151,11 @@ function drawQuarryMark(token, marks = quarryMarks()) {
     } else if (isBound) {
       // Bound Ally: gilded bronze medallion
       mCircle(back, 0, 0, r * 1.15, 0x241c11, Math.max(1.5, r * 0.11), 0xd2a75a, 0.96);
+    } else if (isHex) {
+      // Hexed: a dark violet hexagon behind the portrait
+      const pts = [];
+      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 - Math.PI / 2; pts.push(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3); }
+      mPoly(back, pts, 0x1c1226, Math.max(1.5, r * 0.11), 0x9a6ad6, 0.96);
     } else {
       // Dark-iron medallion + 4 diagonal crimson broadhead barbs pointing inward
       mCircle(back, 0, 0, r * 1.15, 0x1f1412, Math.max(1.4, r * 0.1), 0x8f2920, 0.96);
@@ -172,6 +194,13 @@ function drawQuarryMark(token, marks = quarryMarks()) {
       mLine(front, bx - cs * 0.85, by, bx + cs * 0.85, by, cw, 0xf5dc93);
     } else if (isBound) {
       mCircle(front, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xd2a75a, 1);
+    } else if (isHex) {
+      mCircle(front, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xc39cf0, 1);
+      // Bottom-right eye badge
+      const bx = r * 0.74, by = r * 0.74, br = r * 0.42;
+      mCircle(front, bx, by, br, 0x1c1226, Math.max(1.2, r * 0.09), 0xc39cf0, 1);
+      mPoly(front, [bx - br * 0.7, by, bx, by - br * 0.42, bx + br * 0.7, by, bx, by + br * 0.42], 0xc39cf0, 0, 0, 1);
+      mCircle(front, bx, by, br * 0.2, 0x1c1226, 0, 0, 1);
     } else {
       mCircle(front, 0, 0, r * 0.96, null, Math.max(2, r * 0.14), 0xe86858, 1);
       // Bottom-right dark-iron arrowhead badge
@@ -264,6 +293,8 @@ export function registerMarkHooks() {
   Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });
   Hooks.on("updateActor", (actor, ch) => { if (ch && ("ownership" in ch || "prototypeToken" in ch || "img" in ch)) forgetQuarryMarks(); });
   Hooks.on("updateActor", (actor, change) => { const f = change?.flags?.twod12; if (f && ("quarry" in f || "-=quarry" in f || "marks" in f || "-=marks" in f)) redrawQuarryMarks(); });
+  // v0.0.898: a hex comes and goes with its Effect
+  for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, effect => { if (effect?.parent?.documentName === "Actor" && isHexEffect(effect.flags?.[F])) redrawQuarryMarks(); });
   // The marked creature dies or goes Down: the mark ends, and the marker's "When the creature it marked goes Down" messages are posted (the active GM).
   Hooks.on("createActiveEffect", async effect => {
     if (!game.user.isActiveGM) return;
