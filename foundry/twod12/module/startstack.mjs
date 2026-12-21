@@ -41,7 +41,7 @@ export function stackHtml(st) {
       : "";
     return `<div class="ss-it ${r.state}${n === 0 ? " top" : ""}" data-i="${i}"><div class="ss-row">${before ? `<span class="ss-grip ss-gm" aria-label="Drag to change the order">${fa("fa-solid fa-grip-vertical")}</span>` : ""}<span class="ss-num">${n + 1}</span>${face(r)}<b class="ss-nm">${esc(r.name)}</b>${mark}<span class="ss-btns">${use}${card}${gm}</span></div>${desc}</div>`;
   }).join("");
-  const sub = before ? "in turn order, top first" : resolved(st) ? "" : "in progress, top first";   // v0.0.783 (Lucas, [Chain] Q15): was "resolved" / "resolving"; v0.0.865 (Lucas): no "done"
+  const sub = "";   // v0.0.894 (Lucas, Fight 2's notes: "remove 'in order, top first'"): no state line under the title (was "in turn order, top first")
   const foot = before ? `<div class="ss-ft ss-gm"><button type="button" class="ui-btn ui-btn-primary ss-begin" data-ss="begin">${fa("fa-solid fa-play")} Begin</button></div>`
     : resolved(st) ? `<div class="ss-end">${fa("fa-solid fa-flag-checkered")} ${st.first ? `<b>${esc(st.first)}</b>'s turn begins.` : "The first turn begins."}</div>`
       : `<div class="ss-ft ss-busy">${fa("fa-solid fa-spinner fa-spin")} In progress: the top row is used by its creature.</div>`;

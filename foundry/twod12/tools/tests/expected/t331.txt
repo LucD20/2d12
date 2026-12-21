@@ -29,7 +29,7 @@ a Critical (Doubles on a Tier 3): Total Critical · Doubles 23
 a Critical by 20 over: Total Critical · 20 over 36 | hidden: Total Critical 36
 hidden Defense: the badge keeps its word:  | a Save's DC is never hidden: 
 no target: DC 13: Total 11 | forced: Total Forced 11
-an exploded die: 12 6 11 + 6 4 | the Flat as its own line: +1 Situational
+an exploded die: 12 6 11 + 6 = 17 4 | the Flat as its own line: +1 Situational
 Applied, under the total: Applied: Killer's Focus | a link: true | after the sum: true
 an unnamed Boon counted by hand before v0.0.292: +1 Flanking | +1 (no name)
 the parts reach the roll's total: true

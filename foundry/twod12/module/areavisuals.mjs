@@ -233,6 +233,9 @@ export function syncAreaVisual(key, { cells = [], traits = [], subtypes = [], ro
   startTicker();
 }
 
+/** v0.0.894: how many live area animations and casts are drawn (game.twod12.perfInfo). */
+export const areaVisualCount = () => ({ areas: areas.size, casts: casts.length, ticking: tickerOn });
+
 export function dropAreaVisual(key) {
   if (!key || !areas.delete(key)) return;
   if (!areas.size && !casts.length) {

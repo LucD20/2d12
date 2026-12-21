@@ -475,7 +475,8 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       const sizes = c.size > 0 ? [...new Set([...(this.versions ?? [])].sort((a, b) => a.ap - b.ap).map(v => v.areaSize || c.size))] : [];
       const sz = sizes.length > 1 ? sizes.join(" / ") : c.size;
       this.area = c.size > 0 ? (c.shape === "line" ? `Line ${sz}` : `${sz} ${c.shape === "burst" ? "Burst" : "Emanation"}`) : "";
-      this.areaDistance = c.size > 0 && c.shape !== "line" ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
+      // v0.0.894 (Lucas, Fight 2's notes: "Fault Line has no distance in the chat card"): a Line with a Distance (v0.0.878, book Chapter 3) shows it too
+      this.areaDistance = c.size > 0 && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
   }

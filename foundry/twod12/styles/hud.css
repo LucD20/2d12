@@ -848,23 +848,19 @@
 /* v0.0.866 (Lucas, 2026-12-19: "hovering over each thing in the token hud slightly moves the list around"): the stamps were wider than the
    Distance, so a column sized by its content grew on a hover. They now lie over the line's end, out of its flow, on the hovered line's own color
    (the panel under the hover tint); the Distance keeps its room, unseen. Nothing changes size. */
+/* v0.0.894 (Lucas, Fight 2's notes: "I dont like the properties jumping around. So lets leave things fixed"; "the button is currently overlapping
+   the distance"): the stamps keep their own room at the line's end, after the Distance and the pools, unseen until the hover; the Distance and the
+   damage's pools never hide or move, and nothing lies over them. */
 .twod12-hud .hb-ln:not(.pass) > .hb-sts {
   display: inline-flex;
   visibility: hidden;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 5px;
+  flex: none;
   align-items: center;
   gap: 3px;
-  padding-left: 6px;
-  background: linear-gradient(var(--ui-hover), var(--ui-hover)), var(--ui-panel);
+  margin-left: 6px;
 }
-.twod12-hud .hb-ln.ready:not(.pass) > .hb-sts { background: linear-gradient(var(--ui-rx-bg), var(--ui-rx-bg)), var(--ui-panel); }
 /* v0.0.881 (Lucas: "sometimes leave the AP buttons there for a moment"): a clicked stamp kept the line open through :focus-within; only keyboard focus does now */
 .twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .hb-sts { visibility: visible; }
-.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-dist,
-.twod12-hud .hb-ln:not(.pass):is(:hover, :has(:focus-visible)) > .h3-esc { visibility: hidden; }
 /* v0.0.625 (Lucas, hud-range-tabs): an Action's Distance on its line, before its AP, in the AP's quiet ink */
 .twod12-hud .h3-dist {
   margin-left: auto;

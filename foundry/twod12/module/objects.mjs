@@ -86,8 +86,9 @@ export async function placeHere(d) {
   const tok = { ...proto, x: d.x, y: d.y, actorLink: false, disposition: 0, flags: { ...(proto.flags ?? {}), [F]: { ...(proto.flags?.[F] ?? {}), placed: { by: d.by, from: d.uuid, eoe: !!d.eoe, dc: d.dc, ...(d.area ? { area: d.area } : {}) } } },
     ...(Number.isFinite(d.dc) ? { delta: { system: { armorDef: d.dc, wardDef: d.dc } } } : {}) };
   const [made] = await scene.createEmbeddedDocuments("Token", [tok]);
+  // v0.0.894 (Lucas's console, 2026-12-21): CONST.EDGE_SENSE_TYPES (V14); WALL_SENSE_TYPES is deprecated and goes in V16
   if (made && o.solid) {
-    const s = scene.grid?.size ?? canvas.grid.size, W = CONST.WALL_SENSE_TYPES ?? {}, MV = CONST.WALL_MOVEMENT_TYPES ?? {};
+    const s = scene.grid?.size ?? canvas.grid.size, W = CONST.EDGE_SENSE_TYPES ?? {}, MV = CONST.WALL_MOVEMENT_TYPES ?? {};
     await scene.createEmbeddedDocuments("Wall", squareWalls(d.x, d.y, s).map(c => ({ c, move: MV.NORMAL ?? 20, sight: W.NONE ?? 0, light: W.NONE ?? 0, sound: W.NONE ?? 0, flags: { [F]: { solidOf: made.id } } })));
   }
   await ChatMessage.create({ content: sysLine("fa-cube", `<b>${esc(actor.name)}</b> rises for <b>${esc(d.byName)}</b>${Number.isFinite(d.dc) ? ` (its Defense ${d.dc})` : ""}${o.breakAt ? `: one Action's ${o.breakAt} damage breaks it` : ""}${o.saveTier ? `; against a Save it gets Tier ${o.saveTier}` : ""}${d.eoe ? " (EoE)" : d.area ? " (it ends with its area)" : ""}.`, "fxm") });

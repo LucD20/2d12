@@ -193,6 +193,7 @@ Hooks.once("init", () => {
     settingsWindow: () => openSettingsWindow(),   // v0.0.801: the 2d12 Settings window
     dockInfo: () => import("./turndock.mjs").then(m => m.dockInfo()),   // v0.0.363: where the Turn Breakdown and its button went
     themeInfo: () => import("./theme.mjs").then(m => m.themeInfo()),   // v0.0.597: which color scheme each surface follows
+    perfInfo: () => import("./perf.mjs").then(m => m.perfInfo()),   // v0.0.894 (Lucas, Fight 2's notes): what keeps running when the table slows down
     catalog,
     addHearing,
     syncVision,

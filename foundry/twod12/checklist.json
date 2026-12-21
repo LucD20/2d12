@@ -4,6 +4,30 @@
    "name": "Now",
    "items": [
     {
+     "id": "n894-fault-line",
+     "v": "v0.0.894",
+     "title": "Fault Line's Distance, and the slow table",
+     "do": "Have **Ragde (level 1)** use Fault Line (3 AP) on an **Ash Acolyte**, raise its Stone Slab, and read the chat card. Keep playing a few turns; if the table slows down, run `game.twod12.perfInfo()` in the console before refreshing and paste its line.",
+     "expect": "The card shows Distance 4 sq. beside the Line. No deprecation warning about WALL_SENSE_TYPES when the Stone Slab rises. If it slows, the perfInfo line names what keeps running.",
+     "rev": 1
+    },
+    {
+     "id": "n894-chat-cards",
+     "v": "v0.0.894",
+     "title": "Start of the Encounter, \"More\" and the exploded dice",
+     "do": "Start a combat with **Ragde (level 1)** and **Durnik Hearthguard (level 1)** and read the Start of the Encounter card; open a long text that fades. Then have the **Ash Templar** make a Doomed Strike until a die explodes, and open its breakdown.",
+     "expect": "Each row stays on one line, a long Use button shortened with \"…\"; no \"in turn order, top first\" under the title. \"More\" sits at the end of the faded last line, on this card and on every chat card. In the breakdown, an exploded die and its roll again are one framed group ending in its total (\"11 + 4 = 15\"), apart from the other dice.",
+     "rev": 1
+    },
+    {
+     "id": "n894-hud-stamps",
+     "v": "v0.0.894",
+     "title": "The HUD's stamps keep their own room",
+     "do": "Select **Thaugrim (level 1)** and move the mouse up and down his Token HUD's Actions, slowly, then fast.",
+     "expect": "The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. Say whether the stamps still stay a moment after the mouse leaves when moving fast.",
+     "rev": 1
+    },
+    {
      "id": "n893-party1-armor",
      "v": "v0.0.893",
      "title": "Party 1 wears armor",
@@ -684,7 +708,7 @@
      "v": "v0.0.836",
      "title": "Pyre Guard",
      "do": "When a PC moves within 2 squares of the **Pyre Guard**, and when it uses Sweep the Legs on two PCs.",
-     "expect": "Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs hits up to two within Reach 2, Prone on a Tier 3.",
+     "expect": "Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs (v0.0.894: a trip with the spear) rolls Arms against each target's Instinct DC, up to two within Reach 2: Tier 2 [V] 1d6! Bl and Prone, Tier 3 [V] 2d6! Bl and Prone, Tier 1 nothing.",
      "rev": 1
     },
     {
@@ -708,7 +732,7 @@
      "v": "v0.0.891",
      "title": "The Ash Priest: Censer Smoke and Feed the Pyre",
      "do": "In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Then have **Durnik Hearthguard (level 1)** take that Acolyte Down.",
-     "expect": "Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows \"Only a creature that has no Fire Resistance or Immunity\"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest (EoT) with no roll, and his next Roll that turn takes 1 Bane while he sees the priest.",
+     "expect": "Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows \"Only a creature that has no Fire Resistance or Immunity\"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest for 1 round (v0.0.894, was EoT) with no roll, and his Rolls take 1 Bane while he sees the priest, his next turn too.",
      "rev": 1
     },
     {

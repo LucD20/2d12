@@ -215,7 +215,9 @@ function rollSumName(e) {
   return `${e.counted === 0 && !e.special ? `<s>${nm}</s>` : nm}${why ? ` <span class="cc-rb-k">${why}</span>` : ""}`;
 }
 /** A d12 as rolled, for the written sum: an exploded 12 in the accent, then what it rolled again and "11 + 6"; a Doubles die outlined; the dropped die quiet. */
-const rbDieGroup = d => `<span class="cc-rb-dg${d.off ? " off" : ""}">${(d.faces ?? []).map((f, i) => `${polyDieHtml(12, f, { cls: `cc-die${d.dbl && i === 0 ? " dbl" : ""}`, boom: f === 12, chain: i > 0 })}`).join("")}${(d.faces ?? []).length > 1 ? `<span class="cc-rb-q">${d.faces.map(x => (x === 12 ? 11 : x)).join(" + ")}</span>` : ""}<span class="cc-sr">${d.off ? "dropped: " : ""}${(d.faces ?? []).join(", ")}</span></span>`;
+// v0.0.894 (Lucas, Fight 2's notes: a Doomed roll's "2, 12, 4" read as three dice): an exploded die is one framed group that ends with its own total
+// ("11 + 4 = 15"), and the groups stand apart, so a die rolled again never reads as another die
+const rbDieGroup = d => `<span class="cc-rb-dg${d.off ? " off" : ""}${(d.faces ?? []).length > 1 ? " chain" : ""}">${(d.faces ?? []).map((f, i) => `${polyDieHtml(12, f, { cls: `cc-die${d.dbl && i === 0 ? " dbl" : ""}`, boom: f === 12, chain: i > 0 })}`).join("")}${(d.faces ?? []).length > 1 ? `<span class="cc-rb-q">${d.faces.map(x => (x === 12 ? 11 : x)).join(" + ")} = <b>${dieValue(d.faces)}</b></span>` : ""}<span class="cc-sr">${d.off ? "dropped: " : ""}${(d.faces ?? []).join(", ")}</span></span>`;
 /**
  * The breakdown panel (v0.0.533: design C, the written sum; rollSumModel). r: a roll row ({ d1, d2, dropped, doubles, crit, triple, base, tier,
  * total, dc, dcLabel, state, five, boonFaces, baneFaces, sources, mods: [{ v, label }], name }). hide: the enemy Defense hidden by the GM (the badge

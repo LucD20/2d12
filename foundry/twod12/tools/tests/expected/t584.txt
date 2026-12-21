@@ -15,6 +15,6 @@ ok   the element on the screen: its box
 ok   the element gone or empty: the point pressed
 ok   neither: the middle
 --- 4. The HUD's stamps don't change the line's size
-ok   out of the flow, hidden until a hover
-ok   the Distance hides without leaving its room
+ok   in the flow with a fixed room, hidden until a hover
+ok   the Distance and the pools never hide on a hover
 all ok

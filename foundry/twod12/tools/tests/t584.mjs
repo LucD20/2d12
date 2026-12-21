@@ -42,8 +42,9 @@ check("neither: the middle", AC.anchorRect(null, null, 1000, 800).left === 320);
 
 console.log("--- 4. The HUD's stamps don't change the line's size");
 const css = src("styles/hud.css"), at = css.indexOf(".twod12-hud .hb-ln:not(.pass) > .hb-sts {"), rule = css.slice(at, css.indexOf("}", at));
-check("out of the flow, hidden until a hover", /position: absolute/.test(rule) && /visibility: hidden/.test(rule) && !/display: none/.test(rule));
-check("the Distance hides without leaving its room", /:is\(:hover, :has\(:focus-visible\)\) > \.h3-esc \{ visibility: hidden; \}/.test(css));
+// v0.0.894 (Lucas, Fight 2's notes: "lets leave things fixed"; "the button is currently overlapping the distance"): the stamps keep their own room
+check("in the flow with a fixed room, hidden until a hover", !/position: absolute/.test(rule) && /visibility: hidden/.test(rule) && /flex: none/.test(rule) && !/display: none/.test(rule));
+check("the Distance and the pools never hide on a hover", !/:is\(:hover, :has\(:focus-visible\)\) > \.h3-(dist|esc)/.test(css));
 
 console.log(fails ? `${fails} failed` : "all ok");
 if (fails) process.exitCode = 1;

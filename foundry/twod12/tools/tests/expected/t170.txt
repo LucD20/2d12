@@ -35,7 +35,7 @@ the push path to 2,4 is one side: 0,0 0,1 1,2 1,3 2,4
 parseArea: {"size":10,"shape":"line","within":0} {"size":2,"shape":"burst","within":0}
 areaConfigOf a Line (v0.0.881: its Distance kept, placed within it; no center): {"shape":"line","distance":6,"targets":"enemies","self":false,"keep":false,"rounds":0,"at":"","withinRange":"","ht":"","within":5}
 its button: @Template[line|distance:6|targets:enemies|self:no|within:5|quick:yes|label:Place Area]
-data: the Line shape and its text true | no Distance line: true
+data: the Line shape and its text true | no Distance line unless it has one (v0.0.894): true
 sheet option true | chat button label true | area name Line 10 Burst 2 Emanation 1
 template: the tie toggle (Tab and a button), dashed passed squares, the side kept on the region true
 creatures in the Line give no cover to each other true | 1 square high true

@@ -30,6 +30,18 @@ Expect: Damage lands without an Apply click (the world setting Apply damage auto
 
 ## Now
 
+### n894-fault-line · v0.0.894 · Fault Line's Distance, and the slow table
+Do: Have **Ragde (level 1)** use Fault Line (3 AP) on an **Ash Acolyte**, raise its Stone Slab, and read the chat card. Keep playing a few turns; if the table slows down, run `game.twod12.perfInfo()` in the console before refreshing and paste its line.
+Expect: The card shows Distance 4 sq. beside the Line. No deprecation warning about WALL_SENSE_TYPES when the Stone Slab rises. If it slows, the perfInfo line names what keeps running.
+
+### n894-chat-cards · v0.0.894 · Start of the Encounter, "More" and the exploded dice
+Do: Start a combat with **Ragde (level 1)** and **Durnik Hearthguard (level 1)** and read the Start of the Encounter card; open a long text that fades. Then have the **Ash Templar** make a Doomed Strike until a die explodes, and open its breakdown.
+Expect: Each row stays on one line, a long Use button shortened with "…"; no "in turn order, top first" under the title. "More" sits at the end of the faded last line, on this card and on every chat card. In the breakdown, an exploded die and its roll again are one framed group ending in its total ("11 + 4 = 15"), apart from the other dice.
+
+### n894-hud-stamps · v0.0.894 · The HUD's stamps keep their own room
+Do: Select **Thaugrim (level 1)** and move the mouse up and down his Token HUD's Actions, slowly, then fast.
+Expect: The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. Say whether the stamps still stay a moment after the mouse leaves when moving fast.
+
 ### n893-party1-armor · v0.0.893 · Party 1 wears armor
 Do: In a new world (or after deleting the old ones), import **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)** and **Ragde (level 1)** from the compendium and open each sheet.
 Expect: Each wears its armor (Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson), the armor's passive is listed, and AD reads Durnik 14, Thaugrim 13, Tirza 11, Ragde 13 (no "no armor" penalty). Durnik and Thaugrim show Speed 3 and Resistance Slash 2; Thaugrim's Steadiness is 2. Ragde's Living Stone (Earth Gate) still adds +1 AD.
@@ -394,7 +406,8 @@ Expect: [R] Psychic damage; Half-Blinded (EoT) or Hindered (EoT) on a Tier 3; an
 
 ### pyre-guard · v0.0.836 · Pyre Guard
 Do: When a PC moves within 2 squares of the **Pyre Guard**, and when it uses Sweep the Legs on two PCs.
-Expect: Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs hits up to two within Reach 2, Prone on a Tier 3.
+Expect: Not One Step is offered and rolls Spear Thrust (Reach 2); Sweep the Legs (v0.0.894: a trip with the spear) rolls Arms against each target's Instinct DC, up to two within Reach 2: Tier 2 [V] 1d6! Bl and Prone, Tier 3 [V] 2d6! Bl and Prone, Tier 1 nothing.
+Rev: 1
 
 ### ash-templar · v0.0.836 · Ash Templar
 Do: When the **Ash Templar** uses Brand of Dread, Call of the Pyre and Pyre Burst, and when a PC's Strike damages an Acolyte within 2 squares of it.
@@ -407,7 +420,8 @@ Rev: 1
 
 ### n890-priest · v0.0.891 · The Ash Priest: Censer Smoke and Feed the Pyre
 Do: In combat, have an **Ash Priest** use Censer Smoke on a 1 Burst holding **Thaugrim (level 1)**, **Tirza (level 1)** and an **Ash Acolyte**. Then have **Durnik Hearthguard (level 1)** take that Acolyte Down.
-Expect: Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows "Only a creature that has no Fire Resistance or Immunity"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest (EoT) with no roll, and his next Roll that turn takes 1 Bane while he sees the priest.
+Expect: Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows "Only a creature that has no Fire Resistance or Immunity"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered; used, Durnik is Daunted of the priest for 1 round (v0.0.894, was EoT) with no roll, and his Rolls take 1 Bane while he sees the priest, his next turn too.
+Rev: 1
 
 ### n892-templar · v0.0.892 · The Ash Templar: Fire, Daunted, the shield and the burning ring
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.

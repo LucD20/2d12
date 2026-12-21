@@ -6,7 +6,8 @@ import { kit, check, needsEyes, done, src } from "./_kit.mjs";
 const K = await kit();
 const t = K.actor("Thaugrim (level 1)");
 const before = t.system.moveSpeed;
-check("Thaugrim starts at his folk's Speed, not Strained", before === t.system.speed && before > 2 && !t.system.strained, { before, speed: t.system.speed });
+// v0.0.893: Thaugrim wears a Field Harness, so his Speed starts 1 under his folk's (Bulky)
+check("Thaugrim starts at his Speed (his folk's, Bulky −1 in his Field Harness), not Strained", before === t.system.speed - 1 && before > 2 && !t.system.strained, { before, speed: t.system.speed });
 // Strained: his Resolve damage reaches his Resolve (data.mjs deriveHealth)
 await t.update({ "system.damage.mindLethal": t.system.mdt });
 check("Resolve damage at his Resolve makes him Strained", t.system.strained === true, { mindDamage: t.system.mindDamage, mdt: t.system.mdt });
@@ -22,7 +23,8 @@ const texts = ["module/actor-sheets.mjs", "module/pcsheet.mjs"].map(f => [f, /St
 check('the sheets\' Strained text reads "Speed is lowered by 1" (and nowhere "by 2")', texts.every(([, one, two]) => one && !two), texts);
 // Hindered as well: the lower of Speed − 1 and half his Speed
 await K.give(t, "Hindered", { rounds: 1 });
-const half = Math.floor(before / 2), want = Math.min(before - 1, half);
+// the book (Chapter 3, Changes to your Speed): a reduction and a halving don't stack, the lower applies; the halving is of the Speed before its reductions
+const half = Math.floor(t.system.speed / 2), want = Math.min(before - 1, half);
 check(`Hindered too: the lower of Speed − 1 (${before - 1}) and half his Speed (${half})`, t.system.moveSpeed === want, { now: t.system.moveSpeed, want });
 needsEyes("That the sheet's Speed box and the HUD's Advance line show the new number (the numbers themselves are checked).");
 done();

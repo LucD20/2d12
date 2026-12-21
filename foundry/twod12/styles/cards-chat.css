@@ -225,17 +225,20 @@
   -webkit-mask-image: linear-gradient(180deg, currentColor 52%, transparent 100%);
   mask-image: linear-gradient(180deg, currentColor 52%, transparent 100%);
 }
+/* v0.0.894 (Lucas, Fight 2's notes: "put the more in the fading line across all chat cards"): "More" sits at the end of the last, faded line, on
+   every chat card, never on a line of its own; its left edge fades into the text */
 .twod12-type .twod12.chat.cc .cc-card .cc-fade-more {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
+  right: 0;
+  bottom: 0;
+  line-height: 1.3em;
   font-size: 10.5px;
   font-weight: 700;
   color: var(--ui-gold);
-  background: var(--ui-panel);
-  padding: 0 4px;
-  border-radius: var(--ui-radius-sm);
-  opacity: 0.72;
+  background: linear-gradient(90deg, transparent, var(--ui-panel) 18px);
+  padding: 0 4px 0 22px;
+  border-radius: 0 0 var(--ui-radius-sm) 0;
+  opacity: 0.8;
   transition: opacity 0.12s ease;
 }
 .twod12-type .twod12.chat.cc .cc-card .cc-fade:hover .cc-fade-more { opacity: 1; }
@@ -1157,6 +1160,10 @@
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-t { min-width: 0; overflow-wrap: break-word; }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-dice,
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-dg { display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; flex-wrap: wrap; }
+/* v0.0.894 (Lucas, Fight 2's notes): the groups stand apart; an exploded die and its rolls again are one framed group ending in its total */
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-dice { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-dg.chain { border: 1px solid var(--ui-hairline); border-radius: var(--ui-radius-sm); padding: 1px 4px; }
+.twod12-type .twod12.chat.cc .cc-card .cc-rb-dg.chain .cc-rb-q b { color: var(--ui-ink); }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-dg.off { opacity: 0.55; }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-dg.off .cc-die svg polygon { fill: transparent; stroke-dasharray: 2.5 2; }
 .twod12-type .twod12.chat.cc .cc-card .cc-rb-dg.off .cc-die svg text { fill: var(--ui-faint); text-decoration: line-through; }
@@ -1426,7 +1433,7 @@
 }
 .twod12-type .twod12.chat.cc.startstack .ss-row {
   display: flex;
-  flex-wrap: wrap; /* v0.0.885 (Lucas, Ash Cult playtest: "The format is broken for longer texts"): a wide Use button goes to the next line, the name keeps its room */
+  flex-wrap: nowrap; /* v0.0.894 (Lucas, Fight 2's notes: the long buttons went to a new line): one line; the name and a long Use button shorten with "…" */
   align-items: center;
   gap: 4px 6px;
 }
@@ -1459,7 +1466,7 @@
   text-align: center;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-nm {
-  flex: 1 1 70px;
+  flex: 1 1 48px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1470,13 +1477,22 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   margin-left: auto;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-use {
   padding: 2px 7px;
   font-size: 11px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+.twod12-type .twod12.chat.cc.startstack .ss-use .ss-ap { white-space: nowrap; }
+.twod12-type .twod12.chat.cc.startstack .ss-card,
+.twod12-type .twod12.chat.cc.startstack .ss-gmb { flex: none; }
 .twod12-type .twod12.chat.cc.startstack .ss-card,
 .twod12-type .twod12.chat.cc.startstack .ss-act {
   padding: 2px 6px;
@@ -1486,14 +1502,6 @@
   margin-top: 4px;
   padding-top: 4px;
   border-top: 1px solid var(--ui-hairline);
-}
-/* v0.0.885 (Lucas, Ash Cult playtest): "More" on its own line under the folded text, never over its last line */
-.twod12-type .twod12.chat.cc.startstack .ss-desc .cc-fade-more {
-  position: static;
-  display: block;
-  width: max-content;
-  margin: 1px 0 0 auto;
-  background: none;
 }
 .twod12-type .twod12.chat.cc.startstack .ss-ft,
 .twod12-type .twod12.chat.cc.startstack .ss-end {

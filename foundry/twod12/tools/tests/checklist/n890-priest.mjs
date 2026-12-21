@@ -4,7 +4,7 @@
 // Expect: Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, is left out by itself; the Priest's Action sheet, Area part, shows
 // "Only a creature that has no Fire Resistance or Immunity"). Censer Smoke asks Body Saves against DC 14 with no attack roll: a Tier 1 gives Dazed
 // 1 (an AP lost) and Half-Blinded (EoT), a Tier 2 Half-Blinded (EoT), and nobody takes damage. When the Acolyte goes Down, Feed the Pyre is offered;
-// used, Durnik is Daunted of the priest (EoT) with no roll, and his next Roll that turn takes 1 Bane while he sees the priest.
+// used, Durnik is Daunted of the priest for 1 round (v0.0.894, was EoT) with no roll, and his Rolls take 1 Bane while he sees the priest, his next turn too.
 import { ash, check, needsEyes, done } from "./_ash.mjs";
 const K = await ash();
 const RQ = await K.mod("rulequery"), FR = await K.mod("fxrules");
@@ -19,11 +19,11 @@ check("Tier 1: Dazed 1 and Half-Blinded (EoT); Tier 2: Half-Blinded (EoT); no Ti
 const fp = K.own(pr, "Feed the Pyre", "action");
 const w = fp.system.trigger?.when ?? [];
 check("Feed the Pyre is offered when an Ashbound ally goes Down, and answers the one who downed it", fp.system.reaction && fp.system.trigger.moment === "stateChange" && ["target:ally", "target:tag:ashbound", "target:becomes:down"].every(t => w.includes(t)) && fp.system.reactsTo === "user", fp.system);
-check("used, it makes no roll and makes him Daunted of the priest (EoT)", fp.system.versions[0].noTiers && /@Condition\[daunted\|eot\]/.test(fp.system.versions[0].after ?? ""), fp.system.versions[0]);
+check("used, it makes no roll and makes him Daunted of the priest (1 round; v0.0.894, was EoT)", fp.system.versions[0].noTiers && /@Condition\[daunted\|rounds:1\]/.test(fp.system.versions[0].after ?? ""), fp.system.versions[0]);
 const du = K.actor("Durnik Hearthguard (level 1)");
-await K.give(du, "Daunted", { until: "endOfTurn", origin: pr });
+await K.give(du, "Daunted", { rounds: 1, origin: pr });
 const dfx = du.effects.find(e => e.name.startsWith("Daunted")), rules = dfx ? RQ.effectRules(dfx) : [];
-check("Daunted on Durnik, from the priest, EoT: 1 Bane on his rolls, only while he sees the priest (its rule's terms)", !!dfx && dfx.origin === pr.uuid && dfx.flags.twod12.duration.until === "endOfTurn" && rules.some(r => r.ruleType === "rolls" && r.boonsAndBanes?.banes === 1 && r.when?.includes("self:sees:origin")), { origin: dfx?.origin, rules });
+check("Daunted on Durnik, from the priest, 1 round: 1 Bane on his rolls, only while he sees the priest (its rule's terms)", !!dfx && dfx.origin === pr.uuid && Number(dfx.flags.twod12.duration.rounds) === 1 && rules.some(r => r.ruleType === "rolls" && r.boonsAndBanes?.banes === 1 && r.when?.includes("self:sees:origin")), { origin: dfx?.origin, duration: dfx?.flags?.twod12?.duration, rules });
 needsEyes("That the Reactions message offers Feed the Pyre when the Acolyte goes Down, and that his next roll's window shows the 1 Bane while he sees the priest.");
 needsEyes("Dazed 1 taking an AP at his turn's start (combat bar).");
 done();

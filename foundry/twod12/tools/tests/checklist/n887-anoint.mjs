@@ -27,7 +27,8 @@ const catchUuid = hits("Fi")[0], catches = K.world.byUuid.get(catchUuid);
 check("a Fire hit gives him Ash Catches", catches?.name === "Ash Catches", hits("Fi"));
 const r = catches?.system?.rules?.[0] ?? {}, ends = catches?.system?.ends ?? {};
 check("Ash Catches: 1d4 Fire at his turn's end, ended by a Save rolled with Shake Off (better of Body or Instinct)", r.moment === "turnEnd" && r.dice === "1d4" && r.subtype === "Fi" && ends.save?.rolled === "withShakeOff" && ends.save?.attribute === "betterOfBodyInstinct", { r, ends });
-check("a Slash hit gives no Ash Catches, and its damage is unchanged", hits("Sl").length === 0 && K.after(th, slash).B === 8);
+// v0.0.893: Thaugrim's Field Harness gives Resistance Slash 2 (Heavy armor), so the 8 Slash land as 6: the Weakness (Fire) still adds nothing
+check("a Slash hit gives no Ash Catches, and its damage is unchanged by the Weakness (8, less his Heavy armor's Resistance Slash 2)", hits("Sl").length === 0 && K.after(th, slash).B === 6, { B: K.after(th, slash).B });
 // Tier 2 on a fresh Thaugrim
 const th2 = K.actor("Thaugrim (level 1)");
 await E.createEffect(th2, fx2, E.originInfo(aco.uuid));

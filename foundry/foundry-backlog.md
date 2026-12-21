@@ -2,9 +2,20 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.885**. Tests: `node tools/tests/run.mjs` (587 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.894**. Tests: `node tools/tests/run.mjs` (588 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)
+
+- [x] **(v0.0.893: `party1-playtest.mjs`)** Party 1 wears armor (Lucas: "assign the best for each"): Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson.
+- [x] **(v0.0.894: `data.mjs` areaDistance for a Line with `within`)** Fault Line's card showed no Distance.
+- [x] **(v0.0.894: `hud.css` .hb-sts in the flow; t584)** The HUD's stamps covered the Distance and moved the pools; now they keep their own room and nothing hides.
+- [x] **(v0.0.894: `startstack.mjs`, `cards-chat.css`)** Start of the Encounter: one line a row, no "top first"; "More" on the faded line on every chat card (Lucas: "put the more in the fading line across all chat cards").
+- [x] **(v0.0.894: `chatcards.mjs rbDieGroup`; t211)** An exploded die in the breakdown is one framed group with its total (his Doomed Spear Thrust read as three dice; the sum was right).
+- [x] **(v0.0.894: `objects.mjs`)** CONST.EDGE_SENSE_TYPES for the Stone Slab's walls.
+- [ ] **The table slowed down after Fault Line until a refresh.** Not found in the code (the placement and the pick bar clean up after themselves). `game.twod12.perfInfo()` (v0.0.894, `perf.mjs`) prints the ticker's listeners, the map's pointer listeners, the hooks and the area animations: waiting on his line from a slow table (n894-fault-line).
+- [ ] **The HUD's stamps stay a moment when the mouse moves fast.** Pure CSS :hover, no timer found; maybe the same slowness. Waiting on n894-hud-stamps.
 
 ## THE ASH CULT PLAYTEST'S NOTES (Lucas, 2026-12-19; Fight 2 plus a Wolf, 6 rounds; built in v0.0.885, `pack-ashcult-fixes`; not tried in Foundry)
 

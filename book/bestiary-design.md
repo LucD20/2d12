@@ -1070,7 +1070,7 @@ What to watch: whether the Priest's Aura is felt, whether Not One Step stops the
 ### The Priest's Actions (2026-12-20; Lucas: "It's good as written")
 
 - **A Controller's conditions land on a Save** (Chapter 14's roles: a Controller "sets conditions that land"). The Priest's conditions only came on a Tier 3 of an attack roll, so most turns it dealt Low damage. **Censer Smoke** (Fire 1 • Thaumaturgy 1, the School of the senses) is a Save spell on a 1 Burst: Dazed 1 and Half-Blinded on a Tier 1, Half-Blinded on a Tier 2, no damage. It hits only creatures with no Fire Resistance or Immunity, Ashfall's rule, so the Priest can drop it on a melee where its Acolytes fight.
-- **Feed the Pyre shields the Priest:** the creature that downs an Ashbound ally is Daunted of the priest (EoT), no roll. Staggered (Reactions) stops it.
+- **Feed the Pyre shields the Priest:** the creature that downs an Ashbound ally is Daunted of the priest (1 round), no roll (was EoT; Lucas, 2026-12-21: "should be 1 round, otherwise it doesnt nothing at the end of the turn"). Staggered (Reactions) stops it.
 - **Kept:** Censer Swing, Word of Ash, Sermon of Ash (still on the watch list: whether its Aura is felt). The CV stays 90: a spell turn with no damage of its own keeps the CV, as for the Acolyte.
 
 ### The Acolyte's spells (2026-12-20; after the first Ash Cult playtest, Lucas: "NPCs need either more varied actions that arent just damage")

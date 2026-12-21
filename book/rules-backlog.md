@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## FIGHT 2 AGAIN: THE PRIEST AND THE GUARD (Lucas, 2026-12-21, his Fight 2 notes; `pack-fight2-rerun`, Foundry v0.0.894)
+
+- [x] **(Chapter 14, Ash Priest; Foundry v0.0.894)** Feed the Pyre: Daunted of the priest for **1 round** (was EoT). Lucas: "should be 1 round, otherwise it doesnt nothing at the end of the turn".
+- [x] **(Chapter 14, Pyre Guard; Foundry v0.0.894)** Sweep the Legs is a trip with the spear. Lucas: "A weapon action that causes prone and a little bit of blunt damage is good, so it can be a reach 2 trip with the lance. Vs instinct". Now: Arms vs. Instinct, up to two creatures within Reach 2, each target's SR at most 1 higher; Tier 2 [V] 1d6! Bl and Prone, Tier 3 [V] 2d6! Bl and Prone, Tier 1 nothing.
+- [x] **Claude's choices in it:** the name kept (it already says a trip); 2 AP and "up to two creatures" kept; [Strike] kept, so Stone Blood and Shield of Faith still answer it; the damage is the Trip's 2 AP Version (1d6! / 2d6! Bl) without its Tier 1. Not repriced: the Guard's CV stays 100 (its damage was already Low), a playtest value.
+- [x] **Checked, no change:** Heat Haze refused while Ragde's Earth Gate is active is the rule (Chapter 20: a Gate's Feature works only while that Gate is active).
+
 ## THE ASH TEMPLAR (Lucas, 2026-12-20, the Ash Cult NPC review; `pack-ashcult-fixes`, Foundry v0.0.892)
 
 - [x] **(Chapter 14, Ash Templar; Foundry v0.0.892)** Searing Cut deals Fire (its Flavor's burning blade; it works with Anoint in Ash's Weakness). Brand of Dread's Tier 3 adds Daunted of the templar (EoT).
