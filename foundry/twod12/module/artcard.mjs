@@ -19,7 +19,7 @@ const ONCE = { atwill: "At-will", turn: "Once per turn", round: "Once per round"
 /** The card's top line (pure). */
 export const artHeadHtml = (name, freq, kind = "Art") => `<div class="ac-top"><b class="ac-name">${esc(name)}</b><span class="ac-kind">${esc(kind || "Art")}${ONCE[freq] ? ` · ${ONCE[freq]}` : ""}</span><span class="ac-ask">Choose a Mode</span></div>`;
 
-/** Opens the Art's card; a Mode's Use button calls pick(mode, ap, { dialog }) (dialog: Shift was held). Returns the card element (or null with no DOM). */
+/** Opens the Art's card; a Mode's Use button calls pick(mode, ap, { shift }) (Shift was held). Returns the card element (or null with no DOM). */
 // v0.0.465 (Lucas, checklist v0.0.464: "clicking it again should close it (right click too)"): the press on what opened it closes it, and that
 // click doesn't open it again; a right-click there closes it too (its menu doesn't open)
 let closedFrom = { item: "", t: 0 };
@@ -68,8 +68,8 @@ export async function openArtCard(actor, item, pick, at = lastEl, { freeAp = nul
     if (!b) return;
     ev.preventDefault(); ev.stopPropagation();
     close();
-    // v0.0.460 (Lucas: "clicking on the ap sends directly to the chat ... (holding shift opens the roll dialog). These are faster actions")
-    pick(b.dataset.mode ?? "", Number(b.dataset.ap) || 0, { dialog: !!ev.shiftKey });
+    // v0.0.903 (Lucas: "Open on click"): a click opens the roll window and Shift rolls at once, as any stamp (actions.mjs rollsAtOnce)
+    pick(b.dataset.mode ?? "", Number(b.dataset.ap) || 0, { shift: !!ev.shiftKey });
   });
   return div;
 }

@@ -619,7 +619,7 @@ export async function useAction(actor, item, opts = {}) {
         // the-encounter list), the answer waits for the Mode picked on the card (its use's result), or nothing once the card closes unused
         let picked = false, done = () => {};
         const answer = opts.waitPick ? new Promise(ok => { done = ok; }) : null;
-        const div = await openArtCard(actor, item, (m, ap, o = {}) => { if (!modes.includes(m)) return; picked = true; done(useAction(actor, item, { ...opts, waitPick: false, mode: m, skipDialog: !o.dialog })); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.460: straight to the chat; Shift, the roll dialog
+        const div = await openArtCard(actor, item, (m, ap, o = {}) => { if (!modes.includes(m)) return; picked = true; done(useAction(actor, item, { ...opts, waitPick: false, mode: m, skipDialog: rollsAtOnce(o.shift) })); }, undefined, { freeAp: opts.free ? (Number(opts.ap) || 0) : null });   // v0.0.903 (Lucas: "Open on click"; it was straight to the chat since v0.0.460): the roll window, as from any other stamp
         if (!answer) return;
         if (!div) return undefined;
         const seen = new MutationObserver(() => { if (div.isConnected) return; seen.disconnect(); if (!picked) done(undefined); });
@@ -2649,13 +2649,13 @@ export async function damageInput(message, actor = null) {
   return { name: item.name, by: { name: actor.name, img: actor.img ?? "" }, multi, targets, parts, notes, extras, emp, subs };
 }
 
+/** v0.0.903: does this click roll with no window? The "Roll without the roll and damage windows" setting; Shift does the opposite. */
+export const rollsAtOnce = shift => { try { return !!game.settings.get("twod12", "hudSkipDialog") !== !!shift; } catch (e) { return !!shift; } };
 /** v0.0.764: the card's Damage button: the damage window, or a straight roll (Shift does the other of the "Skip roll dialog" setting, as in the HUD). */
 export async function openDamage(message, { shift = false } = {}) {
   const f = message.getFlag("twod12", "action");
   if (!f || !f.tier) return;
-  let skip = !!shift;
-  try { skip = !!game.settings.get("twod12", "hudSkipDialog") !== !!shift; } catch (e) { skip = !!shift; }
-  if (skip) return rollDamage(message);
+  if (rollsAtOnce(shift)) return rollDamage(message);
   const actor = await fromUuid(f.actorUuid);
   if (!actor?.isOwner) return ui.notifications.warn("Only its owner can roll this damage.");
   let inp = null;

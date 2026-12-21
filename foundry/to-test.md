@@ -149,9 +149,9 @@ Do: Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter
 Expect: The row is ticked done and the next row starts, with no extra click; long row text wraps and "More" sits under it. Heat Haze is refused ("can't use Heat Haze... Fire Gate"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads "[HT: Turn]: [V] 2 Fi". The Tier 2 card doesn't show "On Tier 3, Pushed 1".
 
 ### n895-band-banes · v0.0.895 · Range Banes for a Distance in bands, with no weapon
-Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Shift-click Elemental Blast's stamp with the Earth Gate on the Priest (a plain click rolls with no window); then, with the Fire Gate active, Shift-click Elemental Blast again from 10 squares.
-Expect: The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.
-Rev: 2
+Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.
+Expect: A click on a Mode opens the roll window and Shift rolls at once (the other way round if the setting "Roll without the roll and damage windows" is on). The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.
+Rev: 3
 
 ### n875-weapon-infusion · v0.0.881 · Weapon Infusion's Reach and Thrown forms
 Do: When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
