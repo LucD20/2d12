@@ -8,20 +8,20 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 44.7 | 428 |
 | 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.1 | 617 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 14.9 | 248 |
-| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 12.0 | 152 |
+| 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 11.2 | 144 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.5 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 84 |
-| 11-folk.md | Folk | folk |  | 4.2 | 96 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.7 | 84 |
+| 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.7 | 454 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.9 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.8 | 71 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
-| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.3 | 149 |
+| 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
 | 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 64 |
 | 21-witch.md | Witch | witch |  | 2.5 | 62 |
@@ -204,15 +204,14 @@ Open (to be decided) boxes: 89: "The entries of the Dying and Shattered Tables a
 - 37:   ### Hallmarks and Picks
 - 52:   ### Leveling Up
 - 65:   ### Talents
-- 76:   ### Swapping on a Rest
-- 84:   ### Stages
-- 103:   ### Stage Increases
-- 112:   ### Distinct Choices
-- 116:   ### Arms, Power and Signature Modifiers
-- 129:   ### Defense Points
-- 145:   ### Escalation Abilities
+- 76:   ### Stages
+- 95:   ### Stage Increases
+- 104:   ### Distinct Choices
+- 108:   ### Arms, Power and Signature Modifiers
+- 121:   ### Defense Points
+- 137:   ### Escalation Abilities
 
-Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 73: "The Talents are set aside for now, apart from the playtest PCs' Talent"; 100: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 142: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 149: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
+Open (to be decided) boxes: 15: "Starting gear and prices are not written yet: for now the GM and the p"; 73: "The Talents are set aside for now, apart from the playtest PCs' Talent"; 92: "Only Stage 0 is written so far: the classes' levels 4 and above, their"; 134: "The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeh"; 141: "No class has an Escalation ability at levels 1 to 3 now; the Escalatio"
 
 ## 06-basic-actions.md: Chapter 6: Basic Actions
 

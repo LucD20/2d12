@@ -26,14 +26,14 @@ console.log("a folk with no features asks nothing:", !sec(W.folkPickModel(dwarf,
 const html = P.pickWindowHtml(m1);
 console.log("drawn as a list of choices:", html.includes('data-row="feat" data-k="A.1" aria-pressed="true"') && html.includes('class="ff-r"'), "| no hover text:", !/data-tooltip|\stitle="/.test(html));
 console.log("--- the lock");
-for (const [w, o] of [["before the class", { hasClass: false }], ["Stage 0, no Rest", { hasClass: true }], ["Stage 0, after a Rest", { hasClass: true, rested: true }], ["Stage 1, after a Rest", { hasClass: true, stage: 1, rested: true }], ["the GM at Stage 1", { gm: true, hasClass: true, stage: 1 }], ["an NPC", { character: false, hasClass: true, stage: 2 }]])
+for (const [w, o] of [["before the class", { hasClass: false }], ["after level 1 (v0.0.900: no swap on a Rest)", { hasClass: true }], ["the GM", { gm: true, hasClass: true }], ["an NPC", { character: false, hasClass: true }]])
   console.log(`  ${w}:`, W.folkFeatureLock(o) || "free");
-const ml = W.folkPickModel(dwarf, { feature: "A.1" }, { feats, featLocked: "Locked: the folk feature can only change during Stage 0." });
+const ml = W.folkPickModel(dwarf, { feature: "A.1" }, { feats, featLocked: W.folkFeatureLock({ hasClass: true }) });
 console.log("locked: the others off, the reason shown:", rowsOf(sec(ml).html).join(" / "), "|", sec(ml).sub);
 const both = W.folkPickModel(human, { chosen: ["body", "mind"], side: "", feature: "A.1" }, { feats, locked: "Locked: your level 1 is confirmed." });
-console.log("the Attributes locked but the feature free (after a Rest): a confirm:", !!both.confirm, "| both locked: Close only:", W.folkPickModel(human, { chosen: ["body", "mind"], feature: "A.1" }, { feats, locked: "x", featLocked: "y" }).confirm === false);
+console.log("the Attributes locked but the feature free: a confirm:", !!both.confirm, "| both locked: Close only:", W.folkPickModel(human, { chosen: ["body", "mind"], feature: "A.1" }, { feats, locked: "x", featLocked: "y" }).confirm === false);
 const fw = src("module/folkwindow.mjs"), gr = src("module/grants.mjs"), as = src("module/actor-sheets.mjs");
 console.log("--- wiring: the dropped folk grants the chosen one:", gr.includes("await grantFolkFeature(actor, res.feature)"), "| the old one goes first (and what it granted):", gr.includes('i.getFlag(F, "grantedBy") === "folk"') && gr.includes('["featureId", "talentId"].some(k => gone.has(i.getFlag(F, k)))'),
   "| a Feature through grantFeature, an Action as a copy:", gr.includes('if (doc.type === "feature") return grantFeature(actor, doc, "folk");'), "| the sheet's Choices changes it unless locked:", fw.includes("if (!featLocked && res.feature && res.feature !== folkFeatureOf(actor))"),
-  "| the Rest swap offers it during Stage 0:", as.includes('{ k: "folk", l: "Folk feature" }') && as.includes('if (level === "folk")'));
+  "| no swap on a Rest is left (v0.0.900):", ![as, src("module/classwindow.mjs"), src("module/rest.mjs"), src("module/pcsheet.mjs"), src("module/escalation.mjs"), src("module/settingsui.mjs"), src("templates/actor-sheet-pc.hbs")].some(x => /swapRest|restSwap|swapOnRest|Swap on a Rest/.test(x)));
 console.log("the first line read from a card:", W.cardGist('<div class="st-l"><b>Trigger</b><span>You take damage.</span></div><div class="st-l"><b>Effect</b><span>Reduce it by <b>3</b> &amp; stand.</span></div><div class="st-l"><b>Tier 1</b><span>x</span></div>'), "|", W.cardGist('<div class="st-l"><b>Passive</b><span>You sense stone.</span></div>'));

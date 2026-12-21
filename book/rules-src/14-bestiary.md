@@ -436,9 +436,9 @@ Its spell is at rank 1 in its Path and School, so it can't Overcast it.
 *Its CV:* Health High +12%, damage Low −12%, Armor Defense High +2%: +2%, 102, rounded to **100**.
 
 - **Spear Thrust** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (2); one creature; Arms vs. Armor Defense). *It keeps you at the end of the spear, where it wants you.* Tier 2: [V] 1d10! Pi. Tier 3: [V] 4 + 1d12! Pi. Critical: [V] 1d10! Pi.
-- **Pitch Pot** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *A clay pot of burning pitch, thrown underhand.* Tier 2: [V] 1d10! Fi. Tier 3: [V] 4 + 1d12! Fi. Critical: [V] 1d10! Fi.
+- **Pitch Pot** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *A clay pot of burning pitch, thrown underhand.* Tier 2: [V] 1d10! Fi. Tier 3: [V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In). Critical: [V] 1d10! Fi.
 - **Sweep the Legs** (Round, 2 AP; [Arms, Weapon, Melee, Strike]; Reach (2); up to two creatures; Requirement: each target's SR is at most 1 higher than the guard's; Arms vs. Instinct). *The shaft comes round low, and the ground comes up to meet you.* Tier 2: [V] 1d6! Bl; Prone. Tier 3: [V] 2d6! Bl; Prone.
-- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target.
+- **Not One Step** (Reaction; Turn, 1R; Reach (2); the triggering creature). *You move, and the spear is already there.* Trigger: an enemy within 2 squares of the guard moves. Effect: the guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in.
 
 ### Ash Templar
 

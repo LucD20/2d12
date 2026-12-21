@@ -226,7 +226,7 @@ export function cardSystem(c, resolve = s => s) {
   // the roll, Steel Yourself's at the end); its description keeps them for the other surfaces
   else if (c.category === "Basic Action") { if (c.rules) sys.lines = [{ label: "Special", text: resolve(fxText(c.rules)) }]; if (c.notes) sys.special = resolve(fxText(c.notes)); }
   if (c.foundry?.rules) { sys.rules = JSON.parse(resolve(JSON.stringify(c.foundry.rules))); }
-  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
+  for (const k of ["weaponUse", "weaponNeeds", "noOffhandBane", "automation", "automationNote", "marksTarget", "markKind", "reactionUse", "basicAttack", "basicRating", "modifiers", "reactsTo", "heldDamage", "disruptsMove", "heldEffects", "reqFlank", "engagedOk", "bloodRelease", "chainStops"]) if (c.foundry?.[k] !== undefined) sys[k] = c.foundry[k];   // v0.0.783: chainStops, a [Chain] Action's stop (a when list)
   if (sys.noOffhandBane === undefined && /don't take the off-hand Bane/i.test(String(sys.special ?? ""))) sys.noOffhandBane = true;
   return sys;
 }
@@ -293,7 +293,7 @@ export function basicEntry(c, resolve = s => s) {   // v0.0.683: resolve, {{fx:N
   if (c.foundry?.checkDc === "targets" && e.lines) e.lines = e.lines.map(l => ({ ...l, text: String(l.text ?? "").replace(/@Check\[(\w+)((?:\|[^\]|]*)*)\]/g, "@Check[$1$2|dc:targets]") }));   // v0.0.429 (CARD-ONE step 6): its Specials as the card's lines
   if (s.special) e.special = s.special;
   if (s.reaction) Object.assign(e, { reaction: true, reactionKind: s.reactionKind, triggerText: s.triggerText });   // pack R-core: Opportunity Attack, the basic Reaction
-  for (const k of ["trigger", "reactsTo", "heldDamage", "heldEffects", "chainStops"]) if (s[k] !== undefined) e[k] = s[k];   // v0.0.771 (stage 7b): its trigger
+  for (const k of ["trigger", "reactsTo", "heldDamage", "disruptsMove", "heldEffects", "chainStops"]) if (s[k] !== undefined) e[k] = s[k];   // v0.0.771 (stage 7b): its trigger
   e.flavor = c.flavor ?? "";
   e.versions = s.versions;
   // v0.0.727 (Lucas, shove-follow: "Is this hard coded btw? It will likely be used more times"): foundry.pushFollow: its Pushes offer the Follow

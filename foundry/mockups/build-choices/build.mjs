@@ -96,7 +96,7 @@ const BODY = `<div class="mk"><span><b>Build tab and choices</b> mockup, nothing
 <section class="part" id="p3"><h2>3. The one Choices window</h2>
 <p>Opened from the Build tab, for Ragde. It takes the place of the Folk window and of the class window's level choices.</p>
 <div class="ctl"><span>Width</span><button type="button" data-set="w" data-v="640" aria-pressed="false">640</button><button type="button" data-set="w" data-v="860" aria-pressed="true">860</button><i></i>
-<span>Opened</span><button type="button" data-set="lock" data-v="new" aria-pressed="false">before level 1</button><button type="button" data-set="lock" data-v="built" aria-pressed="false">by Choices</button><button type="button" data-set="lock" data-v="rest" aria-pressed="true">by Swap on a Rest</button></div>
+<span>Opened</span><button type="button" data-set="lock" data-v="new" aria-pressed="true">before level 1</button><button type="button" data-set="lock" data-v="built" aria-pressed="false">after level 1</button></div>
 <div class="frame" data-win="c"></div></section>
 <section class="part" id="p4"><h2>4. Character creation, Level 1 of the Kineticist</h2>
 <p>The creation window as built, with the Gates in its Level 1 step. A Gate picked or dropped changes the lists and the count.</p>

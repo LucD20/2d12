@@ -1567,7 +1567,7 @@
     },
     {
      "label": "Tier 3",
-     "text": "[V] 4 + 1d12! Fi."
+     "text": "[V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In)."
     },
     {
      "label": "Critical",
@@ -1577,7 +1577,7 @@
    "foundry": {
     "img": "icons/svg/fire.svg",
     "automation": "gold",
-    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!)."
+    "automationNote": "a Basic attack (the exploding die, its Critical row's 1d10!); Lingering [V] 1d4 Fi (Bo/In) on a Tier 3."
    }
   },
   {
@@ -1641,7 +1641,7 @@
     },
     {
      "label": "Effect",
-     "text": "The guard uses Spear Thrust against the target."
+     "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in."
     }
    ],
    "foundry": {
@@ -1660,7 +1660,7 @@
     },
     "reactsTo": "user",
     "automation": "gold",
-    "automationNote": "offered by itself when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action, as Rebuke); Spear Thrust is rolled against it.",
+    "automationNote": "offered by itself when an enemy within 2 squares moves (it leaves a square within 2 with its own Move Action, as Rebuke); Spear Thrust is rolled against it. On a Tier 3 the movement is disrupted (disruptsMove, v0.0.899): the mover goes back to the square where the Reaction came, no square refunded, and its movement ends.",
     "version": {
      "sub": [
       [
@@ -1668,7 +1668,8 @@
        "uses @Use[Spear Thrust|label:Spear Thrust]"
       ]
      ]
-    }
+    },
+    "disruptsMove": "t3"
    }
   },
   {

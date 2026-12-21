@@ -92,7 +92,7 @@ svg { display: block; }
 .sh .tfslot { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 10px; border: 1px dashed var(--ui-border); color: var(--ui-mute); font-size: 12.5px; }
 .sh .tfslot svg { width: 10px; height: 10px; }
 
-/* the proposed level head: the level, then Swap on a Rest and the level's one Choices button */
+/* the proposed level head: the level, then the level's one Choices button */
 .lv-h { display: flex; align-items: center; gap: 8px; padding: 8px 0 2px; border-bottom: 1px solid var(--ui-rule-gold); }
 .lv-t { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 1px 6px 1px 0; background: none; border: 0; cursor: pointer; font: 700 16px/1.3 var(--ui-font-body); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ui-ink); }
 .lv-h .note { margin-left: auto; color: var(--ui-warn-ink); font-size: 12.5px; }

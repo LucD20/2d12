@@ -26,6 +26,10 @@ differ):
 Do: In a new world (or after deleting the old ones), import **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)** and **Ragde (level 1)** from the compendium and open each sheet.
 Expect: Each wears its armor (Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson), the armor's passive is listed, and AD reads Durnik 14, Thaugrim 13, Tirza 11, Ragde 13 (no "no armor" penalty). Durnik and Thaugrim show Speed 3 and Resistance Slash 2; Thaugrim's Steadiness is 2. Ragde's Living Stone (Earth Gate) still adds +1 AD.
 
+### n900-no-swap · v0.0.900 · No swapping on a Rest, and the Folk window fits
+Do: As a player who owns **Ragde (level 1)**, open his Build tab, press Choices on Folk, then complete a Rest and look at the Build and Skills tabs. As the GM, drop the **Human** folk on a new character.
+Expect: There is no "Swap on a Rest" button, for the player or the GM. The player's Folk window is locked, with its reason, and has only Close. The Rest card says nothing of swapping, and Skills has no Edit (his points are spent). The GM's Folk window has no scrollbar at the bottom, and long feature texts end in "...".
+
 ### n865-small-text · v0.0.865 · Small text, the Save window and the token ring
 Do: In a new world, open Configure Settings, Core. Start a combat with **Durnik Hearthguard (level 1)** and the **Ash Acolyte**, resolve the Start of the Encounter card, then have **Tirza (level 1)** use Hexing Stare on the Ash Acolyte and fold "Your side"; roll the Ash Acolyte's Mind Save from it.
 Expect: Dynamic Token Ring Fit Mode is Grid. The finished Start of the Encounter card has no "done" by its title. Folded "Your side" is empty when nothing changes the Save (no "nothing for the targets"). The Save window's bar has no "One roll against DC N", and "vs DC" sits on the line of the sum's numbers.
@@ -333,6 +337,10 @@ Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of
 ### n892-templar · v0.0.892 · The Ash Templar: Fire, Daunted, the shield and the burning ring
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.
 Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).
+
+### n899-not-one-step · v0.0.899 · The Pyre Guard: a movement that stops, burning pitch
+Do: In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.
+Expect: On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says "Tirza's movement is disrupted by Not One Step: it ends here", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).
 
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
 

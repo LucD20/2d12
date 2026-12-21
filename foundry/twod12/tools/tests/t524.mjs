@@ -60,7 +60,7 @@ check("the moment keeps its terms", JSON.stringify(RX.reactionEdit(sys, { fr: "s
 const absorb = rxs.find(d => d.name === "Bear the Blow").system, absorb0 = { ...absorb, heldDamage: "" };
 const parts = s => X.triggerParts(s).offered.map(l => l.key).join(",");
 console.log("   + Add offers (Bear the Blow, nothing held):", parts(absorb0), "| Rebuke:", parts(sys) || "nothing", "| Push Through:", parts({ ...rxs.find(d => d.name === "Push Through").system, heldEffects: "" }));
-check("held lines: an Interrupt's, at its moment", parts(absorb0) === "heldDamage" && !parts(sys));
+check("held lines: an Interrupt's, at its moment; a movement Reaction is offered disruptsMove (v0.0.899)", parts(absorb0) === "heldDamage" && parts(sys) === "disruptsMove");
 console.log("   add / remove:", show(RX.reactionEdit(absorb0, { fr: "addpart", part: "heldDamage" }, {})), show(RX.reactionEdit(absorb, { fr: "rmpart", part: "heldDamage" }, {})));
 
 console.log("--- 4. \"+ Add › Only when…\": what each moment offers has no issue there");

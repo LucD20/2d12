@@ -28,7 +28,7 @@ export const PARTY1_CARDS = [
     structure: 2,
     flavor: "Every soldier learns the basics; you never stopped sharpening them.",
     body: [
-      { label: "Passive", text: "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind." }
+      { label: "Passive", text: "Choose **2** Basic Action upgrades: Battering Charge, Brutish Grip, Press the Advantage, or Second Wind." }
     ],
     foundry: { img: "icons/svg/combat.svg", folder: "Fighter (Playtest)", automation: "gold", automationNote: "the class window's pick of 2 upgrades (its Fundamentals Upgrades section); each upgrade has its own rating." }
   },

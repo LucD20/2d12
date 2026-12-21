@@ -731,7 +731,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[R] 7 + 1d12! Sl."
+    "text": "[R] 7 + 1d12! Sl; Daunted of the templar (EoT)."
    },
    {
     "label": "Critical",
@@ -2676,7 +2676,7 @@
    },
    {
     "label": "Effect",
-    "text": "The target is Daunted of the priest (EoT)."
+    "text": "The target is Daunted of the priest (1 round)."
    }
   ],
   "blocks": [],
@@ -3030,7 +3030,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Choose **2** Basic Action upgrades (swappable on a Rest in Stage 0): Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
+    "text": "Choose **2** Basic Action upgrades: Battering Charge, Brutish Grip, Press the Advantage, or Second Wind."
    }
   ],
   "blocks": [],
@@ -4577,7 +4577,7 @@
    "focus",
    "magical"
   ],
-  "cost": "0 AP",
+  "cost": "1 AP",
   "body": [
    {
     "label": "Effect",
@@ -5149,7 +5149,7 @@
    },
    {
     "label": "Effect",
-    "text": "The guard uses Spear Thrust against the target."
+    "text": "The guard uses Spear Thrust against the target. On a Tier 3, the target's movement is disrupted: it ends in the square it was in."
    }
   ],
   "blocks": [],
@@ -5438,7 +5438,7 @@
    },
    {
     "label": "Tier 3",
-    "text": "[V] 4 + 1d12! Fi."
+    "text": "[V] 4 + 1d12! Fi; Lingering [V] 1d4 Fi (Bo/In)."
    },
    {
     "label": "Critical",
@@ -5595,7 +5595,7 @@
    },
    {
     "label": "Tier 1",
-    "text": "[V] 17 + 2d12 Fi."
+    "text": "[V] 13 + 2d12 Fi."
    },
    {
     "label": "Tier 2",
@@ -5604,6 +5604,10 @@
    {
     "label": "Tier 3",
     "text": "No effect."
+   },
+   {
+    "label": "Effect",
+    "text": "The Area becomes Hazardous Terrain for 2 rounds [HT: Turn]: [V] 2 Fi."
    }
   ],
   "blocks": [],
@@ -6442,15 +6446,15 @@
    },
    {
     "label": "Tier 2",
-    "text": "[V] 1 + 1d10! Sl."
+    "text": "[V] 1 + 1d10! Fi."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 7 + 1d12! Sl."
+    "text": "[V] 7 + 1d12! Fi."
    },
    {
     "label": "Critical",
-    "text": "[V] 1d10! Sl."
+    "text": "[V] 1d10! Fi."
    }
   ],
   "blocks": [],
@@ -6746,17 +6750,17 @@
   "flavor": "Strike one of its faithful, and you have its attention.",
   "distance": "2 sq.",
   "area": null,
-  "target": "The triggering creature",
+  "target": "The ally",
   "traits": [],
   "cost": "1R",
   "body": [
    {
-    "label": "Trigger",
-    "text": "An enemy's [Strike] Action damages an ally within 2 squares of the templar."
+    "label": "Interrupt",
+    "text": "An enemy's [Strike] Action would damage an Ashbound ally within 2 squares of the templar."
    },
    {
     "label": "Effect",
-    "text": "The templar Advances up to 2 toward the target, then makes a Basic attack against it."
+    "text": "The templar takes half of that damage (rounded up), and the ally takes the rest."
    }
   ],
   "blocks": [],
@@ -7608,16 +7612,20 @@
   "cost": "2 AP",
   "body": [
    {
+    "label": "Requirement",
+    "text": "Each target's SR is at most 1 higher than the guard's."
+   },
+   {
     "label": "Attack",
-    "text": "Arms vs. Armor Defense"
+    "text": "Arms vs. Instinct"
    },
    {
     "label": "Tier 2",
-    "text": "[V] 3 + 1d12 Bl."
+    "text": "[V] 1d6! Bl; Prone."
    },
    {
     "label": "Tier 3",
-    "text": "[V] 7 + 1d12 Bl; Prone."
+    "text": "[V] 2d6! Bl; Prone."
    }
   ],
   "blocks": [],

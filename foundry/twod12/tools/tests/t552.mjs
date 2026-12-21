@@ -67,5 +67,5 @@ st = CW.crAct(src, st, "cls", cid("Archer")); console.log("another class clears 
 console.log("--- the wiring");
 const srcOf = f => fs.readFileSync(new URL(f, R), "utf8");
 const cw = srcOf("module/classwindow.mjs"), dt = srcOf("module/data.mjs");
-console.log("class window: rows", /segBtn\("dp"/.test(cw), "| locked from Stage 1 in a swap", /data-dp="\/g, ' disabled data-dp="/.test(cw), "| resolve carries it", /defense: \[\.\.\.this\.dpl\]/.test(cw), "| applyLevel writes defensePlaces", /"system\.defensePlaces"/.test(cw));
+console.log("class window: rows", /segBtn\("dp"/.test(cw), "| resolve carries it", /defense: \[\.\.\.this\.dpl\]/.test(cw), "| applyLevel writes defensePlaces", /"system\.defensePlaces"/.test(cw));
 console.log("data: no baseAd left", !/cs\.baseAd/.test(dt), "| no Power Modifier in WD", !/B \+ pm \+/.test(dt), "| Health gets the points", /extra: \{ v: this\.defensePts\.vigor/.test(dt));

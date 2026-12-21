@@ -717,6 +717,8 @@
 }
 
 .twod12-type .application.classwin .cw-head,
+/* v0.0.900 (Lucas: the Folk window "opens a broken screen"): the one column never grows past the window with a one-line text in it */
+.twod12-type .application.pickwin .cw-slots { grid-template-columns: minmax(0, 1fr); }
 .twod12-type .application.pickwin .cw-head {
   background: var(--ui-band) !important;
   border-top: 1px solid var(--ui-rule-gold) !important;

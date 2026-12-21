@@ -38,7 +38,7 @@ A spell's **School** is what its magic does. There are six: **Conjuration** (it 
 
 Your **rank** in a Path or a School is a number from 1 to 6. You have none in a Path or a School you haven't opened. A rank never adds to a roll or a DC: it decides which spells you can use.
 
-A class or a feature that gives you magic **opens** a Path and a School, at rank 1 each, and says which spells you know. During [[Stages|Stage 0]] you can swap a spell you know for another on a [[Rest]], as you swap your other choices.
+A class or a feature that gives you magic **opens** a Path and a School, at rank 1 each, and says which spells you know.
 
 > [!tbd]
 > How a rank rises (Mastery in a Path or a School) and how you learn more spells are not written yet.

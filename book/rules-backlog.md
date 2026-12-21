@@ -5,6 +5,18 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## NO SWAPPING ON A REST (Lucas, 2026-12-21; `pack-build-choices`, Foundry v0.0.900)
+
+- [x] **(Chapters 5, 10, 11 and Skills, the Glossary, the Fighter's Fundamentals; Foundry v0.0.900)** "Lets remove all changes from Stage 0 Rest. Remove it completely. No changing after picking. This I will do later." The section "Swapping on a Rest" is gone whole: the level list's choices, the Modifiers' order, Defense points, the folk feature, skill points, Knowledge subjects, spells, and its optional rule.
+- [x] **Kept (Claude's reading):** the Fighter's Combat Hallmark still chooses its Talent on a Rest: it is what the card does, not a change to the build.
+- [ ] **Later, his design:** if and how a character changes a choice.
+- [ ] **The Kineticist's second Attribute:** Lucas chose Instinct for Ragde; the class offers Mind or Appeal (v0.0.882). Which pair the class offers is asked.
+
+## THE PYRE GUARD (Lucas, 2026-12-21, the Ash Cult NPC review: "Both as written, build the movement stop"; `pack-ashcult-fixes`, Foundry v0.0.899)
+
+- [x] **(Chapter 14, Pyre Guard; Foundry v0.0.899)** Not One Step: on a Tier 3, the target's movement is disrupted and ends in the square it was in (Chapter 2, Disrupting Actions). Why: a Soldier "holds its ground", and the card only punished. Tier 3 only, for the watch item on the Scoundrel's and the Archer's movement.
+- [x] **(Chapter 14, Pyre Guard; Foundry v0.0.899)** Pitch Pot's Tier 3 adds Lingering [V] 1d4 Fi (Bo/In). Spear Thrust and Sweep the Legs stay; no Feature (a Difficult Terrain Aura waits for the playtest). The CV stays 100.
+
 ## THE WITCH AFTER FIGHT 1 (Lucas, 2026-12-21, his notes on Fight 1; `pack-fight1-notes`, Foundry v0.0.898)
 
 - [x] **(`cards/stage0/witch.json`, `playtest-drafts/party-1.md`)** Lay a Hex costs 1 AP (was 0). Lucas: "Witch's Lay the Hex hsould cost 1 AP".

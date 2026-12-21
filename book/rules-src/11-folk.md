@@ -6,7 +6,7 @@ Your **folk** is your character's body and blood: what they were born as, not wh
 You choose your folk when you build your character (see [[Building a Character]]). It gives you two things:
 
 - **Its numbers,** the same for every member of that folk: its Attribute changes, a bonus to your **Vigor** and to your **Resolve** (see [[Health Pool]]), a **Speed** (your class's Speed Modifier adds to it), a **[[Reach]]**, a **[[Steadiness]]** and a **[[Size]]**.
-- **One folk feature,** chosen from that folk's three. Every folk feature works in a fight. During Stage 0 (levels 1 to 3) you can change it on a [[Swapping on a Rest|Rest]]; from Stage 1 on, it is permanent.
+- **One folk feature,** chosen from that folk's three. Every folk feature works in a fight. You can't change it later.
 
 No folk is stronger than another. Each adds +2 to your Attributes in all and +5 to your Health, and trades one thing for another: a Dwarf is slow but hard to move, an Elf fast but frail.
 

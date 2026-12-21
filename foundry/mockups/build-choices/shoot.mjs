@@ -58,11 +58,11 @@ for (const theme of ["dark", "light"]) {
   await pg.locator("#prop .lv-t").click();
 
   // 3: the Choices window, every step at both widths and in the three states
-  for (const w of [860, 640]) for (const lock of ["rest", "built", "new"]) {
+  for (const w of [860, 640]) for (const lock of ["new", "built"]) {
     await set("w", w); await set("lock", lock);
     for (const s of ["Folk", "Class", "Level 1"]) {
       await step(C, s); await check(".bcw", `choices ${w} ${lock} ${s}`);
-      if (lock === "rest" || (lock === "built" && s === "Level 1") || (lock === "new" && s !== "Level 1")) await shot('[data-win="c"]', `3-choices-${s.toLowerCase().replace(" ", "")}-${lock}-${w}`);
+      await shot('[data-win="c"]', `3-choices-${s.toLowerCase().replace(" ", "")}-${lock}-${w}`);
     }
   }
   await set("w", 860); await set("lock", "new"); await step(C, "Folk");
@@ -70,7 +70,7 @@ for (const theme of ["dark", "light"]) {
   if (await C.locator('.seg button[aria-pressed="true"]', { hasText: /Body|Mind|Appeal|Instinct/ }).count() !== 2) fail("the Human's two Attributes");
   await C.locator(".ol-r", { hasText: "Quick Study" }).click();
   if (!(await C.locator(".ap-title", { hasText: "Quick Study" }).isVisible())) fail("Quick Study's card");
-  await set("lock", "rest"); await step(C, "Level 1");
+  await step(C, "Class"); await C.locator(".seg button", { hasText: "Mind" }).click(); await step(C, "Level 1");
   await C.locator(".ol-mk").first().click();   // drop Fault Line
   if (!(await C.locator(".foot .msg").innerText()).includes("Spells 2 / 3") || !(await C.locator(".foot .primary").isDisabled())) fail("dropping a spell blocks Save");
   await C.locator(".ol-r", { hasText: "Fault Line" }).click();   // the row chooses it again

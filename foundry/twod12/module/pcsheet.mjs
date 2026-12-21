@@ -509,8 +509,6 @@ export async function pcModel(sheet, ctx) {
   const build = {
     banner: bad.length ? { count: bad.length, one: bad.length === 1, names: bad.map(c => c.name).join(" · ") } : null,
     cards: buildCards, levels: levelBlocks, esc: escRows.map(x => x.row), other, next,
-    // v0.0.407 (book, Swapping on a Rest): after a Rest, until the next encounter starts (the GM always)
-    swap: cls && (a.getFlag?.(F, "restSwap") || globalThis.game?.user?.isGM) ? { tip: a.getFlag?.(F, "restSwap") ? "You completed a Rest: change the choices your class's level list gave you (the Modifier order too during Stage 0)" : "The GM: change this character's level-list choices (Swapping comes with a Rest)" } : null,
     emptySlots: (ctx.talentSlots ?? []).filter(x => !x.talent)
   };
   // v0.0.455 (Lucas, group 3, the mockup foundry/mockups/group3: "Stage A, Level B, Folk and Class A"): the Stage as the tab's title band with
@@ -519,8 +517,8 @@ export async function pcModel(sheet, ctx) {
   const kv = (k, v, cls = "") => ({ k, v: String(v ?? ""), cls });
   const statKv = st => st.map(x => kv(x.l, x.v));
   build.origin = [
-    ...(sp ? [{ kind: "Folk", name: sp.name, action: "openFolk", lines: [[kv("Attributes", spChips.filter(c => !c.cls).map(c => c.t).join(", ") || "none"), kv("Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"), kv("Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r")], statKv(buildCards[0].stats)], swap: null }] : []),
-    ...(cls ? [{ kind: "Class", name: cls.name, action: "openClass", lines: [[kv("Attributes", chosen.map(k => `${L[k]} +1`).join(", ") || "none"), kv("Vigor", hl.classVigor ?? 0, "v"), kv("Resolve", hl.classResolve ?? 0, "r")], statKv(buildCards[sp ? 1 : 0].stats)], swap: build.swap }] : [])
+    ...(sp ? [{ kind: "Folk", name: sp.name, action: "openFolk", lines: [[kv("Attributes", spChips.filter(c => !c.cls).map(c => c.t).join(", ") || "none"), kv("Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"), kv("Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r")], statKv(buildCards[0].stats)]}] : []),
+    ...(cls ? [{ kind: "Class", name: cls.name, action: "openClass", lines: [[kv("Attributes", chosen.map(k => `${L[k]} +1`).join(", ") || "none"), kv("Vigor", hl.classVigor ?? 0, "v"), kv("Resolve", hl.classResolve ?? 0, "r")], statKv(buildCards[sp ? 1 : 0].stats)]}] : [])
   ];
 
   // ---- Mastery tab
@@ -569,7 +567,7 @@ export async function pcModel(sheet, ctx) {
 /** v0.0.662 (the sheets pass, item 3): the Skills tab (skillstab.mjs): the Skill Talents' cards (Talents of the group Skill) and the lock on Edit. */
 async function skillsTab(sheet, a) {
   const unspent = pointsSpent(a.system) < skillPoints(a.system.level);
-  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, stage: a.system.stage, rested: !!a.getFlag?.("twod12", "restSwap"), unspent });
+  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, unspent: unspent || !!sheet._skillsEdit });   // v0.0.900: an open Edit stays until Done, so the last point can be taken back
   if (lock) sheet._skillsEdit = false;
   // v0.0.673 (Lucas's checklist on v0.0.672: "The skill talent should be collapsed by default"): each Skill Talent a row (the Build tab's), its card
   // opened under it with a click (toggleCard; the sheet remembers it open)
