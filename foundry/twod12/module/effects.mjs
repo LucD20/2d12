@@ -524,7 +524,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
   const statuses = (CONFIG.statusEffects ?? []).some(e => e.id === sid) ? [sid] : ((CONFIG.statusEffects ?? []).some(e => e.id === baseId) ? [baseId] : []);
   const statusIcon = statuses.length ? (CONFIG.statusEffects ?? []).find(e => e.id === statuses[0])?.img : "";
-  const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || String(item.img).startsWith("icons/svg/"))) ? statusIcon : item.img;
+  const effectImg = (statusIcon?.startsWith("systems/twod12/icons/conditions/") && (!item.img || /^(icons\/svg|systems\/twod12\/icons\/cards)\//.test(String(item.img)))) ? statusIcon : item.img;
   const light = rules.find(r => r.ruleType === "senses" && r.light)?.light ?? null;
   const lightBackup = light ? await applyLight(actor, light) : null;
   const own = combatantOf(actor);

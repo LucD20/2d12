@@ -25,6 +25,7 @@ export const PACKS = {
 };
 
 // v0.0.683: the ids in tools/ids.mjs (gen-basic.mjs reads them too)
+import { iconOf } from "./icon-art.mjs";
 import { idOf, uuidOf } from "./ids.mjs";
 export { idOf };
 
@@ -1166,6 +1167,12 @@ for (let i = actors.length - 1; i >= 0; i--) if (DEPRECATED.actors.includes(acto
   const bad = [];
   for (const x of [...docs, ...actors, ...pcs]) for (const u of JSON.stringify(x).match(/Compendium\.twod12\.[a-z]+\.Item\.[A-Za-z0-9]{16}/g) ?? []) if (gone.has(u) && !keptIds.has(u)) bad.push(`${x.name} -> ${deprecatedDocs.find(d => uuidOf(d.pack, d.name) === u)?.name}`);
   if (bad.length) throw new Error(`Kept content points to deprecated items: ${[...new Set(bad)].join("; ")}`);
+}
+{
+  // the painted icons (tools/icon-art.mjs; the style: foundry/icon-style.md): a card with one shows it everywhere (the packs, the NPCs, the pregens)
+  const paint = d => { if (["action", "feature", "talent"].includes(d.type) && iconOf(d.name)) d.img = iconOf(d.name); };
+  docs.forEach(paint);
+  for (const a of [...actors, ...pcs]) (a.items ?? []).forEach(paint);
 }
 /** Every document, the deprecated ones too (for the tests of the machinery). */
 export const allDocs = [...docs, ...deprecatedDocs];
