@@ -403,6 +403,24 @@ export function installDarknessCost() {
       } catch (e) { failed[`actions.${name}`] = String(e?.message ?? e); }
     }
   } catch (e) { console.warn("twod12 | Difficult Terrain cost", e); }
+  // v0.0.896 (Lucas's rulerInfo, 2026-12-21: every movement action frozen on his Foundry, so the ruler counted no Difficult Terrain): when an
+  // action is locked, the Token's own cost function (Token#_getMovementCostFunction, the one its ruler and measured path ask for) adds this
+  // system's Difficult Terrain instead. Only then: where the actions took it, wrapping the Token too would price a step twice (v0.0.841).
+  let tokenWrap = "";
+  if (Object.keys(failed).length) {
+    try {
+      const T = CONFIG?.Token?.objectClass?.prototype, label = "Token#_getMovementCostFunction";
+      if (T?._getMovementCostFunction?.twod12Hard) tokenWrap = "already";
+      else if (typeof T?._getMovementCostFunction === "function") {
+        const orig = T._getMovementCostFunction;
+        const wrapped = function (...args) { const base = orig.apply(this, args); return hardCost(typeof base === "function" ? base : null, this?.document); };
+        wrapped.twod12Hard = true;
+        T._getMovementCostFunction = wrapped;
+        if (T._getMovementCostFunction === wrapped) tokenWrap = "wrapped";
+      }
+      if (tokenWrap) { installed.push(label); how[label] = tokenWrap; }
+    } catch (e) { failed["Token#_getMovementCostFunction"] = String(e?.message ?? e); }
+  }
   if (!installed.length) {   // what is there to look at, for the developer
     try {
       hints.movementKeys = Object.keys(CONFIG?.Token?.movement ?? {});
@@ -417,7 +435,8 @@ export function installDarknessCost() {
     } catch (e) { hints.error = String(e?.message ?? e); }
   }
   // v0.0.841: counted only when every action took it. One locked action would leave its steps unpriced on the ruler while the payment trusted it.
-  rulerCountsDifficult = installed.length > 0 && !Object.keys(failed).length;
+  // v0.0.896: or the Token's cost function took it for all of them
+  rulerCountsDifficult = (installed.length > 0 && !Object.keys(failed).length) || !!tokenWrap;
   return { installed, how, failed, candidates, hints };
 }
 
@@ -427,9 +446,9 @@ export function rulerInfo() {
   console.log("twod12 | ruler " + JSON.stringify(info));
   const locked = Object.keys(info.failed);
   ui.notifications.info(
-    info.installed.length && !locked.length
+    info.countsDifficult
       ? `Difficult Terrain is part of Foundry's movement cost (${info.installed.map(n => `${n}: ${info.how[n]}`).join("; ")}): the ruler counts it.`
-      : locked.length
+      : locked.length && !info.countsDifficult
         ? `Foundry locked the cost of ${locked.join(", ")}, so the ruler is not trusted for Difficult Terrain (the cost is added when the move is made). Copy the console line that starts with "twod12 | ruler" and send it to the developer.`
         : "Foundry's movement cost function was not found, so the ruler does not count Darkness or enemies' squares (the cost is added when the move is made). Copy the console line that starts with \"twod12 | ruler\" and send it to the developer."
   );

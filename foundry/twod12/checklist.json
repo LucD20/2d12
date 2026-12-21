@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n896-ruler-dt",
+     "v": "v0.0.896",
+     "title": "The ruler counts Difficult Terrain again",
+     "do": "In a combat, run `game.twod12.rulerInfo()` once. Then drag **Thaugrim (level 1)** 2 squares straight through **Durnik Hearthguard (level 1)**'s square, then across the squares of a Fault Line (its Difficult Terrain), and drop him once each.",
+     "expect": "The notice says Difficult Terrain is part of Foundry's movement cost (Token#_getMovementCostFunction: wrapped). Through Durnik the ruler reads 3, not 2; each Fault Line square costs 1 more on the ruler; the move strip charges the same number as the ruler, never more.",
+     "rev": 1
+    },
+    {
      "id": "n895-band-banes",
      "v": "v0.0.895",
      "title": "Range Banes for a Distance in bands, with no weapon",

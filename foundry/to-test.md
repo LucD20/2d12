@@ -30,6 +30,10 @@ Expect: Damage lands without an Apply click (the world setting Apply damage auto
 
 ## Now
 
+### n896-ruler-dt · v0.0.896 · The ruler counts Difficult Terrain again
+Do: In a combat, run `game.twod12.rulerInfo()` once. Then drag **Thaugrim (level 1)** 2 squares straight through **Durnik Hearthguard (level 1)**'s square, then across the squares of a Fault Line (its Difficult Terrain), and drop him once each.
+Expect: The notice says Difficult Terrain is part of Foundry's movement cost (Token#_getMovementCostFunction: wrapped). Through Durnik the ruler reads 3, not 2; each Fault Line square costs 1 more on the ruler; the move strip charges the same number as the ruler, never more.
+
 ### n895-band-banes · v0.0.895 · Range Banes for a Distance in bands, with no weapon
 Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Elemental Blast with the Earth Gate on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares.
 Expect: The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.

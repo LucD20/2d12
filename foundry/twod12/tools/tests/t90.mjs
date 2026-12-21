@@ -92,6 +92,12 @@ console.log("\n--- the cost function (the ruler)");
     report("the walk action is frozen, the fly action is not", M.installDarknessCost());
     CONFIG.Token = { movement: { actions: { walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) } } };
     const stuck = M.installDarknessCost(); report("the only action is frozen", stuck); console.log("... its hints:", JSON.stringify(stuck.hints));
+    // v0.0.896 (Lucas's rulerInfo, 2026-12-21: every action frozen, "walkFrozen": true, "actionsFrozen": true): the Token's own cost function takes it
+    class FrozenToken { constructor(doc) { this.document = doc; } _getMovementCostFunction() { return (from, to, distance) => distance; } }
+    CONFIG.Token = { objectClass: FrozenToken, movement: Object.freeze({ actions: Object.freeze({ walk: Object.freeze({ label: "Walk", getCostFunction: () => plain }) }) }) };
+    const viaToken = M.installDarknessCost(); canvas.environment.darknessLevel = 1;
+    const tdark = new FrozenToken(me.document)._getMovementCostFunction()({ i: 0, j: 0 }, { i: 0, j: 1 }, 1); canvas.environment.darknessLevel = 0;
+    console.log("every action frozen, the Token's cost function wrapped:", JSON.stringify(viaToken.how), "| a dark step costs", tdark, "| a friend's square (Difficult Terrain)", new FrozenToken(me.document)._getMovementCostFunction()({ i: 0, j: 2 }, { i: 0, j: 3 }, 1), "| counts:", M.rulerCountsDifficult, "| asked again:", JSON.stringify(M.installDarknessCost().how));
   }
   console.log("--- Foundry with nothing to attach to");
   CONFIG.Token = { documentClass: class NoCost { measureThings() {} getTerrainDifficulty() {} }, objectClass: class T2 { _onDragLeftMove() {} }, rulerClass: class R { _getWaypointLabelContext() {} _getSegmentStyle() {} }, movement: { actions: { walk: { label: "Walk" } }, defaultAction: "walk" } };

@@ -40,6 +40,7 @@ the property is read-only but can be defined       → {"actions.walk.getCostFun
 the walk action is frozen, the fly action is not   → {"actions.fly.getCostFunction":"assigned"} | a dark step on the ruler costs 1 | counts: false | failed: {"actions.walk.getCostFunction":"the action is locked (assigning and defining both failed)"}
 the only action is frozen                          → {} | a dark step on the ruler costs 1 | counts: false | failed: {"actions.walk.getCostFunction":"the action is locked (assigning and defining both failed)"}
 ... its hints: {"movementKeys":["actions"],"actionKeys":["label","getCostFunction"],"walkFrozen":true,"actionsFrozen":false,"movementFrozen":false,"TokenDocument":[],"Token":[],"TokenRuler":[],"rulerClass":null}
+every action frozen, the Token's cost function wrapped: {"Token#_getMovementCostFunction":"wrapped"} | a dark step costs 2 | a friend's square (Difficult Terrain) 2 | counts: true | asked again: {"Token#_getMovementCostFunction":"already"}
 --- Foundry with nothing to attach to
 installed: ["actions.walk.getCostFunction"] | counts: true | what it reports for the developer: {}
 the console line is plain text to copy: undefined | notice: info: Difficult Terrain is part of Foundry's movement cost (actions.wa...
