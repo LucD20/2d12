@@ -1240,7 +1240,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
   /** v0.0.662: the Skills tab's Edit / Done (offered only when skillEditLock allows) and its steppers (skillstab.mjs stepSkill keeps the rules). */
-  // v0.0.900 (Lucas: "No changing after picking"): Edit remembers the points it opened with; a player's later points only go on top of them
+  // v0.0.902 (Lucas: "No changing after picking"): Edit remembers the points it opened with; a player's later points only go on top of them
   static toggleSkills() {
     this._skillsEdit = !this._skillsEdit;
     this._skillsBase = this._skillsEdit ? { ...(this.actor.system.skills ?? {}), knowledge: this.actor.system.knowledge?.value } : null;

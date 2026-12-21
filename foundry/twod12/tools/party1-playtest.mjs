@@ -458,13 +458,13 @@ export const PARTY1_CARDS = [
     target: "One creature",
     body: [
       { label: "Save", text: "Body" },
-      { label: "Tier 1", text: "Hindered (2 rounds) and Steadiness −2 (2 rounds)." },
-      { label: "Tier 2", text: "Hindered (1 round) and Steadiness −1 (1 round)." },
+      { label: "Tier 1", text: "Hindered and Steadiness −2 (2 rounds)." },
+      { label: "Tier 2", text: "Hindered and Steadiness −1 (1 round)." },
       { label: "Tier 3", text: "No effect." },
       { label: "Effect", text: "The square the target occupies becomes Difficult Terrain (2 rounds)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Also affects one adjacent enemy." }
     ],
-    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["@Condition[hindered] (2 rounds) and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} (2 rounds) and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["@Condition[hindered] (1 round) and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} (1 round) and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
+    foundry: { img: "icons/svg/net.svg", folder: "Spells", version: { sub: [["Hindered and Steadiness −2 (2 rounds)", "@Condition[hindered|rounds:2]{Hindered} and @Effect[{{fx:Stonebind Grit (2 rounds)}}|who:targets|value:2]{Steadiness −2} (2 rounds)"], ["Hindered and Steadiness −1 (1 round)", "@Condition[hindered|rounds:1]{Hindered} and @Effect[{{fx:Stonebind Grit (1 round)}}|who:targets|value:1]{Steadiness −1} (1 round)"], ["The square the target occupies becomes Difficult Terrain (2 rounds).", "The square the target occupies becomes @Template[emanation|distance:0|at:target|one:yes|difficult:yes|rounds:2|quick:yes]{Difficult Terrain} (2 rounds)."]] }, automation: "gold", automationNote: "the Body Save, then Hindered and Steadiness −2 (2 rounds) on a Tier 1, Hindered and Steadiness −1 (1 round) on a Tier 2; v0.0.864: the button on its Effect makes the target's square Difficult Terrain (2 rounds). Its Overcast (not usable at rank 1)." }
   },
   {
     name: "Heat Shimmer",

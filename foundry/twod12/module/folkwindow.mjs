@@ -112,7 +112,7 @@ export async function folkFeatureInfos(item) {
 export const folkFeatureOf = actor => (actor?.items ?? []).find(i => i.getFlag?.("twod12", "grantedBy") === "folk")?.getFlag("twod12", "sourceUuid") ?? "";
 
 /**
- * Pure (v0.0.900; Lucas, 2026-12-21: "No changing after picking"; book, Folk): why a player can't change the folk feature now, or "". Free before the
+ * Pure (v0.0.902; Lucas, 2026-12-21: "No changing after picking"; book, Folk): why a player can't change the folk feature now, or "". Free before the
  * first class level is confirmed; a GM always can.
  */
 export function folkFeatureLock({ gm = false, character = true, hasClass = false } = {}) {

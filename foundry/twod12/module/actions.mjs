@@ -1683,9 +1683,10 @@ export async function useAction(actor, item, opts = {}) {
   if (mvInner && game.combat?.started && canvas?.ready) {
     const { parseInline, stampChip } = await import("./inline.mjs"), { handleMove } = await import("./move.mjs");
     const cfg = stampChip("Move", parseInline("Move", mvInner), item);   // v0.0.781: its Action (speedFor), as a chip in its text
+    // v0.0.900 (Lucas, armor-cuir-bouilli: "doesnt work"): the item goes with it, so the movement knows its Action (actionTerrain: Cuir Bouilli names Evade)
     // v0.0.591 (the Situational tab, G1 / P24 B): a movement card's Special (Crawl, Tumble, Sneak) is the HUD's muted second line
     const { specialNote } = await import("./sitframe.mjs");
-    bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken })) === true;
+    bannerMove = (await handleMove({ ...cfg, who: "self", banner: item.name, bannerAp: apCost, bannerNote: specialNote(item.system) }, { actor, token: selfToken, item })) === true;
   }
   // v0.0.292: the roll dialog's roll mode, for this roll only (the chat's own mode stays as it is)
   const rdMode = rollModeData(data.rollMode);   // v0.0.620: V14's applyMode first; v0.0.653: roll.mjs rollModeData, shared with the Check window's callers

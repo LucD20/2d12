@@ -1,0 +1,18 @@
+--- a Save's Tier gives its Effects and its text's
+ok   Anoint in Ash, a Tier 1: Anointed in Ash
+ok   Stonebind Grit, a Tier 1: Hindered and its Steadiness −2, 2 rounds each
+ok   a Tier 3: nothing
+ok   a Tier's Effects written after a movement wait for it
+ok   one creature's Save, everyone's and the Resolve button share it
+--- Cuir Bouilli: the Evade used from the HUD knows its Action
+ok   in it, the Evade's first square of Difficult Terrain is free (dt1)
+ok   without it, no terrain flag
+ok   the movement's Action is the item it came with
+--- an Aura's outline follows its token
+ok   on each frame, and a full redraw when it stops
+ok   a token with no outline: nothing
+--- a sheet's own theme, Speed's breakdown
+ok   Foundry's own reader is asked first
+ok   no choice there: ""
+ok   Strained is −1 in the breakdown, as in the Speed
+VERDICT auto-pass (13 ok, 0 failed, 0 for Lucas's eyes)

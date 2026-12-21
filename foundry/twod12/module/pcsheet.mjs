@@ -567,7 +567,7 @@ export async function pcModel(sheet, ctx) {
 /** v0.0.662 (the sheets pass, item 3): the Skills tab (skillstab.mjs): the Skill Talents' cards (Talents of the group Skill) and the lock on Edit. */
 async function skillsTab(sheet, a) {
   const unspent = pointsSpent(a.system) < skillPoints(a.system.level);
-  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, unspent: unspent || !!sheet._skillsEdit });   // v0.0.900: an open Edit stays until Done, so the last point can be taken back
+  const lock = skillEditLock({ gm: !!game.user?.isGM, hasClass: !!a.itemTypes.class?.length, unspent: unspent || !!sheet._skillsEdit });   // v0.0.902: an open Edit stays until Done, so the last point can be taken back
   if (lock) sheet._skillsEdit = false;
   // v0.0.673 (Lucas's checklist on v0.0.672: "The skill talent should be collapsed by default"): each Skill Talent a row (the Build tab's), its card
   // opened under it with a click (toggleCard; the sheet remembers it open)

@@ -18,7 +18,7 @@ export const skillPoints = (level, extra = 0) => { const l = Math.max(1, Math.mi
 export const pointsSpent = sys => Object.keys(TWOD12.skills).reduce((n, k) => n + Math.max(0, Math.trunc(Number(sys?.skills?.[k]) || 0)), 0) + Math.max(0, (Math.trunc(Number(sys?.knowledge?.value ?? KNOWLEDGE_START)) || 0) - KNOWLEDGE_START);
 
 /**
- * Pure (v0.0.900; Lucas, 2026-12-21: "No changing after picking"): why the skill points can't be edited now, or "". Free before the class is taken
+ * Pure (v0.0.902; Lucas, 2026-12-21: "No changing after picking"): why the skill points can't be edited now, or "". Free before the class is taken
  * (the build) and while there are points to spend; a GM always can.
  */
 export function skillEditLock({ gm = false, hasClass = true, unspent = false } = {}) {

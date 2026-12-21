@@ -339,7 +339,7 @@ export class NpcData extends CharacterData {
     this.steadiness = Math.max(0, Number(this.steadiness) || 0);
     this.attributesBase = { ...(this.attributes ?? {}) }; this.attributes = applyAttrDeltas(this.attributesBase, attrMods(this.parent));   // E2: Riled, Winded (the typed numbers stay in attributesBase: the Builder)
     this.moveSpeed = applySpeedMods(this.parent, this.speed, { minus: (this.strained ? 1 : 0) + this.exhaustedNow });   // v0.0.535: Strained (v0.0.886: Speed −1, minimum 1); Bloodied no longer; v0.0.881: Exhausted
-    this.speedMinus = (this.strained ? 1 : 0) + this.exhaustedNow;   // v0.0.772 (P2): speedmods.mjs speedFor   // v0.0.535: Strained, Speed −2 (minimum 1); Bloodied no longer
+    this.speedMinus = (this.strained ? 1 : 0) + this.exhaustedNow;   // v0.0.772 (P2): speedmods.mjs speedFor (Strained: Speed −1)
     // NPCs do not use the Dying and Shattered tables: at 0 HP they die with more lethal damage, or fall unconscious with more nonlethal.
     if (this.atZero) this.zeroState = this.lethal > this.nonlethal ? "Dead (more Lethal damage)" : (this.nonlethal > this.lethal ? "Unconscious (more Nonlethal damage)" : "Dead or Unconscious (the GM chooses)");
     // v0.0.527 (Lucas, 2026-11-26: "Lets remove this rule"; book, Rally Points: "NPCs have no Rally Points"): none, and none an Action can let it
