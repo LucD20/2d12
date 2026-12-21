@@ -63,7 +63,7 @@ Expect: The movement area shows the 8 squares around her; the drag costs 1 AP (o
 Rev: 2
 
 ### log-map · v0.0.773 · The Encounter Log's JSON carries the fight's map
-Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region, start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list, open the **Export** tab, click **JSON** (beside Analysis Bundle and Classic Short), then Copy. Do the same during a live combat.
+Do: On a square-grid scene with a wall through a few squares, a solid Tile and a Difficult Terrain region, start a combat with **Kaela (level 1)** and the **Goblin Sneak**; move each once and end the combat. Open the Encounter Log, pick that fight in its list, open the Export tab, click JSON (beside Analysis Bundle and Classic Short), then Copy. Do the same during a live combat.
 Expect: Near the end of the JSON, a "map" with "grid": text rows the size of the scene plus a border of "#", "#" on the squares the wall passes through and under the Tile, "~" on the Difficult Terrain, "." elsewhere; "walls" lists the walls. A wall drawn exactly on a grid line shows in "walls" but no "#" (that is expected). On a gridless scene there is no "map" and nothing breaks. No console error when the fight ends.
 Rev: 3
 
@@ -145,7 +145,7 @@ Do: Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter
 Expect: The row is ticked done and the next row starts, with no extra click; long row text wraps and "More" sits under it. Heat Haze is refused ("can't use Heat Haze... Fire Gate"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads "[HT: Turn]: [V] 2 Fi". The Tier 2 card doesn't show "On Tier 3, Pushed 1".
 
 ### n895-band-banes · v0.0.895 · Range Banes for a Distance in bands, with no weapon
-Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then **Shift-click** Elemental Blast's stamp with the Earth Gate on the Priest (a plain click rolls with no window); then, with the Fire Gate active, Shift-click Elemental Blast again from 10 squares.
+Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then Shift-click Elemental Blast's stamp with the Earth Gate on the Priest (a plain click rolls with no window); then, with the Fire Gate active, Shift-click Elemental Blast again from 10 squares.
 Expect: The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.
 Rev: 2
 
