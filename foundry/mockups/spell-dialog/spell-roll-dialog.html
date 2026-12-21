@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" class="theme-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2d12 mockup: the roll dialog for a spell (Overcast)</title>
+<style>
+/* token values copied from foundry/twod12/styles/tokens.css (no other colors are used) */
+:root, .theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c; --ui-hairline: rgba(168, 133, 64, 0.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62; --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38; --ui-warn-bg: rgba(184, 122, 56, 0.12); --ui-warn-ink: #e8c391;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e; --ui-btn-secondary-hover: #3f3126; --ui-btn-secondary-border: #665036;
+  --ui-ap: #3b6396; --ui-ap-ink: #9ebee8; --ui-pip-empty-bg: #130e0b; --ui-pip-empty-border: #8a7558;
+  --ui-vig: #9e423c; --ui-vig-ink: #e0968f; --ui-res: #5976a8; --ui-res-ink: #b2c8ed; --ui-bane: #e0968f;
+  --ui-fq-atwill: #4f7d32; --ui-fq-round: #356496; --ui-fq-encounter: #943b36;
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px; --ui-radius-md: 3px;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c; --ui-hairline: rgba(125, 91, 31, 0.28); --ui-rule-gold: #78571e;
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016; --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14; --ui-warn-bg: rgba(158, 92, 20, 0.12); --ui-warn-ink: #6e3c09;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba; --ui-btn-secondary-hover: #dacaa1; --ui-btn-secondary-border: #8c703c;
+  --ui-ap: #2b5080; --ui-ap-ink: #244775; --ui-pip-empty-bg: #d9c9a8; --ui-pip-empty-border: #785f3a;
+  --ui-vig: #8a322c; --ui-vig-ink: #7d2923; --ui-res: #355285; --ui-res-ink: #2a4473; --ui-bane: #852b25;
+  --ui-fq-atwill: #3f6626; --ui-fq-round: #265280; --ui-fq-encounter: #852e29;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 24px 40px; background: var(--ui-bg); color: var(--ui-ink); font: 400 14px/1.45 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
+h1 { font: 600 20px/1.2 var(--ui-font-display); margin: 0 0 4px; }
+h2 { font: 700 14px/1.3 var(--ui-font-body); color: var(--ui-gold); margin: 26px 0 4px; padding-bottom: 3px; border-bottom: 1px solid var(--ui-hairline); }
+p.note { color: var(--ui-mute); margin: 2px 0 10px; max-width: 110ch; font-size: 13px; }
+p.note b { color: var(--ui-ink); }
+.themesw { position: fixed; top: 10px; right: 14px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 12px var(--ui-font-body); padding: 3px 9px; border-radius: var(--ui-radius-sm); cursor: pointer; }
+button { font-family: inherit; }
+.grid { display: grid; grid-template-columns: repeat(2, 540px); gap: 14px 28px; align-items: start; }
+.colh { font: 700 15px var(--ui-font-body); }
+.colh small { display: block; font: 400 12.5px/1.35 var(--ui-font-body); color: var(--ui-mute); }
+.stateh { grid-column: 1 / -1; font: 700 13px var(--ui-font-body); color: var(--ui-gold); border-bottom: 1px solid var(--ui-hairline); padding: 10px 0 3px; }
+.stateh small { font-weight: 400; color: var(--ui-mute); margin-left: 8px; }
+
+/* the window */
+.win { background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-md); }
+.win-h { background: var(--ui-band); padding: 5px 10px; font: 600 13px var(--ui-font-body); display: flex; justify-content: space-between; border-bottom: 1px solid var(--ui-border); }
+.win-h span { color: var(--ui-mute); font-weight: 400; }
+.win-b { padding: 10px 12px 0; }
+
+/* the card part: today's .rd-card (flat tinted panel, a bronze rule above and below) */
+.rd-card { background: var(--ui-panel-2); border-top: 2px solid var(--ui-gold); border-bottom: 2px solid var(--ui-gold); padding: 8px 12px 9px; margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.rdc-head { display: flex; align-items: baseline; gap: 0 14px; }
+.rdc-head > b { font-weight: 700; font-size: 1.15rem; color: var(--ui-gold); flex: 1; }
+.rdc-cost { font-weight: 600; white-space: nowrap; }
+.rdc-cost::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .35em; background: var(--ui-fq-round); }
+.rdc-ranks { display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+.rdc-ranks .you { font-weight: 400; color: var(--ui-mute); }
+.rdc-ranks .you b { color: var(--ui-ink); font-weight: 600; }
+.rdc-traits { font-weight: 600; padding-bottom: 2px; margin-bottom: 4px; border-bottom: 1px solid var(--ui-gold); }
+.rdc-traits i { font-style: normal; margin: 0 .45em; opacity: .55; }
+.rdc-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 1.5rem; }
+.rdc-l { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .6rem; margin: 1px 0; align-items: baseline; }
+.rdc-l > b, .rdc-grid b { font-weight: 700; }
+.pr { color: var(--ui-res-ink); font-weight: 600; }
+.was { color: var(--ui-faint); text-decoration: line-through; }
+.now { color: var(--ui-ok-ink); font-weight: 700; }
+.by { color: var(--ui-ok-ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* targets and the folded groups (today's rows, simplified) */
+.rd-tg { display: flex; align-items: baseline; gap: 8px; padding: 0 2px 8px; font-size: 13.5px; }
+.rd-tg .k { color: var(--ui-mute); font-weight: 600; }
+.rd-tg .m { color: var(--ui-mute); }
+.rd-warn { border-left: 3px solid var(--ui-warn-border); background: var(--ui-warn-bg); color: var(--ui-warn-ink); padding: 4px 8px; font-size: 13px; margin: 0 0 8px; }
+.rd-grp { border-top: 1px solid var(--ui-hairline); }
+.rd-gh { display: flex; align-items: baseline; gap: 8px; padding: 5px 2px; font-size: 13.5px; }
+.rd-gh > b { flex: none; }
+.rd-gh .rd-gd { color: var(--ui-mute); flex: 1; min-width: 0; }
+.rd-gh .rd-gr { color: var(--ui-mute); white-space: nowrap; }
+.rd-gh .rd-gr b { color: var(--ui-ink); }
+.chev { color: var(--ui-faint); font-size: 10px; width: 10px; display: inline-block; }
+
+/* Option A: the Overcast group, one row a stretch */
+.oc-rows { padding: 0 2px 8px 20px; }
+.oc-r { display: grid; grid-template-columns: 18px 5.2rem minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--ui-hairline); font-size: 13.5px; cursor: pointer; }
+.oc-r:first-child { border-top: 0; }
+.oc-r input { margin: 0; accent-color: var(--ui-btn-primary-bg); align-self: center; }
+.oc-r .n { font-weight: 700; }
+.oc-r .w { color: var(--ui-mute); }
+.oc-r.on .w { color: var(--ui-ink); }
+.oc-r .p { font-weight: 600; white-space: nowrap; color: var(--ui-gold); }
+.oc-r.off { cursor: default; }
+.oc-r.off .n, .oc-r.off .w { color: var(--ui-faint); }
+.oc-r.off .p { color: var(--ui-faint); font-weight: 400; }
+.oc-sum { display: flex; justify-content: space-between; gap: 10px; padding: 5px 2px 8px 20px; font-size: 13.5px; color: var(--ui-mute); border-top: 1px solid var(--ui-hairline); }
+.oc-sum b { color: var(--ui-ink); }
+
+/* Option B: one strip of toggles inside the card */
+.ocb { display: flex; align-items: center; gap: 6px; margin: 5px 0 0; padding-top: 5px; border-top: 1px solid var(--ui-hairline); flex-wrap: wrap; }
+.ocb > .k { font-weight: 700; width: 4.6rem; margin-right: .2rem; }
+.ocb button { border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); border-radius: var(--ui-radius-sm); font: 600 12.5px/1 var(--ui-font-body); padding: 5px 8px; cursor: pointer; white-space: nowrap; }
+.ocb button:hover:not(:disabled) { background: var(--ui-btn-secondary-hover); }
+.ocb button small { font-size: 11.5px; color: var(--ui-mute); font-weight: 600; margin-left: 4px; }
+.ocb button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-rule-gold); color: var(--ui-btn-primary-ink); }
+.ocb button[aria-pressed="true"] small { color: var(--ui-btn-primary-ink); }
+.ocb button:disabled { background: transparent; border-style: dashed; border-color: var(--ui-border); color: var(--ui-faint); text-decoration: line-through; cursor: default; }
+.ocb button:disabled small { color: var(--ui-faint); }
+.ocb .sg { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.ocb .sg b { color: var(--ui-ink); }
+.pips { display: inline-flex; gap: 3px; }
+.pips i { width: 8px; height: 8px; border: 1.5px solid var(--ui-rule-gold); background: var(--ui-gold); display: inline-block; }
+.pips i.sp { background: var(--ui-pip-empty-bg); border-color: var(--ui-pip-empty-border); }
+.ocb-why { font-size: 12.5px; color: var(--ui-mute); margin: 3px 0 0 5rem; }
+
+/* the bottom bar */
+.rd-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-top: 2px; border-top: 1px solid var(--ui-border); background: var(--ui-panel-2); }
+.rd-bar .live { flex: 1; font-size: 13px; color: var(--ui-mute); }
+.rd-bar .live b { color: var(--ui-ink); }
+.rd-bar button { border-radius: var(--ui-radius-sm); font: 700 13px var(--ui-font-body); padding: 6px 12px; cursor: pointer; }
+.rd-bar .q { border: 1px solid var(--ui-btn-secondary-border); background: transparent; color: var(--ui-mute); }
+.rd-bar .go { border: 0; background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.rd-bar .go:hover:not(:disabled) { background: var(--ui-btn-primary-hover); }
+.rd-bar .go:disabled { background: var(--ui-btn-secondary-bg); color: var(--ui-faint); cursor: default; }
+</style>
+</head>
+<body>
+<button class="themesw" type="button" onclick="document.documentElement.className = document.documentElement.className === 'theme-dark' ? 'theme-light' : 'theme-dark'">Dark / light</button>
+<h1>The roll dialog for a spell</h1>
+<p class="note">A mockup only: nothing in <code>foundry/twod12/</code> or <code>book/</code> changed. Tirza casts <b>Frays of Sleep</b> at an Ash Acolyte: a Mind Save against her Power DC 13, 2 AP and 1 Surge. The card part, the folded groups and the bottom bar are today's dialog, simplified; what is new is the ranks line, the Surge in the cost and the Overcast part. The toggles in the second row work.</p>
+<p class="note">Book, Chapter 10, Overcast: Carry (+2 squares) and Echo (+1 round) cost 1 Surge each and need a rank above the spell's in its <b>School</b>; the card's own stretch ("+1 Surge: the target can't use Evade while the spell lasts") needs a rank above the spell's in its <b>Path</b>. Overcast can't be used at rank 1 (Lucas, 2026-12-21: "No, wait for ranks").</p>
+
+<div class="grid" id="grid">
+  <div class="colh">Option A: an Overcast group
+    <small>A fourth folded group, above "Your side". One row a stretch: a box to tick, what it changes in words, its price. The card stays as printed.</small></div>
+  <div class="colh">Option B: a strip in the card
+    <small>One row of buttons inside the card. The card's own lines change (Distance, the rounds), so there is nothing extra to read. About 60 px shorter.</small></div>
+</div>
+
+<h2>What the two states pretend</h2>
+<p class="note"><b>Stage 0 (today):</b> Astral 1, Thaumaturgy 1; Surge 2; the Acolyte 5 squares away. Every stretch is listed and off, with its reason. <b>Rank 2 (pretend Stage 1):</b> Astral 2, Thaumaturgy 2; Surge 4; the Acolyte 7 squares away, so the spell only reaches with Carry (untick Carry to see the warning and the Use button go off). A stretch that the Surge left can't pay goes off too.</p>
+
+<script>
+const STRETCH = [
+  { k: "carry", name: "Carry", price: 1, rank: "Thaumaturgy", what: "Distance 6 \u2192 8 sq." },
+  { k: "echo", name: "Echo", price: 1, rank: "Thaumaturgy", what: "Tier 1: 2 \u2192 3 rounds. Tier 2: 1 \u2192 2 rounds." },
+  { k: "own", name: "No Evade", price: 1, rank: "Astral", what: "The target can't use Evade while the spell lasts." }
+];
+const STATES = {
+  a: { title: "Stage 0, rank 1: what Tirza sees today", sub: "Astral 1, Thaumaturgy 1. Surge 2. The Acolyte is 5 squares away.", ranks: { Astral: 1, Thaumaturgy: 1 }, surge: 2, away: 5, on: {} },
+  b: { title: "Rank 2 (pretend Stage 1): the stretches open", sub: "Astral 2, Thaumaturgy 2. Surge 4. The Acolyte is 7 squares away.", ranks: { Astral: 2, Thaumaturgy: 2 }, surge: 4, away: 7, on: { carry: true } }
+};
+const NEED = 2, BASE = 1;                       // the spell's ranks are 1 and 1: a stretch needs rank 2; the spell itself costs 1 Surge
+const model = {};                               // one copy of a state for each dialog drawn
+const spent = m => BASE + STRETCH.filter(s => m.on[s.k]).reduce((n, s) => n + s.price, 0);
+const open = (m, s) => m.ranks[s.rank] >= NEED;
+const canPay = (m, s) => m.on[s.k] || m.surge - spent(m) >= s.price;
+const chg = (m, k, was, now, by) => (m.on[k] ? `<span class="was">${was}</span> <span class="now">${now}</span> <span class="by">${by}</span>` : was);
+const pips = m => `<span class="pips">${Array.from({ length: m.surge }, (_, i) => `<i${i >= m.surge - spent(m) ? ' class="sp"' : ""}></i>`).join("")}</span>`;
+
+function card(m, opt) {
+  const dist = chg(m, "carry", "6 sq.", "8 sq.", "Carry");
+  const r = (was, now) => chg(m, "echo", was, now, "Echo");
+  const anyOpen = STRETCH.some(s => open(m, s));
+  const strip = opt !== "B" ? "" : `<div class="ocb"><span class="k">Overcast</span>${STRETCH.map(s => `<button type="button" data-k="${s.k}" aria-pressed="${!!m.on[s.k]}"${open(m, s) && canPay(m, s) ? "" : " disabled"} title="${open(m, s) ? (canPay(m, s) ? s.what : "Not enough Surge left") : `Needs ${s.rank} ${NEED}: you have ${s.rank} ${m.ranks[s.rank]}`}">${s.name}<small>+${s.price}</small></button>`).join("")}<span class="sg">Surge ${pips(m)} <b>${m.surge} \u2192 ${m.surge - spent(m)}</b></span></div>`
+    + (anyOpen ? "" : `<div class="ocb-why">Overcast needs a rank above the spell's: you have Astral ${m.ranks.Astral}, Thaumaturgy ${m.ranks.Thaumaturgy}.</div>`);
+  const own = m.on.own && opt === "B" ? `<div class="rdc-l"><b>Effect</b><span><span class="now">The target can't use Evade while the spell lasts.</span> <span class="by">+1 Surge</span></span></div>` : "";
+  const d = opt === "B" ? dist : "6 sq.", t1 = opt === "B" ? r("(2 rounds)", "(3 rounds)") : "(2 rounds)", t2 = opt === "B" ? r("(1 round)", "(2 rounds)") : "(1 round)";
+  return `<div class="rd-card">
+    <div class="rdc-head"><b>Frays of Sleep</b><span class="rdc-cost">Round \u00b7 2 AP \u00b7 ${spent(m)} Surge</span></div>
+    <div class="rdc-ranks"><span>Astral 1 \u2022 Thaumaturgy 1</span><span class="you">Your ranks: <b>Astral ${m.ranks.Astral}</b>, <b>Thaumaturgy ${m.ranks.Thaumaturgy}</b></span></div>
+    <div class="rdc-traits">Power<i>\u2726</i>Save<i>\u2726</i>Focus<i>\u2726</i>Magical<i>\u2726</i>Spell</div>
+    <div class="rdc-grid"><span><b>Targets:</b> One enemy</span><span><b>Distance:</b> ${d}</span></div>
+    <div class="rdc-l"><b>Save</b><span>Mind vs. your Power DC 13</span></div>
+    <div class="rdc-l"><b>Tier 1</b><span><span class="pr">[R] 2d6! Ps</span>; its [Strike] Actions deal 1d6 less damage and it is Exhausted 1 ${t1}.</span></div>
+    <div class="rdc-l"><b>Tier 2</b><span><span class="pr">[R] 1d8! Ps</span>; its [Strike] Actions deal 1d6 less damage ${t2}.</span></div>
+    <div class="rdc-l"><b>Tier 3</b><span><span class="pr">[R] 1d4! Ps</span>.</span></div>${own}${strip}
+  </div>`;
+}
+function groupA(m) {
+  const anyOpen = STRETCH.some(s => open(m, s));
+  const row = s => {
+    const ok = open(m, s), pay = canPay(m, s), on = !!m.on[s.k];
+    const right = !ok ? `needs ${s.rank} ${NEED}` : !pay ? "not enough Surge" : `+${s.price} Surge`;
+    return `<label class="oc-r${on ? " on" : ""}${ok && pay ? "" : " off"}"><input type="checkbox" data-k="${s.k}"${on ? " checked" : ""}${ok && pay ? "" : " disabled"}><span class="n">${s.name}</span><span class="w">${s.what}</span><span class="p">${right}</span></label>`;
+  };
+  const n = STRETCH.filter(s => m.on[s.k]).length;
+  const head = `<div class="rd-gh"><span class="chev">\u25bc</span><b>Overcast</b><span class="rd-gd">${anyOpen ? (n ? `${n} stretch${n > 1 ? "es" : ""}` : "no stretch") : "off at rank 1"}</span><span class="rd-gr">Surge <b>${m.surge} \u2192 ${m.surge - spent(m)}</b></span></div>`;
+  const why = anyOpen ? "" : `<div class="rd-warn" style="margin:0 2px 6px 20px">Overcast needs a rank above the spell's: you have Astral ${m.ranks.Astral}, Thaumaturgy ${m.ranks.Thaumaturgy}.</div>`;
+  const parts = [`the spell ${BASE}`, ...STRETCH.filter(s => m.on[s.k]).map(s => `${s.name} ${s.price}`)];
+  return `<div class="rd-grp">${head}${why}<div class="oc-rows">${STRETCH.map(row).join("")}</div><div class="oc-sum"><span>Surge spent: ${parts.join(" + ")} = <b>${spent(m)}</b></span><span>You have <b>${m.surge}</b>, <b>${m.surge - spent(m)}</b> left</span></div></div>`;
+}
+function dialog(id) {
+  const m = model[id], opt = id[0], reach = m.on.carry ? 8 : 6, out = m.away > reach;
+  const warn = out ? `<div class="rd-warn">The Ash Acolyte is ${m.away} squares away: past Distance ${reach}.${open(m, STRETCH[0]) ? " Carry reaches it." : ""}</div>` : "";
+  return `<div class="win" data-id="${id}"><div class="win-h">Frays of Sleep <span>Tirza</span></div><div class="win-b">
+    ${card(m, opt)}
+    <div class="rd-tg"><span class="k">Targets:</span><b>Ash Acolyte</b><span class="m">${m.away} sq. away \u00b7 Mind +0</span></div>${warn}
+    ${opt === "A" ? groupA(m) : ""}
+    <div class="rd-grp"><div class="rd-gh"><span class="chev">\u25b6</span><b>Your side</b><span class="rd-gd">\u00b7 no Banes: nothing changes its Save</span></div></div>
+    <div class="rd-grp"><div class="rd-gh"><span class="chev">\u25b6</span><b>Their Saves</b><span class="rd-gd">\u00b7 Ash Acolyte: 2d12 + 0 vs. DC 13</span></div></div>
+  </div><div class="rd-bar"><span class="live">Surge <b>${m.surge} \u2192 ${m.surge - spent(m)}</b></span><button type="button" class="q">Cancel</button><button type="button" class="go"${out ? " disabled" : ""}>Use \u00b7 2 AP \u00b7 ${spent(m)} Surge</button></div></div>`;
+}
+const grid = document.getElementById("grid");
+for (const st of ["a", "b"]) {
+  const h = document.createElement("div"); h.className = "stateh"; h.innerHTML = `${STATES[st].title}<small>${STATES[st].sub}</small>`; grid.append(h);
+  for (const opt of ["A", "B"]) {
+    const id = opt + st; model[id] = { ...STATES[st], on: { ...STATES[st].on } };
+    const cell = document.createElement("div"); cell.dataset.cell = id; cell.innerHTML = dialog(id); grid.append(cell);
+  }
+}
+grid.addEventListener("click", e => {
+  const el = e.target.closest("[data-k]"); if (!el || el.disabled) return;
+  const cell = el.closest("[data-cell]"), m = model[cell.dataset.cell];
+  m.on[el.dataset.k] = !m.on[el.dataset.k];
+  cell.innerHTML = dialog(cell.dataset.cell);
+});
+</script>
+</body>
+</html>

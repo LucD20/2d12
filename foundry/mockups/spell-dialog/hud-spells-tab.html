@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" class="theme-dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2d12 mockup: the HUD's Spells tab</title>
+<style>
+/* token values copied from foundry/twod12/styles/tokens.css (no other colors are used) */
+:root, .theme-dark {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-hover: rgba(239, 230, 213, 0.06);
+  --ui-border: #56432c; --ui-hairline: rgba(168, 133, 64, 0.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62; --ui-ok-ink: #8fd1a8;
+  --ui-warn-border: #b87a38; --ui-warn-bg: rgba(184, 122, 56, 0.12); --ui-warn-ink: #e8c391;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e; --ui-btn-secondary-hover: #3f3126; --ui-btn-secondary-border: #665036;
+  --ui-ap: #3b6396; --ui-ap-ink: #9ebee8; --ui-pip-empty-bg: #130e0b; --ui-pip-empty-border: #8a7558;
+  --ui-vig: #9e423c; --ui-vig-ink: #e0968f; --ui-res: #5976a8; --ui-res-ink: #b2c8ed; --ui-bane: #e0968f;
+  --ui-fq-atwill: #4f7d32; --ui-fq-round: #356496; --ui-fq-encounter: #943b36;
+  --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px; --ui-radius-md: 3px;
+}
+.theme-light {
+  --ui-bg: #e8ddc6; --ui-panel: #f4ebd8; --ui-panel-2: #e7d9ba; --ui-band: #dacaa1; --ui-hover: rgba(36, 25, 15, 0.06);
+  --ui-border: #9c814c; --ui-hairline: rgba(125, 91, 31, 0.28); --ui-rule-gold: #78571e;
+  --ui-ink: #24190f; --ui-mute: #594631; --ui-faint: #715c44; --ui-gold: #735016; --ui-ok-ink: #1e5e44;
+  --ui-warn-border: #9e5c14; --ui-warn-bg: rgba(158, 92, 20, 0.12); --ui-warn-ink: #6e3c09;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f7f0e0;
+  --ui-btn-secondary-bg: #e7d9ba; --ui-btn-secondary-hover: #dacaa1; --ui-btn-secondary-border: #8c703c;
+  --ui-ap: #2b5080; --ui-ap-ink: #244775; --ui-pip-empty-bg: #d9c9a8; --ui-pip-empty-border: #785f3a;
+  --ui-vig: #8a322c; --ui-vig-ink: #7d2923; --ui-res: #355285; --ui-res-ink: #2a4473; --ui-bane: #852b25;
+  --ui-fq-atwill: #3f6626; --ui-fq-round: #265280; --ui-fq-encounter: #852e29;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 24px 40px; background: var(--ui-bg); color: var(--ui-ink); font: 400 14px/1.45 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
+h1 { font: 600 20px/1.2 var(--ui-font-display); margin: 0 0 4px; }
+h2 { font: 700 14px/1.3 var(--ui-font-body); color: var(--ui-gold); margin: 26px 0 4px; padding-bottom: 3px; border-bottom: 1px solid var(--ui-hairline); }
+p.note { color: var(--ui-mute); margin: 2px 0 10px; max-width: 110ch; font-size: 13px; }
+p.note b { color: var(--ui-ink); }
+.themesw { position: fixed; top: 10px; right: 14px; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); font: 600 12px var(--ui-font-body); padding: 3px 9px; border-radius: var(--ui-radius-sm); cursor: pointer; }
+button { font-family: inherit; }
+.who { font: 700 13px var(--ui-font-body); margin: 12px 0 4px; }
+.who small { font-weight: 400; color: var(--ui-mute); margin-left: 8px; }
+
+/* the bar: today's HUD, simplified (portrait, identity, the tabs, the right column) at its height of 150 px */
+.hud { display: flex; align-items: stretch; width: 1500px; height: 150px; background: var(--ui-panel); border: 1px solid var(--ui-border); font-size: 12.5px; line-height: 1.35; }
+.por { width: 84px; flex: none; background: var(--ui-band); display: flex; align-items: center; justify-content: center; font: 600 26px var(--ui-font-display); color: var(--ui-mute); border-right: 1px solid var(--ui-border); }
+.idn { width: 250px; flex: none; padding: 6px 10px; border-right: 1px solid var(--ui-hairline); display: flex; flex-direction: column; gap: 4px; }
+.idn .nm { font-weight: 700; font-size: 14px; }
+.idn .nm small { font-weight: 400; color: var(--ui-mute); font-size: 11.5px; margin-left: 6px; }
+.bar { position: relative; height: 13px; background: var(--ui-pip-empty-bg); border: 1px solid var(--ui-border); }
+.bar > i { position: absolute; inset: 0 auto 0 0; }
+.bar.v > i { background: var(--ui-vig); } .bar.r > i { background: var(--ui-res); }
+.bar > b { position: absolute; right: 4px; top: -2px; font-size: 10.5px; color: var(--ui-ink); }
+.idn .row { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--ui-mute); }
+.idn .row b { color: var(--ui-ink); }
+.ap { display: inline-flex; gap: 5px; padding: 0 2px; }
+.ap i { width: 7px; height: 7px; border: 1.5px solid var(--ui-ap-ink); background: var(--ui-ap); transform: rotate(45deg); display: inline-block; }
+.surge { border: 1px solid var(--ui-hairline); border-radius: var(--ui-radius-sm); padding: 0 5px; color: var(--ui-gold); font-weight: 700; }
+.idn .rk { font-size: 11.5px; color: var(--ui-mute); border-top: 1px solid var(--ui-hairline); padding-top: 3px; margin-top: auto; }
+.idn .rk b { color: var(--ui-ink); font-weight: 600; }
+
+.deck { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 5px 11px 6px; }
+.hb-tabs { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--ui-hairline); padding-bottom: 3px; margin-bottom: 5px; flex: none; }
+.hb-tab { height: 20px; border: 0; background: transparent; color: var(--ui-mute); padding: 0 7px; border-radius: var(--ui-radius-sm); font: 700 11.5px/20px var(--ui-font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; position: relative; }
+.hb-tab small { font-size: 10px; font-weight: 700; color: var(--ui-faint); }
+.hb-tab[aria-selected="true"] { color: var(--ui-gold); }
+.hb-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 2px; background: var(--ui-rule-gold); }
+.hb-thint { margin-left: auto; font-size: 10.5px; color: var(--ui-faint); display: inline-flex; align-items: center; gap: 4px; }
+.hb-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 330px); gap: 14px; align-items: start; justify-content: start; }
+.hb-col { display: flex; flex-direction: column; min-width: 0; }
+.hb-col.two .lines { column-count: 2; column-gap: 12px; }
+.hb-col.two { grid-column: span 2; }
+.hb-ch { display: flex; align-items: baseline; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--ui-mute); padding: 1px 0 3px; margin-bottom: 3px; border-bottom: 1px solid var(--ui-hairline); }
+.hb-ch b { color: var(--ui-ink); font-size: 11.5px; }
+.hb-ch span { font-weight: 400; color: var(--ui-faint); }
+.hb-ln { border-left: 2px solid var(--fq, var(--ui-faint)); padding: 2px 0 2px 6px; display: flex; align-items: center; gap: 5px; min-height: 23px; min-width: 0; break-inside: avoid; }
+.hb-ln:hover { background: var(--ui-hover); }
+.hb-ln > b { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hb-ln.dim { opacity: 0.48; }
+.sub { font-size: 10px; font-weight: 600; color: var(--ui-faint); white-space: nowrap; }
+.mk { font: 700 9.5px/13px var(--ui-font-body); border: 1px solid var(--ui-hairline); border-radius: var(--ui-radius-sm); padding: 0 3px; flex: none; color: var(--ui-mute); }
+.mk.oc { border-style: dashed; color: var(--ui-faint); }
+.mk.oc.open { border-style: solid; border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+.mk.sg { color: var(--ui-gold); }
+.h3-dist { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--ui-faint); white-space: nowrap; flex: none; }
+.h3-pool { margin-right: 4px; font-weight: 700; }
+.h3-pool.v { color: var(--ui-vig-ink); } .h3-pool.r { color: var(--ui-res-ink); }
+.hb-sts { display: inline-flex; gap: 3px; flex: none; }
+.hb-st { border: 0; background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-radius: var(--ui-radius-sm); padding: 1px 5px; font: 700 10px var(--ui-font-body); cursor: pointer; }
+.hb-st.no { background: var(--ui-panel-2); color: var(--ui-faint); border: 1px dashed var(--ui-border); text-decoration: line-through; }
+.side { width: 200px; flex: none; border-left: 1px solid var(--ui-hairline); padding: 8px 10px; color: var(--ui-faint); font-style: italic; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<button class="themesw" type="button" onclick="document.documentElement.className = document.documentElement.className === 'theme-dark' ? 'theme-light' : 'theme-dark'">Dark / light</button>
+<h1>The HUD's Spells tab</h1>
+<p class="note">A mockup only: nothing in <code>foundry/twod12/</code> or <code>book/</code> changed. Today's bar, simplified, at its height (150 px), with a fifth tab, <b>Spells</b>, after Actions. Every [Spell] Action the character can use is one line, built like the Actions tab's line: the Frequency's strip at the left, the name, the markers, the pools and the Distance, then the cost stamps (the Use buttons; drawn always shown here, today they show on a hover). The Health and AP numbers in the identity column are placeholders.</p>
+<p class="note">Markers: <span class="mk">Innate</span> the spell is used without its ranks. <span class="mk sg">1 Surge</span> the spell itself costs Surge. <span class="mk oc">Oc</span> the card has an Overcast line; dashed while no stretch is open (every one today, at rank 1), <span class="mk oc open">Oc</span> once a rank opens one. Hover a marker for its words.</p>
+
+<div id="out"></div>
+
+<h2>Notes</h2>
+<p class="note"><b>Tirza</b> has one Path (Astral) and two Schools (Thaumaturgy, Enchantment); Mind Needle is Evocation, which she hasn't opened, and she uses it as an Innate spell. So "by Path" gives her one group and "by School" gives her three. <b>Ragde</b> is the other way round: two Paths (Earth, Fire) and no School rank (a Kineticist's spells ignore the School), so "by School" gives him one group, Alteration. Frays of Sleep's stamp is struck in the last bar to show a spell with no Surge to pay for it.</p>
+
+<script>
+const FQ = { atwill: "var(--ui-fq-atwill)", round: "var(--ui-fq-round)" };
+const SPELLS = {
+  tirza: [
+    { n: "Hexing Stare", path: "Astral", school: "Thaumaturgy", fq: "round", st: ["1 AP"], dist: "6 sq.", innate: true },
+    { n: "Crooked Step", path: "Astral", school: "Thaumaturgy", fq: "round", st: ["2 AP"], dist: "6 sq.", oc: "Carry, Echo, +1 Surge: Slide it 1 before it falls Prone" },
+    { n: "Frays of Sleep", path: "Astral", school: "Thaumaturgy", fq: "round", st: ["2 AP"], dist: "6 sq.", pool: "R", surge: 1, oc: "Carry, Echo, +1 Surge: the target can't use Evade" },
+    { n: "Borrowed Pace", path: "Astral", school: "Enchantment", fq: "round", st: ["1 AP"], dist: "6 sq.", oc: "Carry, +1 Surge: Evade 1 when the target moves" },
+    { n: "Mind Needle", path: "Astral", school: "Evocation", fq: "atwill", st: ["1 AP"], dist: "8 sq.", pool: "R", innate: true, oc: "Carry, +1 Surge: also ignores Medium Cover" }
+  ],
+  ragde: [
+    { n: "Fault Line", path: "Earth", school: "Alteration", fq: "round", st: ["2", "3 AP"], dist: "4 sq. \u00b7 Line", pool: "V", oc: "Echo, Safe, +1 Surge: a second Stone Slab" },
+    { n: "Stonebind Grit", path: "Earth", school: "Alteration", fq: "round", st: ["1 AP"], dist: "4 sq.", oc: "Carry, +1 Surge: also one adjacent enemy" },
+    { n: "Heat Shimmer", path: "Fire", school: "Alteration", fq: "round", st: ["2 AP"], dist: "6 sq. \u00b7 2 Burst", pool: "V", oc: "Carry, Echo" }
+  ]
+};
+const PCS = {
+  tirza: { name: "Tirza", cls: "Witch", ini: "T", v: [13, 17], r: [29, 29], surge: 1, ranks: { Astral: 1, Thaumaturgy: 1, Enchantment: 1 }, tabs: [6, 5, 0, 19, 4] },
+  ragde: { name: "Ragde", cls: "Kineticist", ini: "R", v: [35, 35], r: [18, 20], surge: 1, ranks: { Earth: 1, Fire: 1 }, tabs: [5, 3, 1, 19, 4] }
+};
+function line(s, by, pc, o = {}) {
+  const sub = by === "path" ? s.school : s.path;
+  const noSurge = s.surge && (o.surge ?? pc.surge) < s.surge;
+  const marks = `${s.innate ? '<span class="mk" title="Innate: used without its ranks">Innate</span>' : ""}${s.surge ? `<span class="mk sg" title="Costs ${s.surge} Surge">${s.surge} Surge</span>` : ""}${s.oc ? `<span class="mk oc" title="Overcast: ${s.oc}. Off: Overcast needs a rank above the spell's.">Oc</span>` : ""}`;
+  const dist = `<span class="h3-dist">${s.pool ? `<span class="h3-pool ${s.pool.toLowerCase()}">[${s.pool}]</span>` : ""}${s.dist}</span>`;
+  const sts = `<span class="hb-sts">${s.st.map(x => `<button type="button" class="hb-st${noSurge ? " no" : ""}"${noSurge ? ' title="No Surge left"' : ""}>${x}</button>`).join("")}</span>`;
+  return `<div class="hb-ln" style="--fq:${FQ[s.fq]}"><b>${s.n}</b><span class="sub">${sub}</span>${marks}${dist}${sts}</div>`;
+}
+function cols(key, by, o) {
+  const pc = PCS[key], list = SPELLS[key], groups = [];
+  for (const s of list) { const g = s[by]; (groups.find(x => x.g === g) ?? groups[groups.push({ g, lines: [] }) - 1]).lines.push(s); }
+  return `<div class="hb-cols">${groups.map(x => {
+    const rk = pc.ranks[x.g], wide = x.lines.length > 3;
+    const note = rk ? "" : by === "school" && key === "ragde" ? "no rank: your Gates ignore the School" : "no rank: Innate only";
+    return `<div class="hb-col${wide ? " two" : ""}"><div class="hb-ch"><b>${x.g}${rk ? ` ${rk}` : ""}</b>${note ? `<span>${note}</span>` : `<span>${by === "path" ? "Path" : "School"}</span>`}</div><div class="lines">${x.lines.map(s => line(s, by, pc, o)).join("")}</div></div>`;
+  }).join("")}</div>`;
+}
+function hud(key, by, o = {}) {
+  const pc = PCS[key], n = SPELLS[key].length, surge = o.surge ?? pc.surge;
+  const tabs = [["Actions", pc.tabs[0]], ["Spells", n], ["Reactions", pc.tabs[2]], ["Basic", pc.tabs[3]], ["Features", pc.tabs[4]]];
+  const pct = a => Math.round(a[0] / a[1] * 100);
+  return `<div class="hud"><div class="por">${pc.ini}</div>
+    <div class="idn"><div class="nm">${pc.name}<small>${pc.cls}</small></div>
+      <div class="bar v"><i style="width:${pct(pc.v)}%"></i><b>${pc.v[0]}/${pc.v[1]}</b></div><div class="bar r"><i style="width:${pct(pc.r)}%"></i><b>${pc.r[0]}/${pc.r[1]}</b></div>
+      <div class="row"><span class="ap"><i></i><i></i><i></i><i></i></span><span class="surge">Surge ${surge}</span></div>
+      <div class="rk">${Object.entries(pc.ranks).map(([k, v]) => `<b>${k} ${v}</b>`).join(" \u00b7 ")}</div></div>
+    <div class="deck"><div class="hb-tabs">${tabs.map(([t, c]) => `<button type="button" class="hb-tab" aria-selected="${t === "Spells"}">${t}${c ? `<small>${c}</small>` : ""}</button>`).join("")}<span class="hb-thint">by ${by === "path" ? "Path" : "School"}</span></div>${cols(key, by, o)}</div>
+    <div class="side">Nothing waiting.</div></div>`;
+}
+const sec = (title, text, bars) => `<h2>${title}</h2><p class="note">${text}</p>${bars.map(([who, sub, html]) => `<div class="who">${who}<small>${sub}</small></div>${html}`).join("")}`;
+document.getElementById("out").innerHTML =
+  sec("Option A: grouped by Path", "One column a Path you have opened, its rank in the heading. The School is the quiet word after the name. A Path with more than three spells runs in two columns of lines.",
+    [["Tirza", "Astral 1 is her only Path: one group", hud("tirza", "path")], ["Ragde", "Earth 1 and Fire 1: two groups", hud("ragde", "path")]])
+  + sec("Option B: grouped by School", "One column a School, its rank in the heading when you hold one. The Path is the quiet word after the name. A School you hold no rank in still gets a column when you have a spell of it (an Innate spell, or a Kineticist's).",
+    [["Tirza", "Thaumaturgy 1, Enchantment 1, and Evocation through an Innate spell: three groups", hud("tirza", "school")], ["Ragde", "no School rank: one group, Alteration", hud("ragde", "school")],
+     ["Tirza, Surge 0", "the same tab with no Surge left: Frays of Sleep's stamp is struck", hud("tirza", "school", { surge: 0 })]]);
+</script>
+</body>
+</html>
