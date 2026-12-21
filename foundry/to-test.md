@@ -25,10 +25,14 @@ Expect: Damage lands without an Apply click (the world setting Apply damage auto
   the merge ("All works except momentum").
 - **Each test's Do names the creature to test it with** (Lucas, 2026-11-18: "When asking for an action on the checklist, write which PC has it").
 - The names: the compendium's PCs Aveline (Paladin, Smite), Durgan (Paladin, Lay On Hands), Sylwen (Archer, Quick Shots), Kaela (Sorcerer, Fire Bloodline, since v0.0.604;
-  she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, no armor: Durnik Hearthguard, Paladin;
+  she was the Strafe Archer), Tobin (Scoundrel, Get Under Its Skin and Heckle, since v0.0.678), Party 1 (since v0.0.786, armor since v0.0.893: Durnik Hearthguard, Paladin;
   Thaugrim, Fighter; Tirza, Witch; Ragde, Kineticist); the NPCs Goblin Sneak, Orc Warrior, Grave Wisp, Ogre Chieftain, and since v0.0.836 the Ash Cult (Ash Acolyte, Ash Priest, Pyre Guard, Ash Templar) and the Wolf.
 
 ## Now
+
+### n893-party1-armor · v0.0.893 · Party 1 wears armor
+Do: In a new world (or after deleting the old ones), import **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)** and **Ragde (level 1)** from the compendium and open each sheet.
+Expect: Each wears its armor (Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson), the armor's passive is listed, and AD reads Durnik 14, Thaugrim 13, Tirza 11, Ragde 13 (no "no armor" penalty). Durnik and Thaugrim show Speed 3 and Resistance Slash 2; Thaugrim's Steadiness is 2. Ragde's Living Stone (Earth Gate) still adds +1 AD.
 
 ### n885-ruler-dt · v0.0.885 · Difficult Terrain costs 1 more, once, on the ruler
 Do: Have **Ragde (level 1)** cast Fault Line (2 AP) on an empty Line next to the map's planks (Difficult Terrain regions). Drag the **Wolf** diagonally through two squares of the Line (the second diagonal inside it), then across a square where a plank region and the Line overlap.

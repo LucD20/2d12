@@ -1086,7 +1086,7 @@ pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: AR
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Almain Rivet" });
-// Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — no armor yet)
+// Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — armor since v0.0.893)
 registerParty1Pcs({ pc });
 
 const FOLDER_OF = { folk: "Folk", class: "Class", feature: "Feature", talent: "Talent" };

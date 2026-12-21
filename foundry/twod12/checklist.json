@@ -4,6 +4,14 @@
    "name": "Now",
    "items": [
     {
+     "id": "n893-party1-armor",
+     "v": "v0.0.893",
+     "title": "Party 1 wears armor",
+     "do": "In a new world (or after deleting the old ones), import **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)** and **Ragde (level 1)** from the compendium and open each sheet.",
+     "expect": "Each wears its armor (Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson), the armor's passive is listed, and AD reads Durnik 14, Thaugrim 13, Tirza 11, Ragde 13 (no \"no armor\" penalty). Durnik and Thaugrim show Speed 3 and Resistance Slash 2; Thaugrim's Steadiness is 2. Ragde's Living Stone (Earth Gate) still adds +1 AD.",
+     "rev": 1
+    },
+    {
      "id": "n885-ruler-dt",
      "v": "v0.0.885",
      "title": "Difficult Terrain costs 1 more, once, on the ruler",

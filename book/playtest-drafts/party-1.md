@@ -1,6 +1,6 @@
 # Playtest Draft: Party 1 (Level 1 Converted PCs)
 
-> **Status: PLAYTEST DRAFT (2026-12-14).** Quarantined from the core rulebook. Every new class feature, spell, and Talent here is provisional—meant for live-table playtesting before anything enters `rules-src/`. Armor choices are left flexible for the `armor-passives` branch.
+> **Status: PLAYTEST DRAFT (2026-12-14).** Quarantined from the core rulebook. Every new class feature, spell, and Talent here is provisional—meant for live-table playtesting before anything enters `rules-src/`. Armor assigned 2026-12-21 (Lucas: "assign the best for each"): Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson.
 
 ---
 
@@ -23,12 +23,12 @@
 - **Class:** Paladin (`12-paladin.md`)
 - **Attributes:** Body +2, Mind +1, Instinct +1, Appeal 0 *(Dwarf +1 Bo/+1 Mi/+1 In/−1 Ap; Paladin +1 Bo/+1 Ap)*.
 - **Health:** **33 Vigor / 17 Resolve** (Total 50, meets 1/3 floor) · **Rally Points:** 7 (heals 17).
-- **Modifiers:** **Power +2, Arms +1** (Signature +2, Ward Defense 13) · **Base AD:** 14 (15 with Raise Shield).
-- **Speed:** 4 *(before any Bulky armor)* · **Steadiness:** 1 *(before armor)*.
+- **Modifiers:** **Power +2, Arms +1** (Signature +2) · **Defense points:** 3, all in AD: **AD 14** (15 with Raise Shield), **WD 12**.
+- **Speed:** 3 *(Dwarf 4, Bulky −1)* · **Steadiness:** 1.
 - **Gear (`15-gear.md`):**
   - **Round Shield** (off hand: `Shield 1`, `Shove`, `Raise Shield` 1 AP; **Mastery 10 unlocked for playtest → `Shield Wall`**).
   - **Fists** (main hand free: `Barehanded, Melee, Non-threatening`, Blunt, `[V] 0 / 2 / 1d6!`).
-  - **Armor:** Flexible (`armor-passives` branch; default Gothic Harness).
+  - **Armor:** **Milanese Harness** (Heavy, Plate): no enemy can move through his space, even while he's Bloodied. Resistance Slash 2; Bulky, Draining, Noisy, Stiff. *Why: he holds the line for Tirza and Ragde, and he spends most of a fight Bloodied.*
 - **Existing Paladin Level 1 Cards:** **Judge**, **Smite** (works with Fists vs. Judged/Profane), **Sworn Blade**, **Drawing Light**, **Lay On Hands** (`Hallmark Action`), **Shield of Faith** (`Hallmark Reaction`).
 
 ### Draft Combat Talent — `Shared Burden` *(from `cards/talents-playtest.md`)*
@@ -53,7 +53,7 @@
 - **Class (Draft — Fighter):**
   - **Attributes:** Body +2, Mind +1, Instinct +2, Appeal −1 *(Dwarf + Fighter +1 Bo/+1 In)*.
   - **Health:** **31 Vigor / 16 Resolve** (Total 47, from 28/14 base) · **Rally Points:** 7 (heals 16).
-  - **Modifiers (Locked):** **Arms +2, Power +1** (Signature +2, Ward Defense 12) · **Base AD:** 14 · **Speed:** 4 *(before any Bulky armor)* · **Steadiness:** 1 *(before armor)*.
+  - **Modifiers (Locked):** **Arms +2, Power +1** (Signature +2) · **Defense points:** 2, both in AD: **AD 13**, **WD 12** · **Speed:** 3 *(Dwarf 4, Bulky −1)* · **Steadiness:** 2 *(Dwarf 1, Field Harness +1)*.
 - **Gear:**
   - **Mattock "Matilda" *(Chapter 15, Picks, Basic; was the placeholder Greatpick until 2026-12-18)*:** `Melee, Puncture 3 (Mail), Relocate, Tool, Two-handed, Vicious` *(ignores 3 Guard of a target that wears Mail; Relocate without a free hand; +1[D] on a Critical)*, Pierce / Slash, Range 1, **`[V] 0 / 4 + 1d6! / 9 + 1d6!`**.
   - **Weapon Technique** *(Chapter 15; the record: `cards/picks-redesign.md`)*:
@@ -65,7 +65,7 @@
     > **Tier 1:** `[V] 1d4! + [Mod]`.
     > **Tier 2:** `[V] 1[W] + 1[D] + [Mod]`.
     > **Tier 3:** `[V] 1[W] + 3[D] + [Mod]`.
-  - **Armor:** Flexible (`armor-passives` branch; default Gothic Harness).
+  - **Armor:** **Field Harness** (Heavy, Plate): Steadiness +1. Resistance Slash 2; Bulky, Draining, Noisy, Stiff. *Why: Call of the Pyre (WD) pulled him toward the fire in the first Ash Cult fight; Steadiness 2 turns a Pulled 2 into nothing.*
 
 ### Draft Fighter Features
 > **Combat Hallmark** · Fighter Feature · Level 1
@@ -109,7 +109,8 @@
 - **Class (Draft — Witch):**
   - **Attributes:** Mind +2, Instinct +1, Appeal +1, Body 0 *(Human +1 Mi/+1 In; Witch +1 Mi/+1 Ap)*.
   - **Health:** **27 Resolve / 14 Vigor** (Total 41, from 24/12 base) · **Rally Points:** 6 (heals 14).
-  - **Modifiers (Locked):** **Power +2, Arms +1** (Signature +2, Ward Defense 13, Power DC 13) · **Base AD:** 12 · **Speed:** 5 · **Steadiness:** 0.
+  - **Modifiers (Locked):** **Power +2, Arms +1** (Signature +2, Power DC 13) · **Defense point:** 1, in WD: **AD 11**, **WD 13** · **Speed:** 5 (6 while not Engaged) · **Steadiness:** 0.
+  - **Armor:** **Buff Coat** (Light, Leather): Speed +1 while not Engaged. *Why: a caster at 6 squares; Light keeps her starting Surge for Frays of Sleep, and the extra square keeps her out of the Templar's reach and Pyre Burst.*
   - **Magic:** Opens **1 Path + 2 Schools** at rank 1 (**Astral 1**, **Thaumaturgy 1**, **Enchantment 1**). No Power Basic attack, no Hallmark Reaction.
 
 ### Draft Witch Features
@@ -171,7 +172,8 @@
 - **Class (Draft — Kineticist):**
   - **Attributes:** Body +2, Instinct +2, Mind 0, Appeal 0 *(Human +1 Bo/+1 In; Kineticist +1 Bo/+1 In)*.
   - **Health:** **33 Vigor / 17 Resolve** (Total 50, from 30/15 base) · **Rally Points:** 7 (heals 17).
-  - **Modifiers (Flexible):** +2 / +1 *(Ragde chooses **Power +2, Arms +1**, WD 13, Power DC 13)* · **Base AD:** 12 · **Speed:** 5 · **Steadiness:** 0.
+  - **Modifiers (Flexible):** +2 / +1 *(Ragde chooses **Power +2, Arms +1**, Power DC 13)* · **Defense points:** 2, both in AD: **AD 13** (14 with Living Stone), **WD 12** · **Speed:** 5 · **Steadiness:** 0.
+  - **Armor:** **Gambeson** (Light, Cloth): a Save to end a Lingering gains 2 Boons. *Why: Living Stone needs no Heavy armor and Medium's Draining costs a Surge; the Acolytes' Anoint in Ash ends in a Lingering burn.*
   - **Elemental Access:** Choose **Dual Gate** (2 Elemental Paths from `Fire, Air, Water, Earth` at rank 1, ignoring School requirements) OR **Single Gate** (1 Elemental Path, ignoring Schools, **+1 starting Surge**, count as **1 rank higher** in that Path for Overcast stretches, and **2 uses/encounter** of your Gate's Encounter ability). *Ragde is **Dual Gate (Earth 1, Fire 1)**.*
 
 ### Draft Kineticist Features

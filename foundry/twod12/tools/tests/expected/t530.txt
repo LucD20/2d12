@@ -5,10 +5,10 @@ Sylwen (level 1): Speed 7 | AD 12 | WD 12 | Body DC 10 | Steadiness 0
 Kaela (level 1): Speed 5 | AD 11 | WD 13 | Body DC 11 | Steadiness 0
 Tobin (level 1): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
 Tobin (level 1, Cheap Distraction): Speed 5 | AD 13 | WD 12 | Body DC 12 | Steadiness 0
-Durnik Hearthguard (level 1): Speed 4 | AD 12 | WD 12 | Body DC 13 | Steadiness 1
-Thaugrim (level 1): Speed 4 | AD 11 | WD 12 | Body DC 13 | Steadiness 1
-Tirza (level 1): Speed 5 | AD 9 | WD 13 | Body DC 11 | Steadiness 0
-Ragde (level 1): Speed 5 | AD 11 | WD 12 | Body DC 13 | Steadiness 0
+Durnik Hearthguard (level 1): Speed 3 | AD 14 | WD 12 | Body DC 13 | Steadiness 1
+Thaugrim (level 1): Speed 3 | AD 13 | WD 12 | Body DC 13 | Steadiness 2
+Tirza (level 1): Speed 5 | AD 11 | WD 13 | Body DC 11 | Steadiness 0
+Ragde (level 1): Speed 5 | AD 13 | WD 12 | Body DC 13 | Steadiness 0
 Orc Warrior: Speed 5 | AD 13 | WD 13 | Body DC 13 | Steadiness 0
 Goblin Sneak: Speed 6 | AD 13 | WD 12 | Body DC 11 | Steadiness 0
 Grave Wisp: Speed 6 | AD 12 | WD 14 | Body DC 10 | Steadiness 0

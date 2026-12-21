@@ -11,10 +11,10 @@ pregen: Sylwen (level 1) | weapon: Recurve Bow | armor: Buff Coat | reaction: no
 pregen: Kaela (level 1) | weapon: Dirk | armor: Buff Coat | reaction: none
 pregen: Tobin (level 1) | weapon: Dirk | armor: Almain Rivet | reaction: none
 pregen: Tobin (level 1, Cheap Distraction) | weapon: Dirk | armor: Almain Rivet | reaction: none
-pregen: Durnik Hearthguard (level 1) | weapon: Round Shield | armor: undefined | reaction: Rooted Line
-pregen: Thaugrim (level 1) | weapon: Mattock "Matilda" | armor: undefined | reaction: Stone Blood
-pregen: Tirza (level 1) | weapon: undefined | armor: undefined | reaction: Quick Study
-pregen: Ragde (level 1) | weapon: undefined | armor: undefined | reaction: Push Through
+pregen: Durnik Hearthguard (level 1) | weapon: Round Shield | armor: Milanese Harness | reaction: none
+pregen: Thaugrim (level 1) | weapon: Mattock "Matilda" | armor: Field Harness | reaction: none
+pregen: Tirza (level 1) | weapon: undefined | armor: Buff Coat | reaction: none
+pregen: Ragde (level 1) | weapon: undefined | armor: Gambeson | reaction: none
 shields: Buckler shieldValue: 1 | Round Shield shieldValue: 1
 shield techniques: Boss Punch noOffhandBane: true | Shield Wall trigger: {"moment":"actionUse","when":["action:trait:strike","target:ally","self:effect:raised-shield"]}
 Raise Shield basic: true Raise Shield | parsed shield: 1 | subtypes: Pi/Sl
