@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { picDefs, picId, hasPic } from "./icons.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const argS = process.argv.indexOf("--styles");
@@ -56,7 +57,7 @@ const TALENTS = ["Weapon Infusion", "Hidden Ways", "Look at Me", "Strong Back", 
 const NAMES = ["Channel Elements", "Elemental Blast", "Living Stone", "Heat Haze", "Fault Line", "Stonebind Grit", "Heat Shimmer", "Quick Study", "Push Through", "Never the Same Way Twice", ...TALENTS,
   "Judge", "Smite", "Sworn Blade", "Drawing Light", "Binding Light", "Shield of Faith", "Kindled Wrath", "Bulwark of Faith"];
 const rows = {}, cards = {};
-for (const n of NAMES) { const c = find(n); rows[n] = { cost: c.cost, fq: c.frequency ?? "", fqKey: fqKey(c), sub: c.talent?.theme ?? "" }; cards[n] = card(c); }
+for (const n of NAMES) { const c = find(n); if (!hasPic(n)) throw new Error("no picture for " + n); rows[n] = { cost: c.cost, pic: picId(n), fq: c.frequency ?? "", fqKey: fqKey(c), sub: c.talent?.theme ?? "" }; cards[n] = card(c); }
 const human = [[["Speed", "5"], ["Reach", "1"], ["Size", "Medium"], ["Steady", "0"]]];
 const DATA = { rows, cards, talents: TALENTS,
   // book/rules-src/20-kineticist.md: "Dual Gate" and "Single Gate" in the book's words; the draft writes the Earth and Fire Gates only
@@ -72,23 +73,24 @@ const DATA = { rows, cards, talents: TALENTS,
       today: [["Feature", "Channel Elements"], ["Feature", "Elemental Blast"], ["Earth Gate", "Living Stone"], ["Fire Gate", "Heat Haze"], ["Elemental Spells", "Fault Line"], ["Elemental Spells", "Stonebind Grit"], ["Elemental Spells", "Heat Shimmer"], ["Skill Talent", "Weapon Infusion"]],
       other: [["Folk", "Push Through"]],
       levels: [{ n: 1, parts: [
-        { k: "Folk", n: "Human", q: [[["Attributes", "Body +1, Instinct +1"], ["Vigor", "+3", "v"], ["Resolve", "+2", "r"], ...human[0]]], in: ["Push Through"] },
-        { k: "Class", n: "Kineticist", q: [[["Attributes", "Body +1, Instinct +1"], ["Vigor", "30", "v"], ["Resolve", "15", "r"], ["Arms", "+1"], ["Power", "+2"], ["Rally", "7"], ["Armor", "Medium"]]], rows: ["Channel Elements", "Elemental Blast"] },
+        { k: "Folk", n: "Human", at: "Body +1, Instinct +1", st: [["Vigor", "+3", "v"], ["Resolve", "+2", "r"], ...human[0]], in: ["Push Through"] },
+        { k: "Class", n: "Kineticist", at: "Body +1, Instinct +1", st: [["Vigor", "30", "v"], ["Resolve", "15", "r"], ["Arms", "+1"], ["Power", "+2"], ["Rally", "7"], ["Armor", "Medium"]], rows: ["Channel Elements", "Elemental Blast"] },
         { n: "Gates", as: "Dual Gate", in: [{ n: "Earth", in: ["Living Stone", "Fault Line", "Stonebind Grit"] }, { n: "Fire", in: ["Heat Haze", "Heat Shimmer"] }] },
         { n: "Skill Talent", in: ["Weapon Infusion"] }] }] },
     aveline: { title: "Aveline (level 2)", lv: 2,
       levels: [{ n: 1, parts: [
-        { k: "Folk", n: "Human", q: [[["Attributes", "Body +1, Appeal +1"], ["Vigor", "+3", "v"], ["Resolve", "+2", "r"], ...human[0]]], in: ["Push Through"] },
-        { k: "Class", n: "Paladin", q: [[["Attributes", "Appeal +1, Instinct +1"], ["Vigor", "30", "v"], ["Resolve", "15", "r"], ["Arms", "+1"], ["Power", "+2"], ["Rally", "6"], ["Armor", "Heavy"]]], rows: ["Judge", "Smite", "Sworn Blade", "Drawing Light"] },
+        { k: "Folk", n: "Human", at: "Body +1, Appeal +1", st: [["Vigor", "+3", "v"], ["Resolve", "+2", "r"], ...human[0]], in: ["Push Through"] },
+        { k: "Class", n: "Paladin", at: "Appeal +1, Instinct +1", st: [["Vigor", "30", "v"], ["Resolve", "15", "r"], ["Arms", "+1"], ["Power", "+2"], ["Rally", "6"], ["Armor", "Heavy"]], rows: ["Judge", "Smite", "Sworn Blade", "Drawing Light"] },
         { n: "Hallmark Action", in: ["Binding Light"] }, { n: "Hallmark Reaction", in: ["Shield of Faith"] }, { n: "Skill Talent", in: ["Sworn Before the Gods"] }] },
       { n: 2, note: "1 choice open", parts: [
         { k: "Class", n: "Paladin", rows: ["Kindled Wrath"] }, { n: "Encounter Pick", in: ["Bulwark of Faith"] }, { n: "Talent", in: [{ slot: "Not chosen" }] }] }] }
   } };
 
 // ---------- the page ----------
-const BODY = `<div class="mk"><span><b>Build tab and choices</b> mockup, nothing is applied</span><nav><a href="#p1">1 Build tab</a><a href="#p2">2 Another class</a><a href="#p3">3 Choices window</a><a href="#p4">4 Creation</a><button type="button" id="theme">Light</button></nav></div>
+const BODY = `${picDefs()}
+<div class="mk"><span><b>Build tab and choices</b> mockup, nothing is applied</span><nav><a href="#p1">1 Build tab</a><a href="#p2">2 Another class</a><a href="#p3">3 Choices window</a><a href="#p4">4 Creation</a><button type="button" id="theme">Light</button></nav></div>
 <section class="part" id="p1"><h2>1. The Build tab, today and proposed</h2>
-<p>Ragde, at the sheet's width (540 px). Proposed: one outline a level, with the level's one Choices button. A heading folds; a row opens its card under it (Fault Line is open).</p>
+<p>Ragde, at the sheet's width (540 px). Proposed: one outline a level, with the level's one Choices button. A heading folds; a row opens its card under it (Fault Line is open). The pictures are stand-ins drawn for this mockup: the system would show each card's own painted icon from Foundry's library.</p>
 <div class="pair"><figure><figcaption><b>Today</b></figcaption><div id="today"></div></figure><figure><figcaption><b>Proposed</b></figcaption><div id="prop"></div></figure></div></section>
 <section class="part" id="p2"><h2>2. A class with no Gates, and a second level</h2>
 <p>Aveline, a Human Paladin, drawn at level 2 as an example (her pregen is level 1; Bulwark of Faith is the chapter's Quick build). Each level adds its own block under the last.</p>

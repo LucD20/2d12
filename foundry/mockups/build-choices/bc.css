@@ -92,60 +92,79 @@ svg { display: block; }
 .sh .tfslot { display: flex; align-items: center; gap: 7px; margin-top: 10px; padding: 6px 10px; border: 1px dashed var(--ui-border); color: var(--ui-mute); font-size: 12.5px; }
 .sh .tfslot svg { width: 10px; height: 10px; }
 
-/* the proposed level head: the level, then the level's one Choices button */
-.lv-h { display: flex; align-items: center; gap: 8px; padding: 8px 0 2px; border-bottom: 1px solid var(--ui-rule-gold); }
-.lv-t { display: inline-flex; align-items: center; gap: 7px; margin: 0; padding: 1px 6px 1px 0; background: none; border: 0; cursor: pointer; font: 700 16px/1.3 var(--ui-font-body); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ui-ink); }
-.lv-h .note { margin-left: auto; color: var(--ui-warn-ink); font-size: 12.5px; }
+/* ---------- the outline (the Build tab, and the left list of the two windows) ----------
+   Four steps, each lighter than the one above it: the level's band, a section's band (Folk, Class, Gates, Skill Talent), a sub-section's
+   (Earth, Fire), then the rows on the panel itself. No line between rows: space, and a background on hover and on the open row.
+   Gold is kept for a button, a chosen option and the current tab or level. */
+.sh, .bcw { --b1: var(--ui-band); --b2: color-mix(in srgb, var(--ui-band) 68%, var(--ui-panel)); --b3: color-mix(in srgb, var(--ui-band) 36%, var(--ui-panel)); }
+.lv-h { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 4px 6px 4px 8px; background: var(--b1); }
+.lv-t { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 1px 6px 1px 0; background: none; border: 0; cursor: pointer; font: 700 17px/1.3 var(--ui-font-body); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ui-ink); }
+.lv-h .note { margin-left: auto; color: var(--ui-ink); font-size: 12.5px; }
 .lv-h .lv-b { margin-left: auto; display: inline-flex; gap: 6px; } .lv-h .note + .lv-b { margin-left: 0; }
-
-/* ---------- the outline (the Build tab, and the left list of the two windows) ---------- */
 .chev { flex: none; width: 10px; height: 10px; color: var(--ui-mute); transition: transform var(--ui-dur-fast, 120ms); }
 [aria-expanded="false"] > .chev { transform: rotate(-90deg); }
-.ol-h { display: flex; align-items: center; gap: 7px; width: 100%; margin: 0; padding: 5px 2px 3px 0; background: none; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; color: var(--ui-ink); font: inherit; text-align: left; cursor: pointer; }
-.ol-h:hover, .ol-r:hover { background: var(--ui-hover); }
+.ol-h { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 4px 0 0; padding: 5px 8px; background: var(--b2); border: 0; border-radius: 0; color: var(--ui-ink); font: inherit; text-align: left; cursor: pointer; }
+.ol-h .chev { align-self: center; }
+button.ol-h:hover, .lv-t:hover { box-shadow: inset 0 0 0 99px var(--ui-hover); }
 .ol-h .k { color: var(--ui-mute); font-size: 12.5px; }
-.ol-h .n { font-weight: 700; font-size: 14px; }
+.ol-h .n { font-weight: 700; font-size: 15px; }
+.ol-h .at { font-size: 13px; color: var(--ui-ink); white-space: nowrap; }
 .ol-h .as { margin-left: auto; color: var(--ui-mute); font-size: 12.5px; white-space: nowrap; } .ol-h .as b { color: var(--ui-ink); }
+.ol-h.flat { cursor: default; margin-top: 12px; }
+.ol-g.in .ol-h { background: var(--b3); } .ol-g.in .ol-h .n { font-size: 14px; font-weight: 600; }
 .ol-g.in { position: relative; padding-left: 20px; }
-.ol-g.in > .arw { position: absolute; left: 5px; top: 8px; width: 11px; height: 11px; color: var(--ui-faint); }
-.ol-q { margin: 0; padding: 3px 2px 3px 17px; display: flex; flex-wrap: wrap; gap: 0 12px; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; }
-.ol-q .bt-kv b { font-weight: 600; }
-.ol-rw { display: flex; align-items: stretch; border-bottom: 1px solid var(--ui-hairline); }
-.ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; margin: 0; padding: 4px 6px 4px 0; background: none; border: 0; border-radius: 0; color: var(--ui-ink); font: inherit; text-align: left; cursor: pointer; }
-.ol-r .cost { flex: none; min-width: 4.5rem; text-align: center; padding: 0 5px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 700; line-height: 19px; color: var(--ui-ink); white-space: nowrap; }
-.ol-r .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 13.5px; line-height: 1.25; }
-.ol-r .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+.ol-g.in > .arw { position: absolute; left: 5px; top: 13px; width: 11px; height: 11px; color: var(--ui-faint); opacity: .6; }
+/* what a folk or a class gives: one row of columns, the label above its value; the two rows' columns line up */
+.ol-st { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0 6px; margin: 0; padding: 5px 8px 4px 26px; }
+.ol-st div { min-width: 0; white-space: nowrap; }
+.ol-st dt { margin: 0; padding: 0; font-size: 12.5px; font-weight: 400; line-height: 1.3; color: var(--ui-mute); }
+.ol-st dd { margin: 0; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ui-ink); }
+.ol-st dd.v { color: var(--ui-vig-ink); } .ol-st dd.r { color: var(--ui-res-ink); }
+/* a row: its picture, its name, its Frequency */
+.ol-rw { display: flex; align-items: center; margin-top: 3px; border-radius: var(--ui-radius-sm); }
+.ol-rw:hover { background: var(--ui-hover); }
+.ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 2px 8px 2px 2px; background: none; border: 0; border-radius: 0; color: var(--ui-ink); font: inherit; text-align: left; cursor: pointer; }
+.pic { flex: none; width: 32px; height: 32px; }
+.ol-r .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 14.5px; line-height: 1.2; color: var(--ui-ink); }
+.ol-r .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
 .ol-r .fq i { width: 8px; height: 8px; background: var(--fq); display: inline-block; }
-.ol-r .fq.sub { color: var(--ui-mute); }
 .ol-r .mark { display: none; width: 8px; height: 8px; background: var(--ui-gold); transform: rotate(45deg); margin-right: 8px; vertical-align: 1px; }
 .ol-r[aria-pressed="true"] .mark, .ol-r .mark.on { display: inline-block; }
-.ol-rw.sel { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); } .ol-rw.sel > .ol-r:only-child { padding-left: 8px; }
-.ol-rw.open { background: var(--ui-panel-2); border-bottom-color: transparent; }
-.ol-mk { flex: none; width: 24px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; display: grid; place-items: center; }
+.ol-rw.sel, .ol-rw.open { background: var(--ui-panel-2); }
+.ol-rw.open { border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0; }
+.ol-mk { flex: none; align-self: stretch; width: 24px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer; display: grid; place-items: center; }
 .ol-mk i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ui-mute); }
 .ol-mk[aria-pressed="true"] i { background: var(--ui-gold); border-color: var(--ui-gold); }
 .ol-mk:hover i { border-color: var(--ui-gold); }
-.ol-card .twod12.acard.d2.st { margin: 0 0 8px; }
-.ol-slot { padding: 5px 2px; border-bottom: 1px dashed var(--ui-border); color: var(--ui-mute); font-size: 12.5px; }
-.ol-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 5px 0 5px; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; }
-.ol-c .lb { min-width: 3.2rem; font-weight: 700; }
-.ol-t { margin: 0; padding: 3px 0 4px; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); }
+.ol-sp { flex: none; width: 24px; }
+/* the open card keeps the system's look; its frame is a background, in the place of the card's two outer rules */
+.ol-card, .bc-card { background: var(--ui-panel-2); padding: 0 2px 2px; }
+.ol-card { margin-bottom: 6px; }
+.twod12-type .ol-card .twod12.acard.d2.st, .twod12-type .bc-card .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }
+.ol-slot { margin-top: 3px; padding: 7px 8px; color: var(--ui-mute); font-size: 12.5px; }
+.ol-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0 2px; font-size: 12.5px; }
+.ol-t { margin: 0; padding: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); }
 .ol-t b { color: var(--ui-ink); font-weight: 600; } .ol-t.on { color: var(--ui-ink); }
 .why { color: var(--ui-mute); font-size: 12.5px; }
+.sh .bt-stage { border-bottom: 0; }
 
 /* ---------- the two windows: the creation window's CSS, with what this mockup adds ---------- */
 .bcw { max-width: 100%; background: var(--ui-panel); border: 1px solid var(--ui-border); box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 60%, transparent); color: var(--ui-ink); }
 .twod12-type .application.crwin.bcw .crw { min-height: 600px; }
 .twod12-type .application.crwin.bcw .steps.n3 { grid-template-columns: repeat(3, 1fr); }
-.twod12-type .application.crwin.bcw .tally { flex-wrap: wrap; row-gap: 0; }
+.twod12-type .application.crwin.bcw .tally { flex-wrap: wrap; row-gap: 0; border-bottom: 0; background: var(--b3); }
 .twod12-type .application.crwin.bcw .tally i { align-self: center; height: 12px; }
 .twod12-type .application.crwin.bcw .cols.lv { grid-template-columns: var(--left, 338px) minmax(0, 1fr); }
-.twod12-type .application.crwin.bcw .ol-r { padding: 4px 6px 4px 0; }
-.twod12-type .application.crwin.bcw .ol-rw.sel > .ol-r:only-child { padding-left: 8px; }
-.twod12-type .application.crwin.bcw .rl dd .why { margin-left: 4px; }
+.twod12-type .application.crwin.bcw .cols .left { border-right: 0; padding-right: 0; }
+.twod12-type .application.crwin.bcw .cols .ol-h:first-child { margin-top: 0; }
+.twod12-type .application.crwin.bcw .ol-r { padding: 2px 8px 2px 2px; }
+.twod12-type .application.crwin.bcw button.ol-h { padding: 5px 8px; font-size: 13px; }
+.twod12-type .application.crwin.bcw .hd h2 small.at { font-size: 14px; color: var(--ui-ink); margin-left: 10px; }
+.twod12-type .application.crwin.bcw .rl > div { border-bottom: 0; }
+.twod12-type .application.crwin.bcw .ol-st { padding-left: 0; padding-right: 0; }
 .bcw.narrow .rl > div { grid-template-columns: 7rem minmax(0, 1fr); }
 .bcw .stub { color: var(--ui-mute); max-width: 60ch; }
-.twod12-type .application.crwin.bcw .cols:not(.lv) .ol-r .cost { min-width: 3.1rem; }
 .twod12-type .application.crwin.bcw .seg button[aria-pressed="true"] + button[aria-pressed="true"] { box-shadow: inset 1px 0 0 var(--ui-panel); }
-.ol-sp { flex: none; width: 24px; }
 .twod12-type .twod12.acard.d2.st .st-traits.bc-ranks { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+/* the system draws a step's number in --ui-faint on the band (4.1:1 dark, 3.9:1 light), or in gold once done (4.48:1 light); here it takes --ui-mute to pass 4.5:1 */
+.twod12-type .application.crwin.bcw .steps button:not([aria-current]) > b { color: var(--ui-mute); }

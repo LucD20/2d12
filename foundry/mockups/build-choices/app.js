@@ -14,9 +14,12 @@ const COL = new Set(), OPEN = new Set(["p1:Fault Line"]);   // collapsed heading
 
 // ---------- the outline's pieces ----------
 const kv = ([k, v, c]) => `<span class="bt-kv"><span class="bt-k">${esc(k)}</span> <b class="${c ?? ""}">${esc(v)}</b></span>`;
-const head = (ck, k, n, as = "") => `<button type="button" class="ol-h" data-ck="${esc(ck)}" aria-expanded="${!COL.has(ck)}">${ICON.chev}${k ? `<span class="k">${esc(k)}</span>` : ""}<b class="n">${esc(n)}</b>${as ? `<span class="as">${as}</span>` : ""}</button>`;
+const head = (ck, k, n, as = "", at = "") => `<button type="button" class="ol-h" data-ck="${esc(ck)}" aria-expanded="${!COL.has(ck)}">${ICON.chev}${k ? `<span class="k">${esc(k)}</span>` : ""}<b class="n">${esc(n)}</b>${at ? `<span class="at">${esc(at)}</span>` : ""}${as ? `<span class="as">${as}</span>` : ""}</button>`;
+// what a folk or a class gives: one row of small columns, the label above its value
+const stats = st => `<dl class="ol-st" style="--n:${Math.max(6, st.length)}">${st.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd${c ? ` class="${c}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>`;
+const pic = name => `<svg class="pic" viewBox="0 0 32 32" aria-hidden="true"><use href="#${D.rows[name].pic}"/></svg>`;
 const group = (ck, html, indent) => `<div class="ol-g${indent ? " in" : ""}"${COL.has(ck) ? " hidden" : ""}>${indent ? ICON.arw : ""}${html}</div>`;
-const rowIn = (name, mark = "") => { const r = D.rows[name]; return `<span class="cost">${esc(r.cost)}</span><span class="nm">${mark}${esc(name)}</span>${r.fq ? `<span class="fq"><i aria-hidden="true"></i>${esc(r.fq)}</span>` : r.sub ? `<span class="fq sub">${esc(r.sub)}</span>` : ""}`; };
+const rowIn = (name, mark = "") => { const r = D.rows[name]; return `${pic(name)}<span class="nm">${mark}${esc(name)}</span>${r.fq ? `<span class="fq"><i aria-hidden="true"></i>${esc(r.fq)}</span>` : r.sub ? `<span class="fq sub">${esc(r.sub)}</span>` : ""}`; };
 // a row of the Build tab: a click opens its card under it
 const sheetRow = (pfx, name) => { const key = `${pfx}:${name}`, on = OPEN.has(key);
   return `<div class="ol-rw fq-${D.rows[name].fqKey}${on ? " open" : ""}"><button type="button" class="ol-r" data-card="${esc(key)}" aria-expanded="${on}">${rowIn(name)}</button></div><div class="ol-card"${on ? "" : " hidden"}>${D.cards[name]}</div>`; };
@@ -24,8 +27,8 @@ const sheetRow = (pfx, name) => { const key = `${pfx}:${name}`, on = OPEN.has(ke
 function node(pfx, x, path = "") {
   const ck = `${pfx}/${path}${x.n}`;
   const kid = y => typeof y === "string" ? sheetRow(pfx, y) : y.slot ? `<div class="ol-slot">${esc(y.slot)}</div>` : node(pfx, y, `${path}${x.n}/`);
-  const body = (x.q ?? []).map(l => `<p class="ol-q">${l.map(kv).join("")}</p>`).join("") + (x.rows ?? []).map(n => sheetRow(pfx, n)).join("") + (x.in?.length ? `<div class="ol-g in">${ICON.arw}${x.in.map(kid).join("")}</div>` : "");
-  return head(ck, x.k, x.n, x.as ? esc(x.as) : "") + group(ck, body, false);
+  const body = (x.st ? stats(x.st) : "") + (x.rows ?? []).map(n => sheetRow(pfx, n)).join("") + (x.in?.length ? `<div class="ol-g in">${ICON.arw}${x.in.map(kid).join("")}</div>` : "");
+  return head(ck, x.k, x.n, x.as ? esc(x.as) : "", x.at) + group(ck, body, false);
 }
 
 // ---------- parts 1 and 2: the Build tab ----------
@@ -45,7 +48,7 @@ function today(pc) {
 }
 function proposed(pfx, pc) {
   const lvl = l => { const ck = `${pfx}/L${l.n}`;
-    return `<div class="lv-h"><button type="button" class="lv-t" data-ck="${ck}" aria-expanded="${!COL.has(ck)}">${ICON.chev}Level ${l.n}</button>${l.note ? `<span class="note">${esc(l.note)}</span>` : ""}<span class="lv-b"><button type="button" class="bt-btn${l.note ? "" : " quiet"}" data-goto="p3">Choices</button></span></div>`
+    return `<div class="lv-h"><button type="button" class="lv-t" data-ck="${ck}" aria-expanded="${!COL.has(ck)}">${ICON.chev}Level ${l.n}</button>${l.note ? `<span class="note">${esc(l.note)}</span>` : ""}<span class="lv-b"><button type="button" class="bt-btn" data-goto="p3">Choices</button></span></div>`
       + group(ck, l.parts.map(x => node(`${pfx}`, x, `L${l.n}/`)).join(""), false); };
   return sheet(pc.title, `${stageBand(pc.lv)}${pc.levels.map(lvl).join("")}${dropSlot}`);
 }
@@ -119,7 +122,7 @@ function levelPane(pfx, L, { live = true, talent = false, left = 338 } = {}) {
   const list = head(`${pfx}/cls`, "Class", D.cls.name) + group(`${pfx}/cls`, D.cls.features.map(n => winRow(n, { open: L.open === n })).join(""), false)
     + head(`${pfx}/gates`, "", "Gates", live && L.mode && L.gates.length >= need.gates ? `Spells <b>${L.spells.length} / ${need.spells}</b>` : !live ? esc(names.join(", ")) : "")
     + group(`${pfx}/gates`, ctl + L.gates.map(gate).join(""), true) + tal;
-  return `<div class="hd line"><h2>${esc(D.cls.name)} <small>Level 1</small></h2></div><div class="cols lv" style="--left:${left}px"><div class="left">${list}</div><div>${D.cards[L.open] ?? ""}</div></div>`;
+  return `<div class="hd"><h2>${esc(D.cls.name)} <small>Level 1</small></h2></div><div class="cols lv" style="--left:${left}px"><div class="left">${list}</div><div class="bc-card">${D.cards[L.open] ?? ""}</div></div>`;
 }
 const stepsNav = (labels, subs, at, cls = "") => `<nav class="steps${cls}" aria-label="Steps">${labels.map((l, i) => `<button type="button" ${fk("step", i)}${i === at ? ' aria-current="step"' : ""} class="${subs[i].miss ? "" : "done"}"><b>${i + 1}</b><span class="sl">${esc(l)}</span><span class="sv">${esc(subs[i].t)}</span></button>`).join("")}</nav>`;
 const winShell = (cls, w, title, inner) => `<div class="application crwin twod12 bcw${w < 700 ? " narrow" : ""}${cls}" style="width:${w}px"><div class="win-bar"><span>${esc(title)}</span><button type="button" aria-label="Close">&times;</button></div><div class="crw">${inner}</div></div>`;
@@ -137,15 +140,15 @@ function choices() {
   if (C.step === 0) {
     const attrs = fin ? `<span>${esc(C.hPicks.map(k => `${AN[k]} +1`).join(", "))}</span>` : `${seg(AK.map(k => ({ act: "hpick", v: k, on: C.hPicks.includes(k), l: AN[k] })))}<span class="mu">+1 to two different Attributes</span>`;
     const health = fin ? `${C.hSide === "vigor" ? vr(3, 2, "+") : vr(2, 3, "+")}` : seg([["vigor", vr(3, 2, "+")], ["resolve", vr(2, 3, "+")]].map(([k, h]) => ({ act: "hside", v: k, on: C.hSide === k, html: h })));
-    pane = `<div class="hd"><h2>${f.name}</h2><p class="lead">${esc(f.lead)}</p></div>${rl([["Attributes", attrs], ["Health", health]])}${rl([["Speed", f.speed], ["Reach", f.reach], ["Steadiness", f.steady], ["Size", f.size]], "two")}
-      <h3 class="sec-h">Folk feature ${swap ? '<span class="aside">choose one</span>' : ""}</h3><div class="cols" style="--left:${C.w < 700 ? 262 : 300}px"><div class="left">${f.features.map(x => winRow(x, swap ? { pick: "one", act: "feat", on: C.feat === x, open: C.openFolk === x } : { act: "openFolk", on: C.feat === x, open: C.openFolk === x })).join("")}</div><div>${D.cards[C.openFolk]}</div></div>`;
+    pane = `<div class="hd"><h2>${f.name}${fin ? ` <small class="at">${esc(C.hPicks.map(k => `${AN[k]} +1`).join(", "))}</small>` : ""}</h2><p class="lead">${esc(f.lead)}</p></div>${fin ? "" : rl([["Attributes", attrs], ["Health", health]])}${stats([...(fin ? [["Vigor", C.hSide === "vigor" ? "+3" : "+2", "v"], ["Resolve", C.hSide === "vigor" ? "+2" : "+3", "r"]] : []), ["Speed", f.speed], ["Reach", f.reach], ["Size", "Medium"], ["Steady", f.steady]])}
+      <div class="ol-h flat"><b class="n">Folk feature</b>${swap ? '<span class="as">choose one</span>' : ""}</div><div class="cols" style="--left:${C.w < 700 ? 262 : 300}px"><div class="left">${f.features.map(x => winRow(x, swap ? { pick: "one", act: "feat", on: C.feat === x, open: C.openFolk === x } : { act: "openFolk", on: C.feat === x, open: C.openFolk === x })).join("")}</div><div class="bc-card">${D.cards[C.openFolk]}</div></div>`;
   } else if (C.step === 1) {
     const attrs = fin ? `<span>${esc(C.cAttr.map(k => `${AN[k]} +1`).join(", "))}</span>` : `<span>Body +1</span><span class="gap"></span>${seg(["mind", "appeal"].map(k => ({ act: "pick2", v: k, on: C.pick2 === k, l: AN[k] })))}<span class="mu">+1</span>`;
     const health = `<span class="mu">high ${c.high}, low ${c.low}</span>` + (fin ? `${vr(n.mine.v, n.mine.r)}` : seg(["vigor", "resolve"].map(k => ({ act: "hh", v: k, on: C.hh === k, html: vr(n.hp(k).v, n.hp(k).r) }))));
     const mods = swap ? seg([["weapon", "Arms +2, Power +1"], ["power", "Arms +1, Power +2"]].map(([k, l]) => ({ act: "lead", v: k, on: C.lead === k, l }))) : `<span>Arms ${sg(n.arms)}, Power ${sg(n.power)}</span>`;
     const DP = { ad: "AD +1", wd: "WD +1", vigor: "Vigor +4", resolve: "Resolve +4" };
     const dp = swap ? C.dp.map((cur, i) => seg(Object.entries(DP).map(([k, l]) => ({ act: "dp", v: i, w: k, on: cur === k, l })))).join("") + `<span class="mu">AD ${n.ad}, WD ${n.wd}</span>` : `<span>${esc(C.dp.map(k => DP[k]).join(", "))}</span><span class="mu">AD ${n.ad}, WD ${n.wd}</span>`;
-    pane = `<div class="hd"><h2>${c.name}</h2><p class="lead">${esc(c.lead)}</p></div>${rl([["Attributes", attrs], ["Health", health], ["Modifiers", mods], ["Defense points", dp], ["Rally Points", n.rally], ["Speed Modifier", `${sg(c.speedMod)} <span class="mu">Speed ${n.speed}</span>`], ["Armor Training", c.training], ["Magic", esc(c.magic)],
+    pane = `<div class="hd"><h2>${c.name}${fin ? ` <small class="at">${esc(C.cAttr.map(k => `${AN[k]} +1`).join(", "))}</small>` : ""}</h2><p class="lead">${esc(c.lead)}</p></div>${fin ? stats([["Vigor", c.high, "v"], ["Resolve", c.low, "r"], ["Arms", sg(n.arms)], ["Power", sg(n.power)], ["Rally", c.rally], ["Armor", c.training]]) : stats([["Rally", c.rally], ["Armor", c.training], ["Speed Modifier", sg(c.speedMod)]])}${rl([fin ? null : ["Attributes", attrs], fin ? null : ["Health", health], fin ? null : ["Modifiers", mods], ["Defense points", dp], fin ? ["Speed Modifier", `${sg(c.speedMod)} <span class="mu">Speed ${n.speed}</span>`] : null, ["Magic", esc(c.magic)],
       ["Main hand", swap ? seg([["right", "Right"], ["left", "Left"]].map(([k, l]) => ({ act: "hand", v: k, on: C.hand === k, l }))) : C.hand === "left" ? "Left" : "Right"]])}`;
   } else pane = levelPane("c", C.lv, { live: swap, talent: true, left: C.w < 700 ? 306 : 338 });
   const subs = [{ t: f.name, miss: miss[0].length }, { t: c.name, miss: miss[1].length }, { t: C.lv.gates.map(g => G[g].name).join(", "), miss: miss[2].length }];

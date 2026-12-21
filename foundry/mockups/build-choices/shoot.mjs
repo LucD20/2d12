@@ -26,7 +26,47 @@ const audit = (pg, sel, tag) => pg.evaluate(([sel, tag]) => {
   }
   return out.slice(0, 8);
 }, [sel, tag]);
-for (const theme of ["dark", "light"]) {
+// round 3: a row is a picture, a name and a Frequency (no cost box, no "Passive"); one picture a card; a stats row stays on one line
+const rowsAudit = (pg, tag) => pg.evaluate(tag => {
+  const out = [], by = {};
+  for (const r of document.querySelectorAll(".ol-r")) {
+    if (!r.offsetParent) continue;
+    const nm = r.querySelector(".nm")?.textContent.trim(), use = r.querySelector("svg.pic use")?.getAttribute("href");
+    if (!use || !document.querySelector(use)) out.push(`${tag}: no picture: ${nm}`);
+    else if ((by[use] ??= nm) !== nm) out.push(`${tag}: ${nm} and ${by[use]} share a picture`);
+    if (r.querySelector(".cost, .ps-pill") || /Passive|\bAP\b|\d\s?R\b/.test(r.textContent)) out.push(`${tag}: a cost in the row: ${nm}`);
+    if (r.querySelector(".pic").getBoundingClientRect().left > r.querySelector(".nm").getBoundingClientRect().left) out.push(`${tag}: the picture is not before the name: ${nm}`);
+  }
+  for (const st of document.querySelectorAll(".ol-st")) {
+    if (!st.offsetParent) continue;
+    const tops = new Set([...st.children].map(d => Math.round(d.getBoundingClientRect().top)));
+    if (tops.size > 1) out.push(`${tag}: a stats row wraps`);
+    for (const e of st.querySelectorAll("dt, dd")) if (e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 1.5 || e.scrollWidth > e.clientWidth + 1) out.push(`${tag}: a stat wraps or is cut: ${e.textContent}`);
+  }
+  for (const sh of document.querySelectorAll("#prop .sh, #any .sh")) {
+    const g = [...sh.querySelectorAll(".ol-st")].filter(st => st.offsetParent).map(st => [...st.children].map(d => Math.round(d.getBoundingClientRect().left)).join());
+    if (new Set(g).size > 1) out.push(`${tag}: the stats rows' columns don't line up`);
+  }
+  return out.slice(0, 8);
+}, tag);
+// WCAG contrast of every text in the proposed sheets and the windows (the Today drawing and disabled buttons left out), on its real ground
+const low = { dark: [99, ""], light: [99, ""] };
+const contrast = (pg, theme, tag) => pg.evaluate(() => {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 1; const cx = cv.getContext("2d", { willReadFrequently: true });
+  const rgba = c => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return d[3] ? [d[0] * 255 / d[3], d[1] * 255 / d[3], d[2] * 255 / d[3], d[3] / 255].map((v, i) => i < 3 ? Math.min(255, v) : v) : [0, 0, 0, 0]; };
+  const over = (f, b) => f.slice(0, 3).map((v, i) => v * f[3] + b[i] * (1 - f[3]));
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ground = e => { const chain = []; for (let x = e; x; x = x.parentElement) chain.push(rgba(getComputedStyle(x).backgroundColor)); let bg = [255, 255, 255]; for (const c of chain.reverse()) if (c[3]) bg = over(c, bg); return bg; };
+  let min = [99, ""];
+  for (const root of document.querySelectorAll("#prop .sh, #any .sh, .bcw")) for (const e of root.querySelectorAll("*")) {
+    if (!e.offsetParent || e.closest("svg, :disabled") || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(e), bg = ground(e), fg = over(rgba(cs.color), bg), a = lum(fg), b = lum(bg), r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (r < min[0]) min = [r, `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]} "${e.textContent.trim().slice(0, 24)}" ${cs.color} on rgb(${bg.map(Math.round)})`];
+  }
+  return min;
+}).then(m => { if (m[0] < low[theme][0]) low[theme] = [m[0], `${tag}: ${m[1]}`]; });
+const only = process.argv.find(a => a.startsWith("--theme="))?.slice(8);   // one theme a process, to run the two side by side
+for (const theme of only ? [only] : ["dark", "light"]) {
   const pg = await b.newPage({ viewport: { width: 1180, height: 900 }, deviceScaleFactor: 2 });
   pg.on("console", m => { if (m.type() === "error") fail("console:", m.text()); });
   pg.on("pageerror", e => fail("error:", e.message));
@@ -35,7 +75,7 @@ for (const theme of ["dark", "light"]) {
   await pg.goto(`${url}?theme=${theme}`);
   await pg.evaluate(() => document.fonts.ready);
   const shot = async (sel, name) => { if (!alone) await pg.locator(sel).screenshot({ path: `${here}/shots/${name}-${theme}.png` }); };
-  const check = async (sel, tag) => { for (const x of await audit(pg, sel, tag)) fail(x); };
+  const check = async (sel, tag) => { for (const x of [...await audit(pg, sel, tag), ...await rowsAudit(pg, tag)]) fail(x); await contrast(pg, theme, tag); };
   const C = pg.locator('[data-win="c"]'), N = pg.locator('[data-win="n"]');
   const set = (k, v) => pg.locator(`[data-set="${k}"][data-v="${v}"]`).click();
   const step = (w, name) => w.locator(".steps button", { hasText: name }).click();
@@ -101,5 +141,6 @@ for (const theme of ["dark", "light"]) {
   await pg.close();
 }
 await b.close();
+for (const [t, [r, what]] of Object.entries(low)) if (r < 99) { console.log(`lowest contrast, ${t}: ${r.toFixed(2)} (${what})`); if (r < 4.5) fail(`contrast under 4.5 in ${t}`); }
 console.log(bad ? `${bad} FAILED` : alone ? "standalone: clean, no outside request" : "shots written, all checks passed");
 process.exit(bad ? 1 : 0);
