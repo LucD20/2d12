@@ -236,13 +236,13 @@ Expect: Brand of Dread rolls Arms vs. Armor Defense and deals [R] Slash; Call of
 Do: In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.
 Expect: On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says "Tirza's movement is disrupted by Not One Step: it ends here", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).
 
+### n902-howl · v0.0.902 · The Wolf's Howl unnerves
+Do: In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.
+Expect: A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.
+
 ### n892-templar · v0.0.892 · The Ash Templar: Fire, Daunted, the shield and the burning ring
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.
 Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).
-
-### n899-not-one-step · v0.0.899 · The Pyre Guard: a movement that stops, burning pitch
-Do: In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.
-Expect: On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says "Tirza's movement is disrupted by Not One Step: it ends here", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).
 
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
 

@@ -6,10 +6,10 @@ a folk with no features asks nothing: true true
 drawn as a list of choices: true | no hover text: true
 --- the lock
   before the class: free
-  after level 1 (v0.0.900: no swap on a Rest): Locked: your level 1 is confirmed, so the folk feature can't change (the GM can still change it).
+  after level 1 (v0.0.902: no swap on a Rest): Locked: your level 1 is confirmed, so the folk feature can't change (the GM can still change it).
   the GM: free
   an NPC: free
 locked: the others off, the reason shown: Stone Blood (chosen): Reduce the damage by 3. / Rooted Line off: You aren't moved. / Stone-Sense off: You sense stone. | Locked: your level 1 is confirmed, so the folk feature can't change (the GM can still change it).
 the Attributes locked but the feature free: a confirm: true | both locked: Close only: true
---- wiring: the dropped folk grants the chosen one: true | the old one goes first (and what it granted): true | a Feature through grantFeature, an Action as a copy: true | the sheet's Choices changes it unless locked: true | no swap on a Rest is left (v0.0.900): true
+--- wiring: the dropped folk grants the chosen one: true | the old one goes first (and what it granted): true | a Feature through grantFeature, an Action as a copy: true | the sheet's Choices changes it unless locked: true | no swap on a Rest is left (v0.0.902): true
 the first line read from a card: Reduce it by 3 & stand. | You sense stone.

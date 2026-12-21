@@ -19,7 +19,7 @@ T = 0.3 + 0.3 + 0.9 + 1 + 0.5 = 3.0; Q = 0.09 + 0.09 + 0.81 + 1 + 0.25 = 2.24; (
 
 **The map:** a burnt chapel, 24 × 16 squares, daylight. The PCs come from the west, through the doorway (two squares). Pews are Difficult Terrain; the pillars, the graves and the altar are solid. Two breaches in the walls (north and south, rubble: Difficult Terrain) let the wolf and the guard come round.
 
-**What it tests:** the Priest's Resolve damage and Sermon of Ash against a party's Saves; the Pyre Guard's Not One Step against PCs who move past it; a doorway the front line can hold.
+**What it tests:** the Priest's Resolve damage and Sermon of Ash against a party's Saves; the Pyre Guard's Not One Step against PCs who move past it; a doorway the front line can hold. The Wolf has no Fire Resistance, so the Priest's Censer Smoke catches it too: the GM aims around it, and notes whether that matters.
 
 ## Fight 2: The Pyre on the Hill (Hard, score 54)
 

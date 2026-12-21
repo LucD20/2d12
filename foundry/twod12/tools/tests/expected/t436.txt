@@ -30,7 +30,7 @@ spent: 3 | with Knowledge +3: 4
 steps: Medicine up at the cap null | Craft up with a point left 1 | Athletics up when all spent null | Medicine down 1 | Athletics down at 0 null | Knowledge up at Stage 0 (its start is the cap) null | Knowledge up at level 4 3 | Knowledge down at +2 null
 --- the lock:
   before the class: free
-  every point spent (v0.0.900: no swap on a Rest): Every skill point is spent, and spent points can't move.
+  every point spent (v0.0.902: no swap on a Rest): Every skill point is spent, and spent points can't move.
   a point to spend: free
   a GM: free
 --- wiring: the tab after Build: true | its actions: true | a total opens the Check window (askRoll) with that Attribute: true | Knowledge in the data: true | CSS in its owner: true

@@ -1,6 +1,19 @@
 {
  "groups": [
   {
+   "name": "1. New World & Creation",
+   "items": [
+    {
+     "id": "n902-no-swap",
+     "v": "v0.0.902",
+     "title": "No swapping on a Rest, and the Folk window fits",
+     "do": "As a player who owns **Ragde (level 1)**, open his Build tab, press Choices on Folk, then complete a Rest and look at the Build and Skills tabs. As the GM, drop the **Human** folk on a new character.",
+     "expect": "There is no \"Swap on a Rest\" button, for the player or the GM. The player's Folk window is locked, with its reason, and has only Close. The Rest card says nothing of swapping, and Skills has no Edit (his points are spent). The GM's Folk window has no scrollbar at the bottom, and long feature texts end in \"...\".",
+     "rev": 1
+    }
+   ]
+  },
+  {
    "name": "2. Light Mode",
    "items": [
     {
@@ -395,6 +408,14 @@
      "title": "The Pyre Guard: a movement that stops, burning pitch",
      "do": "In combat, put **Tirza (level 1)** 2 squares from a **Pyre Guard** and Advance her 4 squares past it; use Not One Step until a Spear Thrust lands a Tier 3 (move her again on later turns). Then have the Guard hit **Thaugrim (level 1)** with Pitch Pot until a Tier 3.",
      "expect": "On a Tier 1 or 2 nothing more happens: Tirza keeps her square and the movement she has left. On a Tier 3 she goes back to the square where Not One Step came, the chat says \"Tirza's movement is disrupted by Not One Step: it ends here\", and she has no movement left (a new Advance costs AP). Pitch Pot's Tier 3 also puts Lingering [V] 1d4 Fi (Bo/In) on Thaugrim; with Anoint in Ash's Ash Catches already on him, note whether both Fire Lingerings run (they shouldn't).",
+     "rev": 1
+    },
+    {
+     "id": "n902-howl",
+     "v": "v0.0.902",
+     "title": "The Wolf's Howl unnerves",
+     "do": "In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.",
+     "expect": "A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.",
      "rev": 1
     },
     {
