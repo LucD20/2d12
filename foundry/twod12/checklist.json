@@ -712,8 +712,8 @@
      "rev": 1
     },
     {
-     "id": "n900-howl",
-     "v": "v0.0.900",
+     "id": "n901-howl",
+     "v": "v0.0.901",
      "title": "The Wolf's Howl unnerves",
      "do": "In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.",
      "expect": "A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.",

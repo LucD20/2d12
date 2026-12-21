@@ -409,7 +409,7 @@ Expect: Only Thaugrim and Tirza make the Save (the Acolyte, Resistance Fire 2, i
 Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing Cut and Brand of Dread until one lands a Tier 3; then have **Tirza (level 1)** Strike an **Ash Acolyte** within 2 squares of the Templar; then have the Templar use Pyre Burst with Thaugrim and the Acolyte next to it, and end Thaugrim's next turn in the ring.
 Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).
 
-### n900-howl · v0.0.900 · The Wolf's Howl unnerves
+### n901-howl · v0.0.901 · The Wolf's Howl unnerves
 Do: In combat, have a **Wolf** use Howl on **Durnik Hearthguard (level 1)** until a Tier 3.
 Expect: A Tier 1 or 2 only deals its damage. On a Tier 3 the card shows a Daunted chip; clicked, Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf.
 
