@@ -1,0 +1,98 @@
+{
+ "today": {
+  "lowest": {
+   "r": 4.34,
+   "text": "Level 1",
+   "el": "span",
+   "off": false,
+   "px": 12.5
+  },
+  "under": [
+   {
+    "r": 4.34,
+    "text": "Level 1",
+    "el": "span",
+    "off": false,
+    "px": 12.5
+   }
+  ],
+  "lowestOff": {
+   "r": 5.32,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   564,
+   1241
+  ]
+ },
+ "a": {
+  "lowest": {
+   "r": 4.55,
+   "text": "Signature",
+   "el": "span",
+   "off": false,
+   "px": 11
+  },
+  "under": [],
+  "lowestOff": {
+   "r": 5.32,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   582,
+   1247
+  ]
+ },
+ "b": {
+  "lowest": {
+   "r": 4.65,
+   "text": "×",
+   "el": "span.mk-x",
+   "off": false,
+   "px": 13
+  },
+  "under": [],
+  "lowestOff": {
+   "r": 6.74,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   620,
+   1525
+  ]
+ },
+ "c": {
+  "lowest": {
+   "r": 4.97,
+   "text": "×",
+   "el": "span.mk-x",
+   "off": false,
+   "px": 13
+  },
+  "under": [],
+  "lowestOff": {
+   "r": 6.17,
+   "text": "Reach under 2",
+   "el": "small",
+   "off": true,
+   "px": 10.5
+  },
+  "texts": 172,
+  "size": [
+   608,
+   1338
+  ]
+ }
+}
