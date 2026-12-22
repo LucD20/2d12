@@ -39,11 +39,7 @@ Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). 
 - **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Defense on solid ground, and Difficult Terrain.
 - **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.
 
-*Air Gate and Water Gate are not written yet.*
-
 ### Channel Elements
-
-Only one Gate is active at a time. Using Channel Elements activates one of your open Gates until the end of the encounter, ending any other active Gate. Your active Gate decides which Gate Feature works and which Elemental Blast you can use.
 
 @@CARD:Channel Elements@@
 

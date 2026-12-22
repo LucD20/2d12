@@ -23,7 +23,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
-| 20-kineticist.md | Kineticist | kineticist |  | 3.1 | 67 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 63 |
 | 21-witch.md | Witch | witch |  | 2.5 | 62 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
@@ -482,13 +482,13 @@ Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter
 - 22: ## The Kineticist by Level
 - 28: ## Level 1
 - 30:   ### Gates
-- 44:   ### Channel Elements
-- 50:   ### Elemental Blast
-- 54: ## The Gates
-- 56:   ### Earth Gate
-- 62:   ### Fire Gate
+- 42:   ### Channel Elements
+- 46:   ### Elemental Blast
+- 50: ## The Gates
+- 52:   ### Earth Gate
+- 58:   ### Fire Gate
 
-Action cards: Channel Elements (48, Kineticist Feature 1, At-will); Elemental Blast (Earth) (58, Kineticist Feature 1, At-will); Living Stone (60, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (64, Kineticist Feature 1, At-will); Heat Haze (66, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (44, Kineticist Feature 1, At-will); Elemental Blast (Earth) (54, Kineticist Feature 1, At-will); Living Stone (56, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (60, Kineticist Feature 1, At-will); Heat Haze (62, Kineticist Feature 1, Encounter)
 
 ## 21-witch.md: Witch
 

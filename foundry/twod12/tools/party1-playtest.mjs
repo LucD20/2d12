@@ -300,7 +300,7 @@ export const PARTY1_CARDS = [
     target: "You",
     body: [
       { label: "Effect", text: "One of your Gates becomes your active Gate (EoE)." },
-      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active." }
+      { label: "Special", text: "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active. Your active Gate decides which Gate Feature works and which Elemental Blast you can use." }
     ],
     // v0.0.862 (automating Party 1): the draft's 0 AP / 1 AP blocks as one Action with a Mode for each open Gate (Lantern of Faith's shape); its 0 AP
     // use at the start of an encounter is the start stack's question (Judge's grant)
