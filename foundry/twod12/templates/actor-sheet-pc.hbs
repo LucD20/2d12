@@ -308,9 +308,10 @@
 
       {{#if pc.npc}}
       <div class="tab" data-tab="builder">
-        {{!-- v0.0.665 (the sheets pass, item 5: the NPC Builder remade; npcbuildertab.mjs): the form beside the stat block, live; Common knowledge
+        {{!-- v0.0.665 (the sheets pass, item 5: the NPC Builder remade; npcbuildertab.mjs): the form; the Preview button shows the live stat block in its place (beside it in a wide window, v0.0.921); Common knowledge
              is Foundry's editor (shown formatted, click to edit) --}}
-        <div class="nbr">
+        <div class="nbr{{#if pc.builder.pv}} pv{{/if}}">
+          <div class="nb-pvbar"><button type="button" class="nb-btn" data-action="nbPreview" aria-pressed="{{#if pc.builder.pv}}true{{else}}false{{/if}}">Preview</button></div>
           <div class="nbr-form">{{{pc.builder.form}}}
             <h2 class="nb-h">Knowledge</h2>
             <dl class="nb-rl ed"><div class="ck"><dt>Common knowledge</dt><dd>{{formInput notesFields.commonKnowledge enriched=notesEnriched.commonKnowledge value=system.commonKnowledge name="system.commonKnowledge" toggled=true}}</dd></div>{{{pc.builder.assess}}}</dl>

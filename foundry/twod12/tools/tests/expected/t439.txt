@@ -17,6 +17,6 @@ the rank buttons: 4 | the cells: 21 | Moderate lit for Health: true | Damage a c
 the Actions list (Open, a cross) and the drop line: true | + Add: true | the plate in the rank's color: true | the four Assess groups: true
 no hover text: true | no hex: true | icon buttons labelled: true
 --- the wiring
-the sheet's actions: true | the old ones gone: true | Health and the CV fields: true | the window widens for the Builder: true
+the sheet's actions: true | the old ones gone: true | Health and the CV fields: true | the window stays as it is, the stat block by Preview (v0.0.921): true
 the template: the form, Common knowledge in Foundry's editor (toggled), the stat block: true | its enriched text: true | an empty number field keeps its value: true
 the CSS (section 6c, actor-sheets.css): true | two columns when wide: true

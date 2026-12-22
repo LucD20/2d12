@@ -15,6 +15,7 @@
   container-type: inline-size;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;   /* v0.0.921: the scrollbar's place is always kept, so a short tab is as wide as a long one */
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-body {
   display: block;
@@ -816,17 +817,28 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs .ps-rcard.rc-sleep { --rc: var(--ui-fq-daily); }
 .twod12-type .twod12-actor .twod12.sheet.pcs .ps-rcard.rc-rest { --rc: var(--ui-fq-atwill); }
 
+/* v0.0.921 (Lucas: "The effects image area seems to be occupying too much space"): an Effects tab row is the picture, the name, the time left and its
+   controls on one line, the text under them from the name to the right edge (it was a narrow middle column) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-erow:not(.none) { grid-template-columns: 24px minmax(0, 1fr) auto auto; column-gap: 8px; row-gap: 2px; padding: 6px 8px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-erow .ps-eic { width: 24px; height: 24px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-erow .ps-etext { grid-column: 2 / -1; grid-row: 2; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-erow .ps-epill { padding: 2px 8px; white-space: nowrap; }
+
 /* v0.0.623: a condition's line icon on the sheet's Effects list, in the tile's ink (util.mjs isCondGlyph) */
 .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic .ui-glyph {
   width: 24px;
   height: 24px;
 }
 
-/* 6c. The NPC Builder tab (v0.0.665; npcbuildertab.mjs; the mockup foundry/mockups/npc-builder/builder.html, the remake). The form beside the stat block
-   once the window is wide enough (the Builder tab widens it); one column below that. */
+/* 6c. The NPC Builder tab (v0.0.665; npcbuildertab.mjs; the mockup foundry/mockups/npc-builder/builder.html, the remake). The form alone;
+   its Preview button (.pv, v0.0.921) shows the stat block in its place, or beside it once the window is wide enough. The window never resizes. */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; color: var(--ui-ink); font: 13px/1.45 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nbr-form { padding: 4px 4px 16px; min-width: 0; }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nbr-prev { min-width: 0; border-top: 1px solid var(--ui-border); margin-top: 8px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nbr-prev { min-width: 0; display: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-prev { display: block; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-form { display: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-pvbar { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding: 0 4px 6px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-pvbar button.nb-btn[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-ink-light); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .mu { color: var(--ui-mute); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .r { margin-left: auto; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .vig { color: var(--ui-vig-ink); font-weight: 600; }
@@ -920,7 +932,7 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-pg { padding: 4px 12px 16px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-pg .twod12 { margin-top: 10px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .tab[data-tab="builder"] { container-type: inline-size; }
-@container (min-width: 840px) { .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr { grid-template-columns: minmax(0, 1fr) 390px; gap: 0 16px; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nbr-prev { border-top: 0; border-left: 1px solid var(--ui-border); margin-top: 0; align-self: stretch; } }
+@container (min-width: 840px) { .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv { grid-template-columns: minmax(0, 1fr) 390px; gap: 0 16px; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-form { display: block; } .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr.pv .nbr-prev { border-left: 1px solid var(--ui-border); align-self: stretch; } }
 .theme-light .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-l, var(--ui-mute)); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr dl.nb-rl .flds .nb-fld input.nb-f { width: 3rem; }
 
@@ -959,7 +971,8 @@
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-r { grid-template-columns: minmax(0, 1fr) 56px 92px 92px; column-gap: 4px; }
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .skt .sk-arts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
-  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band { grid-template-columns: repeat(4, minmax(2.2rem, 1fr)) minmax(2.2rem, 1fr) 1px minmax(4.2rem, 1.3fr) 2.4rem 3.4rem; column-gap: 6px; }
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band { grid-template-columns: repeat(4, minmax(2.2rem, 1fr)) minmax(2.2rem, 1fr) 1px minmax(4.8rem, 1.6fr) 2.6rem 4rem; column-gap: 7px; }
+  .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band input.nb-f { width: 100%; max-width: 2.6rem; }
 }
 
 /* ---------- The Build tab's outline on the sheet (module/outline.mjs; its look: primitives.css ".ol-*") ----------

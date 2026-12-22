@@ -1,0 +1,6 @@
+basicGroups, each group by name: true
+hudBasicGroups, each group by name: true
+the scrollbar's place is kept: true
+a tab never resizes the window: true
+Preview: the button true | its action true | kept over a redraw true | hidden until on true | in the form's place true
+an Effects row's text takes the second line: true

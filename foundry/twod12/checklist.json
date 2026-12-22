@@ -76,6 +76,22 @@
      "rev": 1
     },
     {
+     "id": "n921-sheet-width",
+     "v": "v0.0.921",
+     "title": "The sheet keeps its width; Effects rows; Basic Actions by name",
+     "do": "Open **Tobin (level 1)** and click every tab, Skills and Mastery too. Make him Prone and Slowed 1 and look at Effects. Then look at the Basic Actions on his Actions tab and on the HUD's Basic tab.",
+     "expect": "The window and what is in it keep the same width on every tab; a thin empty strip stays at the right where the scrollbar goes. Each Condition has its picture, name and time left on one line and its text under them, nearly as wide as the sheet. In each group the Basic Actions are in alphabetical order.",
+     "rev": 1
+    },
+    {
+     "id": "n921-builder-preview",
+     "v": "v0.0.921",
+     "title": "The Builder's Preview button",
+     "do": "Open an **Orc Warrior** and click Builder, then Preview, then Preview again. Change its Speed, press Preview, go to Actions and back. Then drag the window to about 1000 px wide.",
+     "expect": "The window never changes size by itself. Preview shows the stat block in the form's place, with the new Speed, and stays on when you come back to the tab; a second press brings the form back. In the wide window, with Preview on, the form and the stat block are side by side.",
+     "rev": 1
+    },
+    {
      "id": "n911-color-dark",
      "v": "v0.0.911",
      "title": "Color on the headings",

@@ -3,7 +3,7 @@ a Setup runs when the dialog's Roll is pressed, then the Action again from the n
 Reckoning: the on-use chain after the Save card: true
 Seizing Cut's Tier 3, its movement then its condition: {"move":"slid|distance:1","conds":["@Condition[grabbed]"]} | a self movement isn't one: null
 a click on a condition applies it (its rule on a right-click): true
-the HUD's Basic tab in the fixed order: Fists, Advance, Stand
+the Basic Actions in alphabetical order (v0.0.921): Advance, Fists, Stand
 Avenge Kin aims at the attacker: (an old card: no trigger since v0.0.771)
 Shake Off's half rounds up (book, Rounding): 1 → 1 | 7 → 4 | 3 + 2 → 3 + 0
 --- the roll dialog and the chat
