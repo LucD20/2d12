@@ -69,7 +69,7 @@ Every value is a variable in `bd.css`, set per option. All three have rows with 
 
 - `index.html`: Today, A, B and C side by side for both sheets; Theme and Pictures switches; `?theme=light`, `?pic=22`. The headings fold on a click.
 - `standalone/index.html`: the same in one file (1.9 MB: all the system's CSS, three font faces, 17 pictures inlined).
-- `shots/`: `tobin-*` and `ragde-*` per option, `compare-*` for the four side by side, `hover-tobin-a-*` (a real pointer), `narrow-390-*`; dark and light, 2x.
+- `shots/`: `compare-*`, the four side by side, dark and light, 2x (`shoot.mjs` also writes one per option, a hover and a narrow one; not committed).
 - `node build.mjs` writes both pages. `node shoot.mjs` writes the shots and runs the checks; `node shoot.mjs --standalone` fails on any request that leaves the file.
 
 ## What shoot.mjs checks
