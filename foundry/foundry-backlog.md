@@ -9,6 +9,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 ## THE DAMAGE ICONS (Lucas, 2026-12-22: "I am not a big fan of the damage subtypes icons in foundry"; v0.0.924, `pack-light-sheet`; not tried in Foundry)
 
 - [x] **(v0.0.924: round 4 of `foundry/mockups/damage-icons/`, "Build the set")** The 12 damage types, the heart and the brain as painted icons everywhere they show.
+- [x] **(v0.0.925)** The words beside an icon on a chat card's damage line sat too high.
 - [x] **(book, 2026-12-22: "Use them in the book")** Chapter 1's damage type table and its heart and brain draw the same files; the flat icons are kept only for the mockup.
 
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)

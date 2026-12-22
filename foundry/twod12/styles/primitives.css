@@ -445,13 +445,16 @@ i.dti.dti.dti {
   flex: none;
   width: max(18px, 1.35em);
   height: max(18px, 1.35em);
-  vertical-align: -0.36em;
+  line-height: max(18px, 1.35em);
+  vertical-align: baseline;
+  overflow: visible;
   background-color: transparent;
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
 }
-i.dti.dti.dti::before { content: none; }
+/* v0.0.925: an empty character gives the picture a text baseline, so an icon that starts a flex line keeps its words level with the rest */
+i.dti.dti.dti::before { content: "\200b"; line-height: inherit; }
 i.dti.dti.dti-ac { background-image: url("../icons/damage/ac.svg"); }
 i.dti.dti.dti-bl { background-image: url("../icons/damage/bl.svg"); }
 i.dti.dti.dti-co { background-image: url("../icons/damage/co.svg"); }
