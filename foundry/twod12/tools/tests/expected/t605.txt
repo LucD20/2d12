@@ -29,5 +29,5 @@ the rows: no cost box, no Passive: true | the diamond before the picture: true |
 Ragde's record: {"kin1gates":["Fault Line","Stonebind Grit","Heat Shimmer"],"kin1gates/mode":["dual"],"kin1gates/groups":["earth","fire"]}
 Ragde's cards: Living Stone (earth), Heat Haze (fire), Fault Line (earth), Stonebind Grit (earth), Heat Shimmer (fire)
 read back: Dual Gate | Earth, Fire | Fault Line, Stonebind Grit, Heat Shimmer | missing: nothing | the pregen holds what the plan gives: true
-Weapon Infusion's slot untouched (no class section): true
+his Skill Talent in its slot: Strong Back (class:1:kin1skill:0)
 Single Gate gives no card of its own: true

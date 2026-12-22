@@ -1,6 +1,8 @@
 # Playtest Draft: Party 1 (Level 1 Converted PCs)
 
 > **Status: PLAYTEST DRAFT (2026-12-14).** Quarantined from the core rulebook. Every new class feature, spell, and Talent here is provisional—meant for live-table playtesting before anything enters `rules-src/`. Armor assigned 2026-12-21 (Lucas: "assign the best for each"): Durnik Milanese Harness, Thaugrim Field Harness, Tirza Buff Coat, Ragde Gambeson.
+>
+> **Changed after the playtests (Lucas, 2026-12-22; Foundry v0.0.909):** the sheets below stay as played. The compendium PCs now have no Combat Talent; Durnik has Body 2, Mind 2, Instinct 1, Appeal −1 and no Mastery; Tirza has the same totals from legal choices; Ragde has Body 2, Mind 1, Instinct 1.
 
 ---
 

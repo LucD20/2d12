@@ -1021,6 +1021,9 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   const items = [copyDoc(name, "folk", folk, {}, chosen ? { chosen } : {}),
     copyDoc(name, "class", cls, { classPicks, classAttrs: { 1: attrs } }, { chosenA: attrs[0], chosenB: attrs[1], chosenAttrs: attrs, chosenWeapon: "", chosenMagic: "", modPriority: lead })];
   if (!attrSec) throw new Error(`${cls}: no Attribute section at level 1`);
+  // v0.0.909: a PC's class increases must be what the class offers (one from each pair, two different Attributes)
+  { const ps = attrSec.pairs.map(p => [p.a, p.b].filter(Boolean)), [x, y] = attrs, fits = (i, j) => ps[0].includes(i) && ps[1].includes(j);
+    if (attrs.length !== 2 || ps.length !== 2 || x === y || !(fits(x, y) || fits(y, x))) throw new Error(`${name}: ${cls} doesn't offer ${attrs.join(" and ")} (${ps.map(p => p.join(" or ")).join("; ")})`); }
   // v0.0.658 (Lucas's answer 14): the one folk feature the character has (Chapter 11), as the Folk window grants it
   if (folkFeature) { const t = lv1Type(folkFeature); if (!docOf("folk", folk).system.features.includes(uuidOf(PACK_OF[t], folkFeature))) throw new Error(`${folkFeature} is not a ${folk} feature`); items.push(copyDoc(name, t, folkFeature, { grantedBy: "folk" })); }
   const give = (n, section, kind, L, group = "") => {
@@ -1090,11 +1093,11 @@ pc({ name: "Aveline (level 1)", token: "Aveline", skillTalent: "Sworn Before the
 pc({ name: "Durgan (level 1)", token: "Durgan", skillTalent: "Strong Back", img: ART("durgan.png"), folk: "Dwarf", folkFeature: "Stone Blood", skills: { medicine: 2, craft: 1 }, knowledge: ["Stonework and mines", "Dwarven clans"], cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
   picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Rebuke" } }, weapon: "Arming Sword", armor: "Almain Rivet" });
 // The far Archer: Quick Shots and Slip Away, Instinct and Appeal; the Recurve Bow, a Dirk, Buff Coat.
-pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The old forests", "Beasts of the wild"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
-  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", armor: "Buff Coat" });
-// Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Cinder Stride; a Dirk, Gambeson.
-pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat",
+pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img: ART("sylwen.webp"), folk: "Elf", folkFeature: "Light Step", skills: { survival: 2, perception: 1 }, knowledge: ["The Elderwood", "Wolves"], cls: "Archer", attrs: ["instinct", "appeal"], health: "vigor", start: "Shifting Aim",
+  picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", weaponMastery: 10, armor: "Buff Coat" });
+// Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground, Cinder Stride; a Dirk, Gambeson.
+pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5) and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",

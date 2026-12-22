@@ -66,7 +66,7 @@ console.log("--- 5. Combat Hallmark");
 const ch = JSON.parse(src("packs/_source/features/combat-hallmark.feature.json"));
 check("its rules and its category to choose from", JSON.stringify(ch.system.rules.map(({ id, ...y }) => y)) === JSON.stringify([SIG, DAILY]) && ch.system.choosesOnRest === "combat" && ch.system.automation === "gold");
 const pc = JSON.parse(src("packs/_source/pcs/thaugrim-level-1.pc.json")), h = pc.items.find(i => i.name === "Combat Hallmark");
-check("Thaugrim's pregen starts with a Combat Talent chosen", !!pc.items.find(i => i._id === h?.system?.chosenId && i.type === "talent" && i.system.group === "combat"));
+check("Thaugrim's pregen has the Feature and nothing chosen (v0.0.909: no Combat Talent at level 1)", h?.system?.choosesOnRest === "combat" && !h.system.chosenId && !pc.items.some(i => i.type === "talent" && i.system.group === "combat"));
 
 console.log(fails ? `${fails} FAILED` : "all ok");
 if (fails) process.exitCode = 1;

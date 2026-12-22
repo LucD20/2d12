@@ -50,6 +50,14 @@
      "do": "Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.",
      "expect": "Every class card, spell, folk feature and Talent has its painted picture (no bag). The Effects tab and the dock show the painted conditions; the token and the HUD's small pills keep the line icons.",
      "rev": 1
+    },
+    {
+     "id": "n909-legal-pcs",
+     "v": "v0.0.909",
+     "title": "The PCs follow the book",
+     "do": "Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.",
+     "expect": "Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock) and Sylwen (Recurve Bow) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.",
+     "rev": 1
     }
    ]
   },
@@ -198,7 +206,7 @@
      "id": "n874-combat-hallmark",
      "v": "v0.0.874",
      "title": "Combat Hallmark: chosen on a Rest, Signature, once a day Unfailing or 1 AP less",
-     "do": "With **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick \"It costs 1 AP less\". Use it again later, then Rest and use it again.",
+     "do": "Drop the Talent **Vicious Swing** (Features compendium) on **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick \"It costs 1 AP less\". Use it again later, then Rest and use it again.",
      "expect": "The Rest window lists only his Combat Talents. Vicious Swing rolls his Signature Modifier. The first use costs 1 AP (the dialog shows Use · 1 AP); the second asks nothing; after the Rest it asks again. \"It gains Unfailing\" instead: a Tier 1 keeps its Frequency.",
      "rev": 1
     },
@@ -238,7 +246,7 @@
      "id": "n875-reach-spell",
      "v": "v0.0.881",
      "title": "Reach Spell doubles the next Spell's Distance, then ends",
-     "do": "When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.",
+     "do": "Press Stage, or drop the Talent **Reach Spell** on Tirza. When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.",
      "expect": "The first Mind Needle warns \"… is out of range: 14 squares away, the Distance is 8 sq.\" and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line \"Reach Spell: its Distance is doubled.\", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.",
      "rev": 1
     },
@@ -286,15 +294,15 @@
      "id": "n895-band-banes",
      "v": "v0.0.895",
      "title": "Range Banes for a Distance in bands, with no weapon",
-     "do": "Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.",
+     "do": "Press Stage, or drop the Talent **Weapon Infusion** on Ragde. Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.",
      "expect": "A click on a Mode opens the roll window and Shift rolls at once (the other way round if the setting \"Roll without the roll and damage windows\" is on). The first roll's window lists \"Far range (6 sq)\" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists \"Maximum range (10 sq)\": 2 Banes. At 13 squares, the out-of-range warning and no Bane.",
-     "rev": 3
+     "rev": 4
     },
     {
      "id": "n875-weapon-infusion",
      "v": "v0.0.881",
      "title": "Weapon Infusion's Reach and Thrown forms",
-     "do": "When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.",
+     "do": "Press Stage, or drop the Talent **Weapon Infusion** on Ragde. When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.",
      "expect": "Reach: the HUD line and the Blast card read Distance 2 sq. and [Melee], not [Ranged]; the card has the line \"Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged].\"; the Effect is gone once the Blast is rolled. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a \"Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is Pushed 1.\" line with a Push button; that Effect ends when Ragde starts his next Action.",
      "rev": 1
     },

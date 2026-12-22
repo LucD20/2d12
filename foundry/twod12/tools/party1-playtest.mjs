@@ -507,7 +507,7 @@ export const PARTY1_CARDS = [
 
 export function registerParty1Classes({ add, sec, U }) {
   add("classes", "class", "Fighter", "icons/svg/sword.svg", {
-    description: "<p>A lean, class-light warrior built around sharpened Basic Actions, a flexible Combat Hallmark, and two Combat Talents at level 1. (Playtest draft: level 1 only.)</p>",
+    description: "<p>A lean, class-light warrior built around sharpened Basic Actions and a flexible Combat Hallmark. (Playtest draft: level 1 only.)</p>",
     category: "Class",
     flavor: "Master the fundamentals and every blow tells.",
     choiceA: ["body", "instinct"], choiceB: ["body", "instinct"],
@@ -578,45 +578,47 @@ export function registerParty1Classes({ add, sec, U }) {
 
 export function registerParty1Pcs({ pc }) {
   // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
-  // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Shared Burden, Milanese Harness (v0.0.893))
+  // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium), Mastery 10 only for
+  // Thaugrim here and Sylwen (content.mjs). Tirza has no Skill Talent: none is written for Arcana or Insight.
+  // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Milanese Harness (v0.0.893))
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",
     img: "systems/twod12/art/pcs/durnik.webp", ring: true, folk: "Dwarf", folkFeature: "Rooted Line",
     skills: { medicine: 2, religion: 1 }, knowledge: ["Oaths and wards", "Dwarven clans"],
-    cls: "Paladin", attrs: ["body", "appeal"], lead: "power", health: "vigor",
+    skillTalent: "Sworn Before the Gods", cls: "Paladin", attrs: ["body", "mind"], lead: "power", health: "vigor",
     picks: { 1: { pal1hall: "Lay On Hands", pal1react: "Shield of Faith" } },
-    talents: ["Shared Burden"], weapon: "Round Shield", weaponMastery: 10, armor: "Milanese Harness"
+    weapon: "Round Shield", armor: "Milanese Harness"
   });
 
-  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.857: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Opportunity Attack + Vicious Swing, Field Harness (v0.0.893))
+  // 2. Thaugrim (Dwarf Fighter, Mattock "Matilda" (v0.0.857: was the placeholder Greatpick; Mastery 10 unlocks Raven's Beak), Field Harness (v0.0.893))
   pc({
     name: "Thaugrim (level 1)", token: "Thaugrim",
     img: "systems/twod12/art/pcs/thaugrim.webp", folk: "Dwarf", folkFeature: "Stone Blood",
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
-    cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
+    skillTalent: "Strong Back", cls: "Fighter", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     picks: { 1: { fig1fund: ["Battering Charge (Fighter)", "Brutish Grip"] } },
-    talents: ["Opportunity Attack", "Vicious Swing"], weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: "Field Harness"
+    weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
-  // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Reach Spell, Buff Coat (v0.0.893), NO weapon)
+  // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
   pc({
     name: "Tirza (level 1)", token: "Tirza",
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
-    chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve", defense: ["wd"],
+    chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
     picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
-    talents: ["Reach Spell"], weapon: "", armor: "Buff Coat",
+    weapon: "", armor: "Buff Coat",
     magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1, enchantment: 1 } }
   });
 
-  // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Weapon Infusion, Gambeson (v0.0.893), NO weapon)
+  // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Gambeson (v0.0.893), NO weapon)
   pc({
     name: "Ragde (level 1)", token: "Ragde",
     img: "systems/twod12/art/pcs/ragde.webp", ring: true, folk: "Human", folkFeature: "Push Through",
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
-    chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "instinct"], lead: "power", health: "vigor",
+    skillTalent: "Strong Back", chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "mind"], lead: "power", health: "vigor",
     picks: { 1: { kin1gates: { mode: "dual", groups: ["earth", "fire"], items: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } } },
-    talents: ["Weapon Infusion"], weapon: "", armor: "Gambeson",
+    weapon: "", armor: "Gambeson",
     magic: { paths: { earth: 1, fire: 1 }, schools: {} }
   });
 }

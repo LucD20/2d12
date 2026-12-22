@@ -4,11 +4,11 @@ Strong Back: Athletics, Survival | Passive, Passive | the book's words: true
 Sworn Before the Gods: Religion | Passive, Tier 1, Tier 2, Tier 3 | the book's words: true
 Aveline (level 1): Sworn Before the Gods (Religion, bronze, playtest flag: false)
 Durgan (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
-Durnik Hearthguard (level 1): none
+Durnik Hearthguard (level 1): Sworn Before the Gods (Religion, bronze, playtest flag: false)
 Kaela (level 1): Look at Me (Intimidation, bronze, playtest flag: false)
-Ragde (level 1): none
+Ragde (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
 Sylwen (level 1): Hidden Ways (Survival, bronze, playtest flag: false)
-Thaugrim (level 1): none
+Thaugrim (level 1): Strong Back (Athletics, Survival, bronze, playtest flag: false)
 Tirza (level 1): none
 Tobin (level 1): Look at Me (Intimidation, bronze, playtest flag: false)
 Tobin (level 1, Cheap Distraction): Look at Me (Intimidation, bronze, playtest flag: false)

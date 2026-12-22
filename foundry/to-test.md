@@ -48,6 +48,10 @@ Expect: Single Gate asks for 1 Gate and 2 Earth spells; Dual Gate for both Gates
 Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.
 Expect: Every class card, spell, folk feature and Talent has its painted picture (no bag). The Effects tab and the dock show the painted conditions; the token and the HUD's small pills keep the line icons.
 
+### n909-legal-pcs · v0.0.909 · The PCs follow the book
+Do: Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.
+Expect: Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock) and Sylwen (Recurve Bow) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.
+
 ## 2. Light Mode
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
@@ -127,8 +131,9 @@ Do: When **Thaugrim (level 1)** Charges an enemy 2 squares away, then one behind
 Expect: The picker accepts 2 squares and the line through the ally (1 extra square). The Charge's Basic Attack card shows "On Tier 2 or 3, the target is Pushed 1" and, on the Bloodied target, "On Tier 3, the target is Prone", with buttons; the HUD's Basic Attack shows neither. His Charge moves no farther than his Speed (no +2).
 
 ### n874-combat-hallmark · v0.0.874 · Combat Hallmark: chosen on a Rest, Signature, once a day Unfailing or 1 AP less
-Do: With **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick "It costs 1 AP less". Use it again later, then Rest and use it again.
+Do: Drop the Talent **Vicious Swing** (Features compendium) on **Thaugrim (level 1)**, click Rest and choose Vicious Swing in the Combat Hallmark window. In combat, use Vicious Swing; in the window that opens, pick "It costs 1 AP less". Use it again later, then Rest and use it again.
 Expect: The Rest window lists only his Combat Talents. Vicious Swing rolls his Signature Modifier. The first use costs 1 AP (the dialog shows Use · 1 AP); the second asks nothing; after the Rest it asks again. "It gains Unfailing" instead: a Tier 1 keeps its Frequency.
+Rev: 1
 
 ### n873-brutish-grip · v0.0.873 · Brutish Grip: Shove and Trip with both hands full, rolled with Signature
 Do: Give **Thaugrim (level 1)** Brutish Grip in his class window, a weapon in each hand (or one in both), and use Shove, then Trip, on an adjacent enemy.
@@ -147,8 +152,9 @@ Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1),
 Expect: The bottom bar asks before it moves. "Move 1": it moves 1 square, then is Prone and the movement ends. "Pay 1 AP": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with "use Advance from the HUD".
 
 ### n875-reach-spell · v0.0.881 · Reach Spell doubles the next Spell's Distance, then ends
-Do: When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.
+Do: Press Stage, or drop the Talent **Reach Spell** on Tirza. When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.
 Expect: The first Mind Needle warns "… is out of range: 14 squares away, the Distance is 8 sq." and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line "Reach Spell: its Distance is doubled.", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.
+Rev: 1
 
 ### n879-borrowed-pace · v0.0.879 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Do: In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).
@@ -171,13 +177,14 @@ Do: Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter
 Expect: The row is ticked done and the next row starts, with no extra click; long row text wraps and "More" sits under it. Heat Haze is refused ("can't use Heat Haze... Fire Gate"); Heat Shimmer works. The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads "[HT: Turn]: [V] 2 Fi". The Tier 2 card doesn't show "On Tier 3, Pushed 1".
 
 ### n895-band-banes · v0.0.895 · Range Banes for a Distance in bands, with no weapon
-Do: Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.
+Do: Press Stage, or drop the Talent **Weapon Infusion** on Ragde. Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.
 Expect: A click on a Mode opens the roll window and Shift rolls at once (the other way round if the setting "Roll without the roll and damage windows" is on). The first roll's window lists "Far range (6 sq)" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists "Maximum range (10 sq)": 2 Banes. At 13 squares, the out-of-range warning and no Bane.
-Rev: 3
+Rev: 4
 
 ### n875-weapon-infusion · v0.0.881 · Weapon Infusion's Reach and Thrown forms
-Do: When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
+Do: Press Stage, or drop the Talent **Weapon Infusion** on Ragde. When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.
 Expect: Reach: the HUD line and the Blast card read Distance 2 sq. and [Melee], not [Ranged]; the card has the line "Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged]."; the Effect is gone once the Blast is rolled. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a "Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is Pushed 1." line with a Push button; that Effect ends when Ragde starts his next Action.
+Rev: 1
 
 ### n894-fault-line · v0.0.894 · Fault Line's Distance, and the slow table
 Do: Have **Ragde (level 1)** use Fault Line (3 AP) on an **Ash Acolyte**, raise its Stone Slab, and read the chat card. Keep playing a few turns; if the table slows down, run `game.twod12.perfInfo()` in the console before refreshing and paste its line.

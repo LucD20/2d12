@@ -10,7 +10,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(Chapters 5, 10, 11 and Skills, the Glossary, the Fighter's Fundamentals; Foundry v0.0.902)** "Lets remove all changes from Stage 0 Rest. Remove it completely. No changing after picking. This I will do later." The section "Swapping on a Rest" is gone whole: the level list's choices, the Modifiers' order, Defense points, the folk feature, skill points, Knowledge subjects, spells, and its optional rule.
 - [x] **Kept (Claude's reading):** the Fighter's Combat Hallmark still chooses its Talent on a Rest: it is what the card does, not a change to the build.
 - [ ] **Later, his design:** if and how a character changes a choice.
-- [ ] **The Kineticist's second Attribute:** Lucas chose Instinct for Ragde; the class offers Mind or Appeal (v0.0.882). Which pair the class offers is asked.
+- [x] **(Foundry v0.0.909) The Kineticist's second Attribute** stays Mind or Appeal, as the book says; Ragde takes Mind (Lucas, 2026-12-22: Body 2 and Instinct 2 isn't legal, "Rest do as proposed").
 
 ## STONEBIND GRIT'S WORDING (Lucas, 2026-12-21, his checklist on v0.0.897; `pack-checklist-fails`, Foundry v0.0.900)
 

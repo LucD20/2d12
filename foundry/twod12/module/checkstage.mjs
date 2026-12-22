@@ -177,6 +177,7 @@ export function stageRecipes() {
       summary: "Stages Durnik Hearthguard and opens his sheet to inspect Oath of Burden & Bear the Blow",
       async stage(ctx) {
         const { actor: dur } = await ctx.spawn(DURNIK, { placeToken: false });
+        await ctx.dropItem(dur, [`${F}.features`], /^shared burden$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.openSheet(dur);
       }
     },
@@ -239,6 +240,7 @@ export function stageRecipes() {
       summary: "Stages Thaugrim with Mattock Range set to 2, 2 squares from Orc Warrior in combat",
       async stage(ctx) {
         const { actor: th } = await ctx.spawn(THAU, { col: -1, row: 0 });
+        await ctx.dropItem(th, [`${F}.features`], /^opportunity attack$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.spawn(ORC, { col: 1, row: 0 });
         const mattock = th.items.find(i => i.type === "weapon" && /mattock/i.test(i.name));
         if (mattock) await mattock.update({ "system.range": "2", "system.wielded": true });
@@ -251,7 +253,8 @@ export function stageRecipes() {
       mode: "stage",
       summary: "Stages Thaugrim adjacent to a Prone Orc Warrior in combat for Opportunity Attack on Stand",
       async stage(ctx) {
-        await ctx.spawn(THAU, { col: 0, row: 0 });
+        const { actor: th } = await ctx.spawn(THAU, { col: 0, row: 0 });
+        await ctx.dropItem(th, [`${F}.features`], /^opportunity attack$/i);   // v0.0.909: no pregen has a Combat Talent
         const { actor: orc } = await ctx.spawn(ORC, { col: 1, row: 0 });
         await ctx.applyEffect(orc, "Prone");
         await ctx.startCombat();
@@ -294,7 +297,8 @@ export function stageRecipes() {
       mode: "stage",
       summary: "Stages Tirza 14 squares from an Orc Warrior in combat for Mind Needle + Reach Spell check",
       async stage(ctx) {
-        await ctx.spawn(TIRZA, { col: -7, row: 0 });
+        const { actor: tir } = await ctx.spawn(TIRZA, { col: -7, row: 0 });
+        await ctx.dropItem(tir, [`${F}.features`], /^reach spell$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.spawn(ORC, { col: 7, row: 0 });
         await ctx.startCombat();
         await ctx.select(TIRZA);
@@ -361,6 +365,7 @@ export function stageRecipes() {
       summary: "Stages Ragde (Earth Gate active) 6 squares from Ash Priest in combat for range band Banes check",
       async stage(ctx) {
         const { actor: rag } = await ctx.spawn(RAGDE, { col: -3, row: 0 });
+        await ctx.dropItem(rag, [`${F}.features`], /^weapon infusion$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.spawn(PRIEST, { col: 3, row: 0 });
         await ctx.startCombat();
         await ctx.applyEffect(rag, d => /^earth gate$/i.test(d.name ?? ""));
@@ -374,6 +379,7 @@ export function stageRecipes() {
       summary: "Stages Ragde with Fire Gate active and an Orc Warrior in combat for Weapon Infusion check",
       async stage(ctx) {
         const { actor: rag } = await ctx.spawn(RAGDE, { col: -2, row: 0 });
+        await ctx.dropItem(rag, [`${F}.features`], /^weapon infusion$/i);   // v0.0.909: no pregen has a Combat Talent
         await ctx.spawn(ORC, { col: 2, row: 0 });
         await ctx.startCombat();
         await ctx.applyEffect(rag, d => /^fire gate$/i.test(d.name ?? ""));

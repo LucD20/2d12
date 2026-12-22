@@ -13,10 +13,10 @@ Pinning Shot and Twin Shot grant the Weapon Attack: true true | Vanish for 1 rou
 Aveline (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Binding Light, Shield of Faith, Sworn Before the Gods
 Durgan (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Rebuke, Strong Back
 Sylwen (level 1) (level 1): Shifting Aim, Darting Blade, Steady Draw, Harrying Shot, Quick Shots, Slip Away, Hidden Ways
-Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Cinder Stride, Look at Me
+Kaela (level 1) (level 1): Fireblood, Stoke, Unburnt, Blood Bloom, Fire Bolt, Burning Ground, Cinder Stride, Look at Me
 Tobin (level 1) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Get Under Its Skin, Heckle, Look at Me
 Tobin (level 1, Cheap Distraction) (level 1): Dirty Fighting, Gang Up, Low Blow, Needling Word, Cheap Distraction, Take the Opening, Look at Me
-Durnik Hearthguard (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith
-Thaugrim (level 1) (level 1): Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip
+Durnik Hearthguard (level 1) (level 1): Judge, Smite, Sworn Blade, Drawing Light, Lay On Hands, Shield of Faith, Sworn Before the Gods
+Thaugrim (level 1) (level 1): Combat Hallmark, Fundamentals, Battering Charge (Fighter), Brutish Grip, Strong Back
 Tirza (level 1) (level 1): Hexing Stare, Lay a Hex, Hold the Hex, Feed on Misery, Mind Needle, Crooked Step, Borrowed Pace, Frays of Sleep
-Ragde (level 1) (level 1): Channel Elements, Elemental Blast, Living Stone, Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer
+Ragde (level 1) (level 1): Channel Elements, Elemental Blast, Living Stone, Heat Haze, Fault Line, Stonebind Grit, Heat Shimmer, Strong Back

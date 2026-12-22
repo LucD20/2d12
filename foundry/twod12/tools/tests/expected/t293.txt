@@ -16,10 +16,10 @@ the old Talents still set aside: false | the old Ricochet replaced: true
   Kaela (level 1)                                  - | - | as planned: true
   Tobin (level 1)                                  - | - | as planned: true
   Tobin (level 1, Cheap Distraction)               - | - | as planned: true
-  Durnik Hearthguard (level 1)                     Shared Burden | Oath of Burden, Bear the Blow | as planned: false
-  Thaugrim (level 1)                               Opportunity Attack, Vicious Swing | Opportunity Attack, Vicious Swing | as planned: false
-  Tirza (level 1)                                  Reach Spell | Reach Spell | as planned: false
-  Ragde (level 1)                                  Weapon Infusion | Weapon Infusion | as planned: false
+  Durnik Hearthguard (level 1)                     - | - | as planned: true
+  Thaugrim (level 1)                               - | - | as planned: true
+  Tirza (level 1)                                  - | - | as planned: true
+  Ragde (level 1)                                  - | - | as planned: true
 --- Take Aim
 self, EoT: true endOfTurn | ends on leaving the square: true | rules: rolls 1b [action:trait:ranged,action:trait:strike]; rolls ignores [action:trait:ranged,action:trait:strike]
 its Ends read: Lasts until the end of their turn, or until they leave their square.
