@@ -30,11 +30,14 @@ const again = e => FR.normIfAppliedAgain(e.system.ifAppliedAgain ?? {});
 check("the two Gates share one exclusiveGroup, at most 1", again(earth).exclusiveGroup === "kineticist-gate" && again(fire).exclusiveGroup === "kineticist-gate" && (again(earth).exclusiveGroupMax ?? 1) === 1 && (again(fire).exclusiveGroupMax ?? 1) === 1);
 check("the Earth Gate no longer ends on any use of Channel Elements", !FR.normEnds(earth.system.ends).theyUseAction);
 
-console.log("--- 2. Elemental Blast: the Gates as Modes");
-const eb = read("actions", "Elemental Blast", "action");
-console.log(`  ${eb.system.versions.map(v => `${v.mode}: ${v.modeDistance} [${(v.modeTraits ?? []).join(", ")}]`).join(" | ")}`);
-check("Earth Gate 3 squares, Fire Gate [Ranged] 4 / 8 / 12", eb.system.versions[0].mode === "Earth Gate" && eb.system.versions[0].modeDistance === "3"
-  && eb.system.versions[1].mode === "Fire Gate" && eb.system.versions[1].modeDistance === "4 / 8 / 12 sq." && (eb.system.versions[1].modeTraits ?? []).includes("ranged"));
+console.log("--- 2. Elemental Blast: one card per Gate, locked to its active Gate");
+const ebE = read("actions", "Elemental Blast (Earth)", "action"), ebF = read("actions", "Elemental Blast (Fire)", "action");
+console.log(`  Earth: ${ebE.system.distance} [${ebE.system.traits.join(", ")}] | req: ${ebE.system.requirements} | rules: ${JSON.stringify(RQ.itemRules(ebE.system))}`);
+console.log(`  Fire: ${ebF.system.distance} [${ebF.system.traits.join(", ")}] | req: ${ebF.system.requirements} | rules: ${JSON.stringify(RQ.itemRules(ebF.system))}`);
+check("Earth 3 sq. (Earth Gate lock), Fire [Ranged] 4 / 8 / 12 (Fire Gate lock)", ebE.system.distance === "3" && ebE.system.requirements === "Your Earth Gate is active."
+  && RQ.itemRules(ebE.system).some(r => r.ruleType === "limits" && r.blocksActions && r.when.includes("action:name:elemental-blast-earth"))
+  && ebF.system.distance === "4 / 8 / 12 sq." && ebF.system.traits.includes("ranged") && ebF.system.requirements === "Your Fire Gate is active."
+  && RQ.itemRules(ebF.system).some(r => r.ruleType === "limits" && r.blocksActions && r.when.includes("action:name:elemental-blast-fire")));
 
 console.log("--- 3. A cost that adds Surge");
 const fr = read("actions", "Frays of Sleep", "action"), fb = read("actions", "Fire Bolt", "action");

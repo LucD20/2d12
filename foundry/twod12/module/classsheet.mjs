@@ -135,10 +135,10 @@ export function moveGroup(levels, n, fromId, toId) {
  * Pure: the sheet's model. opts: { name, edit, canEdit, level, open (the uuid of the open card), infos ({ uuid: info }), card (the open card's HTML),
  * hookCards ([{ rules }]) }.
  */
-export function classModel(sys = {}, { name = "", edit = false, canEdit = false, level = 1, open = "", infos = {}, card = "", hookCards = [] } = {}) {
+export function classModel(sys = {}, { name = "", edit = false, canEdit = false, level = 1, open = "", infos = {}, card = "", hookCards = [], desc = "" } = {}) {
   edit = !!(edit && canEdit);
   level = Math.min(LEVELS, Math.max(1, Math.trunc(Number(level) || 1)));
-  return { sys, name, edit, canEdit, level, open, infos, card, hook: hookLine(hookCards), flavor: String(sys.flavor ?? ""), rail: railRows(sys) };
+  return { sys, name, edit, canEdit, level, open, infos, card, desc: String(desc ?? "").trim(), hook: hookLine(hookCards), flavor: String(sys.flavor ?? ""), rail: railRows(sys) };
 }
 
 const seg = (opts, act, extra = "") => `<span class="is-seg">${opts.map(o => `<button type="button" class="${o.on ? "on" : ""}" data-action="${act}" ${extra} data-value="${esc(o.k)}" aria-pressed="${!!o.on}">${esc(o.l)}</button>`).join("")}</span>`;
@@ -229,6 +229,7 @@ function levelHtml(m) {
 
 /** Pure: the sheet's HTML (in Edit mode the template adds the Description's editor under it). */
 export function classHtml(m) {
-  return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}`
+  const rules = !m.edit && m.desc ? `<h2 class="is-h">Class rules</h2><div class="is-prose">${m.desc}</div>` : "";
+  return `${plateHtml({ name: m.name, kind: "Class", lead: m.flavor, edit: m.edit, canEdit: m.canEdit })}<div class="is-pg">${glanceHtml(m)}${stageHtml(m)}${rules}`
     + `<h2 class="is-h">By level</h2><div class="is-cols lv">${railHtml(m)}${levelHtml(m)}</div></div>`;
 }

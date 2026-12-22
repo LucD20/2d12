@@ -27,10 +27,10 @@
    ]
   },
   {
-   "name": "Elemental Blast",
+   "name": "Elemental Blast (Earth)",
    "category": "Kineticist Feature",
    "level": 1,
-   "flavor": "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+   "flavor": "You tear a shard of stone from the floor and hurl it at a foe.",
    "frequency": "At-will",
    "cost": "1 AP",
    "traits": [
@@ -38,71 +38,82 @@
     "power",
     "strike"
    ],
+   "distance": "3 sq.",
    "target": "One creature",
-   "body": [],
-   "blocks": [
+   "body": [
     {
-     "heading": "Earth Gate",
-     "distance": "3 sq.",
-     "body": [
-      {
-       "label": "Attack",
-       "text": "Power vs. Armor Defense"
-      },
-      {
-       "label": "Tier 1",
-       "text": "[V] 2 Bl."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 3 + 1d4! Bl."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 5 + 1d6! Bl."
-      },
-      {
-       "label": "Critical",
-       "text": "[V] 1d8! Bl; Pushed 1."
-      },
-      {
-       "label": "Bloodied",
-       "text": "On Tier 3, Pushed 1."
-      }
-     ]
+     "label": "Requirement",
+     "text": "Your Earth Gate is active."
     },
     {
-     "heading": "Fire Gate",
-     "traits": [
-      "ranged"
-     ],
-     "distance": "4 / 8 / 12 sq.",
-     "body": [
-      {
-       "label": "Attack",
-       "text": "Power vs. Armor Defense"
-      },
-      {
-       "label": "Tier 1",
-       "text": "[R] 1d4! Fi."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[R] 1d8! Fi."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[R] 1d12! Fi."
-      },
-      {
-       "label": "Critical",
-       "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
-      },
-      {
-       "label": "Bloodied",
-       "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
-      }
-     ]
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 2 Bl."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 3 + 1d4! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 5 + 1d6! Bl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Bl; Pushed 1."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On Tier 3, Pushed 1."
+    }
+   ]
+  },
+  {
+   "name": "Elemental Blast (Fire)",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You whip a lash of flame from your open hand.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "strike",
+    "ranged"
+   ],
+   "distance": "4 / 8 / 12 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Fire Gate is active."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 1d4! Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d8! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 1d12! Fi."
+    },
+    {
+     "label": "Critical",
+     "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
     }
    ]
   },

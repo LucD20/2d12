@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.5 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.7 | 84 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 90 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
@@ -23,7 +23,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
-| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 64 |
+| 20-kineticist.md | Kineticist | kineticist |  | 3.1 | 67 |
 | 21-witch.md | Witch | witch |  | 2.5 | 62 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
@@ -292,7 +292,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 68: ## Overcast
 - 75: ## The First Spells
 
-Action cards: Fire Bolt (79, Spell 1, At-will); Burning Ground (81, Spell 1, Round); Cinder Stride (83, Spell 1, Round)
+Action cards: Fire Bolt (79, Spell 1, At-will); Burning Ground (81, Spell 1, Round); Cinder Stride (83, Spell 1, Round); Fault Line (85, Spell 1, Round); Stonebind Grit (87, Spell 1, Round); Heat Shimmer (89, Spell 1, Round)
 
 Open (to be decided) boxes: 30: "Nature's Poison subtype and Glamour's false damage are decided for mag"; 43: "How a rank rises (Mastery in a Path or a School) and how you learn mor"; 65: "Surge outside an encounter is not written yet. What Medium and Heavy a"; 72: "Overcast can't be used at rank 1, so its full rules (how many stretche"
 
@@ -479,14 +479,16 @@ Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter
 
 ## 20-kineticist.md: Kineticist
 
-- 22: ## Kineticists
-- 31: ## The Kineticist by Level
-- 39: ## Level 1
-- 41:   ### Level 1: Features
-- 51:   ### Level 1: Earth Gate
-- 59:   ### Level 1: Fire Gate
+- 22: ## The Kineticist by Level
+- 28: ## Level 1
+- 30:   ### Gates
+- 44:   ### Channel Elements
+- 50:   ### Elemental Blast
+- 54: ## The Gates
+- 56:   ### Earth Gate
+- 62:   ### Fire Gate
 
-Action cards: Channel Elements (45, Kineticist Feature 1, At-will); Elemental Blast (47, Kineticist Feature 1, At-will); Living Stone (53, Kineticist Feature 1, Encounter); Fault Line (55, Spell 1, Round); Stonebind Grit (57, Spell 1, Round); Heat Haze (61, Kineticist Feature 1, Encounter); Heat Shimmer (63, Spell 1, Round)
+Action cards: Channel Elements (48, Kineticist Feature 1, At-will); Elemental Blast (Earth) (58, Kineticist Feature 1, At-will); Living Stone (60, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (64, Kineticist Feature 1, At-will); Heat Haze (66, Kineticist Feature 1, Encounter)
 
 ## 21-witch.md: Witch
 
