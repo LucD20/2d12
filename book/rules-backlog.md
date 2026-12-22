@@ -7,7 +7,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 
 ## KINETICIST CLASS DOC & ELEMENTAL BLAST GATE LOCK (Lucas, 2026-12-22)
 
-- [x] **(v0.0.922, 20-kineticist.md & kineticist.json)** Elemental Blast is locked to your active Gate and split into `Elemental Blast (Earth)` and `Elemental Blast (Fire)` under `## The Gates` at the end of `20-kineticist.md` (`Requirement: Your [Element] Gate is active.`). Removed `"Your class's cards have the Kineticist trait"` and `"Starting Armor: not set yet"`. Adopted the new class doc template (5-star Complexity + word, Flavor, At a glance, How it plays, By Level, Level 1 subheaders, multi-level branches at the end; spells moved to `10-magic.md`). Foundry Class sheet shows Class rules in View mode.
+- [x] **(v0.0.922, 20-kineticist.md & kineticist.json)** Elemental Blast is locked to your active Gate and split into `Elemental Blast (Earth)` and `Elemental Blast (Fire)` under `## The Gates` (`Requirement: Your [Element] Gate is active.`). Active Gate also governs which Gate's spells you can cast (Foundry spell lock to follow in the class pass). Removed `"Your class's cards have the Kineticist trait"` and `"Starting Armor: not set yet"`. Adopted new class doc template (5-star Complexity, Flavor, At a glance, How it plays, By Level, Level 1 grouped features, Skill Talent subheaders; spells moved to `10-magic.md`).
 
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 

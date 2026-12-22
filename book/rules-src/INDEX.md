@@ -23,8 +23,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
-| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 66 |
-| 21-witch.md | Witch | witch |  | 2.4 | 54 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 65 |
+| 21-witch.md | Witch | witch |  | 2.3 | 49 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -484,12 +484,12 @@ Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter
 - 28: ## Level 1
 - 30:   ### Gates
 - 42:   ### Channeling
-- 49:   ### Skill Talent
-- 53: ## The Gates
-- 55:   ### Earth Gate
-- 61:   ### Fire Gate
+- 48:   ### Skill Talent
+- 52: ## The Gates
+- 54:   ### Earth Gate
+- 60:   ### Fire Gate
 
-Action cards: Channel Elements (47, Kineticist Feature 1, At-will); Elemental Blast (Earth) (57, Kineticist Feature 1, At-will); Living Stone (59, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (63, Kineticist Feature 1, At-will); Heat Haze (65, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (46, Kineticist Feature 1, At-will); Elemental Blast (Earth) (56, Kineticist Feature 1, At-will); Living Stone (58, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (62, Kineticist Feature 1, At-will); Heat Haze (64, Kineticist Feature 1, Encounter)
 
 ## 21-witch.md: Witch
 
@@ -497,9 +497,9 @@ Action cards: Channel Elements (47, Kineticist Feature 1, At-will); Elemental Bl
 - 28: ## Level 1
 - 30:   ### Magic
 - 34:   ### Hexes
-- 51:   ### Skill Talent
+- 46:   ### Skill Talent
 
-Action cards: Hexing Stare (43, Witch Feature 1, Round); Lay a Hex (45, Witch Feature 1, Round); Hold the Hex (47, Witch Feature 1, Round); Feed on Misery (49, Witch Feature 1)
+Action cards: Hexing Stare (38, Witch Feature 1, Round); Lay a Hex (40, Witch Feature 1, Round); Hold the Hex (42, Witch Feature 1, Round); Feed on Misery (44, Witch Feature 1)
 
 ## 22-talents.md: Playtest Talents
 

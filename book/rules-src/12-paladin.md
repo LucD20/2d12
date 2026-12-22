@@ -67,7 +67,7 @@ Choose one Skill Talent (see [[Talents]]).
 
 ### Escalation Hook
 
-- **Kindled Wrath:** Raises your [[Escalation]] when an ally becomes Bloodied or goes Down.
+**Kindled Wrath** raises your [[Escalation]] when an ally becomes Bloodied or goes Down.
 
 @@CARD:Kindled Wrath@@
 

@@ -1066,7 +1066,7 @@
    },
    {
     "label": "Special",
-    "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active. Your active Gate decides which Gate Feature works and which Elemental Blast you can use."
+    "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active. Your active Gate decides which Gate Feature works, which Elemental Blast you can use, and which Gate's spells you can cast."
    }
   ],
   "blocks": [],

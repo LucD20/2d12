@@ -17,7 +17,7 @@
 <div class="sbr"><span class="lbl">Magic</span><span>your Gates</span></div>
 </div>
 
-The Kineticist fights in stances. At the start of an encounter you open one of your Gates with [[Channel Elements]], which turns on its Gate Feature and Elemental Blast. Dual Gate Kineticists spend 1 AP mid-fight to switch Gates and change posture. Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability. You can cast spells from any of your open Gates regardless of which Gate is active.
+The Kineticist fights in stances. At the start of an encounter you open one of your Gates with [[Channel Elements]], which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.
 
 ## The Kineticist by Level
 
@@ -41,8 +41,7 @@ Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). 
 
 ### Channeling
 
-- **Channel Elements:** Activate one of your open Gates for the encounter.
-- **Elemental Blast:** Strike with your active Gate's element (see [[The Gates]]).
+[[Channel Elements]] activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast (listed under [[The Gates]]), and spells of that Gate's Path.
 
 @@CARD:Channel Elements@@
 

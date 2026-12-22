@@ -33,12 +33,7 @@ You start at rank 1 in one Path and two Schools, and choose **four spells** whos
 
 ### Hexes
 
-Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait.
-
-- **Hexing Stare:** Inflict Riled on an enemy at range.
-- **Lay a Hex:** Turn your next spell into a hex.
-- **Hold the Hex:** Extend one of your active hexes by 1 round.
-- **Feed on Misery:** Deal extra spell damage to targets with a condition.
+Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait. Once a hex lands, [[Hold the Hex]] extends it while you keep Line of Effect, and [[Feed on Misery]] adds damage to your spells against targets that already have a condition.
 
 @@CARD:Hexing Stare@@
 
