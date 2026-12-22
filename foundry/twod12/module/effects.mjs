@@ -490,6 +490,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const d = over?.duration ? { until: over.duration.until, rounds: over.duration.rounds ?? 1 }
     : (ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 });
   if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
+  if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
   const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
 

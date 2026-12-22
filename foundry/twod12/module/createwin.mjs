@@ -13,9 +13,12 @@ import { classTrack } from "./modifiers.mjs";
 import { levelModel, setAttr, attrList, levelPlan, sectionsAt, pairOpts } from "./classlevels.mjs";
 import { skillCap, skillPoints, pointsSpent, stepSkill, KNOWLEDGE_START } from "./skillstab.mjs";
 import { costWords } from "./cardmodel.mjs";
+import { classMagicPlan, initMagicState, magicBudget, stepMagicRank, toggleMagicSpell, quickMagicState, magicSummaryText, magicPaneHtml, isSpellAction, parseSpellRanksFull, formatSpellRanks } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 export const STEPS = ["Folk", "Class", "Level 1", "Skills", "Summary"];
+export const stepsFor = cls => (classMagicPlan(cls) ? ["Folk", "Class", "Level 1", "Magic", "Skills", "Summary"] : STEPS);
+const stepIdx = cls => (classMagicPlan(cls) ? { magic: 3, skills: 4, summary: 5, last: 5 } : { magic: -1, skills: 3, summary: 4, last: 4 });
 const AK = ["body", "mind", "appeal", "instinct"], AN = TWOD12.attributes;
 const sg = n => { const v = Math.trunc(Number(n) || 0); return v < 0 ? `−${-v}` : `+${v}`; };
 const pr = (k, v) => `<span class="pr">${esc(k)} <b>${esc(v)}</b></span>`;
@@ -34,7 +37,7 @@ export function rowOf(doc) {
 
 /** Pure: the state a new window opens with (nothing chosen: the first folk and class shown, a Dwarf and a Paladin when there). */
 export function crState(src) {
-  return { step: 0, folk: "", hPicks: [], hSide: "", feat: "", cls: "", attrs: {}, healthHigh: "", dp: [], lead: "", hand: "right", picks: {}, skills: {}, subjects: ["", ""], talent: "", name: "", open: {} };
+  return { step: 0, folk: "", hPicks: [], hSide: "", feat: "", cls: "", attrs: {}, healthHigh: "", dp: [], lead: "", hand: "right", picks: {}, magic: null, skills: {}, subjects: ["", ""], talent: "", name: "", open: {} };
 }
 
 const folkOf = (src, st) => src.folks.find(f => f.uuid === st.folk) ?? null;
@@ -59,7 +62,7 @@ export function crNumbers(src, st) {
 
 /** Pure: what still blocks Create, step by step ([[step, reason]]); empty: the character is complete. */
 export function crMissing(src, st) {
-  const out = [], f = folkOf(src, st), c = clsOf(src, st);
+  const out = [], f = folkOf(src, st), c = clsOf(src, st), idx = stepIdx(c), plan = classMagicPlan(c);
   if (!f) out.push([0, "Choose a folk"]);
   else {
     if (f.sys.pickTwo && st.hPicks.length < 2) out.push([0, `${f.name}: two Attributes`]);
@@ -72,12 +75,18 @@ export function crMissing(src, st) {
     if (!st.healthHigh) out.push([1, "Health: which side is high"]);
     if (!st.lead) out.push([1, "Modifiers: which is Arms"]);
     for (const x of m.sections.filter(x => x.kind === "choice" && x.s.kind === "items" && !x.done)) out.push([2, `${x.s.title}: ${x.made} / ${x.need}`]);
-    if (talSec(c) && src.talents.length && !st.talent) out.push([3, "Skill Talent"]);
+    if (plan) {
+      const b = magicBudget(plan, initMagicState(plan, st.magic));
+      if (b.pathSpent < b.pathMax) out.push([idx.magic, `Paths ${b.pathSpent} / ${b.pathMax}`]);
+      if (!plan.pathOnly && b.schoolSpent < b.schoolMax) out.push([idx.magic, `Schools ${b.schoolSpent} / ${b.schoolMax}`]);
+      if (b.spellMax > 0 && (src.spells?.length ?? 0) > 0 && b.spellSpent < b.spellMax) out.push([idx.magic, `Spells ${b.spellSpent} / ${b.spellMax}`]);
+    }
+    if (talSec(c) && src.talents.length && !st.talent) out.push([idx.skills, "Skill Talent"]);
   }
   const spent = pointsSpent({ skills: st.skills, knowledge: { value: KNOWLEDGE_START } }), have = skillPoints(1);
-  if (spent < have) out.push([3, `Skill points ${spent} / ${have}`]);
-  if (st.subjects.filter(x => String(x).trim()).length < 2) out.push([3, "Knowledge: two subjects"]);
-  if (!String(st.name).trim()) out.push([4, "Name"]);
+  if (spent < have) out.push([idx.skills, `Skill points ${spent} / ${have}`]);
+  if (st.subjects.filter(x => String(x).trim()).length < 2) out.push([idx.skills, "Knowledge: two subjects"]);
+  if (!String(st.name).trim()) out.push([idx.summary, "Name"]);
   return out;
 }
 
@@ -95,6 +104,8 @@ export function crQuick(src, st) {
     if (!n.healthHigh) n.healthHigh = "vigor";
     if (!n.lead) n.lead = "weapon";
     for (const s of sectionsAt(c.sys, 1).filter(s => s.kind === "items" && s.mode === "choice")) if (!(n.picks[s.id] ?? []).length) n.picks[s.id] = [...(s.quick?.length ? s.quick : s.items)].slice(0, Math.max(1, s.pick ?? 1));
+    const plan = classMagicPlan(c);
+    if (plan) n.magic = quickMagicState(plan, n.magic, src.spells ?? []);
     if (talSec(c) && !n.talent) n.talent = src.talents[0]?.uuid ?? "";
   }
   // skill points: 1 each in the skills with the best totals (the Attributes chosen so far), until the points are spent
@@ -105,16 +116,16 @@ export function crQuick(src, st) {
 
 /** Pure: a click's new state (the window's actions). */
 export function crAct(src, st, act, v = "", w = "", x = "") {
-  const n = JSON.parse(JSON.stringify(st)), c = clsOf(src, n);
+  const n = JSON.parse(JSON.stringify(st)), c = clsOf(src, n), last = stepIdx(c).last;
   switch (act) {
-    case "step": n.step = Math.max(0, Math.min(4, Number(v) || 0)); break;
+    case "step": n.step = Math.max(0, Math.min(last, Number(v) || 0)); break;
     case "back": n.step = Math.max(0, n.step - 1); break;
-    case "next": n.step = Math.min(4, n.step + 1); break;
+    case "next": n.step = Math.min(last, n.step + 1); break;
     case "folk": if (n.folk !== v) { n.folk = v; n.hPicks = []; n.hSide = ""; n.feat = ""; } break;
     case "hpick": { const at = n.hPicks.indexOf(v); if (at >= 0) n.hPicks.splice(at, 1); else { n.hPicks.push(v); while (n.hPicks.length > 2) n.hPicks.shift(); } break; }
     case "hside": n.hSide = v; break;
     case "feat": n.feat = v; n.open.folk = v; break;
-    case "cls": if (n.cls !== v) { n.cls = v; n.attrs = {}; n.picks = {}; n.dp = []; n.open.l1 = ""; } break;
+    case "cls": if (n.cls !== v) { n.cls = v; n.attrs = {}; n.picks = {}; n.dp = []; n.open.l1 = ""; n.open.magic = ""; const nc = src.classes.find(y => y.uuid === v); const plan = classMagicPlan(nc); n.magic = plan ? initMagicState(plan) : null; n.step = Math.min(n.step, stepIdx(nc).last); } break;
     case "dp": { const i = Math.trunc(Number(v)) || 0, cnt = Math.max(0, Math.trunc(Number(c?.sys.defensePoints)) || 0); if (i < cnt && ["ad", "wd", "vigor", "resolve"].includes(w)) { n.dp = Array.from({ length: cnt }, (_, j) => n.dp?.[j] || "ad"); n.dp[i] = w; } break; }
     case "attr": if (c) n.attrs = setAttr(n.attrs, sectionsAt(c.sys, 1), v, Number(w) || 0, x); break;
     case "hh": n.healthHigh = v; break;
@@ -126,6 +137,8 @@ export function crAct(src, st, act, v = "", w = "", x = "") {
       if (s) { const cur = [...(n.picks[s.id] ?? [])], at = cur.indexOf(w); if (at >= 0 && (s.pick ?? 1) > 1) cur.splice(at, 1); else if (at < 0) { if ((s.pick ?? 1) <= 1) cur.length = 0; cur.push(w); while (cur.length > Math.max(1, s.pick ?? 1)) cur.shift(); } n.picks[s.id] = cur; }
       n.open.l1 = w; break;
     }
+    case "mrank": { const plan = classMagicPlan(c); if (plan) n.magic = stepMagicRank(plan, n.magic, v, w, Number(x) || 0, src.spells ?? []); break; }
+    case "mspell": { const plan = classMagicPlan(c); if (plan) { n.magic = toggleMagicSpell(plan, n.magic, v, src.spells ?? []); n.open.magic = v; } break; }
     case "skill": { const nv = stepSkill({ level: 1, skills: n.skills }, v, Number(w) || 0, 1); if (nv != null) n.skills[v] = nv; break; }
     case "tal": n.talent = v; break;
     case "quick": return crQuick(src, n);
@@ -142,11 +155,14 @@ const abar = (r, act, v, on, extra = "", cls = "") => `<button type="button" cla
 const vr = (v, r) => `<span><span class="vig">Vigor ${v}</span>, <span class="res">Resolve ${r}</span></span>`;
 
 function stepsHtml(src, st, miss) {
-  const f = folkOf(src, st), c = clsOf(src, st), names = u => src.rows[u]?.name ?? "";
+  const f = folkOf(src, st), c = clsOf(src, st), names = u => src.rows[u]?.name ?? "", plan = classMagicPlan(c);
   const l1 = c ? sectionsAt(c.sys, 1).filter(s => s.kind === "items" && s.mode === "choice").flatMap(s => st.picks[s.id] ?? []).map(names).join(", ") : "";
   const spent = pointsSpent({ skills: st.skills, knowledge: { value: KNOWLEDGE_START } });
-  const sub = [f?.name ?? "", c?.name ?? "", l1, `${spent} / ${skillPoints(1)}${st.talent ? ` · ${names(st.talent)}` : ""}`, st.name];
-  return `<nav class="steps">${STEPS.map((l, i) => `<button type="button" data-cr="step" data-v="${i}"${i === st.step ? ' aria-current="step"' : ""} class="${miss.some(m => m[0] === i) ? "" : "done"}"><b>${i + 1}</b><span class="sl">${esc(l)}</span><span class="sv">${esc(sub[i])}</span></button>`).join("")}</nav>`;
+  const magicSub = plan ? magicSummaryText(initMagicState(plan, st.magic), plan) : "";
+  const sub = plan
+    ? [f?.name ?? "", c?.name ?? "", l1, magicSub, `${spent} / ${skillPoints(1)}${st.talent ? ` · ${names(st.talent)}` : ""}`, st.name]
+    : [f?.name ?? "", c?.name ?? "", l1, `${spent} / ${skillPoints(1)}${st.talent ? ` · ${names(st.talent)}` : ""}`, st.name];
+  return `<nav class="steps">${stepsFor(c).map((l, i) => `<button type="button" data-cr="step" data-v="${i}"${i === st.step ? ' aria-current="step"' : ""} class="${miss.some(m => m[0] === i) ? "" : "done"}"><b>${i + 1}</b><span class="sl">${esc(l)}</span><span class="sv">${esc(sub[i])}</span></button>`).join("")}</nav>`;
 }
 
 function tallyHtml(n) {
@@ -204,6 +220,13 @@ function levelPane(src, st) {
   return `<div class="hd line"><h2>${esc(c.name)} <small>Level 1</small></h2></div><div class="cols lv" style="--left: 338px"><div class="left">${parts}</div><div>${src.cards[open] ?? ""}</div></div>`;
 }
 
+function magicPane(src, st) {
+  const c = clsOf(src, st), plan = classMagicPlan(c);
+  if (!c || !plan) return `<p class="mu">Choose a spellcasting class first.</p>`;
+  const mst = initMagicState(plan, st.magic);
+  return magicPaneHtml(plan, mst, src.spells ?? [], src.cards ?? {}, { attr: "data-cr", openUuid: st.open?.magic ?? "", className: c.name });
+}
+
 function skillsPane(src, st, n) {
   const sys = { level: 1, skills: st.skills, knowledge: { value: KNOWLEDGE_START } }, have = skillPoints(1), spent = pointsSpent(sys), cap = skillCap(1);
   const rows = Object.entries(TWOD12.skills).map(([k, s]) => {
@@ -220,7 +243,7 @@ function skillsPane(src, st, n) {
 }
 
 function summaryPane(src, st, n) {
-  const f = folkOf(src, st), c = clsOf(src, st), nm = u => src.rows[u]?.name ?? "";
+  const f = folkOf(src, st), c = clsOf(src, st), nm = u => src.rows[u]?.name ?? "", plan = classMagicPlan(c);
   const m = c ? lvModel(src, st, c) : { sections: [] };
   const left = rl([["Attributes", AK.map(k => pr(AN[k], sg(n.a[k]))).join("")], ["Attribute DCs", AK.map(k => pr(AN[k], n.dc[k])).join("")],
     ["Health", `<span class="pr"><b>${n.vigor + n.resolve}</b></span><span class="pr vig">Vigor ${n.vigor}</span><span class="pr res">Resolve ${n.resolve}</span>`], ["Rally Points", `<b>${n.rally}</b>`],
@@ -228,17 +251,20 @@ function summaryPane(src, st, n) {
     ["Defenses", `${pr("Armor", n.armor)}${pr("Ward", n.ward)}<span class="mu">no armor: Armor −2</span>`], ["Armor Training", esc(ARMOR[c?.sys.armorTraining] ?? "")], ["Main hand", st.hand === "left" ? "Left" : "Right"]]);
   const feat = f?.feats.find(r => r.uuid === st.feat);
   const picks = m.sections.filter(x => x.kind === "choice" && x.s.kind === "items").map(x => [x.s.title, `<b>${esc((st.picks[x.s.id] ?? []).map(nm).join(", "))}</b>`]);
+  const mst = plan ? initMagicState(plan, st.magic) : null;
+  const magicRow = plan ? [["Magic", `<b>${esc(magicSummaryText(mst, plan))}</b>${mst.spells.length ? `<br><span class="mu">${esc(mst.spells.map(nm).filter(Boolean).join(", "))}</span>` : ""}`]] : [];
   const sk = Object.entries(TWOD12.skills).filter(([k]) => st.skills[k] > 0).map(([k, s]) => `<span>${esc(s.label)} <b>${sg(st.skills[k])}</b> <span class="mu">${s.attrs.map(a => `${AN[a]} ${sg(st.skills[k] + n.a[a])}`).join(", ")}</span></span>`).join("<br>");
-  const right = rl([["Folk feature", feat ? `<b>${esc(feat.name)}</b> <span class="mu">${esc([feat.fq, feat.cost].filter(Boolean).join(" · "))}</span>` : ""], ["Features", esc(m.sections.filter(x => x.kind === "granted").flatMap(x => x.list).map(nm).join(", "))], ...picks,
+  const right = rl([["Folk feature", feat ? `<b>${esc(feat.name)}</b> <span class="mu">${esc([feat.fq, feat.cost].filter(Boolean).join(" · "))}</span>` : ""], ["Features", esc(m.sections.filter(x => x.kind === "granted").flatMap(x => x.list).map(nm).join(", "))], ...picks, ...magicRow,
     ["Skills", sk], ["Knowledge", `<b>+${KNOWLEDGE_START}</b><span>${esc(st.subjects.filter(Boolean).join(" · "))}</span>`], ["Skill Talent", `<b>${esc(nm(st.talent))}</b>`]]);
   return `<div class="sum"><div class="plate"><input type="text" class="name" data-crf="name" value="${esc(st.name)}" placeholder="Name" aria-label="Name"><span class="who">${esc([f?.name, c?.name].filter(Boolean).join(" "))} · Level 1 · Stage 0</span></div><div class="sum-b">${left}${right}</div></div>`;
 }
 
 /** Pure: the whole window's HTML. */
 export function crHtml(src, st) {
-  const n = crNumbers(src, st), miss = crMissing(src, st);
-  const pane = [folkPane, classPane, levelPane, skillsPane, summaryPane][st.step](src, st, n);
-  const last = st.step === 4;
+  const c = clsOf(src, st), idx = stepIdx(c), n = crNumbers(src, st), miss = crMissing(src, st);
+  const panes = classMagicPlan(c) ? [folkPane, classPane, levelPane, magicPane, skillsPane, summaryPane] : [folkPane, classPane, levelPane, skillsPane, summaryPane];
+  const pane = (panes[st.step] ?? panes[0])(src, st, n);
+  const last = st.step === idx.last;
   const foot = `<footer class="foot"><span class="msg">${esc(last ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === st.step)?.[1] ?? ""))}</span><span class="btns"><button type="button" class="cw-btn" data-cr="quick">Quick build</button><button type="button" class="cw-btn" data-cr="back"${st.step ? "" : " disabled"}>Back</button>${last ? `<button type="button" class="cw-btn primary" data-cr="create"${miss.length ? ' aria-disabled="true"' : ""}>Create</button>` : `<button type="button" class="cw-btn primary" data-cr="next">Next</button>`}</span></footer>`;
   return `<div class="crw">${stepsHtml(src, st, miss)}${last ? "" : tallyHtml(n)}<div class="stage${last ? " last" : ""}">${pane}</div>${foot}</div>`;
 }
@@ -278,21 +304,35 @@ export async function gatherCreate() {
   const talents = [];
   for (const d of await docsOf("talent", e => e.system?.group === "skill")) { const r = await add(d.uuid); if (r) talents.push(r); }
   talents.sort((a, b) => a.name.localeCompare(b.name));
-  return { folks, classes, talents, rows, cards };
+  const spells = [];
+  for (const d of await docsOf("action")) {
+    if (!isSpellAction(d)) continue;
+    const r = await add(d.uuid);
+    if (!r) continue;
+    const parsed = parseSpellRanksFull(d.system?.ranks ?? "");
+    spells.push({ ...r, parsed, ranks: formatSpellRanks(parsed) || String(d.system?.ranks ?? "").trim() });
+  }
+  spells.sort((a, b) => a.name.localeCompare(b.name));
+  return { folks, classes, talents, spells, rows, cards };
 }
 
 /** Create: the actor, then its folk and its class as the Folk and class windows give them. Returns the actor. */
 export async function createFromWindow(src, st) {
   const { grantFolkFeature } = await import("./grants.mjs");
   const { applyLevel } = await import("./classwindow.mjs");
-  const f = folkOf(src, st), c = clsOf(src, st);
-  const actor = await Actor.create({ name: String(st.name).trim(), type: "character", system: { level: 1, skills: Object.fromEntries(Object.entries(st.skills).filter(([, v]) => v > 0)), knowledge: { value: KNOWLEDGE_START, subjects: st.subjects.map(x => String(x).trim()) }, healthHigh: st.healthHigh || "vigor", folkHigh: f?.sys.pickHealth ? (st.hSide || "") : "", mainHand: st.hand } });
+  const f = folkOf(src, st), c = clsOf(src, st), plan = classMagicPlan(c);
+  const mst = plan ? initMagicState(plan, st.magic) : null;
+  const actor = await Actor.create({ name: String(st.name).trim(), type: "character", system: { level: 1, skills: Object.fromEntries(Object.entries(st.skills).filter(([, v]) => v > 0)), knowledge: { value: KNOWLEDGE_START, subjects: st.subjects.map(x => String(x).trim()) }, healthHigh: st.healthHigh || "vigor", folkHigh: f?.sys.pickHealth ? (st.hSide || "") : "", mainHand: st.hand, ...(mst ? { magic: { paths: mst.paths, schools: mst.schools } } : {}) } });
   if (!actor) return null;
   const copy = async (u, sys = {}) => { const d = (await fromUuid(u)).toObject(); delete d._id; foundry.utils.setProperty(d, "flags.twod12.sourceUuid", u); Object.assign(d.system, sys); return (await actor.createEmbeddedDocuments("Item", [d]))[0]; };
   await copy(f.uuid, { chosen: f.sys.pickTwo ? [...st.hPicks] : [] });
   if (st.feat) await grantFolkFeature(actor, st.feat);
   await copy(c.uuid, { chosenA: "", chosenB: "", chosenAttrs: [], chosenWeapon: "", chosenMagic: "" });
   await applyLevel(actor, 1, crClassResult(src, st));
+  for (const u of mst?.spells ?? []) {
+    if (actor.items.some(i => i.getFlag?.("twod12", "sourceUuid") === u)) continue;
+    await copy(u);
+  }
   return actor;
 }
 
@@ -313,8 +353,8 @@ export class CreateWindow extends (ApplicationV2 ?? class {}) {
       const k = f.dataset.crf;
       if (k === "name") this.st.name = f.value; else this.st.subjects[Number(k.slice(-1))] = f.value;
       // the footer and the step line follow without a redraw that would lose the caret
-      const miss = crMissing(this.src, this.st), msg = this.element.querySelector(".foot .msg");
-      if (msg) msg.textContent = this.st.step === 4 ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === this.st.step)?.[1] ?? "");
+      const miss = crMissing(this.src, this.st), msg = this.element.querySelector(".foot .msg"), last = stepIdx(clsOf(this.src, this.st)).last;
+      if (msg) msg.textContent = this.st.step === last ? miss.map(x => x[1]).join(" · ") : (miss.find(x => x[0] === this.st.step)?.[1] ?? "");
       const cr = this.element.querySelector('[data-cr="create"]'); if (cr) cr.setAttribute("aria-disabled", String(miss.length > 0));
     });
   }

@@ -784,6 +784,9 @@ export async function useAction(actor, item, opts = {}) {
   if (areaSet) { const zn = await zoneOf(versions); if (zn) { areaSet.zone = { ...zn.zone, area: String(it.area ?? "").trim() }; areaSet.keep = true; zoneSkip = zn.uuids;
     // v0.0.327 (PACK ZONE): the Version's own rounds win; else the Zone's Ends: Time
     const t = zn.zone.ends?.time; if (!areaSet.rounds && t?.on && t.mode !== "encounter") areaSet.rounds = t.rounds; } }
+  const ovPre = opts.rdState?.overcast?.school ?? [];
+  if (areaSet && ovPre.includes("echo") && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + 1;
+  if (areaSet?.zone && ovPre.includes("safe")) areaSet.zone = { ...areaSet.zone, safeDamage: true };
   if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare) {   // no square grid: no placing, rolled as before
     const { startTemplate } = await import("./template.mjs");
     const outcome = {}; areaOutcome = outcome;
@@ -794,6 +797,7 @@ export async function useAction(actor, item, opts = {}) {
       const nums = String(weaponRanges(w, s.reach ?? 1).ranged || "").split("/").map(Number).filter(n => n > 0);
       within = (areaSet.withinRange === "normal" ? nums[0] : areaSet.withinRange === "far" ? nums[1] ?? nums.at(-1) : nums.at(-1)) || within;
     }
+    if (within > 0 && ovPre.includes("carry")) within += 2;
     // v0.0.216 (Lucas): a damaging Action doesn't tick "Affect the creature it is around" by default (Ground Slam); the window still asks.
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
     // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
@@ -1054,12 +1058,13 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
   // longest is a warning (the dialog's and a notification), never a block
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
-    const dn = distanceNums(it.distance), sq = squaresBetween(selfToken, targetToken);
+    const dn0 = distanceNums(it.distance), carryAdd = ovPre.includes("carry") ? 2 : 0, dn = dn0 ? dn0.map(n => n + carryAdd) : null, sq = squaresBetween(selfToken, targetToken);
     if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
   }
   if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
-    const band = rangeBand(squaresBetween(selfToken, targetToken), bandRange);
-    if (band?.banes && !band.out) extraMods.push({ id: "syn:range", name: band.label, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${bandRange.split("/").join(" / ")} sq.` });
+    const effBand = ovPre.includes("carry") ? bandRange.split("/").map(n => Number(n) + 2).join("/") : bandRange;
+    const band = rangeBand(squaresBetween(selfToken, targetToken), effBand);
+    if (band?.banes && !band.out) extraMods.push({ id: "syn:range", name: band.label, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${effBand.split("/").join(" / ")} sq.` });
   }
   if (wUse?.range && selfToken && targetToken && !multi && rollsAtOthers && !isAreaAction) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
@@ -1174,8 +1179,10 @@ export async function useAction(actor, item, opts = {}) {
       }
       return { tiers: mk.outcomes, crit: v.critical ? await enrich(v.critical, item) : "", effects: mk.effectsHtml, diceBy, setup: it.setup ? await enrich(setupFor(it.setup, setupDone), item) : "" };
     };
+    const { effectiveSurge: preEffSurge } = await import("./hooks.mjs");
+    const preSurge = preEffSurge(actor, item, versions[0], { basicKey: basicKey ?? "" }).cost;
     const inp = await rollDialogInput({ actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, aimed, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps, bonusSeen, usesReload,
-      saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, talentMods: talentModsFor(actor, item), partsFor });
+      saveAct, setupPending: setupLater && hasSetupMove, notices: [...extraNotices], warns: dlgWarns, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, talentMods: talentModsFor(actor, item), partsFor, surgeCost: preSurge });
     // v0.0.444 (group 2; Lucas: "it shows buttons for each weapon to use"): two held weapons fit: a column for each (its Distance, its Tiers, its
     // hand's Banes) and a Roll button for each; the dialog is the main hand's, the other's Roll runs the Action again with that weapon at once
     // v0.0.520 (the cleanup audit, B2-046; book, Chapter 1: an Action with more than one Attribute trait: you choose which to roll): a Roll button for each
@@ -1330,8 +1337,10 @@ export async function useAction(actor, item, opts = {}) {
   // +1; a refused use spends no "first"); the once-a-turn rules are stamped in the flag afterOnce once it is paid
   const { effectiveSurge } = await import("./hooks.mjs");
   const sc = effectiveSurge(actor, item, version, { basicKey: basicKey ?? "" });
-  const surgeCost = sc.cost, surgeWhy = sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`).join(", ");
-  if (surgeCost > 0 && game.combat?.started) {
+  const ovData = data.overcast ?? null;
+  const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
+  const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
+  if (surgeCost > 0 && (game.combat?.started || ovSurge > 0)) {
     const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
     if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`);
     const once = Object.keys(sc.stamps).length ? { "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), ...sc.stamps } } : {};
@@ -1659,6 +1668,10 @@ export async function useAction(actor, item, opts = {}) {
   let chainRun = null;
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
   if (ccModel && dlgWarns.length) ccModel.warns = [...new Set(dlgWarns)];   // v0.0.880: the card's ⚠ (chatcards.mjs warnMark)
+  if (ccModel && ovData && ((ovData.school?.length ?? 0) + (ovData.path?.length ?? 0) > 0)) {
+    const sLab = { carry: "Carry (+2 sq)", echo: "Echo (+1 round)", safe: "Safe (enemies only)" };
+    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...(ovData.school ?? []).map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${p.text}`)] };
+  }
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
     ${cardHead(item.name, categoryText(it), apIcon(version.ap, it.reaction), effectiveFrequency(it), it.automation, it.automationNote)}
@@ -1821,14 +1834,15 @@ export async function useAction(actor, item, opts = {}) {
         if (zn.zone.shape !== "trail" && selfToken && canvas?.ready && canvas.grid?.isSquare) {
           try {
             const { startTemplate } = await import("./template.mjs");
-            const t = zn.zone.ends?.duration, rounds = t?.until === "rounds" ? t.rounds : 0;
-            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, places: true, rounds, zone: zn.zone, source: item.name }, { token: selfToken, ap: version.ap });
+            const t = zn.zone.ends?.duration, rounds = (t?.until === "rounds" ? t.rounds : 0) + (ovData?.echo && t?.until === "rounds" ? 1 : 0);
+            const zOut = ovData?.safe ? { ...zn.zone, safeDamage: true } : zn.zone;
+            await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, places: true, rounds, zone: zOut, source: item.name }, { token: selfToken, ap: version.ap });
           } catch (e) { console.warn("twod12 | self Zone", e); }
         }
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(ovData?.echo ? { extraRounds: 1 } : {}), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }

@@ -29,6 +29,7 @@ import { creatureDamageLines } from "./ccdamage.mjs";
 import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
+import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
@@ -322,8 +323,11 @@ export async function pcModel(sheet, ctx) {
     // section writes the Frequency word in its pill (v0.0.421: a Reaction only) ("Turn · 1R")
     const aps = (it.versions ?? []).map(v => v.ap), fq = effectiveFrequency(it), fqWord = reaction && FREQ_WORD[fq] ? FREQ_WORD[fq] : "";   // v0.0.421 (the audit): Reactions only (the Basic Actions' boxes and the granted rows read the same cost)
     const pillTxt = [fqWord, costPill(aps, costsR(it))].filter(Boolean).join(" · ");
+    const spRanks = isSpellAction(i) ? formatSpellRanks(it.ranks) : "";
+    const spElig = spRanks && !npc ? spellEligibility(a, it.ranks, { innate: !!it.traits?.has?.("innate"), pathOnly: Boolean(classMagicPlan(cls)?.pathOnly) }) : null;
     return {
       id: i.id, name: i.name, sub: subs.join(" \u00b7 "), fav: favs.includes(i.id), section: sec, lines: rowLines({ frequency: effectiveFrequency(it), reaction, strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),   // Opportunity Attack makes a Weapon Attack: a Strike
+      spellRanks: spRanks, spellUnmet: Boolean(spElig && !spElig.ok),
       cost: pillTxt,   // v0.0.298: costPill already writes "AP" (an NPC's read "2 AP AP")
       fc: (SHEET_FREQ[reaction ? "reaction" : sec] ?? SHEET_FREQ[effectiveFrequency(it)] ?? SHEET_FREQ.atwill).color,   // v0.0.302: this line had been joined into the comment above (v0.0.298), so the pills had no color
       dist: area ? (String(it.areaDistance ?? "").trim() ? distanceShort(dist) : "—") : distanceShort(dist), distTip: distanceNote(it, r.weapon), vs: vsShort(vsText(it, { fists })), vsKind: vsKind(vsShort(vsText(it, { fists }))),   // v0.0.314: its color
@@ -544,8 +548,33 @@ export async function pcModel(sheet, ctx) {
     ]
   };
 
+  // ---- Spells tab (v0.0.898: read-only Path & School ranks + filterable known Spells list)
+  const magicRanks = actorMagicRanks(a);
+  const spellFilter = String(sheet._spellFilter ?? "all");
+  const allSpellRows = npc ? [] : actions.filter(isSpellAction).map(i => ({ ...rowOf(i), _parsed: parseSpellRanksFull(i.system?.ranks) }));
+  const fKeys = [];
+  for (const r of allSpellRows) {
+    for (const p of r._parsed.paths) if (!fKeys.some(x => x.key === `p:${p.key}`)) fKeys.push({ key: `p:${p.key}`, label: p.label });
+    for (const sc of r._parsed.schools) if (!fKeys.some(x => x.key === `s:${sc.key}`)) fKeys.push({ key: `s:${sc.key}`, label: sc.label });
+  }
+  const activeFilter = fKeys.some(x => x.key === spellFilter) ? spellFilter : "all";
+  const filteredSpells = activeFilter === "all" ? allSpellRows : allSpellRows.filter(r =>
+    activeFilter.startsWith("p:") ? r._parsed.paths.some(p => `p:${p.key}` === activeFilter) : r._parsed.schools.some(sc => `s:${sc.key}` === activeFilter)
+  );
+  const powerTile = mods.find(m => /power/i.test(m.tile ?? "")) ?? null;
+  const spellsTab = npc ? null : {
+    surge: Math.max(0, Math.trunc(Number(s.surge)) || 0),
+    powerMod: powerTile?.value ?? sg(s.power ?? 0),
+    powerDc: powerTile?.dc ?? `DC ${11 + (Number(s.power) || 0)}`,
+    paths: PATH_KEYS.map(k => ({ key: k, label: TWOD12.paths[k], rank: magicRanks.paths[k], open: magicRanks.paths[k] > 0 })),
+    schools: SCHOOL_KEYS.map(k => ({ key: k, label: TWOD12.schools[k], rank: magicRanks.schools[k], open: magicRanks.schools[k] > 0 })),
+    filters: fKeys.length ? [{ key: "all", label: "All", on: activeFilter === "all" }, ...fKeys.map(f => ({ ...f, on: activeFilter === f.key }))] : [],
+    rows: filteredSpells,
+    total: allSpellRows.length
+  };
+
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
-    : [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
+    : [["actions", "Actions"], ["spells", "Spells", allSpellRows.length], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
     .map(([k, l, n]) => ({ k, l, n: n || 0 }));
   return {
     npc, builder: npc ? await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "") : null, loot: npc ? lootRows(a) : null,
@@ -556,7 +585,7 @@ export async function pcModel(sheet, ctx) {
     skillsHtml: npc ? "" : await skillsTab(sheet, a),
     inventoryHtml: npc ? "" : inventoryHtml(a, { weapons, open: sheet._invOpen ?? new Set() }), lootHtml: npc ? lootHtml(a, { open: sheet._invOpen ?? new Set() }) : "",
     head, strip, hands, chips, health, rally, defs, attrs, move, mods, wounds, sections, basic, favRows, tabs, untrained, guardSym: statSym("guard"),   /* v0.0.460 (Lucas, checklist v0.0.459: "Icons should be in the PCs sheet as well") */   // v0.0.454: D3
-    effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down,
+    effects: { conditions, effects }, weapons: weaponRows, armor: armorRows, build, mastery, upkeep, down, spells: spellsTab,
     // v0.0.333 (PACK RWI): the Damage block under Defenses (Immune / Resist / Weak, every source; hidden with none, but a GM sees + Add)
     dmgHtml: (() => { try { return damageBlockHtml(damageBlockModel(creatureDamageLines(a), { gm: !!game.user?.isGM }), { line: true, syms: { Immunity: statSym("immune"), Resistance: statSym("resist"), Weakness: statSym("weak") } }); } catch (e) { console.warn("twod12 | Damage block", e); return ""; } })(),
     modConflict: s.modConflict ? `Both Modifiers wanted the same Attribute: the ${csys?.modPriority === "power" ? "Power" : "Weapon"} Modifier kept it.` : ""
