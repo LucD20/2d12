@@ -2,14 +2,14 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.918**. Tests: `node tools/tests/run.mjs` (599 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.919**. Tests: `node tools/tests/run.mjs` (599 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
 ## LUCAS'S REPORT OF v0.0.910 (2026-12-22; v0.0.915, `pack-checklist-910`; not tried in Foundry)
 
 - [x] **(v0.0.915)** The ledger after Apply names the Guard ignored; Fireblood's Try it; the roll window's three texts; Lay On Hands' short button; the ⚠ in red.
-- [x] **(v0.0.916: option C; v0.0.917: without Foundry's box; v0.0.918: Create Button's cards too)** **Typed chat messages with buttons** (n829: "we should work on a mockup for chat cards [...] didnt think we could create stylized buttons"): the mockup `foundry/mockups/typed-chat-cards/`; "Build C and 1".
+- [x] **(v0.0.916: option C; v0.0.917: without Foundry's box; v0.0.918: Create Button's cards too; v0.0.919: the button's look on every surface)** **Typed chat messages with buttons** (n829: "we should work on a mockup for chat cards [...] didnt think we could create stylized buttons"): the mockup `foundry/mockups/typed-chat-cards/`; "Build C and 1".
 - [x] **(v0.0.916: look 1)** **Two weapons, a bonus of one:** a Boon or Bane of one weapon sits under its column.
 - [ ] **The rest of the two-weapon window reads the main weapon only:** the damage group (a damage bonus of one weapon), a Cover rule that depends on the weapon, the sum box under the ledger, and with several targets each creature's own Boons and Banes. The roll itself reads the weapon rolled.
 

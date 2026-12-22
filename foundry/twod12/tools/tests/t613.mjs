@@ -102,4 +102,10 @@ const box = { querySelector: q => (q.includes("btnmsg") ? sentC : null), ownerDo
 const drew = TM.drawTyped({ getFlag: () => ({ 0: { label: "Body Check DC 13", names: ["Tobin"] } }) }, { querySelector: () => box });
 check("drawn as a typed card: its button followed, used, and named in the foot", drew && node.log.includes("typedmsg") && node.log.includes("used") && chip.dataset.typed === "0" && lead.className === "tm-text" && strip(lead.foot) === "Body Check DC 13 Tobin", [node.log, lead]);
 check("the builder's card is the one looked for", /class="twod12 chat action sysmsg btnmsg"[\s\S]*class="sm-lead bb-sent"/.test((await K.mod("builder")).buttonCard("@Check[body|dc:13]")));
+console.log("--- v0.0.919: one look for the button in a text, on every surface");
+const { readFileSync } = await import("node:fs"), sheet = f => readFileSync(new URL(`../../styles/${f}.css`, import.meta.url), "utf8");
+const prim = sheet("primitives"), chatCss = sheet("cards-chat"), CH = ".twod12-type a.twod12-inline.twod12-inline.twod12-inline";
+check("its rules are in primitives.css, for any surface; the label sets the line", prim.includes(`${CH} {`) && prim.includes(`${CH} .ti-name { align-self: baseline;`));
+check("a calculated number keeps its color", prim.includes(`${CH}:not(.calc) { color: var(--ui-ink); }`));
+check("cards-chat.css has only the typed message's states", (chatCss.match(/a\.twod12-inline[^{,]*/g) ?? []).every(x => /\.(used|none)/.test(x)));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

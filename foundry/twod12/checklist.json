@@ -528,6 +528,14 @@
      "rev": 1
     },
     {
+     "id": "n919-buttons-everywhere",
+     "v": "v0.0.919",
+     "title": "The new buttons on every surface",
+     "do": "On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too. Click a button's icon and its name. Look at one of them in Light.",
+     "expect": "Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut. The icon uses it and the name opens what it names, as before.",
+     "rev": 1
+    },
+    {
      "id": "n916-weapon-column",
      "v": "v0.0.916",
      "title": "A Boon of one weapon, under it",
