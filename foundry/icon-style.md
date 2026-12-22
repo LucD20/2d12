@@ -19,3 +19,11 @@ Lucas on the Build tab mockup's pictures: "Oh nice, these items look quite cool.
 ## Conditions
 
 Today they are line icons (`icons/conditions/`, `tools/gen-condition-icons.mjs`), read at about 16 to 20 px on a token. A painted set is only proposed until Lucas picks it on a sheet.
+
+## Round 2 (Lucas, 2026-12-22)
+
+- His words: "Centering things, making sure elements arent inside other elements or with their edges showing when it shouldnt, and the hand design."
+- A subject is centered inside the frame, or runs right off the tile; it never stops at the frame. `foundry/mockups/icon-sheets/fit.mjs` measures it.
+- Hands come from the one family in `foundry/mockups/icon-sheets/shapes.mjs` (`openHand`, `fist`, `grip`, `pointing`).
+- The misread test, at 256 and 32 px: no round head on a smooth tube, no wound-like slit, nothing that reads as a body part it isn't (he flagged 43 and 45).
+- A straight horizontal or vertical stroke can't take a `MATS` gradient: draw it as a thin shape.

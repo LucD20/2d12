@@ -30,3 +30,8 @@ figcaption b { display: inline-block; min-width: 1.5em; color: var(--ui-gold); f
 .tk img { position: absolute; }
 .tks figcaption { margin-top: 5px; font-size: 13px; color: var(--ui-mute); max-width: 236px; }
 p.k { margin: 6px 0 0; color: var(--ui-mute); font-size: 13px; }
+
+/* round 2: the mark of a redrawn icon, and the first 23 old beside new */
+.nw { font-style: normal; font-size: 11px; color: var(--ui-mute); }
+.grid.rd { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.ic.rd { grid-template-columns: 96px 96px 32px; }
