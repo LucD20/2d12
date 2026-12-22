@@ -22,11 +22,11 @@ differ):
 
 ## 1. New World & Creation
 
-### n898-spells-tab-overcast · v0.0.898 · PC Spells tab, Action tags, and Roll Dialog Overcast
+### n905-spells-tab-overcast · v0.0.905 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
 Expect: Spells tab appears right after Actions and is read-only (no -/+ rank steppers). Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
 
-### n898-magic-creation · v0.0.898 · Magic step in Character Creation & Class Choices
+### n905-magic-creation · v0.0.905 · Magic step in Character Creation & Class Choices
 Do: Open New Character, pick **Sorcerer: Fire Bloodline** and step to Magic (after Level 1); select Evocation 1 and pick spells. Repeat with **Kineticist** (Earth + Fire). Also open Build -> Class Choices on a caster and switch to the Magic tab.
 Expect: Sorcerer locks Fire 1, lets you pick 1 School, and filters Allowed Spells live with full card preview on the right. Kineticist shows Paths only (no Schools section). Confirming/Creating saves `system.magic` ranks and adds chosen spells to the sheet.
 
