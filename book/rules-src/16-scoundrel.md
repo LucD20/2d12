@@ -14,7 +14,6 @@
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
 <div class="sbr"><span class="lbl">Defense points</span><span>2</span></div>
-<div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Light Melee weapon of your choice</span></div>
 </div>
 
 The Scoundrel is a frontline skirmisher built around stacking Boons and cashing them in for damage. You work alongside allies to flank and set up openings, trade Boons into heavier Light-weapon strikes, and use taunts or dirty tricks to throw enemies off balance.
@@ -23,10 +22,14 @@ The Scoundrel is a frontline skirmisher built around stacking Boons and cashing 
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 1 | Weapon Training, Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | 2 | Swing and a Miss | an Encounter Pick, a Talent |
 
 ## Level 1
+
+### Weapon Training
+
+Start with **Mastery 5** in one Light Melee weapon of your choice (see [[Mastery]]).
 
 ### Scoundrel Features
 

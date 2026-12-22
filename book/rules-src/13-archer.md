@@ -14,7 +14,6 @@
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+1</span></div>
 <div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
 <div class="sbr"><span class="lbl">Defense points</span><span>1</span></div>
-<div class="sbr"><span class="lbl">Starting Mastery</span><span>5 with one Projectile weapon of your choice</span></div>
 </div>
 
 The Archer is a fast, fragile marksman who wins through movement and multiple small hits. You shift position to keep clean shots and avoid getting cornered, wearing foes down from distance while slipping away if they reach melee.
@@ -23,11 +22,15 @@ The Archer is a fast, fragile marksman who wins through movement and multiple sm
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 1 | Weapon Training, Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | 2 | Thrill of the Kill | an Encounter Pick, a Talent |
 | 3 | — | a Skill Talent |
 
 ## Level 1
+
+### Weapon Training
+
+Start with **Mastery 5** in one Projectile weapon of your choice (see [[Mastery]]).
 
 ### Archer Features
 

@@ -2897,6 +2897,27 @@
   "after": [],
   "passive": true
  },
+ "Follow-Through": {
+  "name": "Follow-Through",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You step into the opening your maneuver just made and drive the blade home.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "Passive",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Once per turn, after you use **Feint**, **Grab**, **Shove**, **Trip**, or a **Weapon Technique**, your next [Weapon, Strike] Action this turn gains **1 Boon** and deals **+1d4!** damage on Tier 2 or 3 (same pool and subtype as the weapon)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": true
+ },
  "Font of Mercy": {
   "name": "Font of Mercy",
   "ranks": null,
