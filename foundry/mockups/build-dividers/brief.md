@@ -1,6 +1,6 @@
 # Build tab: dividers and picture size (2026-12-22)
 
-A mockup. Nothing is applied to `foundry/twod12/` or `book/`.
+**Lucas's answer (2026-12-22): "Build A at 24 px".** Built in v0.0.919, on the sheet and in the creation, Choices and class windows.
 
 ## The request (Lucas, with a screenshot of today's tab)
 

@@ -40,6 +40,10 @@ Rev: 2
 Do: Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.
 Expect: Ragde reads Folk (Push Through), Class (Channel Elements, Elemental Blast), Gates: Earth (Living Stone, Fault Line, Stonebind Grit), Fire (Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.
 
+### n919-build-lines · v0.0.919 · Lines and smaller pictures on the Build tab
+Do: Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices, then open the class window by giving **Aveline (level 1)** level 2 with Change level, and type in its Talent search.
+Expect: One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The windows have the same rows; the search hides the other Talents, with no line above the first one left.
+
 ### n904-gates · v0.0.904 · The Kineticist's Gates, in creation and by drop
 Do: Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.
 Expect: Single Gate asks for 1 Gate and 2 Earth spells; Dual Gate for both Gates and 3 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate's Surge, Overcast and second use aren't automated yet.
