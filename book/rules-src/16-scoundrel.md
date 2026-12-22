@@ -23,23 +23,22 @@ The Scoundrel is a frontline skirmisher built around stacking Boons and cashing 
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Dirty Fighting, Gang Up, Low Blow, Needling Word | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 1 | Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | 2 | Swing and a Miss | an Encounter Pick, a Talent |
 
 ## Level 1
 
 ### Scoundrel Features
 
-- **Dirty Fighting:** Trade Boons on a Light-weapon strike for extra damage.
-- **Gang Up:** Easier flanking when fighting beside allies.
-- **Low Blow:** Upgrades your weapon [[Basic Attack]].
-- **Needling Word:** Your Power Basic attack.
+[[Dirty Fighting]] lets you trade Boons on a Light-weapon strike for extra damage, and [[Gang Up]] makes flanking easier alongside allies.
 
 @@CARD:Dirty Fighting@@
 
 @@CARD:Gang Up@@
 
-@@CARD:Low Blow@@
+### Basic Attacks
+
+Your [[Basic Attack]] gains, above its Attack line: **Bloodied/Strained:** You can use Dirty Fighting a second time this round on this Action, if its target isn't the creature you used it on first.
 
 @@CARD:Needling Word@@
 

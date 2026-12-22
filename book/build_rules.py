@@ -155,8 +155,9 @@ def card(s, marks=None, anchor=True):
         l = f'<span>{" &middot; ".join(left)}{mk("reach") if top else ""}</span>' if left else ''
         r = f'<span class="tgt"><b>Target:</b> {inline(d["target"])}{mk("target") if top else ""}</span>' if d.get('target') else ''
         return f'<div class="cgrid">{l}{r}</div>' if l or r else ''
+    pure_passive = s.get('passive') or (not s.get('frequency') and not s.get('cost'))
     def line(l):
-        if not l.get('label'): return f'<div class="cl nolab"><span>{inline(l["text"])}</span></div>'
+        if not l.get('label') or (pure_passive and l.get('label') == 'Passive'): return f'<div class="cl nolab"><span>{inline(l["text"])}</span></div>'
         lab = l['label']
         m = f'<sup class="mk">{lab_marks.pop(lab)}</sup>' if lab in lab_marks else ''
         tcls = ' cl-tier t1' if re.match(r'^Tiers? 1\b', lab) else ' cl-tier t2' if re.match(r'^Tiers? 2\b', lab) else ' cl-tier t3' if re.match(r'^Tiers? 3\b', lab) else ' cl-tier crit' if lab.lower() == 'critical' else ''

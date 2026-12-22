@@ -15,12 +15,12 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.9 | 98 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
-| 12-paladin.md | Paladin | paladin |  | 2.3 | 93 |
-| 13-archer.md | Archer | archer |  | 2.5 | 92 |
+| 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
+| 13-archer.md | Archer | archer |  | 2.7 | 91 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
-| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.4 | 77 |
-| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
+| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 76 |
+| 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.3 | 59 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
 | 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 65 |
@@ -312,34 +312,36 @@ Open (to be decided) boxes: 94: "The folk Art lists are not written yet. Each fo
 - 21: ## The Paladin by Level
 - 29: ## Level 1
 - 31:   ### Paladin Features
-- 46:   ### Hallmark Action
-- 54:   ### Hallmark Reaction
-- 62:   ### Skill Talent
-- 66: ## Level 2
-- 68:   ### Escalation Hook
-- 74:   ### Encounter Pick
-- 84:   ### Talent
-- 88: ## Level 3
-- 90:   ### Skill Talent
+- 39:   ### Basic Attacks
+- 45:   ### Hallmark Action
+- 53:   ### Hallmark Reaction
+- 61:   ### Skill Talent
+- 65: ## Level 2
+- 67:   ### Escalation Hook
+- 73:   ### Encounter Pick
+- 83:   ### Talent
+- 87: ## Level 3
+- 89:   ### Skill Talent
 
-Action cards: Judge (38, Paladin Feature 1, At-will); Smite (40, Paladin Feature 1, Encounter); Sworn Blade (42, Paladin Feature 1); Drawing Light (44, Paladin Feature 1, At-will); Binding Light (50, Paladin Hallmark Action 1, Round); Lay On Hands (52, Paladin Hallmark Action 1, Round); Shield of Faith (58, Paladin Hallmark Reaction 1, Turn); Rebuke (60, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (72, Paladin Feature 2); Bulwark of Faith (78, Paladin Encounter Action 2, Encounter); Consecrated Ground (80, Paladin Encounter Action 2, Encounter); Word of Radiance (82, Paladin Encounter Action 2, Encounter)
+Action cards: Judge (35, Paladin Feature 1, At-will); Smite (37, Paladin Feature 1, Encounter); Drawing Light (43, Paladin Feature 1, At-will); Binding Light (49, Paladin Hallmark Action 1, Round); Lay On Hands (51, Paladin Hallmark Action 1, Round); Shield of Faith (57, Paladin Hallmark Reaction 1, Turn); Rebuke (59, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (71, Paladin Feature 2); Bulwark of Faith (77, Paladin Encounter Action 2, Encounter); Consecrated Ground (79, Paladin Encounter Action 2, Encounter); Word of Radiance (81, Paladin Encounter Action 2, Encounter)
 
 ## 13-archer.md: Archer
 
 - 22: ## The Archer by Level
 - 30: ## Level 1
 - 32:   ### Archer Features
-- 47:   ### Hallmark Action
-- 55:   ### Hallmark Reaction
-- 63:   ### Skill Talent
-- 67: ## Level 2
-- 69:   ### Escalation Hook
-- 75:   ### Encounter Pick
-- 83:   ### Talent
-- 87: ## Level 3
-- 89:   ### Skill Talent
+- 40:   ### Basic Attacks
+- 46:   ### Hallmark Action
+- 54:   ### Hallmark Reaction
+- 62:   ### Skill Talent
+- 66: ## Level 2
+- 68:   ### Escalation Hook
+- 74:   ### Encounter Pick
+- 82:   ### Talent
+- 86: ## Level 3
+- 88:   ### Skill Talent
 
-Action cards: Shifting Aim (39, Archer Feature 1); Darting Blade (41, Archer Feature 1, Round); Steady Draw (43, Archer Feature 1); Harrying Shot (45, Archer Feature 1, At-will); Quick Shots (51, Archer Hallmark Action 1, Round); Strafe (53, Archer Hallmark Action 1, Round); Slip Away (59, Archer Hallmark Reaction 1, Turn); Snap Shot (61, Archer Hallmark Reaction 1, Round); Thrill of the Kill (73, Archer Feature 2); Volley (79, Archer Encounter Action 2, Encounter); Covering Fire (81, Archer Encounter Action 2, Encounter)
+Action cards: Shifting Aim (36, Archer Feature 1); Darting Blade (38, Archer Feature 1, Round); Harrying Shot (44, Archer Feature 1, At-will); Quick Shots (50, Archer Hallmark Action 1, Round); Strafe (52, Archer Hallmark Action 1, Round); Slip Away (58, Archer Hallmark Reaction 1, Turn); Snap Shot (60, Archer Hallmark Reaction 1, Round); Thrill of the Kill (72, Archer Feature 2); Volley (78, Archer Encounter Action 2, Encounter); Covering Fire (80, Archer Encounter Action 2, Encounter)
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
@@ -433,25 +435,26 @@ Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming 
 - 22: ## The Scoundrel by Level
 - 29: ## Level 1
 - 31:   ### Scoundrel Features
-- 46:   ### Hallmark Action
-- 54:   ### Hallmark Reaction
-- 62:   ### Skill Talent
-- 66: ## Level 2
-- 68:   ### Escalation Hook
-- 74:   ### Talent
+- 39:   ### Basic Attacks
+- 45:   ### Hallmark Action
+- 53:   ### Hallmark Reaction
+- 61:   ### Skill Talent
+- 65: ## Level 2
+- 67:   ### Escalation Hook
+- 73:   ### Talent
 
-Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Low Blow (42, Scoundrel Feature 1); Needling Word (44, Scoundrel Feature 1, At-will); Get Under Its Skin (50, Scoundrel Hallmark Action 1, Round); Cheap Distraction (52, Scoundrel Hallmark Action 1, Round); Take the Opening (58, Scoundrel Hallmark Reaction 1, Round); Heckle (60, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (72, Scoundrel Feature 2)
+Action cards: Dirty Fighting (35, Scoundrel Feature 1); Gang Up (37, Scoundrel Feature 1); Needling Word (43, Scoundrel Feature 1, At-will); Get Under Its Skin (49, Scoundrel Hallmark Action 1, Round); Cheap Distraction (51, Scoundrel Hallmark Action 1, Round); Take the Opening (57, Scoundrel Hallmark Reaction 1, Round); Heckle (59, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (71, Scoundrel Feature 2)
 
 ## 17-sorcerer.md: Sorcerer: Fire Bloodline
 
-- 10: ## Sorcerers
-- 32: ## The Fire Bloodline by Level
-- 40: ## Level 1
-- 42:   ### Level 1: Features
-- 52:   ### Level 1: Hallmark Action
-- 60:   ### Level 1: Spells
+- 22: ## The Fire Bloodline by Level
+- 28: ## Level 1
+- 30:   ### Magic
+- 36:   ### Fire Bloodline Features
+- 48:   ### Hallmark Action
+- 56:   ### Skill Talent
 
-Action cards: Fireblood (46, Sorcerer Feature 1); Stoke (48, Sorcerer Feature 1, Turn); Unburnt (50, Sorcerer Feature 1); Heartfire (56, Sorcerer Hallmark Action 1, Round); Blood Bloom (58, Sorcerer Hallmark Action 1, Round)
+Action cards: Fireblood (42, Sorcerer Feature 1); Stoke (44, Sorcerer Feature 1, Turn); Unburnt (46, Sorcerer Feature 1); Heartfire (52, Sorcerer Hallmark Action 1, Round); Blood Bloom (54, Sorcerer Hallmark Action 1, Round)
 
 ## 18-skills.md: Chapter 11: Skills
 

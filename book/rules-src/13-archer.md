@@ -23,7 +23,7 @@ The Archer is a fast, fragile marksman who wins through movement and multiple sm
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Shifting Aim, Darting Blade, Steady Draw, Harrying Shot | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 1 | Shifting Aim, Darting Blade, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | 2 | Thrill of the Kill | an Encounter Pick, a Talent |
 | 3 | — | a Skill Talent |
 
@@ -31,16 +31,15 @@ The Archer is a fast, fragile marksman who wins through movement and multiple sm
 
 ### Archer Features
 
-- **Shifting Aim:** Rewards moving between ranged shots.
-- **Darting Blade:** Quick Light-weapon strike when a foe closes in.
-- **Steady Draw:** Upgrades your weapon [[Basic Attack]].
-- **Harrying Shot:** Your Power Basic attack.
+[[Shifting Aim]] rewards moving between ranged shots, and [[Darting Blade]] gives you a quick Light-weapon strike when a foe closes in.
 
 @@CARD:Shifting Aim@@
 
 @@CARD:Darting Blade@@
 
-@@CARD:Steady Draw@@
+### Basic Attacks
+
+Your [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype).
 
 @@CARD:Harrying Shot@@
 

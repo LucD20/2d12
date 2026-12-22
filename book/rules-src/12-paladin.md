@@ -22,7 +22,7 @@ The Paladin is a frontline defender who marks a priority target and shields near
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Judge, Smite, Sworn Blade, Drawing Light | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
+| 1 | Judge, Smite, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
 | 2 | Kindled Wrath | an Encounter Pick, a Talent |
 | 3 | — | a Skill Talent |
 
@@ -30,16 +30,15 @@ The Paladin is a frontline defender who marks a priority target and shields near
 
 ### Paladin Features
 
-- **Judge:** Mark a foe to punish it.
-- **Smite:** Heavy holy burst once per encounter.
-- **Sworn Blade:** Upgrades your weapon [[Basic Attack]].
-- **Drawing Light:** Your ranged Power Basic attack.
+[[Judge]] marks a priority foe so your attacks and reactions hit harder against it, and [[Smite]] unleashes a heavy holy burst once per encounter.
 
 @@CARD:Judge@@
 
 @@CARD:Smite@@
 
-@@CARD:Sworn Blade@@
+### Basic Attacks
+
+Your [[Basic Attack]] gains, after its Tiers: **Strained:** You can Slide the target 1.
 
 @@CARD:Drawing Light@@
 
