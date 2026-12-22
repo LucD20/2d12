@@ -227,7 +227,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
   // [C] damage: the origin chooses the pool (here: the user applying it)
   if (comps.some(c => c.pool === "C")) {
     const { pickBar } = await import("./pickbar.mjs");
-    const p = (await pickBar({ icon: "fa-heart", text: `<b>${esc(s.name)}</b>: the [C] damage goes to`, options: [{ id: "B", label: "Vigor" }, { id: "M", label: "Resolve" }] })) ?? "B";
+    const p = (await pickBar({ icon: "dti dti-v", text: `<b>${esc(s.name)}</b>: the [C] damage goes to`, options: [{ id: "B", label: "Vigor" }, { id: "M", label: "Resolve" }] })) ?? "B";
     comps = comps.map(c => (c.pool === "C" ? { ...c, pool: p } : c));
   }
   // v0.0.612 (the book, Sorcerer: Fire Bloodline, Unburnt; S31): the damage's source and its Action's traits go with the question, so an Immunity

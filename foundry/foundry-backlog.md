@@ -6,6 +6,11 @@ Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE DAMAGE ICONS (Lucas, 2026-12-22: "I am not a big fan of the damage subtypes icons in foundry"; v0.0.924, `pack-light-sheet`; not tried in Foundry)
+
+- [x] **(v0.0.924: round 4 of `foundry/mockups/damage-icons/`, "Build the set")** The 12 damage types, the heart and the brain as painted icons everywhere they show.
+- [ ] The book keeps its flat icons (`book/rules-assets/dtype-icons.json`): Lucas hasn't been asked to choose for it yet.
+
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 
 - [x] **(v0.0.922: B of `foundry/mockups/light-colors/`, "Build B")** One cream page, short deep washes, headings in ink, quiet costs, a slim scrollbar. PC and NPC sheets.

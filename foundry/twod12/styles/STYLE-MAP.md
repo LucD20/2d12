@@ -110,7 +110,8 @@ Follow these patterns whenever adding new game systems (e.g., **Talents**, **Mag
 The book's rule (`book/rules.css`), the same on every surface: card, chat card, roll dialog, sheet, HUD, tooltip.
 | Part | Example | Color | Weight | Where it comes from |
 |---|---|---|---|---|
-| The pool's tag or icon | `[V]` → heart, `[R]` → brain | the pool's ink (`--ui-vig-ink` / `--ui-res-ink`) | as drawn | `poolIcon` / `poolIc`; `i.dt-body`, `i.dt-mind`, `.cc-pv`, `.cc-pr` |
+| The pool's tag or icon | `[V]` → heart, `[R]` → brain | painted, its own colors (v0.0.924) | 18px at least | `poolIcon` / `poolIc`; `i.dti.dti-v`, `i.dti.dti-r` |
+| The damage type's icon | the flame before "Fire" | painted, its own colors | 18px at least | `TWOD12.subtypeIcons` → `i.dti.dti-fi` (`primitives.css`; files: `icons/damage/`, drawn in `tools/damage-icon-art.mjs`) |
 | The pool's numbers and dice | `1dE`, `1[W] + [Mod]`, `1d8! + 2` | the pool's ink | **the surrounding text's** (no bold of its own) | `config.mjs colorToken` → `.pool-b` / `.pool-m` |
 | The damage code | `Fi`, `Sl` | its damage type's color (`TWOD12.subtypeInk` on light, `subtypeColors` via `--sc-d` on dark) | 600 | `.dcode`, `.dtamt`, `.cc-sub`, `.rd-sub` |
 - A surface never restyles these classes with its own weight. A surface whose page tokens are wrong for it gives the shared classes its inks by setting `--c-body` / `--c-mind` on its root (the roll dialog: `items-dialogs.css`, `.twod12.rolldlg`), never a `.pool-b { … font-weight }` rule of its own.

@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n924-damage-icons",
+     "v": "v0.0.924",
+     "title": "The painted damage icons",
+     "do": "In Dark, then in Light, open **Aveline (level 1)** and her Smite's card, roll it on a target and apply the damage. Give **Kaela (level 1)** a Resistance (look at the window's 12 types, then at her sheet). Open an **Ogre Chieftain**'s Builder tab.",
+     "expect": "Every damage type, the heart and the brain are the painted icons, sharp and whole, about 18 px, level with the words. No line of a card, button or chip is broken, cut or much taller. The hammer and the horns can be made out on dark.",
+     "rev": 1
+    },
+    {
      "id": "n923-damage-colors",
      "v": "v0.0.923",
      "title": "Damage type colors in light mode",

@@ -436,3 +436,33 @@
 .twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > i:first-child { border-right: 0; }
 .twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > .ti-name { display: none; }
+
+/* ---- The painted damage icons (v0.0.924): the 12 damage types, the heart (.dti-v, Vigor) and the brain (.dti-r, Resolve). `<i class="dti dti-fi">`:
+   a picture with its own colors, drawn for 18px and never smaller; it follows a larger text. No `background`
+   shorthand here: it would clear the picture. Source: tools/damage-icon-art.mjs. ---- */
+i.dti.dti.dti {
+  display: inline-block;
+  flex: none;
+  width: max(18px, 1.35em);
+  height: max(18px, 1.35em);
+  vertical-align: -0.36em;
+  background-color: transparent;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+i.dti.dti.dti::before { content: none; }
+i.dti.dti.dti-ac { background-image: url("../icons/damage/ac.svg"); }
+i.dti.dti.dti-bl { background-image: url("../icons/damage/bl.svg"); }
+i.dti.dti.dti-co { background-image: url("../icons/damage/co.svg"); }
+i.dti.dti.dti-el { background-image: url("../icons/damage/el.svg"); }
+i.dti.dti.dti-fi { background-image: url("../icons/damage/fi.svg"); }
+i.dti.dti.dti-fo { background-image: url("../icons/damage/fo.svg"); }
+i.dti.dti.dti-ho { background-image: url("../icons/damage/ho.svg"); }
+i.dti.dti.dti-pi { background-image: url("../icons/damage/pi.svg"); }
+i.dti.dti.dti-ps { background-image: url("../icons/damage/ps.svg"); }
+i.dti.dti.dti-sl { background-image: url("../icons/damage/sl.svg"); }
+i.dti.dti.dti-th { background-image: url("../icons/damage/th.svg"); }
+i.dti.dti.dti-un { background-image: url("../icons/damage/un.svg"); }
+i.dti.dti.dti-v { background-image: url("../icons/damage/v.svg"); }
+i.dti.dti.dti-r { background-image: url("../icons/damage/r.svg"); }

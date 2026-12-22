@@ -1,6 +1,6 @@
-no extra, one target (GM): 974eea83c3bd
-no extra, one target (player): 974eea83c3bd
-no extra, several targets (GM): 14b3f40fca27
-no extra, several targets (player): 14b3f40fca27
+no extra, one target (GM): fce44281d980
+no extra, one target (player): fce44281d980
+no extra, several targets (GM): db5cb2fcc674
+no extra, several targets (player): db5cb2fcc674
 one target, an extra: the same card: true | the player's: true
 several targets, two extras: the same card: true | no extra button anywhere: true

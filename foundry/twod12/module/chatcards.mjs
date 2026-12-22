@@ -19,9 +19,9 @@ export const subName = s => SUBS[s]?.[0] ?? (s || "Untyped");
 export const subCode = s => (s ? `<span class="cc-sub" style="${subStyle(s)}">${esc(s)}</span>` : "");
 const POOL = { B: "Vigor", M: "Resolve", C: "Vigor or Resolve" };
 /** The pool's icon: a heart for Vigor, a brain for Resolve (both for a [C] choice). */
-export const poolIc = p => (p === "M" ? '<i class="fa-solid fa-brain cc-pr" aria-hidden="true"></i>'
-  : p === "C" ? '<i class="fa-solid fa-heart cc-pv" aria-hidden="true"></i><i class="fa-solid fa-brain cc-pr" aria-hidden="true"></i>'
-    : '<i class="fa-solid fa-heart cc-pv" aria-hidden="true"></i>');
+export const poolIc = p => (p === "M" ? '<i class="dti dti-r cc-pr" aria-hidden="true"></i>'
+  : p === "C" ? '<i class="dti dti-v cc-pv" aria-hidden="true"></i><i class="dti dti-r cc-pr" aria-hidden="true"></i>'
+    : '<i class="dti dti-v cc-pv" aria-hidden="true"></i>');
 const poolSr = p => `<span class="cc-sr">${POOL[p] ?? "Vigor"}</span>`;
 const sg = n => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 const modCls = n => (n >= 0 ? "cc-plus" : "cc-minus");

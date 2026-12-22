@@ -75,6 +75,10 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n924-damage-icons · v0.0.924 · The painted damage icons
+Do: In Dark, then in Light, open **Aveline (level 1)** and her Smite's card, roll it on a target and apply the damage. Give **Kaela (level 1)** a Resistance (look at the window's 12 types, then at her sheet). Open an **Ogre Chieftain**'s Builder tab.
+Expect: Every damage type, the heart and the brain are the painted icons, sharp and whole, about 18 px, level with the words. No line of a card, button or chip is broken, cut or much taller. The hammer and the horns can be made out on dark.
+
 ### n923-damage-colors · v0.0.923 · Damage type colors in light mode
 Do: In Light, open **Kaela (level 1)** and give her the Resistances Acid 1, Cold 1, Electricity 1 and Holy 1. Then open **Aveline (level 1)** and her Smite's card.
 Expect: The four words are easy to read and still look green, blue, yellow-brown and gold-brown. On a dark sheet they are as bright as before.

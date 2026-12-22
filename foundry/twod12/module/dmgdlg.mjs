@@ -171,7 +171,7 @@ export function dmgLedger(inp, st) {
 const subWord = s => s || "Untyped";
 
 /* ------------------------------------------------------------------ the HTML */
-const poolIcon = p => (p === "M" ? '<i class="fa-solid fa-brain rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="fa-solid fa-heart rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
+const poolIcon = p => (p === "M" ? '<i class="dti dti-r rd-pr" aria-hidden="true"></i><span class="rd-sr">Resolve</span>' : '<i class="dti dti-v rd-pv" aria-hidden="true"></i><span class="rd-sr">Vigor</span>');
 const subB = s => (s ? ` <b class="rd-sub" style="${subStyle(s)}">${esc(s)}</b>` : "");
 const amtHtml = a => (a?.t ? `${a.pool ? poolIcon(a.pool) : ""} ${esc(a.t)}${subB(a.sub)}` : "");
 const chev = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';

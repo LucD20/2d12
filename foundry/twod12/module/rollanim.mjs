@@ -842,12 +842,10 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
     const tile = document.createElement("div");
     tile.className = "ra-dmg-tile";
     tile.style.setProperty("--dc", c.color || "#efe6d5");
-    const poolIcon = c.pool === "R" ? "\u25C8" : "\u2665";
-    const poolColor = c.pool === "R" ? "var(--ui-res-ink)" : "var(--ui-vig-ink)";
 
     const head = document.createElement("div");
     head.className = "ra-dmg-head";
-    head.innerHTML = `<span style="color:${poolColor}">${poolIcon}</span><span>${c.subName}</span>`;
+    head.innerHTML = `<i class="dti dti-${c.pool === "R" ? "r" : "v"}" aria-hidden="true"></i><span>${c.subName}</span>`;
 
     const num = document.createElement("div");
     num.className = "ra-dmg-num";
