@@ -16,7 +16,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.9 | 98 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.3 | 93 |
-| 13-archer.md | Archer | archer |  | 3.2 | 86 |
+| 13-archer.md | Archer | archer |  | 2.5 | 92 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.8 | 71 |
@@ -326,19 +326,20 @@ Action cards: Judge (38, Paladin Feature 1, At-will); Smite (40, Paladin Feature
 
 ## 13-archer.md: Archer
 
-- 23: ## The Archer by Level
-- 33: ## Level 1
-- 35:   ### Level 1: Features
-- 51:   ### Level 1: Hallmark Action
-- 59:   ### Level 1: Hallmark Reaction
+- 22: ## The Archer by Level
+- 30: ## Level 1
+- 32:   ### Archer Features
+- 47:   ### Hallmark Action
+- 55:   ### Hallmark Reaction
+- 63:   ### Skill Talent
 - 67: ## Level 2
-- 69:   ### Level 2: Escalation Hook
-- 75:   ### Level 2: Encounter Pick
-- 83: ## Level 3
+- 69:   ### Escalation Hook
+- 75:   ### Encounter Pick
+- 83:   ### Talent
+- 87: ## Level 3
+- 89:   ### Skill Talent
 
-Action cards: Shifting Aim (41, Archer Feature 1); Darting Blade (43, Archer Feature 1, Round); Steady Draw (47, Archer Feature 1); Harrying Shot (49, Archer Feature 1, At-will); Quick Shots (55, Archer Hallmark Action 1, Round); Strafe (57, Archer Hallmark Action 1, Round); Slip Away (63, Archer Hallmark Reaction 1, Turn); Snap Shot (65, Archer Hallmark Reaction 1, Round); Thrill of the Kill (73, Archer Feature 2); Volley (79, Archer Encounter Action 2, Encounter); Covering Fire (81, Archer Encounter Action 2, Encounter)
-
-Open (to be decided) boxes: 20: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
+Action cards: Shifting Aim (39, Archer Feature 1); Darting Blade (41, Archer Feature 1, Round); Steady Draw (43, Archer Feature 1); Harrying Shot (45, Archer Feature 1, At-will); Quick Shots (51, Archer Hallmark Action 1, Round); Strafe (53, Archer Hallmark Action 1, Round); Slip Away (59, Archer Hallmark Reaction 1, Turn); Snap Shot (61, Archer Hallmark Reaction 1, Round); Thrill of the Kill (73, Archer Feature 2); Volley (79, Archer Encounter Action 2, Encounter); Covering Fire (81, Archer Encounter Action 2, Encounter)
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
