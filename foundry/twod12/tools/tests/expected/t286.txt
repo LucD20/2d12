@@ -1,9 +1,9 @@
 12 types, both variants: 12 true
 the book's pair equals Foundry's: true
-  Ac Acid light #3f7a12 dark #8bc34a
+  Ac Acid light #376a0f dark #8bc34a
   Bl Blunt light #5a4a36 dark #b9a58c
-  Co Cold light #136f8f dark #4fc3e8
-  El Electricity light #7d6a00 dark #e3cf3b
+  Co Cold light #116684 dark #4fc3e8
+  El Electricity light #6e5d00 dark #e3cf3b
   Fi Fire light #a63a17 dark #ef6a3a
   Fo Force light #6a35b8 dark #a77ce8
   Ho Holy light #805306 dark #e0a83a

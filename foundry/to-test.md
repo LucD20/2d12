@@ -75,6 +75,10 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n923-damage-colors · v0.0.923 · Damage type colors in light mode
+Do: In Light, open **Kaela (level 1)** and give her the Resistances Acid 1, Cold 1, Electricity 1 and Holy 1. Then open **Aveline (level 1)** and her Smite's card.
+Expect: The four words are easy to read and still look green, blue, yellow-brown and gold-brown. On a dark sheet they are as bright as before.
+
 ### n922-light-sheet · v0.0.922 · The light sheet: one cream page
 Do: In Light, open **Tobin (level 1)** in a combat, on his turn: look at the Actions tab with AP left, open Heckle, then spend all his AP and use a Once per round Action. Click every other tab. Open an **Ogre Chieftain** (Actions and Builder). Then set Tobin's own sheet to Dark (Configure Sheet) while the rest is Light.
 Expect: The page is the same cream from top to bottom, with tan only on boxes and open rows. The Frequency bands are deeper and end before the middle of the row, with dark words. At 0 AP the costs are plain outlines (no dashes, no line through) and the AP diamonds have blue edges. The scrollbar is slim and brown. Tobin's dark sheet looks as it did before, with the slim scrollbar.

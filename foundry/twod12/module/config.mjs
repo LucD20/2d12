@@ -126,10 +126,10 @@ export const TWOD12 = {
     Un: "fa-solid fa-skull"
   },
   subtypeInk: {
-    Ac: "#3f7a12",
+    Ac: "#376a0f",
     Bl: "#5a4a36",
-    Co: "#136f8f",
-    El: "#7d6a00",
+    Co: "#116684",
+    El: "#6e5d00",
     Fi: "#a63a17",
     Fo: "#6a35b8",
     Ho: "#805306",

@@ -15,3 +15,4 @@ console.log("light, on the page, at least 4.5:", ["--ui-head", "--ui-mute", "--u
 console.log("damage types under 4.5 on an open card:", Object.entries(TWOD12.subtypeInk).filter(([, c]) => ratio(c, box) < 4.5).map(([k]) => k).join(", ") || "none");
 const at = css.indexOf("@scope (.theme-light) to (.theme-dark) {"), scope = css.slice(at);
 console.log("the light rules are scoped, and start at the sheet:", at > 0 && !/\.twod12-type|\.twod12-actor/.test(scope));
+if (Object.values(TWOD12.subtypeInk).some(c => ratio(c, box) < 4.5)) process.exit(1);

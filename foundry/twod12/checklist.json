@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n923-damage-colors",
+     "v": "v0.0.923",
+     "title": "Damage type colors in light mode",
+     "do": "In Light, open **Kaela (level 1)** and give her the Resistances Acid 1, Cold 1, Electricity 1 and Holy 1. Then open **Aveline (level 1)** and her Smite's card.",
+     "expect": "The four words are easy to read and still look green, blue, yellow-brown and gold-brown. On a dark sheet they are as bright as before.",
+     "rev": 1
+    },
+    {
      "id": "n922-light-sheet",
      "v": "v0.0.922",
      "title": "The light sheet: one cream page",
