@@ -293,6 +293,16 @@ Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc 
 Expect: The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.
 Rev: 1
 
+### n916-typed-card · v0.0.916 · A typed message with buttons is a card
+Do: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, type in chat: "Collapsing ceiling", a new line (Shift+Enter), "Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets]." Click the Pressed icon with nobody targeted, then with the Orc and the Goblin targeted; then again on Aveline. Type a message with no button. If a player is connected, they click a button of your message too.
+Expect: A card with a gold left edge, "Collapsing ceiling" as its title and the buttons in the sentence. The first click shows "no target" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.
+Rev: 1
+
+### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
+Do: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click "Flanking" under the first, and roll. Then give him a Buckler in the other hand and open it again.
+Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown; each "Your roll" counts only what is above and under it. A click strikes Flanking and lowers that column. "The roll" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
+Rev: 1
+
 ### n915-fireblood-try · v0.0.915 · Fireblood's Try it
 Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Cinder Stride, Fire Bolt and Basic Attack under "They use".
 Expect: It starts with a Fire spell of 2 AP picked and says "Applies." Cinder Stride applies too ("has Path Fire"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.

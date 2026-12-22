@@ -478,10 +478,23 @@ const DEF_NAME = { AD: "Armor Defense", WD: "Ward Defense" };
 /**
  * v0.0.444 (group 2; Lucas, 2026-11-19: "it shows buttons for each weapon to use"; "make sure to make all fill a single line"): two held weapons
  * that fit the Action: what the weapon changes, a column each (its Distance, its Tiers, its roll with its hand's Banes), each line on one line.
- * inp.dual = { current, weapons: [{ id, name, hand, dist, thrown, out, banes: [{ n, text }], tiers: { ap: outcomes } }] }
+ * inp.dual = { current, weapons: [{ id, name, hand, dist, thrown, out, banes: [{ n, text }], mods: [chip], tiers: { ap: outcomes } }], apart: [id] }
  */
+const HAND_BANES = ["syn:hand", "syn:onehand"];
+/** Pure (v0.0.916): the columns' chips (rollinput.mjs modChips, a list each) compared: apart, the ids that don't count alike with every weapon, and
+ *  own, each column's chips of those ids that are on. A several-target chip about one creature stays in its block. */
+export function splitMods(lists) {
+  const onIn = lists.map(l => new Map(l.filter(c => c.start === "on" && !HAND_BANES.includes(c.id) && ["boon", "bane", "fav", "doom"].includes(c.kind)).map(c => [c.id, c])));
+  const like = (a, b) => !!a && !!b && a.kind === b.kind && a.n === b.n;
+  const apart = [...new Set(onIn.flatMap(m => [...m.keys()]))].filter(id => !onIn.every(m => like(m.get(id), onIn[0].get(id))));
+  return { apart, own: onIn.map(m => apart.map(id => m.get(id)).filter(Boolean)) };
+}
+/** What counts the same with every weapon: the dialog's chips without the columns' own (their hand Banes, and what splitMods set apart). */
+export const alikeInp = inp => (inp.dual ? { ...inp, chips: (inp.chips ?? []).filter(c => !HAND_BANES.includes(c.id) && !(inp.dual.apart ?? []).includes(c.id)) } : inp);
+/** One weapon's roll: what counts for all, and its column's own. */
+const columnInp = (inp, w) => { const a = alikeInp(inp); return { ...a, chips: [...a.chips, ...(w.banes ?? []).map(b => ({ id: b.id, scope: "shared", row: "banes", kind: "bane", n: b.n, label: b.text, start: "on" })), ...(w.mods ?? [])] }; };
 export function dualHtml(inp, st, v, can = false) {
-  const ws = inp.dual?.weapons ?? [], cur = ws.find(w => w.id === inp.dual.current) ?? ws[0];
+  const ws = inp.dual?.weapons ?? [];
   const dmg = (tiers, n) => { const lines = poolLines(tiers?.[n], []); const riders = (tiers?.[n]?.riders ?? []).map(r => ` <span class="rd-rider">${r}</span>`).join(""); const d = lines.map(l => `<span class="rdc-pv ${l.pool === "M" ? "r" : "v"}">${poolIcon(l.pool)} ${l.segs.map(x => `${esc(x.t)}${x.sub ? ` <b class="rd-sub" style="${subStyle(x.sub)}">${esc(x.sub)}</b>` : ""}`).join(" + ")}</span>`).join(' <span class="rd-psep">+</span> '); return d || riders ? `${d}${riders}` : "&mdash;"; };
   const head = `<div class="rdd-r rdd-h"><b></b>${ws.map(w => `<span><b>${esc(w.name)}</b> <small>${esc(w.hand)}</small></span>`).join("")}</div>`;
   const dist = `<div class="rdd-r"><b>Distance</b>${ws.map(w => `<span>${esc(w.dist || "—")}</span>`).join("")}</div>`;
@@ -490,11 +503,13 @@ export function dualHtml(inp, st, v, can = false) {
   // v0.0.449 (Lucas, g2-handmenu: "I mean in the roll dialog"): a weapon's hand Bane is a button: a click switches it off for this roll (the same
   // chip as a one-weapon dialog's: st.toggled by its id, so the other weapon's Roll keeps the choice), again on
   const on = b => st.toggled?.[b.id] !== false;
-  // the roll: the dialog's count without the current weapon's hand Banes that are on, plus each weapon's own that are on
-  const dl = diceLine(inp, st), base = (dl.banes ?? 0) - (cur?.banes ?? []).filter(on).reduce((t, b) => t + b.n, 0);
-  const roll = `<div class="rdd-r rdd-roll"><b>Your roll</b>${ws.map(w => { const n = base + w.banes.filter(on).reduce((t, b) => t + b.n, 0); return `<span><span class="rdd-dice">${esc(dl.dice)} ${sgn(dl.mod)}</span> ${counts(dl.boons, Math.max(0, n))}</span>`; }).join("")}</div>`;
+  // the roll: what counts for every weapon, plus each weapon's own (v0.0.916: counted as the roll counts it, the limits of the names and Favored too)
+  const roll = `<div class="rdd-r rdd-roll"><b>Your roll</b>${ws.map(w => { const dl = diceLine(columnInp(inp, w), st); return `<span><span class="rdd-dice">${esc(dl.dice)} ${sgn(dl.mod)}</span> ${counts(dl.boons, dl.banes)}</span>`; }).join("")}</div>`;
   // each Bane and the out-of-range reason on a line of its own, never wrapped
-  const notes = ws.some(w => w.banes.length || w.out) ? `<div class="rdd-r rdd-notes"><b></b>${ws.map(w => `<span>${w.banes.map(b => `<button type="button" class="rdd-bane${on(b) ? "" : " off"}" data-act="dualbane" data-id="${esc(b.id ?? "")}" aria-pressed="${on(b)}">▼${b.n} ${esc(b.text)}</button>`).join("")}${w.out ? `<i class="rdd-out">${esc(w.out)}</i>` : ""}</span>`).join("")}</div>` : "";
+  // v0.0.916 (Lucas, the mockup's option 1): a Boon or Bane that counts with this weapon only, in the same shape, a Boon in its own ink
+  const btn = (id, words, off, boon) => `<button type="button" class="rdd-bane${boon ? " rdd-boon" : ""}${off ? " off" : ""}" data-act="dualbane" data-id="${esc(id ?? "")}" aria-pressed="${!off}">${words}</button>`;
+  const own = c => { const l = lineOf(c, st); return btn(c.id, esc(`${l.amount}${["fav", "doom"].includes(c.kind) ? ":" : ""} ${l.name.replace(/ \((?:Doomed|Favored|\d+ Banes?)\)$/, "")}`), !on(c), ["boon", "fav"].includes(c.kind)); };
+  const notes = ws.some(w => w.banes.length || w.mods?.length || w.out) ? `<div class="rdd-r rdd-notes"><b></b>${ws.map(w => `<span>${(w.mods ?? []).map(own).join("")}${w.banes.map(b => btn(b.id, `▼${b.n} ${esc(b.text)}`, !on(b), false)).join("")}${w.out ? `<i class="rdd-out">${esc(w.out)}</i>` : ""}</span>`).join("")}</div>` : "";
   return `<div class="rd-dual" style="--n:${ws.length}">${head}${dist}${tiers}${roll}${notes}</div>`;
 }
 
@@ -690,7 +705,8 @@ export const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {}
  * The ledger: the groups in order, each { id, title, open, openText, foldText, right, add, lines, subs: [{ uuid, name, img, def, add, lines }] }.
  * A group is open when st.fold["g:<id>"] is set (folded at first; the state is kept across a restart as the rest of st).
  */
-export function ledger(inp, st) {
+export function ledger(inp0, st) {
+  const inp = alikeInp(inp0);   // two weapons: each column has its own hand Bane, and (v0.0.916) what counts with it alone
   const v = versionOf(inp, st), live = liveCreatures(inp, st), save = !!inp.save, multi = !!inp.multi;
   const opened = id => !!st.fold?.[`g:${id}`];
   const out = [];
@@ -710,8 +726,7 @@ export function ledger(inp, st) {
     for (const g of out) { g.open = opened(g.id); for (const l of g.lines) l.more = !!st.more?.[l.id]; }
     return out;
   }
-  const drop = c => inp.dual && ["syn:hand", "syn:onehand"].includes(c.id);   // two weapons: each column has its own hand Bane
-  const shared = chipsOf(inp, st, "shared").filter(c => !drop(c));
+  const shared = chipsOf(inp, st, "shared");
   const single = !multi && live.length === 1 && !save ? live[0] : null, own = single ? chipsOf(inp, st, single.uuid) : [];
   const all = [...shared, ...own], less = lessOf(all, st);
   const rollOk = c => inRoll(c) && (!save || (c.kind !== "plus" && c.kind !== "minus"));
@@ -800,7 +815,7 @@ export function dialogHtml(inp, st) {
   const totalSurge = (Math.trunc(Number(inp.spell?.baseSurge)) || 0) + (ov?.extraSurge || 0);
   const vers = (inp.versions ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Version">${inp.versions.map(x => `<button type="button" data-act="ver" data-ap="${x.ap}" aria-pressed="${Number(x.ap) === Number(v?.ap)}"${x.disabled ? ` data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}</button>`).join("")}</div>` : "";
   const live = liveCreatures(inp, st), named = live.filter(c => !["self", "none"].includes(c.uuid));
-  const allShared = chipsOf(inp, st, "shared").filter(c => !inp.dual || !["syn:hand", "syn:onehand"].includes(c.id));
+  const allShared = chipsOf(alikeInp(inp), st, "shared");
   const spenders = allShared.filter(c => c.id === "syn:smite" || c.id === "syn:steadyde");
   const spenderHtml = spenders.map(c => {
     const on = chipOn(c, st);

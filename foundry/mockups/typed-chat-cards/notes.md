@@ -1,6 +1,6 @@
 # Chips in a typed chat message; two weapons, one bonus (mockup, 2026-12-22)
 
-Lucas, on n829-pressed-walks-away: "works, but i think we should work on a mockup for chat cards, i havent thought about it and didnt think we could create stylized buttons". Nothing is built. Build: `node foundry/mockups/typed-chat-cards/build.mjs && node foundry/mockups/typed-chat-cards/shots.cjs`.
+Lucas, on n829-pressed-walks-away: "works, but i think we should work on a mockup for chat cards, i havent thought about it and didnt think we could create stylized buttons". **Built in v0.0.916: C and 1 (Lucas: "Build C and 1").** Build: `node foundry/mockups/typed-chat-cards/build.mjs && node foundry/mockups/typed-chat-cards/shots.cjs`.
 
 `index.html` holds everything (tokens.css and the fonts inlined; the roll dialog's rules copied by line from `items-dialogs.css`). The chat is 300px wide. Screenshots: `today-*.png`, `a-*.png`, `b-*.png`, `c-*.png`, `dual-today-*.png`, `dual-one-*.png`, `dual-two-*.png`, each `-dark` and `-light`.
 

@@ -1,0 +1,31 @@
+--- a Boon with the Dirk only, whichever weapon the window opened on
+on the Dirk: under the Dirk, counted there alone: true 
+  the ledger has no line of it, and its sum is for both: true 
+  drawn as the Boon's button: true 
+on the Buckler: under the Dirk, counted there alone: true 
+  the ledger has no line of it, and its sum is for both: true 
+  drawn as the Boon's button: true 
+off by a click: struck, out of its column, and out of what is rolled: true 
+--- what counts for both stays in the ledger
+Pressed: a line, counted in both columns: true 
+--- one weapon in hand and thrown: Flanking and the range go to their own column
+two columns: true 
+[["in hand",["Flanking"]],["thrown",["You are Engaged (Doomed)","Engaged with Aveline (level 1)"]]]
+a Doomed of one use: named: true 
+Flanking in hand; Engaged thrown: true 
+--- one target's and several targets' chips compared (pure)
+not on, or not as many: apart; the hand's Banes have their own place: true 
+--- a typed message's chips: who each went to
+Condition: the two targeted; nobody targeted, no target: true 
+Damage: the two targeted; nobody targeted, no target: true 
+a movement with nobody targeted: no target: true 
+a chip outside a typed message is not followed: true 
+--- the record and its foot (pure)
+no target, until it is used: true 
+a second use adds its names, each once; the rows in the chips' order: true 
+nothing told, nothing written; nothing used, no foot: true 
+a name is text, never HTML: true 
+a title line: short, no chip, not a sentence: true 
+--- the use written on the message
+two uses at once: both kept, without what is in parentheses: true 
+a player on another's message asks the GM: true 

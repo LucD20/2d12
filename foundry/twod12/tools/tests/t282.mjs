@@ -47,4 +47,4 @@ console.log("the menu's warning plain text:", mW.warn, "|", mW.warnKey === undef
 console.log("the dialog's Banes are buttons:", (d.match(/data-act="dualbane"/g) ?? []).length, d.includes('data-id="syn:onehand"'));
 const stOff = RD.newState(inp); stOff.toggled = { ...(stOff.toggled ?? {}), "syn:onehand": false };
 const dOff = RD.dualHtml(inp, stOff, inp.versions[0]);
-console.log("off: struck, out of both rolls:", dOff.includes('class="rdd-bane off" data-act="dualbane" data-id="syn:onehand" aria-pressed="false"'), "|", strip(dOff).match(/Your roll .*?(?= ▼3 Two)/)?.[0], "| the window toggles it:", win.includes('else if (a === "dualbane" && b.dataset.id) st.toggled[b.dataset.id] = st.toggled[b.dataset.id] === false;'));
+console.log("off: struck, out of both rolls:", dOff.includes('class="rdd-bane off" data-act="dualbane" data-id="syn:onehand" aria-pressed="false"'), "|", strip(dOff).match(/Your roll .*?(?= ▼3 Two)/)?.[0], "| the window toggles it:", win.includes('else if (a === "dualbane" && b.dataset.id) { if (st.toggled[b.dataset.id] === false) delete st.toggled[b.dataset.id]; else st.toggled[b.dataset.id] = false;'));

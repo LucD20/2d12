@@ -73,6 +73,7 @@ import { lightInfo } from "./sightgate.mjs";
 import { hearInfo } from "./senses.mjs";   // v0.0.317: why a token hears (or not)
 import { registerLightLabel, registerLightTool, sliderInfo } from "./lightlabel.mjs";
 import { registerDamageReport } from "./damagelog.mjs";
+import { drawTyped, typedCtx, typedDone, labelOf, saveUse } from "./typedmsg.mjs";
 import { registerEncounterLog } from "./enclog.mjs";
 import { registerAssessSocket } from "./assess.mjs";   // v0.0.655 (Assess): the GM writes what a player learned
 import { updateUseButtons, useGrant, registerGrantCardHooks } from "./freeuse.mjs";
@@ -388,6 +389,7 @@ Hooks.on("renderActorDirectory", (app, html) => {
     bar.append(b);
   } catch (e) { console.warn("twod12 | the New character button", e); }
 });
+Hooks.on("renderChatMessageHTML", (msg, html) => { try { drawTyped(msg, html); } catch (e) { console.warn("twod12 | a typed message's card", e); } });   // v0.0.916: a typed message with chips is a card
 Hooks.on("renderChatMessageHTML", collapsibleCards);
 // v0.0.358 (Lucas: "just the message by itself; no title, no time, no trash bin"): a message that is only one of the system's lines shows no header
 // (the right-click menu still deletes it)
@@ -487,7 +489,7 @@ function bindDocumentHandlers(doc) {
     const inl = ev.target.closest?.("[data-twod12-inline]");
     if (!inl || !["Condition", "Effect"].includes(inl.dataset.twod12Inline)) return;
     if (!inl.closest?.(".chat-message, .message, #chat-log")) return;
-    try { ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "twod12Chip", kind: inl.dataset.twod12Inline, cfg: JSON.parse(inl.dataset.cfg), messageId: inl.closest("[data-message-id]")?.dataset.messageId ?? "" })); } catch (err) { /* no data */ }
+    try { ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "twod12Chip", kind: inl.dataset.twod12Inline, cfg: JSON.parse(inl.dataset.cfg), messageId: inl.closest("[data-message-id]")?.dataset.messageId ?? "", ...(inl.dataset.typed !== undefined ? { typed: inl.dataset.typed, typedLabel: labelOf(inl) } : {}) })); } catch (err) { /* no data */ }
   });
   doc.addEventListener("click", async ev => {
     const inl = ev.target.closest?.("[data-twod12-inline]");
@@ -497,7 +499,8 @@ function bindDocumentHandlers(doc) {
       if (NAMES_ITEM.has(inl.dataset.twod12Inline) && !ev.target.closest?.("i, img, svg, .ti-use")) {
         try { const { openChip } = await import("./inline.mjs"); if (await openChip(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null })) return; } catch (err) { console.warn("twod12 | chip name", err); }
       }
-      try { await handleInline(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), { message: game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null }); } catch (err) { console.error("twod12 | inline roll failed", err); }
+      const cm = game.messages.get(inl.closest("[data-message-id]")?.dataset.messageId) ?? null, cx = { message: cm, ...typedCtx(inl) };
+      try { await handleInline(inl.dataset.twod12Inline, JSON.parse(inl.dataset.cfg), cx); await typedDone(inl, cm, cx); } catch (err) { console.error("twod12 | inline roll failed", err); }
       return;
     }
     const fd = ev.target.closest?.(".cc-fade");
@@ -548,7 +551,8 @@ Hooks.once("ready", async () => {
     if (data?.type !== "twod12Chip") return;
     const hits = canvas.tokens.placeables.filter(t => t.visible && t.actor && t.bounds.contains(data.x, data.y)), token = hits[hits.length - 1];
     if (!token) { ui.notifications.warn("Drop it on a token."); return false; }
-    import("./inline.mjs").then(m => m.dropChip(data.kind, data.cfg, token.document, game.messages.get(data.messageId) ?? null)).catch(err => console.warn("twod12 | a dropped chip", err));
+    const cm = game.messages.get(data.messageId) ?? null;
+    import("./inline.mjs").then(async m => { await m.dropChip(data.kind, data.cfg, token.document, cm); if (cm && data.typed !== undefined) await saveUse(cm, data.typed, { label: data.typedLabel, names: [token.name] }); }).catch(err => console.warn("twod12 | a dropped chip", err));
     return false;
   });
   registerSocket();

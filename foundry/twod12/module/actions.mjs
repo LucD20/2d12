@@ -904,7 +904,9 @@ export async function useAction(actor, item, opts = {}) {
   const bandNums = !wUse && (it.traits.has("power") || it.traits.has("spell")) ? distanceNums(it.distance) : null;
   const bandRange = bandNums && bandNums.length > 1 ? bandNums.join("/") : "";
   const wKey = previewWeapon ? `${previewWeapon.id}${wUse?.thrown && hasProp(previewWeapon, "thrown") && !hasProp(previewWeapon, "ranged") ? ":throw" : ""}` : undefined;   // a far target is thrown at by itself
-  const useTraits = new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(wUse?.mode ? [wUse.mode] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "projectile") ? ["projectile"] : []), ...(wUse?.mode === "ranged" && !wUse.thrown && hasProp(previewWeapon, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
+  // v0.0.916: the traits of this use, by weapon (w, its weaponUse u), so the roll window's columns read each weapon as the roll itself does
+  const useTraitsOf = (w, u) => new Set([...it.traits, ...(opts.useOption === "unfailing" ? ["unfailing"] : []), ...(u?.mode ? [u.mode] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "projectile") ? ["projectile"] : []), ...(u?.mode === "ranged" && !u.thrown && hasProp(w, "firearm") ? ["firearm"] : [])]);   // v0.0.208: with a Firearm weapon, a [Firearm] Action   // a Weapon Action with a Projectile weapon is a [Projectile] Action (v0.0.594: trait keys projectile, firearm; the same words as the weapon properties)
+  const useTraits = useTraitsOf(previewWeapon, wUse);
   // v0.0.188: a Weapon Action with a Two-handed weapon also matches "Two-handed weapon" in settings (Heavy Blows); not shown as a trait.
   // v0.0.320 (pack AU part 2): "Attack" in settings = an Action that rolls against another creature (the Elite ladder's 1 Boon on its first attack each round)
   // v0.0.410 (pack F2; book, Setup): with a Setup (its own, or Hallowed Stance's), the Distance and the targets are checked after it: out of range now is a note
@@ -916,7 +918,8 @@ export async function useAction(actor, item, opts = {}) {
   if (useTraits.has("strike") && it.traits.has("weapon") && previewWeapon && !it.noOffhandBane) {
     try { const hb = handBanes(actor.itemTypes?.weapon ?? [], previewWeapon, isFists(previewWeapon)); if (hb.banes) handMods.push({ id: "syn:hand", name: hb.banes === 3 ? "Strung, the other hand full" : hb.banes === 2 ? "Off hand" : hb.why.startsWith("Fists") ? "Fists, off hand" : "Off hand (Light)", boons: 0, banes: hb.banes, match: true, predicate: hb.why }); } catch (e) { console.warn("twod12 | hands", e); }
   }
-  const rollUse = new Set([...useTraits, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(previewWeapon, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(previewWeapon, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && previewWeapon?.id ? [`__weapon:${previewWeapon.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUseOf = (w, tr) => new Set([...tr, ...itemIdMarks(item), ...(it.traits.has("weapon") && hasProp(w, "twohanded") ? ["__twohanded"] : []), ...(it.traits.has("weapon") && hasProp(w, "light") ? ["__light"] : []), ...(it.traits.has("weapon") && w?.id ? [`__weapon:${w.id}`] : []), ...(rollsAtOthers && src.kind ? ["__attack"] : [])]);
+  const rollUse = rollUseOf(previewWeapon, useTraits);
   // A ranged weapon: the distance to the target decides the banes (far range 1, maximum range 2).
   let extraMods = [...handMods];
   const coverNotices = [];   // v0.0.267 (Lucas): a cover level the Action ignores is a notice (the small chip), not a chip to untick
@@ -1070,33 +1073,42 @@ export async function useAction(actor, item, opts = {}) {
     const band = rangeBand(squaresBetween(selfToken, targetToken), wUse.range);
     if (band?.out && withSetup) setupNotices.push({ text: `Out of range now: the Setup first`, icon: "fa-person-walking-arrow-right", why: `${targetToken.name} is ${band.squares} squares away (the maximum is ${band.max}). The Distance is checked after the Setup: if no valid target is in range then, the rest of the Action doesn't happen and its cost is still paid.` });
     else if (band?.out) { outOfRange = `out of range (${band.squares} sq., the maximum is ${band.max}${wUse.thrown ? ", thrown" : ""})`; ui.notifications.warn(`${targetToken.name} is out of range: ${band.squares} squares away, the maximum is ${band.max}${wUse.thrown ? " (thrown)" : ""}.`); }
-    else if (band?.banes) { const rb = Math.max(0, band.banes - (lessRange.all ? band.banes : lessRange.length ? 1 : 0)); if (rb) extraMods.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${lessRange[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${previewWeapon.name}: Range ${wUse.range}` }); }
-    if (wUse.long && band && band.squares <= 1) extraMods.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${previewWeapon.name} is Long: 1 Bane (Field) against adjacent creatures` });
   }
-  // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
-  // v0.0.407 (Stage 0 in Foundry; book, Chapter 3): while you are Engaged it is Doomed (roundrules.mjs ENGAGED_RANGED_DOOMED); "Ignore a Bane" (the Engaged Banes) still takes it away.
-  const rangedWeapon = useTraits.has("ranged");
-  // Flanking: [Melee] Actions gain a Field Boon for each other ally that flanks the target (the cancels first, then up to 2).
-  if (useTraits.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true }); if (fm) extraMods.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
-  if (rangedWeapon && selfToken) {
-    // v0.0.428: an Interrupt on "would enter a square adjacent to you" (Snap Shot) is rolled before the mover enters: it doesn't Engage you
-    const engagedNow = opts.notEngagedBy ? engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy) : isEngaged(selfToken);
-    // v0.0.520 (the cleanup audit, B3-025): a card that says it isn't Doomed for being Engaged (the setting engagedOk: Drawing Light)
-    if (engagedNow && !it.engagedOk && !ignoredBy(actor, "engagedSelf", useTraits).length) extraMods.push(ENGAGED_RANGED_DOOMED
-      ? { id: "syn:engaged", name: "You are Engaged (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "A [Ranged] Action while you are Engaged is Doomed" }
-      : { id: "syn:engaged", name: `You are Engaged (${ENGAGED_RANGED_BANES} Banes)`, boons: 0, banes: ENGAGED_RANGED_BANES, match: true, predicate: "Using a [Ranged] Action while you are Engaged is hard" });
-    if (!multi && rollsAtOthers && targetToken && !isAreaAction && !noEngagedTarget.length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Projectile] Actions); v0.0.584: not for an Area Action
-      extraMods.push({
-        id: "syn:engaged-target",
-        // v0.0.478 (Lucas's checklist, doomed-counts-five: it read as a second "Engaged" beside "You are Engaged"): it names whom the target is Engaged with
-        name: `Engaged with ${engagedWith(targetToken).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"}`,
-        boons: 0,
-        banes: 1,
-        bb: "field",
-        match: true,
-        predicate: `${targetToken.name} is Engaged with a creature other than you: shooting at it is harder`
-      });
-  }
+  // v0.0.916 (Lucas, 2026-12-22: "if i get a bonus with dirk but not shield, how would it show up?"): what the map gives one weapon's use against one
+  // target (its Range, Long, Flanking, Engaged), asked for the roll's weapon here and for each column of the roll window
+  const fieldModsOf = (w, u, tr) => {
+    const out = [], one = !multi && rollsAtOthers && !!selfToken && !!targetToken;
+    if (u?.range && one && !isAreaAction) {
+      const band = rangeBand(squaresBetween(selfToken, targetToken), u.range), less = ignoredBy(actor, "rangeBane", tr);
+      if (band?.banes && !band.out) { const rb = Math.max(0, band.banes - (less.all ? band.banes : less.length ? 1 : 0)); if (rb) out.push({ id: "syn:range", name: `${band.label}${rb < band.banes ? `, ${less[0]}` : ""}`, boons: 0, banes: rb, match: true, predicate: `${w.name}: Range ${u.range}` }); }
+      if (u.long && band && band.squares <= 1) out.push({ id: "syn:long", name: "Long weapon, adjacent", boons: 0, banes: 1, bb: "field", match: true, predicate: `${w.name} is Long: 1 Bane (Field) against adjacent creatures` });
+    }
+    // Ranged Combat While Engaged: a [Ranged] Action (a ranged Weapon Action, or any Action with the Ranged trait) while you are Engaged has 2 banes; against an Engaged creature, 1 bane (v0.0.169).
+    // v0.0.407 (Stage 0 in Foundry; book, Chapter 3): while you are Engaged it is Doomed (roundrules.mjs ENGAGED_RANGED_DOOMED); "Ignore a Bane" (the Engaged Banes) still takes it away.
+    // Flanking: [Melee] Actions gain a Field Boon for each other ally that flanks the target (the cancels first, then up to 2).
+    if (tr.has("melee") && !multi && rollsAtOthers && selfToken && targetToken) { const fm = flankingMod(selfToken, targetToken, { na: true }); if (fm) out.push(fm); }   // v0.0.302: no Flanking shows why (n/a)
+    if (tr.has("ranged") && selfToken) {
+      // v0.0.428: an Interrupt on "would enter a square adjacent to you" (Snap Shot) is rolled before the mover enters: it doesn't Engage you
+      const engagedNow = opts.notEngagedBy ? engagedWith(selfToken).some(t => (t.document?.uuid ?? t.uuid) !== opts.notEngagedBy) : isEngaged(selfToken);
+      // v0.0.520 (the cleanup audit, B3-025): a card that says it isn't Doomed for being Engaged (the setting engagedOk: Drawing Light)
+      if (engagedNow && !it.engagedOk && !ignoredBy(actor, "engagedSelf", tr).length) out.push(ENGAGED_RANGED_DOOMED
+        ? { id: "syn:engaged", name: "You are Engaged (Doomed)", boons: 0, banes: 0, doomed: true, match: true, predicate: "A [Ranged] Action while you are Engaged is Doomed" }
+        : { id: "syn:engaged", name: `You are Engaged (${ENGAGED_RANGED_BANES} Banes)`, boons: 0, banes: ENGAGED_RANGED_BANES, match: true, predicate: "Using a [Ranged] Action while you are Engaged is hard" });
+      if (!multi && rollsAtOthers && targetToken && !isAreaAction && ![...ignoredBy(actor, "engagedTarget", tr)].length && engagedWithOther(targetToken, selfToken))   // "Ignore a Bane" (Sharpshooter: [Projectile] Actions); v0.0.584: not for an Area Action
+        out.push({
+          id: "syn:engaged-target",
+          // v0.0.478 (Lucas's checklist, doomed-counts-five: it read as a second "Engaged" beside "You are Engaged"): it names whom the target is Engaged with
+          name: `Engaged with ${engagedWith(targetToken).filter(t => (t.document?.id ?? t.id) !== (selfToken.document?.id ?? selfToken.id)).map(t => t.name).join(", ") || "another"}`,
+          boons: 0,
+          banes: 1,
+          bb: "field",
+          match: true,
+          predicate: `${targetToken.name} is Engaged with a creature other than you: shooting at it is harder`
+        });
+    }
+    return out;
+  };
+  extraMods.push(...fieldModsOf(previewWeapon, wUse, useTraits));
   if (opts.boons || opts.banes) extraMods.push({ id: "syn:granted", name: opts.label ?? "Granted use", boons: opts.boons ?? 0, banes: opts.banes ?? 0, match: true, predicate: "From the Action that allowed this use" });
   if (opts.excludeTargets?.length && targetToken && opts.excludeTargets.includes(targetToken.document?.uuid)) dlgWarns.push(`${targetToken.name} was already a target: the card asks for a different creature`);   // v0.0.453 (R3)
   // v0.0.494 (Playtest 8 Pass 1): Demoralize makes the target immune to your Demoralize until the end of the encounter (EoE).
@@ -1161,7 +1173,7 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.460: with no dialog to show them (a quick 0-cost use, the HUD's Skip roll dialog), the warnings are Foundry's notifications as before
   if ((!rdUse || (!!opts.skipDialog && !opts.restart)) && dlgWarns.length && !opts.restart) for (const w of dlgWarns) ui.notifications.warn(w);
   if (rdUse) {
-    const { rollDialogInput } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs");
+    const { rollDialogInput, modChips } = await import("./rollinput.mjs"), { askAction } = await import("./rollwindow.mjs"), { splitMods } = await import("./rolldlg.mjs");
     const partsFor = async (v, pw = previewWeapon) => {   // v0.0.444: pw, a weapon of the dual columns
       const fxNameOf = async k => Promise.all((v.fx?.[k] ?? []).map(async x => ({ name: (await fromUuid(x.uuid))?.name ?? "?" })));
       const fxn = { all: await fxNameOf("all"), t1: await fxNameOf("t1"), t2: await fxNameOf("t2"), t3: await fxNameOf("t3") };
@@ -1194,12 +1206,21 @@ export async function useAction(actor, item, opts = {}) {
         ...(rollChoices.includes("signature") ? listedDefenses(it).map(k => ({ key: signatureChoiceKey(k), label: `Signature${k ? ` vs. ${TWOD12.attributes[k] ?? k}` : ""}`, mod: Number(s.signatureMod) || 0 })) : [])];
       if (list.length > 1) inp.attrs = { current: cur, list: [...list.filter(x => x.key === cur), ...list.filter(x => x.key !== cur)] };
     }
+    // v0.0.916 (Lucas: "Build C and 1"): each column's own Boons and Banes: what counts with some of the weapons and not with all of them sits under
+    // its weapon and leaves the ledger (rolldlg.mjs dualHtml, splitMods); with several targets, a creature's own stay in its block
+    const splitColumns = cols => {
+      const tActors = !multi && rollsAtOthers && targetToken?.actor ? [targetToken.actor] : [];
+      const lists = cols.map(({ w, u }) => { const tr = useTraitsOf(w, u); return modChips([...modifierList(actor, rollTraits(rollUseOf(w, tr), src, actionSlugOf(item)), tActors, null, { withDropped: true }), ...fieldModsOf(w, u, tr)], inp.creatures, !!multi); });
+      const { apart, own } = splitMods(lists);
+      cols.forEach((c, i) => { c.col.mods = own[i]; });
+      return apart;
+    };
     if ((opts.dual ?? []).length > 1 && it.traits.has("weapon") && !linkedW) {
       try {
         const all = actor.itemTypes?.weapon ?? [], ws = opts.dual.map(id => actor.items.get(id)).filter(Boolean);
         const { weaponUse: wu, rangeEnds } = await import("./weaponrange.mjs");
         const strike = useTraits.has("strike") || it.traits.has("strike");
-        const cols = [];
+        const cols = [], uses = [];
         for (const w of ws) {
           const u = wu(w, it.traits, s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
           const out = !u.mode ? `${w.name} can't make this Action` : Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
@@ -1212,8 +1233,9 @@ export async function useAction(actor, item, opts = {}) {
           const tiers = {};
           for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, w)).tiers;
           cols.push({ id: w.id, name: w.name, hand: (HAND_LABEL[handOf(all, w.id)] ?? "").toLowerCase(), mode: u.mode, thrown: !!u.thrown, dist: u.range ? `${u.thrown ? "thrown " : ""}${u.range}` : "", out, banes, tiers });
+          uses.push({ w, u, col: cols.at(-1) });
         }
-        if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols };
+        if (cols.length > 1) inp.dual = { current: previewWeapon?.id ?? cols[0].id, weapons: cols, apart: splitColumns(uses) };
       } catch (e) { console.warn("twod12 | the dual columns", e); }
     }
     // v0.0.748 (book, Chapter 15, Thrown): one Thrown weapon (not a Ranged one) for an Action that is neither [Melee] nor [Ranged]: a column for
@@ -1223,15 +1245,16 @@ export async function useAction(actor, item, opts = {}) {
         const { weaponUse: wu, weaponRanges: wr, rangeEnds } = await import("./weaponrange.mjs");
         const r = wr(previewWeapon, s.reach ?? 1);
         if (r.melee && r.ranged) {
-          const all = actor.itemTypes?.weapon ?? [], cols = [];
+          const all = actor.itemTypes?.weapon ?? [], cols = [], uses = [];
           for (const th of [false, true]) {
             const u = wu(previewWeapon, th ? new Set([...it.traits, "ranged"]) : new Set([...it.traits, "melee"]), s.reach ?? 1, wpnSquares), max = u.range ? rangeEnds(String(u.range)).max : 0;
             const out = Number.isFinite(wpnSquares) && rollsAtOthers && !isAreaAction && max && wpnSquares > max ? `${targetToken?.name ?? "The target"} out of range (${u.range})` : "";
             const tiers = {};
             for (const v of versions) if (!v.noTiers) tiers[v.ap] = (await partsFor(v, previewWeapon)).tiers;
             cols.push({ id: `${previewWeapon.id}${th ? ":throw" : ""}`, name: previewWeapon.name, hand: (HAND_LABEL[handOf(all, previewWeapon.id)] ?? "").toLowerCase(), mode: u.mode, thrown: th, dist: u.range ? `${th ? "thrown " : ""}${u.range}` : "", out, banes: [], tiers });
+            uses.push({ w: previewWeapon, u, col: cols.at(-1) });
           }
-          inp.dual = { current: wKey, weapons: cols };
+          inp.dual = { current: wKey, weapons: cols, apart: splitColumns(uses) };
         }
       } catch (e) { console.warn("twod12 | the thrown column", e); }
     }
