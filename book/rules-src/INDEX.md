@@ -13,7 +13,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.5 | 123 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.8 | 90 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.9 | 98 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
@@ -24,7 +24,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
 | 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 63 |
-| 21-witch.md | Witch | witch |  | 2.5 | 62 |
+| 21-witch.md | Witch | witch |  | 2.1 | 53 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -292,7 +292,7 @@ Glossary entries (line: term): 6: [Mod]; 7: [W]; 8: [D]; 9: [V], [R]; 10: [Trait
 - 68: ## Overcast
 - 75: ## The First Spells
 
-Action cards: Fire Bolt (79, Spell 1, At-will); Burning Ground (81, Spell 1, Round); Cinder Stride (83, Spell 1, Round); Fault Line (85, Spell 1, Round); Stonebind Grit (87, Spell 1, Round); Heat Shimmer (89, Spell 1, Round)
+Action cards: Fire Bolt (79, Spell 1, At-will); Burning Ground (81, Spell 1, Round); Cinder Stride (83, Spell 1, Round); Fault Line (85, Spell 1, Round); Stonebind Grit (87, Spell 1, Round); Heat Shimmer (89, Spell 1, Round); Mind Needle (91, Spell 1, At-will); Crooked Step (93, Spell 1, Round); Borrowed Pace (95, Spell 1, Round); Frays of Sleep (97, Spell 1, Round)
 
 Open (to be decided) boxes: 30: "Nature's Poison subtype and Glamour's false damage are decided for mag"; 43: "How a rank rises (Mastery in a Path or a School) and how you learn mor"; 65: "Surge outside an encounter is not written yet. What Medium and Heavy a"; 72: "Overcast can't be used at rank 1, so its full rules (how many stretche"
 
@@ -492,13 +492,16 @@ Action cards: Channel Elements (44, Kineticist Feature 1, At-will); Elemental Bl
 
 ## 21-witch.md: Witch
 
-- 22: ## Witches
-- 29: ## The Witch by Level
-- 37: ## Level 1
-- 39:   ### Level 1: Features
-- 51:   ### Level 1: Spells
+- 22: ## The Witch by Level
+- 28: ## Level 1
+- 30:   ### Magic
+- 34:   ### Hexes
+- 38:   ### Hexing Stare
+- 42:   ### Lay a Hex
+- 46:   ### Hold the Hex
+- 50:   ### Feed on Misery
 
-Action cards: Hexing Stare (43, Witch Feature 1, Round); Lay a Hex (45, Witch Feature 1, Round); Hold the Hex (47, Witch Feature 1, Round); Feed on Misery (49, Witch Feature 1); Mind Needle (55, Spell 1, At-will); Crooked Step (57, Spell 1, Round); Borrowed Pace (59, Spell 1, Round); Frays of Sleep (61, Spell 1, Round)
+Action cards: Hexing Stare (40, Witch Feature 1, Round); Lay a Hex (44, Witch Feature 1, Round); Hold the Hex (48, Witch Feature 1, Round); Feed on Misery (52, Witch Feature 1)
 
 ## 22-talents.md: Playtest Talents
 
