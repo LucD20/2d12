@@ -293,9 +293,9 @@ Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc 
 Expect: The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.
 Rev: 1
 
-### n916-typed-card · v0.0.916 · A typed message with buttons is a card
+### n916-typed-card · v0.0.917 · A typed message with buttons is a card
 Do: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, type in chat: "Collapsing ceiling", a new line (Shift+Enter), "Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets]." Click the Pressed icon with nobody targeted, then with the Orc and the Goblin targeted; then again on Aveline. Type a message with no button. If a player is connected, they click a button of your message too.
-Expect: A card with a gold left edge, "Collapsing ceiling" as its title and the buttons in the sentence. The first click shows "no target" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.
+Expect: A card with a gold left edge and no Foundry box around it; your name, the time and the trash bin are in its top line, and the bin works. "Collapsing ceiling" is its title and the buttons are in the sentence. The first click shows "no target" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.
 Rev: 1
 
 ### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it

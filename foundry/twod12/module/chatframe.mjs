@@ -24,7 +24,6 @@ export function frameMessage(msg, html) {
     if (!el || el.classList.contains("tw-framed")) return;
     const root = el.querySelector(".message-content")?.firstElementChild;
     if (!root?.classList.contains("twod12") || !root.classList.contains("chat")) return;
-    if (root.classList.contains("typedmsg")) return;   // v0.0.916: a typed message keeps Foundry's own frame and top line (the approved mockup)
     el.classList.add("tw-framed");
     if (el.classList.contains("twod12-bare")) return;
     const header = el.querySelector(".message-header");

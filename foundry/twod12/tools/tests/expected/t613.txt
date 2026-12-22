@@ -29,3 +29,5 @@ a title line: short, no chip, not a sentence: true
 --- the use written on the message
 two uses at once: both kept, without what is in parentheses: true 
 a player on another's message asks the GM: true 
+--- v0.0.917: framed as the system's other cards
+no Foundry box; the name's line is in the card: true 

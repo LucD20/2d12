@@ -87,4 +87,11 @@ const oldU = game.users, oldS = game.socket; game.users = { activeGM: { id: "gm"
 await TM.saveUse({ id: "m2", canUserModify: () => false }, "0", { label: "Save", names: ["Tobin"] });
 game.users = oldU; game.socket = oldS;
 check("a player on another's message asks the GM", sent.length === 1 && sent[0].type === "typedUse" && sent[0].messageId === "m2");
+console.log("--- v0.0.917: framed as the system's other cards");
+const FR = await K.mod("chatframe"), cls = (...c) => ({ list: new Set(c), contains: x => c.includes(x) }), put = [];
+const root = { classList: cls("twod12", "chat", "action", "sysmsg", "typedmsg"), querySelector: () => null, prepend: x => put.push(x) }, framed = [];
+const li = { classList: { contains: () => false, add: x => framed.push(x) }, querySelector: q => (q === ".message-content" ? { firstElementChild: root } : { querySelectorAll: () => [], querySelector: () => null }) };
+const oldDoc = globalThis.document, oldEl = globalThis.HTMLElement; globalThis.HTMLElement = Object; globalThis.document = { createElement: () => ({ querySelector: () => ({ append() {} }), append() {}, after() {} }) };
+FR.frameMessage({ alias: "Gamemaster", speaker: {} }, li); globalThis.document = oldDoc; globalThis.HTMLElement = oldEl;
+check("no Foundry box; the name's line is in the card", framed.includes("tw-framed") && put.length === 1 && put[0].className === "tw-top" && put[0].innerHTML.includes("Gamemaster"), [framed, put]);
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }
