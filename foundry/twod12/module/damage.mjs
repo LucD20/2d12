@@ -3,7 +3,7 @@ import { logDamage } from "./damagelog.mjs";
 import { targetLine } from "./actions.mjs";
 import { esc } from "./roll.mjs";
 import { applyEffects, originInfo, applyCondition, applyBoonEffect } from "./effects.mjs";
-import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter } from "./guard.mjs";
+import { absorbGuard, absorbGuardIgnoring, guardBefore, guardAfter, guardIgnoreN, guardIgnoredLabel } from "./guard.mjs";
 import { sysLine } from "./sysmsg.mjs";
 const SOCKET = "system.twod12";
 
@@ -87,7 +87,10 @@ export async function applyToActor(actor, a, opts = {}) {
   // v0.0.721 (Knives pass, Gap Thrust): ignoresGuard skips Guard absorption; v0.0.852 (M4): "all" (or true) skips it, a number N counts the Guard
   // as N lower (it takes, and loses, only what it would at that value; guard.mjs absorbGuardIgnoring)
   const g = absorbGuardIgnoring(actor.system.guard, a, opts.ignoresGuard ?? 0, opts.guardFirst === "M" ? "M" : "B");   // v0.0.283: the creature's choice of pool
-  if (g.taken && rep) rep.push({ kind: "guard", label: "Guard", v: g.taken });
+  // v0.0.915 (Lucas, n880-guard-ignored: "clicking on the ledger should show it"): the ledger after Apply names the Guard ignored too, at 0 when
+  // all of it was (it was only on the row before Apply, so after it the ledger read the same as the dice)
+  const gHad = Math.max(0, Number(actor.system.guard) || 0);
+  if (rep && gHad && (g.taken || guardIgnoreN(opts.ignoresGuard) > 0)) rep.push({ kind: "guard", label: guardIgnoredLabel(gHad, opts.ignoresGuard), v: g.taken });
   if (g.taken) {
     a.B = g.a.B; a.M = g.a.M;
     let nextGuard = g.guard;

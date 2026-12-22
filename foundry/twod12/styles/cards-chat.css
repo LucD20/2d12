@@ -96,8 +96,8 @@
   cursor: pointer;
 }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:hover { color: var(--ui-gold); text-decoration: none; }
-/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover */
-.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-mute); font-size: 0.8em; margin-left: 0.3em; opacity: 0.8; cursor: help; align-self: center; }
+/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover; v0.0.915: a dull red ("to be more clear") */
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-strike-bg); font-size: 0.8em; margin-left: 0.3em; cursor: help; align-self: center; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus,
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus-visible { outline: none; box-shadow: none; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name.long {

@@ -975,7 +975,7 @@ export function ledgerModel(comps, mods = [], { factor = 1, took = null } = {}) 
   }
   for (const m of (mods ?? []).filter(x => x.kind === "reduce" || x.kind === "guard")) {
     let g = Math.abs(Number(m.v) || 0);
-    // v0.0.880: "Guard (all ignored)": a line of its own at 0, so the reader sees why no Guard was taken
+    // v0.0.880: "Guard (all 5 ignored)": a line of its own at 0, so the reader sees why no Guard was taken
     if (m.kind === "guard" && !g) { const p = ["B", "M"].find(k => pools[k].lines.length); if (p) pools[p].lines.push({ label: m.label, v: "0" }); continue; }
     // a reduction is spent whole by this damage: its full value is written once (Lucas: "2 Pi − 3 Shield of Faith = 0"); Guard writes what it takes
     if (m.kind === "reduce") { const p = ["B", "M"].find(k => pools[k].v > 0) ?? (pools.B.lines.length ? "B" : "M"); pools[p].lines.push({ label: m.label, v: sg(-g) }); for (const k of [p, p === "B" ? "M" : "B"]) { const n = Math.min(g, Math.max(0, pools[k].v)); pools[k].v -= n; g -= n; } continue; }

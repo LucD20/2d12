@@ -609,7 +609,7 @@ export function theirSave(inp, st, uuid) {
   const nl = chipsOf(inp, st, "shared").some(c => c.special === "nl" && chipOn(c, st));
   const name = inp.creatures?.find(c => c.uuid === uuid)?.name ?? "it";
   const src = [], lines = [{ id: `sv:${uuid}:attr`, state: "fixed", amount: `${T.mod < 0 ? "−" : "+"}${Math.abs(T.mod)}`, cls: "", name: T.attr, where: `${name}'s`, lasts: "", text: "" }];
-  if (nl) { src.push({ boons: 1 }); lines.push({ id: `sv:${uuid}:nl`, state: "fixed", amount: "▲1", cls: "up", name: "Nonlethal", where: "your choice", lasts: "", text: "" }); }
+  if (nl) { src.push({ boons: 1 }); lines.push({ id: `sv:${uuid}:nl`, state: "fixed", amount: "▲1", cls: "up", name: "Nonlethal", where: "", lasts: "", text: "" }); }
   if (you.boons) { src.push({ boons: you.boons }); lines.push({ id: `sv:${uuid}:ub`, state: "fixed", amount: `▲${you.boons}`, cls: "up", name: "Your Banes, turned around", where: "your side", lasts: "", text: "" }); }
   let fav = you.favored, doom = false;
   if (you.favored) lines.push({ id: `sv:${uuid}:ud`, state: "fixed", amount: "Favored", cls: "up", name: "Your roll would be Doomed", where: "your side", lasts: "", text: "" });
@@ -719,7 +719,7 @@ export function ledger(inp, st) {
   const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
   const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
   const dice = (multi && anyThree(inp, st)) || k.state ? "3d12" : "2d12";
-  if (save) out.push({ id: "roll", title: "Your side", openText: "Boons don't count; each Bane: 1 Boon on every Save", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, ""),   // v0.0.865 (Lucas): no "nothing for the targets"
+  if (save) out.push({ id: "roll", title: "Your side", openText: "", foldText: saveTranslation(diceLine(inp, st)).replace(/^→ /, ""),   // v0.0.865 (Lucas): no "nothing for the targets"
     add: addRow(st, "shared", ["boon", "bane", "fav", "doom"]), lines: rollLines });
   else out.push({ id: "roll", title: "The roll", openText: `${dice} ${sgn(Number(inp.roll?.mod) || 0)} ${inp.roll?.name ?? ""}${multi ? ", on every target" : single && !["none", "self"].includes(single.uuid) ? `, against ${single.name}` : ""}`,
     foldText: `${multi && bbShort(k) ? "on every target: " : ""}${bbShort(k)}`, foldHtml: `${multi && bbShort(k) ? "on every target: " : ""}${bbHtml(k)}`, add: addRow(st, "shared", multi ? ["boon", "bane", "plus", "minus"] : ["boon", "bane", "fav", "doom", "plus", "minus"]), lines: rollLines });
@@ -727,13 +727,13 @@ export function ledger(inp, st) {
   if (multi && named.length && !save) {
     const subs = named.map(c => { const mine = chipsOf(inp, st, c.uuid), lc = lessOf([...shared, ...mine], st);
       return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: save ? `${inp.save.label} ${inp.save.dc}` : inp.hideDef ? c.def : `${c.def} ${c.dc}`, add: addRow(st, c.uuid, ["boon", "bane", "fav", "doom"]), lines: mine.filter(rollOk).map(x => lineOf(x, st, lc, save)), fold: bbShort(creatureCalc(inp, st, c.uuid)) ? `${c.name}: ${bbShort(creatureCalc(inp, st, c.uuid))}` : "", foldHtml: bbHtml(creatureCalc(inp, st, c.uuid)) }; });
-    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: save ? `each rolls ${inp.save.label} against ${inp.save.dc}` : "", foldText: subs.map(s => s.fold).filter(Boolean).join(" · "),
+    out.push({ id: "each", title: save ? "Their Saves" : "Each target", openText: "", foldText: subs.map(s => s.fold).filter(Boolean).join(" · "),
       foldHtml: subs.filter(s => s.fold).map(s => `${esc(s.name)}: ${s.foldHtml}`).join(" · "), lines: [], subs });
   } else if (save && named.length) {
     // v0.0.650 (step 6): each target's Save before it rolls: its Attribute, what your side gives it, its own Effects, Vulnerable and Cover
     const subs = named.map(c => { const t = theirSave(inp, st, c.uuid);
       return { uuid: c.uuid, name: c.name, img: c.img ?? "", def: `${t.attr} ${t.mod < 0 ? "−" : "+"}${Math.abs(t.mod)} vs DC ${inp.save.dc}`, lines: t.lines, fold: `${c.name}: ${t.sum}` }; });
-    out.push({ id: "each", title: "Their Saves", openText: `each rolls ${inp.save.label} against ${inp.save.dc}`, foldText: subs.map(x => x.fold).join(" · "), lines: [], subs });
+    out.push({ id: "each", title: "Their Saves", openText: "", foldText: subs.map(x => x.fold).join(" · "), lines: [], subs });
   }
   const dmg = all.filter(inDamage).map(c => lineOf(c, st, less, save)), emp = !!st.manual?.shared?.emp;
   // v0.0.648 (step 4): a dice rule that really changes the dice here (actions.mjs partsFor compares them): a fixed line, and a tag on its Tiers
@@ -774,7 +774,7 @@ export function lineTarget(target) {
 }
 
 export const lineHtml = l => {
-  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" && l.act !== "overcast" ? " · your choice" : "";   // v0.0.654 (Lucas: "remove the 'off'"): the strike says it
+  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" && l.act !== "overcast" && l.id !== "syn:nl" ? " · your choice" : "";   // v0.0.915 (Lucas): none on Nonlethal   // v0.0.654 (Lucas: "remove the 'off'"): the strike says it
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
   const actAttr = l.act === "overcast" ? `data-act="overcast" data-kind="${esc(l.ovKind)}" data-id="${esc(l.ovId)}"` : `data-act="chip" data-id="${esc(l.id)}"`;
   return `<div class="rd-line ${l.state}${live ? " live" : ""}"><${tag}${live ? ` type="button" ${actAttr} aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">${l.more ? "less" : "more"}</span></span>` : ""}</div>`;

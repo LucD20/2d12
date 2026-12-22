@@ -2,7 +2,7 @@
 // Pure (the tests load it); imports facts.mjs and fxlines.mjs only. fxsheet.mjs draws it; the sheet builds the subjects from the creatures picked.
 //   - each `when` line answered over the facts of the creature and the Action picked: holds, fails or unknown, with what was read;
 //   - a line that can't be read here can be set by hand (holds, fails, unknown); "the AP it cost" is the printed AP, changeable by hand;
-//   - the verdict: "Applies", "Doesn't apply" (the first line that fails), "Unknown: it doesn't apply" (a rule works only when every line holds).
+//   - the verdict: "Applies", "Doesn't apply" (the first line that fails), "Can't tell yet" (v0.0.915, was "Unknown: it doesn't apply"; a rule works only when every line holds).
 // v0.0.757 (Lucas on v0.0.756: "Sworn Blade 'try it' fails. Same with Low Blow"): with no Action picked yet, a line on the Action is unknown
 //   ("no Action picked"), never "fails" (it read "Any Action but Basic Attack"); the sheet picks the Action a rule names (action:name:x) itself.
 import { FactSet, testTerm, termWords, whyWords, termSubjects, parseFact, slugLabel } from "./facts.mjs";
@@ -30,6 +30,17 @@ export function namedActions(rIn) {
   return out;
 }
 const ON_ACTION = new Set(["action", "weapon"]);
+/**
+ * v0.0.915 (Lucas, Fireblood's Try it: four lines unknown until an Action was picked): does every line of the rule on the Action hold for this one?
+ * ev: { action, weapon } (rulequery.mjs eventOf). False when the rule has no such line: any Action would do, so none is picked for it.
+ */
+export function fitsAction(rIn, ev = {}) {
+  const lines = (Array.isArray(rIn?.when) ? rIn.when : []).filter(t => { const s = [...termSubjects(t)]; return s.length && s.every(x => ON_ACTION.has(x)); });
+  if (!lines.length || !ev.action) return false;
+  const sub = { action: { ...ev.action, paid: ev.action.paid ?? ev.action.ap ?? null }, ...(ev.weapon ? { weapon: ev.weapon } : {}) };
+  const facts = new FactSet(X.pointsOf(rIn)[0], sub, { fills: Object.keys(sub) });
+  return lines.every(t => testTerm(t, facts) === "holds");
+}
 // v0.0.757 (the same class: Gothic Harness, Unbound Mind, Unburnt read "fails"): what Try it never picks (the roll, what it comes from, the
 // damage, what gave the Effect) is unknown, set by hand, never "fails"
 const NOT_PICKED = { roll: "the roll", source: "what the roll or the damage comes from", damage: "the damage", cause: "what gave the Effect" };
@@ -80,7 +91,7 @@ export function tryRule(rIn, { subjects = {}, hand = {}, paid = null, other = ""
   else if (unk.length) {
     const many = `${unk.length === 1 ? "One line" : `${cap(["", "one", "two", "three", "four", "five"][unk.length] ?? String(unk.length))} lines`} can't be read here.`, it = unk.length === 1 ? "it" : "them";
     const noAct = !sub.action && unk.some(x => /^no Action picked/.test(lines[x.id]?.read ?? ""));
-    verdict = { answer: "unknown", head: "Unknown: it doesn't apply.", words: noAct ? `${many} Pick the Action they use, or set ${it} by hand.` : `${many} Set ${it} by hand to finish the test${other || !unk.some(x => /^no (token|creature)/.test(lines[x.id]?.read ?? "")) ? "" : ", or pick a token on the scene"}.` };
+    verdict = { answer: "unknown", head: "Can't tell yet.", words: noAct ? `${many} Pick the Action they use, or set ${it} by hand.` : `${many} Set ${it} by hand to finish the test${other || !unk.some(x => /^no (token|creature)/.test(lines[x.id]?.read ?? "")) ? "" : ", or pick a token on the scene"}.` };
   }
   else verdict = { answer: "holds", head: "Applies.", words: tops.length ? `Every line holds${tops.some(x => x.id.endsWith(".0")) ? " (an “or” needs one of its lines)" : ""}.` : "It has no test: it always applies." };
   return { lines, verdict, needs: tryNeeds(r) };

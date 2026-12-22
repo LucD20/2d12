@@ -2,9 +2,15 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.914**. Tests: `node tools/tests/run.mjs` (597 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.915**. Tests: `node tools/tests/run.mjs` (598 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S REPORT OF v0.0.910 (2026-12-22; v0.0.915, `pack-checklist-910`; not tried in Foundry)
+
+- [x] **(v0.0.915)** The ledger after Apply names the Guard ignored; Fireblood's Try it; the roll window's three texts; Lay On Hands' short button; the ⚠ in red.
+- [ ] **Typed chat messages with buttons** (n829: "we should work on a mockup for chat cards [...] didnt think we could create stylized buttons"): the mockup `foundry/mockups/typed-chat-cards/` waits for his choice.
+- [ ] **Two weapons, a bonus of one:** the roll window reads every Boon and Bane for the main weapon and counts it in both columns (a Dirk's Boon shows on the Buckler's "Your roll"); the roll itself reads the weapon rolled, so it is right. Fix with the look he picks (same mockup, second section): `actions.mjs` inp.dual, `rolldlg.mjs dualHtml`.
 
 ## THE SHEET'S TABS (Lucas, 2026-12-22; v0.0.914, `pack-sheet-tabs`; not tried in Foundry)
 

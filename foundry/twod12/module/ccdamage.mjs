@@ -10,7 +10,7 @@ import { damageOdds } from "./calc.mjs";
 import { resistRulesFor, numberOf } from "./rulequery.mjs";
 import { damageLinesFrom, damageLinesMods } from "./sheetmodel.mjs";
 import { TWOD12 } from "./config.mjs";
-import { guardIgnoreN, guardSeen } from "./guard.mjs";   // v0.0.852 (M4)
+import { guardIgnoreN, guardSeen, guardIgnoredLabel } from "./guard.mjs";   // v0.0.852 (M4)
 import { guardIgnoredBy } from "./bonus.mjs";
 import { buildDamageAnim, emitDamageAnim } from "./rollanim.mjs";
 const F = "twod12", SOCKET = "system.twod12";
@@ -71,8 +71,8 @@ export function rowPreview(comps, actor, src = null) {
   // v0.0.852 (M4; book, Chapter 4, Ignoring Guard): the row's ig ("all", or N: the Guard counts as N lower), named on the Guard's line
   const ig = src?.ig ?? (src?.ignoresGuard ? "all" : 0), gNow = Math.max(0, Number(actor?.system?.guard) || 0), seen = guardSeen(gNow, ig), n = guardIgnoreN(ig);
   const g = Math.min(seen, a.B + a.M - red);
-  if (g > 0) mods.push({ v: -g, label: n > 0 ? `Guard (${Math.min(n, gNow)} ignored)` : "Guard", kind: "guard" });
-  else if (ig === "all" && gNow > 0) mods.push({ v: 0, label: "Guard (all ignored)", kind: "guard" });   // v0.0.880: "all" says so, not a missing line
+  if (g > 0) mods.push({ v: -g, label: guardIgnoredLabel(gNow, ig), kind: "guard" });
+  else if (n > 0 && gNow > 0) mods.push({ v: 0, label: guardIgnoredLabel(gNow, ig), kind: "guard" });   // v0.0.880: "all" says so, not a missing line
   return { mods, choice: CC.choiceOf(comps, dm, seen + (Number(actor?.system?.reduceNext) || 0)) };
 }
 
@@ -280,7 +280,7 @@ async function applyRow(s, i, factor = 1, { ask = true, rerun = false } = {}) {
     const minion = Number.isFinite(took.ticks);
     const rawLog = minion ? netTot : Math.max(rawPre, a.B + a.M);
     const redBy = minion ? 0 : Math.max(0, rawLog - netTot);
-    const redParts = (report.mods ?? []).map(m => `${m.label} −${m.v}`);
+    const redParts = (report.mods ?? []).filter(m => m.v).map(m => `${m.label} −${m.v}`);
     if (a.B + a.M < rawPre) redParts.unshift(`Resistance −${rawPre - (a.B + a.M)}`);
     const protMod = (report.mods ?? []).find(m => m.byUuid) ?? (report.mods ?? []).find(m => /^Judge \((.+)\)$/.test(m.label));
     let protActor = null;

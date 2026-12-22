@@ -505,66 +505,42 @@
    "items": [
     {
      "id": "n880-warn-mark",
-     "v": "v0.0.880",
-     "title": "A card used against its Requirement shows a ⚠",
-     "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.",
-     "expect": "The roll window warns; the chat card has a small muted ⚠ after its name, the reason on hover. Against a Prone orc: no ⚠.",
+     "v": "v0.0.915",
+     "title": "A card used against its Requirement shows a red ⚠",
+     "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone; look in dark and in light.",
+     "expect": "The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.",
      "rev": 1
     },
     {
-     "id": "n857-hammer-then-beak",
-     "v": "v0.0.880",
-     "title": "Hammer Then Beak: two Basic Attacks on the Situational tab",
-     "do": "Drop the **Nadziak** (Weapons, folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Open her HUD's Situational tab; use \"Basic Attack (Blunt)\", then \"Basic Attack (Pierce)\".",
-     "expect": "The card has no buttons. The tab lists both, each at 0 AP; each opens the Basic Attack's roll window with the Nadziak and its subtype on Blunt, then Pierce; neither is Doomed, and either can go against any creature. Both leave the tab when used, or at the end of her turn.",
+     "id": "n915-fireblood-try",
+     "v": "v0.0.915",
+     "title": "Fireblood's Try it",
+     "do": "On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Cinder Stride, Fire Bolt and Basic Attack under \"They use\".",
+     "expect": "It starts with a Fire spell of 2 AP picked and says \"Applies.\" Cinder Stride applies too (\"has Path Fire\"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.",
      "rev": 1
     },
     {
-     "id": "n829-pressed-walks-away",
-     "v": "v0.0.880",
-     "title": "An Effect that ends when its origin stops threatening; applied without a threat",
-     "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Click the button again from there (no threat).",
-     "expect": "Pressed goes on Aveline with the Orc Warrior as its origin, and leaves her at once when the orc walks away, with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"). Applied from 3 squares away, it ends at once with that same line, without anyone moving.",
-     "rev": 2
-    },
-    {
-     "id": "rx7d-code",
-     "v": "v0.0.880",
-     "title": "The trigger's code view",
-     "do": "On **Durgan (level 1)**'s Rebuke, Reaction section, click \"{ }\"; add a line \"within\": 3 after the moment, then remove it and change 2 to 1; Save. Then \"+ Add\" and look at \"Only when…\".",
-     "expect": "With \"within\" in it, Save is off and the message says Line 3 \"within\" isn't a key of a trigger (this is the right result). Once it is removed, Save stores it and the sentence reads \"An enemy adjacent to them moves.\"; \"Only when…\" lists only the creature's and their own facts (no target, no Action).",
-     "rev": 3
+     "id": "n915-save-window",
+     "v": "v0.0.915",
+     "title": "A Save Action's roll window, shorter",
+     "do": "As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open \"Your side\", \"Their Saves\" and \"The damage\"; switch Nonlethal on. Then open her Basic Attack's window and look at Nonlethal.",
+     "expect": "No \"Boons don't count; each Bane: 1 Boon on every Save\", no \"each rolls ... against ...\", and no \"your choice\" on Nonlethal. The numbers are the same as before.",
+     "rev": 1
     },
     {
      "id": "loh-line-distance",
-     "v": "v0.0.880",
-     "title": "Lay On Hands' straight line, capped by the Speed",
-     "do": "When **Durgan (level 1)** (Speed 4) uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).",
-     "expect": "The card's chip reads \"Advance 4\" on his card, and the straight-line bar says \"Advance up to 4 squares in a straight line toward the target\"; he moves up to 4.",
-     "rev": 1
-    },
-    {
-     "id": "n858-wounding-shot",
-     "v": "v0.0.880",
-     "title": "Wounding Shot after moving: a warning, not a stop",
-     "do": "Drop the **Hunting Bow** on **Sylwen (level 1)**, wield it with Mastery 10; in a combat, on her turn, move her 1 square, then use Wounding Shot on the **Orc Warrior**.",
-     "expect": "The roll window warns that she left her square this turn (its Requirement); she can still roll. The chat card shows a small muted ⚠ by its name, the reason on hover. Without moving: no warning, no ⚠.",
-     "rev": 2
-    },
-    {
-     "id": "n858-boss-punch",
-     "v": "v0.0.880",
-     "title": "Boss Punch: its Boons, on its own",
-     "do": "Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); in a combat with two **Orc Warriors**, use Boss Punch on one, then a Basic Attack with the Dirk against the other, then against the punched one.",
-     "expect": "When the punch's damage lands, Boss Punch (Boon) goes on Tobin by itself, aimed at the punched orc. The Basic Attack against the other orc has no Boon; the one against the punched orc has them. Clicking the card's chip instead aims it at the card's target, whatever you have targeted.",
+     "v": "v0.0.915",
+     "title": "Lay On Hands' short button",
+     "do": "Import **Durgan (level 1)** again. In combat, target an ally 5 or more squares away and use Lay On Hands; look at the card's Setup.",
+     "expect": "The button reads \"Advance 4\" only (his Speed), and the rest is plain text: \"squares in a straight line toward the target.\" It still opens the straight-line bar, and he moves up to 4.",
      "rev": 2
     },
     {
      "id": "n880-guard-ignored",
-     "v": "v0.0.880",
-     "title": "The roll window names the Guard ignored",
-     "do": "When **Tobin (level 1)** uses Gap Thrust (the Dirk) on an **Orc Warrior** with Guard.",
-     "expect": "The roll window's passives show \"Ignores Guard: all N\"; the damage card's ledger has a line \"Guard (all ignored) 0\".",
+     "v": "v0.0.915",
+     "title": "The ledger names the Guard ignored, after Apply too",
+     "do": "When **Tobin (level 1)** hits an **Orc Warrior** that has Guard 5 with Gap Thrust (the Dirk) and the damage is applied: click the damage number, then the \"=\" beside Undo.",
+     "expect": "The damage number shows the dice only. The \"=\" shows the full report: the dice, \"Guard (all 5 ignored) 0\", then what he takes. A normal Basic Attack on the same orc shows \"Guard −5\" there.",
      "rev": 1
     },
     {
