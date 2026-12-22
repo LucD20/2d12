@@ -1,6 +1,7 @@
 // Rally Points: each point heals ceil(Health Pool / 3) (v0.0.583; it was / 4). @Rally[N] buttons and Actions with "Use Rally Points" spend them.
 import { rallyBonusFor } from "./automation.mjs";
 import { sysLine } from "./sysmsg.mjs";
+import { wentTo } from "./util.mjs";
 import { cardLink } from "./sitnames.mjs";   // v0.0.592 (R8): the Action's name opens its card
 const warn = m => ui.notifications.warn(m);
 
@@ -107,7 +108,7 @@ export async function handleRally(cfg, ctx = {}) {
     const fallback = (cfg.self ? source : null) ?? canvas.tokens?.controlled[0]?.actor ?? game.user.character;
     if (fallback) actors = [fallback];
   }
-  if (!actors.length) return warn("Select or target a creature to use Rally Points.");
+  if (!actors.length) { wentTo(ctx, []); return warn("Select or target a creature to use Rally Points."); }
 
   let actor = actors[0];
   if (actors.length > 1) {
@@ -126,5 +127,6 @@ export async function handleRally(cfg, ctx = {}) {
   // v0.0.454 (D1): "up to N": the count is the Rally window's first line (it was a window of its own); it starts at the most that can be used
   const left = Number(actor.system?.rallyLeft) || 0, n = cfg.upto ? Math.min(max, left) : max;
   if (!n) return warn(`${actor.name} has no Rally Point left.`);
+  wentTo(ctx, actor);
   return promptRally(actor, n, srcItem?.name || "Rally", { extra: cfg.extra ?? "", source, top: cfg.upto ? n : 0 });
 }

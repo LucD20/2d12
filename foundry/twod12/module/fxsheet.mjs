@@ -9,7 +9,7 @@ import { TWOD12, costsR } from "./config.mjs";
 import * as R from "./fxrules.mjs";
 import * as X from "./fxlines.mjs";
 import * as C from "./fxcode.mjs";
-import { tryRule, namedActions } from "./fxtry.mjs";
+import { tryRule, namedActions, fitsAction } from "./fxtry.mjs";
 import { PART_NEW } from "./fxlines.mjs";
 import { slugOf, actionSlugOf } from "./facts.mjs";
 
@@ -824,13 +824,18 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   const actors = [...(game.actors ?? [])].filter(a => ["character", "npc"].includes(a.type)).slice(0, 200);
   const owner = bearer ?? (item?.parent?.documentName === "Actor" ? item.parent : null);   // v0.0.757: the applied-Effect window passes its bearer
   const who = [...(owner ? [[owner.uuid, owner.name]] : []), ...actors.filter(a => a !== owner).map(a => [a.uuid, a.name])];
-  if (!t.who && who.length) t.who = who[0][0];
+  // v0.0.915 (Lucas: "Try it gives back a lot of 'Unknown: it doesnt apply' on Fireblood"): an item on no creature starts with one that has it
+  if (!t.who && who.length) t.who = (owner ?? actors.find(a => [...(a.items ?? [])].some(i => i.type === item?.type && i.name === item?.name)))?.uuid ?? who[0][0];
   const me = t.who ? await fromUuid(t.who) : null;
   const acts = [...(me?.items ?? [])].filter(i => i.type === "action");
   const use = acts.map(i => [i.uuid, `${i.name} · ${Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0} AP`]);
   // v0.0.757 (Lucas: "Sworn Blade 'try it' fails"): a rule that names its Action (Sworn Blade, Low Blow: action:name:basic-attack) starts with it picked
-  const slugOfAct = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", use: true }).action?.name ?? "";
+  // v0.0.915: the Action as its use reads it, its Path and School ranks too (Cinder Stride read "Path none")
+  const apOf = i => Number(i.system?.versions?.[0]?.ap ?? i.system?.ap) || 0;
+  const evOf = i => RQ.eventOf(i.system?.traits ?? [], { name: actionSlugOf(i), basicKey: i.getFlag?.("twod12", "basic") ?? "", ranks: i.system?.ranks ?? "", ap: apOf(i), freq: i.system?.frequency ?? "", reaction: !!i.system?.reactionKind, use: true });
+  const slugOfAct = i => evOf(i).action?.name ?? "";
   if (!t.use) for (const slug of namedActions(rule)) { const hit = acts.find(i => slugOfAct(i) === slug); if (hit) { t.use = hit.uuid; break; } }
+  if (!t.use) t.use = acts.find(i => fitsAction(rule, evOf(i)))?.uuid ?? "";   // v0.0.915: else the first Action every line on the Action holds for
   const toks = [...(canvas?.ready ? canvas.tokens?.placeables ?? [] : [])].filter(tk => tk.actor && tk.actor !== me);
   const other = [...toks.map(tk => [tk.document.uuid, `${tk.name} (on the scene)`]), ...actors.filter(a => a !== me).map(a => [a.uuid, a.name])];
   const item2 = t.use ? await fromUuid(t.use) : null, od = t.other ? await fromUuid(t.other) : null;
@@ -838,8 +843,8 @@ export async function tryContext(item, t, rule, { bearer = null } = {}) {
   const myTok = me ? (me.getActiveTokens?.() ?? [])[0] ?? null : null;
   const subjects = {};
   if (me) subjects.self = RQ.creatureView(me, { bearer: me });
-  const ap = item2 ? Number(item2.system?.versions?.[0]?.ap ?? item2.system?.ap) || 0 : null;
-  if (item2) { const ev = RQ.eventOf(item2.system?.traits ?? [], { name: actionSlugOf(item2), basicKey: item2.getFlag?.("twod12", "basic") ?? "", ap, freq: item2.system?.frequency ?? "", reaction: !!item2.system?.reactionKind, use: true }); subjects.action = { ...ev.action, display: item2.name }; if (ev.weapon) subjects.weapon = ev.weapon; }
+  const ap = item2 ? apOf(item2) : null;
+  if (item2) { const ev = evOf(item2); subjects.action = { ...ev.action, display: item2.name }; if (ev.weapon) subjects.weapon = ev.weapon; }
   if (otherActor) {
     const v = RQ.creatureView(otherActor, { bearer: me });
     const view = Object.create(v);

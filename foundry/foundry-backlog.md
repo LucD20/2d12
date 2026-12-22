@@ -2,9 +2,16 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.914**. Tests: `node tools/tests/run.mjs` (597 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S REPORT OF v0.0.910 (2026-12-22; v0.0.915, `pack-checklist-910`; not tried in Foundry)
+
+- [x] **(v0.0.915)** The ledger after Apply names the Guard ignored; Fireblood's Try it; the roll window's three texts; Lay On Hands' short button; the ⚠ in red.
+- [x] **(v0.0.916: option C; v0.0.917: without Foundry's box; v0.0.918: Create Button's cards too; v0.0.920: the button's look on every surface)** **Typed chat messages with buttons** (n829: "we should work on a mockup for chat cards [...] didnt think we could create stylized buttons"): the mockup `foundry/mockups/typed-chat-cards/`; "Build C and 1".
+- [x] **(v0.0.916: look 1)** **Two weapons, a bonus of one:** a Boon or Bane of one weapon sits under its column.
+- [ ] **The rest of the two-weapon window reads the main weapon only:** the damage group (a damage bonus of one weapon), a Cover rule that depends on the weapon, the sum box under the ledger, and with several targets each creature's own Boons and Banes. The roll itself reads the weapon rolled.
 
 ## THE SHEET'S TABS (Lucas, 2026-12-22; v0.0.914, `pack-sheet-tabs`; not tried in Foundry)
 
@@ -27,6 +34,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **Single Gate's bonuses.** Its extra starting Surge can be data (`stats surgeStart`) on a card that isn't written. A second use of the Gate's Encounter ability needs `frequencyUses` to read which Action (`usage.mjs` ignores `when`); "1 rank higher for Overcast" needs a Path's rank to be read by the code. Both extend the rules engine: Lucas first (the Effects gate).
 - [x] **(v0.0.909: gone, with Party 1's other Combat Talents; Strong Back fills the slot)** **Weapon Infusion** wasn't in Ragde's Skill Talent slot.
 - [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
+- [x] **(v0.0.919: A, a hairline between rows and under the stats, 24 px pictures; the windows too)** **Dividers and smaller pictures on the Build tab** (Lucas, 2026-12-22: "Build A at 24 px"). Mockup: `foundry/mockups/build-dividers/`.
 - [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").

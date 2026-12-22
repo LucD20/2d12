@@ -36,6 +36,14 @@
      "rev": 1
     },
     {
+     "id": "n919-build-lines",
+     "v": "v0.0.919",
+     "title": "Lines and smaller pictures on the Build tab",
+     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices, then open the class window by giving **Aveline (level 1)** level 2 with Change level, and type in its Talent search.",
+     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The windows have the same rows; the search hides the other Talents, with no line above the first one left.",
+     "rev": 1
+    },
+    {
      "id": "n904-gates",
      "v": "v0.0.904",
      "title": "The Kineticist's Gates, in creation and by drop",
@@ -505,66 +513,74 @@
    "items": [
     {
      "id": "n880-warn-mark",
-     "v": "v0.0.880",
-     "title": "A card used against its Requirement shows a ⚠",
-     "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.",
-     "expect": "The roll window warns; the chat card has a small muted ⚠ after its name, the reason on hover. Against a Prone orc: no ⚠.",
+     "v": "v0.0.915",
+     "title": "A card used against its Requirement shows a red ⚠",
+     "do": "When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone; look in dark and in light.",
+     "expect": "The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.",
      "rev": 1
     },
     {
-     "id": "n857-hammer-then-beak",
-     "v": "v0.0.880",
-     "title": "Hammer Then Beak: two Basic Attacks on the Situational tab",
-     "do": "Drop the **Nadziak** (Weapons, folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Open her HUD's Situational tab; use \"Basic Attack (Blunt)\", then \"Basic Attack (Pierce)\".",
-     "expect": "The card has no buttons. The tab lists both, each at 0 AP; each opens the Basic Attack's roll window with the Nadziak and its subtype on Blunt, then Pierce; neither is Doomed, and either can go against any creature. Both leave the tab when used, or at the end of her turn.",
+     "id": "n916-typed-card",
+     "v": "v0.0.917",
+     "title": "A typed message with buttons is a card",
+     "do": "As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, type in chat: \"Collapsing ceiling\", a new line (Shift+Enter), \"Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets].\" Click the Pressed icon with nobody targeted, then with the Orc and the Goblin targeted; then again on Aveline. Type a message with no button. If a player is connected, they click a button of your message too.",
+     "expect": "A card with a gold left edge and no Foundry box around it; your name, the time and the trash bin are in its top line, and the bin works. \"Collapsing ceiling\" is its title and the buttons are in the sentence. The first click shows \"no target\" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.",
      "rev": 1
     },
     {
-     "id": "n829-pressed-walks-away",
-     "v": "v0.0.880",
-     "title": "An Effect that ends when its origin stops threatening; applied without a threat",
-     "do": "Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Click the button again from there (no threat).",
-     "expect": "Pressed goes on Aveline with the Orc Warrior as its origin, and leaves her at once when the orc walks away, with one chat line (\"Pressed ends on … (Orc Warrior no longer threatens it)\"). Applied from 3 squares away, it ends at once with that same line, without anyone moving.",
-     "rev": 2
+     "id": "n918-sent-button",
+     "v": "v0.0.918",
+     "title": "A button sent from Create Button",
+     "do": "Open Create Button, write \"Body Check, DC 13\" and press Send to chat; click the button in the card as **Tobin (level 1)** and roll. Then send \"Pressed 1\" and click it with an **Orc Warrior** targeted.",
+     "expect": "Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads \"Body Check DC 13\" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.",
+     "rev": 1
     },
     {
-     "id": "rx7d-code",
-     "v": "v0.0.880",
-     "title": "The trigger's code view",
-     "do": "On **Durgan (level 1)**'s Rebuke, Reaction section, click \"{ }\"; add a line \"within\": 3 after the moment, then remove it and change 2 to 1; Save. Then \"+ Add\" and look at \"Only when…\".",
-     "expect": "With \"within\" in it, Save is off and the message says Line 3 \"within\" isn't a key of a trigger (this is the right result). Once it is removed, Save stores it and the sentence reads \"An enemy adjacent to them moves.\"; \"Only when…\" lists only the creature's and their own facts (no target, no Action).",
-     "rev": 3
+     "id": "n920-buttons-everywhere",
+     "v": "v0.0.920",
+     "title": "The new buttons on every surface",
+     "do": "On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too. Click a button's icon and its name. Look at one of them in Light.",
+     "expect": "Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut. The icon uses it and the name opens what it names, as before.",
+     "rev": 1
+    },
+    {
+     "id": "n916-weapon-column",
+     "v": "v0.0.916",
+     "title": "A Boon of one weapon, under it",
+     "do": "**Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click \"Flanking\" under the first, and roll. Then give him a Buckler in the other hand and open it again.",
+     "expect": "\"Flanking\" sits under the Dirk in hand, and \"Doomed: You are Engaged\" under the Dirk thrown; each \"Your roll\" counts only what is above and under it. A click strikes Flanking and lowers that column. \"The roll\" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, \"Off hand (Light)\" is under the Buckler, and Flanking is back in \"The roll\".",
+     "rev": 1
+    },
+    {
+     "id": "n915-fireblood-try",
+     "v": "v0.0.915",
+     "title": "Fireblood's Try it",
+     "do": "On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Cinder Stride, Fire Bolt and Basic Attack under \"They use\".",
+     "expect": "It starts with a Fire spell of 2 AP picked and says \"Applies.\" Cinder Stride applies too (\"has Path Fire\"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.",
+     "rev": 1
+    },
+    {
+     "id": "n915-save-window",
+     "v": "v0.0.915",
+     "title": "A Save Action's roll window, shorter",
+     "do": "As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open \"Your side\", \"Their Saves\" and \"The damage\"; switch Nonlethal on. Then open her Basic Attack's window and look at Nonlethal.",
+     "expect": "No \"Boons don't count; each Bane: 1 Boon on every Save\", no \"each rolls ... against ...\", and no \"your choice\" on Nonlethal. The numbers are the same as before.",
+     "rev": 1
     },
     {
      "id": "loh-line-distance",
-     "v": "v0.0.880",
-     "title": "Lay On Hands' straight line, capped by the Speed",
-     "do": "When **Durgan (level 1)** (Speed 4) uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).",
-     "expect": "The card's chip reads \"Advance 4\" on his card, and the straight-line bar says \"Advance up to 4 squares in a straight line toward the target\"; he moves up to 4.",
-     "rev": 1
-    },
-    {
-     "id": "n858-wounding-shot",
-     "v": "v0.0.880",
-     "title": "Wounding Shot after moving: a warning, not a stop",
-     "do": "Drop the **Hunting Bow** on **Sylwen (level 1)**, wield it with Mastery 10; in a combat, on her turn, move her 1 square, then use Wounding Shot on the **Orc Warrior**.",
-     "expect": "The roll window warns that she left her square this turn (its Requirement); she can still roll. The chat card shows a small muted ⚠ by its name, the reason on hover. Without moving: no warning, no ⚠.",
-     "rev": 2
-    },
-    {
-     "id": "n858-boss-punch",
-     "v": "v0.0.880",
-     "title": "Boss Punch: its Boons, on its own",
-     "do": "Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); in a combat with two **Orc Warriors**, use Boss Punch on one, then a Basic Attack with the Dirk against the other, then against the punched one.",
-     "expect": "When the punch's damage lands, Boss Punch (Boon) goes on Tobin by itself, aimed at the punched orc. The Basic Attack against the other orc has no Boon; the one against the punched orc has them. Clicking the card's chip instead aims it at the card's target, whatever you have targeted.",
+     "v": "v0.0.915",
+     "title": "Lay On Hands' short button",
+     "do": "Import **Durgan (level 1)** again. In combat, target an ally 5 or more squares away and use Lay On Hands; look at the card's Setup.",
+     "expect": "The button reads \"Advance 4\" only (his Speed), and the rest is plain text: \"squares in a straight line toward the target.\" It still opens the straight-line bar, and he moves up to 4.",
      "rev": 2
     },
     {
      "id": "n880-guard-ignored",
-     "v": "v0.0.880",
-     "title": "The roll window names the Guard ignored",
-     "do": "When **Tobin (level 1)** uses Gap Thrust (the Dirk) on an **Orc Warrior** with Guard.",
-     "expect": "The roll window's passives show \"Ignores Guard: all N\"; the damage card's ledger has a line \"Guard (all ignored) 0\".",
+     "v": "v0.0.915",
+     "title": "The ledger names the Guard ignored, after Apply too",
+     "do": "When **Tobin (level 1)** hits an **Orc Warrior** that has Guard 5 with Gap Thrust (the Dirk) and the damage is applied: click the damage number, then the \"=\" beside Undo.",
+     "expect": "The damage number shows the dice only. The \"=\" shows the full report: the dice, \"Guard (all 5 ignored) 0\", then what he takes. A normal Basic Attack on the same orc shows \"Guard −5\" there.",
      "rev": 1
     },
     {

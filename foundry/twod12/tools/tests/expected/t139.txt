@@ -19,5 +19,5 @@ Relocate 1AP: 0/1/2 | 2AP: 0/2/4 | 3AP: 1/3/5 | body/handle/instinct | The targe
 no old Reposition Basic Action: true | Haul (v0.0.170): true | Trip says SR: The target's SR is at most 1 higher than yours.
 Cut Through's Critical uses Relocate: true
 --- the Engaged banes are for [Ranged] Actions
-const rangedWeapon = useTraits.has("ranged"): true | Steady Nerves says [Ranged]: true
+the Engaged Banes are a [Ranged] use's: true | Steady Nerves says [Ranged]: true
 SR in requirements: "needs a target whose SR is at most 1 higher than yours" | the old wording still works: "needs a target whose SR is at most 1 higher than yours"

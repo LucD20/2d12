@@ -35,6 +35,11 @@ export function absorbGuard(guard, a, apGuard = 0, first = "B") {   // v0.0.283:
  * whole; N counts the Guard as N lower: it takes, and loses, only what it would at that value. guardSeen: the Guard the damage meets.
  */
 export const guardIgnoreN = ig => (ig === true || ig === "all" ? Infinity : Math.max(0, Math.floor(Number(ig) || 0)));
+/** The Guard's line in the damage ledger: "Guard", "Guard (3 of 5 ignored)", "Guard (all 5 ignored)". */
+export const guardIgnoredLabel = (guard, ig) => {
+  const g = Math.max(0, Math.floor(Number(guard) || 0)), n = Math.min(g, guardIgnoreN(ig));
+  return !n ? "Guard" : n >= g ? `Guard (all ${g} ignored)` : `Guard (${n} of ${g} ignored)`;
+};
 export const guardSeen = (guard, ig) => Math.max(0, Math.max(0, Math.floor(Number(guard) || 0)) - guardIgnoreN(ig));
 export function absorbGuardIgnoring(guard, a, ig, first = "B") {
   const g = Math.max(0, Math.floor(Number(guard) || 0)), seen = guardSeen(g, ig);

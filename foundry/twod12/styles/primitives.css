@@ -278,7 +278,8 @@
 /* ============================================================================
    The outline (module/outline.mjs; the mockup foundry/mockups/build-choices): the Build tab, the creation and Choices windows, the class window.
    Four steps of ground: a level's band, a section's band (Folk, Class, Gates, Skill Talent), a sub-section's (Earth, Fire), then the rows on the
-   panel. No line between rows: space, and a ground on hover and on the open or selected row. Gold is left to a button and a chosen option.
+   panel. A hairline between two rows and under the stats (v0.0.919; the mockup build-dividers, A): always the border-top of the lower block, so two
+   never meet, and none beside a band. A ground on hover and on the open or selected row. Gold is left to a button and a chosen option.
    ============================================================================ */
 .twod12-type .ol, .twod12-type .application.crwin, .twod12-type .application.classwin {
   --ol-b1: var(--ui-band);
@@ -307,6 +308,7 @@
 .twod12-type .ol-g.in .ol-h { background: var(--ol-b3); }
 .twod12-type .ol-g.in .ol-h .n { font-size: 14px; font-weight: 600; }
 .twod12-type .ol-g.in > .ol-arw { position: absolute; left: 5px; top: 13px; width: 11px; height: 11px; color: var(--ui-faint); opacity: .6; }
+.twod12-type .ol-g.in > .ol-arw:has(+ :is(.ol-rows, .ol-rw, .ol-slot)) { top: 10px; }
 /* what a folk or a class gives: one row of columns, the label above its value; the two rows' columns line up */
 .twod12-type .ol-st { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0 6px; margin: 0; padding: 5px 8px 4px 26px; }
 .twod12-type .ol-st div { min-width: 0; white-space: nowrap; }
@@ -315,18 +317,18 @@
 .twod12-type .ol-st dd.v { color: var(--ui-vig-ink); }
 .twod12-type .ol-st dd.r { color: var(--ui-res-ink); }
 /* a row: its picture, its name, its Frequency */
-.twod12-type .ol-rw { margin-top: 3px; --fq: var(--ui-faint); }
+.twod12-type .ol-rw { --fq: var(--ui-faint); }
+.twod12-type :is(.ol-rw + .ol-rw, .ol-rows + .ol-g.in, .ol-st + .ol-rows, .ol-st + .ol-g, .ol-rw + .ol-slot, .ol-rows + .ol-slot, .ol-slot + .ol-slot) { border-top: 1px solid var(--ui-hairline); }
 .twod12-type .ol-rw.oq-atwill { --fq: var(--ui-fq-atwill); }
 .twod12-type .ol-rw.oq-round { --fq: var(--ui-fq-round); }
 .twod12-type .ol-rw.oq-turn { --fq: var(--ui-fq-turn); }
 .twod12-type .ol-rw.oq-encounter { --fq: var(--ui-fq-encounter); }
 .twod12-type .ol-rw.oq-daily { --fq: var(--ui-fq-daily); }
-.twod12-type .ol-ln { display: flex; align-items: center; border-radius: var(--ui-radius-sm); }
+.twod12-type .ol-ln { display: flex; align-items: center; }
 .twod12-type .ol-ln:hover { background: var(--ui-hover); }
 .twod12-type .ol-rw.sel > .ol-ln, .twod12-type .ol-rw.open > .ol-ln { background: var(--ui-panel-2); }
-.twod12-type .ol-rw.open > .ol-ln { border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0; }
-.twod12-type .ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; width: auto; height: auto; min-height: 0; margin: 0; padding: 2px 8px 2px 2px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
-.twod12-type .ol-pic { flex: none; width: 32px; height: 32px; border: 0; border-radius: 0; object-fit: cover; }
+.twod12-type .ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; width: auto; height: auto; min-height: 0; margin: 0; padding: 3px 8px 3px 2px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
+.twod12-type .ol-pic { flex: none; width: 24px; height: 24px; border: 0; border-radius: 0; object-fit: cover; }
 .twod12-type .ol-pic.none { background: var(--ol-b3); }
 .twod12-type .ol-r .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 14.5px; line-height: 1.2; color: var(--ui-ink); }
 .twod12-type .ol-r .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
@@ -340,7 +342,7 @@
 .twod12-type .ol-mk i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ui-mute); }
 .twod12-type .ol-mk[aria-pressed="true"] i { background: var(--ui-gold); border-color: var(--ui-gold); }
 .twod12-type .ol-mk:hover i { border-color: var(--ui-gold); }
-.twod12-type .ol-slot { margin-top: 3px; padding: 7px 8px; color: var(--ui-mute); font-size: 12.5px; }
+.twod12-type .ol-slot { padding: 7px 8px; color: var(--ui-mute); font-size: 12.5px; }
 /* a choice's own controls under its heading (a window): a line of buttons, a sentence */
 .twod12-type .ol-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0 2px; font-size: 12.5px; }
 .twod12-type .ol-c .why { color: var(--ui-mute); }
@@ -382,3 +384,55 @@
 .twod12-type.twod12-type.twod12-type :is(.ol-h, .mg-rcell.on)[class*="wh-"] {
   background-image: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash), transparent), transparent 70%);
 }
+
+/* ============================================================================
+   THE BUTTON IN A TEXT (@Condition, @Save, @Damage...; module/inline.mjs mkEl): one look everywhere (v0.0.920, the mockup typed-chat-cards; Lucas:
+   "on the sheet, roll dialog etc is still the old buttons"). Its size follows the text around it. The class is repeated to win over system.css and
+   theme.css, whose old colors wait for their removal. A calculated number (.calc) keeps its blue.
+   ============================================================================ */
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  min-height: 1.6em;
+  margin: 1px 0;
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  font-family: var(--ui-font-body);
+  font-size: .96em;
+  font-weight: 600;
+  line-height: 1.45;
+  vertical-align: baseline;
+}
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc) { color: var(--ui-ink); }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > :is(i, img, svg):first-child {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.65em;
+  margin: 0;
+  padding: 0;
+  border-right: 1px solid var(--ui-hairline);
+  color: var(--ui-gold);
+  font-size: inherit;
+}
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i:first-child::before { font-size: .85em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.areaic:first-child { align-self: center; width: 1em; margin: 0 .3em; border-right: 0; color: inherit; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.areaic.line:first-child { width: 1.9em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline .ti-name { align-self: baseline; padding: 0 .55em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc) .ti-name { color: inherit; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline > i.calc { align-self: center; margin: 0 .5em 0 -.15em; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline.book { border-style: dashed; border-color: var(--ui-btn-secondary-border); background: transparent; }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-type a.twod12-inline.twod12-inline.twod12-inline:not(.calc):hover { color: var(--ui-gold); }
+/* a Save's second half: its Save card for the targets */
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > i:first-child { border-right: 0; }
+.twod12-type .twod12-inline-group.twod12-inline-group a.twod12-inline.twod12-inline.chatbtn > .ti-name { display: none; }
