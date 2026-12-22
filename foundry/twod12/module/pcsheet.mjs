@@ -32,6 +32,9 @@ import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
 import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
+/** v0.0.913 (mockup sheet-tabs, A): a tab is its symbol; the selected one opens to symbol, name and count. */
+const TAB_ICONS = { actions: "fa-swords", spells: "fa-wand-sparkles", effects: "fa-hourglass-half", items: "fa-backpack", build: "fa-layer-group", skills: "fa-list-check",
+  mastery: "fa-award", upkeep: "fa-campfire", notes: "fa-feather", builder: "fa-wrench", loot: "fa-gem" };
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
 const F = "twod12";
@@ -564,7 +567,7 @@ export async function pcModel(sheet, ctx) {
 
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
     : [["actions", "Actions"], ["spells", "Spells", allSpellRows.length], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
-    .map(([k, l, n]) => ({ k, l, n: n || 0 }));
+    .map(([k, l, n]) => ({ k, l, n: n || 0, icon: TAB_ICONS[k], open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
   return {
     npc, builder: npc ? await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "") : null, loot: npc ? lootRows(a) : null,
     // v0.0.530 (Lucas on v0.0.519, bst-cornered: "I didnt see the Cornered features anywhere in the sheet"): an NPC has no Build tab, so its

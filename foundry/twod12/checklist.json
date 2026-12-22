@@ -60,6 +60,14 @@
      "rev": 1
     },
     {
+     "id": "n913-sheet-tabs",
+     "v": "v0.0.913",
+     "title": "The sheet's tabs as symbols",
+     "do": "Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.",
+     "expect": "Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.",
+     "rev": 1
+    },
+    {
      "id": "n911-color-dark",
      "v": "v0.0.911",
      "title": "Color on the headings",

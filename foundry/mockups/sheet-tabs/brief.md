@@ -2,6 +2,8 @@
 
 **Lucas's request (2026-12-22, with a screenshot of the light sheet at 540 px, tabs reading "☆ Actio… Spel… Effec… Invento… Bui… Skil… Maste… Upke… Not…"):** "This needs refitting because there are too many tabs now. We can [use] symbols like [Pathfinder] 2e or reduce the words, also making the tabs more obvious (the one you have selected) would be better too."
 
+**Lucas's answer (2026-12-22):** "A but no mouse hover tooltips and the number tooltip needs to be clearer like the build one". Built in v0.0.913 for the PC and the NPC: no hover names, every count in a box (Build's in the warning's colors), after the name on the open tab. The page below still shows the mockup as he saw it.
+
 **Files:** `index.html` (dark; `?theme=light`), `standalone/index.html` (CSS and fonts inlined), `shots/`. Built by `node build.mjs` from `tabs.css` and `app.js`; checked and shot by `node shoot.mjs` (`--standalone` for the inlined copy).
 
 ## The three variations
