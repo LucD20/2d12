@@ -6,6 +6,11 @@ Current version: **v0.0.910**. Tests: `node tools/tests/run.mjs` (595 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE MASTERY TAB (Lucas, 2026-12-22: "Leave it for later"; nothing built)
+
+- [ ] **The small pass, with a sheet pack (proposed by Claude, a mockup first; display only):** each weapon's Technique by name and whether it is unlocked (`masteryRows` has it in `steps[].grants`, `pcsheet.mjs` drops it); one line a weapon, not its name twice; plain ticks at 20 to 60; the Weapon Group and its half floor; one line on how Mastery is gained.
+- [ ] **The full redesign waits for** the unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, and Mastery for Paths and Schools (the same tab).
+
 ## THE BUILD TAB AND THE ICONS (Lucas, 2026-12-21 and 12-22; v0.0.904, `pack-build-choices`; not tried in Foundry)
 
 - [x] **(v0.0.904: the outline, the one Choices window, the Gate choice)** From the mockup `foundry/mockups/build-choices/` (his answers: its `brief.md`).
