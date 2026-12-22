@@ -166,9 +166,6 @@ async function partyCard(actor, token = null) {
 /** The party: the player characters (a player sees them too: Lucas, "for everyone"). */
 const partyActors = () => (game.actors?.contents ?? []).filter(a => a.type === "character" && a.hasPlayerOwner);
 /** The Action lines of a tab, grouped in columns by Frequency (three lines a column; Basic: "+N more" past four columns). */
-/** v0.0.440 (Lucas, checklist: "I don't see the Fists" on the Orc): the Basic Actions in the sheet's fixed order (the attacks first), so the ones
- *  past the tab's last column ("+N more") are the movements and the rest, never an NPC's Fists added after its other items. */
-export const BASIC_ORDER = ["basicWeaponAttack", "fists", "rally", "heal", "aid", "charge", "shove", "haul", "relocate", "trip", "demoralize", "feint", "advance", "safeMovement", "tumble", "sneak", "stand", "hide", "seek", "pointOut", "leaning", "interact", "reload"];   // v0.0.513: the Hide package
 /**
  * v0.0.588 (Lucas, playtest 19). Pure: a tab's lines in their order. The defaults: the Actions tab by AP (an Action of several Versions by its
  * cheapest; 0 first), then by name; the Basic tab by name; the Reactions as they come. A user's dragged order (saved, a list of ids) wins; an
@@ -188,7 +185,8 @@ export function moveInOrder(ids, id, beforeId = null) {
   return out;
 }
 const orderKey = actor => actor?.id ?? "";
-export const basicOrder = list => [...list].sort((x, y) => { const p = k => { const n = BASIC_ORDER.indexOf(k); return n < 0 ? 99 : n; }; return p(x.bkey) - p(y.bkey) || String(x.name).localeCompare(String(y.name)); });
+/** v0.0.921 (Lucas): the Basic Actions in alphabetical order. Pure. */
+export const basicOrder = list => [...list].sort((x, y) => String(x.name).localeCompare(String(y.name)));
 function colsOf(lines, { per = 99, maxCols = 6, grouped = false } = {}) {
   const cols = [];
   for (const k of FREQ_ORDER) {
@@ -304,7 +302,7 @@ async function barModel(actor, token = null) {
   const basicGroups = (TWOD12.hudBasicGroups ?? TWOD12.basicGroups).map(g => ({ label: g.label, lines: g.names.map(n => bLines.find(l => l.name === n)).filter(Boolean) })).filter(g => g.lines.length);
   basicGroups.forEach(g => g.lines.forEach(l => placed.add(l.id)));
   const restB = bLines.filter(l => !placed.has(l.id));
-  if (restB.length) (basicGroups.at(-1) ?? basicGroups[basicGroups.push({ label: "Other", lines: [] }) - 1]).lines.push(...restB);
+  if (restB.length) { const g = basicGroups.at(-1) ?? basicGroups[basicGroups.push({ label: "Other", lines: [] }) - 1]; g.lines = basicOrder([...g.lines, ...restB]); }
   // Pack 4: capability-driven Situational buttons (lowPosture -> Stand/Crawl, forcedMoveLock/heldInReach -> Break Free, shakeOff / bleed -> Shake Off)
   const statuses = actor.statuses ?? new Set();
   const activeFx = [...(actor.effects ?? [])].filter(e => !e.disabled);

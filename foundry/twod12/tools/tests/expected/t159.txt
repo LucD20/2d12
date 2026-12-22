@@ -1,4 +1,4 @@
 16 mapped: 34 | every one is a Basic Action: true | Basic Actions not in a group: []
-Attack: Basic Attack, Charge, Raise Shield, Reload, Regrip, Release | Movement: Advance, Evade, Tumble, Crawl, Climb, Stand, Drop Prone, Break Free | Control: Shove, Trip, Grab, Haul, Relocate, Demoralize, Feint | Stealth: Hide, Sneak, Seek, Point Out, Lean | Utility: Steel Yourself, Tend, Aid, Interact, Shake Off, Assess
+Attack: Basic Attack, Charge, Raise Shield, Regrip, Release, Reload | Movement: Advance, Break Free, Climb, Crawl, Drop Prone, Evade, Stand, Tumble | Control: Demoralize, Feint, Grab, Haul, Relocate, Shove, Trip | Stealth: Hide, Lean, Point Out, Seek, Sneak | Utility: Aid, Assess, Interact, Shake Off, Steel Yourself, Tend
 an NPC without Steel Yourself, and a homebrew one: Attack 6, Movement 8, Control 7, Stealth 5, Utility 5, Other 1
 the grid and the legend: false | no Frequency column: false | name / Range / AP / Use: false | one column when narrow: false

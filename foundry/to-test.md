@@ -61,6 +61,14 @@ Rev: 1
 Do: Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.
 Expect: Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.
 
+### n921-sheet-width · v0.0.921 · The sheet keeps its width; Effects rows; Basic Actions by name
+Do: Open **Tobin (level 1)** and click every tab, Skills and Mastery too. Make him Prone and Slowed 1 and look at Effects. Then look at the Basic Actions on his Actions tab and on the HUD's Basic tab.
+Expect: The window and what is in it keep the same width on every tab; a thin empty strip stays at the right where the scrollbar goes. Each Condition has its picture, name and time left on one line and its text under them, nearly as wide as the sheet. In each group the Basic Actions are in alphabetical order.
+
+### n921-builder-preview · v0.0.921 · The Builder's Preview button
+Do: Open an **Orc Warrior** and click Builder, then Preview, then Preview again. Change its Speed, press Preview, go to Actions and back. Then drag the window to about 1000 px wide.
+Expect: The window never changes size by itself. Preview shows the stat block in the form's place, with the new Speed, and stays on when you come back to the tab; a second press brings the form back. In the wide window, with Preview on, the form and the stat block are side by side.
+
 ### n911-color-dark · v0.0.911 · Color on the headings
 Do: In dark mode open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain** (Actions and Effects tabs). Select Sylwen and look at the HUD. Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window. Roll a Body Save and an Appeal Check. Then create a character with **Kineticist** (both Gates) and one with **Witch** (the Magic step).
 Expect: Each Frequency's heading fades from its color, with its line in that color. Name plates: gold for Sylwen, red for the Orc Warrior, violet for the Ogre Chieftain. The dialog and the chat card are blue behind Quick Shots; the damage blocks red (Vigor) or blue (Resolve); the Save red, the Check ochre. In creation the class name is on gold, Earth ochre, Fire red, and only a chosen Path has color. All text is easy to read, nothing is cut or moved.

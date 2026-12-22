@@ -1207,11 +1207,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
   static switchTab(event, target) {
     this._activeTab = target.dataset.tabTarget; applyTab(this);
-    // v0.0.665 (the NPC Builder remade): the Builder is the form beside the stat block: the window widens to hold both (and goes back after)
-    if (this.actor?.type !== "npc") return;
-    const w = Number(this.position?.width) || 0;
-    if (this._activeTab === "builder" && w < 900) { this._nbWidth = w; this.setPosition({ width: Math.min(1000, (window.innerWidth || 1000) - 40) }); }   // v0.0.671: 920 (it was 1080: "widens the screen too much"); v0.0.675: 1000, mockup B (checklist-673) is drawn at it
-    else if (this._activeTab !== "builder" && this._nbWidth) { this.setPosition({ width: this._nbWidth }); this._nbWidth = 0; }
   }
   static async rollAttr(event, target) {
     if (event?.target?.closest?.("input")) return;
@@ -1688,7 +1683,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
 
 export class NpcSheet extends CharacterSheet {
-  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, nbRank: NpcSheet.nbRank, nbCell: NpcSheet.nbCell, nbCvAuto: NpcSheet.nbCvAuto, nbAdd: NpcSheet.nbAdd, nbOpen: NpcSheet.nbOpen, nbDel: NpcSheet.nbDel, nbSkillDel: NpcSheet.nbSkillDel, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, addDmgMod: NpcSheet.addDmgMod, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
+  static DEFAULT_OPTIONS = { position: { width: 540, height: 760 }, actions: { postStatBlock: NpcSheet.postStatBlock, giveLoot: NpcSheet.giveLoot, newAction: NpcSheet.newAction, newWeapon: NpcSheet.newWeapon, nbPreview: NpcSheet.nbPreview, nbRank: NpcSheet.nbRank, nbCell: NpcSheet.nbCell, nbCvAuto: NpcSheet.nbCvAuto, nbAdd: NpcSheet.nbAdd, nbOpen: NpcSheet.nbOpen, nbDel: NpcSheet.nbDel, nbSkillDel: NpcSheet.nbSkillDel, levelStep: NpcSheet.levelStep, removeTag: NpcSheet.removeTag, addDmgMod: NpcSheet.addDmgMod, removeDmgMod: NpcSheet.removeDmgMod, generateAction: NpcSheet.generateAction, browseCompendium: NpcSheet.browseCompendium } };
   static PARTS = { main: { template: "systems/twod12/templates/actor-sheet-pc.hbs" } };   // v0.0.291 (PACK NPC-SHEET): one template for both sheets
   _groupLabels = ["Actions", "Features", "Items", "Basic"];
   _groupOf(i) {
@@ -1786,6 +1781,13 @@ export class NpcSheet extends CharacterSheet {
   /* v0.0.665 (the sheets pass, item 5: the NPC Builder remade; npcnumbers.mjs, npcbuildertab.mjs): the Builder tab's controls. A plain field saves
      itself (the sheet's form); these are the ones that do more. */
   /** A rank: its defaults where the creature sits on them (a Health on a preset keeps its rating, one of the GM's own scales: npcnumbers.mjs rankChange). */
+  /** v0.0.921 (Lucas: "I dont think I like the NPCs sheet build tab making the window much bigger. Make the 'preview' that appears by a toggle"): the stat
+   *  block in the form's place, or beside it in a window the GM made wide (actor-sheets.css 6c). Kept while the sheet is open; the window never resizes. */
+  static nbPreview(event, target) {
+    this._nbPrev = !this._nbPrev;
+    target.setAttribute("aria-pressed", String(this._nbPrev));
+    target.closest(".nbr")?.classList.toggle("pv", this._nbPrev);
+  }
   static async nbRank(event, target) {
     const { NPC_RANKS, rankChange } = await import("./npcnumbers.mjs"), to = target.dataset.v, s = this.actor.system;
     if (!NPC_RANKS[to] || to === s.role) return;

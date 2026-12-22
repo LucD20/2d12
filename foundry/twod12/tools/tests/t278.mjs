@@ -16,7 +16,7 @@ const I = await import(ROOTURL + "module/inline.mjs");
 console.log("Seizing Cut's Tier 3, its movement then its condition:", JSON.stringify(I.tierMoveThen("@Move[slid|distance:1], then @Condition[grabbed]{Grabbed}.")), "| a self movement isn't one:", I.tierMoveThen("You @Move[evade|distance:1]."));
 console.log("a click on a condition applies it (its rule on a right-click):", src("module/twod12.mjs").includes('const NAMES_ITEM = new Set(["Effect", "Use"]);'));
 const H = await import(ROOTURL + "module/hud.mjs");
-console.log("the HUD's Basic tab in the fixed order:", H.basicOrder([{ bkey: "stand", name: "Stand" }, { bkey: "fists", name: "Fists" }, { bkey: "advance", name: "Advance" }]).map(x => x.name).join(", "));
+console.log("the Basic Actions in alphabetical order (v0.0.921):", H.basicOrder([{ bkey: "stand", name: "Stand" }, { bkey: "fists", name: "Fists" }, { bkey: "advance", name: "Advance" }]).map(x => x.name).join(", "));
 const Cn = await import(ROOTURL + "tools/content.mjs");
 const avenge = [...Cn.actors.flatMap(a => a.items ?? []), ...Cn.OLD_CLASS_DOCS].find(x => x.name === "Avenge Kin");   // the Bestiary's rebuild (2026-11-25): kept in OLD_CLASS_DOCS
 console.log("Avenge Kin aims at the attacker:", avenge?.system?.reactsTo ?? "(an old card: no trigger since v0.0.771)");

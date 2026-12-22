@@ -569,7 +569,7 @@ export async function pcModel(sheet, ctx) {
     : [["actions", "Actions"], ["spells", "Spells", allSpellRows.length], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
     .map(([k, l, n]) => ({ k, l, n: n || 0, icon: TAB_ICONS[k], open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
   return {
-    npc, builder: npc ? await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "") : null, loot: npc ? lootRows(a) : null,
+    npc, builder: npc ? { ...(await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "")), pv: !!sheet?._nbPrev } : null, loot: npc ? lootRows(a) : null,
     // v0.0.530 (Lucas on v0.0.519, bst-cornered: "I didnt see the Cornered features anywhere in the sheet"): an NPC has no Build tab, so its
     // Features (Cornered) are listed on its Actions tab, under its Actions, each opening its card like a Build row
     npcFeats: npc ? await Promise.all(a.itemTypes.feature.map(it => brow(it, "Feature"))) : [],
