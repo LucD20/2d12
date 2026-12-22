@@ -12,6 +12,11 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.925)** The words beside an icon on a chat card's damage line sat too high.
 - [x] **(book, 2026-12-22: "Use them in the book")** Chapter 1's damage type table and its heart and brain draw the same files; the flat icons are kept only for the mockup.
 
+## A MODERN AND A CLASSIC LOOK (Lucas, 2026-12-22: "I think I will make this an alternative version [...] so we can have a \"Modern/Classic\" version completely")
+
+- [ ] **Mockups shown, not approved:** Classic (`foundry/mockups/classic-sheet/`: today's layout, bronze edge, glass tubes, AP gems, painted icons) and Modern's own damage symbols in three treatments (`foundry/mockups/modern-symbols/`), the same subjects in both sets.
+- [ ] **To build once he picks:** a "Look: Modern / Classic" setting for each player, apart from dark and light; then every other surface (HUD, chat, item and NPC sheets, windows).
+
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 
 - [x] **(v0.0.922: B of `foundry/mockups/light-colors/`, "Build B")** One cream page, short deep washes, headings in ink, quiet costs, a slim scrollbar. PC and NPC sheets.
