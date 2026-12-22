@@ -1,0 +1,51 @@
+/* Light PC sheet, variation A: Cream page. MOCKUP (foundry/mockups/light-colors), written by build.mjs from variations.mjs.
+   Today's palette with one page color: cream from top to bottom, tan only where something is a box.
+   To build it: the values below go into `.theme-light` in styles/tokens.css; the rules go into styles/actor-sheets.css in the place of the
+   ones they repeat. Four tokens are new: --ui-sheet-bg, --ui-head, --ui-wash-sheet, --ui-wash-sheet-end. For dark to stay as it is, give them
+   today's values there: var(--ui-bg), var(--ui-gold), var(--ui-wash), 70%. The rules for a cost that can't be paid, the empty AP diamonds
+   and the scrollbar read tokens both themes have, so they change dark too. */
+.theme-light {
+  --ui-sheet-bg: #f4ebd8;
+  --ui-head: #24190f;
+  --ui-wash-sheet: 0%;
+  --ui-wash-sheet-end: 70%;
+}
+
+/* The page under the tabs takes the sheet's own page color (today it reads --ui-bg, which the HUD and the windows also use) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-main { --ui-bg: var(--ui-sheet-bg); }
+
+/* A heading's word is ink; its line, diamond and stamps keep their color */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band > b,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-name,
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-lists .ps2-hk { color: var(--ui-head); }
+
+/* A Frequency heading's wash: its own strength on the sheet, starting from the page's color and ending sooner */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band[class*="wh-"],
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band.wh-encounter {
+  --wa: var(--ui-wash-sheet);
+  --wb: var(--ui-sheet-bg);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--wa), var(--wb)), var(--ui-bg) var(--ui-wash-sheet-end));
+}
+
+/* A Basic Action is a box in the boxes' tone (it was the top's cream, which is now the page); a row's hover is the hover tone */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bxbtn { background: var(--ui-panel-2); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bxbtn:hover { background: var(--ui-band); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar:hover { background: var(--ui-hover); }
+
+/* A cost that can't be paid: an empty outline. No dashes, no strike-through */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st.no { color: var(--ui-faint); border: 1px solid var(--ui-hairline); text-decoration: none; }
+/* A used row: the faint ink in the place of 55% opacity (which fell under 4.5:1) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-oa.off .ps2-bar > :not(.ps2-sts):not(.autodia),
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-oa.off .ps2-bar .ps2-dv b { opacity: 1; color: var(--ui-faint); }
+/* A Basic Action that can't be used: no box, a plain edge */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bx.off .ps2-bxbtn { border-left-style: solid; border-left-color: var(--ui-hairline); }
+
+/* An empty AP diamond keeps the AP's blue on its edge */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip { background: transparent; border-color: var(--ui-ap-ink); }
+
+/* The line under the name: full strength (at 85% opacity on the plate's fade it fell under 4.5:1) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l1 { opacity: 1; }
+
+/* The window's scrollbar: slim and muted, as hud.css has it */
+.twod12-type .twod12-actor > .window-content { scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; }

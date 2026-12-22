@@ -1,0 +1,624 @@
+{
+ "today": {
+  "lowest": {
+   "r": 3.27,
+   "kind": "unavailable row",
+   "text": "Weapon (1 sq.) ·",
+   "el": "span.ps2-dv",
+   "in": "ps2-bar",
+   "op": 0.55,
+   "px": 13.5,
+   "state": "zero"
+  },
+  "under": [
+   {
+    "r": 3.27,
+    "kind": "unavailable row",
+    "text": "Weapon (1 sq.) ·",
+    "el": "span.ps2-dv",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 13.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.27,
+    "kind": "unavailable row",
+    "text": "AD",
+    "el": "b",
+    "in": "ps2-dv",
+    "op": 0.55,
+    "px": 13.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.27,
+    "kind": "unavailable row",
+    "text": "Self",
+    "el": "span.ps2-dv",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 13.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.27,
+    "kind": "unavailable row",
+    "text": "Weapon (1 sq.) ·",
+    "el": "span.ps2-dv",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 13.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.27,
+    "kind": "unavailable row",
+    "text": "AD",
+    "el": "b",
+    "in": "ps2-dv",
+    "op": 0.55,
+    "px": 13.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.54,
+    "kind": "unavailable row",
+    "text": "Binding Light",
+    "el": "a.ps-nm",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 14.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.54,
+    "kind": "unavailable row",
+    "text": "Commandment",
+    "el": "a.ps-nm",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 14.5,
+    "state": "zero"
+   },
+   {
+    "r": 3.54,
+    "kind": "unavailable row",
+    "text": "Thwart Cut",
+    "el": "a.ps-nm",
+    "in": "ps2-bar",
+    "op": 0.55,
+    "px": 14.5,
+    "state": "zero"
+   },
+   {
+    "r": 4.22,
+    "kind": "text",
+    "text": "· ·  · ·",
+    "el": "div.ps2-l1",
+    "in": "ps2-id",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "ap"
+   },
+   {
+    "r": 4.22,
+    "kind": "text",
+    "text": "Level 1",
+    "el": "span",
+    "in": "ps2-l1",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "ap"
+   },
+   {
+    "r": 4.22,
+    "kind": "text",
+    "text": "· ·  · ·",
+    "el": "div.ps2-l1",
+    "in": "ps2-id",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "zero"
+   },
+   {
+    "r": 4.22,
+    "kind": "text",
+    "text": "Level 1",
+    "el": "span",
+    "in": "ps2-l1",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "zero"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Ho",
+    "el": "span.dtamt.dcode",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.38,
+    "kind": "text",
+    "text": "Stage 0",
+    "el": "span",
+    "in": "ps2-l1",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "ap"
+   },
+   {
+    "r": 4.38,
+    "kind": "text",
+    "text": "Stage 0",
+    "el": "span",
+    "in": "ps2-l1",
+    "op": 0.85,
+    "px": 12.5,
+    "state": "zero"
+   }
+  ],
+  "heading": {
+   "r": 4.6,
+   "kind": "heading on a wash",
+   "text": "Once per encounter",
+   "el": "b",
+   "in": "ps2-band wh-encounter",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 3.27,
+   "kind": "unavailable row",
+   "text": "Weapon (1 sq.) ·",
+   "el": "span.ps2-dv",
+   "in": "ps2-bar",
+   "op": 0.55,
+   "px": 13.5,
+   "state": "zero"
+  },
+  "stamp": {
+   "r": 4.7,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 4.22,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 0.85,
+   "px": 12.5,
+   "state": "ap"
+  }
+ },
+ "a": {
+  "lowest": {
+   "r": 4.24,
+   "kind": "text",
+   "text": "Ho",
+   "el": "span.dtamt.dcode",
+   "in": "",
+   "op": 1,
+   "px": 12,
+   "state": "ap"
+  },
+  "under": [
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Ho",
+    "el": "span.dtamt.dcode",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   }
+  ],
+  "heading": {
+   "r": 14.51,
+   "kind": "heading on a wash",
+   "text": "Once per round",
+   "el": "b",
+   "in": "ps2-band wh-round",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 5.34,
+   "kind": "unavailable row",
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "in": "ps2-bxl",
+   "op": 1,
+   "px": 13,
+   "state": "ap"
+  },
+  "stamp": {
+   "r": 5.34,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 5.78,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 1,
+   "px": 12.5,
+   "state": "ap"
+  }
+ },
+ "b": {
+  "lowest": {
+   "r": 4.24,
+   "kind": "text",
+   "text": "Ho",
+   "el": "span.dtamt.dcode",
+   "in": "",
+   "op": 1,
+   "px": 12,
+   "state": "ap"
+  },
+  "under": [
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Ho",
+    "el": "span.dtamt.dcode",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.24,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   }
+  ],
+  "heading": {
+   "r": 9.08,
+   "kind": "heading on a wash",
+   "text": "Once per encounter",
+   "el": "b",
+   "in": "ps2-band wh-encounter",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 5.34,
+   "kind": "unavailable row",
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "in": "ps2-bxl",
+   "op": 1,
+   "px": 13,
+   "state": "ap"
+  },
+  "stamp": {
+   "r": 5.34,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 5.78,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 1,
+   "px": 12.5,
+   "state": "ap"
+  }
+ },
+ "c": {
+  "lowest": {
+   "r": 4.9,
+   "kind": "text",
+   "text": "Signature",
+   "el": "span",
+   "in": "st-traits",
+   "op": 1,
+   "px": 11,
+   "state": "ap"
+  },
+  "under": [],
+  "heading": {
+   "r": 16.66,
+   "kind": "heading on a wash",
+   "text": "Once per round",
+   "el": "b",
+   "in": "ps2-band wh-round",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 5.49,
+   "kind": "unavailable row",
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "in": "ps2-bxl",
+   "op": 1,
+   "px": 13,
+   "state": "ap"
+  },
+  "stamp": {
+   "r": 5.49,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 6.28,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 1,
+   "px": 12.5,
+   "state": "ap"
+  }
+ },
+ "d": {
+  "lowest": {
+   "r": 4.44,
+   "kind": "text",
+   "text": "Ho",
+   "el": "span.dtamt.dcode",
+   "in": "",
+   "op": 1,
+   "px": 12,
+   "state": "ap"
+  },
+  "under": [
+   {
+    "r": 4.44,
+    "kind": "text",
+    "text": "Ho",
+    "el": "span.dtamt.dcode",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.44,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.44,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   },
+   {
+    "r": 4.44,
+    "kind": "text",
+    "text": "Holy",
+    "el": "span.dtype.dt-ho",
+    "in": "",
+    "op": 1,
+    "px": 12,
+    "state": "ap"
+   }
+  ],
+  "heading": {
+   "r": 13.98,
+   "kind": "heading on a wash",
+   "text": "Once per round",
+   "el": "b",
+   "in": "ps2-band wh-round",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 5.17,
+   "kind": "unavailable row",
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "in": "ps2-bxl",
+   "op": 1,
+   "px": 13,
+   "state": "ap"
+  },
+  "stamp": {
+   "r": 5.17,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 5.86,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 1,
+   "px": 12.5,
+   "state": "ap"
+  }
+ },
+ "e": {
+  "lowest": {
+   "r": 4.6,
+   "kind": "text",
+   "text": "Signature",
+   "el": "span",
+   "in": "st-traits",
+   "op": 1,
+   "px": 11,
+   "state": "ap"
+  },
+  "under": [],
+  "heading": {
+   "r": 14.76,
+   "kind": "heading on a wash",
+   "text": "Once per round",
+   "el": "b",
+   "in": "ps2-band wh-round",
+   "op": 1,
+   "px": 13.5,
+   "state": "ap"
+  },
+  "unavailable": {
+   "r": 5.31,
+   "kind": "unavailable row",
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "in": "ps2-bxl",
+   "op": 1,
+   "px": 13,
+   "state": "ap"
+  },
+  "stamp": {
+   "r": 5.31,
+   "kind": "stamp",
+   "text": "2 AP",
+   "el": "button.ps2-st.no",
+   "in": "ps2-sts",
+   "op": 1,
+   "px": 12.5,
+   "state": "zero"
+  },
+  "mute": {
+   "r": 5.44,
+   "kind": "text",
+   "text": "· ·  · ·",
+   "el": "div.ps2-l1",
+   "in": "ps2-id",
+   "op": 1,
+   "px": 12.5,
+   "state": "ap"
+  }
+ }
+}

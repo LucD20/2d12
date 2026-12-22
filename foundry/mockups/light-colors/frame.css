@@ -1,0 +1,9 @@
+/* The mockup's own frame around the sheet (not part of any variation). */
+html { scrollbar-width: none; }
+body { margin: 0; padding: 16px; background: #6f6a62; }
+#page { display: flex; gap: 20px; align-items: flex-start; }
+/* The window scrolls, as Foundry's does; its scrollbar in Foundry's own color (an approximation of Foundry's dark red), which the sheet does not override today */
+.mk-win > .application > .window-content { display: block; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #782e22 transparent; }
+.mk-win .ps-main::after { content: ""; display: block; height: 40px; }
+/* The tabs' stand-in symbols (sheet.mjs) */
+.mk-ti { display: inline-flex; } .mk-ti svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
