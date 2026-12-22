@@ -1,0 +1,10 @@
+/* Proposed sizes (README "Sizes proposed"). In the system these two would be --look-* tokens in tokens.css (Modern) and look-classic-tokens.css
+   (Classic), read by the shared layout in items-dialogs.css. Here the tokens and the rules that read them sit together so the mockup shows them. */
+:root { --look-win-band-l: 0px; --look-win-band-r: 0px; }
+html.look-classic { --look-win-band-l: 7px; --look-win-band-r: 7px; }
+/* a band's text clear of the band's ends: the card name in the roll, damage and check windows; a roll group's strap; a section's heading */
+.twod12-type .twod12.rolldlg .rdc-head,
+.twod12-type .twod12.rolldlg .rd-gh,
+.twod12-type .application.classwin .cw-sec h2, .twod12-type .application.pickwin .cw-sec h2,
+.twod12-type .application .fr-tab .fr-sec > h3,
+.twod12-type .is-sheet .is-h { padding-left: var(--look-win-band-l); padding-right: var(--look-win-band-r); }

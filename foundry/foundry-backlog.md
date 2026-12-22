@@ -16,7 +16,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - **Chosen (Lucas, 2026-12-22):** Modern's symbols are Solid ("Solid is good"); Classic's Body icon is the bare torso; one shared layout, Classic only paint ("Build it this way").
 - [x] **(v0.0.926: the setting "Look: Modern / Classic", each player's own)** PC and NPC sheets, HUD, party strip, chat cards, the marks of the combat strip, every icon; Modern's Solid damage icons. How both looks follow a layout change: `foundry/twod12/styles/STYLE-MAP.md` section 7, t618, `foundry/gallery/looks/`. Not tried in Foundry.
-- [ ] **Classic's paint on the rest:** item sheets, roll and damage windows, pick windows, the Reaction stack, system chat lines, the combat strip's plates, the drawers and map bars. Mockups first.
+- [ ] **Classic's paint on the rest (Lucas: "mock up the, rest, including the combat strip"): mockup drawn, not approved.** `foundry/mockups/classic-rest/` (`shots/`, README): combat strip and Turn dock, Reaction stack and system chat lines, roll / damage / check / pick windows, item sheets and 2d12 Settings, drawers and map bars. `classic-rest.css` is written to append to `look-classic.css`; one size pair, `--look-win-band-l` / `-r` (0, Classic 7px). To fix in the build: the pick window's picture tile in light (cream on cream).
+- [ ] **Seen on the way, in both looks:** light mode's status palette icons are white on cream; the weapon card's yellow head in light (1.8:1); the "2d" badge of the Action sheet's order of events in dark (1.9:1); the Turn dock's Reaction icon in dark (2.5:1); in light, the damage window's "Critical" (4.4) and "Ho" (4.0).
 
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 

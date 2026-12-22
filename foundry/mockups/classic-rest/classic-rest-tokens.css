@@ -1,0 +1,26 @@
+/* The rest of the Classic look (mockup): the values classic-rest.css paints with, beyond look-classic-tokens.css's --cl-* and --art-*. Would join that file. */
+html.look-classic {
+  /* inks on leather (the same on both grounds): the sides of a fight, the pools, the costs */
+  --clr-ally: #9fd8a4; --clr-foe: #f2a394; --clr-neutral: #cdbd9f; --clr-frozen: #a9c8ff; --clr-secret: #cba8e0;
+  --clr-vig-ink: #f4a79a; --clr-res-ink: #a9c4ff; --clr-ap-ink: #a9c8ff; --clr-ok-ink: #9fd8a4; --clr-bane-ink: #f2a394; --clr-quiet: #cdbd9f;
+  --clr-on: #2f6b3a; --clr-on-hi: #7fc08a; --clr-on-lo: #12301a; --clr-danger: #7a2a20; --clr-danger-hi: #d08878; --clr-danger-lo: #2e0e0a;
+  /* the grounds */
+  --clr-leather: var(--clr-shade), var(--art-leather) 0 0 / 340px 150px, var(--cl-hide);
+  --clr-shade: linear-gradient(rgba(16,9,3,.5), rgba(16,9,3,.5));
+  --clr-nameplate: var(--clr-shade), var(--art-plate) 0 0 / 300px 118px, var(--cl-plate-hide);
+  --clr-head-sh: inset 0 1px 0 rgba(255,255,255,.1), inset 0 -6px 6px -5px rgba(0,0,0,.6);
+  --clr-band-sh: inset 0 -1px 0 var(--cl-edge), inset 0 -2px 0 var(--cl-brz);
+  --clr-side-sh: inset 1px 0 0 var(--cl-rim-hi), inset -1px 0 0 var(--cl-rim-lo);
+  /* a raised plate and a sunk well */
+  --clr-up: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 1px 0 var(--cl-drop);
+  --clr-raised-on: inset 1px 1px 0 var(--clr-on-hi), inset -1px -1px 0 var(--clr-on-lo), 0 0 0 1px var(--cl-edge);
+  --clr-raised-danger: inset 1px 1px 0 var(--clr-danger-hi), inset -1px -1px 0 var(--clr-danger-lo), 0 0 0 1px var(--cl-edge);
+  --clr-enamel: inset 0 0 0 1px var(--cl-edge), inset 1px 1px 0 1px rgba(255,255,255,.4), inset -1px -1px 0 1px rgba(0,0,0,.5);
+  --clr-win-sh: 0 6px 18px rgba(0,0,0,.6);
+}
+html.look-classic, html.look-classic .theme-dark { --clr-page-edge: #5a431a; --clr-row-on: rgba(208,170,88,.14); --clr-dim: rgba(0,0,0,.35); --clr-bracket: #d0aa58;
+  --clr-well: var(--cl-well); --clr-well-bd: var(--cl-w-lo) var(--cl-w-hi) var(--cl-w-hi) var(--cl-w-lo); --clr-down: inset 0 2px 2px var(--cl-w-sh); --clr-strap-win: var(--cl-strap-lit), var(--cl-strap);
+  --clr-on-ink: #9fd8a4; --clr-knob-off: #6b5d48; --clr-track-on: #6b4f14; }
+html.look-classic .theme-light { --clr-page-edge: #8a6a30; --clr-row-on: rgba(138,104,38,.2); --clr-dim: rgba(60,40,10,.18); --clr-bracket: #5a431a;
+  --clr-well: #fdf9ee; --clr-well-bd: #8a6a30; --clr-down: inset 0 1px 1px rgba(60,40,10,.28); --clr-strap-win: linear-gradient(180deg, rgba(255,255,255,.5), rgba(120,90,30,.08)), #ece0bf;
+  --clr-on-ink: #1f5a2b; --clr-knob-off: #a89a7c; --clr-track-on: #c9a44e; }

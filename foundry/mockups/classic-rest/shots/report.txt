@@ -1,0 +1,71 @@
+== strip dark: errors 0; contrast under 4.5 Modern 1, Classic 1; boxes differing 0
+  classic 2.45 "↺" [dock] div.tt-led:0>div.tt-r.tt-oth:3>span.tt-ic.rx:0
+  modern  2.45 "↺" [dock] div.tt-led:0>div.tt-r.tt-oth:3>span.tt-ic.rx:0
+== strip light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== stack dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 24
+  box div.mk-box:1>ol.mk-chat:0: 300x240 -> 300x256
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x240 -> 300x256
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x240 -> 300x256
+  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
+  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
+  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
+  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
+  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
+  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
+  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16
+== stack light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 24
+  box div.mk-box:1>ol.mk-chat:0: 300x240 -> 300x256
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x240 -> 300x256
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x240 -> 300x256
+  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
+  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
+  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
+  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
+  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
+  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
+  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
+  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16
+== windows dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 9
+  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
+  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
+  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
+  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
+  box div.rdc-head:0>h1.rd-name:0: 447x20 -> 433x20
+  box button.rd-gh:0>span.rd-gd:2: 426x0 -> 412x0
+  box button.rd-gh:0>span.rd-gd:2: 461x0 -> 447x0
+  box div.rdc-head.wh-appeal:0>h1.rd-name:0: 422x20 -> 408x20
+  box button.rd-gh:0>span.rd-gd:2: 393x17 -> 379x17
+== windows light: errors 0; contrast under 4.5 Modern 3, Classic 2; boxes differing 9
+  classic 4.37 "Critical" [dmg] div.rdc-tiers:1>div.rdc-l.rdc-tier.t3.crit:0>b:0
+  classic 3.99 "Ho" [dmg] span:1>span.rdc-pv.r:4>b.rd-sub:2
+  modern  4.37 "Critical" [dmg] div.rdc-tiers:1>div.rdc-l.rdc-tier.t3.crit:0>b:0
+  modern  3.99 "Ho" [dmg] span:1>span.rdc-pv.r:4>b.rd-sub:2
+  modern  1.50 "1 / 1" [pick] section.cw-sec:0>h2:0>span.cw-pill.done:0
+  box div.rdc-head.wh-encounter:0>h1.rd-name:0: 423x20 -> 409x20
+  box button.rd-gh:0>span.rd-gd:2: 453x17 -> 439x17
+  box button.rd-gh:0>span.rd-gd:2: 426x17 -> 412x17
+  box button.rd-gh:0>span.rd-gd:2: 309x0 -> 295x0
+  box div.rdc-head:0>h1.rd-name:0: 447x20 -> 433x20
+  box button.rd-gh:0>span.rd-gd:2: 426x0 -> 412x0
+  box button.rd-gh:0>span.rd-gd:2: 461x0 -> 447x0
+  box div.rdc-head.wh-appeal:0>h1.rd-name:0: 422x20 -> 408x20
+  box button.rd-gh:0>span.rd-gd:2: 393x17 -> 379x17
+== sheets dark: errors 0; contrast under 4.5 Modern 5, Classic 1; boxes differing 0
+  classic 1.94 "2d" [action] li:3>a.as-ev:0>span.fr-kind.k-bb:1
+  modern  1.94 "2d" [action] li:3>a.as-ev:0>span.fr-kind.k-bb:1
+  modern  3.10 "Tier 1 damage" [weapon] div.twod12.sheet.item.sk:0>section.tab.active:3>h3:5
+  modern  3.10 "Tier 2 damage" [weapon] div.twod12.sheet.item.sk:0>section.tab.active:3>h3:7
+  modern  3.10 "Tier 3 damage" [weapon] div.twod12.sheet.item.sk:0>section.tab.active:3>h3:9
+  modern  3.10 "Weapon Techniques" [weapon] div.twod12.sheet.item.sk:0>section.tab.active:3>h3:11
+== sheets light: errors 0; contrast under 4.5 Modern 3, Classic 2; boxes differing 0
+  classic 1.81 "Longsword" [weapon] div.twod12.chat.action.rawcard.weaponcard:0>div.ahead:0>b:0
+  classic 1.81 "Weapon" [weapon] div.twod12.chat.action.rawcard.weaponcard:0>div.ahead:0>span.acat:1
+  modern  1.81 "Longsword" [weapon] div.twod12.chat.action.rawcard.weaponcard:0>div.ahead:0>b:0
+  modern  1.81 "Weapon" [weapon] div.twod12.chat.action.rawcard.weaponcard:0>div.ahead:0>span.acat:1
+  modern  4.48 "2 changed" [settings] div.sw-groups:1>button.sw-grp.on:0>small:0
+== map dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== map light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== classic-rest.css: not paint []; rules not waiting for the look []

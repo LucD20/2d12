@@ -1,0 +1,42 @@
+/* The mockup's page only: Foundry's reset, the ground, the captions, and what Foundry's own CSS gives a window. Not the system's, not the look's. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2f2a; font-family: "Source Sans 3", sans-serif; padding: 14px 18px 22px; color: #ddd; }
+body.theme-light { background: #8d9485; color: #1c1c1c; }
+#page { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+.mk-s { max-width: 100%; }
+.mk-cap { margin: 0 0 6px; font: 600 12px/1.2 "Source Sans 3", sans-serif; letter-spacing: .02em; opacity: .85; }
+.mk-box { position: relative; }
+.mk-row { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+/* Foundry's window frame (its own CSS, not shipped in the repository) */
+.application { position: relative; display: flex; flex-direction: column; border: 1px solid #000; border-radius: 6px; background: var(--ui-bg, #1d1b18); color: var(--ui-ink, #eee); overflow: hidden; box-shadow: 0 0 10px rgba(0,0,0,.5); font-family: "Source Sans 3", sans-serif; font-size: 14px; }
+.application > .window-header { display: flex; align-items: center; gap: 8px; flex: 0 0 36px; padding: 0 10px; background: rgba(0,0,0,.5); color: #f0f0e0; font-size: 14px; }
+.application.theme-light > .window-header { background: rgba(0,0,0,.6); }
+.application > .window-header .window-title { flex: 1; margin: 0; font: 400 14px/1 "Source Sans 3", sans-serif; border: 0; color: inherit; }
+.application > .window-header .mk-x { all: unset; opacity: .8; font-size: 16px; padding: 0 4px; }
+.application > .window-content { flex: 1; overflow: hidden auto; padding: 16px; display: flex; flex-direction: column; scrollbar-width: thin; }
+/* Font Awesome's stand-ins */
+i.mk-fa { display: inline-flex; width: 1.1em; height: 1em; align-items: center; justify-content: center; vertical-align: -.125em; }
+i.mk-fa svg { width: 1em; height: 1em; fill: currentColor; }
+i.mk-fa svg.ln { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* the fixed pieces of the screen laid in the page's flow (the mockup's placement, where Foundry's code would place them) */
+.mk-strip .mk-box { padding-top: 34px; }
+#twod12-carousel.mk-carousel { position: relative; top: 0; left: 0 !important; transform: none; max-width: 1240px !important; }
+#twod12-dock.mk-dock { position: static; width: 270px; }
+#twod12-apfloat { width: max-content; }
+#twod12-stack.mk-stack { position: static; }
+.mk-chat { width: 300px; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.mk-chat li { list-style: none; }
+.mk-err { color: #f66; white-space: pre-wrap; font-size: 11px; }
+.mk-static { position: static !important; transform: none !important; }
+.mk-sidebar { width: 300px; }
+/* Foundry's Token HUD (its own CSS, a stand-in): three columns round the token, round control buttons, the palette right of them */
+.mk-hud { position: relative; padding: 4px 0 0 4px; height: 620px; }
+#token-hud.mk-static { display: flex; gap: 8px; align-items: flex-start; width: max-content; position: relative !important; }
+#token-hud .col { display: flex; flex-direction: column; gap: 6px; position: relative; }
+#token-hud .col.middle { width: 100px; align-items: stretch; }
+#token-hud .mk-token { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; }
+#token-hud .attribute { height: 30px; }
+#token-hud .control-icon { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #555; background: rgba(0,0,0,.6); color: #ddd; display: flex; align-items: center; justify-content: center; padding: 0; }
+#token-hud .control-icon.active { border-color: #ff6400; color: #fff; }
+#token-hud .palette.status-effects { position: absolute; left: 44px; top: 0; }
