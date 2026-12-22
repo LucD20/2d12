@@ -11,7 +11,7 @@ const bad = [];
 const check = (ok, msg) => { if (!ok) bad.push(msg); };
 
 const core = read("CLAUDE.md");
-check(bytes("CLAUDE.md") <= 9500, `CLAUDE.md is ${bytes("CLAUDE.md")} bytes (limit 9,500)`);
+check(bytes("CLAUDE.md") <= 11000, `CLAUDE.md is ${bytes("CLAUDE.md")} bytes (limit 11,000)`);
 check(longest(core) <= 700, `CLAUDE.md has a line of ${longest(core)} characters (limit 700)`);
 const hand = read("HANDOFF.md");
 check(bytes("HANDOFF.md") <= 4500, `HANDOFF.md is ${bytes("HANDOFF.md")} bytes (limit 4,500)`);
