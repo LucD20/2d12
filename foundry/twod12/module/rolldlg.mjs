@@ -14,7 +14,7 @@
 // state: { ap, toggled: { id: bool }, manual: { scope: { boon, bane, plus, minus, emp, enf, fav, doom } }, fold: { "g:roll" | "g:each" | "g:dmg" | "g:def": bool },
 //   more: { id: bool }, removed: [uuid], rollMode, forceTier }
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
-import { esc } from "./util.mjs";
+import { esc, wash } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
 import { tierProbs, bbCount, bbResolve, bbKey, saveTurned, BB_NAMES, BB_LIMIT, nameLessCount } from "./calc.mjs";
 import { applyCarryDistance, overcastState, spellEligibility } from "./magic.mjs";
@@ -503,7 +503,7 @@ export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for
   const rankTxt = inp.spell?.ranks ?? "";
   const cost = [rankTxt, inp.freqLabel, v?.cost].filter(Boolean).join(" · ");
   const rightHead = versHtml ? `${rankTxt ? `<span class="rdc-ranks">${esc(rankTxt)}</span>` : ""}${versHtml}` : (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
-  const head = `<div class="rdc-head"><h1 class="rd-name">${esc(inp.name)}</h1>${rightHead}</div>`;
+  const head = `<div class="rdc-head${wash(inp.freq)}"><h1 class="rd-name">${esc(inp.name)}</h1>${rightHead}</div>`;
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";

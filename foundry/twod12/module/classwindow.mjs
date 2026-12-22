@@ -204,7 +204,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
         const gseg = (what, opts) => `<span class="cw-seg">${opts.map(o => `<button type="button" data-key="g${what}:${x.s.id}:${o.v}" data-g${what}="${x.s.id}" data-v="${esc(o.v)}" aria-pressed="${!!o.on}">${esc(o.l)}</button>`).join("")}</span>`;
         const grow = (u, on, pickable) => { const i = info(u), vw = this.view?.uuid === u && this.view?.sec === x.s.id;
           return i ? olRow(rowData(i), { sel: vw, mark: pickable ? "" : "pad", attrs: `data-key="view:${x.s.id}:${u}" data-view="${u}" data-sec="${x.s.id}" aria-current="${vw}"`, lead: pickable ? olMark(on, i.name, `data-key="gitem:${x.s.id}:${u}" data-gitem="${x.s.id}" data-v="${u}"`) : "" }) : ""; };
-        body = olGroup(olGroupsHtml(x, { seg: gseg, grant: u => grow(u, false, false), item: (u, on) => grow(u, on, true), head: (key, name) => olHead({ n: name, flat: true }) }), { indent: true });
+        body = olGroup(olGroupsHtml(x, { seg: gseg, grant: u => grow(u, false, false), item: (u, on) => grow(u, on, true), head: (key, name, hue) => olHead({ n: name, flat: true, hue }) }), { indent: true });
       } else {
         const bar = x.s.kind === "talent" ? this._filterBar(x.s.id) : "";
         body = `${x.empty ? '<div class="cw-empty">Everything here is already yours.</div>' : ""}${bar}<div class="cw-tiles ol-rows${x.s.kind === "talent" && this.tf.compact ? " compact" : ""}" data-sec="${x.s.id}">${x.list.map(u => tile(x, u)).join("")}</div>${x.s.kind === "talent" ? '<p class="cw-none" hidden>No Talent matches the filter.</p>' : ""}`;

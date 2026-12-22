@@ -4,7 +4,7 @@
 // no cost. A chosen option's gold diamond stands before the picture. The CSS is styles/primitives.css (".ol-*", ".lv-*").
 // Pure: no Foundry calls (the tests and tools/preview-build.mjs load it). The Build tab's model (buildOutline) reads the class's level data
 // (classlevels.mjs), never a card's or a class's name.
-import { esc } from "./util.mjs";
+import { esc, wash } from "./util.mjs";
 import { slotLabel, escSectionRank, ESC_APEX } from "./sheetmodel.mjs";
 import { groupState, modeKey } from "./classlevels.mjs";
 
@@ -14,11 +14,11 @@ export const OL_ARW = '<svg class="ol-arw" viewBox="0 0 11 11" aria-hidden="true
 /**
  * A heading that folds what follows it (the next element). k: the quiet word before the name ("Folk", "Class"); n: the name; at: text beside the
  * name (the Attributes); as: HTML at the right; attrs: the click's attributes (the sheet: data-action; a window: data-cr); flat: a heading that
- * doesn't fold.
+ * doesn't fold; hue: the Path it fades from (a Gate, whose group's id is its Path).
  */
-export function olHead({ k = "", n = "", at = "", as = "", open = true, flat = false, attrs = "" } = {}) {
+export function olHead({ k = "", n = "", at = "", as = "", open = true, flat = false, attrs = "", hue = "" } = {}) {
   const inner = `${k ? `<span class="k">${esc(k)}</span>` : ""}<b class="n">${esc(n)}</b>${at ? `<span class="at">${esc(at)}</span>` : ""}${as ? `<span class="as">${as}</span>` : ""}`;
-  return flat ? `<div class="ol-h flat">${inner}</div>` : `<button type="button" class="ol-h" ${attrs} aria-expanded="${!!open}">${OL_CHEV}${inner}</button>`;
+  return flat ? `<div class="ol-h flat${wash(hue)}">${inner}</div>` : `<button type="button" class="ol-h${wash(hue)}" ${attrs} aria-expanded="${!!open}">${OL_CHEV}${inner}</button>`;
 }
 /** What follows a heading. indent: under an arrow (a choice's cards, a sub-section). */
 export const olGroup = (html, { indent = false, hidden = false, attrs = "" } = {}) => `<div class="ol-g${indent ? " in" : ""}"${attrs ? ` ${attrs}` : ""}${hidden ? " hidden" : ""}>${indent ? OL_ARW : ""}${html}</div>`;
@@ -87,7 +87,7 @@ export function buildOutline({ level = 1, levels = [], picks = {}, folk = null, 
         const st = groupState(s, lp), has = id => got.some(i => (i.flags?.classGroup ?? "") === id);
         const groups = (s.groups ?? []).filter(g => has(g.id) || st.open.includes(g));
         const kids = [...take(got.filter(i => !i.flags?.classGroup || !(s.groups ?? []).some(g => g.id === i.flags.classGroup))),
-          ...groups.map(g => node(`${s.id}/${g.id}`, { n: g.name, kids: take(got.filter(i => i.flags?.classGroup === g.id)) }))];
+          ...groups.map(g => node(`${s.id}/${g.id}`, { n: g.name, hue: g.id, kids: take(got.filter(i => i.flags?.classGroup === g.id)) }))];
         const none = !got.length && !(lp[modeKey(s.id)] ?? []).length;
         if (none) { open += 1; kids.push({ slot: "Not chosen" }); }
         heads.push(node(s.id, { n: s.title, as: st.mode?.name ?? "", kids }));
@@ -128,7 +128,7 @@ export function olNodeHtml(x, { row, foldAttrs, rows = olRows }) {
   const kid = y => (y.slot ? olSlot(y.slot) : y.key ? olNodeHtml(y, o) : row(y));
   const list = (ys, indent) => { const rs = ys.filter(y => !y.slot && !y.key), rest = ys.filter(y => y.slot || y.key); return olGroup(`${rs.length ? rows(rs.map(kid).join("")) : ""}${rest.map(kid).join("")}`, { indent }); };
   const body = `${x.st ? olStats(x.st) : ""}${x.rows?.length ? rows(x.rows.map(row).join("")) : ""}${x.kids?.length ? list(x.kids, true) : ""}`;
-  return olHead({ k: x.k, n: x.n, at: x.at, as: x.as ? esc(x.as) : "", open: !x.folded, attrs: foldAttrs(x.key) }) + olGroup(body, { hidden: x.folded });
+  return olHead({ k: x.k, n: x.n, at: x.at, as: x.as ? esc(x.as) : "", open: !x.folded, attrs: foldAttrs(x.key), hue: x.hue }) + olGroup(body, { hidden: x.folded });
 }
 /**
  * Pure: the Build tab's outline as HTML (the sheet's markup: a row is ".ar.ps-brw" with data-item-id, its line data-action "toggleCard", its
@@ -157,7 +157,7 @@ export function buildTabHtml(m, { open = new Set(), edit = true } = {}) {
  * (see false): the modes as buttons with each mode's sentence, the groups as buttons with the count and the section's note, what to choose, then
  * each open group with what it gives and its items (a mark chooses or drops, the row opens the card). After (see true): the mode's name and each
  * open group with what was chosen. o: seg(what, [{ v, on, l }]) -> the buttons' HTML ("mode" | "group"); grant(u) and item(u, on) -> a row's HTML
- * (null: no such card); head(key, name) -> a group's heading; folded(key).
+ * (null: no such card); head(key, name, id) -> a group's heading; folded(key).
  */
 export function olGroupsHtml(x, { see = false, seg, grant, item, head, folded = () => false }) {
   const s = x.s, modes = s.modes ?? [];
@@ -166,6 +166,6 @@ export function olGroupsHtml(x, { see = false, seg, grant, item, head, folded = 
       + (x.mode ? `<div class="ol-c">${seg("group", (s.groups ?? []).map(g => ({ v: g.id, on: x.open.includes(g), l: g.name })))}<span class="why">${x.open.length} / ${x.needGroups}${s.note ? ` &middot; ${esc(s.note)}` : ""}</span></div>` : "")
       + (x.full && x.needItems ? `<p class="ol-t">${esc([x.ask, x.short].filter(Boolean).join(" "))}</p>` : "");
   const group = g => { const key = `${s.id}/${g.id}`, rows = [...(g.grants ?? []).map(grant), ...(g.items ?? []).filter(u => !see || x.chosen.includes(u)).map(u => item(u, x.chosen.includes(u)))].filter(Boolean).join("");
-    return head(key, g.name) + olGroup(rows, { indent: true, hidden: folded(key) }); };
+    return head(key, g.name, g.id) + olGroup(rows, { indent: true, hidden: folded(key) }); };
   return ctl + x.open.map(group).join("");
 }

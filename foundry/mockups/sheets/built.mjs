@@ -13,6 +13,7 @@ const SM = await import("../../twod12/module/sheetmodel.mjs");
 const CFG = await import("../../twod12/module/config.mjs");
 const SS = await import("../../twod12/module/statsyms.mjs");   // v0.0.454 (D3)
 const DL = await import("../../twod12/module/dmglines.mjs"), CD = await import("../../twod12/module/ccdamage.mjs");
+const { wash } = await import("../../twod12/module/util.mjs");
 const { ICONS } = await import("../npc-hud-icons.mjs");
 const icons = html => html.replace(/<i class="fa-(?:solid|regular) fa-([a-z0-9-]+)([^"]*)"([^>]*)><\/i>/g, (m, n, rest, attrs) => (ICONS[n] ? `<i class="fa-x ${rest.trim()}" data-ic="${n}"${attrs}><svg class="ic" viewBox="${ICONS[n][0]}" aria-hidden="true"><path d="${ICONS[n][1]}"/></svg></i>` : m));
 const art = html => html.replace(/src="systems\/twod12\//g, 'src="../../twod12/').replace(/src="icons\/svg\/[^"]*"/g, 'src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E"');
@@ -24,6 +25,7 @@ Handlebars.registerHelper("formInput", () => "");
 /** The build's added fields (pcsheet.mjs pcModel), laid on the mockup's model. */
 function built(a, pc, st) {
   const ap = st.ap ?? 4, rap = st.rap ?? 1;
+  for (const sec of pc.sections) sec.wash = wash(sec.key);   // v0.0.911
   for (const sec of pc.sections) for (const r of sec.rows) {
     const it = r.item.system;
     const hb = r.handBtns;

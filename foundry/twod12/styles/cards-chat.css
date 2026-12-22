@@ -51,6 +51,19 @@
   background: transparent;
   border: 0;
 }
+/* v0.0.911: the heading fades from its Frequency's color, rightward and at its lower edge, behind the words; the Tier stays on the card's edge
+   (primitives.css "Washes") */
+.twod12-type .twod12.chat.cc .cc-card .cc-head[class*="wh-"] { position: relative; isolation: isolate; }
+.twod12-type .twod12.chat.cc .cc-card .cc-head[class*="wh-"]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7px -9px 0;
+  border-top-left-radius: var(--ui-radius-sm);
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash), var(--wbc, var(--ui-wash-base-card))), transparent 70%);
+  mask-image: linear-gradient(180deg, black 55%, transparent);
+}
 .twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name {
   font-family: var(--ui-font-display);
   font-variant: small-caps;

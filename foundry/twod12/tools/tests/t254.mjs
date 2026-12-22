@@ -33,7 +33,7 @@ const ln = V.lineHtml(line);
 console.log("a line: a stamp a Version, the off one struck with its reason:", ln.includes('data-hud="use" data-ap="0"') && ln.includes('class="hb-st no" data-hud="use"'), "| its roll under it:", ln.includes('<span class="r">10 sq. · next: +1 Bane</span>'));
 const gr = V.lineHtml({ name: "Weapon Attack ×2", freq: "granted", grant: { effect: "e1", index: 0 }, stamps: [{ ap: 0, label: "0 AP" }] });
 console.log("a granted use (Lucas: things can grant you actions):", gr.includes('data-hud="grant" data-ap="0" data-effect="e1" data-index="0"'));
-console.log("columns by Frequency, the word with its square:", V.colsHtml([{ key: "atwill", label: "At-will", fq: "#6aa82e", lines: [line] }]).includes('<div class="hb-col" style="--fq:#6aa82e"><div class="hb-ch">At-will</div>'), "| the order:", V.FREQ_ORDER.join(" "));
+console.log("columns by Frequency, the word with its square:", V.colsHtml([{ key: "atwill", label: "At-will", fq: "#6aa82e", lines: [line] }]).includes('<div class="hb-col" style="--fq:#6aa82e"><div class="hb-ch wh-atwill">At-will</div>'), "| the order:", V.FREQ_ORDER.join(" "));
 const m = { name: "Aveline", sub: "Human Paladin 1", bars: [{ name: "Vigor", cls: "v", left: 18, max: 23 }], guard: 4, rally: { left: 3, max: 3 }, marks: mk, escN: 2, escMax: 3,
   defs: [{ label: "AD", value: 15 }, { gap: true }, { label: "Bo", value: "+2", hud: "attr", data: { key: "body" } }], tabs: [{ k: "act", label: "Actions", count: 3 }, { k: "rx", label: "Reactions", count: 1 }], tab: "act", cols: [], side: { hands: { text: "Longsword", note: "(both hands)", btn: "Regrip" }, conds: [{ id: "e1", name: "Hindered", dur: "EoT" }] } };
 const bar = V.tokenBarHtml(m);

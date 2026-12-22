@@ -19,7 +19,7 @@
 {{/inline}}
 {{#*inline "sect"}}
 <div class="ps-block ps2-sec {{cls}}">
-  <div class="ps2-band"><i class="ps2-sq fq-{{key}}"></i><b>{{title}}</b>{{#if sub}}<span class="ps2-bsub">{{sub}}</span>{{/if}}</div>
+  <div class="ps2-band{{wash}}"><i class="ps2-sq fq-{{key}}"></i><b>{{title}}</b>{{#if sub}}<span class="ps2-bsub">{{sub}}</span>{{/if}}</div>
   <div class="atable" data-list="{{list}}">{{#each rows}}{{#if gw}}<div class="ps2-gw">{{gw}}</div>{{/if}}{{> srow}}{{/each}}</div>
 </div>
 {{/inline}}
@@ -201,7 +201,7 @@
 
       <div class="tab" data-tab="effects">
         <div class="ps-stack">
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot cond"></span><b>Conditions</b></div>
+          <div class="ps-block"><div class="ps-bh wh-cond"><span class="ps-dot cond"></span><b>Conditions</b></div>
             {{#each pc.effects.conditions}}
             <div class="ps-erow{{#if off}} offfx{{/if}}" {{#if id}}data-effect-id="{{id}}"{{/if}}{{#if counter}} data-counter="1"{{/if}}>
               <span class="ps-eic {{tone}}">{{#if img}}<img src="{{img}}" alt="">{{else}}{{initial}}{{/if}}</span>
@@ -212,7 +212,7 @@
             </div>
             {{else}}<div class="ps-erow none">No Conditions.</div>{{/each}}
           </div>
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot fx"></span><b>Effects</b></div>
+          <div class="ps-block"><div class="ps-bh wh-fx"><span class="ps-dot fx"></span><b>Effects</b></div>
             {{#each pc.effects.effects}}
             <div class="ps-erow{{#if off}} offfx{{/if}}" data-effect-id="{{id}}">
               <span class="ps-eic {{tone}}">{{#if img}}<img src="{{img}}" alt="">{{else}}+{{/if}}</span>

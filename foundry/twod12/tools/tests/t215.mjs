@@ -44,7 +44,7 @@ const base = { kind: "noroll", name: "Opportunity Attack", freq: "atwill", cost:
 const h = CC.renderCard(base, CC.viewOf({ gm: true }));
 const at = k => h.indexOf(k);
 console.log("order: name, meta, Interrupt, diamond, text, Granted Action, Flavor:", at("cc-name") < at("cc-tline meta") && at("cc-tline meta") < at("cc-trigger plain") && at("cc-trigger plain") < at("cc-div") && at("cc-div") < at("cc-effect full") && at("cc-effect full") < at("cc-flavor"));
-console.log("head:", txt(h.match(/<div class="cc-head">[\s\S]*?<\/div>/)?.[0]), "| meta line:", txt(h.match(/<div class="cc-tline meta">[\s\S]*?<\/div>/)?.[0]), "| the target at the bottom (v0.0.296):", txt(h.match(/<div class="cc-foot">[\s\S]*?<\/div>/)?.[0]), "| Interrupt:", txt(h.match(/<div class="cc-trigger plain">[\s\S]*?<\/div>/)?.[0]).slice(0, 40), "…");
+console.log("head:", txt(h.match(/<div class="cc-head[^"]*">[\s\S]*?<\/div>/)?.[0]), "| meta line:", txt(h.match(/<div class="cc-tline meta">[\s\S]*?<\/div>/)?.[0]), "| the target at the bottom (v0.0.296):", txt(h.match(/<div class="cc-foot">[\s\S]*?<\/div>/)?.[0]), "| Interrupt:", txt(h.match(/<div class="cc-trigger plain">[\s\S]*?<\/div>/)?.[0]).slice(0, 40), "…");
 console.log("v0.0.613 (I7): no Granted Action row, the button in the text, once:", !/cc-grant/.test(h), (h.match(/data-twod12-inline="Use"/g) ?? []).length === 1 && /cc-effect full[\s\S]*data-twod12-inline="Use"/.test(h), "| no category line, no Effects box, no stamp or ladder:", !/Basic Action|class="effects|cc-stamp|cc-ladder/.test(h));
 const npc = CC.renderCard({ ...base, useName: "Basic attack" }, CC.viewOf({ gm: true }));
 console.log("an NPC's:", txt(npc.match(/<span class="apside">[\s\S]*?<\/span>/)?.[0]));
