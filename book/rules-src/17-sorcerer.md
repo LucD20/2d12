@@ -29,7 +29,7 @@ The Fire Sorcerer is a ranged caster built around building and releasing heat. C
 
 ### Magic
 
-Each Sorcerer bloodline is its own class. Your blood gives you **Fire rank 1** and **rank 1 in one School of your choice**. Choose **two spells** whose ranks you meet, plus **two more Fire spells** whose ranks you meet (see [[The First Spells|Spells]]). *Quick build: Fire Bolt and Burning Ground.*
+Your blood gives you **Fire rank 1** and **rank 1 in one School of your choice**. Choose **two spells** whose ranks you meet, plus **two more Fire spells** whose ranks you meet (see [[The First Spells|Spells]]). *Quick build: Fire Bolt and Burning Ground.*
 
 Your bloodline's own spells have the [[Innate]] trait, so you can cast them regardless of your ranks.
 
