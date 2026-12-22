@@ -307,6 +307,11 @@ Do: Open Create Button, write "Body Check, DC 13" and press Send to chat; click 
 Expect: Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads "Body Check DC 13" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.
 Rev: 1
 
+### n920-buttons-everywhere · v0.0.920 · The new buttons on every surface
+Do: On **Tobin (level 1)**, open Get Under Its Skin on the sheet's Actions tab, in the HUD and in its roll dialog, then roll it against an **Orc Warrior** and look at the chat card; open Tumble too. Click a button's icon and its name. Look at one of them in Light.
+Expect: Every button inside a text has the chat card's look: the icon in its own cell, the label level with the words around it, nothing cut. The icon uses it and the name opens what it names, as before.
+Rev: 1
+
 ### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
 Do: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click "Flanking" under the first, and roll. Then give him a Buckler in the other hand and open it again.
 Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown; each "Your roll" counts only what is above and under it. A click strikes Flanking and lowers that column. "The roll" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
