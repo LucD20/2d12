@@ -12,6 +12,20 @@ const WIN_SEL = ".twod12, .twod12-actor, .twod12-styled, .classwin, .pickwin, .c
 /** Pure: the classes <html> carries (the theme is Foundry's now; the argument is ignored, kept for old callers). */
 export const themeClasses = () => ["twod12-type"];
 
+/** v0.0.926 (Lucas: a "Modern/Classic" version): the player's look, one class on <html>. Modern has none; Classic is look-classic, which styles/look-classic.css
+ *  paints and look-classic-tokens.css sizes. The markup and the layout are the same in both (STYLE-MAP.md section 7). */
+export const LOOKS = { modern: "Modern", classic: "Classic" };
+export const lookNow = () => { try { return game.settings.get("twod12", "look") === "classic" ? "classic" : "modern"; } catch (e) { return "modern"; } };
+export function applyLook(look = lookNow(), root = globalThis.document?.documentElement) { root?.classList?.toggle("look-classic", look === "classic"); }
+/** The setting changed: this page and every window popped out of it, at once. */
+export function lookChanged(look) {
+  applyLook(look);
+  for (const a of globalThis.foundry?.applications?.instances?.values?.() ?? []) {
+    const doc = a?.element?.ownerDocument;
+    if (doc && doc !== globalThis.document) applyLook(look, doc.documentElement);
+  }
+}
+
 /** Put the class on <html> and take off the old theme classes (a world that ran an earlier version). */
 export function applyTheme(_theme, root = globalThis.document?.documentElement) {
   if (!root) return;
@@ -29,6 +43,7 @@ export function registerTheme() {
       try {
         if (el?.ownerDocument && el.ownerDocument !== globalThis.document) {
           applyTheme(null, el.ownerDocument.documentElement);
+          applyLook(lookNow(), el.ownerDocument.documentElement);
         }
         if (el?.matches?.(WIN_SEL)) {
           ensureWindowTheme(el);

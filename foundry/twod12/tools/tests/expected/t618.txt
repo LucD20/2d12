@@ -1,0 +1,20 @@
+--- 1. Classic only paints
+only paint in look-classic.css (a size goes to a --look-* token): yes
+the check catches a size, a margin and a hidden element: yes
+every rule waits for the look's class: yes
+--- 2. The sizes a look may change
+each is read by the shared layout: yes
+Classic has a value for each, and none of its own: yes
+the layout reads none that is missing: yes
+--- 3. Every picture in both looks
+damage types and pools: Modern's dark and light, Classic's: yes
+the stats' symbols: yes
+the sheet's tabs: yes
+the Attributes and Modifiers: yes
+the Weapon Groups in the HUD's hands: yes
+each file is what the art writes: yes
+no picture or paint used that is not defined: yes
+each picture's file is there: yes
+--- 4. The setting
+looks: Modern / Classic | Classic's class: look-classic | Modern's: none | loaded last: styles/look-classic-tokens.css, styles/look-classic.css
+each player's own, Modern unless changed, at once: true | in 2d12 Settings: true

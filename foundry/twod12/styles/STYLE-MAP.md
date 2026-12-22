@@ -21,6 +21,8 @@ Every active UI surface has **one modular CSS owner** loaded after legacy `syste
 | 9 | `styles/hud.css` | **Sole owner** of the 4-Zone Bottom Token HUD & Party Strip (`.twod12-hud`) and docked Macro Hotbar (`.h3-hot`, `.hud-hot`) | 100% `var(--ui-*)`; zero hexes. |
 | 10 | `styles/chrome.css` | **Sole owner** of Top Combat Strip (`#twod12-carousel`), GM AP Float (`#twod12-apfloat`), Turn Dock (`#twod12-dock`, `.twod12.chat.turnend`), Right-Click Token HUD (`#token-hud .twod12-hphud`, `.twod12-statuspal`, `button.control-icon`), 2d12 Tools Drawer (`.twod12-toolbox`), and the Encounter Score line in Foundry's combat tracker (`.twod12-escore`) | 100% `var(--ui-*)`; zero hexes. |
 | 11 | `styles/overlays.css` | **Sole owner** of Active Effects Tray (`#twod12-effects`), Zone Hover Tooltip (`.twod12-zonetip`), World Time Bar (`.twod12-timebar`), Light Indicator/Popover (`#twod12-lightlevel`, `#twod12-lightpop`), and Map Prompt Bars (`.twod12-linebar`, `#twod12-targeting`, `#twod12-movebar`, `#twod12-movetag`) | 100% `var(--ui-*)`; zero hexes. |
+| 12 | `styles/look-classic-tokens.css` | The Classic look's values: its sizes (`--look-*`), pictures (`--art-*`) and paint (`--cl-*`). Section 7 | May hold `#hex`, as `tokens.css` does |
+| 13 | `styles/look-classic.css` | The Classic look's paint over every surface above. Section 7 | **Paint only** (t618); every rule starts with `html.look-classic` |
 
 ---
 
@@ -155,3 +157,17 @@ Run all five checks from the repo root before bumping `system.json` and pushing:
 4. **Checklist Sync (`t268`):**
    `node foundry/twod12/tools/build-checklist.mjs --check` → clean.
 5. **The changelog (`t183`):** the version's entry is at the top of `foundry/twod12/docs/reference.md` (the copy `foundry/reference.md` was removed on 2026-12-09).
+
+---
+
+## 7. The Two Looks: Modern and Classic (v0.0.926)
+
+Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future changes of layout?", then "Build it this way". The player's setting `look` puts the class `look-classic` on `<html>` (`module/theme.mjs applyLook`); Modern has no class.
+
+- **A layout change is made once**, in the surface's own file and markup. Never write a second markup or a second layout for a look.
+- **`look-classic.css` only paints:** colors, backgrounds, border colors, radii, shadows, and `::before` / `::after` overlays. A size, margin, padding or display there fails t618.
+- **A size Classic needs different** is a `--look-*` token: the surface's file reads it, `tokens.css` holds Modern's value, `look-classic-tokens.css` Classic's.
+- **A picture is asked for by name** (`--art-dmg-fi`, `--art-stat-speed`, `--art-tab-actions`): a new damage type, stat, tab, Attribute or Weapon Group needs its picture in both looks. The art is `tools/look/`; `node tools/gen-look-icons.mjs` writes `icons/modern/` and `icons/classic/` (the painted damage icons stay `icons/damage/`, `gen-damage-icons.mjs`; the book uses them too).
+- **A new kind of element** works in Classic at once but looks plain: paint it in `look-classic.css` in the same version.
+- **Before a release that changes a sheet, the HUD or a chat card:** `node ../gallery/looks/shoot.mjs` (from `foundry/twod12`, about 15 s) draws both looks, dark and light, in `foundry/gallery/looks/shots/`. Look at each picture. It also prints low contrast and HUD boxes of another size.
+- Not painted yet: the item sheets, the dialogs, the Reaction stack, the combat strip's plates, the drawers and the map bars (they show Modern's look with the chosen icons).

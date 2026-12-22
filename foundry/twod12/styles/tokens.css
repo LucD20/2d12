@@ -346,3 +346,54 @@
   --s-ta-3p: var(--ui-t3-tint);
   --s-ta-cp: var(--ui-crit-tint);
 }
+
+/* ---- The two looks (v0.0.926, Lucas: "Modern / Classic"). One layout serves both: a size a look may change is a --look-* token here (Modern's
+   value) with Classic's in look-classic-tokens.css; a picture a look may change is an --art-* token. Everything else about Classic is paint
+   (look-classic.css). How to add one: STYLE-MAP.md section 7. */
+:root {
+  --look-port: 40px; --look-port-pad: 0;
+  --look-sym: 14px; --look-sym-m: 0 3px 0 0; --look-sym-y: -2px;
+  --look-band-l: 4px; --look-band-r: 4px; --look-gem: 7px; --look-band-gem: 7px; --look-band-gem-m: 0;
+  --look-tab-icon: auto;
+  --look-tiles-pad: 6px 12px 8px; --look-tile-pad: 4px 3px;
+  --look-pool: 7px; --look-pool-l: 0px; --look-pool-r: 0px; --look-pool-fill: 7px; --look-track: 18px; --look-track-m: -6px 0; --look-track-pad: 0;
+  --look-pip: 10px; --look-pip-gap: 7px; --look-pip-side: 2px; --look-pip-turn: 45deg;
+  --look-rally: 9px; --look-rally-gap: 3px; --look-rally-y: 1px;
+  --look-hud-name-m: 0; --look-hud-name-pad: 0; --look-hud-port: 36px; --look-hud-port-pad: 0;
+  --look-hud-pool-l: 5px; --look-hud-pool-r: 5px; --look-hud-attr-l: 3px; --look-hud-stat-l: 5px; --look-hud-hand-l: 5px; --look-hud-hand-r: 5px;
+  --look-hud-band-l: 0px; --look-hud-gem: 6px; --look-hud-gem-turn: 45deg; --look-hud-gem-r: 0px;
+  --look-card-name-m: 0; --look-card-name-pad: 0; --look-card-port: 30px;
+  --look-card-rim: 0px; --look-card-head-m: 0; --look-card-head-pad: 0 0 2px;
+}
+:root, .theme-dark {
+  --art-dmg-ac: url("../icons/modern/dark/ac.svg");
+  --art-dmg-bl: url("../icons/modern/dark/bl.svg");
+  --art-dmg-co: url("../icons/modern/dark/co.svg");
+  --art-dmg-el: url("../icons/modern/dark/el.svg");
+  --art-dmg-fi: url("../icons/modern/dark/fi.svg");
+  --art-dmg-fo: url("../icons/modern/dark/fo.svg");
+  --art-dmg-ho: url("../icons/modern/dark/ho.svg");
+  --art-dmg-pi: url("../icons/modern/dark/pi.svg");
+  --art-dmg-ps: url("../icons/modern/dark/ps.svg");
+  --art-dmg-sl: url("../icons/modern/dark/sl.svg");
+  --art-dmg-th: url("../icons/modern/dark/th.svg");
+  --art-dmg-un: url("../icons/modern/dark/un.svg");
+  --art-dmg-v: url("../icons/modern/dark/v.svg");
+  --art-dmg-r: url("../icons/modern/dark/r.svg");
+}
+.theme-light {
+  --art-dmg-ac: url("../icons/modern/light/ac.svg");
+  --art-dmg-bl: url("../icons/modern/light/bl.svg");
+  --art-dmg-co: url("../icons/modern/light/co.svg");
+  --art-dmg-el: url("../icons/modern/light/el.svg");
+  --art-dmg-fi: url("../icons/modern/light/fi.svg");
+  --art-dmg-fo: url("../icons/modern/light/fo.svg");
+  --art-dmg-ho: url("../icons/modern/light/ho.svg");
+  --art-dmg-pi: url("../icons/modern/light/pi.svg");
+  --art-dmg-ps: url("../icons/modern/light/ps.svg");
+  --art-dmg-sl: url("../icons/modern/light/sl.svg");
+  --art-dmg-th: url("../icons/modern/light/th.svg");
+  --art-dmg-un: url("../icons/modern/light/un.svg");
+  --art-dmg-v: url("../icons/modern/light/v.svg");
+  --art-dmg-r: url("../icons/modern/light/r.svg");
+}

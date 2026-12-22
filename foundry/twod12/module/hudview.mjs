@@ -328,13 +328,13 @@ function idHtml(m) {
   })() : "";
   const metaHtml = m.meta ? `<div class="h3-meta">`
     + `<button type="button" class="h3-mc${m.meta.speedCls ? ` is-${esc(m.meta.speedCls)}` : ""}" data-hud="statpop" data-stat="speed" aria-expanded="false" aria-label="${esc(m.meta.speedTip || `Speed ${m.meta.speed}`)}"><span class="k">Spd</span><b>${esc(m.meta.speed)}</b></button>`
-    + `<div class="h3-mc" aria-label="${esc(`Reach ${m.meta.reach}`)}"><span class="k">Rch</span><b>${esc(m.meta.reach)}</b></div>`
-    + `<div class="h3-mc" aria-label="${esc(`Size: ${m.meta.sizeName} (${m.meta.sizeNum})`)}"><span class="k">Size</span><b>${esc(m.meta.sizeShort)}</b></div>`
+    + `<div class="h3-mc" data-stat="reach" aria-label="${esc(`Reach ${m.meta.reach}`)}"><span class="k">Rch</span><b>${esc(m.meta.reach)}</b></div>`
+    + `<div class="h3-mc" data-stat="size" aria-label="${esc(`Size: ${m.meta.sizeName} (${m.meta.sizeNum})`)}"><span class="k">Size</span><b>${esc(m.meta.sizeShort)}</b></div>`
     + `<button type="button" class="h3-mc${m.meta.steadinessCls ? ` is-${esc(m.meta.steadinessCls)}` : ""}" data-hud="statpop" data-stat="steady" aria-expanded="false" aria-label="${esc(`Steadiness ${m.meta.steadiness}`)}"><span class="k">Stdy</span><b>${esc(m.meta.steadiness)}</b></button>`
     + `</div>` : "";
   const tiles = m.right?.tiles ?? [];
   const handsHtml = tiles.length
-    ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hbtn${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "main")}" aria-label="${esc(t.tip ?? t.name)}"><span class="h3-htxt">${esc(t.name)}</span>${t.grip ? `<b class="h3-hgrip">${esc(t.grip)}</b>` : ""}</button>`).join("")}</div>`
+    ? `<div class="h3-hands">${tiles.map(t => `<button type="button" class="h3-hbtn${t.free ? " free" : ""}${t.warn ? " warn" : ""}" data-hud="hands" data-hand="${esc(t.hand ?? "main")}"${t.group ? ` data-group="${esc(t.group)}"` : ""} aria-label="${esc(t.tip ?? t.name)}"><span class="h3-htxt">${esc(t.name)}</span>${t.grip ? `<b class="h3-hgrip">${esc(t.grip)}</b>` : ""}</button>`).join("")}</div>`
     : (m.handsSummary ? `<span class="h3-htxt-static">${esc(m.handsSummary)}</span>` : `<span class="h3-htxt-static"></span>`);
   const conds = sortConds(m.conds ?? []);
   const hasBuff = conds.some(c => c.pol === "buff"), hasDebuff = conds.some(c => c.pol === "debuff");

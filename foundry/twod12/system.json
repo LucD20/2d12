@@ -2,7 +2,7 @@
   "id": "twod12",
   "title": "2d12 System (Draft)",
   "description": "Draft system for testing the 2d12 tier-based rules.",
-  "version": "0.0.925",
+  "version": "0.0.926",
   "manifest": "https://github.com/LucD20/2d12/releases/latest/download/system.json",
   "download": "https://github.com/LucD20/2d12/releases/latest/download/twod12.zip",
   "url": "https://github.com/LucD20/2d12",
@@ -29,7 +29,9 @@
     "styles/actor-sheets.css",
     "styles/hud.css",
     "styles/chrome.css",
-    "styles/overlays.css"
+    "styles/overlays.css",
+    "styles/look-classic-tokens.css",
+    "styles/look-classic.css"
   ],
   "languages": [
     {

@@ -1,0 +1,115 @@
+/* The Classic look's values (v0.0.926): its sizes (every one a --look-* token that tokens.css gives Modern), its pictures (--art-*) and its paint
+   (--cl-*). The only Classic file with #hex values and sizes; look-classic.css paints with them. STYLE-MAP.md section 7. */
+html.look-classic {
+  /* sizes */
+  --look-port: 45px; --look-port-pad: 4px;
+  --look-sym: 16px; --look-sym-m: -1px 3px -1px 0; --look-sym-y: -3px;
+  --look-band-l: 11px; --look-band-r: 17px; --look-gem: 8px; --look-band-gem: 9px; --look-band-gem-m: 0 5px 0 4px;
+  --look-tab-icon: 22px;
+  --look-tiles-pad: 4px 12px 5px; --look-tile-pad: 31px 3px 2px;
+  --look-pool: 17px; --look-pool-l: 16px; --look-pool-r: 3px; --look-pool-fill: 13px; --look-track: 22px; --look-track-m: -8px 0; --look-track-pad: 0 10px 0 28px;
+  --look-pip: 22px; --look-pip-gap: 2px; --look-pip-side: 0px; --look-pip-turn: 0deg;
+  --look-rally: 14px; --look-rally-gap: 1px; --look-rally-y: -2px;
+  --look-hud-name-m: -5px -10px 0; --look-hud-name-pad: 5px 10px 0; --look-hud-port: 38px; --look-hud-port-pad: 3px;
+  --look-hud-pool-l: 23px; --look-hud-pool-r: 10px; --look-hud-attr-l: 19px; --look-hud-stat-l: 17px; --look-hud-hand-l: 17px; --look-hud-hand-r: 3px;
+  --look-hud-band-l: 9px; --look-hud-gem: 7px; --look-hud-gem-turn: 0deg; --look-hud-gem-r: 3px;
+  --look-card-name-m: -6px -8px 0; --look-card-name-pad: 6px 8px 0; --look-card-port: 32px;
+  --look-card-rim: 4px; --look-card-head-m: -7px -9px 6px; --look-card-head-pad: 6px 9px 5px;
+  /* pictures */
+  --art-stat-guard: url("../icons/classic/stat/guard.svg");
+  --art-stat-ad: url("../icons/classic/stat/ad.svg");
+  --art-stat-wd: url("../icons/classic/stat/wd.svg");
+  --art-stat-speed: url("../icons/classic/stat/speed.svg");
+  --art-stat-reach: url("../icons/classic/stat/reach.svg");
+  --art-stat-size: url("../icons/classic/stat/size.svg");
+  --art-stat-steady: url("../icons/classic/stat/steady.svg");
+  --art-stat-immune: url("../icons/classic/stat/immune.svg");
+  --art-stat-resist: url("../icons/classic/stat/resist.svg");
+  --art-stat-weak: url("../icons/classic/stat/weak.svg");
+  --art-attr-body: url("../icons/classic/attr/body.svg");
+  --art-attr-mind: url("../icons/classic/attr/mind.svg");
+  --art-attr-appeal: url("../icons/classic/attr/appeal.svg");
+  --art-attr-instinct: url("../icons/classic/attr/instinct.svg");
+  --art-attr-weapon: url("../icons/classic/attr/weapon.svg");
+  --art-attr-power: url("../icons/classic/attr/power.svg");
+  --art-attr-signature: url("../icons/classic/attr/signature.svg");
+  --art-hand-bow: url("../icons/classic/hand/bow.svg");
+  --art-hand-crossbow: url("../icons/classic/hand/crossbow.svg");
+  --art-hand-firearm: url("../icons/classic/hand/firearm.svg");
+  --art-hand-pick: url("../icons/classic/hand/pick.svg");
+  --art-attr-fist: url("../icons/classic/attr/fist.svg");
+  --art-tab-favorites: url("../icons/classic/tab/favorites.svg");
+  --art-tab-actions: url("../icons/classic/tab/actions.svg");
+  --art-tab-spells: url("../icons/classic/tab/spells.svg");
+  --art-tab-effects: url("../icons/classic/tab/effects.svg");
+  --art-tab-items: url("../icons/classic/tab/items.svg");
+  --art-tab-build: url("../icons/classic/tab/build.svg");
+  --art-tab-skills: url("../icons/classic/tab/skills.svg");
+  --art-tab-mastery: url("../icons/classic/tab/mastery.svg");
+  --art-tab-upkeep: url("../icons/classic/tab/upkeep.svg");
+  --art-tab-notes: url("../icons/classic/tab/notes.svg");
+  --art-tab-builder: url("../icons/classic/tab/builder.svg");
+  --art-tab-loot: url("../icons/classic/tab/loot.svg");
+  --art-frame: url("../icons/classic/part/frame.svg");
+  --art-rim-hud: url("../icons/classic/part/rim-hud.svg");
+  --art-rim-card: url("../icons/classic/part/rim-card.svg");
+  --art-leather: url("../icons/classic/part/leather.svg");
+  --art-plate: url("../icons/classic/part/plate.svg");
+  --art-ring: url("../icons/classic/part/ring.svg");
+  --art-ring-hud: url("../icons/classic/part/ring-hud.svg");
+  --art-cap-l: url("../icons/classic/part/cap-l.svg");
+  --art-cap-r: url("../icons/classic/part/cap-r.svg");
+  --art-cap-hud-l: url("../icons/classic/part/cap-hud-l.svg");
+  --art-cap-hud-r: url("../icons/classic/part/cap-hud-r.svg");
+  --art-socket: url("../icons/classic/part/socket.svg");
+  --art-gem-ap: url("../icons/classic/part/gem-ap.svg");
+  --art-gem-ap-2: url("../icons/classic/part/gem-ap-2.svg");
+  --art-gem-gold: url("../icons/classic/part/gem-gold.svg");
+  --art-coin: url("../icons/classic/part/coin.svg");
+  --art-coin-2: url("../icons/classic/part/coin-2.svg");
+  --art-coin-seat: url("../icons/classic/part/coin-seat.svg");
+  /* paint, the same on both grounds */
+  --cl-hide: #2a1b10; --cl-plate-hide: #33210f; --cl-ink: #efe6d5; --cl-name: #f1cf80; --cl-name-2: #eadfc6; --cl-edge: #0b0806;
+  --cl-brz: #8a6826; --cl-brz-hi: #d0aa58; --cl-brz-lo: #4a350f; --cl-rim-hi: #c9a45a; --cl-rim-lo: #33230a; --cl-seam: #c9a86a;
+  --cl-btn: #7a5820; --cl-btn-ink: #fff6e0; --cl-rx: #523466; --cl-rx-hi: #a080b8; --cl-rx-lo: #22112e;
+  --cl-vig: #a3211c; --cl-res: #2746b4; --cl-ap: #4f82e6; --cl-gold: #e8b53a;
+  --cl-rivet: radial-gradient(circle at 50% 50%, #f0d794 0 .9px, #b8934a 1.3px 2.1px, #3a2608 2.4px 3.1px, transparent 3.4px);
+  --cl-facets: conic-gradient(from -45deg, rgba(255,255,255,.22) 0 25%, rgba(0,0,0,.72) 0 50%, rgba(0,0,0,.38) 0 75%, rgba(255,255,255,.58) 0);
+  --cl-facets-s: conic-gradient(from -45deg, rgba(255,255,255,.12) 0 25%, rgba(0,0,0,.34) 0 50%, rgba(0,0,0,.16) 0 75%, rgba(255,255,255,.5) 0);
+  --cl-lit: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.18));
+  --cl-strap-lit: linear-gradient(180deg, rgba(255,240,200,.09), rgba(0,0,0,.16));
+  --cl-liquid: linear-gradient(rgba(255,255,255,.7), rgba(255,255,255,.7)) 4px 3px / min(55%, 22px) 2px no-repeat, linear-gradient(180deg, rgba(255,235,225,.75) 0 1.5px, rgba(255,255,255,.08) 1.5px 6px, rgba(0,0,0,.4) 6px);
+  --cl-liquid-hud: linear-gradient(180deg, rgba(255,235,225,.35) 0 1px, transparent 1px 8px, rgba(0,0,0,.28) 8px);
+  --cl-hatch-v: repeating-linear-gradient(-50deg, #f0a080 0 3px, #701512 3px 6px); --cl-hatch-r: repeating-linear-gradient(-50deg, #8fc0f4 0 3px, #1c2f8a 3px 6px);
+  --cl-raised: inset 1px 1px 0 var(--cl-rim-hi), inset -1px -1px 0 var(--cl-rim-lo), 0 0 0 1px var(--cl-edge);
+  --cl-raised-rx: inset 1px 1px 0 var(--cl-rx-hi), inset -1px -1px 0 var(--cl-rx-lo), 0 0 0 1px var(--cl-edge);
+  --cl-bevel: inset 1px 1px 0 #d0aa58, inset -1px -1px 0 #4a350f, inset 0 0 0 3px #8a6826, inset 3px 3px 0 1px #2a1a08, inset -3px -3px 0 1px #5a431a;
+}
+html.look-classic, html.look-classic .theme-dark {
+  --cl-strap: #33261a; --cl-strap-hi: rgba(255,236,190,.16); --cl-strap-line: #000; --cl-strap-ink: #e9cd8c; --cl-strap-ink-2: #cdbd9f;
+  --cl-plate: #3d2c18; --cl-plate-ink: #f3e7cf; --cl-lab: #e9c877; --cl-e-hi: #c9a45a; --cl-e-lo: #6a4d1c; --cl-i-hi: rgba(255,240,200,.14); --cl-i-lo: rgba(0,0,0,.5); --cl-drop: rgba(0,0,0,.7);
+  --cl-well: #0d0a08; --cl-w-lo: #000; --cl-w-hi: #5a4520; --cl-w-sh: rgba(0,0,0,.7); --cl-quiet: #cdbd9f;
+  --cl-glass: #0b0a09; --cl-glass-edge: #000; --cl-glass-sh: 0 1px 0 rgba(255,244,220,.2); --cl-dia: transparent;
+}
+html.look-classic .theme-light {
+  --cl-strap: #d3c39c; --cl-strap-hi: rgba(255,255,255,.75); --cl-strap-line: #5a431a; --cl-strap-ink: #33200c; --cl-strap-ink-2: #33200c;
+  --cl-plate: #eadcb8; --cl-plate-ink: #2a1c10; --cl-lab: #5a3a08; --cl-e-hi: #b8934a; --cl-e-lo: #6e5020; --cl-i-hi: rgba(255,255,255,.8); --cl-i-lo: rgba(110,80,32,.35); --cl-drop: rgba(60,40,10,.45);
+  --cl-well: #c6b792; --cl-w-lo: #6e5a36; --cl-w-hi: #fbf3dc; --cl-w-sh: rgba(60,40,10,.3); --cl-quiet: #4a3a26;
+  --cl-glass: #d8ccb0; --cl-glass-edge: #3a2a18; --cl-glass-sh: inset 1px 1px 0 rgba(58,42,24,.3); --cl-dia: #2a1c10;
+}
+html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light {
+  --art-dmg-ac: url("../icons/damage/ac.svg");
+  --art-dmg-bl: url("../icons/damage/bl.svg");
+  --art-dmg-co: url("../icons/damage/co.svg");
+  --art-dmg-el: url("../icons/damage/el.svg");
+  --art-dmg-fi: url("../icons/damage/fi.svg");
+  --art-dmg-fo: url("../icons/damage/fo.svg");
+  --art-dmg-ho: url("../icons/damage/ho.svg");
+  --art-dmg-pi: url("../icons/damage/pi.svg");
+  --art-dmg-ps: url("../icons/damage/ps.svg");
+  --art-dmg-sl: url("../icons/damage/sl.svg");
+  --art-dmg-th: url("../icons/damage/th.svg");
+  --art-dmg-un: url("../icons/damage/un.svg");
+  --art-dmg-v: url("../icons/damage/v.svg");
+  --art-dmg-r: url("../icons/damage/r.svg");
+}

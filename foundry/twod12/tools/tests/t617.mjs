@@ -10,7 +10,7 @@ const css = src("styles/primitives.css"), keys = Object.keys(DAMAGE_ART), low = 
 let bad = 0; const say = (t, ok) => { if (!ok) bad++; console.log(`${t}: ${ok}`); };
 console.log("icons:", keys.join(" "));
 say("every damage type has its class", Object.keys(TWOD12.subtypes).filter(Boolean).every(k => TWOD12.subtypeIcons[k] === `dti dti-${k.toLowerCase()}` && DAMAGE_ART[k]));
-say("each class has its picture in the CSS", low.every(k => css.includes(`i.dti.dti.dti-${k} { background-image: url("../icons/damage/${k}.svg"); }`)));
+say("each class has its picture in the CSS", low.every(k => css.includes(`i.dti.dti.dti-${k} { background-image: var(--art-dmg-${k}); }`)));
 say("the files are what the art writes", keys.every(k => src(`icons/damage/${k.toLowerCase()}.svg`) === damageSvg(k)) && fs.readdirSync(url("icons/damage/")).length === keys.length);
 say("every reference in a file is in that file", keys.every(k => { const s = damageSvg(k), ids = [...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]); return new Set(ids).size === ids.length && [...s.matchAll(/(?:href="#|url\(#)([^")]+)/g)].every(m => ids.includes(m[1])); }));
 say("the base rule doesn't clear the picture", !/\bbackground:/.test(css.match(/i\.dti\.dti\.dti \{[^}]*\}/)?.[0] ?? "background:"));

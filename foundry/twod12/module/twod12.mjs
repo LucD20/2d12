@@ -83,7 +83,7 @@ import { bindInitCard } from "./initcard.mjs";
 import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mjs";
 import { GROUPS } from "./config.mjs";
 import { registerDragCopy } from "./drag.mjs";
-import { registerTheme } from "./theme.mjs";
+import { registerTheme, LOOKS, applyLook, lookChanged } from "./theme.mjs";
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";
@@ -261,6 +261,8 @@ Hooks.once("init", () => {
   // v0.0.293 (Lucas): the roll dialog's average damage and chance of each Tier, under each Tier
   game.settings.register("twod12", "rollDialogStats", { name: "Averages and Tier odds in the roll window", hint: "While enemy Defenses are hidden, players see only the averages.", scope: "world", config: true, type: String, choices: { all: "Everyone", gm: "GM only", none: "Hidden" }, default: "all" });
   game.settings.register("twod12", "hideTargetDetails", { name: "Hide targets' damage details from players", hint: "Hides Weak, Resist, Immune, Guard and damage taken on players' damage cards. Bloodied and Strained stay visible.", scope: "world", config: true, type: Boolean, default: false });
+  game.settings.register("twod12", "look", { name: "Look", hint: "Classic: painted icons, leather and bronze on the sheets, the HUD and the chat cards.", scope: "client", config: true, type: String, choices: LOOKS, default: "modern", onChange: v => lookChanged(v) });   // v0.0.926
+  applyLook();
   game.settings.register("twod12", "highlightTraits", { name: "Color game words in cards", hint: "Attributes, Modifiers, Boons and Banes, traits and damage subtypes.", scope: "client", config: true, type: Boolean, default: true });
   game.settings.register("twod12", "skipDefeatedDefaulted", { scope: "world", config: false, type: Boolean, default: false });
   CONFIG.Actor.dataModels = { character: CharacterData, npc: NpcData };

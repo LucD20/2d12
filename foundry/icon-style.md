@@ -35,3 +35,7 @@ Today they are line icons (`icons/conditions/`, `tools/gen-condition-icons.mjs`)
 - The look is the older strategy games' (Dominions; `book/research/painted-icons.md`): a real thing, uneven, lit from the top left, its shadow side nearly black, strong colors, a tinted outline. He doesn't want it to feel like an app or a children's game.
 - One set for both themes: check every change on the dark and the light ground at 18 px.
 - Turned down: a drum for Thunder, a fist for Force, a dull brain ("a very important feature").
+
+## The small icons have two looks (v0.0.926)
+
+A small icon (a damage type, a stat, a tab, an Attribute, a Weapon Group in the HUD's hands) is drawn for Classic (painted, light from the top left) and, for a damage type, for Modern (Solid: one flat color, dark and light). The art is `twod12/tools/look/` and `twod12/tools/damage-icon-art.mjs`; `node tools/gen-look-icons.mjs` and `node tools/gen-damage-icons.mjs` write them; t618 fails when one is missing. A card's painted tile is the same in both.

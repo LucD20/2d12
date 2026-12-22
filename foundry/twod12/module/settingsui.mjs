@@ -141,11 +141,12 @@ export const SETTINGS_GROUPS = [
   {
     id: "text",
     who: "client",
-    label: "Cards and text",
+    label: "Look, cards and text",
     icon: "fa-solid fa-font",
     desc: "",
     defaultOpen: false,
     keys: [
+      "look",
       "highlightTraits",
       "tooltipDelay",
       "designerMode"

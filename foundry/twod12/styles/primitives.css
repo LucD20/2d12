@@ -455,17 +455,17 @@ i.dti.dti.dti {
 }
 /* v0.0.925: an empty character gives the picture a text baseline, so an icon that starts a flex line keeps its words level with the rest */
 i.dti.dti.dti::before { content: "\200b"; line-height: inherit; }
-i.dti.dti.dti-ac { background-image: url("../icons/damage/ac.svg"); }
-i.dti.dti.dti-bl { background-image: url("../icons/damage/bl.svg"); }
-i.dti.dti.dti-co { background-image: url("../icons/damage/co.svg"); }
-i.dti.dti.dti-el { background-image: url("../icons/damage/el.svg"); }
-i.dti.dti.dti-fi { background-image: url("../icons/damage/fi.svg"); }
-i.dti.dti.dti-fo { background-image: url("../icons/damage/fo.svg"); }
-i.dti.dti.dti-ho { background-image: url("../icons/damage/ho.svg"); }
-i.dti.dti.dti-pi { background-image: url("../icons/damage/pi.svg"); }
-i.dti.dti.dti-ps { background-image: url("../icons/damage/ps.svg"); }
-i.dti.dti.dti-sl { background-image: url("../icons/damage/sl.svg"); }
-i.dti.dti.dti-th { background-image: url("../icons/damage/th.svg"); }
-i.dti.dti.dti-un { background-image: url("../icons/damage/un.svg"); }
-i.dti.dti.dti-v { background-image: url("../icons/damage/v.svg"); }
-i.dti.dti.dti-r { background-image: url("../icons/damage/r.svg"); }
+i.dti.dti.dti-ac { background-image: var(--art-dmg-ac); }
+i.dti.dti.dti-bl { background-image: var(--art-dmg-bl); }
+i.dti.dti.dti-co { background-image: var(--art-dmg-co); }
+i.dti.dti.dti-el { background-image: var(--art-dmg-el); }
+i.dti.dti.dti-fi { background-image: var(--art-dmg-fi); }
+i.dti.dti.dti-fo { background-image: var(--art-dmg-fo); }
+i.dti.dti.dti-ho { background-image: var(--art-dmg-ho); }
+i.dti.dti.dti-pi { background-image: var(--art-dmg-pi); }
+i.dti.dti.dti-ps { background-image: var(--art-dmg-ps); }
+i.dti.dti.dti-sl { background-image: var(--art-dmg-sl); }
+i.dti.dti.dti-th { background-image: var(--art-dmg-th); }
+i.dti.dti.dti-un { background-image: var(--art-dmg-un); }
+i.dti.dti.dti-v { background-image: var(--art-dmg-v); }
+i.dti.dti.dti-r { background-image: var(--art-dmg-r); }

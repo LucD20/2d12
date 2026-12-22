@@ -181,11 +181,13 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  margin: var(--look-hud-name-m);
+  padding: var(--look-hud-name-pad);
 }
 .twod12-hud .h3-id .hb-por {
   position: relative;
-  width: 36px;
-  height: 36px;
+  width: var(--look-hud-port);
+  height: var(--look-hud-port);
   flex: none;
   border-radius: var(--ui-radius-md);
   border: 1px solid var(--ui-rule-gold);
@@ -195,6 +197,8 @@
   justify-content: center;
   cursor: pointer;
   overflow: visible;
+  padding: var(--look-hud-port-pad);
+  box-sizing: border-box;
 }
 .twod12-hud .h3-id .hb-por img {
   width: 100%;
@@ -324,7 +328,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 5px;
+  padding: 0 var(--look-hud-pool-r) 0 var(--look-hud-pool-l);
   background: linear-gradient(90deg, var(--ui-btn-ink-light) var(--f, 0%), var(--ui-ink) var(--f, 0%));
   background-clip: text;
   color: transparent;
@@ -407,6 +411,7 @@
 .twod12-hud .h3-sc.at {
   cursor: pointer;
   transition: background 0.12s ease, border-color 0.12s ease;
+  padding-left: var(--look-hud-attr-l);
 }
 .twod12-hud .h3-sc.at .k { color: var(--ui-mute); }
 .twod12-hud .h3-sc.at:hover {
@@ -522,7 +527,7 @@
   justify-content: space-between;
   gap: 2px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 5px 0 var(--look-hud-stat-l);
   border: 1px solid var(--ui-hairline);
   border-radius: var(--ui-radius-sm);
   background: color-mix(in srgb, var(--ui-bg) 35%, transparent);
@@ -643,7 +648,7 @@
   background: var(--ui-panel-2);
   color: var(--ui-ink);
   border-radius: var(--ui-radius-sm);
-  padding: 0 5px;
+  padding: 0 var(--look-hud-hand-r) 0 var(--look-hud-hand-l);
   font: 600 10.5px/20px var(--ui-font-body);
   cursor: pointer;
   display: inline-flex;
@@ -780,18 +785,19 @@
   text-transform: none;
   letter-spacing: 0;
   color: var(--ui-faint);
-  padding: 1px 0 3px;
+  padding: 1px 0 3px var(--look-hud-band-l);
   margin-bottom: 3px;
   border-bottom: 1px solid var(--ui-hairline);
 }
 .twod12-hud .hb-ch::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: var(--look-hud-gem);
+  height: var(--look-hud-gem);
   border-radius: 1px;
-  transform: rotate(45deg);
+  transform: rotate(var(--look-hud-gem-turn));
   background: var(--fq, var(--ui-faint));
   flex: none;
+  margin-right: var(--look-hud-gem-r);
 }
 .twod12-hud .hb-ch:empty::before { display: none; }
 /* v0.0.911: a Frequency's heading fades from its color, as on the sheet (primitives.css "Washes") */
@@ -955,7 +961,7 @@
   text-transform: none;
   letter-spacing: 0;
   color: var(--ui-faint);
-  padding: 1px 0 3px;
+  padding: 1px 0 3px var(--look-hud-band-l);
   margin-bottom: 3px;
   border-bottom: 1px solid var(--ui-hairline);
 }
@@ -2154,10 +2160,10 @@
   overflow: hidden;
 }
 .twod12-hud .hb-pc:hover { border-color: var(--ui-rule-gold); background: var(--ui-panel-2); }
-.twod12-hud .hb-pc .top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.twod12-hud .hb-pc .top { display: flex; align-items: center; gap: 7px; min-width: 0; margin: var(--look-card-name-m); padding: var(--look-card-name-pad); }
 .twod12-hud .hb-pc .av {
-  width: 30px;
-  height: 30px;
+  width: var(--look-card-port);
+  height: var(--look-card-port);
   border-radius: var(--ui-radius-sm);
   border: 1px solid var(--ui-rule-gold);
   object-fit: cover;
@@ -2168,6 +2174,8 @@
   background: var(--ui-bg);
   color: var(--ui-gold);
   font-weight: 700;
+  padding: var(--look-hud-port-pad);
+  box-sizing: border-box;
 }
 .twod12-hud .hb-pc .nm { font-family: var(--ui-font-display); font-variant: small-caps; font-size: 13px; font-weight: 700; color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twod12-hud .hb-pc .cl { font-size: 10px; color: var(--ui-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

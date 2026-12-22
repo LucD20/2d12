@@ -14,9 +14,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 ## A MODERN AND A CLASSIC LOOK (Lucas, 2026-12-22: "I think I will make this an alternative version [...] so we can have a \"Modern/Classic\" version completely")
 
-- **Chosen (Lucas, 2026-12-22):** Modern's symbols are Solid ("Solid is good"); Classic's Body icon is the bare torso. The HUD, its Situational tab and a header of its own are being redrawn.
-- [ ] **Mockups shown, not approved:** Classic (`foundry/mockups/classic-sheet/`: today's layout, bronze edge, glass tubes, AP gems, painted icons) and Modern's own damage symbols in three treatments (`foundry/mockups/modern-symbols/`), the same subjects in both sets.
-- [ ] **To build once he picks:** a "Look: Modern / Classic" setting for each player, apart from dark and light; then every other surface (HUD, chat, item and NPC sheets, windows).
+- **Chosen (Lucas, 2026-12-22):** Modern's symbols are Solid ("Solid is good"); Classic's Body icon is the bare torso; one shared layout, Classic only paint ("Build it this way").
+- [x] **(v0.0.926: the setting "Look: Modern / Classic", each player's own)** PC and NPC sheets, HUD, party strip, chat cards, the marks of the combat strip, every icon; Modern's Solid damage icons. How both looks follow a layout change: `foundry/twod12/styles/STYLE-MAP.md` section 7, t618, `foundry/gallery/looks/`. Not tried in Foundry.
+- [ ] **Classic's paint on the rest:** item sheets, roll and damage windows, pick windows, the Reaction stack, system chat lines, the combat strip's plates, the drawers and map bars. Mockups first.
 
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 
