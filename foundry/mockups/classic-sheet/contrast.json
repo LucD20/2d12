@@ -1,0 +1,241 @@
+{
+ "chat-classic-dark": {
+  "lowest": {
+   "r": 5.83,
+   "text": "≤14",
+   "el": "span.cc-sl",
+   "off": false,
+   "px": 10
+  },
+  "under": [],
+  "lowestOff": null,
+  "texts": 14,
+  "size": [
+   460,
+   180.171875
+  ]
+ },
+ "chat-classic-light": {
+  "lowest": {
+   "r": 5.61,
+   "text": "Ho",
+   "el": "span.cc-sub",
+   "off": false,
+   "px": 12.5
+  },
+  "under": [],
+  "lowestOff": null,
+  "texts": 14,
+  "size": [
+   460,
+   180.171875
+  ]
+ },
+ "chat-today-dark": {
+  "lowest": {
+   "r": 5.27,
+   "text": "Damage",
+   "el": "button.cc-btn.small.primary",
+   "off": false,
+   "px": 11.5
+  },
+  "under": [],
+  "lowestOff": null,
+  "texts": 14,
+  "size": [
+   460,
+   163.171875
+  ]
+ },
+ "chat-today-light": {
+  "lowest": {
+   "r": 5.46,
+   "text": "Damage",
+   "el": "button.cc-btn.small.primary",
+   "off": false,
+   "px": 11.5
+  },
+  "under": [],
+  "lowestOff": null,
+  "texts": 14,
+  "size": [
+   460,
+   163.171875
+  ]
+ },
+ "classic-dark": {
+  "lowest": {
+   "r": 4.55,
+   "text": "Signature",
+   "el": "span",
+   "off": false,
+   "px": 11
+  },
+  "under": [],
+  "lowestOff": {
+   "r": 5.32,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   582,
+   1265
+  ],
+  "h": {
+   "content": 1233,
+   "hdr": 29,
+   "plate": 59,
+   "stats": 145.40625,
+   "tiles": 93.1875,
+   "combat": 72,
+   "tabs": 42,
+   "list": 781.140625
+  }
+ },
+ "classic-light": {
+  "lowest": {
+   "r": 4.53,
+   "text": "Signature",
+   "el": "span",
+   "off": false,
+   "px": 11
+  },
+  "under": [],
+  "lowestOff": {
+   "r": 5.34,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   582,
+   1265
+  ],
+  "h": {
+   "content": 1233,
+   "hdr": 29,
+   "plate": 59,
+   "stats": 145.40625,
+   "tiles": 93.1875,
+   "combat": 72,
+   "tabs": 42,
+   "list": 781.140625
+  }
+ },
+ "hud-classic-dark": {
+  "size": [
+   1180,
+   188
+  ]
+ },
+ "hud-classic-light": {
+  "size": [
+   1180,
+   188
+  ]
+ },
+ "hud-today-dark": {
+  "size": [
+   1180,
+   188
+  ]
+ },
+ "hud-today-light": {
+  "size": [
+   1180,
+   188
+  ]
+ },
+ "today-dark": {
+  "lowest": {
+   "r": 4.34,
+   "text": "Level 1",
+   "el": "span",
+   "off": false,
+   "px": 12.5
+  },
+  "under": [
+   {
+    "r": 4.34,
+    "text": "Level 1",
+    "el": "span",
+    "off": false,
+    "px": 12.5
+   }
+  ],
+  "lowestOff": {
+   "r": 5.32,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   564,
+   1239
+  ],
+  "h": {
+   "content": 1225,
+   "hdr": 28,
+   "plate": 59,
+   "stats": 145.40625,
+   "tiles": 73.1875,
+   "combat": 72,
+   "tabs": 42,
+   "list": 793.140625
+  }
+ },
+ "today-light": {
+  "lowest": {
+   "r": 2.45,
+   "text": "×",
+   "el": "span.mk-x",
+   "off": false,
+   "px": 13
+  },
+  "under": [
+   {
+    "r": 2.45,
+    "text": "×",
+    "el": "span.mk-x",
+    "off": false,
+    "px": 13
+   },
+   {
+    "r": 3.93,
+    "text": "Aveline",
+    "el": "span.window-title",
+    "off": false,
+    "px": 13
+   }
+  ],
+  "lowestOff": {
+   "r": 5.34,
+   "text": "Charge",
+   "el": "span.ps2-bxn",
+   "off": true,
+   "px": 13
+  },
+  "texts": 172,
+  "size": [
+   564,
+   1239
+  ],
+  "h": {
+   "content": 1225,
+   "hdr": 28,
+   "plate": 59,
+   "stats": 145.40625,
+   "tiles": 73.1875,
+   "combat": 72,
+   "tabs": 42,
+   "list": 793.140625
+  }
+ }
+}
