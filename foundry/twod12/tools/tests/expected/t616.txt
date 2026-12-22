@@ -1,0 +1,6 @@
+dark: #16110e #d1ad62 34% 70%
+light: #f4ebd8 #24190f 30% 45%
+dark's page and heading words are the ones it had: true
+light, on the page, at least 4.5: true
+damage types under 4.5 on an open card: Ac, Co, El
+the light rules are scoped, and start at the sheet: true

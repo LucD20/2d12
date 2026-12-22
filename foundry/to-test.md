@@ -75,9 +75,13 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n922-light-sheet · v0.0.922 · The light sheet: one cream page
+Do: In Light, open **Tobin (level 1)** in a combat, on his turn: look at the Actions tab with AP left, open Heckle, then spend all his AP and use a Once per round Action. Click every other tab. Open an **Ogre Chieftain** (Actions and Builder). Then set Tobin's own sheet to Dark (Configure Sheet) while the rest is Light.
+Expect: The page is the same cream from top to bottom, with tan only on boxes and open rows. The Frequency bands are deeper and end before the middle of the row, with dark words. At 0 AP the costs are plain outlines (no dashes, no line through) and the AP diamonds have blue edges. The scrollbar is slim and brown. Tobin's dark sheet looks as it did before, with the slim scrollbar.
+
 ### n911-color-light · v0.0.913 · Color on the headings, in light mode
 Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab, add a skill to Assess and a Fire Resistance.
-Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.
+Expect: On the HUD, the chat card and the windows the fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.

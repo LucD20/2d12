@@ -6,6 +6,11 @@ Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
+
+- [x] **(v0.0.922: B of `foundry/mockups/light-colors/`, "Build B")** One cream page, short deep washes, headings in ink, quiet costs, a slim scrollbar. PC and NPC sheets.
+- Not built, on the same page: A (no washes), C (white, blue costs), D (cool stone), E (bottle green). C, D and E would also recolor the HUD, the chat and the windows.
+
 ## LUCAS'S REPORT OF v0.0.910 (2026-12-22; v0.0.915, `pack-checklist-910`; not tried in Foundry)
 
 - [x] **(v0.0.915)** The ledger after Apply names the Guard ignored; Fireblood's Try it; the roll window's three texts; Lay On Hands' short button; the ⚠ in red.

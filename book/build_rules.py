@@ -35,7 +35,7 @@ TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine",
 ASSETS = 'rules-assets'
 ICONS = json.load(open(os.path.join(ASSETS, 'dtype-icons.json')))   # Font Awesome Free (CC BY 4.0), see rules-assets/FONTAWESOME-LICENSE.txt
 # v0.0.457 (Lucas, 2026-11-19): one hue a damage type, (light, dark); Foundry's config.mjs subtypeInk / subtypeColors are the same (t286)
-DTYPE2 = {"Acid": ("#3f7a12", "#8bc34a"), "Blunt": ("#5a4a36", "#b9a58c"), "Cold": ("#136f8f", "#4fc3e8"), "Electricity": ("#7d6a00", "#e3cf3b"), "Fire": ("#a63a17", "#ef6a3a"), "Force": ("#6a35b8", "#a77ce8"), "Holy": ("#8a5a08", "#e0a83a"), "Pierce": ("#44513f", "#a9b8a4"), "Psychic": ("#a3335c", "#e07a9e"), "Slash": ("#4a5058", "#c3c9d1"), "Thunder": ("#1f4f8a", "#6f95c8"), "Unholy": ("#6e2a6e", "#c06ac0")}
+DTYPE2 = {"Acid": ("#3f7a12", "#8bc34a"), "Blunt": ("#5a4a36", "#b9a58c"), "Cold": ("#136f8f", "#4fc3e8"), "Electricity": ("#7d6a00", "#e3cf3b"), "Fire": ("#a63a17", "#ef6a3a"), "Force": ("#6a35b8", "#a77ce8"), "Holy": ("#805306", "#e0a83a"), "Pierce": ("#44513f", "#a9b8a4"), "Psychic": ("#a3335c", "#e07a9e"), "Slash": ("#4a5058", "#c3c9d1"), "Thunder": ("#1f4f8a", "#6f95c8"), "Unholy": ("#6e2a6e", "#c06ac0")}
 DTYPE = {k: v[0] for k, v in DTYPE2.items()}
 DMG_WORDS = {w: DTYPE[w] for w in ("Blunt", "Cold", "Holy", "Psychic", "Pierce", "Slash")}
 def _dvars(name): return f'--dc:{DTYPE2[name][0]};--dcd:{DTYPE2[name][1]}'

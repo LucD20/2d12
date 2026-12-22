@@ -132,7 +132,7 @@ export const TWOD12 = {
     El: "#7d6a00",
     Fi: "#a63a17",
     Fo: "#6a35b8",
-    Ho: "#8a5a08",
+    Ho: "#805306",
     Pi: "#44513f",
     Ps: "#a3335c",
     Sl: "#4a5058",

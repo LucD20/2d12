@@ -120,8 +120,11 @@
   --ui-wash-base-card: var(--ui-panel);
   --ui-wash-base-red: var(--ui-bg);
   --ui-wash-base-red-card: var(--ui-panel);
-  --ui-wash-band-red: 34%;
-  --ui-wash-base-band-red: var(--ui-bg);
+  /* The actor sheet (v0.0.922): the page under its tabs, its headings' words, its bands' wash and where it ends */
+  --ui-sheet-bg: var(--ui-bg);
+  --ui-head: var(--ui-gold);
+  --ui-wash-sheet: 34%;
+  --ui-wash-sheet-end: 70%;
   /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
   --ui-at-appeal: #a68330;
   --ui-at-instinct: #3f8456;
@@ -293,9 +296,11 @@
   --ui-wash-base-card: #fff9ec;
   --ui-wash-base-red: var(--ui-panel-2);
   --ui-wash-base-red-card: var(--ui-panel-2);
-  /* a red band under a title in gold (the sheet's "Once per encounter"): lighter, so the gold keeps 4.5:1 */
-  --ui-wash-band-red: 18%;
-  --ui-wash-base-band-red: var(--ui-panel);
+  /* The actor sheet (v0.0.922, foundry/mockups/light-colors, B): one cream page, headings in ink, a wash that starts from the page and is short */
+  --ui-sheet-bg: var(--ui-panel);
+  --ui-head: var(--ui-ink);
+  --ui-wash-sheet: 30%;
+  --ui-wash-sheet-end: 45%;
   /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
   --ui-at-appeal: #6b4e00;
   --ui-at-instinct: #14532d;

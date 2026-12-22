@@ -120,7 +120,8 @@ The book's rule (`book/rules.css`), the same on every surface: card, chat card, 
 ### G. Washes: a Heading That Fades from a Color (v0.0.911)
 - Add `${wash(key)}` (`module/util.mjs`) to the heading's class: a Frequency, an Attribute, `vigor` / `resolve`, `cond` / `fx` or a Path. It gives `.wh-<key>` (`primitives.css`), which only sets `--wh`; an unknown key gives nothing, so the heading stays plain.
 - The surface's own stylesheet draws the fade, under `[class*="wh-"]`, with the strengths and grounds of `tokens.css` (`--ui-wash-*`). A new hue: its token in both themes, its `.wh-` line, its name in `WASHES` (t610 checks the three).
-- Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. Gold text on a red wash needs `--ui-wash-band-red` (4.5:1 on light).
+- Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. The actor sheet's page, heading words and wash are its own tokens (`--ui-sheet-bg`, `--ui-head`, `--ui-wash-sheet`, `--ui-wash-sheet-end`, v0.0.922).
+- A rule for the light sheet only goes in `actor-sheets.css` section 9, inside `@scope (.theme-light) to (.theme-dark)`: there a selector starts at the themed element or below it, so never with `.twod12-type` or `.twod12-actor`.
 
 ### H. The Button in a Text (v0.0.920)
 

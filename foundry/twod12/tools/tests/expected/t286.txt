@@ -6,7 +6,7 @@ the book's pair equals Foundry's: true
   El Electricity light #7d6a00 dark #e3cf3b
   Fi Fire light #a63a17 dark #ef6a3a
   Fo Force light #6a35b8 dark #a77ce8
-  Ho Holy light #8a5a08 dark #e0a83a
+  Ho Holy light #805306 dark #e0a83a
   Pi Pierce light #44513f dark #a9b8a4
   Ps Psychic light #a3335c dark #e07a9e
   Sl Slash light #4a5058 dark #c3c9d1
