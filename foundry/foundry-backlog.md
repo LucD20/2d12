@@ -2,9 +2,13 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.913**. Tests: `node tools/tests/run.mjs` (596 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.914**. Tests: `node tools/tests/run.mjs` (597 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE SHEET'S TABS (Lucas, 2026-12-22; v0.0.914, `pack-sheet-tabs`; not tried in Foundry)
+
+- [x] **(v0.0.914: variation A of `foundry/mockups/sheet-tabs/`, PC and NPC)** Ten tabs were cut at 540 px; the selected one didn't stand out.
 
 ## THE MASTERY TAB (Lucas, 2026-12-22: "Leave it for later"; nothing built)
 

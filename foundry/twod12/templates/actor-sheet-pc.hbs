@@ -116,8 +116,8 @@
   <div class="ps-body">
     <section class="ps-main mn">
       <nav class="ps-tabs" aria-label="Sheet tabs">
-        <a class="tabbtn" data-action="switchTab" data-tab-target="favorites" aria-label="Favorites" role="tab" tabindex="0"><i class="fa-regular fa-star"></i></a>
-        {{#each pc.tabs}}<a class="tabbtn" data-action="switchTab" data-tab-target="{{k}}" role="tab" tabindex="0">{{l}}{{#if n}} <span class="tabcount">{{n}}</span>{{/if}}</a>{{/each}}
+        <a class="tabbtn" data-action="switchTab" data-tab-target="favorites" aria-label="Favorites" role="tab" tabindex="0"><i class="fa-regular fa-star" aria-hidden="true"></i><span class="tabname">Favorites</span></a>
+        {{#each pc.tabs}}<a class="tabbtn" data-action="switchTab" data-tab-target="{{k}}" aria-label="{{aria}}" role="tab" tabindex="0"><i class="fa-regular {{icon}}" aria-hidden="true"></i><span class="tabname">{{l}}</span>{{#if n}}<span class="tabcount{{#if open}} open{{/if}}">{{n}}</span>{{/if}}</a>{{/each}}
       </nav>
       <div class="ps-scroll">
 

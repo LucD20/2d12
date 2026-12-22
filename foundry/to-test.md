@@ -53,6 +53,10 @@ Do: Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tir
 Expect: Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.
 Rev: 1
 
+### n914-sheet-tabs · v0.0.914 · The sheet's tabs as symbols
+Do: Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.
+Expect: Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.
+
 ### n911-color-dark · v0.0.911 · Color on the headings
 Do: In dark mode open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain** (Actions and Effects tabs). Select Sylwen and look at the HUD. Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window. Roll a Body Save and an Appeal Check. Then create a character with **Kineticist** (both Gates) and one with **Witch** (the Magic step).
 Expect: Each Frequency's heading fades from its color, with its line in that color. Name plates: gold for Sylwen, red for the Orc Warrior, violet for the Ogre Chieftain. The dialog and the chat card are blue behind Quick Shots; the damage blocks red (Vigor) or blue (Resolve); the Save red, the Check ochre. In creation the class name is on gold, Earth ochre, Fire red, and only a chosen Path has color. All text is easy to read, nothing is cut or moved.
