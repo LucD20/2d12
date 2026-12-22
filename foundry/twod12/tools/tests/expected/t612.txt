@@ -1,0 +1,20 @@
+--- 1. the Guard ignored, in what the damage reports once applied
+all of it: a line at 0, and the Guard stays: true 
+the ledger draws it: true 
+[twod12 Reactions] damage: offered none; left out: Blood for Blood (Orc Warrior: while they're Bloodied)
+part of it: named, with what the rest took: true 
+the label, by what is ignored: true 
+--- 2. Fireblood's Try it
+[twod12 Reactions] damage: offered none; left out: Blood for Blood (Orc Warrior: while they're Bloodied)
+it starts on an Action that fits, and applies: true 
+Cinder Stride's Path is read: true 
+Fire Bolt fails on its cost only: true 
+no line is unknown for any Action: true 
+a creature with no Action that fits: none picked, "Can't tell yet.": true 
+--- 3. the roll window of a Save Action
+open, Your side and Their Saves say none of it: true 
+Nonlethal has no "your choice"; a paid choice keeps it: true 
+--- 4. Lay On Hands' button, the ⚠
+the Setup's button is the move alone, the rest is text: true 
+written as a chip and plain words: true 
+the ⚠ is a dull red, not muted: true 

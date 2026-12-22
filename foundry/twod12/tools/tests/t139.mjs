@@ -42,5 +42,5 @@ console.log("no old Reposition Basic Action:", !b.BASIC_ACTIONS.reposition, "| H
 console.log("Cut Through's Critical uses Relocate:", cdoc("Cut Through").system.versions[0].critical.includes("@Use[Relocate|nohandle:yes|label:Relocate (1A)]"));
 console.log("--- the Engaged banes are for [Ranged] Actions");
 const act = src("module/actions.mjs");
-console.log('const rangedWeapon = useTraits.has("ranged"):', act.includes('const rangedWeapon = useTraits.has("ranged");'), "| Steady Nerves says [Ranged]:", cdoc("Steady Nerves", "talent").system.description.includes("Your [Ranged] Actions don't take the Banes for being Engaged."));
+console.log('the Engaged Banes are a [Ranged] use\'s:', act.includes('if (tr.has("ranged") && selfToken) {'), "| Steady Nerves says [Ranged]:", cdoc("Steady Nerves", "talent").system.description.includes("Your [Ranged] Actions don't take the Banes for being Engaged."));
 console.log("SR in requirements:", JSON.stringify(cf.requirementProblem({ requirements: "The target's SR is at most 1 higher than yours." }, { system: { size: 3 } }, { system: { size: 5 } })), "| the old wording still works:", JSON.stringify(cf.requirementProblem({ requirements: "The target's Size is at most 1 higher than yours." }, { system: { size: 3 } }, { system: { size: 5 } })));

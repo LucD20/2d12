@@ -96,8 +96,8 @@
   cursor: pointer;
 }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:hover { color: var(--ui-gold); text-decoration: none; }
-/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover */
-.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-mute); font-size: 0.8em; margin-left: 0.3em; opacity: 0.8; cursor: help; align-self: center; }
+/* v0.0.880 (Lucas: "just a subtle, warning symbol"): the ⚠ of a use that broke a warning (its Requirement, its range), the reason on hover; v0.0.915: a dull red ("to be more clear") */
+.twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-head .cc-warn { color: var(--ui-strike-bg); font-size: 0.8em; margin-left: 0.3em; cursor: help; align-self: center; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus,
 .twod12-type.twod12-type .twod12.chat.cc .cc-card button.cc-name:focus-visible { outline: none; box-shadow: none; }
 .twod12-type.twod12-type .twod12.chat.cc .cc-card .cc-name.long {
@@ -1599,3 +1599,57 @@
   font-variant-numeric: lining-nums tabular-nums;
 }
 .twod12-type .twod12.chat.solocard > .twod12.acard { margin: 0; }
+
+/* ============================================================================
+   A TYPED MESSAGE WITH CHIPS (module/typedmsg.mjs; v0.0.916, the mockup typed-chat-cards, option C): the system card's frame and band above, the
+   text as typed with its chips in the sentence, and a foot, once a chip was used, that lists it and who it went to.
+   ============================================================================ */
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-text { margin: 0; padding: 5px 10px 6px; font-size: 13px; line-height: 1.75; color: var(--ui-ink); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-text p { margin: 0 0 4px; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-text p:last-child { margin-bottom: 0; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 20px;
+  margin: 1px 0;
+  padding: 0;
+  border: 1px solid var(--ui-btn-secondary-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-btn-secondary-bg);
+  color: var(--ui-ink);
+  font: 600 12.5px/18px var(--ui-font-body);
+  vertical-align: baseline;
+}
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline > i:first-child {
+  flex: none;
+  box-sizing: border-box;
+  width: 20px;
+  margin: 0;
+  padding: 0;
+  border-right: 1px solid var(--ui-hairline);
+  color: var(--ui-gold);
+  font-size: 10.5px;
+}
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline > i.areaic:first-child { width: 12px; margin: 0 4px; border-right: 0; color: inherit; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline .ti-name { padding: 0 7px; color: inherit; white-space: nowrap; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.book { border-style: dashed; background: transparent; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); color: var(--ui-gold); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.used { background: transparent; border-color: var(--ui-hairline); color: var(--ui-mute); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.used > i:first-child { color: var(--ui-ok-ink); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.none { background: transparent; border-style: dashed; border-color: var(--ui-border); color: var(--ui-faint); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.none > i:first-child { color: var(--ui-faint); border-right-style: dashed; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.used:hover,
+.twod12-type .twod12.chat.action.sysmsg.typedmsg a.twod12-inline.none:hover { border-color: var(--ui-rule-gold); color: var(--ui-gold); }
+/* a Save's second half: its Save card for the targets */
+.twod12-type .twod12.chat.action.sysmsg.typedmsg .twod12-inline-group { display: inline-flex; vertical-align: baseline; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg .twod12-inline-group a.twod12-inline:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg .twod12-inline-group a.twod12-inline.chatbtn { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg .twod12-inline-group a.twod12-inline.chatbtn > i:first-child { border-right: 0; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg .twod12-inline-group a.twod12-inline.chatbtn > .ti-name { display: none; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot { margin: 0; border-top: 1px solid var(--ui-hairline); padding: 0 10px; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot > .tm-row { display: grid; grid-template-columns: fit-content(60%) 1fr; gap: 0 10px; padding: 3px 0; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot > .tm-row:last-child { border-bottom: 0; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .k { color: var(--ui-mute); }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .v { text-align: right; }
+.twod12-type .twod12.chat.action.sysmsg.typedmsg > .tm-foot .none > .v { color: var(--ui-warn-ink); }

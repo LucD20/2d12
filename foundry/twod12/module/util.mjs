@@ -12,6 +12,13 @@ export function unset(path) {
   return { [k.join(".")]: null };
 }
 
+/** v0.0.916: a chip's handler tells who it went to (actors, tokens, { name } or names; [] = nobody was targeted), when the click asked: ctx.went, a
+ *  typed chat message's (typedmsg.mjs). A window closed, a roll given up: it tells nothing. */
+export function wentTo(ctx, list) {
+  const w = ctx?.went; if (!w) return;
+  const names = [list ?? []].flat().map(x => (typeof x === "string" ? x : x?.name)).filter(Boolean);
+  if (names.length) w.names.push(...names); else w.none = true;
+}
 /** Escape text for HTML (text and double-quoted attributes). */
 /** v0.0.295 (Lucas): the Vs. value in its color: AD and WD as the NPC Builder (the Weapon / Power Modifier's), an Attribute (or its Save) in the Attribute's. */
 export const VS_COLORS = { ad: "#9a4a00", wd: "#5b3a9e", body: "#7a1626", mind: "#17327a", appeal: "#6b4e00", instinct: "#14532d" };

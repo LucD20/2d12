@@ -29,7 +29,7 @@ import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): 
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
 import { lineSteps } from "./linearea.mjs";
 import { newMoveAction } from "./moveseq.mjs";   // v0.0.274
-import { unset } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
+import { unset, wentTo } from "./util.mjs";   // v0.0.277: removing a key without the legacy "-=" syntax
 import { moveLimitBreaks, hasEventTerms } from "./fxrules.mjs";
 import { areaDifficult } from "./areafx.mjs";
 import { ignoredBy } from "./automation.mjs";
@@ -1032,7 +1032,9 @@ async function handleMoveIn(cfg, ctx = {}) {
   if (cfg.kind === "pulled") return pushFlow(cfg, ctx, "pull");
   if (cfg.kind === "slid") return pushFlow(cfg, ctx, "slid");
   if (cfg.kind === "reposition") return pushFlow(cfg, ctx, "reposition");
-  return grantFreeMove(cfg, ctx, cfg.kind === "evade" ? "evade" : (cfg.kind === "charge" ? "charge" : "walk"));
+  const mover = ctx?.went ? (moverToken(ctx, cfg) ?? contextActor(ctx)) : null, ok = await grantFreeMove(cfg, ctx, cfg.kind === "evade" ? "evade" : (cfg.kind === "charge" ? "charge" : "walk"));
+  if (ok && mover) wentTo(ctx, mover);
+  return ok;
 }
 
 /* Movement tracking: a token's move makes the creature whose movement it is pay for it (chargeMovement). One route since v0.0.832

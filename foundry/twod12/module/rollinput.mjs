@@ -50,6 +50,33 @@ export function rollModes() {
   } catch (e) { return { list: [], cur: "publicroll" }; }
 }
 
+/** Pure (v0.0.916, out of rollDialogInput): the modifiers (effects.mjs modifierList, the map's) as the dialog's chips; a creature's own under its uuid. */
+export function modChips(mods, creatures = [], multi = false) {
+  const tgtName = uuid => creatures.find(x => x.uuid === uuid)?.name ?? "";
+  const single = !multi ? creatures[0]?.uuid : null;
+  const scopeOf = id => {
+    const s = String(id);
+    if (s.includes("|")) return scopeOfId(s, creatures, single);   // P1b (C2): the rule is rolldlg.mjs's, shared with the Check window
+    if (s.startsWith("syn:") && TARGET_SYN.has(s.slice(4)) && single) return single;
+    return "shared";
+  };
+  const chips = [];
+  for (const m of mods) {
+    // v0.0.301 (PACK BB): a source that makes the roll Doomed or Favored (High cover: Doomed, and no Field Banes)
+    if (!m.info && (m.doomed || m.favored) && !(m.boons || m.banes)) {
+      const scope = scopeOf(m.id), label = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
+      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+      continue;
+    }
+    if (m.info || !(m.boons || m.banes)) continue;
+    const scope = scopeOf(m.id), boon = (m.boons ?? 0) >= (m.banes ?? 0) && m.boons > 0, n = boon ? m.boons : m.banes;
+    const label0 = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
+    const label = n > 1 && !/\d/.test(label0) ? `${label0} ×${n}` : label0;
+    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
+  }
+  return chips;
+}
+
 /**
  * c: { actor, item, versions, src, useTraits, dlgTraits, previewWeapon, multi, perT, targetToken, rollsAtOthers, isSelf, areaSet, areaOutcome, extraMods, steps,
  *   bonusSeen (Map), usesReload, notices, opts, dcInfo, seen, seenWhy, mine, unseenYou, untrainedTarget, outOfRange, partsFor(version) → { tiers, crit, effects } }
@@ -87,31 +114,12 @@ export async function rollDialogInput(c) {
   // v0.0.340 (Lucas: "allow to roll even without target for area effects, choosing a DC (default 13)"): an area with no creature in it (or not placed) rolls against a DC
   else if (c.rollsAtOthers && c.areaSet) creatures = [{ uuid: "none", name: c.areaOutcome?.ok ? "No creature in the area" : "No target", def: "DC", dc: c.opts.noTargetDc ?? 13, owned: true, area: true }];
   else creatures = [{ uuid: c.rollsAtOthers ? "none" : "self", name: c.rollsAtOthers ? "No target" : (c.isSelf ? "Your roll" : "No target"), def: "DC", dc: c.opts.noTargetDc ?? c.dcInfo.dc, owned: true }];
-  const tgtName = uuid => creatures.find(x => x.uuid === uuid)?.name ?? "";
   const single = !c.multi ? creatures[0]?.uuid : null;
-  const scopeOf = id => {
-    const s = String(id);
-    if (s.includes("|")) return scopeOfId(s, creatures, single);   // P1b (C2): the rule is rolldlg.mjs's, shared with the Check window
-    if (s.startsWith("syn:") && TARGET_SYN.has(s.slice(4)) && single) return single;
-    return "shared";
-  };
   const chips = [];
   const targetActors = c.multi ? c.perT.map(p => p.actor) : c.rollsAtOthers && c.targetToken?.actor ? [c.targetToken.actor] : [];
   // Boons and Banes: your effects, the effects on the targets, and what the map gives (Flanking, Cover, range, Engaged, Obscured...)
   // the core rework A4: a Save Action shows the user's Boons and Banes too: its Banes left after cancelling give every target 1 Boon on its Save
-  for (const m of [...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods]) {   // v0.0.649: and what it drops, with why
-    // v0.0.301 (PACK BB): a source that makes the roll Doomed or Favored (High cover: Doomed, and no Field Banes)
-    if (!m.info && (m.doomed || m.favored) && !(m.boons || m.banes)) {
-      const scope = scopeOf(m.id), label = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
-      chips.push({ id: m.id, fx: m.id, scope, row: m.doomed ? "banes" : "boons", kind: m.doomed ? "doom" : "fav", n: 1, label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
-      continue;
-    }
-    if (m.info || !(m.boons || m.banes)) continue;
-    const scope = scopeOf(m.id), boon = (m.boons ?? 0) >= (m.banes ?? 0) && m.boons > 0, n = boon ? m.boons : m.banes;
-    const label0 = cleanLabel(m.name, scope !== "shared" ? tgtName(scope) : "");
-    const label = n > 1 && !/\d/.test(label0) ? `${label0} ×${n}` : label0;
-    chips.push({ id: m.id, fx: m.id, scope, row: boon ? "boons" : "banes", kind: boon ? "boon" : "bane", n, bb: m.bb ?? "", label, start: m.match ? "on" : "na", force: !m.match, why: m.naWhy || m.predicate || "", tip: m.predicate ?? "", text: m.text ?? "", where: m.where ?? "", lasts: m.lasts ?? "", rule: m.rule ?? null });
-  }
+  chips.push(...modChips([...modifierList(actor, c.dlgTraits, targetActors, null, { withDropped: true }), ...c.extraMods], creatures, !!c.multi));   // v0.0.649: and what it drops, with why
   // Favored and Doomed the roll already knows: your own (armor beyond your training, Unconscious) and the target's (Hidden, Hidden to it, untrained armor)
   const doom = doomStatus(actor) || (actor?.system?.armorUntrained ? "Untrained armor" : "");
   if (doom) chips.push({ id: "syn:doom", scope: "shared", row: "banes", kind: "doom", n: 1, label: doom, start: "on", tip: "" });

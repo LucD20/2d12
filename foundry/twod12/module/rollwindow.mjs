@@ -93,7 +93,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     else if (a === "grp") { st.fold[b.dataset.key] = !st.fold[b.dataset.key]; game.user?.setFlag?.("twod12", "rollFolds", RD.savedFolds(st.fold))?.catch?.(() => null); }
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
     else if (a === "overcast") RD.toggleOvercast(st, b.dataset.kind, b.dataset.id);
-    else if (a === "dualbane" && b.dataset.id) st.toggled[b.dataset.id] = st.toggled[b.dataset.id] === false;   // v0.0.449: a weapon column's hand Bane, off or on again
+    else if (a === "dualbane" && b.dataset.id) { if (st.toggled[b.dataset.id] === false) delete st.toggled[b.dataset.id]; else st.toggled[b.dataset.id] = false; }   // v0.0.449: a weapon column's hand Bane, off or on again
     else if (a === "untarget") return this._untarget(b.dataset.uuid);
     else if (a === "force") st.forceTier = Number(st.forceTier) === Number(b.dataset.t) ? 0 : Number(b.dataset.t);
     else if (a === "card") { this.o.card?.(); return; }

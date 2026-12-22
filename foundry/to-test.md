@@ -288,41 +288,43 @@ Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugri
 
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
 
-### n880-warn-mark · v0.0.880 · A card used against its Requirement shows a ⚠
-Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.
-Expect: The roll window warns; the chat card has a small muted ⚠ after its name, the reason on hover. Against a Prone orc: no ⚠.
+### n880-warn-mark · v0.0.915 · A card used against its Requirement shows a red ⚠
+Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone; look in dark and in light.
+Expect: The chat card has a small dull red ⚠ after its name, easy to see, the reason on hover. Against a Prone orc: no ⚠.
+Rev: 1
 
-### n857-hammer-then-beak · v0.0.880 · Hammer Then Beak: two Basic Attacks on the Situational tab
-Do: Drop the **Nadziak** (Weapons, folder Picks) on **Aveline (level 1)**, wield it, give it Mastery 10; in a combat, target an **Orc Warrior** and use Hammer Then Beak (3 AP). Open her HUD's Situational tab; use "Basic Attack (Blunt)", then "Basic Attack (Pierce)".
-Expect: The card has no buttons. The tab lists both, each at 0 AP; each opens the Basic Attack's roll window with the Nadziak and its subtype on Blunt, then Pierce; neither is Doomed, and either can go against any creature. Both leave the tab when used, or at the end of her turn.
+### n916-typed-card · v0.0.917 · A typed message with buttons is a card
+Do: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, type in chat: "Collapsing ceiling", a new line (Shift+Enter), "Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets]." Click the Pressed icon with nobody targeted, then with the Orc and the Goblin targeted; then again on Aveline. Type a message with no button. If a player is connected, they click a button of your message too.
+Expect: A card with a gold left edge and no Foundry box around it; your name, the time and the trash bin are in its top line, and the bin works. "Collapsing ceiling" is its title and the buttons are in the sentence. The first click shows "no target" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.
+Rev: 1
 
-### n829-pressed-walks-away · v0.0.880 · An Effect that ends when its origin stops threatening; applied without a threat
-Do: Select the **Orc Warrior**, target **Aveline (level 1)** next to it, post `@Condition[pressed|value:1|threaten:yes|to:targets]` in the chat and click it. Drag the Orc Warrior 3 squares away. Click the button again from there (no threat).
-Expect: Pressed goes on Aveline with the Orc Warrior as its origin, and leaves her at once when the orc walks away, with one chat line ("Pressed ends on … (Orc Warrior no longer threatens it)"). Applied from 3 squares away, it ends at once with that same line, without anyone moving.
+### n918-sent-button · v0.0.918 · A button sent from Create Button
+Do: Open Create Button, write "Body Check, DC 13" and press Send to chat; click the button in the card as **Tobin (level 1)** and roll. Then send "Pressed 1" and click it with an **Orc Warrior** targeted.
+Expect: Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads "Body Check DC 13" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.
+Rev: 1
+
+### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
+Do: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click "Flanking" under the first, and roll. Then give him a Buckler in the other hand and open it again.
+Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown; each "Your roll" counts only what is above and under it. A click strikes Flanking and lowers that column. "The roll" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".
+Rev: 1
+
+### n915-fireblood-try · v0.0.915 · Fireblood's Try it
+Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Cinder Stride, Fire Bolt and Basic Attack under "They use".
+Expect: It starts with a Fire spell of 2 AP picked and says "Applies." Cinder Stride applies too ("has Path Fire"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.
+
+### n915-save-window · v0.0.915 · A Save Action's roll window, shorter
+Do: As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open "Your side", "Their Saves" and "The damage"; switch Nonlethal on. Then open her Basic Attack's window and look at Nonlethal.
+Expect: No "Boons don't count; each Bane: 1 Boon on every Save", no "each rolls ... against ...", and no "your choice" on Nonlethal. The numbers are the same as before.
+
+### loh-line-distance · v0.0.915 · Lay On Hands' short button
+Do: Import **Durgan (level 1)** again. In combat, target an ally 5 or more squares away and use Lay On Hands; look at the card's Setup.
+Expect: The button reads "Advance 4" only (his Speed), and the rest is plain text: "squares in a straight line toward the target." It still opens the straight-line bar, and he moves up to 4.
 Rev: 2
 
-### rx7d-code · v0.0.880 · The trigger's code view
-Do: On **Durgan (level 1)**'s Rebuke, Reaction section, click "{ }"; add a line "within": 3 after the moment, then remove it and change 2 to 1; Save. Then "+ Add" and look at "Only when…".
-Expect: With "within" in it, Save is off and the message says Line 3 "within" isn't a key of a trigger (this is the right result). Once it is removed, Save stores it and the sentence reads "An enemy adjacent to them moves."; "Only when…" lists only the creature's and their own facts (no target, no Action).
-Rev: 3
-
-### loh-line-distance · v0.0.880 · Lay On Hands' straight line, capped by the Speed
-Do: When **Durgan (level 1)** (Speed 4) uses Lay On Hands on an ally 5 or more squares away (in combat, target the ally).
-Expect: The card's chip reads "Advance 4" on his card, and the straight-line bar says "Advance up to 4 squares in a straight line toward the target"; he moves up to 4.
-
-### n858-wounding-shot · v0.0.880 · Wounding Shot after moving: a warning, not a stop
-Do: Drop the **Hunting Bow** on **Sylwen (level 1)**, wield it with Mastery 10; in a combat, on her turn, move her 1 square, then use Wounding Shot on the **Orc Warrior**.
-Expect: The roll window warns that she left her square this turn (its Requirement); she can still roll. The chat card shows a small muted ⚠ by its name, the reason on hover. Without moving: no warning, no ⚠.
-Rev: 2
-
-### n858-boss-punch · v0.0.880 · Boss Punch: its Boons, on its own
-Do: Drop the **Buckler** on **Tobin (level 1)**, wield it in the off hand with his Dirk (Buckler Mastery 10); in a combat with two **Orc Warriors**, use Boss Punch on one, then a Basic Attack with the Dirk against the other, then against the punched one.
-Expect: When the punch's damage lands, Boss Punch (Boon) goes on Tobin by itself, aimed at the punched orc. The Basic Attack against the other orc has no Boon; the one against the punched orc has them. Clicking the card's chip instead aims it at the card's target, whatever you have targeted.
-Rev: 2
-
-### n880-guard-ignored · v0.0.880 · The roll window names the Guard ignored
-Do: When **Tobin (level 1)** uses Gap Thrust (the Dirk) on an **Orc Warrior** with Guard.
-Expect: The roll window's passives show "Ignores Guard: all N"; the damage card's ledger has a line "Guard (all ignored) 0".
+### n880-guard-ignored · v0.0.915 · The ledger names the Guard ignored, after Apply too
+Do: When **Tobin (level 1)** hits an **Orc Warrior** that has Guard 5 with Gap Thrust (the Dirk) and the damage is applied: click the damage number, then the "=" beside Undo.
+Expect: The damage number shows the dice only. The "=" shows the full report: the dice, "Guard (all 5 ignored) 0", then what he takes. A normal Basic Attack on the same orc shows "Guard −5" there.
+Rev: 1
 
 ### rx7b-shriek · v0.0.880 · Goblin Shriek needs Line of Effect to the one who downed its ally
 Do: When a goblin ally of the **Goblin Sneak** goes Down: once with the Sneak in the open within 6 squares of the attacker, once behind a wall from the attacker.

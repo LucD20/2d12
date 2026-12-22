@@ -12,7 +12,7 @@ no Action picked: an Action's lines are unknown (v0.0.757), the verdict asks for
    Applies. Every line holds (an “or” needs one of its lines).
 a token on the scene: its side and distance are read; an or holds on one line: true 
    w:0 unknown: no token: it isn't known | w:1.0 fails: Against a target that isn't Bloodied | w:1.1 holds: Against a Strained target | w:2 unknown: no token: it isn't known
-   Unknown: it doesn't apply. Two lines can't be read here. Set them by hand to finish the test, or pick a token on the scene.
+   Can't tell yet. Two lines can't be read here. Set them by hand to finish the test, or pick a token on the scene.
 no token: its side and distance are unknown, set by hand: true 
 the verdict asks for a token or the hand: true 
 set by hand: it applies: true 

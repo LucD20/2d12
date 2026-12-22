@@ -18,7 +18,7 @@ ok   by the target's material, only on a [Strike, Weapon]; the highest of two
   Gap Thrust vs the Knight: all | her Weapon Attack: 0
 ok   Gap Thrust: all, on its own roll only
 --- 4. the damage card's row
-  ig 0: Guard -5 | ig 3: Guard (3 ignored) -2 | ig all: Guard (all ignored) 0
+  ig 0: Guard -5 | ig 3: Guard (3 of 5 ignored) -2 | ig all: Guard (all 5 ignored) 0
 ok   it names what it ignores
 ok   each row keeps its own ig; a retarget asks the rules again
 --- 5. Gap Thrust moved onto the rule

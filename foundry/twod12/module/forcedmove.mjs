@@ -13,7 +13,7 @@ import { moveOpts } from "./moveops.mjs";
 import { forcedDir, offMap, forcedStat, setPathFlip, pathFlipHtml, forcedLine, askHtml } from "./sitframe.mjs";
 import { tokenSquare, logPush, logDamageCard } from "./enclog.mjs";
 import { stepCorners, solidCorner, creatureIn } from "./corners.mjs";
-import { holdTokenClicks } from "./util.mjs";
+import { holdTokenClicks, wentTo } from "./util.mjs";
 import { hazardIn } from "./areafx.mjs";
 import { tierDistance } from "./inline.mjs";
 import { steadinessOf } from "./defense.mjs";
@@ -577,7 +577,7 @@ export async function pushFlow(cfg, ctx, mode = "push") {
   let targets = targetTokens(ctx).filter(t => t.id !== origin.id);
   if (!targets.length && !ctx?.targets) targets = [...game.user.targets].filter(t => t.id !== origin.id);
   if (!targets.length && !ctx?.targets) targets = targetTokens({ ...ctx, targets: ctx?.message?.getFlag?.(F, "action")?.targets ?? [] }).filter(t => t.id !== origin.id);
-  if (!targets.length) return warn("Target the creature to move first.");
+  if (!targets.length) { wentTo(ctx, []); return warn("Target the creature to move first."); }
   // Immobilized (v0.0.174): checked before Steadiness. The card says whether the Action rolled (its result, per target) or is a Save Action
   // (then the origin rolls 2d12 + its Modifier once, for every Immobilized creature it would move).
   const f = ctx?.message?.getFlag?.(F, "action") ?? null;
@@ -592,6 +592,7 @@ export async function pushFlow(cfg, ctx, mode = "push") {
     if (typeof canvas.tokens?.get === "function" && !canvas.tokens.get(t.id)) continue;   // its token was deleted since the order was set
     if (!(await checkImmobilizedPush(origin, t, mode, f, immState))) continue;
     await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null, follow });
+    wentTo(ctx, t);
   }
 }
 
@@ -671,6 +672,7 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
     if (!t || movedIds.has(t.id)) break;
     if (await checkImmobilizedPush(origin, t, mode, f, immState)) {
       await pushOne(origin, t, distanceFor(cfg, ctx, t, N), mode, { withinReach: !!cfg.withinReach, by, msg: ctx?.message ?? null });
+      wentTo(ctx, t);
     }
     movedIds.add(t.id);
     giveBack();
