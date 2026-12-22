@@ -1,0 +1,6 @@
+/* Round 4 only; the earlier rounds' page.css files are loaded before this. */
+.vers { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: flex-start; }
+.vers figure { width: 92px; } .vers figure.old { opacity: 1; border-right: 1px solid var(--ui-hairline); padding-right: 10px; width: 102px; }
+.vers .pick figcaption b::after { content: " (pick)"; font-weight: 400; color: var(--ui-gold); }
+.withheart { display: flex; align-items: center; gap: 3px; font-size: 18px; height: 22px; } .withheart .di { width: 18px; height: 18px; display: block; }
+.setrow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; } .setrow .di { display: block; width: 1em; height: 1em; }
