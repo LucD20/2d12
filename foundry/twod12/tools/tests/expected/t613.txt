@@ -34,7 +34,7 @@ no Foundry box; the name's line is in the card: true
 --- v0.0.918: the card Create Button sends
 drawn as a typed card: its button followed, used, and named in the foot: true 
 the builder's card is the one looked for: true 
---- v0.0.919: one look for the button in a text, on every surface
+--- v0.0.920: one look for the button in a text, on every surface
 its rules are in primitives.css, for any surface; the label sets the line: true 
 a calculated number keeps its color: true 
 cards-chat.css has only the typed message's states: true 

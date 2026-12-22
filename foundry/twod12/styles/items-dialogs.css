@@ -754,6 +754,9 @@
 .twod12-type .application.classwin .ol-rw.cw-tile,
 .twod12-type .application.classwin .ol-rw.cw-tile.chosen,
 .twod12-type .application.classwin .ol-rw.cw-tile.viewing { display: block; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.twod12-type .application.classwin .ol-rw.cw-tile[hidden] { display: none; }
+/* the line goes above a row that has a shown one before it (the Talent filter hides rows) */
+.twod12-type .application.classwin .ol-rw.cw-tile:not([hidden]) ~ .ol-rw.cw-tile { border-top: 1px solid var(--ui-hairline); }
 .twod12-type .application.classwin .cw-sec > .ol-h.flat { margin: 0 0 4px; }
 .twod12-type .application.classwin .cw-sec .ol-h .as { color: var(--ui-ink); }
 .twod12-type .application.classwin .cw-progress { color: var(--ui-mute); }

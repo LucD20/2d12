@@ -1,0 +1,6 @@
+shared: 1 rule | only a top edge: true | the hairline: true | after a block, never the first: true
+sheet: 1 rule | only a top edge: true | the hairline: true | after a block, never the first: true
+class window: 1 rule | only a top edge: true | the hairline: true | after a block, never the first: true
+no line against a heading's band: true
+picture: 24px x 24px | in the HTML: 24 x 24
+a filtered row is hidden: true | and gives no line: true

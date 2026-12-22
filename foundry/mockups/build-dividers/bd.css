@@ -1,0 +1,41 @@
+/* The Build tab's dividers (mockup, 2026-12-22). Only lines, the picture's size and the row's height change; all else is the system's CSS.
+   An option is a class on the sheet's window (.bd-a, .bd-b, .bd-c); "Today" has none. Every value is a variable set per option below. */
+.twod12-type .twod12-actor.bd {
+  --bd-pic: 32px;          /* the picture's side */
+  --bd-pad: 2px;           /* the row's padding above and under the picture */
+  --bd-gap: 3px;           /* the space above a row */
+  --bd-row: 0 solid transparent;   /* the line between two rows */
+  --bd-st: 0 solid transparent;    /* the line between the stats and what follows them */
+  --bd-sec: 0 solid transparent;   /* the line above a section's band (not the first under a level) */
+  --bd-sub: 0 solid transparent;   /* the line above a sub-section's band (not the first under its heading) */
+  --bd-r: var(--ui-radius-sm);     /* the corner of a row's hover and open ground */
+}
+/* A: a hairline between every row */
+.twod12-type .twod12-actor.bd-a { --bd-pic: 24px; --bd-pad: 3px; --bd-gap: 0px; --bd-row: 1px solid var(--ui-hairline); --bd-st: 1px solid var(--ui-hairline); --bd-r: 0; }
+/* B: lines between groups only */
+.twod12-type .twod12-actor.bd-b { --bd-pic: 22px; --bd-pad: 3px; --bd-gap: 0px; --bd-st: 1px solid var(--ui-border); --bd-sec: 1px solid var(--ui-border); --bd-sub: 1px solid var(--ui-hairline); }
+/* C: both */
+.twod12-type .twod12-actor.bd-c { --bd-pic: 26px; --bd-pad: 3px; --bd-gap: 0px; --bd-row: 1px solid var(--ui-hairline); --bd-st: 1px solid var(--ui-hairline); --bd-sec: 2px solid var(--ui-border); --bd-sub: 1px solid var(--ui-hairline); --bd-r: 0; }
+/* the page's "Pictures" switch: one size for A, B and C */
+body[data-pic="20"] .twod12-actor.bd { --bd-pic: 20px; }
+body[data-pic="22"] .twod12-actor.bd { --bd-pic: 22px; }
+body[data-pic="24"] .twod12-actor.bd { --bd-pic: 24px; }
+body[data-pic="26"] .twod12-actor.bd { --bd-pic: 26px; }
+
+/* the picture and the row's height */
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-pic { width: var(--bd-pic); height: var(--bd-pic); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-r { padding-top: var(--bd-pad); padding-bottom: var(--bd-pad); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-rw.ps-brw { margin-top: var(--bd-gap); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-ln { border-radius: var(--bd-r); }
+/* the arrow stays on the middle of the first row (as today: half a pixel under it). An option's rows have no space above them, so a line over the group cannot move the row */
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-g.in > .ol-arw:has(+ .ol-rows) { top: calc(var(--bd-pad) + var(--bd-pic) / 2 - 5px); }
+
+/* the lines. Each is the border-top of the block under it, so two never meet: a row has none under it, a band has none under it. */
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-rw.ps-brw + .ol-rw.ps-brw { border-top: var(--bd-row); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-rows + .ol-g.in { border-top: var(--bd-row); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-st + :is(.ol-rows, .ol-g) { border-top: var(--bd-st); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol > .ol-g > .ol-g + .ol-h { border-top: var(--bd-sec); }
+.twod12-type .twod12-actor.bd .twod12.sheet.pcs.ps2 .ol-g.in > .ol-g + .ol-h { border-top: var(--bd-sub); }
+
+/* the hover drawn without a pointer (the screenshots, the denser case) */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-ln.is-hover { background: var(--ui-hover); }

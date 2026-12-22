@@ -44,7 +44,7 @@ export function olPicGuard(root) {
 }
 export function olRow(r, { tag = "button", attrs = "", wrap = "", cls = "", mark = "", lead = "", ctl = "", card = false, open = false, sel = false } = {}) {
   const dm = mark ? `<i class="ol-dm${mark === "on" ? " on" : mark === "off" ? " off" : ""}" aria-hidden="true"></i>` : "";
-  const pic = `<img class="ol-pic" src="${esc(r.img || OL_NO_PIC)}" alt="" width="32" height="32" loading="lazy">`;
+  const pic = `<img class="ol-pic" src="${esc(r.img || OL_NO_PIC)}" alt="" width="24" height="24" loading="lazy">`;
   const name = tag === "div" ? `<b class="ps-nm nm" role="button" tabindex="0" aria-expanded="${!!open}">${esc(r.name)}</b>` : `<span class="nm">${esc(r.name)}</span>`;
   const fq = r.fq ? `<span class="fq"><i aria-hidden="true"></i>${esc(r.fq)}</span>` : r.sub ? `<span class="fq sub">${esc(r.sub)}</span>` : "";
   return `<div class="ol-rw oq-${esc(r.fqKey || "none")}${open ? " open" : ""}${sel ? " sel" : ""}${cls ? ` ${cls}` : ""}"${wrap ? ` ${wrap}` : ""}><div class="ol-ln">${lead}<${tag}${tag === "button" ? ' type="button"' : ""} class="ol-r" ${attrs}>${dm}${pic}${name}${ctl}${fq}</${tag}></div>${card ? '<div class="ar-card"></div>' : ""}</div>`;

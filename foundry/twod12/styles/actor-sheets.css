@@ -967,6 +967,7 @@
    follows it); the hover links (Edit, Remove) sit before the Frequency. */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .bt-stage { border-bottom: 0; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw.ps-brw { border-top: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw.ps-brw + .ol-rw.ps-brw { border-top: 1px solid var(--ui-hairline); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw > .ar-card { padding: 0 2px 2px; margin-bottom: 6px; background: var(--ui-panel-2); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw > .ar-card > .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r .ps-nm { font: 700 14.5px/1.2 var(--ui-font-body); color: var(--ui-ink); text-decoration: none; }

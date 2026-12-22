@@ -122,7 +122,7 @@ The book's rule (`book/rules.css`), the same on every surface: card, chat card, 
 - The surface's own stylesheet draws the fade, under `[class*="wh-"]`, with the strengths and grounds of `tokens.css` (`--ui-wash-*`). A new hue: its token in both themes, its `.wh-` line, its name in `WASHES` (t610 checks the three).
 - Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. Gold text on a red wash needs `--ui-wash-band-red` (4.5:1 on light).
 
-### H. The Button in a Text (v0.0.919)
+### H. The Button in a Text (v0.0.920)
 
 `a.twod12-inline` (every @Condition, @Save, @Damage..., `module/inline.mjs mkEl`) has one look on every surface, in `primitives.css`. Never restyle it for one surface; only the typed message's states (`.used`, `.none`) are in `cards-chat.css`.
 
