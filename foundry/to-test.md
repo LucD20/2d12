@@ -49,8 +49,9 @@ Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **A
 Expect: Every class card, spell, folk feature and Talent has its painted picture (no bag). The Effects tab and the dock show the painted conditions; the token and the HUD's small pills keep the line icons.
 
 ### n909-legal-pcs · v0.0.909 · The PCs follow the book
-Do: Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.
-Expect: Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock) and Sylwen (Recurve Bow) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.
+Do: Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)**, **Sylwen (level 1)** and **Tobin (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.
+Expect: Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.
+Rev: 1
 
 ## 2. Light Mode
 

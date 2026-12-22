@@ -1099,12 +1099,12 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
   picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
-// Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5) and Brigandine.
+// Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; Mastery 10 since v0.0.910, Lucas: "Make Tobin have mastery 10") and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Almain Rivet" });
+  picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
 // Tobin (Cheap Distraction & Take the Opening): Dirk and Brigandine.
 pc({ name: "Tobin (level 1, Cheap Distraction)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
-  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", armor: "Almain Rivet" });
+  picks: { 1: { sco1hall: "Cheap Distraction", sco1react: "Take the Opening" } }, weapon: "Dirk", weaponMastery: 10, armor: "Almain Rivet" });
 // Playtest Party 1 (Durnik Hearthguard, Thaugrim, Tirza, Ragde — armor since v0.0.893)
 registerParty1Pcs({ pc });
 

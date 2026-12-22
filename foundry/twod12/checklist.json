@@ -55,8 +55,8 @@
      "id": "n909-legal-pcs",
      "v": "v0.0.909",
      "title": "The PCs follow the book",
-     "do": "Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)** and **Sylwen (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.",
-     "expect": "Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock) and Sylwen (Recurve Bow) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.",
+     "do": "Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)**, **Sylwen (level 1)** and **Tobin (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.",
+     "expect": "Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.",
      "rev": 1
     }
    ]

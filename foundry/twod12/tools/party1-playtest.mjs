@@ -579,7 +579,7 @@ export function registerParty1Classes({ add, sec, U }) {
 export function registerParty1Pcs({ pc }) {
   // v0.0.837 (Lucas, 2026-12-18): their pictures (art/pcs). Durnik, Tirza and Ragde are Dynamic Token Ring subjects (ring: true); Thaugrim's has its frame drawn in.
   // v0.0.909 (Lucas, 2026-12-22): legal by the book, no Combat Talent (a level 1 PC has none; the Talents stay in the compendium), Mastery 10 only for
-  // Thaugrim here and Sylwen (content.mjs). Tirza has no Skill Talent: none is written for Arcana or Insight.
+  // Thaugrim here, Sylwen and Tobin (content.mjs). Tirza has no Skill Talent: none is written for Arcana or Insight.
   // 1. Durnik Hearthguard (Dwarf Paladin, Round Shield + Fists, Milanese Harness (v0.0.893))
   pc({
     name: "Durnik Hearthguard (level 1)", token: "Durnik",

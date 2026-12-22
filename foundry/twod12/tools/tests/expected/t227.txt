@@ -12,8 +12,8 @@ Aveline: systems/twod12/art/pcs/aveline.png | Longsword (Mastery 0: Technique lo
 Durgan: systems/twod12/art/pcs/durgan.png | Arming Sword (Mastery 0: Technique locked) | Talents: Strong Back
 Sylwen: systems/twod12/art/pcs/sylwen.webp | Dirk (Mastery 10: Technique open) | Talents: Hidden Ways
 Kaela: systems/twod12/art/pcs/kaela.webp | Dirk (Mastery 0: Technique locked) | Talents: Look at Me
-Tobin: systems/twod12/art/pcs/tobin.png | Dirk (Mastery 5: Technique open) | Talents: Look at Me
-Tobin: systems/twod12/art/pcs/tobin.png | Dirk (Mastery 5: Technique open) | Talents: Look at Me
+Tobin: systems/twod12/art/pcs/tobin.png | Dirk (Mastery 10: Technique open) | Talents: Look at Me
+Tobin: systems/twod12/art/pcs/tobin.png | Dirk (Mastery 10: Technique open) | Talents: Look at Me
 Durnik: systems/twod12/art/pcs/durnik.webp | Round Shield (Mastery 0: Technique locked) | Talents: Sworn Before the Gods
 Thaugrim: systems/twod12/art/pcs/thaugrim.webp | Mattock "Matilda" (Mastery 10: Technique open) | Talents: Strong Back
 Tirza: systems/twod12/art/pcs/tirza.webp | Fists (Mastery undefined: Technique locked) | Talents: 

@@ -25,7 +25,7 @@ for (const a of C.pcs) {
   const names = t => a.items.filter(i => i.type === t).map(i => i.name);
   const m = Object.values(a.flags?.twod12?.mastery ?? {})[0];
   const lb = a.items.find(i => i.name === "Lesser Blessing");
-  console.log(`${a.token}: ${a.img} | ${names("weapon")[0]} (Mastery ${m?.value}: ${m?.value >= 3 ? "Technique open" : "Technique locked"}) | Talents: ${names("talent").join(", ")}${lb ? ` | Lesser Blessing chose ${a.items.find(i => i.flags?.twod12?.talentId === lb._id && i.flags.twod12.choice)?.name}` : ""}`);
+  console.log(`${a.token}: ${a.img} | ${names("weapon")[0]} (Mastery ${m?.value}: ${m?.value >= 10 ? "Technique open" : "Technique locked"}) | Talents: ${names("talent").join(", ")}${lb ? ` | Lesser Blessing chose ${a.items.find(i => i.flags?.twod12?.talentId === lb._id && i.flags.twod12.choice)?.name}` : ""}`);
 }
 const picks = a => new Set(a.items.filter(i => ["action", "feature", "talent", "weapon"].includes(i.type) && !i.flags?.twod12?.basic && !/^(Fists|Weapon Attack|Mark Quarry)$/.test(i.name) && !["Divine Power", "Kindled Wrath", "Sharpshooter", "Marked Quarry", "Thrill of the Kill"].includes(i.name)).map(i => i.name));
 // v0.0.332: a level 4 and a level 1 version of each build: the pairs compared are the level 4 ones; the level 1 ones hold their level 1 picks only

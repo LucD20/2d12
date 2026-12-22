@@ -6,5 +6,5 @@ Ragde (level 1): body 2, mind 1, appeal 0, instinct 1 | Mastery: none | not lega
 Sylwen (level 1): body -1, mind 1, appeal 2, instinct 2 | Mastery: Recurve Bow 10 | not legal: nothing | still open: nothing
 Thaugrim (level 1): body 2, mind 1, appeal -1, instinct 2 | Mastery: Mattock 10 | not legal: nothing | still open: nothing
 Tirza (level 1): body 0, mind 2, appeal 1, instinct 1 | Mastery: none | not legal: nothing | still open: Skill Talent 0 of 1
-Tobin (level 1, Cheap Distraction): body 1, mind 0, appeal 2, instinct 1 | Mastery: Dirk 5 | not legal: nothing | still open: nothing
-Tobin (level 1): body 1, mind 0, appeal 2, instinct 1 | Mastery: Dirk 5 | not legal: nothing | still open: nothing
+Tobin (level 1, Cheap Distraction): body 1, mind 0, appeal 2, instinct 1 | Mastery: Dirk 10 | not legal: nothing | still open: nothing
+Tobin (level 1): body 1, mind 0, appeal 2, instinct 1 | Mastery: Dirk 10 | not legal: nothing | still open: nothing
