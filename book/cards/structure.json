@@ -341,27 +341,6 @@
   "after": [],
   "passive": false
  },
- "Battering Charge (Fighter)": {
-  "name": "Battering Charge (Fighter)",
-  "ranks": null,
-  "escalation": null,
-  "frequency": null,
-  "flavor": "You lower your shoulder and plow straight through the press.",
-  "distance": null,
-  "area": null,
-  "target": null,
-  "traits": [],
-  "cost": "",
-  "body": [
-   {
-    "label": "Passive",
-    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
-   }
-  ],
-  "blocks": [],
-  "after": [],
-  "passive": false
- },
  "Beacon": {
   "name": "Beacon",
   "ranks": null,
@@ -7872,6 +7851,27 @@
   "blocks": [],
   "after": [],
   "passive": true
+ },
+ "Through the Press": {
+  "name": "Through the Press",
+  "ranks": null,
+  "escalation": null,
+  "frequency": null,
+  "flavor": "You lower your shoulder and plow straight through the press.",
+  "distance": null,
+  "area": null,
+  "target": null,
+  "traits": [],
+  "cost": "",
+  "body": [
+   {
+    "label": "Passive",
+    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+   }
+  ],
+  "blocks": [],
+  "after": [],
+  "passive": false
  },
  "Thwart Cut": {
   "name": "Thwart Cut",

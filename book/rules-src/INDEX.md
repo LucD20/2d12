@@ -490,7 +490,7 @@ Open (to be decided) boxes: 54: "Arts are a level's feature: at levels 3, 7, 11 
 - 63:   ### Combat Hallmark
 - 67:   ### Talent
 
-Action cards: Follow-Through (39, Weaponmaster Feature 1); Battering Charge (Fighter) (49, Fighter Feature 1); Brutish Grip (51, Fighter Feature 1); Press the Advantage (53, Fighter Feature 1); Second Wind (55, Fighter Feature 1); Combat Hallmark (65, Fighter Feature 1)
+Action cards: Follow-Through (39, Weaponmaster Feature 1); Through the Press (49, Weaponmaster Feature 1); Brutish Grip (51, Fighter Feature 1); Press the Advantage (53, Fighter Feature 1); Second Wind (55, Fighter Feature 1); Combat Hallmark (65, Fighter Feature 1)
 
 ## 20-kineticist.md: Kineticist
 

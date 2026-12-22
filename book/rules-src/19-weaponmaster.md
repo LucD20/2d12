@@ -44,9 +44,9 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied:** You may roll a
 
 ### Fundamentals
 
-**Choose two.** *Quick build: Battering Charge and Brutish Grip.*
+**Choose two.** *Quick build: Through the Press and Brutish Grip.*
 
-@@CARD:Battering Charge (Fighter)@@
+@@CARD:Through the Press@@
 
 @@CARD:Brutish Grip@@
 
