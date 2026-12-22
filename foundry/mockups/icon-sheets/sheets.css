@@ -1,0 +1,32 @@
+/* Mockup only (icon-sheets): the three review sheets. Colors come from ../../twod12/styles/tokens.css; no color literal here but the token strip's map ground. */
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+* { box-sizing: border-box; }
+html { background: var(--ui-bg); }
+body { margin: 0; padding: 18px 20px 60px; background: var(--ui-bg); color: var(--ui-ink); font: 14px/1.4 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
+img { display: block; }
+a { color: var(--ui-gold); }
+.mk, section { max-width: 1120px; margin: 0 auto; }
+.mk { display: flex; align-items: baseline; gap: 10px; color: var(--ui-mute); }
+.mk b { color: var(--ui-ink); }
+.mk nav { margin-left: auto; display: flex; gap: 14px; align-items: baseline; }
+.mk button { font: inherit; color: var(--ui-ink); background: transparent; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 2px 9px; cursor: pointer; }
+section { padding: 22px 16px 26px; background: var(--ui-bg); }
+h2 { margin: 0; font: 700 22px/1.25 var(--ui-font-display); }
+section > p { margin: 3px 0 0; color: var(--ui-mute); }
+h3 { margin: 20px 0 8px; padding: 4px 8px; background: var(--ui-band); font: 700 15px/1.3 var(--ui-font-body); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 10px; }
+figure { margin: 0; }
+.ic { display: grid; grid-template-columns: 96px 32px; gap: 0 10px; align-items: end; }
+.ic figcaption, .cd figcaption { grid-column: 1 / -1; margin-top: 5px; font-size: 13.5px; line-height: 1.25; }
+figcaption b { display: inline-block; min-width: 1.5em; color: var(--ui-gold); font-weight: 700; }
+.ref { display: flex; flex-wrap: wrap; gap: 6px; }
+.grid.cds { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px 14px; }
+.cd .row, .cd .row span { display: flex; align-items: flex-end; gap: 6px; }
+.cd .row { gap: 16px; }
+.tks { display: flex; flex-wrap: wrap; gap: 14px 26px; }
+.tks .pair { display: flex; gap: 12px; padding: 10px; background: #5d6b4a; }
+.tk { position: relative; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #b9a07a, #6b5438); box-shadow: 0 0 0 2px #2a2118; }
+.tk img { position: absolute; }
+.tks figcaption { margin-top: 5px; font-size: 13px; color: var(--ui-mute); max-width: 236px; }
+p.k { margin: 6px 0 0; color: var(--ui-mute); font-size: 13px; }
