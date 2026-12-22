@@ -96,7 +96,7 @@ console.log("Creation stepsFor:", CW.stepsFor({ name: "Sorcerer: Fire Bloodline"
 // 5. v0.0.907: the Magic step beside the Gates (v0.0.904) and in the Choices window, clicked through and written on a character
 console.log("--- v0.0.907: the Magic step's clicks, the Gates' Paths");
 const CH = await import(ROOT + "module/choiceswin.mjs"), CL = await import(ROOT + "module/classlevels.mjs"), CLW = await import(ROOT + "module/classwindow.mjs");
-const lv = sections => [{ sections }], witch = { uuid: "c:witch", name: "Witch", sys: { levels: lv([]), defensePoints: 1 } };
+const lv = sections => [{ sections }], spellSec = { id: "ws", kind: "magic", title: "Spells", pick: 2, items: [], quick: [] }, witch = { uuid: "c:witch", name: "Witch", sys: { levels: lv([spellSec]), defensePoints: 1 } };
 const gates = { id: "g", kind: "groups", title: "Gates", modes: [{ id: "dual", name: "Dual", groups: 2, pick: 0 }], groups: [{ id: "earth", name: "Earth", grants: [], items: [] }, { id: "fire", name: "Fire", grants: [], items: [] }] };
 const kin = { uuid: "c:kin", name: "Kineticist", sys: { levels: lv([gates]) } };
 console.log("steps:", CW.stepsFor(witch).join(","), "| with Gates:", CW.stepsFor(kin).join(","));
@@ -104,7 +104,7 @@ const csrc = { folks: [], classes: [witch, kin], talents: [], spells: fakeSpells
 let cst = CW.crAct(csrc, CW.crState(csrc), "cls", "c:witch");
 const magicMiss = v => CW.crMissing(csrc, cst, v).filter(m => /^(Paths|Schools|Spells)/.test(m[1])).map(m => `${m[0]}:${m[1]}`).join("; ") || "nothing";
 console.log("missing:", magicMiss());
-cst = CW.crAct(csrc, cst, "mrank", "path", "fire", "1"); cst = CW.crAct(csrc, cst, "mrank", "school", "evocation", "1");
+cst = CW.crAct(csrc, cst, "mrank", "path", "fire", "1"); for (const k of ["evocation", "alteration"]) cst = CW.crAct(csrc, cst, "mrank", "school", k, "1");
 cst = CW.crAct(csrc, cst, "mspell", "sp:firebolt"); console.log("after the ranks and 1 spell:", magicMiss());
 cst = CW.crAct(csrc, cst, "mspell", "sp:firegate"); console.log("2 spells:", magicMiss(), "|", M.magicSummaryText(cst.magic), "|", cst.magic.spells.join(","));
 cst = CW.crAct(csrc, cst, "step", "9"); console.log("the last step:", CW.stepsFor(witch)[cst.step], "| the class changed drops it:", CW.crAct(csrc, cst, "cls", "c:kin").magic);
@@ -121,3 +121,21 @@ console.log("the Witch's ranks:", M.magicSummaryText(aw.log.find(d => d["system.
 const ak = actorOf(kin.sys), picks = CL.groupPick(CL.groupPick(CL.groupPick({}, gates, "mode", "dual"), gates, "group", "earth"), gates, "group", "fire");
 await CLW.applyLevel(ak, 1, { grant: [], attrs: [], picks });
 console.log("the Gates' Paths:", JSON.stringify(ak.log.find(d => d["system.magic.paths"])?.["system.magic.paths"]));
+
+// 6. v0.0.908 (Lucas: "Only magic step"): a class's "magic" section, from the packs (build them first)
+console.log("--- v0.0.908: spells only in the Magic step");
+const OL = await import(ROOT + "module/outline.mjs"), packDir = new URL("packs/_source/", ROOT).pathname, docs = {};
+for (const p of ["actions", "features", "classes"]) for (const f of fs.readdirSync(packDir + p)) { const j = JSON.parse(fs.readFileSync(packDir + p + "/" + f)); if (j.system) docs[`Compendium.twod12.${p}.Item.${j._id}`] = j; }
+const nameOf = u => docs[u]?.name ?? u, real = Object.entries(docs).filter(([, d]) => M.isLearnable(d)).map(([uuid, d]) => ({ uuid, name: d.name, parsed: M.parseSpellRanksFull(d.system.ranks) })).sort((a, b) => a.name.localeCompare(b.name));
+console.log("spells to learn:", real.map(s => s.name).join(", "));
+for (const [cn, ranks] of [["Sorcerer: Fire Bloodline", [["school", "alteration"]]], ["Witch", [["path", "fire"], ["school", "abjuration"], ["school", "evocation"]]]]) {
+  const c = Object.values(docs).find(d => d.type === "class" && d.name === cn), plan = M.magicStepPlan(cn, c.system), lm = CL.levelModel(c.system, 1, { info: () => null });
+  console.log(`${cn}: Level 1 asks for`, lm.sections.filter(x => x.need).map(x => x.s.title).join(", ") || "nothing", "| knows", plan.spellBudget, "| Schools", plan.schoolBudget, "| its own Innate:", plan.own.map(nameOf).join(", ") || "none");
+  const say = (label, m) => { const b = M.magicBudget(plan, m, real); console.log(`  ${label}: ${M.magicSummaryText(m)} | ${b.spellSpent} / ${b.spellMax} | short: ${b.short} | done: ${b.done} | ${m.spells.map(nameOf).join(", ") || "none"}`); };
+  say("Quick build", M.quickMagicState(plan, null, real));
+  let m = M.initMagicState(plan); for (const [k, v] of ranks) m = M.stepMagicRank(plan, m, k, v, 1, real);
+  for (const s of M.eligibleSpells(real, m, plan)) m = M.toggleMagicSpell(plan, m, s.uuid, real);
+  say("by hand", m);
+}
+const tree = n => { const o = OL.buildOutline({ level: 1, levels: lv([spellSec]), items: Array.from({ length: n }, (_, i) => ({ id: `i${i}`, row: { name: `S${i}` }, type: "action", flags: { classLevel: 1, classSection: "ws" } })) }).levels[0]; return `${o.parts[0].n}: ${o.parts[0].kids.map(k => k.name ?? k.slot).join(", ")} (${o.open} open)`; };
+console.log("the Build tab:", tree(2), "|", tree(0), "| the record:", JSON.stringify(CH.picksOf({ levels: lv([spellSec]) }, 1, {}, [{ flags: { classLevel: 1, classSection: "ws" }, source: "sp:firebolt" }])));

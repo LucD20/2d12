@@ -28,7 +28,7 @@ round 2: Kai Surge 2 | Nari at 6 still gains: 2 | Lonny (Unconscious): 1
 the GM's raise: Kai Escalation 3 Surge 3
 the end: Kai Surge 0
 --- the class, its cards, Kaela
-class: Health 24 / 12 | Rally 5 | Speed 0 | armor light | level 1: Attribute increases, Features, Hallmark Action, Spells (2), Skill Talent
+class: Health 24 / 12 | Rally 5 | Speed 0 | armor light | level 1: Attribute increases, Features, Hallmark Action, Spells (4), Skill Talent
 Fireblood's rules: [{"ruleType":"atMoment","moment":"encounterStart","does":"givesEffect"},{"ruleType":"atMoment","moment":"actionUse","when":["action:path:fire","action:trait:spell",{"atLeast":["action:paid",2]},{"not":"action:with-release"},"user:is:self"],"does":"givesEffect","effectValue":{"how":"raiseBy","amount":1,"max":3},"oncePer":"turn"}] | no hooks left: true
 Fireblood says: At the start of each encounter: it gains Fireblood. After they use a [Fire, Spell] Action that costs 2 AP or more, unless a release went into it: they gain Fireblood (raised by 1, at most 3), once a turn.
 Unburnt's rule: [{"ruleType":"stats","when":["source:path:fire","source:trait:spell","user:is:self"],"stat":"immunity","subtype":"Fi"}] | says: Immune to Fire damage from their own [Fire, Spell] Actions.

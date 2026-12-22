@@ -15,7 +15,7 @@ import { olHead, olGroup, olStats, olRow, olMark, olSlot, olGroupsHtml, olPicGua
 import { slotLabel } from "./sheetmodel.mjs";
 import { skillCap, skillPoints, pointsSpent, stepSkill, KNOWLEDGE_START } from "./skillstab.mjs";
 import { costWords } from "./cardmodel.mjs";
-import { magicStepPlan, initMagicState, magicBudget, stepMagicRank, toggleMagicSpell, quickMagicState, magicSummaryText, magicPaneHtml, isSpellAction, parseSpellRanksFull, formatSpellRanks } from "./magic.mjs";
+import { magicStepPlan, initMagicState, magicBudget, stepMagicRank, toggleMagicSpell, quickMagicState, magicSummaryText, magicPaneHtml, isLearnable, parseSpellRanksFull, formatSpellRanks } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 
 export const STEPS = ["Folk", "Class", "Level 1", "Skills", "Summary"];
@@ -84,7 +84,7 @@ export function crMissing(src, st, v = CREATE_VIEW) {
     for (const x of m.sections.filter(x => x.kind === "groups")) for (const t of x.missing) out.push([2, t]);
     if (choices && talSec(c) && src.talents.length && !st.talent) out.push([2, "Skill Talent"]);
     if (plan && idx.magic >= 0) {
-      const b = magicBudget(plan, initMagicState(plan, st.magic));
+      const b = magicBudget(plan, initMagicState(plan, st.magic), src.spells ?? []);
       if (b.pathSpent < b.pathMax) out.push([idx.magic, `Paths ${b.pathSpent} / ${b.pathMax}`]);
       if (!plan.pathOnly && b.schoolSpent < b.schoolMax) out.push([idx.magic, `Schools ${b.schoolSpent} / ${b.schoolMax}`]);
       if (b.spellMax > 0 && (src.spells?.length ?? 0) > 0 && b.spellSpent < b.spellMax) out.push([idx.magic, `Spells ${b.spellSpent} / ${b.spellMax}`]);
@@ -262,12 +262,13 @@ function levelPane(src, st, n, v) {
   const feature = x => slotLabel(x.s.title) === "Feature";
   // the card shown: the one opened, else the first chosen, else the first the class gives
   let open = st.open.l1 || "";
-  if (!open) open = m.sections.flatMap(x => (x.kind === "choice" || x.kind === "groups" ? x.chosen : [])).find(R) ?? m.sections.find(x => x.kind === "granted")?.list.find(R) ?? "";
+  if (!open) open = m.sections.flatMap(x => (x.kind === "choice" || x.kind === "groups" || (x.kind === "magic" && v.see) ? x.chosen : [])).find(R) ?? m.sections.find(x => x.kind === "granted")?.list.find(R) ?? "";
   const see = (u, mk = "") => (R(u) ? seeRow(R(u), "open", u, open === u, mk) : "");
   const sect = (x, as, body) => foldHead(st, x.s.id, { n: slotLabel(x.s.title), as }) + olGroup(body, { indent: true, hidden: !!st.fold?.[x.s.id] });
   const flush = m.sections.filter(x => x.kind === "granted" && feature(x)).flatMap(x => x.list).map(u => see(u)).join("");
   const parts = m.sections.filter(x => x.kind !== "attr" && !(x.kind === "granted" && feature(x))).map(x => {
     if (x.kind === "granted") return sect(x, "", x.list.map(u => see(u)).join(""));
+    if (x.kind === "magic") return v.see ? sect(x, "", x.chosen.filter(R).map(u => see(u)).join("") || olSlot("Not chosen")) : "";   // chosen in the Magic step
     if (x.kind === "groups") {
       const as = v.see ? esc(x.open.map(g => g.name).join(", ")) : x.full && x.needItems ? `${esc(x.word)} <b>${x.chosen.length} / ${x.needItems}</b>` : "";
       return sect(x, as, olGroupsHtml(x, { see: v.see, seg: (what, opts) => seg(opts.map(o => ({ act: what === "mode" ? "gmode" : "ggroup", v: x.s.id, on: o.on, l: o.l, extra: ` data-w="${esc(o.v)}"` }))),
@@ -392,7 +393,7 @@ export async function gatherCreate() {
   const order = n => ({ Human: 0, Dwarf: 1, Elf: 2, Paladin: 0, Archer: 1 })[n] ?? 9;
   return gatherSrc({ folkDocs: (await docsOfType("folk")).sort((a, b) => order(a.name) - order(b.name)),
     classDocs: (await docsOfType("class")).filter(d => d.system.levels?.length).sort((a, b) => order(a.name) - order(b.name)),
-    talentDocs: await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: (await docsOfType("action")).filter(isSpellAction) });
+    talentDocs: await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: (await docsOfType("action")).filter(isLearnable) });
 }
 
 /** Create: the actor, then its folk and its class as the Folk and class windows give them. Returns the actor. */

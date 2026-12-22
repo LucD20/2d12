@@ -5,11 +5,11 @@ import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 import { prereqLine, canTake } from "./talents.mjs";
 import { TWOD12, effectiveFrequency, categoryText, stageOf, costsR } from "./config.mjs";
 import { esc } from "./util.mjs";
-import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL, isGroups, groupPick, groupState, sectionUuids } from "./classlevels.mjs";
+import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL, isGroups, isMagic, groupPick, groupState, sectionUuids } from "./classlevels.mjs";
 import { olHead, olGroup, olRow, olMark, olGroupsHtml, olPicGuard } from "./outline.mjs";   // the outline's rows and headings (the Build tab's look)
 import { grantFeature, grantTalent } from "./grants.mjs";
 import { classTrack } from "./modifiers.mjs";
-import { magicStepPlan, initMagicState, stepMagicRank, toggleMagicSpell, magicPaneHtml, isSpellAction, parseSpellRanksFull, formatSpellRanks, actorMagicRanks, eligibleSpells } from "./magic.mjs";
+import { magicStepPlan, initMagicState, stepMagicRank, toggleMagicSpell, magicPaneHtml, isSpellAction, isLearnable, parseSpellRanksFull, formatSpellRanks, actorMagicRanks, eligibleSpells } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const F = "twod12";
 const AN = TWOD12.attributes;
@@ -50,17 +50,17 @@ export async function talentPool(level) {
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Every [Spell] Action available in the world and system compendiums. */
+/** Every spell the Magic step can offer, from the world and the system compendiums. */
 export async function spellPool() {
   const out = new Map();
-  for (const i of game.items ?? []) if (isSpellAction(i)) out.set(i.uuid, i);
+  for (const i of game.items ?? []) if (isLearnable(i)) out.set(i.uuid, i);
   for (const pack of game.packs ?? []) {
     if (pack.metadata?.packageName !== F || pack.documentName !== "Item") continue;
     const index = await pack.getIndex({ fields: ["type", "system.ranks", "system.traits"] });
     for (const e of index) {
       if (e.type !== "action") continue;
       const d = await load(e.uuid);
-      if (d && isSpellAction(d)) out.set(d.uuid, d);
+      if (d && isLearnable(d)) out.set(d.uuid, d);
     }
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -73,7 +73,7 @@ export async function gather(cls, level, name = "") {
   for (const u of uuids) { const d = await load(u); if (d) docs.set(u, d); }
   const talents = sectionsAt(cls, level).some(s => s.kind === "talent") ? await talentPool(level) : [];
   for (const d of talents) docs.set(d.uuid, d);
-  const rawSpells = magicStepPlan(name, cls) ? await spellPool() : [];
+  const rawSpells = level === 1 && magicStepPlan(name, cls) ? await spellPool() : [];
   const spells = rawSpells.map(d => {
     docs.set(d.uuid, d);
     const s = d.system ?? {}, aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b), fq = effectiveFrequency(s);
@@ -97,7 +97,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
   constructor(o) {
     super({ window: { title: `Class: ${o.name}` } });
     Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "", tab: "choices", magicView: "" });
-    this.magicPlan = magicStepPlan(o.name, o.cls);
+    this.magicPlan = o.level === 1 ? magicStepPlan(o.name, o.cls) : null;   // v0.0.908: only level 1 opens Paths and Schools and gives spells so far
     this.magic = this.magicPlan ? initMagicState(this.magicPlan, { ...actorMagicRanks(o.actor), spells: (o.actor?.itemTypes?.action ?? []).filter(isSpellAction).map(i => i.getFlag?.(F, "sourceUuid")).filter(Boolean) }) : null;
     this.healthHigh = "vigor";
     // v0.0.800 (book, Chapter 5, Defense Points): where each Defense point this level gives goes (Armor Defense unless placed)
@@ -193,7 +193,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const dpSec = dpRows ? `<section class="cw-sec">${olHead({ n: "Defense points", as: "Chosen", flat: true })}<p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. They can't be moved later.</p>${dpRows}</section>` : "";
     const modAll = modSec + dpSec;
     let modPlaced = !modAll;   // v0.0.306 (Lucas): the Modifiers section right under the Attribute increases, above the Features
-    const secs = m.sections.map(x => {
+    const secs = m.sections.filter(x => x.kind !== "magic").map(x => {
       let body = "";
       if (x.kind === "attr") {
         body = x.pairs.map(p => `<div class="cw-attr"><span>${p.opts.map(k => AN[k]).join(" or ")} +1</span><div class="cw-seg">${p.opts.map(k => `<button type="button" data-key="attr:${x.s.id}:${p.i}:${k}" data-attr="${x.s.id}" data-pair="${p.i}" data-k="${k}" aria-pressed="${p.chosen === k}"${p.free.includes(k) ? "" : p.fixed ? " disabled" : ' disabled data-tooltip="Chosen at an earlier level"'}><span class="${ATTR_CLS[k] ?? ""}">${AN[k]}</span> +1</button>`).join("")}</div></div>`).join("");
@@ -383,8 +383,11 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
       await actor.createEmbeddedDocuments("Item", [d]);
     }
   }
+  // the Magic step's spells belong to the class's "magic" section: its heading on the Build tab, its record in classPicks
+  const magicSec = sectionsAt(cls.system, level).find(isMagic);
+  const picks = magicSec && res.magic ? { ...res.picks, [magicSec.id]: [...(res.magic.spells ?? [])] } : res.picks;
   const all = [...(cls.system.chosenAttrs ?? []), ...res.attrs];
-  const upd = { "system.chosenAttrs": all, "system.chosenA": all[0] ?? "", "system.chosenB": all[1] ?? "", [`flags.${F}.classPicks.${level}`]: res.picks, [`flags.${F}.classAttrs.${level}`]: res.attrs };
+  const upd = { "system.chosenAttrs": all, "system.chosenA": all[0] ?? "", "system.chosenB": all[1] ?? "", [`flags.${F}.classPicks.${level}`]: picks, [`flags.${F}.classAttrs.${level}`]: res.attrs };
   if (level === 1 && res.priority) upd["system.modPriority"] = res.priority;
   if (level === STAGE1_LEVEL && res.stage2) upd["system.modStage2"] = res.stage2;   // v0.0.305 (pack MOD): "" keeps the default (the higher one); v0.0.407: at Stage 1 (level 4)
   await cls.update(upd);
@@ -401,7 +404,7 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
       const doc = await load(u);
       if (!doc) continue;
       const d = doc.toObject(); delete d._id;
-      d.flags = foundry.utils.mergeObject(d.flags ?? {}, { [F]: { sourceUuid: doc.uuid, classLevel: level, classSection: "magic" } });
+      d.flags = foundry.utils.mergeObject(d.flags ?? {}, { [F]: { sourceUuid: doc.uuid, classLevel: level, classSection: magicSec?.id ?? "magic" } });
       await actor.createEmbeddedDocuments("Item", [d]);
     }
   }

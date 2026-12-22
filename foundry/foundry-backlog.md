@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.907**. Tests: `node tools/tests/run.mjs` (594 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.908**. Tests: `node tools/tests/run.mjs` (594 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -14,7 +14,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
 - [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
 - [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
-- [ ] **A caster picks spells twice:** the Sorcerer (2) and the Witch (4) choose them in Level 1's Spells section and 2 more in the Magic step. Asked.
+- [x] **(v0.0.908: only in the Magic step, 4 spells each as the book says)** A caster picked spells twice (Lucas: "Only magic step").
+- [ ] **Kaela knows 2 spells** (Fire Bolt, Cinder Stride: Lucas's own list for her), the book gives a Sorcerer 4, and only 3 fit Fire 1 and Evocation 1. Asked.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)
 
@@ -460,7 +461,7 @@ In Claude's order, most critical first. Nothing built yet. His rules questions (
 - [x] **(v0.0.635: the Effect dock's text drops its own "Lasts ..." sentence; Hindered's hover written, "Your Speed is halved, rounded down."; test hindered-ends-line Rev 2)** **hindered-ends-line: "Works on the details tab, but on the tooltip is still there"** (the hover's auto text ended "Lasts until removed." and read "floor(speed÷2)").
 - [x] **(v0.0.635: `moment.mjs` the picked creature's Reaction is not checked against the fallen one's sight; a `[twod12 markedDown]` console line; the "Mark fell" sign goes when nothing is used; test rejudge-situational Rev 3)** **rejudge-situational: "the wisp exploded and it didnt trigger the judge. I still see 'Mark fell - Judge' on top of token but nothing to click."** The likely cause: the Reaction's Line of Effect and sight were checked against the fallen wisp (Down, maybe out of sight). Not confirmed: the console line names what was found if it happens again.
 - [x] **(v0.0.635: `tools/content.mjs`; test pcs-level1 Rev 3)** **Kaela: "has more abilities than she should. Change to: Mind/Instinct, Resolve is highest value, Blood Bloom, Fire Bolt, Cinder Stride."** Blood Bloom her Hallmark, Fire Bolt her one spell pick, Cinder Stride outside the class's list; the class's Mind and Instinct, the Human's two chosen Attributes too (Mind 2, Instinct 2); Resolve 27, Vigor 14.
-- [ ] **Cinder Stride in the Sorcerer's level 1 spell picks** (Lucas: "Cinder Stride isnt in the Sorcerer level 1 picks. But maybe this should wait, since we need to remake the class windows anyway for paths/schools, new features"; and "When I tried giving Sorcerer fire bloodline the Cinder Stride, it didnt show the pick in the class window": the class's spell section lists only Fire Bolt and Burning Ground, `tools/content.mjs` `sor1spells`). Waits for the class window's remake; the book's Chapter 17 decides the list first.
+- [x] **(v0.0.908: the Magic step lists every spell the ranks meet)** **Cinder Stride in the Sorcerer's level 1 spell picks** (Lucas: "Cinder Stride isnt in the Sorcerer level 1 picks. But maybe this should wait, since we need to remake the class windows anyway for paths/schools, new features"; and "When I tried giving Sorcerer fire bloodline the Cinder Stride, it didnt show the pick in the class window": the class's spell section lists only Fire Bolt and Burning Ground, `tools/content.mjs` `sor1spells`). Waits for the class window's remake; the book's Chapter 17 decides the list first.
 - [x] **(v0.0.642: built as Lucas's pick A on the HUD and the sheet, with only "Spells" and "Weapon" words; the rest has no word)** **The Actions as subsections, Weapon and Spells** (Lucas: "Might be worth to separate Weapon and Spells under the actions as subsections, in the token hud and sheet. [mockup]"): the mockup `mockups/pt26/action-groups/` (Fable), for his pick.
 - [ ] **An idea, from Dragon Age: Origins** (Lucas: "out of combat you can have a few 'actives' on"): noted as he wrote it, for the out-of-combat rules and magic (`book/magic-out-of-combat.md`); nothing decided.
 

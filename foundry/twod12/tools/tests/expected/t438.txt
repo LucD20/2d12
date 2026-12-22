@@ -18,7 +18,7 @@ step 5 (Summary): 1 Folk Dwarf 2 Class Paladin 3 Level 1 Binding Light, Shield o
 no hover text: true | no hex: true | no marker: true | Create on: true
 Human: two Attributes, a third drops the first: appeal,mind | 1:Human: two Attributes; 1:Folk feature
 Quick build: Human body,mind Quick Study | Paladin {"pal1attr":["body","mind"]} vigor weapon | Binding Light, Shield of Faith | {"arcana":1,"athletics":1,"craft":1} Hidden Ways | left: 4:Knowledge: two subjects; 5:Name
-Quick build, the Sorcerer: Heartfire, Fire Bolt, Burning Ground
+Quick build, the Sorcerer: Heartfire
 PC floor (Dwarf Paladin 34 / 16): {"vigor":33,"resolve":17,"moved":1,"floor":17}
 NPCs: no healthLine and no floor: true
 wiring: the directory's button: true | game.twod12.newCharacter: true | applyLevel exported: true | mainHand and quick in the schema: true

@@ -179,10 +179,10 @@ export function applyCarryDistance(distanceStr, carryOn = true) {
 export function classMagicPlan(clsOrName) {
   const name = String(typeof clsOrName === "string" ? clsOrName : (clsOrName?.name ?? "")).toLowerCase();
   if (/sorcerer/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
+    return { pathBudget: 1, schoolBudget: 1, spellBudget: 4, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
   }
   if (/witch/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy"] };
+    return { pathBudget: 1, schoolBudget: 2, spellBudget: 4, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy", "enchantment"] };   // two Schools (the book, The Witch)
   }
   if (/kineticist/.test(name)) {
     return { pathBudget: 2, schoolBudget: 0, spellBudget: 2, pathOnly: true, fixedPaths: [], fixedSchools: [], defaultPaths: ["earth", "fire"], defaultSchools: [] };
@@ -191,7 +191,13 @@ export function classMagicPlan(clsOrName) {
 }
 
 /** Pure: the plan of the Magic step (creation, the Choices window, the class window's Magic tab), or null: a class whose own level data opens Paths (a "groups" section: the Kineticist's Gates) has chosen them there. */
-export const magicStepPlan = (name, sys) => ((sys?.levels ?? []).some(l => (l?.sections ?? []).some(s => s.kind === "groups")) ? null : classMagicPlan(name));
+export function magicStepPlan(name, sys) {
+  const secs = (sys?.levels ?? []).flatMap(l => l?.sections ?? []);
+  if (secs.some(s => s.kind === "groups")) return null;
+  const plan = classMagicPlan(name), sec = (sys?.levels?.[0]?.sections ?? []).find(s => s.kind === "magic");
+  // v0.0.908: the class's "magic" section says how many spells it knows, its own Innate ones (offered whatever the ranks) and its Quick build
+  return plan && sec ? { ...plan, spellBudget: Math.max(0, Number(sec.pick) || 0), own: [...(sec.items ?? [])], quick: [...(sec.quick ?? [])] } : plan;
+}
 
 /** Pure: returns true if an item is a [Spell] Action (has the "spell" trait or non-empty system.ranks). */
 export function isSpellAction(item) {
@@ -200,6 +206,9 @@ export function isSpellAction(item) {
   const traits = s.traits instanceof Set ? s.traits : new Set(s.traits ?? []);
   return traits.has("spell") || Boolean(String(s.ranks ?? "").trim());
 }
+
+/** Pure: a spell the Magic step can offer: one with ranks that isn't a class's own card (a Hallmark Action, a Feature: the class gives those). */
+export const isLearnable = item => isSpellAction(item) && Boolean(String(item.system?.ranks ?? "").trim()) && ["", "spell"].includes(String(item.system?.category ?? "").trim().toLowerCase());
 
 const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
 const clampRank = n => Math.max(0, Math.min(6, Math.trunc(Number(n)) || 0));
@@ -215,23 +224,25 @@ export function initMagicState(plan, existing = null) {
   return { paths, schools, spells };
 }
 
-/** Pure: compute spent vs budget for a Magic selection state. */
-export function magicBudget(plan, mst) {
+/** Pure: compute spent vs budget for a Magic selection state. allSpells: fewer written for the ranks than the class knows ask for only those (short). */
+export function magicBudget(plan, mst, allSpells = null) {
   if (!plan) return { pathSpent: 0, pathMax: 0, schoolSpent: 0, schoolMax: 0, spellSpent: 0, spellMax: 0, done: true };
   const pathSpent = PATH_KEYS.reduce((s, k) => s + clampRank(mst?.paths?.[k]), 0);
   const schoolSpent = plan.pathOnly ? 0 : SCHOOL_KEYS.reduce((s, k) => s + clampRank(mst?.schools?.[k]), 0);
   const spellSpent = (mst?.spells ?? []).length;
   const pathMax = Math.max(0, Number(plan.pathBudget) || 0);
   const schoolMax = plan.pathOnly ? 0 : Math.max(0, Number(plan.schoolBudget) || 0);
-  const spellMax = Math.max(0, Number(plan.spellBudget) || 0);
+  const knows = Math.max(0, Number(plan.spellBudget) || 0), ranked = pathSpent >= pathMax && schoolSpent >= schoolMax;
+  const spellMax = allSpells && ranked ? Math.min(knows, eligibleSpells(allSpells, mst, plan).length) : knows;
   const done = pathSpent >= pathMax && schoolSpent >= schoolMax && (spellMax === 0 || spellSpent >= spellMax);
-  return { pathSpent, pathMax, schoolSpent, schoolMax, spellSpent, spellMax, done };
+  return { pathSpent, pathMax, schoolSpent, schoolMax, spellSpent, spellMax, knows, short: spellMax < knows, done };
 }
 
 /** Pure: filter compendium spells to those allowed by the current Path/School ranks. */
 export function eligibleSpells(allSpells, mst, plan) {
   const ranks = { paths: mst?.paths ?? {}, schools: plan?.pathOnly ? {} : (mst?.schools ?? {}) };
   return (allSpells ?? []).filter(sp => {
+    if ((plan?.own ?? []).includes(sp.uuid)) return true;
     const parsed = sp.parsed ?? parseSpellRanksFull(sp.ranks ?? "");
     if (!parsed.paths.length && !parsed.schools.length) return false;
     return spellEligibility(ranks, parsed, { innate: false }).ok;
@@ -298,7 +309,8 @@ export function quickMagicState(plan, mst, allSpells = []) {
     }
   }
   const allowed = eligibleSpells(allSpells, n, plan);
-  for (const sp of allowed) {
+  const first = (plan.quick ?? []).map(u => allowed.find(s => s.uuid === u)).filter(Boolean);
+  for (const sp of [...first, ...allowed]) {
     if (n.spells.length >= (plan.spellBudget ?? 0)) break;
     if (!n.spells.includes(sp.uuid)) n.spells.push(sp.uuid);
   }
@@ -315,7 +327,7 @@ export function magicSummaryText(mst, plan = null) {
 
 /** Pure: render the shared two-column Magic selection pane (Paths, Schools if not pathOnly, Allowed Spells, right Spell Card preview). */
 export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-cr", openUuid = "", className = "" } = {}) {
-  const b = magicBudget(plan, mst);
+  const b = magicBudget(plan, mst, allSpells);
   const allowed = eligibleSpells(allSpells, mst, plan);
   const view = openUuid && (allowed.some(s => s.uuid === openUuid) || cards[openUuid]) ? openUuid : (mst.spells[0] ?? allowed[0]?.uuid ?? "");
   const rankCell = (kind, key, label, val, fixed, spent, max) => {
@@ -329,6 +341,6 @@ export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-c
     const on = mst.spells.includes(sp.uuid);
     // the outline's row (its picture, its name, its Frequency), as every list of cards to choose; the click chooses or drops it and shows its card
     return olRow({ ...sp, sub: sp.fq ? "" : sp.ranks }, { attrs: `${attr}="mspell" data-v="${escHtml(sp.uuid)}" aria-pressed="${on}"`, sel: sp.uuid === view, mark: on ? "on" : "off" });
-  }).join("") : '<p class="mu">No spells match these ranks.</p>';
-  return `${className ? `<div class="hd"><h2>${escHtml(className)} <small>Magic</small></h2></div>` : ""}<div class="cols lv mg-cols"><div class="left">${olHead({ n: "Paths", as: `<b>${b.pathSpent} / ${b.pathMax}</b>`, flat: true })}<div class="mg-rgrid">${pathCells}</div>${schoolBlock}${olHead({ n: "Spells", as: `<b>${b.spellMax > 0 ? `${b.spellSpent} / ${b.spellMax}` : allowed.length}</b>`, flat: true })}<div class="ol-rows">${spellRows}</div></div><div class="ol-card mg-preview">${cards[view] ?? ""}</div></div>`;
+  }).join("") + (b.short ? `<p class="mu">You know ${b.knows} spells, but only ${b.spellMax} ${b.spellMax === 1 ? "is" : "are"} written for these ranks.</p>` : "") : '<p class="mu">No spells match these ranks.</p>';
+  return `${className ? `<div class="hd"><h2>${escHtml(className)} <small>Magic</small></h2></div>` : ""}<div class="cols lv mg-cols"><div class="left">${olHead({ n: "Paths", as: `<b>${b.pathSpent} / ${b.pathMax}</b>`, flat: true })}<div class="mg-rgrid">${pathCells}</div>${schoolBlock}${olHead({ n: "Spells", as: `<b>${b.spellSpent} / ${b.spellMax}</b>`, flat: true })}<div class="ol-rows">${spellRows}</div></div><div class="ol-card mg-preview">${cards[view] ?? ""}</div></div>`;
 }

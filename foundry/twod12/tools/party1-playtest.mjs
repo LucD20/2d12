@@ -540,7 +540,7 @@ export function registerParty1Classes({ add, sec, U }) {
         sections: [
           sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", ""], ["body", "instinct"]] }),
           sec("wit1core", "Features", "items", { mode: "granted", items: U(["Hexing Stare", "Lay a Hex", "Hold the Hex", "Feed on Misery"]) }),
-          sec("wit1spells", "Spells", "items", { pick: 4, items: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
+          sec("wit1spells", "Spells", "magic", { pick: 4, items: U(["Mind Needle"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
           sec("wit1skill", "Skill Talent", "talent")
         ]
       },
@@ -606,7 +606,7 @@ export function registerParty1Pcs({ pc }) {
     chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve", defense: ["wd"],
     picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     talents: ["Reach Spell"], weapon: "", armor: "Buff Coat",
-    magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1 } }
+    magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1, enchantment: 1 } }
   });
 
   // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Weapon Infusion, Gambeson (v0.0.893), NO weapon)

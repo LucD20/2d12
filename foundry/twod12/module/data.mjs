@@ -418,7 +418,7 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       category: new StringField({ required: true, blank: true, initial: "Class" }), flavor: str(),
       repertoire: new ArrayField(str()), escPassives: new ArrayField(str()), escActives: new ArrayField(str()),
       levels: new ArrayField(new SchemaField({ sections: new ArrayField(new SchemaField({
-        id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open" }, "items"),
+        id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open", magic: "Spells (the Magic step)" }, "items"),
         mode: choice({ granted: "Granted", choice: "Choice" }, "choice"), pick: int(1, 0), items: new ArrayField(str()),
         pairs: new ArrayField(new SchemaField({ a: str(), b: str() })),
         freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str(),

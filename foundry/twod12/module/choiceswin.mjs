@@ -13,7 +13,7 @@ import { crState, crAct, crHtml, crMissing, crClassResult, gatherSrc, docsOfType
 import { buildOutline, olPicGuard } from "./outline.mjs";
 import { classTalentSlots } from "./classwindow.mjs";
 import { folkLockReason, folkFeatureLock, folkFeatureOf, applyFolkChoices } from "./folkwindow.mjs";
-import { magicStepPlan, initMagicState, isSpellAction } from "./magic.mjs";
+import { magicStepPlan, initMagicState, isLearnable } from "./magic.mjs";
 import { TWOD12 } from "./config.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 const F = "twod12";
@@ -107,7 +107,7 @@ export async function gatherChoices(actor, { level = 1, cls = null, owned = [] }
   const mine = actor.items.filter(i => ["action", "feature", "talent"].includes(i.type));
   const plan = !built && c ? magicStepPlan(c.name, c.system) : null;
   const src = await gatherSrc({ folkDocs: folk ? [folk] : [], classDocs: c ? [c] : [], levels: [...new Set([1, L])],
-    talentDocs: built || !c ? [] : await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: plan ? (await docsOfType("action")).filter(isSpellAction) : [], more: built ? mine.map(i => [sourceOf(i), i]) : [] });
+    talentDocs: built || !c ? [] : await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: plan ? (await docsOfType("action")).filter(isLearnable) : [], more: built ? mine.map(i => [sourceOf(i), i]) : [] });
   src.owned = owned;
   const gm = !!game.user?.isGM, chooses = !!(folk?.system?.pickTwo || folk?.system?.pickHealth);
   const v = choicesView({ built, hasClass: !!own, level: L, gm, chooses, character: actor.type === "character", hasFolk: !!folk, magic: !!plan });

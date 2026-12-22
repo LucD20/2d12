@@ -64,10 +64,10 @@ export function sharedRows(sys = {}, level = 1) {
 }
 
 /** Pure: a level's groups of cards (its "items" sections; Attribute and Talent sections are not groups). */
-export const groupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(s => s.kind === "items" || s.kind === "repertoire");
+export const groupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(s => s.kind === "items" || s.kind === "repertoire" || s.kind === "magic");
 /** Pure: a level's sections of groups to open (classlevels.mjs "groups": the Kineticist's Gates). The sheet shows them; they are written in the content file. */
 export const openGroupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(isGroups);
-export const modeWords = s => (s.mode === "granted" && s.kind === "items" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three" }[s.pick] ?? s.pick) : "one"}`);
+export const modeWords = s => (s.mode === "granted" && s.kind === "items" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three", 4: "four" }[s.pick] ?? s.pick) : "one"}${s.kind === "magic" ? ", in the Magic step" : ""}`);
 
 /** Pure: the rail: 15 levels by Stage, each with its short line (its groups' names, else what every class gets) and written or not. */
 export function railRows(sys = {}) {
@@ -94,7 +94,7 @@ export function hookLine(cards = []) {
  */
 const copy = levels => JSON.parse(JSON.stringify(levels ?? []));
 const padTo = (levels, n) => { while (levels.length < n) levels.push({ sections: [] }); const l = levels[n - 1]; l.sections ??= []; return l; };
-const groupOf = (levels, n, id) => (levels[n - 1]?.sections ?? []).find(x => x.id === id && (x.kind === "items" || x.kind === "repertoire"));
+const groupOf = (levels, n, id) => (levels[n - 1]?.sections ?? []).find(x => x.id === id && (x.kind === "items" || x.kind === "repertoire" || x.kind === "magic"));
 /** A new group (sec: classlevels.mjs newSection("items"), its id made by the caller), with its first card when one is given. */
 export function addGroup(levels, n, sec, uuid = "") {
   const out = copy(levels);
@@ -203,7 +203,7 @@ function groupEditHtml(m, g) {
 }
 
 function levelHtml(m) {
-  const n = m.level, gs = groupsAt(m.sys, n).filter(g => (g.items ?? []).length || m.edit);
+  const n = m.level, gs = groupsAt(m.sys, n).filter(g => (g.items ?? []).length || g.kind === "magic" || m.edit);
   // a section of groups to open: its modes, then each group with what it gives and what it offers (read-only, in Edit too)
   const cardRow = (u, i, list) => { const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : ""); };

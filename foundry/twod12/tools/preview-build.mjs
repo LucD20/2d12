@@ -142,7 +142,7 @@ const pages = {
   "4-creation-kineticist-empty": await creation("Human", "Kineticist"),
   "4-creation-kineticist-single-earth": await creation("Human", "Kineticist", [["gmode", "kin1gates", "single"], ["ggroup", "kin1gates", "earth"], ["pick", "kin1gates", u("Fault Line")], ["pick", "kin1gates", u("Stonebind Grit")]]),
   "4-creation-kineticist-quick": await creation("Human", "Kineticist", [["quick"], ["step", "2"]]),
-  "7-magic-creation-sorcerer": await creation("Human", "Sorcerer: Fire Bloodline", [["mrank", "school", "evocation", "1"], ["mspell", u("Fire Bolt")], ["step", "3"]]),
+  "7-magic-creation-sorcerer": await creation("Human", "Sorcerer: Fire Bloodline", [["quick"], ["step", "3"]]),
   "7-magic-creation-witch-quick": await creation("Human", "Witch", [["quick"], ["step", "3"]]),
   "7-magic-choices-witch": await choices(noClass(ragde()), { cls: all.find(d => d.type === "class" && d.name === "Witch"), step: 3, acts: [["mrank", "path", "astral", "1"], ["mrank", "school", "enchantment", "1"]] }),
   "4-creation-paladin": await creation("Dwarf", "Paladin", [["pick", "pal1hall", u("Binding Light")]]),

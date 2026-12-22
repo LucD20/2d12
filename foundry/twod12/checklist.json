@@ -21,11 +21,11 @@
     },
     {
      "id": "n905-magic-creation",
-     "v": "v0.0.907",
-     "title": "The Magic step in creation and Choices",
-     "do": "Create a character (New character), pick **Sorcerer: Fire Bloodline**, and in the Magic step (after Level 1) take Evocation 1 and 2 spells; finish it. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**.",
-     "expect": "The Sorcerer's Fire 1 is locked, and the spells listed follow the Path and School chosen, with the card at the right. The Witch's window has the same Magic step, 4th. The Kineticist has no Magic step: its Gates set its Paths, and its Spells tab shows Earth 1 and Fire 1. No spell is on the sheet twice.",
-     "rev": 1
+     "v": "v0.0.908",
+     "title": "Spells are chosen only in the Magic step",
+     "do": "Create a character (New character) with **Sorcerer: Fire Bloodline**: look at Level 1, then in the Magic step take Evocation 1 and the spells; finish it and open its Build tab. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**. Import **Tirza (level 1)** again and open her Spells tab.",
+     "expect": "Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 3 spells are asked, with a line that only 3 of 4 are written; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 4 spells, and Mind Needle is always offered. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no \"Missing rank\" on Borrowed Pace.",
+     "rev": 2
     },
     {
      "id": "n904-build-tab",

@@ -93,6 +93,12 @@ export function buildOutline({ level = 1, levels = [], picks = {}, folk = null, 
         heads.push(node(s.id, { n: s.title, as: st.mode?.name ?? "", kids }));
         continue;
       }
+      if (s.kind === "magic") {
+        // the spells of the Magic step: fewer than the class knows can be written for the ranks chosen, so only none at all is an open choice
+        if (!got.length) open += 1;
+        heads.push(node(s.id, { n: s.title, kids: got.length ? take(got) : [{ slot: "Not chosen" }] }));
+        continue;
+      }
       // a choice: its chosen cards, and "Not chosen" for each one still to choose
       const pick = Math.max(1, Number(s.pick) || 1);
       let missing;

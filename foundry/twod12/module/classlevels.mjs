@@ -9,9 +9,11 @@
 //   pick: how many of the open groups' items are chosen, pickTitle: what those items are called ("Spells"), note.
 // An open group gives its grants; its items can be chosen. The picks map keeps the chosen items under the section's id, as any choice does,
 // the mode under "<id>/mode" and the groups under "<id>/groups".
+// A "magic" section (v0.0.908; the Sorcerer's and the Witch's Spells) says how many spells the class knows (pick); they are chosen in the Magic
+// step, after the Paths and Schools (magic.mjs), never here. Its items are the class's own Innate spells, offered whatever the ranks.
 // info(uuid) -> { uuid, name, type, frequency, escalation } or null: what the functions need to know about an item.
 
-export const SECTION_KINDS = { items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open" };
+export const SECTION_KINDS = { items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open", magic: "Spells (the Magic step)" };
 export const SECTION_FREQS = { any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };
 export const ATTR_KEYS = ["body", "mind", "appeal", "instinct"];
 const ATTR_NAMES = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
@@ -28,6 +30,7 @@ export function newSection(kind = "items") {
 
 export const sectionsAt = (cls, level) => cls?.levels?.[level - 1]?.sections ?? [];
 export const isChoice = s => s.kind === "repertoire" || s.kind === "talent" || (s.kind === "items" && s.mode === "choice");
+export const isMagic = s => s?.kind === "magic";
 export const isGroups = s => s?.kind === "groups";
 /** Every card a section names: its items, and for a "groups" section what its modes and groups give and offer. */
 export const sectionUuids = s => [...new Set([...(s?.items ?? []), ...(s?.modes ?? []).flatMap(m => m.grants ?? []), ...(s?.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])])];
@@ -145,6 +148,11 @@ export function levelModel(cls, level, { owned = [], picks = {}, attrs = {}, pri
       // one choice for the mode, one a group, one an item (before the mode is chosen: the mode and one group at least)
       const need = 1 + (g.mode ? g.needGroups : 1) + g.need, made = (g.mode ? 1 : 0) + Math.min(g.open.length, g.needGroups) + g.chosen.length;
       out.push({ s, kind: "groups", ...g, needItems: g.need, list: g.avail, need, made, pill: made >= need ? "Chosen" : `${made} / ${need}`, done: !g.missing.length, sub: g.ask });
+      continue;
+    }
+    if (isMagic(s)) {
+      const chosen = [...(picks[s.id] ?? [])];   // no choice counted here: the Magic step asks for them
+      out.push({ s, kind: "magic", list: chosen, chosen, need: 0, made: 0, pill: "", done: true, sub: "" });
       continue;
     }
     if (!isChoice(s)) continue;

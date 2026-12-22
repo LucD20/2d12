@@ -31,10 +31,10 @@ Rev: 1
 Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
 Expect: Spells tab appears right after Actions and is read-only (no -/+ rank steppers). Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
 
-### n905-magic-creation · v0.0.907 · The Magic step in creation and Choices
-Do: Create a character (New character), pick **Sorcerer: Fire Bloodline**, and in the Magic step (after Level 1) take Evocation 1 and 2 spells; finish it. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**.
-Expect: The Sorcerer's Fire 1 is locked, and the spells listed follow the Path and School chosen, with the card at the right. The Witch's window has the same Magic step, 4th. The Kineticist has no Magic step: its Gates set its Paths, and its Spells tab shows Earth 1 and Fire 1. No spell is on the sheet twice.
-Rev: 1
+### n905-magic-creation · v0.0.908 · Spells are chosen only in the Magic step
+Do: Create a character (New character) with **Sorcerer: Fire Bloodline**: look at Level 1, then in the Magic step take Evocation 1 and the spells; finish it and open its Build tab. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**. Import **Tirza (level 1)** again and open her Spells tab.
+Expect: Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 3 spells are asked, with a line that only 3 of 4 are written; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 4 spells, and Mind Needle is always offered. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no "Missing rank" on Borrowed Pace.
+Rev: 2
 
 ### n904-build-tab · v0.0.904 · The Build tab as an outline
 Do: Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.
