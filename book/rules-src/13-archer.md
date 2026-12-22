@@ -42,7 +42,9 @@ Start with **Mastery 5** in one Projectile weapon of your choice (see [[Mastery]
 
 ### Basic Attacks
 
-Your [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype).
+Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more.
+
+Your [Projectile, Ranged] [[Basic Attack]] also gains: **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype).
 
 @@CARD:Harrying Shot@@
 

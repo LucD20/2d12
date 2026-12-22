@@ -16,14 +16,14 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.9 | 98 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
-| 13-archer.md | Archer | archer |  | 2.7 | 94 |
+| 13-archer.md | Archer | archer |  | 2.7 | 96 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
-| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.5 | 79 |
+| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.3 | 59 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
-| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.1 | 70 |
-| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 65 |
+| 19-weaponmaster.md | Weaponmaster | weaponmaster |  | 2.2 | 70 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.9 | 65 |
 | 21-witch.md | Witch | witch |  | 2.3 | 49 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
@@ -332,17 +332,17 @@ Action cards: Judge (35, Paladin Feature 1, At-will); Smite (37, Paladin Feature
 - 31:   ### Weapon Training
 - 35:   ### Archer Features
 - 43:   ### Basic Attacks
-- 49:   ### Hallmark Action
-- 57:   ### Hallmark Reaction
-- 65:   ### Skill Talent
-- 69: ## Level 2
-- 71:   ### Escalation Hook
-- 77:   ### Encounter Pick
-- 85:   ### Talent
-- 89: ## Level 3
-- 91:   ### Skill Talent
+- 51:   ### Hallmark Action
+- 59:   ### Hallmark Reaction
+- 67:   ### Skill Talent
+- 71: ## Level 2
+- 73:   ### Escalation Hook
+- 79:   ### Encounter Pick
+- 87:   ### Talent
+- 91: ## Level 3
+- 93:   ### Skill Talent
 
-Action cards: Shifting Aim (39, Archer Feature 1); Darting Blade (41, Archer Feature 1, Round); Harrying Shot (47, Archer Feature 1, At-will); Quick Shots (53, Archer Hallmark Action 1, Round); Strafe (55, Archer Hallmark Action 1, Round); Slip Away (61, Archer Hallmark Reaction 1, Turn); Snap Shot (63, Archer Hallmark Reaction 1, Round); Thrill of the Kill (75, Archer Feature 2); Volley (81, Archer Encounter Action 2, Encounter); Covering Fire (83, Archer Encounter Action 2, Encounter)
+Action cards: Shifting Aim (39, Archer Feature 1); Darting Blade (41, Archer Feature 1, Round); Harrying Shot (49, Archer Feature 1, At-will); Quick Shots (55, Archer Hallmark Action 1, Round); Strafe (57, Archer Hallmark Action 1, Round); Slip Away (63, Archer Hallmark Reaction 1, Turn); Snap Shot (65, Archer Hallmark Reaction 1, Round); Thrill of the Kill (77, Archer Feature 2); Volley (83, Archer Encounter Action 2, Encounter); Covering Fire (85, Archer Encounter Action 2, Encounter)
 
 ## 14-bestiary.md: Bestiary: Building NPCs
 
@@ -434,18 +434,15 @@ Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming 
 ## 16-scoundrel.md: Scoundrel
 
 - 21: ## The Scoundrel by Level
-- 28: ## Level 1
-- 30:   ### Weapon Training
-- 34:   ### Scoundrel Features
-- 42:   ### Basic Attacks
-- 48:   ### Hallmark Action
-- 56:   ### Hallmark Reaction
-- 64:   ### Skill Talent
-- 68: ## Level 2
-- 70:   ### Escalation Hook
-- 76:   ### Talent
+- 27: ## Level 1
+- 29:   ### Weapon Training
+- 33:   ### Scoundrel Features
+- 41:   ### Basic Attacks
+- 47:   ### Hallmark Action
+- 55:   ### Hallmark Reaction
+- 63:   ### Skill Talent
 
-Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Needling Word (46, Scoundrel Feature 1, At-will); Get Under Its Skin (52, Scoundrel Hallmark Action 1, Round); Cheap Distraction (54, Scoundrel Hallmark Action 1, Round); Take the Opening (60, Scoundrel Hallmark Reaction 1, Round); Heckle (62, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (74, Scoundrel Feature 2)
+Action cards: Dirty Fighting (37, Scoundrel Feature 1); Gang Up (39, Scoundrel Feature 1); Needling Word (45, Scoundrel Feature 1, At-will); Get Under Its Skin (51, Scoundrel Hallmark Action 1, Round); Cheap Distraction (53, Scoundrel Hallmark Action 1, Round); Take the Opening (59, Scoundrel Hallmark Reaction 1, Round); Heckle (61, Scoundrel Hallmark Reaction 1, Round)
 
 ## 17-sorcerer.md: Sorcerer: Fire Bloodline
 
@@ -503,7 +500,7 @@ Action cards: Follow-Through (39, Weaponmaster Feature 1); Through the Press (49
 - 54:   ### Earth Gate
 - 60:   ### Fire Gate
 
-Action cards: Channel Elements (46, Kineticist Feature 1, At-will); Elemental Blast (Earth) (56, Kineticist Feature 1, At-will); Living Stone (58, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (62, Kineticist Feature 1, At-will); Heat Haze (64, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (46, Kineticist Feature 1, At-will); Elemental Blast (Earth) (56, Kineticist Feature 1, At-will); Living Stone (58, Kineticist Feature 1); Elemental Blast (Fire) (62, Kineticist Feature 1, At-will); Heat Haze (64, Kineticist Feature 1, Encounter)
 
 ## 21-witch.md: Witch
 

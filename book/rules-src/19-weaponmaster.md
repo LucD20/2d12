@@ -29,10 +29,10 @@ The Weaponmaster is a frontline martial fighter built around maneuvers and weapo
 
 ### Weapon Training
 
-Choose how you train with weapons (see [[Mastery]]):
+Choose how you train with weapons (see [[Mastery]]; shields count, Unarmed doesn't):
 
-- **Master of One:** Start with **Mastery 10** in one weapon of your choice.
-- **Jack of Trades:** Start with **Mastery 5** in two weapons of your choice.
+- **Master of One:** Start with **Mastery 10** in one weapon or shield of your choice.
+- **Jack of Trades:** Start with **Mastery 5** in two weapons or shields of your choice.
 
 ### Follow-Through
 

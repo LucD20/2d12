@@ -23,13 +23,12 @@ The Scoundrel is a frontline skirmisher built around stacking Boons and cashing 
 | Level | You gain | You choose |
 |---|---|---|
 | 1 | Weapon Training, Dirty Fighting, Gang Up, Basic Attacks | a Hallmark Action, a Hallmark Reaction, a Skill Talent |
-| 2 | Swing and a Miss | an Encounter Pick, a Talent |
 
 ## Level 1
 
 ### Weapon Training
 
-Start with **Mastery 5** in one Light Melee weapon of your choice (see [[Mastery]]).
+Start with **Mastery 5** in one Light Melee weapon or shield of your choice (see [[Mastery]]; Unarmed doesn't count).
 
 ### Scoundrel Features
 
@@ -64,15 +63,3 @@ Your [[Basic Attack]] gains, above its Attack line: **Bloodied/Strained:** You c
 ### Skill Talent
 
 Choose one Skill Talent (see [[Talents]]).
-
-## Level 2
-
-### Escalation Hook
-
-**Swing and a Miss** raises your [[Escalation]] when a creature's [Strike] Action gets a Tier 1 against you.
-
-@@CARD:Swing and a Miss@@
-
-### Talent
-
-Choose one Talent (see [[Talents]]).

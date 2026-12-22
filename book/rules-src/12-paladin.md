@@ -30,7 +30,7 @@ The Paladin is a frontline defender who marks a priority target and shields near
 
 ### Paladin Features
 
-[[Judge]] marks a priority foe so your attacks and reactions hit harder against it, and [[Smite]] unleashes a heavy holy burst once per encounter.
+[[Judge]] marks a priority foe for your Paladin abilities, and [[Smite]] unleashes a heavy holy burst once per encounter.
 
 @@CARD:Judge@@
 

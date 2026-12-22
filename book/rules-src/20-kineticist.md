@@ -32,7 +32,7 @@ The Kineticist fights in stances. At the start of an encounter you open one of y
 A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose one:
 
 - **Dual Gate:** Open two Gates.
-- **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast, and gain 2 uses per encounter of that Gate's Encounter ability.
+- **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast, and gain 2 uses per encounter of that Gate's Level 1 Encounter Feature.
 
 Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). Each Gate's cards are listed under [[The Gates]] at the end of this page:
 
@@ -41,7 +41,7 @@ Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). 
 
 ### Channeling
 
-[[Channel Elements]] activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast (listed under [[The Gates]]), and spells of that Gate's Path.
+[[Channel Elements]] activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast (listed under [[The Gates]]), and cast spells of that Gate's Path (spells you already cast keep running if you switch Gates).
 
 @@CARD:Channel Elements@@
 
