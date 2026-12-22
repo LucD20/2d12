@@ -298,6 +298,11 @@ Do: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** 
 Expect: A card with a gold left edge and no Foundry box around it; your name, the time and the trash bin are in its top line, and the bin works. "Collapsing ceiling" is its title and the buttons are in the sentence. The first click shows "no target" at the foot; the next ones put a tick on the button and list Orc Warrior, Goblin Sneak and Aveline there, on every screen. The message with no button looks as Foundry draws it. In Light it reads as well.
 Rev: 1
 
+### n918-sent-button · v0.0.918 · A button sent from Create Button
+Do: Open Create Button, write "Body Check, DC 13" and press Send to chat; click the button in the card as **Tobin (level 1)** and roll. Then send "Pressed 1" and click it with an **Orc Warrior** targeted.
+Expect: Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads "Body Check DC 13" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.
+Rev: 1
+
 ### n916-weapon-column · v0.0.916 · A Boon of one weapon, under it
 Do: **Tobin (level 1)** wields only his Dirk, next to an **Orc Warrior**, with **Aveline (level 1)** on its other side. Target the Orc, use Basic Attack and look at the two columns, then click "Flanking" under the first, and roll. Then give him a Buckler in the other hand and open it again.
 Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" under the Dirk thrown; each "Your roll" counts only what is above and under it. A click strikes Flanking and lowers that column. "The roll" lists only what counts for both. With the Buckler, the columns are Dirk and Buckler, "Off hand (Light)" is under the Buckler, and Flanking is back in "The roll".

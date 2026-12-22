@@ -35,25 +35,35 @@ function firstLine(box) {
   return i > 0 && i < nodes.length - 1 ? { nodes: nodes.slice(0, i), after: nodes[i] } : null;
 }
 
+/** v0.0.918 (Lucas: "i dont think it worked"): the card that Create Button sends (builder.mjs buttonCard) is drawn the same; it keeps its own title. */
+const sentCard = box => { const c = box?.querySelector(":scope > .twod12.chat.btnmsg"); return c?.querySelector(CHIP) ? c : null; };
 /** Is this a typed message with chips? One of the system's own cards or lines, or a roll's box, is not. */
 const isTyped = box => !!box?.querySelector(CHIP) && !box.querySelector(".twod12.chat, .dice-roll, .cc-card");
 
 /** renderChatMessageHTML: the card around a typed message's text (only its drawing), for each viewer, from the message's flag typedUsed. */
 export function drawTyped(msg, html) {
   const box = (html?.[0] ?? html)?.querySelector?.(".message-content");
-  if (!isTyped(box)) return false;
+  const sent = sentCard(box);
+  if (!sent && !isTyped(box)) return false;
   const used = msg?.getFlag?.(F, "typedUsed") ?? {}, doc = box.ownerDocument;
   let title = "";
-  const line = firstLine(box);
+  const line = sent ? null : firstLine(box);
   if (line) {
     const text = line.nodes.map(n => n.textContent).join("").trim(), chip = line.nodes.some(n => n.nodeType === 1 && (n.matches(CHIP) || n.querySelector(CHIP)));
     if (line.heading ? text && !chip : isTitleLine(text, chip)) { title = text; for (const n of [...line.nodes, line.after]) n?.remove(); }
   }
-  const card = doc.createElement("div");
-  card.className = "twod12 chat action sysmsg typedmsg";
-  card.style.cssText = cardVars(SYS_COLOR);
-  card.innerHTML = `${title ? cardHead(title, "", "") : ""}<div class="tm-text"></div>${footHtml(used)}`;
-  card.querySelector(".tm-text").append(...box.childNodes);
+  const card = sent ?? doc.createElement("div");
+  if (sent) {
+    const lead = sent.querySelector(".sm-lead");
+    sent.classList.add("typedmsg");
+    lead.className = "tm-text";
+    lead.insertAdjacentHTML("afterend", footHtml(used));
+  } else {
+    card.className = "twod12 chat action sysmsg typedmsg";
+    card.style.cssText = cardVars(SYS_COLOR);
+    card.innerHTML = `${title ? cardHead(title, "", "") : ""}<div class="tm-text"></div>${footHtml(used)}`;
+    card.querySelector(".tm-text").append(...box.childNodes);
+  }
   // a Save's second half (its Save card) is the same chip: one key, one row
   let key = -1;
   for (const a of card.querySelectorAll(CHIP)) {
@@ -66,7 +76,7 @@ export function drawTyped(msg, html) {
     const i = u.names?.length ? a.querySelector(":scope > i, :scope > img, :scope > svg") : null;
     if (i) { const t = doc.createElement("i"); t.className = "fa-solid fa-check"; i.replaceWith(t); }
   }
-  box.replaceChildren(card);
+  if (!sent) box.replaceChildren(card);
   return true;
 }
 

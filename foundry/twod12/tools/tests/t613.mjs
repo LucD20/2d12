@@ -94,4 +94,12 @@ const li = { classList: { contains: () => false, add: x => framed.push(x) }, que
 const oldDoc = globalThis.document, oldEl = globalThis.HTMLElement; globalThis.HTMLElement = Object; globalThis.document = { createElement: () => ({ querySelector: () => ({ append() {} }), append() {}, after() {} }) };
 FR.frameMessage({ alias: "Gamemaster", speaker: {} }, li); globalThis.document = oldDoc; globalThis.HTMLElement = oldEl;
 check("no Foundry box; the name's line is in the card", framed.includes("tw-framed") && put.length === 1 && put[0].className === "tw-top" && put[0].innerHTML.includes("Gamemaster"), [framed, put]);
+console.log("--- v0.0.918: the card Create Button sends");
+const node = (over = {}) => ({ added: [], dataset: {}, classList: { add: x => node.log.push(x), contains: () => false }, closest: () => null, querySelector: () => null, ...over }); node.log = [];
+const chip = node(), lead = { className: "sm-lead bb-sent", insertAdjacentHTML: (w, h) => { lead.foot = h; } };
+const sentC = node({ querySelector: q => (q === ".sm-lead" ? lead : q.startsWith("a[") ? chip : null), querySelectorAll: () => [chip] });
+const box = { querySelector: q => (q.includes("btnmsg") ? sentC : null), ownerDocument: {} };
+const drew = TM.drawTyped({ getFlag: () => ({ 0: { label: "Body Check DC 13", names: ["Tobin"] } }) }, { querySelector: () => box });
+check("drawn as a typed card: its button followed, used, and named in the foot", drew && node.log.includes("typedmsg") && node.log.includes("used") && chip.dataset.typed === "0" && lead.className === "tm-text" && strip(lead.foot) === "Body Check DC 13 Tobin", [node.log, lead]);
+check("the builder's card is the one looked for", /class="twod12 chat action sysmsg btnmsg"[\s\S]*class="sm-lead bb-sent"/.test((await K.mod("builder")).buttonCard("@Check[body|dc:13]")));
 if (bad.length) { console.log("FAILED:", bad.join(", ")); process.exitCode = 1; }

@@ -520,6 +520,14 @@
      "rev": 1
     },
     {
+     "id": "n918-sent-button",
+     "v": "v0.0.918",
+     "title": "A button sent from Create Button",
+     "do": "Open Create Button, write \"Body Check, DC 13\" and press Send to chat; click the button in the card as **Tobin (level 1)** and roll. Then send \"Pressed 1\" and click it with an **Orc Warrior** targeted.",
+     "expect": "Both cards have the typed card's button look (the icon in its own small cell). After the roll, the first has a tick and its foot reads \"Body Check DC 13\" and Tobin; the second's foot names Orc Warrior. A closed roll window adds nothing.",
+     "rev": 1
+    },
+    {
      "id": "n916-weapon-column",
      "v": "v0.0.916",
      "title": "A Boon of one weapon, under it",

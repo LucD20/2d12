@@ -31,3 +31,6 @@ two uses at once: both kept, without what is in parentheses: true
 a player on another's message asks the GM: true 
 --- v0.0.917: framed as the system's other cards
 no Foundry box; the name's line is in the card: true 
+--- v0.0.918: the card Create Button sends
+drawn as a typed card: its button followed, used, and named in the foot: true 
+the builder's card is the one looked for: true 
