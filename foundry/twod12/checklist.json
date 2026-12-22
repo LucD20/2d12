@@ -74,10 +74,10 @@
    "items": [
     {
      "id": "n911-color-light",
-     "v": "v0.0.911",
+     "v": "v0.0.912",
      "title": "Color on the headings, in light mode",
      "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab.",
-     "expect": "The fades are pale, and the reds look like clay, not pink. All text is easy to read. Say also if the HUD's Vigor and Resolve numbers vanish over the empty part of the bar, or if the Builder's Assess skill chips are dark with unreadable text (both looked so in the mockups, and are older than this version).",
+     "expect": "The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. Say also if the Builder's Assess skill chips are dark with unreadable text (they looked so in the mockups).",
      "rev": 1
     },
     {

@@ -59,9 +59,9 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
-### n911-color-light · v0.0.911 · Color on the headings, in light mode
+### n911-color-light · v0.0.912 · Color on the headings, in light mode
 Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab.
-Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. Say also if the HUD's Vigor and Resolve numbers vanish over the empty part of the bar, or if the Builder's Assess skill chips are dark with unreadable text (both looked so in the mockups, and are older than this version).
+Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. Say also if the Builder's Assess skill chips are dark with unreadable text (they looked so in the mockups).
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.

@@ -7,3 +7,4 @@ HUD, a second column with no word stays plain: round
 Gates: earth, fire
 Paths, only the ones with a rank, no School: fire, water
 windows and sheet: true true true true true true
+the ink changes at: 62.5% 0% 0% | both inks: true

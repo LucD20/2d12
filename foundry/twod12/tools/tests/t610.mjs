@@ -10,7 +10,7 @@ globalThis.game = { settings: { get: () => false }, user: { id: "u1" }, messages
 const { olHead, olGroupsHtml } = await import("../../module/outline.mjs");
 const { headHtml } = await import("../../module/chatcards.mjs");
 const { soloTitle } = await import("../../module/actioncard.mjs");
-const { colsHtml } = await import("../../module/hudview.mjs");
+const { colsHtml, barHtml } = await import("../../module/hudview.mjs");
 const { magicPaneHtml } = await import("../../module/magic.mjs");
 const src = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const prim = src("styles/primitives.css"), tok = src("styles/tokens.css"), cut = tok.indexOf("\n.theme-light {"), light = tok.slice(cut), dark = tok.slice(0, cut);
@@ -27,3 +27,6 @@ console.log("Gates:", of(olGroupsHtml(x, { see: true, grant: () => "", item: () 
 console.log("Paths, only the ones with a rank, no School:", of(magicPaneHtml({ paths: 2, schools: 1, spells: 2, pathMax: 2, schoolMax: 1, spellMax: 2 }, { paths: { fire: 1, water: 1 }, schools: { evocation: 1 }, spells: [] }, [])));
 const cw = src("module/checkwindow.mjs"), dd = src("module/dmgdlg.mjs"), rd = src("module/rolldlg.mjs"), hbs = src("templates/actor-sheet-pc.hbs");
 console.log("windows and sheet:", [cw.split("rdc-head${wash(st.attrKey)}").length === 3, rd.includes("rdc-head${wash(inp.freq)}"), dd.includes('wash(x.pool === "M" ? "resolve" : "vigor")'), hbs.includes('ps2-band{{wash}}"'), hbs.includes("ps-bh wh-cond"), hbs.includes("ps-bh wh-fx")].join(" "));
+// v0.0.912: a HUD bar's words change ink where the fill ends (they were light on the light theme's empty part)
+const bw = b => barHtml({ cls: "v", name: "Vigor", ...b }).match(/class="hb-bw" style="--f:([^"]+)"/)?.[1];
+console.log("the ink changes at:", bw({ left: 10, max: 16 }), bw({ left: 0, max: 8 }), bw({ left: -4, max: 16 }), "| both inks:", /\.hb-bw \{[^}]*--ui-btn-ink-light\) var\(--f, 0%\), var\(--ui-ink\) var\(--f, 0%\)/.test(src("styles/hud.css")));
