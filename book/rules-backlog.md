@@ -5,6 +5,13 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## KEEPING LOW-RANK SPELLS USEFUL, AND COSTING BENDS (Lucas, 2026-12-22; discussion, nothing in the book)
+
+- [x] **(magic-design 140 to 142; `decided.md` 1)** His worry: with no spell slots, why use an early spell once stronger ones open? Surge is the gate for the stronger ones (69). For spells that bend a rule, the four questions give the Surge cost.
+- [ ] **To test:** the cost steps of 140, once spells above rank 1 are written and played.
+- [ ] **Claude's proposals, not answered by Lucas:** for spells that can be priced, the same AP, Frequency and Surge buy the same worth at every rank; 1 Surge buys about the same on a stretch as in a printed cost; a higher spell never does a lower spell's exact job better for the same price.
+- [ ] **Question for Lucas:** should a higher rank feel mainly like new things you can do (Claude's pick) or bigger things? It decides how many high spells cost Surge.
+
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 
 - [x] **(Chapter 2, Rounds and Durations)** Aligned `02-turns.md` line 344 with line 37 (`Swapping Initiative`): round-duration effects count down at the end of the initiative slot they were applied in, while a swapping creature's own EoT effects wait until its paused turn ends (Lucas: "Lets keep line 37 then").
