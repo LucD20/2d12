@@ -19,7 +19,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 13-archer.md | Archer | archer |  | 2.5 | 92 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
-| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.8 | 71 |
+| 16-scoundrel.md | Scoundrel | scoundrel |  | 2.4 | 77 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
@@ -430,15 +430,17 @@ Open (to be decided) boxes: 27: "Every weapon in these tables except the Arming 
 
 ## 16-scoundrel.md: Scoundrel
 
-- 23: ## The Scoundrel by Level
-- 32: ## Level 1
-- 34:   ### Level 1: Features
-- 48:   ### Level 1: Hallmark Action
-- 56:   ### Level 1: Hallmark Reaction
-- 64: ## Level 2
-- 66:   ### Level 2: Escalation Hook
+- 22: ## The Scoundrel by Level
+- 29: ## Level 1
+- 31:   ### Scoundrel Features
+- 46:   ### Hallmark Action
+- 54:   ### Hallmark Reaction
+- 62:   ### Skill Talent
+- 66: ## Level 2
+- 68:   ### Escalation Hook
+- 74:   ### Talent
 
-Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Low Blow (44, Scoundrel Feature 1); Needling Word (46, Scoundrel Feature 1, At-will); Get Under Its Skin (52, Scoundrel Hallmark Action 1, Round); Cheap Distraction (54, Scoundrel Hallmark Action 1, Round); Take the Opening (60, Scoundrel Hallmark Reaction 1, Round); Heckle (62, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (70, Scoundrel Feature 2)
+Action cards: Dirty Fighting (38, Scoundrel Feature 1); Gang Up (40, Scoundrel Feature 1); Low Blow (42, Scoundrel Feature 1); Needling Word (44, Scoundrel Feature 1, At-will); Get Under Its Skin (50, Scoundrel Hallmark Action 1, Round); Cheap Distraction (52, Scoundrel Hallmark Action 1, Round); Take the Opening (58, Scoundrel Hallmark Reaction 1, Round); Heckle (60, Scoundrel Hallmark Reaction 1, Round); Swing and a Miss (72, Scoundrel Feature 2)
 
 ## 17-sorcerer.md: Sorcerer: Fire Bloodline
 
