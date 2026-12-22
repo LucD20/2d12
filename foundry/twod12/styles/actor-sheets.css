@@ -922,3 +922,26 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-h .k { font-weight: 400; color: var(--ui-mute); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-h .n { font-weight: 700; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-g.in .ol-h .n { font-weight: 600; }
+
+/* v0.0.898: Spells tab (read-only Path/School rank grid) & inline spell Path/School tags */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ranks { display: inline-block; margin-left: 5px; padding: 0 5px; font-size: 11px; font-weight: 600; line-height: 16px; color: var(--s-gold); border: 1px solid var(--s-hair); border-radius: 2px; background: var(--s-pg-2); vertical-align: 1px; white-space: nowrap; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-ranks.unmet { color: var(--s-bad); border-color: var(--s-bad); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-sum { display: flex; align-items: center; gap: 16px; padding: 6px 10px; margin-bottom: 8px; background: var(--s-pg-2); border: 1px solid var(--s-hair); border-radius: 2px; font-size: 12.5px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-sum .k { color: var(--s-mute); text-transform: uppercase; font-size: 11px; letter-spacing: .04em; margin-right: 4px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-sum b { font-size: 14px; font-weight: 700; color: var(--s-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell { display: flex; align-items: center; justify-content: space-between; padding: 3px 7px; border: 1px solid var(--s-hair); border-radius: 2px; background: var(--s-pg-2); font-size: 12px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.open { border-color: var(--s-rule); background: var(--s-band); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.open .nm { font-weight: 700; color: var(--s-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.open .val { font-weight: 700; color: var(--s-gold); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.dim { opacity: .55; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.dim .nm { color: var(--s-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-rcell.dim .val { color: var(--s-faint); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-flt { display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0 6px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-flt button { padding: 2px 8px; font-size: 11.5px; font-weight: 600; color: var(--s-mute); border: 1px solid var(--s-hair); border-radius: 2px; background: var(--s-pg-2); cursor: pointer; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-flt button.on { background: var(--s-stamp); color: var(--s-stamp-ink); border-color: var(--s-stamp); }
+
+
+/* v0.0.906: a painted icon (a condition's, a card's) fills its tile in its own colors; the older rule paints a picture white */
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/conditions/painted/"], .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/cards/"] { width: 100%; height: 100%; filter: none; }

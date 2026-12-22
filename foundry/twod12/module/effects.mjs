@@ -4,7 +4,7 @@ import { rollFacts, againstFacts, forTarget, testRule, ruleHolds, hasTerms, name
 import { numberOf, rulesOfType, appliesOf, shadowed, effectRules, effectEnds, itemRules, itemEnds, grantsFromRules, enforceExclusivity, resolveHoverText, effectWhat, flagOf, effectValue, guardRuleOf, effectGuardLeft, maxGuardOf } from "./rulequery.mjs";
 import { openEffectSheet } from "./fxopen.mjs";
 import { bumpExhausted, isExhaustedFx, exhaustedClick, heldModifiers } from "./sleep.mjs";
-import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condGlyphHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
+import { fxTipHtml, hoverOf, perFrame, deleteEffects, esc, condPicHtml } from "./util.mjs";   // v0.0.254: the HUD's hover cards; v0.0.361: perFrame
 import { TWOD12 } from "./config.mjs";
 import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
@@ -490,6 +490,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const d = over?.duration ? { until: over.duration.until, rounds: over.duration.rounds ?? 1 }
     : (ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 });
   if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
+  if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
   const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
 
@@ -1081,11 +1082,11 @@ function renderPanel() {
       el.className = `fx-icon${e.getFlag(F, "linkedTo") && shown.some(p => p.id === e.getFlag(F, "linkedTo")) ? " fx-linked" : ""}${off.has(e.id) ? " fx-off" : ""}`;
       el.dataset.effectId = e.id;
       const img = e.img;
-      el.innerHTML = `${condGlyphHtml(img)}${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
-      if (isValued(e)) el.innerHTML = `${condGlyphHtml(img)}<span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
+      el.innerHTML = `${condPicHtml(img)}${isExhaustedFx(e) && actor.type === "character" && actor.system.exhausted > 0 ? `<span class="fx-val">${actor.system.exhausted}</span>` : ""}`;
+      if (isValued(e)) el.innerHTML = `${condPicHtml(img)}<span class="fx-val">${Number(e.getFlag(F, "value")) || 1}</span>`;
       // v0.0.616 (Lucas, checklist v0.0.615 fx-guard-effects / pt24-mantle: "on the dock (next to the chat), the number still not there"): a Guard
       // Effect shows its Guard left, as the HUD and the Turn dock do (v0.0.614)
-      else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `${condGlyphHtml(img)}<span class="fx-val">${gl}</span>`; }
+      else { const gl = effectGuardLeft(e); if (gl > 0) el.innerHTML = `${condPicHtml(img)}<span class="fx-val">${gl}</span>`; }
       // v0.0.673 (Lucas's checklist on v0.0.672: "put what is between () in the effect dock, like the value, a bigger box"): Staggered's type
       const tag = e.getFlag(F, "chosenLabel");
       if (tag) el.insertAdjacentHTML("beforeend", `<span class="fx-val fx-tag">${esc(String(tag).replace(/^\[|\]$/g, ""))}</span>`);

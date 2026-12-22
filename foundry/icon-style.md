@@ -27,3 +27,4 @@ Today they are line icons (`icons/conditions/`, `tools/gen-condition-icons.mjs`)
 - Hands come from the one family in `foundry/mockups/icon-sheets/shapes.mjs` (`openHand`, `fist`, `grip`, `pointing`).
 - The misread test, at 256 and 32 px: no round head on a smooth tube, no wound-like slit, nothing that reads as a body part it isn't (he flagged 43 and 45).
 - A straight horizontal or vertical stroke can't take a `MATS` gradient: draw it as a thin shape.
+- **Approved (Lucas, 2026-12-22: "Add all icons"):** the 115 are in `foundry/twod12/tools/icon-art.mjs` (`ART`, `COND_ART`); that file is the source now, the sheets are history.

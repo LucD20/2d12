@@ -1,0 +1,29 @@
+--- magic.mjs
+parse & format: Fire 1 · Evocation 1 | Fire 2 · Evocation 1
+elig met: true | unmet: false Fire 2 (have 1) | innate: true
+parseOvercast: school=carry,echo,safe | path=1:path:0,2:path:1
+overcast locked at rank 1: carry:false:Needs Evocation 2 | echo:false:Needs Evocation 2 | safe:false:Needs Evocation 2 | path:0:false:Needs Fire 2 | path:1:false:Needs Fire 2
+overcast unlocked at rank 2: extraSurge=2 carry=true echo=false safe=false p1Locked=Needs Fire 3
+applyCarryDistance: 10 / 14 / 18 sq. | 7 sq.
+plans: sorc=1/1/fixed:fire | kine=2/0/pathOnly:true | pal=null
+sorcerer filter: Fire Gate -> Firebolt,Fire Gate | picked: sp:firebolt
+kineticist path-only: evocation=0 | eligible=Fire Gate | no Schools heading: true
+--- rolldlg.mjs Overcast
+overcast ledger: true | Carry distance live: true | Surge on Roll btn: true | result: {"school":["carry"],"path":[],"extraSurge":1,"carry":true,"echo":false,"safe":false}
+noRoll spell shows Overcast: true
+unmet rank warns without blocking: true | warn: Missing rank: Fire 2 (have 1)
+--- UI wiring
+chat overcast line: true
+PC Spells tab read-only (no steppers): true
+ClassWindow Magic tab: true
+Creation stepsFor: Folk,Class,Level 1,Magic,Skills,Summary | Folk,Class,Level 1,Skills,Summary
+--- v0.0.906: the Magic step's clicks, the Gates' Paths
+steps: Folk,Class,Level 1,Magic,Skills,Summary | with Gates: Folk,Class,Level 1,Skills,Summary
+missing: 3:Paths 0 / 1; 3:Schools 0 / 1; 3:Spells 0 / 2
+after the ranks and 1 spell: 3:Spells 1 / 2
+2 spells: nothing | Fire 1 · Evocation 1 | sp:firebolt,sp:firegate
+the last step: Summary | the class changed drops it: null
+the pane: 2 spells listed
+Choices, before level 1: Folk,Class,Level 1,Magic | after: Folk,Class,Level 1 | a click there: true false
+the Witch's ranks: Fire 1 · Evocation 1 | spells, applied twice: Firebolt (magic), Fire Gate (magic)
+the Gates' Paths: {"earth":1,"fire":1}

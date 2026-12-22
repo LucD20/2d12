@@ -1,0 +1,334 @@
+// v0.0.898: Pure magic rank & Overcast engine (book/rules-src/10-magic.md).
+// Parses spell rank strings ("Fire 1 • Evocation 1"), Overcast prose lines ("Carry, Echo, Safe. **+1 Surge:** ..."),
+// computes rank eligibility & stretch slots, shifts Carry distances/range bands, and defines class magic allowances.
+import { TWOD12 } from "./config.mjs";
+import { olRow, olHead } from "./outline.mjs";
+
+export const PATH_KEYS = Object.keys(TWOD12.paths ?? {});
+export const SCHOOL_KEYS = Object.keys(TWOD12.schools ?? {});
+
+export const SCHOOL_STRETCHES = {
+  carry: { key: "carry", name: "Carry", surge: 1, desc: "+2 squares to Distance (and +2 to each range band)." },
+  echo:  { key: "echo",  name: "Echo",  surge: 1, desc: "+1 round to duration." },
+  safe:  { key: "safe",  name: "Safe",  surge: 1, desc: "Deals damage only to enemies." }
+};
+
+/** Pure: returns normalized { paths, schools } rank maps (0..6) for an actor or raw magic object. */
+export function actorMagicRanks(actorOrMagic) {
+  const m = actorOrMagic?.system?.magic ?? actorOrMagic?.magic ?? actorOrMagic ?? {};
+  const paths = {}, schools = {};
+  for (const k of PATH_KEYS) paths[k] = Math.max(0, Math.min(6, Math.trunc(Number(m.paths?.[k]) || 0)));
+  for (const k of SCHOOL_KEYS) schools[k] = Math.max(0, Math.min(6, Math.trunc(Number(m.schools?.[k]) || 0)));
+  return { paths, schools };
+}
+
+/** Pure: parses a spell's bar string ("Fire 1 • Evocation 1") into { paths: [{ key, label, rank }], schools: [{ key, label, rank }] }. */
+export function parseSpellRanksFull(ranks) {
+  const paths = [], schools = [];
+  for (const raw of String(ranks ?? "").split(/[•·,|]+/)) {
+    const m = raw.trim().match(/^([a-zA-Z]+)(?:\s+(\d+))?$/);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), rank = Math.max(1, Math.min(6, Math.trunc(Number(m[2]) || 1)));
+    if (TWOD12.paths[key] && !paths.some(p => p.key === key)) paths.push({ key, label: TWOD12.paths[key], rank });
+    if (TWOD12.schools[key] && !schools.some(s => s.key === key)) schools.push({ key, label: TWOD12.schools[key], rank });
+  }
+  return { paths, schools };
+}
+
+/** Pure: formats parsed ranks as "Fire 1 · Evocation 1". */
+export function formatSpellRanks(ranks) {
+  const r = typeof ranks === "string" ? parseSpellRanksFull(ranks) : (ranks ?? { paths: [], schools: [] });
+  return [...(r.paths ?? []), ...(r.schools ?? [])].map(x => `${x.label} ${x.rank}`).join(" · ");
+}
+
+/** Pure: parses a spell's Overcast line text ("Carry, Echo, Safe. **+1 Surge:** ...") into { school: ["carry",...], path: [{ id, surge, text }] }. */
+export function parseOvercast(text) {
+  const src = String(text ?? "").trim();
+  if (!src) return { school: [], path: [] };
+  const school = [];
+  // Extract standard School stretches from the text before the first "+N Surge:" (or whole string if none)
+  const firstPathIdx = src.search(/(?:\*\*)?\+\s*\d+\s*Surge\s*:/i);
+  const head = firstPathIdx >= 0 ? src.slice(0, firstPathIdx) : src;
+  for (const k of ["carry", "echo", "safe"]) {
+    if (new RegExp(`\\b${k}\\b`, "i").test(head)) school.push(k);
+  }
+  const path = [];
+  if (firstPathIdx >= 0) {
+    const tail = src.slice(firstPathIdx);
+    const re = /(?:\*\*)?\+\s*(\d+)\s*Surge\s*:(?:\*\*)?\s*([\s\S]*?)(?=(?:\*\*)?\+\s*\d+\s*Surge\s*:|$)/gi;
+    let m, idx = 0;
+    while ((m = re.exec(tail)) !== null) {
+      const surge = Math.max(1, Math.trunc(Number(m[1]) || 1));
+      const desc = m[2].replace(/\*\*/g, "").trim();
+      if (desc) path.push({ id: `path:${idx++}`, surge, text: desc });
+    }
+  }
+  return { school, path };
+}
+
+/** Pure: finds and parses the Overcast line from an Action's `linesAfter` array. */
+export function overcastOfAction(actionOrSys) {
+  const s = actionOrSys?.system ?? actionOrSys ?? {};
+  const row = (s.linesAfter ?? []).find(l => /^overcast$/i.test(String(l?.label ?? "").trim()));
+  return row ? parseOvercast(row.text) : { school: [], path: [] };
+}
+
+/** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
+export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false } = {}) {
+  const ar = actorMagicRanks(actorRanks);
+  const sr = typeof spellRanks === "string" ? parseSpellRanksFull(spellRanks) : (spellRanks ?? { paths: [], schools: [] });
+  const missing = [];
+  let pathSlots = Infinity, schoolSlots = Infinity;
+
+  for (const p of sr.paths ?? []) {
+    const have = ar.paths[p.key] ?? 0;
+    if (have < p.rank) missing.push(`${p.label} ${p.rank} (have ${have})`);
+    pathSlots = Math.min(pathSlots, Math.max(0, have - p.rank));
+  }
+  if (!pathOnly) {
+    for (const s of sr.schools ?? []) {
+      const have = ar.schools[s.key] ?? 0;
+      if (have < s.rank) missing.push(`${s.label} ${s.rank} (have ${have})`);
+      schoolSlots = Math.min(schoolSlots, Math.max(0, have - s.rank));
+    }
+  }
+  if (!sr.paths?.length) pathSlots = 0;
+  if (!sr.schools?.length || pathOnly) schoolSlots = 0;
+
+  return {
+    ok: Boolean(innate) || missing.length === 0,
+    missing,
+    pathSlots: Number.isFinite(pathSlots) ? pathSlots : 0,
+    schoolSlots: Number.isFinite(schoolSlots) ? schoolSlots : 0,
+    actorRanks: ar,
+    spellRanks: sr
+  };
+}
+
+/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks, and available Surge. */
+export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0 } = {}) {
+  const pSet = new Set(pickedPath), sSet = new Set(pickedSchool);
+  const schoolList = (overcast?.school ?? []).filter(k => SCHOOL_STRETCHES[k]);
+  const pathList = overcast?.path ?? [];
+  const schoolChosen = schoolList.filter(k => sSet.has(k));
+  const pathChosen = pathList.filter(p => pSet.has(p.id));
+  const extraSurge = schoolChosen.reduce((n, k) => n + SCHOOL_STRETCHES[k].surge, 0)
+    + pathChosen.reduce((n, p) => n + p.surge, 0);
+  const totalSurge = Math.max(0, Math.trunc(Number(baseSurge) || 0)) + extraSurge;
+  const surgeLeft = (Math.trunc(Number(surgeHave) || 0)) - totalSurge;
+
+  const firstSchool = elig.spellRanks?.schools?.[0];
+  const firstPath = elig.spellRanks?.paths?.[0];
+
+  const schoolRows = schoolList.map(k => {
+    const info = SCHOOL_STRETCHES[k];
+    const on = sSet.has(k);
+    let why = "";
+    if (!on) {
+      if (schoolChosen.length >= elig.schoolSlots) {
+        const need = (firstSchool?.rank ?? 1) + schoolChosen.length + 1;
+        why = firstSchool ? `Needs ${firstSchool.label} ${need}` : "Needs higher School rank";
+      } else if (surgeLeft < info.surge) {
+        why = `Needs ${info.surge} Surge`;
+      }
+    }
+    return { id: k, kind: "school", name: info.name, surge: info.surge, desc: info.desc, on, disabled: !on && Boolean(why), why,
+      rankLabel: firstSchool ? `${firstSchool.label} ${firstSchool.rank + 1}` : "" };
+  });
+
+  const pathRows = pathList.map(p => {
+    const on = pSet.has(p.id);
+    let why = "";
+    if (!on) {
+      if (pathChosen.length >= elig.pathSlots) {
+        const need = (firstPath?.rank ?? 1) + pathChosen.length + 1;
+        why = firstPath ? `Needs ${firstPath.label} ${need}` : "Needs higher Path rank";
+      } else if (surgeLeft < p.surge) {
+        why = `Needs ${p.surge} Surge`;
+      }
+    }
+    return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, on, disabled: !on && Boolean(why), why,
+      rankLabel: firstPath ? `${firstPath.label} ${firstPath.rank + 1}` : "" };
+  });
+
+  return {
+    rows: [...schoolRows, ...pathRows],
+    chosenSchool: schoolChosen,
+    chosenPath: pathChosen,
+    extraSurge,
+    totalSurge,
+    surgeLeft,
+    carry: sSet.has("carry"),
+    echo: sSet.has("echo"),
+    safe: sSet.has("safe")
+  };
+}
+
+/** Pure: shifts a Distance string ("6 sq." -> "8 sq.", "6 / 12 / 18 sq." -> "8 / 14 / 20 sq.") by +2 sq. when Carry is on. */
+export function applyCarryDistance(distanceStr, carryOn = true) {
+  const s = String(distanceStr ?? "").trim();
+  if (!carryOn || !s) return s;
+  const bands = s.match(/^(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)(.*)$/);
+  if (bands) return `${Number(bands[1]) + 2} / ${Number(bands[2]) + 2} / ${Number(bands[3]) + 2}${bands[4]}`;
+  const single = s.match(/^(\d+)(\s*sq\.?.*)$/i);
+  if (single) return `${Number(single[1]) + 2}${single[2]}`;
+  return s;
+}
+
+/** Pure: returns the magic rank & spell allowance for a class name/object (null for non-casters). */
+export function classMagicPlan(clsOrName) {
+  const name = String(typeof clsOrName === "string" ? clsOrName : (clsOrName?.name ?? "")).toLowerCase();
+  if (/sorcerer/.test(name)) {
+    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
+  }
+  if (/witch/.test(name)) {
+    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy"] };
+  }
+  if (/kineticist/.test(name)) {
+    return { pathBudget: 2, schoolBudget: 0, spellBudget: 2, pathOnly: true, fixedPaths: [], fixedSchools: [], defaultPaths: ["earth", "fire"], defaultSchools: [] };
+  }
+  return null;
+}
+
+/** Pure: the plan of the Magic step (creation, the Choices window, the class window's Magic tab), or null: a class whose own level data opens Paths (a "groups" section: the Kineticist's Gates) has chosen them there. */
+export const magicStepPlan = (name, sys) => ((sys?.levels ?? []).some(l => (l?.sections ?? []).some(s => s.kind === "groups")) ? null : classMagicPlan(name));
+
+/** Pure: returns true if an item is a [Spell] Action (has the "spell" trait or non-empty system.ranks). */
+export function isSpellAction(item) {
+  if (!item || item.type !== "action") return false;
+  const s = item.system ?? {};
+  const traits = s.traits instanceof Set ? s.traits : new Set(s.traits ?? []);
+  return traits.has("spell") || Boolean(String(s.ranks ?? "").trim());
+}
+
+const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const clampRank = n => Math.max(0, Math.min(6, Math.trunc(Number(n)) || 0));
+
+/** Pure: initialize Magic selection state { paths, schools, spells } for a classMagicPlan. */
+export function initMagicState(plan, existing = null) {
+  const paths = {}, schools = {};
+  for (const k of PATH_KEYS) paths[k] = clampRank(existing?.paths?.[k]);
+  for (const k of SCHOOL_KEYS) schools[k] = plan?.pathOnly ? 0 : clampRank(existing?.schools?.[k]);
+  for (const k of plan?.fixedPaths ?? []) if (k in paths && paths[k] < 1) paths[k] = 1;
+  if (!plan?.pathOnly) for (const k of plan?.fixedSchools ?? []) if (k in schools && schools[k] < 1) schools[k] = 1;
+  const spells = Array.isArray(existing?.spells) ? [...new Set(existing.spells.filter(Boolean))] : [];
+  return { paths, schools, spells };
+}
+
+/** Pure: compute spent vs budget for a Magic selection state. */
+export function magicBudget(plan, mst) {
+  if (!plan) return { pathSpent: 0, pathMax: 0, schoolSpent: 0, schoolMax: 0, spellSpent: 0, spellMax: 0, done: true };
+  const pathSpent = PATH_KEYS.reduce((s, k) => s + clampRank(mst?.paths?.[k]), 0);
+  const schoolSpent = plan.pathOnly ? 0 : SCHOOL_KEYS.reduce((s, k) => s + clampRank(mst?.schools?.[k]), 0);
+  const spellSpent = (mst?.spells ?? []).length;
+  const pathMax = Math.max(0, Number(plan.pathBudget) || 0);
+  const schoolMax = plan.pathOnly ? 0 : Math.max(0, Number(plan.schoolBudget) || 0);
+  const spellMax = Math.max(0, Number(plan.spellBudget) || 0);
+  const done = pathSpent >= pathMax && schoolSpent >= schoolMax && (spellMax === 0 || spellSpent >= spellMax);
+  return { pathSpent, pathMax, schoolSpent, schoolMax, spellSpent, spellMax, done };
+}
+
+/** Pure: filter compendium spells to those allowed by the current Path/School ranks. */
+export function eligibleSpells(allSpells, mst, plan) {
+  const ranks = { paths: mst?.paths ?? {}, schools: plan?.pathOnly ? {} : (mst?.schools ?? {}) };
+  return (allSpells ?? []).filter(sp => {
+    const parsed = sp.parsed ?? parseSpellRanksFull(sp.ranks ?? "");
+    if (!parsed.paths.length && !parsed.schools.length) return false;
+    return spellEligibility(ranks, parsed, { innate: false }).ok;
+  });
+}
+
+/** Pure: increment/decrement a Path or School rank within class budget, pruning newly ineligible spells. */
+export function stepMagicRank(plan, mst, kind, key, delta, allSpells = null) {
+  const n = initMagicState(plan, mst);
+  if (!plan || (kind !== "path" && kind !== "school")) return n;
+  if (kind === "school" && plan.pathOnly) return n;
+  const map = kind === "path" ? n.paths : n.schools;
+  if (!(key in map)) return n;
+  const fixed = kind === "path" ? (plan.fixedPaths ?? []) : (plan.fixedSchools ?? []);
+  const min = fixed.includes(key) ? 1 : 0;
+  const b = magicBudget(plan, n);
+  const spent = kind === "path" ? b.pathSpent : b.schoolSpent;
+  const max = kind === "path" ? b.pathMax : b.schoolMax;
+  if (delta > 0) {
+    if (spent >= max || map[key] >= 6) return n;
+    map[key] += 1;
+  } else if (delta < 0) {
+    if (map[key] <= min) return n;
+    map[key] -= 1;
+  }
+  if (allSpells) {
+    const ok = new Set(eligibleSpells(allSpells, n, plan).map(s => s.uuid));
+    n.spells = n.spells.filter(u => ok.has(u));
+  }
+  return n;
+}
+
+/** Pure: toggle a spell pick within plan.spellBudget. */
+export function toggleMagicSpell(plan, mst, uuid, allSpells = null) {
+  const n = initMagicState(plan, mst);
+  if (!plan || !uuid) return n;
+  const max = Math.max(0, Number(plan.spellBudget) || 0);
+  if (n.spells.includes(uuid)) {
+    n.spells = n.spells.filter(u => u !== uuid);
+    return n;
+  }
+  if (allSpells && !eligibleSpells(allSpells, n, plan).some(s => s.uuid === uuid)) return n;
+  if (max > 0 && n.spells.length >= max) {
+    if (max === 1) n.spells = [uuid];
+    return n;
+  }
+  n.spells.push(uuid);
+  return n;
+}
+
+/** Pure: Quick-build fill for Magic step (applies class defaults + first eligible spells). */
+export function quickMagicState(plan, mst, allSpells = []) {
+  const n = initMagicState(plan, mst);
+  if (!plan) return n;
+  let b = magicBudget(plan, n);
+  for (const k of [...(plan.defaultPaths ?? []), ...PATH_KEYS]) {
+    if (b.pathSpent >= b.pathMax) break;
+    if (n.paths[k] === 0) { n.paths[k] = 1; b = magicBudget(plan, n); }
+  }
+  if (!plan.pathOnly) {
+    for (const k of [...(plan.defaultSchools ?? []), ...SCHOOL_KEYS]) {
+      if (b.schoolSpent >= b.schoolMax) break;
+      if (n.schools[k] === 0) { n.schools[k] = 1; b = magicBudget(plan, n); }
+    }
+  }
+  const allowed = eligibleSpells(allSpells, n, plan);
+  for (const sp of allowed) {
+    if (n.spells.length >= (plan.spellBudget ?? 0)) break;
+    if (!n.spells.includes(sp.uuid)) n.spells.push(sp.uuid);
+  }
+  return n;
+}
+
+/** Pure: short text summary of opened Paths & Schools (e.g. "Fire 1 · Evocation 1"). */
+export function magicSummaryText(mst, plan = null) {
+  const parts = [];
+  for (const k of PATH_KEYS) { const r = clampRank(mst?.paths?.[k]); if (r > 0) parts.push(`${TWOD12.paths[k]} ${r}`); }
+  if (!plan?.pathOnly) for (const k of SCHOOL_KEYS) { const r = clampRank(mst?.schools?.[k]); if (r > 0) parts.push(`${TWOD12.schools[k]} ${r}`); }
+  return parts.join(" \u00b7 ");
+}
+
+/** Pure: render the shared two-column Magic selection pane (Paths, Schools if not pathOnly, Allowed Spells, right Spell Card preview). */
+export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-cr", openUuid = "", className = "" } = {}) {
+  const b = magicBudget(plan, mst);
+  const allowed = eligibleSpells(allSpells, mst, plan);
+  const view = openUuid && (allowed.some(s => s.uuid === openUuid) || cards[openUuid]) ? openUuid : (mst.spells[0] ?? allowed[0]?.uuid ?? "");
+  const rankCell = (kind, key, label, val, fixed, spent, max) => {
+    const min = fixed ? 1 : 0;
+    const canDown = val > min, canUp = spent < max && val < 6;
+    return `<div class="mg-rcell${val > 0 ? " on" : ""}${fixed ? " fixed" : ""}"><span class="mg-rn">${escHtml(label)}</span><span class="mg-step"><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="-1"${canDown ? "" : " disabled"} aria-label="1 less in ${escHtml(label)}">&minus;</button><b>${val || "&mdash;"}</b><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="1"${canUp ? "" : " disabled"} aria-label="1 more in ${escHtml(label)}">+</button></span></div>`;
+  };
+  const pathCells = PATH_KEYS.map(k => rankCell("path", k, TWOD12.paths[k], clampRank(mst.paths?.[k]), (plan.fixedPaths ?? []).includes(k), b.pathSpent, b.pathMax)).join("");
+  const schoolBlock = plan.pathOnly ? "" : `${olHead({ n: "Schools", as: `<b>${b.schoolSpent} / ${b.schoolMax}</b>`, flat: true })}<div class="mg-rgrid">${SCHOOL_KEYS.map(k => rankCell("school", k, TWOD12.schools[k], clampRank(mst.schools?.[k]), (plan.fixedSchools ?? []).includes(k), b.schoolSpent, b.schoolMax)).join("")}</div>`;
+  const spellRows = allowed.length ? allowed.map(sp => {
+    const on = mst.spells.includes(sp.uuid);
+    // the outline's row (its picture, its name, its Frequency), as every list of cards to choose; the click chooses or drops it and shows its card
+    return olRow({ ...sp, sub: sp.fq ? "" : sp.ranks }, { attrs: `${attr}="mspell" data-v="${escHtml(sp.uuid)}" aria-pressed="${on}"`, sel: sp.uuid === view, mark: on ? "on" : "off" });
+  }).join("") : '<p class="mu">No spells match these ranks.</p>';
+  return `${className ? `<div class="hd"><h2>${escHtml(className)} <small>Magic</small></h2></div>` : ""}<div class="cols lv mg-cols"><div class="left">${olHead({ n: "Paths", as: `<b>${b.pathSpent} / ${b.pathMax}</b>`, flat: true })}<div class="mg-rgrid">${pathCells}</div>${schoolBlock}${olHead({ n: "Spells", as: `<b>${b.spellMax > 0 ? `${b.spellSpent} / ${b.spellMax}` : allowed.length}</b>`, flat: true })}<div class="ol-rows">${spellRows}</div></div><div class="ol-card mg-preview">${cards[view] ?? ""}</div></div>`;
+}

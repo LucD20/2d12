@@ -13,6 +13,7 @@ import { crState, crAct, crHtml, crMissing, crClassResult, gatherSrc, docsOfType
 import { buildOutline, olPicGuard } from "./outline.mjs";
 import { classTalentSlots } from "./classwindow.mjs";
 import { folkLockReason, folkFeatureLock, folkFeatureOf, applyFolkChoices } from "./folkwindow.mjs";
+import { magicStepPlan, initMagicState, isSpellAction } from "./magic.mjs";
 import { TWOD12 } from "./config.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
 const F = "twod12";
@@ -24,12 +25,13 @@ const LOOK = new Set(["step", "fold", "open", "fopen"]), FOLK = new Set(["hpick"
  * Pure: what the window shows. built: the character has its class (its level 1 is confirmed); level: the "Level N" step; gm; chooses: the folk
  * has a choice (two Attributes, a Health side); character: a PC. The folk's locks are the Folk window's own.
  */
-export function choicesView({ built = false, hasClass = built, level = 1, gm = false, chooses = false, character = true, hasFolk = true } = {}) {
+export function choicesView({ built = false, hasClass = built, level = 1, gm = false, chooses = false, character = true, hasFolk = true, magic = false } = {}) {
   const L = Math.max(1, Number(level) || 1);
   // hasClass: a class is on the sheet (also while another is dropped over it): the folk's locks read it
   const folkLock = folkLockReason({ gm, character, hasClass, chooses }), featLock = folkFeatureLock({ gm, character, hasClass });
   // a folk with nothing to choose shows its Attributes in the heading, as a locked one does
-  const v = { kind: "choices", level: L, steps: ["Folk", "Class", `Level ${L}`], rail: false, talent: true, see: built, built, folkSee: !!folkLock || !chooses, featSee: !!featLock };
+  const v = { kind: "choices", level: L, steps: ["Folk", "Class", `Level ${L}`, ...(magic && !built ? ["Magic"] : [])],   // Magic: a caster chooses its Paths, Schools and spells before level 1 is confirmed (its Spells tab shows them after)
+    rail: false, talent: true, see: built, built, folkSee: !!folkLock || !chooses, featSee: !!featLock };
   v.folkEdit = hasFolk && (!v.featSee || (chooses && !folkLock));   // something of the folk can still change
   return v;
 }
@@ -77,8 +79,8 @@ export function picksOf(cls, level, flagPicks = {}, items = []) {
 }
 
 /** Pure: the window's state for a character. a: { folk: { chosen, side, feature }, cls: { attrs, lead, healthHigh, dp, hand } | null, picks, talent }. */
-export function choicesState(src, a, { level = 1, step = 2 } = {}) {
-  const st = { ...crState(src), kind: "choices", step: Math.max(0, Math.min(2, step)) };
+export function choicesState(src, a, { level = 1, step = 2, last = 2 } = {}) {
+  const st = { ...crState(src), kind: "choices", step: Math.max(0, Math.min(last, step)), last };
   st.folk = src.folks[0]?.uuid ?? ""; st.cls = src.classes[0]?.uuid ?? "";
   if (a.folk) { st.hPicks = [...(a.folk.chosen ?? [])]; st.hSide = a.folk.side ?? ""; st.feat = a.folk.feature ?? ""; }
   if (a.cls) { st.attrList = [...(a.cls.attrs ?? [])]; st.lead = a.cls.lead || "weapon"; st.healthHigh = a.cls.healthHigh || "vigor"; st.dp = [...(a.cls.dp ?? [])]; }
@@ -103,11 +105,12 @@ export async function gatherChoices(actor, { level = 1, cls = null, owned = [] }
   const folk = actor.itemTypes?.folk?.[0] ?? null, own = actor.itemTypes?.class?.[0] ?? null, c = cls ?? own, built = !cls && !!own;
   const L = built ? Math.max(1, Math.min(Number(level) || 1, Math.max(1, Number(actor.system?.level) || 1))) : 1;
   const mine = actor.items.filter(i => ["action", "feature", "talent"].includes(i.type));
+  const plan = !built && c ? magicStepPlan(c.name, c.system) : null;
   const src = await gatherSrc({ folkDocs: folk ? [folk] : [], classDocs: c ? [c] : [], levels: [...new Set([1, L])],
-    talentDocs: built || !c ? [] : await docsOfType("talent", e => e.system?.group === "skill"), more: built ? mine.map(i => [sourceOf(i), i]) : [] });
+    talentDocs: built || !c ? [] : await docsOfType("talent", e => e.system?.group === "skill"), spellDocs: plan ? (await docsOfType("action")).filter(isSpellAction) : [], more: built ? mine.map(i => [sourceOf(i), i]) : [] });
   src.owned = owned;
   const gm = !!game.user?.isGM, chooses = !!(folk?.system?.pickTwo || folk?.system?.pickHealth);
-  const v = choicesView({ built, hasClass: !!own, level: L, gm, chooses, character: actor.type === "character", hasFolk: !!folk });
+  const v = choicesView({ built, hasClass: !!own, level: L, gm, chooses, character: actor.type === "character", hasFolk: !!folk, magic: !!plan });
   const items = mine.map(i => ({ flags: i.flags?.[F] ?? {}, source: sourceOf(i) }));
   const ts = c ? sectionsAt(c.system, 1).find(s => s.kind === "talent") : null;
   const st = choicesState(src, {
@@ -116,7 +119,8 @@ export async function gatherChoices(actor, { level = 1, cls = null, owned = [] }
     hand: actor.system?.mainHand,
     picks: built ? picksOf(own.system, L, own.getFlag(F, "classPicks")?.[L] ?? {}, items) : {},
     talent: built && ts ? (items.find(i => Number(i.flags.classLevel) === 1 && i.flags.classSection === ts.id)?.source ?? "") : ""
-  }, { level: L, step: built ? 2 : c ? 1 : 0 });
+  }, { level: L, step: built ? 2 : c ? 1 : 0, last: v.steps.length - 1 });
+  if (plan) st.magic = initMagicState(plan);
   if (built) {
     v.numbers = numbersOf(actor) ?? undefined;
     const filled = new Set(actor.items.map(i => i.getFlag?.(F, "slot")).filter(Boolean));

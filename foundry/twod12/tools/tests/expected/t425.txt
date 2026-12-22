@@ -1,5 +1,5 @@
 --- the fold memory
-the group keys: g:roll, g:each, g:dmg, g:def
+the group keys: g:overcast, g:roll, g:each, g:dmg, g:def
 kept: {"g:roll":true,"g:def":false} | nothing saved: {}
 restored on a fresh open only: true
 written on a heading's click: true

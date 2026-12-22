@@ -111,7 +111,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
       // v0.0.289 (PACK SHEET): Down mode's buttons, the Upkeep tab's Recovery, the Build tab's Review and the class card's Choices
       downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass, toggleFold: CharacterSheet.toggleFold, openChoices: CharacterSheet.openChoices,
-      rollSkill: CharacterSheet.rollSkill, stepSkill: CharacterSheet.stepSkill, toggleSkills: CharacterSheet.toggleSkills   // v0.0.662: the Skills tab
+      rollSkill: CharacterSheet.rollSkill, stepSkill: CharacterSheet.stepSkill, toggleSkills: CharacterSheet.toggleSkills,   // v0.0.662: the Skills tab
+      spellFilter: CharacterSheet.spellFilter   // v0.0.905: the Spells tab's Path/School filter
     }
   };
   static PARTS = { main: { template: "systems/twod12/templates/actor-sheet-pc.hbs" } };   // v0.0.289 (PACK SHEET); the NPC sheet uses the same template since v0.0.291
@@ -1677,6 +1678,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async toggleLoaded(event, target) {
     const w = this._item(target);
     if (w) await w.update({ "system.unloaded": !w.system.unloaded });
+  }
+
+  static spellFilter(event, target) {
+    this._spellFilter = target?.dataset?.filter || "all";
+    this.render();
   }
 }
 
