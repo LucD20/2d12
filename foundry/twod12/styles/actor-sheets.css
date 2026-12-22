@@ -1061,5 +1061,4 @@
   /* the Upkeep tab's Roll Dying and Roll Shattered: their words were pale pink on pale pink */
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps-wroll { color: var(--ui-ink); }
   /* the line under the name: full strength (at 85% it was under 4.5:1) */
-  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-l1 { opacity: 1; }
 }

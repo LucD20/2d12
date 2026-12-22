@@ -60,6 +60,7 @@
 
   --ui-vig: #9e423c;
   --ui-vig-ink: #e0968f;
+  --ui-bar-fill: 0.78;   /* how solid a HUD pool bar is under its words (v0.0.928) */
   --ui-res: #5976a8;
   --ui-res-ink: #b2c8ed;
 
@@ -243,6 +244,7 @@
 
   --ui-vig: #8a322c;
   --ui-vig-ink: #7d2923;
+  --ui-bar-fill: 0.92;
   --ui-res: #355285;
   --ui-res-ink: #2a4473;
 

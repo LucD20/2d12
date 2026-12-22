@@ -824,6 +824,7 @@ a.twod12-inline .calc { font-size: .8em; opacity: .75; margin-left: 2px; }
    the window's own background is removed (the sheet below the header is opaque anyway) and the header is a translucent dark glass over the canvas.
    Tweak live with --twod12-hdr / --twod12-hdr-blur on the window (see the changelog). */
 .application.twod12.twod12-actor { --twod12-hdr: rgba(20, 22, 30, 0.55); --twod12-hdr-blur: 4px; background: none !important; }
+.application.twod12.twod12-actor.theme-light { --twod12-hdr: rgba(20, 22, 30, 0.72); }   /* v0.0.928: the title at 3.9:1 over a light map */
 .application.twod12.twod12-actor > .window-header { background: var(--twod12-hdr) !important; backdrop-filter: blur(var(--twod12-hdr-blur)); -webkit-backdrop-filter: blur(var(--twod12-hdr-blur)); }
 
 /* v0.0.143: a shorter title bar on actor sheets (about 28px instead of Foundry's 36px). */
@@ -3415,7 +3416,7 @@ a.twod12-inline:hover, a.twod12-inline:hover .ti-name, a.twod12-inline .ti-name:
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-name { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: transparent; color: inherit; box-shadow: none;
   font: 600 20px/1.2 "Source Serif 4", serif; font-variant: normal; letter-spacing: 0; text-transform: none; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-name:hover, .twod12-actor .twod12.sheet.pcs.ps2 .ps2-name:focus { border-bottom-color: currentColor; outline: none; }
-.twod12-actor .twod12.sheet.pcs.ps2 .ps2-l1 { font-size: 12.5px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-actor .twod12.sheet.pcs.ps2 .ps2-l1 { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-l1 a { color: inherit; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-who { display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; white-space: nowrap; opacity: .9; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-who b { font-size: 14px; }
 .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tools { display: flex; gap: 10px; font-size: 14px; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tools a { color: inherit; opacity: .8; cursor: pointer; } .twod12-actor .twod12.sheet.pcs.ps2 .ps2-tools a:hover { opacity: 1; }

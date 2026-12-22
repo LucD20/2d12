@@ -902,6 +902,7 @@
    nothing behind it, a see-through ring round the sheet; as the actor sheets: no padding, and the frame line on the sheet's own edge color */
 .twod12-type .application.twod12-styled.twod12.item { --header-height: 28px; background: none !important; padding: 0; border-color: var(--ui-border); }
 .twod12-type .application.twod12-styled.twod12.item > .window-header { background: rgba(20, 22, 30, 0.55) !important; backdrop-filter: blur(4px); height: var(--header-height); min-height: 0; flex: 0 0 var(--header-height); padding-block: 0; font-size: 13px; }
+.twod12-type .application.twod12-styled.twod12.item.theme-light > .window-header { background: rgba(20, 22, 30, 0.72) !important; }
 .twod12-type .application.twod12-styled.twod12.item > .window-header .header-control { --button-size: 22px; }
 .twod12-type .application.twod12-styled.twod12.item > .window-content { padding: 0 !important; margin: 0; }
 .twod12-type .application.twod12-styled .sk nav.tabs { background: var(--ui-panel) !important; border-top: 0 !important; border-bottom: 1px solid var(--ui-rule-gold) !important; }

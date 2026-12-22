@@ -20,7 +20,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.927: one AP mark and one cost chip everywhere; Lucas: "The AP chips should all be the same, sheet, chat, strip etc")** t619.
 - [x] **(v0.0.927: the Token HUD's status list shows the painted condition icons; Lucas: "fix the token hud not showing the new icons")** The icons on the tokens and the HUD's pills keep the line icons (v0.0.907).
 - [x] **(v0.0.927: the contrast faults seen on the way)** Light status icons, the weapon card's head and Tier headings, the "2d" badge, the Turn dock's Reaction icon, the damage window's Critical line.
-- [ ] **Low contrast left in Modern (seen by `gallery/looks/shoot.mjs`):** the light HUD's "Surge" (3.9:1), Resolve and Vigor bar labels (4.2 and 4.4), "Reach 1" and "[V/R]" on a hovered line (4.1).
+- [x] **(v0.0.928: the faint labels in Modern; Lucas: "Fix the faint labels in Modern too")** Surge, the Vigor and Resolve bars, Distance and pools on an Action's line, the dark PC sheet's Level line, the light sheets' title bar. Not tried in Foundry.
 
 ## THE LIGHT SHEET (Lucas, 2026-12-22: "light mode doesnt look that good anymore, why?"; v0.0.922, `pack-light-sheet`; not tried in Foundry)
 

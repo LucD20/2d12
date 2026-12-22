@@ -105,6 +105,14 @@
    "name": "2. Light Mode",
    "items": [
     {
+     "id": "n928-faint-labels",
+     "v": "v0.0.928",
+     "title": "Faint labels in Modern",
+     "do": "With Look on Modern, open the sheet of **Aveline (level 1)** and select Aveline's token in a fight against an **Orc Warrior**. In Light, look at the HUD's Surge badge and Vigor and Resolve bars, hover an Action's line, and move the sheet's title bar over a bright part of the map. Repeat in Dark.",
+     "expect": "Surge, the words on both bars, the Distance and [V/R] on the hovered line, the sheet's Level line and the window's title are easy to read. The title bar is still see-through. Nothing moved.",
+     "rev": 1
+    },
+    {
      "id": "n927-classic-rest",
      "v": "v0.0.927",
      "title": "Classic on every window, one AP mark, the Token HUD's icons",

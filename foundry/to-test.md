@@ -75,6 +75,10 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n928-faint-labels · v0.0.928 · Faint labels in Modern
+Do: With Look on Modern, open the sheet of **Aveline (level 1)** and select Aveline's token in a fight against an **Orc Warrior**. In Light, look at the HUD's Surge badge and Vigor and Resolve bars, hover an Action's line, and move the sheet's title bar over a bright part of the map. Repeat in Dark.
+Expect: Surge, the words on both bars, the Distance and [V/R] on the hovered line, the sheet's Level line and the window's title are easy to read. The title bar is still see-through. Nothing moved.
+
 ### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
 Do: In 2d12 Settings set Look to Classic. Start a fight with **Aveline (level 1)** and an **Orc Warrior**. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer. Repeat in Light, then with Look on Modern.
 Expect: Aveline's AP are the same mark on the sheet, the HUD, the party strip, the combat strip, the Turn dock and the end-of-turn card: blue when there, empty when spent, a red bar when Slowed took it (not in the Turn dock). A cost chip ("1 AP") is bronze in chat and windows. The status list shows the painted condition icons, readable in Light. In Classic each window has a bronze edge and a leather title bar, with nothing cut or moved.
