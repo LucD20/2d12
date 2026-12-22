@@ -5,6 +5,15 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
+
+- [x] **(Chapter 2, Rounds and Durations)** Aligned `02-turns.md` line 344 with line 37 (`Swapping Initiative`): round-duration effects count down at the end of the initiative slot they were applied in, while a swapping creature's own EoT effects wait until its paused turn ends (Lucas: "Lets keep line 37 then").
+- [ ] **Future Tank-main class — `Bastion of Light`** (`book/ideas/rules-bending-actions.md`): Round, 1 or 2 AP; your space (and at 2 AP, two Reach squares) counts as a solid wall for enemies' LoE, Cover, Corners, and Collision while allies ignore it.
+- [ ] **Talent — `Stand in Their Stead`** (`book/ideas/rules-bending-actions.md`): Round, 1R Interrupt (2 sq.); swap squares with a same-Size willing ally before a single-target `[Strike]` roll and become its target instead (price `Round` vs. `Encounter`).
+- [ ] **Paladin — `Sacred Oath`** (`book/ideas/rules-bending-actions.md`): Round, 1 AP Appeal Save (`Judge` gives 1 Bane); punishes targeting another creature (not you) with `[R] 1d6! Ho` (`1d8!` if Profane) before the roll (+ `Vulnerable 1 (EoT)` on T1; T3 `Provoked 1`). Dice and T1 rider to price.
+- [ ] **Archer — `Bank Shot`, `Crossfire`, `Spoiling Shot`** (`book/ideas/rules-bending-actions.md`): `Bank Shot` (1/2 AP wall bounce for LoE/Cover + angled Push; distinct from `Ricochet`); `Crossfire` (1 AP ranged Flanking opposite an Engaged ally for `[Projectile, Ranged, Strike]`); `Spoiling Shot` (1R Interrupt vs. Body DC: T1 1 Bane, T2 `Pressed 1 (EoT)`, T3 `Doomed`, Crit disrupts).
+- [ ] **Scoundrel — `Put Them Between Us`, `Wait Your Turn`, `Blind Spot` (higher level)** (`book/ideas/rules-bending-actions.md`): `Put Them Between Us` (1/2 AP swap + High cover + 0R T1 redirect); `Wait Your Turn` (Encounter 1R vs. Mind DC: T1 nothing, T2 swap turn with same-side creature, T3 swap with any creature); `Blind Spot` saved for higher level.
+
 ## NO SWAPPING ON A REST (Lucas, 2026-12-21; `pack-build-choices`, Foundry v0.0.902)
 
 - [x] **(Chapters 5, 10, 11 and Skills, the Glossary, the Fighter's Fundamentals; Foundry v0.0.902)** "Lets remove all changes from Stage 0 Rest. Remove it completely. No changing after picking. This I will do later." The section "Swapping on a Rest" is gone whole: the level list's choices, the Modifiers' order, Defense points, the folk feature, skill points, Knowledge subjects, spells, and its optional rule.

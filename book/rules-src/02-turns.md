@@ -341,7 +341,7 @@ An Action against a creature rolls against one of its three **Defenses**; some A
 
 ## Rounds and Durations
 
-Each position in the turn order is an **initiative slot**. Effects end at the end of an initiative slot, not of a creature: if a creature swaps initiative, an EoT effect still ends at the end of the slot the creature was in when the effect was applied.
+Each position in the turn order is an **initiative slot**. Round-duration effects count down at the end of the initiative slot they were applied in, not of a creature; if a creature swaps initiative, its own EoT effects wait until its paused turn ends (see [[Swapping Initiative]]).
 
 ### Until
 
