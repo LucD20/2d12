@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t611.mjs)
-// v0.0.913 (mockup sheet-tabs, A; Lucas: "A but no mouse hover tooltips"): each tab of the PC and NPC sheets has its own symbol and its page,
+// v0.0.914 (mockup sheet-tabs, A; Lucas: "A but no mouse hover tooltips"): each tab of the PC and NPC sheets has its own symbol and its page,
 // every count its box, and no tab a hover name.
 import fs from "node:fs";
 const src = p => fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");

@@ -53,7 +53,7 @@ Do: Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tir
 Expect: Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.
 Rev: 1
 
-### n913-sheet-tabs · v0.0.913 · The sheet's tabs as symbols
+### n914-sheet-tabs · v0.0.914 · The sheet's tabs as symbols
 Do: Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.
 Expect: Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.
 
@@ -63,9 +63,9 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
-### n911-color-light · v0.0.912 · Color on the headings, in light mode
-Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab.
-Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. Say also if the Builder's Assess skill chips are dark with unreadable text (they looked so in the mockups).
+### n911-color-light · v0.0.913 · Color on the headings, in light mode
+Do: In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab, add a skill to Assess and a Fire Resistance.
+Expect: The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.
 
 ### n846-light · v0.0.880 · Light mode, and a sheet set to its own theme
 Do: Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.

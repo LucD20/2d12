@@ -60,8 +60,8 @@
      "rev": 1
     },
     {
-     "id": "n913-sheet-tabs",
-     "v": "v0.0.913",
+     "id": "n914-sheet-tabs",
+     "v": "v0.0.914",
      "title": "The sheet's tabs as symbols",
      "do": "Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.",
      "expect": "Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.",
@@ -82,10 +82,10 @@
    "items": [
     {
      "id": "n911-color-light",
-     "v": "v0.0.912",
+     "v": "v0.0.913",
      "title": "Color on the headings, in light mode",
-     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab.",
-     "expect": "The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. Say also if the Builder's Assess skill chips are dark with unreadable text (they looked so in the mockups).",
+     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab, add a skill to Assess and a Fire Resistance.",
+     "expect": "The fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.",
      "rev": 1
     },
     {

@@ -493,7 +493,7 @@
   background: var(--ui-bg);
   color: var(--ui-ink);
 }
-/* v0.0.913 (mockup sheet-tabs, A): symbols; the selected tab opens to its name and is joined to the page. No hover names (Lucas, 2026-12-22). */
+/* v0.0.914 (mockup sheet-tabs, A): symbols; the selected tab opens to its name and is joined to the page. No hover names (Lucas, 2026-12-22). */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs {
   background: var(--ui-panel);
   border-bottom: 1px solid var(--ui-rule-gold);
@@ -890,7 +890,7 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .flds { display: flex; flex-wrap: wrap; gap: 5px 16px; align-items: center; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .chips { display: flex; flex-wrap: wrap; gap: 5px 8px; align-items: center; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-note { margin: 4px 0 0; font-size: 12px; font-style: italic; color: var(--ui-mute); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-d, var(--ui-mute)); display: inline-flex; align-items: center; gap: 5px; padding: 1px 3px 1px 7px; border: 1px solid color-mix(in srgb, var(--sc) 60%, transparent); border-radius: var(--ui-radius-sm); white-space: nowrap; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip { --sc: var(--sc-d, var(--ui-mute)); background: var(--ui-panel-2); color: var(--ui-ink); display: inline-flex; align-items: center; gap: 5px; padding: 1px 3px 1px 7px; border: 1px solid color-mix(in srgb, var(--sc) 60%, transparent); border-radius: var(--ui-radius-sm); white-space: nowrap; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip i { font-style: normal; font-weight: 700; color: var(--sc); }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip i.ico { font-size: 11px; }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-chip b { font-weight: 700; }
