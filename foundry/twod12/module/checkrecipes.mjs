@@ -601,7 +601,7 @@ export function moreRecipes(h) {
               // v0.0.796 (Lucas's report of v0.0.795): the bar is the card's (the card opened from the sheet: buildSoloCard), not the sheet's row
               const { buildSoloCard, traitWords } = await import("./actioncard.mjs");
               const html = await buildSoloCard(frays, { actor });
-              const bar = html.match(/<div class="ap-title">[\s\S]*?<\/div>/)?.[0] ?? "";
+              const bar = html.match(/<div class="ap-title[^"]*">[\s\S]*?<\/div>/)?.[0] ?? "";
               a.check("Frays of Sleep's bar reads Astral 1 • Thaumaturgy 1", /Astral 1 • Thaumaturgy 1/.test(bar), bar.replace(/<[^>]+>/g, " ").trim().slice(0, 120));
               const words = String(traitWords(frays.system.traits ?? []) ?? "").replace(/<[^>]+>/g, " ");
               a.check("No Path or School chip in its traits", !/astral|thaumaturgy/i.test(words), words.trim().slice(0, 120));

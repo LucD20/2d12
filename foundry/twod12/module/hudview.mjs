@@ -5,7 +5,7 @@
 //   The marks (book/research/ui-marks-and-state.md): AP squares, the Reaction Point a diamond, Strikes slashes, a hairline between them, the same shapes
 //   on every turn (the carousel's out-of-turn diamonds of v0.0.201 are gone); a filled mark is one still there. AP above the maximum (an effect that grants AP) and a second Reaction Point add marks of the same kind.
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
-import { esc, condGlyphHtml } from "./util.mjs";
+import { esc, wash, condGlyphHtml } from "./util.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
 
 export const HUD_TABS_PC = [["act", "Actions"], ["rx", "Reactions"], ["basic", "Basic"], ["feat", "Features"]];   // v0.0.881: Features
@@ -102,7 +102,7 @@ export function lineHtml(l) {
 }
 /** The columns of a tab: one per Frequency that has something, its word with its small square on a rule. cols = [{ key, label, fq, lines, more }] */
 export const colsHtml = cols => (cols.length
-  ? `<div class="hb-cols">${cols.map(c => `<div class="hb-col" style="--fq:${esc(c.fq ?? "#b3a68e")}"><div class="hb-ch">${esc(c.label)}</div>${c.lines.map(l => `${l.gw ? `<div class="hb-gw">${esc(l.gw)}</div>` : ""}${lineHtml(l)}`).join("")}${c.more ? `<button type="button" class="hb-more" data-hud="more" data-col="${esc(c.key)}">${esc(c.more)}</button>` : ""}${(c.cancels ?? []).map(x => `<button type="button" class="hb-more" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel ${esc(x.source)}</button>`).join("")}</div>`).join("")}</div>`
+  ? `<div class="hb-cols">${cols.map(c => `<div class="hb-col" style="--fq:${esc(c.fq ?? "#b3a68e")}"><div class="hb-ch${c.label ? wash(c.key) : ""}">${esc(c.label)}</div>${c.lines.map(l => `${l.gw ? `<div class="hb-gw">${esc(l.gw)}</div>` : ""}${lineHtml(l)}`).join("")}${c.more ? `<button type="button" class="hb-more" data-hud="more" data-col="${esc(c.key)}">${esc(c.more)}</button>` : ""}${(c.cancels ?? []).map(x => `<button type="button" class="hb-more" data-hud="grantcancel" data-effect="${esc(x.effect)}">Cancel ${esc(x.source)}</button>`).join("")}</div>`).join("")}</div>`
   : '<div class="hb-cols"><span class="hb-none">Nothing here.</span></div>');
 
 /** The side panel: the hands, the conditions on the creature, then a waiting Reaction (Use / Pass) or the NPC's notes. */

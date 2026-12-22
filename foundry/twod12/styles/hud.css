@@ -787,6 +787,12 @@
   flex: none;
 }
 .twod12-hud .hb-ch:empty::before { display: none; }
+/* v0.0.911: a Frequency's heading fades from its color, as on the sheet (primitives.css "Washes") */
+.twod12-hud .hb-ch[class*="wh-"] {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash-hud), var(--wbc, var(--ui-wash-base-card))), var(--ui-panel) 85%);
+  border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--wh), var(--ui-ink) var(--ui-wash-lift)) var(--ui-wash-rule), var(--ui-bg));
+  color: var(--ui-mute);
+}
 /* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency column ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
 .twod12-hud .hb-gw {
   font-size: 10.5px;

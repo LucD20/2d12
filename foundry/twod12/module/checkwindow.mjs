@@ -5,7 +5,7 @@
 // A Check is the roll dialog's own input (rolldlg.mjs): one creature "none" holding the DC, the sources as chips, so the sums, the limits of the
 // names and the Tier bar are the roll dialog's code. It answers askRoll's result as before ({ dc, mod, boons, banes, favored, doomed, fx }) and the
 // roll mode, the creatures it was against (vs) and the extra sources (extraMods) now.
-import { esc } from "./util.mjs";
+import { esc, wash } from "./util.mjs";
 import { TWOD12, highlightText } from "./config.mjs";
 import * as RD from "./rolldlg.mjs";
 const { ApplicationV2 } = foundry.applications?.api ?? {};
@@ -137,7 +137,7 @@ export function checkRollHtml(st, rst = checkState(st)) {
   const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr;
   const vs = st.vs?.names ? `<div class="rdc-l"><b>Against</b><span>${esc(st.vs.names)}: ${st.vs.count > 1 ? (st.vs.each ? `each one's ${esc(vsA)} DC` : `the highest ${esc(vsA)} DC`) : `${esc(vsA)} DC`}${st.vs.banes ? `, 1 Bane per creature past the first` : ""}</span></div>` : "";
   const tiers = st.tiers && [1, 2, 3].some(n => String(st.tiers[`t${n}`] ?? "").trim()) ? `<div class="rdc-tiers">${[1, 2, 3].map(n => `<div class="rdc-l rdc-tier t${n}"><b>Tier ${n}</b><span>${highlightText(esc(saveTierWords(st.tiers[`t${n}`])))}</span></div>`).join("")}</div>` : "";
-  const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
+  const card = `<div class="rd-card${vs || tiers ? "" : " bare"}"><div class="rdc-head${wash(st.attrKey)}"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div>${vs}${tiers}</div>`;
   // "The roll": the fixed row, a line a source (Effects, what the roll was asked with), the notices, the notes
   const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), k = RD.creatureCalc(inp, rst, "none");
   const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
@@ -164,7 +164,7 @@ export function checkRollHtml(st, rst = checkState(st)) {
 function splitRollHtml(st, rst, inp, attr) {
   const who = `<span class="ckd-who">${st.actorImg ? `<img class="rd-cimg" src="${esc(st.actorImg)}" alt="">` : ""}${esc(st.actorName ?? "")}</span>`;
   const vsA = TWOD12.attributes?.[st.vs?.attr] ?? attr, live = RD.liveCreatures(inp, rst);
-  const card = `<div class="rd-card"><div class="rdc-head"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div><div class="rdc-l"><b>Against</b><span>${esc(live.map(c => c.name).join(", "))}: each one's ${esc(vsA)} DC</span></div></div>`;
+  const card = `<div class="rd-card"><div class="rdc-head${wash(st.attrKey)}"><h1 class="rd-name">${esc(st.heading || st.title || "")}</h1>${who}</div><div class="rdc-l"><b>Against</b><span>${esc(live.map(c => c.name).join(", "))}: each one's ${esc(vsA)} DC</span></div></div>`;
   const all = RD.chipsOf(inp, rst, "shared"), less = RD.lessOf(all, rst), t = RD.tally(all, rst), k = { ...t, ...RD.bbState(t), bbAdd: RD.bbState(t).add };
   const notes = (st.notes ?? []).map((n, i) => ({ id: `cknote:${i}`, state: "note", amount: "Note", cls: "", name: n.title, where: n.title !== n.name && n.name ? n.name : "", lasts: "", text: n.text ?? "" }));
   const notices = (st.notices ?? []).map((n, i) => ({ id: `ckinfo:${i}`, state: "fixed", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.why ?? "" }));

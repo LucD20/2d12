@@ -20,7 +20,7 @@ import { modifierList, damageSteps } from "./effects.mjs";
 import { collectBonuses, bonusesNotNow } from "./bonus.mjs";
 import { versionButtons, rollStripChips, modText, rollsItself } from "./cardview.mjs";
 import { costPill } from "./sheetmodel.mjs";
-import { esc } from "./util.mjs";
+import { esc, wash } from "./util.mjs";
 import { cardModel, shortModel, tierLines } from "./cardmodel.mjs";   // Pack CARD-ONE step 2
 
 const enrich = async (txt, doc = null) => highlightText(await foundry.applications.ux.TextEditor.implementation.enrichHTML(txt ?? "", doc ? { relativeTo: doc } : {}));
@@ -234,7 +234,7 @@ export async function buildFeatureCard(item, { actor = null } = {}) {
  * (the chat's Card button, the Action sheet's preview, a condensed row's hover card, the class window, the older sheets' panels): a title line
  * (the name, and the cost or the kind) on top of buildActionCard / buildFeatureCard. No Use buttons: these are for reading.
  */
-export const soloTitle = (name, right = "", fqKey = "") => `<div class="ap-title"><b>${esc(name)}</b>${right ? `<span class="ap-tcost">${fqKey ? `<i class="ap-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : ""}${esc(right)}</span>` : ""}</div>`;
+export const soloTitle = (name, right = "", fqKey = "") => `<div class="ap-title${wash(fqKey)}"><b>${esc(name)}</b>${right ? `<span class="ap-tcost">${fqKey ? `<i class="ap-fq fq-${esc(fqKey)}" aria-hidden="true"></i>` : ""}${esc(right)}</span>` : ""}</div>`;
 const KIND = { feature: "Feature", talent: "Talent", folk: "Folk", class: "Class" };   // v0.0.439 (CARD-ONE step 7): a Folk and a Class on this card too
 export async function buildSoloCard(item, { actor = null } = {}) {
   if (!item) return "";

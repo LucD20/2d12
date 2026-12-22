@@ -17,7 +17,7 @@ const e = { title: "Body Save", heading: "Body Save", actorName: "Durgan", attrK
   rollModes: [["publicroll", "Public Roll"], ["gmroll", "Private GM Roll"]], rollMode: "publicroll", notices: [], notes: [],
   mods: [{ id: "a:0", name: "Sickened 1", banes: 1, boons: 0, match: true, where: "on you", lasts: "EoE", text: "1 Bane." }, { id: "b:0", name: "Daunted", banes: 1, boons: 0, match: false, naWhy: "you don't see Ogre Chieftain now" }] };
 let rst = CW.checkState(e), h = CW.checkRollHtml(e, rst);
-console.log("head:", txt(h.match(/<div class="rdc-head">[\s\S]*?<\/div>/)[0]), "| no Cancel:", !/Cancel/.test(h), "| width:", CW.CheckRollWindow.DEFAULT_OPTIONS.position.width, "| classes:", CW.CheckRollWindow.DEFAULT_OPTIONS.classes.join(" "));
+console.log("head:", txt(h.match(/<div class="rdc-head[^"]*">[\s\S]*?<\/div>/)[0]), "| no Cancel:", !/Cancel/.test(h), "| width:", CW.CheckRollWindow.DEFAULT_OPTIONS.position.width, "| classes:", CW.CheckRollWindow.DEFAULT_OPTIONS.classes.join(" "));
 console.log("The roll open at first:", /data-key="ck:roll" aria-expanded="true"/.test(h), "| lines:", [...h.matchAll(/<div class="rd-line (\w+)(?: live)?">[\s\S]*?<span class="rd-lname">([^<]*)<\/span>/g)].map(m => `${m[2]} (${m[1]})`).join(", "));
 console.log("sum row:", txt(h.match(/<div class="rd-sum">[\s\S]*?<\/div>/)[0]), "| bar:", txt(h.match(/<footer class="rd-bar">[\s\S]*?<\/footer>/)[0]));
 console.log("result:", JSON.stringify(CW.checkResult(e, rst)));

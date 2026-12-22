@@ -58,12 +58,28 @@
      "do": "Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)**, **Sylwen (level 1)** and **Tobin (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.",
      "expect": "Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.",
      "rev": 1
+    },
+    {
+     "id": "n911-color-dark",
+     "v": "v0.0.911",
+     "title": "Color on the headings",
+     "do": "In dark mode open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain** (Actions and Effects tabs). Select Sylwen and look at the HUD. Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window. Roll a Body Save and an Appeal Check. Then create a character with **Kineticist** (both Gates) and one with **Witch** (the Magic step).",
+     "expect": "Each Frequency's heading fades from its color, with its line in that color. Name plates: gold for Sylwen, red for the Orc Warrior, violet for the Ogre Chieftain. The dialog and the chat card are blue behind Quick Shots; the damage blocks red (Vigor) or blue (Resolve); the Save red, the Check ochre. In creation the class name is on gold, Earth ochre, Fire red, and only a chosen Path has color. All text is easy to read, nothing is cut or moved.",
+     "rev": 1
     }
    ]
   },
   {
    "name": "2. Light Mode",
    "items": [
+    {
+     "id": "n911-color-light",
+     "v": "v0.0.911",
+     "title": "Color on the headings, in light mode",
+     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab.",
+     "expect": "The fades are pale, and the reds look like clay, not pink. All text is easy to read. Say also if the HUD's Vigor and Resolve numbers vanish over the empty part of the bar, or if the Builder's Assess skill chips are dark with unreadable text (both looked so in the mockups, and are older than this version).",
+     "rev": 1
+    },
     {
      "id": "n846-light",
      "v": "v0.0.880",

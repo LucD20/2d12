@@ -37,17 +37,18 @@
 
 /* 1. Illuminated Nameplate (PC gold double-rule / NPC rank accent) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate {
-  background: var(--ui-panel);
+  --wh: var(--ui-btn-primary-bg);   /* v0.0.911: the plate fades from the rank's color, a PC's from the gold */
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash-edge), var(--ui-panel)), var(--ui-panel) 62%);
   color: var(--ui-ink);
   border: 0;
   border-bottom: 1px solid var(--ui-rule-gold);
   box-shadow: inset 0 -2px 0 var(--ui-panel), inset 0 -3px 0 var(--ui-rule-inner);
   padding: 8px 12px;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-minion { border-left: 5px solid var(--ui-rk-minion); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-grunt { border-left: 5px solid var(--ui-rk-grunt); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-standard { border-left: 5px solid var(--ui-rk-standard); }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-elite { border-left: 5px solid var(--ui-rk-elite); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-minion { --wh: var(--ui-rk-minion); border-left: 5px solid var(--ui-rk-minion); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-grunt { --wh: var(--ui-rk-grunt); border-left: 5px solid var(--ui-rk-grunt); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-standard { --wh: var(--ui-rk-standard); border-left: 5px solid var(--ui-rk-standard); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-elite { --wh: var(--ui-rk-elite); border-left: 5px solid var(--ui-rk-elite); }
 
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-port {
   border: 1.5px solid var(--ui-rule-gold);
@@ -530,6 +531,13 @@
   border-bottom: 1px solid var(--ui-rule-gold);
   padding: 5px 4px 3px;
 }
+/* v0.0.911: a Frequency's heading fades from its color (primitives.css "Washes"); the Effects tab's two as their diamonds */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band[class*="wh-"],
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-bh[class*="wh-"] {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--wa, var(--ui-wash)), var(--wb, var(--ui-wash-base))), var(--ui-bg) 70%);
+  border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--wh), var(--ui-ink) var(--ui-wash-lift)) var(--ui-wash-rule), var(--ui-bg));
+}
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band.wh-encounter { --wa: var(--ui-wash-band-red); --wb: var(--ui-wash-base-band-red); }
 /* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency section ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-gw {
   font-family: var(--ui-font-body);

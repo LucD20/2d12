@@ -273,7 +273,7 @@ function levelPane(src, st, n, v) {
       const as = v.see ? esc(x.open.map(g => g.name).join(", ")) : x.full && x.needItems ? `${esc(x.word)} <b>${x.chosen.length} / ${x.needItems}</b>` : "";
       return sect(x, as, olGroupsHtml(x, { see: v.see, seg: (what, opts) => seg(opts.map(o => ({ act: what === "mode" ? "gmode" : "ggroup", v: x.s.id, on: o.on, l: o.l, extra: ` data-w="${esc(o.v)}"` }))),
         grant: u => see(u, v.see ? "" : "pad"), item: (u, on) => (!R(u) ? "" : v.see ? see(u) : manyRow(R(u), x.s.id, u, on, open === u)),
-        head: (key, name) => foldHead(st, key, { n: name }), folded: key => !!st.fold?.[key] }));
+        head: (key, name, hue) => foldHead(st, key, { n: name, hue }), folded: key => !!st.fold?.[key] }));
     }
     if (x.s.kind === "talent") {
       // the Skill Talent of level 1 is chosen here in the Choices window (creation has it in its Skills step); any other Talent slot is filled on the sheet
