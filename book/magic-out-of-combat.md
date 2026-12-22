@@ -36,7 +36,7 @@
 | A counterspell is a Talent tree | 99 |
 | A caster's Mastery outside fights is part of the Mastery review | 103 |
 
-**One sentence to reword when this piece exists:** the third Limit, "magic that lasts needs a fight to feed it", is true of battle spells only.
+**Reworded (2026-12-22, `magic-rules-draft.md`, section 11):** the third Limit, "magic that lasts needs a fight to feed it", is true of battle spells only.
 
 ### By Lucas's own rules for play outside combat (`items-economy.md`, Part 2; marked [Lucas] or [agreed] there; not in rules-src)
 
@@ -89,7 +89,7 @@ The research's diagnosis (`research/magic-vs-skills.md`): the gap is **breadth o
 | 1 | The spell is **certain** where the skill rolls | **Open.** The project's proposal for every out-of-combat ability is "no certainty" |
 | 2 | **One need a day:** a rare spell covers the day's one lock, and the at-will skill never gets its turn | **Open.** Depends on the price |
 | 3 | **No opportunity cost** | Mostly closed: the Surge held outside is 0 to 4, earned by encounters overcome, not by sleeping |
-| 4 | **A toolkit changed daily** | Partly open: few spells known, but swapped on a Rest |
+| 4 | **A toolkit changed daily** | Closed: few spells known, and no changing after picking (Lucas, 2026-12-21) |
 | 5 | **Magic is general by default:** what it can't do must be written | **Open.** The Limits of Magic have nothing on skills |
 | 6 | **Magic is exclusive:** nobody else can sense it, answer it or help | Partly closed: a casting is always noticed |
 | 7 | A bonus so large that the roll is decided | Closed: a rank is never a number |

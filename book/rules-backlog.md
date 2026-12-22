@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE MAGIC CHAPTER: ITS SOURCE IS READY (Claude, 2026-12-22; nothing in the book changed)
+
+- [x] **(`magic-rules-draft.md` rewritten; `decided.md`, `magic-design.md` section 7)** Decisions 1 to 143 read against today's chapters, the class pages and the newest branches (`pack-kineticist-doc`, `pack-light-sheet`). Each rule is marked as in the book, to write, or waiting.
+- [ ] **Five questions for Lucas** (`magic-rules-draft.md`, section 12): Save spells against Chapter 1; what pays for a Kineticist's Carry, Echo and Safe; what counts as using a Path or a School; whether an outside spell's Check is always rolled; the outside spells' name and the classes' pairs.
+- [ ] **Then the chapter,** after `pack-kineticist-doc` is merged (it adds seven spells to Chapter 10).
+
 ## KEEPING LOW-RANK SPELLS USEFUL, AND COSTING BENDS (Lucas, 2026-12-22; discussion, nothing in the book)
 
 - [x] **(magic-design 140 to 142; `decided.md` 1)** His worry: with no spell slots, why use an early spell once stronger ones open? Surge is the gate for the stronger ones (69). For spells that bend a rule, the four questions give the Surge cost.

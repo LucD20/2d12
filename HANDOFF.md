@@ -16,6 +16,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 - His checklist (`foundry/to-test.md`), Party 1's automation first (`foundry/party1-auto-plan.md`).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
+- Magic: 5 questions, `magic-rules-draft.md`.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).
 
 ## Known to be broken or behind
@@ -35,7 +36,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Reactions | `book/reactions-design.md` | |
 | Classes and cards | `book/class-charter.md`, `book/cards/README.md`, `book/cards/card-structure.md` | the cards: `book/cards/stage0/` |
 | Weapons, armor, shields | `book/cards/bows-redesign.md`, `swords-redesign.md`, `knives-redesign.md`, `picks-redesign.md`, `armor-redesign.md`, `shields-redesign.md` | other weapons: placeholders |
-| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-design.md`, `book/magic-out-of-combat.md` | guarded: `bash book/tools/guard.sh check` |
+| Magic, play outside a fight | `book/decided.md` (the map), `book/magic-rules-draft.md` (the source), `book/magic-design.md` | guarded: `book/tools/guard.sh` |
 | Talents | `book/talents-design.md` | the current cards: `book/cards/talents-playtest.md` |
 | Skills | `book/skills-design.md` | |
 | The look | `foundry/mockups/style-book.md`, `foundry/mockups/style-audit.md` | `foundry/twod12/styles/STYLE-MAP.md` |
@@ -43,6 +44,6 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 | Research outside the project | `book/research/README.md` (the index) | |
 | The numbers and tools | `book/ruler/README.md` | `foundry/twod12/tools/release-check.mjs` |
 
-Paused (records above): magic's rest, combat Talents (they start at level 2), the core rework's batch 5.
+Paused (records above): combat Talents (they start at level 2), the core rework's batch 5.
 
 House skills (`.claude/skills/`): `/testpack <branch>`, `/mergepack <branch>`, `/diagnose <bug>`.

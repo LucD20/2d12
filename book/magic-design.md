@@ -1,8 +1,8 @@
 # Magic: the design record
 
-> **Status (2026-11-20): CURRENT, the magic record (decisions 1 to 128, the authority for magic). Its summary is `decided.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
+> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 143, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
 
-**Started 2026-11-18** (the Magic brainstorm; MASTER-PLAN's D4, taken before D3 Skills). **Status: brainstorm. Nothing here is in the book.** This file is the record of the magic design, the way `book/cards/paladin-redesign.md` is the Paladin's: Lucas's words, every decision in order, what the rules already fix, and what is open. **Read it before any work on magic, and update it with every decision.** The day-by-day log stays in `rules-backlog.md`; the research is in `book/research/` (`dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`).
+**Started 2026-11-18** (the Magic brainstorm; MASTER-PLAN's D4, taken before D3 Skills). **Status: part of it is in the book as a trial (Chapter 10, 2026-12-01).** This file is the record of the magic design, the way `book/cards/paladin-redesign.md` is the Paladin's: Lucas's words, every decision in order, what the rules already fix, and what is open. **Read it before any work on magic, and update it with every decision.** The day-by-day log stays in `rules-backlog.md`; the research is in `book/research/` (`dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`).
 
 ---
 
@@ -318,9 +318,9 @@ Each School's usual pair: Evocation: Reach and Breadth. Alteration: Breadth and 
 Decided already: levels grow with use, the weapons' way, opened by a Talent or a class (17); Mastery unlocks choices of spells and Talents can grant more (19); no cap (14). Chapter 15's weapon rule is the model: 1 Mastery with a weapon you struck with when your side wins a normal or harder encounter; unlocks at 10, 20, 30, 45, 60; Mastery is yours, not the weapon's.
 
 1. **Opening.** A Magic Talent (or a class) **opens one Path and one School together**, each at level 1, and you choose **two spells** you meet the minimums for. A later Talent opens one more Path or one more School (one spell chosen). Opening alone never needs a second Talent before you can cast.
-2. **Gaining.** You have a Mastery with each Path and each School you have opened. When your side wins a normal or harder encounter in which you cast a spell, you gain **1 Mastery with one Path and 1 with one School** you cast in it. This is beside the weapon's point, not instead of it.
+2. **(Replaced by 27 and 75: one point an encounter, for a single thing.)** **Gaining.** You have a Mastery with each Path and each School you have opened. When your side wins a normal or harder encounter in which you cast a spell, you gain **1 Mastery with one Path and 1 with one School** you cast in it. This is beside the weapon's point, not instead of it.
 3. **Levels.** Level 2 at 10 Mastery, 3 at 20, 4 at 30, 5 at 45, 6 at 60: the weapons' own numbers. At about five fights a character level that is a level of a Path every two or three character levels.
-4. **Spells.** Each time a Path or a School reaches a new level, **you choose one spell** you meet both minimums for. Spells are choices of your build, so they can be swapped on a Rest like every other choice (each new one must be a spell you could have chosen).
+4. **Spells.** Each time a Path or a School reaches a new level, **you choose one spell** you meet both minimums for. **(No swapping since 2026-12-21.)** Spells are choices of your build, so they can be swapped on a Rest like every other choice (each new one must be a spell you could have chosen).
 5. **Not taken from the weapons:** "the group follows" (half your best Mastery for every weapon of the group). Paths have two families (the Elements, the Sorceries) and it could apply to them, but an unopened Path can't be cast at all, so it would only matter after a second opening. Left out unless Lucas wants it.
 
 **Why one point (Lucas's question).** A point in each axis made both level 2 by character level 3 and 4 / 4 by level 7, and kept the two axes always equal, which removes the choice between depth in a Path and depth in a School. With one point: 2 / 1 around level 3, 3 / 1 or 2 / 2 around level 5, 4 / 2 or 3 / 3 around level 9, 6 / 2 or 4 / 4 at level 15; the first level 2 comes when a weapon user unlocks their Weapon Technique. Mastery then gives few spells (2, then 3 around level 3, 4 around level 5): Talents and the class give the rest.
@@ -609,6 +609,8 @@ Corrected: decision 70's "Surge is never above Escalation"; 5g's header and its 
 
 ### To resume: read in this order
 
+**Since 2026-12-22, read `magic-rules-draft.md` first** (every rule in force, in the chapter's order); the list below is for the reasons.
+
 1. Section 1 (his brief and the four tests) and **5g (the basics on one page, current to decision 85; decisions 86 to 99 are in the table only)**.
 2. The decisions table from 55 on (the second day's work: the limiters, Surge, casting, the reviews' answers).
 3. 5o (the third review: problems, Dominions, roleplay) and 5l (the Talent seeds), 5p (the flavor list, parked on purpose).
@@ -627,9 +629,11 @@ Corrected: decision 70's "Surge is never above Escalation"; 5g's header and its 
 
 ### What is decided, in one paragraph
 
-Spells are Power Actions with [Spell], a Path and a School and a minimum in each (rarely two Paths); eight Paths, six Schools sorted by a fixed order; levels rise by Mastery, one point an encounter for a single thing; a level is never a number. In a fight a caster spends AP, a Frequency and **Surge** (built with Escalation and the rounds; an Overcast step costs 1; a stronger spell prints a cost; at most Escalation minus 1 steps on a casting). **Overreach** is a line on some spells, its usual price Nonlethal damage that now lasts until a Sleep (the Breather is deleted). Held magic is [Woven] or [Sustained] and breaks on Down, Bloodied or Strained. One Summon spell a Path; a summon fights like an ally and counts for nothing. A card asks for [Handle], [Incanted] or [Focus] when it needs them; armor costs Surge. A casting is always noticed unless [Subtle]; a spell is identified by those who meet its minimums. Spells with a duration are combat only; out-of-combat magic is its own piece. Merge is cut. Glamour deals false damage. The Limits of Magic are four. The spell cards are placeholders.
+Spells are Power Actions with [Spell], a Path and a School and a minimum in each (rarely two Paths); eight Paths, six Schools sorted by a fixed order; levels rise by Mastery, one point an encounter for a single thing; a level is never a number. In a fight a caster spends AP, a Frequency and **Surge** (built with Escalation and the rounds; an Overcast step costs 1; a stronger spell prints a cost; at most Escalation minus 1 steps on a casting). **Overreach** is a line on some spells, its usual price Nonlethal damage that now lasts until a Sleep (the Breather is deleted). Held magic is [Woven] or [Sustained] and breaks on Down, Bloodied or Strained. One Summon spell a Path; a summon fights like an ally and counts for nothing. A card asks for [Handle], [Incanted] or [Focus] when it needs them; armor costs Surge. A casting is always noticed unless [Subtle]; a spell is identified by those who meet its minimums. Spells with a duration are combat only; out-of-combat magic is its own piece. Merge is cut. Glamour deals false damage. The Limits of Magic are three (101). The spell cards are placeholders.
 
 ### Assumptions of Claude's waiting for Lucas's word
+
+**Answered since (checked 2026-12-22):** all but these by decisions 100, 101 and 105 and Lucas's answers of 2026-11-19 (`decided.md`, section 5). Left: identifying takes no Action (97); the NPC's Overcast cap counted in Surge (72, 104). The "Save DC" row is overtaken by Chapter 1 (section 7).
 
 | What | Where |
 |---|---|
@@ -657,3 +661,24 @@ Spells are Power Actions with [Spell], a Path and a School and a minimum in each
 ### Files of the brainstorm (the list `book/magic-files.sha256` guards)
 
 `book/magic-design.md` (this record); `book/magic-rules-draft.md` (the reading copy); `book/cards/magic-first-pass.md`, `magic-second-pass.md`, `magic-third-pass.md`, `magic-fourth-pass.md`, `magic-overreach-lines.md` (placeholders); `book/research/`: `dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `dominions-core.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`, `charm-confusion-summons.md`, `progression-feel.md`, `cones.md`, `resources-and-recovery.md`, `revival.md`, `crucible.md`, `out-of-combat-magic.md`, and in `raw/` (with the three 2026-11-19 reports): the 832-spell table, Lucas's cones picture, three research reports, and `tools/` (the scripts that built the table).
+
+## 7. What changed magic outside this record (gathered 2026-12-22)
+
+Rules decided in other passes, found by reading today's book and the backlogs against decisions 1 to 143. The list of decisions the book replaced is `magic-rules-draft.md`, section 14. None is a new decision.
+
+| Date | The rule | Where |
+|---|---|---|
+| 2026-11-21, 12-11 | Save Actions: only the user's Banes count, as Boons on the Saves; effects against the target apply turned around | Chapter 1; `core-rework.md` A4; `rules-backlog.md`, "THE EFFECTS ENGINE" |
+| 2026-11-24 | Every spell is [Magical] | Chapter 7 |
+| 2026-12-02 | Effects in turns or rounds end with the encounter | Chapter 2 |
+| 2026-12-03 | Martial Surge uses are class upgrades, from level 4 (68) | `talents-design.md` T18 |
+| 2026-12-04 | Staggered (X) can name [Incanted]: a silence | Chapter 8 |
+| 2026-12-06 | An effect on a creature that dies continues, unless it says otherwise | Chapter 2 |
+| 2026-12-08 | The Zenith: the name of the shared Encounter and Daily uses (139) | `rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES" |
+| 2026-12-14 | The same spell from two casters counts once; armor's cost is named Draining; armor's categories don't bind NPCs | Chapters 2, 15 |
+| 2026-12-15 | Path and School on the bar; [Handle] and [Incanted] by default; [Chain]; Obscuring Terrain | Chapters 3, 7, 10 |
+| 2026-12-19 | Reach Spell doubles a spell's Distance, its first band only; "metamagic" gets no word | `rules-backlog.md` |
+| 2026-12-20 | A spell keys on what any creature can have, not on a Tag ("spells are supposed to be picked to all") | `bestiary-design.md` |
+| 2026-12-21 | No Overcast at Stage 0 ("No, wait for ranks"); no changing after picking (132) | `rules-backlog.md` |
+
+**Rows above that a later one replaced without a note in the row:** 6 (91, 61); 7 (85); 10 (65); 14 (105); 20 and 43's free steps (67, 104); 23's rider as a rule (91); 26 (91, 134, 135); 30 (57); 32 (43); 43's area growth (61) and Breadth (135); 46 (108); 67 and 70's count of steps (104: Surge); 71's refill (105); 73's wording (90, 100); 80's "every spell" (89); 94's Wound limit (101); 102 and 105's "every Lingering has a subtype" (Lucas, 2026-11-19: `decided.md`, section 5, item 5); 111's Fork (135); 135's "two ladders" (137 adds Safe). Section 5g is older than most of these: read `magic-rules-draft.md` instead.
