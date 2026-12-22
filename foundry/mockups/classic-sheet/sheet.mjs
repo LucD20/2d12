@@ -4,6 +4,7 @@ import { makeActor, sheetModel, esc } from "../sheets/model.mjs";
 const q = new URLSearchParams(location.search);
 const THEME = q.get("theme") === "light" ? "light" : "dark"; document.body.classList.add(`theme-${THEME}`, `mk-${q.get("v") ?? "today"}`);
 const v = q.get("v") ?? "today", state = q.get("state") === "zero" ? "zero" : "ap";
+if (v === "today") { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "../modern-symbols/css/s.css"; document.head.append(l); await new Promise(r => { l.onload = r; l.onerror = r; }); }
 if (v !== "today") { const l = document.getElementById("var"); l.href = `css/${v}.css`; await new Promise(r => { l.onload = r; l.onerror = r; }); }
 const { registerInline } = await import("../../twod12/module/inline.mjs");
 registerInline();
@@ -13,6 +14,11 @@ const CFG = await import("../../twod12/module/config.mjs");
 const DL = await import("../../twod12/module/dmglines.mjs"), CD = await import("../../twod12/module/ccdamage.mjs");
 const { wash } = await import("../../twod12/module/util.mjs");
 const { ICONS } = await import("../npc-hud-icons.mjs");
+// The stat symbols (Guard, AD, WD, Speed, Reach, Size, Steady, Immunity, Resistance, Weakness): the live sheet's statSym (pcsheet.mjs lines 243-255,
+// 579, 582); the older model.mjs feeds them to NPCs only. In Classic the same slots take the painted drawings (an <img class="stat-sym">).
+const { statSym } = await import("../../twod12/module/statsyms.mjs");
+const PI = await import("./icons.mjs");
+const sym = k => (v === "classic" ? `<img class="stat-sym" alt="" src="data:image/svg+xml,${encodeURIComponent(PI.svgOf(k, PI.STATS))}">` : statSym(k));
 const icons = html => html.replace(/<i class="fa-(?:solid|regular) fa-([a-z0-9-]+)([^"]*)"([^>]*)><\/i>/g, (m, n, rest, attrs) => (ICONS[n] ? `<i class="fa-x ${rest.trim()}" data-ic="${n}"${attrs}><svg class="ic" viewBox="${ICONS[n][0]}" aria-hidden="true"><path d="${ICONS[n][1]}"/></svg></i>` : m));
 const art = html => html.replace(/src="systems\/twod12\//g, 'src="../../twod12/').replace(/src="icons\/svg\/[^"]*"/g, 'src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E"');
 const data = await (await fetch("../sheets/actors.json")).json();
@@ -61,7 +67,12 @@ function built(a, pc, st) {
   for (const sec of pc.sections) if (["reaction", "granted", "apex"].includes(sec.key)) sec.rows.forEach(r => { r.showFq = true; });
   pc.head.senseWords = pc.strip.senses.map(x => x.label).join(", ");
   pc.head.round = `Round ${st.round ?? 1}`;
-  pc.dmgHtml = DL.damageBlockHtml(DL.damageBlockModel(pc.rwLines ?? [], { gm: true }), { line: true, syms: null });
+  pc.guardSym = sym("guard");
+  pc.defs.main.forEach((d, k) => { d.sym = sym(["ad", "wd"][k]); });
+  pc.move.forEach((m, k) => { m.sym = sym(["speed", "reach", "size", "steady"][k]); });
+  // made-up data: one Resistance line, so the Damage row (hidden with no line) shows its three words and their symbols
+  const rw = (pc.rwLines ?? []).length ? pc.rwLines : [{ kind: "resist", code: "Fi", value: 2, temporary: false, source: { uuid: "mock", type: "actor", name: "Aveline" } }];
+  try { pc.dmgHtml = DL.damageBlockHtml(DL.damageBlockModel(rw, { gm: true }), { line: true, syms: { Immunity: sym("immune"), Resistance: sym("resist"), Weakness: sym("weak") } }); } catch (e) { console.warn("Damage block", e); }
   return pc;
 }
 const win = (title, w, h, inner) => `<div class="mk-win" style="width:${w}px;height:${h}px"><div class="application sheet twod12 twod12-actor themed theme-${THEME}" style="width:${w}px;height:${h}px"><header class="window-header"><span class="window-title">${esc(title)}</span><span class="mk-x">&times;</span></header><section class="window-content">${inner}</section></div></div>`;

@@ -4,11 +4,16 @@
 // cut Frequency gems) plus, from its B: the pools as glass tubes with the heart and the brain, AP as gems in bronze sockets, Rally as coins,
 // painted icons on the Attribute and Modifier tiles and on the tabs. One sheet of rules serves dark and light; the chat card and the HUD follow.
 import fs from "node:fs";
-import { svgOf, uri, TABS, TAB_ORDER } from "./icons.mjs";
+import { svgOf, uri, TABS, TAB_ORDER, BODY, STATS } from "./icons.mjs";
 import * as K from "./kit.mjs";
 const APP = ".twod12-type .mk-win .application.twod12-actor", P = `${APP} .twod12.sheet.pcs.ps2`, L = "body.theme-light", LP = `html.twod12-type body.theme-light .mk-win .application.twod12-actor.theme-light .twod12.sheet.pcs.ps2`;
 const dmg = k => uri(fs.readFileSync(new URL(`../../twod12/icons/damage/${k}.svg`, import.meta.url), "utf8").replace(/\s+width="96" height="96"/, ""));
 const LH = K.leather(4), LEATHER = `${uri(LH.svg)} 0 0 / ${LH.w}px ${LH.h}px`;
+// The name plate's leather: worn patches a clear step lighter and darker than the hide, and a few creases (drawn, no noise)
+const LP2 = K.leather(11, 300, 118, "#33210f", ["#4e351ccc", "#1c1109cc", "#5a3d20aa", "#23160bcc", "#46301acc"]), PLATE = `${uri(LP2.svg)} 0 0 / ${LP2.w}px ${LP2.h}px`;
+const RING = uri(K.ring("bronze", 3, { hole: 23.4, lumpy: 0.35 }));
+const BEVEL = "inset 1px 1px 0 #d0aa58, inset -1px -1px 0 #4a350f, inset 0 0 0 3px #8a6826, inset 3px 3px 0 1px #2a1a08, inset -3px -3px 0 1px #5a431a";
+const RIVET = "radial-gradient(circle at 38% 34%, #f3dc98 0 1px, #b8934a 1.2px 2.2px, #3a2608 2.4px 3.2px, transparent 3.4px)";
 const raised = (hi, lo, out = "#0b0806") => `inset 1px 1px 0 ${hi}, inset -1px -1px 0 ${lo}, 0 0 0 1px ${out}`;
 const FACETS = "conic-gradient(from -45deg, rgba(255,255,255,.22) 0 25%, rgba(0,0,0,.72) 0 50%, rgba(0,0,0,.38) 0 75%, rgba(255,255,255,.58) 0)";
 const HDR = "html.twod12-type body .mk-win .application.twod12-actor > header.window-header";
@@ -24,10 +29,22 @@ ${APP} { border-radius: 0; border: 0; box-shadow: 0 0 0 1px #000; }
 /* The title bar and the name plate: dark leather in both themes, light ink on it. The "important" is the mockup's only one (Foundry's own title bar rule wins otherwise). */
 ${HDR} { background: ${LEATHER}, #2a1b10 !important; color: ${INK}; border-bottom: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 -6px 6px -5px rgba(0,0,0,.6); }
 ${HDR} .window-title, ${HDR} .mk-x { color: ${INK}; }
-/* The name plate: leather in dark (one line under it: the plate's own); in light it stays today's cream plate, so only the title bar is leather */
-body.theme-dark ${P} .ps2-plate { background: ${LEATHER}, #261a11; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -8px 8px -6px rgba(0,0,0,.55); }
-${LP} .ps2-plate { box-shadow: none; }
+/* The name plate: tooled leather in both themes, inside a bevelled bronze edge, a seam of stitches inside that, the portrait in a drawn bronze ring.
+   In light the same dark hide (one piece with the title bar), so the name is light ink on it. */
+${P} .ps2-plate, ${LP} .ps2-plate { position: relative; background: ${RIVET} 6px 6px / 7px 7px no-repeat, ${RIVET} calc(100% - 6px) 6px / 7px 7px no-repeat, ${RIVET} 6px calc(100% - 6px) / 7px 7px no-repeat, ${RIVET} calc(100% - 6px) calc(100% - 6px) / 7px 7px no-repeat, ${PLATE}, #33210f; border: 0; border-bottom: 1px solid #000; box-shadow: ${BEVEL}; color: #f3e6c8; }
+${P} .ps2-plate::after { content: ""; position: absolute; inset: 8px 15px; border: 1px dashed #c9a86a; border-left: 0; border-right: 0; opacity: .8; pointer-events: none; }
 ${P} .ps2-plate * { opacity: 1; }
+${P} .ps2-plate .ps2-name, ${LP} .ps2-plate .ps2-name { color: #f1cf80; text-shadow: 0 1px 0 #000, 0 -1px 0 rgba(0,0,0,.4); }
+${P} .ps2-plate :is(.ps2-l1, .ps2-l1 *, .ps2-who, .ps2-who *, .ps2-tools, .ps2-tools *), ${LP} .ps2-plate :is(.ps2-l1, .ps2-l1 *, .ps2-who, .ps2-who *, .ps2-tools, .ps2-tools *) { color: #eadfc6; }
+${P} .ps2-plate img.ps2-port, ${LP} .ps2-plate img.ps2-port { border: 0; border-radius: 50%; padding: 4px; background: ${RING} 50% 50% / 100% 100% no-repeat; box-sizing: border-box; width: 45px; height: 45px; }
+/* The painted stat symbols: 16 px (today's line drawings are 14) */
+${P} img.stat-sym { width: 16px; height: 16px; vertical-align: -3px; margin: -1px 3px -1px 0; }
+${LP} .ps2-band a, ${LP} .ps2-band .ps-upd { color: #33200c; }
+/* A section's heading: a strap with a lit top edge, the Frequency a short colored end and a cut gem in a bronze bezel, a rivet at the far end. No fade. */
+${P} .ps2-band, ${P} .ps2-band[class*="wh-"], ${LP} .ps2-band, ${LP} .ps2-band[class*="wh-"] { background: ${RIVET} calc(100% - 5px) 50% / 7px 7px no-repeat, linear-gradient(180deg, rgba(255,240,200,.09), rgba(0,0,0,.16)), var(--cl-strap); border-bottom: 1px solid var(--cl-strap-line); border-left: 4px solid var(--wh, #8a6826); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink); padding-left: 7px; padding-right: 17px; }
+${P} .ps2-band .ps2-sq { width: 9px; height: 9px; margin-right: 6px; box-shadow: 0 0 0 2px #b8934a, 0 0 0 3px #1c1206; }
+body.theme-dark { --cl-strap: #33261a; --cl-strap-hi: rgba(255,236,190,.16); --cl-strap-line: #000; --cl-strap-ink: #e9cd8c; }
+body.theme-light { --cl-strap: #d3c39c; --cl-strap-hi: rgba(255,255,255,.75); --cl-strap-line: #5a431a; --cl-strap-ink: #33200c; }
 /* The open tab: a raised plate; the others stay on the ground. Painted icons on all ten. */
 ${P} .ps-tabs .tabbtn.active, ${P} .ps-tabs .tabbtn.active:first-child { border-color: #c9a45a #7a5a22 transparent #c9a45a; box-shadow: inset 1px 0 0 rgba(255,255,255,.08), inset -2px 0 0 rgba(0,0,0,.35); }
 ${TAB_ORDER.map((k, i) => `${P} .ps-tabs .tabbtn:nth-child(${i + 1}) i.mk-ti { background-image: ${uri(svgOf(k, TABS))}; }`).join("\n")}
@@ -82,16 +99,79 @@ export const CHAT = `/* Mockup only: the Classic look on a chat card. The rim go
 .twod12-type.twod12-type #chat-log .twod12.chat.cc .cc-card .cc-btn.primary { background-color: #7a5820; background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.22)); border: 0; box-shadow: ${raised("#c9a45a", "#33230a")}; border-radius: 1px; color: #fff6e0; }
 `;
 
-// The HUD (hud.css's markup, as far as hud3's page draws it): a bronze rail along its top, the name on leather, the pools as liquid with the heart and the brain.
-const rail = K.frameCss("slim", 21).match(/url\("[^"]+"\) 0 0 \/ (\d+)px 9px repeat-x/);
-export const HUD = `/* Mockup only: the Classic look on the HUD bar. */
-.twod12-hud .hud-main { border-top: 0; box-shadow: none; background-image: ${rail[0].replace(/ 0 0 \/.*/, "")}; background-size: ${rail[1]}px 9px; background-repeat: repeat-x; padding-top: 8px; border-radius: 0; }
-.twod12-hud .h3-top { background: ${LEATHER}, #261a11; box-shadow: inset 0 -6px 6px -5px rgba(0,0,0,.6); border-bottom: 1px solid #8a6826; margin: -4px -6px 6px; padding: 4px 6px 6px; }
-.twod12-hud .h3-top .nm b { color: #e3c074; } .twod12-hud .h3-top .nm small { color: #e2d6bf; }
-.twod12-hud .hb-bar { border-radius: 2px; border-color: #000; }
-.twod12-hud .hb-bar.v > i { background-color: #a3211c; background-image: ${LIQ}; box-shadow: 1px 0 0 rgba(255,220,200,.75); }
-.twod12-hud .hb-bar.r > i { background-color: #2746b4; background-image: ${LIQ}; box-shadow: 1px 0 0 rgba(200,225,255,.75); }
-.twod12-hud .hb-bar .hb-blbl::before { content: ""; display: inline-block; width: 15px; height: 15px; margin: -3px 4px -3px -2px; vertical-align: middle; background: var(--pool-icon) 50% 50% / 100% 100% no-repeat; }
-.twod12-hud .hb-bar.v { --pool-icon: ${dmg("v")}; } .twod12-hud .hb-bar.r { --pool-icon: ${dmg("r")}; }
-.twod12-hud .hb-tab[aria-selected="true"] { border-bottom-color: #c9a45a; }
+// The HUD (hud.css's markup, drawn by the live hudview.mjs): the slim bronze edge all round, the name on tooled leather, the pools as tubes in caps,
+// what is clicked a raised plate, what is only read a sunk well, the costs bronze plates, the AP cut gems. Sizes stay today's.
+const H = "html.twod12-type body .twod12-hud", HL = "html.twod12-type body.theme-light .twod12-hud";
+const hrim = K.rimImage("bronze", 9, { S: 60, t: 3.2, flat: true });
+const RINGS = uri(K.ring("bronze", 5, { hole: 22.6, lumpy: 0.3, studs: false }));
+const capS = { l: uri(K.cap("bronze", 3)), r: uri(K.cap("bronze", 7, true)) };
+const ic = (k, set) => uri(svgOf(k, set));
+const PLATE_ON = `background-color: var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-style: solid; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 1px 0 var(--cl-drop); border-radius: 1px; color: var(--cl-plate-ink);`;
+const GRAD = "linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.16))";
+const WELL = `background: var(--cl-well); border-color: var(--cl-w-lo) var(--cl-w-hi) var(--cl-w-hi) var(--cl-w-lo); border-style: solid; box-shadow: inset 0 2px 2px var(--cl-w-sh); border-radius: 1px;`;
+const BRONZE = `background-color: #7a5820; background-image: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.22)); box-shadow: ${raised("#c9a45a", "#33230a")}; border-radius: 1px; color: #fff6e0;`;
+export const HUD = `/* Mockup only: the Classic look on the token HUD, the party strip and the combat strip's marks. Written by build.mjs from classic.mjs. */
+body.theme-dark { --cl-plate: #3d2c18; --cl-plate-ink: #f3e7cf; --cl-lab: #e9c877; --cl-e-hi: #c9a45a; --cl-e-lo: #6a4d1c; --cl-i-hi: rgba(255,240,200,.14); --cl-i-lo: rgba(0,0,0,.5); --cl-drop: rgba(0,0,0,.7);
+  --cl-well: #0d0a08; --cl-w-lo: #000; --cl-w-hi: #5a4520; --cl-w-sh: rgba(0,0,0,.7); --cl-strap: #33261a; --cl-strap-hi: rgba(255,236,190,.16); --cl-strap-line: #000; --cl-strap-ink: #e9cd8c; }
+body.theme-light { --cl-plate: #eadcb8; --cl-plate-ink: #2a1c10; --cl-lab: #5a3a08; --cl-e-hi: #b8934a; --cl-e-lo: #6e5020; --cl-i-hi: rgba(255,255,255,.8); --cl-i-lo: rgba(110,80,32,.35); --cl-drop: rgba(60,40,10,.45);
+  --cl-well: #c6b792; --cl-w-lo: #6e5a36; --cl-w-hi: #fbf3dc; --cl-w-sh: rgba(60,40,10,.3); --cl-strap: #d3c39c; --cl-strap-hi: rgba(255,255,255,.75); --cl-strap-line: #5a431a; --cl-strap-ink: #33200c; }
+/* The frame: the bronze edge all round the bar, drawn over its outer 5 px (nothing moves) */
+${H} .hud-main { position: relative; }
+${H}.is-bar .hud-main::after, ${H} .hb-pc::after, ${H} .hb-mom::after { content: ""; position: absolute; inset: 0; z-index: 70; pointer-events: none; border: 4px solid transparent; border-image: ${uri(hrim.svg)} ${hrim.slice} / 4px stretch; }
+${H}.is-bar .hud-main::after { bottom: -4px; }
+${H} .hb-bar-wrap { border-color: transparent; border-radius: 0; box-shadow: 0 0 0 1px #000; }
+${H} :is(.h3-id, .h3-side, .h3-hot) { border-color: #8a6826; }
+/* The name strip: the sheet's tooled leather, to the frame on three sides; the portrait in a bronze ring */
+${H} .h3-top { position: relative; margin: -5px -10px 0; padding: 5px 10px 0 10px; background: ${PLATE}, #33210f; box-shadow: inset 0 -1px 0 #000, inset 0 -2px 0 #8a6826; }
+${H} .h3-id .nm b { color: #f1cf80; text-shadow: 0 1px 0 #000; } ${H} .h3-id .nm small { color: #eadfc6; }
+${H} .h3-id .hb-por, ${H} .hb-pc .av { border: 0; border-radius: 50%; background: ${RINGS} 50% 50% / 100% 100% no-repeat, #1a110a; padding: 3px; box-sizing: border-box; }
+${H} .h3-id .hb-por { width: 38px; height: 38px; } ${H} .h3-id .hb-por img { border-radius: 50%; }
+${H} .h3-surge { background-color: #3d2c18; background-image: ${GRAD}; border-radius: 1px; border-color: #c9a45a #6a4d1c #6a4d1c #c9a45a; box-shadow: inset 1px 1px 0 rgba(255,240,200,.14), inset -1px -1px 0 rgba(0,0,0,.5), 0 1px 0 rgba(0,0,0,.7); }
+${H} .h3-surge .k { color: #e9c877; } ${H} .h3-surge b { color: #f3e7cf; }
+/* The pools: the sheet's tubes at the HUD's 14 px: bronze caps, the heart and the brain, liquid with one hard highlight, a flat empty part */
+${H} .hb-bar { border-radius: 1px; border-color: #000; background: #0b0a09; }
+${HL} .hb-bar { background: #d8ccb0; border-color: #3a2a18; }
+${H} .hb-bar > i { opacity: 1; background-image: ${LIQ.replace("4px 3px", "22px 2px").replace("0 1.5px", "0 1px").replace("1.5px 6px", "1px 5px").replace("6px)", "5px)")}; }
+${H} .hb-bar.v > i { background-color: #a3211c; box-shadow: 1px 0 0 rgba(255,220,200,.75); } ${H} .hb-bar.r > i { background-color: #2746b4; box-shadow: 1px 0 0 rgba(200,225,255,.75); }
+${H} .hb-bar::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--pool-icon) 7px 50% / 13px 13px no-repeat, ${capS.l} 0 50% / 7px 14px no-repeat, ${capS.r} 100% 50% / 7px 14px no-repeat; }
+${H} .hb-bar.v { --pool-icon: ${dmg("v")}; } ${H} .hb-bar.r { --pool-icon: ${dmg("r")}; }
+${H} .hb-bar > .hb-bw { padding: 0 10px 0 23px; }
+/* Under the pools. Clicked: a raised plate (AD, WD, the four Attributes with their painted icon, Speed, Steadiness, the hands, the conditions). Read only: a sunk well (Reach, Size). */
+${H} :is(.h3-sc, button.h3-mc, .h3-hbtn, .h3-cmore) { ${PLATE_ON} background-image: ${GRAD}; }
+${H} :is(.h3-sc, .h3-mc) .k, ${H} .h3-sc.at .k { color: var(--cl-lab); } ${H} :is(.h3-sc, .h3-mc) b { color: var(--cl-plate-ink); }
+${["body", "mind", "appeal", "instinct"].map(k => `${H} .h3-sc.at[data-key="${k}"] { background-image: ${ic(k)}, ${GRAD}; }`).join("\n")}
+${H} .h3-sc.at { background-repeat: no-repeat; background-size: 15px 15px, auto; background-position: 3px 50%, 0 0; padding-left: 19px; }
+${H} div.h3-mc { ${WELL} }
+${[["button.h3-mc[data-stat=\"speed\"]", "speed", 1], ["div.h3-mc[aria-label^=\"Reach\"]", "reach", 0], ["div.h3-mc[aria-label^=\"Size\"]", "size", 0], ["button.h3-mc[data-stat=\"steady\"]", "steady", 1]].map(([sel, k, pl]) => `${H} ${sel} { background-image: ${uri(svgOf(k, STATS))}${pl ? `, ${GRAD}` : ""}; background-repeat: no-repeat; background-size: 13px 13px${pl ? ", auto" : ""}; background-position: 2px 50%${pl ? ", 0 0" : ""}; padding-left: 17px; }`).join("\n")} ${H} div.h3-mc b { color: var(--ui-ink); }
+${H} button.h3-hbtn.h3-hbtn { background-image: ${ic("weapon")}, ${GRAD}; background-repeat: no-repeat; background-size: 13px 13px, auto; background-position: 2px 50%, 0 0; padding-left: 17px; padding-right: 3px; }
+${H} button.h3-hbtn.h3-hbtn.free { background-image: ${uri(svgOf("a", BODY))}, ${GRAD}; border-style: solid; color: var(--cl-plate-ink); }
+${H} .h3-hbtn .h3-hgrip { color: var(--cl-lab); }
+/* The tabs (the deck's and the right side's): the open one a raised plate */
+${H} :is(.hb-tab, .h3-rt)[aria-selected="true"] { background-color: var(--cl-plate); background-image: ${GRAD}; border-radius: 1px; color: var(--cl-lab); box-shadow: inset 1px 1px 0 var(--cl-e-hi), inset -1px -1px 0 var(--cl-e-lo), 0 1px 0 var(--cl-drop); }
+${H} :is(.hb-tab, .h3-rt)[aria-selected="true"]::after { display: none; }
+${H} :is(.hb-tabs, .h3-rtabs) { border-bottom-color: #8a6826; }
+/* A column's heading: the sheet's strap, small */
+${H} .hb-ch, ${H} .hb-ch[class*="wh-"], ${H} .h3-bh { background: linear-gradient(180deg, rgba(255,240,200,.09), rgba(0,0,0,.16)), var(--cl-strap); border-bottom: 1px solid var(--cl-strap-line); border-left: 3px solid var(--fq, #8a6826); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink); padding-left: 6px; }
+${H} .hb-ch::before { width: 7px; height: 7px; border-radius: 0; transform: none; background-image: ${FACETS}; box-shadow: 0 0 0 1px #b8934a, 0 0 0 2px #1c1206; margin-right: 3px; }
+/* Costs and filled buttons: bronze plates; the quiet ones and a question's options: raised plates */
+${H} .hb-st:not(.no), ${H} .hb-btn:not(.q), ${H} .twod12-linebar .lb-go { ${BRONZE} border-color: transparent; }
+${H} .hb-btn[data-k="rxUse"] { background-color: #523466; box-shadow: ${raised("#a080b8", "#22112e")}; }
+${H} .hb-btn.q, ${H} .twod12-linebar :is(.lb-opt, .lb-give, .lb-tie, .lb-path, .lb-you), ${H} :is(.tg-next, .tg-clr), ${H} .twod12-hotbar .thb-page button { ${PLATE_ON} background-image: ${GRAD}; }
+${H} .hb-btn.q:disabled, ${H} .twod12-linebar .lb-opt:disabled { box-shadow: none; border-style: dashed; background: transparent; color: var(--ui-mute); }
+${H} .twod12-hotbar .slot { ${WELL} }
+${H} .hb-ln .h3-dist, ${H} .hb-ln .h3-dist .h3-pool:not(.v):not(.r), ${H} .twod12-hotbar .page-number, ${H} .hb-thint { color: var(--cl-quiet); }
+${H} .twod12-linebar .lb-opt:not(:disabled) :is(.n, .nm) { color: var(--cl-plate-ink); }
+body.theme-dark { --cl-quiet: #cdbd9f; } body.theme-light { --cl-quiet: #4a3a26; }
+/* AP: cut gems, blue; the Reaction's, gold; Escalation: gold bars with a lit face. An empty one is its dark seat. */
+${H} .hm-ap i, #twod12-carousel .tp-marks .hm-ap i { border: 0; border-radius: 0; background: #080605; box-shadow: inset 0 0 0 1px #8a6826; }
+${H} .hm-ap i.on, #twod12-carousel .tp-marks .hm-ap i.on { background: ${FACETS}, #4f82e6; box-shadow: 0 0 0 1px #0b0806; }
+${H} .hm-r i, #twod12-carousel .tp-marks .hm-r i { border: 0; border-radius: 0; background: #080605; box-shadow: inset 0 0 0 1px #8a6826; }
+${H} .hm-r i.on, #twod12-carousel .tp-marks .hm-r i.on { background: ${FACETS}, #e8b53a; box-shadow: 0 0 0 1px #0b0806; }
+${H} .hm-esc i.on { background-image: linear-gradient(135deg, rgba(255,255,255,.45) 0 35%, transparent 35% 60%, rgba(0,0,0,.3) 60%); }
+/* The party strip's cards: the same edge, the name on leather */
+${H} :is(.hb-pc, .hb-mom) { position: relative; border-color: transparent; border-radius: 0; box-shadow: 0 0 0 1px #000; }
+${H} .hb-pc .top { margin: -6px -8px 0; padding: 6px 8px 0 8px; background: ${PLATE}, #33210f; box-shadow: inset 0 -1px 0 #8a6826; }
+${H} .hb-pc .nm { color: #f1cf80; text-shadow: 0 1px 0 #000; } ${H} .hb-pc .cl { color: #eadfc6; }
+${H} .hb-pc .av { border-radius: 50%; width: 32px; height: 32px; } ${H} .hb-pc img.av { object-fit: cover; }
+${H} .hb-mom b { color: var(--cl-lab); }
 `;

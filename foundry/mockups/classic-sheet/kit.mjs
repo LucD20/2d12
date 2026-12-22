@@ -185,8 +185,8 @@ export function cap(metal, seed, flip = false) {
   return svg(12, 22, paintN("f", 12, 22, [[`<path d="${D(body.map(m))}"/>`, metal, { l: 1, d: 1.7, k: 0.8, out: 1.2 }]]) + `<path d="${open([[5, 3.4], [5, 18.6]].map(m))}" stroke="${MAT[metal][3]}" stroke-width="1"/><path d="${open([[5.9, 3.6], [5.9, 9]].map(m))}" stroke="${MAT[metal][1]}" stroke-width=".8"/>`);
 }
 /** A heavy ring for the portrait (60 x 60): an uneven band, four studs. */
-export function ring(metal, seed, { studs = true, lumpy = 0.5 } = {}) {
-  const r = rng(seed), out = ngon(30, 30, 28.6, 26, 0.1, r, lumpy * 1.6), inn = ngon(30, 30, 21.6, 22, 0.2, r, lumpy * 0.8).reverse();
+export function ring(metal, seed, { studs = true, lumpy = 0.5, hole = 21.6 } = {}) {
+  const r = rng(seed), out = ngon(30, 30, 28.6, 26, 0.1, r, lumpy * 1.6), inn = ngon(30, 30, hole, 22, 0.2, r, lumpy * 0.8).reverse();
   return svg(60, 60, paintN("g", 60, 60, [[`<path fill-rule="evenodd" d="${D(out)}${D(inn)}"/>`, metal, { l: 1.4, d: 2.6, k: 1.2, out: 1.6 }]])
     + (studs ? [45, 135, 225, 315].map(a => rivet([30 + Math.cos(a * Math.PI / 180) * 25, 30 + Math.sin(a * Math.PI / 180) * 25], 2.2, MAT[metal])).join("") : ""));
 }
@@ -205,10 +205,10 @@ export function nicheImage(mat, seed, { S = 72, t = 5.4, arch = 13 } = {}) {
   return { svg: svg(S, S, paintN("n", S, S, [[`<path fill-rule="evenodd" d="${D(outer)}${D(hole)}"/>`, mat, { l: 1, d: 1.7, k: 0.8, out: 1.2 }]])), slice: 20 };
 }
 /** Leather, drawn (classic-sheet): broad soft creases and worn patches in a few close tones. No grain. It repeats; nothing reaches its edges. */
-export function leather(seed, w = 340, h = 150) {
-  const r = rng(seed), tones = ["#33231688", "#1d130b99", "#3a281988", "#1a110a99"];
-  const wear = Array.from({ length: 9 }, (_, i) => `<path d="${D(blob(40 + r() * (w - 80), 34 + r() * (h - 68), 26 + r() * 36, 12 + r() * 16, r, 9))}" fill="${tones[i % 4]}"/>`).join("");
+export function leather(seed, w = 340, h = 150, base = "#281a10", tones = ["#33231688", "#1d130b99", "#3a281988", "#1a110a99"]) {
+  const r = rng(seed);
+  const wear = Array.from({ length: 9 }, (_, i) => `<path d="${D(blob(40 + r() * (w - 80), 34 + r() * (h - 68), 26 + r() * 36, 12 + r() * 16, r, 9))}" fill="${tones[i % tones.length]}"/>`).join("");
   const creases = Array.from({ length: 6 }, () => { const x = 30 + r() * (w - 150), y = 26 + r() * (h - 52), p = wander([x, y], [x + 50 + r() * 60, y + (r() - 0.5) * 34], r, 4, 9), q = p.map(([a, b]) => [a + 1.2, b + 1.6]);
     return `<path d="${open(p)}" stroke="#150d07" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${open(q)}" stroke="#42301f" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`; }).join("");
-  return { svg: svg(w, h, `<filter id="b" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="c" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter><rect width="${w}" height="${h}" fill="#281a10"/><g filter="url(#b)">${wear}</g><g filter="url(#c)" opacity=".8">${creases}</g>`), w, h };
+  return { svg: svg(w, h, `<filter id="b" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><filter id="c" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter><rect width="${w}" height="${h}" fill="${base}"/><g filter="url(#b)">${wear}</g><g filter="url(#c)" opacity=".8">${creases}</g>`), w, h };
 }
