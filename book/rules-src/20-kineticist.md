@@ -39,13 +39,12 @@ Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). 
 - **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Defense on solid ground, and Difficult Terrain.
 - **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.
 
-### Channel Elements
+### Channeling
+
+- **Channel Elements:** Activate one of your open Gates for the encounter.
+- **Elemental Blast:** Strike with your active Gate's element (see [[The Gates]]).
 
 @@CARD:Channel Elements@@
-
-### Elemental Blast
-
-Each Gate grants its own Elemental Blast, listed under [[The Gates]] at the end of this page. You can only use the Elemental Blast of your active Gate.
 
 ### Skill Talent
 

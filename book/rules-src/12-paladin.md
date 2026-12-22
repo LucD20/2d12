@@ -28,19 +28,18 @@ The Paladin is a frontline defender who marks a priority target and shields near
 
 ## Level 1
 
-### Judge
+### Paladin Features
+
+- **Judge:** Mark a foe to punish it.
+- **Smite:** Heavy holy burst once per encounter.
+- **Sworn Blade:** Upgrades your weapon [[Basic Attack]].
+- **Drawing Light:** Your ranged Power Basic attack.
 
 @@CARD:Judge@@
 
-### Smite
-
 @@CARD:Smite@@
 
-### Sworn Blade
-
 @@CARD:Sworn Blade@@
-
-### Drawing Light
 
 @@CARD:Drawing Light@@
 
@@ -66,7 +65,9 @@ Choose one Skill Talent (see [[Talents]]).
 
 ## Level 2
 
-### Kindled Wrath
+### Escalation Hook
+
+- **Kindled Wrath:** Raises your [[Escalation]] when an ally becomes Bloodied or goes Down.
 
 @@CARD:Kindled Wrath@@
 
