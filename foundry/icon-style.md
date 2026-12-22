@@ -31,7 +31,7 @@ Today they are line icons (`icons/conditions/`, `tools/gen-condition-icons.mjs`)
 
 ## Damage icons (Lucas, 2026-12-22: "Build the set"; v0.0.924)
 
-- The 12 damage types, the heart and the brain, read at 18 px beside a word: no tile, an outline of their own. Source: `foundry/twod12/tools/damage-icon-art.mjs`; `node tools/gen-damage-icons.mjs` writes `icons/damage/`.
+- The 12 damage types, the heart and the brain, read at 18 px beside a word: no tile, an outline of their own. Source: `foundry/twod12/tools/damage-icon-art.mjs`; `node tools/gen-damage-icons.mjs` writes `icons/damage/`; the book reads the same files (rebuild it after a change).
 - The look is the older strategy games' (Dominions; `book/research/painted-icons.md`): a real thing, uneven, lit from the top left, its shadow side nearly black, strong colors, a tinted outline. He doesn't want it to feel like an app or a children's game.
 - One set for both themes: check every change on the dark and the light ground at 18 px.
 - Turned down: a drum for Thunder, a fist for Force, a dull brain ("a very important feature").

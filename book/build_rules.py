@@ -33,15 +33,15 @@ LABEL = {"twohanded": "Two-handed", "lastgasp": "Last Gasp", "subtlei": "Subtle 
 TRAIT_WORDS = {"Strike": "strike", "Nonlethal": "nonlethal", "Divine": "divine", "Focus": "focus", "Handle": "handle", "Incanted": "incanted", "Magical": "magical", "Subtle": "subtle", "Power": "power", "Arms": "arms", "Signature": "signature", "Split": "split", "Melee": "melee", "Ranged": "ranged", "Weapon": "weapon", "Save": "save"}
 
 ASSETS = 'rules-assets'
-ICONS = json.load(open(os.path.join(ASSETS, 'dtype-icons.json')))   # Font Awesome Free (CC BY 4.0), see rules-assets/FONTAWESOME-LICENSE.txt
+ICON_DIR = '../foundry/twod12/icons/damage'   # the painted icons (Lucas, 2026-12-22: "Use them in the book"): Foundry's own files, one source (foundry/twod12/tools/damage-icon-art.mjs)
 # v0.0.457 (Lucas, 2026-11-19): one hue a damage type, (light, dark); Foundry's config.mjs subtypeInk / subtypeColors are the same (t286)
 DTYPE2 = {"Acid": ("#376a0f", "#8bc34a"), "Blunt": ("#5a4a36", "#b9a58c"), "Cold": ("#116684", "#4fc3e8"), "Electricity": ("#6e5d00", "#e3cf3b"), "Fire": ("#a63a17", "#ef6a3a"), "Force": ("#6a35b8", "#a77ce8"), "Holy": ("#805306", "#e0a83a"), "Pierce": ("#44513f", "#a9b8a4"), "Psychic": ("#a3335c", "#e07a9e"), "Slash": ("#4a5058", "#c3c9d1"), "Thunder": ("#1f4f8a", "#6f95c8"), "Unholy": ("#6e2a6e", "#c06ac0")}
 DTYPE = {k: v[0] for k, v in DTYPE2.items()}
 DMG_WORDS = {w: DTYPE[w] for w in ("Blunt", "Cold", "Holy", "Psychic", "Pierce", "Slash")}
 def _dvars(name): return f'--dc:{DTYPE2[name][0]};--dcd:{DTYPE2[name][1]}'
 def icon_svg(name):
-    i = ICONS[name]
-    return f'<svg class="ico" viewBox="0 0 {i["w"]} {i["h"]}" aria-hidden="true"><path fill="currentColor" d="{i["d"]}"/></svg>'
+    code = {"Body": "v", "Mind": "r"}.get(name) or next(c for c, n in DCODE.items() if n == name).lower()
+    return f'<img class="ico" alt="" src="data:image/svg+xml;base64,{base64.b64encode(open(f"{ICON_DIR}/{code}.svg", "rb").read()).decode()}">'
 DCODE = {"Ac": "Acid", "Bl": "Blunt", "Co": "Cold", "El": "Electricity", "Fi": "Fire", "Fo": "Force", "Ho": "Holy", "Pi": "Pierce", "Ps": "Psychic", "Sl": "Slash", "Th": "Thunder", "Un": "Unholy"}
 DCODE_RE = re.compile(r'(?<=[\d\]!]) (' + '|'.join(DCODE) + r')\b')   # a code after a number, a die's ! or a [At]: "1d6 Ho", "1d6! Ho", "[At] Bl"
 def dcode_html(code): return f'<span class="dcode" style="{_dvars(DCODE[code])}">{code}</span>'
@@ -49,7 +49,7 @@ def dtype_html(name): return f'<span class="dtype" style="{_dvars(name)}">{icon_
 def pool_html(k):
     k = {"V": "B", "R": "M"}.get(k, k)   # pack R-core: Vigor and Resolve use the Body and Mind icons
     name = {"B": "Body", "M": "Mind"}[k]
-    return f'<span class="pool pool-{k.lower()}" role="img" aria-label="{name}">{icon_svg(name)}</span>'
+    return f'<span class="pool pool-{k.lower()}" role="img" aria-label="{"Vigor" if k == "B" else "Resolve"}">{icon_svg(name)}</span>'
 
 fam_color = lambda k: f"var(--g-{group_of(k)})"   # a trait word in the text: the color of its group
 WORD_RE = re.compile(r'\b(' + '|'.join(sorted(list(TRAIT_WORDS) + list(DMG_WORDS), key=len, reverse=True)) + r')\b')
@@ -317,7 +317,7 @@ def build_doc(doc, title):
     nav = '<div class="docnav">' + ''.join(f'<a href="{f}"{" class=cur" if k == doc else ""}>{t}</a>' for k, f, t in DOCS) + '</div>'
     out = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><script>try{{var t=localStorage.getItem("bookTheme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>{title}{'' if dup_title else ' (Draft)'}</title><style>{css}</style></head>
 <body id="top"{' class="classdoc"' if classy else ''}><div class="layout"><nav class="toc"><details class="tocwrap" open><summary>Contents</summary><div class="tocbtns"><button id="expandAll" type="button">Expand all</button><button id="collapseAll" type="button">Collapse all</button></div>{'<div class="tocbtns"><button id="openCards" type="button">Open all cards</button><button id="closeCards" type="button">Close all cards</button></div>' if classy else ''}<div class="lk-theme">Theme: <button type="button" data-t="">System</button> · <button type="button" data-t="light">Light</button> · <button type="button" data-t="dark">Dark</button></div>{''.join(toc)}</details></nav>
-<main>{nav}{'' if dup_title else f'<div class="titleblock"><h1 class="doctitle">{title}</h1><p class="draft">Draft</p></div>'}{main}<p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>{js}</script></body></html>'''
+<main>{nav}{'' if dup_title else f'<div class="titleblock"><h1 class="doctitle">{title}</h1><p class="draft">Draft</p></div>'}{main}<p class="credits">Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>{js}</script></body></html>'''
     path = os.path.join(OUTDIR, DOC_FILE[doc]); open(path, 'w').write(out)
     return path, out
 

@@ -84,7 +84,7 @@ sup.mk{align-self:center;display:inline-block;min-width:1.15em;height:1.15em;lin
 
 /* damage types (the Damage Subtypes table) and the heart and brain */
 .dtype{color:var(--dc);font-weight:600;white-space:nowrap}
-.dtype .ico,.pool .ico{width:1em;height:1em;vertical-align:-.14em;margin-right:.3em}
+.dtype .ico,.pool .ico{display:inline-block;width:1.35em;height:1.35em;min-width:18px;min-height:18px;vertical-align:-.36em;margin-right:.3em}
 .pool{display:inline-block;white-space:nowrap}
 .pool .ico{margin-right:0}
 .pool-b{color:var(--c-body)}.pool-m{color:var(--c-mind)}
@@ -375,7 +375,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <h2 id="level-2-3">Level 2</h2>
 <h3 id="level-2-escalation-hook-3">Level 2: Escalation Hook</h3>
 <p>You gain Swing and a Miss, the card that raises your <a class="xref" href="core-rules.html#escalation">Escalation</a>.</p>
-<details class="acard passive" id="card-swing-and-a-miss" style="--fq:#5F5E5A;--fqt:#F1EFE8"><summary class="ahead"><b>Swing and a Miss</b><span class="ameta">Passive</span></summary><div class="abody"><div class="flavor">It swings wild, and you are already laughing.</div><div class="cl"><b>Passive</b><span>Once an encounter, when a creature's [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action gets a Tier 1 against you, your Escalation increases by 1.</span></div></div></details></div></details></section><p class="credits">Icons: Font Awesome Free (CC BY 4.0). Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
+<details class="acard passive" id="card-swing-and-a-miss" style="--fq:#5F5E5A;--fqt:#F1EFE8"><summary class="ahead"><b>Swing and a Miss</b><span class="ameta">Passive</span></summary><div class="abody"><div class="flavor">It swings wild, and you are already laughing.</div><div class="cl"><b>Passive</b><span>Once an encounter, when a creature's [<span class="trhl" style="--tc:var(--g-kind)">Strike</span>] Action gets a Tier 1 against you, your Escalation increases by 1.</span></div></div></details></div></details></section><p class="credits">Text fonts: Source Serif 4 and Source Sans 3 (SIL Open Font License). Card title font of the sample card: Cinzel (SIL Open Font License).</p><p class="totop"><a href="#top">Back to top</a></p></main></div><script>
 function openUp(el){let d=el&&el.closest('details');while(d){d.open=true;d=d.parentElement&&d.parentElement.closest('details');}}
 // v0.0.427 (Lucas: "the links in the book are broken"): shown inside another page's frame (the Claude app, a published page), a "#..." link
 // resolved against that page and reloaded the frame instead of scrolling. A link to a place in this document (written "#id", or with this

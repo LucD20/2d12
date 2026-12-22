@@ -5,6 +5,10 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## THE BOOK'S DAMAGE ICONS (Lucas, 2026-12-22: "Use them in the book"; Foundry v0.0.924)
+
+- [x] **(Chapter 1, Damage Subtypes and the notation table)** The 12 damage types, the heart and the brain are the painted icons Foundry uses. No rule changes.
+
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 
 - [x] **(Chapter 2, Rounds and Durations)** Aligned `02-turns.md` line 344 with line 37 (`Swapping Initiative`): round-duration effects count down at the end of the initiative slot they were applied in, while a swapping creature's own EoT effects wait until its paused turn ends (Lucas: "Lets keep line 37 then").
