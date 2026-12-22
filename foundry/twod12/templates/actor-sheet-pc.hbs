@@ -201,34 +201,11 @@
             <div class="bt-ladder" role="img" aria-label="Level {{lv}} of 15">{{#each ladder}}<div class="bt-lg{{#if on}} on{{/if}}{{#if first}} first{{/if}}"><span class="bt-cells">{{#each cells}}<i class="{{cls}}">{{n}}</i>{{/each}}</span><small>{{label}}</small></div>{{/each}}</div>
           </div>
           {{/with}}
-          {{!-- Folk and Class: two ruled entries (the kind at the left, the name, Choices at the right; two lines of what it gives) --}}
-          <div class="bt-origin">
-            {{#each pc.build.origin}}
-            <div class="bt-ent"><div class="bt-eh"><span class="bt-ek">{{kind}}</span><b class="bt-en">{{name}}</b><span class="bt-ebtns"><button type="button" class="bt-btn quiet" data-action="{{action}}">Choices</button></span></div>
-              {{#each lines}}<div class="bt-el">{{#each this}}<span class="bt-kv"><span class="bt-k">{{k}}</span> <b class="{{cls}}">{{v}}</b></span>{{/each}}</div>{{/each}}
-            </div>
-            {{else}}<div class="ps-empty">Drop a Folk and a Class on this sheet.</div>{{/each}}
-          </div>
-          {{#each pc.build.levels}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>{{title}}</b></div>
-            <div class="flist olist ps-blist" data-order-flag="featureOrder">{{#each rows}}{{> brow}}{{/each}}</div>
-          </div>
-          {{/each}}
-          {{#if pc.build.esc.length}}
-          <div class="ps-block esc"><div class="ps-bh"><span class="ps-dot esc"></span><b>Escalation</b></div>
-            {{#each pc.build.esc}}{{> brow}}{{/each}}
-          </div>
-          {{/if}}
-          {{#if pc.build.other.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Other</b></div>
-            {{#each pc.build.other}}{{> brow}}{{/each}}
-          </div>
-          {{/if}}
-          {{#if pc.build.next.length}}
-          <div class="ps-block"><div class="ps-bh"><span class="ps-dot gold"></span><b>Next levels</b></div>
-            <div class="ps-next">{{#each pc.build.next}}<span>Level {{level}}</span><span>{{text}}</span>{{/each}}</div>
-          </div>
-          {{/if}}
+          {{!-- The outline (outline.mjs buildTabHtml; the mockup foundry/mockups/build-choices): a block a level with its one Choices button; in level 1
+                the Folk and the Class (the Attributes beside the name, six stat columns), then the class's sections with their cards under them;
+                Escalation, Other and Next levels as bands. A row is the card's picture, its name and its Frequency; a click opens its card. --}}
+          {{#if pc.build.empty}}<div class="ps-empty">Drop a Folk and a Class on this sheet.</div>{{/if}}
+          {{{pc.build.outlineHtml}}}
           <div class="flist" data-list="talents">
             {{#each pc.build.emptySlots}}<div class="tfslot talentslot" data-slot="{{key}}"><i class="fa-solid fa-plus"></i> Drop a Talent here <span class="tfslotsrc">from {{feature}}</span></div>{{/each}}
             <div class="tfslot talentslot extra" data-slot=""><i class="fa-solid fa-plus"></i> Drop an extra Talent here (the GM's)</div>

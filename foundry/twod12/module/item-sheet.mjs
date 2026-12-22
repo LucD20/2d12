@@ -1,4 +1,5 @@
 // The item sheet (every item type; the Details tab of an Effect is written as sentences: fxdetails.mjs).
+import { sectionUuids } from "./classlevels.mjs";
 import { rollSource } from "./rollsource.mjs";
 import { TWOD12, categoryText, traitPicker, npcDamage, costsR } from "./config.mjs";
 import { npcSuggest } from "./npcbudget.mjs";
@@ -177,7 +178,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const canEdit = !!this.isEditable;
     if (!canEdit) this._edit = false;
     const docs = new Map();
-    for (const u of new Set((s.levels ?? []).flatMap(l => (l.sections ?? []).flatMap(x => x.items ?? [])))) docs.set(u, await fromUuid(u).catch(() => null));
+    for (const u of new Set((s.levels ?? []).flatMap(l => (l.sections ?? []).flatMap(sectionUuids)))) docs.set(u, await fromUuid(u).catch(() => null));
     const infos = Object.fromEntries([...docs].map(([u, d]) => [u, barInfo(d, u)]));
     const openDoc = this._open ? docs.get(this._open) : null;
     if (this._open && !openDoc) this._open = "";

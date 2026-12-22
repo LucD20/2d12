@@ -733,6 +733,22 @@
   color: var(--ui-ink) !important;
 }
 
+/* the class window's rows and headings are the outline's (primitives.css; build-choices): a row is not a framed tile */
+.twod12-type .application.classwin .cw-tiles { display: block; }
+.twod12-type .application.classwin .ol-rw.cw-tile,
+.twod12-type .application.classwin .ol-rw.cw-tile.chosen,
+.twod12-type .application.classwin .ol-rw.cw-tile.viewing { display: block; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.twod12-type .application.classwin .cw-sec > .ol-h.flat { margin: 0 0 4px; }
+.twod12-type .application.classwin .cw-sec .ol-h .as { color: var(--ui-ink); }
+.twod12-type .application.classwin .cw-progress { color: var(--ui-mute); }
+.twod12-type .application.classwin .cw-col { min-width: 0; }
+.twod12-type .application.classwin .cw-filter .cw-fq { flex: 1 1 90px; }
+.twod12-type .application.classwin .cw-filter .cw-fonly { flex: none; flex-direction: row; gap: 5px; font-size: 12.5px; }
+.twod12-type .application.classwin .cw-filter .cw-fonly input { flex: none; width: auto; height: auto; margin: 0; }
+/* the card has its own rule under it: the line of buttons below adds none (one line between two blocks) */
+.twod12-type .application.classwin .cw-dfoot { border-top: 0; padding-top: 0; margin-top: 10px; }
+.twod12-type .application.classwin .cw-dfoot:empty { display: none; }
+.twod12-type .application.classwin .cw-sub:empty { display: none; }
 .twod12-type .application.classwin .cw-sec h2,
 .twod12-type .application.pickwin .cw-sec h2 {
   font-family: var(--ui-font-display) !important;
@@ -1145,6 +1161,8 @@
 .twod12-type .is-sheet .is-dh .is-act { margin-left: auto; }
 .twod12-type .is-sheet .is-grp { display: flex; gap: 8px; align-items: baseline; margin: 9px 0 2px; font-size: 12.5px; }
 .twod12-type .is-sheet .is-grp b { color: var(--ui-ink); font-size: 13px; }
+.twod12-type .is-sheet .is-grp.sub { margin: 4px 0 0 14px; }
+.twod12-type .is-sheet .is-grp.sub + .is-list { margin-left: 14px; }
 .twod12-type .is-sheet li.is-open { list-style: none; margin: 4px 0 8px; }
 .twod12-type .is-sheet .is-slots { margin: 0; }
 .twod12-type .is-sheet .is-slots > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; }
@@ -1735,7 +1753,7 @@
 
 /* 7. The character creation window (v0.0.664, the sheets pass, item 4; module/createwin.mjs; the mockup foundry/mockups/creation-window/create-A.html,
    its create.css: the step line, the numbers line, a list beside one open card, ruled lines, the skill table, the Summary's stat block) */
-.twod12-type .application.crwin .window-content { padding: 0; background: var(--ui-panel); color: var(--ui-ink); overflow: hidden auto; }
+.twod12-type .application.crwin .window-content { container-type: inline-size; padding: 0; background: var(--ui-panel); color: var(--ui-ink); overflow: hidden auto; }
 .twod12-type .application.crwin .crw { display: flex; flex-direction: column; min-height: 640px; font: 13px/1.45 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
 .twod12-type .application.crwin .crw button { font: inherit; color: inherit; box-shadow: none; height: auto; min-height: 0; line-height: inherit; }
 .twod12-type .application.crwin .crw input[type="text"] { height: 24px; padding: 0 6px; background: var(--ui-panel-2); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); color: var(--ui-ink); font: 13px var(--ui-font-body); }
@@ -1749,18 +1767,19 @@
 .twod12-type .application.crwin .steps { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--ui-border); background: var(--ui-band); }
 .twod12-type .application.crwin .steps button { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; align-items: baseline; align-content: start; text-align: left; background: transparent; border: 0; border-left: 1px solid var(--ui-hairline); border-bottom: 2px solid transparent; border-radius: 0; padding: 6px 10px 4px 12px; cursor: pointer; color: var(--ui-mute); min-height: 49px; }
 .twod12-type .application.crwin .steps button:first-child { border-left: 0; padding-left: 14px; }
-.twod12-type .application.crwin .steps button b { font: 700 15px/1.2 var(--ui-font-display); color: var(--ui-faint); }
+.twod12-type .application.crwin .steps button b { font: 700 15px/1.2 var(--ui-font-display); color: var(--ui-mute); }
 .twod12-type .application.crwin .steps .sl { font-size: 14px; font-weight: 600; }
 .twod12-type .application.crwin .steps .sv { grid-column: 2; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 17px; }
 .twod12-type .application.crwin .steps button.done .sl { color: var(--ui-ink); }
-.twod12-type .application.crwin .steps button.done b,
+/* a step's number is gold only on the current step; on the band --ui-mute passes 4.5:1 where --ui-faint and a done step's gold did not (build-choices, round 3) */
 .twod12-type .application.crwin .steps button[aria-current] b { color: var(--ui-gold); }
+.twod12-type .application.crwin .steps.n3 { grid-template-columns: repeat(3, 1fr); }
 .twod12-type .application.crwin .steps button[aria-current] { border-bottom-color: var(--ui-gold); background: var(--ui-panel); }
 .twod12-type .application.crwin .steps button[aria-current] .sl { color: var(--ui-ink); font-weight: 700; }
-.twod12-type .application.crwin .tally { display: flex; align-items: baseline; gap: 14px; padding: 4px 14px; border-bottom: 1px solid var(--ui-hairline); font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .application.crwin .tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding: 4px 14px; background: var(--ol-b3); font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
 .twod12-type .application.crwin .tally b { color: var(--ui-ink); font-weight: 700; }
 .twod12-type .application.crwin .tally .vig b, .twod12-type .application.crwin .tally .res b { color: inherit; }
-.twod12-type .application.crwin .tally i { width: 1px; align-self: stretch; background: var(--ui-hairline); }
+.twod12-type .application.crwin .tally i { width: 1px; height: 12px; align-self: center; background: var(--ui-hairline); }
 .twod12-type .application.crwin .stage { flex: 1; padding: 12px 14px 16px; }
 .twod12-type .application.crwin .stage.last { padding: 0; }
 /* the footer: why the step (or Create) is not done, then the buttons */
@@ -1776,6 +1795,7 @@
 .twod12-type .application.crwin .hd { padding: 0 0 6px; }
 .twod12-type .application.crwin .hd h2 { margin: 0; border: 0; font: 700 23px/1.15 var(--ui-font-display); color: var(--ui-ink); }
 .twod12-type .application.crwin .hd h2 small { font: 400 13px/1 var(--ui-font-body); color: var(--ui-mute); margin-left: 6px; }
+.twod12-type .application.crwin .hd h2 small.at { font-size: 14px; color: var(--ui-ink); margin-left: 10px; }
 .twod12-type .application.crwin .hd .lead { margin: 3px 0 0; font: italic 400 13.5px/1.4 var(--ui-font-display); color: var(--ui-mute); max-width: 66ch; }
 .twod12-type .application.crwin .hd.line { border-bottom: 1px solid var(--ui-rule-gold); padding-bottom: 4px; }
 .twod12-type .application.crwin .sec-h { margin: 14px 0 0; padding-bottom: 2px; display: flex; align-items: baseline; gap: 10px; font: 700 15px/1.25 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.03em; color: var(--ui-gold); border-bottom: 1px solid var(--ui-rule-gold); }
@@ -1811,30 +1831,22 @@
 .twod12-type .application.crwin .rail button:hover { background: var(--ui-hover); }
 .twod12-type .application.crwin .rail button[aria-pressed="true"] { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); }
 .twod12-type .application.crwin .cols { display: grid; grid-template-columns: var(--left, 268px) minmax(0, 1fr); gap: 0 16px; margin-top: 8px; align-items: start; }
-.twod12-type .application.crwin .cols.lv { margin-top: 10px; }
-.twod12-type .application.crwin .cols .left { border-right: 1px solid var(--ui-hairline); padding-right: 12px; }
+.twod12-type .application.crwin .cols.lv { margin-top: 10px; grid-template-columns: var(--left, 338px) minmax(0, 1fr); }
+.twod12-type .application.crwin .cols .left { min-width: 0; }
+.twod12-type .application.crwin .cols .left > .ol-h:first-child { margin-top: 0; }
+/* the outline in a window (build-choices): the panes of a folk and a class have no rule between their lines; two chosen buttons side by side keep a line between them */
+.twod12-type .application.crwin .ol-st { padding-left: 0; padding-right: 0; }
+.twod12-type .application.crwin .hd + .rl > div, .twod12-type .application.crwin .ol-st + .rl > div { border-bottom: 0; }
+.twod12-type .application.crwin .seg button[aria-pressed="true"] + button[aria-pressed="true"] { box-shadow: inset 1px 0 0 var(--ui-panel); }
+.twod12-type .application.crwin .seg button:disabled { cursor: default; }
+.twod12-type .application.crwin .ol-h.flat { margin-top: 12px; }
+.twod12-type .application.crwin .two-s .ol-h.flat { margin-top: 0; }
+.twod12-type .application.crwin .ol-card:empty { display: none; }
+/* the Choices window (choiceswin.mjs): three steps, no rail */
+.twod12-type .application.crwin.chwin .crw { min-height: 600px; }
+@container (max-width: 700px) { .twod12-type .application.crwin .cols, .twod12-type .application.crwin .cols.lv { grid-template-columns: minmax(0, 1fr); } .twod12-type .application.crwin .rl > div { grid-template-columns: 7rem minmax(0, 1fr); } }
 .twod12-type .application.crwin .cols .twod12.acard.d2.st, .twod12-type .application.crwin .tcard .twod12.acard.d2.st { margin-top: 0; }
 .twod12-type .application.crwin .tcard { margin-top: 8px; }
-.twod12-type .application.crwin .fq-atwill { --fq: var(--ui-fq-atwill); }
-.twod12-type .application.crwin .fq-round { --fq: var(--ui-fq-round); }
-.twod12-type .application.crwin .fq-turn { --fq: var(--ui-fq-turn); }
-.twod12-type .application.crwin .fq-encounter { --fq: var(--ui-fq-encounter); }
-.twod12-type .application.crwin .fq-daily { --fq: var(--ui-fq-daily); }
-.twod12-type .application.crwin .abar { display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px 6px 4px 0; background: transparent; border: 0; border-bottom: 1px solid var(--ui-hairline); border-radius: 0; text-align: left; cursor: pointer; }
-.twod12-type .application.crwin .abar .cost { flex: none; min-width: 3.1rem; text-align: center; padding: 0 5px; border: 1px solid var(--ui-rule-gold); border-radius: var(--ui-radius-sm); font-size: 12px; font-weight: 700; line-height: 19px; color: var(--ui-ink); white-space: nowrap; }
-.twod12-type .application.crwin .cols.lv .abar .cost { min-width: 4.5rem; }
-.twod12-type .application.crwin .abar .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 13.5px; }
-.twod12-type .application.crwin .abar .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-ink); white-space: nowrap; }
-.twod12-type .application.crwin .abar .fq i { width: 8px; height: 8px; background: var(--fq); display: inline-block; }
-.twod12-type .application.crwin .abar:hover { background: var(--ui-hover); }
-.twod12-type .application.crwin .abar.sel { background: var(--ui-panel-2); box-shadow: inset 3px 0 0 var(--ui-gold); padding-left: 8px; }
-.twod12-type .application.crwin .abar.tal { padding-left: 2px; }
-.twod12-type .application.crwin .abar.tal.sel { padding-left: 8px; }
-.twod12-type .application.crwin .abar.tal .fq { color: var(--ui-mute); }
-.twod12-type .application.crwin .grp { margin: 9px 0 0; padding-bottom: 2px; font-size: 12.5px; color: var(--ui-mute); display: flex; flex-wrap: wrap; white-space: nowrap; gap: 0 8px; align-items: baseline; border-bottom: 1px solid var(--ui-rule-gold); }
-.twod12-type .application.crwin .grp:first-child { margin-top: 0; }
-.twod12-type .application.crwin .grp b { color: var(--ui-ink); font-weight: 700; font-size: 13px; }
-.twod12-type .application.crwin .grp .r { margin-left: auto; font: italic 400 12px/1.3 var(--ui-font-display); }
 /* the skill table (the Skills tab's, with steppers) */
 .twod12-type .application.crwin .sk-r { display: grid; grid-template-columns: minmax(0, 1fr) 76px 104px 104px; column-gap: 8px; align-items: center; padding: 2px 2px; border-bottom: 1px solid var(--ui-hairline); }
 .twod12-type .application.crwin .sk-hd { color: var(--ui-mute); font-size: 12px; padding-top: 3px; padding-bottom: 1px; }

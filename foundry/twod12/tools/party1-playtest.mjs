@@ -561,10 +561,13 @@ export function registerParty1Classes({ add, sec, U }) {
         sections: [
           sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
           sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Elemental Blast"]) }),
-          // v0.0.883 (Lucas, 2026-12-19: "categorize per gate"): each Gate's Feature in its own section, as the book's page has them
-          sec("kin1earth", "Earth Gate", "items", { mode: "granted", items: U(["Living Stone"]) }),
-          sec("kin1fire", "Fire Gate", "items", { mode: "granted", items: U(["Heat Haze"]) }),
-          sec("kin1spells", "Elemental Spells", "items", { pick: 3, items: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]), quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
+          // The Gates as one section of groups (classlevels.mjs, kind "groups"; book, Kineticist): Dual Gate opens two, Single Gate one; an open
+          // Gate gives its Feature and offers its spells; three spells are chosen from the open Gates (fewer when fewer are written)
+          sec("kin1gates", "Gates", "groups", { pick: 3, pickTitle: "Spells", note: "Air and Water are not written yet",
+            modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
+              { id: "single", name: "Single Gate", groups: 1, text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability." }],
+            groups: [{ id: "earth", name: "Earth", grants: U(["Living Stone"]), items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Heat Haze"]), items: U(["Heat Shimmer"]) }],
+            quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
         ]
       },
@@ -611,7 +614,7 @@ export function registerParty1Pcs({ pc }) {
     img: "systems/twod12/art/pcs/ragde.webp", ring: true, folk: "Human", folkFeature: "Push Through",
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
     chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "instinct"], lead: "power", health: "vigor",
-    picks: { 1: { kin1spells: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } },
+    picks: { 1: { kin1gates: { mode: "dual", groups: ["earth", "fire"], items: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } } },
     talents: ["Weapon Infusion"], weapon: "", armor: "Gambeson"
   });
 }

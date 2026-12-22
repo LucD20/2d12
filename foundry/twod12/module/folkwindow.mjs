@@ -127,6 +127,13 @@ export async function editFolk(actor) {
   const featLocked = folkFeatureLock({ gm: !!game.user?.isGM, character: actor.type === "character", hasClass: !!actor.itemTypes?.class?.length });
   const res = await chooseFolk({ item: sp, actor, adding: false, locked, featLocked });
   if (!res) return;
+  await applyFolkChoices(actor, res, { locked, featLocked });
+}
+
+/** A folk's choices saved on the character's copy: its feature (unless featLocked), its two Attributes and its Health side (unless locked). */
+export async function applyFolkChoices(actor, res, { locked = "", featLocked = "" } = {}) {
+  const sp = actor?.itemTypes?.folk?.[0];
+  if (!sp || !res) return;
   if (!featLocked && res.feature && res.feature !== folkFeatureOf(actor)) await (await import("./grants.mjs")).grantFolkFeature(actor, res.feature);
   if (locked) return;
   if (JSON.stringify([...(sp.system.chosen ?? [])]) !== JSON.stringify(res.chosen)) await sp.update({ "system.chosen": res.chosen });

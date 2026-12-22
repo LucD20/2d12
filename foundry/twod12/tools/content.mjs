@@ -490,7 +490,9 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 // v0.0.411 (pack F3): the Archer's Stage 0 Features (book/cards/stage0/archer.json)
 // v0.0.678: the Scoundrel's Features too (Dirty Fighting, Gang Up, Low Blow, Swing and a Miss); the cards are made later (cardgen), so a list
 const U = names => names.map(n => uuidOf(/^(Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
-const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [] });   // v0.0.664: quick, the chapter's Quick build
+const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [],
+  // a "groups" section (classlevels.mjs): the ways to open its groups, the groups, what its chosen items are called, a line under the groups
+  modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
 // level (1, 2, 3) and an Apex (an Encounter Action that needs Escalation 3) at level 1, a Talent every level; Font of Mercy is an Escalation 1 Passive, Divine Surge too,
@@ -1012,15 +1014,17 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
   const kindAt = (L, id) => c.system.levels[L - 1]?.sections?.find(x => x.id === id)?.kind;
   const byLevel = Object.fromEntries(Object.entries(byLevel0).map(([L, m]) => [L, Object.fromEntries(Object.entries(m).filter(([id]) => kindAt(Number(L), id) && !(TWOD12.talentsSetAside && kindAt(Number(L), id) === "talent")))]));
-  const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).map(([id, n]) => [id, [n].flat().map(x => uuidOf(PACK_OF[docOf(lv1Type(x), x).type], x))]));   // v0.0.604: a section of two picks (the Sorcerer's spells) takes a list
+  const uu = x => uuidOf(PACK_OF[docOf(lv1Type(x), x).type], x);
+  // a "groups" section's pick is { mode, groups: [ids], items: [names] }: kept as the class window keeps it (classlevels.mjs modeKey, groupsKey)
+  const pickedAt = L => Object.fromEntries(Object.entries(byLevel[L] ?? {}).flatMap(([id, n]) => (kindAt(Number(L), id) === "groups" ? [[id, (n.items ?? []).map(uu)], [`${id}/mode`, [n.mode]], [`${id}/groups`, [...(n.groups ?? [])]]] : [[id, [n].flat().map(uu)]])));   // v0.0.604: a section of two picks (the Sorcerer's spells) takes a list
   const classPicks = Object.fromEntries(Array.from({ length: level }, (_, i) => [i + 1, pickedAt(i + 1)]));
   const items = [copyDoc(name, "folk", folk, {}, chosen ? { chosen } : {}),
     copyDoc(name, "class", cls, { classPicks, classAttrs: { 1: attrs } }, { chosenA: attrs[0], chosenB: attrs[1], chosenAttrs: attrs, chosenWeapon: "", chosenMagic: "", modPriority: lead })];
   if (!attrSec) throw new Error(`${cls}: no Attribute section at level 1`);
   // v0.0.658 (Lucas's answer 14): the one folk feature the character has (Chapter 11), as the Folk window grants it
   if (folkFeature) { const t = lv1Type(folkFeature); if (!docOf("folk", folk).system.features.includes(uuidOf(PACK_OF[t], folkFeature))) throw new Error(`${folkFeature} is not a ${folk} feature`); items.push(copyDoc(name, t, folkFeature, { grantedBy: "folk" })); }
-  const give = (n, section, kind, L) => {
-    const type = lv1Type(n), it = copyDoc(name, type, n, { classLevel: L, classSection: section, ...(type === "feature" ? { grantedBy: "class", level: L } : {}), ...(kind === "talent" ? { slot: `class:${L}:${section}:0` } : {}) });
+  const give = (n, section, kind, L, group = "") => {
+    const type = lv1Type(n), it = copyDoc(name, type, n, { classLevel: L, classSection: section, ...(group ? { classGroup: group } : {}), ...(type === "feature" ? { grantedBy: "class", level: L } : {}), ...(kind === "talent" ? { slot: `class:${L}:${section}:0` } : {}) });
     items.push(it);
     // v0.0.331: a Talent with a choice (Lesser Blessing): the chosen Action, as grants.mjs grantChoices adds it
     if (choices[n]) { const a = docOf("action", choices[n]); it.flags.twod12.choices = [uuidOf("actions", a.name)]; items.push(copyDoc(name, "action", a.name, { talentId: it._id, choice: true })); }
@@ -1029,7 +1033,17 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   for (let L = 1; L <= level; L++) {
     const secs = c.system.levels[L - 1]?.sections ?? [];
     for (const x of secs.filter(x => x.kind === "items" && x.mode === "granted")) for (const u of x.items) { if (!byUuid(u)) throw new Error(`${cls} level ${L}: no item ${u}`); give(byUuid(u).name, x.id, x.kind, L); }
-    for (const [id, n] of Object.entries(byLevel[L] ?? {})) { const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`); for (const x of [n].flat()) give(x, id, sec.kind, L); }
+    for (const [id, n] of Object.entries(byLevel[L] ?? {})) {
+      const sec = secs.find(x => x.id === id); if (!sec) throw new Error(`${cls} level ${L}: no section ${id}`);
+      if (sec.kind === "groups") {
+        // as classlevels.mjs levelPlan gives it: the mode's grants, each open group's grants, then the chosen items, each with its group
+        const mode = sec.modes.find(m => m.id === n.mode), open = sec.groups.filter(g => (n.groups ?? []).includes(g.id));
+        if (!mode || open.length !== Math.min(mode.groups, sec.groups.length)) throw new Error(`${cls} level ${L}: ${sec.title} needs a mode and its groups`);
+        for (const u of mode.grants) give(byUuid(u).name, id, "items", L);
+        for (const g of open) for (const u of g.grants) give(byUuid(u).name, id, "items", L, g.id);
+        for (const x of n.items ?? []) { const g = open.find(y => y.items.includes(uu(x))); if (!g) throw new Error(`${cls} level ${L}: ${x} is in no open group of ${sec.title}`); give(x, id, "items", L, g.id); }
+      } else for (const x of [n].flat()) give(x, id, sec.kind, L);
+    }
   }
   for (const [type, n] of extras) items.push(copyDoc(name, type, n, {}));
   // pack TALENTS-PT (book/cards/talents-playtest.md): the playtest Talent, outside the class's slots (the sheet's "Extra" row: the Talents are set

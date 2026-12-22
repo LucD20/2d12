@@ -901,3 +901,24 @@
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-two { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
   .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .nbr .nb-band { grid-template-columns: repeat(4, minmax(2.2rem, 1fr)) minmax(2.2rem, 1fr) 1px minmax(4.2rem, 1.3fr) 2.4rem 3.4rem; column-gap: 6px; }
 }
+
+/* ---------- The Build tab's outline on the sheet (module/outline.mjs; its look: primitives.css ".ol-*") ----------
+   What only the sheet needs: the rows before it had a rule above them and a wider card box; the Stage band's rule is gone (the level's band
+   follows it); the hover links (Edit, Remove) sit before the Frequency. */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .bt-stage { border-bottom: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw.ps-brw { border-top: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw > .ar-card { padding: 0 2px 2px; margin-bottom: 6px; background: var(--ui-panel-2); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw > .ar-card > .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r .ps-nm { font: 700 14.5px/1.2 var(--ui-font-body); color: var(--ui-ink); text-decoration: none; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r .ps-bctl { display: none; flex: none; gap: 8px; margin-left: 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r:hover .ps-bctl, .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r:focus-within .ps-bctl { display: inline-flex; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-r .ps-bctl a { color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-rw.bad .ps-nm { color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol .ps-next { padding: 2px 8px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol .ps-next span { border-top: 0; padding: 4px 0; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol + .flist .tfslot { margin-top: 10px; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 button.ol-h { width: 100%; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 button.ol-h { margin: 4px 0 0; font-weight: 400; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-h .k { font-weight: 400; color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-h .n { font-weight: 700; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ol-g.in .ol-h .n { font-weight: 600; }

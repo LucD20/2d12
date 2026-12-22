@@ -68,6 +68,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _filter = "all";
   _search = "";   // the Actions tab's Filter box (kept while the sheet is open)
   _open = new Set();   // Actions whose card is open in the table
+  _bfold = new Map();   // the Build tab's outline: the levels and headings folded or opened by hand (key -> folded), kept while the sheet is open
   _openFeat = new Set();   // Feature cards opened on the Features tab (they start folded)
   rollOpts = { dc: 13, boons: 0, banes: 0 };
 
@@ -109,7 +110,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleFeat: CharacterSheet.toggleFeat, foldAll: CharacterSheet.foldAll, newGear: CharacterSheet.newGear, reloadWeapon: CharacterSheet.reloadWeapon,
       setWhere: CharacterSheet.setWhere, toggleItemFold: CharacterSheet.toggleItemFold,
       // v0.0.289 (PACK SHEET): Down mode's buttons, the Upkeep tab's Recovery, the Build tab's Review and the class card's Choices
-      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass,
+      downChoice: CharacterSheet.downChoice, downCheck: CharacterSheet.downCheck, recover: CharacterSheet.recover, reviewSlots: CharacterSheet.reviewSlots, openClass: CharacterSheet.openClass, toggleFold: CharacterSheet.toggleFold, openChoices: CharacterSheet.openChoices,
       rollSkill: CharacterSheet.rollSkill, stepSkill: CharacterSheet.stepSkill, toggleSkills: CharacterSheet.toggleSkills   // v0.0.662: the Skills tab
     }
   };
@@ -704,6 +705,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       await this.actor.update({ "system.knowledge.subjects": subj });
     }));
     this.element.classList.add("twod12-actor");   // the sheet fills the window under Foundry's title bar (no padding)
+    if (!this._picGuard) { this._picGuard = true; import("./outline.mjs").then(m => m.olPicGuard(this.element)); }   // a Build tab row whose picture's file is missing
     // v0.0.418 (Lucas, playtest 5, E5: "the PC sheet in the light mode still shows dark in Foundry's dark mode"): rendered outside Foundry, the
     // system's light set wins inside a light-themed window under a dark interface (@scope); so a window drawn with no scheme of its own took the
     // interface's dark. It gets the Applications scheme (Foundry's setting) when it has none.
@@ -865,6 +867,21 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const open = !row.classList.contains("open");
     row.classList.toggle("open", open);
     if (open) { this._open.add(id); await this._loadCard(row); } else this._open.delete(id);
+  }
+
+  /** The Build tab's outline: a level or a heading folds what follows it; the sheet remembers it (no redraw: the open cards stay). */
+  static toggleFold(event, target) {
+    const body = (target.closest(".lv-h") ?? target).nextElementSibling, key = target.dataset.fold;
+    if (!body || !key) return;
+    const folded = target.getAttribute("aria-expanded") !== "false";
+    target.setAttribute("aria-expanded", String(!folded));
+    body.hidden = folded;
+    this._bfold.set(key, folded);
+  }
+  /** The Build tab: a level's Choices button opens the one Choices window on that level (choiceswin.mjs). */
+  static async openChoices(event, target) {
+    const { openChoicesWindow } = await import("./choiceswin.mjs");
+    await openChoicesWindow(this.actor, { level: Math.max(1, Number(target?.dataset?.level) || 1) });
   }
 
   /** The Use button of an Action whose weapon is Unloaded: the Reload Basic Action. */

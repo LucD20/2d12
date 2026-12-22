@@ -5,7 +5,8 @@ import { costWords } from "./cardmodel.mjs";   // v0.0.613 (I9): "2 or 3 AP"
 import { prereqLine, canTake } from "./talents.mjs";
 import { TWOD12, effectiveFrequency, categoryText, stageOf, costsR } from "./config.mjs";
 import { esc } from "./util.mjs";
-import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL } from "./classlevels.mjs";
+import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL, isGroups, groupPick, sectionUuids } from "./classlevels.mjs";
+import { olHead, olGroup, olRow, olMark, olGroupsHtml, olPicGuard } from "./outline.mjs";   // the outline's rows and headings (the Build tab's look)
 import { grantFeature, grantTalent } from "./grants.mjs";
 import { classTrack } from "./modifiers.mjs";
 const { ApplicationV2 } = foundry.applications.api;
@@ -49,9 +50,9 @@ export async function talentPool(level) {
 }
 
 /** The documents a level can offer, loaded once: its sections' items, the Repertoire and (for Talent sections) the Talent pool. */
-async function gather(cls, level) {
+export async function gather(cls, level) {
   const docs = new Map();
-  const uuids = new Set([...(cls.repertoire ?? []), ...sectionsAt(cls, level).flatMap(s => s.items ?? [])]);
+  const uuids = new Set([...(cls.repertoire ?? []), ...sectionsAt(cls, level).flatMap(sectionUuids)]);
   for (const u of uuids) { const d = await load(u); if (d) docs.set(u, d); }
   const talents = sectionsAt(cls, level).some(s => s.kind === "talent") ? await talentPool(level) : [];
   for (const d of talents) docs.set(d.uuid, d);
@@ -127,13 +128,16 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const m = this._model();
     if (!this.view) { const first = m.sections.find(x => x.list?.length); if (first) this.view = { uuid: (first.chosen?.[0] ?? first.list[0]), sec: first.s.id }; }
     const info = data.info;
+    // A card's row (outline.mjs: its picture, its name, its Frequency; a Talent its Category): the row opens the card, its mark chooses it
+    const rowData = i => ({ name: i?.name ?? "(missing item)", img: i?.img ?? "", fqKey: i?.frequency || "none", fq: i?.type === "action" && i.frequency && i.frequency !== "none" ? (TWOD12.frequencies[i.frequency] ?? "") : "", sub: i?.type === "talent" ? i.meta : "" });
     const tile = (x, u) => {
       const i = info(u), on = !!x.chosen?.includes(u), vw = this.view?.uuid === u && this.view?.sec === x.s.id;
       // v0.0.195: a Talent tile carries what the filter bar reads (name, Category, Theme, and whether the character can take it, and why not).
       const tal = x.s.kind === "talent" ? this._talentData(u) : null;
-      const act = x.kind === "granted" ? '<span class="cw-lock">Granted</span>'
-        : `<button type="button" class="cw-choose" data-key="pick:${x.s.id}:${u}" data-pick="${x.s.id}" data-uuid="${u}" aria-pressed="${on}">${on ? `${CHECK} Chosen` : "Choose"}</button>`;
-      return `<div class="cw-tile${on ? " chosen" : ""}${vw ? " viewing" : ""}${tal && !tal.ok ? " cant" : ""}"${tal ? ` data-q="${esc(tal.q)}" data-cat="${tal.cat}" data-ok="${tal.ok ? 1 : 0}"${tal.ok ? "" : ` data-tooltip="${esc(`Not yet: ${tal.reasons.join("; ")}`)}"`}` : ""}><button type="button" class="cw-view" data-key="view:${x.s.id}:${u}" data-view="${u}" data-sec="${x.s.id}"><span class="nm">${esc(i?.name ?? "(missing item)")}</span><span class="mt">${esc(i?.meta ?? "")}</span></button><div class="cw-act">${act}</div></div>`;
+      return olRow(rowData(i), { sel: vw, cls: `cw-tile${on ? " chosen" : ""}${tal && !tal.ok ? " cant" : ""}`,
+        wrap: tal ? `data-q="${esc(tal.q)}" data-cat="${tal.cat}" data-ok="${tal.ok ? 1 : 0}"${tal.ok ? "" : ` data-tooltip="${esc(`Not yet: ${tal.reasons.join("; ")}`)}"`}` : "",
+        attrs: `data-key="view:${x.s.id}:${u}" data-view="${u}" data-sec="${x.s.id}" aria-current="${vw}"`,
+        lead: x.kind === "granted" ? "" : olMark(on, i?.name ?? "", `data-key="pick:${x.s.id}:${u}" data-pick="${x.s.id}" data-uuid="${u}"`) });
     };
     const shared = level === 1 ? [...(cls.weaponAttrs ?? [])].filter(k => [...(cls.magicAttrs ?? [])].includes(k)) : [];
     // v0.0.244 (Lucas): the Health line's choice as a selection like the Attributes: the high value on Vigor or Resolve (book, Chapter 4; chosen once).
@@ -156,37 +160,44 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const modSub = orderRow ? "Your class gives two Modifier values: choose which is your Arms Modifier (Arms Actions) and which your Power Modifier (Power Actions). It can't be changed later."
       : fixedRow ? "Your class sets your Arms Modifier (Arms Actions) and your Power Modifier (Power Actions). Stage 1 adds +1 to the one you choose, Stage 3 +1 to both."
       : "Stage 1 adds +1 to one of your Modifiers (never above +4). It can't be changed later.";
-    const modSec = orderRow || fixedRow || s2Row ? `<section class="cw-sec"><h2>Modifiers <span class="cw-pill done">${orderRow || s2Row ? "Chosen" : "Set by the class"}</span></h2><p class="cw-sub">${modSub}</p>${orderRow}${fixedRow}${s2Row}</section>` : "";
+    const modSec = orderRow || fixedRow || s2Row ? `<section class="cw-sec">${olHead({ n: "Modifiers", as: orderRow || s2Row ? "Chosen" : "Set by the class", flat: true })}<p class="cw-sub">${modSub}</p>${orderRow}${fixedRow}${s2Row}</section>` : "";
     // v0.0.800 (book, Chapter 5, Defense Points): one row a point this level gives; a point in Health gives the Stage's amount
     const per = TWOD12.healthPerDefensePoint?.[stageOf(level)] ?? 4;
     const dpRows = this.dpl.map((cur, i) => `<div class="cw-attr"><span>Defense point ${i + 1}</span><div class="cw-seg">${[["ad", "Armor Defense +1"], ["wd", "Ward Defense +1"], ["vigor", `Vigor +${per}`], ["resolve", `Resolve +${per}`]].map(([k, l]) => segBtn("dp", `${i}.${k}`, cur === k, l)).join("")}</div></div>`).join("");
-    const dpSec = dpRows ? `<section class="cw-sec"><h2>Defense points <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. They can't be moved later.</p>${dpRows}</section>` : "";
+    const dpSec = dpRows ? `<section class="cw-sec">${olHead({ n: "Defense points", as: "Chosen", flat: true })}<p class="cw-sub">${level === 1 ? "Your Armor Defense starts at 11 and your Ward Defense at 12. " : ""}Each point adds 1 to your Armor Defense or your Ward Defense, or ${per} to your Vigor or your Resolve. They can't be moved later.</p>${dpRows}</section>` : "";
     const modAll = modSec + dpSec;
     let modPlaced = !modAll;   // v0.0.306 (Lucas): the Modifiers section right under the Attribute increases, above the Features
     const secs = m.sections.map(x => {
-      const pill = `<span class="cw-pill${x.done && x.kind !== "granted" ? " done" : ""}">${esc(x.pill)}</span>`;
       let body = "";
       if (x.kind === "attr") {
         body = x.pairs.map(p => `<div class="cw-attr"><span>${p.opts.map(k => AN[k]).join(" or ")} +1</span><div class="cw-seg">${p.opts.map(k => `<button type="button" data-key="attr:${x.s.id}:${p.i}:${k}" data-attr="${x.s.id}" data-pair="${p.i}" data-k="${k}" aria-pressed="${p.chosen === k}"${p.free.includes(k) ? "" : p.fixed ? " disabled" : ' disabled data-tooltip="Chosen at an earlier level"'}><span class="${ATTR_CLS[k] ?? ""}">${AN[k]}</span> +1</button>`).join("")}</div></div>`).join("");
         if (!healthPlaced) { body += healthRow; healthPlaced = true; }
         if (shared.length) body += `<div class="cw-attr"><span>If ${shared.map(k => AN[k]).join(" or ")} is the higher for both Modifiers</span><div class="cw-seg">${[["weapon", "Arms Modifier keeps it"], ["power", "Power Modifier keeps it"]].map(([k, l]) => `<button type="button" data-key="prio:${k}" data-prio="${k}" aria-pressed="${this.priority === k}">${l}</button>`).join("")}</div></div>`;
+      } else if (x.kind === "groups") {
+        // a section of groups to open (classlevels.mjs; the Kineticist's Gates): its modes, its groups, then each open group's cards
+        const gseg = (what, opts) => `<span class="cw-seg">${opts.map(o => `<button type="button" data-key="g${what}:${x.s.id}:${o.v}" data-g${what}="${x.s.id}" data-v="${esc(o.v)}" aria-pressed="${!!o.on}">${esc(o.l)}</button>`).join("")}</span>`;
+        const grow = (u, on, pickable) => { const i = info(u), vw = this.view?.uuid === u && this.view?.sec === x.s.id;
+          return i ? olRow(rowData(i), { sel: vw, mark: pickable ? "" : "pad", attrs: `data-key="view:${x.s.id}:${u}" data-view="${u}" data-sec="${x.s.id}" aria-current="${vw}"`, lead: pickable ? olMark(on, i.name, `data-key="gitem:${x.s.id}:${u}" data-gitem="${x.s.id}" data-v="${u}"`) : "" }) : ""; };
+        body = olGroup(olGroupsHtml(x, { seg: gseg, grant: u => grow(u, false, false), item: (u, on) => grow(u, on, true), head: (key, name) => olHead({ n: name, flat: true }) }), { indent: true });
       } else {
         const bar = x.s.kind === "talent" ? this._filterBar(x.s.id) : "";
-        body = `${x.empty ? '<div class="cw-empty">Everything here is already yours.</div>' : ""}${bar}<div class="cw-tiles${x.s.kind === "talent" && this.tf.compact ? " compact" : ""}" data-sec="${x.s.id}">${x.list.map(u => tile(x, u)).join("")}</div>${x.s.kind === "talent" ? '<p class="cw-none" hidden>No Talent matches the filter.</p>' : ""}`;
+        body = `${x.empty ? '<div class="cw-empty">Everything here is already yours.</div>' : ""}${bar}<div class="cw-tiles ol-rows${x.s.kind === "talent" && this.tf.compact ? " compact" : ""}" data-sec="${x.s.id}">${x.list.map(u => tile(x, u)).join("")}</div>${x.s.kind === "talent" ? '<p class="cw-none" hidden>No Talent matches the filter.</p>' : ""}`;
       }
-      const html = `<section class="cw-sec"><h2>${esc(x.s.title)} ${pill}</h2><p class="cw-sub">${esc(x.sub)}</p>${body}</section>`;
+      // a section of groups says its own count (Spells 1 / 3) and what to choose in its body
+      const as = x.kind !== "groups" ? esc(x.pill) : x.full && x.needItems ? `${esc(x.word)} ${x.chosen.length} / ${x.needItems}` : x.mode ? `${x.open.length} / ${x.needGroups}` : "Choose 1";
+      const html = `<section class="cw-sec">${olHead({ n: x.s.title, as, flat: true })}<p class="cw-sub">${x.kind === "groups" ? "" : esc(x.sub)}</p>${body}</section>`;
       if (x.kind === "attr" && !modPlaced) { modPlaced = true; return html + modAll; }
       return html;
     }).join("");
-    const secsAll = ((modPlaced ? "" : modAll) + secs) + (healthPlaced ? "" : `<section class="cw-sec"><h2>Health <span class="cw-pill done">Chosen</span></h2><p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
+    const secsAll = ((modPlaced ? "" : modAll) + secs) + (healthPlaced ? "" : `<section class="cw-sec">${olHead({ n: "Health", as: "Chosen", flat: true })}<p class="cw-sub">The class gives a high and a low Health value: you assign them.</p>${healthRow}</section>`) || '<p class="cw-empty">Nothing to choose at this level.</p>';
     // The card being read.
     let detail = "";
     if (this.view) {
       const x = m.sections.find(y => y.s.id === this.view.sec);
       const on = !!x?.chosen?.includes(this.view.uuid);
-      const foot = !x ? "" : x.kind === "granted" ? '<p class="cw-note">Granted.</p>'
+      const foot = !x || x.kind === "groups" ? "" : x.kind === "granted" ? '<p class="cw-note">Granted.</p>'
         : `<button type="button" class="cw-choose big" data-key="dpick" data-pick="${x.s.id}" data-uuid="${this.view.uuid}" aria-pressed="${on}">${on ? `${CHECK} Chosen` : "Choose"}</button>`;
-      detail = `${await this._card(this.view.uuid)}${on ? await this._choiceBlock(this.view.uuid) : ""}<div class="cw-dfoot">${foot}</div>`;
+      detail = `${await this._card(this.view.uuid)}${on ? await this._choiceBlock(this.view.uuid) : ""}${foot ? `<div class="cw-dfoot">${foot}</div>` : ""}`;
     }
     const missing = this._missingChoices(m);
     if (missing.length) m.complete = false;
@@ -241,6 +252,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
 
   _onFirstRender(context, options) {
     super._onFirstRender?.(context, options);
+    olPicGuard(this.element);
     this.element.addEventListener("click", ev => this._click(ev));
     // v0.0.195: the Talent filter bar.
     this.element.addEventListener("input", ev => {
@@ -264,6 +276,10 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const sec = id => m.sections.find(x => x.s.id === id)?.s;
     if (b.dataset.view) this.view = { uuid: b.dataset.view, sec: b.dataset.sec };
     else if (b.dataset.pick) { const s = sec(b.dataset.pick); if (s) { this.picks = togglePick(this.picks, s, b.dataset.uuid); this.view = { uuid: b.dataset.uuid, sec: s.id }; } }
+    else if (b.dataset.gmode || b.dataset.ggroup || b.dataset.gitem) {
+      const s = sec(b.dataset.gmode ?? b.dataset.ggroup ?? b.dataset.gitem);
+      if (s && isGroups(s)) { this.picks = groupPick(this.picks, s, b.dataset.gmode ? "mode" : b.dataset.ggroup ? "group" : "item", b.dataset.v); if (b.dataset.gitem) this.view = { uuid: b.dataset.v, sec: s.id }; }
+    }
     else if (b.dataset.attr) this.attrs = setAttr(this.attrs, sectionsAt(this.o.cls, this.o.level), b.dataset.attr, Number(b.dataset.pair), b.dataset.k, this.o.priorAttrs);
     else if (b.dataset.prio) this.priority = b.dataset.prio;
     else if (b.dataset.s2) this.stage2 = b.dataset.s2;   // v0.0.305 (pack MOD): the Stage 2 +1
@@ -318,7 +334,7 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
   for (const g of res.grant) {
     const doc = await load(g.uuid);
     if (!doc) { ui.notifications.warn(`Class item not found: ${g.uuid}`); continue; }
-    const flags = { classLevel: level, classSection: g.section };
+    const flags = { classLevel: level, classSection: g.section, ...(g.group ? { classGroup: g.group } : {}) };   // classGroup: the group of a "groups" section it came from
     const slot = g.kind === "talent" ? `class:${level}:${g.section}:${g.slot ?? 0}` : "";
     const preset = res.choices?.[g.uuid] ?? null;   // v0.0.215: the choice made in the window (Lesser Blessing's blessing)
     if (doc.type === "feature") await grantFeature(actor, doc, "class", level, flags, preset);
@@ -391,8 +407,12 @@ export async function classLevelChange(actor, from, to) {
 export async function dropClassLevels(actor, item) {
   const leaving = new Set(classItems(actor).map(i => i.id));
   const owned = actor.items.filter(i => !leaving.has(i.id) && i.type !== "class").map(sourceOf).filter(Boolean);
-  const res = await chooseLevel({ name: item.name, img: item.img, cls: item.system, level: 1, adding: true, owned, actor });
+  // Level 1 in the one Choices window (choiceswin.mjs: Folk / Class / Level 1, every choice a button, Save choices); the levels above it in the
+  // class window, as a level-up. Where there is no window to open (the tests), the class window's own path.
+  const res = ApplicationV2?.prototype?.render ? await (await import("./choiceswin.mjs")).chooseFirstLevel(actor, item, { owned })
+    : await chooseLevel({ name: item.name, img: item.img, cls: item.system, level: 1, adding: true, owned, actor });
   if (!res) return;
+  const folkLocks = { gm: !!game.user?.isGM, character: actor.type === "character", hasClass: !!actor.itemTypes.class?.length };
   for (const old of actor.itemTypes.class) await old.delete();
   if (leaving.size) await actor.deleteEmbeddedDocuments("Item", [...leaving].filter(id => actor.items.has(id)));
   const d = item.toObject();
@@ -401,6 +421,10 @@ export async function dropClassLevels(actor, item) {
   Object.assign(d.system, { chosenA: "", chosenB: "", chosenAttrs: [], chosenWeapon: "", chosenMagic: "" });
   await actor.createEmbeddedDocuments("Item", [d]);
   await applyLevel(actor, 1, res);
+  // what the window's Folk and Class steps also hold: the folk's choices (through the Folk window's locks) and the main hand
+  if (res.folk) { const { applyFolkChoices, folkLockReason, folkFeatureLock } = await import("./folkwindow.mjs"), sp = actor.itemTypes.folk?.[0];
+    await applyFolkChoices(actor, res.folk, { locked: folkLockReason({ ...folkLocks, chooses: !!(sp?.system?.pickTwo || sp?.system?.pickHealth) }), featLocked: folkFeatureLock(folkLocks) }); }
+  if (res.hand && actor.type === "character" && actor.system.mainHand !== res.hand) await actor.update({ "system.mainHand": res.hand });
   ui.notifications.info(`${item.name} added (${res.attrs.map(k => `+1 ${AN[k] ?? k}`).join(", ") || "no Attribute increases"}).`);
   const lvl = Math.max(1, Number(actor.system.level) || 1);
   if (lvl > 1) await levelsUp(actor, 1, lvl);

@@ -274,3 +274,79 @@
   -webkit-mask-size: contain;
   mask-size: contain;
 }
+
+/* ============================================================================
+   The outline (module/outline.mjs; the mockup foundry/mockups/build-choices): the Build tab, the creation and Choices windows, the class window.
+   Four steps of ground: a level's band, a section's band (Folk, Class, Gates, Skill Talent), a sub-section's (Earth, Fire), then the rows on the
+   panel. No line between rows: space, and a ground on hover and on the open or selected row. Gold is left to a button and a chosen option.
+   ============================================================================ */
+.twod12-type .ol, .twod12-type .application.crwin, .twod12-type .application.classwin {
+  --ol-b1: var(--ui-band);
+  --ol-b2: color-mix(in srgb, var(--ui-band) 68%, var(--ui-panel));
+  --ol-b3: color-mix(in srgb, var(--ui-band) 36%, var(--ui-panel));
+}
+.twod12-type .ol { font: 13.5px/1.4 var(--ui-font-body); color: var(--ui-ink); font-variant-numeric: lining-nums tabular-nums; }
+.twod12-type .ol-g[hidden] { display: none; }
+.twod12-type .lv-h { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 4px 6px 4px 8px; background: var(--ol-b1); }
+.twod12-type .lv-h .lv-t { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 0; margin: 0; padding: 1px 6px 1px 0; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; font: 700 17px/1.3 var(--ui-font-body); font-variant: small-caps; letter-spacing: 0.02em; color: var(--ui-ink); }
+.twod12-type .lv-h .note { margin-left: auto; color: var(--ui-ink); font-size: 12.5px; white-space: nowrap; }
+.twod12-type .lv-h .lv-b { margin-left: auto; display: inline-flex; gap: 6px; }
+.twod12-type .lv-h .note + .lv-b { margin-left: 0; }
+.twod12-type .ol-chev { flex: none; width: 10px; height: 10px; color: var(--ui-mute); transition: transform var(--ui-dur-fast); }
+.twod12-type [aria-expanded="false"] > .ol-chev { transform: rotate(-90deg); }
+.twod12-type .ol-h { box-sizing: border-box; display: flex; align-items: baseline; gap: 8px; width: 100%; height: auto; min-height: 0; margin: 4px 0 0; padding: 5px 8px; background: var(--ol-b2); border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
+.twod12-type .ol-h .ol-chev { align-self: center; }
+.twod12-type button.ol-h:hover, .twod12-type .lv-h .lv-t:hover { box-shadow: inset 0 0 0 99px var(--ui-hover); }
+.twod12-type .ol-h .k { color: var(--ui-mute); font-size: 12.5px; font-weight: 400; }
+.twod12-type .ol-h .n { font-weight: 700; font-size: 15px; color: var(--ui-ink); }
+.twod12-type .ol-h .at { font-size: 13px; color: var(--ui-ink); white-space: nowrap; }
+.twod12-type .ol-h .as { margin-left: auto; color: var(--ui-mute); font-size: 12.5px; white-space: nowrap; }
+.twod12-type .ol-h .as b { color: var(--ui-ink); }
+.twod12-type .ol-h.flat { cursor: default; }
+.twod12-type .ol-g.in { position: relative; padding-left: 20px; }
+.twod12-type .ol-g.in .ol-h { background: var(--ol-b3); }
+.twod12-type .ol-g.in .ol-h .n { font-size: 14px; font-weight: 600; }
+.twod12-type .ol-g.in > .ol-arw { position: absolute; left: 5px; top: 13px; width: 11px; height: 11px; color: var(--ui-faint); opacity: .6; }
+/* what a folk or a class gives: one row of columns, the label above its value; the two rows' columns line up */
+.twod12-type .ol-st { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 0 6px; margin: 0; padding: 5px 8px 4px 26px; }
+.twod12-type .ol-st div { min-width: 0; white-space: nowrap; }
+.twod12-type .ol-st dt { margin: 0; padding: 0; font-size: 12.5px; font-weight: 400; line-height: 1.3; color: var(--ui-mute); }
+.twod12-type .ol-st dd { margin: 0; padding: 0; font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--ui-ink); }
+.twod12-type .ol-st dd.v { color: var(--ui-vig-ink); }
+.twod12-type .ol-st dd.r { color: var(--ui-res-ink); }
+/* a row: its picture, its name, its Frequency */
+.twod12-type .ol-rw { margin-top: 3px; --fq: var(--ui-faint); }
+.twod12-type .ol-rw.oq-atwill { --fq: var(--ui-fq-atwill); }
+.twod12-type .ol-rw.oq-round { --fq: var(--ui-fq-round); }
+.twod12-type .ol-rw.oq-turn { --fq: var(--ui-fq-turn); }
+.twod12-type .ol-rw.oq-encounter { --fq: var(--ui-fq-encounter); }
+.twod12-type .ol-rw.oq-daily { --fq: var(--ui-fq-daily); }
+.twod12-type .ol-ln { display: flex; align-items: center; border-radius: var(--ui-radius-sm); }
+.twod12-type .ol-ln:hover { background: var(--ui-hover); }
+.twod12-type .ol-rw.sel > .ol-ln, .twod12-type .ol-rw.open > .ol-ln { background: var(--ui-panel-2); }
+.twod12-type .ol-rw.open > .ol-ln { border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0; }
+.twod12-type .ol-r { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; width: auto; height: auto; min-height: 0; margin: 0; padding: 2px 8px 2px 2px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--ui-ink); font: 400 13.5px/1.4 var(--ui-font-body); text-align: left; cursor: pointer; }
+.twod12-type .ol-pic { flex: none; width: 32px; height: 32px; border: 0; border-radius: 0; object-fit: cover; }
+.twod12-type .ol-pic.none { background: var(--ol-b3); }
+.twod12-type .ol-r .nm { flex: 1; min-width: 0; font-weight: 700; font-size: 14.5px; line-height: 1.2; color: var(--ui-ink); }
+.twod12-type .ol-r .fq { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.twod12-type .ol-r .fq i { width: 8px; height: 8px; background: var(--fq); display: inline-block; }
+/* a chosen option's diamond stands before the picture: gold when chosen, an outline when it can be */
+.twod12-type .ol-dm { flex: none; width: 9px; height: 9px; margin: 0 -1px 0 4px; transform: rotate(45deg); border: 1px solid transparent; }
+.twod12-type .ol-dm.off { border-color: var(--ui-mute); }
+.twod12-type .ol-dm.on { background: var(--ui-gold); border-color: var(--ui-gold); }
+.twod12-type .ol-r:hover .ol-dm.off { border-color: var(--ui-gold); }
+.twod12-type .ol-mk { flex: none; align-self: stretch; width: 24px; height: auto; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; display: grid; place-items: center; }
+.twod12-type .ol-mk i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--ui-mute); }
+.twod12-type .ol-mk[aria-pressed="true"] i { background: var(--ui-gold); border-color: var(--ui-gold); }
+.twod12-type .ol-mk:hover i { border-color: var(--ui-gold); }
+.twod12-type .ol-slot { margin-top: 3px; padding: 7px 8px; color: var(--ui-mute); font-size: 12.5px; }
+/* a choice's own controls under its heading (a window): a line of buttons, a sentence */
+.twod12-type .ol-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 0 2px; font-size: 12.5px; }
+.twod12-type .ol-c .why { color: var(--ui-mute); }
+.twod12-type .ol-t { margin: 0; padding: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--ui-mute); }
+.twod12-type .ol-t b { color: var(--ui-ink); font-weight: 600; }
+.twod12-type .ol-t.on { color: var(--ui-ink); }
+/* a card opened beside or under its row keeps the system's look; its frame is a ground, in the place of the card's two outer rules */
+.twod12-type .ol-card { background: var(--ui-panel-2); padding: 0 2px 2px; }
+.twod12-type .ol-card .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }

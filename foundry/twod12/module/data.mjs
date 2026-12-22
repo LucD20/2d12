@@ -413,11 +413,16 @@ export class ClassData extends foundry.abstract.TypeDataModel {
       category: new StringField({ required: true, blank: true, initial: "Class" }), flavor: str(),
       repertoire: new ArrayField(str()), escPassives: new ArrayField(str()), escActives: new ArrayField(str()),
       levels: new ArrayField(new SchemaField({ sections: new ArrayField(new SchemaField({
-        id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent" }, "items"),
+        id: str(), title: str(), kind: choice({ items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open" }, "items"),
         mode: choice({ granted: "Granted", choice: "Choice" }, "choice"), pick: int(1, 0), items: new ArrayField(str()),
         pairs: new ArrayField(new SchemaField({ a: str(), b: str() })),
         freq: choice({ any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" }, "any"), category: str(),
-        quick: new ArrayField(str())   // v0.0.664 (the creation window's Quick build): the chapter's "Quick build" pick(s) of a choice (uuids)
+        quick: new ArrayField(str()),   // v0.0.664 (the creation window's Quick build): the chapter's "Quick build" pick(s) of a choice (uuids)
+        // a "groups" section (classlevels.mjs; the Kineticist's Gates): the ways to open its groups, the groups (what each gives, what can be chosen
+        // from it), what the chosen items are called and a line under the groups
+        modes: new ArrayField(new SchemaField({ id: str(), name: str(), groups: int(1, 1), text: str(), grants: new ArrayField(str()) })),
+        groups: new ArrayField(new SchemaField({ id: str(), name: str(), grants: new ArrayField(str()), items: new ArrayField(str()) })),
+        pickTitle: str(), note: str()
       })) })),
       chosenAttrs: new ArrayField(str())   // on a character's copy: every Attribute increase chosen in the class window, level by level
     };

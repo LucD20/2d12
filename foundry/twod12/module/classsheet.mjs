@@ -4,7 +4,7 @@
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
 // the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
-import { pairText } from "./classlevels.mjs";
+import { pairText, isGroups, sectionUuids } from "./classlevels.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
 import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
@@ -65,6 +65,8 @@ export function sharedRows(sys = {}, level = 1) {
 
 /** Pure: a level's groups of cards (its "items" sections; Attribute and Talent sections are not groups). */
 export const groupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(s => s.kind === "items" || s.kind === "repertoire");
+/** Pure: a level's sections of groups to open (classlevels.mjs "groups": the Kineticist's Gates). The sheet shows them; they are written in the content file. */
+export const openGroupsAt = (sys, level) => (sys?.levels?.[level - 1]?.sections ?? []).filter(isGroups);
 export const modeWords = s => (s.mode === "granted" && s.kind === "items" ? "every one" : `choose ${Number(s.pick) > 1 ? ({ 2: "two", 3: "three" }[s.pick] ?? s.pick) : "one"}`);
 
 /** Pure: the rail: 15 levels by Stage, each with its short line (its groups' names, else what every class gets) and written or not. */
@@ -72,7 +74,7 @@ export function railRows(sys = {}) {
   return STAGES.map(st => {
     const levels = [];
     for (let n = st.from; n <= st.to; n++) {
-      const gs = groupsAt(sys, n).filter(g => (g.items ?? []).length);
+      const gs = [...groupsAt(sys, n).filter(g => (g.items ?? []).length), ...openGroupsAt(sys, n).filter(g => sectionUuids(g).length)];
       levels.push({ n, written: gs.length > 0, line: gs.length ? gs.map(g => g.title).join(", ") : sharedRows(sys, n).map(r => r.k).join(", ") });
     }
     return { ...st, written: levels.some(l => l.written), levels };
@@ -202,20 +204,26 @@ function groupEditHtml(m, g) {
 
 function levelHtml(m) {
   const n = m.level, gs = groupsAt(m.sys, n).filter(g => (g.items ?? []).length || m.edit);
+  // a section of groups to open: its modes, then each group with what it gives and what it offers (read-only, in Edit too)
+  const cardRow = (u, i, list) => { const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
+    return rowHtml(info, { index: i, sel: open, list }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : ""); };
+  const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${Number(s.pick)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
+    + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
+    + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
   if (m.edit) {
     const shared = sharedRows(m.sys, n);
     return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>`
       + (gs.length ? gs.map(g => groupEditHtml(m, g)).join("") : `<p class="is-none">The ${esc(m.name || "class")} gives no card at this level.</p><div class="drop-zone is-drop" data-lv="${n}" data-grp="">Drop an Action or a Feature here to start a group</div>`)
-      + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>`
+      + opens + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>`
       + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
   }
   const groups = gs.map(g => `<p class="is-grp"><b>${esc(g.title)}</b> <span class="is-mu">${esc(modeWords(g))}</span></p><ul class="is-list">${(g.items ?? []).map((u, i) => {
     const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list: `level:${n}:${g.id}` }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
   }).join("")}</ul>`).join("");
-  const empty = gs.length ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
+  const empty = gs.length || opens ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
   const shared = sharedRows(m.sys, n);
-  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}`
+  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}${opens}`
     + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
 }
 

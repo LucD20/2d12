@@ -1,0 +1,43 @@
+=== Level 1 (folded)
+  Folk Hillfolk [Body +1] {Vigor +3 v, Resolve +2 r, Speed 5, Reach 1, Size Medium, Steady 0}
+      - Kin Gift
+  Class Warden [Mind +1] {Vigor 30 v, Resolve 15 r, Arms +2, Power +1, Rally 6, Armor Heavy}
+    - Strike
+    - Guard
+  Doors <Two Doors>
+      North
+          - North Wind
+          - Frost
+      South
+          - South Sun
+          - Ember
+  Hallmark Action
+      - Cleave
+  Skill Talent
+      - Keen Eye
+=== Level 2 | 2 open
+  Escalation Hook
+      - Fury
+  Encounter Pick
+      (Not chosen)
+  Talent
+      (Not chosen)
+Escalation: none
+in no section: Stray
+level 3 is not reached, so not drawn: true
+--- level 1, nothing chosen:
+  Doors
+      (Not chosen)
+  Hallmark Action
+      (Not chosen)
+  Skill Talent
+level 1: open | 2 open
+the sheet remembers a fold: 1 open, 2 folded
+rows: 11 | each a picture before its name: true | no cost, no Passive, no AP: true
+a row: Frost Round | open: true | a Talent's row: Keen Eye Perception
+hooks kept: item id true | toggleCard true | the order's list true | one Choices button a level: 2 | folds: true
+level 1 starts folded in the HTML: true | no hover text: true | no hex: true
+no class, card or Gate named in outline.mjs: true
+Next levels, 2 written and 3 not: Level 2 1 Talent | none written: no band | none: no band
+picture: icons/a.svg | none: icons/svg/item-bag.svg | undefined: icons/svg/item-bag.svg | never an empty src: true
+a picture that fails: error caught on the way down: true | takes icons/svg/item-bag.svg | once only: true | another element is left alone: true

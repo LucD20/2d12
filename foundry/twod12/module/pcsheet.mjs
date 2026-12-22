@@ -6,6 +6,7 @@ import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
 import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
+import { buildOutline, buildTabHtml } from "./outline.mjs";   // the Build tab's outline (the mockup foundry/mockups/build-choices)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
@@ -21,7 +22,7 @@ import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
 import {
   SHEET_FREQ, SECTION_ORDER, actionSection, actionGroup, groupRows, vsDefenses, saveDCs, strikesLine, costPill, vsShort, distanceShort, basicUnavailable, nextBanes,
-  healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotLabel, escSectionRank, ESC_APEX, slotless, nextLevels, plainEnrichers,
+  healthTags, toDown, downState, dominantPool, barRemainingSegments, apPips, escRungs, hooksLeft, slotless, nextLevels, plainEnrichers,
   rowLines, senseChips, strikePips, actionBar, escMarks, combatLists, basicAttackLine, dmgModLines
 } from "./sheetmodel.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
@@ -458,7 +459,8 @@ export async function pcModel(sheet, ctx) {
   // ---- Build tab
   const levels = cls?.system?.levels ?? [], lv = Math.max(1, Number(s.level) || 1);
   const secInfo = {};
-  levels.forEach((l, k) => { if (k + 1 <= lv) for (const x of l.sections ?? []) secInfo[x.id] = { level: k + 1, title: x.title, pick: x.pick, kind: x.kind, granted: x.kind === "items" && x.mode === "granted", order: (l.sections ?? []).indexOf(x) }; });
+  // a "groups" section holds what its groups give and the chosen items: no pick count to be over
+  levels.forEach((l, k) => { if (k + 1 <= lv) for (const x of l.sections ?? []) secInfo[x.id] = { level: k + 1, title: x.title, pick: x.pick, kind: x.kind, granted: (x.kind === "items" && x.mode === "granted") || x.kind === "groups", order: (l.sections ?? []).indexOf(x) }; });
   const cardsList = [...a.itemTypes.action, ...a.itemTypes.feature, ...a.itemTypes.talent].map(i => ({ id: i.id, name: i.name, kind: i.type, flags: i.flags?.twod12 ?? {}, category: i.system?.category, createdTime: i._stats?.createdTime ?? 0, talentAction: isTalentAction(i) }));
   const bad = slotless(cardsList, secInfo, id => a.items.has(id));
   const badIds = new Set(bad.map(c => c.id));
@@ -467,59 +469,46 @@ export async function pcModel(sheet, ctx) {
     return { id: it.id, slot, name: it.name, cost: isA ? costPill((it.system.versions ?? []).map(v => v.ap), costsR(it.system)) : "", fc: (SHEET_FREQ[it.system?.reaction ? "reaction" : f] ?? SHEET_FREQ.atwill).color,
       freq: isA && f ? TWOD12.frequencies[f] : "—", open: !!sheet._open?.has(it.id) };   // v0.0.290 (Lucas): the row opens its card in place (no hover card)
   };
-  const placed = new Set(), levelBlocks = [], escRows = [];
-  for (let L2 = 1; L2 <= lv; L2++) {
-    const rows = [];
-    const mine = a.items.filter(i => Number(i.getFlag(F, "classLevel")) === L2 && !badIds.has(i.id) && i.type !== "class")
-      .sort((x, y) => (secInfo[x.getFlag(F, "classSection")]?.order ?? 99) - (secInfo[y.getFlag(F, "classSection")]?.order ?? 99));
-    for (const it of mine) {
-      const sec = secInfo[it.getFlag(F, "classSection")], rank = escSectionRank(sec?.title);
-      placed.add(it.id);
-      if (rank) escRows.push({ rank, row: await brow(it, rank === ESC_APEX ? "Apex" : `Escalation ${rank}`) });
-      else rows.push(await brow(it, slotLabel(sec?.title ?? (it.type === "talent" ? "Talent" : "Feature"))));
-    }
-    if (rows.length) levelBlocks.push({ title: `Level ${L2}`, rows });
-  }
-  escRows.sort((x, y) => x.rank - y.rank);
-  const other = [];
+  // The outline (outline.mjs; the mockup foundry/mockups/build-choices): a row is the card's picture, its name and its Frequency (no cost); a card
+  // with no Frequency shows nothing there, a Skill Talent its Skill
+  const orow = it => {
+    const isA = it.type === "action", f = isA ? effectiveFrequency(it.system ?? {}) : "";
+    return { id: it.id, name: it.name, img: it.img, fqKey: f || "none", fq: isA && f && f !== "none" ? (TWOD12.frequencies[f] ?? "") : "", sub: it.type === "talent" && it.system?.group === "skill" ? (it.system?.theme ?? "") : "" };
+  };
+  const other = [], otherGroups = new Map();
+  const toOther = (it, label, bad2 = false) => { other.push({ id: it.id, bad: bad2 }); (otherGroups.get(label) ?? otherGroups.set(label, []).get(label)).push({ ...orow(it), bad: bad2 }); };
+  const ssys = sp?.system, hl = s.healthLine ?? {};
+  const csys = cls?.system;
+  const chosen = csys ? (csys.chosenAttrs?.length ? csys.chosenAttrs : [csys.chosenA, csys.chosenB]).filter(Boolean) : [];
+  // Folk and Class: the Attributes beside the name, then one row of six columns (the two rows on the same grid)
+  const folkAttrs = sp ? (ssys.pickTwo ? [...(ssys.chosen ?? [])].map(k => `${L[k]} +1`) : Object.entries(ssys.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => `${L[k]} ${sg(v)}`)) : [];
+  const folkNode = sp ? { name: sp.name, at: folkAttrs.join(", "), st: [["Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"], ["Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r"],
+    ["Speed", String(ssys.speed ?? "")], ["Reach", String(ssys.reach ?? "")], ["Size", SIZE_NAMES[ssys.size ?? s.size ?? 3] ?? ""], ["Steady", String(Number(ssys.steadiness) || 0)]] } : null;
+  const clsNode = cls ? { name: cls.name, at: chosen.map(k => `${L[k]} +1`).join(", "), st: [["Vigor", String(hl.classVigor ?? 0), "v"], ["Resolve", String(hl.classResolve ?? 0), "r"],
+    ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)], ["Armor", TWOD12.armorTrainings[s.armorTraining] ?? "—"]] } : null;
+  const emptySlots = (ctx.talentSlots ?? []).filter(x => !x.talent);
+  const fold = sheet._bfold ?? new Map();
+  const outline = buildOutline({ level: lv, levels, picks: cls?.getFlag?.(F, "classPicks") ?? {}, folk: folkNode, cls: clsNode, bad: badIds, emptySlots: emptySlots.map(x => x.key), fold: k => fold.get(k),
+    items: a.items.filter(i => ["action", "feature", "talent"].includes(i.type)).map(i => ({ id: i.id, type: i.type, flags: i.flags?.twod12 ?? {}, row: { ...orow(i), id: i.id } })) });
   for (const it of [...a.itemTypes.feature, ...a.itemTypes.talent, ...a.itemTypes.action.filter(isTalentAction)]) {
-    if (placed.has(it.id) || badIds.has(it.id)) continue;
+    if (outline.placed.has(it.id) || badIds.has(it.id)) continue;
     const fl = it.flags?.twod12 ?? {};
     if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
     if (fl.grantedBy === "class" && fl.classLevel) continue;
-    other.push(await brow(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature"));
+    toOther(it, it.type === "talent" && it.system?.group === "skill" ? "Skill Talent" : it.type === "talent" || isTalentAction(it) ? (fl.slot ? "Talent" : "Extra Talent") : fl.grantedBy === "folk" ? "Folk" : "Feature");
   }
-  for (const c of bad) { const it = a.items.get(c.id); if (it) other.push({ ...(await brow(it, "No slot")), bad: true }); }
-  const ssys = sp?.system, hl = s.healthLine ?? {};
-  const spChips = sp ? [
-    ...(ssys.pickTwo ? [...(ssys.chosen ?? [])].map(k => ({ t: `${L[k]} +1` })) : Object.entries(ssys.attributes ?? {}).filter(([, v]) => v).map(([k, v]) => ({ t: `${L[k]} ${sg(v)}` }))),
-    { t: `Vigor ${sg(hl.bonusVigor ?? ssys.vigor ?? 0)}`, cls: "v" }, { t: `Resolve ${sg(hl.bonusResolve ?? ssys.resolve ?? 0)}`, cls: "r" }
-  ] : [];
-  const csys = cls?.system;
-  const chosen = csys ? (csys.chosenAttrs?.length ? csys.chosenAttrs : [csys.chosenA, csys.chosenB]).filter(Boolean) : [];
-  const buildCards = [
-    ...(sp ? [{ kind: "FOLK", name: sp.name, choices: "openFolk", choicesTip: "The Folk window: its choices and what it grants", chips: spChips,
-      stats: [{ v: ssys.speed, l: "Speed" }, { v: ssys.reach, l: "Reach" }, { v: SIZE_NAMES[ssys.size ?? s.size ?? 3] ?? "", l: "Size" }, { v: Number(ssys.steadiness) || 0, l: "Steady" }] }] : []),
-    ...(cls ? [{ kind: "CLASS", name: `${cls.name} ${lv}`, choices: "openClass", choicesTip: "Open the class (its levels, choices and lists)",
-      chips: [...chosen.map(k => ({ t: `${L[k]} +1` })), { t: `Vigor ${hl.classVigor ?? 0}`, cls: "v" }, { t: `Resolve ${hl.classResolve ?? 0}`, cls: "r" }],
-      stats: [{ v: vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—"), l: "Weapon" }, { v: vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—"), l: "Power" }, { v: csys.rallyMod ?? 0, l: "Rally" }, { v: TWOD12.armorTrainings[s.armorTraining] ?? "—", l: "Armor" }] }] : [])
-  ];
+  for (const c of bad) { const it = a.items.get(c.id); if (it) toOther(it, "No slot", true); }
   const stNext = TWOD12.stages.find(x => x.n === (Number(s.stage) || 0) + 1);   // v0.0.407: Stages 0 to 3
   const next = cls ? nextLevels(lv, levels, stNext ? { at: stNext.from, n: stNext.n, health: [csys[`stepHigh${stNext.n}`] ?? 0, csys[`stepLow${stNext.n}`] ?? 0], rally: TWOD12.rallyByStage[stNext.n] - TWOD12.rallyByStage[stNext.n - 1], modifiers: stNext.n === 1 ? "one" : (TWOD12.stageModStep[stNext.n] ?? 0) > 0 ? "both" : "" } : null) : [];
   const build = {
     banner: bad.length ? { count: bad.length, one: bad.length === 1, names: bad.map(c => c.name).join(" · ") } : null,
-    cards: buildCards, levels: levelBlocks, esc: escRows.map(x => x.row), other, next,
-    emptySlots: (ctx.talentSlots ?? []).filter(x => !x.talent)
+    other, next, emptySlots, empty: !sp && !cls,
+    // the outline's HTML: a block a level (Folk, Class, the class's sections), then Escalation, Other and Next levels as bands
+    outlineHtml: buildTabHtml({ ...outline, other: [...otherGroups].map(([label, rows]) => ({ label, rows })), next, fold: { esc: !!fold.get("esc"), other: !!fold.get("other"), next: !!fold.get("next") } }, { open: sheet._open ?? new Set() })
   };
   // v0.0.455 (Lucas, group 3, the mockup foundry/mockups/group3: "Stage A, Level B, Folk and Class A"): the Stage as the tab's title band with
-  // the 15 levels' ladder (Level changed only through Change level and its window), Folk and Class as two ruled entries (no dark header bar)
+  // the 15 levels' ladder (Level changed only through Change level and its window)
   build.stageBand = stageBandModel(lv);
-  const kv = (k, v, cls = "") => ({ k, v: String(v ?? ""), cls });
-  const statKv = st => st.map(x => kv(x.l, x.v));
-  build.origin = [
-    ...(sp ? [{ kind: "Folk", name: sp.name, action: "openFolk", lines: [[kv("Attributes", spChips.filter(c => !c.cls).map(c => c.t).join(", ") || "none"), kv("Vigor", sg(hl.bonusVigor ?? ssys.vigor ?? 0), "v"), kv("Resolve", sg(hl.bonusResolve ?? ssys.resolve ?? 0), "r")], statKv(buildCards[0].stats)]}] : []),
-    ...(cls ? [{ kind: "Class", name: cls.name, action: "openClass", lines: [[kv("Attributes", chosen.map(k => `${L[k]} +1`).join(", ") || "none"), kv("Vigor", hl.classVigor ?? 0, "v"), kv("Resolve", hl.classResolve ?? 0, "r")], statKv(buildCards[sp ? 1 : 0].stats)]}] : [])
-  ];
 
   // ---- Mastery tab
   const mastery = (masteryRows(a) ?? []).map(m => {

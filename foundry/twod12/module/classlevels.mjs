@@ -2,11 +2,16 @@
 // the Class sheet (classsheet.mjs; the Levels window until v0.0.660) and the tests all use these functions.
 //
 // class.system.levels = [ { sections: [section, ...] }, ... ]   (index 0 is level 1)
-// section = { id, title, kind: "items" | "attr" | "repertoire" | "talent", mode: "granted" | "choice" (items only), pick,
+// section = { id, title, kind: "items" | "attr" | "repertoire" | "talent" | "groups", mode: "granted" | "choice" (items only), pick,
 //             items: [uuid] (items), pairs: [{ a, b }] (attr), freq (repertoire), category (talent: an optional Talent category) }
+// A "groups" section (the Kineticist's Gates; any class can have one) offers groups to open and a way to open them:
+//   modes: [{ id, name, groups: how many groups it opens, text, grants: [uuid] }], groups: [{ id, name, grants: [uuid], items: [uuid] }],
+//   pick: how many of the open groups' items are chosen, pickTitle: what those items are called ("Spells"), note.
+// An open group gives its grants; its items can be chosen. The picks map keeps the chosen items under the section's id, as any choice does,
+// the mode under "<id>/mode" and the groups under "<id>/groups".
 // info(uuid) -> { uuid, name, type, frequency, escalation } or null: what the functions need to know about an item.
 
-export const SECTION_KINDS = { items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent" };
+export const SECTION_KINDS = { items: "Items I drop", attr: "Attribute increase", repertoire: "From the Repertoire", talent: "Talent", groups: "Groups to open" };
 export const SECTION_FREQS = { any: "Any", passive: "Passive", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };
 export const ATTR_KEYS = ["body", "mind", "appeal", "instinct"];
 const ATTR_NAMES = { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" };
@@ -23,6 +28,60 @@ export function newSection(kind = "items") {
 
 export const sectionsAt = (cls, level) => cls?.levels?.[level - 1]?.sections ?? [];
 export const isChoice = s => s.kind === "repertoire" || s.kind === "talent" || (s.kind === "items" && s.mode === "choice");
+export const isGroups = s => s?.kind === "groups";
+/** Every card a section names: its items, and for a "groups" section what its modes and groups give and offer. */
+export const sectionUuids = s => [...new Set([...(s?.items ?? []), ...(s?.modes ?? []).flatMap(m => m.grants ?? []), ...(s?.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])])];
+export const modeKey = id => `${id}/mode`, groupsKey = id => `${id}/groups`;
+const one = w => String(w ?? "").replace(/s$/i, "");
+
+/**
+ * Pure: where a "groups" section stands with these picks. mode: the chosen mode or null; open: the open groups, in the section's order (at most
+ * the mode's count); needGroups; avail: the open groups' items; need: how many of them are chosen (the section's pick, or every one when fewer
+ * are written); chosen; grants: what the mode and the open groups give ([{ uuid, group }]); missing: what is still to choose, in words.
+ */
+export function groupState(sec, picks = {}, owned = new Set()) {
+  const modes = sec.modes ?? [], groups = sec.groups ?? [];
+  const mode = modes.find(m => m.id === (picks[modeKey(sec.id)] ?? [])[0]) ?? (modes.length === 1 ? modes[0] : null);
+  const needGroups = mode ? Math.min(Math.max(1, Number(mode.groups) || 1), groups.length) : 0;
+  const ids = (picks[groupsKey(sec.id)] ?? []).filter(id => groups.some(g => g.id === id));
+  const open = groups.filter(g => ids.includes(g.id)).slice(0, needGroups || groups.length);
+  const avail = [...new Set(open.flatMap(g => g.items ?? []))].filter(u => !owned.has(u));
+  const full = !!mode && open.length >= needGroups;
+  const need = full ? Math.min(Math.max(0, Number(sec.pick) || 0), avail.length) : 0;
+  const chosen = (picks[sec.id] ?? []).filter(u => avail.includes(u)).slice(0, need);
+  const grants = [...(mode?.grants ?? []).map(u => ({ uuid: u, group: "" })), ...open.flatMap(g => (g.grants ?? []).map(u => ({ uuid: u, group: g.id })))];
+  const word = sec.pickTitle || "Picks", missing = [];
+  if (!mode) missing.push(`${sec.title}: ${modes.map(m => m.name).join(" or ")}`);
+  else if (!full) missing.push(`${sec.title} ${open.length} / ${needGroups}`);
+  else if (chosen.length < need) missing.push(`${word} ${chosen.length} / ${need}`);
+  const short = full && need < (Number(sec.pick) || 0) ? `Only ${avail.length} ${avail.length === 1 ? "is" : "are"} written for ${open.map(g => g.name).join(" and ")}.` : "";
+  const ask = full ? `Choose ${need} ${(need === 1 ? one(word) : word).toLowerCase()} from your ${open.length === 1 ? one(sec.title) : sec.title}.` : "";
+  return { mode, open, needGroups, avail, need, chosen, grants, missing, full, short, ask, word };
+}
+/** Pure: the picks after a click in a "groups" section: its mode, a group opened or closed, an item chosen or dropped (only: never drop it). */
+export function groupPick(picks, sec, what, v, { only = false } = {}) {
+  const next = { ...picks }, mk = modeKey(sec.id), gk = groupsKey(sec.id), order = (sec.groups ?? []).map(g => g.id);
+  if (what === "mode" && (sec.modes ?? []).some(m => m.id === v)) next[mk] = [v];
+  let st = groupState(sec, next);
+  if (what === "group" && st.mode && order.includes(v)) {
+    let ids = st.open.map(g => g.id);
+    if (ids.includes(v)) ids = ids.filter(x => x !== v); else if (st.needGroups <= 1) ids = [v]; else if (ids.length < st.needGroups) ids.push(v);
+    next[gk] = ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  } else next[gk] = st.open.map(g => g.id);
+  st = groupState(sec, next);
+  let cur = (next[sec.id] ?? []).filter(u => st.avail.includes(u)).slice(0, st.need);
+  if (what === "item" && st.avail.includes(v)) { if (cur.includes(v)) { if (!only) cur = cur.filter(u => u !== v); } else if (cur.length < st.need) cur.push(v); }
+  next[sec.id] = cur;
+  return next;
+}
+/** Pure: the Quick build of a "groups" section: its first mode, its first groups, then its quick items (else the first ones). What is chosen stays. */
+export function groupQuick(picks, sec) {
+  let next = { ...picks };
+  if (!groupState(sec, next).mode && sec.modes?.[0]) next = groupPick(next, sec, "mode", sec.modes[0].id);
+  for (const g of sec.groups ?? []) { const st = groupState(sec, next); if (st.open.length >= st.needGroups) break; if (!st.open.includes(g)) next = groupPick(next, sec, "group", g.id); }
+  for (const u of [...(sec.quick ?? []), ...groupState(sec, next).avail]) next = groupPick(next, sec, "item", u, { only: true });
+  return next;
+}
 export const isGranted = s => s.kind === "items" && s.mode === "granted";
 
 /** A Repertoire item's Frequency: a Feature (or Talent) is Passive; an Action has its own. */
@@ -81,6 +140,13 @@ export function levelModel(cls, level, { owned = [], picks = {}, attrs = {}, pri
       out.push({ s, kind: "granted", list: [...new Set(s.items ?? [])], need: 0, made: 0, pill: "Granted", done: true, sub: "Yours at this level." });
       continue;
     }
+    if (isGroups(s)) {
+      const g = groupState(s, picks, ownedSet);
+      // one choice for the mode, one a group, one an item (before the mode is chosen: the mode and one group at least)
+      const need = 1 + (g.mode ? g.needGroups : 1) + g.need, made = (g.mode ? 1 : 0) + Math.min(g.open.length, g.needGroups) + g.chosen.length;
+      out.push({ s, kind: "groups", ...g, needItems: g.need, list: g.avail, need, made, pill: made >= need ? "Chosen" : `${made} / ${need}`, done: !g.missing.length, sub: g.ask });
+      continue;
+    }
     if (!isChoice(s)) continue;
     const cand = candidates(s, cls, info, talents);
     const elsewhere = new Set(sections.filter(o => o !== s && isChoice(o)).flatMap(o => picks[o.id] ?? []));
@@ -136,6 +202,11 @@ export function levelPlan(cls, level, model) {
   for (const x of model.sections) {
     if (x.kind === "granted") for (const u of x.list) grant.push({ uuid: u, section: x.s.id, kind: x.s.kind, title: x.s.title });
     else if (x.kind === "choice") x.chosen.slice(0, x.need).forEach((u, n) => grant.push({ uuid: u, section: x.s.id, kind: x.s.kind, title: x.s.title, slot: n }));
+    else if (x.kind === "groups") {
+      // an open group's grants, then the chosen items, each with the group it came from (the Build tab files them under it)
+      for (const g of x.grants) grant.push({ uuid: g.uuid, section: x.s.id, kind: "items", title: x.s.title, group: g.group });
+      x.chosen.forEach((u, n) => grant.push({ uuid: u, section: x.s.id, kind: "items", title: x.s.title, group: x.open.find(g => (g.items ?? []).includes(u))?.id ?? "", slot: n }));
+    }
   }
   return grant;
 }
@@ -159,6 +230,10 @@ export function choicesToMake(cls, level, info = () => null) {
 export function playerSees(cls, level, sec, info = () => null) {
   const nameOf = u => info(u)?.name ?? "(missing item)";
   if (sec.kind === "attr") return { text: (sec.pairs ?? []).map(p => pairText(p)).join(" · ") || "No pairs yet.", warn: !(sec.pairs ?? []).length };
+  if (isGroups(sec)) {
+    const gs = sec.groups ?? [], ms = sec.modes ?? [];
+    return { text: `${ms.map(m => `${m.name}: ${m.groups} of ${gs.map(g => g.name).join(", ")}`).join(" · ") || "No way to open them yet."}; choose ${sec.pick} ${(sec.pickTitle || "picks").toLowerCase()}`, warn: !gs.length || !ms.length };
+  }
   if (sec.kind === "talent") return { text: `Choose ${sec.pick} Talent${sec.pick === 1 ? "" : "s"}${sec.category ? ` (${sec.category})` : ""}`, warn: false };
   if (sec.kind === "repertoire") {
     const grantedAll = new Set((cls.levels ?? []).flatMap((l, i) => [...grantedAt(cls, i + 1)]));

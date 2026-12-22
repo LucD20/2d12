@@ -5,10 +5,26 @@
    "items": [
     {
      "id": "n902-no-swap",
-     "v": "v0.0.902",
-     "title": "No swapping on a Rest, and the Folk window fits",
-     "do": "As a player who owns **Ragde (level 1)**, open his Build tab, press Choices on Folk, then complete a Rest and look at the Build and Skills tabs. As the GM, drop the **Human** folk on a new character.",
-     "expect": "There is no \"Swap on a Rest\" button, for the player or the GM. The player's Folk window is locked, with its reason, and has only Close. The Rest card says nothing of swapping, and Skills has no Edit (his points are spent). The GM's Folk window has no scrollbar at the bottom, and long feature texts end in \"...\".",
+     "v": "v0.0.904",
+     "title": "No swapping on a Rest",
+     "do": "As a player who owns **Ragde (level 1)**, open his Build tab, press Choices and look at the three steps, then complete a Rest and open the Skills tab. As the GM, press Choices on him too.",
+     "expect": "There is no \"Swap on a Rest\" button. The player's window is read-only: its footer says that level 1 is confirmed, with only Close. The GM can still change the folk step (Save folk). The Rest card says nothing of swapping, and Skills has no Edit (his points are spent).",
+     "rev": 1
+    },
+    {
+     "id": "n904-build-tab",
+     "v": "v0.0.904",
+     "title": "The Build tab as an outline",
+     "do": "Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.",
+     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements, Elemental Blast), Gates: Earth (Living Stone, Fault Line, Stonebind Grit), Fire (Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.",
+     "rev": 1
+    },
+    {
+     "id": "n904-gates",
+     "v": "v0.0.904",
+     "title": "The Kineticist's Gates, in creation and by drop",
+     "do": "Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.",
+     "expect": "Single Gate asks for 1 Gate and 2 Earth spells; Dual Gate for both Gates and 3 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate's Surge, Overcast and second use aren't automated yet.",
      "rev": 1
     }
    ]

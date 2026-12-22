@@ -2,9 +2,17 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.896**. Tests: `node tools/tests/run.mjs` (588 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.904**. Tests: `node tools/tests/run.mjs` (595 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## THE BUILD TAB AND THE ICONS (Lucas, 2026-12-21 and 12-22; v0.0.904, `pack-build-choices`; not tried in Foundry)
+
+- [x] **(v0.0.904: the outline, the one Choices window, the Gate choice)** From the mockup `foundry/mockups/build-choices/` (his answers: its `brief.md`).
+- [ ] **Single Gate's bonuses.** Its extra starting Surge can be data (`stats surgeStart`) on a card that isn't written. A second use of the Gate's Encounter ability needs `frequencyUses` to read which Action (`usage.mjs` ignores `when`); "1 rank higher for Overcast" needs a Path's rank to be read by the code. Both extend the rules engine: Lucas first (the Effects gate).
+- [ ] **Weapon Infusion** (a Combat Talent) isn't in Ragde's Skill Talent slot, so his level 1 shows 1 choice open. Asked.
+- [ ] **The icons:** 23 in the system; 92 on the sheets for his review (`foundry/mockups/icon-sheets/`). Then Basic Actions (32), Weapon Techniques (10), the NPCs' cards.
+- [ ] **The Spell tab in creation** (choose Paths and Schools, then see their spells; test it with the Witch): Gemini's mockup was never pushed.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)
 
