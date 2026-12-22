@@ -943,5 +943,5 @@
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sp-flt button.on { background: var(--s-stamp); color: var(--s-stamp-ink); border-color: var(--s-stamp); }
 
 
-/* v0.0.906: a painted icon (a condition's, a card's) fills its tile in its own colors; the older rule paints a picture white */
+/* v0.0.907: a painted icon (a condition's, a card's) fills its tile in its own colors; the older rule paints a picture white */
 .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/conditions/painted/"], .twod12-type .twod12-actor .twod12.sheet.pcs .ps-eic img[src*="/icons/cards/"] { width: 100%; height: 100%; filter: none; }

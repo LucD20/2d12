@@ -31,7 +31,7 @@ Rev: 1
 Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
 Expect: Spells tab appears right after Actions and is read-only (no -/+ rank steppers). Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
 
-### n905-magic-creation · v0.0.906 · The Magic step in creation and Choices
+### n905-magic-creation · v0.0.907 · The Magic step in creation and Choices
 Do: Create a character (New character), pick **Sorcerer: Fire Bloodline**, and in the Magic step (after Level 1) take Evocation 1 and 2 spells; finish it. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**.
 Expect: The Sorcerer's Fire 1 is locked, and the spells listed follow the Path and School chosen, with the card at the right. The Witch's window has the same Magic step, 4th. The Kineticist has no Magic step: its Gates set its Paths, and its Spells tab shows Earth 1 and Fire 1. No spell is on the sheet twice.
 Rev: 1
@@ -44,7 +44,7 @@ Expect: Ragde reads Folk (Push Through), Class (Channel Elements, Elemental Blas
 Do: Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.
 Expect: Single Gate asks for 1 Gate and 2 Earth spells; Dual Gate for both Gates and 3 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate's Surge, Overcast and second use aren't automated yet.
 
-### n906-icons · v0.0.906 · The painted icons
+### n907-icons · v0.0.907 · The painted icons
 Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.
 Expect: Every class card, spell, folk feature and Talent has its painted picture (no bag). The Effects tab and the dock show the painted conditions; the token and the HUD's small pills keep the line icons.
 

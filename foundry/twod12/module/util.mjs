@@ -36,7 +36,7 @@ export const glyphStyle = img => { const u = String(img ?? "").replace(/['"()\\\
 export const condGlyphHtml = (img, cls = "") => (isCondGlyph(img)
   ? `<span class="ui-glyph${cls ? ` ${cls}` : ""}" style="${glyphStyle(img)}" aria-hidden="true"></span>`
   : `<img${cls ? ` class="${cls}"` : ""} src="${String(img ?? "").replace(/"/g, "&quot;")}" alt="">`);
-/** v0.0.906: a condition's painted picture (icons/conditions/painted, tools/icon-art.mjs COND_ART), for a sheet's list and the effects dock; any other picture as it is. */
+/** v0.0.907: a condition's painted picture (icons/conditions/painted, tools/icon-art.mjs COND_ART), for a sheet's list and the effects dock; any other picture as it is. */
 export const condPic = img => String(img ?? "").replace(/(systems\/twod12\/icons\/conditions\/)(?:token\/|painted\/)?([^/]+\.svg)$/, "$1painted/$2");
 export const condPicHtml = img => `<img src="${condPic(img).replace(/"/g, "&quot;")}" alt="">`;
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

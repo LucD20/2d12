@@ -1,5 +1,5 @@
 // Run with: node tools/tests/run.mjs (or node tools/tests/t608.mjs)
-// v0.0.906 (Lucas, 2026-12-22, on the icon sheets: "Add all icons"): every painted icon is written as drawn, every card of a class, a spell, a folk
+// v0.0.907 (Lucas, 2026-12-22, on the icon sheets: "Add all icons"): every painted icon is written as drawn, every card of a class, a spell, a folk
 // feature and a Talent of the packs has one, the conditions' painted set covers the line set; a token and the HUD's pills keep the line icons.
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -93,8 +93,8 @@ console.log("PC Spells tab read-only (no steppers):", pcTpl.includes('data-tab="
 console.log("ClassWindow Magic tab:", cwSrc.includes('data-cwtab="magic"') && cwSrc.includes("magicPaneHtml"));
 console.log("Creation stepsFor:", CW.stepsFor({ name: "Sorcerer: Fire Bloodline" }).join(","), "|", CW.stepsFor({ name: "Paladin" }).join(","));
 
-// 5. v0.0.906: the Magic step beside the Gates (v0.0.904) and in the Choices window, clicked through and written on a character
-console.log("--- v0.0.906: the Magic step's clicks, the Gates' Paths");
+// 5. v0.0.907: the Magic step beside the Gates (v0.0.904) and in the Choices window, clicked through and written on a character
+console.log("--- v0.0.907: the Magic step's clicks, the Gates' Paths");
 const CH = await import(ROOT + "module/choiceswin.mjs"), CL = await import(ROOT + "module/classlevels.mjs"), CLW = await import(ROOT + "module/classwindow.mjs");
 const lv = sections => [{ sections }], witch = { uuid: "c:witch", name: "Witch", sys: { levels: lv([]), defensePoints: 1 } };
 const gates = { id: "g", kind: "groups", title: "Gates", modes: [{ id: "dual", name: "Dual", groups: 2, pick: 0 }], groups: [{ id: "earth", name: "Earth", grants: [], items: [] }, { id: "fire", name: "Fire", grants: [], items: [] }] };

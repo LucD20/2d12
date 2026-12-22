@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.906**. Tests: `node tools/tests/run.mjs` (594 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.907**. Tests: `node tools/tests/run.mjs` (594 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -11,9 +11,9 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.904: the outline, the one Choices window, the Gate choice)** From the mockup `foundry/mockups/build-choices/` (his answers: its `brief.md`).
 - [ ] **Single Gate's bonuses.** Its extra starting Surge can be data (`stats surgeStart`) on a card that isn't written. A second use of the Gate's Encounter ability needs `frequencyUses` to read which Action (`usage.mjs` ignores `when`); "1 rank higher for Overcast" needs a Path's rank to be read by the code. Both extend the rules engine: Lucas first (the Effects gate).
 - [ ] **Weapon Infusion** (a Combat Talent) isn't in Ragde's Skill Talent slot, so his level 1 shows 1 choice open. Asked.
-- [x] **(v0.0.906: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
+- [x] **(v0.0.907: the icons of the sheets)** 83 cards and 32 conditions ("Add all icons").
 - [ ] **More icons:** Basic Actions (32), Weapon Techniques (10), the NPCs' cards: on a sheet first.
-- [x] **(v0.0.905: the Magic step in creation; v0.0.906: in the Choices window)** Paths and Schools, then their spells.
+- [x] **(v0.0.905: the Magic step in creation; v0.0.907: in the Choices window)** Paths and Schools, then their spells.
 - [ ] **A caster picks spells twice:** the Sorcerer (2) and the Witch (4) choose them in Level 1's Spells section and 2 more in the Magic step. Asked.
 
 ## LUCAS'S FIGHT 2 NOTES (2026-12-21; Party 1's armor in v0.0.893, the rest in v0.0.894, `pack-fight2-rerun`; not tried in Foundry)
