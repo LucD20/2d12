@@ -1,0 +1,106 @@
+/* The sheet-tabs mockup's own CSS. Colors are the system's --ui-* tokens (styles/tokens.css); nothing here is loaded by the system. */
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+
+* { box-sizing: border-box; }
+html { background: var(--ui-bg); }
+body { margin: 0; padding: 20px 16px 64px; background: var(--ui-bg); color: var(--ui-ink); font: 13.5px/1.45 var(--ui-font-body); font-variant-numeric: lining-nums tabular-nums; }
+.mk { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; max-width: 1120px; margin: 0 auto 20px; padding-bottom: 8px; border-bottom: 1px solid var(--ui-rule-gold); }
+.mk nav { display: flex; gap: 12px; align-items: center; }
+.mk a { color: var(--ui-gold); text-decoration: none; }
+.mk a:hover { text-decoration: underline; }
+.mk button { font: 600 13px var(--ui-font-body); color: var(--ui-ink); background: var(--ui-btn-secondary-bg); border: 1px solid var(--ui-btn-secondary-border); border-radius: var(--ui-radius-sm); padding: 3px 12px; cursor: pointer; }
+.mk button:hover { background: var(--ui-btn-secondary-hover); }
+.part { max-width: 1120px; margin: 0 auto 40px; }
+.part h2 { font: 600 20px/1.25 var(--ui-font-display); margin: 0 0 4px; }
+.part > p { margin: 0 0 12px; max-width: 760px; color: var(--ui-mute); }
+.cols { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; }
+figure { margin: 0; }
+figcaption { font-size: 12.5px; color: var(--ui-mute); margin: 0 0 5px; }
+figcaption b { color: var(--ui-ink); font-weight: 600; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- the cropped sheet ---------- */
+.sh { width: 540px; border: 1px solid var(--ui-border); background: var(--ui-bg); color: var(--ui-ink); }
+.sh-head { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; background: var(--ui-band); }
+.sh-head b { font: 600 17px/1.2 var(--ui-font-display); }
+.sh-head span { font-size: 12.5px; color: var(--ui-mute); }
+.sh-body { padding: 4px 8px 12px; min-height: 108px; }
+.band { display: flex; align-items: center; gap: 7px; font: 400 13.5px/1.3 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.05em; color: var(--ui-gold); border-bottom: 1px solid var(--ui-rule-gold); padding: 6px 4px 3px; }
+.band i { width: 7px; height: 7px; border-radius: 1px; transform: rotate(45deg); background: var(--ui-fq-round); }
+.row { display: flex; align-items: center; gap: 8px; padding: 5px 4px; }
+.row + .row { border-top: 1px solid var(--ui-rule-inner); }
+.row .ap { flex: none; font: 700 11.5px/1 var(--ui-font-body); color: var(--ui-btn-primary-ink); background: var(--ui-ap); border-radius: var(--ui-radius-sm); padding: 4px 6px; white-space: nowrap; }
+.row b { font-weight: 700; font-size: 14.5px; white-space: nowrap; }
+.row span:last-child { margin-left: auto; font-size: 12.5px; color: var(--ui-mute); white-space: nowrap; }
+.empty { padding: 14px 4px; color: var(--ui-faint); font-size: 13px; }
+.tabname { font: 600 17px/1.2 var(--ui-font-display); padding: 9px 12px 0; }
+
+/* ---------- the bar: what every variation shares ---------- */
+.tb { display: flex; position: relative; background: var(--ui-panel); border-bottom: 1px solid var(--ui-rule-gold); padding: 0 6px; }
+.tb a { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; color: var(--ui-mute); cursor: pointer; white-space: nowrap; user-select: none; outline: none; }
+.tb svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tb a:hover, .tb a.is-hover { color: var(--ui-ink); background: var(--ui-hover); }
+.tb a:focus-visible, .tb a.is-focus { outline: 2px solid var(--ui-gold); outline-offset: -2px; z-index: 2; }
+/* a count is a plain number in the accent; Build's is the one that asks for something, so it takes the warning's box */
+.n { font: 700 11.5px/1 var(--ui-font-body); color: var(--ui-gold); }
+.n.warn { color: var(--ui-warn-ink); background: var(--ui-warn-bg); border: 1px solid var(--ui-warn-border); border-radius: var(--ui-radius-sm); padding: 1px 3px; }
+.ic { position: relative; display: flex; }
+.ic .n { position: absolute; left: 100%; top: -5px; margin-left: -3px; }
+.ic .n.warn { top: -7px; margin-left: -4px; }
+/* the hover name of a symbol tab (Foundry's own tooltip in the build) */
+.tb a[data-tip]:hover::after, .tb a[data-tip]:focus-visible::after, .tb a[data-tip].is-hover::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 5;
+  font: 600 12px/1 var(--ui-font-body); color: var(--ui-ink); background: var(--ui-band); border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); padding: 5px 7px; pointer-events: none; }
+.tb a[data-tip][aria-selected="true"]::after { content: none; }
+.tb.v-b a[data-tip][aria-selected="true"]:hover::after { content: none; }
+
+/* ---------- 0. today: the system's rules (actor-sheets.css section 5 over system.css 3483) ---------- */
+.tb.v-0 { padding: 2px 6px 0; gap: 1px; overflow: hidden; }
+.tb.v-0 a { display: block; height: auto; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 11.5px/1.5 var(--ui-font-display); font-variant: small-caps; letter-spacing: 0.01em; padding: 5px 5px 6px; border-bottom: 2px solid transparent; }
+.tb.v-0 a:first-child { flex: none; }
+.tb.v-0 a:hover { background: none; }
+.tb.v-0 a[aria-selected="true"] { color: var(--ui-gold); border-bottom-color: var(--ui-rule-gold); background: color-mix(in srgb, var(--ui-panel-2) 65%, transparent); }
+.tb.v-0 svg { width: 13px; height: 13px; vertical-align: -2px; }
+.tb.v-0 .n { font: inherit; }
+
+/* ---------- A. symbols; the selected tab opens to symbol + name, a tab joined to the page ---------- */
+.tb.v-a { padding-top: 4px; }
+.tb.v-a a { flex: 1 1 0; min-width: 32px; border: solid transparent; border-width: 3px 1px 0; }
+.tb.v-a a[aria-selected="true"] { flex: 0 0 auto; padding: 0 12px 0 10px; margin-bottom: -1px; height: 35px; background: var(--ui-bg); border-color: var(--ui-gold) var(--ui-rule-gold) transparent; color: var(--ui-ink); font: 700 13.5px/1 var(--ui-font-body); }
+.tb.v-a a[aria-selected="true"] svg { color: var(--ui-gold); }
+.tb.v-a a[aria-selected="true"] .ic .n { position: static; margin-left: 2px; align-self: flex-start; }
+.tb.v-a a[aria-selected="true"] .ic { gap: 0; }
+.tb.v-a a[aria-selected="true"] .lbl { order: 1; }
+.tb.v-a a:not([aria-selected="true"]) .lbl { display: none; }
+
+/* ---------- B. symbols only, evenly spaced; the selected one a filled cell on a thick edge, its name under the bar ---------- */
+.tb.v-b { padding: 0; }
+.tb.v-b a { flex: 1 1 0; min-width: 32px; height: 36px; }
+.tb.v-b .lbl { display: none; }
+.tb.v-b a[aria-selected="true"] { background: var(--ui-band); color: var(--ui-ink); }
+.tb.v-b a[aria-selected="true"] .n:not(.warn) { color: var(--ui-ink); }
+.tb.v-b a[aria-selected="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ui-gold); }
+
+/* ---------- C. words only; the selected one a solid bronze block ---------- */
+.tb.v-c { padding: 4px 4px 0; }
+.tb.v-c a { flex: 1 0 auto; height: 32px; padding: 0 5px; gap: 3px; font: 600 13.5px/1 var(--ui-font-body); }
+.tb.v-c a.star { flex: 0 0 auto; min-width: 32px; padding: 0 7px; }
+.tb.v-c svg { width: 15px; height: 15px; }
+/* the bold word's width is kept at all times, so the tabs don't move when one is picked */
+.tb.v-c .lbl { display: grid; }
+.tb.v-c .lbl::after { content: attr(data-w); font-weight: 700; height: 0; visibility: hidden; }
+.tb.v-c a[aria-selected="true"] { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 700; margin-bottom: -1px; height: 33px; }
+.tb.v-c a[aria-selected="true"] .n:not(.warn) { color: var(--ui-btn-primary-ink); }
+.tb.v-c a[aria-selected="true"] .n.warn { background: var(--ui-panel); }
+
+/* ---------- the states strip ---------- */
+.states { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+.states div { display: flex; flex-direction: column; gap: 4px; }
+.states small { font-size: 11.5px; color: var(--ui-mute); }
+.states .tb { display: inline-flex; align-self: flex-start; padding-left: 4px; padding-right: 4px; }
+.states .tb a { flex: 0 0 auto; }
+.states .tb.v-a a:not([aria-selected="true"]), .states .tb.v-b a { width: 46px; }
+.states .tip small { margin-top: 28px; }
+.tabname.bare { padding-bottom: 9px; }
+.narrow .sh { border-style: dashed; }
