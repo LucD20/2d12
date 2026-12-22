@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.912**. Tests: `node tools/tests/run.mjs` (596 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.913**. Tests: `node tools/tests/run.mjs` (596 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -10,7 +10,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 
 - [x] **(v0.0.911: every surface of the comparison page)** From the mockup `foundry/mockups/color-headings/`: sheets, HUD, chat, cards, roll, Check and damage windows, creation.
 - [x] **(v0.0.912: the light ink over the fill, the page's ink past it)** The HUD's Vigor and Resolve numbers vanished on light over the empty part of the bar.
-- [ ] **Seen in the light mockups, to look at in Foundry (test n911-color-light):** the NPC Builder's Assess skill chips, dark with unreadable text.
+- [x] **(v0.0.913: their own ground and ink)** The NPC Builder's chips (Assess skills, Tags, damage types) were dark with unreadable text on light.
 
 ## THE BUILD TAB AND THE ICONS (Lucas, 2026-12-21 and 12-22; v0.0.904, `pack-build-choices`; not tried in Foundry)
 

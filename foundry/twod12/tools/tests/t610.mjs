@@ -30,3 +30,5 @@ console.log("windows and sheet:", [cw.split("rdc-head${wash(st.attrKey)}").lengt
 // v0.0.912: a HUD bar's words change ink where the fill ends (they were light on the light theme's empty part)
 const bw = b => barHtml({ cls: "v", name: "Vigor", ...b }).match(/class="hb-bw" style="--f:([^"]+)"/)?.[1];
 console.log("the ink changes at:", bw({ left: 10, max: 16 }), bw({ left: 0, max: 8 }), bw({ left: -4, max: 16 }), "| both inks:", /\.hb-bw \{[^}]*--ui-btn-ink-light\) var\(--f, 0%\), var\(--ui-ink\) var\(--f, 0%\)/.test(src("styles/hud.css")));
+// v0.0.913: the NPC Builder's chips set their own ground and ink (the old stylesheet's dark ground showed under the light theme's dark ink)
+console.log("the Builder's chips have their own ground and ink:", /\.nbr \.nb-chip \{[^}]*background: var\(--ui-panel-2\); color: var\(--ui-ink\);/.test(src("styles/actor-sheets.css")));
