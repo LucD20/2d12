@@ -15,7 +15,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 45.6 | 289 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 5.9 | 98 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
-| 12-paladin.md | Paladin | paladin |  | 2.7 | 85 |
+| 12-paladin.md | Paladin | paladin |  | 2.1 | 92 |
 | 13-archer.md | Archer | archer |  | 3.2 | 86 |
 | 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 44.2 | 454 |
 | 15-gear.md | Gear | gear |  | 24.2 | 370 |
@@ -23,8 +23,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 3.0 | 63 |
 | 18-skills.md | Chapter 11: Skills | core | Part V: Outside a Fight | 12.2 | 149 |
 | 19-fighter.md | Fighter | fighter |  | 1.9 | 50 |
-| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 63 |
-| 21-witch.md | Witch | witch |  | 2.1 | 53 |
+| 20-kineticist.md | Kineticist | kineticist |  | 2.8 | 67 |
+| 21-witch.md | Witch | witch |  | 2.2 | 57 |
 | 22-talents.md | Playtest Talents | talents |  | 1.0 | 38 |
 
 ## 01-roll.md: Chapter 1: The Roll
@@ -309,19 +309,23 @@ Open (to be decided) boxes: 94: "The folk Art lists are not written yet. Each fo
 
 ## 12-paladin.md: Paladin
 
-- 22: ## The Paladin by Level
-- 32: ## Level 1
-- 34:   ### Level 1: Features
-- 48:   ### Level 1: Hallmark Action
-- 56:   ### Level 1: Hallmark Reaction
-- 64: ## Level 2
-- 66:   ### Level 2: Escalation Hook
-- 72:   ### Level 2: Encounter Pick
-- 82: ## Level 3
+- 21: ## The Paladin by Level
+- 29: ## Level 1
+- 31:   ### Judge
+- 35:   ### Smite
+- 39:   ### Sworn Blade
+- 43:   ### Drawing Light
+- 47:   ### Hallmark Action
+- 55:   ### Hallmark Reaction
+- 63:   ### Skill Talent
+- 67: ## Level 2
+- 69:   ### Kindled Wrath
+- 73:   ### Encounter Pick
+- 83:   ### Talent
+- 87: ## Level 3
+- 89:   ### Skill Talent
 
-Action cards: Judge (38, Paladin Feature 1, At-will); Smite (40, Paladin Feature 1, Encounter); Sworn Blade (44, Paladin Feature 1); Drawing Light (46, Paladin Feature 1, At-will); Binding Light (52, Paladin Hallmark Action 1, Round); Lay On Hands (54, Paladin Hallmark Action 1, Round); Shield of Faith (60, Paladin Hallmark Reaction 1, Turn); Rebuke (62, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (70, Paladin Feature 2); Bulwark of Faith (76, Paladin Encounter Action 2, Encounter); Consecrated Ground (78, Paladin Encounter Action 2, Encounter); Word of Radiance (80, Paladin Encounter Action 2, Encounter)
-
-Open (to be decided) boxes: 19: "Levels 1 to 3 are written. Level 4 (the Apex and the numbers of Stage "
+Action cards: Judge (33, Paladin Feature 1, At-will); Smite (37, Paladin Feature 1, Encounter); Sworn Blade (41, Paladin Feature 1); Drawing Light (45, Paladin Feature 1, At-will); Binding Light (51, Paladin Hallmark Action 1, Round); Lay On Hands (53, Paladin Hallmark Action 1, Round); Shield of Faith (59, Paladin Hallmark Reaction 1, Turn); Rebuke (61, Paladin Hallmark Reaction 1, Turn); Kindled Wrath (71, Paladin Feature 2); Bulwark of Faith (77, Paladin Encounter Action 2, Encounter); Consecrated Ground (79, Paladin Encounter Action 2, Encounter); Word of Radiance (81, Paladin Encounter Action 2, Encounter)
 
 ## 13-archer.md: Archer
 
@@ -484,11 +488,12 @@ Action cards: Combat Hallmark (35, Fighter Feature 1); Fundamentals (37, Fighter
 - 30:   ### Gates
 - 42:   ### Channel Elements
 - 46:   ### Elemental Blast
-- 50: ## The Gates
-- 52:   ### Earth Gate
-- 58:   ### Fire Gate
+- 50:   ### Skill Talent
+- 54: ## The Gates
+- 56:   ### Earth Gate
+- 62:   ### Fire Gate
 
-Action cards: Channel Elements (44, Kineticist Feature 1, At-will); Elemental Blast (Earth) (54, Kineticist Feature 1, At-will); Living Stone (56, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (60, Kineticist Feature 1, At-will); Heat Haze (62, Kineticist Feature 1, Encounter)
+Action cards: Channel Elements (44, Kineticist Feature 1, At-will); Elemental Blast (Earth) (58, Kineticist Feature 1, At-will); Living Stone (60, Kineticist Feature 1, Encounter); Elemental Blast (Fire) (64, Kineticist Feature 1, At-will); Heat Haze (66, Kineticist Feature 1, Encounter)
 
 ## 21-witch.md: Witch
 
@@ -500,6 +505,7 @@ Action cards: Channel Elements (44, Kineticist Feature 1, At-will); Elemental Bl
 - 42:   ### Lay a Hex
 - 46:   ### Hold the Hex
 - 50:   ### Feed on Misery
+- 54:   ### Skill Talent
 
 Action cards: Hexing Stare (40, Witch Feature 1, Round); Lay a Hex (44, Witch Feature 1, Round); Hold the Hex (48, Witch Feature 1, Round); Feed on Misery (52, Witch Feature 1)
 

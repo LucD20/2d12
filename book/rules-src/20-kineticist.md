@@ -47,6 +47,10 @@ Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). 
 
 Each Gate grants its own Elemental Blast, listed under [[The Gates]] at the end of this page. You can only use the Elemental Blast of your active Gate.
 
+### Skill Talent
+
+Choose one Skill Talent (see [[Talents]]).
+
 ## The Gates
 
 ### Earth Gate

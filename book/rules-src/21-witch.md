@@ -50,3 +50,7 @@ Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has th
 ### Feed on Misery
 
 @@CARD:Feed on Misery@@
+
+### Skill Talent
+
+Choose one Skill Talent (see [[Talents]]).
