@@ -10,7 +10,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(magic-design 140 to 142; `decided.md` 1)** His worry: with no spell slots, why use an early spell once stronger ones open? Surge is the gate for the stronger ones (69). For spells that bend a rule, the four questions give the Surge cost.
 - [ ] **To test:** the cost steps of 140, once spells above rank 1 are written and played.
 - [ ] **Claude's proposals, not answered by Lucas:** for spells that can be priced, the same AP, Frequency and Surge buy the same worth at every rank; 1 Surge buys about the same on a stretch as in a printed cost; a higher spell never does a lower spell's exact job better for the same price.
-- [ ] **Question for Lucas:** should a higher rank feel mainly like new things you can do (Claude's pick) or bigger things? It decides how many high spells cost Surge.
+- [x] **(magic-design 143)** Should a higher rank feel like new things you can do or bigger things? Both (Lucas: "so you can have classics like meteor swarm, disintegrate etc").
 
 ## RULES-BENDING ACTIONS & SWAPPING INITIATIVE (Lucas, 2026-12-21)
 
