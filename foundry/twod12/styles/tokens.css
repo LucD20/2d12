@@ -106,6 +106,33 @@
   --ui-ra-t2: #8ea898;
   --ui-ra-t3: #93a8bd;
 
+  /* Washes (v0.0.911): a heading that fades from the color of what it says into its surface (primitives.css ".wh-*"). The strengths by kind of
+     surface; the ground a wash starts from */
+  --ui-wash: 34%;
+  --ui-wash-appeal: 34%;
+  --ui-wash-hud: 27%;
+  --ui-wash-edge: 46%;
+  --ui-wash-soft: 22%;
+  --ui-wash-soft-red: 22%;
+  --ui-wash-rule: 62%;
+  --ui-wash-lift: 30%;
+  --ui-wash-base: var(--ui-bg);
+  --ui-wash-base-card: var(--ui-panel);
+  --ui-wash-base-red: var(--ui-bg);
+  --ui-wash-base-red-card: var(--ui-panel);
+  --ui-wash-band-red: 34%;
+  --ui-wash-base-band-red: var(--ui-bg);
+  /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
+  --ui-at-appeal: #a68330;
+  --ui-at-instinct: #3f8456;
+  --ui-path-air: #336099;
+  --ui-path-astral: #7848c4;
+  --ui-path-death: #823a82;
+  --ui-path-earth: #b07a2c;
+  --ui-path-fire: #b84620;
+  --ui-path-glamour: #b2456c;
+  --ui-path-nature: #528c21;
+  --ui-path-water: #2383a5;
 
   /* Typography, Spacing & Geometry */
   --ui-font-display: "Source Serif 4", Georgia, "Palatino Linotype", serif;
@@ -252,6 +279,34 @@
   --ui-ra-t2: #245c44;
   --ui-ra-t3: #2a4e73;
 
+  /* Washes (v0.0.911): a heading that fades from the color of what it says into its surface (primitives.css ".wh-*"). The strengths by kind of
+     surface; the ground a wash starts from: on light a cream, for the reds a tan (a red on cream comes out pink) */
+  --ui-wash: 20%;
+  --ui-wash-appeal: 30%;
+  --ui-wash-hud: 16%;
+  --ui-wash-edge: 24%;
+  --ui-wash-soft: 10%;
+  --ui-wash-soft-red: 16%;
+  --ui-wash-rule: 80%;
+  --ui-wash-lift: 0%;
+  --ui-wash-base: #fff9ec;
+  --ui-wash-base-card: #fff9ec;
+  --ui-wash-base-red: var(--ui-panel-2);
+  --ui-wash-base-red-card: var(--ui-panel-2);
+  /* a red band under a title in gold (the sheet's "Once per encounter"): lighter, so the gold keeps 4.5:1 */
+  --ui-wash-band-red: 18%;
+  --ui-wash-base-band-red: var(--ui-panel);
+  /* The Attributes with no pool of their own, and the Paths (each its usual damage type's hue, magic-design.md; Earth an ochre) */
+  --ui-at-appeal: #6b4e00;
+  --ui-at-instinct: #14532d;
+  --ui-path-air: #1f4f8a;
+  --ui-path-astral: #6a35b8;
+  --ui-path-death: #6e2a6e;
+  --ui-path-earth: #8f5f14;
+  --ui-path-fire: #a63a17;
+  --ui-path-glamour: #a3335c;
+  --ui-path-nature: #3f7a12;
+  --ui-path-water: #136f8f;
 
   /* Global --s-* -> --ui-* Bridge (Light) */
   --s-pg: var(--ui-panel);

@@ -4,9 +4,9 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 **Keep this file to one screen: at most 55 lines and 4,500 characters.** Replace a line when it stops being true; never add a dated entry on top. What a version did is its changelog entry (`foundry/twod12/docs/reference.md`). This file as it stood until 2026-12-09, word for word: `archive/old-notes/HANDOFF-to-2026-12-09.md` (before that: `HANDOFF-to-2026-11-25.md`).
 
-## Now (2026-12-21)
+## Now (2026-12-22)
 
-- **Foundry v0.0.910** (`main`): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes (`foundry/fix-plan-*.md`); 882-883 class pages; 887-902 Ash Cult, armor, fight notes, checklist; 902 no Rest swaps; 904 the Build tab; 905 the Spells tab; 907 icons; 908 Magic step; 909 legal PCs. Old worlds break: v0.0.793, 852, 862, 904 (Ragde).
+- **Foundry v0.0.913** (`main`): Party 1 automated (`foundry/party1-auto-plan.md`; 862-879); 865-881 notes (`foundry/fix-plan-*.md`); 882-883 class pages; 887-902 Ash Cult, armor, checklist, no Rest swaps; 904 the Build tab; 905 the Spells tab; 907 icons; 908 Magic step; 909 legal PCs; 911 color on headings. Old worlds break: v0.0.793, 852, 862, 904 (Ragde).
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; checklist "Now" (sittings A-C, `foundry/checklist-triage.md`); n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Fighter, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.

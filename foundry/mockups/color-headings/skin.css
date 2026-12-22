@@ -1,0 +1,135 @@
+/* min-a: Frequency headings. Each Frequency heading takes its own hue as a wash that fades into the surface, and its rule in that hue.
+   Only meanings that already have a color get area; the browns and the gold title ink stay as today. */
+:root, .theme-dark { --fx-wash: 34%; --fx-rule: 62%; --fx-lift: #efe6d5 30%; --fx-base: var(--ui-bg); --fx-base-hud: var(--ui-panel); }
+.theme-light { --fx-wash: 20%; --fx-rule: 80%; --fx-lift: #24190f 0%; --fx-base: #fff9ec; --fx-base-hud: #fffaf0; }
+
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-atwill) { --fh: var(--ui-fq-atwill); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-round) { --fh: var(--ui-fq-round); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-turn) { --fh: var(--ui-fq-turn); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-encounter) { --fh: var(--ui-fq-encounter); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-daily) { --fh: var(--ui-fq-daily); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.fq-reaction) { --fh: var(--ui-btn-rx-border); }
+.twod12-hud .hb-col[style] > .hb-ch { --fh: var(--fq); }
+
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band:has(.ps2-sq),
+.twod12-hud .hb-col[style] > .hb-ch {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), var(--fx-base)), var(--ui-bg) 70%);
+  border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--fh), var(--fx-lift)) var(--fx-rule), var(--ui-bg));
+}
+.twod12-hud .hb-col[style] > .hb-ch {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fh) calc(var(--fx-wash) * 0.8), var(--fx-base-hud)), var(--ui-panel) 85%);
+  color: var(--ui-mute);
+}
+/* min-b: The edge color comes in. A surface that already carries a colored left edge (a name plate's rank, a chat card's Tier)
+   lets that color wash in from the edge and fade into the brown. The PC, who has no rank, takes the gold. */
+:root, .theme-dark { --fx-in: 46%; --fx-in-card: 22%; }
+.theme-light { --fx-in: 24%; --fx-in-card: 10%; }
+
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate { --fe: var(--ui-btn-primary-bg); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-minion { --fe: var(--ui-rk-minion); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-grunt { --fe: var(--ui-rk-grunt); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-standard { --fe: var(--ui-rk-standard); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate.rk-elite { --fe: var(--ui-rk-elite); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-plate {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fe) var(--fx-in), var(--ui-panel)), var(--ui-panel) 62%);
+}
+
+
+/* Card headings: a chat card's and the Action card's heading strip takes its Frequency's hue, the same wash as a sheet heading.
+   Drawn on a ::before behind the heading (no layout change); it fades to the card's brown rightward and at its lower edge. */
+.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head { position: relative; isolation: isolate; --fs: var(--ui-panel); }
+.twod12-type .twod12.rolldlg .rdc-head { --fs: var(--ui-bg); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-atwill, :has(.fq-atwill)) { --fh: var(--ui-fq-atwill); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-round, :has(.fq-round)) { --fh: var(--ui-fq-round); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-turn, :has(.fq-turn)) { --fh: var(--ui-fq-turn); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-encounter, :has(.fq-encounter)) { --fh: var(--ui-fq-encounter); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-daily, :has(.fq-daily)) { --fh: var(--ui-fq-daily); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is(.fq-reaction, :has(.fq-reaction)) { --fh: var(--ui-btn-rx-border); }
+:is(.twod12-type .twod12.chat.cc .cc-card .cc-head, .twod12-type .twod12.rolldlg .rdc-head):is([class*="fq-"], :has([class*="fq-"]))::before {
+  content: ""; position: absolute; z-index: -1; inset: -7px -9px 0; border-top-left-radius: 2px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, var(--fs)),
+    linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), var(--fx-cbase, var(--fs))), var(--fs) 70%);
+}
+.theme-light :is(.cc-head, .rdc-head) { --fx-cbase: #fff9ec; }
+.twod12-type.twod12-type.twod12-type .twod12.rolldlg .rdc-head.rdc-head[class*="fq-"]::before { inset: -10px -12px -2px; border-radius: 0; }
+
+
+/* ===== w-pick: the same language on the windows, character creation, the Build tab and the Effects tab ===== */
+
+/* Hues that have no --ui token yet. Body and Mind use the Vigor and Resolve tokens, as the roll windows' own --c-body and --c-mind do
+   (items-dialogs.css). Appeal and Instinct: the Initiative card's pairs (system.css --c-appeal / --c-instinct, theme.css for dark).
+   The elements: config.mjs subtypeInk and subtypeColors (Fire = Fi, Earth = Bl). On dark the wash is the deep ink lifted toward the bright one. */
+:root, .theme-dark {
+  --fx-at-appeal: color-mix(in oklab, #6b4e00 50%, #e6bd5a); --fx-at-instinct: color-mix(in oklab, #14532d 60%, #7fd49a);
+  --fx-el-fire: color-mix(in oklab, #a63a17 75%, #ef6a3a); --fx-el-earth: color-mix(in oklab, #5a4a36 45%, #b9a58c);
+ }
+.theme-light {
+  --fx-at-appeal: #6b4e00; --fx-at-instinct: #14532d;
+  --fx-el-fire: #a63a17; --fx-el-earth: #5a4a36; }
+
+/* Save and Check windows: the heading takes its Attribute's hue, drawn as the Action heading's wash. */
+.twod12-type .twod12.rolldlg .rdc-head.ra-body { --fh: var(--ui-vig); }
+.twod12-type .twod12.rolldlg .rdc-head.ra-mind { --fh: var(--ui-res); }
+.twod12-type .twod12.rolldlg .rdc-head.ra-appeal { --fh: var(--fx-at-appeal); }
+.twod12-type .twod12.rolldlg .rdc-head.ra-instinct { --fh: var(--fx-at-instinct); }
+.twod12-type.twod12-type.twod12-type .twod12.rolldlg .rdc-head.rdc-head[class*="ra-"]::before {
+  content: ""; position: absolute; z-index: -1; inset: -10px -12px -2px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, var(--fs)),
+    linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), var(--fx-cbase, var(--fs))), var(--fs) 70%);
+}
+
+/* Damage window: each result block fades in from its pool's hue (Vigor red, Resolve blue), beside the pool's icon and word. */
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline { position: relative; isolation: isolate; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline:has(.dw-inst.v) { --fe: var(--ui-vig); }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline:has(.dw-inst.r) { --fe: var(--ui-res); }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline:has(.dw-inst)::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -9px -3px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fe) var(--fx-in-card), var(--fx-ebase, var(--ui-panel))), var(--ui-panel) 62%);
+}
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline:first-child::before { top: -7px; }
+.twod12-type .twod12.rolldlg.dmgwin .rd-res .rd-rline:last-child::before { bottom: -7px; }
+
+/* Character creation: the name heading takes the PC's gold, as the sheet's name plate. */
+.twod12-type .twod12.crwin .hd { position: relative; isolation: isolate; }
+.twod12-type .twod12.crwin .hd::before {
+  content: ""; position: absolute; z-index: -1; inset: -6px 0 0 -8px; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--ui-btn-primary-bg) var(--fx-in), var(--ui-panel)), var(--ui-panel) 62%);
+}
+
+/* The opened card (creation, the Build tab): its heading takes its Frequency's hue, as a chat card's. */
+.twod12-type .twod12.acard.d2.st .ap-title { position: relative; isolation: isolate; --fs: var(--ui-panel-2); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-atwill) { --fh: var(--ui-fq-atwill); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-round) { --fh: var(--ui-fq-round); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-turn) { --fh: var(--ui-fq-turn); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-encounter) { --fh: var(--ui-fq-encounter); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-daily) { --fh: var(--ui-fq-daily); }
+.twod12-type .twod12.acard.d2.st .ap-title:has(.fq-reaction) { --fh: var(--ui-btn-rx-border); }
+.twod12-type .twod12.acard.d2.st .ap-title:has([class*="fq-"])::before {
+  content: ""; position: absolute; z-index: -1; inset: -7px -10px -2px; pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, var(--fs)),
+    linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), var(--fx-cbase, var(--fs))), var(--fs) 70%);
+}
+.theme-light .acard .ap-title { --fx-cbase: #fff9ec; }
+
+/* A Gate's heading and the chosen Path take the element's hue, laid over the band they already have. */
+.twod12-type :is(.ol-h, .mg-rcell.on).el-fire { --fh: var(--fx-el-fire); }
+.twod12-type :is(.ol-h, .mg-rcell.on).el-earth { --fh: var(--fx-el-earth); --fx-wash: 48%; }
+.theme-light :is(.ol-h, .mg-rcell.on).el-earth { --fx-wash: 34%; }
+.twod12-type.twod12-type.twod12-type :is(.ol-h, .mg-rcell.on)[class*="el-"] {
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), transparent), transparent 70%);
+}
+
+/* Effects tab: Conditions' heading fades from its diamond's red, Effects' from its blue. */
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-bh:has(.ps-dot.cond) { --fh: var(--ui-vig); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-bh:has(.ps-dot.fx) { --fh: var(--ui-ap); }
+.twod12-type .twod12-actor .twod12.sheet.pcs .ps-bh:has(.ps-dot.cond, .ps-dot.fx) {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--fh) var(--fx-wash), var(--fx-base)), var(--ui-bg) 70%);
+  border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--fh), var(--fx-lift)) var(--fx-rule), var(--ui-bg));
+}
+
+/* Light theme, red only: a red mixed into the pale cream turns candy pink. A red wash starts from the tan panel token instead, so it comes out
+   as clay, darker than the surface and never lighter. Covers Encounter, Body, Vigor and Conditions. */
+.theme-light .twod12.rolldlg .rdc-head:is(.fq-encounter, .ra-body), .theme-light .twod12.acard .ap-title:has(.fq-encounter) { --fx-cbase: var(--ui-panel-2); }
+.theme-light .twod12.rolldlg.dmgwin .rd-res .rd-rline:has(.dw-inst.v) { --fx-ebase: var(--ui-panel-2); --fx-in-card: 16%; }
+.theme-light .twod12.sheet.pcs .ps-bh:has(.ps-dot.cond) { --fx-base: var(--ui-panel-2); }
+.theme-light .twod12.rolldlg .rdc-head.ra-appeal { --fx-wash: 30%; }

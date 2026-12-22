@@ -117,6 +117,11 @@ The book's rule (`book/rules.css`), the same on every surface: card, chat card, 
 - A Tier line's own damage, drawn as the line's subject and not as rules text, keeps its line's weight: the roll dialog's `.rdc-pv` (bold, in the pool's ink), the chat card's `.cc-dmgline` (600, in ink with the pool's icon).
 - A change to these colors is checked on every surface with the gallery (`node tools/gallery/shoot.mjs`: the roll dialog is its `roll` face in the `dialog` wrap), not by a text test on one surface.
 
+### G. Washes: a Heading That Fades from a Color (v0.0.911)
+- Add `${wash(key)}` (`module/util.mjs`) to the heading's class: a Frequency, an Attribute, `vigor` / `resolve`, `cond` / `fx` or a Path. It gives `.wh-<key>` (`primitives.css`), which only sets `--wh`; an unknown key gives nothing, so the heading stays plain.
+- The surface's own stylesheet draws the fade, under `[class*="wh-"]`, with the strengths and grounds of `tokens.css` (`--ui-wash-*`). A new hue: its token in both themes, its `.wh-` line, its name in `WASHES` (t610 checks the three).
+- Behind words over another ground, draw it on a `::before` with `z-index: -1` and `isolation: isolate` on the heading, and fade to `transparent`. Gold text on a red wash needs `--ui-wash-band-red` (4.5:1 on light).
+
 ---
 
 ## 5. Preserved Test-Compatibility Invariants (Do Not Delete)

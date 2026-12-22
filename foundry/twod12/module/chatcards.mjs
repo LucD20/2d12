@@ -3,7 +3,7 @@
 // The card is drawn for each viewer (the render hook in twod12.mjs calls render with that viewer's view): the GM sees everything; a player may have
 // the enemy Defenses or the target details hidden by the GM; Designer mode (a client setting) adds the odds, the Ruler line and the Mithril mark.
 // The message's stored content is the GM's view without Designer mode (the fallback when the hook can't run).
-import { esc, tierOfLabel } from "./util.mjs";
+import { esc, wash, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine } from "./dicemerge.mjs";
 import { halveBuckets } from "./share.mjs";   // v0.0.797-798: the one rounding of a halved subtype
@@ -310,9 +310,9 @@ export function headHtml(m, { cardBtn = true } = {}) {
   const title = `${title0}${warnMark(m.warns)}`;
   const ovHtml = m.overcast?.labels?.length ? `<div class="cc-tline cc-ov"><b>Overcast</b>${m.overcast.cost ? ` (+${m.overcast.cost} Surge)` : ""}: ${esc(m.overcast.labels.join(" \u00b7 "))}</div>` : "";
   if (m.traitsHtml) {
-    return `<div class="cc-head">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span></div>${ovHtml}`;
+    return `<div class="cc-head${wash(fqKey)}">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div><div class="cc-traits"><span class="cc-trlist">${m.traitsHtml}</span></div>${ovHtml}`;
   }
-  return `<div class="cc-head">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div>${ovHtml}`;
+  return `<div class="cc-head${wash(fqKey)}">${title}${chip ? `<span class="cc-cost f-${esc(fqKey || "none")}">${fqDot}${esc(chip)}</span>` : ""}</div>${ovHtml}`;
 }
 /**
  * v0.0.285 (Lucas, after v0.0.284): the attack card's target goes to the bottom, beside its buttons, as on the damage message: the top keeps

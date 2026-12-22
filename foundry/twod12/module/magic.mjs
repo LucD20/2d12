@@ -2,6 +2,7 @@
 // Parses spell rank strings ("Fire 1 • Evocation 1"), Overcast prose lines ("Carry, Echo, Safe. **+1 Surge:** ..."),
 // computes rank eligibility & stretch slots, shifts Carry distances/range bands, and defines class magic allowances.
 import { TWOD12 } from "./config.mjs";
+import { wash } from "./util.mjs";
 import { olRow, olHead } from "./outline.mjs";
 
 export const PATH_KEYS = Object.keys(TWOD12.paths ?? {});
@@ -333,7 +334,7 @@ export function magicPaneHtml(plan, mst, allSpells, cards = {}, { attr = "data-c
   const rankCell = (kind, key, label, val, fixed, spent, max) => {
     const min = fixed ? 1 : 0;
     const canDown = val > min, canUp = spent < max && val < 6;
-    return `<div class="mg-rcell${val > 0 ? " on" : ""}${fixed ? " fixed" : ""}"><span class="mg-rn">${escHtml(label)}</span><span class="mg-step"><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="-1"${canDown ? "" : " disabled"} aria-label="1 less in ${escHtml(label)}">&minus;</button><b>${val || "&mdash;"}</b><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="1"${canUp ? "" : " disabled"} aria-label="1 more in ${escHtml(label)}">+</button></span></div>`;
+    return `<div class="mg-rcell${val > 0 ? " on" : ""}${fixed ? " fixed" : ""}${kind === "path" && val > 0 ? wash(key) : ""}"><span class="mg-rn">${escHtml(label)}</span><span class="mg-step"><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="-1"${canDown ? "" : " disabled"} aria-label="1 less in ${escHtml(label)}">&minus;</button><b>${val || "&mdash;"}</b><button type="button" ${attr}="mrank" data-v="${kind}" data-w="${key}" data-x="1"${canUp ? "" : " disabled"} aria-label="1 more in ${escHtml(label)}">+</button></span></div>`;
   };
   const pathCells = PATH_KEYS.map(k => rankCell("path", k, TWOD12.paths[k], clampRank(mst.paths?.[k]), (plan.fixedPaths ?? []).includes(k), b.pathSpent, b.pathMax)).join("");
   const schoolBlock = plan.pathOnly ? "" : `${olHead({ n: "Schools", as: `<b>${b.schoolSpent} / ${b.schoolMax}</b>`, flat: true })}<div class="mg-rgrid">${SCHOOL_KEYS.map(k => rankCell("school", k, TWOD12.schools[k], clampRank(mst.schools?.[k]), (plan.fixedSchools ?? []).includes(k), b.schoolSpent, b.schoolMax)).join("")}</div>`;

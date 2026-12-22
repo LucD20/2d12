@@ -13,7 +13,7 @@
 //   subs: [[key, name]] (the damage types a typed line can take)
 // }
 // state: { off: { effect: true }, x: { id: bool }, emp: { on, to, kind }, critKind, hand: [{ dice, pool, sub, name }], fold: { key: true } }
-import { esc } from "./util.mjs";
+import { esc, wash } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";
 import { EMPOWERED_DIE } from "./roundrules.mjs";
 
@@ -199,7 +199,7 @@ export function resultBoxHtml(inp, st) {
   const list = instances(inp, st);
   if (!list.length) return '<div class="rd-res"><div class="rd-rline"><div class="rd-who">No damage to roll.</div></div></div>';
   const term = t => `<span class="rd-term"><b>${esc(t.big)}</b>${t.small ? `<small>${esc(t.small)}</small>` : ""}</span>`;
-  return `<div class="rd-res">${list.map(x => `<div class="rd-rline"><div class="rd-who">${x.who ? `${cImg(x.img)}${esc(x.who)} <span class="dw-wsep">·</span> ` : ""}<span class="dw-inst ${x.pool === "M" ? "r" : "v"}">${poolIcon(x.pool)} ${POOL_NAME[x.pool]}</span> <span class="dw-wsub">${esc(subName(inp, x.sub))}</span></div><div class="rd-sum">${x.terms.map(term).join("")}<span class="rd-term tot"><b>= ${esc(x.total)}${subB(x.sub)}</b></span></div></div>`).join("")}</div>`;
+  return `<div class="rd-res">${list.map(x => `<div class="rd-rline${wash(x.pool === "M" ? "resolve" : "vigor")}"><div class="rd-who">${x.who ? `${cImg(x.img)}${esc(x.who)} <span class="dw-wsep">·</span> ` : ""}<span class="dw-inst ${x.pool === "M" ? "r" : "v"}">${poolIcon(x.pool)} ${POOL_NAME[x.pool]}</span> <span class="dw-wsub">${esc(subName(inp, x.sub))}</span></div><div class="rd-sum">${x.terms.map(term).join("")}<span class="rd-term tot"><b>= ${esc(x.total)}${subB(x.sub)}</b></span></div></div>`).join("")}</div>`;
 }
 const subName = (inp, s) => (inp.subs ?? []).find(([k]) => k === s)?.[1] ?? (s || "Untyped");
 /** The footer's words: what Roll damage spends. */

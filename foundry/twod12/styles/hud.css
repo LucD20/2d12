@@ -315,17 +315,24 @@
   pointer-events: none;
   background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n, 1) - 1px), var(--ui-bg) calc(100% / var(--n, 1) - 1px) calc(100% / var(--n, 1)));
 }
-.twod12-hud .hb-bar > span {
-  position: relative;
+/* v0.0.912: the words take the light ink over the fill and the page's ink past it (--f: where the fill ends), so they read on both in either
+   theme, a number across the edge too */
+.twod12-hud .hb-bar > .hb-bw {
+  position: absolute;
+  inset: 0;
   z-index: 1;
-  color: var(--ui-btn-ink-light);
-  text-shadow: 0 1px 1px color-mix(in srgb, var(--ui-bg) 85%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5px;
+  background: linear-gradient(90deg, var(--ui-btn-ink-light) var(--f, 0%), var(--ui-ink) var(--f, 0%));
+  background-clip: text;
+  color: transparent;
 }
 .twod12-hud .hb-bar .hb-blbl {
   font-size: 8.5px;
   text-transform: none;
   letter-spacing: 0;
-  opacity: 0.92;
 }
 .twod12-hud .hb-bar.neg .hb-bval { color: var(--ui-bane); }
 
@@ -787,6 +794,12 @@
   flex: none;
 }
 .twod12-hud .hb-ch:empty::before { display: none; }
+/* v0.0.911: a Frequency's heading fades from its color, as on the sheet (primitives.css "Washes") */
+.twod12-hud .hb-ch[class*="wh-"] {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash-hud), var(--wbc, var(--ui-wash-base-card))), var(--ui-panel) 85%);
+  border-bottom-color: color-mix(in oklab, color-mix(in oklab, var(--wh), var(--ui-ink) var(--ui-wash-lift)) var(--ui-wash-rule), var(--ui-bg));
+  color: var(--ui-mute);
+}
 /* v0.0.642 (Lucas's pick, action-groups A): a group's word inside a Frequency column ("Spells", "Weapon"): normal case, the quiet ink, no rule, no fill */
 .twod12-hud .hb-gw {
   font-size: 10.5px;

@@ -16,7 +16,7 @@ import { isEscPassive, passiveThreshold } from "./escblock.mjs";
 import { escHooksOf } from "./states.mjs";
 import { handSlots, oneHandedTwoHander, weaponWhere, weaponMove } from "./loadout.mjs";
 import { masteryRows, masteryValue, groupOf, TECHNIQUE_AT } from "./mastery.mjs";
-import { hoverOf, fxTipHtml, tipAttrs, esc, vsKind, condPic } from "./util.mjs";
+import { hoverOf, fxTipHtml, tipAttrs, esc, wash, vsKind, condPic } from "./util.mjs";
 import { durationText } from "./sheet-common.mjs";
 import { firstTimeThisEncounter } from "./down.mjs";
 import { hoursText } from "./sleep.mjs";
@@ -384,7 +384,7 @@ export async function pcModel(sheet, ctx) {
   // Granted, Escalation and the Reactions are not grouped
   const grpOf = r => { const i = a.items.get(r.id); return i ? actionGroup({ basicKey: i.getFlag(F, "basic") || "", category: i.system?.category, traits: i.system?.traits }) : ""; };
   const grouped = k => ["round", "turn", "encounter", "daily", "atwill"].includes(k) ? groupRows(secRows[k], grpOf) : secRows[k];
-  const sections = SECTION_ORDER.filter(k => secRows[k].length && (inCombat || npc || k !== "apex")).map(k => ({ key: k, ...SEC_META[k], rows: grouped(k) }));
+  const sections = SECTION_ORDER.filter(k => secRows[k].length && (inCombat || npc || k !== "apex")).map(k => ({ key: k, wash: wash(k), ...SEC_META[k], rows: grouped(k) }));
   // v0.0.442 (Lucas on v0.0.441): a bar writes its Frequency only where its section's heading doesn't (Reactions, Granted, Escalation; the Favorites)
   for (const k of ["reaction", "granted", "apex"]) for (const r of secRows[k] ?? []) r.showFq = true;
 

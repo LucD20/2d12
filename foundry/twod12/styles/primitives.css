@@ -350,3 +350,35 @@
 /* a card opened beside or under its row keeps the system's look; its frame is a ground, in the place of the card's two outer rules */
 .twod12-type .ol-card { background: var(--ui-panel-2); padding: 0 2px 2px; }
 .twod12-type .ol-card .twod12.acard.d2.st { margin: 0; border-top: 0; border-bottom: 0; background: transparent; }
+
+/* ---------- Washes (v0.0.911; Lucas's pick, foundry/mockups/color-headings) ----------
+   A heading fades from the color of what it says (its Frequency, Attribute, pool or Path) into its surface; the word or its mark always stands
+   on it. The class only names the hue (util.mjs wash()); the surface's own file draws it, with the strengths in tokens.css (--ui-wash-*). One
+   kind of colored heading a window; tables, Boon and Bane rows and plain section headings stay plain. */
+.twod12-type .wh-atwill { --wh: var(--ui-fq-atwill); }
+.twod12-type .wh-turn { --wh: var(--ui-fq-turn); }
+.twod12-type .wh-round { --wh: var(--ui-fq-round); }
+.twod12-type .wh-encounter { --wh: var(--ui-fq-encounter); }
+.twod12-type .wh-daily { --wh: var(--ui-fq-daily); }
+.twod12-type .wh-reaction { --wh: var(--ui-btn-rx-border); }
+.twod12-type .wh-body { --wh: var(--ui-vig); }
+.twod12-type .wh-mind { --wh: var(--ui-res); }
+.twod12-type .wh-appeal { --wh: var(--ui-at-appeal); --wa: var(--ui-wash-appeal); }
+.twod12-type .wh-instinct { --wh: var(--ui-at-instinct); }
+.twod12-type .wh-vigor { --wh: var(--ui-vig); }
+.twod12-type .wh-resolve { --wh: var(--ui-res); }
+.twod12-type .wh-cond { --wh: var(--ui-vig); }
+.twod12-type .wh-fx { --wh: var(--ui-ap); }
+.twod12-type .wh-air { --wh: var(--ui-path-air); }
+.twod12-type .wh-astral { --wh: var(--ui-path-astral); }
+.twod12-type .wh-death { --wh: var(--ui-path-death); }
+.twod12-type .wh-earth { --wh: var(--ui-path-earth); }
+.twod12-type .wh-fire { --wh: var(--ui-path-fire); }
+.twod12-type .wh-glamour { --wh: var(--ui-path-glamour); }
+.twod12-type .wh-nature { --wh: var(--ui-path-nature); }
+.twod12-type .wh-water { --wh: var(--ui-path-water); }
+.twod12-type :is(.wh-encounter, .wh-body, .wh-vigor, .wh-cond) { --wb: var(--ui-wash-base-red); --wbc: var(--ui-wash-base-red-card); --ws: var(--ui-wash-soft-red); }
+/* over a band that has its own ground: a Gate's heading, a chosen Path */
+.twod12-type.twod12-type.twod12-type :is(.ol-h, .mg-rcell.on)[class*="wh-"] {
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--wh) var(--ui-wash), transparent), transparent 70%);
+}
