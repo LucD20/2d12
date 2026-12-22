@@ -443,9 +443,6 @@
   border-color: var(--ui-bane);
   background: var(--ui-ap-struck);
   cursor: default;
-  width: 10px;
-  height: 10px;
-  transform: rotate(45deg);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-pips .pip.on {
   background: var(--ui-ap);
@@ -1061,7 +1058,6 @@
   /* a Basic Action that can't be used: no box, a plain edge */
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-bx.off .ps2-bxbtn { background: none; border-left-style: solid; border-left-color: var(--ui-hairline); }
   /* an empty AP diamond keeps the AP's blue on its edge (the Reaction's and a Slowed one keep theirs) */
-  .twod12.sheet.pcs.ps2.ps2.ps2 .ps2-pips .pip:not(.on, .rap, .slowed) { background: transparent; border-color: var(--ui-ap-ink); }
   /* the Upkeep tab's Roll Dying and Roll Shattered: their words were pale pink on pale pink */
   .twod12.sheet.pcs.ps2.ps2.ps2 .ps-wroll { color: var(--ui-ink); }
   /* the line under the name: full strength (at 85% it was under 4.5:1) */

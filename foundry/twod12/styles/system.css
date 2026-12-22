@@ -197,7 +197,7 @@ a.twod12-inline.chatbtn i { font-size: 9px; }
 .twod12-pushtip { position: fixed; z-index: 10000; pointer-events: none; padding: 3px 8px; border-radius: 4px; background: rgba(0,0,0,.85); color: #fff; font-size: 13px; }
 .twod12-reset { margin: 4px 0; width: 100%; }
 /* v0.0.24: sheets in the look of the chat cards */
-.twod12.sheet { --sh-accent: #d6b53f; --sh-head: rgba(214,181,63,.42); --sh-grad: rgba(214,181,63,.2); --sh-line: rgba(128,128,128,.5); }
+.twod12.sheet { --sh-accent: #d6b53f; --sh-head: rgba(214,181,63,.18); --sh-grad: rgba(214,181,63,.2); --sh-line: rgba(128,128,128,.5); }
 .twod12 .tabs { gap: 2px; margin: 8px 0 4px; border-bottom: 1px solid var(--sh-line); }
 .twod12 .tabbtn { flex: none; width: auto; background: none; border: none; border-radius: 0; box-shadow: none; padding: 4px 12px; }
 .twod12 .tabbtn.active { box-shadow: inset 0 -3px 0 var(--sh-accent); font-weight: 600; }
@@ -2435,7 +2435,7 @@ a.twod12-inline i.areaic.line { width: 1.9em; height: 0.55em; vertical-align: 0.
 .application .fr-tab .fr-it.on { background: var(--fr-par2); box-shadow: inset 3px 0 0 var(--fr-gold); }
 .application .fr-tab .fr-it.spent { opacity: .55; } .fr-tab .fr-spent { font-style: normal; font-size: 11px; color: var(--fr-mut); }
 .application .fr-tab .fr-kind { width: 18px; height: 18px; border-radius: 3px; display: grid; place-items: center; color: #fff; font: 700 10px var(--font-body, "Source Sans 3", sans-serif); flex: none; }
-.application .fr-tab .k-bb { background: linear-gradient(135deg, var(--fr-boon) 50%, var(--fr-bane) 50%); } .fr-tab .k-rule { background: #5b3f8c; } .fr-tab .k-cond { background: #2f6b3c; }
+.application .fr-tab .k-bb { background: linear-gradient(135deg, #2f6b3c 50%, #8a2f26 50%); } .fr-tab .k-rule { background: #5b3f8c; } .fr-tab .k-cond { background: #2f6b3c; }
 .application .fr-tab .k-lt { background: #b8860b; } .fr-tab .k-wp { background: #6b4a2a; } .fr-tab .k-esc { background: #8a5a12; } .fr-tab .k-tk { background: #7a2a2a; } .fr-tab .k-au { background: #2d6f8f; }
 .application .fr-tab .fr-trash { position: absolute; right: 4px; top: 5px; border: 1px solid transparent; background: none; color: var(--fr-mut); width: 22px; height: 22px; min-height: 0; padding: 0; border-radius: 3px; display: grid; place-items: center; cursor: pointer; opacity: 0; }
 .application .fr-tab .fr-it:hover .fr-trash, .application .fr-tab .fr-trash:focus-visible { opacity: 1; }

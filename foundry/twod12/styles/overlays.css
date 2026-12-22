@@ -362,7 +362,7 @@
   box-shadow: 0 8px 24px color-mix(in srgb, var(--ui-bg) 72%, transparent);
 }
 #twod12-lightpop .lb-range { width: 100%; margin: 8px 0 2px; accent-color: var(--ui-rule-gold); }
-#twod12-lightpop .lb-hint { color: var(--ui-faint); font-size: 10.5px; text-align: center; }
+#twod12-lightpop .lb-hint { color: var(--ui-mute); font-size: 10.5px; text-align: center; }
 #twod12-lightpop button,
 .twod12-lightpop button {
   border-radius: var(--ui-radius-sm);

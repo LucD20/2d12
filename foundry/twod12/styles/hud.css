@@ -2217,13 +2217,13 @@
 
 /* AP / RP Diamonds, Upright Crimson Strike Bars & Gold Stepped Escalation Bars (matches actor-sheets.css) */
 .twod12-hud .hm { display: inline-flex; align-items: center; gap: 4px; }
-.twod12-hud .hm-ap, .twod12-hud .hm-r { display: inline-flex; align-items: center; gap: 5px; padding: 0 2px; }
+.twod12-hud .hm-ap, .twod12-hud .hm-r { display: inline-flex; align-items: center; gap: var(--look-mark-gap); padding: 0 var(--look-mark-side); }
 .twod12-hud .hm-sk { display: inline-flex; align-items: center; gap: 2px; }
 .twod12-hud .hm-esc { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
-.twod12-hud .hm-ap i { width: 7px; height: 7px; border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 0; transform: rotate(45deg); display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-ap i { width: var(--look-mark); height: var(--look-mark); margin: var(--look-mark-m); border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 0; transform: rotate(var(--look-mark-turn)); display: inline-block; box-sizing: border-box; }
 .twod12-hud .hm-ap i.on { background: var(--ui-ap); border-color: var(--ui-ap-ink); }
-.twod12-hud .hm-ap i.x { background: transparent; border-style: dashed; border-color: var(--ui-bane); opacity: 0.7; }
-.twod12-hud .hm-r i { width: 7px; height: 7px; border: 1.5px solid var(--ui-rule-gold); background: var(--ui-pip-empty-bg); transform: rotate(45deg); display: inline-block; box-sizing: border-box; }
+.twod12-hud .hm-ap i.x { background: var(--ui-ap-struck); border-style: dashed; border-color: var(--ui-bane); }
+.twod12-hud .hm-r i { width: var(--look-mark); height: var(--look-mark); margin: var(--look-mark-m); border: 1.5px solid var(--ui-rule-gold); background: var(--ui-pip-empty-bg); transform: rotate(var(--look-mark-turn)); display: inline-block; box-sizing: border-box; }
 .twod12-hud .hm-r i.on { background: var(--ui-gold); border-color: var(--ui-ink); }
 .twod12-hud .hm-sk i { width: 4px; height: 10px; border: 1.5px solid var(--ui-pip-empty-border); background: var(--ui-pip-empty-bg); border-radius: 1px; display: inline-block; box-sizing: border-box; }
 .twod12-hud .hm-sk i.on { background: var(--ui-strike-bg); border-color: var(--ui-strike-border); }

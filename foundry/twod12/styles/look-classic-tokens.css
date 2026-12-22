@@ -8,7 +8,9 @@ html.look-classic {
   --look-tab-icon: 22px;
   --look-tiles-pad: 4px 12px 5px; --look-tile-pad: 31px 3px 2px;
   --look-pool: 17px; --look-pool-l: 16px; --look-pool-r: 3px; --look-pool-fill: 13px; --look-track: 22px; --look-track-m: -8px 0; --look-track-pad: 0 10px 0 28px;
-  --look-pip: 22px; --look-pip-gap: 2px; --look-pip-side: 0px; --look-pip-turn: 0deg;
+  --look-win-band-l: 7px; --look-win-band-r: 7px;
+  --look-mark-a: 17px; --look-mark: 14px; --look-mark-d: 11px; --look-mark-t: 12px; --look-mark-gap: 0px; --look-mark-side: 0px; --look-mark-turn: 0deg; --look-mark-m: -3px 0;
+  --look-pip: 20px; --look-pip-gap: 2px; --look-pip-side: 0px; --look-pip-turn: 0deg;
   --look-rally: 14px; --look-rally-gap: 1px; --look-rally-y: -2px;
   --look-hud-name-m: -5px -10px 0; --look-hud-name-pad: 5px 10px 0; --look-hud-port: 38px; --look-hud-port-pad: 3px;
   --look-hud-pool-l: 23px; --look-hud-pool-r: 10px; --look-hud-attr-l: 19px; --look-hud-stat-l: 17px; --look-hud-hand-l: 17px; --look-hud-hand-r: 3px;
@@ -63,7 +65,9 @@ html.look-classic {
   --art-cap-hud-r: url("../icons/classic/part/cap-hud-r.svg");
   --art-socket: url("../icons/classic/part/socket.svg");
   --art-gem-ap: url("../icons/classic/part/gem-ap.svg");
-  --art-gem-ap-2: url("../icons/classic/part/gem-ap-2.svg");
+  --art-gem-spent: url("../icons/classic/part/gem-spent.svg");
+  --art-gem-struck: url("../icons/classic/part/gem-struck.svg");
+  --art-gem-frozen: url("../icons/classic/part/gem-frozen.svg");
   --art-gem-gold: url("../icons/classic/part/gem-gold.svg");
   --art-coin: url("../icons/classic/part/coin.svg");
   --art-coin-2: url("../icons/classic/part/coin-2.svg");
@@ -113,3 +117,30 @@ html.look-classic, html.look-classic .theme-dark, html.look-classic .theme-light
   --art-dmg-v: url("../icons/damage/v.svg");
   --art-dmg-r: url("../icons/damage/r.svg");
 }
+
+/* v0.0.927: the combat strip, the stack, the windows, the item sheets, the drawers and map bars (look-classic.css sections 14 to 25) */
+html.look-classic {
+  /* inks on leather (the same on both grounds): the sides of a fight, the pools, the costs */
+  --clr-ally: #9fd8a4; --clr-foe: #f2a394; --clr-neutral: #cdbd9f; --clr-frozen: #a9c8ff; --clr-secret: #cba8e0;
+  --clr-vig-ink: #f4a79a; --clr-res-ink: #a9c4ff; --clr-ap-ink: #a9c8ff; --clr-ok-ink: #9fd8a4; --clr-bane-ink: #f2a394; --clr-quiet: #cdbd9f;
+  --clr-on: #2f6b3a; --clr-on-hi: #7fc08a; --clr-on-lo: #12301a; --clr-danger: #7a2a20; --clr-danger-hi: #d08878; --clr-danger-lo: #2e0e0a;
+  /* the grounds */
+  --clr-leather: var(--clr-shade), var(--art-leather) 0 0 / 340px 150px, var(--cl-hide);
+  --clr-shade: linear-gradient(rgba(16,9,3,.5), rgba(16,9,3,.5));
+  --clr-nameplate: var(--clr-shade), var(--art-plate) 0 0 / 300px 118px, var(--cl-plate-hide);
+  --clr-head-sh: inset 0 1px 0 rgba(255,255,255,.1), inset 0 -6px 6px -5px rgba(0,0,0,.6);
+  --clr-band-sh: inset 0 -1px 0 var(--cl-edge), inset 0 -2px 0 var(--cl-brz);
+  --clr-side-sh: inset 1px 0 0 var(--cl-rim-hi), inset -1px 0 0 var(--cl-rim-lo);
+  /* a raised plate and a sunk well */
+  --clr-up: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo), 0 1px 0 var(--cl-drop);
+  --clr-raised-on: inset 1px 1px 0 var(--clr-on-hi), inset -1px -1px 0 var(--clr-on-lo), 0 0 0 1px var(--cl-edge);
+  --clr-raised-danger: inset 1px 1px 0 var(--clr-danger-hi), inset -1px -1px 0 var(--clr-danger-lo), 0 0 0 1px var(--cl-edge);
+  --clr-enamel: inset 0 0 0 1px var(--cl-edge), inset 1px 1px 0 1px rgba(255,255,255,.4), inset -1px -1px 0 1px rgba(0,0,0,.5);
+  --clr-win-sh: 0 6px 18px rgba(0,0,0,.6);
+}
+html.look-classic, html.look-classic .theme-dark { --clr-page-edge: #5a431a; --clr-row-on: rgba(208,170,88,.14); --clr-dim: rgba(0,0,0,.35); --clr-bracket: #d0aa58;
+  --clr-well: var(--cl-well); --clr-well-bd: var(--cl-w-lo) var(--cl-w-hi) var(--cl-w-hi) var(--cl-w-lo); --clr-down: inset 0 2px 2px var(--cl-w-sh); --clr-strap-win: var(--cl-strap-lit), var(--cl-strap);
+  --clr-on-ink: #9fd8a4; --clr-knob-off: #6b5d48; --clr-track-on: #6b4f14; }
+html.look-classic .theme-light { --clr-page-edge: #8a6a30; --clr-row-on: rgba(138,104,38,.2); --clr-dim: rgba(60,40,10,.18); --clr-bracket: #5a431a;
+  --clr-well: #fdf9ee; --clr-well-bd: #8a6a30; --clr-down: inset 0 1px 1px rgba(60,40,10,.28); --clr-strap-win: linear-gradient(180deg, rgba(255,255,255,.5), rgba(120,90,30,.08)), #ece0bf;
+  --clr-on-ink: #1f5a2b; --clr-knob-off: #a89a7c; --clr-track-on: #c9a44e; }

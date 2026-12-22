@@ -14,7 +14,7 @@ const size = (s, w, h = w) => (/^<svg[^>]* width=/.test(s) ? s : s.replace(/^<sv
 /** The sheet's tabs (pcsheet.mjs TAB_ICONS, and Favorites) and their picture. */
 export const TAB_ART = { favorites: "star", actions: "swords", spells: "wand", effects: "hourglass", items: "pack", build: "layers", skills: "list", mastery: "medal", upkeep: "fire", notes: "quill", builder: "wrench", loot: "gem" };
 export const ATTR_ART = ["body", "mind", "appeal", "instinct", "weapon", "power", "signature"];
-const GEM = { ap: ["#3f6fd0", "#a9c8ff", "#1f3f96", "#0a163d"], gold: ["#d9a62c", "#ffe9a0", "#8a5d0c", "#2c1a02"] };
+const GEM = { spent: ["#22325c", "#40568c", "#182444", "#0a1226"], frozen: ["#a9d4e6", "#eefaff", "#6a9fb8", "#1c3c4c"], ap: ["#3f6fd0", "#a9c8ff", "#1f3f96", "#0a163d"], gold: ["#d9a62c", "#ffe9a0", "#8a5d0c", "#2c1a02"] };
 
 /** Pure: every file, { "icons/...": svg }. */
 export function lookFiles() {
@@ -34,7 +34,7 @@ export function lookFiles() {
     ring: K.ring("bronze", 3, { hole: 23.4, lumpy: 0.35 }),
     "ring-hud": K.ring("bronze", 5, { hole: 22.6, lumpy: 0.3, studs: false }),
     "cap-l": K.cap("bronze", 2), "cap-r": K.cap("bronze", 5, true), "cap-hud-l": K.cap("bronze", 3), "cap-hud-r": K.cap("bronze", 7, true),
-    socket: K.socket("bronze", null, 2), "gem-ap": K.socket("bronze", GEM.ap, 1), "gem-ap-2": K.socket("bronze", GEM.ap, 4), "gem-gold": K.socket("bronze", GEM.gold, 6),
+    socket: K.socket("bronze", null, 2), "gem-ap": K.socket("bronze", GEM.ap, 1), "gem-spent": K.socket("bronze", GEM.spent, 1), "gem-frozen": K.socket("bronze", GEM.frozen, 1), "gem-struck": K.socket("bronze", null, 2, true), "gem-gold": K.socket("bronze", GEM.gold, 6),
     coin: K.coin("bronze", true, 2), "coin-2": K.coin("bronze", true, 5), "coin-seat": K.coin("bronze", false, 3)
   };
   for (const [k, s] of Object.entries(part)) out[`icons/classic/part/${k}.svg`] = s;

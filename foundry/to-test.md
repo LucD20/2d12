@@ -75,9 +75,13 @@ Expect: Each Frequency's heading fades from its color, with its line in that col
 
 ## 2. Light Mode
 
+### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
+Do: In 2d12 Settings set Look to Classic. Start a fight with **Aveline (level 1)** and an **Orc Warrior**. Spend 1 AP as Aveline (Smite the Orc through the roll and damage windows), then end the turn. Give Aveline Slowed. Right-click the Orc's token and open its status list. Open Smite's and Longsword's item sheets and the 2d12 Tools drawer. Repeat in Light, then with Look on Modern.
+Expect: Aveline's AP are the same mark on the sheet, the HUD, the party strip, the combat strip, the Turn dock and the end-of-turn card: blue when there, empty when spent, a red bar when Slowed took it (not in the Turn dock). A cost chip ("1 AP") is bronze in chat and windows. The status list shows the painted condition icons, readable in Light. In Classic each window has a bronze edge and a leather title bar, with nothing cut or moved.
+
 ### n926-look-classic · v0.0.926 · The Classic look
 Do: In 2d12 Settings (Look, cards and text) set Look to Classic, with **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD open. In Dark, then in Light: open each tab, start a fight, select Aveline, use Smite on the Orc and apply the damage. Move and resize a sheet. Set Look back to Modern.
-Expect: The look changes at once, no reload. Both sheets have a bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty diamond. The chat card has a bronze rim. Modern is as before, with flat damage icons.
+Expect: The look changes at once, no reload. Both sheets have a bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket. The chat card has a bronze rim. Modern is as before, with flat damage icons.
 
 ### n924-damage-icons · v0.0.924 · The damage icons
 Do: In Dark, then in Light, open **Aveline (level 1)** and her Smite's card, roll it on a target and apply the damage. Give **Kaela (level 1)** a Resistance (look at the window's 12 types, then at her sheet). Open an **Ogre Chieftain**'s Builder tab.

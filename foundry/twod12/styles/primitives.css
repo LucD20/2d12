@@ -469,3 +469,24 @@ i.dti.dti.dti-th { background-image: var(--art-dmg-th); }
 i.dti.dti.dti-un { background-image: var(--art-dmg-un); }
 i.dti.dti.dti-v { background-image: var(--art-dmg-v); }
 i.dti.dti.dti-r { background-image: var(--art-dmg-r); }
+
+/* The cost chip (v0.0.927, Lucas: "The AP chips should all be the same, sheet, chat, strip etc"): a cost standing alone ("1 AP", "2/3 AP", "1R") is the
+   sheet's bronze cost button wherever it is drawn: a system card's head, a pick window's row, a Class or Folk sheet's rows. A Reaction's is purple. */
+.twod12-type .twod12 .apmark.apmark.apmark:not(.dmgtag),
+.twod12-type .twod12.chat .ahead .apmark.apmark:not(.dmgtag),
+.twod12-type .application.pickwin .pw-opt .pw-otag.ap,
+.twod12-type .is-sheet .is-cost.is-cost:not(.none) {
+  background: var(--ui-btn-primary-bg);
+  color: var(--ui-btn-primary-ink);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+}
+.twod12-type .twod12 .rmark.rmark.rmark,
+.twod12-type .twod12.chat .ahead .rmark.rmark,
+.twod12-type .application.pickwin .pw-opt .pw-otag.ap.rx,
+.twod12-type .is-sheet .is-cost.is-cost.rx {
+  background: var(--ui-btn-rx-bg);
+  color: var(--ui-btn-ink-light);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+}

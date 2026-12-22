@@ -937,6 +937,7 @@
 :where(:scope) .application .fr-tab .fr-sec > h3, :is(.application):where(:scope) .fr-tab .fr-sec > h3 { border-left: 4px solid #908270; }
 :where(:scope) .application .fr-tab .fr-lst, :is(.application):where(:scope) .fr-tab .fr-lst { background: #373121; }
 :where(:scope) .application .fr-tab .fr-kind, :is(.application):where(:scope) .fr-tab .fr-kind { color: #fff; }
+:where(:scope) .application .fr-tab .k-bb, :is(.application):where(:scope) .fr-tab .k-bb { background: linear-gradient(135deg, #2f6b3c 50%, #8a2f26 50%); }
 :where(:scope) .fr-tab .k-rule, :is(.fr-tab):where(:scope) .k-rule { background: #5b3f8c; }
 :where(:scope) .fr-tab .k-cond, :is(.fr-tab):where(:scope) .k-cond { background: #2f6b3c; }
 :where(:scope) .application .fr-tab .k-lt, :is(.application):where(:scope) .fr-tab .k-lt { background: #b8860b; }

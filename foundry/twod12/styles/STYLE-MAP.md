@@ -160,7 +160,7 @@ Run all five checks from the repo root before bumping `system.json` and pushing:
 
 ---
 
-## 7. The Two Looks: Modern and Classic (v0.0.926)
+## 7. The Two Looks: Modern and Classic (v0.0.926, v0.0.927)
 
 Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future changes of layout?", then "Build it this way". The player's setting `look` puts the class `look-classic` on `<html>` (`module/theme.mjs applyLook`); Modern has no class.
 
@@ -170,4 +170,5 @@ Lucas, 2026-12-22: "Is there a way for we to make sure both are affect on future
 - **A picture is asked for by name** (`--art-dmg-fi`, `--art-stat-speed`, `--art-tab-actions`): a new damage type, stat, tab, Attribute or Weapon Group needs its picture in both looks. The art is `tools/look/`; `node tools/gen-look-icons.mjs` writes `icons/modern/` and `icons/classic/` (the painted damage icons stay `icons/damage/`, `gen-damage-icons.mjs`; the book uses them too).
 - **A new kind of element** works in Classic at once but looks plain: paint it in `look-classic.css` in the same version.
 - **Before a release that changes a sheet, the HUD or a chat card:** `node ../gallery/looks/shoot.mjs` (from `foundry/twod12`, about 15 s) draws both looks, dark and light, in `foundry/gallery/looks/shots/`. Look at each picture. It also prints low contrast and HUD boxes of another size.
-- Not painted yet: the item sheets, the dialogs, the Reaction stack, the combat strip's plates, the drawers and the map bars (they show Modern's look with the chosen icons).
+- **One AP mark, one cost chip (Lucas, v0.0.927: "The AP chips should all be the same, sheet, chat, strip etc"; t619):** an AP is drawn alike on the sheet, the HUD, both strips, the Turn dock and the end-of-turn card; only its size differs (`--look-pip`, `--look-mark*`). A cost standing alone is the chip of `primitives.css` ("The cost chip"): give a new one the class `apmark` or `rmark`.
+- **The other windows:** `node ../gallery/looks/rest/shoot.mjs` (about 25 s) draws the strip, the stack, the windows, the item sheets and the map's panels in both looks, in `foundry/gallery/looks/rest/shots/`. Run it too before a release that touches them.

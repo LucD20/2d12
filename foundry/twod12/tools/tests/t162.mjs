@@ -33,7 +33,7 @@ await performSwap(combat, "Nari", "Drak");   // the last ally in the order
 console.log("after:", names(), "| now:", combat.combatant.name);
 const card = rawMsgs.find(m => m.includes("Swap Initiative"));
 console.log("card:", card.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-console.log("card parts: header with 1AP chip:", card.includes('class="ahead"') && card.includes(">1AP<"), "| swap icon:", card.includes("fa-right-left"), "| AP in the AP color:", (card.match(/class="kw-ap"/g) ?? []).length === 2, "| flag slot:", JSON.stringify(rawFlags.at(-1)?.twod12?.swap));
+console.log("card parts: header with 1 AP chip:", card.includes('class="ahead"') && card.includes(">1 AP<"), "| swap icon:", card.includes("fa-right-left"), "| AP in the AP color:", (card.match(/class="kw-ap"/g) ?? []).length === 2, "| flag slot:", JSON.stringify(rawFlags.at(-1)?.twod12?.swap));
 combat.turn = combat.turns.findIndex(c => c.id === "Nari"); handlers.combatTurnChange(combat); await new Promise(r => setTimeout(r, 5));
 const thaw = rawMsgs.at(-1);
 console.log("Nari at its new slot: frozen", !!Nari.flags.frozen, "| AP", Nari.flags.ap, "| acted", !!Nari.flags.acted);

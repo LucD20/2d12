@@ -4,6 +4,7 @@
 //     name beside it. Foundry's own icons are kept (moved into the groups); v0.0.503: the whole row is the button (groupPalette).
 //   - (v0.0.501: the numbers on the map's icons are the numbered icons of condnum.mjs; v0.0.500's drawing over Foundry's effect sprites showed
 //     nothing and is gone. effectNumber stays for the tests.)
+import { condPic } from "./util.mjs";
 // Pure helpers first (the tests load them).
 
 /**
@@ -62,6 +63,8 @@ export function groupPalette(app, html) {
     for (const id of sortedIds) {
       const icon = byId.get(id), row = document.createElement("div");
       row.className = "twod12-sitem";
+      // v0.0.927 (Lucas: "fix the token hud not showing the new icons"): the painted condition pictures (v0.0.907), readable in dark and light
+      if (icon.getAttribute?.("src")) icon.setAttribute("src", condPic(icon.getAttribute("src")));
       row.append(icon);
       const name = document.createElement("span");
       name.className = "twod12-sname";

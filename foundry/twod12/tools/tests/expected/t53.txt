@@ -1,4 +1,4 @@
-AP badges: 2AP 1R | classes: true true
+AP badges: 2 AP 1R | classes: true true
 hiding behind the wall (center): 4 blocked -> Total cover 0 banes
 Leaning (best corner): 0 blocked -> No cover 0 banes | why: You are Leaning (from the best corner). A creature is in the way
 target Leaning: Low cover exposed: true | (without leaning would be Medium cover)

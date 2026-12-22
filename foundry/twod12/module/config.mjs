@@ -367,7 +367,7 @@ export const TWOD12 = {
   // A Stage 1 PC's damage a turn against a Defense (ruler: book/ruler/defense.mjs, mean of the Paladin's and the Archer's turn), for the Builder's check.
   // v0.0.181: checked against the P1 and A1 main turns (book/ruler/report.md: 24.7 / 23.1 / 21.4 at Defense 12 / 13 / 14), within 2%: kept.
   pcDamageVsDefense: { 11: 27.0, 12: 25.2, 13: 23.3, 14: 21.3, 15: 19.2, 16: 17.3 },
-  cardColors: { weapon: "#d6b53f", default: "#9c9c9c" },
+  cardColors: { weapon: "#7a5c12", default: "#9c9c9c" },
   movementActions: { walk: "Walk", fly: "Fly", swim: "Swim", climb: "Climb", crawl: "Crawl", burrow: "Burrow" },
   vsChoices: { "": "None (DC 13)", armor: "Armor Defense", ward: "Ward Defense", action: "The Action DC of what holds you (Break Free)", assess: "The creature's Assess DC (Assess)", roll: "The attribute rolled (Body or Instinct...)", body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
   // Collision when Pushed: unused squares of the push x damage per square (Body). A wall hurts the pushed creature; a creature hurts both.
@@ -508,12 +508,12 @@ export function effectiveActionTraits(traits) {
 }
 
 /** AP cost as one of the five Action Icons (falls back to text above 5). Colored by the surrounding text color. */
-/** The cost of an Action as one badge: "2AP", "1/2/3AP" when it has several Versions, or "1R" for a Reaction. */
+/** The cost of an Action as one badge: "2 AP", "1/2/3 AP" when it has several Versions, or "1R" for a Reaction. */
 export const apLabel = (aps, reaction = false) => {
   const list = [...new Set([].concat(aps))].sort((a, b) => a - b), txt = list.join("/");
   return reaction
     ? `<span class="rmark">${txt}R</span>`
-    : (list.length === 1 && list[0] === 0 ? `<span class="apmark">0AP</span>` : `<span class="apmark">${txt}AP</span>`);
+    : (list.length === 1 && list[0] === 0 ? `<span class="apmark">0 AP</span>` : `<span class="apmark">${txt} AP</span>`);
 };
 export const apIcon = (n, reaction = false) => apLabel([n], reaction);
 

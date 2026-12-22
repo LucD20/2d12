@@ -1,0 +1,33 @@
+// Run with: node tools/tests/run.mjs (or node tools/tests/t619.mjs)
+// v0.0.927 (Lucas: "The AP chips should all be the same, sheet, chat, strip etc", "fix the token hud not showing the new icons"): one AP mark and one
+// cost chip everywhere, in both looks; the Token HUD's status palette shows the painted condition icons.
+import fs from "node:fs";
+import { apLabel } from "../../module/config.mjs";
+import { condPic } from "../../module/util.mjs";
+globalThis.foundry ??= { applications: { api: { ApplicationV2: class {} } } };
+const { costCls } = await import("../../module/pickwindow.mjs");
+const url = p => new URL(`../../${p}`, import.meta.url), src = p => fs.readFileSync(url(p), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
+let bad = 0; const say = (t, ok) => { if (!ok) bad++; console.log(`${t}: ${ok ? "yes" : "NO"}`); };
+/** The body of the first rule whose selector ends with sel. */
+const rule = (css, sel) => { const m = [...bare(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(x => x[1].split(",").some(s => s.trim().endsWith(sel))); return m?.[2].replace(/\s+/g, " ").trim() ?? ""; };
+const val = (body, k) => body.match(new RegExp(`(?:^|; ?)${k}: ([^;]+)`))?.[1] ?? "";
+const sheet = src("styles/actor-sheets.css"), hud = src("styles/hud.css"), chrome = src("styles/chrome.css"), paint = src("styles/look-classic.css");
+const places = { sheet: s => rule(sheet, `.ps2-pips .pip${s}`), hud: s => rule(hud, `.twod12-hud .hm-ap i${s === ".slowed" ? ".x" : s}`), strip: s => rule(chrome, `#twod12-carousel .tp-marks .hm-ap i${s === ".slowed" ? ".x" : s}`), dock: s => rule(chrome, `.twod12.tt .tt-pips i${s}`) };
+
+console.log("--- 1. One AP mark");
+const same = (s, k, of = Object.keys(places)) => { const v = of.map(p => (k === "border-color" ? val(places[p](s), k) || val(places[p](s), "border").split(" ").pop() : val(places[p](s), k))); return v[0] && new Set(v).size === 1; };
+say("Modern, empty: one ground and edge", same("", "background") && same("", "border-color"));
+say("Modern, there: one fill and edge", same(".on", "background") && same(".on", "border-color"));
+say("Modern, taken by Slowed: one strike and edge", same(".slowed", "background", ["sheet", "hud", "strip"]) && same(".slowed", "border-color", ["sheet", "hud", "strip"]));
+for (const art of ["socket", "gem-ap", "gem-gold", "gem-struck"]) { const m = [...bare(paint).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[2].includes(`var(--art-${art})`)); say(`Classic's ${art}: one rule for the sheet, the HUD and the strip`, m.length === 1 && [".ps2-pips .pip", ".twod12-hud", "#twod12-carousel"].every(p => m[0][1].includes(p))); }
+
+console.log("--- 2. One cost chip");
+console.log("read as:", [apLabel([1]), apLabel([0]), apLabel([2, 1]), apLabel([1], true)].map(h => h.replace(/<[^>]+>/g, "")).join(" | "));
+console.log("a pick window's tag:", ["1 AP", "0 AP", "2/3 AP", "2 or 3 AP", "free", "1R", "Now", "Weapon", ""].map(t => `${t || "none"}=${costCls(t).trim() || "-"}`).join(", "));
+const chip = bare(src("styles/primitives.css")); say("the chat's, the windows' and the item sheets' share one rule", /\.apmark[^{}]*\.pw-otag\.ap[^{}]*\.is-cost[^{}]*\{[^}]*--ui-btn-primary-bg/.test(chip) && /\.rmark[^{}]*\.pw-otag\.ap\.rx[^{}]*\.is-cost[^{}]*\{[^}]*--ui-btn-rx-bg/.test(chip));
+
+console.log("--- 3. The Token HUD's status icons");
+const token = fs.readdirSync(url("icons/conditions/token")); say("every status has its painted picture", token.length > 0 && token.every(f => fs.existsSync(url(`icons/conditions/painted/${f}`))));
+console.log("from Foundry's:", ["systems/twod12/icons/conditions/token/prone.svg", "/vtt/systems/twod12/icons/conditions/prone.svg", "icons/svg/skull.svg"].map(condPic).join(" | "));
+say("the palette asks for it", /setAttribute\("src", condPic\(/.test(src("module/statuspal.mjs")));
+if (bad) process.exit(1);

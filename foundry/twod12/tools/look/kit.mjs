@@ -164,14 +164,14 @@ export function plank(seed, w = 260, h = 34) {
 
 // ---------------------------------------------------------------- small pieces
 const ngon = (cx, cy, rad, n, rot, r, amp = 0.5) => Array.from({ length: n }, (_, i) => { const a = rot + i / n * 2 * Math.PI; return [cx + Math.cos(a) * rad + (r() - 0.5) * amp, cy + Math.sin(a) * rad + (r() - 0.5) * amp]; });
-/** An AP socket (24 x 24): an eight-sided metal setting; with a gem, a cut stone of four facets and a table; without, the dark empty seat. gem: [table, lit, dark, core]. */
-export function socket(metal, gem, seed) {
+/** An AP socket (24 x 24): an eight-sided metal setting; with a gem, a cut stone of four facets and a table; without, the dark empty seat. gem: [table, lit, dark, core]. struck: a red bar across the seat (an AP Slowed takes). */
+export function socket(metal, gem, seed, struck = false) {
   const r = rng(seed), ring = ngon(12, 12, 10.8, 8, Math.PI / 8, r, 0.8), seat = ngon(12, 12, 6.9, 4, Math.PI / 2, r, 0.3), [t, b, rr, l] = [[12, 4.6], [12, 19.4], [19.4, 12], [4.6, 12]];
   let inner;
   if (gem) { const [g, gl, gd, gk] = gem, c = [[12, 8.6], [15.4, 12], [12, 15.4], [8.6, 12]];
     inner = `<path d="${D([t, rr, b, l])}" fill="${gk}"/><path d="${D([l, t, c[0], c[3]])}" fill="${gl}"/><path d="${D([t, rr, c[1], c[0]])}" fill="${g}"/><path d="${D([l, b, c[2], c[3]])}" fill="${gd}"/><path d="${D([rr, b, c[2], c[1]])}" fill="${gk}"/><path d="${D(c)}" fill="${g}"/><path d="${D([[9.4, 11.4], [11.6, 9.2], [12.6, 10.2], [10.4, 12.4]])}" fill="#fff" opacity=".85"/><path d="${D([t, rr, b, l])}" fill="none" stroke="${gk}" stroke-width=".8"/>`; }
   else inner = `<path d="${D(seat)}" fill="#050403"/><path d="${open([[12.6, 18], [18, 12.6]])}" stroke="rgba(255,236,180,.35)" stroke-width=".9" fill="none"/><path d="${open([seat[2], seat[3], seat[0]])}" stroke="#000" stroke-width="1.6" fill="none"/>`;
-  return svg(24, 24, paintN("k", 24, 24, [[`<path fill-rule="evenodd" d="${D(ring)}${D([[12, 3.4], [3.4, 12], [12, 20.6], [20.6, 12]])}"/>`, metal, { l: 1, d: 1.6, k: 0.8, out: 1.3 }]]) + `<path d="${D([[12, 3.6], [20.4, 12], [12, 20.4], [3.6, 12]])}" fill="#0a0806"/>` + inner);
+  return svg(24, 24, paintN("k", 24, 24, [[`<path fill-rule="evenodd" d="${D(ring)}${D([[12, 3.4], [3.4, 12], [12, 20.6], [20.6, 12]])}"/>`, metal, { l: 1, d: 1.6, k: 0.8, out: 1.3 }]]) + `<path d="${D([[12, 3.6], [20.4, 12], [12, 20.4], [3.6, 12]])}" fill="#0a0806"/>` + inner + (struck ? `<path d="M6.4 17.6L17.6 6.4" stroke="#1c0503" stroke-width="5.4"/><path d="M6.4 17.6L17.6 6.4" stroke="#d8412f" stroke-width="3.2"/><path d="M6 16.8L16.8 6" stroke="#ffb09e" stroke-width=".9"/>` : ""));
 }
 /** A Rally coin (16 x 16): struck metal with a raised rim and a mark; spent, the empty seat it lay in. */
 export function coin(metal, on, seed) {

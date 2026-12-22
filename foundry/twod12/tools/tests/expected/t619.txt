@@ -1,0 +1,16 @@
+--- 1. One AP mark
+Modern, empty: one ground and edge: yes
+Modern, there: one fill and edge: yes
+Modern, taken by Slowed: one strike and edge: yes
+Classic's socket: one rule for the sheet, the HUD and the strip: yes
+Classic's gem-ap: one rule for the sheet, the HUD and the strip: yes
+Classic's gem-gold: one rule for the sheet, the HUD and the strip: yes
+Classic's gem-struck: one rule for the sheet, the HUD and the strip: yes
+--- 2. One cost chip
+read as: 1 AP | 0 AP | 1/2 AP | 1R
+a pick window's tag: 1 AP=ap, 0 AP=ap, 2/3 AP=ap, 2 or 3 AP=ap, free=ap, 1R=ap rx, Now=-, Weapon=-, none=-
+the chat's, the windows' and the item sheets' share one rule: yes
+--- 3. The Token HUD's status icons
+every status has its painted picture: yes
+from Foundry's: systems/twod12/icons/conditions/painted/prone.svg | /vtt/systems/twod12/icons/conditions/painted/prone.svg | icons/svg/skull.svg
+the palette asks for it: yes
