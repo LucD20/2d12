@@ -17,6 +17,7 @@ import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
 import { tierProbs, bbCount, bbResolve, bbKey, saveTurned, BB_NAMES, BB_LIMIT, nameLessCount } from "./calc.mjs";
+import { applyCarryDistance, overcastState, spellEligibility } from "./magic.mjs";
 
 /* ------------------------------------------------------------------ chips */
 /** v0.0.478 (Lucas's checklist, attribute-dc: the dialog read "Body +2 vs Body"; book, Chapter 1, Attribute DCs): an Attribute is rolled against
@@ -50,11 +51,34 @@ export const QUICK_LABEL = { boon: "Boon", bane: "Bane", fav: "Favored", doom: "
 /** A new, empty state. */
 export const newState = (inp, old = null) => ({ ap: old?.ap ?? inp.ap ?? inp.versions?.[0]?.ap, toggled: { ...(old?.toggled ?? {}) }, manual: JSON.parse(JSON.stringify(old?.manual ?? {})),
   fold: { ...(old?.fold ?? {}) }, more: { ...(old?.more ?? {}) }, removed: [...(old?.removed ?? [])], rollMode: old?.rollMode ?? inp.rollMode ?? "publicroll", forceTier: old?.forceTier ?? 0,
-  weaponSub: old?.weaponSub ?? "" });   // v0.0.857: the damage subtype chosen (or seeded by @Use[...|subtype:x]) is kept
+  weaponSub: old?.weaponSub ?? "",
+  overcast: { school: [...(old?.overcast?.school ?? [])], path: [...(old?.overcast?.path ?? [])] } });
 
 /** v0.0.651 (option D, step 7; Lucas: a group's fold is remembered per user): only the ledger's group keys, as booleans; anything else is dropped. */
-export const FOLD_KEYS = ["g:roll", "g:each", "g:dmg", "g:def"];
+export const FOLD_KEYS = ["g:overcast", "g:roll", "g:each", "g:dmg", "g:def"];
 export const savedFolds = f => Object.fromEntries(FOLD_KEYS.filter(k => f && typeof f[k] === "boolean").map(k => [k, f[k]]));
+
+/** Toggle a spell Overcast stretch (school: carry/echo/safe, or path: stretch id). */
+export function toggleOvercast(st, kind, id) {
+  if (!st || (kind !== "school" && kind !== "path") || !id) return st;
+  st.overcast ??= { school: [], path: [] };
+  const list = st.overcast[kind] ?? [];
+  st.overcast[kind] = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+  return st;
+}
+
+/** Live Overcast state for a spell roll dialog, or null for non-spells. */
+export function spellOvercast(inp, st) {
+  const sp = inp?.spell;
+  if (!sp) return null;
+  const elig = sp.elig ?? spellEligibility(sp.actorRanks, sp.parsed, { innate: sp.innate });
+  return overcastState(sp.overcast, elig, {
+    pickedSchool: st?.overcast?.school ?? [],
+    pickedPath: st?.overcast?.path ?? [],
+    surgeHave: Math.max(0, Math.trunc(Number(sp.surge)) || 0),
+    baseSurge: Math.max(0, Math.trunc(Number(sp.baseSurge)) || 0)
+  });
+}
 
 /** v0.0.857: the weapon damage subtype of this roll: the one chosen if the weapon has it (an @Use's subtype the weapon lacks is ignored), else its first. */
 export const subChosen = (inp, st) => ((inp.weaponSubs ?? []).some(x => x.key === st.weaponSub) ? st.weaponSub : inp.weaponSubs?.[0]?.key || "");
@@ -239,6 +263,10 @@ export function warnings(inp, st) {
   const v = versionOf(inp, st), out = [];
   if (v?.disabled) out.push(v.why || "Not enough AP for this Version");
   if (inp.freqWhy && !v?.noFrequency) out.push(inp.freqWhy);   // v0.0.872: a Version that doesn't count toward the Frequency (noFrequency) isn't warned
+  if (inp.spell && !inp.spell.innate) {
+    const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
+    if (!elig.ok && elig.missing?.length) out.push(`Missing rank: ${elig.missing.join(", ")}`);
+  }
   out.push(...(inp.blocked ?? []));
   for (const c of liveCreatures(inp, st)) if (c.blocked) out.push(`${c.name}: ${c.blocked}`);
   return out;
@@ -332,6 +360,12 @@ export function result(inp, st) {
       boons: k.own.boonSrc, banes: k.own.baneSrc, flat: k.own.flatSrc, favored: k.own.favBy, doomed: k.own.doomBy, state: k.state, dice: multi ? creatureDice(k, three) : diceText(inp, st).dice }; })
   };
   const empChip = onIds(all).some(c => c.special === "reload");
+  const ov = spellOvercast(inp, st);
+  const overcast = ov ? {
+    school: [...(ov.chosenSchool ?? [])],
+    path: (ov.chosenPath ?? []).map(p => ({ id: p.id, label: ov.rows.find(r => r.kind === "path" && r.id === p.id)?.name ?? "Path", cost: p.surge, text: p.text })),
+    extraSurge: ov.extraSurge, carry: ov.carry, echo: ov.echo, safe: ov.safe
+  } : null;
   return {
     ap: String(v?.ap ?? st.ap ?? ""), fx, bonusOn: onIds(shared).filter(c => c.bonusKey).map(c => c.bonusKey),
     weaponSub: subChosen(inp, st),
@@ -341,7 +375,8 @@ export function result(inp, st) {
     smiteMore: onIds(all).some(c => c.special === "smite") ? "on" : undefined,
     steadyDE: onIds(all).some(c => c.special === "steadyde") ? "on" : undefined,   // v0.0.510 (Steady Draw): 2dE for the Reaction Point on a Tier 2 or 3   // v0.0.409 (Smite): the Reaction Point spent for 1 more die
     empowered: t.emp, enfeebled: t.enf, switchNl: onIds(all).some(c => c.special === "nl") ? "on" : undefined,
-    forceTier: st.forceTier ? String(st.forceTier) : "", removed: [...(st.removed ?? [])], perTarget, rollMode: st.rollMode, rd
+    forceTier: st.forceTier ? String(st.forceTier) : "", removed: [...(st.removed ?? [])], perTarget, rollMode: st.rollMode, rd,
+    ...(overcast ? { overcast } : {})
   };
 }
 
@@ -464,14 +499,18 @@ export function dualHtml(inp, st, v, can = false) {
 }
 
 export function cardHtml(inp, st, v, { versHtml = "" } = {}) {   // exported for the card gallery (pack CARD-ONE step 3)
-  const m = v?.meta ?? {}, cost = [inp.freqLabel, v?.cost].filter(Boolean).join(" · ");
-  const rightHead = versHtml || (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
+  const m = v?.meta ?? {}, ov = spellOvercast(inp, st);
+  const rankTxt = inp.spell?.ranks ?? "";
+  const cost = [rankTxt, inp.freqLabel, v?.cost].filter(Boolean).join(" · ");
+  const rightHead = versHtml ? `${rankTxt ? `<span class="rdc-ranks">${esc(rankTxt)}</span>` : ""}${versHtml}` : (cost ? `<span class="rdc-cost rd-freq" style="--fq:${esc(inp.freqColor ?? "#5F5E5A")}">${esc(cost)}</span>` : "");
   const head = `<div class="rdc-head"><h1 class="rd-name">${esc(inp.name)}</h1>${rightHead}</div>`;
   const flavor = inp.flavor ? `<div class="rdc-flavor rd-flavor">${esc(inp.flavor)}</div>` : "";
   const words = (v?.traits ?? []).map(t => `<span class="rd-trait tg-${esc(t.group)}">${esc(t.label)}</span>`);
   const traits = words.length ? `<div class="rdc-traits rd-traits">${words.join('<i aria-hidden="true">·</i>')}</div>` : "";
   const area = areaOf(inp, v) ? `<button type="button" class="rd-area" data-act="place" aria-label="${inp.area.placed ? "Place the area again" : "Place the area"}"><span aria-hidden="true">◇</span> ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label)}</button>` : "";
-  const left = [m.dist && !/^self$/i.test(m.dist) && !inp.dual ? `<span><b>Distance:</b> ${esc(m.dist)}</span>` : "", area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
+  const distShow = ov?.carry && m.dist ? applyCarryDistance(m.dist) : m.dist;
+  const distHtml = distShow && !/^self$/i.test(distShow) && !inp.dual ? `<span><b>Distance:</b> ${ov?.carry && distShow !== m.dist ? `<span class="rd-ov-boost">${esc(distShow)}</span>` : esc(distShow)}</span>` : "";
+  const left = [distHtml, area ? `<span><b>Area:</b> ${area}</span>` : ""].filter(Boolean).join("");
   const grid = left || m.targets ? `<div class="rdc-grid"><span class="rdc-gl">${left}</span>${m.targets ? `<span><b>Target:</b> ${esc(m.targets)}</span>` : ""}</div>` : "";
   const line = (label, html, cls = "") => `<div class="rdc-l${cls}"><b>${label}</b><span>${html}</span></div>`;
   const out = [];
@@ -653,14 +692,29 @@ export const addRow = (st, scope, kinds) => { const m = st.manual?.[scope] ?? {}
  */
 export function ledger(inp, st) {
   const v = versionOf(inp, st), live = liveCreatures(inp, st), save = !!inp.save, multi = !!inp.multi;
-  if (v?.noTiers) return [];
+  const opened = id => !!st.fold?.[`g:${id}`];
+  const out = [];
+  const ov = spellOvercast(inp, st);
+  if (ov && ov.rows?.length) {
+    const ovLines = ov.rows.map(r => ({
+      id: `ov:${r.kind}:${r.id}`, act: "overcast", ovKind: r.kind, ovId: r.id,
+      state: r.on ? "on" : r.disabled ? "na" : "choice",
+      amount: `+${r.surge} Surge`, cls: "ov", name: r.name,
+      where: r.on || !r.disabled ? "" : r.why, lasts: "", text: r.desc
+    }));
+    const picked = ov.rows.filter(r => r.on).map(r => r.name);
+    const haveSurge = Math.max(0, Math.trunc(Number(inp.spell?.surge)) || 0);
+    out.push({ id: "overcast", title: "Overcast", openText: `${haveSurge} Surge available`, foldText: picked.length ? `${picked.join(", ")} (+${ov.extraSurge} Surge)` : "", right: ov.extraSurge ? `+${ov.extraSurge} Surge` : `${haveSurge} Surge`, lines: ovLines });
+  }
+  if (v?.noTiers) {
+    for (const g of out) { g.open = opened(g.id); for (const l of g.lines) l.more = !!st.more?.[l.id]; }
+    return out;
+  }
   const drop = c => inp.dual && ["syn:hand", "syn:onehand"].includes(c.id);   // two weapons: each column has its own hand Bane
   const shared = chipsOf(inp, st, "shared").filter(c => !drop(c));
   const single = !multi && live.length === 1 && !save ? live[0] : null, own = single ? chipsOf(inp, st, single.uuid) : [];
   const all = [...shared, ...own], less = lessOf(all, st);
   const rollOk = c => inRoll(c) && (!save || (c.kind !== "plus" && c.kind !== "minus"));
-  const opened = id => !!st.fold?.[`g:${id}`];
-  const out = [];
   const notices = (inp.notices ?? []).map((n, i) => ({ id: `note:${i}`, state: n.active ? "fixed" : "na", amount: "", cls: "", name: n.text, where: "", lasts: "", text: n.active ? (n.why ?? "") : `Doesn't apply: ${n.why || "not this time"}` }));
   const rollLines = [...all.filter(rollOk).map(c => lineOf(c, st, less, save)), ...notices];
   const k = single ? creatureCalc(inp, st, single.uuid) : (() => { const t = tally(shared, st); return { ...t, ...bbState(t), bbAdd: bbState(t).add }; })();
@@ -720,9 +774,10 @@ export function lineTarget(target) {
 }
 
 export const lineHtml = l => {
-  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" ? " · your choice" : "";   // v0.0.654 (Lucas: "remove the 'off'"): the strike says it
+  const live = ["on", "off", "choice", "less"].includes(l.state) || (l.state === "na" && l.force), tag = live ? "button" : "div", word = l.state === "choice" && l.act !== "overcast" ? " · your choice" : "";   // v0.0.654 (Lucas: "remove the 'off'"): the strike says it
   const where = [l.where, l.lasts].filter(Boolean).join(" · ");
-  return `<div class="rd-line ${l.state}${live ? " live" : ""}"><${tag}${live ? ` type="button" data-act="chip" data-id="${esc(l.id)}" aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">${l.more ? "less" : "more"}</span></span>` : ""}</div>`;
+  const actAttr = l.act === "overcast" ? `data-act="overcast" data-kind="${esc(l.ovKind)}" data-id="${esc(l.ovId)}"` : `data-act="chip" data-id="${esc(l.id)}"`;
+  return `<div class="rd-line ${l.state}${live ? " live" : ""}"><${tag}${live ? ` type="button" ${actAttr} aria-pressed="${l.state === "on" || l.state === "less"}"` : ""} class="rd-ltog${l.force ? " force" : ""}"><span class="rd-box" aria-hidden="true"></span><span class="rd-amt ${l.cls}">${esc(l.amount)}</span><span class="rd-l1"><span class="rd-lname">${esc(l.name)}</span>${where || word ? ` <span class="rd-lsrc">${esc(where)}${word}</span>` : ""}</span></${tag}>${l.text ? `<span class="rd-l2${l.more ? " open" : ""}" data-more="${esc(l.id)}"><span class="rd-l2in">${esc(l.text)}</span><span class="rd-more" aria-hidden="true">${l.more ? "less" : "more"}</span></span>` : ""}</div>`;
 };
 export function ledgerHtml(inp, st) {
   return ledger(inp, st).map(g => {
@@ -741,6 +796,8 @@ export function ledgerHtml(inp, st) {
 /** The whole dialog's inner HTML: header (fixed), body (scrolls), Designer footer, bottom bar (fixed). */
 export function dialogHtml(inp, st) {
   const v = versionOf(inp, st), dl = diceLine(inp, st), why = blockedReason(inp, st), noRoll = !!v?.noTiers;
+  const ov = spellOvercast(inp, st), hasOvercast = !!(ov && ov.rows?.length);
+  const totalSurge = (Math.trunc(Number(inp.spell?.baseSurge)) || 0) + (ov?.extraSurge || 0);
   const vers = (inp.versions ?? []).length > 1 ? `<div class="rd-vers" role="group" aria-label="Version">${inp.versions.map(x => `<button type="button" data-act="ver" data-ap="${x.ap}" aria-pressed="${Number(x.ap) === Number(v?.ap)}"${x.disabled ? ` data-tooltip="${esc(x.why ?? "")}" class="cant"` : ""}>${esc(x.cost)}</button>`).join("")}</div>` : "";
   const live = liveCreatures(inp, st), named = live.filter(c => !["self", "none"].includes(c.uuid));
   const allShared = chipsOf(inp, st, "shared").filter(c => !inp.dual || !["syn:hand", "syn:onehand"].includes(c.id));
@@ -749,13 +806,14 @@ export function dialogHtml(inp, st) {
     const on = chipOn(c, st);
     return `<button type="button" class="rd-spend${on ? " on" : ""}" data-act="chip" data-id="${esc(c.id)}" aria-pressed="${on}">${pip(c)}<span>${esc(c.label)}</span></button>`;
   }).join("");
-  const panel = noRoll ? (named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : "")
+  const panel = noRoll ? `${hasOvercast ? `<section class="rd-roll rd-ledger">${ledgerHtml(inp, st)}</section>` : ""}${named.length ? `<div class="rd-tline">→ ${esc(named.map(c => c.name).join(", "))}</div>` : ""}`
     : `<section class="rd-roll rd-ledger">${ledgerHtml(inp, st)}<div class="rd-creatures">${creaturesHtml(inp, st, v)}</div></section>${resultHtml(inp, st, v)}`;
   const designer = inp.designer && v && !v.noTiers && !inp.save ? `<div class="rd-designer"><div>${inp.showOdds && !inp.hideDef ? "" : liveCreatures(inp, st).map(c => `<div>${cImg(c)}<b>${esc(c.name)}</b>: ${oddsLine(oddsOf(creatureCalc(inp, st, c.uuid), !!v.crit))}</div>`).join("")}</div><div class="rd-force" role="group" aria-label="Force a Tier">Force a Tier: ${[1, 2, 3].map(n => `<button type="button" data-act="force" data-t="${n}" aria-pressed="${Number(st.forceTier) === n}">T${n}</button>`).join("")}</div></div>` : "";
   const modes = (inp.rollModes ?? []).length ? `<select class="rd-mode" data-field="rollMode" aria-label="Roll mode">${inp.rollModes.map(([k, l]) => `<option value="${esc(k)}"${k === st.rollMode ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>` : "";
+  const surgeSuffix = totalSurge > 0 ? ` \u00b7 ${totalSurge} Surge` : "";
   const goBtns = inp.dual && !noRoll && !inp.save ? inp.dual.weapons.map(w => `<button type="button" class="rd-go rd-gow${w.out ? " out" : ""}" data-act="roll" data-weapon="${esc(w.id)}"${why ? " disabled" : ""}>Roll \u00b7 ${esc(w.name)}${w.thrown ? " (thrown)" : ""}</button>`).join("")
-    : inp.attrs?.list?.length > 1 && !noRoll ? inp.attrs.list.map(x => `<button type="button" class="rd-go rd-gow" data-act="roll" data-attr="${esc(x.key)}"${why ? " disabled" : ""}>${inp.save ? `Use \u00b7 ${esc(x.label)}` : `Roll \u00b7 ${esc(x.label)} ${x.mod >= 0 ? "+" : "\u2212"}${Math.abs(x.mod)}`}</button>`).join("")
-    : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}${(inp.versions ?? []).length > 1 && v?.cost ? ` \u00b7 ${esc(v.cost)}` : ""}</button>`;   // v0.0.613 (I9): the button says the Version's cost
+    : inp.attrs?.list?.length > 1 && !noRoll ? inp.attrs.list.map(x => `<button type="button" class="rd-go rd-gow" data-act="roll" data-attr="${esc(x.key)}"${why ? " disabled" : ""}>${inp.save ? `Use \u00b7 ${esc(x.label)}` : `Roll \u00b7 ${esc(x.label)} ${x.mod >= 0 ? "+" : "\u2212"}${Math.abs(x.mod)}`}${surgeSuffix}</button>`).join("")
+    : `<button type="button" class="rd-go" data-act="roll"${why ? " disabled" : ""}>${noRoll || inp.save ? "Use" : "Roll"}${(inp.versions ?? []).length > 1 && v?.cost ? ` \u00b7 ${esc(v.cost)}` : ""}${surgeSuffix}</button>`;   // v0.0.613 (I9): the button says the Version's cost
   // v0.0.646 (option D, step 2): the bar says what is rolled against whom; the total is written once, in the result box; the Target button is here
   const others = live.filter(c => c.uuid !== "none" && c.uuid !== "self");
   const liveText = noRoll ? "" : inp.save ? `${esc(inp.save.label)} · DC ${inp.save.dc}${saveTranslation(dl) ? ` <b class="rd-svtr">${esc(saveTranslation(dl))}</b>` : ""}`
@@ -763,7 +821,11 @@ export function dialogHtml(inp, st) {
     : "";   // v0.0.727 (Lucas, dual-weapon-dialog: "one roll against X ... doesnt really serve a purpose so it can be removed")
   const liveFormula = liveText ? `<span class="rd-foot-live" role="status">${liveText}</span>` : "";
   const bar = `<footer class="rd-bar">${modes}${noRoll ? "" : targetBtn(inp)}${liveFormula}<span class="rd-bar-act">${spenderHtml}${goBtns}</span></footer>${why ? `<div class="rd-why" role="status">${esc(why)}</div>` : ""}${inp.hideDef ? '<div class="rd-pview">Enemy Defenses hidden by the GM</div>' : ""}`;
-  const ws = [...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
+  const spellWarn = inp.spell && !inp.spell.innate ? (() => {
+    const elig = inp.spell.elig ?? spellEligibility(inp.spell.actorRanks, inp.spell.parsed, { innate: inp.spell.innate });
+    return !elig.ok && elig.missing?.length ? [`Missing rank: ${elig.missing.join(", ")}`] : [];
+  })() : [];
+  const ws = [...(inp.freqWhy && !v?.noFrequency ? [inp.freqWhy] : []), ...spellWarn, ...(inp.blocked ?? []), ...liveCreatures(inp, st).filter(c => c.blocked).map(c => `${c.name}: ${c.blocked}`)];
   const warnHtml = ws.length ? `<div class="rd-warns" role="status">${ws.map(w => `<div class="rd-warn"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>${esc(w)}</div>`).join("")}</div>` : "";
   const setupNote = inp.setupPending && !noRoll ? '<div class="rd-setup-note" role="note"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><span>Setup movement after the roll.</span></div>' : "";
   const subCur = subChosen(inp, st);

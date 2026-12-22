@@ -55,6 +55,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       reduceNext: int(0, 0), reduceFrom: new StringField({ initial: "", blank: true }),   // v0.0.454 (D2): what gave the reduction (Shield of Faith), for the breakdown
         // v0.0.254 (cards 4, Shield of Faith): the next damage this creature takes is reduced by this much, then it is 0
       surge: int(0, 0),   // v0.0.604 (the book, Chapter 10, a trial): what spells spend: the Escalation at the start, +1 a round after the first, +1 a raise; 0 at the end (escalation.mjs)
+      // v0.0.898 (book, Chapter 10, Ranks): Path (8) and School (6) ranks (0 = unopened, 1..6)
+      magic: new SchemaField({
+        paths: new SchemaField(Object.fromEntries(Object.keys(TWOD12.paths).map(k => [k, int(0, 0)]))),
+        schools: new SchemaField(Object.fromEntries(Object.keys(TWOD12.schools).map(k => [k, int(0, 0)])))
+      }),
       escalation: int(1, 0),   // v0.0.243 (pack R): a level, never spent (1 to 6 since v0.0.407): 1 + the party's Momentum at the start of an encounter, +1 a round, +1 on a Critical and on the class hook once an encounter (escalation.mjs)
       // v0.0.243 (pack R; book, Health Pool): the class's high Health value goes to Vigor or to Resolve (the player's choice, Vigor by default); a folk that lets
       // the player choose the side of its bigger bonus (Human +3 / +2) puts it with the high value unless folkHigh says a side.

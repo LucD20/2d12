@@ -1005,7 +1005,7 @@ const pcs = [];
 // v0.0.185: built as the class window would: the class copy records the choices of level 1 (flags classPicks / classAttrs, chosenAttrs) and
 // every item the class gave carries classLevel and classSection (a Talent also its slot), so levelling and re-dropping the class work on them.
 // v0.0.189 (Lucas: "too similar"): picks by level ({ 1: {...}, 2: {...}, 3: {...} }), so a PC can be built at level 3 as the class window would.
-const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false }) => {
+const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowledge = [], chosen, cls, attrs, picks, level = 1, lead = "weapon", weapon = "", weaponName = "", weaponMastery = 0, armor = "", extras = [], health = "", start = "", choices = {}, talents = [], skillTalent = "", defense = null, ring = false, magic = null }) => {
   const c = docOf("class", cls), lv1 = c.system.levels[0].sections, attrSec = lv1.find(x => x.kind === "attr");
   const byLevel0 = typeof Object.values(picks)[0] === "string" ? { 1: picks } : picks;
   // v0.0.407 (Stage 0 in Foundry; book, Chapter 5): no Daily Pick in Stage 0 and the Talents set aside: the builds keep their other picks
@@ -1060,7 +1060,7 @@ const pc = ({ name, token = "", img, folk, folkFeature = "", skills = {}, knowle
   // v0.0.662 (the Skills tab; book/skills-design.md, "The PCs' skills, DECIDED"): the 3 skill points and the two Knowledge subjects (placeholders there)
   for (const k of Object.keys(skills)) if (!(k in TWOD12.skills)) throw new Error(`${name}: no skill ${k}`);
   // v0.0.837: ring = the picture is a Dynamic Token Ring subject (a cut-out with no frame); build-packs.mjs turns the ring on with it
-  pcs.push({ name, token, img, ...(ring ? { tokenRing: true } : {}), system: { level, skills, knowledge: { value: 2, subjects: knowledge }, ...(health ? { healthHigh: health, folkHigh: "" } : {}), ...(defense ? { defensePlaces: { 1: defense } } : {}) }, items, flags });   // v0.0.801: where the level 1 Defense points go (AD unless placed)
+  pcs.push({ name, token, img, ...(ring ? { tokenRing: true } : {}), system: { level, skills, knowledge: { value: 2, subjects: knowledge }, ...(health ? { healthHigh: health, folkHigh: "" } : {}), ...(defense ? { defensePlaces: { 1: defense } } : {}), ...(magic ? { magic } : {}) }, items, flags });   // v0.0.801: where the level 1 Defense points go (AD unless placed)
 };
 // The type of an item by its name (a Feature, a Talent or an Action), for the picks above.
 // v0.0.188: a Talent before the Action it grants (Aim).
@@ -1079,7 +1079,8 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", armor: "Buff Coat" });
 // Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Cinder Stride; a Dirk, Gambeson.
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire and its spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat" });
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat",
+  magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5) and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",
   picks: { 1: { sco1hall: "Get Under Its Skin", sco1react: "Heckle" } }, weapon: "Dirk", armor: "Almain Rivet" });

@@ -1656,6 +1656,9 @@
 .twod12-type .twod12.rolldlg .rd-amt.up { color: var(--ui-boon); }
 .twod12-type .twod12.rolldlg .rd-amt.down { color: var(--ui-bane); }
 .twod12-type .twod12.rolldlg .rd-amt.dmg { color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rd-amt.ov { color: var(--ui-gold); }
+.twod12-type .twod12.rolldlg .rdc-ranks { font-size: 11px; font-weight: 700; color: var(--ui-gold); margin-left: auto; white-space: nowrap; }
+.twod12-type .twod12.rolldlg .rd-ov-boost { color: var(--ui-boon); font-weight: 700; }
 .twod12-type .twod12.rolldlg .rd-lname { font-weight: 600; }
 .twod12-type .twod12.rolldlg .rd-lsrc { color: var(--ui-mute); font-size: 12px; }
 .twod12-type .twod12.rolldlg .rd-l2 { display: block; margin-left: 120px; color: var(--ui-mute); font-size: 12px; line-height: 17px; }
@@ -2117,3 +2120,21 @@
 }
 .twod12-type .twod12.rolldlg.dmgwin .rd-sum { flex-wrap: wrap; row-gap: 4px; }
 .twod12-type .twod12.rolldlg.dmgwin .rd-term.tot b { white-space: normal; text-align: right; }
+
+/* Magic selection step (Character Creation) & Magic tab (Class Choices) */
+.twod12-type .mg-rgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 4px 0 10px; }
+.twod12-type .mg-rcell { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 8px; border: 1px solid var(--ui-border); border-radius: 3px; background: var(--ui-panel); font-size: 12px; }
+.twod12-type .mg-rcell.on { border-color: var(--ui-rule-gold); background: var(--ui-panel-2); }
+.twod12-type .mg-rn { font-weight: 600; color: var(--ui-ink); }
+.twod12-type .mg-step { display: inline-flex; align-items: center; gap: 4px; }
+.twod12-type .mg-step button { width: 20px; height: 20px; padding: 0; border: 1px solid var(--ui-border); border-radius: 2px; background: var(--ui-panel-2); color: var(--ui-ink); font-weight: 700; line-height: 1; cursor: pointer; }
+.twod12-type .mg-step button:disabled { opacity: 0.35; cursor: default; }
+.twod12-type .mg-step b { min-width: 16px; text-align: center; font-weight: 700; color: var(--ui-ink); }
+.twod12-type .mg-rcell.on .mg-step b { color: var(--ui-gold); }
+.twod12-type .mg-srank { font-size: 11px; color: var(--ui-gold); font-weight: 600; margin-left: auto; padding-right: 6px; white-space: nowrap; }
+.twod12-type .application.classwin .cw-tabs { display: flex; gap: 6px; margin-top: 8px; border-top: 1px solid var(--ui-hairline); padding-top: 8px; }
+.twod12-type .application.classwin .cw-tabs button { padding: 4px 12px; border: 1px solid var(--ui-border); border-radius: 3px; background: var(--ui-panel); color: var(--ui-mute); font-size: 12px; font-weight: 600; cursor: pointer; }
+.twod12-type .application.classwin .cw-tabs button[aria-pressed="true"] { border-color: var(--ui-rule-gold); background: var(--ui-panel-2); color: var(--ui-ink); }
+.twod12-type .application.classwin .cw-body.cw-magic { display: block; padding: 12px 16px; overflow-y: auto; }
+.twod12-type .application.classwin .cw-body.cw-magic .mg-cols { display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start; }
+.twod12-type .twod12.chat .cc-ov { color: var(--ui-gold); font-size: 12px; padding: 4px 8px; border-top: 1px solid var(--ui-hairline); }

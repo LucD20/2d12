@@ -602,7 +602,8 @@ export function registerParty1Pcs({ pc }) {
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
     chosen: ["mind", "instinct"], cls: "Witch", attrs: ["mind", "appeal"], lead: "power", health: "resolve", defense: ["wd"],
     picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
-    talents: ["Reach Spell"], weapon: "", armor: "Buff Coat"
+    talents: ["Reach Spell"], weapon: "", armor: "Buff Coat",
+    magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1 } }
   });
 
   // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Weapon Infusion, Gambeson (v0.0.893), NO weapon)
@@ -612,7 +613,8 @@ export function registerParty1Pcs({ pc }) {
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
     chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "instinct"], lead: "power", health: "vigor",
     picks: { 1: { kin1spells: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } },
-    talents: ["Weapon Infusion"], weapon: "", armor: "Gambeson"
+    talents: ["Weapon Infusion"], weapon: "", armor: "Gambeson",
+    magic: { paths: { earth: 1, fire: 1 }, schools: {} }
   });
 }
 

@@ -92,6 +92,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     else if (a === "qtog") { if (st.manual?.[b.dataset.scope]?.[b.dataset.k]) RD.removeManual(st, b.dataset.scope, b.dataset.k); else RD.addManual(st, b.dataset.scope, b.dataset.k); }
     else if (a === "grp") { st.fold[b.dataset.key] = !st.fold[b.dataset.key]; game.user?.setFlag?.("twod12", "rollFolds", RD.savedFolds(st.fold))?.catch?.(() => null); }
     else if (a === "chip") RD.toggleChip(st, this._chip(b.dataset.id));
+    else if (a === "overcast") RD.toggleOvercast(st, b.dataset.kind, b.dataset.id);
     else if (a === "dualbane" && b.dataset.id) st.toggled[b.dataset.id] = st.toggled[b.dataset.id] === false;   // v0.0.449: a weapon column's hand Bane, off or on again
     else if (a === "untarget") return this._untarget(b.dataset.uuid);
     else if (a === "force") st.forceTier = Number(st.forceTier) === Number(b.dataset.t) ? 0 : Number(b.dataset.t);
@@ -128,7 +129,7 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
 const keyOf = el => {
   const b = el.closest("[data-act], [data-field], [data-more]");
   if (!b) return "";
-  const at = ["data-act", "data-id", "data-ap", "data-k", "data-scope", "data-key", "data-uuid", "data-t", "data-field", "data-more"].filter(k => b.hasAttribute(k)).map(k => `[${k}="${CSS.escape(b.getAttribute(k))}"]`).join("");
+  const at = ["data-act", "data-kind", "data-id", "data-ap", "data-k", "data-scope", "data-key", "data-uuid", "data-t", "data-field", "data-more"].filter(k => b.hasAttribute(k)).map(k => `[${k}="${CSS.escape(b.getAttribute(k))}"]`).join("");
   return at;
 };
 

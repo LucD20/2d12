@@ -8,6 +8,7 @@ import { esc } from "./util.mjs";
 import { levelModel, togglePick, setAttr, attrList, levelPlan, sectionsAt, stageLine, STAGE1_LEVEL } from "./classlevels.mjs";
 import { grantFeature, grantTalent } from "./grants.mjs";
 import { classTrack } from "./modifiers.mjs";
+import { classMagicPlan, initMagicState, stepMagicRank, toggleMagicSpell, magicPaneHtml, isSpellAction, parseSpellRanksFull, formatSpellRanks, actorMagicRanks, eligibleSpells } from "./magic.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const F = "twod12";
 const AN = TWOD12.attributes;
@@ -48,15 +49,38 @@ export async function talentPool(level) {
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Every [Spell] Action available in the world and system compendiums. */
+export async function spellPool() {
+  const out = new Map();
+  for (const i of game.items ?? []) if (isSpellAction(i)) out.set(i.uuid, i);
+  for (const pack of game.packs ?? []) {
+    if (pack.metadata?.packageName !== F || pack.documentName !== "Item") continue;
+    const index = await pack.getIndex({ fields: ["type", "system.ranks", "system.traits"] });
+    for (const e of index) {
+      if (e.type !== "action") continue;
+      const d = await load(e.uuid);
+      if (d && isSpellAction(d)) out.set(d.uuid, d);
+    }
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /** The documents a level can offer, loaded once: its sections' items, the Repertoire and (for Talent sections) the Talent pool. */
-async function gather(cls, level) {
+async function gather(cls, level, name = "") {
   const docs = new Map();
   const uuids = new Set([...(cls.repertoire ?? []), ...sectionsAt(cls, level).flatMap(s => s.items ?? [])]);
   for (const u of uuids) { const d = await load(u); if (d) docs.set(u, d); }
   const talents = sectionsAt(cls, level).some(s => s.kind === "talent") ? await talentPool(level) : [];
   for (const d of talents) docs.set(d.uuid, d);
+  const rawSpells = classMagicPlan(name) ? await spellPool() : [];
+  const spells = rawSpells.map(d => {
+    docs.set(d.uuid, d);
+    const s = d.system ?? {}, aps = [...new Set((s.versions ?? []).map(v => v.ap))].sort((a, b) => a - b), fq = effectiveFrequency(s);
+    const parsed = parseSpellRanksFull(s.ranks ?? "");
+    return { uuid: d.uuid, name: d.name, cost: aps.length ? costWords(aps.map(a => `${a}${costsR(s) ? "R" : " AP"}`)) : "", fqKey: fq, fq: fq && fq !== "none" ? (TWOD12.frequencies[fq] ?? "") : "", parsed, ranks: formatSpellRanks(parsed) || String(s.ranks ?? "").trim() };
+  });
   const infos = new Map([...docs].map(([u, d]) => [u, itemInfo(d)]));
-  return { docs, info: u => infos.get(u) ?? null, talents: talents.map(d => d.uuid) };
+  return { docs, info: u => infos.get(u) ?? null, talents: talents.map(d => d.uuid), spells };
 }
 
 const CHECK = '<i class="fa-solid fa-check"></i>';
@@ -71,7 +95,9 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
   /** o: { name, img, cls (the class data), level, adding, owned, priorAttrs, data (from gather), resolve } */
   constructor(o) {
     super({ window: { title: o.swap ? `Swap on a Rest: ${o.name}, level ${o.level}` : `Class: ${o.name}` } });
-    Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "" });
+    Object.assign(this, { o, picks: {}, attrs: {}, view: null, cards: new Map(), done: false, priority: o.cls.modPriority === "power" ? "power" : "weapon", stage2: o.cls.modStage2 || "", tab: "choices", magicView: "" });
+    this.magicPlan = classMagicPlan(o.name);
+    this.magic = this.magicPlan ? initMagicState(this.magicPlan, { ...actorMagicRanks(o.actor), spells: (o.actor?.itemTypes?.action ?? []).filter(isSpellAction).map(i => i.getFlag?.(F, "sourceUuid")).filter(Boolean) }) : null;
     this.healthHigh = o.swap?.healthHigh ?? "vigor";
     // v0.0.800 (book, Chapter 5, Defense Points): where each Defense point this level gives goes (Armor Defense unless placed)
     const dpN = dpGain(o.cls, o.level), dpWas = o.swap?.defense ?? o.actor?.system?.defensePlaces?.[o.level] ?? [];
@@ -200,12 +226,20 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
     const hv = this.healthHigh === "resolve" ? ["Resolve", "Vigor"] : ["Vigor", "Resolve"];
     const stats = [["Health", cls.healthHigh ? `${hv[0]} ${cls.healthHigh}, ${hv[1]} ${cls.healthLow} ${[1, 2, 3].some(n => cls[`stepHigh${n}`] || cls[`stepLow${n}`]) ? `(Stage 1 +${cls.stepHigh1 ?? 0} / +${cls.stepLow1 ?? 0}; Stage 2 +${cls.stepHigh2} / +${cls.stepLow2}; Stage 3 +${cls.stepHigh3} / +${cls.stepLow3})` : "(the Stage steps aren't written yet)"}` : `Body ×${cls.bodyMult}, Mind ×${cls.mindMult} (old)`], ["Rally", `${cls.rallyMod} + Stage`], ["Speed", `${cls.speedMod >= 0 ? "+" : "−"}${Math.abs(cls.speedMod)}`], ["Armor Training", TWOD12.armorTrainings[cls.armorTraining] ?? cls.armorTraining], ["Defense points", `${Math.max(0, Number(cls.defensePoints) || 0)}`]];
     const left = m.total - m.made, stage = stageLine(level);
+    const tabsHtml = this.magicPlan ? `<nav class="cw-tabs"><button type="button" data-cwtab="choices" aria-pressed="${this.tab === "choices"}">Class Choices</button><button type="button" data-cwtab="magic" aria-pressed="${this.tab === "magic"}">Magic</button></nav>` : "";
+    let bodyHtml = `<div class="cw-body"><div class="cw-col cw-slots">${secsAll}</div><div class="cw-col cw-detail">${detail}</div></div>`;
+    if (this.magicPlan && this.tab === "magic") {
+      const allowed = eligibleSpells(data.spells ?? [], this.magic, this.magicPlan);
+      const viewUuid = this.magicView && allowed.some(s => s.uuid === this.magicView) ? this.magicView : (this.magic.spells[0] ?? allowed[0]?.uuid ?? "");
+      const viewCard = viewUuid ? await this._card(viewUuid) : "";
+      bodyHtml = `<div class="cw-body cw-magic">${magicPaneHtml(this.magicPlan, this.magic, data.spells ?? [], viewUuid ? { [viewUuid]: viewCard } : {}, { attr: "data-cw", openUuid: viewUuid })}</div>`;
+    }
     const div = document.createElement("div");
     div.className = "cw";
     div.innerHTML = `<header class="cw-head"><div class="cw-top"><div class="cw-ttl"><img src="${esc(img)}" alt=""><h1>${esc(name)} <small>Level ${level}</small></h1></div>
         <div class="cw-progress"><span class="cw-dots">${dots}</span><span>${m.made} of ${m.total} choices made</span></div></div>
-        <div class="cw-stats">${stats.map(([k, v]) => `<span>${k}<b>${esc(v)}</b></span>`).join("")}</div>${stage ? `<div class="cw-stage">${esc(stage)}</div>` : ""}</header>
-      <div class="cw-body"><div class="cw-col cw-slots">${secsAll}</div><div class="cw-col cw-detail">${detail}</div></div>
+        <div class="cw-stats">${stats.map(([k, v]) => `<span>${k}<b>${esc(v)}</b></span>`).join("")}</div>${stage ? `<div class="cw-stage">${esc(stage)}</div>` : ""}${tabsHtml}</header>
+      ${bodyHtml}
       <footer class="cw-foot"><span class="cw-msg">${left > 0 ? `${left} left to choose.` : missing.length ? `Choose for ${esc(missing.join(", "))} (under its card).` : "Everything is chosen. Attribute and Health choices can't be changed later."}</span>
         <span class="cw-btns"><button type="button" class="cw-btn" data-key="cancel" data-cancel>Cancel</button><button type="button" class="cw-btn primary" data-key="confirm" data-confirm${m.complete ? "" : " disabled"}>${adding ? `Add ${esc(name)} to sheet` : `Level up to ${level}`}</button></span></footer>`;
     return div;
@@ -280,12 +314,15 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
       const u = b.dataset.choice, d = this.o.data.docs.get(u), count = Math.max(1, d?.system?.choiceCount || 1), cur = this._choicesFor(u);
       this.choiceSel[u] = cur.includes(b.dataset.opt) ? cur.filter(x => x !== b.dataset.opt) : [...cur, b.dataset.opt].slice(-count);
     }
+    else if (b.dataset.cwtab) this.tab = b.dataset.cwtab;
+    else if (b.dataset.cw === "mrank" && this.magicPlan) this.magic = stepMagicRank(this.magicPlan, this.magic, b.dataset.v, b.dataset.w, Number(b.dataset.x) || 0, this.o.data.spells ?? []);
+    else if (b.dataset.cw === "mspell" && this.magicPlan) { this.magic = toggleMagicSpell(this.magicPlan, this.magic, b.dataset.v, this.o.data.spells ?? []); this.magicView = b.dataset.v; }
     else if (b.dataset.key === "tfview") this.tf.compact = !this.tf.compact;
     else if (b.hasAttribute("data-cancel")) return this.close();
     else if (b.hasAttribute("data-confirm")) {
       if (!m.complete || this._missingChoices(m).length) return;
       this.done = true;
-      this.o.resolve({ grant: levelPlan(this.o.cls, this.o.level, m), attrs: attrList(this.o.cls, this.o.level, this.attrs), attrMap: this.attrs, picks: this.picks, priority: this.priority, stage2: this.stage2 || "", choices: this.choiceSel, healthHigh: this.healthHigh, defense: [...this.dpl] });
+      this.o.resolve({ grant: levelPlan(this.o.cls, this.o.level, m), attrs: attrList(this.o.cls, this.o.level, this.attrs), attrMap: this.attrs, picks: this.picks, priority: this.priority, stage2: this.stage2 || "", choices: this.choiceSel, healthHigh: this.healthHigh, defense: [...this.dpl], ...(this.magic ? { magic: this.magic } : {}) });
       return this.close();
     } else return;
     this.render();
@@ -299,7 +336,7 @@ export class ClassWindow extends (ApplicationV2 ?? class {}) {
 
 /** Opens the window for one level and waits: the confirmed choices, or null (Cancel or closed). */
 export async function chooseLevel({ name, img, cls, level, adding = false, owned = [], priorAttrs = [], actor = null, swap = null }) {
-  const data = await gather(cls, level);
+  const data = await gather(cls, level, name);
   return new Promise(resolve => new ClassWindow({ name, img, cls, level, adding, owned, priorAttrs, data, resolve, actor, swap }).render({ force: true }));
 }
 
@@ -387,6 +424,17 @@ export async function applyLevel(actor, level, res) {   // v0.0.664: exported (t
   if (level === 1 && res.healthHigh && actor.type === "character" && actor.system.healthHigh !== res.healthHigh) await actor.update({ "system.healthHigh": res.healthHigh });   // v0.0.244: the Health line's side
   // v0.0.800 (book, Chapter 5, Defense Points): where this level's points went
   if (Array.isArray(res.defense) && res.defense.length && actor.type === "character") await actor.update({ "system.defensePlaces": { ...(actor.system.defensePlaces ?? {}), [level]: [...res.defense] } });
+  if (res.magic && actor.type === "character") {
+    await actor.update({ "system.magic": { paths: res.magic.paths, schools: res.magic.schools } });
+    for (const u of res.magic.spells ?? []) {
+      if (actor.items.some(i => sourceOf(i) === u)) continue;
+      const doc = await load(u);
+      if (!doc) continue;
+      const d = doc.toObject(); delete d._id;
+      d.flags = foundry.utils.mergeObject(d.flags ?? {}, { [F]: { sourceUuid: doc.uuid, classLevel: level, classSection: "magic" } });
+      await actor.createEmbeddedDocuments("Item", [d]);
+    }
+  }
 }
 
 /** The Level field changed on the sheet (or the class was dropped on a character above level 1): each new level in turn. */

@@ -14,6 +14,7 @@ import { cleanLabel, versionButtons } from "./cardview.mjs";
 import { versionCardLines } from "./cardlines.mjs";   // Pack CARD-ONE step 3
 import { scopeOfId } from "./rolldlg.mjs";   // P1b: the scope of a modifier id
 import { mapGate } from "./escalation.mjs";   // v0.0.854: the target's side, for the willing chip
+import { actorMagicRanks, formatSpellRanks, isSpellAction, overcastOfAction, parseSpellRanksFull, spellEligibility } from "./magic.mjs";
 /** Pure but for the map's side (v0.0.854): the "Willing target (Favored)" chip of each target that is the roller, its ally, or Unconscious. */
 export function willingChips(actor, creatures, c = {}) {
   const actorOf = u => (c.perT ?? []).find(p => p.actorUuid === u)?.actor ?? (c.targetToken?.actor?.uuid === u ? c.targetToken.actor : null) ?? (c.aimed ?? []).find(tk => tk.actor?.uuid === u)?.actor ?? null;
@@ -191,6 +192,21 @@ export async function rollDialogInput(c) {
   }
   const rm = rollModes();
   const fl = TWOD12.frequencies?.[freq] ?? "";
+  let spell = null;
+  if (isSpellAction(item)) {
+    const actorRanks = actorMagicRanks(actor);
+    const parsed = parseSpellRanksFull(it.ranks ?? "");
+    const innate = !!it.traits?.has?.("innate");
+    spell = {
+      ranks: formatSpellRanks(parsed) || String(it.ranks ?? "").trim(),
+      parsed, actorRanks,
+      surge: Math.max(0, Math.trunc(Number(actor?.system?.surge)) || 0),
+      baseSurge: Math.max(0, Math.trunc(Number(c.surgeCost)) || 0),
+      innate,
+      elig: spellEligibility(actorRanks, parsed, { innate }),
+      overcast: overcastOfAction(item)
+    };
+  }
   return {
     name: item.name, flavor: it.flavor ?? "", reaction: !!it.reaction, freq, freqLabel: freq && !["none", ""].includes(freq) ? fl : "", freqColor: FREQ_COLORS[freq] ?? FREQ_COLORS[""],
     versions, ap: c.opts.rdState?.ap ?? versions.find(v => !v.disabled)?.ap ?? versions[0]?.ap,
@@ -207,7 +223,8 @@ export async function rollDialogInput(c) {
       && !versions.every(v => v.noTiers)
       && (it.traits.has("strike") || (it.versions ?? []).some(v => ["t1", "t2", "t3"].some(k => (v[k] ?? []).some(i => i.useW || i.useD)))))
       ? weaponSubtypes(c.previewWeapon).map(k => ({ key: k, label: TWOD12.subtypes[k] ?? k })) : [],
-    notices: (c.notices ?? []).filter(n => !n.for || n.showInDialog).map(n => ({ text: n.text, why: n.why ?? "", active: !!n.active, tone: n.tone ?? "" }))
+    notices: (c.notices ?? []).filter(n => !n.for || n.showInDialog).map(n => ({ text: n.text, why: n.why ?? "", active: !!n.active, tone: n.tone ?? "" })),
+    spell
   };
 }
 export { esc };

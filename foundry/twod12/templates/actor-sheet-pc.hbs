@@ -10,7 +10,7 @@
 <div class="ar ps2-oa{{#if off}} off{{/if}}{{#if open}} open{{/if}}{{#if basicAtk}} basicatk{{/if}}" data-item-id="{{id}}">
   <div class="ps2-bar" data-action="toggleCard">
     <span class="ps2-sts">{{> stamps}}</span>
-    <a class="ps-nm" role="button" tabindex="0" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{name}}</a>{{{auto}}}{{#if fav}}<i class="fa-solid fa-star ps-fav" aria-label="Favorite"></i>{{/if}}{{#if sub}}<span class="ps2-sub">{{sub}}</span>{{/if}}
+    <a class="ps-nm" role="button" tabindex="0" aria-expanded="{{#if open}}true{{else}}false{{/if}}">{{name}}</a>{{{auto}}}{{#if spellRanks}}<span class="ps2-ranks{{#if spellUnmet}} unmet{{/if}}">{{spellRanks}}</span>{{/if}}{{#if fav}}<i class="fa-solid fa-star ps-fav" aria-label="Favorite"></i>{{/if}}{{#if sub}}<span class="ps2-sub">{{sub}}</span>{{/if}}
     <span class="ps2-dv">{{bar.dist}}{{#if bar.dist}}{{#if bar.vs}} &middot; {{/if}}{{/if}}{{#if bar.vs}}<b>{{bar.vs}}</b>{{/if}}</span>
     {{#if showFq}}<span class="ps2-fq">{{bar.fqWord}}</span>{{/if}}
   </div>
@@ -155,6 +155,49 @@
           </div>
         </div>
       </div>
+
+      {{#with pc.spells}}
+      <div class="tab" data-tab="spells">
+        <div class="ps-stack">
+          <div class="sp-sum">
+            <span class="sp-sc"><span class="sp-sl">Surge</span><b class="sp-sv">{{surge}}</b></span>
+            <span class="sp-sc"><span class="sp-sl">Power</span><b class="sp-sv">{{powerMod}}</b></span>
+            <span class="sp-sc"><span class="sp-sl">Power DC</span><b class="sp-sv">{{powerDc}}</b></span>
+          </div>
+          <div class="sp-rcols">
+            <div class="sp-rcol">
+              <div class="ps2-band"><b>Paths</b></div>
+              <div class="sp-rgrid">
+                {{#each paths}}
+                <div class="sp-rcell{{#if open}} on{{/if}}"><span class="sp-rn">{{label}}</span><b class="sp-rv">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
+                {{/each}}
+              </div>
+            </div>
+            <div class="sp-rcol">
+              <div class="ps2-band"><b>Schools</b></div>
+              <div class="sp-rgrid">
+                {{#each schools}}
+                <div class="sp-rcell{{#if open}} on{{/if}}"><span class="sp-rn">{{label}}</span><b class="sp-rv">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
+                {{/each}}
+              </div>
+            </div>
+          </div>
+          <div class="ps2-band"><b>Spells</b></div>
+          {{#if filters.length}}
+          <div class="sp-flt">
+            {{#each filters}}<button type="button" class="{{#if on}}on{{/if}}" data-action="spellFilter" data-filter="{{key}}">{{label}}</button>{{/each}}
+          </div>
+          {{/if}}
+          {{#if rows.length}}
+          <div class="ps2-list">
+            {{#each rows}}{{> srow}}{{/each}}
+          </div>
+          {{else}}
+          <div class="ps-empty">No spells known.</div>
+          {{/if}}
+        </div>
+      </div>
+      {{/with}}
 
       <div class="tab" data-tab="effects">
         <div class="ps-stack">

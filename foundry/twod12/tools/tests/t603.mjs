@@ -1,0 +1,94 @@
+// v0.0.898: Spells tab, Path & School ranks, Roll Dialog Overcast ledger, and Magic selection in Creation & Class Choices.
+import fs from "node:fs";
+
+const F = class { constructor(...a) { this.a = a; } };
+globalThis.foundry = { abstract: { TypeDataModel: class { static migrateData(s) { return s; } } }, data: { fields: { SchemaField: F, NumberField: F, StringField: F, BooleanField: F, ArrayField: F, SetField: F, HTMLField: F, ObjectField: F } },
+  applications: { api: { DialogV2: {}, ApplicationV2: class {} }, ux: { TextEditor: { implementation: { enrichHTML: async t => String(t ?? "") } } } }, utils: { deepClone: x => JSON.parse(JSON.stringify(x)) } };
+globalThis.Combat = class {}; globalThis.CONFIG = { statusEffects: [], time: {} }; globalThis.Hooks = { on() {}, once() {} }; globalThis.ui = { notifications: {} };
+globalThis.game = { settings: { get: () => false }, combat: null, user: { getFlag: () => undefined } }; globalThis.fromUuid = async () => null;
+
+const ROOT = new URL("../../", import.meta.url);
+const M = await import(ROOT + "module/magic.mjs");
+const RD = await import(ROOT + "module/rolldlg.mjs");
+const CW = await import(ROOT + "module/createwin.mjs");
+const CC = await import(ROOT + "module/chatcards.mjs");
+
+// 1. magic.mjs: rank parsing, eligibility, Overcast parsing & state, Carry distance, class plans
+const p1 = M.parseSpellRanksFull("Fire 1 • Evocation 1");
+const p2 = M.parseSpellRanksFull("Fire 2, Evocation 1");
+console.log("--- magic.mjs");
+console.log("parse & format:", M.formatSpellRanks(p1), "|", M.formatSpellRanks(p2));
+
+const kaela = { paths: { fire: 1 }, schools: { evocation: 1 } };
+const kaelaUp = { paths: { fire: 2 }, schools: { evocation: 2 } };
+console.log("elig met:", M.spellEligibility(kaela, p1).ok, "| unmet:", M.spellEligibility(kaela, p2).ok, M.spellEligibility(kaela, p2).missing.join(","), "| innate:", M.spellEligibility(kaela, p2, { innate: true }).ok);
+
+const ovParsed = M.parseOvercast("Carry, Echo, Safe. +1 Surge: Target also takes 1d6 Fire. +2 Surge: Burst increases by 1.");
+console.log("parseOvercast:", "school=" + ovParsed.school.join(","), "| path=" + ovParsed.path.map(x => `${x.surge}:${x.id}`).join(","));
+
+const ovLocked = M.overcastState(ovParsed, M.spellEligibility(kaela, p1), { surgeHave: 2 });
+console.log("overcast locked at rank 1:", ovLocked.rows.map(r => `${r.id}:${!r.disabled}:${r.why}`).join(" | "));
+
+const ovOpen = M.overcastState(ovParsed, M.spellEligibility(kaelaUp, p1), { surgeHave: 2, pickedSchool: ["carry"], pickedPath: [ovParsed.path[0].id] });
+console.log("overcast unlocked at rank 2:", "extraSurge=" + ovOpen.extraSurge, "carry=" + ovOpen.carry, "echo=" + ovOpen.echo, "safe=" + ovOpen.safe, "p1Locked=" + ovOpen.rows.find(r => r.id === ovParsed.path[1].id)?.why);
+console.log("applyCarryDistance:", M.applyCarryDistance("8 / 12 / 16 sq."), "|", M.applyCarryDistance("5 sq."));
+
+// 2. Class magic plans (Kineticist is Path-only, no School!)
+const sorcPlan = M.classMagicPlan("Sorcerer: Fire Bloodline");
+const kinePlan = M.classMagicPlan("Kineticist");
+const palPlan = M.classMagicPlan("Paladin");
+console.log("plans:", "sorc=" + sorcPlan.pathBudget + "/" + sorcPlan.schoolBudget + "/fixed:" + sorcPlan.fixedPaths.join(","), "| kine=" + kinePlan.pathBudget + "/" + kinePlan.schoolBudget + "/pathOnly:" + kinePlan.pathOnly, "| pal=" + palPlan);
+
+const fakeSpells = [
+  { uuid: "sp:firebolt", name: "Firebolt", cost: "1 AP", fqKey: "atwill", fq: "At-will", ranks: "Fire 1 · Evocation 1", parsed: p1 },
+  { uuid: "sp:firegate", name: "Fire Gate", cost: "1 AP", fqKey: "round", fq: "Round", ranks: "Fire 1", parsed: M.parseSpellRanksFull("Fire 1") },
+  { uuid: "sp:inferno", name: "Inferno", cost: "2 AP", fqKey: "encounter", fq: "Encounter", ranks: "Fire 2 · Evocation 1", parsed: p2 }
+];
+let mstSorc = M.initMagicState(sorcPlan);
+const sorcBefore = M.eligibleSpells(fakeSpells, mstSorc, sorcPlan).map(s => s.name);
+mstSorc = M.stepMagicRank(sorcPlan, mstSorc, "school", "evocation", 1, fakeSpells);
+const sorcAfter = M.eligibleSpells(fakeSpells, mstSorc, sorcPlan).map(s => s.name);
+mstSorc = M.toggleMagicSpell(sorcPlan, mstSorc, "sp:firebolt", fakeSpells);
+console.log("sorcerer filter:", sorcBefore.join(","), "->", sorcAfter.join(","), "| picked:", mstSorc.spells.join(","));
+
+let mstKine = M.initMagicState(kinePlan);
+mstKine = M.stepMagicRank(kinePlan, mstKine, "path", "fire", 1, fakeSpells);
+mstKine = M.stepMagicRank(kinePlan, mstKine, "school", "evocation", 1, fakeSpells); // ignored for pathOnly
+const kineHtml = M.magicPaneHtml(kinePlan, mstKine, fakeSpells, {});
+console.log("kineticist path-only:", "evocation=" + mstKine.schools.evocation, "| eligible=" + M.eligibleSpells(fakeSpells, mstKine, kinePlan).map(s => s.name).join(","), "| no Schools heading:", !/>Schools</.test(kineHtml));
+
+// 3. Roll Dialog Overcast ledger (attack roll + noRoll spell + Carry live distance + unmet rank warning)
+console.log("--- rolldlg.mjs Overcast");
+const spellInp = {
+  name: "Test Spell", flavor: "", reaction: false, freq: "atwill", freqLabel: "At-will", freqColor: "#4c7a2e",
+  versions: [{ ap: 1, cost: "1 AP", disabled: false, traits: [{ key: "spell", label: "Spell", group: "magic" }], meta: { dist: "8 / 12 / 16 sq.", targets: "1 creature", vs: "AD" }, tiers: { 1: { parts: [{ pool: "B", t: "1d6", sub: "Fi" }], riders: [] }, 2: { parts: [{ pool: "B", t: "2d6", sub: "Fi" }], riders: [] }, 3: { parts: [{ pool: "B", t: "3d6", sub: "Fi" }], riders: [] } }, noTiers: false }],
+  ap: 1, roll: { mod: 2, name: "Power" }, multi: false, self: false, area: null, chips: [],
+  creatures: [{ uuid: "c1", name: "Goblin", def: "AD", dc: 12, owned: true }],
+  blocked: [], rollMode: "publicroll", rollModes: [["publicroll", "Public"]],
+  spell: { ranks: "Fire 1 · Evocation 1", parsed: p1, actorRanks: kaelaUp, surge: 2, baseSurge: 0, innate: false, elig: M.spellEligibility(kaelaUp, p1), overcast: ovParsed }
+};
+const st0 = RD.newState(spellInp);
+st0.fold["g:overcast"] = true;
+const h0 = RD.dialogHtml(spellInp, st0);
+RD.toggleOvercast(st0, "school", "carry");
+const h1 = RD.dialogHtml(spellInp, st0);
+const res1 = RD.result(spellInp, st0);
+console.log("overcast ledger:", h0.includes('data-key="g:overcast"'), "| Carry distance live:", h0.includes("8 / 12 / 16 sq.") && h1.includes("10 / 14 / 18 sq."), "| Surge on Roll btn:", h1.includes("1 Surge"), "| result:", JSON.stringify(res1.overcast));
+
+const noRollInp = { ...spellInp, versions: [{ ...spellInp.versions[0], noTiers: true }] };
+const stNo = RD.newState(noRollInp);
+stNo.fold["g:overcast"] = true;
+console.log("noRoll spell shows Overcast:", RD.dialogHtml(noRollInp, stNo).includes('data-key="g:overcast"'));
+
+const unmetInp = { ...spellInp, spell: { ...spellInp.spell, parsed: p2, actorRanks: kaela, elig: M.spellEligibility(kaela, p2) } };
+console.log("unmet rank warns without blocking:", RD.blockedReason(unmetInp, RD.newState(unmetInp)) === "", "| warn:", RD.warnings(unmetInp, RD.newState(unmetInp)).join("; "));
+
+// 4. Chat card Overcast line & template checks
+const ccHtml = CC.headHtml({ name: "Test Spell", freq: "atwill", cost: "1 AP", overcast: { cost: 1, labels: ["Carry (+2 sq)"] } });
+const pcTpl = fs.readFileSync(new URL("templates/actor-sheet-pc.hbs", ROOT), "utf8");
+const cwSrc = fs.readFileSync(new URL("module/classwindow.mjs", ROOT), "utf8");
+console.log("--- UI wiring");
+console.log("chat overcast line:", ccHtml.includes("cc-ov") && ccHtml.includes("Carry (+2 sq)"));
+console.log("PC Spells tab read-only (no steppers):", pcTpl.includes('data-tab="spells"') && !/data-action=".*rank/i.test(pcTpl));
+console.log("ClassWindow Magic tab:", cwSrc.includes('data-cwtab="magic"') && cwSrc.includes("magicPaneHtml"));
+console.log("Creation stepsFor:", CW.stepsFor({ name: "Sorcerer: Fire Bloodline" }).join(","), "|", CW.stepsFor({ name: "Paladin" }).join(","));
