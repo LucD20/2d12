@@ -81,8 +81,8 @@ export function overcastOfAction(actionOrSys) {
 }
 
 /** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
-export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false } = {}) {
-  const ar = actorMagicRanks(actorRanks);
+export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false, stretchRanks = null } = {}) {   // stretchRanks (v0.0.939): the ranks as they count for the stretches (rulequery.mjs overcastRanks)
+  const ar = actorMagicRanks(actorRanks), over = stretchRanks ?? ar;
   const sr = typeof spellRanks === "string" ? parseSpellRanksFull(spellRanks) : (spellRanks ?? { paths: [], schools: [] });
   const missing = [];
   // v0.0.937 (book, Overcast): each stretch needs a rank of its own above the spell's; when it writes several Paths or Schools, any of them will do
@@ -91,13 +91,13 @@ export function spellEligibility(actorRanks, spellRanks, { innate = false, pathO
   for (const p of sr.paths ?? []) {
     const have = ar.paths[p.key] ?? 0;
     if (have < p.rank) missing.push(`${p.label} ${p.rank} (have ${have})`);
-    pathSlots += Math.max(0, have - p.rank);
+    pathSlots += Math.max(0, (Number(over.paths?.[p.key]) || 0) - p.rank);
   }
   if (!pathOnly) {
     for (const s of sr.schools ?? []) {
       const have = ar.schools[s.key] ?? 0;
       if (have < s.rank) missing.push(`${s.label} ${s.rank} (have ${have})`);
-      schoolSlots += Math.max(0, have - s.rank);
+      schoolSlots += Math.max(0, (Number(over.schools?.[s.key]) || 0) - s.rank);
     }
   }
 
@@ -193,16 +193,6 @@ export function magicStepPlan(name, sys) {
   const plan = classMagicPlan(name), sec = (sys?.levels?.[0]?.sections ?? []).find(s => s.kind === "magic");
   // v0.0.908: the class's "magic" section says how many spells it knows, its own Innate ones (offered whatever the ranks) and its Quick build
   return plan && sec ? { ...plan, spellBudget: Math.max(0, Number(sec.pick) || 0), own: [...(sec.items ?? [])], quick: [...(sec.quick ?? [])] } : plan;
-}
-
-/**
- * Pure (v0.0.937; book, Magic Outside an Encounter): does something this spell does last for turns, for rounds or until the encounter ends (then that
- * doesn't work outside one)? Read from its card's lines.
- */
-export function lastsInTurns(actionOrSys) {
-  const s = actionOrSys?.system ?? actionOrSys ?? {};
-  const txt = (s.versions ?? []).flatMap(v => [v.effects, v.x1, v.x2, v.x3]).join(" ").replace(/@\w+\[[^\]]*\](?:\{([^}]*)\})?/g, "$1");
-  return /\b\d+ rounds?\b|\bEo[TE]\b|\buntil the (start|end) of\b|\buntil the encounter ends\b/i.test(txt);
 }
 
 /** Pure: returns true if an item is a [Spell] Action (has the "spell" trait or non-empty system.ranks). */

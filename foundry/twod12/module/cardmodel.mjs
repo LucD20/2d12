@@ -104,7 +104,7 @@ export function cardModel(item, { actor = null, weapon = null, fists = false } =
   // v0.0.767 (Lucas on v0.0.765: Sworn Blade's line on Smite didn't show): a Feature's line after the Tiers (RL) is the whole Action's, so it is
   // drawn on every Version's block (Smite's 2 AP too), not only on the last one as the card's own Bloodied / Strained line is
   const RL = {};
-  const bLines = actionLineRules(actor, item);   // v0.0.763: any Action's card, not only the Basic Attack
+  const bLines = actionLineRules(actor, item, weapon ?? undefined);   // v0.0.763: any Action's card, not only the Basic Attack
   for (const { rule: r } of bLines) {
     const st = lineState(r), to = /Before$/.test(st) ? SL : RL;
     if (st && r.line && !r.spendForDice) to[st] = to[st] ? `${to[st]} ${r.line}` : r.line;

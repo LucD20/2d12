@@ -1,9 +1,11 @@
 // v0.0.867 (E8 of foundry/party1-auto-plan.md; Lucas, 2026-12-19: "Build it directly"): an Effect's time extended by a button,
-// @Extend[witch|rounds:1|loe:yes]{...} (Hold the Hex: "Extend that condition or effect by 1 round. If you lose Line of Effect to the target, the
+// @Extend[witch|rounds:1|loe:yes|once:yes]{...} (Hold the Hex: "Extend that condition or effect by 1 round. If you lose Line of Effect to the target, the
 // extension ends (its original duration still runs as normal)"). The button's creature extends an Effect on its target that one of its own Actions
 // with the trait gave (the applied Effect's cause), one that lasts a number of rounds. The extension is part of the Effect's time (its remaining
 // rounds, as durationStep counts them) and is kept apart in flags.twod12.extension = { rounds, originUuid, loe }: when the extender loses Line of
 // Effect to the bearer, those rounds come off again (the Effect ends if nothing is left). The active GM writes it and watches it.
+// v0.0.940 (Lucas, 2026-12-23: "once per hex"): once:yes leaves out what was extended before; the flag stays, with 0 rounds, when the extension is
+// lost. The same Effect applied again is a new one, without the flag.
 import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
@@ -14,6 +16,8 @@ export function extendable(flags, originUuid, trait = "") {
   const c = flags?.cause ?? {};
   return !!originUuid && c.originUuid === originUuid && (!trait || (c.traits ?? []).map(String).includes(trait)) && flags?.duration?.until === "rounds";
 }
+/** Pure: was it extended before (an extension since lost counts)? */
+export const wasExtended = flags => !!flags?.extension;
 /** Pure: applied Effects grouped by the Action that gave them (their cause's), in order: [{ name, list }]; one with no Action named is alone. */
 export function byAction(fxs) {
   const out = [];
@@ -33,7 +37,7 @@ export function extendUpdate(fl, n, originUuid, loe = false) {
 /** Pure: the extension lost: its rounds come off what is left. { end: true } when nothing is left, else the write. */
 export function dropExtension(fl) {
   const rem = left(fl) - (Number(fl?.extension?.rounds) || 0);
-  return rem <= 0 ? { end: true } : { end: false, update: { [`flags.${F}.remaining`]: rem, [`flags.${F}.extension`]: null } };
+  return rem <= 0 ? { end: true } : { end: false, update: { [`flags.${F}.remaining`]: rem, [`flags.${F}.extension`]: { rounds: 0, originUuid: "", loe: false } } };
 }
 
 const tokenOf = actor => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
@@ -56,8 +60,10 @@ export async function handleExtend(cfg, ctx = {}) {
   const tok = [...(game.user?.targets ?? [])].find(t => t.actor && !mine.has(t.id)) ?? (cardTok && !mine.has(cardTok.id) ? cardTok : null);
   if (!tok?.actor) return ui.notifications.warn("Target the creature first.");
   const trait = String(cfg.trait ?? ""), n = Math.max(1, Number(cfg.rounds) || 1);
-  const fxs = [...tok.actor.effects].filter(e => !e.disabled && extendable(e.flags?.[F], user.uuid, trait));
+  const all = [...tok.actor.effects].filter(e => !e.disabled && extendable(e.flags?.[F], user.uuid, trait));
+  const fxs = cfg.once ? all.filter(e => !wasExtended(e.flags?.[F])) : all;
   const what = trait ? `your [${trait[0].toUpperCase()}${trait.slice(1)}] Actions` : "your Actions";
+  if (!fxs.length && all.length) return ui.notifications.warn(`Everything ${what} gave ${tok.name} was already extended once.`);
   if (!fxs.length) return ui.notifications.warn(`${tok.name} has no condition or effect from ${what} that lasts a number of rounds.`);
   if (cfg.loe && (await noLoE(user, tok.actor))) return ui.notifications.warn(`No Line of Effect to ${tok.name}.`);
   // v0.0.936 (the book: "Extend everything that [Witch] Action applied to the target"): one Action's conditions and effects together; asked when several gave some

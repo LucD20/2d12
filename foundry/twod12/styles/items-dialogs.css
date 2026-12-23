@@ -585,6 +585,9 @@
   margin-left: auto;
   flex: none;
 }
+/* v0.0.939: a Roll against another Defense: two buttons for each weapon that fits, on more lines when they need them */
+.twod12-type .twod12.rolldlg .rd-bar-act.rd-many { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.twod12-type .twod12.rolldlg .rd-bar:has(.rd-many) { height: auto; }
 .twod12-type .twod12.rolldlg .rd-spend {
   display: inline-flex;
   align-items: center;

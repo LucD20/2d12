@@ -233,14 +233,17 @@ export function startMasteryOf(actor) {
     const rules = itemRules(it.system);
     for (const r of rules) {
       if (r?.ruleType !== "changesAction" || r.what !== "startingMastery") continue;
-      const trait = r.masteryProperty || "projectile", value = Math.max(0, Math.trunc(Number(r.masteryValue)) || 0);
-      out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "" });
+      const trait = r.masteryProperty || "projectile", value = Math.max(0, Math.trunc(Number(r.masteryValue)) || 0), any = trait === "any";
+      // v0.0.939: any weapon or shield, a second property, more than one weapon; `chosen` is said once every one is chosen (list: the ones so far)
+      const list = [picks[it.id] ?? []].flat().filter(Boolean), count = Number(r.masteryCount) || 1, also = r.masteryAlso ?? "", L = k => TWOD12.weaponTraits?.[k] ?? k;
+      const what = any ? "weapon or shield" : also ? `${L(trait)} ${L(also)} weapon or shield` : `${L(trait)} weapon`;
+      out.push({ itemId: it.id, from: it.name, trait, traitName: any ? "" : L(trait), value, chosen: list.length >= count ? list.join(" and ") : "", what: count > 1 ? `${count} ${what.replace("weapon or shield", "weapons or shields").replace(/weapon$/, "weapons")}` : what, also, count, list });
     }
     if (!rules.length) {
       for (const st of it.system?.settings ?? []) {
         if (st.type !== "mastery") continue;
         const trait = st.mstTrait || "projectile", value = Math.max(0, Math.trunc(Number(st.mstValue)) || 0);
-        out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "" });
+        out.push({ itemId: it.id, from: it.name, trait, traitName: TWOD12.weaponTraits?.[trait] ?? trait, value, chosen: picks[it.id] ?? "", what: `${TWOD12.weaponTraits?.[trait] ?? trait} weapon`, also: "", count: 1, list: [picks[it.id] ?? ""].filter(Boolean) });
       }
     }
   }
@@ -251,17 +254,27 @@ export async function chooseStartMastery(actor, itemId, { picker = null } = {}) 
   const sm = startMasteryOf(actor).find(x => x.itemId === itemId);
   if (!sm) return;
   const kinds = new Map();
-  for (const w of actor.itemTypes?.weapon ?? []) if (w.system?.traits?.has?.(sm.trait)) kinds.set(masteryKey(groupOf(w)), groupOf(w));
+  // Unarmed (the Fists) is never one of them (book, Chapter 16; Chapter 19)
+  const fits = w => w?.type === "weapon" && !w.getFlag?.(F, "fists") && !w.flags?.[F]?.fists && !/^(fists?|unarmed)$/i.test(String(w.name ?? "").trim())
+    && [sm.trait === "any" ? "" : sm.trait, sm.also].filter(Boolean).every(k => w.system?.traits?.has?.(k));
+  for (const w of actor.itemTypes?.weapon ?? []) if (fits(w)) kinds.set(masteryKey(groupOf(w)), groupOf(w));
   try {
     const pack = game.packs.get("twod12.weapons");
-    for (const e of (await pack?.getDocuments?.()) ?? []) if (e.type === "weapon" && e.system?.traits?.has?.(sm.trait)) kinds.set(masteryKey(groupOf(e)), groupOf(e));
+    for (const e of (await pack?.getDocuments?.()) ?? []) if (fits(e)) kinds.set(masteryKey(groupOf(e)), groupOf(e));
   } catch (e) { console.warn("twod12 | Starting Mastery: weapons", e); }
-  if (!kinds.size) return ui.notifications.warn(`No ${sm.traitName} weapon found.`);
+  if (!kinds.size) return ui.notifications.warn(`No ${sm.what} found.`);
   // v0.0.412: the system's pick window (was a DialogV2)
   const pickOne = picker ?? (await import("./pickwindow.mjs")).pickOne;
-  const key = await pickOne({ title: sm.from, name: sm.from, sub: `Starting Mastery ${sm.value}`, icon: "fa-medal", text: `Choose your ${sm.traitName} weapon: you start with ${sm.value} Mastery with it.`, options: [...kinds].map(([k, n]) => ({ k, l: n })) });
-  if (!key) return;
-  const name = kinds.get(key), cur = Number(masteryOf(actor)[key]?.value) || 0;
-  await setMastery(actor, key, Math.max(sm.value, cur), name);
-  await actor.update({ [`flags.${F}.startMastery.${itemId}`]: name });
+  const list = sm.list.length >= sm.count ? [] : [...sm.list];   // chosen again once all are: from the first
+  while (list.length < sm.count) {
+    const left = [...kinds].filter(([, n]) => !list.includes(n));
+    if (!left.length) break;
+    const text = sm.count > 1 ? `Choose ${sm.what} (${list.length + 1} of ${sm.count}): you start with ${sm.value} Mastery with each.` : `Choose your ${sm.what}: you start with ${sm.value} Mastery with it.`;
+    const key = await pickOne({ title: sm.from, name: sm.from, sub: `Starting Mastery ${sm.value}`, icon: "fa-medal", text, options: left.map(([k, n]) => ({ k, l: n })) });
+    if (!key) return;
+    const name = kinds.get(key), cur = Number(masteryOf(actor)[key]?.value) || 0;
+    await setMastery(actor, key, Math.max(sm.value, cur), name);
+    list.push(name);
+    await actor.update({ [`flags.${F}.startMastery.${itemId}`]: sm.count > 1 ? [...list] : name });
+  }
 }

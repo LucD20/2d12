@@ -27,7 +27,7 @@ const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { 
 
 export function registerHudSettings() {
   const redraw = () => renderHud();
-  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
+  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: () => { redraw(); CAR?.renderCarousel(); } });   // v0.0.941: the strip comes back while the HUD is hidden
   game.settings.register(F, "hudSkipDialog", { name: "Roll without the roll and damage windows", hint: "For a Version clicked in the HUD and a card's Damage. Shift-click does the opposite.", scope: "client", config: true, type: Boolean, default: false });
   game.settings.register(F, "hudHotbar", { name: "Macro hotbar inside the HUD", hint: "At the right end of the Action HUD. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true, onChange: redraw });
   // v0.0.390 (PACK HUD2): the party strip, the fold, and the Reaction alert (Lucas: "it can pass unnoticed"), each its own setting
@@ -397,6 +397,10 @@ async function barModel(actor, token = null) {
       }
     }
   } catch (e) { /* no loadout */ }
+  // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells it holds, on its own turn
+  try {
+    if (cb?.c) { const { sustainRows } = await import("./sustain.mjs"); for (const r of sustainRows(actor, game.combat, cb.c, cb.ap)) extras.push({ lead: r.name, tag: "Sustained", text: `${r.left} round${r.left === 1 ? "" : "s"} left`, btns: [{ label: `Hold \u00b7 ${r.ap} AP`, hud: "sustain", data: { name: r.name, what: "hold" }, off: !!r.off, why: r.off }, { label: "End it", q: true, hud: "sustain", data: { name: r.name, what: "end" } }] }); }
+  } catch (e) { console.warn("twod12 | Sustained in the HUD", e); }
   // v0.0.512 (playtest 7): a Charge that reached a creature: its Basic Attack (1A) from the Charge's card, in the Situational tab
   let chargeSit = null, hiding = null;
   // v0.0.517 (Lucas: the Hiding entry, layout A, "default to all others"): to whom this creature hides, set or fixed by hand
@@ -735,14 +739,15 @@ async function drawHud() {
     st.actorUuid = "";
     const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar")];
     const mid = root.querySelector(".hud-ask");
-    if (!cur.list && !setting("hudParty", true)) {
+    const order = orderMode() === "tab" ? orderModel() : null, party = setting("hudParty", true);   // v0.0.941: the Order pane, with or without the party cards
+    if (!cur.list && !party && !order) {
       shape();
       setMain(main, emptyHudHtml(game.user.isGM ? "No token selected." : "No character: select your token."));
       for (const w of waiting) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
       hudAsking();
       return;
     }
-    const pairs = cur.list ? cur.list.filter(t => t.actor).map(t => [t.actor, t]) : partyActors().map(a => [a, (globalThis.canvas?.tokens?.placeables ?? []).find(t => t.actor?.id === a.id) ?? null]);
+    const pairs = cur.list ? cur.list.filter(t => t.actor).map(t => [t.actor, t]) : !party ? [] : partyActors().map(a => [a, (globalThis.canvas?.tokens?.placeables ?? []).find(t => t.actor?.id === a.id) ?? null]);
     const cards = await Promise.all(pairs.map(([a, t]) => partyCard(a, t)));
     // v0.0.407 (Stage 0 in Foundry; Lucas: "Momentum still doesn't show in the strip"): the party's number, 0 to 4, always at the strip's left
     let momentum = "";
@@ -750,15 +755,13 @@ async function drawHud() {
     const waitingNow = [...new Set([...waiting, ...main.querySelectorAll(".hb-ask > .twod12-linebar")])];
     shape("is-strip");
     // v0.0.941 (the Order tab, I8 A): with no token selected the Order pane sits at the right of the party cards
-    const order = orderMode() === "tab" ? orderModel() : null;
-    setMain(main, partyStripHtml({ cards, momentum, side: order ? rightHtml({ order, orderAll: !!st.orderAll, view: "init", strip: true }) : "" }));
-    bindOrder(main);
+    if (setMain(main, partyStripHtml({ cards, momentum, side: order ? rightHtml({ order, orderAll: !!st.orderAll, view: "init", strip: true }) : "" }))) bindOrder(main);
     for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
     hudAsking();
     st.cards = new Map(pairs.map(([a, t], k) => [cards[k].key, { actor: a, token: t }]));
     return;
   }
-  if (cur.actor.uuid !== st.actorUuid) { st.open = ""; st.tab = "act"; st.tabChosen = false; st.sitWas = false; st.sitKey = ""; st.view = "main"; st.actorUuid = cur.actor.uuid; }
+  if (cur.actor.uuid !== st.actorUuid) { st.open = ""; st.tab = "act"; st.tabChosen = false; st.sitWas = false; st.sitKey = ""; st.view = st.rview === "init" ? "init" : "main"; st.actorUuid = cur.actor.uuid; }
   const m = await barModel(cur.actor, cur.token);
   // v0.0.441: every question waiting (a Setup's movement and a pick bar can both be up); v0.0.474 (Lucas, checklist v0.0.473: "the situational tab
   // is empty"): one waiting in the HUD's middle (asked with no creature selected) comes along too, into this creature's Situational tab
@@ -766,8 +769,7 @@ async function drawHud() {
   const fromMiddle = [...(root.querySelectorAll(".hud-ask > .twod12-linebar:not(.ask-mid)") ?? [])];
   const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar"), ...fromMiddle];
   shape("is-bar", ...(m.npc ? ["is-npc"] : []), ...(m.folded ? ["is-folded"] : []));
-  setMain(main, tokenBarHtml(m));
-  bindOrder(main);
+  if (setMain(main, tokenBarHtml(m))) bindOrder(main);
   surgeSeen = surgeStep(surgeSeen, cur.actor.uuid, m.surge ? m.surge.value : null);
   paintSurge(main);
   if (st.escActor === cur.actor.uuid && m.escN > (st.escLast ?? 0)) {
@@ -1088,6 +1090,7 @@ async function onClick(ev) {
     else await H.setHideByHand(actor, String(b.dataset.ids ?? "").split(",").filter(Boolean), b.dataset.state);
     return renderHud();
   }
+  if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512
   if (kind === "grant") { const { useGrantOf } = await import("./freeuse.mjs"); return useGrantOf(actor, b.dataset.effect, Number(b.dataset.index) || 0, b.dataset.target || ""); }
@@ -1232,8 +1235,10 @@ function syncSide() {
   if (cnt) cnt.textContent = total ? String(total) : "";
   // v0.0.539 (rx-slipaway): optional grantWait uses (Slip Away's Interact) stay quiet; immediate attack grants (Double Shot, Rolling Shot, etc.) switch to Situational
   const pull = urg || availEls.some(el => !el.classList.contains("hb-gr") || !el.classList.contains("wait"));
-  if ((pull && !st.sitWas) || (urg && urgKey !== st.sitKey)) st.view = "sit";
-  if (!has && st.view === "sit") st.view = st.rview;
+  // v0.0.941: with the Order tab chosen last, only what is urgent pulls Situational, and Order comes back once it is answered
+  const toOrder = st.rview === "init" && side.classList.contains("has-init");
+  if ((pull && !st.sitWas && !toOrder) || (urg && urgKey !== st.sitKey)) st.view = "sit";
+  if (st.view === "sit" && (!has || (toOrder && !urg))) st.view = st.rview;
   st.sitWas = pull;
   st.sitKey = urgKey;
   const v = sideView({ hasSit: has, hasTgt, hasInit: side.classList.contains("has-init"), view: st.view });   // v0.0.941: the Order tab too

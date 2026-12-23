@@ -29,7 +29,7 @@ Mockups only: nothing under `foundry/twod12/` is changed; nothing is built. Made
 
 ## Lucas's answers (2026-12-23)
 
-"I like C, and your decisions too, but one thing: This mockup is showing 3 APs and a weird golden AP." Read as: **I1 C, I2 to I8 as picked** (I5's Strikes on C's rows could not fit: the acting block shows them, the rows the AP only). The marks were the looks gallery's made-up data (3 AP and a Reaction Point, from before v0.0.535): the mockup and `foundry/gallery/looks/hud.mjs` now draw 4 AP (a Minion 3) and no Reaction Point; C's rows were redrawn (above). Nothing is built yet.
+"I like C, and your decisions too, but one thing: This mockup is showing 3 APs and a weird golden AP." Read as: **I1 C, I2 to I8 as picked** (I5's Strikes on C's rows could not fit: the acting block shows them, the rows the AP only). The marks were the looks gallery's made-up data (3 AP and a Reaction Point, from before v0.0.535): the mockup and `foundry/gallery/looks/hud.mjs` now draw 4 AP (a Minion 3) and no Reaction Point; C's rows were redrawn (above).
 
 ## Rules proposed
 

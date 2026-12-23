@@ -37,7 +37,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Start with **Mastery 10** in one weapon or shield of your choice (Unarmed doesn't count)." }
     ],
-    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", bookless: true, automation: "bronze", automationNote: "By hand: set the Mastery of the weapon you choose on the sheet's Mastery list (Thaugrim has it already)." }
+    foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", bookless: true, rules: [{ ruleType: "changesAction", what: "startingMastery", masteryProperty: "any", masteryValue: 10 }],
+      automation: "gold", automationNote: "the sheet's Mastery tab asks for the weapon or shield and sets its Mastery to 10." }
   },
   {
     name: "Jack of Trades",
@@ -48,7 +49,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Start with **Mastery 5** in two weapons or shields of your choice (Unarmed doesn't count)." }
     ],
-    foundry: { img: "icons/svg/combat.svg", folder: "Weaponmaster (Playtest)", bookless: true, automation: "bronze", automationNote: "By hand: set the Mastery of the two weapons you choose on the sheet's Mastery list." }
+    foundry: { img: "icons/svg/combat.svg", folder: "Weaponmaster (Playtest)", bookless: true, rules: [{ ruleType: "changesAction", what: "startingMastery", masteryProperty: "any", masteryCount: 2, masteryValue: 5 }],
+      automation: "gold", automationNote: "the sheet's Mastery tab asks for the two weapons or shields and sets the Mastery of each to 5." }
   },
   {
     name: "Follow-Through",
@@ -75,8 +77,10 @@ export const PARTY1_CARDS = [
       { label: "Passive", text: "Your Basic Attack gains, above its Attack line: **Bloodied:** You may roll against the target's **Instinct DC** instead of its Armor Defense." }
     ],
     foundry: { img: "icons/svg/sword.svg", folder: "Weaponmaster (Playtest)", bookless: true, rules: [
-      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodiedBefore", line: "You may roll against the target's Instinct DC instead of its Armor Defense.", when: ["action:name:basic-attack"] }
-    ], automation: "bronze", automationNote: "the Bloodied line on your Basic Attack. By hand: compare the roll with the target's Instinct DC and set the Tier." }
+      { ruleType: "changesAction", what: "actionLine", cardLine: "bloodiedBefore", line: "You may roll against the target's Instinct DC instead of its Armor Defense.", when: ["action:name:basic-attack"] },
+      // v0.0.939 (Lucas, 2026-12-23, "Build the extensions"): the choice itself, a Roll button more while every target is Bloodied
+      { ruleType: "changesAction", what: "rollChoice", defense: "instinct", when: ["action:name:basic-attack", "target:bloodied"] }
+    ], automation: "gold", automationNote: "the Bloodied line on your Basic Attack; while your target is Bloodied, the roll dialog has a second Roll button, \"vs. Instinct DC\" (one for each weapon that fits), and the roll, its Tier and a new target follow the Defense you chose (a new target that isn't Bloodied is rolled against its Armor Defense)." }
   },
   {
     name: "Through the Press",
@@ -232,11 +236,11 @@ export const PARTY1_CARDS = [
     distance: "6 sq.",
     target: "One enemy suffering from a condition or ongoing effect from one of your [Witch] Actions",
     body: [
-      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
+      { label: "Effect", text: "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)." }
     ],
     // v0.0.867 (E8): the button extends a condition or effect one of the Witch's [Witch] Actions gave the target (extend.mjs); the extension ends when she loses Line of Effect
-    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again (v0.0.867: @Extend).",
-      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes]{Extend} everything that"]] } }
+    foundry: { img: "icons/svg/daze.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "the button extends by 1 round every condition and effect that one of your [Witch] Actions gave the target and that lasts a number of rounds (it asks which Action when there are several); if you lose Line of Effect to it, the extra round comes off again; what it has extended once it doesn't extend again (v0.0.940).",
+      version: { sub: [["Extend everything that", "@Extend[witch|rounds:1|loe:yes|once:yes]{Extend} everything that"]] } }
   },
   {
     name: "Feed on Misery",
@@ -248,8 +252,8 @@ export const PARTY1_CARDS = [
     body: [
       { label: "Passive", text: "Once a round, when your [Spell] Action deals damage to a creature that already has an ongoing [[Negative Effects|negative effect]], it deals **1d4!** more damage to one such target (same pool and subtype as the spell)." }
     ],
-    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "silver", automationNote: "once a round, your [Spell] against a target with a condition adds 1d4! of the spell's pool and subtype on a Tier that deals damage. By hand: leave it out when its only condition is Empowered or Quickened; add it when its negative effect isn't a condition (Crooked Step's curse).",
-      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:condition:any"], extraDamage: [{ dice: "1d4!", asAction: true }] }] }
+    foundry: { img: "icons/svg/blood.svg", folder: "Witch (Playtest)", automation: "gold", automationNote: "once a round, your [Spell] against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative, such as Crooked Step's curse) adds 1d4! of the spell's pool and subtype on a Tier that deals damage.",
+      rules: [{ ruleType: "rolls", whoseRolls: "theirs", oncePer: "round", when: ["action:trait:spell", "target:negative-effect"], extraDamage: [{ dice: "1d4!", asAction: true }] }] }
   },
   {
     name: "Mind Needle",
@@ -403,18 +407,22 @@ export const PARTY1_CARDS = [
     ], automation: "gold", automationNote: "an Earth spell is blocked unless your Earth Gate is active, a Fire spell unless your Fire Gate is." }
   },
   // v0.0.937 (book, Chapter 20, Gates): what Single Gate gives besides its Gate, granted by that way of opening it (kin1gates)
-  {
-    name: "Single Gate",
+  // v0.0.939: one Feature for each Gate (its Path and its Encounter Action are its own)
+  ...[["Earth", "Living Stone", "One door, thrown so wide the bedrock groans."], ["Fire", "Heat Haze", "One door, thrown so wide the frame catches."]].map(([gate, act, flavor]) => ({
+    name: `Single Gate (${gate})`,
     category: "Kineticist Feature",
     level: 1,
     structure: 2,
-    flavor: "One door, thrown so wide the frame groans.",
+    flavor,
     body: [
-      { label: "Passive", text: "You gain +1 starting Surge, count as 1 rank higher in your Gate's Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Encounter Action." }
+      { label: "Passive", text: `You gain +1 starting Surge, count as 1 rank higher in the ${gate} Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of ${act}.` }
     ],
-    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [{ ruleType: "stats", stat: "surgeStart", amount: 1 }],
-      automation: "bronze", automationNote: "the starting Surge. By hand: the rank for Overcast (from rank 2) and the second use of the Gate's Encounter Action." }
-  },
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [
+      { ruleType: "stats", stat: "surgeStart", amount: 1 },
+      { ruleType: "stats", stat: "overcastRank", amount: 1, fromRank: 2, when: [`action:path:${gate.toLowerCase()}`] },
+      { ruleType: "stats", stat: "frequencyUses", frequency: "encounter", when: [`action:name:${act.toLowerCase().replace(/ /g, "-")}`] }
+    ], automation: "gold", automationNote: `the starting Surge, 1 rank more in the ${gate} Path when an Overcast's stretches are counted (once its rank is 2 or higher), and ${act}'s second use in an encounter.` }
+  })),
   {
     name: "Elemental Blast (Earth)",
     category: "Kineticist Feature",
@@ -676,8 +684,8 @@ export function registerParty1Classes({ add, sec, U }) {
           // Gate gives its Elemental Blast and Gate Feature and offers its spells: two are chosen with Dual Gate, one with Single Gate (v0.0.937: one for each rank)
           sec("kin1gates", "Gates", "groups", { pick: 2, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
-              { id: "single", name: "Single Gate", groups: 1, pick: 1, grants: U(["Single Gate"]), text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
-            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), items: U(["Heat Shimmer"]) }],
+              { id: "single", name: "Single Gate", groups: 1, pick: 1, text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
+            groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), byMode: { single: U(["Single Gate (Earth)"]) }, items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), byMode: { single: U(["Single Gate (Fire)"]) }, items: U(["Heat Shimmer"]) }],
             quick: U(["Fault Line", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
         ]
@@ -708,7 +716,7 @@ export function registerParty1Pcs({ pc }) {
     skills: { athletics: 2, craft: 1 }, knowledge: ["Mining and stonework", "Weaponcraft"],
     skillTalent: "Strong Back", cls: "Weaponmaster", attrs: ["body", "instinct"], lead: "weapon", health: "vigor",
     picks: { 1: { wm1train: "Master of One", wm1fund: ["Through the Press", "Brutish Grip"] } },
-    weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: "Field Harness"
+    weapon: "Mattock", weaponMastery: 10, start: "Master of One", weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
   // 3. Tirza (Human [Orc flavor] Witch, Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
@@ -749,7 +757,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   add("effects", "effect", "Mind Needle (Exposed)", "icons/svg/lightning.svg", fxSys(
     "<p>Your Cover against the Actions of its origin's allies is reduced by 1 level (EoT).</p>",
     [{ ruleType: "rolls", whoseRolls: "againstThem", ignores: { oneCoverLevel: true }, when: ["user:enemy", { not: "user:is:origin" }] }],
-    { ends: { duration: { until: "endOfTurn" } } }), "Spells");
+    { negative: true, ends: { duration: { until: "endOfTurn" } } }), "Spells");
   track();
 
   // v0.0.875 (E7, Lucas: "Build with the warning"): Reach Spell and Weapon Infusion, on the user until its next matching Action this turn ends
@@ -799,7 +807,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.788 (Lucas, "Approve all"): what Heat Shimmer's Zone gives a creature inside it: the actionUse moment's damage after a non-moving Action
   add("effects", "effect", "Shimmering Heat", "icons/svg/fire.svg", fxSys(
     "<p>While you are inside Heat Shimmer: whenever you use an Action that doesn't move you, you take [V] 2 Fi after it resolves.</p>",
-    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, "user:is:self"] }]
+    [{ ruleType: "atMoment", moment: "actionUse", does: "damage", dice: "2", pool: "B", subtype: "Fi", when: [{ not: "action:moved-user" }, "user:is:self"] }], { negative: true }
   ), "Spells");
   track();
 
@@ -851,7 +859,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     add("effects", "effect", name, "icons/svg/net.svg", fxSys(
       `<p>Your Steadiness is reduced by this Effect's value (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
       [{ ruleType: "stats", stat: "defense", defense: "steadiness", amount: -1, timesValue: true, countsAs: "bonus" }],
-      { ends: { duration: { until: "rounds", rounds } }, hasValue: true, maxValue: 2 }
+      { negative: true, ends: { duration: { until: "rounds", rounds } }, hasValue: true, maxValue: 2 }
     ), "Spells");
     track();
   }
@@ -860,13 +868,13 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   for (const [name, rounds] of [["Crooked Step (2 rounds)", 2], ["Crooked Step (1 round)", 1]]) {
     add("effects", "effect", name, "icons/svg/falling.svg", fxSys(
       `<p>The first [Move] Action you use on your turn costs 1 extra AP, or you fall Prone after its first square and the Action ends (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
-      [TOLL], { ends: { duration: { until: "rounds", rounds } } }), "Spells");
+      [TOLL], { negative: true, ends: { duration: { until: "rounds", rounds } } }), "Spells");
     track();
   }
   add("effects", "effect", "Crooked Step (Stumble)", "icons/svg/falling.svg", fxSys(
     "<p>Your next [Move] Action costs 1 extra square to start (EoT): 1 less Speed for it.</p>",
     [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus", when: ["action:trait:move"] }],
-    { ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
+    { negative: true, ends: { duration: { until: "endOfTurn" }, theyUseAction: { when: ["action:trait:move"], lastsThroughIt: true } } }), "Spells");
   track();
   // v0.0.879 (E10; Lucas, 2026-12-19: "Build both", the copy "Same as hers", the Special "Checked live", the Woven endings "Yes, that way"):
   // Borrowed Pace. On the target: its Speed can't exceed the caster's (Tier 1 also copies the caster's Prone or Hindered, with its duration); on the
@@ -876,11 +884,11 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
   add("effects", "effect", "Borrowed Pace (Bound)", "icons/svg/wing.svg", fxSys(
     "<p>Your Speed can't exceed the caster's, and when the caster becomes Prone or Hindered, you gain the same, for as long (2 rounds, while the caster holds the spell).</p>",
-    [CAP, COPY], { ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
+    [CAP, COPY], { negative: true, ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
   track();
   add("effects", "effect", "Borrowed Pace", "icons/svg/wing.svg", fxSys(
     "<p>Your Speed can't exceed the caster's (2 rounds, while the caster holds the spell).</p>",
-    [CAP], { ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
+    [CAP], { negative: true, ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
   track();
   add("effects", "effect", "Borrowed Pace (Pace)", "icons/svg/wing.svg", fxSys(
     "<p>+1 Speed (Support) while the creature you hold with Borrowed Pace is faster than you (2 rounds, while you hold the spell).</p>",
@@ -893,7 +901,7 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
     add("effects", "effect", name, "icons/svg/sleep.svg", fxSys(
       `<p>Your [Strike] Actions deal 1d6 less damage, not below 0 (${rounds} round${rounds === 1 ? "" : "s"}).</p>`,
       [{ ruleType: "rolls", whoseRolls: "theirs", when: ["action:trait:strike"], lessDamage: { dice: "1d6" } }],
-      { ends: { duration: { until: "rounds", rounds } } }
+      { negative: true, ends: { duration: { until: "rounds", rounds } } }
     ), "Spells");
     track();
   }

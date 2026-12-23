@@ -5,7 +5,7 @@
 // section = { id, title, kind: "items" | "attr" | "repertoire" | "talent" | "groups", mode: "granted" | "choice" (items only), pick,
 //             items: [uuid] (items), pairs: [{ a, b }] (attr), freq (repertoire), category (talent: an optional Talent category) }
 // A "groups" section (the Kineticist's Gates; any class can have one) offers groups to open and a way to open them:
-//   modes: [{ id, name, groups: how many groups it opens, pick: how many items with it (0: the section's), text, grants: [uuid] }], groups: [{ id, name, grants: [uuid], items: [uuid] }],
+//   modes: [{ id, name, groups: how many groups it opens, pick: how many items with it (0: the section's), text, grants: [uuid] }], groups: [{ id, name, grants: [uuid], byMode: { mode id: [uuid] } (v0.0.939: what it gives in that mode only), items: [uuid] }],
 //   pick: how many of the open groups' items are chosen, pickTitle: what those items are called ("Spells"), note.
 // An open group gives its grants; its items can be chosen. The picks map keeps the chosen items under the section's id, as any choice does,
 // the mode under "<id>/mode" and the groups under "<id>/groups".
@@ -33,7 +33,7 @@ export const isChoice = s => s.kind === "repertoire" || s.kind === "talent" || (
 export const isMagic = s => s?.kind === "magic";
 export const isGroups = s => s?.kind === "groups";
 /** Every card a section names: its items, and for a "groups" section what its modes and groups give and offer. */
-export const sectionUuids = s => [...new Set([...(s?.items ?? []), ...(s?.modes ?? []).flatMap(m => m.grants ?? []), ...(s?.groups ?? []).flatMap(g => [...(g.grants ?? []), ...(g.items ?? [])])])];
+export const sectionUuids = s => [...new Set([...(s?.items ?? []), ...(s?.modes ?? []).flatMap(m => m.grants ?? []), ...(s?.groups ?? []).flatMap(g => [...(g.grants ?? []), ...Object.values(g.byMode ?? {}).flat(), ...(g.items ?? [])])])];
 export const modeKey = id => `${id}/mode`, groupsKey = id => `${id}/groups`;
 /** Pure (v0.0.937): how many cards a "groups" section chooses with this mode: the mode's own number (Single Gate: 1 spell), else the section's. */
 export const pickOf = (sec, mode = null) => Math.max(0, Number(mode?.pick) || Number(sec?.pick) || 0);
@@ -56,7 +56,7 @@ export function groupState(sec, picks = {}, owned = new Set()) {
   const full = !!mode && open.length >= needGroups;
   const need = full ? Math.min(Math.max(0, pickOf(sec, mode)), avail.length) : 0;
   const chosen = (picks[sec.id] ?? []).filter(u => avail.includes(u)).slice(0, need);
-  const grants = [...(mode?.grants ?? []).map(u => ({ uuid: u, group: "" })), ...open.flatMap(g => (g.grants ?? []).map(u => ({ uuid: u, group: g.id })))];
+  const grants = [...(mode?.grants ?? []).map(u => ({ uuid: u, group: "" })), ...open.flatMap(g => [...(g.grants ?? []), ...(g.byMode?.[mode?.id] ?? [])].map(u => ({ uuid: u, group: g.id })))];
   const word = sec.pickTitle || "Picks", missing = [];
   if (!mode) missing.push(`${sec.title}: ${modes.map(m => m.name).join(" or ")}`);
   else if (!full) missing.push(`${sec.title} ${open.length} / ${needGroups}`);

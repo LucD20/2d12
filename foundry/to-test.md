@@ -56,8 +56,8 @@ Expect: The Weaponmaster gives Body +1 and Instinct +1, and asks for Weapon Trai
 
 ### n904-gates · v0.0.904 · The Kineticist's Gates, in creation and by drop
 Do: Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.
-Expect: Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate gives the Feature Single Gate (1 more starting Surge); its Overcast rank and second use aren't automated yet.
-Rev: 1
+Expect: Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate with Earth gives the Feature Single Gate (Earth).
+Rev: 2
 
 ### n907-icons · v0.0.907 · The painted icons
 Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.
@@ -272,9 +272,9 @@ Do: When **Tirza (level 1)** faces an **Ash Acolyte**, use Lay a Hex, then Crook
 Expect: After Lay a Hex, Crooked Step's card shows [Witch] and the line "Lay a Hex: it has the [Witch] trait."; the Lay a Hex Effect is gone once the spell is rolled. Hold the Hex adds 1 round to Crooked Step's curse. Without Lay a Hex, Hold the Hex says the Acolyte has no condition or effect from your [Witch] Actions.
 
 ### n867-hold-the-hex · v0.0.936 · Hold the Hex extends everything one Witch Action gave
-Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep; later, move Tirza behind a wall (no Line of Effect to it).
-Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. When she loses Line of Effect, a line for each says the extension ends.
-Rev: 1
+Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, use Lay a Hex, then Frays of Sleep on it (a Tier 1: Exhausted 1 and less damage). Use Hold the Hex on it, press Extend and pick Frays of Sleep. Next round, use Hold the Hex on it again and press Extend; later, move Tirza behind a wall (no Line of Effect to it).
+Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. The second time only Hexing Stare's Riled can be extended, if it is still there; with nothing left, a warning says everything was already extended once. When she loses Line of Effect, a line for each says the extension ends.
+Rev: 2
 
 ### n876-crooked-step · v0.0.876 · Crooked Step's curse asks a price on the first Move
 Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick "Move 1, then Prone"; on a later turn pick "Pay 1 AP"; once, drag it without Advance first.
@@ -294,8 +294,9 @@ Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her Strain
 Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
 
 ### n863-feed-on-misery · v0.0.863 · Feed on Misery adds 1d4! once a round
-Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
-Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.
+Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.
+Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the Empowered goblin gets none; the cursed one gets it (a new round).
+Rev: 2
 
 ### n864-frays-less-damage · v0.0.881 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
 Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.
@@ -327,11 +328,12 @@ Expect: Stoked goes when Fire Bolt is used; Fireblood 2 goes when its card is ou
 
 ### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
 Do: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**, open Fire Bolt's roll window and its Overcast at Escalation 1, 2 and 3. At Escalation 3 choose Carry, then the row "Carry again", and roll.
-Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)". Outside a fight there is no limit but her Surge.
+Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)".
 
-### n937-surge-outside · v0.0.937 · Surge outside an encounter
-Do: With no combat, set the party's Momentum to 2, then 3. Cast Frays of Sleep with **Tirza (level 1)** on an **Orc Warrior**, then lower Momentum to 1. Start a combat with Tirza and end it as overcome.
-Expect: The HUD shows Tirza's Surge: 2, then 3; Frays of Sleep spends 1 and its roll window says that what a spell does for turns or rounds doesn't work outside an encounter; at Momentum 1 the Surge is 1. In the combat it starts at 2 (1, and 1 from Momentum); at the end it equals the party's new Momentum.
+### n937-surge-outside · v0.0.940 · Surge when a fight starts
+Do: With no combat, set the party's Momentum to 1. Start a combat with **Tirza (level 1)** and an **Orc Warrior**, look at her Surge on the HUD, and end it as overcome.
+Expect: In the combat her Surge starts at 2 (1, and 1 from Momentum).
+Rev: 2
 
 ### n937-npc-surge · v0.0.937 · An NPC that casts spells has Surge
 Do: Drop **Fire Bolt** (Actions compendium) on an **Ash Priest**, start a combat with it and **Kaela (level 1)**, select the Ash Priest and play two rounds.
@@ -349,9 +351,35 @@ Expect: After the second cast lands, the orc's Borrowed Pace is gone and the wol
 Do: Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.
 Expect: With no Gate both are refused: "Gate Spells: they can't use Earth spells" (or Fire spells). With the Earth Gate, Fault Line works and Heat Shimmer is refused. After the switch, Heat Shimmer works and Fault Line's Difficult Terrain stays on the map.
 
+### n939-instinct · v0.0.939 · The Weaponmaster rolls against the Instinct DC
+Do: Import a new **Thaugrim (level 1)**. Target an **Orc Warrior** that isn't Bloodied and open Basic Attack; close it, make the orc Bloodied and open it again. Press "Roll · vs. Instinct DC". Then change the card's target to a **Goblin Sneak** that isn't Bloodied.
+Expect: The first window has one Roll. The second has Roll and "Roll · vs. Instinct DC"; the second button rolls at once, and the card's title and DC are the Instinct DC. On the goblin, the Tier is checked against its Armor Defense.
+Rev: 1
+
+### n939-mastery · v0.0.939 · Choosing the weapons you start with
+Do: Drop **Jack of Trades** (Features) on **Aveline (level 1)**, open her Mastery tab and follow its link. Then drop **Dirty Fighting** on her and do the same.
+Expect: Jack of Trades asks twice, any weapon or shield, never the same one; both have 5 Mastery. Dirty Fighting lists only Light Melee weapons and the Buckler. Fists are in neither list.
+Rev: 1
+
+### n939-steady-draw · v0.0.939 · Steady Draw only with a bow
+Do: With a new **Sylwen (level 1)**, use Basic Attack on a Strained **Orc Warrior** with the Recurve Bow, then with a Dirk.
+Expect: With the bow, the window names Steady Draw and the damage window offers 2dE on a Tier 2 or 3. With the Dirk, neither shows.
+Rev: 1
+
+### n939-sustained · v0.0.939 · Holding a [Sustained] spell
+Do: On **Tirza (level 1)**, add the trait Sustained to Mind Needle, and to its Tiers a condition that lasts 1 round. In combat, cast it on an **Orc Warrior**. On her next turn, open the HUD's Situational tab and press "Hold · 1 AP". On the turn after, end the turn without paying, and choose in the bar that asks.
+Expect: The tab lists the spell with Hold and End it (Hold is off on the turn she cast it). Paying takes 1 AP and the condition stays. Ending the turn unpaid regains her AP, then asks: Hold it takes 1 AP and keeps the condition, Let it end removes it. If a player owns Tirza, the question shows on that player's screen.
+Rev: 1
+
+### n939-single-gate · v0.0.939 · Single Gate's Overcast rank and second use
+Do: Create a **Kineticist** with Single Gate and Fire. In combat with the Fire Gate active, use Heat Haze's 1 AP Version twice. Then, as the GM, set Fire to rank 2 and open Heat Shimmer's roll window at Escalation 4.
+Expect: Heat Haze can be used a second time in the encounter, not a third. The window lets you buy one stretch more with Fire than rank 2 alone gives.
+Rev: 1
+
 ### n936-weaponmaster · v0.0.936 · Follow-Through and the Weaponmaster's lines
-Do: Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead. Then use Basic Attack on a Bloodied orc.
-Expect: The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. Against the Bloodied orc the card has "You may roll against the target's Instinct DC instead of its Armor Defense".
+Do: Import a new **Thaugrim (level 1)**. In combat, Trip an **Orc Warrior**; on a Tier 2 or 3, press "1 Boon" on the card's Follow-Through line, then use Basic Attack on the orc. Do it again, but hit a **Goblin Sneak** instead.
+Expect: The button puts Follow-Through (Boon) on Thaugrim. The attack on the orc has 1 Boon, and 1d4! more on a Tier 2 or 3; then the Effect is gone. On the goblin there is no Boon and the Effect ends too. The Bloodied orc is test n939-instinct.
+Rev: 2
 
 ### n936-fundamentals · v0.0.936 · Press the Advantage and Second Wind
 Do: Drop **Press the Advantage** and **Second Wind** (Features compendium) on **Thaugrim (level 1)**. Hit an **Orc Warrior** with Basic Attack until a Tier 2 and a Tier 3, pressing the Push of that Tier; then use Steel Yourself for 1 AP and press 3 Guard.
@@ -464,15 +492,15 @@ Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugri
 
 ### n941-order-tab · v0.0.941 · The Order tab in the HUD
 Do: As the GM, set the client setting **Turn order** to "In the HUD" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.
-Expect: The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows with seal, portrait, name and squares, a green or red rule at the left; then "+1 more", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.
+Expect: The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows (up next first, those who already acted this round last and faded) with seal, portrait, name and squares, a green or red rule at the left; then "+1 more", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.
 
 ### n941-order-rows · v0.0.941 · A row acts like a plate
 Do: In the same fight (Turn order "In the HUD"), click the **Orc Warrior**'s row; Shift-click the **Ogre Chieftain**'s row; double-click **Durgan**'s row; hover a row as the GM. Before the fight (Prep), with a creature not yet rolled, click its row.
-Expect: The click selects the orc's token and pans to it; Shift-click targets the ogre (its row gets the crosshair badge); the double click opens Durgan's sheet; hovering lights the token on the map and shows the GM's AP +/- under the row (they change the row's squares). Clicking an unrolled creature rolls its initiative; Prep shows Init N and Begin in the Round line.
+Expect: The click selects the orc's token and pans to it; Shift-click targets the ogre (its row gets the crosshair badge); the double click opens Durgan's sheet; hovering lights the token on the map and shows the GM's AP +/- at the right of the row, over the macro bar (they change the row's squares); moving on to the next row is not blocked. Clicking an unrolled creature rolls its initiative; Prep shows Init N and Begin in the Round line.
 
 ### n941-order-tabs · v0.0.941 · Which tab opens
-Do: With Turn order "In the HUD", select **Aveline** with no target during a fight: open the Order tab, then target the **Orc Warrior**, then clear the target. Then have the orc attack her so a Reaction waits. Deselect every token.
-Expect: Order stays open while it is the tab you chose; the target makes Target available but does not take the tab; a waiting Reaction pulls Situational. With no token selected the party cards show with the Order pane at their right.
+Do: With Turn order "In the HUD", select **Aveline** with no target during a fight: open the Order tab, then target the **Orc Warrior**, then clear the target. Open Order again, select **Durgan**, then have the orc attack him so a Reaction waits, and answer it. Deselect every token. Last, turn "Show the Action HUD" off.
+Expect: Order stays open while it is the tab you chose; the target makes Target available but does not take the tab; selecting Durgan keeps Order open; a waiting Reaction pulls Situational, and Order comes back once it is answered. With no token selected the party cards show with the Order pane at their right. With the HUD off, the strip at the top comes back.
 
 ### n941-order-classic · v0.0.941 · The Order tab in Classic
 Do: Look at **Aveline**'s HUD with Turn order "In the HUD" in the Classic look, dark and light, during a fight with **Orc Warriors**.

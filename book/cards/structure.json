@@ -3996,7 +3996,7 @@
   "body": [
    {
     "label": "Effect",
-    "text": "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+    "text": "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
    }
   ],
   "blocks": [],
@@ -7352,7 +7352,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Your [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
+    "text": "Your [Projectile, Ranged] [[Basic Attack]] gains, above its Attack line: **Strained:** On a Tier 3, this Action deals 1[D] more. **Special:** Once an encounter, when this Action gets a Tier 2 or 3, you can spend 1 AP to deal [[Escalation die|2dE]] more to the target, as the weapon's damage (its pool and subtype)."
    }
   ],
   "blocks": [],

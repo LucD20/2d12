@@ -792,8 +792,6 @@ html.look-classic .twod12-hud .h3-init .tp-swap.on { background: var(--cl-lit), 
 html.look-classic .twod12-hud .h3-init .tp-next { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
 html.look-classic .twod12-hud .h3-init :is(.tp-swap, .tp-next):hover:not([disabled]) { filter: brightness(1.15); }
 html.look-classic .twod12-hud .it-row { border-bottom-color: color-mix(in srgb, var(--cl-brz) 45%, transparent); }
-html.look-classic .twod12-hud .it-row.d1 { border-left-color: var(--clr-ally); }
-html.look-classic .twod12-hud .it-row.dm1 { border-left-color: var(--clr-foe); }
 html.look-classic .twod12-hud .it-row.act { background: var(--clr-nameplate); border-left-color: var(--cl-brz-hi); box-shadow: var(--clr-side-sh); }
 html.look-classic .twod12-hud .it-big { border-right-color: var(--cl-brz); }
 html.look-classic .twod12-hud .it-big.act .tp-name { color: var(--cl-lab); }

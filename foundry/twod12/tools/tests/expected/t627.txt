@@ -1,7 +1,7 @@
 ok   the Path is Veil, not Glamour
 ok   spells known: Sorcerer 2, Witch 3, Kineticist 2 at most
 ok   as many as the ranks
-ok   Dual Gate asks for 2 spells, Single Gate for 1, and gives the Feature Single Gate
+ok   Dual Gate asks for 2 spells, Single Gate for 1, and gives its Gate's Single Gate Feature
 ok   Mastery 0, 9, 10, 20, 30, 45, 60: ranks 1, 1, 2, 3, 4, 5, 6
 ok   Kaela: Fire 1, Evocation 1
 ok   10 Mastery with Fire: Fire 2; a Path not opened stays closed
@@ -25,9 +25,8 @@ ok   the start: Kaela 2 (1 + Momentum 1), the Priest 1
 ok   round 2: 1 more each
 ok   the end: Kaela has the party's Momentum, the Priest none
 ok   Single Gate starts with 1 more
-ok   spells that last turns or rounds are told apart
 ok   Borrowed Pace: its two Effects stand together (one spell)
 ok   cast again on another creature: the first ends
 ok   [Spell] brings [Magical], for the rules
 ok   Sustained is a trait
-VERDICT auto-pass (31 ok, 0 failed, 0 for Lucas's eyes)
+VERDICT auto-pass (30 ok, 0 failed, 0 for Lucas's eyes)

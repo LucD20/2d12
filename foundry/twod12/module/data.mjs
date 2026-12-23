@@ -426,7 +426,7 @@ export class ClassData extends foundry.abstract.TypeDataModel {
         // a "groups" section (classlevels.mjs; the Kineticist's Gates): the ways to open its groups, the groups (what each gives, what can be chosen
         // from it), what the chosen items are called and a line under the groups
         modes: new ArrayField(new SchemaField({ id: str(), name: str(), groups: int(1, 1), pick: int(0, 0), text: str(), grants: new ArrayField(str()) })),   // pick (v0.0.937): how many cards this way chooses, 0: the section's
-        groups: new ArrayField(new SchemaField({ id: str(), name: str(), grants: new ArrayField(str()), items: new ArrayField(str()) })),
+        groups: new ArrayField(new SchemaField({ id: str(), name: str(), grants: new ArrayField(str()), byMode: new ObjectField(), items: new ArrayField(str()) })),
         pickTitle: str(), note: str()
       })) })),
       chosenAttrs: new ArrayField(str())   // on a character's copy: every Attribute increase chosen in the class window, level by level
@@ -689,6 +689,7 @@ export class EffectData extends foundry.abstract.TypeDataModel {
       slug: str(),   // v0.0.771 (P1, C9; Lucas: "Yes to slug"): the name rules know it by (action:name:, self:effect:); blank: its name (facts.mjs actionSlugOf)
       hoverText: str(),   // short text shown on the chip of this effect in a roll (empty: autoHover / description)
       isCondition: bool(),
+      negative: bool(),   // v0.0.939 (book, Chapter 2, Negative Effects): an Effect that isn't a Condition and is negative (rulequery.mjs isNegative: X:negative-effect)
       hasValue: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
       maxValue: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
       appliedToUser: bool(),

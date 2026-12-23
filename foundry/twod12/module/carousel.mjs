@@ -34,8 +34,8 @@ const waitingRxActors = () => {
   }
   return out;
 };
-/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same). { html, kind, dense }. */
-function marksOf(combat, c, current) {
+/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same, its rows without the Strikes). { html, kind, dense }. */
+function marksOf(combat, c, current, strikes = combat.started) {
   const ap = getAP(c), rap = combat.started ? getRAP(c) : 0;
   const frozen = !!c.getFlag(F, "frozen");
   // v0.0.201 (Lucas): three kinds of pips, by shape as well as color: its turn (discs), out of turn (diamonds: AP for Reactions), frozen (dashed rings).
@@ -46,7 +46,7 @@ function marksOf(combat, c, current) {
   const slowed = apSlowedTaken(c);   // v0.0.762: what Slowed took at the last regain (a card's Slowed is gone by then)
   const rapMax = rapMaxOf(c);   // v0.0.535: 0 but with Tireless Vigil (no Reaction Point)
   const dense = Math.max(ap, apShownMax(c) + slowed) >= 6 || rapMax > 1;
-  const html = marksHtml({ ap, max: Math.max(apShownMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: combat.started });
+  const html = marksHtml({ ap, max: Math.max(apShownMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: !!strikes });
   return { html, kind, dense };
 }
 function card(combat, c, st) {
@@ -129,8 +129,8 @@ function updateScrollChevrons(el) {
 }
 
 /** v0.0.941 (the order as a HUD tab; Lucas, 2026-12-23): where this player reads the turn order: "strip" (across the top, as always) or "tab" (the
- *  HUD's Order tab; the strip is not drawn). */
-export const orderMode = () => { try { return game.settings.get(F, "turnOrder") === "tab" ? "tab" : "strip"; } catch (e) { return "strip"; } };
+ *  HUD's Order tab; the strip is not drawn). With the HUD hidden there is no tab, so the strip shows. */
+export const orderMode = () => { try { return game.settings.get(F, "turnOrder") === "tab" && game.settings.get(F, "hudShow") !== false ? "tab" : "strip"; } catch (e) { return "strip"; } };
 
 /** The state the strip and the Order tab share: the creatures this player sees in turn order, who can swap, the targets, the waiting Reactions,
  *  the squads, the bookend's numbers. */
@@ -177,7 +177,7 @@ export function orderModel() {
     const current = s.started && s.cur?.id === c.id;
     const frozen = !!c.getFlag(F, "frozen");
     const noInit = c.initiative === null || c.initiative === undefined;
-    const mk = marksOf(combat, c, current);
+    const mk = marksOf(combat, c, current, current);
     const m = current ? stripMove(c) : null;
     return { id: c.id, name: c.name, img: c.token?.texture?.src || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
@@ -356,9 +356,15 @@ function showApButtons(div, combat) {
   if (sep && c) sep.hidden = !showR;
   f.style.display = "flex";
   const fw = f.offsetWidth || 100;
-  const x = Math.max(8, Math.min(window.innerWidth - fw - 8, r.left + r.width / 2 - fw / 2));
-  f.style.left = `${x}px`;
-  f.style.top = `${r.bottom + 6}px`;
+  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? (div.classList.contains("it-big") ? "left" : "right") : "under");
+  f.style.left = `${at.x}px`;
+  f.style.top = `${at.y}px`;
+}
+/** Where the AP buttons go: under a plate; beside a row of the Order tab (v0.0.941: under it they covered the next row, or left the screen). Pure. */
+export function floatPlace(r, w, h, W, H, side = "under") {
+  const x = side === "right" ? r.right + 2 : side === "left" ? r.left - w - 2 : r.left + r.width / 2 - w / 2;
+  const y = side === "under" ? r.bottom + 6 : Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2));
+  return { x: Math.max(8, Math.min(W - w - 8, x)), y };
 }
 function hideApButtons() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { const f = document.getElementById("twod12-apfloat"); if (f) f.style.display = "none"; }, 200); }
 

@@ -2308,9 +2308,9 @@ body.twod12-hot-docked #hotbar { display: none !important; }
 .twod12-hud .it-big .tp-por :is(.tp-hid, .tp-swapb) { left: -8px; top: -3px; }
 .twod12-hud .it-big .tp-por .tp-rxw { right: -9px; top: -4px; }
 .twod12-hud .it-big .tp-por .tp-tgt { left: -8px; bottom: -2px; }
-.twod12-hud .it-big .tp-name { width: 100%; margin: 2px 0 0; padding: 0; background: none; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .it-big .tp-name { width: 100%; margin: 0; padding: 0; background: none; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twod12-hud .it-big.act .tp-name { color: var(--ui-gold); }
-.twod12-hud .it-big .tp-marks { margin: 1px 0; }
+.twod12-hud .it-big .tp-marks { margin: 0; }
 /* the next four as rows; the side as the row's colored left rule (no room for the word beside four squares) */
 .twod12-hud .it-next { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .twod12-hud .it-list { flex: 1; min-height: 0; overflow: hidden; }

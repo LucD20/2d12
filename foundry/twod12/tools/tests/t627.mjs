@@ -11,7 +11,7 @@ check("spells known: Sorcerer 2, Witch 3, Kineticist 2 at most", ["Sorcerer: Fir
 check("as many as the ranks", ["Sorcerer", "Witch", "Kineticist"].every(n => { const p = M.classMagicPlan(n); return p.pathBudget + p.schoolBudget === p.spellBudget; }));
 const kin = K.rawItem("Kineticist").system.levels[0].sections.find(s => s.kind === "groups");
 const pick = (mode, groups) => CL.groupState(kin, { [CL.modeKey(kin.id)]: [mode], [CL.groupsKey(kin.id)]: groups });
-check("Dual Gate asks for 2 spells, Single Gate for 1, and gives the Feature Single Gate", pick("dual", ["earth", "fire"]).need === 2 && pick("single", ["earth"]).need === 1 && pick("single", ["earth"]).grants.length === pick("dual", ["earth"]).grants.length + 1);
+check("Dual Gate asks for 2 spells, Single Gate for 1, and gives its Gate's Single Gate Feature", pick("dual", ["earth", "fire"]).need === 2 && pick("single", ["earth"]).need === 1 && pick("single", ["earth"]).grants.length === pick("dual", ["earth"]).grants.length + 1);
 
 // 2. the ranks Mastery gives
 check("Mastery 0, 9, 10, 20, 30, 45, 60: ranks 1, 1, 2, 3, 4, 5, 6", [0, 9, 10, 20, 30, 45, 60].map(R.rankOfMastery).join() === "1,1,2,3,4,5,6");
@@ -69,11 +69,9 @@ combat.round = 2; await E.gainForRound(combat);
 check("round 2: 1 more each", ka.system.surge === 3 && pri.system.surge === 2, [ka.system.surge, pri.system.surge]);
 await E.resetAfterCombat(combat);
 check("the end: Kaela has the party's Momentum, the Priest none", ka.system.surge === 1 && pri.system.surge === 0, [ka.system.surge, pri.system.surge]);
-check("Single Gate starts with 1 more", H.startSurgeOf({ type: "character", name: "R", effects: [], items: [{ id: "s", type: "feature", name: "Single Gate", system: K.rawItem("Single Gate").system, flags: {}, getFlag() {} }], itemTypes: { feature: [{ id: "s", type: "feature", name: "Single Gate", system: K.rawItem("Single Gate").system, flags: {}, getFlag() {} }] }, statuses: new Set(), system: {}, flags: {}, getFlag() {} }, 1).surge === 2);
+check("Single Gate starts with 1 more", H.startSurgeOf({ type: "character", name: "R", effects: [], items: [{ id: "s", type: "feature", name: "Single Gate (Fire)", system: K.rawItem("Single Gate (Fire)").system, flags: {}, getFlag() {} }], itemTypes: { feature: [{ id: "s", type: "feature", name: "Single Gate (Fire)", system: K.rawItem("Single Gate (Fire)").system, flags: {}, getFlag() {} }] }, statuses: new Set(), system: {}, flags: {}, getFlag() {} }, 1).surge === 2);
 
-// 5. outside an encounter: what lasts
-const lasts = n => M.lastsInTurns(K.rawItem(n));
-check("spells that last turns or rounds are told apart", ["Burning Ground", "Crooked Step", "Frays of Sleep", "Fault Line"].every(lasts) && !lasts("Fire Bolt"), ["Burning Ground", "Crooked Step", "Frays of Sleep", "Fault Line", "Fire Bolt"].map(lasts));
+// 5. (what lasts outside an encounter: removed in v0.0.940, no spell is cast there)
 
 // 6. [Woven]
 const a = K.actor("Orc Warrior"), b = K.actor("Goblin Sneak"); K.place(a, 1, 2); K.place(b, 2, 2); combat.add(tir); combat.add(a); combat.add(b);

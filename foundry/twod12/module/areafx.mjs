@@ -333,10 +333,10 @@ async function afterMove(tokenDoc, movement, operation = null) {
 
 /* ------------------------------------------------------------------ a Zone's Ends */
 /** The origin went Down (Unconscious, leaving the scene): its Zones with "Origin goes Down" end. */
-export async function endZonesOfOrigin(actor) {
+export async function endZonesOfOrigin(actor, state = "down") {   // state (v0.0.939): "down", "bloodied" or "strained", as endHeldBy
   if (!actor || !game.user.isActiveGM) return;
   for (const s of game.scenes ?? []) {
-    const gone = (s.regions ?? []).filter(r => { const z = r.getFlag?.(F, "zone"); return z && z.originUuid === actor.uuid && (z.ends?.originBecomes ?? []).includes("down"); }).map(r => r.id);
+    const gone = (s.regions ?? []).filter(r => { const z = r.getFlag?.(F, "zone"); return z && z.originUuid === actor.uuid && ((z.ends?.originBecomes ?? []).includes(state) || (z.cause?.traits ?? []).includes("sustained")); }).map(r => r.id);
     if (gone.length) await s.deleteEmbeddedDocuments("Region", gone);
   }
 }

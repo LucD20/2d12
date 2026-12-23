@@ -101,10 +101,10 @@ export function parseInline(kind, inner) {
     return cfg;
   }
   if (kind === "Mark") { cfg.kind = String(segs[0] ?? "").trim().toLowerCase(); return cfg; }   // v0.0.418: @Mark[judge]
-  // v0.0.867 (E8, Hold the Hex): @Extend[witch|rounds:1|loe:yes] extends an Effect your [Witch] Action gave the target (extend.mjs)
+  // v0.0.867 (E8, Hold the Hex): @Extend[witch|rounds:1|loe:yes|once:yes] extends an Effect your [Witch] Action gave the target (extend.mjs)
   if (kind === "Extend") {
     cfg.trait = String(segs[0] ?? "").trim().toLowerCase();
-    for (const s of segs.slice(1)) { const [k, v] = s.split(":").map(x => String(x ?? "").trim()); if (/^rounds$/i.test(k)) cfg.rounds = Math.max(1, Number(v) || 1); if (/^loe$/i.test(k)) cfg.loe = yes(v); }
+    for (const s of segs.slice(1)) { const [k, v] = s.split(":").map(x => String(x ?? "").trim()); if (/^rounds$/i.test(k)) cfg.rounds = Math.max(1, Number(v) || 1); if (/^loe$/i.test(k)) cfg.loe = yes(v); if (/^once$/i.test(k)) cfg.once = yes(v); }
     cfg.rounds ??= 1;
     return cfg;
   }

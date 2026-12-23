@@ -155,8 +155,8 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 ## 10. Magic outside an encounter
 
 - **Magic opens a way; it never solves it.** It never does what a skill does and gives no bonus to a Check. The Check that follows belongs to whoever is best suited. [114, 118] **[write]**
-- **A battle spell with a duration doesn't work outside an encounter.** An instant one does, for its Surge. [87] **[write]**
-- **Surge outside is a pool equal to your party's Momentum** (0 to 4). It refills whenever the party gains Momentum and is cut down when Momentum drops. [71, 86, 105] **[write]** It also refills when Momentum is already 4 **[A]**.
+- **No battle spell can be cast outside an encounter.** [160, replacing 87's point 2] In the book.
+- *(Out of the book since 160: it waits for the session on outside spells.)* **Surge outside is a pool equal to your party's Momentum** (0 to 4). It refills whenever the party gains Momentum and is cut down when Momentum drops. [71, 86, 105] **[write]** It also refills when Momentum is already 4 **[A]**.
 - **A spell for outside** is a card with a Path or a School, or both, and a minimum rank. It takes **10 minutes** to cast unless it says otherwise and costs 0 to 3 Surge. Whatever the result, the Surge is spent and the casting was noticed. [116, 119, 125, 127] **[write]** Its name: **[his]**.
 - It works at its base with a printed limit that leaves the obstacle standing. It can name a skill Check to do better, print its own stretch with a price, and print a line a higher rank unlocks. The Overcast stretches don't apply to it. [115, 124, 126] **[write]** Its Check is always rolled, never Routine, and a failed one follows Chapter 11's "Trying Again". [151] **[write]**
 - **Small magic.** Each Path gives free small effects that never change a Check and never matter in an encounter. [119] **[write]**, the eight lines **[tbd]**.

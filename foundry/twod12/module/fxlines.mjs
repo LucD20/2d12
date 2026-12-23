@@ -52,11 +52,12 @@ export const PART_NEW = {
   // the endings (final-spec 2.2, Ends)
   duration: () => ({ until: "rounds", rounds: 1 }), save: () => ({ attribute: "betterOfBodyInstinct", dc: 13, rolled: "endOfTurn", onTier2: "ends" }), originBecomes: () => ["down"],
   theyUseAction: () => true, theyRoll: () => true, theyLeaveSquare: () => true, originStopsThreatening: () => true, theyGainHigherGuard: () => true,
+  originSustains: () => ({ ap: 1 }),
   someoneEndsIt: () => ({ who: "origin", ap: 1 }), originPlacesAgain: () => true
 };
 const theirs = r => r.whoseRolls !== "againstThem";
 const amountW = a => R.formulaWords(String(a ?? ""));
-const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
+const STAT_W = { material: "Material worn (Natural Armor)", coverGiven: "Cover given (in the way)", sizeRank: "Size Rank (for Requirements)", surgeStart: "Starting Surge", overcastRank: "Rank for Overcast", defense: "Defense", speed: "Speed", guard: "Guard", rally: "Rally Points", attributes: "Attributes", frequencyUses: "Frequency uses", resistance: "Resistance", weakness: "Weakness", immunity: "Immunity" };
 const DEF_W = { every: "every Defense", armor: "Armor Defense", ward: "Ward Defense", body: "the Body Defense", mind: "the Mind Defense", appeal: "the Appeal Defense", instinct: "the Instinct Defense", steadiness: "Steadiness" };
 const COUNT_W = { bonus: "a bonus", increase: "an increase", setTo: "set to the number" };
 const HOW_W = { moreAtTurnStart: "at the start of each of their turns", regainsLess: "when they regain AP at the end of their turn", losesNow: "now, once" };
@@ -94,6 +95,7 @@ export const TYPE_LINES = {
     L("material", "counts as", "The material", { pre: true, head: true, applies: r => r.stat === "material", words: r => `wearing ${slugLabel("material", r.material)}` }),
     L("coverLevel", "gives", "The cover it gives", { pre: true, head: true, applies: r => r.stat === "coverGiven", words: r => `${(R.COVER_GIVEN[r.coverLevel] ?? r.coverLevel).replace(/^./, c => c.toLowerCase())} to the creatures behind them` }),   // v0.0.869 (E15)
     L("attributes", "which", "Which Attributes", { pre: true, head: true, applies: r => r.stat === "attributes", words: r => (r.attributes ?? []).map(a => slugLabel("attribute", a)).join(" and ") || "choose the Attributes" }),
+    L("fromRank", "limit", "From a rank on", { applies: r => r.stat === "overcastRank", seed: () => ({ fromRank: 2 }), words: r => `once its rank is ${r.fromRank} or higher` }),   // v0.0.939
     L("frequency", "gives", "Which Frequency", { pre: true, head: true, applies: r => r.stat === "frequencyUses", words: r => (r.frequency === "encounter" ? "their Encounter Actions a second time" : "their Round Actions twice a round") }),
     L("amount", "value", "The amount", { head: true, applies: needsAmount, words: r => (r.stat === "rally" ? `each Rally Point heals ${amountW(r.amount)} more` : amountW(r.amount)) }),
     L("countsAs", "counts as", "Counts as", { head: true, applies: r => ["defense", "speed"].includes(r.stat), words: r => COUNT_W[r.countsAs] ?? r.countsAs }),
@@ -139,15 +141,16 @@ export const TYPE_LINES = {
     L("toll", "cost", "The price, or else", { head: true, paths: ["ap", "orSquares", "orEffect"], applies: r => r.what === "toll", seed: () => ({ ap: 1, orSquares: 1, oncePer: "turn" }), words: (r, ctx) => `${r.ap} AP more, or ${r.orSquares} sq. then ${r.orEffect?.uuid || r.orEffect?.name ? refN(r.orEffect, ctx, "an Effect") : "nothing"}` }),
     L("chargeLine", "line", "Its straight line", { head: true, paths: ["minSquares", "throughDifficult"], applies: r => r.what === "chargeLine", seed: () => ({ minSquares: 2 }), words: r => [r.minSquares ? `at least ${r.minSquares} sq.` : "", r.throughDifficult ? "through Difficult Terrain" : ""].filter(Boolean).join(", ") || "…" }),   // v0.0.877 (E11)
     L("oncePer", "limit", "Only the first each turn or encounter", { applies: r => r.what === "surgeCost" || r.what === "toll", seed: () => ({ oncePer: "turn" }), words: r => `only the first each ${r.oncePer}` }),
-    L("modifier", "roll", "The Modifier it may roll", { head: true, applies: r => r.what === "rollChoice", seed: () => ({ modifier: "signature" }), words: () => "the Signature Modifier instead" }),   // v0.0.873 (E12)
+    L("modifier", "roll", "The Modifier it may roll", { head: true, applies: r => r.what === "rollChoice" && !r.defense, seed: () => ({ modifier: "signature" }), words: () => "the Signature Modifier instead" }),   // v0.0.873 (E12)
+    L("against", "roll", "The Defense it may roll against", { head: true, paths: ["defense"], applies: r => r.what === "rollChoice", seed: () => ({ defense: "instinct" }), words: r => `${R.rollAgainstW(r.defense)} instead of its own` }),   // v0.0.939
     // v0.0.875 (E7): an Action's Distance (plus / bands / set to) and its traits (gains / loses)
     L("distance", "distance", "The Distance", { head: true, paths: ["plus", "bandsPlus", "setTo", "ifShorter", "times"], applies: r => r.what === "distance", seed: () => ({ plus: 3 }), words: r => (r.setTo ? `${r.setTo} sq.${r.ifShorter ? " if shorter" : ""}` : r.times ? `×${r.times} (first band only)` : [r.plus ? `+${r.plus} sq.` : "", r.bandsPlus ? `+${r.bandsPlus} sq. a band` : ""].filter(Boolean).join(", ")) }),
     L("traitChange", "traits", "The traits", { head: true, paths: ["gains", "loses"], applies: r => r.what === "traits", seed: () => ({ gains: ["melee"] }), words: r => [r.gains?.length ? `gains ${r.gains.join(", ")}` : "", r.loses?.length ? `loses ${r.loses.join(", ")}` : ""].filter(Boolean).join("; ") || "…" }),
-    L("always", "limit", "Always (its rolls and DCs)", { applies: r => r.what === "rollChoice", words: () => "always, for its rolls and DCs: no choice" }),   // v0.0.874 (E13)
+    L("always", "limit", "Always (its rolls and DCs)", { applies: r => r.what === "rollChoice" && !r.defense, words: () => "always, for its rolls and DCs: no choice" }),   // v0.0.874 (E13)
     L("options", "choice", "What it may choose", { head: true, applies: r => r.what === "useOption", seed: () => ({ options: ["unfailing", "apLess"], oncePer: "rest" }), words: r => `${(r.options ?? []).map(o => ({ unfailing: "gains Unfailing", apLess: "1 AP less" })[o]).join(" or ")}, once a day` }),   // v0.0.874 (E13)
     L("squares", "value", "Extra squares", { head: true, applies: r => r.what === "evadeSquares", words: r => `+${r.squares} square${r.squares === 1 ? "" : "s"}` }),
     L("weaponProperty", "weapon", "The weapon and property", { head: true, paths: ["weapons", "gainsOrLoses", "property"], applies: r => r.what === "weaponProperty", words: r => `${r.weapons === "all" ? "all its weapons" : "its Fists"} ${r.gainsOrLoses} ${r.property}` }),
-    L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `one with ${r.masteryProperty}, at ${r.masteryValue} Mastery` }),
+    L("startingMastery", "weapon", "The weapon and its Mastery", { head: true, paths: ["masteryProperty", "masteryAlso", "masteryCount", "masteryValue"], applies: r => r.what === "startingMastery", words: r => `${R.masteryPick(r, false)}, at ${r.masteryValue} Mastery` }),
     L("cardLine", "line", "A card line", { applies: r => r.what === "actionLine", words: r => `the line for a target ${R.TARGET_STATES[r.cardLine] ?? r.cardLine}` }),
     L("line", "text", "The line's text", { applies: r => r.what === "actionLine", words: r => r.line || "…" }),
     L("secondUseOf", "again", "A second use of a Feature", { applies: r => r.what === "actionLine", words: r => `${r.secondUseOf || "…"} a second time this round` }),
@@ -367,8 +370,8 @@ export const slotTitle = s => SLOTS.find(x => x[0] === s)?.[1] ?? s;
 /* ------------------------------------------------------------------ the Ends and an area's rows as listings (v0.0.753) */
 /** The endings, in the order they are listed and offered: [key, "+ Add" words]. A Zone has its own four (no bearer: no Save, no Action of its own). */
 export const ENDS_LIST = [["duration", "After a time"], ["save", "A Save / Shake Off"], ["originBecomes", "Its origin goes Down (or another state)"], ["theyUseAction", "They use an Action"],
-  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"]];
-export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"]];
+  ["theyRoll", "They roll"], ["theyLeaveSquare", "They leave their square"], ["originStopsThreatening", "Its origin stops threatening them"], ["theyGainHigherGuard", "They gain a higher Guard"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
+export const ZONE_ENDS_LIST = [["duration", "After a time"], ["originBecomes", "Its origin goes Down (or another state)"], ["someoneEndsIt", "Someone ends it with an Action"], ["originPlacesAgain", "Its origin places it again"], ["originSustains", "Its origin can pay AP to hold it (Sustained)"]];
 /** The endings that have a `when` of their own, and the point it is read at (fxrules itemIssues). */
 export const ENDS_WHEN = { theyUseAction: "U2", theyRoll: "R2" };
 /** Where a `when` is held: "" the opened rule; "ends.theyUseAction" an ending; "inside.2" / "zone.inside.2" an area's row. Its points and host. */

@@ -1,8 +1,9 @@
 // Pack 3 (v0.0.607, Effects Unification): retired FeatureData.hooks and activeHooks.
 // Queries rules via rulequery.mjs (changesAction: apCost, actionLine, evadeSquares) and keeps turn/move state tracking.
-import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds, numberOf, shortName, itemIdMarks } from "./rulequery.mjs";
-import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses } from "./rollsource.mjs";
+import { actionSlugOf, termSubjects, toSlug, toKey } from "./facts.mjs";
+import { TWOD12 } from "./config.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
+import { effectEnds, effectRules, rulesOfType, turnNowKey, useFacts, ruleHolds, numberOf, shortName, itemIdMarks, rollFacts, forTarget } from "./rulequery.mjs";
+import { rollSource, signatureInstead, signatureChoiceKey, listedDefenses, rollTraits } from "./rollsource.mjs";
 import { onceKey, afterOnceBlocked } from "./automation.mjs";
 /** v0.0.750 (stage 5): the card line a Basic Action line rule writes into (its `cardLine` key, decision 3). */
 export const lineState = r => r?.cardLine ?? "";
@@ -28,7 +29,19 @@ export function startSurgeOf(actor, base) {
 }
 /** v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): the Modifiers this Action may roll instead of its own, from the `changesAction`
  *  rollChoice rules its use answers (["signature"] or []). */
-export const rollChoicesFor = (actor, item) => [...new Set(useRules(actor, item, "rollChoice").map(x => x.rule.modifier || "signature"))];
+export const rollChoicesFor = (actor, item) => [...new Set(useRules(actor, item, "rollChoice").filter(x => !x.rule.defense).map(x => x.rule.modifier || "signature"))];
+/** v0.0.939 (book, Chapter 19, the Weaponmaster's Basic Attack: "Bloodied: You may roll against the target's Instinct DC instead of its Armor
+ *  Defense"): the other Defenses this Action may roll against, from its rollChoice rules with a `defense`, when they hold for every one of these
+ *  creatures (their state before the roll). ["instinct"] or []; no creature: none. */
+export function rollAgainstFor(actor, item, targets = []) {
+  const list = (targets ?? []).filter(Boolean), it = item?.system ?? {};
+  if (!list.length) return [];
+  let f = null;
+  const facts = () => (f ??= rollFacts(actor, rollTraits(it.traits ?? [], rollSource(actor?.system ?? {}, it), actionSlugOf(item), it.ranks ?? "")));
+  return [...new Set(rulesOfType(actor, "changesAction").filter(({ rule: r, effect: e }) => r.what === "rollChoice" && r.defense && list.every(t => ruleHolds(r, forTarget(facts(), t), e, ["roll", "target"]))).map(x => x.rule.defense))];
+}
+/** The key of that choice on its Roll button ("defense:instinct"). */
+export const againstKey = defense => `defense:${defense}`;
 /** v0.0.873/874: the `changesAction` rules of one `what` a use of this item answers (its traits, name and ids: action:chosen:host). [{ rule, effect, index }] */
 function useRules(actor, item, what) {
   const basicKey = item?.getFlag?.("twod12", "basic") ?? item?.flags?.twod12?.basic ?? "";
@@ -37,10 +50,12 @@ function useRules(actor, item, what) {
 }
 /** v0.0.874 (E13, Combat Hallmark: "You use your Signature Modifier for its rolls and DCs"): what a use of this item rolls. An `always` rollChoice rule:
  *  the Signature roll (the Defense: pref's, else the first the Action lists); a rollChoice rule and a Signature pick (E12): that; else rollSource. */
-export function rollSourceFor(actor, item, pref = "") {
+export function rollSourceFor(actor, item, pref = "", targets = null) {   // targets (v0.0.939): the creatures aimed at, for a choice of another Defense
   const s = actor?.system ?? {}, it = item?.system ?? {};
+  const other = /^defense:(\w+)$/.exec(String(pref ?? ""))?.[1] ?? "";
+  if (other) { const src = rollSourceFor(actor, item, ""); return targets && rollAgainstFor(actor, item, targets).includes(other) ? { ...src, against: other } : src; }
   let hits = [];
-  try { hits = useRules(actor, item, "rollChoice"); } catch (e) { console.warn("twod12 | rollChoice", e); }
+  try { hits = useRules(actor, item, "rollChoice").filter(x => !x.rule.defense); } catch (e) { console.warn("twod12 | rollChoice", e); }
   if (hits.some(x => x.rule.always)) { const x = signatureInstead(s, it, /^signature/.test(pref) ? pref : signatureChoiceKey(listedDefenses(it)[0])); if (x) return { ...x, always: true }; }
   if (hits.length) { const x = signatureInstead(s, it, pref); if (x) return x; }
   return rollSource(s, it, pref);
@@ -116,12 +131,15 @@ export function tollFor(actor, a = {}, { combat = globalThis.game?.combat } = {}
 }
 /** v0.0.763 (Lucas: "Build it so a card line works on any Action"): the `changesAction` (what: actionLine) rules on this Action's card: their
  *  `when` names it (its name, its Basic Action, its traits); a rule with no `when` is on every Action's card. */
-export function actionLineRules(actor, item) {
+export function actionLineRules(actor, item, weapon = undefined) {   // weapon (v0.0.939, Steady Draw: a [Projectile, Ranged] Basic Attack): the one it uses (null: none); not given: unknown, a rule's weapon terms aren't asked (the card)
   if (!actor || !item) return [];
   const basicKey = item.getFlag?.("twod12", "basic") ?? item.flags?.twod12?.basic ?? "";
-  const f = useFacts(actor, [...(item.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item) });   // v0.0.877: and its marks (action:via)
+  const f = useFacts(actor, [...(item.system?.traits ?? []), ...(weapon?.system?.traits ?? []), ...itemIdMarks(item)], { basicKey, name: actionSlugOf(item) });   // v0.0.877: and its marks (action:via)
+  // a trait the weapon would bring ([Projectile, Ranged]) reaches the Action with it
+  const ofWeapon = t => termSubjects(t).has("weapon") || (typeof t === "string" && t.startsWith("action:trait:") && Object.keys(TWOD12.weaponTraits ?? {}).some(k => toSlug("trait", k) === t.slice(13)) && !item.system?.traits?.has?.(toKey("trait", t.slice(13)) || t.slice(13)));
+  const asked = r => (weapon === undefined && (r.when ?? []).some(ofWeapon) ? { ...r, when: r.when.filter(t => !ofWeapon(t)) } : r);
   return rulesOfType(actor, "changesAction")
-    .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(r, f, e, ["roll"]))
+    .filter(({ rule: r, effect: e }) => r.what === "actionLine" && ruleHolds(asked(r), f, e, ["roll"]))
     .map(({ rule, effect }) => ({ rule, item: effect }));
 }
 /** Parse `spendForDice` (e.g. "2dE") count on a actionLine rule. */

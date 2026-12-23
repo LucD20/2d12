@@ -77,7 +77,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+     "text": "Extend everything that [Witch] Action applied to the target by **1 round**. Each application can be extended only once. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
     }
    ]
   },

@@ -55,7 +55,7 @@ check("on the Charge: 2 squares, through Difficult Terrain; none: neither; the A
 const mv = src("module/move.mjs"), cp = src("module/chargepick.mjs");
 check("move.mjs: the Charge's flag takes the fewer squares and allowDt", mv.includes("min: Math.min(cfg.min || 3, cl.min ?? Infinity), allowDt: cl.allowDt,"));
 check("chargepick.mjs: the line with allowDt; its minimum by squares moved, its maximum by the movement spent", cp.includes("chargePath(doc, a, aim, sd, { allowDt: !!ch.allowDt })") && cp.includes("cost = full.sqs ?? sqs") && cp.includes("if (cost[lim] > ch.max + 1e-6)") && cp.includes("chargeEnds(sqs, ch.min, last)"));
-check("the card button's use carries its card's Action; the card's flag keeps it; its damage lines read it", src("module/freeuse.mjs").includes("via: (f?.itemId ? actor.items?.get?.(f.itemId)?.name") && src("module/actions.mjs").includes('via: item.viaAction ?? "",') && (src("module/actions.mjs").match(/actionLineRules\(actor, viaView\(item, f\.via\)\)/g) ?? []).length === 2);
+check("the card button's use carries its card's Action; the card's flag keeps it; its damage lines read it", src("module/freeuse.mjs").includes("via: (f?.itemId ? actor.items?.get?.(f.itemId)?.name") && src("module/actions.mjs").includes('via: item.viaAction ?? "",') && (src("module/actions.mjs").match(/actionLineRules\(actor, viaView\(item, f\.via\), weapon\)/g) ?? []).length === 2);
 const chg = JSON.stringify(BASIC_ACTIONS.charge);
 check("the Charge card has no has(Battering Charge) (the deprecated card's Speed + 2 and Empowered)", !/has\(Battering Charge\)/.test(chg) && /@Move\[charge\|distance:speed\|min:3/.test(chg) && !/has\(Battering Charge\)/.test(src("../../book/cards/basic-actions.json")));
 

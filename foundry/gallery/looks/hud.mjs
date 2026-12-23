@@ -37,14 +37,14 @@ const prone = { lead: "Prone", tag: "Move", text: "", btns: [{ label: "Stand \u0
 const grants = [{ id: "", name: "Basic Attack \u2192 Orc Warrior", freq: "granted", fqColor: "#d1ad62", sub: "from Commandment", grant: { effect: "e1", index: 0, target: "t-orc" }, stamps: [{ ap: 0, label: "0 AP" }] }];
 const target = { name: "Orc Warrior", uuid: "t-orc", img: IMG.orc, sub: "Standard \u00b7 Medium", dist: "1 sq", band: { label: "Melee Reach", warn: false }, pills: [{ text: "Judged", cls: "bane" }, { text: "Bloodied", cls: "bane" }, { text: "Pressed 1", cls: "bane" }], cover: "", extra: "+1 more (1/2)" };
 // v0.0.941: the Order tab (hudview.mjs orderPaneHtml), as carousel.mjs orderModel() would fill it in round 2, Aveline acting, the GM's buttons
-const sq = (ap, kind = "react", max = 4) => HV.marksHtml({ ap, max, slowed: 0, rap: 0, rapMax: 0, strikes: 0, showStrikes: false });
+const sq = (ap, kind = "react", max = 4) => HV.marksHtml({ ap, max, slowed: 0, rap: 0, rapMax: 0, strikes: 1, showStrikes: kind === "turn" });   // the Strikes on the acting creature alone (I5)
 const orderRows = [
+  { id: "k", name: "Kaela", img: IMG.kaela, init: 20, side: 1, acted: true, marks: sq(1), marksKind: "react" },
   { id: "a", name: "Aveline", img: IMG.aveline, init: 19, side: 1, acting: true, marks: sq(4, "turn"), marksKind: "turn", move: { n: 5, evade: false } },
   { id: "o", name: "Orc Warrior", img: IMG.orc, init: 17, side: -1, targeted: true, marks: sq(4), marksKind: "react" },
   { id: "d", name: "Durgan", img: IMG.durgan, init: 15, side: 1, rxw: true, marks: sq(2), marksKind: "react" },
   { id: "g", name: "Ogre Chieftain", img: IMG.ogre, init: 14, side: -1, marks: sq(4), marksKind: "react" },
-  { id: "k", name: "Kaela", img: IMG.kaela, init: 12, side: 1, swapok: true, marks: sq(1), marksKind: "react" },
-  { id: "s", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, marks: sq(4), marksKind: "react" },
+  { id: "s", name: "Sylwen", img: IMG.sylwen, init: 11, side: 1, swapok: true, marks: sq(4), marksKind: "react" },
   { id: "g1", name: "Goblin Sneak 1", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-start", marks: sq(2, "react", 3), marksKind: "react" },
   { id: "g2", name: "Goblin Sneak 2", img: IMG.goblin, init: 9, side: -1, squadPos: "sq-end", marks: sq(3, "react", 3), marksKind: "react" }
 ];

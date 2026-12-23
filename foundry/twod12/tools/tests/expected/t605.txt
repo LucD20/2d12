@@ -8,16 +8,16 @@ Fault Line: mode Dual Gate | open Earth, Fire 2 / 2 | gives Elemental Blast (Ear
 Stonebind Grit, Heat Shimmer: mode Dual Gate | open Earth, Fire 2 / 2 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 2 / 2 | missing: nothing | Choose 2 spells from your Gates.
 Fault Line dropped (its mark): mode Dual Gate | open Earth, Fire 2 / 2 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 1 / 2 | missing: Spells 1 / 2 | Choose 2 spells from your Gates.
 its row clicked twice (only: never drops): mode Dual Gate | open Earth, Fire 2 / 2 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 2 / 2 | missing: nothing | Choose 2 spells from your Gates.
-Single Gate (Fire closes, its spell goes): mode Single Gate | open Earth 1 / 1 | gives Single Gate (), Elemental Blast (Earth) (earth), Living Stone (earth) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
-Fire in its place: mode Single Gate | open Fire 1 / 1 | gives Single Gate (), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 0 / 1 | missing: Spells 0 / 1 | Choose 1 spell from your Gate.
-Heat Shimmer: mode Single Gate | open Fire 1 / 1 | gives Single Gate (), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
-Earth again: mode Single Gate | open Earth 1 / 1 | gives Single Gate (), Elemental Blast (Earth) (earth), Living Stone (earth) | Spells 0 / 1 | missing: Spells 0 / 1 | Choose 1 spell from your Gate.
+Single Gate (Fire closes, its spell goes): mode Single Gate | open Earth 1 / 1 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Single Gate (Earth) (earth) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
+Fire in its place: mode Single Gate | open Fire 1 / 1 | gives Elemental Blast (Fire) (fire), Heat Haze (fire), Single Gate (Fire) (fire) | Spells 0 / 1 | missing: Spells 0 / 1 | Choose 1 spell from your Gate.
+Heat Shimmer: mode Single Gate | open Fire 1 / 1 | gives Elemental Blast (Fire) (fire), Heat Haze (fire), Single Gate (Fire) (fire) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
+Earth again: mode Single Gate | open Earth 1 / 1 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Single Gate (Earth) (earth) | Spells 0 / 1 | missing: Spells 0 / 1 | Choose 1 spell from your Gate.
 Quick build from nothing: mode Dual Gate | open Earth, Fire 2 / 2 | gives Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 2 / 2 | missing: nothing | Choose 2 spells from your Gates.
-Quick build keeps Single Gate, Fire: mode Single Gate | open Fire 1 / 1 | gives Single Gate (), Elemental Blast (Fire) (fire), Heat Haze (fire) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
+Quick build keeps Single Gate, Fire: mode Single Gate | open Fire 1 / 1 | gives Elemental Blast (Fire) (fire), Heat Haze (fire), Single Gate (Fire) (fire) | Spells 1 / 1 | missing: nothing | Choose 1 spell from your Gate.
 Dual Gate gives: Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire), Fault Line (earth), Stonebind Grit (earth)
-Single Gate, Earth gives: Single Gate, Elemental Blast (Earth) (earth), Living Stone (earth), Fault Line (earth)
+Single Gate, Earth gives: Elemental Blast (Earth) (earth), Living Stone (earth), Single Gate (Earth) (earth), Fault Line (earth)
 the level's model: groups 0 / 2 done false | Chosen
-every card it names: Single Gate, Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit, Elemental Blast (Fire), Heat Haze, Heat Shimmer
+every card it names: Elemental Blast (Earth), Living Stone, Single Gate (Earth), Fault Line, Stonebind Grit, Elemental Blast (Fire), Heat Haze, Single Gate (Fire), Heat Shimmer
 --- creation, Level 1 | missing: Gates: Dual Gate or Single Gate
 Kineticist Level 1 Class Kineticist Channel Elements At-will Gate Spells Gates Dual Gate Single Gate Dual Gate: two Gates. Single Gate: one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses an encounter of its Encounter Action.
 Single Gate, Earth | missing: Spells 0 / 1
@@ -30,4 +30,4 @@ Ragde's record: {"kin1gates":["Fault Line","Heat Shimmer"],"kin1gates/mode":["du
 Ragde's cards: Elemental Blast (Earth) (earth), Living Stone (earth), Elemental Blast (Fire) (fire), Heat Haze (fire), Fault Line (earth), Heat Shimmer (fire)
 read back: Dual Gate | Earth, Fire | Fault Line, Heat Shimmer | missing: nothing | the pregen holds what the plan gives: false
 his Skill Talent in its slot: Strong Back (class:1:kin1skill:0)
-Single Gate gives no card of its own: false
+in Single Gate only: Earth: Single Gate (Earth) | Fire: Single Gate (Fire)

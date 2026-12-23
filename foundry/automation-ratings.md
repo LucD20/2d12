@@ -166,8 +166,8 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 |---|---|---|
 | Combat Hallmark (Weaponmaster, level 2: switched off in v0.0.936) | Gold | v0.0.874: the chosen Talent, its Signature Modifier, the daily Unfailing or −1 AP |
 | Follow-Through (Weaponmaster) | Silver | v0.0.936: a button on Feint, Grab, Shove, Trip and the Weapon Techniques; once per turn by hand |
-| Weaponmaster's Basic Attack | Bronze | v0.0.936: the line shows on a Bloodied target; the roll against its Instinct DC by hand |
-| Master of One, Jack of Trades (Weaponmaster) | Bronze | v0.0.936: the Mastery is set on the sheet by hand |
+| Weaponmaster's Basic Attack | Gold | v0.0.939: a Roll button "vs. Instinct DC" while the target is Bloodied |
+| Master of One, Jack of Trades (Weaponmaster) | Gold | v0.0.939: the Mastery tab asks for the weapon or shield (two for Jack of Trades) and sets its Mastery |
 | Through the Press (Weaponmaster; Battering Charge until v0.0.936) | Silver | the Push and Prone buttons pressed on the right Tier |
 | Brutish Grip (Weaponmaster) | Gold | Shove and Trip's Range isn't checked |
 | Press the Advantage (Weaponmaster) | Silver | v0.0.936: the Push button of the right Tier; the follow is offered |
@@ -176,15 +176,15 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Vicious Swing (Talent) | Gold | v0.0.863: its 2 extra damage against Guard runs (E1) |
 | Hexing Stare (Witch; Evil Eye until v0.0.883) | Gold | |
 | Lay a Hex (Witch) | Gold | v0.0.883: the next [Spell] Action gains [Witch] (`changesAction` traits), so Hold the Hex can extend it |
-| Hold the Hex (Witch) | Gold | v0.0.936: everything one Action gave, together; v0.0.867: `@Extend[witch|rounds:1|loe:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
-| Feed on Misery (Witch) | Silver | its 1d4!, once a round, runs against a target with a condition; a negative effect that isn't one, and Empowered or Quickened alone, by hand (v0.0.936) |
+| Hold the Hex (Witch) | Gold | v0.0.940: each hex once; v0.0.936: everything one Action gave, together; v0.0.867: `@Extend[witch|rounds:1|loe:yes|once:yes]`; the extra round comes off when the Witch loses Line of Effect (E8) |
+| Feed on Misery (Witch) | Gold | v0.0.939: its 1d4!, once a round, against a target with a negative effect (a condition but Empowered and Quickened, or an Effect marked negative) |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
 | Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10); v0.0.937: another [Woven] spell ends it |
 | Frays of Sleep | Gold | its Overcast (not usable at rank 1); v0.0.864: the 1d6 less Strike damage runs (E6) |
 | Reach Spell (Talent) | Bronze | the +3 Distance (E7) |
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
-| Single Gate (Kineticist) | Bronze | v0.0.937: the starting Surge. By hand: the Overcast rank, the second use |
+| Single Gate (Earth), Single Gate (Fire) (Kineticist) | Gold | v0.0.939: the starting Surge, the rank for Overcast, the second use of the Gate's Encounter Action |
 | Gate Spells (Kineticist) | Gold | v0.0.936: the spells of a Gate that isn't active are refused |
 | Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |

@@ -65,7 +65,7 @@ export function partyCardHtml(c) {
     + `${barsHtml(c.bars)}<div class="cond">${esc(c.cond || "")}&nbsp;</div></div>`;
 }
 /** The party strip: Momentum at its left (v0.0.407: the party's number, 0 to 4, shown even at 0; "" leaves it out: several tokens selected), then the cards. */
-export const partyStripHtml = ({ cards = [], momentum = "", side = "" } = {}) => `<div class="hb-strip">${momentum !== "" && momentum !== null ? `<div class="hb-mom" data-hud-mom="1">Momentum <b>${esc(momentum)}</b></div>` : ""}${cards.map(partyCardHtml).join("") || '<span class="hb-none">No characters yet.</span>'}${side}</div>`;   // v0.0.941: side = the Order pane (rightHtml with strip: true) with no token selected
+export const partyStripHtml = ({ cards = [], momentum = "", side = "" } = {}) => `<div class="hb-strip">${momentum !== "" && momentum !== null ? `<div class="hb-mom" data-hud-mom="1">Momentum <b>${esc(momentum)}</b></div>` : ""}${cards.map(partyCardHtml).join("") || (side ? "" : '<span class="hb-none">No characters yet.</span>')}${side}</div>`;   // v0.0.941: side = the Order pane (rightHtml with strip: true) with no token selected
 
 /** A line of a column: the Action's name, its cost stamps (each a Version; struck when it can't be used), the roll or what to know under it. */
 /** A cost stamp (a Version's Use button; struck when it can't be used, its reason the one hover text). l: its line; s: { ap, label, off, why } */
@@ -341,7 +341,8 @@ export function orderPaneHtml(o, all = false) {
     : `<div class="it-head prep"><span class="it-round"><small>Prep</small></span>${gmBtns}</div>`;
   if (!rows.length) return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}">${head}<div class="it-c3"><span class="h3-empty-msg">No creatures in the encounter</span></div></div>`;
   const big = rows.find(r => r.acting) ?? rows[0];
-  const rest = rows.filter(r => r !== big), shown = all ? rest : rest.slice(0, ORDER_SHOWN), more = rest.length - shown.length;
+  // up next first: those after the acting creature, then from the top of the order (who already acted this round, muted: I4 B)
+  const at = rows.indexOf(big), rest = [...rows.slice(at + 1), ...rows.slice(0, at)], shown = all ? rest : rest.slice(0, ORDER_SHOWN), more = rest.length - shown.length;
   const marks = r => `<div class="tp-marks ${esc(r.marksKind ?? (r.acting ? "turn" : "react"))}">${r.marks ?? ""}</div>`;
   const row = r => `<div class="it-row ${orderCls(r, o)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por"><img src="${esc(r.img ?? "")}" alt=""></span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
   let act = "";

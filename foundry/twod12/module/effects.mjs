@@ -547,7 +547,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       }
     }
   }
-  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
+  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, ...(s.negative ? { negative: true } : {}), appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
@@ -890,15 +890,19 @@ export function registerEffectHooks() {
     const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
-    const steps = pendingSteps(combat, ended, prior);
+    const all = pendingSteps(combat, ended, prior);
+    // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells whose AP this turn didn't pay wait for the AP it regains (sustain.mjs)
+    let due = [];
+    try { due = (await import("./sustain.mjs")).dueAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | Sustained", e); }
+    const waits = new Set(due.flatMap(g => g.docs)), steps = all.filter(x => !waits.has(x.doc));
     for (const x of steps) if (x.step === "end" && x.doc?.id) endedIds.add(x.doc.id);
-    for (const x of steps) {
+    const apply = async x => {
       // v0.0.616 (Lucas, checklist v0.0.615: "the duration of Vulnerable 1 on Goblin Sneak … does not exist"): an effect ended earlier in this loop
       // (with its parent: Grabbed's Immobilized and Vulnerable 1) or meanwhile is skipped, not updated
-      if (gone(x.doc)) continue;
+      if (gone(x.doc)) return;
       // v0.0.814 (the smite-light recipe: "ActiveEffect … does not exist" on Afterglow's Vulnerable 1): a linked condition whose parent this loop just
       // ends is deleted with it (the deleteActiveEffect hook), maybe not yet gone here: it is left to that hook, whichever comes first
-      if (endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) { done.push({ ...x, step: "end" }); continue; }
+      if (endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) { done.push({ ...x, step: "end" }); return; }
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
@@ -906,10 +910,12 @@ export function registerEffectHooks() {
         else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
-    }
+    };
+    for (const x of steps) await apply(x);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
     try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), prior, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }
 
@@ -1259,7 +1265,7 @@ export async function shadowedEffects() {
     const hit = indexes.map(([p, idx]) => [p, idx.find(same)]).find(([p, entry]) => entry);
     if (!hit) continue;
     const c = await hit[0].getDocument(hit[1]._id);
-    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
+    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "negative", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
   }
   console.table(out.map(o => ({ name: o.name, uuid: o.uuid, differs: o.differs.join(", ") || "(same)" })));
   const old = out.filter(o => o.differs.length);
