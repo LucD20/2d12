@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Area height while placing (mockup)</title>
+<style>
+@font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
+:root {
+  --ui-bg: #16110e; --ui-panel: #1f1813; --ui-panel-2: #282019; --ui-band: #32271e; --ui-border: #56432c;
+  --ui-hairline: rgba(168, 133, 64, 0.28); --ui-rule-gold: #a88540;
+  --ui-ink: #efe6d5; --ui-mute: #b8a589; --ui-faint: #98866c; --ui-gold: #d1ad62; --ui-bane: #e0968f;
+  --ui-btn-primary-bg: #7d5b1f; --ui-btn-primary-hover: #6b4e1a; --ui-btn-primary-ink: #f5ecd8;
+  --ui-btn-secondary-bg: #32271e; --ui-btn-secondary-hover: #3f3126; --ui-btn-secondary-border: #665036;
+  --ui-font-display: "Source Serif 4", Georgia, serif;
+  --ui-font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-radius-sm: 2px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px 24px 60px; background: #100c0a; color: var(--ui-ink); font: 400 14px/20px var(--ui-font-body); min-width: 1020px; }
+h1 { font: 600 24px/30px var(--ui-font-display); margin: 0 0 4px; }
+h2 { font: 700 15px/20px var(--ui-font-body); margin: 34px 0 6px; }
+p { margin: 0 0 8px; max-width: 972px; color: var(--ui-mute); }
+p b { color: var(--ui-ink); font-weight: 600; }
+.wrap { width: 972px; }
+
+/* the page's own controls (outside the mock UI) */
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 12px 0 8px; font-size: 13px; color: var(--ui-mute); }
+.ctl .grp { display: inline-flex; align-items: center; gap: 6px; }
+.ctl .seg { display: inline-flex; }
+.ctl button { font: 600 13px/18px var(--ui-font-body); height: 26px; padding: 0 9px; color: var(--ui-ink); background: transparent; border: 1px solid #4a4038; border-radius: 0; cursor: pointer; margin-left: -1px; }
+.ctl .seg button:first-child { margin-left: 0; }
+.ctl button[aria-pressed="true"] { background: #efe6d5; color: #16110e; border-color: #efe6d5; }
+.keys { font-size: 13px; margin: 6px 0 0; }
+.keys kbd { font: 600 12px/16px var(--ui-font-body); color: var(--ui-ink); border: 1px solid #4a4038; padding: 0 5px; }
+
+/* the stage */
+.stage { position: relative; width: 972px; height: 504px; overflow: hidden; background: #2b2722; user-select: none; }
+.stage svg.map { position: absolute; left: 0; top: 0; display: block; cursor: crosshair; }
+.stage.far svg.map { cursor: not-allowed; }
+.stage.idle svg.map { cursor: default; }
+.stage svg text { font-family: var(--ui-font-body); }
+.dock { position: absolute; left: 10px; bottom: 10px; width: 264px; background: var(--ui-panel); border: 1px solid var(--ui-border); border-left: 3px solid var(--ui-rule-gold); }
+.dock:empty { display: none; }
+
+/* the area's bar (sitframe.mjs askHtml's bands; hud.css's sizes) */
+.bar { display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+.bar .lb-head { font: 700 12px/15px var(--ui-font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .lb-text { min-height: 15px; }
+.bar .lb-warn { color: var(--ui-bane); }
+.bar .lb-note { font: 400 11px/13px var(--ui-font-body); color: var(--ui-mute); }
+.bar .lb-ht { display: flex; align-items: center; gap: 6px; min-height: 22px; }
+.bar .lb-ht .lbl { color: var(--ui-mute); }
+.bar .lb-ht b { min-width: 58px; text-align: center; font-weight: 700; }
+.bar .lb-ht .who { font-size: 11px; color: var(--ui-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .lb-acts { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.bar .lb-sp { flex: 1; }
+.bar button { height: 22px; padding: 0 7px; font: 600 12px/20px var(--ui-font-body); border-radius: var(--ui-radius-sm); border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.bar button:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.bar button.fill { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: transparent; }
+.bar button.fill:hover { background: var(--ui-btn-primary-hover); }
+.bar button:disabled, .bar button:disabled:hover { background: transparent; border-color: var(--ui-border); color: var(--ui-faint); cursor: default; }
+.bar .lb-box { width: 10px; height: 10px; border: 1px solid var(--ui-mute); display: inline-block; }
+.bar .lb-you.on .lb-box { background: var(--ui-gold); border-color: var(--ui-gold); }
+.bar .lb-you:disabled .lb-box { border-color: var(--ui-faint); }
+
+/* the side view */
+.sv { padding: 7px 9px 6px; font: 400 12px/15px var(--ui-font-body); color: var(--ui-ink); }
+.dock .sv { border-bottom: 1px solid var(--ui-hairline); }
+.sv .sv-head { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.sv .sv-head b { font-weight: 700; }
+.sv .sv-head span { color: var(--ui-mute); font-size: 11px; }
+.sv svg { display: block; margin: 3px auto 2px; }
+.sv .sv-row { display: flex; align-items: center; gap: 6px; height: 16px; white-space: nowrap; }
+.sv .sv-row .num { flex: none; width: 14px; height: 14px; border: 1px solid var(--ui-faint); font: 700 11px/12px var(--ui-font-body); text-align: center; font-style: normal; }
+.sv .sv-row .nm { overflow: hidden; text-overflow: ellipsis; }
+.sv .sv-row .at { color: var(--ui-mute); font-size: 11px; flex: 1; }
+.sv .sv-row .st { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--ui-mute); }
+.sv .sv-row .st.hit { color: var(--ui-gold); }
+.sv .sv-row.hit .num { border-color: var(--ui-gold); }
+.sv .sv-dist { margin-top: 2px; font-size: 11px; line-height: 14px; color: var(--ui-mute); }
+.sv .sv-dist.warn { color: var(--ui-bane); }
+.sv-float { position: absolute; width: 214px; background: var(--ui-panel); border: 1px solid var(--ui-border); pointer-events: none; }
+
+.opt { margin: 10px 0 0; }
+.opt p { margin: 0 0 3px; }
+.still { margin: 0 0 22px; }
+.still .cap { margin: 0 0 5px; color: var(--ui-ink); font-size: 14px; }
+.still .cap b { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Area height while placing</h1>
+<p>A mockup. Nothing here is in the system. The map, the tokens and the numbers are worked out by the page, with the Area Height Calculator's geometry.</p>
+
+<div class="ctl">
+  <span class="grp">Case <span class="seg" id="cases"></span></span>
+  <span class="grp">Side view <span class="seg" id="opts"><button type="button" data-opt="A">A, above the bar</button><button type="button" data-opt="B">B, beside the area</button></span></span>
+  <span class="grp"><button type="button" id="again">Start again</button></span>
+</div>
+<div class="stage" id="live"></div>
+<p class="keys">Move the mouse over the map. <kbd>Q</kbd> lowers and <kbd>E</kbd> raises the Point of Origin. A click places, <kbd>Esc</kbd> cancels, <kbd>Tab</kbd> flips a Line's Tie or "Target too". Kael is the one placing. The Skeleton behind the wall is drawn faint for you only: Kael can't see it.</p>
+
+<div class="opt">
+  <p><b>A, above the bar.</b> It keeps one place, so the eyes leave the area to read it, and with the bar it covers that corner of the map (264 px wide; with the bar, about 270 px tall for a 3 Burst on the ground with four creatures, about 360 at height 6).</p>
+  <p><b>B, beside the area.</b> It sits next to what it describes. It moves with the mouse, jumps to the other side near an edge, and covers whatever is beside the area (214 px wide).</p>
+</div>
+
+<h2>The main states</h2>
+<div id="stills"></div>
+</div>
+
+<script>
+"use strict";
+/* ============ geometry, copied from the system (module/light.mjs, linearea.mjs, areaheight.mjs) ============ */
+const withHeight = (flat, up) => Math.max(flat, up) + Math.floor(Math.min(flat, up) / 2);
+const cost2d = (di, dj) => Math.max(Math.abs(di), Math.abs(dj)) + Math.floor(Math.min(Math.abs(di), Math.abs(dj)) / 2);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lineCost = (dx, dy) => { const a = Math.abs(dx), b = Math.abs(dy); return Math.max(a, b) + Math.floor(Math.min(a, b) / 2); };
+const isLeft = (dx, dy, p) => dx * p.y - dy * p.x < 0;
+function lineWalk(dx, dy, steps, side = "left") {
+  dx = Math.trunc(dx); dy = Math.trunc(dy);
+  const ax = Math.abs(dx), ay = Math.abs(dy), maj = Math.max(ax, ay), mn = Math.min(ax, ay), out = [];
+  if (!maj) return out;
+  const xMajor = ax >= ay, sMaj = Math.sign(xMajor ? dx : dy) || 1, sMin = Math.sign(xMajor ? dy : dx) || 1;
+  const at = (k, m) => (xMajor ? { x: sMaj * k, y: sMin * m } : { x: sMin * m, y: sMaj * k });
+  for (let k = 1; k <= steps; k++) {
+    const num = k * mn, q = Math.floor(num / maj), rem = num % maj;
+    if (2 * rem !== maj) { out.push({ ...at(k, 2 * rem > maj ? q + 1 : q), tie: false }); continue; }
+    const a = at(k, q), b = at(k, q + 1), aLeft = isLeft(dx, dy, a);
+    const [take, other] = (side === "right") === aLeft ? [b, a] : [a, b];
+    out.push({ ...take, tie: true, other });
+  }
+  return out;
+}
+function lineSquares(origin, target, value, side = "left") {
+  const dx = target.x - origin.x, dy = target.y - origin.y, n = Math.max(0, Math.floor(Number(value) || 0));
+  if (!dx && !dy) return [];
+  const out = [];
+  for (const c of lineWalk(dx, dy, 4 * n + 4, side)) {
+    if (lineCost(c.x, c.y) > n) break;
+    out.push({ x: origin.x + c.x, y: origin.y + c.y, tie: c.tie, ...(c.other ? { other: { x: origin.x + c.other.x, y: origin.y + c.other.y } } : {}) });
+  }
+  return out;
+}
+function cutLine(cells, origin, blocked) {
+  const out = [];
+  let prev = origin;
+  for (const c of cells) { if (blocked(prev, c)) break; out.push(c); prev = c; }
+  return out;
+}
+const inLineHeight = (userElev, elev, tall = 1, height = 1) => elev < userElev + height - 1e-9 && elev + Math.max(1, tall) > userElev + 1e-9;
+function lineCellSet(st) {
+  const start = { x: st.cx, y: st.cy };
+  const aim = { x: st.aimX ?? (st.cx + st.radius), y: st.aimY ?? st.cy };
+  if (aim.x === start.x && aim.y === start.y) aim.x += 1;
+  const cells = lineSquares(start, aim, st.radius, st.lineSide ?? "left");
+  return new Set(cells.map(c => `${c.x},${c.y}`));
+}
+function cubeInArea(j, i, k, st, lineSet = null) {
+  if (st.shape === "burst") {
+    return Math.hypot(j + 0.5 - st.cx, i + 0.5 - st.cy, k + 0.5 - st.cz) <= st.radius + 0.01;
+  }
+  if (st.shape === "emanation") {
+    const osz = Math.max(1, Math.min(4, Math.trunc(Number(st.originSize) || 1)));
+    let best = Infinity;
+    for (let di = 0; di < osz; di++) {
+      for (let dj = 0; dj < osz; dj++) {
+        for (let dk = 0; dk < osz; dk++) {
+          const d = withHeight(cost2d(i - (st.cy + di), j - (st.cx + dj)), Math.abs(k - (st.cz + dk)));
+          if (d < best) best = d;
+        }
+      }
+    }
+    return best <= st.radius;
+  }
+  const ls = lineSet ?? lineCellSet(st);
+  if (!ls.has(`${j},${i}`)) return false;
+  return inLineHeight(st.cz, k, 1, Math.max(1, Number(st.lineHeight) || 1));
+}
+function cellIn2D(j, i, st, lineSet = null) {
+  if (st.shape === "burst") {
+    return Math.hypot(j + 0.5 - st.cx, i + 0.5 - st.cy) <= st.radius + 0.01;
+  }
+  if (st.shape === "emanation") {
+    const osz = Math.max(1, Math.min(4, Math.trunc(Number(st.originSize) || 1)));
+    let best = Infinity;
+    for (let di = 0; di < osz; di++) for (let dj = 0; dj < osz; dj++) {
+      const d = cost2d(i - (st.cy + di), j - (st.cx + dj));
+      if (d < best) best = d;
+    }
+    return best <= st.radius;
+  }
+  return (lineSet ?? lineCellSet(st)).has(`${j},${i}`);
+}
+function evaluateCreature(c, st, lineSet = null) {
+  const sz = Math.max(1, Math.round(Number(c.size) || 1));
+  const hitZ = [];
+  let inFlat = false;
+  for (let di = 0; di < sz; di++) {
+    for (let dj = 0; dj < sz; dj++) {
+      const j = c.x + dj, i = c.y + di;
+      if (cellIn2D(j, i, st, lineSet)) inFlat = true;
+      for (let dk = 0; dk < sz; dk++) {
+        const k = c.z + dk;
+        if (cubeInArea(j, i, k, st, lineSet)) hitZ.push(k);
+      }
+    }
+  }
+  if (hitZ.length) {
+    const lo = Math.min(...hitZ), hi = Math.max(...hitZ);
+    return { hit: true, missedByHeight: false, reason: `Hit at +${lo}${hi > lo ? `\u2013+${hi}` : ""}` };
+  }
+  if (inFlat) {
+    const cTop = c.z + sz;
+    const blastRef = st.shape === "burst" ? st.cz : st.cz + 0.5;
+    return { hit: false, missedByHeight: true, reason: cTop <= blastRef ? "Below blast" : "Above blast" };
+  }
+  return { hit: false, missedByHeight: false, reason: "Out of area" };
+}
+
+/* the check values: squares of ground level (cube level 0) a Burst covers with its corner at each height */
+const groundCount = (n, cz) => { let t = 0; for (let i = -8; i < 8; i++) for (let j = -8; j < 8; j++) if (cubeInArea(j, i, 0, { shape: "burst", radius: n, cx: 0, cy: 0, cz })) t++; return t; };
+[32, 32, 24, 12, 0].forEach((want, cz) => console.assert(groundCount(3, cz) === want, `3 Burst at height ${cz}: ${groundCount(3, cz)}, expected ${want}`));
+[12, 12, 4, 0].forEach((want, cz) => console.assert(groundCount(2, cz) === want, `2 Burst at height ${cz}: ${groundCount(2, cz)}, expected ${want}`));
+
+/* ============ the scene ============ */
+const CELL = 36, COLS = 27, ROWS = 14, ZTOP = 12, HMAX = 6;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function makeScene(flat) {
+  return {
+    flat,
+    walls: [{ x1: 19, y1: 3, x2: 19, y2: 11 }, { x1: 19, y1: 3, x2: 24, y2: 3 }],
+    ledges: flat ? [] : [{ x: 13, y: 3, w: 4, h: 3, z: 2 }],
+    creatures: [
+      { id: "kael", name: "Kael", abbr: "KA", side: "ally", x: 9, y: 8, z: 0, size: 1, user: true },
+      { id: "mira", name: "Mira", abbr: "MI", side: "ally", x: 11, y: 10, z: 0, size: 1 },
+      { id: "gob", name: "Goblin", abbr: "GO", side: "foe", x: 12, y: 7, z: 0, size: 1 },
+      { id: "arch", name: "Goblin Archer", abbr: "GA", side: "foe", x: 14, y: 5, z: flat ? 0 : 2, size: 1 },
+      { id: "harpy", name: "Harpy", abbr: "HA", side: "foe", x: 14, y: 7, z: flat ? 0 : 3, size: 1, fly: !flat },
+      { id: "ogre", name: "Ogre", abbr: "OG", side: "foe", x: 16, y: 9, z: 0, size: 2 },
+      { id: "skel", name: "Skeleton", abbr: "SK", side: "foe", x: 20, y: 7, z: 0, size: 1 }
+    ]
+  };
+}
+const center = c => ({ x: c.x + c.size / 2, y: c.y + c.size / 2 });
+function segCross(a, b, c, d) {
+  const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = o(a, b, c), d2 = o(a, b, d), d3 = o(c, d, a), d4 = o(c, d, b);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+/* a wall is seen flat from above: it blocks at every height */
+const wallBlocks = (sc, a, b) => sc.walls.some(w => segCross(a, b, { x: w.x1, y: w.y1 }, { x: w.x2, y: w.y2 }));
+const htWord = z => (z > 0 ? `${z} sq. up` : "ground");
+
+const CASES = {
+  burst: { label: "3 Burst", shape: "burst", n: 3, within: 10, mouse: { x: 13.1, y: 8.1 } },
+  emsq: { label: "2 Emanation, a square", shape: "emanation", n: 2, within: 10, mouse: { x: 12.5, y: 8.5 } },
+  emcr: { label: "2 Emanation, a creature", shape: "emanation", n: 2, within: 10, mouse: { x: 14.5, y: 7.5 } },
+  line: { label: "Line 6", shape: "line", n: 6, within: 0, mouse: { x: 14.5, y: 7.5 } },
+  flat: { label: "Flat ground", shape: "burst", n: 3, within: 10, mouse: { x: 13.1, y: 8.1 }, flat: true }
+};
+function newState(key, over = {}) {
+  const c = CASES[key];
+  return { key, scene: makeScene(!!c.flat), shape: c.shape, n: c.n, within: c.within, mouse: { ...c.mouse }, cz: 0, you: false, side: "left", placed: false, cancelled: false, opt: "A", ...over };
+}
+
+/* ============ what the area is and whom it reaches, at the mouse and the height ============ */
+function evalState(S) {
+  const sc = S.scene, user = sc.creatures.find(c => c.user), uC = center(user);
+  const seen = sc.creatures.filter(c => c.user || !wallBlocks(sc, uC, center(c)));   // a creature the user can't perceive is left out of everything
+  const m = S.mouse, isLine = S.shape === "line", isEm = S.shape === "emanation";
+  let st, lineSet = null, origin, around = null, locked = false, lockWho = "", cut = false, hasTie = false, lineCells = null, aim = null;
+  if (S.shape === "burst") {
+    const cx = clamp(Math.round(m.x), 0, COLS), cy = clamp(Math.round(m.y), 0, ROWS);
+    st = { shape: "burst", radius: S.n, cx, cy, cz: S.cz }; origin = { x: cx, y: cy };
+  } else if (isEm) {
+    const j = clamp(Math.floor(m.x), 0, COLS - 1), i = clamp(Math.floor(m.y), 0, ROWS - 1);
+    around = seen.find(c => j >= c.x && j < c.x + c.size && i >= c.y && i < c.y + c.size) ?? null;
+    if (around) { st = { shape: "emanation", radius: S.n, cx: around.x, cy: around.y, cz: around.z, originSize: around.size }; origin = center(around); locked = true; lockWho = around.name; }
+    else { st = { shape: "emanation", radius: S.n, cx: j, cy: i, cz: S.cz, originSize: 1 }; origin = { x: j + 0.5, y: i + 0.5 }; }
+  } else {
+    const start = { x: user.x, y: user.y };
+    aim = { x: clamp(Math.floor(m.x), 0, COLS - 1), y: clamp(Math.floor(m.y), 0, ROWS - 1) };
+    const full = lineSquares(start, aim, S.n, S.side).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
+    lineCells = cutLine(full, start, (p, c) => wallBlocks(sc, { x: p.x + 0.5, y: p.y + 0.5 }, { x: c.x + 0.5, y: c.y + 0.5 }));
+    cut = lineCells.length < full.length; hasTie = full.some(c => c.tie);
+    lineSet = new Set(lineCells.map(c => `${c.x},${c.y}`));
+    st = { shape: "line", radius: S.n, cx: user.x, cy: user.y, cz: user.z, lineHeight: 1 }; origin = uC; locked = true; lockWho = user.name;
+  }
+  // the squares: ground level (filled) and the widest reach at any level (dashed)
+  const ground = [], reach = [], pad = S.n + 4;
+  for (let i = Math.max(0, st.cy - pad); i < Math.min(ROWS, st.cy + pad + 1); i++) for (let j = Math.max(0, st.cx - pad - (isLine ? 4 : 0)); j < Math.min(COLS, st.cx + pad + 1 + (isLine ? 4 : 0)); j++) {
+    let any = false;
+    for (let k = 0; k < ZTOP && !any; k++) any = cubeInArea(j, i, k, st, lineSet);
+    if (any) reach.push({ x: j, y: i });
+    if (cubeInArea(j, i, 0, st, lineSet)) ground.push({ x: j, y: i });
+  }
+  // the Distance, counting height: the larger of flat and vertical, plus half the smaller (rounded down)
+  let flat = 0, up = 0, dist = 0;
+  if (S.within && !(around && around.user)) {
+    if (S.shape === "burst") flat = Math.min(...[[-1, -1], [0, -1], [-1, 0], [0, 0]].map(([dx, dy]) => cost2d(st.cy + dy - user.y, st.cx + dx - user.x)));
+    else if (around) { flat = Infinity; for (let a = 0; a < around.size; a++) for (let b = 0; b < around.size; b++) flat = Math.min(flat, cost2d(around.y + a - user.y, around.x + b - user.x)); }
+    else flat = cost2d(st.cy - user.y, st.cx - user.x);
+    up = Math.abs(st.cz - user.z);
+    dist = Math.max(1, withHeight(flat, up));
+  }
+  const tooFar = !!S.within && dist > S.within;
+  // book, Chapter 3, Areas: you need Line of Effect to the Point of Origin to place the area
+  const noOrg = !tooFar && !isLine && around !== user && wallBlocks(sc, center(user), origin);
+  const far = tooFar || noOrg;   // red: it can't be placed here
+  // each creature, at its own height
+  const hits = [], blocked = [], above = [], below = [];
+  for (const c of seen) {
+    if (isLine && c.user) continue;
+    if (around && c === around && !S.you) continue;
+    const ev = evaluateCreature(c, st, lineSet);
+    if (!ev.hit && !ev.missedByHeight) continue;
+    const noLoE = !isLine && c !== around && wallBlocks(sc, origin, center(c));   // Line of Effect from the Point of Origin
+    if (ev.hit) (noLoE ? blocked : hits).push(c);
+    else if (!noLoE) (ev.reason === "Below blast" ? below : above).push(c);
+  }
+  const near = [...hits, ...above, ...below];
+  const sideOpen = (!locked && S.cz !== 0) || near.some(c => c.z !== 0) || (!!around && around.z !== 0);
+  const empty = isLine && !lineCells.length;
+  return { st, lineSet, lineCells, aim, origin, around, locked, lockWho, cut, hasTie, ground, reach, flat, up, dist, far, tooFar, noOrg, hits, blocked, above, below, near, sideOpen, empty, user, seen };
+}
+
+/* ============ the side view ============ */
+const U = 14;
+let clipN = 0;
+function sideModel(S, R) {
+  const st = R.st, n = S.n, osz = st.shape === "emanation" ? (st.originSize || 1) : 1;
+  const statusOf = c => (R.hits.includes(c) ? "Hit" : R.above.includes(c) ? "Above" : "Below");
+  let x0 = 0, x1 = 0, areaTop = 0;
+  const boxes = [];
+  const list = R.far ? [] : R.near;
+  for (const c of list) {
+    let bx = 0;
+    if (st.shape === "burst") {
+      let best = null;
+      for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) {
+        const dx = c.x + b + 0.5 - st.cx, hd = Math.hypot(dx, c.y + a + 0.5 - st.cy);
+        if (!best || hd < best.hd - 1e-9) best = { hd, right: dx >= 0 };
+      }
+      bx = best.right ? best.hd - 0.5 : -(best.hd - 0.5) - c.size;
+    } else if (st.shape === "emanation") {
+      if (c === R.around) bx = 0;
+      else {
+        let d = Infinity;
+        for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) for (let p = 0; p < osz; p++) for (let q = 0; q < osz; q++) d = Math.min(d, cost2d(c.y + a - (st.cy + p), c.x + b - (st.cx + q)));
+        bx = center(c).x >= R.origin.x ? osz - 1 + d : -d - (c.size - 1);
+      }
+    } else {
+      let idx = Infinity;
+      R.lineCells.forEach((q, k) => { if (q.x >= c.x && q.x < c.x + c.size && q.y >= c.y && q.y < c.y + c.size) idx = Math.min(idx, k + 1); });
+      bx = idx;
+    }
+    boxes.push({ c, x: bx, w: c.size, z: c.z, status: statusOf(c) });
+  }
+  boxes.sort((a, b) => a.x - b.x || a.z - b.z);
+  boxes.forEach((b, i) => { b.num = i + 1; });
+  if (st.shape === "burst") { x0 = -(n + 1); x1 = n + 1; areaTop = st.cz + n; }
+  else if (st.shape === "emanation") { x0 = -(n + 1); x1 = osz + n + 1; areaTop = st.cz + osz + n; }
+  else { x0 = 0; x1 = n + 2; areaTop = st.cz + 1; }
+  for (const b of boxes) { x0 = Math.min(x0, Math.floor(b.x)); x1 = Math.max(x1, Math.ceil(b.x + b.w)); }
+  const top = Math.min(ZTOP, Math.max(3, areaTop, ...boxes.map(b => b.z + b.w)));
+  const cells = [];
+  for (let k = 0; k < top; k++) for (let x = x0; x < x1; x++) {
+    let inA = false;
+    if (st.shape === "burst") inA = Math.hypot(x + 0.5, k + 0.5 - st.cz) <= n + 0.01;
+    else if (st.shape === "emanation") {
+      const d = x < 0 ? -x : x >= osz ? x - osz + 1 : 0;
+      for (let dk = 0; dk < osz && !inA; dk++) inA = withHeight(d, Math.abs(k - (st.cz + dk))) <= n;
+    } else inA = x >= 1 && x <= R.lineCells.length && k === st.cz;
+    if (inA) cells.push({ x, k });
+  }
+  return { x0, x1, top, cells, boxes, osz, st };
+}
+function sideHtml(S, R) {
+  const M = sideModel(S, R), st = M.st, AX = 20, PT = 8, PB = 7;
+  const W = AX + (M.x1 - M.x0) * U + 4, H = PT + M.top * U + PB;
+  const X = x => AX + (x - M.x0) * U, Y = k => PT + (M.top - k) * U;
+  const tint = R.far ? "#d9534a" : "#a88540", edge = R.far ? "#d9534a" : "#e6c67c";
+  let g = "";
+  for (let k = 0; k <= M.top; k++) {
+    g += `<line x1="${AX}" y1="${Y(k)}" x2="${W - 4}" y2="${Y(k)}" stroke="rgba(239,230,213,${k ? 0.1 : 0})"/>`;
+    if (k % 2 === 0) g += `<text x="${AX - 5}" y="${Y(k) + 4}" text-anchor="end" font-size="11" fill="#b8a589">${k}</text>`;
+  }
+  if (st.shape === "burst") {   // the Burst's rule drawn exactly: a cube is in when its middle is within the circle
+    const id = `svclip${++clipN}`;
+    g += `<clipPath id="${id}"><rect x="${AX}" y="${Y(M.top)}" width="${W - 4 - AX}" height="${M.top * U}"/></clipPath><circle cx="${X(0)}" cy="${Y(st.cz)}" r="${S.n * U}" fill="${tint}" fill-opacity=".5" stroke="${edge}" stroke-width="1.5" clip-path="url(#${id})"/>`;
+  } else for (const c of M.cells) g += `<rect x="${X(c.x)}" y="${Y(c.k + 1)}" width="${U}" height="${U}" fill="${tint}" fill-opacity=".5" stroke="${edge}" stroke-opacity=".45"/>`;
+  g += `<line x1="${AX}" y1="${Y(0)}" x2="${W - 4}" y2="${Y(0)}" stroke="#efe6d5" stroke-width="2"/>`;
+  for (const b of M.boxes) {
+    const hit = b.status === "Hit", x = X(b.x), y = Y(b.z + b.w), s = b.w * U;
+    if (b.z > 0) g += b.c.fly ? `<line x1="${x + s / 2}" y1="${y + s}" x2="${x + s / 2}" y2="${Y(0)}" stroke="#98866c" stroke-dasharray="2 2"/>` : `<rect x="${x}" y="${y + s}" width="${s}" height="${Y(0) - y - s}" fill="#4a4136"/>`;
+    g += `<rect x="${x + 1}" y="${y + 1}" width="${s - 2}" height="${s - 2}" fill="#16110e" stroke="${hit ? "#d1ad62" : "#b8a589"}" stroke-width="${hit ? 2 : 1}"${hit ? "" : ' stroke-dasharray="3 2"'}/>`;
+    g += `<text x="${x + s / 2}" y="${y + s / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${hit ? "#d1ad62" : "#efe6d5"}">${b.num}</text>`;
+  }
+  // the Point of Origin
+  if (st.shape === "burst") g += `<rect x="${X(0) - 4}" y="${Y(st.cz) - 4}" width="8" height="8" fill="#efe6d5" stroke="#16110e" transform="rotate(45 ${X(0)} ${Y(st.cz)})"/>`;
+  else if (st.shape === "emanation") g += `<rect x="${X(0)}" y="${Y(st.cz + M.osz)}" width="${M.osz * U}" height="${M.osz * U}" fill="none" stroke="#efe6d5" stroke-width="2"/>`;
+  else g += `<rect x="${X(0)}" y="${Y(st.cz + 1)}" width="${U}" height="${U}" fill="none" stroke="#efe6d5" stroke-width="2"/>`;
+  const mark = s => (s === "Hit" ? '<svg width="9" height="9"><rect x="1" y="1" width="7" height="7" fill="#d1ad62"/></svg>' : s === "Above" ? '<svg width="9" height="9"><path d="M4.5 1 8.5 8H.5Z" fill="#b8a589"/></svg>' : '<svg width="9" height="9"><path d="M.5 1h8L4.5 8Z" fill="#b8a589"/></svg>');
+  const rows = M.boxes.map(b => `<div class="sv-row${b.status === "Hit" ? " hit" : ""}"><i class="num">${b.num}</i><span class="nm">${esc(b.c.name)}</span><span class="at">${htWord(b.z)}</span><span class="st${b.status === "Hit" ? " hit" : ""}">${mark(b.status)}${b.status}</span></div>`).join("");
+  const oWord = st.shape === "line" ? `Line at ${st.cz > 0 ? htWord(st.cz) : "ground level"}` : `Origin ${st.cz > 0 ? htWord(st.cz) : "on the ground"}`;
+  const dist = S.within && R.up > 0 ? `<div class="sv-dist${R.tooFar ? " warn" : ""}">Distance ${R.dist} sq. (${R.flat} flat, ${R.up} up; max ${S.within})</div>` : "";
+  return `<div class="sv"><div class="sv-head"><b>Side view</b><span>${oWord}</span></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>${rows}${dist}</div>`;
+}
+
+/* ============ the bar ============ */
+function barHtml(S, R) {
+  const isLine = S.shape === "line", isEm = S.shape === "emanation";
+  const head = isLine ? `Line ${S.n}` : `${S.n} ${isEm ? "Emanation" : "Burst"} within ${S.within} sq.`;
+  const names = l => l.map(c => esc(c.name)).join(", ");
+  if (S.placed) {
+    const text = R.hits.length ? `Targets: ${names(R.hits)}.` : "No creature in the area.";
+    const note = R.blocked.length ? `<span class="lb-note">No Line of Effect: ${names(R.blocked)}.</span>` : "";
+    return `<div class="bar"><span class="lb-head">${head}</span><span class="lb-text">${text}</span>${note}<span class="lb-acts"><span class="lb-sp"></span><button type="button" data-act="again">Place again</button></span></div>`;
+  }
+  const en = R.hits.filter(c => c.side !== R.user.side).length, al = R.hits.length - en;
+  const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", R.blocked.length ? `${R.blocked.length} blocked (No LoE)` : "",
+    R.above.length ? `${R.above.length} above` : "", R.below.length ? `${R.below.length} below` : ""].filter(Boolean);
+  let text;
+  if (R.noOrg) text = `<span class="lb-warn">No Line of Effect to the Point of Origin.</span>`;
+  else if (R.far) text = `<span class="lb-warn">Too far: ${R.dist} sq. (max ${S.within}).</span>`;
+  else if (R.empty) text = "";
+  else text = (parts.length ? parts.join(", ") : isLine ? `${R.ground.length} square${R.ground.length === 1 ? "" : "s"}` : `${R.ground.length} square${R.ground.length === 1 ? "" : "s"} at ground level`) + (R.cut ? " · cut by a wall" : "");
+  const z = R.st.cz, zw = z > 0 ? `${z} sq. up` : "ground";
+  const ht = `<span class="lb-ht"><span class="lbl">Height</span><button type="button" data-act="down" aria-label="Lower"${R.locked || z <= 0 ? " disabled" : ""}>Q &minus;</button><b>${zw}</b><button type="button" data-act="up" aria-label="Raise"${R.locked || z >= HMAX ? " disabled" : ""}>+ E</button>${R.locked ? `<span class="who">${esc(R.lockWho)}'s</span>` : ""}</span>`;
+  const tie = isLine ? `<button type="button" data-act="tie"${R.hasTie ? "" : " disabled"}>Tie: ${S.side === "right" ? "Right" : "Left"}</button>` : "";
+  const you = isEm ? `<button type="button" class="lb-you${S.you && R.around ? " on" : ""}" data-act="you" aria-pressed="${S.you && R.around ? "true" : "false"}"${R.around ? "" : " disabled"}><i class="lb-box"></i>${R.around && !R.around.user ? "Target too" : "You too"}</button>` : "";
+  return `<div class="bar"><span class="lb-head">${head}</span><span class="lb-text">${text}</span>${ht}<span class="lb-acts">${tie}${you}<button type="button" class="fill" data-act="place"${R.far || R.empty ? " disabled" : ""}>Place</button><span class="lb-sp"></span><button type="button" data-act="cancel">Cancel</button></span></div>`;
+}
+
+/* ============ the map ============ */
+function outline(cells, attrs) {
+  const set = new Set(cells.map(c => `${c.x},${c.y}`)), has = (x, y) => set.has(`${x},${y}`);
+  let d = "";
+  for (const c of cells) {
+    const x = c.x * CELL, y = c.y * CELL;
+    if (!has(c.x, c.y - 1)) d += `M${x} ${y}h${CELL}`;
+    if (!has(c.x, c.y + 1)) d += `M${x} ${y + CELL}h${CELL}`;
+    if (!has(c.x - 1, c.y)) d += `M${x} ${y}v${CELL}`;
+    if (!has(c.x + 1, c.y)) d += `M${x + CELL} ${y}v${CELL}`;
+  }
+  return d ? `<path d="${d}" fill="none" ${attrs}/>` : "";
+}
+const plate = (x, y, text, warn) => { const w = Math.round(text.length * 6.1) + 14; return `<g><rect x="${x - w / 2}" y="${y - 19}" width="${w}" height="19" fill="#1f1c18" fill-opacity=".95" stroke="${warn ? "#d9534a" : "#6b5d45"}"/><text x="${x}" y="${y - 5.5}" text-anchor="middle" font-size="12" font-weight="600" fill="#ece3cf">${esc(text)}</text></g>`; };
+function mapSvg(S, R) {
+  const sc = S.scene, W = COLS * CELL, H = ROWS * CELL;
+  let g = `<rect width="${W}" height="${H}" fill="#2b2722"/><rect x="${19 * CELL}" y="${3 * CELL}" width="${8 * CELL}" height="${11 * CELL}" fill="#25211d"/>`;
+  for (const l of sc.ledges) g += `<rect x="${l.x * CELL}" y="${l.y * CELL}" width="${l.w * CELL}" height="${l.h * CELL}" fill="#3d362c"/><path d="M${l.x * CELL} ${(l.y + l.h) * CELL + 3}h${l.w * CELL + 3}v${-l.h * CELL}" fill="none" stroke="#120f0c" stroke-width="6"/><text x="${l.x * CELL + 6}" y="${l.y * CELL + 15}" font-size="12" fill="#b8a589">Ledge, ${l.z} sq. up</text>`;
+  let grid = "";
+  for (let j = 1; j < COLS; j++) grid += `M${j * CELL} 0v${H}`;
+  for (let i = 1; i < ROWS; i++) grid += `M0 ${i * CELL}h${W}`;
+  g += `<path d="${grid}" stroke="rgba(239,230,213,.08)" fill="none"/>`;
+  const live = !S.cancelled && !!R;
+  if (live) {
+    const st = R.st, red = R.far, col = red ? "#d9534a" : "#a88540", edge = red ? "#d9534a" : "#e6c67c";
+    if (S.within && !S.placed) {   // the Distance's reach at this height (today's gold outline)
+      const lim = [];
+      for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (withHeight(cost2d(i - R.user.y, j - R.user.x), Math.abs(st.cz - R.user.z)) <= S.within) lim.push({ x: j, y: i });
+      g += outline(lim, 'stroke="#d2a75a" stroke-width="1.5" stroke-opacity=".5"');
+    }
+    for (const c of R.ground) g += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${col}" fill-opacity="${red ? 0.35 : S.placed ? 0.32 : 0.45}"/>`;
+    if (R.reach.length !== R.ground.length) g += outline(R.reach, `stroke="${edge}" stroke-width="2" stroke-dasharray="7 5"`);
+    g += outline(R.ground, `stroke="${edge}" stroke-width="2"`);
+    if (st.shape === "line" && R.aim && R.lineCells.length) g += `<line x1="${R.origin.x * CELL}" y1="${R.origin.y * CELL}" x2="${(R.aim.x + 0.5) * CELL}" y2="${(R.aim.y + 0.5) * CELL}" stroke="#fff" stroke-width="1.5" stroke-opacity=".7"/>`;
+  }
+  if (live && R.st.shape !== "line" && !R.around) { const x = R.origin.x * CELL, y = R.origin.y * CELL; g += `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="#efe6d5" stroke="#16110e" transform="rotate(45 ${x} ${y})"/>`; }   // the Point of Origin
+  for (const w of sc.walls) g += `<line x1="${w.x1 * CELL}" y1="${w.y1 * CELL}" x2="${w.x2 * CELL}" y2="${w.y2 * CELL}" stroke="#0d0b09" stroke-width="9" stroke-linecap="square"/><line x1="${w.x1 * CELL}" y1="${w.y1 * CELL}" x2="${w.x2 * CELL}" y2="${w.y2 * CELL}" stroke="#8a7b62" stroke-width="5" stroke-linecap="square"/>`;
+  const seen = new Set((R?.seen ?? sc.creatures).map(c => c.id));
+  for (const c of sc.creatures) {
+    const p = center(c), cx = p.x * CELL, cy = p.y * CELL, r = c.size * CELL / 2 - 3, vis = seen.has(c.id);
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.side === "ally" ? "#2e5c6b" : "#7a2c29"}" fill-opacity="${vis ? 1 : 0.25}" stroke="${vis ? "#120f0c" : "#b8a589"}" stroke-width="${vis ? 2 : 1}"${vis ? "" : ' stroke-dasharray="3 3"'}/>`;
+    g += `<text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f6eedc" fill-opacity="${vis ? 1 : 0.5}">${c.abbr}</text>`;
+    g += `<text x="${cx}" y="${(c.y + c.size) * CELL + 11}" text-anchor="middle" font-size="12" font-weight="600" fill="${vis ? "#efe6d5" : "#b8a589"}" stroke="#16110e" stroke-width="3" paint-order="stroke">${esc(c.name)}${vis ? "" : ", unseen"}</text>`;
+    if (c.z > 0) g += `<rect x="${(c.x + c.size) * CELL - 21}" y="${c.y * CELL - 2}" width="23" height="15" fill="#171411" stroke="#6b5d45"/><text x="${(c.x + c.size) * CELL - 9.5}" y="${c.y * CELL + 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#ece3cf">+${c.z}</text>`;
+  }
+  if (live && !R.far) {
+    for (const c of R.hits) {
+      const p = center(c), cx = p.x * CELL, cy = p.y * CELL, r = c.size * CELL * 0.56;
+      g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#d2a75a" stroke-width="3"/>`;
+      if (S.placed) for (const a of [45, 135, 225, 315]) g += `<path d="M${cx + r + 7} ${cy - 5}l-8 5 8 5z" fill="#d2a75a" stroke="#16110e" transform="rotate(${a} ${cx} ${cy})"/>`;
+    }
+    for (const c of R.blocked) g += plate(center(c).x * CELL, c.y * CELL - 3, "No Line of Effect", true);
+  }
+  return `<svg class="map" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+/* ============ a stage: the map, the bar and the side view (the live one and every still) ============ */
+function mountStage(el, S, { live = false } = {}) {
+  el.classList.add("stage");
+  el.innerHTML = '<div class="mapbox"></div><div class="dock"></div><div class="sv-float" hidden></div>';
+  const mapbox = el.children[0], dock = el.children[1], fl = el.children[2];
+  let lastDock = null;
+  function render() {
+    const R = S.cancelled ? null : evalState(S);
+    mapbox.innerHTML = mapSvg(S, R);
+    el.classList.toggle("far", !!R?.far && !S.placed);
+    el.classList.toggle("idle", S.cancelled || S.placed);
+    const open = !!R && R.sideOpen, side = open ? sideHtml(S, R) : "";
+    const dh = R ? (open && S.opt === "A" ? side : "") + barHtml(S, R) : "";
+    if (dh !== lastDock) { dock.innerHTML = dh; lastDock = dh; }
+    fl.hidden = !(open && S.opt === "B");
+    if (!fl.hidden) {
+      fl.innerHTML = side;
+      const xs = R.reach.map(c => c.x), ys = R.reach.map(c => c.y), ox = R.origin.x, oy = R.origin.y;
+      const bx0 = (xs.length ? Math.min(...xs) : ox) * CELL, bx1 = (xs.length ? Math.max(...xs) + 1 : ox) * CELL, by0 = (ys.length ? Math.min(...ys) : oy) * CELL;
+      const w = fl.offsetWidth, h = fl.offsetHeight, SW = COLS * CELL, SH = ROWS * CELL;
+      let top = clamp(by0, 8, SH - h - 8);
+      const covers = l => R.seen.filter(c => (c.x + c.size) * CELL > l && c.x * CELL < l + w && (c.y + c.size) * CELL + 14 > top && c.y * CELL < top + h).length;
+      const rightX = bx1 + 12, leftX = bx0 - 12 - w, rOk = rightX + w <= SW - 8, lOk = leftX >= 8;
+      let left = rOk && (!lOk || covers(rightX) <= covers(leftX)) ? rightX : lOk ? leftX : rightX;
+      const d = { l: dock.offsetLeft, t: dock.offsetTop, r: dock.offsetLeft + dock.offsetWidth };
+      if (left < d.r + 8 && top + h > d.t - 8) { if (d.t - h - 16 >= 8) top = d.t - h - 16; else left = Math.min(SW - w - 8, d.r + 12); }
+      fl.style.left = `${Math.max(8, left)}px`; fl.style.top = `${top}px`;
+    }
+    el.dataset.side = open ? S.opt : "closed";
+  }
+  const act = a => {
+    const R = S.cancelled ? null : evalState(S);
+    if (a === "again") { S.placed = false; S.cancelled = false; }
+    else if (S.placed || S.cancelled || !R) return;
+    else if (a === "up" && !R.locked) S.cz = Math.min(HMAX, S.cz + 1);
+    else if (a === "down" && !R.locked) S.cz = Math.max(0, S.cz - 1);
+    else if (a === "tie") { if (R.hasTie) S.side = S.side === "left" ? "right" : "left"; }
+    else if (a === "you") { if (R.around) S.you = !S.you; }
+    else if (a === "place") { if (!R.far && !R.empty) S.placed = true; }
+    else if (a === "cancel") S.cancelled = true;
+    render();
+  };
+  if (live) {
+    mapbox.addEventListener("pointermove", ev => {
+      if (S.placed || S.cancelled) return;
+      const r = mapbox.getBoundingClientRect();
+      S.mouse = { x: (ev.clientX - r.left) / CELL, y: (ev.clientY - r.top) / CELL };
+      render();
+    });
+    mapbox.addEventListener("pointerdown", ev => { if (ev.button === 0) act("place"); });
+    dock.addEventListener("click", ev => { const b = ev.target.closest("button[data-act]"); if (b && !b.disabled) act(b.dataset.act); });
+    window.addEventListener("keydown", ev => {
+      if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      const k = ev.key.toLowerCase();
+      if (k === "q") act("down");
+      else if (k === "e") act("up");
+      else if (k === "escape") act("cancel");
+      else if (k === "tab" && !S.placed && !S.cancelled && S.shape !== "burst") { ev.preventDefault(); act(S.shape === "line" ? "tie" : "you"); }
+    });
+  }
+  render();
+  return { render, act, state: S };
+}
+
+/* ============ the page ============ */
+let liveS = newState("burst");
+const liveEl = document.getElementById("live");
+const stage = mountStage(liveEl, liveS, { live: true });
+const casesEl = document.getElementById("cases"), optsEl = document.getElementById("opts");
+casesEl.innerHTML = Object.entries(CASES).map(([k, c]) => `<button type="button" data-case="${k}">${c.label}</button>`).join("");
+function sync() {
+  casesEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.case === liveS.key ? "true" : "false"));
+  optsEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.opt === liveS.opt ? "true" : "false"));
+}
+casesEl.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; Object.assign(liveS, newState(b.dataset.case, { opt: liveS.opt })); stage.render(); sync(); b.blur(); });
+optsEl.addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; liveS.opt = b.dataset.opt; stage.render(); sync(); b.blur(); });
+document.getElementById("again").addEventListener("click", ev => { Object.assign(liveS, newState(liveS.key, { opt: liveS.opt })); stage.render(); ev.currentTarget.blur(); });
+sync();
+
+const STILLS = [
+  ["flat", {}, "<b>Flat ground.</b> Every creature in the area stands on the ground and the height is untouched: the bar only."],
+  ["burst", {}, "<b>3 Burst on the ground.</b> The Harpy and the Goblin Archer are over squares it covers, so the side view opens: both Above."],
+  ["burst", { cz: 2 }, "<b>Raised 2.</b> 24 squares of ground are left inside the dashed reach of 32. Mira drops out: Below."],
+  ["burst", { cz: 4 }, "<b>Raised 4.</b> No square of ground is covered. Only the Harpy is hit."],
+  ["emcr", {}, "<b>2 Emanation around the Harpy.</b> It takes the Harpy's height, 3 squares up, and Q / E is off."],
+  ["burst", { cz: 2, mouse: { x: 18.1, y: 4.1 } }, "<b>Too far.</b> 10 squares flat and 2 up count as 11."],
+  ["burst", { cz: 0, mouse: { x: 20.1, y: 10.1 } }, "<b>Behind a wall.</b> Kael has no Line of Effect to the Point of Origin, so the area can't go there."]
+];
+const stillsEl = document.getElementById("stills");
+for (const [key, over, cap] of STILLS) {
+  const box = document.createElement("div"); box.className = "still";
+  box.innerHTML = `<p class="cap">${cap}</p><div></div>`;
+  stillsEl.append(box);
+  mountStage(box.lastElementChild, newState(key, over));
+}
+window.__mock = { stage, evalState, get S() { return liveS; } };
+</script>
+</body>
+</html>
