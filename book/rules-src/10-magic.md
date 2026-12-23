@@ -6,7 +6,7 @@
 
 ## Spells
 
-A **spell** is an Action with the **Spell** trait. It has a **Path**, what its magic is made of, and a **School**, what its magic does. Its bar writes both with the **ranks** it needs, before its Frequency and cost: **Fire 1 • Evocation 1 · Round · 2 AP**. To **cast** a spell is to use its Action. A [Divine] or [Magical] Action without the Spell trait, such as the Paladin's, is not a spell.
+A **spell** is an Action with the **Spell** trait. It has a **Path**, what its magic is made of, and a **School**, what its magic does. Its bar writes both with the **ranks** it needs, before its Frequency and cost: **Fire 1 • Evocation 1 · Round · 2 AP**. To **cast** a spell is to use its Action. A [Divine] or [Magical] Action without the Spell trait is not a spell.
 
 You can cast a spell you know when your rank in its Path and your rank in its School are at least the ones it writes. When a spell writes more than one Path or more than one School, you need every rank it writes, and it is a spell of each of them.
 
@@ -79,10 +79,10 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Surge
 
-Every PC has **Surge**. Spells spend it, and so do some class upgrades (see [[Hallmarks and Picks]]).
+Every PC has **Surge**, but only spells spend it.
 
 - **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor lower it (see [[Armor Categories and Drawbacks]]).
-- **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical, your class's hook or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
+- **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
 - **Spending:** spending Surge doesn't lower your Escalation. A spell that costs Surge writes the cost beside its AP ("2 AP · 1 Surge"), and each stretch has its own (see [[Overcast]]).
 - **The end:** your Surge is gone when the encounter ends (see [[Magic Outside an Encounter]] for what you have then).
 

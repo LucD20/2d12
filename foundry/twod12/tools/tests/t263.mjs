@@ -11,7 +11,7 @@ const book = f => fs.readFileSync(ROOT + "../../book/" + f, "utf8");
 
 console.log("--- (1) Stacking and Judge");
 // v0.0.422 (Lucas): the general per-giver rule became Judge's own line ("Two Paladins can Judge the same creature"); Chapter 2 says "A card can say otherwise".
-console.log("Chapter 2:", book("rules-src/02-turns.md").includes("**A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature."), "| the card has no reduction (v0.0.527):", !book("cards/stage0/paladin.json").includes("you can reduce that damage by your Power Modifier"));
+console.log("Chapter 2:", book("rules-src/02-turns.md").includes("**A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one."), "| the card has no reduction (v0.0.527):", !book("cards/stage0/paladin.json").includes("you can reduce that damage by your Power Modifier"));
 const J = src("module/judge.mjs");
 console.log("Foundry has no reduction to ask about (v0.0.527):", !J.includes("judgeReductions") && !J.includes("askJudge"), "| each Paladin's own mark (two Judges):", J.includes("export const isJudgedBy = (judge, target)"));
 

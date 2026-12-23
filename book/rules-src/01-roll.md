@@ -260,7 +260,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 | **Requirement** | What must be true to use the card (see [[Requirements]]). |
 | **Interrupt**, **Trigger** | The moment a [[Reactions\|Reaction]] answers. |
 | **Setup** | What happens before the rest of the Action (see [[Setup]]). |
-| A word in bold (**Smite dice**, **Judged**) | A word the card defines for its own text. |
+| Another word in bold | A word the card defines for its own text. |
 | **Effect** | What happens when the card is used, whatever the roll. Before the roll's line, it happens before the roll; after the Tiers, after them. |
 | **Bloodied**, **Strained**, **Bloodied/Strained** | What happens only against a target that is Bloodied, Strained, or either (see [[Effect Timing]]). |
 | **Critical** | An extra result on a [[Critical]], under Tier 3. |
@@ -274,7 +274,7 @@ The lines are written in the order they happen.
 - **A Version** is the same Action at another cost. Its heading is the cost ("1 AP", "2 AP"), and you pay the cost of the Version you use. The card's cost lists them all: "2 or 3 AP", "1, 2 or 3 AP".
 - **A Mode** is one of several things the card can do at the same cost. Its heading is the Mode's name, followed by the traits only that Mode has. Each time you use the card, you choose one Mode.
 - **Each part** has its own lines, and its own Distance, Area and Target when they differ. Lines written above the parts belong to all of them.
-- **A costlier Version** that rolls the same Tiers as a cheaper one writes only what it adds: "**3 AP:** As the 2 AP Version, with 1 more Smite die on every Tier" is the 2 AP Version's Tiers with the die added, plus its own lines.
+- **A costlier Version** that rolls the same Tiers as a cheaper one writes only what it adds: "**3 AP:** As the 2 AP Version, with 1 more die on every Tier" is the 2 AP Version's Tiers with the die added, plus its own lines.
 - **The Frequency** counts every use of the card, whichever Version or Mode.
 
 Target counts are spelled out in words; distances, areas and other mechanical values use numerals. A distance in squares is written with "sq." (**Distance: 5 sq.**).

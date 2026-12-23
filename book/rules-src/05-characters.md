@@ -9,7 +9,7 @@
 4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Place your Defense points in Armor Defense, Ward Defense or Health (see [[Defense Points]]). Choose which hand is your main hand (see [[Hands]]).
 5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses and your Defense points in Health (neither can be under a third of the total, rounded up). Your Health Pool is the two added together.
 6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
-7. **Level 1.** Take what your class's level list gives at level 1: its Features, its **Hallmark Action** and **Hallmark Reaction** (a choice of two each) (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
+7. **Level 1.** Take what your class's level list gives at level 1 (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
 8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
 
 > [!tbd]
@@ -32,35 +32,25 @@ Your class gives you Attribute increases, a **high** and a **low Health value** 
 
 When you pick your class, you choose its Attribute increases when they say "or", and the order of its Modifiers. These choices can't be changed later.
 
-Each class is written in its own document: [[Paladin]], [[Archer]] and, as a playtest trial, the [[Sorcerer]] (its Fire Bloodline).
+Each class is written in its own document.
 
-### Hallmarks and Picks
+### Hallmarks
 
-Over its first levels, every class gives you the same kinds of things:
+Some classes give you one or both of these at level 1:
 
 - A **Hallmark Action**: a choice of two Actions that are the class's fantasy; you take one, and the other is not yours.
 - A **Hallmark Reaction**: a choice of two Reactions, the same way.
-- An **Encounter Pick**.
-- The **Apex**, at level 4 (see [[Escalation Abilities]]).
-- **Class upgrades**, at levels 4, 8 and 12: you choose two from your class's list. Each changes one of your class's own cards (a new Version, a wider reach, a second target), and some are spent with [[Surge]]: a martial class's Surge uses come this way.
-- Its **Features**.
 
-**A caster class** (the [[Sorcerer]]) gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
-
-A **Pick** is one choice from the Actions a class offers beyond the ones it gives you at level 1 (the Hallmark Action and the Hallmark Reaction among them): the level list says how many Picks you take at each level and of which kind (an Encounter Pick is one of its Encounter Actions). Two classes' Picks don't need to match: each offers what fits it.
+**A caster class** gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
 
 ### Leveling Up
 
-Each class has a **level list**: what you gain at each level (Features, Actions and Picks). When you reach a new level, you take what its entry gives you. **Levels give options; Stages change the numbers** (below).
+Each class has a **level list**: what you gain at each level (Features, Actions and choices). When you reach a new level, you take what its entry gives you. **Levels give options; Stages change the numbers** (below).
 
-The first three levels have the same shape for every class:
+At level 1, whatever your class, you also gain a Skill Talent, your skill points, two Knowledge subjects and your folk feature.
 
-| Level | You gain |
-|---|---|
-| **1** | Your class's Features, a Hallmark Action, a Hallmark Reaction, a Skill Talent, your skill points and two Knowledge subjects (your folk feature comes with your folk) |
-| **2** | Your class's Escalation hook, an Encounter Pick, a Talent |
-| **3** | A Skill Talent, a skill point and an Art |
-| **4** | The Apex, two class upgrades, a Talent and the numbers of Stage 1 |
+> [!tbd]
+> Only level 1 is in the book for now. Levels 2 and above come back when level 1 is finished.
 
 ### Talents
 
@@ -71,7 +61,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents".
 
 > [!tbd]
-> The Talents are set aside for now, apart from the playtest PCs' Talents (the [[Playtest Talents]] document) while the first three levels of the classes are finished. **Every other Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
+> The Talents are set aside for now, apart from the playtest PCs' Talents (the [[Playtest Talents]] document) until level 1 of the classes is finished. **Every other Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
 
 ### Stages
 
@@ -84,13 +74,12 @@ The levels are grouped in **Stages**: **Stage 0** is levels 1 to 3, **Stage 1** 
 | **Defense points** | your class's points | +1 | | +2 |
 | **Health per Defense point** | 4 | 5 | 6 | 8 |
 | **Rally Points** | Rally + 1 | Rally + 2 | Rally + 3 | Rally + 4 |
-| **Class upgrades** | | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12 |
 | **Stage increases** | | +1 to two Attributes | | +1 to two Attributes |
 
 **Your Attributes don't grow with your level or your Stage**: from Stage 1, your [[Stage Increases]] raise them only for Saves, Attribute Actions and Attribute DCs. A Modifier is never above +4.
 
 > [!tbd]
-> Only Stage 0 is written so far: the classes' levels 4 and above, their Health steps for Stages 1, 2 and 3, and the Bestiary's later tables come after it.
+> The classes' Health steps for Stages 1, 2 and 3 and the Bestiary's later tables are not written yet.
 
 ### Stage Increases
 
@@ -116,7 +105,7 @@ Your **Signature Modifier** is the higher of your Arms Modifier and your Power M
 Your **Attributes** set your Checks (Initiative is one), your Saves, your Defenses against an Attribute, your rolls on the Dying and Shattered Tables and the Attribute Actions, such as Shove and Trip (see [[Rolls]]). From Stage 1, your [[Stage Increases]] add to your Saves, Attribute Actions and Attribute DCs.
 
 > [!example]
-> Lonny's Paladin has Arms Modifier +1 and Power Modifier +2 (his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.
+> Lonny has Arms Modifier +1 and Power Modifier +2 (his Signature Modifier is +2, from his Power Modifier). At level 4 he adds +1 to his Arms Modifier: +2 / +2. At level 12 both rise: +3 / +3.
 
 ### Defense Points
 
@@ -129,15 +118,7 @@ Your Armor Defense starts at **11** and your Ward Defense at **12** (see [[Defen
 They grow with your [[Stages|Stage]]: you gain 1 Defense point at **Stage 1** (level 4) and 2 at **Stage 3** (level 12), and place them the same way. A point in Health gives more at each Stage: 4 at Stage 0, 5 at Stage 1, 6 at Stage 2 and 8 at Stage 3. Your points already in Health grow when you reach the Stage, without moving.
 
 > [!example]
-> Lana's Paladin has 3 Defense points. She puts all three in Armor Defense: AD 14, WD 12. Two in Armor Defense and one in Health would give her AD 13, WD 12 and 4 more Vigor or Resolve. At level 4 she gains a point and puts it in Ward Defense: AD 14, WD 13.
+> Lana has 3 Defense points. She puts all three in Armor Defense: AD 14, WD 12. Two in Armor Defense and one in Health would give her AD 13, WD 12 and 4 more Vigor or Resolve. At level 4 she gains a point and puts it in Ward Defense: AD 14, WD 13.
 
 > [!tbd]
 > The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeholder: it is set when the classes' Stage Health steps are written. The 4 at Stage 0 holds.
-
-### Escalation Abilities
-
-Each class's **Apex** is chosen at level 4 (see [[Escalation]]).
-
-> [!tbd]
-> No class has an Escalation ability at levels 1 to 3 now; the Escalation abilities of levels 2 and 4 are being redesigned.
-

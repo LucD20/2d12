@@ -3,10 +3,6 @@
 
 An Action's traits are the words under its Flavor. Each trait below has a rule of its own, or is a word other rules and features refer to.
 
-### Archer, Paladin, Scoundrel and Sorcerer
-
-These are class traits. An Action with the Paladin trait is a **Paladin Action**: one the Paladin class gives you. An Action with the Archer trait is an **Archer Action**: one the Archer class gives you. An Action with the Scoundrel trait is a **Scoundrel Action**: one the Scoundrel class gives you. An Action with the Sorcerer trait is a **Sorcerer Action**: one the Sorcerer class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
-
 ### Area
 
 These Actions have an Area: they affect every creature in it and ignore Senses (see [[Areas]] and [[Senses]]).
@@ -26,6 +22,10 @@ When an Action has more than one of these traits, you choose which of them to ro
 You resolve a **[Chain] Action**'s targets **one at a time, in an order you choose** before the first roll. Each target is a **link**: one roll of yours against it, or its own Save for a [Chain, Save] Action. A link is resolved whole (its Tier, its damage, its effects, the Reactions to it) before the next begins.
 
 **The card says what stops the chain.** The link that stops it still happens; the targets after it are not affected. You pay the Action once, and it counts as one use, however many links are resolved. A target that is no longer a legal target when its link comes is skipped: the chain goes on.
+
+### Class Traits
+
+Every Action a class gives you carries a trait with the class's name. A card that names the trait means the Actions that class gives you. A class trait has no rules of its own: other rules, Features and Talents refer to it.
 
 ### Divine, Fear, Focus and Magical
 
@@ -81,7 +81,7 @@ A [Save] Action: its targets roll a Save instead of you rolling against their De
 
 ### Signature
 
-These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]). Signature is used for a class's own Actions, such as the Paladin's Smite.
+These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]). Signature is used for a class's own Actions.
 
 ### Spell, Paths and Schools
 
@@ -123,7 +123,7 @@ You can hold one [Woven] spell at a time (see [[Held Magic]]).
 
 ### Tags
 
-Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane** (the Paladin's Smite). A creature's Tags are listed in its stat block. Like traits with no rule of their own, a Tag does nothing by itself.
+Creatures have **Tags** instead of traits: words that other rules refer to, such as **Profane**. A creature's Tags are listed in its stat block. Like traits with no rule of their own, a Tag does nothing by itself.
 
 > [!tbd]
 > The list of Tags (Profane, Beast, Undead...) and what each one covers is not written yet.

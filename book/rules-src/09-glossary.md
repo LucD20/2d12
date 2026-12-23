@@ -14,8 +14,6 @@
 | [[Action Points\|**Action Points (AP)**]] | You start an encounter with 4 and regain 4 at the end of your turn (the AP left are lost). They pay for your next turn and, until it starts, for your Reactions. A turn begun with 0 AP still starts and ends, but takes no Action. |
 | [[Advance\|**Advance**]] | Normal movement, up to the given distance, in one piece: the movement left is lost; one Interact can fit inside the Advance Action. |
 | [[Rules Language\|**Ally**]] | A creature on your side. You are never your own ally. |
-| [[Escalation\|**Apex**]] | A class's big Encounter Action that needs Escalation 6; you choose one at level 4. |
-| [[Archer, Paladin, Scoundrel and Sorcerer\|**Archer Action**]] | An Action with the Archer trait: one the Archer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Areas\|**Area**]] | Where an Action's effect goes, written on its own line (with a Distance line when the area can be placed away from you). Those Actions have the Area trait: they target everyone they affect, ignoring Senses. |
 | [[Defenses\|**Armor**]] | Armor Defense (AD) — 11 + Defense points in it + items + bonuses − penalties. The Defense an [Arms] Action usually attacks. Armor worn gives a passive and drawbacks, not Armor Defense; wearing no armor lowers it by 2. |
 | [[Armor Materials\|**Armor Materials**]] | What an armor is made of: Cloth, Leather, Mail, Scale or Plate. A material does nothing by itself: other rules name it ("a target that wears Mail"). An NPC has the material of the armor it wears, or of its Natural Armor. |
@@ -40,7 +38,7 @@
 | [[Chain\|**Chain**]] | A trait: the Action's targets are resolved one at a time, in an order you choose; the card says what stops the chain. |
 | [[Charge\|**Charge**]] | A Basic Action (2 AP, Round): Advance in a straight line at least 3 squares toward a creature, then make a Basic Attack against it with a Melee weapon. |
 | [[Checks\|**Check**]] | A roll of one Attribute Modifier against a DC (13 unless stated); a skill Check adds a skill. |
-| [[Hallmarks and Picks\|**Class upgrade**]] | A change to one of your class's own cards (a new Version, a wider reach, a second target), chosen two at a time from your class's list at levels 4, 8 and 12; some are spent with Surge. |
+| [[Class Traits\|**Class trait**]] | A trait with a class's name, on every Action the class gives. It has no rules of its own: other rules and features refer to it. |
 | [[Senses\|**Clear**]] | You perceive the creature well: no penalty either way. |
 | [[Climbing\|**Climb**]] | A Move, Handle Basic Action (1 AP): an Athletics Check against a GM DC (usually 13) for sheer surfaces or pulling yourself up from a ledge. Easy climbs need no Check (2 squares per square in an Advance). |
 | [[Collision\|**Collision**]] | Where a Forced Movement stops when something blocks the destination the origin chose; the unused squares hurt. Nothing collides with a Prone, an Unconscious or a dead creature: the movement passes through its space. Such a creature, when moved, still collides; a creature the Action just killed is still moved. |
@@ -86,8 +84,7 @@
 | [[End of Encounter\|**EoE**]] | Until the encounter ends. When an encounter ends, every effect in turns or rounds ends with it, and so do Guard and Lingering. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Entering a Square\|**Enters a square**]] | A creature's own movement brings it into the square. When you move next to a creature, it has entered nothing. |
-| [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical and on your class's hook. A card that says Escalation N (the Apex: 6) can be used only while it is at least N, and your Escalation die (dE) grows with it. |
-| [[Escalation\|**Escalation hook**]] | Your class's event that, once an encounter, raises your Escalation by 1 (the Paladin: an ally becomes Bloodied or goes Down; the Archer: an enemy you damaged goes Down). |
+| [[Escalation\|**Escalation**]] | A PC's adrenaline, a level from 1 to 6: 1 + the party's Momentum at the start of an encounter, +1 at the start of every round after the first, +1 once an encounter on a Critical. A card that says Escalation N can be used only while it is at least N, and your Escalation die (dE) grows with it. |
 | [[Evade\|**Evade**]] | Movement that doesn't trigger reactions, in one piece; not into Difficult Terrain; an ally's space costs it nothing. |
 | [[Exhausted\|**Exhausted**]] | A condition with a value: less Speed, Banes on all Rolls, a lower Resolve. |
 | [[Exploding Dice\|**Exploding**]] | A die that shows its highest face and is rolled again: a d12 of a Roll counts the 12 as 11; a damage die written with ! (1d6!) counts its highest face as one less; every weapon's die is one. |
@@ -106,8 +103,8 @@
 | [[Grunts\|**Grunt**]] | An NPC rank with CV 50: half a Standard (Health 24), 3 AP a turn. |
 | [[Guard\|**Guard**]] | A buffer written Guard N: it takes damage before your Health, doesn't stack (keep the higher) and ends with the encounter. Damage it takes isn't damage you take. |
 | [[Half-Blinded\|**Half-Blinded**]] | Your Sight perceives no creature better than Obscured. |
-| [[Hallmarks and Picks\|**Hallmark Action**]] | A choice of two of your class's Actions at level 1; you take one. |
-| [[Hallmarks and Picks\|**Hallmark Reaction**]] | A choice of two of your class's Reactions at level 1; you take one. |
+| [[Hallmarks\|**Hallmark Action**]] | A choice some classes give between two of their Actions at level 1; you take one. |
+| [[Hallmarks\|**Hallmark Reaction**]] | A choice some classes give between two of their Reactions at level 1; you take one. |
 | [[Hands\|**Hands**]] | Your main hand and your off hand, chosen when you make your character, and how many of them hold a weapon. |
 | [[Hazardous Terrain\|**Hazardous Terrain [HT]**]] | Terrain that harms the creatures in it. Written [HT: Entering, Turn] in the text of the effect that creates it (notation, not a trait). It affects a creature at most once per turn-cycle, counted from the moment it last affected it (until the same turn of the next round). |
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
@@ -162,9 +159,7 @@
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
-| [[Archer, Paladin, Scoundrel and Sorcerer\|**Paladin Action**]] | An Action with the Paladin trait: one the Paladin class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |
-| [[Hallmarks and Picks\|**Pick**]] | One choice from the other Actions a class offers; the level list says how many you take and of which kind. |
 | [[Areas\|**Point of Origin**]] | The place an area spreads from: an Emanation's target, your square for a Line, the tip of a cone. Line of Effect and Cover for the area are checked from it. |
 | [[Point Out\|**Point Out**]] | A Basic Action (At-will, 1 AP): an ally (Tier 2) or every ally within 10 squares (Tier 3) perceives a creature you perceive 1 step better. |
 | [[Arms, Power and Signature Modifiers\|**Power Modifier**]] | One of your class's two Modifier values (+2 or +1 at level 1; it grows at Stages 1 and 3). [Power] Actions roll it. |
@@ -231,9 +226,7 @@
 | [[Slid\|**Slid**]] | Forced Movement along a path the origin chooses (it can curve); the origin needs Line of Effect. |
 | [[Slowed\|**Slowed**]] | A condition with a value: you regain that many fewer AP at the end of your turn, and your maximum AP is that much lower; a card's Slowed ends once it has cost you those AP. Desperate, Dying and Shattered give Slowed 1 (or 1 more, to at most 3). |
 | [[Sneak\|**Sneak**]] | A Basic Action (Round, 1 AP, [Subtle]): an Advance of half your Speed that keeps Hide, as its card says. |
-| [[Archer, Paladin, Scoundrel and Sorcerer\|**Scoundrel Action**]] | An Action with the Scoundrel trait: one the Scoundrel class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Solid Ground\|**Solid ground**]] | Ground or a floor that bears your weight; not while flying, swimming, climbing, or standing on a creature or on an area that says so. |
-| [[Archer, Paladin, Scoundrel and Sorcerer\|**Sorcerer Action**]] | An Action with the Sorcerer trait: one the Sorcerer class gives you. The trait has no rules of its own: other rules and features refer to it. |
 | [[Reading an Action\|**Special**]] | A card's line that is a rule about the card itself. |
 | [[Rules Language\|**Specific beats general**]] | A card or feature that says something different from a general rule wins for that case. |
 | [[Building a Character\|**Speed**]] | How far a creature can move with an Advance: your folk's Speed plus your class's Speed Modifier. |

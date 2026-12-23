@@ -23,12 +23,12 @@ Initiative is a **zipper**. The creatures are split into however many different 
 
 ### The Start of the Encounter
 
-Some abilities happen **at the start of an encounter**, such as the Paladin's [[Judge]]. After Initiative is rolled and before the first turn, each of them waits in a **stack**, in the turn order. The GM can change that order: an ally can go later, for example to act after another ally's ability. Then they resolve one at a time, in the stack's order, and the first turn begins.
+Some abilities happen **at the start of an encounter**. After Initiative is rolled and before the first turn, each of them waits in a **stack**, in the turn order. The GM can change that order: an ally can go later, for example to act after another ally's ability. Then they resolve one at a time, in the stack's order, and the first turn begins.
 
 **The start of the encounter lasts** until the first creature uses an Action or ends its turn, whichever comes first. An ability of the start that isn't used by then is lost for this encounter.
 
 > [!example]
-> Chris and Krysta are Paladins. Chris rolls 15 and Krysta 13, so the stack is Chris's Judge, then Krysta's. Chris wants to know which enemy Krysta Judges before choosing his own, so the GM puts Krysta's first.
+> Chris and Krysta each have an ability that marks an enemy at the start of an encounter. Chris rolls 15 and Krysta 13, so the stack is Chris's ability, then Krysta's. Chris wants to know which enemy Krysta marks before choosing his own, so the GM puts Krysta's first.
 
 ### Swapping Initiative
 
@@ -56,7 +56,7 @@ At the **end of your turn**, after everything else that happens then, you **rega
 AP you haven't spent when your turn ends are lost: you regain your AP (4 for most creatures), never that many more. Nothing else comes of them.
 
 > [!example]
-> Drak ends his turn with 1 AP left: he loses it and regains 4. During the goblins' turns he uses Shield of Faith (1R) on an ally, so his next turn starts with 3 AP. At its end he regains 4 again.
+> Drak ends his turn with 1 AP left: he loses it and regains 4. During the goblins' turns he uses a Reaction (1R) on an ally, so his next turn starts with 3 AP. At its end he regains 4 again.
 
 ### A Turn With 0 AP
 
@@ -89,7 +89,7 @@ A **Reaction** is an Action you use in response to something another creature do
 - **Your own fall:** a creature that is dead or Unconscious can't use Actions, Reactions included, except a [[Last Gasp]] Reaction ("You go Down"), which happens by itself. It happens after the damage lands, as you go Down, at the same moment as every other creature's Trigger on your fall (several at once: see above).
 
 > [!example]
-> Lonny, an Archer, stabs a wisp with Darting Blade, whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Reaction: "Trigger: the wisp goes Down", a 1 Emanation around it. The damage lands and the wisp goes Down; the Flare happens there, whole, and Darting Blade's Effect line waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
+> Lonny stabs a wisp with an Action whose Effect line, written after its Tiers, says "You Evade 2". The damage puts the wisp Down, and the wisp has Dying Flare, a [[Last Gasp]] Reaction: "Trigger: the wisp goes Down", a 1 Emanation around it. The damage lands and the wisp goes Down; the Flare happens there, whole, and the Effect line of Lonny's Action waits for it: Lonny is still next to the wisp, so he is in the Area and makes the Save. Only then does Lonny Evade 2.
 
 > [!tip]
 > You don't need to move one square at a time: make the full movement and let the reacting creature say where along it the Reaction happens. If the Reaction disrupts the movement, move the token back to that square.
@@ -125,18 +125,18 @@ Every Reaction has a Target line, and its Interrupt or Trigger is written about 
 
 **To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took it Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put it Down, not the fallen goblin.
 
-A Reaction can also do something to the triggering creature when it isn't the target: Shield of Faith's target is the ally, and it Taunts the attacker. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
+A Reaction can also do something to the triggering creature when it isn't the target: for example, its target is an ally, and it Taunts the attacker. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
 
 A feature that says "when..." waits for a moment: you must perceive the creatures it names. What it then does to a creature needs Line of Effect like anything else.
 
 > [!example]
-> Zack, a Paladin, has Shield of Faith: "Target: One ally. Interrupt: The creature you Judged would damage the target with a [Strike] Action." The orc Zack Judged, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses Shield of Faith, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
+> Zack has a Reaction that halves damage and Taunts the attacker: "Target: One ally. Interrupt: An enemy would damage the target with a [Strike] Action." An orc, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses the Reaction, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
 
 > [!example]
-> Zack has Rebuke: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but Rebuke targets the goblin and he has no Line of Effect to it: he can't use Rebuke.
+> Zack has another Reaction: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but the Reaction targets the goblin and he has no Line of Effect to it: he can't use it.
 
 > [!example]
-> Zack has Kindled Wrath: "when an ally becomes Bloodied or goes Down, your Escalation increases by 1". Nari becomes Bloodied behind a wall, 6 squares from Zack. Zack hears him (within 10 squares), and Kindled Wrath does nothing to Nari, so it needs no Line of Effect: his Escalation increases. At 12 squares behind that wall, out of sight and hearing, it wouldn't.
+> Zack has a Feature: "when an ally becomes Bloodied or goes Down, your Escalation increases by 1". Nari becomes Bloodied behind a wall, 6 squares from Zack. Zack hears him (within 10 squares), and the Feature does nothing to Nari, so it needs no Line of Effect: his Escalation increases. At 12 squares behind that wall, out of sight and hearing, it wouldn't.
 
 ### Disrupting Actions
 
@@ -157,7 +157,7 @@ A creature **enters a square** when its own movement brings it into that square.
 - For a creature larger than one square, a square is adjacent to it when it is adjacent to any square of its space.
 
 > [!example]
-> Steven, an Archer, has Snap Shot: "Interrupt: The target would enter a square adjacent to you." Jared, an enemy, stands 3 squares from him. On his turn Steven Advances and stops next to Jared: Jared entered no square, so Steven can't use Snap Shot. On Jared's turn he Advances from one square beside Steven to another square beside him: he would enter a square adjacent to Steven, and Steven can use Snap Shot.
+> Steven has a Reaction: "Interrupt: The target would enter a square adjacent to you." Jared, an enemy, stands 3 squares from him. On his turn Steven Advances and stops next to Jared: Jared entered no square, so Steven can't use the Reaction. On Jared's turn he Advances from one square beside Steven to another square beside him: he would enter a square adjacent to Steven, and Steven can use it.
 
 ### Moving Closer
 
@@ -253,7 +253,7 @@ An effect on one creature that others gain or lose from (Vulnerable, Provoked, a
 Every line of a card says when it happens (see [[Reading an Action]]). Two cases need more:
 
 - A **Bloodied** or **Strained** line happens only against a target that is [[Bloodied]] or [[Strained]]. **Where it is written decides when it counts:** above the Tiers, the target must already be Bloodied (Strained) when the Action is used; after the Tiers, it counts too if this Action's damage makes the target Bloodied (Strained). Like an Effect line, it happens whatever the roll unless it names the Tiers it needs ("on a Tier 2 or 3, ..."). A **Bloodied/Strained** line counts against a target that is either.
-- **More damage.** An effect that makes an Action deal more damage (Dirty Fighting's Psychic dice) adds it on every Tier unless it names the Tiers it needs, a Tier whose own line deals no damage included: the damage is dealt whatever the Tier.
+- **More damage.** An effect that makes an Action deal more damage adds it on every Tier unless it names the Tiers it needs, a Tier whose own line deals no damage included: the damage is dealt whatever the Tier.
 
 Inside a Tier's line, the damage is written first and applied first; what follows the semicolon happens after the damage is applied ("[V] 1[W] + [Mod]; Prone").
 
@@ -286,7 +286,7 @@ For example, Jacob has +1 to every Defense (Support) and +1 AD (Field): his Armo
 > [!example]
 > Nick has +1 AD from his shield's Action, +1 from a spell, +2 AD (Support) from two allies' different cards and +1 from a Talent: +5, so his Armor Defense rises by 4.
 
-**A card can say otherwise.** [[Judge]] does: multiple Paladins can Judge the same creature. For example, Chris and Krysta are Paladins and both Judge the same Orc. It is Judged by Chris and Judged by Krysta: it counts as Profane for each of them.
+**A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one. Chris and Krysta both mark the same orc: it is marked by Chris and marked by Krysta, and each mark counts for its own user.
 
 **Item bonuses.** Your [[Defense Points|Defense points]] raise your Armor Defense and your Ward Defense, and your charm gives your Ward value. A bonus an item gives (a shield, a ring, an armor's passive) is named **Item**: +1 AD (Item). Item bonuses add up to +2 on one value, as any name does, and don't count in the 4. With a shield's +1 AD (Item) and a ring's +1 to every Defense (Item), your Armor Defense rises by 2 and every other Defense by 1; a third item's +1 AD adds nothing.
 
@@ -389,7 +389,7 @@ An effect marked **Toggle** lasts until you switch it off. Using its Action agai
 
 ### When a Creature Dies
 
-**An effect on a creature that dies continues**, for its duration as written, unless the effect says otherwise. Light shed by an effect on a slain creature (Smite's Afterglow) still lights the squares around its body.
+**An effect on a creature that dies continues**, for its duration as written, unless the effect says otherwise. Light shed by an effect on a slain creature still lights the squares around its body.
 
 ## Escalation
 
@@ -398,11 +398,10 @@ An effect marked **Toggle** lasts until you switch it off. Using its Action agai
 - **Start:** you start every encounter at **Escalation 1 + your party's [[Momentum]]**.
 - **Rounds:** at the start of every round after the first, if you aren't Unconscious, your Escalation increases by 1. While Unconscious, you keep the Escalation you have.
 - **Critical:** once an encounter, when you score a [[Critical]] on one of your Actions, your Escalation increases by 1.
-- **Your class's hook:** each class names one more event that, once an encounter, increases your Escalation by 1 (the Paladin: an ally becomes Bloodied or goes Down; the Archer: an enemy you have damaged goes Down). You gain your class's hook at level 2.
-- **At most 6:** you can't have more than 6 Escalation, unless a feature says so. A Critical or a hook that happens while your Escalation is already 6 does nothing, and it isn't used up for the encounter.
+- **At most 6:** you can't have more than 6 Escalation, unless a feature says so. A Critical that happens while your Escalation is already 6 does nothing, and it isn't used up for the encounter.
 - **The end:** when the encounter ends, your Escalation goes back to 1, and the Actions that need it can't be used.
 
-An Action whose card says **Escalation N** can be used only while your Escalation is at least N. Your class's **Apex** is an Encounter Action that needs **Escalation 6**; it comes at level 4, the first level of Stage 1 (see [[Escalation Abilities]]). Your Escalation also feeds your cards that grow with it, such as the Paladin's Smite.
+An Action whose card says **Escalation N** can be used only while your Escalation is at least N. Some cards grow with your Escalation.
 
 > [!example]
 > Nari's party has Momentum 1, so he starts a fight at Escalation 2. Round 2 starts: he is at 3. In round 2 he scores a Critical: he is at 4. Round 3 starts: 5. Round 4: 6, and he stays there. When the fight ends, he is back at 1.

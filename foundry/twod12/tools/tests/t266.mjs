@@ -12,7 +12,7 @@ const LINE = "Multiple Paladins can Judge the same creature: it is Judged by eac
 console.log("--- (1) Stacking: a card says when it stacks");
 const ch2 = book("rules-src/02-turns.md"), ch8 = book("rules-src/08-conditions.md");
 console.log("Chapter 2:", ch2.includes("**The same effect doesn't stack.**"),
-  "| Judge is the example:", ch2.includes("**A card can say otherwise.** [[Judge]] does"), "| the old general rule gone:", !ch2.includes("An effect tied to the creature that gave it"));
+  "| Judge is the example:", ch2.includes("**A card can say otherwise.** For example, a card that marks a creature can let several of its users mark the same one."), "| the old general rule gone:", !ch2.includes("An effect tied to the creature that gave it"));
 console.log("Chapter 8:", ch8.includes("Unless a card says otherwise, the same condition doesn't stack"));
 console.log("the card:", book("cards/stage0/paladin.json").includes(LINE), "| card-structure.md's example:", book("cards/card-structure.md").includes(LINE),
   "| the book's structure.json:", book("cards/structure.json").includes(LINE));

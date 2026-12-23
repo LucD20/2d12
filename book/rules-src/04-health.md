@@ -14,9 +14,9 @@ Your **Health Pool** is the sum of two thresholds, **Vigor** and **Resolve**:
 Your Attributes don't change your Health.
 
 > [!example]
-> A Human Paladin (high 30, low 15) puts the high value on Vigor: Vigor 30 + 3 = **33**, Resolve 15 + 2 = **17**, Health Pool **50**.
+> A Human whose class has a high Health value of 30 and a low one of 15 puts the high value on Vigor: Vigor 30 + 3 = **33**, Resolve 15 + 2 = **17**, Health Pool **50**.
 >
-> Steven, an Elf Archer (high 24, low 12), puts the high value on Resolve: Vigor 12 + 1 = 13, Resolve 24 + 4 = 28, Health Pool 41. A third of 41 is 14, so 1 point moves: Vigor **14**, Resolve **27**.
+> Steven is an Elf, and his class has a high Health value of 24 and a low one of 12. He puts the high value on Resolve: Vigor 12 + 1 = 13, Resolve 24 + 4 = 28, Health Pool 41. A third of 41 is 14, so 1 point moves: Vigor **14**, Resolve **27**.
 
 Vigor and Resolve are not separate pools. All damage reduces the same Health Pool. The thresholds only decide which states you reach.
 
@@ -99,7 +99,7 @@ When a Rally Point is used, normally with Steel Yourself, the target removes **â
 
 If you are [[Exhausted]], use your Health Pool as if you weren't: Exhausted doesn't lower your Rally Points or the damage each one removes.
 
-While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions can still let you use Rally Points, such as Lay On Hands.
+While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions can still let you use Rally Points.
 
 Nonlethal damage is removed like any other damage, and completing a [[Sleep]] removes all of it.
 
@@ -111,7 +111,7 @@ Only a Rest restores Rally Points. Sleep does not. A new encounter does not.
 
 Some effects give you **Guard**, written with a value: **Guard 6**. When you take damage, your Guard takes it first (Vigor or Resolve damage alike), and only the rest reaches your Health. Damage your Guard takes isn't damage you take: it doesn't count toward your thresholds or your Health Pool, and it doesn't trigger anything that happens when you take damage. A [[Riders|rider]] on that damage still happens: a rider happens whatever damage is dealt.
 
-- **The order:** [[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving** (such as Shield of Faith's "takes half"; the half taken is rounded up, see [[Rounding]]); then damage reductions; Guard takes what is left. Reductions from different effects add up, and each applies once to an Action's damage to that creature, after [[Resistance, Weakness and Immunity|Resistance]]. **Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance: a reduction applies to only one of the two, chosen when the Action's own damage would be dealt: reduce it now, or wait for the Collision, which may not come (the origin may not move the target). A Reaction that triggers when an Action "would damage" a creature can be used on either, the same way.
+- **The order:** [[Resistance, Weakness and Immunity|Resistance and Weakness]] first; then **halving** ("takes half"; the half taken is rounded up, see [[Rounding]]); then damage reductions; Guard takes what is left. Reductions from different effects add up, and each applies once to an Action's damage to that creature, after [[Resistance, Weakness and Immunity|Resistance]]. **Collision damage** from the same Action's Forced Movement is that Action's damage too, but a separate instance: a reduction applies to only one of the two, chosen when the Action's own damage would be dealt: reduce it now, or wait for the Collision, which may not come (the origin may not move the target). A Reaction that triggers when an Action "would damage" a creature can be used on either, the same way.
 - Guard isn't Health: it can't be healed, and Rally Points don't restore it.
 - It doesn't stack, even from different effects: if you gain Guard while you have some, keep the higher value.
 - It ends at the end of the encounter (see [[End of Encounter]]).
