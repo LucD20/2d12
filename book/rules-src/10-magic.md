@@ -45,7 +45,7 @@ There are six Schools.
 Your class, or a Talent, **opens** Paths and Schools for you, at rank 1 each, and says how many spells you know. You choose spells whose ranks you meet.
 
 > [!tbd]
-> How many spells a caster knows is being set with the classes. There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
+> How many spells each class starts with is still changing. There is no way yet to replace a spell you know. The Talents that open a Path or a School are not written yet.
 
 ### Ranks
 
@@ -56,6 +56,8 @@ A rank rises with **[[Mastery]]**. You have a Mastery with each Path and each Sc
 | Mastery | 10 | 20 | 30 | 45 | 60 |
 |---|---|---|---|---|---|
 | **Rank** | 2 | 3 | 4 | 5 | 6 |
+
+Each time a Path or a School of yours rises in rank, you learn one more spell whose ranks you meet.
 
 ### Innate
 
