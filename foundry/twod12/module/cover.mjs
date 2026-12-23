@@ -121,6 +121,22 @@ export function coverBetween(attacker, target, { blockedFn: bf = wallBlocks, oth
 }
 
 /**
+ * v0.0.931 (book, Chapter 3, Areas: "You need Line of Effect to the Point of Origin to place the area"): has this creature Line of Effect to a point (a
+ * grid corner, a square's center)? From the center of any of its squares, or its corner while it is Leaning. The point is taken a little toward the
+ * creature, so a wall that ends or runs at the corner blocks only from its far side.
+ */
+export function pointInLoE(user, point, { blockedFn = wallBlocks } = {}) {
+  if (!user || !point || !canvas?.grid?.isSquare) return true;
+  const r = rectOf(user), s = canvas.grid.size, corner = leanOf(user.document)?.corner;
+  const peek = k => { const p = pickPeek(r, k, s, blockedFn); return { x: p.x + r.w / 2, y: p.y + r.h / 2 }; };
+  const from = hasCore(user.actor, "cornerPeek") ? (corner ? [peek(corner)] : Object.keys(CORNERS).map(peek)) : squareCenters(r);
+  return from.some(o => {
+    const dx = o.x - point.x, dy = o.y - point.y, len = Math.hypot(dx, dy) || 1, k = Math.min(1, (0.04 * s) / len);
+    return !blockedFn(o, { x: point.x + dx * k, y: point.y + dy * k });
+  });
+}
+
+/**
  * Cover of `target` from a Point of Origin (an area effect): a straight line from the point to each corner of the target's space (for a larger creature,
  * its least-covered square), as for an attacker, but from a point: the center of a creature's space, a square's center or a grid corner.
  * `exclude`: ids of creatures that never stand in the way (the creature whose space is the origin).

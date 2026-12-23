@@ -40,7 +40,7 @@ const cc = src("module/ccdamage.mjs"), dm = src("module/damage.mjs"), ac = src("
 console.log("each Apply names its card:", (cc.match(/await applyRow\(s, (i|k)/g) ?? []).length === (cc.match(/await applyRow\(s, (i|k)[^)]*msgId: msg\.id/g) ?? []).length, dm.includes("msgId: msg?.id"), "| the attack names its own:", ac.includes('msgId: cmsg?.id ?? ""'), "| drawn with every message:", tw.includes("renderReports(msg, html, canPan)"), "| the GM writes for others:", mo.includes('data.type === "rxReport"'));
 console.log("each cut has its Reaction:", (dm.match(/cuts\.push\(/g) ?? []).length === 4, "| the old card is gone:", !/rx-done|rxFold|chainSummaryHtml|twod12-rx-chain/.test(mo + src("module/stackpanel.mjs") + src("module/theme.mjs") + src("styles/stack.css")));
 
-console.log("--- 5. v0.0.931 (the audit)");
+console.log("--- 5. v0.0.932 (the audit)");
 console.log("undone:", line(R.reportHtml({ id: "u", done: true, hold: true, base: { ...smash, undone: true }, rows: [row(0, "Durgan", "Shield of Faith", { out: { blocked: 7 } })] })), "| Undo and a new factor mark it:", /undoReports\(msg, actor\.uuid\)[\s\S]{0,140}if \(kind === "ccUndo"\)/.test(cc));
 const card = message("m3", true); card.flags.twod12.rxr = { a: { id: "a", base: { kind: "strike", target: { actorUuid: "Actor.ave" } }, rows: [] }, b: { id: "b", base: { kind: "strike", target: { actorUuid: "Actor.syl" } }, rows: [] } };
 globalThis.foundry = { utils: { deepClone: o => JSON.parse(JSON.stringify(o)) } };

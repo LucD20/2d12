@@ -1,43 +1,38 @@
-== stack dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 74
-  box div.mk-box:1>ol.mk-chat:0: 300x172 -> 300x188
-  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x172 -> 300x188
-  box li.chat-message.message.flexcol:0>div.message-content:0: 300x172 -> 300x188
-  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
-  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
-  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
-  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
-  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
-  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
-  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
-  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
-  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16
-== stack light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 74
-  box div.mk-box:1>ol.mk-chat:0: 300x172 -> 300x188
-  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x172 -> 300x188
-  box li.chat-message.message.flexcol:0>div.message-content:0: 300x172 -> 300x188
-  box div.message-content:0>div.twod12.chat.cc:0: 300x143 -> 300x159
-  box div.twod12.chat.cc:0>div.cc-card.cc-attack.cc-m-t2:0: 300x143 -> 292x151
-  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-head.wh-encounter:0: 277x19 -> 287x28
-  box div.cc-head.wh-encounter:0>button.cc-name:0: 183x17 -> 175x17
-  box div.cc-card.cc-attack.cc-m-t2:0>div.cc-body:1: 277x79 -> 269x79
-  box div.cc-body:1>div.cc-res:0: 277x48 -> 269x48
-  box div.cc-res:0>button.cc-res-hd:0: 277x22 -> 269x22
-  box div.cc-res:0>button.cc-ladder:1: 277x16 -> 269x16
-  box button.cc-ladder:1>span.cc-bar:1: 277x16 -> 269x16
-== initiative dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
-== initiative light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== map dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== map light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
 == tools dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
 == tools light: errors 0; contrast under 4.5 Modern 4, Classic 0; boxes differing 0
   modern  4.48 "14:20:00" [clock] div.clockbody:0>div.clock-now:0>div.clock-time:1
   modern  4.48 "14:20:00" [clock-set] div.clockbody:0>div.clock-now:0>div.clock-time:1
   modern  4.48 "3 Burst at +2 sq" [area] div.ah:0>div.ah-foot:2>b:0
   modern  4.48 "Line 3 at +1 sq" [area-line] div.ah:0>div.ah-foot:2>b:0
-== builders dark: errors 0; contrast under 4.5 Modern 2, Classic 2; boxes differing 0
-  classic 3.27 "Tier 1" [bb-save] div.as-tiers:1>div.as-tier.t1:0>span.as-tl:0
-  classic 3.86 "Tier 3" [bb-save] div.as-tiers:1>div.as-tier.t3:2>span.as-tl:0
-  modern  3.27 "Tier 1" [bb-save] div.as-tiers:1>div.as-tier.t1:0>span.as-tl:0
-  modern  3.86 "Tier 3" [bb-save] div.as-tiers:1>div.as-tier.t3:2>span.as-tl:0
-== builders light: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 0
+== chat dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 220
+  box div.mk-box:1>div.mk-row:0: 936x375 -> 936x391
+  box div.mk-row:0>ol.mk-chat:0: 300x375 -> 300x391
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x375 -> 300x391
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x375 -> 300x391
+  box div.message-content:0>div.twod12.chat.cc.startstack:0: 300x375 -> 300x391
+  box div.twod12.chat.cc.startstack:0>div.cc-card.cc-m-gold:0: 300x375 -> 292x383
+  box div.cc-card.cc-m-gold:0>div.cc-head:0: 277x19 -> 287x28
+  box div.cc-head:0>span.cc-name:0: 277x17 -> 269x17
+  box div.cc-card.cc-m-gold:0>div.ss-stk:1: 277x294 -> 269x294
+  box div.ss-stk:1>div.ss-it.wait.top:0: 277x95 -> 269x95
+  box div.ss-it.wait.top:0>div.ss-row:0: 261x22 -> 253x22
+  box div.ss-row:0>b.ss-nm:3: 88x17 -> 80x17
+== chat light: errors 0; contrast under 4.5 Modern 1, Classic 0; boxes differing 220
+  modern  4.48 "0:18" [rx-set] div.rx-hd:0>span.rx-tm.paused:1>span.rx-left:1
+  box div.mk-box:1>div.mk-row:0: 936x375 -> 936x391
+  box div.mk-row:0>ol.mk-chat:0: 300x375 -> 300x391
+  box ol.mk-chat:0>li.chat-message.message.flexcol:0: 300x375 -> 300x391
+  box li.chat-message.message.flexcol:0>div.message-content:0: 300x375 -> 300x391
+  box div.message-content:0>div.twod12.chat.cc.startstack:0: 300x375 -> 300x391
+  box div.twod12.chat.cc.startstack:0>div.cc-card.cc-m-gold:0: 300x375 -> 292x383
+  box div.cc-card.cc-m-gold:0>div.cc-head:0: 277x19 -> 287x28
+  box div.cc-head:0>span.cc-name:0: 277x17 -> 269x17
+  box div.cc-card.cc-m-gold:0>div.ss-stk:1: 277x294 -> 269x294
+  box div.ss-stk:1>div.ss-it.wait.top:0: 277x95 -> 269x95
+  box div.ss-it.wait.top:0>div.ss-row:0: 261x22 -> 253x22
+  box div.ss-row:0>b.ss-nm:3: 88x17 -> 80x17
 == reactions dark: errors 0; contrast under 4.5 Modern 0, Classic 0; boxes differing 484
   box div.mk-box:1>div.mk-row:0: 954x673 -> 954x697
   box div.mk-row:0>div:0: 300x523 -> 300x547

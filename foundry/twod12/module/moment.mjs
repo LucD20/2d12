@@ -849,7 +849,7 @@ async function settle(st, msg) {
   if (finished.size > 20) finished.delete(finished.keys().next().value);
   return F2;
 }
-/** v0.0.931: the damage of a card was undone or changed for this creature (ccdamage.mjs): the reports about it say so (applied again, it gets its own). */
+/** v0.0.932: the damage of a card was undone or changed for this creature (ccdamage.mjs): the reports about it say so (applied again, it gets its own). */
 export async function undoReports(msg, actorUuid) {
   for (const st0 of hostedOf(msg)) {
     if (st0.base?.undone || st0.base?.target?.actorUuid !== actorUuid || !["strike", "damage", "down", "landed"].includes(st0.base.kind)) continue;
@@ -875,7 +875,7 @@ export function registerLateResults() {
     if (ac?.actorUuid) for (const L of live.values()) for (const r of L.st.rows) if (r.waitLand && !r.landed && r.actorUuid === ac.actorUuid && missedOn(ac, r.targetUuid)) noteKid(L.st.id, r.i, { op: "landed" });
     if (!finished.size || !msg?.getFlag?.(F, "action")) return;
     // v0.0.930: the Action a moment held is out: its report moves under that card
-    // v0.0.931: not when nobody used one; and a card posted again (a [Chain] card moved to the bottom) carries its reports: they are found there
+    // v0.0.932: not when nobody used one; and a card posted again (a [Chain] card moved to the bottom) carries its reports: they are found there
     for (const id of Object.keys(msg.getFlag(F, "rxr") ?? {})) { const F2 = finished.get(id); if (F2?.hostId) F2.hostId = msg.id; }
     for (const F2 of finished.values()) if (F2.msg && !F2.hostId && answersCard(F2.st, ac)) {
       F2.st.base.msgId = msg.id;
@@ -1322,7 +1322,7 @@ export const poolsOf = a => [...(a.B.l + a.B.n > 0 ? ["B"] : []), ...(a.M.l + a.
  */
 export async function damageMoment(actor, a, from, reaches, { shared = false } = {}) {
   if (!reaches) return {};
-  const reduce0 = Number(actor.system?.reduceNext) || 0;   // v0.0.931: a reduction that was waiting already is not a Reaction's
+  const reduce0 = Number(actor.system?.reduceNext) || 0;   // v0.0.932: a reduction that was waiting already is not a Reaction's
   const user = await sourceOf(from), subject = party(actor), before = protectionOf(actor);
   if (!subject) return {};
   const plain = user ? `<b>${nameOf(user)}</b>'s ${from?.strike ? "Strike" : "damage"} would damage <b>${nameOf(subject)}</b>` : `<b>${nameOf(subject)}</b> would take damage`;
@@ -1518,7 +1518,7 @@ export async function useMoment(actor, item, { freq = "", heldTargets = [] } = {
   const targets = [];
   for (const t of heldTargets) { let d = null; try { d = await fromUuid(t.uuid || t.actorUuid); } catch (e) { d = null; } const p = party(actorOf(d)); if (p && p.actor.uuid !== actor.uuid) targets.push(p); }
   const plain = `<b>${nameOf(user)}</b> would use <b>${esc(item?.name ?? "an Action")}</b>${targets.length ? ` against <b>${targets.map(nameOf).join(", ")}</b>` : ""}`;
-  // v0.0.931: an earlier use of this Action that never got its card keeps its own line: this use's card is not its
+  // v0.0.932: an earlier use of this Action that never got its card keeps its own line: this use's card is not its
   for (const F2 of finished.values()) if (F2.st.base?.itemId && F2.st.base.itemId === item?.id && F2.st.base.face?.actorUuid === actor.uuid) F2.st.base.itemId = "";
   const t0 = heldTargets[0], base = { kind: "use", label: item?.name ?? "Action", itemId: item?.id ?? "", face: faceOf(user), target: t0 ? { name: heldTargets.length > 1 ? heldTargets.map(t => cleanName(t.name)).join(", ") : cleanName(t0.name) } : null };
   const s = item?.system ?? {};
