@@ -4,7 +4,7 @@
 // Pure but for the two readers of a token (zOf, creatureOf) and the side view's place on the screen (sideViewEl).
 import { esc } from "./util.mjs";
 import { withHeight } from "./light.mjs";
-import { cubeInArea, evaluateCreature } from "./areageom.mjs";
+import { cubeInArea, evaluateCreature, ownHeight } from "./areageom.mjs";
 import { inLineHeight } from "./linearea.mjs";
 
 export const HEIGHT_MAX = 6;   // squares above the ground (more when a creature you see is higher)
@@ -65,9 +65,43 @@ export function heightLimits(ground, creatures = []) {
 /** "ground", "2 sq. up", "1 sq. down". */
 export const heightWord = (z, ground = 0) => (z === ground ? "ground" : z > ground ? `${z - ground} sq. up` : `${ground - z} sq. down`);
 
-/** Does the side view open: the height was changed, or a creature in the area's squares (or the one it is around) isn't on the ground. */
-export const sideOpens = ({ z, ground = 0, locked = false, list = [], aroundZ = null }) =>
-  (!locked && z !== ground) || list.some(c => c.z !== ground) || (aroundZ !== null && aroundZ !== ground);
+/** Book, Chapter 3, Over heads and under feet: an area over creatures' heads (1) or under their feet (-1). */
+export const overName = v => (v > 0 ? "over heads" : v < 0 ? "under feet" : "level");
+/** What its 1 Bane is for, on the roll: "Over heads", "In empty air", "Under feet, in empty air"; "" for none (one Bane, however many reasons). */
+export function baneName(over = 0, air = false) {
+  const t = [over ? overName(over) : "", air ? "in empty air" : ""].filter(Boolean).join(", ");
+  return t && t[0].toUpperCase() + t.slice(1);
+}
+/** Where an area's Point of Origin is, in squares: { x0, x1, y0, y1, z0, z1 }: a corner (a Burst's), else a whole square. */
+export function originBox(st) {
+  const w = st.shape === "burst" ? 0 : 1;
+  return { x0: st.cx, x1: st.cx + w, y0: st.cy, y1: st.cy + w, z0: st.cz, z1: st.cz + w };
+}
+const NEAR = 0.2;   // a wall drawn a little off the grid still touches the square's edge or corner
+/** Pure: does a wall's segment ({ x1, y1, x2, y2 }, in squares) touch this Point of Origin (originBox)? */
+export function wallTouches(b, w) {
+  let lo = 0, hi = 1;
+  for (const [p, d, a, z] of [[w.x1, w.x2 - w.x1, b.x0 - NEAR, b.x1 + NEAR], [w.y1, w.y2 - w.y1, b.y0 - NEAR, b.y1 + NEAR]]) {
+    if (Math.abs(d) < 1e-9) { if (p < a || p > z) return false; continue; }
+    const s = (a - p) / d, t = (z - p) / d;
+    lo = Math.max(lo, Math.min(s, t)); hi = Math.min(hi, Math.max(s, t));
+  }
+  return lo <= hi;
+}
+/**
+ * Pure (book, Chapter 3, In empty air): is the Point of Origin of an area with a Distance in empty air: not in or touching the space of a creature the user
+ * perceives (creatures: creatureOf's), nor anything solid (the ground: solid true: a wall or a solid object touches it).
+ */
+export function inEmptyAir(st, { ground = 0, creatures = [], solid = false } = {}) {
+  if (!st || solid) return false;
+  const b = originBox(st), meet = (a0, a1, c0, c1) => a0 <= c1 + 0.01 && c0 <= a1 + 0.01;
+  if (b.z0 <= ground) return false;
+  return !creatures.some(c => meet(b.x0, b.x1, c.x, c.x + c.size) && meet(b.y0, b.y1, c.y, c.y + c.size) && meet(b.z0, b.z1, c.z, c.z + c.size));
+}
+
+/** Does the side view open: the height was changed, the area is over heads or under feet, or a creature in the area's squares (or the one it is around) isn't on the ground. */
+export const sideOpens = ({ z, ground = 0, locked = false, list = [], aroundZ = null, over = 0 }) =>
+  !!over || (!locked && z !== ground) || list.some(c => c.z !== ground) || (aroundZ !== null && aroundZ !== ground);
 
 /** How far to the side of the Point of Origin a creature is drawn: { d (its nearest edge), right }. */
 function sideOf(c, st) {
@@ -124,8 +158,8 @@ export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = nu
   const n = st.radius, em = st.shape === "emanation", o = em ? st.originSize : 1, boxes = sideBoxes(list, st);
   const span = st.shape === "burst" ? [-(n + 1), n + 1] : em ? [-(n + 1), o + n + 1] : [-1, Math.max(1, st.cells.length) + 1];
   const x0 = Math.min(span[0], ...boxes.map(b => Math.floor(b.x))), x1 = Math.max(span[1], ...boxes.map(b => Math.ceil(b.x + b.w)));
-  const lo = Math.min(ground, st.cz, ...boxes.map(b => b.z));
-  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight : em ? o + n : n), ...boxes.map(b => b.z + b.w));
+  const lo = Math.min(ground, st.cz - (st.over < 0 ? 1 : 0), ...boxes.map(b => b.z));
+  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight + (st.over > 0 ? 1 : 0) : em ? o + n : n), ...boxes.map(b => b.z + b.w));
   const U = Math.max(8, Math.min(14, Math.floor(140 / (top - lo)), Math.floor(212 / (x1 - x0))));
   const AX = 20, PT = 8, W = AX + (x1 - x0) * U + 4, H = PT + (top - lo) * U + 7;
   const X = x => +(AX + (x - x0) * U).toFixed(1), Y = z => +(PT + (top - z) * U).toFixed(1), step = Math.max(2, Math.ceil(14 / U));
@@ -135,13 +169,17 @@ export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = nu
     if ((z - ground) % step === 0) g += `<text class="sv-ax" x="${AX - 5}" y="${Y(z) + 4}" text-anchor="end">${z - ground}</text>`;
   }
   const cls = `sv-area${bad ? " bad" : ""}`;
-  if (st.shape === "burst") g += `<svg x="${AX}" y="${PT}" width="${W - 4 - AX}" height="${(top - lo) * U}"><circle class="${cls}" cx="${X(0) - AX}" cy="${Y(st.cz) - PT}" r="${n * U}"/></svg>`;
+  const own = ownHeight(st), one = (x, z, w = 1) => `<rect class="${cls}" x="${X(x)}" y="${Y(z + 1)}" width="${w * U}" height="${U}"/>`;
+  if (st.over && st.shape !== "line") {   // over heads or under feet: the squares it reaches there, seen from the middle row
+    for (let z = lo; z < top; z++) for (let x = -n; x < (em ? o : 0) + n; x++) if (cubeInArea(st.cx + x, st.cy, z, st)) g += one(x, z);
+  } else if (st.shape === "burst") g += `<svg x="${AX}" y="${PT}" width="${W - 4 - AX}" height="${(top - lo) * U}"><circle class="${cls}" cx="${X(0) - AX}" cy="${Y(st.cz) - PT}" r="${n * U}"/></svg>`;
   else if (em) {
     for (let z = lo; z < top; z++) for (let x = -n; x < o + n; x++) {
       const d = x < 0 ? -x : x >= o ? x - o + 1 : 0, dz = z < st.cz ? st.cz - z : z >= st.cz + o ? z - st.cz - o + 1 : 0;
       if (withHeight(d, dz) <= n) g += `<rect class="${cls}" x="${X(x)}" y="${Y(z + 1)}" width="${U}" height="${U}"/>`;
     }
-  } else g += `<rect class="${cls}" x="${X(0)}" y="${Y(st.cz + st.lineHeight)}" width="${st.cells.length * U}" height="${st.lineHeight * U}"/>`;
+  } else if (st.over) g += one(0, st.over > 0 ? own.hi + 1 : own.lo - 1, st.cells.length);
+  else g += `<rect class="${cls}" x="${X(0)}" y="${Y(st.cz + st.lineHeight)}" width="${st.cells.length * U}" height="${st.lineHeight * U}"/>`;
   g += `<path class="sv-gr" d="M${AX} ${Y(ground)}H${W - 4}"/>`;
   for (const b of boxes) {
     const x = X(b.x), y = Y(b.z + b.w), s = b.w * U, h = Y(ground) - y - s;
@@ -154,8 +192,9 @@ export function sideViewHtml({ st, ground = 0, list = [], bad = false, dist = nu
     + `<span class="st"><svg width="9" height="9" aria-hidden="true">${MARK[b.status]}</svg>${WORD[b.status]}</span></div>`).join("");
   const more = boxes.length > ROWS ? `<div class="sv-dist">and ${boxes.length - ROWS} more</div>` : "";
   const head = st.shape === "line" ? `Line ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}` : `Origin ${st.cz === ground ? "on the ground" : heightWord(st.cz, ground)}`;
+  const how = st.over ? `, ${overName(st.over)}` : "";
   const d = dist && dist.up > 0 ? `<div class="sv-dist${dist.far ? " warn" : ""}">Distance ${dist.total} sq. (${dist.flat} flat, ${dist.up} ${dist.down ? "down" : "up"}; max ${dist.max})</div>` : "";
-  return `<div class="sv-head"><b>Side view</b><span>${head}</span></div><svg class="sv-pic" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>${rows}${more}${d}`;
+  return `<div class="sv-head"><b>Side view</b><span>${head}${how}</span></div><svg class="sv-pic" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>${rows}${more}${d}`;
 }
 
 /** The count's words for the creatures over and under it, and the squares when it reaches none. */

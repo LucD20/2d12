@@ -14,7 +14,7 @@ import { lineFromSpace, lineFromPoint, halfWithin, cutLine, inLineHeight } from 
 import { solidTile } from "./corners.mjs";
 import { shapesForCells } from "./regionshape.mjs";
 import * as MK from "./mapmark.mjs";
-import { offMap, areaBarModel, areaBarHtml, setAreaBar } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A); v0.0.593 (G4): the area bar
+import { offMap, areaBarModel, areaBarHtml, setAreaBar, nextOver } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A); v0.0.593 (G4): the area bar
 import { levelOf } from "./levels.mjs";
 import * as AP from "./areaplace.mjs";   // v0.0.931: height while an area is placed
 import { coneFrom, coneSquares } from "./areageom.mjs";
@@ -202,8 +202,9 @@ export function lineCellsFromFlag(flag, user) {
  * v0.0.931 (book, Chapter 3, Areas: an Emanation, a Burst "extends in all directions in 3D"): the area for the geometry (areaplace.mjs areaState), at its
  * Point of Origin's height: around a creature, that creature's; a Line or a Cone, its user's; else z. null for a Trail (squares only).
  */
-export function heightState(shape, n, placed, { z = 0, user = null, height = 1 } = {}) {
+export function heightState(shape, n, placed, { z = 0, user = null, height = 1, over = 0 } = {}) {
   if (!placed?.point) return null;
+  if (over) return { ...heightState(shape, n, placed, { z, user, height }), over };   // v0.0.961: over heads (1), under feet (-1)
   if (shape === "line") return AP.areaState({ shape, n, z: AP.zOf(user), cells: placed.cells, height });
   if (shape === "cone") return AP.areaState({ shape, n, z: AP.zOf(user), base: placed.baseCells, dir: placed.cone.dir, tall: AP.creatureOf(user, tokenCells(user)).size });
   if (placed.origin) return AP.areaState({ shape: "emanation", n, z: AP.zOf(placed.origin), base: placed.baseCells ?? tokenCells(placed.origin) });
@@ -234,6 +235,34 @@ async function sideNamer(user) {
 export function originBlocked(user, placed) {
   if (!user || !placed || placed.line || placed.cone || placed.origin?.id === user.id) return false;
   return placed.origin ? !!coverBetween(user, placed.origin)?.noLoE : !!placed.point && !pointInLoE(user, placed.point);
+}
+/**
+ * v0.0.961 (book, Chapter 3, In empty air): does something solid touch this Point of Origin (heightState): a wall that blocks (an open door doesn't), at any
+ * height (Foundry's walls have none), or a solid Tile. seen(x, y): only what has a square in sight counts (the Area height window: never a hint).
+ */
+export function solidBy(st, seen = () => true) {
+  const s = size(), b = AP.originBox(st), at = (x, y) => seen(Math.floor(x), Math.floor(y));
+  for (const w of canvas.walls?.placeables ?? []) {
+    const c = w.document?.c ?? w.c;
+    if (!c) continue;
+    const [x1, y1, x2, y2] = c.map(v => v / s), len = Math.hypot(x2 - x1, y2 - y1);
+    if (!(len > 0) || !AP.wallTouches(b, { x1, y1, x2, y2 })) continue;
+    // its point nearest to the origin, a little in from its ends, and a step across it
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len, end = Math.min(0.1, len / 2);
+    const k = Math.max(end, Math.min(len - end, ((b.x0 + b.x1) / 2 - x1) * ux + ((b.y0 + b.y1) / 2 - y1) * uy)), x = x1 + ux * k, y = y1 + uy * k;
+    const side = d => ({ x: (x - uy * d) * s, y: (y + ux * d) * s });
+    if ((at(x - uy * 0.3, y + ux * 0.3) || at(x + uy * 0.3, y - ux * 0.3)) && wallBlocks(side(0.05), side(-0.05))) return true;
+  }
+  return (canvas.tiles?.placeables ?? []).some(t => { const d = t.document;
+    return solidTile(d) && d.x / s <= b.x1 + 0.01 && b.x0 <= (d.x + d.width) / s + 0.01 && d.y / s <= b.y1 + 0.01 && b.y0 <= (d.y + d.height) / s + 0.01
+      && at(Math.max(d.x / s, Math.min((d.x + d.width) / s - 0.01, b.x0)), Math.max(d.y / s, Math.min((d.y + d.height) / s - 0.01, b.y0))); });
+}
+/** The creatures this user may aim by, for the geometry: those it perceives (Hidden is enough; not an Unsensed one), itself too. */
+async function perceivedBy(user) {
+  let P = null;
+  try { P = await import("./senses.mjs"); } catch (e) { /* no senses */ }
+  const ok = t => { if (!user || !P || t.id === user.id) return true; try { return P.perceive(user, t, { loe: !coverBetween(user, t)?.noLoE }).level !== "unsensed"; } catch (e) { return true; } };
+  return (canvas.tokens?.placeables ?? []).filter(t => t.actor && knownTo(t) && ok(t)).map(t => AP.creatureOf(t, tokenCells(t)));
 }
 /** The edge of a group of squares, dashed (v0.0.931: an area's widest reach, at any height). */
 function dashedOutline(g, cells, color) {
@@ -298,6 +327,8 @@ export function compute(shape, n, pos, { user = null, side = "left", known = kno
 
 const localPos = ev => (ev.getLocalPosition ? ev.getLocalPosition(canvas.stage) : ev.data.getLocalPosition(canvas.stage));
 
+/** A letter alone, not while typing. */
+const plainKey = (ev, k) => String(ev.key ?? "").toLowerCase() === k && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(ev.target?.tagName ?? "") && !ev.target?.isContentEditable;
 /** Interactive placement: move to preview, left-click to place, Escape to cancel (a right-drag pans the map, v0.0.403). */
 /** Minimize every open window (character sheets, item sheets, dialogs) while an area is placed on the map; returns what brings them back. */
 export async function stepAside() {
@@ -309,8 +340,8 @@ export async function stepAside() {
   return async () => { for (const a of done) { try { await a.maximize?.(); } catch (e) { /* closed meanwhile */ } } };
 }
 
-async function place(shape, n, { within = 0, user = null, act = "", you: you0 = false, height = 1, needLoE = false } = {}) {
-  const nameOf = await sideNamer(user);
+async function place(shape, n, { within = 0, user = null, act = "", you: you0 = false, height = 1, needLoE = false, bane } = {}) {
+  const nameOf = await sideNamer(user), refs = bane === undefined ? [] : await perceivedBy(user);
   return new Promise(resolve => {
     const gfx = new PIXI.Graphics();
     MK.addOnTop(gfx, MK.Z.AREA);
@@ -331,7 +362,13 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     const known = (canvas.tokens?.placeables ?? []).filter(t => t.actor && knownTo(t) && !outOfFight(t));
     const lim = AP.heightLimits(ground, known.map(t => AP.creatureOf(t, tokenCells(t))));
     const locked = () => isLine || !!current?.origin;
-    const stateNow = () => (current?.cells?.length ? heightState(shape, n, current, { z, user, height }) : null);
+    // v0.0.961 (book, Chapter 3, Over heads and under feet; bane: an Action's own area: does it have a roll or a Save to take the Bane, else undefined):
+    // R or the bar's three buttons; its Point of Origin in empty air costs the same Bane, unless the user says something solid is there
+    let over = 0, said = false;
+    const spot = !isLine || atPoint;   // a Point of Origin put on the map, not a Line from the user
+    const stateNow = () => (current?.cells?.length ? heightState(shape, n, current, { z, user, height, over }) : null);
+    const airNow = () => { if (bane === undefined || !spot || !current || current.origin) return false; const st = stateNow(); return !!st && AP.inEmptyAir(st, { ground, creatures: refs, solid: solidBy(st) }); };
+    const noAir = () => bane === false && !said && airNow();
     const comp = pos => { const c = atPoint ? (start ? lineComputeAt(start, n, pos, side, user) : null) : compute(shape, n, pos, { user, side }); return c ? { ...c, z } : c; };
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
@@ -343,13 +380,13 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       const od = user?.document?.disposition ?? 1, aff = hits?.affected ?? [];
       const en = aff.filter(t => t.document?.disposition !== 0 && t.document?.disposition !== od).length, al = aff.filter(t => t.document?.disposition === od).length;
       const parts = [en ? `${en} enem${en === 1 ? "y" : "ies"}` : "", al ? `${al} all${al === 1 ? "y" : "ies"}` : "", hits?.blocked?.length ? `${hits.blocked.length} blocked (No LoE)` : "", ...AP.missWords(hits?.above?.length, hits?.below?.length)].filter(Boolean);
-      const count = current ? (parts.length ? parts.join(", ") : !isLine && hits?.ground ? AP.groundWords(hits.ground.length) : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`) : "";
+      const count = current ? (parts.length ? parts.join(", ") : over ? "No creature" : !isLine && hits?.ground ? AP.groundWords(hits.ground.length) : `${current.cells.length} square${current.cells.length === 1 ? "" : "s"}`) : "";
       const lock = locked(), zNow = isLine ? AP.zOf(user) : current?.origin ? AP.zOf(current.origin) : z, whose = isLine ? user : current?.origin;
-      const around = isEm && !!current?.origin;
+      const around = isEm && !!current?.origin && !over;   // over heads, under feet: never the creature it is around
       return areaBarModel({ shape, n, within, act, placed: !!current, far, noOrg: !!hits?.noOrg, dist: current ? placementDistance(user, current) : 0, count, cut: !!current?.cut,
-        tie: isLine && !!current?.hasTie, side, around, self: !around || current.origin.id === user?.id, you, atPoint, started: !!start,
+        tie: isLine && !!current?.hasTie, side, around, self: !current?.origin || current.origin.id === user?.id, on: !!current?.origin, you, ...(bane ? { over } : {}), ...(bane !== undefined && spot ? { air: { is: !far && !hits?.noOrg && airNow(), said } } : {}), pays: bane, atPoint, started: !!start,
         inside: atPoint && current ? current.cells.filter(inReach).length : 0, total: current?.cells?.length ?? 0,
-        ht: { text: AP.heightWord(zNow, ground), down: !lock && z > lim.min, up: !lock && z < lim.max, who: lock && whose ? `${esc(nameOf(whose))}'s` : "" } });
+        ht: { text: AP.heightWord(zNow, ground), down: !lock && z > lim.min, up: !lock && z < lim.max, ...(atPoint && bane !== undefined ? { fixed: true } : {}), who: lock && whose ? `${esc(nameOf(whose))}'s` : "" } });
     };
     bar.innerHTML = areaBarHtml(model(), isLine ? "fa-arrow-right-long" : "fa-burst");
     const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
@@ -357,10 +394,13 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     const sideView = AP.sideViewEl(bar);
     const raise = d => { const to = Math.max(lim.min, Math.min(lim.max, z + d)); if (locked() || to === z) return; z = to; reLimit(); if (lastPos) current = comp(lastPos); draw(); };
     const flip = () => { side = side === "left" ? "right" : "left"; if (lastPos) current = comp(lastPos); draw(); };
-    const toggleYou = () => { if (!isEm || !current?.origin) return; you = !you; draw(); };
+    const setOver = v => { if (!bane || v === over) return; over = v; draw(); };
+    const toggleYou = () => { if (!isEm || !current?.origin || over) return; you = !you; draw(); };
     const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
     bar.querySelector(".lb-tie")?.addEventListener("click", ev => { stop(ev); if (current?.hasTie) flip(); });
-    bar.querySelector(".lb-you")?.addEventListener("click", ev => { stop(ev); toggleYou(); });
+    bar.querySelector(".lb-you:not(.lb-air)")?.addEventListener("click", ev => { stop(ev); toggleYou(); });
+    for (const b of bar.querySelectorAll(".lb-ov")) b.addEventListener("click", ev => { stop(ev); setOver(Number(b.dataset.over)); });
+    bar.querySelector(".lb-air")?.addEventListener("click", ev => { stop(ev); said = !said; draw(); });
     bar.querySelector(".lb-dn")?.addEventListener("click", ev => { stop(ev); raise(-1); });
     bar.querySelector(".lb-up")?.addEventListener("click", ev => { stop(ev); raise(1); });
     bar.querySelector(".lb-give").addEventListener("click", ev => { stop(ev); done(null); });
@@ -380,17 +420,17 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
     const noOrigin = c => !!(needLoE && c && !tooFar(c) && originBlocked(user, c));   // v0.0.931 (book, Chapter 3, Areas)
     bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev);
       if (atPoint && !start) { if (startOk(hover)) { start = hover; current = null; draw(); } return; }   // v0.0.878 (E5): the Point of Origin first
-      if (current && !tooFar(current) && !noOrigin(current) && (!isLine || current.cells?.length)) done(current); });   // the spot last aimed at
+      if (current && !tooFar(current) && !noOrigin(current) && !noAir() && (!isLine || current.cells?.length)) done(current); });   // the spot last aimed at
     const previewHits = () => {
       const none = { affected: [], blocked: [], above: [], below: [], st: null, ground: [] };
       if (!current?.cells?.length) return none;
       const st = stateNow(), low = AP.cellsAtLevel(st, current.cells, ground);
       // v0.0.593 (G4): around a creature, that creature counts only with "You too" on
-      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && knownTo(t) && (!isLine || t.id !== user?.id) && (!isEm || you || t.id !== current.origin?.id));
+      const cand = tokensIn(current.cells).filter(t => !outOfFight(t) && knownTo(t) && (!isLine || t.id !== user?.id) && (!isEm || (you && !over) || t.id !== current.origin?.id));
       if (!cand.length) return { ...none, st, ground: low };
       const placed = { ...current, noCover: [user?.id, ...cand.map(t => t.id)].filter(Boolean) };
       const by = { hit: [], above: [], below: [], out: [] };
-      for (const t of cand) by[isLine ? (lineHeightOk(user, t, height) ? "hit" : AP.zOf(t) > AP.zOf(user) ? "above" : "below") : inHeight(t, st)].push(t);   // v0.0.931: each at its own height
+      for (const t of cand) by[isLine && !over ? (lineHeightOk(user, t, height) ? "hit" : AP.zOf(t) > AP.zOf(user) ? "above" : "below") : inHeight(t, st)].push(t);   // v0.0.931: each at its own height
       const clear = l => (l.length ? areaReach(placed, l).affected : []);
       return { ...areaReach(placed, by.hit), above: clear(by.above), below: clear(by.below), st, ground: low };
     };
@@ -399,7 +439,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if (!st) return sideView.set("");
       const list = bad ? [] : [["hit", hits.affected], ["above", hits.above], ["below", hits.below]].flatMap(([status, l]) => l.map(t => ({ ...AP.creatureOf(t, tokenCells(t)), name: nameOf(t), status })));
       const aroundZ = current.origin ? AP.zOf(current.origin) : null;
-      if (!AP.sideOpens({ z, ground, locked: locked(), list, aroundZ })) return sideView.set("");
+      if (!AP.sideOpens({ z, ground, locked: locked(), list, aroundZ, over })) return sideView.set("");
       let dist = null;
       if (within && user && !isLine && current.origin?.id !== user.id) {
         const up = verticalSquares(user, current.origin ?? { document: { width: 1, elevation: AP.elevationOf(z) } });
@@ -442,6 +482,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if (atPoint && !start) hover = cellAt(lastPos); else current = comp(lastPos);
       draw(); };
     const done = result => {
+      const air = !!result && airNow();
       bar.remove(); sideView.remove();
       try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
       try { canvas.app.view.style.cursor = ""; } catch (e) { /* no view */ }
@@ -449,7 +490,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       window.removeEventListener("keydown", key_, true);
       prevInteractive();
       gfx.destroy(); marks.destroy({ children: true });
-      resolve(result ? { ...result, ...(isEm && result.origin ? { you } : {}) } : null);
+      resolve(result ? { ...result, over, air: air && !said, ...(isEm && result.origin ? { you: you && !over } : {}) } : null);
     };
     const down = ev => {
       // v0.0.403 (Lucas: "Right click is still canceling area placement, it shouldn't, since we need to move the screen"): a right-drag pans the
@@ -465,6 +506,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       if (isLine && !current?.cells?.length) { ui.notifications.warn(atPoint ? "Aim the Line at another square." : "Aim the Line at a square outside your space."); return; }
       if (tooFar(current)) { ui.notifications.warn(atPoint ? `Too far: at least half of the Line's squares must be within ${within} squares.` : `Too far: the Point of Origin is ${placementDistance(user, current)} squares away, and the Action says within ${within}.`); draw(); return; }
       if (noOrigin(current)) { ui.notifications.warn("You need Line of Effect to the Point of Origin."); draw(); return; }
+      if (noAir()) { ui.notifications.warn("In empty air costs 1 Bane, and an Action with no roll and no Save can't take it."); draw(); return; }
       done(current);
     };
     // v0.0.593 (G4): Tab flips a Line's Ties, toggles "You too" on an Emanation around a creature (a Line never holds its user: one job each time)
@@ -474,6 +516,7 @@ async function place(shape, n, { within = 0, user = null, act = "", you: you0 = 
       // v0.0.931: Q lowers and E raises the Point of Origin (not while typing, nor with Shift: End turn and Evade)
       const el = ev.target, k = String(ev.key ?? "").toLowerCase();
       if ((k === "q" || k === "e") && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey && !/^(input|textarea|select)$/i.test(el?.tagName ?? "") && !el?.isContentEditable) { ev.preventDefault(); ev.stopImmediatePropagation(); raise(k === "e" ? 1 : -1); }
+      if (bane && plainKey(ev, "r")) { ev.preventDefault(); ev.stopImmediatePropagation(); setOver(nextOver(over)); }
     };
     canvas.stage.on("pointermove", move);
     canvas.stage.on("pointerdown", down);
@@ -491,7 +534,7 @@ async function confirmSide(st, hits, reach, placed, od, who, user) {
   const missed = near.map(t => ({ t, status: inHeight(t, st) })).filter(x => (x.status === "above" || x.status === "below") && areaReach(placed, [x.t]).affected.length);
   const nameOf = await sideNamer(user);
   const list = [...hits.filter(t => knownTo(t) && t.id !== placed.origin?.id).map(t => ({ t, status: "hit" })), ...missed].map(({ t, status }) => ({ ...AP.creatureOf(t, tokenCells(t)), name: nameOf(t), status }));
-  return AP.sideOpens({ z: ground, ground, locked: true, list, aroundZ: st.cz }) ? AP.sideViewHtml({ st, ground, list }) : "";
+  return AP.sideOpens({ z: ground, ground, locked: true, list, aroundZ: st.cz, over: st.over }) ? AP.sideViewHtml({ st, ground, list }) : "";
 }
 
 /**
@@ -499,35 +542,46 @@ async function confirmSide(st, hits, reach, placed, od, who, user) {
  * Dying Flare) is shown on the map and confirmed in the same bar as a placed area, in place of the old apply window ("Apply, not X / Apply, X too"):
  * the targets, the creatures out of Line of Effect, the "You too" toggle (Tab), Apply (Enter) and Cancel (Esc). Resolves { you } or null.
  * o = { act (HTML), n, names (the targets but the user, HTML each), user (its name, HTML), around (the user can be affected: in the area and of
- * the Action's targets), you (the toggle's default), noLoE (HTML) }.
+ * the Action's targets), you (the toggle's default), noLoE (HTML), over (0: Level, Over heads and Under feet offered; undefined: not), at (async over:
+ * { names, around, noLoE, side } placed that way) }. Resolves { you, over }.
  */
 function confirmArea(o) {
-  if (typeof document === "undefined") return Promise.resolve({ you: !!o.you && !!o.around });   // no DOM (the tests): the default
+  if (typeof document === "undefined") return Promise.resolve({ you: !!o.you && !!o.around, over: o.over === undefined ? 0 : globalThis.__twod12AreaOver ?? 0 });   // no DOM (the tests): the default
   return new Promise(resolve => {
-    let you = !!o.you && !!o.around;
-    const model = () => areaBarModel({ shape: "emanation", n: o.n, act: o.act, confirm: true, around: !!o.around, self: true, you,
-      targets: [...o.names, ...(you ? [o.user] : [])].join(", "), noLoE: o.noLoE });
+    let you = !!o.you && !!o.around, over = o.over, turn = 0;
+    const model = () => areaBarModel({ shape: "emanation", n: o.n, act: o.act, confirm: true, around: !!o.around, self: true, you: you && !!o.around, over,
+      targets: [...o.names, ...(you && o.around ? [o.user] : [])].join(", "), noLoE: o.noLoE });
     const bar = document.createElement("div");
     bar.className = "twod12-linebar twod12-areabar";
     bar.innerHTML = areaBarHtml(model(), "fa-vector-square");
     const hud = globalThis.__twod12Hud ?? null, slot = hud?.hudAskSlot?.() ?? null, inSide = !!slot?.classList?.contains("hb-ask");
     if (slot) { bar.classList.add("in-hud"); bar.classList.toggle("in-side", inSide); slot.append(bar); hud.hudAsking(true, inSide); } else document.body.append(bar);
     const sideView = AP.sideViewEl(bar); sideView.set(o.side ?? "");
+    const setOver = async v => {
+      if (over === undefined || v === over) return;
+      const mine = ++turn, next = await o.at(v);
+      if (mine !== turn || !bar.isConnected) return;   // changed again, or closed, meanwhile
+      over = v; o = { ...o, ...next };
+      setAreaBar(bar, model()); sideView.set(o.side ?? "");
+    };
     const toggle = () => { if (!o.around) return; you = !you; setAreaBar(bar, model()); };
     const done = r => {
       bar.remove(); sideView.remove(); window.removeEventListener("keydown", key_, true);
       try { (globalThis.__twod12Hud ?? hud)?.hudAsking?.(false); } catch (e) { /* gone */ }
       resolve(r);
     };
+    const apply = () => done({ you: you && !!o.around, over: over ?? 0 });
     const stop = ev => { ev.preventDefault(); ev.stopPropagation(); };
     bar.querySelector(".lb-you")?.addEventListener("click", ev => { stop(ev); toggle(); });
-    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev); done({ you }); });
+    for (const b of bar.querySelectorAll(".lb-ov")) b.addEventListener("click", ev => { stop(ev); setOver(Number(b.dataset.over)); });
+    bar.querySelector(".lb-main").addEventListener("click", ev => { stop(ev); apply(); });
     bar.querySelector(".lb-give").addEventListener("click", ev => { stop(ev); done(null); });
     const key_ = ev => {
       if (/input|textarea|select/i.test(ev.target?.tagName ?? "")) return;
       if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); done(null); }
-      else if (ev.key === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); done({ you }); }
+      else if (ev.key === "Enter") { ev.preventDefault(); ev.stopImmediatePropagation(); apply(); }
       else if (ev.key === "Tab") { ev.preventDefault(); ev.stopImmediatePropagation(); toggle(); }
+      else if (over !== undefined && plainKey(ev, "r")) { ev.preventDefault(); ev.stopImmediatePropagation(); setOver(nextOver(over)); }
     };
     window.addEventListener("keydown", key_, true);
   });
@@ -553,6 +607,13 @@ export async function startTemplate(cfg, ctx = {}) {
   // v0.0.593 (G4): the Action's name, the area bar's title (its card opens from it): the caller's (an Action placing before its roll), else its card's
   const actInfo = (() => { try { const f = ctx?.message?.getFlag?.("twod12", "action"), it = f ? fromUuidSync(f.actorUuid)?.items?.get?.(f.itemId) : null; return { name: ctx?.act ?? it?.name ?? cfg.source ?? "", uuid: ctx?.actUuid ?? it?.uuid ?? "" }; } catch (e) { return { name: ctx?.act ?? cfg.source ?? "", uuid: ctx?.actUuid ?? "" }; } })();
   const actHtml = actInfo.name ? cardLink(actInfo.name, actInfo.uuid) : "";
+  // over heads or under feet (v0.0.961): filled, the squares it covers on the ground; dashed, its widest reach, as while an area is placed
+  const drawPreview = st => {
+    const low = st?.over ? AP.cellsAtLevel(st, placed.cells, AP.groundLevel(levelOf(user) ?? null)) : placed.cells;
+    preview.clear();
+    if (low.length) { fillCells(preview, low, COLOR, 0.5); outlineCells(preview, low, { color: 0xe6c67c }); }
+    if (low.length < placed.cells.length) dashedOutline(preview, placed.cells, 0xe6c67c);
+  };
   const dropPreview = () => { try { preview?.destroy(); } catch (e) { /* gone */ } preview = null; };
   let back0 = async () => {};
   if (cfg.at === "cells") {
@@ -575,13 +636,12 @@ export async function startTemplate(cfg, ctx = {}) {
     if (!cfg.auto && !fixed) {
       preview = new PIXI.Graphics();
       preview.eventMode = "none"; MK.addOnTop(preview, MK.Z.AREA);   // v0.0.613 (B2)
-      fillCells(preview, placed.cells, COLOR, 0.5);
-      outlineCells(preview, placed.cells, { color: 0xe6c67c });
+      drawPreview();
     }
   } else {
     const back = await stepAside();   // the sheets and dialogs get out of the way of the map, and come back after
     if (shape === "line" && !user) { await back(); return ui.notifications.warn("Select your token first: a Line starts from your square."); }
-    try { placed = await place(shape, n, { within: Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self, height: Number(cfg.height) || 1, needLoE: !!cardToken(ctx) || Number(cfg.within) > 0 }); } finally { await back(); }   // v0.0.878 (E5): a Line with a Distance too
+    try { placed = await place(shape, n, { within: Number(cfg.within) || 0, user, act: actHtml, you: !!cfg.self, height: Number(cfg.height) || 1, needLoE: !!cardToken(ctx) || Number(cfg.within) > 0, bane: ctx?.bane }); } finally { await back(); }   // v0.0.878 (E5): a Line with a Distance too
   }
   if (!placed) return;
   // v0.0.593 (G4): an Emanation placed around a creature: the bar's toggle decided whether that creature is affected (the Action's setting its default)
@@ -623,32 +683,37 @@ export async function startTemplate(cfg, ctx = {}) {
   if (!data.self && center) tokens = tokens.filter(t => t.id !== center.id);
   // v0.0.931: a Burst or an Emanation takes only the creatures its height reaches (book: it extends in 3D from its Point of Origin); an Area ignores
   // Senses, so an unseen creature in it is still affected
-  const hst = shape === "line" || cfg.at === "cells" ? null : heightState(shape, n, placed, { z: placed.z ?? 0 });
-  if (hst) tokens = tokens.filter(t => inHeight(t, hst) === "hit");
-  if (shape === "line") {
-    // v0.0.214: a Line is 1 square high (a creature flying above its squares is not in it), and its creatures give no cover to each other.
-    tokens = tokens.filter(t => t.id !== origin?.id && lineHeightOk(origin, t, Number(cfg.height) || 1));
-  }
+  // v0.0.214: a Line is 1 square high (a creature flying above its squares is not in it), and its creatures give no cover to each other.
+  // v0.0.961 (book, Chapter 3, Over heads and under feet): over: 1 over heads, -1 under feet, a Line too
+  const flat = shape === "line" ? tokens.filter(t => t.id !== origin?.id) : tokens;
+  const stateAt = over => (cfg.at === "cells" || (shape === "line" && !over) ? null : heightState(shape, n, placed, { z: placed.z ?? 0, user, height: Number(cfg.height) || 1, over }));
   // v0.0.419 (book, Chapter 3, Cover against an area; Lucas, playtest 5, G7: Ground Slam gave every creature Cover): the creatures inside any area
   // never give Cover against it (they did only in a Line); walls and objects still do
   placed.noCover = [origin?.id, ...tokensIn(placed.cells).map(t => t.id)].filter(Boolean);
   // Line of Effect from the Point of Origin to each creature: one it can't reach isn't affected. Its cover (from the Point of Origin) goes to the roll.
-  const reach = areaReach(placed, tokens);
+  const areaAt = over => {
+    const st = stateAt(over), reach = areaReach(placed, flat.filter(t => (st ? inHeight(t, st) === "hit" : shape !== "line" || lineHeightOk(origin, t, Number(cfg.height) || 1))));
+    return { st, reach };
+  };
+  let over = placed.over ?? 0, { st: hst, reach } = areaAt(over);
   tokens = reach.affected;
-  const noLoE = reach.blocked.filter(knownTo).map(t => t.name);   // v0.0.931: never the name of a creature this user can't see
-  if (ctx?.outcome) { ctx.outcome.cover = reach.cover; ctx.outcome.blocked = noLoE; ctx.outcome.point = placed.point ?? null; }
   if (preview) {
     // v0.0.215 (Lucas, playtest 2: Ground Slam): an Emanation around its user is only shown, then confirmed. v0.0.593 (the Situational tab, step 6;
     // G4 / P20): no apply window ("Apply, not X / Apply, X too"): the area bar confirms it, its "You too" toggle (off unless the Action's Area
     // setting "Affect the creature it is around" says so; Tab) decides whether the user is affected (book, Chapter 3, Emanation)
     const link = t => pingLink(t.name, t.document?.uuid ?? t.id);
-    const res = await confirmArea({ act: actHtml || escT(cfg.name || "The area"), n, names: tokens.filter(t => t.id !== centerTok?.id && knownTo(t)).map(link), user: centerTok ? link(centerTok) : "",
-      around: !!centerTok, you: !!data.self, noLoE: reach.blocked.filter(knownTo).map(link).join(", "), side: await confirmSide(hst, tokens, reach, placed, od, data.targets, user) });
+    const shown = async at => ({ names: at.reach.affected.filter(t => t.id !== centerTok?.id && knownTo(t)).map(link), around: !!centerTok && !at.st?.over,
+      noLoE: at.reach.blocked.filter(knownTo).map(link).join(", "), side: await confirmSide(at.st, at.reach.affected, at.reach, placed, od, data.targets, user) });
+    const res = await confirmArea({ act: actHtml || escT(cfg.name || "The area"), n, user: centerTok ? link(centerTok) : "", you: !!data.self,
+      ...(ctx?.bane ? { over: 0 } : {}), at: v => { const at = areaAt(v); drawPreview(at.st); return shown(at); }, ...await shown({ st: hst, reach }) });
     dropPreview();
     await back0();
     if (res == null) return;
+    if (res.over) { over = res.over; ({ st: hst, reach } = areaAt(over)); tokens = reach.affected; }
     if (centerTok) tokens = res.you ? [...new Set([...tokens, centerTok])] : tokens.filter(t => t.id !== centerTok.id);
   }
+  const noLoE = reach.blocked.filter(knownTo).map(t => t.name);   // v0.0.931: never the name of a creature this user can't see
+  if (ctx?.outcome) Object.assign(ctx.outcome, { cover: reach.cover, blocked: noLoE, point: placed.point ?? null, bane: AP.baneName(over, !!placed.air) });   // v0.0.961: its 1 Bane, for the roll
   // v0.0.789 (Lucas, 2026-12-15, "Yes, zone too"; book, Chapter 3, Emanation): an Emanation around the origin itself, with "You too" on (the
   // origin among its creatures), puts the origin in the Zone it places too (fxrules.mjs insideWithOrigin); off, the rows keep their own alsoOrigin
   const youToo = !!(centerTok && origin && centerTok.id === origin.id && tokens.some(t => t.id === centerTok.id));
@@ -662,14 +727,14 @@ export async function startTemplate(cfg, ctx = {}) {
   // The Action's card lists the creatures in the area as its targets.
   if (tokens.length && !keepTargets && ctx?.message?.getFlag?.("twod12", "action")) { try { const { retargetAction } = await import("./actions.mjs"); await retargetAction(ctx.message); } catch (e) { console.warn("twod12 | card targets", e); } }
   // v0.0.931: an area placed in the air that stays on the map covers the ground squares it reaches there (none: nothing stays)
-  const inAir = !!hst && !placed.origin && (placed.z ?? 0) !== AP.groundLevel(levelOf(user) ?? null);
+  const inAir = !!hst && (!!over || (!placed.origin && (placed.z ?? 0) !== AP.groundLevel(levelOf(user) ?? null)));   // v0.0.961: over heads and under feet too
   if (inAir) placed.cells = AP.cellsAtLevel(hst, placed.cells, AP.groundLevel(levelOf(user) ?? null));
   const timed = data.expire === "eot" || data.rounds > 0;
   const difficult = data.difficult && data.dtypes.length;
   const hazard = (data.ht ?? []).length > 0;
   const zone = cfg.zone ?? null;   // v0.0.261 (Consecrated Ground): the area is a Zone: its rules on the region, the creatures inside get them (zone.mjs)
   const stays = data.keep || timed || difficult || hazard || zone;
-  if (stays && !placed.cells.length) ui.notifications.info(`${areaName(shape, n)}: too high to cover any ground, so nothing stays on the map.`);
+  if (stays && !placed.cells.length) ui.notifications.info(`${areaName(shape, n)}: covers no ground, so nothing stays on the map.`);
   if (stays && placed.cells.length) {
     const comb = game.combat?.combatants.find(c => c.tokenId === origin?.id);
     const cur = game.combat?.combatant;

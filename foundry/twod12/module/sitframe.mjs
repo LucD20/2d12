@@ -187,10 +187,11 @@ export function areaTag(shape, n, within = 0) {
 
 /**
  * G4 (P20, P12 C): the area's bar, while it is placed (or, around its user, confirmed). No apply window any more: everything is asked here.
- * a = { shape ("line" | "burst" | "emanation"), n, within, act (the Action's name, HTML; else the shape is the title), confirm (an Emanation around
+ * a = { shape ("line" | "burst" | "emanation"), n, on (it is around a creature, whatever "around" says), within, act (the Action's name, HTML; else the shape is the title), confirm (an Emanation around
  * its user, shown and confirmed: Apply), placed (the mouse is on a spot), far, dist, count (the count's words), cut, tie, side, around (the
  * Emanation is around a creature: the "You too" toggle), self (that creature is the one using the Action: "You too", else "Target too"), you (the
- * toggle's state), targets (confirm: the names, HTML, "" for none), noLoE (confirm: the names out of Line of Effect, HTML) }.
+ * toggle's state), over (an Action's own area: 0 level, 1 over heads, -1 under feet; undefined: not offered), air (undefined: not asked; else { is: the
+ * Point of Origin is in empty air, said: the user says something solid is there }), pays (false: no roll and no Save to take the Bane), targets (confirm: the names, HTML, "" for none), noLoE (confirm: the names out of Line of Effect, HTML) }.
  * Returns { head, tag, text, warn, note, tie: { show, on, side }, you: { show, on, off, label }, main: { label, off } }.
  * Book, Chapter 3, Emanation: "If its target is a creature, the origin decides whether that creature is affected too" (the toggle); a Burst affects
  * every creature in it and a Line never holds its user: no toggle for them.
@@ -200,20 +201,24 @@ export function areaBarModel(a = {}) {
   const tagW = areaTag(a.shape, a.n, (line && !a.atPoint) || a.confirm ? 0 : a.within);   // v0.0.878 (E5): a Line with a Distance shows it
   const head = a.act ? a.act : tagW, tag = a.act ? tagW : "";
   let text = "", warn = false, note = "";
+  // v0.0.961 (book, Chapter 3, Over heads and under feet): one Bane for both, over (under) them and in empty air
+  const air = !!a.air?.is && !a.air.said, bane = !!a.over || air, noAir = air && a.pays === false;
   if (a.confirm) {
-    text = a.targets ? `Targets: ${a.targets}.` : "No creature in the area.";
+    text = (a.targets ? `Targets: ${a.targets}.` : "No creature in the area.") + (bane ? " 1 Bane." : "");
     note = a.noLoE ? `No Line of Effect: ${a.noLoE}.` : "";
   } else if (a.atPoint && !a.started) text = `Choose the Point of Origin (within ${Number(a.within) || 0} sq.). Esc goes back.`;   // v0.0.878 (E5, book: Line, With a Distance)
   else if (a.atPoint && a.placed && a.far) { text = `Too far: ${Number(a.inside) || 0} of ${Number(a.total) || 0} squares within ${Number(a.within) || 0} sq. (half needed).`; warn = true; }
   else if (a.placed && a.noOrg) { text = "No Line of Effect to the Point of Origin."; warn = true; }   // v0.0.931 (book, Chapter 3, Areas)
   else if (a.placed && a.far) { text = `Too far: ${Number(a.dist) || 0} sq. (max ${Number(a.within) || 0}).`; warn = true; }
-  else if (a.placed) text = `${a.count ?? ""}${a.cut ? " · cut by a wall" : ""}`;
-  const youShow = emanation && (!!a.confirm ? !!a.around : true);
+  else if (a.placed && noAir) { text = "In empty air: an Action with no roll and no Save can't."; warn = true; }
+  else if (a.placed) text = `${a.count ?? ""}${a.cut ? " · cut by a wall" : ""}${bane ? " · 1 Bane" : ""}`;
+  const youShow = emanation && (!!a.confirm ? !!a.around || !!a.over : true), onSquare = emanation && !!a.air && !a.on;   // on a square: "In empty air" stands where "You too" does
   return {
     head, tag, text, warn, note,
     tie: { show: line, on: line && !!a.tie, side: a.side === "right" ? "right" : "left" },
-    you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too" },
-    main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far || !!a.noOrg) },
+    you: { show: youShow, on: youShow && !!a.you && !!a.around, off: youShow && !a.around, label: a.self === false ? "Target too" : "You too", ...(onSquare ? { hide: true } : {}) },
+    main: { label: a.confirm ? "Apply" : a.atPoint && !a.started ? "Set origin" : "Place", off: !a.confirm && !(a.atPoint && !a.started) && (!a.placed || !!a.far || !!a.noOrg || noAir) },
+    ...(a.over === undefined ? {} : { over: a.over }), ...(a.air ? { air: { on: air, off: !a.air.is, hide: emanation && !onSquare, row: line } } : {}),
     ...(a.ht ? { ht: a.ht } : {})   // v0.0.931: the height row { text, down, up (can it go), who (whose height it is, HTML) }
   };
 }
@@ -226,20 +231,27 @@ export function setYouToo(el, on, label = "You too", off = false) {
   el.innerHTML = `<i class="lb-box" aria-hidden="true"></i>${esc_(label)}`;
 }
 const esc_ = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-/** v0.0.931 (Lucas: the live placement): the Point of Origin's height, with its two buttons (Q and E do the same). */
-export const heightRowHtml = h => `<span class="lb-lbl">Height</span><button type="button" class="lb-dn" aria-label="Lower"${h.down ? "" : " disabled"}>Q &minus;</button><b class="lb-z">${h.text}</b><button type="button" class="lb-up" aria-label="Raise"${h.up ? "" : " disabled"}>+ E</button><span class="lb-who">${h.who ?? ""}</span>`;
+/** v0.0.931 (Lucas: the live placement): the Point of Origin's height, with its two buttons (Q and E do the same); fixed: a Line's, its user's height. */
+export const heightRowHtml = h => h.fixed ? `<span class="lb-lbl">Height</span><b class="lb-z">${h.text}</b>` : `<span class="lb-lbl">Height</span><button type="button" class="lb-dn" aria-label="Lower"${h.down ? "" : " disabled"}>Q &minus;</button><b class="lb-z">${h.text}</b><button type="button" class="lb-up" aria-label="Raise"${h.up ? "" : " disabled"}>+ E</button><span class="lb-who">${h.who ?? ""}</span>`;
 /** Sets an existing height row (nothing moves: the mouse may be on a button). */
 export function setHeightRow(el, h) {
   if (!el || !h) return;
-  el.querySelector(".lb-dn").disabled = !h.down; el.querySelector(".lb-up").disabled = !h.up;
-  el.querySelector(".lb-z").textContent = h.text; el.querySelector(".lb-who").innerHTML = h.who ?? "";
+  if (!h.fixed) { el.querySelector(".lb-dn").disabled = !h.down; el.querySelector(".lb-up").disabled = !h.up; }
+  el.querySelector(".lb-z").textContent = h.text; const who = el.querySelector(".lb-who"); if (who) who.innerHTML = h.who ?? "";
 }
+/** v0.0.961 (book, Chapter 3): Level, Over heads or Under feet (the R key takes the next), the words of the Area height window. */
+export const placeRowHtml = over => `<span class="lb-lbl">Where (R)</span>${[[0, "Level"], [1, "Over heads"], [-1, "Under feet"]].map(([v, t]) => `<button type="button" class="lb-ov${v === over ? " fill" : ""}" data-over="${v}" aria-pressed="${v === over}">${t}</button>`).join("")}`;
+/** The next one, for the key. */
+export const nextOver = v => (v === 0 ? 1 : v > 0 ? -1 : 0);
+/** The Point of Origin in empty air: on by itself; the user turns it off when something solid the map doesn't know is there (a tree). */
+const airHtml = a => `<button type="button" class="lb-you lb-air${a.on ? " on" : ""}" aria-pressed="${a.on}"${a.off ? " disabled" : ""}${a.hide ? " hidden" : ""}><i class="lb-box" aria-hidden="true"></i>In empty air</button>`;
 /** G4: the area bar's HTML from areaBarModel: the title, the sentence (the count, Too far, or the targets), the note, then the Ties (a Line),
  *  "You too" (an Emanation), the main button (Place, Apply) and Cancel. */
 export function areaBarHtml(m, icon = "fa-burst") {
-  const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off) : "")
+  const left = (m.tie.show ? tieFlipHtml(m.tie.on, m.tie.side) : "") + (m.you.show ? youTooHtml(m.you.on, m.you.label, m.you.off).replace(">", m.you.hide ? " hidden>" : ">") : "") + (m.air && !m.air.row ? airHtml(m.air) : "")
     + `<button type="button" class="lb-main fill"${m.main.off ? " disabled" : ""}>${m.main.label}</button>`;
-  return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2, ...(m.ht ? { opts: heightRowHtml(m.ht), optsCls: "lb-ht" } : {}),
+  return askHtml({ icon, head: m.head, tag: m.tag, text: m.warn ? `<span class="lb-warn">${m.text}</span>` : m.text, note: m.note, lines: 2, ...(m.ht || m.over !== undefined ? { optsCls: "lb-ht",
+    opts: (m.ht ? `<span class="lb-hr">${heightRowHtml(m.ht)}${m.air?.row ? airHtml(m.air) : ""}</span>` : "") + (m.over === undefined ? "" : `<span class="lb-hr lb-pr">${placeRowHtml(m.over)}</span>`) } : {}),
     left, give: '<button type="button" class="lb-give">Cancel</button>' });
 }
 /** Sets an existing area bar to a new model (only what changes: the sentence, the note, the toggles, the main button; nothing moves). */
@@ -250,8 +262,10 @@ export function setAreaBar(bar, m) {
   const nt = bar.querySelector(".lb-note");
   if (nt) nt.innerHTML = m.note;
   if (m.ht) setHeightRow(bar.querySelector(".lb-ht"), m.ht);
+  if (m.over !== undefined) for (const b of bar.querySelectorAll(".lb-ov")) { const on = Number(b.dataset.over) === m.over; b.classList.toggle("fill", on); b.setAttribute("aria-pressed", String(on)); }
+  if (m.air) { const b = bar.querySelector(".lb-air"); setYouToo(b, m.air.on, "In empty air", m.air.off); b.hidden = !!m.air.hide; }
   if (m.tie.show) setTieFlip(bar.querySelector(".lb-tie"), m.tie.on, m.tie.side);
-  if (m.you.show) setYouToo(bar.querySelector(".lb-you"), m.you.on, m.you.label, m.you.off);
+  if (m.you.show) { const b = bar.querySelector(".lb-you:not(.lb-air)"); setYouToo(b, m.you.on, m.you.label, m.you.off); if (b) b.hidden = !!m.you.hide; }
   const mb = bar.querySelector(".lb-main");
   if (mb) { mb.disabled = !!m.main.off; mb.textContent = m.main.label; }
 }

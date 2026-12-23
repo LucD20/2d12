@@ -1,0 +1,27 @@
+--- what a Point of Origin touches (a Burst's corner at 5,5; an Emanation's square 5,5)
+on the ground: free free | 1 up: empty air empty air | the ground of an upper level: free | below the ground: free
+a Medium creature's top corner: free | 1 higher: empty air | a Large one's top corner: free | 1 higher: empty air
+a flyer's corner, under it and over it: free free | a corner away: empty air
+a square beside a flyer, on a corner of it, 2 away: free free empty air
+a wall through the corner, ending at it, a little off, half a square off, past its end: true true true false false
+the Bane's name: Over heads | Under feet | In empty air | Over heads, in empty air | none
+--- the walls and solid Tiles of the map
+on a wall, at its end, beside it: true true false | never what these eyes don't see: false
+an open door there: false
+nothing on the map: false
+--- the bar's words
+2 enemies | 2 enemies · 1 Bane | 2 enemies · 1 Bane | 2 enemies · 1 Bane | 2 enemies | In empty air: an Action with no roll and no Save can't. (Place off)
+the key: over heads, under feet, level
+--- the Bane on the roll: Kai's Whirlwind; the Goblin flies 2 up
+level: targets Goblin, Lonny, Nari | no chip | the card names it: no
+over heads: targets Goblin | syn:areaplace on | the card names it: Over heads
+under feet: targets none | syn:areaplace on | the card names it: Under feet
+as a chip of the roll window: [{"scope":"shared","kind":"bane","n":1,"bb":"","label":"Over heads","start":"on"}]
+no name: it adds to Field Banes: {"banes":3}
+--- a Save Action: your Bane left gives the targets a Boon; no roll and no Save: never offered
+level: "boon":0
+over heads: "boon":1 "userBanes":1 "boon":0
+under feet: "boon":1 "userBanes":1
+no roll: no chip | targets: Goblin, Lonny, Nari
+--- an Action pays, a template by hand isn't asked; the Area height window says it too
+true true true

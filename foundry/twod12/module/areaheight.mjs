@@ -4,7 +4,7 @@
 // The area is template.mjs compute, heightState and areaReach, the ones an Action's placement uses, so the two can't disagree. The pictures: areapics.mjs.
 import { esc } from "./util.mjs";
 import { svgToPng, storeSnapshot } from "./heightcover.mjs";
-import { compute, heightState, areaReach, inHeight, tokenCells, cellCenter, knownTo, originBlocked, outOfFight } from "./template.mjs";
+import { compute, heightState, solidBy, areaReach, inHeight, tokenCells, cellCenter, knownTo, originBlocked, outOfFight } from "./template.mjs";
 import * as AP from "./areaplace.mjs";
 import { coverBetween, pointInLoE, wallBlocks } from "./cover.mjs";
 import { perceive } from "./senses.mjs";
@@ -115,9 +115,10 @@ export function evalArea(S, viewer, u) {
   const seen = S.creatures.filter(c => !c.heard).map(c => c.t), fromIt = aimed(u.shape), user = fromIt ? startOf(S, viewer, u) : viewer;
   const placed = fromIt && !user ? null : compute(u.shape, u.n, { x: u.at.x * s, y: u.at.y * s }, { user, side: u.side, known: t => seen.includes(t) });
   if (placed) placed.z = u.z;
-  const abs = placed?.cells?.length ? heightState(u.shape, u.n, placed, { z: u.z, user, height: 1 }) : null;
-  if (abs) abs.over = u.over ?? 0;   // v0.0.958: over creatures' heads (1), under their feet (-1)
+  const abs = placed?.cells?.length ? heightState(u.shape, u.n, placed, { z: u.z, user, height: 1, over: u.over ?? 0 }) : null;   // v0.0.958: over creatures' heads (1), under their feet (-1)
   const ok = !abs || !viewer || !S.eyes || !originBlocked(viewer, placed);
+  // v0.0.961 (book, Chapter 3, In empty air): 1 Bane, unless it touches a creature or something solid that these eyes see
+  const air = !!abs && ok && !fromIt && !placed.origin && AP.inEmptyAir(abs, { ground, creatures: S.creatures.map(c => AP.creatureOf(c.t, tokenCells(c.t))), solid: solidBy(abs, S.sees) });
   // who is in it
   const status = new Map();
   if (abs && ok) {
@@ -145,7 +146,7 @@ export function evalArea(S, viewer, u) {
   const lim = AP.heightLimits(ground, S.creatures.map(c => AP.creatureOf(c.t, tokenCells(c.t))));
   const top = st ? (st.shape === "line" ? st.cz + 1 : st.cz + (st.originSize ?? st.tall ?? 0) + st.radius) + (st.over > 0 ? 1 : 0) : 0;
   return {
-    st, ok, around: placed?.origin?.id ?? null, locked: fromIt ? creatures.find(c => c.eye)?.name ?? "" : creatures.find(c => c.id === placed?.origin?.id)?.name ?? "",
+    st, ok, air, around: placed?.origin?.id ?? null, locked: fromIt ? creatures.find(c => c.eye)?.name ?? "" : creatures.find(c => c.id === placed?.origin?.id)?.name ?? "",
     origin: st ? (st.shape === "burst" ? { x: st.cx, y: st.cy } : { x: st.cx + (st.originSize ?? 1) / 2, y: st.cy + (st.originSize ?? 1) / 2 }) : null,
     ground: abs ? local(AP.cellsAtLevel(abs, placed.cells, ground)) : [], reach: abs ? local(placed.cells) : [], cut: !!placed?.cut, creatures, veil,
     walls: wallsIn(S, fx, fy), row, mid, cutName: creatures.find(c => c.id === u.cutId)?.name ?? "",
@@ -342,7 +343,7 @@ export class AreaHeightWindow extends ApplicationV2 {
       const hits = R.creatures.filter(c => c.status === "hit").sort((a, b) => a.num - b.num).map(c => c.name);
       const what = (aimed(u.shape) ? `${shapeName(u.shape)} ${u.n}` : `${u.n} ${shapeName(u.shape)}`) + (u.over ? ` ${overName(u.over)}` : "");
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker(),
-        content: `<div class="twod12 chat twod12-height hc-snap"><h4>Area height: ${what}, ${AP.heightWord(R.z)}</h4>${src ? `<div class="hc-view"><img class="hc-snapimg" src="${esc(src)}" alt="The map from above and the side view"></div>` : ""}<p class="hc-result cover"><b>Hit:</b> ${hits.length ? esc(hits.join(", ")) : "nobody"}</p></div>` });
+        content: `<div class="twod12 chat twod12-height hc-snap"><h4>Area height: ${what}, ${AP.heightWord(R.z)}${u.over || R.air ? " (1 Bane)" : ""}</h4>${src ? `<div class="hc-view"><img class="hc-snapimg" src="${esc(src)}" alt="The map from above and the side view"></div>` : ""}<p class="hc-result cover"><b>Hit:</b> ${hits.length ? esc(hits.join(", ")) : "nobody"}</p></div>` });
     } catch (e) { console.error("twod12 | Area height Snapshot", e); ui.notifications.warn("The Snapshot could not be made (see the console)."); }
     finally { if (btn) btn.disabled = false; }
   }

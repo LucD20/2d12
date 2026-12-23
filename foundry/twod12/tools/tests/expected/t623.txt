@@ -30,6 +30,9 @@ from the side as from above: true
 behind the wall: No Line of Effect to the Point of Origin. nobody
 a wall inside the area: 1 Aveline blocked, 2 Goblin Sneak hit, 3 Goblin Archer above, 4 Harpy above, 5 Ogre Chieftain hit | 2 enemies hit. 2 above, 1 blocked.
 the same answer as placing it: true
+--- in empty air (v0.0.961)
+a Burst on the ground, 1 to 5 up: free, free, 1 Bane: in empty air, 1 Bane: in empty air, 1 Bane: in empty air, 1 Bane: in empty air
+over heads on the ground, and in the air: 1 Bane / 1 Bane: in empty air | an Emanation around the Ogre: free | on a square 5 up: 1 Bane: in empty air | a Line, a Cone: free free | by the wall, 5 up: free
 --- only heard, and names not shown
 1 ? hit, 2 ? hit | 1 enemy, 1 unseen hit. | names in it: false | says heard: true
 an Emanation isn't centered on one only heard: null
