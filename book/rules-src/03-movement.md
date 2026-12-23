@@ -528,7 +528,7 @@ When you place an Emanation, a Burst, a Line or a Cone, you can place it **over 
 
 - **On the map, the area covers the same squares.** It doesn't affect its own height. Over their heads, it affects only what is higher, as far up as it reaches in each square; under their feet, only what is lower, as far down as it reaches. In a square where it would reach only its own height (a 0 in a Cone's figure, any square of a Line), it reaches 1 square.
 - **Its own height** is the height of the creature it starts from or is around: every square of it, for a creature 2 or more squares tall. For an area that starts at a square, it is that square's height; for a Burst, it is the height of the squares that rest on its corner.
-- **Placed at a Distance,** an area's Point of Origin is on the ground or another surface, or level with the bottom of the space of a creature in the area. It can't be put in empty air to miss the creatures below it.
+- **In empty air.** An area with a Distance normally has its Point of Origin on the ground or another surface, or level with the bottom of the space of a creature in the area. You can also put it anywhere else in the air, within the Distance, for the same 1 Bane. You take that Bane only once, even if the area is also over heads or under feet.
 
 > [!example]
 > Victor uses a Cone 5 with Dave 2 squares ahead of him and an Ogre, a Large creature, behind Dave. He places it over their heads and takes 1 Bane. Dave is at Victor's height, so he isn't affected. The Ogre is 2 squares tall: its upper squares are in the Cone, so it is.

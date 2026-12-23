@@ -6,7 +6,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 45.0 | 435 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 64.8 | 653 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 65.0 | 653 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
