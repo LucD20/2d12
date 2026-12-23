@@ -32,6 +32,8 @@
   color: var(--ui-ink);
 }
 
+/* v0.0.959: a stack that just ended stays a moment to be read: a click goes through it to the map */
+#twod12-stack.twod12-stack-host:has(.st-moment.ended) { pointer-events: none; }
 #twod12-stack .st-moment {
   background: var(--ui-panel);
   border: 1px solid var(--ui-border);

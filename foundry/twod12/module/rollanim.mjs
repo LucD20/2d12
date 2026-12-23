@@ -1004,7 +1004,7 @@ async function playDamageAnim(dmgAnim, { waitForDsn = false, messageId = null, u
   }
 }
 
-/** v0.0.935: with the roll animation off, the table's guitar plays only the result (steel keeps its one cue, on the message). */
+/** v0.0.935: with the roll animation off, this player's guitar plays only the result (steel keeps its one cue, on the message). */
 function riffOnly(anim, dmgAnim, msg = null) {
   if (!guitarOn()) return;
   const snd = rollVoice(anim ?? dmgAnim, msg);

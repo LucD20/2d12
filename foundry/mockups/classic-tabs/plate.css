@@ -1,0 +1,3 @@
+/* Option P, paint only (colors, shadows; no size): every unselected tab is a raised plate, and the pointer lights its top edge in bronze. The selected tab stays as today. */
+html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn:not(.active) { background: linear-gradient(var(--cl-i-hi), transparent 55%), var(--cl-plate); border-color: var(--cl-e-lo) var(--cl-edge) transparent; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px 0 0 var(--cl-i-lo); }
+html.look-classic.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn:not(.active):hover { background: linear-gradient(var(--cl-i-hi), var(--cl-i-hi)), linear-gradient(var(--cl-i-hi), transparent 55%), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-edge) transparent; }

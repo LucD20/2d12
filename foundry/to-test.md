@@ -110,12 +110,12 @@ Expect: Every sheet is light.
 Do: Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.
 Expect: That one keeps its own theme.
 
-### n926-look-classic · v0.0.955 · The Classic look, Modern's new symbols
+### n926-look-classic · v0.0.960 · The Classic look, Modern's new symbols
 Setup: Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.
 Do: In 2d12 Settings (Look, cards and text) set Look to Classic.
 Expect: The look changes at once, no reload.
 Do: Open each tab of both sheets.
-Expect: A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute.
+Expect: A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell).
 Do: Move and resize a sheet.
 Expect: The edge follows it.
 Do: Start a fight, select Aveline, use Smite on the Orc and apply the damage.
@@ -126,7 +126,7 @@ Do: Close the Orc's sheet and click through Aveline's tabs.
 Expect: Her symbols stay whole. The tabs end Upkeep, Effects, Notes.
 Do: Give Aveline a condition and open the Orc's sheet again.
 Expect: Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.
-Rev: 2
+Rev: 3
 
 ### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
 Setup: 2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern.
@@ -336,13 +336,15 @@ Expect: The roll window opens; the chip is still easy to hit.
 Do: Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.
 Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
 
-### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
+### n934-classic-hit · v0.0.959 · The hit and the numbers in Classic
 Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage.
 Expect: A painted cut in a few held pictures; the token jolts and returns to its exact place; the number has a heart and breaks up at the end.
 Do: Do it again with a Critical.
 Expect: The number is gold and larger.
 Do: Have damage go to the Resolve of **Aveline (level 1)**.
 Expect: The number has a brain.
+Do: Give the orc Hindered.
+Expect: Its text rises well clear of the token and there is time to read it.
 Do: Set Look to Modern and repeat one hit and one Critical.
 Expect: The Critical is gold and larger here too, and the token returns to its exact place.
 
@@ -643,8 +645,8 @@ Expect: Durnik is Daunted (EoT) and his rolls take 1 Bane while he sees the Wolf
 
 ## Watch: GM
 
-### n935-guitar · v0.0.935 · Guitar on the rolls
-Setup: As the GM, with a second client open: 2d12 Settings, Table, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.
+### n935-guitar · v0.0.959 · Guitar on the rolls
+Setup: As the GM, with a second client open: on both, 2d12 Settings, Me, Sound, set Roll sounds to Guitar and save. Turn on the roll animation.
 Do: Attack an **Orc Warrior** with **Aveline (level 1)** a few times and roll the damage.
 Expect: Both clients hear a guitar note on each number and a riff on the result. The tally stays until the riff fades, and the riff isn't cut off.
 Do: Have the orc attack her.
@@ -653,8 +655,8 @@ Do: Turn the roll animation off and attack again.
 Expect: Only the result plays, after the 3D dice stop.
 Do: On the second client, turn off Hit and collision sounds, then attack again.
 Expect: The second client is silent.
-Do: Set Roll sounds back to Steel and leather and attack.
-Expect: The sounds are the old ones.
+Do: On the GM's client only, set Roll sounds back to Steel and leather. Turn the second client's Hit and collision sounds on again, then attack.
+Expect: The GM hears the old sounds and the second client the guitar.
 
 ### n916-typed-card · v0.0.917 · A typed message with buttons is a card
 Setup: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, and a player connected if you can.

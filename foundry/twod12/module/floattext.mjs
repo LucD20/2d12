@@ -15,6 +15,8 @@ const F = "twod12";
 export const COLORS = { body: "#f0a099", mind: "#b2c8ed", heal: "#8fd1a8", crit: "#f0d48a", fx: "#efe6d5", guard: "#74bee8" };
 /** ms between two lines of a column, how long a line stays (a Critical's; an effect's or a Guard's), and how many lines before an effect's name waits. */
 export const timing = { stagger: 90, dur: 980, critDur: 1250, fxDur: 2000, max: 6 };
+/** v0.0.959 (Lucas: "the conditions/effects text of the classic should rise/last a bit longer"): Classic's effect and Guard lines: how long, how far. */
+export const CLASSIC_FX = { dur: 2800, rise: 42 };
 
 const setting = (k, d) => { try { const v = game.settings.get(F, k); return v ?? d; } catch (e) { return d; } };
 const enabled = () => !!setting("floatText", true);
@@ -101,7 +103,8 @@ export function nextInLine(queue, up, max = timing.max) {
 const FONT = '"Source Serif 4", Georgia, "Palatino Linotype", serif';
 const recent = new Map();
 const fresh = (token, text) => { const key = `${token?.id ?? token?.document?.id ?? ""}|${text}`, now = Date.now(); if (now - (recent.get(key) ?? 0) < 350) return false; recent.set(key, now); if (recent.size > 200) for (const [k, t] of recent) if (now - t > 2000) recent.delete(k); return true; };
-const durOf = t => (t.kind === "fx" || t.kind === "guard" ? timing.fxDur : t.crit ? timing.critDur : timing.dur);
+const isFx = t => t.kind === "fx" || t.kind === "guard";
+export const durOf = (t, classic = classicOn()) => (isFx(t) ? (classic ? CLASSIC_FX.dur : timing.fxDur) : t.crit ? timing.critDur : timing.dur);
 
 /** Foundry's own scrolling text: only when ours can't be drawn. */
 function spawnPlain(token, t) {
@@ -112,7 +115,7 @@ function spawnPlain(token, t) {
 /** One line of a column: Modern's clean number, or Classic's painted one (classicfx.mjs). */
 function makeLine(t, token) {
   const gs = canvas.grid?.size ?? 100, fs = Math.max(18, Math.round(gs * (t.crit ? 0.28 : 0.23)));
-  if (classicOn()) return { ...paintedNumber(t, fs), frame: heldFrame, held: true };
+  if (classicOn()) return { ...paintedNumber(t, fs), frame: isFx(t) ? (ms, dur) => heldFrame(ms, dur, CLASSIC_FX.rise) : heldFrame, held: true };
   const PT = globalThis.foundry?.canvas?.containers?.PreciseText ?? globalThis.PreciseText ?? globalThis.PIXI.Text;
   const view = new PT(String(t.text ?? ""), { fontFamily: FONT, fontSize: fs, fontWeight: "700", fill: t.color, stroke: 0x16110e, strokeThickness: 4, lineJoin: "round" });
   view.anchor?.set?.(0.5, 0.5);

@@ -5,7 +5,8 @@ import fs from "node:fs";
 import { TWOD12 } from "../../module/config.mjs";
 import { STAT_SYM, TAB_SYM, statSym, tabSym } from "../../module/statsyms.mjs";
 import { LOOKS, applyLook } from "../../module/theme.mjs";
-import { lookFiles, TAB_ART } from "../gen-look-icons.mjs";
+import { lookFiles } from "../gen-look-icons.mjs";
+import { TABS } from "../look/classic-icons.mjs";
 const url = p => new URL(`../../${p}`, import.meta.url), src = p => fs.readFileSync(url(p), "utf8"), bare = s => s.replace(/\/\*[\s\S]*?\*\//g, "");
 /** A selector list in its parts (commas inside :is(...) and :not(...) stay). */
 const parts = s => { let d = 0, cur = ""; const out = []; for (const c of s) { if (c === "(") d++; if (c === ")") d--; if (c === "," && !d) { out.push(cur); cur = ""; } else cur += c; } return [...out, cur].map(x => x.trim()); };
@@ -46,7 +47,7 @@ say("the stats' symbols", Object.keys(STAT_SYM).flatMap(k => drawn("stat", k, st
 const tabs = [...src("module/pcsheet.mjs").match(/const fx = [\s\S]*?\.map\(\(\[k, l, n\]\)/)[0].matchAll(/\["(\w+)", "/g)].map(m => m[1]);
 say("each tab has Modern's symbol, and no symbol waits for a tab", [...tabs.filter(k => !tabSym(k).includes(`sym-${k}"`)), ...Object.keys(TAB_SYM).filter(k => !tabs.includes(k))]);
 say("two drawings never share a mask", [...(statSym("ad") + statSym("ad") + tabSym("items") + tabSym("spells")).matchAll(/id="([^"]+)"/g)].map(m => m[1]).filter((k, i, a) => a.indexOf(k) !== i));
-say("the sheet's tabs", tabs.flatMap(k => (TAB_ART[k] ? [] : [k]).concat(drawn("tab", k, paint.includes(`[data-tab-target="${k}"]`)))));
+say("the sheet's tabs", tabs.flatMap(k => (TABS[k] ? [] : [k]).concat(drawn("tab", k, paint.includes(`[data-tab-target="${k}"]`)))));
 say("the Attributes and Modifiers", [...Object.keys(TWOD12.attributes), "weapon", "power", "signature"].flatMap(k => drawn("attr", k, paint.includes(`.ps2-tile[data-key="${k}"]`))));
 say("the Weapon Groups in the HUD's hands", Object.keys(TWOD12.weaponGroups).filter(k => !["swords", "knives", "daggers", "blades"].includes(k) && !paint.includes(`.h3-hbtn[data-group="${k}"]`)));
 say("each file is what the art writes", Object.keys(files).filter(f => !has(f) || src(f) !== files[f]));

@@ -130,11 +130,12 @@ function drawNumber(t, fs, icon) {
   const broken = q => { const c = newCanvas(w * SS, h * SS), x = c.getContext("2d"); x.drawImage(whole, 0, 0); for (let y = 0; y < c.height; y += 4) for (let a = 0; a < c.width; a += 4) { const odd = (a / 4) % 2, row = (y / 4) % 2; if (q ? !(odd && row) : odd === row) x.clearRect(a, y, 4, 4); } return c; };
   return [whole, broken(false), broken(true)];
 }
-/** Pure: the number's held steps, on Modern's own marks (floattext.mjs calloutFrame: the punch to 110 ms, still to 45%, 26 px outward, the end). */
-export function heldFrame(tMs, dur) {
+/** Pure: the number's held steps, on Modern's own marks (floattext.mjs calloutFrame: the punch to 110 ms, still to 45%, 26 px outward, the end). `rise`: how far it goes, in steps of about 5 px. */
+export function heldFrame(tMs, dur, rise = 26) {
   const u = Math.max(0, Math.min(1, tMs / Math.max(1, dur)));
+  const n = Math.max(1, Math.round(rise / 5.2));
   const scale = tMs < 50 ? 1.3 : tMs < 110 ? 1.12 : 1;
-  const out = u < 0.45 ? 0 : Math.min(26, Math.round((Math.floor((u - 0.45) / 0.11) + 1) * 5.2));
+  const out = u < 0.45 ? 0 : Math.min(rise, Math.round((Math.floor((u - 0.45) / (0.55 / n)) + 1) * rise / n));
   return { scale, out, alpha: 1, part: u >= 0.89 ? 2 : u >= 0.78 ? 1 : 0, done: u >= 1 };
 }
 /** The painted number for a column's line (floattext.mjs): { view, h, show(frame) }. */

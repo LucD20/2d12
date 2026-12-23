@@ -1,4 +1,4 @@
-groups: rules (world), turns (world), map (world), visibility (world), sound (world), world (world), hud (client), alerts (client), fx (client), text (client)
+groups: rules (world), turns (world), map (world), visibility (world), world (world), hud (client), alerts (client), fx (client), sound (client), text (client)
 every group has an audience: true | a line only where it adds to the title (v0.0.800, the AI-text audit): visibility
 the world groups first: true
 found in module/: all

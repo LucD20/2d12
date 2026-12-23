@@ -23,13 +23,13 @@ assert.deepEqual([1, 2, 3, 0].map(tier => riffFor("result", { tier })), ["tier1"
 assert.deepEqual([false, true].map(second => riffFor("result", { tier: 3, crit: true, second })), ["crit", "crit2"]);
 assert.equal(rungOut([...Array(2000).fill(1), ...Array(3000).fill(0.05)], 1000), 2);
 
-// the setting: the table's (the GM's), steel by default, in the settings window
+// the setting: each player's own since v0.0.959, steel by default, in the settings window
 let reg = null, value = "steel";
 globalThis.Hooks = { once() {} };
 globalThis.game = { settings: { register: (ns, k, d) => { reg = { k, ...d }; }, get: () => value }, actors: { get: id => ({ a: npc(-1), pc: { type: "character" } })[id] } };
 registerRiffs();
-assert.deepEqual([reg.k, reg.scope, reg.default, Object.keys(reg.choices)], ["rollSounds", "world", "steel", ["steel", "guitar"]]);
-assert.ok(SETTINGS_GROUPS.some(g => g.who === "world" && g.keys.includes("rollSounds")));
+assert.deepEqual([reg.k, reg.scope, reg.default, Object.keys(reg.choices)], ["rollSounds", "client", "steel", ["steel", "guitar"]]);
+assert.ok(SETTINGS_GROUPS.some(g => g.who === "client" && g.keys.includes("rollSounds") && g.keys.includes("combatSfx")));
 assert.equal(guitarOn(), false);
 assert.equal(rollVoice({}).side, undefined, "steel: the old cues, no side");
 value = "guitar";
