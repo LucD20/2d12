@@ -25,7 +25,7 @@ export function parseChecklist(md) {
     if (/^##\s+/.test(line) && !/^###/.test(line)) { g = { name: line.replace(/^##\s+/, ""), items: [] }; groups.push(g); it = null; put = null; continue; }
     const m = line.match(ITEM);
     if (m && g) { it = { id: m[1], v: m[2], title: m[3], setup: "", steps: [], do: "", expect: "", rev: 1 }; g.items.push(it); put = null; continue; }
-    if (!it) { const gs = g && line.match(/^Setup:\s*(.*)$/); if (gs) g.setup = join(g.setup ?? "", gs[1]); else if (g?.setup && line) g.setup = join(g.setup, line); continue; }   // v0.0.948: a run's own Setup, under its heading
+    if (!it) { const gs = g && line.match(/^Setup:\s*(.*)$/); if (gs) g.setup = join(g.setup ?? "", gs[1]); else if (g?.setup && line) g.setup = join(g.setup, line); continue; }   // v0.0.949: a run's own Setup, under its heading
     const f = line.match(/^(Setup|Do|Expect|Rev):\s*(.*)$/), test = it;
     if (f?.[1] === "Rev") { it.rev = Math.max(1, Math.trunc(Number(f[2])) || 1); put = null; continue; }
     if (f?.[1] === "Setup") put = t => { test.setup = join(test.setup, t); };
@@ -63,7 +63,7 @@ export function stepProblems(it) {
 
 /** Pure: every test in order, with its group's name. */
 export const flatItems = list => (list?.groups ?? []).flatMap(g => g.items.map(it => ({ ...it, group: g.name })));
-/** v0.0.948 (Lucas, 2026-12-23: "Short runs"): what a group is, by its name: "watch" (seen while playing, never asked), "players" (needs a second
+/** v0.0.949 (Lucas, 2026-12-23: "Short runs"): what a group is, by its name: "watch" (seen while playing, never asked), "players" (needs a second
  *  client), else "run" (the bar's own). A run is short: the bar shows and counts one run, never the total. */
 export const groupKind = name => (/^Watch:\s/.test(name ?? "") ? "watch" : /^With players/.test(name ?? "") ? "players" : "run");
 export const runsOf = list => (list?.groups ?? []).filter(g => groupKind(g.name) === "run");
@@ -243,7 +243,7 @@ export function listModel(list, res, version, cursor = "", opts = {}) {
         + `</div></div>`
     });
   }
-  // v0.0.948: the runs first, then who to watch in play. v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
+  // v0.0.949: the runs first, then who to watch in play. v0.0.760 (Lucas: "organize it on the checklist by PC/NPC name, I can watch it when their turn comes around"): a row of the groups ("Now",
   // then "Playtest: <name>") on top; a click shows that group's first open test in the bar. The bar's Next then goes on in the list's order.
   const cur = currentItem(list, res, cursor), gs = list?.groups ?? [];
   if (gs.length > 1) {
@@ -269,7 +269,7 @@ export function reportText(list, res, o = {}) {
     if (r.snapshot) { out.push("  snapshot:"); for (const ln of String(r.snapshot).split("\n")) out.push(`    ${ln}`); }
   }
   const ids = k => all.filter(x => stateOf(x, res) === k).map(x => x.id);
-  const asked = new Set(runsOf(list).flatMap(g => g.items.map(x => x.id)));   // v0.0.948: what is only watched or waits for players isn't open work
+  const asked = new Set(runsOf(list).flatMap(g => g.items.map(x => x.id)));   // v0.0.949: what is only watched or waits for players isn't open work
   if (c.open) out.push("", `OPEN: ${ids("open").filter(id => asked.has(id)).join(", ")}`);
   if (ids("pass").length) out.push("", `PASS: ${ids("pass").join(", ")}`);
   if (o.loose?.length) { out.push("", "Console errors not kept with a Fail (the last ones):"); for (const e of o.loose) out.push(`  ${e.t}`); }

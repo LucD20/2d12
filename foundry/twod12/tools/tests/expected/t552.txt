@@ -20,7 +20,7 @@ point 3 in Vigor: AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vig
 a 6th point (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
 an unknown place (ignored): AD 12 WD 13 | Vigor 36 Resolve 18 pool 54 | dp ["ad","wd","vigor"]
 the class result's defense: ["ad","wd","vigor"]
-class step shows the rows: 12 buttons | true | summary: Defenses Armor 12 Ward 13 no armor: Armor −2 Armor Training Heavy Ma
+class step shows the rows: 12 buttons | true | summary: Defenses Armor 12 Ward 13 no armor: Armor −2 Main hand Right Folk fe
 another class clears them: AD 12 WD 12 | Vigor 27 Resolve 14 pool 41 | dp []
 --- the wiring
 class window: rows true | resolve carries it true | applyLevel writes defensePlaces true

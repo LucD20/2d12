@@ -937,7 +937,12 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Dragging a row onto another row of the same list puts it there (Custom order, or the Favorites order). */
   _bindReorder() {
-    this.element.querySelectorAll(".fcard[data-item-id], .lrow[data-item-id], .icard[data-item-id], .grow[data-item-id], .ar[data-item-id], .arow[data-item-id], .bbtn[data-item-id], .wcard[data-item-id], .ps-brw[data-item-id]:not([data-item-id=\"\"]), .ps-erow[data-effect-id], details.tfitem[data-item-id]:not([data-item-id=\"\"])").forEach(el => el.setAttribute("draggable", "true"));
+    this.element.querySelectorAll(".fcard[data-item-id], .lrow[data-item-id], .icard[data-item-id], .grow[data-item-id], .ar[data-item-id], .arow[data-item-id], .bbtn[data-item-id], .wcard[data-item-id], .ps-brw[data-item-id]:not([data-item-id=\"\"]), .ps-erow[data-effect-id], details.tfitem[data-item-id]:not([data-item-id=\"\"])").forEach(el => {
+      el.setAttribute("draggable", "true");
+      // v0.0.948 (Lucas: "I would like it to be allowed to select text [...] Dragging should be on the title of the feature/action only"): a press inside
+      // the opened card selects its text; a press on the title line drags the row
+      el.addEventListener("pointerdown", ev => { el.draggable = !ev.target.closest?.(".ar-card, details.tfitem > :not(summary)"); });
+    });
     this.element.querySelectorAll(".alist, .atable[data-list=\"actions\"], .atable[data-list=\"favorites\"]").forEach(list => {
       list.addEventListener("dragover", ev => { if (ev.target.closest(".arow, .ar")) ev.preventDefault(); });
       list.addEventListener("drop", async ev => {

@@ -1,6 +1,6 @@
-# How the Test checklist is run (2026-12-23; built in v0.0.948)
+# How the Test checklist is run (2026-12-23; built in v0.0.949)
 
-**Lucas picked "Short runs"; built in v0.0.948.** The rules in force: the head of `to-test.md`. This file is the reason and the first sort. He asked for a better way than 100+ tests at once. The research: `book/research/manual-testing.md`. The older sort of 97 tests, `checklist-triage.md`, was applied in v0.0.806.
+**Lucas picked "Short runs"; built in v0.0.949.** The rules in force: the head of `to-test.md`. This file is the reason and the first sort; his report of v0.0.943 the same day passed 16 of these, so the list started at 28 tests in the runs, 37 watched, 47 by code and 7 with players. He asked for a better way than 100+ tests at once. The research: `book/research/manual-testing.md`. The older sort of 97 tests, `checklist-triage.md`, was applied in v0.0.806.
 
 ## Why the list is long again
 

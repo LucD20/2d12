@@ -208,20 +208,16 @@ function levelHtml(m) {
     + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
     + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
   if (m.edit) {
-    const shared = sharedRows(m.sys, n);
     return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>`
       + (gs.length ? gs.map(g => groupEditHtml(m, g)).join("") : `<p class="is-none">The ${esc(m.name || "class")} gives no card at this level.</p><div class="drop-zone is-drop" data-lv="${n}" data-grp="">Drop an Action or a Feature here to start a group</div>`)
-      + opens + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>`
-      + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+      + opens + `<p class="is-addline"><button type="button" class="is-btn quiet" data-action="addGroup">Add a group</button></p>` + "</div>";
   }
   const groups = gs.map(g => `<p class="is-grp"><b>${esc(g.title)}</b> <span class="is-mu">${esc(modeWords(g))}</span></p><ul class="is-list">${(g.items ?? []).map((u, i) => {
     const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list: `level:${n}:${g.id}` }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : "");
   }).join("")}</ul>`).join("");
   const empty = gs.length || opens ? "" : tbdHtml("Not written yet.", `The ${m.name || "class"}'s own entry for level ${n} isn't written.`);
-  const shared = sharedRows(m.sys, n);
-  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}${opens}`
-    + `<p class="is-grp"><b>From the rules every class shares</b></p><dl class="is-slots">${shared.map(r => `<div><dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd></div>`).join("")}</dl></div>`;
+  return `<div class="is-lvpane"><div class="is-dh"><h3>Level ${n}</h3><span class="is-mu">Stage ${stageOf(n)}</span></div>${empty}${groups}${opens}` + "</div>";
 }
 
 /** Pure (v0.0.946, Lucas: "complexity should have golden stars"): a run of stars drawn in the sheet's gold, the empty ones faint. */

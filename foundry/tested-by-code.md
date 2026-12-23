@@ -1,7 +1,7 @@
 # Tested by code: checks that need nobody
 
-The checks that a headless test answers before every release (since v0.0.948; the rule: the head of `to-test.md`). Same format as `to-test.md`. The test of each is
-`foundry/twod12/tools/tests/checklist/<id>.mjs`, and `t636` runs them all; it fails when one is red or missing. When a card changes on purpose, change
+The checks that a headless test answers before every release (since v0.0.949; the rule: the head of `to-test.md`). Same format as `to-test.md`. The test of each is
+`foundry/twod12/tools/tests/checklist/<id>.mjs`, and `t637` runs them all; it fails when one is red or missing. When a card changes on purpose, change
 the text here and its test together. What only a screen can show about them is in a Watch group of `to-test.md`.
 
 ## Tested by code
@@ -423,3 +423,10 @@ Do: When the **Goblin Sneak** Hides in a combat while a token that isn't in the 
 Expect: The Hide card and the Hidden marks list only creatures in the combat.
 Do: Hide out of combat.
 Expect: Every token counts, as before.
+
+### n948-your-roll · v0.0.948 · "Your roll" lists what applies
+Setup: **Tobin (level 1)** with his Dirk in hand.
+Do: Open the cards of Basic Attack, Heckle and Hide on his sheet.
+Expect: Your roll shows Dirty Fighting on Basic Attack, neither on Heckle, and Noisy on Hide.
+Do: Put the Dirk away and open Basic Attack again.
+Expect: Dirty Fighting is gone.

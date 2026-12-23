@@ -5,10 +5,10 @@ time (Shift+K shows or hides it): the test's Setup, then its numbered steps, eac
 what happened and keeps the console's errors; the bar's List has every run, the watch list and **Copy report** (paste it to Claude). The answers
 are saved in the world.
 
-**Short runs (since v0.0.948; Lucas, 2026-12-23: "100+ is quite a bit at once", then "Short runs"; why: `checklist-plan.md`).** A new check goes to
+**Short runs (since v0.0.949; Lucas, 2026-12-23: "100+ is quite a bit at once", then "Short runs"; why: `checklist-plan.md`).** A new check goes to
 the first of these that fits:
 1. **Code:** a number, a list, a wording, a refusal, what a window's HTML says. Write its headless test in `twod12/tools/tests/checklist/` (README
-   there) and its text in `tested-by-code.md`; t636 runs them all before every release. It never reaches this list.
+   there) and its text in `tested-by-code.md`; t637 runs them all before every release. It never reaches this list.
 2. **A run** (`## Run N: name`, then the run's own `Setup:`): a fix of something Lucas reported, a new thing that would stop a playtest, or a look
    only he can judge. Put it in the run whose setup it shares. **At most 3 runs of 12 tests;** `build-checklist.mjs` refuses more. When they are
    full, move the least risky test to Watch, or wait.
@@ -38,6 +38,26 @@ differ):
 ## Run 1: Windows and looks
 Setup: A new world of this version, Look on Modern, Dark. On the map: **Aveline (level 1)**, **Durgan (level 1)**, **Sylwen (level 1)**, **Kaela (level 1)**, **Tobin (level 1)**, **Ragde (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**.
 
+### n948-build-drag · v0.0.948 · Select a card's text, drag its title
+Do: On the Build tab of **Tobin (level 1)**, open Dirty Fighting and drag the mouse over its text.
+Expect: The text is selected and the row stays where it is.
+Do: Drag the row by its title, onto the row below.
+Expect: The row moves there and stays there.
+Do: Open an Action on the Actions tab and drag over its text, then drag its title to the hotbar.
+Expect: The text is selected; the title makes a hotbar button.
+
+### n948-windows · v0.0.948 · The class windows
+Do: Open the Create window and go to the Class step. Press Vigor and Resolve, Left and Right, and the Attributes.
+Expect: No button moves or changes width. No Armor Training on the class list, the class or the Summary.
+Do: Open the **Paladin** class item, in View and in Edit.
+Expect: No "From the rules every class shares" under By level.
+
+### n948-stat-colors · v0.0.948 · Items don't color a stat
+Do: Look at the Speed of **Aveline (level 1)** (Field Harness, Bulky) on the sheet and the Token HUD, then click it.
+Expect: Speed 4 in the usual ink, no red. The breakdown still lists Bulky −1.
+Do: Give her Slowed.
+Expect: Speed turns red.
+
 ### n905-spells-tab-overcast · v0.0.946 · PC Spells tab, Action tags, and Roll Dialog Overcast
 Setup: Have **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School), outside a fight.
 Do: Open Kaela's sheet, then Ragde's, and look at the tabs.
@@ -55,39 +75,6 @@ Expect: The Distance goes up by 2 squares at once and the Roll button shows the 
 Do: Cast it.
 Expect: The Surge is spent and the chat card has the Overcast line.
 Rev: 2
-
-### n919-build-lines · v0.0.942 · Lines and smaller pictures on the Build tab
-Do: Open the Build tab of **Tobin (level 1)** and of **Ragde (level 1)**, in dark and light.
-Expect: One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and level with the name, the arrow and the Frequency.
-Do: On Ragde, hover the rows and open Fault Line's card.
-Expect: The lines stay right with a card open.
-Do: Drag Living Stone onto Fault Line, then back up onto the first row.
-Expect: Dragged down, it lands under Fault Line; dragged up, above the row it is dropped on. The lines are still right.
-Do: Close the sheet and open it again.
-Expect: The order stayed.
-Do: Press Choices.
-Expect: The window has the same rows.
-Rev: 3
-
-### n907-icons · v0.0.942 · The painted icons
-Do: Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).
-Expect: The list shows the painted condition icons, the same as her Effects tab.
-Rev: 1
-
-### n911-color-dark · v0.0.911 · Color on the headings
-Setup: Dark mode.
-Do: Open **Sylwen (level 1)**, an **Orc Warrior** and an **Ogre Chieftain**, on the Actions and Effects tabs.
-Expect: Each Frequency's heading fades from its color, with its line in that color. The name plates are gold for Sylwen, red for the Orc Warrior and violet for the Ogre Chieftain.
-Do: Select Sylwen and look at the HUD.
-Expect: Its headings are colored the same way.
-Do: Use Quick Shots on the Orc Warrior: look at the roll dialog, its chat card and the damage window.
-Expect: The dialog and the card are blue behind Quick Shots; the damage blocks are red (Vigor) or blue (Resolve).
-Do: Roll a Body Save and an Appeal Check.
-Expect: The Save is red, the Check ochre.
-Do: Create a character with **Kineticist** (both Gates), then one with **Witch** (the Magic step).
-Expect: The class name is on gold, Earth ochre, Fire red, and only a chosen Path has color.
-Do: Look back over all of it.
-Expect: All text is easy to read, nothing is cut or moved.
 
 ### n946-class · v0.0.946 · The Class sheet's rules
 Do: Open the **Kineticist** class item (the class of **Ragde (level 1)**) in View mode, in Modern and in Classic, dark and light, and look at Class rules.
@@ -274,6 +261,10 @@ Expect: 2 Surge are spent.
 Do: Roll the Saves and apply the damage.
 Expect: An orc with a Tier 1 takes the damage and gets Lingering without another click. An orc with a Tier 2 or 3 doesn't get it.
 
+### n948-wheel · v0.0.948 · The painted pictures round the token
+Do: Give **Durgan (level 1)** Prone, Dazed and Vulnerable from the token's right-click palette.
+Expect: The wheel round the token shows the same painted pictures as the palette, readable at normal zoom.
+
 ### n866-hud · v0.0.942 · The hit slash, the Mode card and the HUD's hover
 Setup: Reload Foundry (F5).
 Do: As the very first click on an Action, have **Ragde (level 1)** use Elemental Blast from the Token HUD on an **Ash Acolyte**.
@@ -307,37 +298,8 @@ Do: Use Advance again.
 Expect: Nothing is asked.
 Rev: 2
 
-## Run 3: The map, areas and the ruler
-Setup: A scene with a wall that has a door and a Difficult Terrain region, a player's client open if you can. On it: **Kaela (level 1)**, **Aveline (level 1)**, **Sylwen (level 1)**, **Ragde (level 1)**, an **Orc Warrior**, an **Ogre Chieftain**, a **Goblin Sneak** and a **Wolf**.
-
-### n933-ah-eyes · v0.0.933 · The Area height window sees what your token sees
-Setup: On a player's client, **Kaela (level 1)** by a wall, an **Orc Warrior** in the open and a **Goblin Sneak** behind the wall.
-Do: Select Kaela and open Area height (2d12 Tools).
-Expect: The orc is on both maps. The squares behind the wall are dark and nothing says a goblin is there.
-Do: Walk Kaela past the wall's end.
-Expect: The window changes at once, and the goblin appears when she can see it. If she only hears it, it is a "?" named "Heard".
-Do: Open a door in the wall.
-Expect: The window changes at once again.
-
-### n933-ah-hit · v0.0.933 · Who is hit, on the map and from the side
-Setup: **Kaela (level 1)** selected and Area height open, with an **Orc Warrior** at elevation 3 squares and an **Ogre Chieftain** on the ground.
-Do: Drag the area in the top map, press E and Q, then drag it in the side view.
-Expect: The list and the marks change while you drag.
-Do: Click the orc in the list, then Center.
-Expect: The side view's cut moves to the orc's row.
-Do: Try Emanation on the orc, then a Line.
-Expect: The Emanation takes the orc's height; the Line starts at Kaela. No target or area appears on the map from the window.
-Do: Place Blood Bloom at the same spot and height.
-Expect: It targets the same creatures the window listed.
-
-### n931-area-height · v0.0.931 · Raising an area while placing it
-Setup: In combat, an **Orc Warrior** at elevation 3 squares, with a **Goblin Sneak** on the ground 2 squares from it.
-Do: With **Kaela (level 1)** use Blood Bloom and aim between them.
-Expect: The side view sits over the bar and says who is Hit, Above or Below, and the Distance.
-Do: Press E three times, then Q, then the bar's two buttons.
-Expect: The filled squares shrink as it goes up, inside a dashed edge, and the side view changes at once. Q and E do nothing else in Foundry meanwhile.
-Do: Place it.
-Expect: The attack targets exactly those marked Hit.
+## Run 3: The ruler and Difficult Terrain
+Setup: A scene with a Difficult Terrain region (the ford, or planks). On it: **Aveline (level 1)**, **Sylwen (level 1)**, **Ragde (level 1)**, an **Ogre Chieftain** and a **Wolf**. Start the combat when a test asks for one.
 
 ### n833-one-cost · v0.0.833 · The ruler, the area and the counter agree
 Setup: A combat on a map with a Difficult Terrain region (the ford). In each step the ruler's number, the edge of the area and the squares the bar takes must be the same.
@@ -379,13 +341,9 @@ Expect: The ruler's total matches the squares the move uses.
 
 ## Watch: Aveline and Durgan
 
-### n934-column · v0.0.934 · Many texts on one token
-Do: On **Aveline (level 1)**, use Shield of Faith on herself.
-Expect: Shield of Faith and its Guard stand one above the other, never on top of each other.
-Do: Select an **Orc Warrior** and switch on Prone, Slowed, Dazed and Weakened quickly in the Token HUD while another client applies damage to it.
-Expect: Each new line pushes the older ones up, and the damage comes before the names still waiting.
-Do: Switch them all off again.
-Expect: The removed names go down in the same way.
+### n948-half-line · v0.0.948 · No "turned away" line
+Do: Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.
+Expect: The damage is halved and the Reactions report says it. No separate chat line says "takes half of the damage".
 
 ### n934-classic-hit · v0.0.934 · The hit and the numbers in Classic
 Do: With Look on Classic, have **Aveline (level 1)** hit an **Orc Warrior** with Smite and Apply the damage.
@@ -406,39 +364,6 @@ Expect: Its callout matches the plates.
 Do: Look at a Slash damage roll in Modern, Light.
 Expect: The Slash number is dark grey and easy to read.
 
-### n932-rx-audit · v0.0.932 · The Reactions report after the audit
-Setup: Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**.
-Do: Have the ogre attack Aveline and pass on Durgan's Shield Wall.
-Expect: The attack's card has no Reactions line.
-Do: Attack again, use Shield of Faith on the damage, then click Undo on the damage card.
-Expect: The report under the damage card says "undone".
-Do: Apply the damage again.
-Expect: This second Apply adds its own report.
-Do: Walk an **Orc Warrior** out of Aveline's reach, use Opportunity Attack and open the report's line.
-Expect: The opened line shows only its steps, with no name, time or trash bar.
-
-### n930-rx-report · v0.0.930 · The Reactions report under the card
-Setup: Start a fight with **Aveline (level 1)**, **Durgan** and an **Ogre Chieftain**. Do one of the steps from a player's client.
-Do: Judge the ogre with Durgan, have the ogre hit Aveline, click Damage and Apply, and use Durgan's Shield of Faith.
-Expect: No separate resolved Reactions card. Under the damage card a purple line reads "1 Reaction" and what Aveline takes.
-Do: Open the purple line.
-Expect: The ogre's attack, Durgan's Shield of Faith with what it took off, and the result.
-Do: Click the step's name.
-Expect: The Action opens.
-Do: Walk an **Orc Warrior** out of Aveline's reach and use Opportunity Attack.
-Expect: The movement's report is a line of its own.
-Do: Click Move back on that line.
-Expect: The orc goes back, the line stays closed and Move back disappears.
-Do: Look at the player's client.
-Expect: The player sees the same reports, and Move back only for their own creature.
-
-### n930-rx-held · v0.0.930 · A Reaction before the attack's roll
-Setup: The fight of n930-rx-report.
-Do: Have the **Ogre Chieftain** use an attack on **Aveline (level 1)** that Durgan can answer with Shield Wall before its roll, and use Shield Wall.
-Expect: While the roll waits, the report is a line of its own.
-Do: Let the roll finish.
-Expect: The report moves under the ogre's attack card and the line is gone.
-
 ### n880-warn-mark · v0.0.915 · A card used against its Requirement shows a red ⚠
 Setup: Look in dark and in light.
 Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone.
@@ -454,7 +379,7 @@ Expect: One instance is faint, and her Defense is 1 higher, not 2.
 Do: Walk Aveline away.
 Expect: Nothing flickers in the dock, and the +1 stays.
 
-### w948-paladin-looks · v0.0.948 · What code can't see: Lay On Hands' line, the Guard ledger
+### w949-paladin-looks · v0.0.949 · What code can't see: Lay On Hands' line, the Guard ledger
 Do: When **Durgan (level 1)** uses Lay On Hands on an ally 5 or more squares away, press "Advance 4".
 Expect: The straight-line bar opens, and he stops after 4 squares.
 Do: When damage meets Guard, click the "=" beside Undo.
@@ -505,7 +430,7 @@ Do: Have **Tobin (level 1)** Assess a second wisp and get a Tier 2.
 Expect: It lists Last Gasp, which names Dying Flare.
 Rev: 5
 
-### w948-sylwen-looks · v0.0.948 · What code can't see: Cuir Bouilli's Evade, the Weapon line's width
+### w949-sylwen-looks · v0.0.949 · What code can't see: Cuir Bouilli's Evade, the Weapon line's width
 Do: When **Sylwen (level 1)**, in the Cuir Bouilli, evades next to Difficult Terrain.
 Expect: The drawn area, the ruler and the Evade's bar agree, and the next drag is refused when too few squares are left.
 Do: With a Dirk and the Recurve Bow in hand, look at the HUD's Basic Attack line.
@@ -557,7 +482,7 @@ Expect: Its card has the line Second Wind with 3 Guard and 4 Guard.
 Do: Press 3 Guard.
 Expect: He has 3 Guard.
 
-### w948-thaugrim-looks · v0.0.948 · What code can't see: Shove and Trip's buttons, the Dying window
+### w949-thaugrim-looks · v0.0.949 · What code can't see: Shove and Trip's buttons, the Dying window
 Do: When **Thaugrim (level 1)**, with Brutish Grip and both hands full, uses Shove or Trip.
 Expect: The dialog's Body and Signature buttons fit and read well.
 Do: When he is Dying and takes the same damage to both pools.
@@ -599,7 +524,7 @@ Do: The next time the bar asks, choose Let it end.
 Expect: The condition is removed.
 Rev: 1
 
-### w948-tirza-looks · v0.0.948 · What code can't see: Hold the Hex's window, Borrowed Pace on the map
+### w949-tirza-looks · v0.0.949 · What code can't see: Hold the Hex's window, Borrowed Pace on the map
 Do: When **Tirza (level 1)** uses Hold the Hex on a creature under two of her Actions.
 Expect: The "Which Action?" window lists both, and the card names what it extended.
 Do: When Borrowed Pace is on a creature faster than her, drag them both.
@@ -648,7 +573,7 @@ Expect: After the attack's card, a [V] 2 Fi damage card targets it (from Ragde).
 Do: Have it Advance out of the area.
 Expect: No damage card, and the Effect goes when it leaves.
 
-### w948-ragde-looks · v0.0.948 · What code can't see: Heat Haze's uses and Saves
+### w949-ragde-looks · v0.0.949 · What code can't see: Heat Haze's uses and Saves
 Do: When **Ragde (level 1)** uses Heat Haze's 1 AP a second time in an encounter, after its 0 AP.
 Expect: The first use had no "Used this encounter" warning, the second has it.
 Do: When he places it with "You too" on.
@@ -748,17 +673,6 @@ Expect: The second client is silent.
 Do: Set Roll sounds back to Steel and leather and attack.
 Expect: The sounds are the old ones.
 
-### n924-damage-icons · v0.0.924 · The damage icons
-Setup: Do every step in Dark, then in Light.
-Do: Open **Aveline (level 1)** and her Smite's card.
-Expect: The damage types, the heart and the brain are drawn icons (flat in Modern, painted in Classic), sharp and whole, about 18 px, level with the words. No line is broken, cut or much taller.
-Do: Roll Smite on a target and apply the damage.
-Expect: The same on the cards and buttons. On the result card, the "·" between the Vigor and the Resolve damage is level with the words.
-Do: Give **Kaela (level 1)** a Resistance.
-Expect: The window shows the 12 types, then her sheet shows the one picked. The hammer and the horns can be made out on dark.
-Do: Open an **Ogre Chieftain**'s Builder tab.
-Expect: The same icons, with no line or chip broken.
-
 ### n916-typed-card · v0.0.917 · A typed message with buttons is a card
 Setup: As the GM, with **Aveline (level 1)**, **Orc Warrior** and **Goblin Sneak** on the map, and a player connected if you can.
 Do: Type in chat: "Collapsing ceiling", a new line (Shift+Enter), "Each creature takes @Damage[2d6 Bl|to:targets], then is @Condition[pressed|value:1|to:targets]."
@@ -786,11 +700,7 @@ Expect: The Reaction pin rescales cleanly.
 Do: Turn "Hit and collision sounds" off and trigger a Reaction.
 Expect: No chime.
 
-### w948-gm-looks · v0.0.948 · What code can't see: areas by a wall, the Snapshot, Hide and Shriek
-Do: When **Kaela (level 1)** aims an area behind a wall.
-Expect: The red squares and the bar's red sentence are easy to see.
-Do: Press Snapshot in Area height with the orc's Display Name set to be seen.
-Expect: The picture in the chat is sharp and names the orc.
+### w949-gm-looks · v0.0.949 · What code can't see: Hide, Goblin Shriek and the log's JSON
 Do: When a **Goblin Sneak** Hides, or its ally goes Down.
 Expect: The Hidden marks are on the right creatures, and Goblin Shriek is offered only with Line of Effect.
 Do: After a fight, press JSON in the Encounter Log.

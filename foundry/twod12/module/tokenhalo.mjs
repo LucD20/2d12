@@ -2,11 +2,12 @@
 // scripts/features/effects-halo.js, which works on V14): the token's condition icons as round discs in a ring just outside its footprint (an
 // ellipse for a token that is not square; a second ring when the first is full), drawn above the tokens at the token's elevation. The icons are the
 // ones Foundry already drew on the token (so only what this user may see), copied, and Foundry's are then hidden; its big "defeated" overlay stays.
-// The system's look: a dark disc with a bronze edge (UI_HEX bg / ruleGold), a condition drawn with its plain line (icons/conditions/<id>.svg, not the
-// token set's square plate), a condition's value in a small square on the disc. The setting "conditionDiscs" (client, on by default) switches to the
+// The system's look: a dark disc with a bronze edge (UI_HEX bg / ruleGold), a condition drawn with its painted picture (icons/conditions/painted, v0.0.948; it was
+// the plain line), a condition's value in a small square on the disc. The setting "conditionDiscs" (client, on by default) switches to the
 // square plates down the token's sides (tokenfx.mjs). What else draws on a token: tokenfx.mjs's head.
 import { UI_HEX } from "./config.mjs";
 import { shownEffects, effectNumber, discsOn } from "./tokenfx.mjs";
+import { condPic } from "./util.mjs";
 import { shadowed } from "./rulequery.mjs";   // v0.0.781: a faint instance gets no disc
 
 const SIZE = 0.25, DISTANCE = 1;   // a disc a quarter of a square wide, its ring right outside the footprint
@@ -89,7 +90,7 @@ function badgeTexture(texture, tint, value) {
   disc.beginFill(hex(UI_HEX.bg)).drawCircle(r, r, r - line / 2).endFill();
   box.addChild(disc);
   const icon = new PIXI.Sprite(texture);
-  const inner = BADGE - 5 * line;
+  const inner = BADGE - 4 * line;   // v0.0.948: a painted picture fills the disc
   icon.scale.set(inner / Math.max(texture.width || 1, texture.height || 1));
   icon.anchor.set(0.5);
   icon.position.set(r, r);
@@ -152,7 +153,7 @@ function iconsOf(token) {
     const e = k < 0 ? null : left.splice(k, 1)[0];
     const j = e ? -1 : off.findIndex(o => same(o, src, line));
     if (j >= 0) { off.splice(j, 1); return { sprite: sp, drop: true }; }
-    const lt = line ? loadLine(line, token) : null;
+    const lt = line ? loadLine(condPic(line), token) : null;   // v0.0.948 (Lucas: "on the token itself (the wheel around it) is still showing old icons"): the painted picture, as in the status palette
     return { sprite: sp, texture: lt ?? sp.texture, tint: lt ? null : sp.tint, value: effectNumber(e) };
   });
 }

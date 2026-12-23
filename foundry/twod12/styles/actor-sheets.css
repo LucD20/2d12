@@ -1040,6 +1040,10 @@
 /* v0.0.926: a heading's own mark (a look may draw it larger, with room for its setting) */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-band .ps2-sq { width: var(--look-band-gem); height: var(--look-band-gem); margin: var(--look-band-gem-m); }
 
+/* v0.0.948 (Lucas): the text of an opened card on the sheet can be selected; its title line is what drags the row */
+.twod12-type .twod12-actor .twod12.sheet .ar-card { cursor: auto; }
+.twod12-type .twod12-actor .twod12.sheet .ar-card :not(button, a, summary, input) { user-select: text; -webkit-user-select: text; }
+
 /* 9. The light sheet's own (v0.0.922, Lucas's pick, foundry/mockups/light-colors, B). Its page, headings and washes are tokens (--ui-sheet-bg,
    --ui-head, --ui-wash-sheet); these are the few rules dark doesn't share. The scope stops at a dark sheet, so a sheet with its own theme is right.
    In a scope a selector starts at the themed element, which can be the window itself: so no .twod12-type or .twod12-actor here, and .ps2 three

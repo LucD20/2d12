@@ -36,7 +36,7 @@ export const cleanLabel = (name, targetName = "") => {
 export const notThisWhy = (why, name = "") => {
   const w = String(why ?? "").trim();
   if (!w) return "Not this Action";
-  if (/already used this round/i.test(w)) return "Not now: already used this round";
+  if (/already used this round|used once this round already/i.test(w)) return "Not now: already used this round";
   const rest = name ? w.replace(new RegExp(`^${reEsc(name)}\\s+is\\s+`, "i"), "") : w;
   return `Not this Action: ${rest.replace(/^this Action is\s+/i, "")}`;
 };
@@ -76,7 +76,9 @@ export function rollStripChips({ mods = [], doom = "", exhausted = 0, steps = {}
     seen.add(b.effect);
     out.push({ kind: "pass", label: b.effect, applies: false, why: notThisWhy(b.why, name) });
   }
-  return out;
+  // v0.0.948 (Lucas: "Why for tobin is always showing: Noisy (faded), Dirty Fighting"): a rule made for other Actions isn't on this one's card; what
+  // could apply to it and is off now (used this round, not Bloodied) stays struck
+  return out.filter(c => c.applies || !/^Not this Action/.test(c.why));
 }
 
 /** The roll's Modifier as the strip writes it: "Signature +2", "Power −1" (rollSource's chip: "Signature Modifier"). */

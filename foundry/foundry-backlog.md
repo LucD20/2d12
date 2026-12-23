@@ -2,18 +2,23 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.948**. Tests: `node tools/tests/run.mjs` (621 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.949**. Tests: `node tools/tests/run.mjs` (622 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947, `pack-checklist-pairs`; not tried in Foundry)
+## LUCAS'S NOTES ON v0.0.943 (2026-12-23; v0.0.948, `pack-magic-fixes`; not tried in Foundry)
+
+- [x] **(v0.0.948)** A card's text selects and only the title drags; "Your roll" without what can't apply, with the weapon in hand read (Dirty Fighting was always struck); no color from worn or wielded items, Effects and Conditions keep theirs; the painted pictures on the token; no "turned away" line; the Class sheet's shared rows and the New character window's Armor Training gone; its buttons keep their width. t636, n948-*.
+- [ ] **Armor Training does nothing since v0.0.721** and is still on the Class sheet, the class window (level up), the PC's Build tab and in the data: remove it there too, if Lucas wants.
+
+## THE TEST CHECKLIST, EASIER TO RUN (Lucas, 2026-12-23: "lets make the checklist better"; v0.0.947 and v0.0.949, `pack-checklist-pairs`; not tried in Foundry)
 
 - [x] **(v0.0.947)** **"'Do' and the 'Expect' arent 'synced'":** every test is steps, each Do with its own Expect; the format is at the head of `to-test.md`, the tool refuses the old one.
-- [x] **(v0.0.948)** **"100+ is quite a bit at once and I feel there is a better way":** Lucas picked "Short runs" (`foundry/checklist-plan.md`; the research: `book/research/manual-testing.md`): 3 runs of at most 12, a watch list by creature, and 46 checks by code.
+- [x] **(v0.0.949)** **"100+ is quite a bit at once and I feel there is a better way":** Lucas picked "Short runs" (`foundry/checklist-plan.md`; the research: `book/research/manual-testing.md`): 3 runs of at most 12, a watch list by creature, and 47 checks by code.
 
-## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.948; checked in the code, not in Foundry; nothing fixed, waits on Lucas)
+## FOUND BY THE HEADLESS TESTS (2026-12-23, v0.0.949; checked in the code, not in Foundry; nothing fixed, waits on Lucas)
 
-Each is red on purpose in t636's `KNOWN`; the fix takes its line out.
+Each is red on purpose in t637's `KNOWN`; the fix takes its line out.
 
 - [ ] **A class with fixed Modifiers can't be created by its choices (n936-classes):** Create stays at "Not yet: Modifiers: which is Arms" with no button for it, for the Weaponmaster and the Sorcerer (the Witch by reading). Quick build works. `createwin.mjs crMissing` asks for `st.lead` whatever `modOrder` says.
 - [ ] **Borrowed Pace leaves its target at once (n937-woven):** when the target's Save gives it, Tirza's own (Pace) ends it as a second [Woven] spell. `inline.mjs giveSaveTier` passes no `cause.actionName`, which `rulequery.mjs enforceExclusivity` needs to see one use.

@@ -106,7 +106,7 @@ export function extractStagePlan(doText = "") {
     spawns.push({ key: "Grave Wisp #2", name: "Grave Wisp", side: "npc", inferred: true });
   } else if (/\bsecond acolyte\b/i.test(text) && hasName("Ash Acolyte")) {
     spawns.push({ key: "Ash Acolyte #2", name: "Ash Acolyte", side: "npc", inferred: true });
-  } else for (const n of KNOWN_NPCS) if (hasName(n) && new RegExp(`\\btwo\\s+\\*\\*${n}s\\*\\*`, "i").test(text)) {   // v0.0.948: "two **Goblin Sneaks**", any of them
+  } else for (const n of KNOWN_NPCS) if (hasName(n) && new RegExp(`\\btwo\\s+\\*\\*${n}s\\*\\*`, "i").test(text)) {   // v0.0.949: "two **Goblin Sneaks**", any of them
     spawns.push({ key: `${n} #2`, name: n, side: "npc", inferred: true });
   }
 

@@ -1165,7 +1165,7 @@
 .twod12-type .is-sheet .is-seg button:first-child { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
 .twod12-type .is-sheet .is-seg button:last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
 .twod12-type .is-sheet .is-seg button:hover { background: var(--ui-hover); }
-.twod12-type .is-sheet .is-seg button.on { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; position: relative; }
+.twod12-type .is-sheet .is-seg button.on { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); -webkit-text-stroke: 0.35px currentColor; /* v0.0.948: bold with no change of width */ position: relative; }
 .twod12-type .is-sheet table.is-st { width: 100%; border-collapse: collapse; margin: 4px 0 0; font-size: 12.5px; background: transparent; border: 0; }
 .twod12-type .is-sheet table.is-st :is(thead, tbody, tr, th, td) { background: transparent; text-shadow: none; }   /* v0.0.946: Foundry tints every table heading purple */
 .twod12-type .is-sheet table.is-st th, .twod12-type .is-sheet table.is-st td { padding: 4px 8px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--ui-hairline); }
@@ -1870,7 +1870,7 @@
 .twod12-type .application.crwin .seg button:first-child { margin-left: 0; border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm); }
 .twod12-type .application.crwin .seg button:last-child { border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0; }
 .twod12-type .application.crwin .seg button:hover { background: var(--ui-hover); }
-.twod12-type .application.crwin .seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font-weight: 600; position: relative; }
+.twod12-type .application.crwin .seg button[aria-pressed="true"] { background: var(--ui-btn-primary-bg); border-color: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); -webkit-text-stroke: 0.35px currentColor; /* v0.0.948: bold with no change of width */ position: relative; }
 .twod12-type .application.crwin .seg button[aria-pressed="true"] .vig, .twod12-type .application.crwin .seg button[aria-pressed="true"] .res { color: inherit; }
 /* the folk and class lists (the rail), a list beside one open card */
 .twod12-type .application.crwin .two-c { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 0 16px; align-items: start; }
