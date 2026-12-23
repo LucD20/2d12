@@ -81,3 +81,17 @@ Any caster who meets their ranks can choose these. The Sorcerer's own spells are
 @@CARD:Burning Ground@@
 
 @@CARD:Cinder Stride@@
+
+@@CARD:Fault Line@@
+
+@@CARD:Stonebind Grit@@
+
+@@CARD:Heat Shimmer@@
+
+@@CARD:Mind Needle@@
+
+@@CARD:Crooked Step@@
+
+@@CARD:Borrowed Pace@@
+
+@@CARD:Frays of Sleep@@

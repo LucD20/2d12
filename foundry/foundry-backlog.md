@@ -6,6 +6,13 @@ Current version: **v0.0.920**. Tests: `node tools/tests/run.mjs` (600 tests; tes
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
+## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
+
+- [ ] **Not released yet:** this branch's v0.0.922 was never published (`pack-light-sheet` released another v0.0.922). It ships with the first version made after `main` and `pack-light-sheet` are joined, under a number above every release. Publishing from `main` alone would take the new look away.
+- [ ] **The Fighter is the Weaponmaster:** the class, Weapon Training, Follow-Through, the Basic Attack's Bloodied line, Combat Hallmark at level 2, Through the Press (was Battering Charge (Fighter)).
+- [ ] **The Kineticist:** only the active Gate's spells can be cast. Heat Haze prints its Requirement in the book, not in Foundry; Living Stone is written differently (t260 lists both).
+- [ ] **The rest of the class audit (commit 9089af3):** compare the cards of `book/cards/stage0/` with Foundry's.
+
 ## LUCAS'S REPORT OF v0.0.910 (2026-12-22; v0.0.915, `pack-checklist-910`; not tried in Foundry)
 
 - [x] **(v0.0.915)** The ledger after Apply names the Guard ignored; Fireblood's Try it; the roll window's three texts; Lay On Hands' short button; the ⚠ in red.

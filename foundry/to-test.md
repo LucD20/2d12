@@ -36,9 +36,14 @@ Do: Create a character (New character) with **Sorcerer: Fire Bloodline**: look a
 Expect: Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 3 spells are asked, with a line that only 3 of 4 are written; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 4 spells, and Mind Needle is always offered. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no "Missing rank" on Borrowed Pace.
 Rev: 2
 
-### n904-build-tab · v0.0.904 · The Build tab as an outline
+### n922-class-rules · v0.0.922 · Class rules on the Class sheet
+Do: Open the **Kineticist** class item (View mode, then Edit mode) and import a new **Ragde (level 1)**.
+Expect: In View mode, a **Class rules** section appears between By Stage and By level with Complexity, How it plays, Gates, Channel Elements, and Elemental Blast. In Edit mode, the rich-text editor still sits at the bottom. Under By level, Features has Channel Elements, Earth Gate has Elemental Blast (Earth) and Living Stone, and Fire Gate has Elemental Blast (Fire) and Heat Haze.
+
+### n904-build-tab · v0.0.922 · The Build tab as an outline
 Do: Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.
-Expect: Ragde reads Folk (Push Through), Class (Channel Elements, Elemental Blast), Gates: Earth (Living Stone, Fault Line, Stonebind Grit), Fire (Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.
+Expect: Ragde reads Folk (Push Through), Class (Channel Elements), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.
+Rev: 1
 
 ### n919-build-lines · v0.0.919 · Lines and smaller pictures on the Build tab
 Do: Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices, then open the class window by giving **Aveline (level 1)** level 2 with Change level, and type in its Talent search.
@@ -219,9 +224,10 @@ Expect: The card shows Distance 4 sq. beside the Line. No deprecation warning ab
 Do: In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.
 Expect: A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with "Too far: X of 6 squares within 4 sq.". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.
 
-### n862-elemental-blast · v0.0.862 · Elemental Blast's Gates are Modes
-Do: With **Ragde (level 1)**, use Elemental Blast on a **Goblin Sneak** 2 squares away: pick Earth Gate; then on one 6 squares away: pick Fire Gate. Then, on a Bloodied goblin, use the Fire Gate until a Tier 3.
-Expect: A pick between Earth Gate and Fire Gate. Earth: Blunt damage, the 6-square goblin is out of range (3). Fire: [Ranged], Fire damage, 4 / 8 / 12. The Fire Gate's Tier 3 on a Bloodied goblin pushes nothing.
+### n862-elemental-blast · v0.0.922 · Elemental Blast per Gate, locked to active Gate
+Do: With **Ragde (level 1)** in combat and no Gate active, try **Elemental Blast (Earth)** and **Elemental Blast (Fire)**. Then activate Earth Gate with **Channel Elements** and use **Elemental Blast (Earth)** on a **Goblin Sneak** 2 squares away (and try Fire). Switch to Fire Gate and use **Elemental Blast (Fire)** on a goblin 6 squares away, then on a Bloodied goblin until a Tier 3.
+Expect: Both blasts are blocked when no Gate is active, and each blast is blocked while the other Gate is active. Earth: Blunt damage, 3-square distance. Fire: [Ranged], Fire damage, 4 / 8 / 12, and Tier 3 on a Bloodied goblin offers the burning-square button (no Push).
+Rev: 1
 
 ### n862-living-stone · v0.0.880 · Living Stone's Interrupt
 Do: With **Ragde (level 1)**'s Earth Gate on and his Reaction Point unspent, make an **Orc Warrior** Strike him for damage past his Guard; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.

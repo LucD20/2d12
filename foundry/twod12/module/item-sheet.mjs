@@ -136,7 +136,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       talentTraits: t === "talent" ? Object.entries(TWOD12.actionTraits).map(([key, label]) => ({ key, label, checked: s.traits.has(key) })) : [],
       // v0.0.657 (the sheets pass, item 2): the Folk sheet is a printed stat block (folksheet.mjs); the template draws only its Description pane
       ...(t === "folk" ? await this._folkContext(s) : {}),
-      ...(t === "class" ? await this._classBook(s) : {}),   // v0.0.659: the Class sheet is a printed stat block too (classsheet.mjs)
+      ...(t === "class" ? await this._classBook(s, await TE.enrichHTML(s.description ?? "", { relativeTo: it })) : {}),   // v0.0.659: the Class sheet is a printed stat block too (classsheet.mjs)
       defenseKindChoices: TWOD12.defenseKinds,
       armorTrainingChoices: TWOD12.armorTrainings,
       modPriorityChoices: { weapon: "the Arms Modifier keeps it", power: "the Power Modifier keeps it" },
@@ -173,7 +173,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   /** v0.0.659: the Class sheet's context (classsheet.mjs): the rows of the cards its levels hold, the open one's card, the Escalation hook. */
-  async _classBook(s) {
+  async _classBook(s, desc = "") {
     const { buildSoloCard } = await import("./actioncard.mjs");
     const canEdit = !!this.isEditable;
     if (!canEdit) this._edit = false;
@@ -183,7 +183,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const openDoc = this._open ? docs.get(this._open) : null;
     if (this._open && !openDoc) this._open = "";
     const hookCards = [...docs.values()].filter(Boolean).map(d => ({ rules: itemRules(d.system) }));
-    const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards });
+    const m = classModel(s, { name: this.item.name, edit: this._edit, canEdit, level: this._level ?? 1, open: this._open ?? "", infos, card: openDoc ? await buildSoloCard(openDoc) : "", hookCards, desc });
     return { bookSheet: classHtml(m), bookDesc: m.edit, bookEdit: m.edit };
   }
 

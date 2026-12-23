@@ -1,3 +1,3 @@
-Actions read: true | Actions that carry rules: Channel Elements, Gap Thrust, Heat Haze, Judge, Mind Needle, Take the Opening, Vicious Swing
+Actions read: true | Actions that carry rules: Channel Elements, Elemental Blast (Earth), Elemental Blast (Fire), Gap Thrust, Heat Haze, Judge, Mind Needle, Take the Opening, Vicious Swing
 every Action rule is about the Action itself: true 
 the four Folk Actions apply their Effect: Light Step true | Never the Same Way Twice true | Rooted Line true | Unbound Mind true

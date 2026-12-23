@@ -77,7 +77,7 @@
    "body": [
     {
      "label": "Effect",
-     "text": "Extend that condition or effect by **1 round**. If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
+     "text": "Extend everything that [Witch] Action applied to the target by **1 round** (once per application). If you lose Line of Effect to the target, **the extension ends** (its original duration still runs as normal)."
     }
    ]
   },
@@ -92,7 +92,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once per round, when your [Spell] targets a creature that already has a condition and deals damage on the Tier rolled, it deals **1d4!** more damage (same pool and subtype as the spell)."
+     "text": "Once per round, when your [Spell] deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
     }
    ]
   },

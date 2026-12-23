@@ -22,15 +22,15 @@
     },
     {
      "label": "Special",
-     "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active."
+     "text": "At the start of an encounter (or in a stressful situation outside combat), you can use this Action for 0 AP. Only one Gate is active at a time: when one becomes active, any other stops being active. Your active Gate decides which Gate Feature works, which Elemental Blast you can use, and which Gate's spells you can cast."
     }
    ]
   },
   {
-   "name": "Elemental Blast",
+   "name": "Elemental Blast (Earth)",
    "category": "Kineticist Feature",
    "level": 1,
-   "flavor": "You tear a shard of stone from the floor or whip a lash of flame from your palm.",
+   "flavor": "You tear a shard of stone from the floor and hurl it at a foe.",
    "frequency": "At-will",
    "cost": "1 AP",
    "traits": [
@@ -38,71 +38,82 @@
     "power",
     "strike"
    ],
+   "distance": "3 sq.",
    "target": "One creature",
-   "body": [],
-   "blocks": [
+   "body": [
     {
-     "heading": "Earth Gate",
-     "distance": "3 sq.",
-     "body": [
-      {
-       "label": "Attack",
-       "text": "Power vs. Armor Defense"
-      },
-      {
-       "label": "Tier 1",
-       "text": "[V] 2 Bl."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[V] 3 + 1d4! Bl."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[V] 5 + 1d6! Bl."
-      },
-      {
-       "label": "Critical",
-       "text": "[V] 1d8! Bl; Pushed 1."
-      },
-      {
-       "label": "Bloodied",
-       "text": "On Tier 3, Pushed 1."
-      }
-     ]
+     "label": "Requirement",
+     "text": "Your Earth Gate is active."
     },
     {
-     "heading": "Fire Gate",
-     "traits": [
-      "ranged"
-     ],
-     "distance": "4 / 8 / 12 sq.",
-     "body": [
-      {
-       "label": "Attack",
-       "text": "Power vs. Armor Defense"
-      },
-      {
-       "label": "Tier 1",
-       "text": "[R] 1d4! Fi."
-      },
-      {
-       "label": "Tier 2",
-       "text": "[R] 1d8! Fi."
-      },
-      {
-       "label": "Tier 3",
-       "text": "[R] 1d12! Fi."
-      },
-      {
-       "label": "Critical",
-       "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
-      },
-      {
-       "label": "Bloodied",
-       "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
-      }
-     ]
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[V] 2 Bl."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[V] 3 + 1d4! Bl."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[V] 5 + 1d6! Bl."
+    },
+    {
+     "label": "Critical",
+     "text": "[V] 1d8! Bl; Pushed 1."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On Tier 3, Pushed 1."
+    }
+   ]
+  },
+  {
+   "name": "Elemental Blast (Fire)",
+   "category": "Kineticist Feature",
+   "level": 1,
+   "flavor": "You whip a lash of flame from your open hand.",
+   "frequency": "At-will",
+   "cost": "1 AP",
+   "traits": [
+    "kineticist",
+    "power",
+    "strike",
+    "ranged"
+   ],
+   "distance": "4 / 8 / 12 sq.",
+   "target": "One creature",
+   "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Fire Gate is active."
+    },
+    {
+     "label": "Attack",
+     "text": "Power vs. Armor Defense"
+    },
+    {
+     "label": "Tier 1",
+     "text": "[R] 1d4! Fi."
+    },
+    {
+     "label": "Tier 2",
+     "text": "[R] 1d8! Fi."
+    },
+    {
+     "label": "Tier 3",
+     "text": "[R] 1d12! Fi."
+    },
+    {
+     "label": "Critical",
+     "text": "[R] 1d10! Fi; one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
+    },
+    {
+     "label": "Bloodied",
+     "text": "On Tier 3, one square the target occupies becomes [HT: Turn]: [V] 2 Fi (1 round)."
     }
    ]
   },
@@ -111,25 +122,19 @@
    "category": "Kineticist Feature",
    "level": 1,
    "flavor": "Stone rises up your shins and locks you to the earth.",
-   "frequency": "Encounter",
-   "cost": "1R",
+   "cost": "Passive",
    "traits": [
     "kineticist",
     "magical"
    ],
-   "target": "You",
    "body": [
     {
      "label": "Passive",
      "text": "While your **Earth Gate** is active, you are on solid ground, and you wear no Heavy armor: **+1 Armor Defense** and **+1 Steadiness**."
     },
     {
-     "label": "Interrupt",
-     "text": "A [Strike] would damage you (while Earth Gate is active)."
-    },
-    {
-     "label": "Effect",
-     "text": "Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+     "label": "Special",
+     "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] would damage you. **Effect:** Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
     }
    ]
   },
@@ -150,6 +155,10 @@
    "area": "2 Emanation",
    "target": "All creatures in the Area (allies included)",
    "body": [
+    {
+     "label": "Requirement",
+     "text": "Your Fire Gate is active."
+    },
     {
      "label": "Save",
      "text": "Instinct"

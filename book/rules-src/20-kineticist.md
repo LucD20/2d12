@@ -2,62 +2,63 @@
 <!-- style: class -->
 # Kineticist
 
-<p class="intro">You don't cast the elements: you hold them. Stone answers your stamp and fire your open hand, through Gates you opened in yourself. You stand in the thick of the fight, hard to bring down and easy to hit, and bend the ground and the air around you.</p>
+<p class="complexity">Complexity: <span class="stars">★★★★☆</span> (High)</p>
 
-> [!note]
-> **A draft class** of the Party 1 playtest (its record: `playtest-drafts/party-1.md`, Ragde). Only level 1 is written, and every number here is provisional until the playtest. Its magic follows [[Chapter 10: Magic|Magic]], itself a trial.
+<p class="intro">You open inner Gates to pull earth, fire, air, or water straight into the fight. Tough enough to hold the front, a Kineticist reshapes the ground and strikes with raw elemental power.</p>
 
 <div class="statblock">
 <div class="sbt">The Kineticist at a glance</div>
 <div class="sbr"><span class="lbl">Attributes</span><span>Body +1, Mind or Appeal +1</span></div>
-<div class="sbr"><span class="lbl">Health</span><span>high 30, low 15 (the Stage steps come with the later levels)</span></div>
+<div class="sbr"><span class="lbl">Health</span><span>high 30, low 15</span></div>
 <div class="sbr"><span class="lbl">Rally</span><span>7</span></div>
 <div class="sbr"><span class="lbl">Speed Modifier</span><span>+0</span></div>
-<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1: you choose which is your Arms Modifier and which your Power Modifier</span></div>
-<div class="sbr"><span class="lbl">Defense points</span><span>2: for Armor Defense (from 11), Ward Defense (from 12) or Health</span></div>
-<div class="sbr"><span class="lbl">Starting Armor</span><span>not set yet</span></div>
-<div class="sbr"><span class="lbl">Magic</span><span>your Gates: elemental Paths you open without their Schools</span></div>
+<div class="sbr"><span class="lbl">Modifiers</span><span>+2 and +1</span></div>
+<div class="sbr"><span class="lbl">Defense points</span><span>2</span></div>
+<div class="sbr"><span class="lbl">Magic</span><span>your Gates</span></div>
 </div>
 
-## Kineticists
-
-A **Kineticist** opens Gates to the elements: each Gate is one of the elemental Paths, Fire, Air, Water or Earth, at rank 1, and needs no School. Choose one:
-
-- **Dual Gate:** two Gates.
-- **Single Gate:** one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability.
-
-One Gate is active at a time ([[Channel Elements]]). The active Gate decides how your [[Elemental Blast]] strikes and which Gate Feature works. Your class's cards have the **Kineticist** trait.
+The Kineticist fights in stances. At the start of an encounter you open one of your Gates with [[Channel Elements]], which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.
 
 ## The Kineticist by Level
 
 | Level | You gain | You choose |
 |---|---|---|
-| 1 | Channel Elements, Elemental Blast, your Gates' Features (Living Stone, Heat Haze) | Dual or Single Gate, three spells, a Skill Talent |
-
-Levels 2 and up are not written yet. The draft writes the Earth and Fire Gates only.
+| 1 | Channel Elements, your open Gates' Elemental Blast and Gate Feature | Dual or Single Gate, three spells, a Skill Talent |
 
 ## Level 1
 
-### Level 1: Features
+### Gates
 
-Every Kineticist has these.
+A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose one:
+
+- **Dual Gate:** Open two Gates.
+- **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast, and gain 2 uses per encounter of that Gate's Level 1 Encounter Feature.
+
+Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). Each Gate's cards are listed under [[The Gates]] at the end of this page:
+
+- **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Defense on solid ground, and Difficult Terrain.
+- **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.
+
+### Channeling
+
+[[Channel Elements]] activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast (listed under [[The Gates]]), and cast spells of that Gate's Path (spells you already cast keep running if you switch Gates).
 
 @@CARD:Channel Elements@@
 
-@@CARD:Elemental Blast@@
+### Skill Talent
 
-Each Gate you open brings a Feature, which works while that Gate is your active Gate, and its spells. **Choose three spells** from your Gates. The draft writes only these, for its Earth and Fire playtest PC.
+Choose one Skill Talent (see [[Talents]]).
 
-### Level 1: Earth Gate
+## The Gates
+
+### Earth Gate
+
+@@CARD:Elemental Blast (Earth)@@
 
 @@CARD:Living Stone@@
 
-@@CARD:Fault Line@@
+### Fire Gate
 
-@@CARD:Stonebind Grit@@
-
-### Level 1: Fire Gate
+@@CARD:Elemental Blast (Fire)@@
 
 @@CARD:Heat Haze@@
-
-@@CARD:Heat Shimmer@@

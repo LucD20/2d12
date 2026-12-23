@@ -13,7 +13,7 @@ if '--where' in sys.argv:   # python3 build_rules.py --where Engaged [Cover ...]
     RT.where(SRC, sys.argv[sys.argv.index('--where') + 1:]); sys.exit()
 OUT = next((a for a in sys.argv[1:] if not a.startswith('--')), 'core-rules.html')   # where Core Rules goes; the other documents are written beside it
 OUTDIR = os.path.dirname(OUT) or '.'
-DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('folk', 'folk.html', 'Folk'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('scoundrel', 'scoundrel.html', 'Scoundrel'), ('sorcerer', 'sorcerer.html', 'Sorcerer'), ('fighter', 'fighter.html', 'Fighter'), ('kineticist', 'kineticist.html', 'Kineticist'), ('witch', 'witch.html', 'Witch'), ('talents', 'talents.html', 'Talents'), ('bestiary', 'bestiary.html', 'Bestiary')]   # sorcerer: the Fire Bloodline, a playtest trial (2026-12-01)
+DOCS = [('core', os.path.basename(OUT), 'Core Rules'), ('folk', 'folk.html', 'Folk'), ('gear', 'gear.html', 'Gear'), ('paladin', 'paladin.html', 'Paladin'), ('archer', 'archer.html', 'Archer'), ('scoundrel', 'scoundrel.html', 'Scoundrel'), ('sorcerer', 'sorcerer.html', 'Sorcerer'), ('weaponmaster', 'weaponmaster.html', 'Weaponmaster'), ('kineticist', 'kineticist.html', 'Kineticist'), ('witch', 'witch.html', 'Witch'), ('talents', 'talents.html', 'Talents'), ('bestiary', 'bestiary.html', 'Bestiary')]   # sorcerer: the Fire Bloodline, a playtest trial (2026-12-01)
 DOC_FILE = {k: f for k, f, _ in DOCS}
 RATIO = {1: 0.898, 2: 1.078, 3: 1.203, 4: 1.469, 5: 1.594}
 
@@ -155,8 +155,9 @@ def card(s, marks=None, anchor=True):
         l = f'<span>{" &middot; ".join(left)}{mk("reach") if top else ""}</span>' if left else ''
         r = f'<span class="tgt"><b>Target:</b> {inline(d["target"])}{mk("target") if top else ""}</span>' if d.get('target') else ''
         return f'<div class="cgrid">{l}{r}</div>' if l or r else ''
+    pure_passive = s.get('passive') or (not s.get('frequency') and not s.get('cost'))
     def line(l):
-        if not l.get('label'): return f'<div class="cl nolab"><span>{inline(l["text"])}</span></div>'
+        if not l.get('label') or (pure_passive and l.get('label') == 'Passive'): return f'<div class="cl nolab"><span>{inline(l["text"])}</span></div>'
         lab = l['label']
         m = f'<sup class="mk">{lab_marks.pop(lab)}</sup>' if lab in lab_marks else ''
         tcls = ' cl-tier t1' if re.match(r'^Tiers? 1\b', lab) else ' cl-tier t2' if re.match(r'^Tiers? 2\b', lab) else ' cl-tier t3' if re.match(r'^Tiers? 3\b', lab) else ' cl-tier crit' if lab.lower() == 'critical' else ''

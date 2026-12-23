@@ -28,11 +28,19 @@
      "rev": 2
     },
     {
+     "id": "n922-class-rules",
+     "v": "v0.0.922",
+     "title": "Class rules on the Class sheet",
+     "do": "Open the **Kineticist** class item (View mode, then Edit mode) and import a new **Ragde (level 1)**.",
+     "expect": "In View mode, a **Class rules** section appears between By Stage and By level with Complexity, How it plays, Gates, Channel Elements, and Elemental Blast. In Edit mode, the rich-text editor still sits at the bottom. Under By level, Features has Channel Elements, Earth Gate has Elemental Blast (Earth) and Living Stone, and Fire Gate has Elemental Blast (Fire) and Heat Haze.",
+     "rev": 1
+    },
+    {
      "id": "n904-build-tab",
-     "v": "v0.0.904",
+     "v": "v0.0.922",
      "title": "The Build tab as an outline",
      "do": "Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.",
-     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements, Elemental Blast), Gates: Earth (Living Stone, Fault Line, Stonebind Grit), Fire (Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.",
+     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has the same rows, and its Talent filter works.",
      "rev": 1
     },
     {
@@ -372,10 +380,10 @@
     },
     {
      "id": "n862-elemental-blast",
-     "v": "v0.0.862",
-     "title": "Elemental Blast's Gates are Modes",
-     "do": "With **Ragde (level 1)**, use Elemental Blast on a **Goblin Sneak** 2 squares away: pick Earth Gate; then on one 6 squares away: pick Fire Gate. Then, on a Bloodied goblin, use the Fire Gate until a Tier 3.",
-     "expect": "A pick between Earth Gate and Fire Gate. Earth: Blunt damage, the 6-square goblin is out of range (3). Fire: [Ranged], Fire damage, 4 / 8 / 12. The Fire Gate's Tier 3 on a Bloodied goblin pushes nothing.",
+     "v": "v0.0.922",
+     "title": "Elemental Blast per Gate, locked to active Gate",
+     "do": "With **Ragde (level 1)** in combat and no Gate active, try **Elemental Blast (Earth)** and **Elemental Blast (Fire)**. Then activate Earth Gate with **Channel Elements** and use **Elemental Blast (Earth)** on a **Goblin Sneak** 2 squares away (and try Fire). Switch to Fire Gate and use **Elemental Blast (Fire)** on a goblin 6 squares away, then on a Bloodied goblin until a Tier 3.",
+     "expect": "Both blasts are blocked when no Gate is active, and each blast is blocked while the other Gate is active. Earth: Blunt damage, 3-square distance. Fire: [Ranged], Fire damage, 4 / 8 / 12, and Tier 3 on a Bloodied goblin offers the burning-square button (no Push).",
      "rev": 1
     },
     {

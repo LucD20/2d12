@@ -106,3 +106,11 @@ Clear Lines
 Opening Shot
 One More Arrow
 Fleet
+#
+# 2026-12-23, the new class pages (pack-kineticist-doc): written as text on their class's page (Basic Attacks, Fundamentals), or a level 2 card
+# taken off the page while only level 1 is written (Swing and a Miss). Foundry still uses the cards.
+Low Blow
+Steady Draw
+Fundamentals
+Sworn Blade
+Swing and a Miss
