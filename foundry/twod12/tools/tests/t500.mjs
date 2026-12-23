@@ -57,7 +57,7 @@ console.log("--- 5. the readers and the AP's way to the Zone");
 const has = (f, s) => src(f).includes(s);
 console.log("  template.mjs: the Zone's cause takes the caller's AP, else the card's:", has("module/template.mjs", 'ap: ctx?.ap ?? ctx?.message?.getFlag?.("twod12", "action")?.ap ?? null'));
 console.log("  actions.mjs: an Action's area passes its Version's AP (one Version, or the dialog's), the self Zone its own:",
-  /startTemplate\([^\n]*ap: placeAp /.test(src("module/actions.mjs")), /startTemplate\([^\n]*ap: version\.ap /.test(src("module/actions.mjs")));
+  /startTemplate\([^\n]*ap: placeAp,/.test(src("module/actions.mjs")), /startTemplate\([^\n]*ap: version\.ap /.test(src("module/actions.mjs")));
 console.log("  zoneRows reads the cause; areafx.mjs and aura.mjs read an Aura's rows through insideFor (no normInside left):",
   has("module/fxrules.mjs", "insideFor(zone?.inside, zone?.cause)"), has("module/areafx.mjs", "insideFor(r.inside, cause)") && !has("module/areafx.mjs", "normInside("),
   has("module/aura.mjs", "insideFor(r.inside, cause)") && !has("module/aura.mjs", "normInside("));

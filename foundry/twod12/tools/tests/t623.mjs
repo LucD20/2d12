@@ -70,6 +70,11 @@ walls.push({ c: [770, 1000, 950, 1000] }); S = A.readScene([kaela]); R = A.evalA
 const same = [0, 1, 2, 3].every(z => { const p = T.compute("burst", 3, { x: 1000, y: 800 }, { user: kaela }); const st = T.heightState("burst", 3, p, { z, user: kaela }); const r = A.evalArea(A.readScene([kaela]), kaela, u({ z })); return r.creatures.every(c => (c.status === "hit") === (T.inHeight(tokens.find(t => t.id === c.id), st) === "hit")); });
 console.log("the same answer as placing it:", same);
 
+console.log("--- in empty air (v0.0.961)");
+S = A.readScene([kaela]); const says = o => { const q = u(o); R = A.evalArea(S, kaela, q); return /1 Bane[^<]*/.exec(P.areaHeightHtml(q, R))?.[0] ?? "free"; };
+console.log("a Burst on the ground, 1 to 5 up:", [0, 1, 2, 3, 4, 5].map(z => says({ z })).join(", "));
+console.log("over heads on the ground, and in the air:", says({ over: 1 }), "/", says({ over: 1, z: 5 }), "| an Emanation around the Ogre:", says({ shape: "emanation", at: { x: 12.5, y: 9.5 }, z: 5 }), "| on a square 5 up:", says({ shape: "emanation", at: { x: 8.5, y: 5.5 }, z: 5 }), "| a Line, a Cone:", says({ shape: "line", at: { x: 12, y: 8.5 } }), says({ shape: "cone", at: { x: 12, y: 8.5 } }), "| by the wall, 5 up:", says({ at: { x: 15, y: 8 }, z: 5 }));
+
 console.log("--- only heard, and names not shown");
 const heard = { eyes: [kaela], sees: () => true, creatures: [{ t: kaela, heard: false, shown: true }, { t: sneak, heard: true, shown: true }, { t: ogre, heard: false, shown: false }] };
 R = A.evalArea(heard, kaela, u()); const h = html(R);

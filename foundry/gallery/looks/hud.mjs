@@ -1,7 +1,7 @@
 // The HUD from the system's own functions. The markup is the live code's (hudview.mjs tokenBarHtml / partyStripHtml, pickbar.mjs pickBarHtml,
 // hudhotbar.mjs hotbarHtml, carousel.mjs's plate as core-theme/build.mjs writes it); the DATA below is made up for the mockup
 // (Aveline, a level 1 Paladin; the names, costs, Frequencies and Triggers of her cards are the real ones from foundry/gallery/data.json).
-//   hud.html?look=modern|classic&theme=dark|light&s=ask|entries|target|strip
+//   hud.html?look=modern|classic&theme=dark|light&s=ask|entries|target|strip|area|areaself
 const q = new URLSearchParams(location.search);
 const THEME = q.get("theme") === "light" ? "light" : "dark", S = q.get("s") ?? "ask";
 document.body.classList.add(`theme-${THEME}`);
@@ -94,6 +94,9 @@ if (S === "strip" || S === "orderparty") {
     side.querySelector(".h3-sit").classList.add("on", "urg"); side.querySelector(".h3-rt-sit .h3-rcnt").textContent = "1";
     side.querySelectorAll(".h3-rt").forEach(b => b.setAttribute("aria-selected", String(b.dataset.rtab === "sit")));
   }
+  // v0.0.961: an Action's area while it is placed (area: a 3 Burst 2 squares up, in empty air; areaself: an Emanation around its user), the live
+  // template.mjs startTemplate on a map of stand-ins; window.AREA (areamap.mjs) moves and clicks its mouse for a check
+  if (S.startsWith("area")) await (await import("./areamap.mjs")).start(root, main, S, IMG);
 }
 // the macro bar, as hud.mjs placeHotbar() docks it
 const slot = root.querySelector(".hud-main .h3-hot") ?? root.querySelector(".hud-hot");

@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import { serve, HERE } from "./serve.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
-const LOOKS = ["modern", "classic"], THEMES = ["dark", "light"], STATES = ["ask", "entries", "target", "strip", "order", "orderparty"];
+const LOOKS = ["modern", "classic"], THEMES = ["dark", "light"], STATES = ["ask", "entries", "target", "strip", "order", "orderparty", "area", "areaself"];
 fs.mkdirSync(`${HERE}/shots`, { recursive: true });
 const DATA = `${HERE}/../data.json`, SMITE = fs.existsSync(DATA) ? JSON.parse(fs.readFileSync(DATA, "utf8")).cards.findIndex(c => c.name === "Smite") : -1;
 if (SMITE < 0) console.log("no gallery/data.json: the chat card is skipped (node tools/gallery/data.mjs)");

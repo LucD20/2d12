@@ -161,7 +161,7 @@
 | [[Senses\|**Obscured**]] | Your Actions against the creature take 1 Bane (Field); its Actions against you gain 1 Boon (Field) when it perceives you better than you perceive it. |
 | [[Obscuring Terrain\|**Obscuring Terrain [OT]**]] | Terrain that blurs or blocks Sight (smoke, mist, foliage, heat shimmer). Written [OT: Obscured] or [OT: Hidden, In]; affects In, Out and Through by default. Gives no Cover and doesn't block Line of Effect. |
 | [[Rules Language\|**Origin**]] | The creature that uses an effect (the GM, for a trap or a hazard with no creature behind it). Where an Area spreads from is its Point of Origin. |
-| [[Over heads and under feet\|**Over heads, under feet**]] | A way to place an Emanation, a Burst, a Line or a Cone, for 1 Bane: it affects only what is higher, or only what is lower, than its own height. |
+| [[Over heads and under feet\|**Over heads, under feet**]] | A way to place an Emanation, a Burst, a Line or a Cone, for 1 Bane: it affects only what is higher, or only what is lower, than its own height. Placing an area in empty air, touching no creature and nothing solid, costs the same Bane. |
 | [[Overcast\|**Overcast**]] | A spell's line of stretches (Carry, Echo, Safe, its own): each needs a rank above the spell's own and costs Surge, up to your Escalation minus 1 in a casting. |
 | [[Overreach\|**Overreach**]] | A line on some spells: something more, once a casting, for the price it writes (usually Nonlethal Resolve damage that nothing reduces). |
 | [[Paths\|**Path**]] | What a spell's magic is made of (Fire, Air, Water, Earth, Astral, Death, Nature, Veil): a trait on every spell, with a rank you need. |

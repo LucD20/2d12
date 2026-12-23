@@ -322,6 +322,15 @@ Expect: She is "Above", on the list and in the side view.
 Do: Set her elevation back to 0 and press Over heads.
 Expect: "1 Bane" shows beside it. She is "Below", and the Cone on the map is only a dashed outline.
 
+### n961-over-heads · v0.0.961 · An area over heads and in empty air
+Setup: **Kaela (level 1)**, with **Sylwen (level 1)** and an **Ash Acolyte** side by side within 6 squares of her. The Acolyte's elevation is 1 square. No wall near them.
+Do: Use Blood Bloom, aim at the corner between the two and press Over heads.
+Expect: The bar says "1 Bane". The side view shows Sylwen Below and the Acolyte hit.
+Do: Press R until Level is chosen, then E until the height is 3 squares.
+Expect: "In empty air" is ticked, and the bar says "1 Bane".
+Do: Click "In empty air" off, then on again, and press Place.
+Expect: The Bane goes and comes back. The roll window lists "In empty air", and the targets gain 1 Boon.
+
 ## Watch: Aveline and Durgan
 
 ### n954-action-rows · v0.0.954 · Smaller Action rows

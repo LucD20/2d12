@@ -3,7 +3,7 @@
 // above, and from the side right under it, so a creature is straight below its place on the map. The pictures keep the map's dark colors in both themes.
 import { esc } from "./util.mjs";
 import { cubeInArea } from "./areageom.mjs";
-import { heightWord } from "./areaplace.mjs";
+import { heightWord, overName } from "./areaplace.mjs";
 
 export const COLS = 16, ROWS = 10, CELL = 28, AXIS = 22, STRIP = 16, ZROWS = 10, ZCAP = 18;
 const INK = "#efe6d5", DARK = "#16110e", BOARD = "#2b2722", VEIL = "#0b0908", WALL = "#8a7b62", STONE = "#4a4136", BADGE = "#171411", PALE = "#cdbb9d";
@@ -18,8 +18,7 @@ const fix = n => +Number(n).toFixed(1);
 /** A Line and a Cone start at a creature and are aimed. */
 export const aimed = shape => shape === "line" || shape === "cone";
 export const shapeName = shape => ({ burst: "Burst", emanation: "Emanation", line: "Line", cone: "Cone" })[shape];
-/** v0.0.958 (book, Chapter 3): an area over creatures' heads (1) or under their feet (-1). */
-export const overName = v => (v > 0 ? "over heads" : v < 0 ? "under feet" : "level");
+export { overName };   // v0.0.961: areaplace.mjs
 /** Is a cube of the frame in the area (a Line's squares ride in st.set). */
 export const cube = (x, y, k, st) => cubeInArea(x, y, k, st, st.set ?? null);
 
@@ -179,7 +178,7 @@ export function areaHeightHtml(u, R, msg = "") {
   const bar = `<div class="ah-bar">${seg([["burst", "Burst"], ["emanation", "Emanation"], ["line", "Line"], ["cone", "Cone"]], "shape", u.shape)}`
     + `<span class="ah-grp">Size ${b("n-", "&minus;", { off: u.n <= min, label: "Smaller" })}<b class="n">${u.n}</b>${b("n+", "+", { off: u.n >= max, label: "Larger" })}</span>`
     + `<span class="ah-grp">Height ${b("z-", "Q &minus;", { off: !!R.locked || z <= R.min, label: "Lower" })}<b class="h">${heightWord(z)}</b>${b("z+", "+ E", { off: !!R.locked || z >= R.max, label: "Raise" })}<span class="who">${R.locked ? `${esc(R.locked)}'s` : ""}</span></span>`
-    + `<span class="ah-grp">Place ${seg([["0", "Level"], ["1", "Over heads"], ["-1", "Under feet"]], "over", String(u.over ?? 0))}${u.over ? "1 Bane" : ""}</span>`
+    + `<span class="ah-grp">Place ${seg([["0", "Level"], ["1", "Over heads"], ["-1", "Under feet"]], "over", String(u.over ?? 0))}${R.air ? "1 Bane: in empty air" : u.over ? "1 Bane" : ""}</span>`
     + (isLine ? `<span class="ah-grp">Ties ${seg([["left", "Left"], ["right", "Right"]], "side", u.side)}</span>` : "") + "</div>";
   const heard = R.creatures.some(c => c.heard), hidden = R.veil.length > 0;
   const by = `${R.eye ? `<b>Seen by ${esc(R.eye)}.</b>` : "<b>Seen by the GM:</b> everyone."}${heard ? " A creature only heard is a \"?\"." : hidden ? " The dark squares are out of sight." : ""}${!R.eye && R.st && aimed(u.shape) ? ` Drag from a creature to start the ${shapeName(u.shape)} at it.` : ""} Right-drag moves the map.`;

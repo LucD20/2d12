@@ -1306,7 +1306,14 @@
 .twod12-areaside .sv-num.hit { fill: var(--ui-gold); }
 .twod12-areaside .sv-org { fill: var(--ui-ink); stroke: var(--ui-bg); }
 .twod12-areaside .sv-src { fill: none; stroke: var(--ui-ink); stroke-width: 2; }
-.twod12-linebar .lb-ht { align-items: center; }
+/* v0.0.961: two rows, the height and the place (Level, Over heads, Under feet: the chosen one filled), in the HUD's slot too */
+.twod12-linebar .lb-ht,
+.twod12-hud :is(.hb-ask, .hud-ask) .twod12-linebar .lb-opts.lb-ht { display: inline-flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 4px; }
+.twod12-linebar .lb-ht .lb-hr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.twod12-linebar .lb-ht .lb-air { margin-left: 6px; }
+/* v0.0.961: Level, Over heads, Under feet stay on one line even beside a scrollbar (a wrapped line made the scrollbar stay) */
+.twod12-linebar .lb-ht .lb-hr button.lb-ov.lb-ov { padding-inline: 5px; }
+.twod12-linebar .lb-you[hidden] { display: none !important; }
 .twod12-linebar .lb-ht .lb-lbl,
 .twod12-linebar .lb-ht .lb-who { color: var(--ui-mute); }
 .twod12-linebar .lb-ht .lb-lbl { margin-right: 4px; }
