@@ -1,0 +1,281 @@
+/* The Classic look's last surfaces (a mockup: to append to styles/look-classic.css as sections 26 and on). PAINT ONLY, as that file:
+   colors, backgrounds, border colors and styles, radii, shadows, filters, outlines, and ::before / ::after overlays. Tokens: look-classic-tokens.css
+   (--cl-*, --clr-*) and classic-last-tokens.css. The rule of sections 14 to 25 holds: what is clicked is a raised plate, what is only read a sunk well,
+   a window's one main button the bronze plate, heavy bronze only on the window's edge and its name band. */
+
+/* ---------------------------------------------------------------- 26. The other windows: the bronze frame and the leather title (as section 18) */
+html.look-classic .application.twod12:is(.crwin, .iwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight, .twod12-builder, .cc-window, .twod12-healwin) { border-radius: 0; border-color: transparent; border-style: solid; border-image: var(--art-rim-hud) 7 / 4px / 3px stretch; box-shadow: var(--clr-win-sh); }
+html.look-classic.twod12-type .application.twod12.twod12:is(.crwin, .iwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight, .twod12-builder, .cc-window, .twod12-healwin) > .window-header { background: var(--clr-leather) !important; color: var(--cl-ink); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-head-sh); }
+html.look-classic.twod12-type .application.twod12.twod12:is(.crwin, .iwin, .enclog-app, .dmgreport-win, .clockwin, .twod12-height, .twod12-areaheight, .twod12-builder, .cc-window, .twod12-healwin) > .window-header :is(button, .window-title, .window-icon) { color: var(--cl-ink); }
+
+/* ---------------------------------------------------------------- 27. The creation window and the Choices window (items-dialogs.css, .crwin) */
+/* the step line is the window's name band: leather, the step being done in gold over a bronze line */
+html.look-classic.twod12-type .application.crwin .steps { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
+html.look-classic.twod12-type .application.crwin .steps button { border-left-color: var(--clr-seam); }
+html.look-classic.twod12-type .application.crwin .steps button :is(b, .sl, .sv), html.look-classic.twod12-type .application.crwin .steps button.done .sl { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.crwin .steps button[aria-current] { background: var(--clr-step-on); border-bottom-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.crwin .steps button[aria-current] :is(b, .sl) { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .application.crwin .steps button:hover { filter: brightness(1.15); }
+/* the numbers so far and the footer: straps */
+html.look-classic.twod12-type .application.crwin .tally { background: var(--clr-strap-win); box-shadow: inset 0 1px 0 var(--cl-strap-hi), inset 0 -1px 0 var(--cl-strap-line); color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.crwin .tally b { color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.crwin .tally .vig, html.look-classic.twod12-type .application.crwin .tally .vig b { color: var(--clr-vig-strap); }
+html.look-classic.twod12-type .application.crwin .tally .res, html.look-classic.twod12-type .application.crwin .tally .res b { color: var(--clr-res-strap); }
+html.look-classic.twod12-type .application.crwin .tally i { background: var(--cl-brz); }
+html.look-classic.twod12-type .application.crwin .foot { background: var(--clr-strap-win); border-top-color: var(--cl-brz); box-shadow: inset 0 1px 0 var(--cl-strap-hi); }
+html.look-classic.twod12-type .application.crwin .foot .msg { color: var(--cl-strap-ink-2); }
+/* what is clicked: the footer's buttons, the pairs, the steppers */
+html.look-classic.twod12-type .application.crwin :is(.cw-btn, .seg button, .sk-step button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.crwin :is(.cw-btn.primary, .seg button[aria-pressed="true"]) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .application.crwin .seg button[aria-pressed="true"] :is(.vig, .res) { color: var(--cl-btn-ink); }
+html.look-classic.twod12-type .application.crwin :is(.cw-btn, .seg button, .sk-step button):hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.crwin .cw-btn:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.crwin .sk-step button:disabled { background: transparent; box-shadow: none; border-color: transparent; color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.crwin .seg button:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); }
+html.look-classic.twod12-type .application.crwin .seg button[aria-pressed="true"]:disabled { background: var(--clr-well); border-style: solid; border-color: var(--cl-brz); color: var(--ui-ink); box-shadow: var(--clr-down); opacity: 1; }
+html.look-classic.twod12-type .application.crwin .seg button[aria-pressed="true"]:disabled :is(.vig, .res) { color: var(--ui-ink); }
+/* what is read or typed */
+html.look-classic.twod12-type .application.crwin .sk-step { border-color: var(--clr-page-edge); border-radius: 1px; }
+html.look-classic.twod12-type .application.crwin .sk-step b { background: var(--clr-well); border-color: var(--clr-page-edge); box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.crwin .crw input[type="text"]:not(.name) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+/* the lists: the one chosen a lit row behind a bronze line; a chosen mark a cut gem */
+html.look-classic.twod12-type .application.crwin .rail button, html.look-classic.twod12-type .application.crwin .rail button:first-child { border-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .application.crwin .rail button[aria-pressed="true"] { background: var(--clr-row-on); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.crwin :is(.mark, .ol-dm.on, .ol-mk[aria-pressed="true"] i) { background-image: var(--cl-facets-s); border-color: var(--cl-edge); outline: 1px solid var(--cl-edge); }
+html.look-classic.twod12-type .application.crwin :is(.ol-rw.sel, .ol-rw.open) > .ol-ln { background: var(--clr-row-on); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.crwin :is(.sec-h, .hd.line) { border-bottom-color: var(--cl-brz); }
+html.look-classic.twod12-type .application.crwin .sec-h { color: var(--cl-lab); }
+/* a group's heading in the outline is a strap */
+html.look-classic.twod12-type .application.crwin :is(.ol-h, .lv-h), html.look-classic.twod12-type .application.crwin .ol-g.in .ol-h { background: var(--clr-strap-win); box-shadow: inset 0 1px 0 var(--cl-strap-hi), inset 0 -1px 0 var(--cl-strap-line); }
+html.look-classic.twod12-type .application.crwin :is(.ol-h, .lv-h) :is(.n, .at, .as b, .lv-t) { color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.crwin :is(.ol-h, .lv-h) :is(.k, .as, .ol-chev) { color: var(--cl-strap-ink-2); }
+/* the Summary's name plate */
+html.look-classic.twod12-type .application.crwin .sum .plate { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
+html.look-classic.twod12-type .application.crwin .sum .plate input.name { background: transparent; border-color: transparent; box-shadow: none; color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .application.crwin .sum .plate input.name:is(:hover, :focus) { border-color: var(--cl-brz); background: var(--clr-dim); }
+html.look-classic.twod12-type .application.crwin .sum .plate .who { color: var(--cl-name-2); }
+
+/* ---------------------------------------------------------------- 28. The Initiative windows (system.css and theme.css, .iwin) */
+/* the head is the name band; the foot and the players' line are straps */
+html.look-classic.twod12-type .application.twod12.iwin .iw-head { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-head .iw-ttl h1 { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-head :is(.iw-ttl span, .iw-hl) { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-players, .iw-foot) { background: var(--clr-strap-win); border-color: var(--cl-brz); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-foot :is(.iw-sum, .iw-hint) { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-foot .iw-sum b { color: var(--cl-strap-ink); }
+/* a side: its own color under a lit top, in a bronze line */
+html.look-classic.twod12-type .application.twod12.iwin .iw-sec { border-color: var(--cl-brz); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sh { background-image: var(--cl-strap-lit); box-shadow: inset 0 1px 0 var(--cl-strap-hi), inset 0 -1px 0 var(--cl-edge); color: var(--clr-side-ink-2); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sh :is(b, .iw-shfold, .iw-shfold b) { color: var(--clr-side-ink); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sh :is(.iw-cnt, span) { color: var(--clr-side-ink-2); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-row.changed { background: var(--clr-row-on); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-row, .iw-pl) { border-top-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-pic { border-color: var(--cl-brz); box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sqbox { border-color: var(--cl-brz); border-left-color: var(--cl-brz-hi); background: var(--clr-row-on); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12.iwin .iw-you { border-color: var(--cl-brz); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
+/* what is clicked */
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-attrs, .iw-seg, .iw-seg.tg) { border-color: var(--cl-edge); border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-attrs button, .iw-gmall, .iw-ib, .iw-seg button, .iw-btn2, .iw-sqbtn:not(.sub), .iw-step button, .iw-sqchk) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-attrs button.a-body, .iw-attrs button.a-mind, .iw-attrs button.a-appeal, .iw-attrs button.a-instinct):not(.on) { color: var(--cl-plate-ink); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-seg.tg button:not(.on) { color: var(--cl-plate-ink); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-attrs button.on, .iw-ib.on, .iw-seg button[aria-pressed="true"], .iw-seg.tg button.on, .iw-go, .iw-sqchk.on, .iw-sqchk[aria-pressed="true"]) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12.iwin .iw-step.boons.on :is(button, span) { color: var(--clr-boon-plate); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-step.banes.on :is(button, span) { color: var(--clr-bane-plate); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-step.boons.on span { color: var(--ui-boon); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-step.banes.on span { color: var(--ui-bane); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-attrs button, .iw-gmall, .iw-ib, .iw-seg button, .iw-btn2, .iw-sqbtn, .iw-step button, .iw-go, .iw-sqchk):hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-ib, .iw-seg button, .iw-btn2, .iw-sqbtn:not(.sub), .iw-step button, .iw-go):disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sqbtn.sub { color: var(--cl-quiet); }
+/* what is read: the Check chosen, the result rolled, a tag */
+html.look-classic.twod12-type .application.twod12.iwin select.iw-sel:not(.over) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.iwin select.iw-sel.over { background: var(--clr-well); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-res, .iw-lastb) { background: var(--clr-well); border-radius: 1px; box-shadow: var(--clr-down), 0 0 0 1px var(--cl-brz); color: var(--cl-lab); }
+html.look-classic.twod12-type .application.twod12.iwin :is(.iw-sqbadge, .iw-mpill, .iw-role) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-sqbadge { color: var(--cl-lab); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-step:not(.on) span { color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-chk { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.iwin .iw-pop { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-edge), var(--clr-win-sh); }
+
+/* ---------------------------------------------------------------- 29. The Encounter Log and the Damage Report (system.css and theme.css, .enclog, .dmgreport) */
+/* the bar that chooses the encounter is the name band; the tabs a strap */
+html.look-classic.twod12-type .application.twod12.enclog-app .el-top { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-top :is(label, .el-lbl, small) { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.enclog-app :is(.el-tabs, .el-fbar, .el-abbr) { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tab { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tab.on { color: var(--cl-strap-ink); border-bottom-color: var(--cl-brz-hi); background: var(--clr-step-on); }
+html.look-classic.twod12-type .application.twod12.enclog-app :is(.el-tabmeta, .el-fbar label, .el-abbr summary) { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tab:hover { filter: brightness(1.15); }
+/* what is clicked */
+html.look-classic.twod12-type .application.twod12.enclog-app .el-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-btn.primary { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-btn:hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-btn:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+/* what is read */
+html.look-classic.twod12-type .application.twod12.enclog-app select.el-sel { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.enclog-app :is(.el-kpi, .el-tbar, .el-watch, .el-turn, .el-pre) { border-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-kpi { border-top-color: var(--cl-brz); box-shadow: inset 0 1px 0 var(--cl-i-hi); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-watch { border-left-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.twod12.enclog-app :is(.el-pbar, .el-ttrack) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-pre { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tblwrap { border-color: var(--cl-brz); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tbl :is(th, tr.subrow td), html.look-classic.twod12-type .application.twod12.dmgreport-win .dmgreport th { background: var(--clr-strap-win); border-color: var(--cl-brz); color: var(--cl-strap-ink); box-shadow: inset 0 1px 0 var(--cl-strap-hi); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-tbl tr.subrow td.gold { color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.twod12.enclog-app :is(.el-shd, .el-round, .el-wt, .el-kv) { color: var(--cl-lab); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-round { border-bottom-color: var(--cl-brz); border-left-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-own { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-own :is(.el-ab, .el-apchip) { color: var(--cl-strap-ink-2); opacity: 1; }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-own a { color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.twod12.enclog-app .el-g9 { border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12.dmgreport-win .dmgreport :is(td, th) { border-color: var(--clr-page-edge); }
+
+/* ---------------------------------------------------------------- 30. World Clock, Cover height and Area height (system.css and theme.css) */
+/* the hour is the window's name band */
+html.look-classic.twod12-type .application.twod12.clockwin .clock-now { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
+html.look-classic.twod12-type .application.twod12.clockwin .clock-now .clock-time { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12.clockwin .clock-now .clock-date { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.clockwin .clockbody button { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.clockwin .clockbody button.clock-wide { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .application.twod12.clockwin .clockbody button:hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.twod12.clockwin .clockbody :is(input:not([type="checkbox"]), select) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.clockwin .clock-set { background: transparent; border-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12.clockwin .clock-set summary { color: var(--cl-lab); }
+/* Cover height: the buttons are plates, the drawing a sunk well */
+html.look-classic.twod12-type .application.twod12.twod12-height .hc :is(.hc-fill, .hc-flip, .hc-lean, .hc-clear, .hc-snapbtn, .hc-row button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.twod12-height .hc .hc-lean[aria-pressed="true"] { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .application.twod12.twod12-height .hc button:hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.twod12.twod12-height .hc :is(input:not([type="checkbox"]), select) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.twod12-height .hc-view { border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic .twod12.chat.hc-snap { border-radius: 0; border-color: transparent; border-style: solid; border-image: var(--art-rim-card) 7 / 4px / 3px stretch; }
+html.look-classic .twod12.chat.hc-snap h4 { color: var(--cl-lab); }
+/* Area height: the bar that chooses the shape is the name band */
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-bar { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-bar :is(.ah-grp, .pw-step, label, b) { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-seg { background: transparent; border-color: var(--cl-edge); border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight :is(.ah-seg button, .ah-btn, .pw-step button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-seg button.on { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight :is(.ah-seg button, .ah-btn, .pw-step button):hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight :is(.ah-seg button, .ah-btn, .pw-step button):disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah :is(input:not([type="checkbox"]), select) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-svgbox { border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-cre { border-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-cre.hit { background: var(--clr-row-on); border-left-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-tag { border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-tag.hit { background: var(--cl-lit), var(--cl-btn); border-color: var(--cl-edge); color: var(--cl-btn-ink); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight :is(.ah-gold, .ah-cap b) { color: var(--cl-lab); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-foot { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12.twod12-areaheight .ah-bar .pw-step b { color: var(--cl-name); }
+
+/* ---------------------------------------------------------------- 31. The builders: Create Button, Generate, the Encounter Builder, the NPC Builder tab */
+/* Create Button and Generate are item-sheet windows (.twod12-styled .sk): section 21 already makes their buttons plates and their fields wells */
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-fields > h3, .gc-h, .bb-cap) { color: var(--cl-lab); }
+html.look-classic.twod12-type .application.twod12-builder .sk .bb-fields > h3 { background: var(--clr-strap-win); border-color: var(--cl-strap-line); border-left-color: var(--cl-brz-hi); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink); }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-words, .bb-fields, .bb-out, .bb-read, .gc-lines, .as-tier) { border-top-color: var(--clr-page-edge); border-right-color: var(--clr-page-edge); border-bottom-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-words, .bb-fields, .bb-out) { border-left-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-words.on, .bb-fields.on, .bb-out) { border-left-color: var(--cl-brz-hi); }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-foot, .gc-foot) { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.bb-foot, .gc-foot) :is(.fr-m, a, span) { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12-builder .sk button:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(.fr-seg, .fr-step) { background: transparent; border-color: var(--cl-edge); border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12-builder .sk .fr-step .v { background: var(--clr-well); box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.twod12-builder .sk :is(code, .bb-cmd, .as-dc) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; color: var(--ui-ink); }
+html.look-classic.twod12-type .application.twod12-builder .sk .fr-q.on { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+/* the Encounter Builder: the score is the window's name band */
+html.look-classic.twod12-type .application.twod12-eb .eb-hero { background: var(--clr-nameplate); border-bottom-color: var(--cl-edge); box-shadow: var(--clr-band-sh); }
+html.look-classic.twod12-type .application.twod12-eb .eb-hero .eb-num { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12-eb .eb-hero :is(.eb-meta, .eb-party, .eb-empty-note) { color: var(--cl-name-2); }
+html.look-classic.twod12-type .application.twod12-eb .eb-meter-wrap { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); }
+html.look-classic.twod12-type .application.twod12-eb .eb-meter-wrap .eb-ticks { color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12-eb .eb-meter { border-radius: 0; box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .application.twod12-eb .eb-step { background: transparent; border-color: var(--cl-edge); border-radius: 1px; }
+html.look-classic.twod12-type .application.twod12-eb .eb-step b { background: var(--clr-well); color: var(--ui-ink); box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .application.twod12-eb :is(.eb-step button, .eb-rk, .eb-npc button, .eb-clear) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .application.twod12-eb .eb-rk.rk-minion { border-left-color: #4d545c; }
+html.look-classic.twod12-type .application.twod12-eb .eb-rk.rk-grunt { border-left-color: #4b5a26; }
+html.look-classic.twod12-type .application.twod12-eb .eb-rk.rk-standard { border-left-color: #75271b; }
+html.look-classic.twod12-type .application.twod12-eb .eb-rk.rk-elite { border-left-color: #523466; }
+html.look-classic.twod12-type .application.twod12-eb :is(.eb-step button, .eb-rk, .eb-npc button, .eb-clear):hover:not(:disabled) { filter: brightness(1.15); color: var(--cl-plate-ink); }
+html.look-classic.twod12-type .application.twod12-eb .eb-clear:disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .application.twod12-eb :is(.eb-row, .eb-npc) { border-top-color: var(--clr-page-edge); border-right-color: var(--clr-page-edge); border-bottom-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .application.twod12-eb .eb-npc { border-left-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .application.twod12-eb .eb-add-col { border-left-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .application.twod12-eb .eb-foot { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink-2); }
+html.look-classic.twod12-type .application.twod12-eb .eb-col h4 { color: var(--cl-lab); }
+/* the NPC Builder tab (inside the NPC's sheet) */
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr :is(.nb-btn, .nb-seg button, .nb-cell, .nb-dseg button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr :is(.nb-btn, .nb-seg button, .nb-cell)[aria-pressed="true"] { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr :is(.nb-btn, .nb-seg button, .nb-cell):hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr :is(.nb-btn, .nb-cell):disabled { background: transparent; box-shadow: none; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); opacity: 1; }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr :is(input:not([type="checkbox"]), select) { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr .nb-chip { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr .nb-h { color: var(--cl-lab); border-bottom-color: var(--cl-brz); }
+html.look-classic.twod12-type .twod12.sheet.pcs.ps2 .nbr .nb-drop { border-color: var(--ui-border); border-radius: 1px; }
+
+/* ---------------------------------------------------------------- 32. The Action card (items-dialogs.css, .acard): on hover, under a row, in a sheet, in chat */
+/* its name keeps the frequency's wash (a card under a row or on hover has no name line); the gem is cut, the rules are bronze */
+html.look-classic.twod12-type .twod12.acard.d2.st .ap-title .ap-fq { background-image: var(--cl-facets-s); outline: 1px solid var(--cl-edge); }
+html.look-classic.twod12-type .twod12.acard.d2.st, html.look-classic.twod12-type .twod12.acard.d2.st :is(.st-traits, .st-b) { border-color: var(--cl-brz); }
+html.look-classic.twod12-type .twod12.acard.d2.st .st-bh { color: var(--cl-lab); }
+/* alone on the map (the hover card, the HUD's card) or in chat it has the card's bronze rim */
+html.look-classic.twod12-type #tooltip > .twod12.acard.d2.st, html.look-classic.twod12-type .twod12-hudcard .twod12.acard.d2.st, html.look-classic.twod12-type .twod12.chat.solocard { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-brz-hi), 0 0 0 2px var(--cl-brz), 0 0 0 3px var(--cl-edge), var(--clr-win-sh); }
+html.look-classic.twod12-type .twod12.chat.solocard { box-shadow: 0 0 0 1px var(--cl-brz-hi), 0 0 0 2px var(--cl-brz), 0 0 0 3px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.solocard > .twod12.acard.d2.st { border-color: transparent; }
+html.look-classic.twod12-type .twod12-hudcard .hc-x { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.chat.rawcard.weaponcard { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-brz-hi), 0 0 0 2px var(--cl-brz), 0 0 0 3px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rawcard.weaponcard > .ahead { background: var(--clr-leather); color: var(--cl-name); box-shadow: inset 0 -1px 0 var(--cl-brz); }
+
+/* ---------------------------------------------------------------- 33. Chat: the Reactions card while it is open, the start of the encounter, the older cards, the Turn Log */
+/* the Reactions card (stack.css, .rx2): the rim, a leather head, Use the Reaction's plate, the stack's slabs sunk */
+html.look-classic.twod12-type .twod12.chat.rx2 { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-brz-hi), 0 0 0 2px var(--cl-brz), 0 0 0 3px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-hd { background: var(--clr-leather); border-bottom-color: var(--cl-edge); box-shadow: inset 0 -6px 6px -5px rgba(0,0,0,.6), inset 0 -1px 0 var(--cl-brz); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-hd .rx-ttl { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-hd :is(.rx-tm, .rx-okh) { color: var(--cl-name-2); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-hd .rx-tm.paused { color: var(--cl-gold); }
+html.look-classic.twod12-type .twod12.chat.rx2 :is(button.rx-hb, button.rx-ib, button.rx-ch) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.chat.rx2 button.rx-use { background: var(--cl-lit), var(--cl-rx); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised-rx); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-ft button.rx-btn { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .twod12.chat.rx2 :is(button.rx-hb, button.rx-ib, button.rx-ch, .rx-ft button):hover { filter: brightness(1.15); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-sec { color: var(--cl-lab); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-it { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-it.top { border-color: var(--cl-brz-hi); background: var(--clr-row-on); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-av { box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-num { box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rx2 .rx-ft { background: var(--clr-strap-win); border-color: var(--cl-strap-line); box-shadow: inset 0 1px 0 var(--cl-strap-hi); color: var(--cl-strap-ink-2); }
+/* the start of the encounter (cards-chat.css, .startstack): the .cc card already has its rim and head (section 8) */
+html.look-classic.twod12-type .twod12.chat.startstack .ss-row { border-color: var(--clr-page-edge); border-radius: 0; }
+html.look-classic.twod12-type .twod12.chat.startstack .ss-row.now { border-color: var(--cl-brz); background: var(--clr-row-on); box-shadow: inset 3px 0 0 var(--cl-brz-hi); }
+html.look-classic.twod12-type .twod12.chat.startstack .ss-src { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; color: var(--ui-ink); }
+html.look-classic.twod12-type .twod12.chat.startstack .ui-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.chat.startstack .ui-btn:is(.ui-btn-primary, .ui-btn-ok) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .twod12.chat.startstack .ui-btn:hover:not(:disabled) { filter: brightness(1.15); }
+/* the older damage card of several creatures (system.css, .chat.dmg) */
+html.look-classic.twod12-type .twod12.chat.dmg { border-color: var(--cl-brz); border-radius: 0; box-shadow: 0 0 0 1px var(--cl-brz-hi), 0 0 0 2px var(--cl-brz), 0 0 0 3px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.dmg :is(.dbtns button, .allbar button, button) { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.chat.dmg .dbtns button:is(:first-child, .active) { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .twod12.chat.dmg button:hover:not(:disabled) { filter: brightness(1.15); }
+html.look-classic.twod12-type .twod12.chat.dmg select { background: var(--clr-well); border-color: var(--clr-well-bd); border-radius: 1px; box-shadow: var(--clr-down); color: var(--ui-ink); }
+/* the Turn Log's line (system.css, .ticker) and a follow-up line: thin bronze-edged lines, as the system lines are (section 17) */
+html.look-classic.twod12-type .twod12.chat.ticker details.tk { border-color: var(--cl-brz); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
+html.look-classic.twod12-type .twod12.chat.ticker .tl { border-top-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .twod12.chat.follow .fl-line { border-color: var(--cl-brz); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
+
+/* ---------------------------------------------------------------- 34. The Reactions report under a card (reactions.css, .rxr; replaces .twod12-rx-chain) */
+html.look-classic.twod12-type .twod12.chat.rxr { border-color: var(--cl-brz); border-left-color: var(--cl-rx-hi); border-radius: 0; box-shadow: inset 1px 1px 0 var(--cl-i-hi), inset -1px -1px 0 var(--cl-i-lo); }
+html.look-classic.twod12-type .twod12.chat.rxr > summary:hover { background: var(--clr-row-on); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-ico { color: var(--cl-rx-hi); }
+html.look-classic.twod12-type .twod12.chat.rxr :is(.rxr-steps, .rxr-st, .rxr-ft) { border-color: var(--clr-page-edge); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-num { background: var(--cl-lit), var(--cl-rx); border-color: var(--cl-edge); color: var(--cl-btn-ink); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-st.gone .rxr-num { background: transparent; border-style: dashed; border-color: var(--ui-border); color: var(--ui-mute); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-st[data-twod12]:hover { background: var(--clr-row-on); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-st[data-twod12]:hover .rxr-act { color: var(--cl-lab); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-fin { background: var(--clr-well); box-shadow: var(--clr-down); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-face { border-color: var(--cl-brz); box-shadow: 0 0 0 1px var(--cl-edge); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic.twod12-type .twod12.chat.rxr .rxr-btn:hover { filter: brightness(1.15); }
+
+/* ---------------------------------------------------------------- 35. The main button is a raised bronze plate in these windows too. The shared rule for them (items-dialogs.css, "5. Utility Windows") paints with !important, so this one must */
+html.look-classic.twod12-type .application.twod12.twod12:is(.iwin, .enclog-app, .clockwin, .twod12-height, .twod12-areaheight) :is(.iw-go, .iw-seg button[aria-pressed="true"], .el-btn.primary, button.clock-wide, .hc-row button.on, .ah-seg button.on) { background: var(--cl-lit), var(--cl-btn) !important; border-color: transparent !important; border-radius: 1px !important; color: var(--cl-btn-ink) !important; box-shadow: var(--cl-raised) !important; }
+/* the trigger card's buttons, as the Action card's */
+html.look-classic.twod12-type .twod12.chat .ui-btn.ui-btn-primary { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic.twod12-type .twod12.chat .ui-btn.ui-btn-outline.cc-trig-skip { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--cl-raised); }
+/* the World Clock's own button style must not reach the title bar */
+html.look-classic.twod12-type .application.twod12.twod12.clockwin > .window-header button { background: transparent; border-color: transparent; color: var(--cl-ink); }

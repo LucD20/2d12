@@ -1,0 +1,18 @@
+/* Sizes (a mockup). No surface in this folder needed a size of its own in Classic: every frame here goes over a border the box already has, so there
+   is no new --look-* token to add to tokens.css and look-classic-tokens.css.
+   The one rule below is a layout fix for BOTH looks (it would go in the shared layout, not in a look's file): in the Area height window the number
+   between a stepper's two buttons has no width of its own, so the buttons cover it ("Size - 3 +": contrast 1.0 in both looks). The pick window gives
+   the same stepper this width (system.css, .application.classwin .pw-step b). */
+.application.twod12-areaheight .ah-bar .pw-step { display: inline-flex; align-items: center; }
+.application.twod12-areaheight .ah-bar .pw-step b { min-width: 30px; text-align: center; }
+/* Both looks: the band's label takes its band's color. The code writes is-good, is-gold, is-warn, is-bad (roundrules.mjs ENCOUNTER_BANDS), the stylesheet names is-easy to is-deadly, so every label was blue.
+   When built: rename the four in items-dialogs.css. */
+.twod12-type .application.twod12-eb .eb-band.is-good { background: var(--ui-t2-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-gold { background: var(--ui-t3-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-warn { background: var(--ui-t1-bg); }
+.twod12-type .application.twod12-eb .eb-band.is-bad { background: var(--ui-btn-danger-bg); }
+/* Both looks: the World Clock's title bar keeps its own close button */
+.twod12-type .twod12.clockwin .window-header button { background: transparent; border-color: transparent; }
+/* Both looks: "Set the date" fits its window */
+.twod12-type .twod12.clockwin .clock-set :is(input, select, button) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.twod12-type .twod12.clockwin .clock-setrow label { min-width: 0; }
