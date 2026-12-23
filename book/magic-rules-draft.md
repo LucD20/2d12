@@ -48,12 +48,11 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 ## 2. Getting magic
 
 - **Opening.** Your class or a Magic Talent opens your first Paths and Schools, at rank 1 each; the class says which. [27] **[in]** A later Talent opens one more Path or School. **[write]**
-- **How many battle spells you know: 1 + your Path's rank,** so 2 at Fire 1 and 3 at Fire 2. [145] **[his]** Lucas is setting the Witch's and the Sorcerer's numbers. To say: whether each Path counts on its own. The Kineticist opens Paths with no School.
+- **Spells known: one for each rank you have,** in Paths and Schools together. [159] **[in]**
 - **How many spells for outside an encounter:** its own session. [146, reopening 120] **[his]**
 - **No changing after picking,** at any Stage. A way to change a choice comes later, by Lucas. [Lucas, 2026-12-21; replaces 27's and 132's swaps] **[in]** by silence.
 - **Mastery.** When your side wins an encounter that was normal or harder, you gain 1 Mastery in a single thing you used in it: a weapon, a Path or a School. You choose at its end. [75] You used a Path or a School if you cast one of its spells in the encounter, as a Reaction too; paying a Sustain doesn't count, nor does a casting outside an encounter. [150] **[write]**: Chapter 15 says weapons only.
 - **Ranks.** Rank 2 at 10 Mastery, 3 at 20, 4 at 30, 5 at 45, 6 at 60. Rank 6 is the cap. [27, 105] **[write]** "The group follows" is for weapons only. [27]
-- **What a new rank gives:** with 145, one more battle spell for a Path's rank. 27 gave one for a School's rank too; whether a School's rank gives a spell waits for 146. **[his]**
 - **A rank is never a number on a roll or a DC.** [18] **[in]** Talents can grant spells and openings, never ranks. [17, 19] **[write]**
 - **What a high rank holds.** New things to do, and the big classics (a meteor swarm, a disintegration). [143] **[guide]**
 - **[Innate].** You can use the spell without its ranks. It still counts as a spell of its Path and School, and a stretch on it still needs a spare rank. [133] **[in]**, but for the stretch.
