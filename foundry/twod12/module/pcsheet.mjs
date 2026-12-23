@@ -6,7 +6,7 @@ import { skillsModel, skillsHtml, skillEditLock, pointsSpent, skillPoints } from
 const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.traits?.has?.("barehanded") && String(w?.name ?? "").trim().toLowerCase() === "fists");
 import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
-import { buildOutline, buildTabHtml } from "./outline.mjs";   // the Build tab's outline (the mockup foundry/mockups/build-choices)
+import { buildOutline, buildTabHtml, byOrder } from "./outline.mjs";   // the Build tab's outline (the mockup foundry/mockups/build-choices)
 import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
@@ -495,9 +495,11 @@ export async function pcModel(sheet, ctx) {
     ["Arms", vals ? sg(s.weaponMod) : (L[s.weaponAttribute] ?? "—")], ["Power", vals ? sg(s.powerMod) : (L[s.powerAttribute] ?? "—")], ["Rally", String(csys.rallyMod ?? 0)], ["Armor", TWOD12.armorTrainings[s.armorTraining] ?? "—"]] } : null;
   const emptySlots = (ctx.talentSlots ?? []).filter(x => !x.talent);
   const fold = sheet._bfold ?? new Map();
+  // v0.0.942 (Lucas, n919: "drag doesnt move it around"): the order a drag saves (featureOrder) is the rows' order in their own list
+  const inOrder = byOrder(a.getFlag(F, "featureOrder"));
   const outline = buildOutline({ level: lv, levels, picks: cls?.getFlag?.(F, "classPicks") ?? {}, folk: folkNode, cls: clsNode, bad: badIds, emptySlots: emptySlots.map(x => x.key), fold: k => fold.get(k),
-    items: a.items.filter(i => ["action", "feature", "talent"].includes(i.type)).map(i => ({ id: i.id, type: i.type, flags: i.flags?.twod12 ?? {}, row: { ...orow(i), id: i.id } })) });
-  for (const it of [...a.itemTypes.feature, ...a.itemTypes.talent, ...a.itemTypes.action.filter(isTalentAction)]) {
+    items: inOrder(a.items.filter(i => ["action", "feature", "talent"].includes(i.type))).map(i => ({ id: i.id, type: i.type, flags: i.flags?.twod12 ?? {}, row: { ...orow(i), id: i.id } })) });
+  for (const it of inOrder([...a.itemTypes.feature, ...a.itemTypes.talent, ...a.itemTypes.action.filter(isTalentAction)])) {
     if (outline.placed.has(it.id) || badIds.has(it.id)) continue;
     const fl = it.flags?.twod12 ?? {};
     if (fl.featureId || fl.talentId || fl.weaponId || fl.inlineOf || fl.basic) continue;
@@ -557,7 +559,7 @@ export async function pcModel(sheet, ctx) {
   const spellsTab = npc ? null : {
     surge: Math.max(0, Math.trunc(Number(s.surge)) || 0),
     powerMod: powerTile?.value ?? sg(s.power ?? 0),
-    powerDc: powerTile?.dc ?? `DC ${11 + (Number(s.power) || 0)}`,
+    powerDc: String(powerTile?.dc ?? 11 + (Number(s.power) || 0)).replace(/^DC\s*/i, ""),   // v0.0.942: its label says "Power DC"
     paths: PATH_KEYS.map(k => ({ key: k, label: TWOD12.paths[k], rank: magicRanks.paths[k], open: magicRanks.paths[k] > 0 })),
     schools: SCHOOL_KEYS.map(k => ({ key: k, label: TWOD12.schools[k], rank: magicRanks.schools[k], open: magicRanks.schools[k] > 0 })),
     filters: fKeys.length ? [{ key: "all", label: "All", on: activeFilter === "all" }, ...fKeys.map(f => ({ ...f, on: activeFilter === f.key }))] : [],
@@ -566,7 +568,7 @@ export async function pcModel(sheet, ctx) {
   };
 
   const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
-    : [["actions", "Actions"], ["spells", "Spells", allSpellRows.length], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
+    : [["actions", "Actions"], ["spells", "Spells"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
     .map(([k, l, n]) => ({ k, l, n: n || 0, icon: TAB_ICONS[k], open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
   return {
     npc, builder: npc ? { ...(await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "")), pv: !!sheet?._nbPrev } : null, loot: npc ? lootRows(a) : null,

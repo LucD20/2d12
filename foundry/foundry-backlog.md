@@ -2,9 +2,18 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.940**. Tests: `node tools/tests/run.mjs` (614 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.942**. Tests: `node tools/tests/run.mjs` (615 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942, `claude/nifty-tesla-ajmugj`; not tried in Foundry)
+
+- [x] **(v0.0.942)** n905 (Spells tab), n919 (Build drag: saved but never read, and a drop on the next row put it back), n911 (header gap), n846 (a type's default theme), n898 (seal on Tirza), n866 (first click), n876 (Tier 3 on a dragged second Advance), n879 (Hindered by itself), n864 (Exhausted in the breakdown). n907 was fixed in v0.0.927. t632.
+- [x] **(v0.0.942: the test and its Stage)** n863-mind-needle: the goblin is Strained, not Tirza.
+- [ ] **Ask Lucas, n885:** "It isnt an attack that bloodies it, it is an attack against a creature that is bloodied". Chapter 2 (Effect Timing) says a Bloodied line written after the Tiers also counts when the same Action makes the target Bloodied. Only the test's words, or the rule?
+- [ ] **Ask Lucas, n863-feed-on-misery:** it is a line under Extras in the damage window, not ticked (v0.0.710, v0.0.764). Tick it from the start? With no damage window it is not added at all.
+- [ ] **Crooked Step's Tier 3, one drag of 2 AP or more as the first Move:** each Advance in that drag loses 1 square, not only the first (`movepay.mjs` payMove takes one Speed).
+- [ ] **Console errors in that report, cause not found:** `CombatTracker._onRender` "Cannot use 'in' operator to search for 'turn' in undefined"; a server update of an id that no longer exists (n885). The `toDragData` one came from dragging a checklist link and is fixed (v0.0.942).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 

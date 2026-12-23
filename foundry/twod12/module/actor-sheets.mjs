@@ -37,6 +37,7 @@ import { unloadedWeapon, costText, frequencyText, costGroup, groupRows, GROUP_BY
 import { buildActionCard, buildFeatureCard, buildSoloCard } from "./actioncard.mjs";
 import { versionCant, dmgModsEdit, dmgModsText, cleanLevel, rallyAfterClick, fitList, fitName } from "./sheetmodel.mjs";
 import { forceSheetTheme } from "./theme.mjs";
+import { movedOnto } from "./outline.mjs";
 import { parseDmgMods, SUBS } from "./chatcards.mjs";
 import { enableDragging, dropEffect } from "./drag.mjs";
 import { isFaded, grantMatches, activeGrants, grantHidden } from "./usage.mjs";
@@ -912,9 +913,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (![...list.children].some(c => c.dataset?.itemId === moved.id)) return;   // only within the same list
         ev.preventDefault(); ev.stopImmediatePropagation(); ev._twod12 = true;
         const shown = [...list.children].map(c => c.dataset?.itemId).filter(Boolean);
-        const ids = [...new Set([...shown, ...(this.actor.getFlag("twod12", flag) ?? [])])].filter(id => id !== moved.id);
-        ids.splice(Math.max(0, ids.indexOf(target.dataset.itemId)), 0, moved.id);
-        await this.actor.setFlag("twod12", flag, ids);
+        const ids = [...new Set([...shown, ...(this.actor.getFlag("twod12", flag) ?? [])])];
+        await this.actor.setFlag("twod12", flag, movedOnto(ids, moved.id, target.dataset.itemId));
       }, true);
     });
     // v0.0.139: the Where dropdown of a weapon or armor row; a weapon dropped on a Free hand slot is drawn into it.
@@ -950,8 +950,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const key = fav ? "favorites" : "order";
         let ids = fav ? [...(this.actor.getFlag("twod12", "favorites") ?? [])] : [...list.closest(".tab").querySelectorAll('.atable[data-list="actions"] .ar[data-item-id]')].map(r => r.dataset.itemId);
         if (!fav) { const saved = this.actor.getFlag("twod12", "order") ?? []; ids = [...new Set([...ids, ...saved])]; }
-        ids = ids.filter(id => id !== moved.id);
-        ids.splice(Math.max(0, ids.indexOf(target.dataset.itemId)), 0, moved.id);
+        ids = movedOnto(ids, moved.id, target.dataset.itemId);
         if (!fav && (game.user.getFlag("twod12", "sheetSort") ?? "custom") !== "custom") await game.user.setFlag("twod12", "sheetSort", "custom");
         await this.actor.setFlag("twod12", key, ids);
       }, true);

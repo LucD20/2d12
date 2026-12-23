@@ -1,5 +1,5 @@
 // Speed changes from `stats` rules of stat speed: "set: floor(speed/2)" replaces Speed, "inc"/"bonus" adds to it.
-import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules } from "./rulequery.mjs";
+import { rulesOfType, shortName, hasTerms, ruleHolds, useFacts, effectOriginActor, setOutpacedReader, effectRules, effectEnds } from "./rulequery.mjs";
 import { BASIC_ACTIONS } from "./basic-data.mjs";
 import { actionSlugOf } from "./facts.mjs";
 import { bonusTotal } from "./fxrules.mjs";
@@ -43,6 +43,7 @@ export function speedModParts(actor, base, opts = {}) {
 
 /** The Speed after the actor's effects: increases first; then the lower of the Speed with its reductions (Exhausted, Strained: opts.minus) and the
  *  Speed halved (overrides) — they don't stack (v0.0.631); never below 0 (rounded up).
+ *  opts.newAction (v0.0.942): the Speed of an Action about to start, without the Effects that end when it does (lastsThroughIt, in progress).
  *  opts.baseOnly: only always-on passives. opts.event (v0.0.772, P2): the facts of one Action's use (speedFor). */
 export function applySpeedMods(actor, base, opts = {}) {
   let speed = Number(base) || 0;
@@ -52,6 +53,7 @@ export function applySpeedMods(actor, base, opts = {}) {
   for (const { rule: r, effect: e, value } of rulesOfType(actor, "stats", { baseOnly: opts.baseOnly, event: opts.event })) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     if (r.countsAs === "atMost" && opts.free) continue;   // v0.0.879 (E10): a creature's Speed before any cap (freeSpeed)
+    if (opts.newAction && e && effectEnds(e)?.theyUseAction?.inProgress) continue;   // v0.0.942 (n876): it ends when the next Action starts (bonus.mjs endArmed)
     const mode = r.countsAs === "setTo" || r.countsAs === "atMost" ? "override" : "add";
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     mods.push({ mode, kind: r.countsAs === "bonus" ? "bonus" : "inc", name: r.named || "", formula: capFormula(r), scope: scopeOf(r, e), mult: r.timesValue ? value : 1, min: r.minimum ?? "" });
@@ -129,12 +131,12 @@ export function registerSpeedLinks() {
  */
 /** v0.0.781: a creature's Speed for one of the Basic Actions (key: advance, safeMovement, crawl): speedFor with that Action's facts (a dragged
  *  Advance, Evade's label, Crawl's warning), so a rule that names it counts. */
-export function basicSpeed(actor, key) {
+export function basicSpeed(actor, key, opts = {}) {
   const b = BASIC_ACTIONS[key];
-  return speedFor(actor, b ? useFacts(actor, b.traits ?? [], { basicKey: key, name: actionSlugOf({ flags: { twod12: { basic: key } } }) }) : null);
+  return speedFor(actor, b ? useFacts(actor, b.traits ?? [], { basicKey: key, name: actionSlugOf({ flags: { twod12: { basic: key } } }) }) : null, opts);
 }
-export function speedFor(actor, event = null) {
+export function speedFor(actor, event = null, opts = {}) {
   const s = actor?.system ?? {}, standing = Number(s.moveSpeed ?? s.speed) || 0;
   if (!event || s.speed === undefined) return standing;
-  return applySpeedMods(actor, s.speed, { minus: Number(s.speedMinus) || 0, event });
+  return applySpeedMods(actor, s.speed, { minus: Number(s.speedMinus) || 0, event, newAction: !!opts.newAction });
 }

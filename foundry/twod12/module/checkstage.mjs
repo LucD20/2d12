@@ -309,13 +309,13 @@ export function stageRecipes() {
 
     "n863-mind-needle-exposed": {
       mode: "stage",
-      summary: "Stages Strained Tirza, Ragde, and a Goblin Sneak in combat for Mind Needle (Exposed) check",
+      summary: "Stages Tirza, Ragde, and a Strained Goblin Sneak in combat for Mind Needle (Exposed) check",
       async stage(ctx) {
         const { actor: tirza } = await ctx.spawn(TIRZA, { col: -2, row: 0 });
         await ctx.spawn(RAGDE, { col: -2, row: 1 });
-        await ctx.spawn(GOB, { col: 2, row: 0 });
+        const { actor: gob } = await ctx.spawn(GOB, { col: 2, row: 0 });
         await ctx.dropItem(tirza, [`${F}.actions`], /^mind needle$/i);
-        await ctx.setHealth(tirza, { strained: true });
+        await ctx.setHealth(gob, { strained: true });   // v0.0.942: a Strained line reads the target
         await ctx.startCombat();
         await ctx.select(TIRZA);
         await ctx.target(GOB);

@@ -324,7 +324,7 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)." }
     ],
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 it gains your Prone or Hindered with its duration; you have +1 Speed (Support) while it is faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. casting another [Woven] spell ends it (v0.0.937). By hand: ending it by choice, the Overcast's Evade." }
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { sub: [["@Condition[hindered]", "Hindered"]], fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 it gains your Prone or Hindered with its duration; you have +1 Speed (Support) while it is faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. casting another [Woven] spell ends it (v0.0.937). By hand: ending it by choice, the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",

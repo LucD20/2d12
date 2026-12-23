@@ -15,13 +15,13 @@ const num = v => Number(v) || 0;
 /**
  * v0.0.792 (pure; book, Chapter 3, Movement Modes: "As long as your Speed is at least 1, you can always spend your entire Advance to move 1 square,
  * even into Difficult Terrain or while climbing"): how a move is paid. need: its cost; free: granted squares (an Advance's, a Crawl's); left: the
- * dragged Advance's squares left; walk: one Advance's Speed; oneSquare: the move went to an adjacent square; evading: an Evade pays it (no floor).
+ * dragged Advance's squares left; walk: a new Advance's Speed; whole: the Speed of the one in progress (v0.0.942: an Effect may end with it); oneSquare: the move went to an adjacent square; evading: an Evade pays it (no floor).
  * A one-square move that an untouched Advance can't pay takes that whole Advance: the granted squares if they are a whole Advance (free >= walk),
  * else one new Advance (1 AP). Returns { free, left, spent, useFree, floor }.
  */
-export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = false, evading = false } = {}) {
+export function payMove({ need = 0, free = 0, left = 0, walk = 0, whole = walk, oneSquare = false, evading = false } = {}) {
   const floorOk = oneSquare && !evading && walk >= 1;
-  if (floorOk && free >= walk && need > free) return { free: 0, left, spent: 0, useFree: free, floor: true };
+  if (floorOk && free >= whole && need > free) return { free: 0, left, spent: 0, useFree: free, floor: true };
   const useFree = Math.min(free, need); free -= useFree; need -= useFree;
   if (need <= 0 || walk <= 0) return { free, left, spent: 0, useFree, floor: false, short: need > 0 };
   if (floorOk && !useFree && need > left + walk) return { free, left: 0, spent: 1, useFree, floor: true };
@@ -37,10 +37,10 @@ export function payMove({ need = 0, free = 0, left = 0, walk = 0, oneSquare = fa
  * back (two pieces of one movement read the same squares: foundry/move-audit.md T2).
  * Returns { next, useEvade, useFree, spent, short, evadeEnded, crawlEnded }.
  */
-export function spendState(st = {}, { cost = 0, walk = 0, oneSquare = false, par = null } = {}) {
+export function spendState(st = {}, { cost = 0, walk = 0, whole = walk, oneSquare = false, par = null } = {}) {
   let evade = num(st.evadeMove), need = num(cost);
   const useEvade = Math.min(evade, need); need -= useEvade; evade -= useEvade;
-  const paid = payMove({ need, free: num(st.freeMove), left: num(st.moveLeft), walk, oneSquare, evading: useEvade > 0 });
+  const paid = payMove({ need, free: num(st.freeMove), left: num(st.moveLeft), walk, whole, oneSquare, evading: useEvade > 0 });
   const evadeEnded = useEvade > 0 && evade <= 0;
   const crawlEnded = !evadeEnded && paid.useFree > 0 && paid.free <= 0 && terrainMode(st.ignoreTerrain) === "dt";
   const next = { ...st, evadeMove: evade, freeMove: paid.free, moveLeft: Math.round(paid.left * 100) / 100 };

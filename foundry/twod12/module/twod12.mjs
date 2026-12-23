@@ -87,6 +87,7 @@ import { registerRefresh, refreshFromCompendium, askRefresh } from "./refresh.mj
 import { GROUPS } from "./config.mjs";
 import { registerDragCopy } from "./drag.mjs";
 import { registerTheme, LOOKS, applyLook, lookChanged } from "./theme.mjs";
+import "./artcard.mjs";   // v0.0.942 (Lucas, n866): loaded with the system, so the first click's place is known (it was loaded by that click, and the card opened at the top right)
 import { frameMessage } from "./chatframe.mjs";
 import * as HUD from "./hud.mjs";
 import { registerSettingsUi } from "./settingsui.mjs";

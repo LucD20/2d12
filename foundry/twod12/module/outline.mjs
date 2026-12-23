@@ -49,6 +49,18 @@ export function olRow(r, { tag = "button", attrs = "", wrap = "", cls = "", mark
   const fq = r.fq ? `<span class="fq"><i aria-hidden="true"></i>${esc(r.fq)}</span>` : r.sub ? `<span class="fq sub">${esc(r.sub)}</span>` : "";
   return `<div class="ol-rw oq-${esc(r.fqKey || "none")}${open ? " open" : ""}${sel ? " sel" : ""}${cls ? ` ${cls}` : ""}"${wrap ? ` ${wrap}` : ""}><div class="ol-ln">${lead}<${tag}${tag === "button" ? ' type="button"' : ""} class="ol-r" ${attrs}>${dm}${pic}${name}${ctl}${fq}</${tag}></div>${card ? '<div class="ar-card"></div>' : ""}</div>`;
 }
+/** Pure (v0.0.942): a sorter by a saved order of ids; the ones it doesn't name keep their place after it. */
+export const byOrder = order => {
+  const at = new Map((order ?? []).map((id, k) => [id, k])), idx = x => at.get(x.id) ?? Infinity;
+  return list => [...list].sort((x, y) => (idx(x) === idx(y) ? 0 : idx(x) - idx(y)));
+};
+/** Pure (v0.0.942): the ids after a row is dropped on another: dragged down it lands after that row, dragged up before it (it always moves). */
+export function movedOnto(ids, moved, target) {
+  const from = ids.indexOf(moved), to = ids.indexOf(target), out = ids.filter(id => id !== moved);
+  out.splice(Math.max(0, out.indexOf(target) + (from >= 0 && from < to ? 1 : 0)), 0, moved);
+  return out;
+}
+
 /** A window's mark button before a row of a list where several can be chosen: it chooses or drops, the row itself opens the card. */
 export const olMark = (on, name, attrs = "") => `<button type="button" class="ol-mk" ${attrs} aria-pressed="${!!on}" aria-label="${on ? "Drop" : "Choose"} ${esc(name)}"><i aria-hidden="true"></i></button>`;
 

@@ -106,7 +106,7 @@ export function themeInfo() {
     const title = el.querySelector?.(".window-title")?.textContent?.trim() || el.id || "?";
     return `${title}: ${scheme(el)} [${[...el.classList].join(" ")}] nearest above: ${el.parentElement?.closest?.(".theme-dark, .theme-light")?.className ?? "none"} | window ${bg(el)} | content ${inner ? bg(inner) : "none"}`;
   });
-  const info = { applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), html: scheme(globalThis.document?.documentElement), interfaceEl: scheme(globalThis.document?.getElementById?.("interface")), interfaceUsed: interfaceTheme(), sheets };
+  const info = { sheetThemes: sheetThemes() ?? "none", applicationsSetting: cs.applications || "default (the browser's)", interfaceSetting: cs.interface || "default (the browser's)", browserPrefers: globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "light", body: scheme(globalThis.document?.body), html: scheme(globalThis.document?.documentElement), interfaceEl: scheme(globalThis.document?.getElementById?.("interface")), interfaceUsed: interfaceTheme(), sheets };
   console.log("twod12 | themes:", JSON.stringify(info, null, 1));
   return info;
 }
@@ -123,9 +123,15 @@ const told = new Set();
  * Before, only "sheetTheme" was read, so a sheet set to Light was drawn in the Applications' scheme instead. "" when it has none.
  * v0.0.900 (Lucas, n846: Configure Sheet says Light, "but the sheet (PC sheet) keeps in dark"): V14 has its own public reader,
  * DocumentSheetConfig.getSheetThemeForDocument (the user's choice for that document); it is asked first.
+ * v0.0.942 (Lucas, n846: "revert the default theme to use the system's theme instead of making it light automatically"): Foundry's setting
+ * "sheetThemes" keeps a sheet's own choice (documents, by uuid) apart from a default for a whole type (defaults: every character Light). Only the
+ * sheet's own choice counts; a type's default gives way to Foundry's color scheme. The readers below are for a Foundry with no such setting.
  */
+export const sheetThemes = () => { try { const t = game.settings.get("core", "sheetThemes"); return t && typeof t === "object" && (t.documents || t.defaults) ? t : null; } catch (e) { return null; } };
 export function ownSheetTheme(app) {
   const ok = v => (v === "light" || v === "dark" ? v : "");
+  const kept = app?.document?.uuid ? sheetThemes() : null;
+  if (kept) return ok(kept.documents?.[app.document.uuid]);
   try {
     const read = app?.document ? foundry.applications.apps.DocumentSheetConfig.getSheetThemeForDocument(app.document) : "";
     if (ok(read)) return read;

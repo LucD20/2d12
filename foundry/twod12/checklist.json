@@ -4,28 +4,12 @@
    "name": "1. New World & Creation",
    "items": [
     {
-     "id": "n902-no-swap",
-     "v": "v0.0.904",
-     "title": "No swapping on a Rest",
-     "do": "As a player who owns **Ragde (level 1)**, open his Build tab, press Choices and look at the three steps, then complete a Rest and open the Skills tab. As the GM, press Choices on him too.",
-     "expect": "There is no \"Swap on a Rest\" button. The player's window is read-only: its footer says that level 1 is confirmed, with only Close. The GM can still change the folk step (Save folk). The Rest card says nothing of swapping, and Skills has no Edit (his points are spent).",
-     "rev": 1
-    },
-    {
      "id": "n905-spells-tab-overcast",
-     "v": "v0.0.905",
+     "v": "v0.0.942",
      "title": "PC Spells tab, Action tags, and Roll Dialog Overcast",
      "do": "Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Outside a fight, raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.",
-     "expect": "Spells tab appears right after Actions and is read-only (no -/+ rank steppers). Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.",
+     "expect": "Spells tab appears right after Actions, with no number on it, and is read-only (no -/+ rank steppers). Its top line reads \"Surge 1\", \"Power +2\", \"Power DC 13\", a space before each number and \"DC\" once; the ranks you have are bright, the others dim. Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.",
      "rev": 1
-    },
-    {
-     "id": "n905-magic-creation",
-     "v": "v0.0.908",
-     "title": "Spells are chosen only in the Magic step",
-     "do": "Create a character (New character) with **Sorcerer: Fire Bloodline**: look at Level 1, then in the Magic step take Evocation 1 and the spells; finish it and open its Build tab. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**. Import **Tirza (level 1)** again and open her Spells tab.",
-     "expect": "Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 2 spells are asked; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 3 spells; the Path Veil is in the list where Glamour was. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no \"Missing rank\" on Borrowed Pace.",
-     "rev": 3
     },
     {
      "id": "n922-class-rules",
@@ -36,20 +20,12 @@
      "rev": 1
     },
     {
-     "id": "n904-build-tab",
-     "v": "v0.0.922",
-     "title": "The Build tab as an outline",
-     "do": "Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.",
-     "expect": "Ragde reads Folk (Push Through), Class (Channel Elements, Gate Spells), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has nothing to choose (no class gives anything above level 1 for now).",
-     "rev": 3
-    },
-    {
      "id": "n919-build-lines",
-     "v": "v0.0.919",
+     "v": "v0.0.942",
      "title": "Lines and smaller pictures on the Build tab",
-     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Living Stone below it. Press Choices.",
-     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The window has the same rows.",
-     "rev": 2
+     "do": "Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Living Stone onto it, then back up onto the first row. Press Choices.",
+     "expect": "One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. Dragged down, Living Stone lands under Fault Line; dragged up, above the row it is dropped on; the order stays when the sheet is closed and opened. The lines stay right with a card open and after the drag. The window has the same rows.",
+     "rev": 3
     },
     {
      "id": "n936-classes",
@@ -60,51 +36,11 @@
      "rev": 1
     },
     {
-     "id": "n904-gates",
-     "v": "v0.0.904",
-     "title": "The Kineticist's Gates, in creation and by drop",
-     "do": "Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.",
-     "expect": "Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate with Earth gives the Feature Single Gate (Earth).",
-     "rev": 2
-    },
-    {
      "id": "n907-icons",
-     "v": "v0.0.907",
+     "v": "v0.0.942",
      "title": "The painted icons",
-     "do": "Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.",
-     "expect": "Every class card, spell, folk feature and Talent has its painted picture (no bag). The Effects tab and the dock show the painted conditions; the token and the HUD's small pills keep the line icons.",
-     "rev": 1
-    },
-    {
-     "id": "n909-legal-pcs",
-     "v": "v0.0.909",
-     "title": "The PCs follow the book",
-     "do": "Import again **Durnik Hearthguard (level 1)**, **Thaugrim (level 1)**, **Tirza (level 1)**, **Ragde (level 1)**, **Kaela (level 1)**, **Sylwen (level 1)** and **Tobin (level 1)**; look at their Attributes, Build, Skills and Mastery tabs.",
-     "expect": "Durnik Body 2, Mind 2, Instinct 1, Appeal -1; Tirza Mind 2, Appeal 1, Instinct 1; Ragde Body 2, Mind 1, Instinct 1. None has a Combat Talent. Durnik has Sworn Before the Gods, Thaugrim and Ragde Strong Back; Tirza's Skill Talent slot is empty. Kaela has Burning Ground too. Thaugrim (Mattock), Sylwen (Recurve Bow) and Tobin (Dirk) have Mastery 10 and their Weapon Techniques; Durnik's Shield Wall is locked.",
-     "rev": 1
-    },
-    {
-     "id": "n914-sheet-tabs",
-     "v": "v0.0.914",
-     "title": "The sheet's tabs as symbols",
-     "do": "Open **Kaela (level 1)** and click each of the ten tabs; add a Condition to her and look at Effects; drag the window a little narrower. Open **Ragde (level 1)** and an **Ogre Chieftain** and do the same. Then look at one of them in Light.",
-     "expect": "Every tab shows a symbol (none empty or a square); the selected one opens to its full name and stands out at once. The numbers on Spells and Effects are boxed and easy to read. No name appears on hover. Say which symbols are unclear.",
-     "rev": 1
-    },
-    {
-     "id": "n921-sheet-width",
-     "v": "v0.0.921",
-     "title": "The sheet keeps its width; Effects rows; Basic Actions by name",
-     "do": "Open **Tobin (level 1)** and click every tab, Skills and Mastery too. Make him Prone and Slowed 1 and look at Effects. Then look at the Basic Actions on his Actions tab and on the HUD's Basic tab.",
-     "expect": "The window and what is in it keep the same width on every tab; a thin empty strip stays at the right where the scrollbar goes. Each Condition has its picture, name and time left on one line and its text under them, nearly as wide as the sheet. In each group the Basic Actions are in alphabetical order.",
-     "rev": 1
-    },
-    {
-     "id": "n921-builder-preview",
-     "v": "v0.0.921",
-     "title": "The Builder's Preview button",
-     "do": "Open an **Orc Warrior** and click Builder, then Preview, then Preview again. Change its Speed, press Preview, go to Actions and back. Then drag the window to about 1000 px wide.",
-     "expect": "The window never changes size by itself. Preview shows the stat block in the form's place, with the new Speed, and stays on when you come back to the tab; a second press brings the form back. In the wide window, with Preview on, the form and the stat block are side by side.",
+     "do": "Right-click **Aveline (level 1)**'s token and open its status effects (the Token HUD's list).",
+     "expect": "The list shows the painted condition icons (since v0.0.927), the same as her Effects tab.",
      "rev": 1
     },
     {
@@ -225,36 +161,20 @@
      "rev": 1
     },
     {
-     "id": "n923-damage-colors",
-     "v": "v0.0.923",
-     "title": "Damage type colors in light mode",
-     "do": "In Light, open **Kaela (level 1)** and give her the Resistances Acid 1, Cold 1, Electricity 1 and Holy 1. Then open **Aveline (level 1)** and her Smite's card.",
-     "expect": "The four words are easy to read and still look green, blue, yellow-brown and gold-brown. On a dark sheet they are as bright as before.",
-     "rev": 1
-    },
-    {
-     "id": "n922-light-sheet",
-     "v": "v0.0.922",
-     "title": "The light sheet: one cream page",
-     "do": "In Light, open **Tobin (level 1)** in a combat, on his turn: look at the Actions tab with AP left, open Heckle, then spend all his AP and use a Once per round Action. Click every other tab. Open an **Ogre Chieftain** (Actions and Builder). Then set Tobin's own sheet to Dark (Configure Sheet) while the rest is Light.",
-     "expect": "The page is the same cream from top to bottom, with tan only on boxes and open rows. The Frequency bands are deeper and end before the middle of the row, with dark words. At 0 AP the costs are plain outlines (no dashes, no line through) and the AP diamonds have blue edges. The scrollbar is slim and brown. Tobin's dark sheet looks as it did before, with the slim scrollbar.",
-     "rev": 1
-    },
-    {
      "id": "n911-color-light",
-     "v": "v0.0.913",
+     "v": "v0.0.942",
      "title": "Color on the headings, in light mode",
-     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain**, damage Sylwen to about half Vigor and Resolve, and select her token. Use **Aveline (level 1)**'s Smite, roll her Body Save, then open the Ogre Chieftain's Builder tab, add a skill to Assess and a Fire Resistance.",
-     "expect": "On the HUD, the chat card and the windows the fades are pale, and the reds look like clay, not pink. All text is easy to read. On the HUD's bars the numbers are dark over the empty part and light over the color. The Builder's chips (the skill, the Tags, Fire) are pale with dark or colored text.",
+     "do": "In Light, open **Sylwen (level 1)** and an **Ogre Chieftain** in the Modern look, then in Dark.",
+     "expect": "The color of the sheet's header runs down to the line under it, with no strip of page between them.",
      "rev": 1
     },
     {
      "id": "n846-light",
-     "v": "v0.0.880",
+     "v": "v0.0.942",
      "title": "Light mode, and a sheet set to its own theme",
-     "do": "Configure Settings, Core: set the interface's and the applications' color schemes to Light, then Save. Open **Durgan (level 1)**'s sheet, select his token, start a combat with an **Orc Warrior** and make Durgan use Raise Shield. Set both back to Dark. Then on Durgan's sheet open Configure Sheet, set its theme to Light, save, and close and open the sheet.",
-     "expect": "In Light the sheet, the HUD, the turn strip and the chat cards are on the light vellum with dark ink; on Dark they all turn dark. A sheet with its own theme keeps it (Durgan's light while the rest is dark), and its Configure Sheet shows the same. If any stays in the other scheme, run `game.twod12.themeInfo()` and paste its line.",
-     "rev": 3
+     "do": "With Foundry on Dark (Configure Settings, Core), open **Aveline (level 1)**, whose own theme was never set, and an **Orc Warrior**. Then on **Durgan (level 1)**'s sheet open Configure Sheet, set his own theme to Light, save, and close and open the sheet.",
+     "expect": "Aveline opens dark, like the Orc Warrior, also when Configure Sheet has Light as the default theme for every character. Durgan's sheet opens light. If one doesn't, run `game.twod12.themeInfo()` and paste its `sheetThemes` line.",
+     "rev": 4
     }
    ]
   },
@@ -374,14 +294,6 @@
      "rev": 3
     },
     {
-     "id": "rules-one-square",
-     "v": "v0.0.880",
-     "title": "A whole Advance always moves 1 square",
-     "do": "Press Stage: **Sylwen (level 1)** gets Speed 1 (an Effect's stats rule on Speed, −7, counted as an increase: a bonus or a penalty stops at 4). Check that her sheet reads Speed 1, set her movement action to **Climb**, start her turn and drag her 1 square.",
-     "expect": "The movement area shows the 8 squares around her; the drag costs 1 AP (one Advance), not 2. A drag 2 squares away still costs 2 AP per climbed square.",
-     "rev": 2
-    },
-    {
      "id": "log-map",
      "v": "v0.0.773",
      "title": "The Encounter Log's JSON carries the fight's map",
@@ -396,51 +308,19 @@
    "items": [
     {
      "id": "n898-hex",
-     "v": "v0.0.898",
+     "v": "v0.0.942",
      "title": "Lay a Hex at 1 AP, the hex seal, the HT tooltip",
      "do": "In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an **Ash Acolyte** until it fails its Save; read Crooked Step's Tier 3. Then have an **Ash Acolyte** go Down (Kindling) and hover its burning square.",
-     "expect": "Lay a Hex costs 1 AP. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads \"Its next [Move] Action costs 1 extra square to start (EoT).\" The tooltip over the burning square says \"Hazardous Terrain [HT: Entering]\".",
+     "expect": "Lay a Hex costs 1 AP. Tirza's own token shows no seal. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads \"Its next [Move] Action costs 1 extra square to start (EoT).\" The tooltip over the burning square says \"Hazardous Terrain [HT: Entering]\".",
      "rev": 1
-    },
-    {
-     "id": "n894-hud-stamps",
-     "v": "v0.0.894",
-     "title": "The HUD's stamps keep their own room",
-     "do": "Select **Thaugrim (level 1)** and move the mouse up and down his Token HUD's Actions, slowly, then fast.",
-     "expect": "The Distance and the [V] / [R] pools stay where they are on a hover; the Use stamps appear after them in their own room and never cover them. The stamps go away at once when the mouse leaves, also when moving fast.",
-     "rev": 2
     },
     {
      "id": "n866-hud",
-     "v": "v0.0.866",
+     "v": "v0.0.942",
      "title": "The hit slash, the Mode card and the HUD's hover",
-     "do": "Have **Ragde (level 1)** use Elemental Blast from the Token HUD on the **Ash Acolyte** and apply its damage; then move the mouse up and down Ragde's HUD lists.",
-     "expect": "The Mode card opens beside the click (not at the top right). The slash on the Acolyte's token fades away in under a second. Hovering a line shows its Use stamps over the line's end, and no column or line moves.",
+     "do": "Reload Foundry (F5). As the very first click on an Action, have **Ragde (level 1)** use Elemental Blast from the Token HUD on an **Ash Acolyte**.",
+     "expect": "The Mode card opens beside the click, not at the top right, on that first click too.",
      "rev": 1
-    },
-    {
-     "id": "n885-shield-log",
-     "v": "v0.0.885",
-     "title": "Shield of Faith's half in the Encounter Report",
-     "do": "When **Durnik Hearthguard (level 1)** has Judged the **Ash Priest** and it Strikes an ally, use Shield of Faith; then open the Encounter Report.",
-     "expect": "The ally's line names Shield of Faith in its reduction; Durnik's Prevented counts it; the Priest's \"Of it, class cards\" counts it and \"Would reach a plain PC\" is the damage before the half.",
-     "rev": 1
-    },
-    {
-     "id": "n866-aura-move",
-     "v": "v0.0.866",
-     "title": "An Aura applies when its creature's movement ends",
-     "do": "In a combat, move the **Ash Acolyte** so that **Durnik Hearthguard (level 1)** ends inside its Aura, then move it away again. Then, with Durnik's token selected (his vision on), put the Ash Acolyte out of his sight in a part of the map he has already seen.",
-     "expect": "The Aura's outline moves with the Acolyte, smoothly, and stops with it. Durnik gains the Aura's Effect as soon as the Acolyte's movement ends and loses it as soon as the next one ends (not one movement late, not at the end of the turn). With the Acolyte out of sight, no Aura outline or squares show through the fog of war.",
-     "rev": 2
-    },
-    {
-     "id": "n886-strained",
-     "v": "v0.0.886",
-     "title": "Strained is Speed −1",
-     "do": "When **Thaugrim (level 1)** becomes Strained, read his Speed on the sheet, hover it for its breakdown, and use Advance; then Hinder him too.",
-     "expect": "His Speed is 1 lower than before, and the breakdown's Strained line says −1 (it said −2); the state's text reads \"Speed is lowered by 1\". Hindered as well: the lower of Speed − 1 and half his Speed.",
-     "rev": 2
     },
     {
      "id": "n877-battering-charge",
@@ -476,50 +356,42 @@
     },
     {
      "id": "n876-crooked-step",
-     "v": "v0.0.876",
+     "v": "v0.0.942",
      "title": "Crooked Step's curse asks a price on the first Move",
-     "do": "When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1), on its turn use Advance from its HUD and pick \"Move 1, then Prone\"; on a later turn pick \"Pay 1 AP\"; once, drag it without Advance first.",
-     "expect": "The bottom bar asks before it moves. \"Move 1\": it moves 1 square, then is Prone and the movement ends. \"Pay 1 AP\": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with \"use Advance from the HUD\".",
-     "rev": 1
-    },
-    {
-     "id": "n875-reach-spell",
-     "v": "v0.0.881",
-     "title": "Reach Spell doubles the next Spell's Distance, then ends",
-     "do": "Press Stage, or drop **Mind Needle** and the Talent **Reach Spell** on Tirza. When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.",
-     "expect": "The first Mind Needle warns \"… is out of range: 14 squares away, the Distance is 8 sq.\" and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line \"Reach Spell: its Distance is doubled.\", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.",
+     "do": "**Tirza (level 1)** lands Crooked Step on an **Ash Acolyte** at Tier 3 during its turn (or put \"Crooked Step (Stumble)\" on it). It uses Advance by dragging and moves all its squares, then drags a second Advance. In another fight, at Tier 1: on its turn use Advance from its HUD and pick \"Pay 1 AP\", then Advance again.",
+     "expect": "Tier 3: the first Advance is 1 square shorter. The outline and the ruler of the second one have its full Speed. The icon stays until that second Advance starts or the turn ends. Tier 1: the bottom bar asks on the first Advance only; the second one asks nothing.",
      "rev": 1
     },
     {
      "id": "n879-borrowed-pace",
-     "v": "v0.0.879",
+     "v": "v0.0.942",
      "title": "Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed",
      "do": "In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).",
-     "expect": "Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.",
+     "expect": "At Tier 1 the Wolf gains only Borrowed Pace (Bound), no Hindered. Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.",
      "rev": 1
     },
     {
      "id": "n863-mind-needle-exposed",
-     "v": "v0.0.881",
+     "v": "v0.0.942",
      "title": "Mind Needle's Strained line lowers the target's Cover",
-     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's \"reduced by 1 level\" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
+     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. Make a **Goblin Sneak** behind Medium Cover Strained (Stage does it), get Tier 3 on it with Tirza's Mind Needle and press the Strained line's \"reduced by 1 level\" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.",
      "expect": "The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.",
      "rev": 1
     },
     {
      "id": "n863-feed-on-misery",
-     "v": "v0.0.863",
+     "v": "v0.0.942",
      "title": "Feed on Misery adds 1d4! once a round",
-     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.",
-     "expect": "The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the Empowered goblin gets none; the cursed one gets it (a new round).",
-     "rev": 2
+     "do": "Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, press Damage and tick Feed on Misery under Extras; hit it again the same round and look at Extras; then hit a goblin whose only condition is Empowered, and one under Crooked Step's curse.",
+     "expect": "Feed on Misery is a line under Extras, not ticked at first; ticked, it adds 1d4! [R] Psychic. On the second hit the line warns that it was used this round. The Empowered goblin's window has no such line; the cursed one's has it (a new round).",
+     "rev": 3
     },
     {
      "id": "n864-frays-less-damage",
-     "v": "v0.0.881",
+     "v": "v0.0.942",
      "title": "Frays of Sleep weakens every Strike, and Exhausted works on an NPC",
-     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.",
-     "expect": "The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists \"Frays of Sleep (2 rounds): N less damage\", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.",
+     "do": "With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save. Open its sheet and click Speed; do the same on its Token HUD.",
+     "expect": "Both breakdowns list \"Exhausted −1\" under the Base, and the total is the Speed shown.",
      "rev": 1
     },
     {
@@ -676,74 +548,10 @@
     },
     {
      "id": "n885-ragde-notes",
-     "v": "v0.0.885",
+     "v": "v0.0.942",
      "title": "Channel Elements at the start, the Gate lock, the Stone Slab, the burning square",
-     "do": "Start a combat with **Ragde (level 1)** in it: in the Start of the Encounter card, press Channel Elements and pick the Earth Gate. Then try Heat Haze; use Fault Line 3 AP on an **Ash Acolyte** and let its Save settle; open Channel Elements' card; switch to the Fire Gate and Critical a creature; Tier 2 an Earth Blast on an **Ash Templar** that it Bloodies.",
-     "expect": "The row is ticked done and the next row starts, with no extra click; long row text wraps and \"More\" sits under it. Heat Haze is refused (\"can't use Heat Haze... Fire Gate\"). The Stone Slab button stays on the settled card. Channel Elements' Special sits under its own line, apart from the Fire Gate. The Critical's button reads \"[HT: Turn]: [V] 2 Fi\". The Tier 2 card doesn't show \"On Tier 3, Pushed 1\".",
-     "rev": 1
-    },
-    {
-     "id": "n895-band-banes",
-     "v": "v0.0.895",
-     "title": "Range Banes for a Distance in bands, with no weapon",
-     "do": "Press Stage, or drop the Talent **Weapon Infusion** on Ragde. Put **Ragde (level 1)** 6 squares from the **Ash Priest** with Low cover between them. Use Weapon Infusion (Thrown), then click Elemental Blast and its Earth Gate's stamp on the Priest; then, with the Fire Gate active, Elemental Blast again from 10 squares, once with a click and once with Shift.",
-     "expect": "A click on a Mode opens the roll window and Shift rolls at once (the other way round if the setting \"Roll without the roll and damage windows\" is on). The first roll's window lists \"Far range (6 sq)\" as 1 Bane beside Low cover (2 Banes against his Vulnerable's Boons, net 0). The Fire Gate's roll from 10 squares lists \"Maximum range (10 sq)\": 2 Banes. At 13 squares, the out-of-range warning and no Bane.",
-     "rev": 4
-    },
-    {
-     "id": "n875-weapon-infusion",
-     "v": "v0.0.881",
-     "title": "Weapon Infusion's Reach and Thrown forms",
-     "do": "Press Stage, or drop the Talent **Weapon Infusion** on Ragde. When **Ragde (level 1)** has the Fire Gate open, use Weapon Infusion, pick Reach, then Elemental Blast; next turn, Weapon Infusion Thrown, then Elemental Blast with the Earth Gate.",
-     "expect": "Reach: the HUD line and the Blast card read Distance 2 sq. and [Melee], not [Ranged]; the card has the line \"Weapon Infusion (Reach): Distance 2 sq., [Melee] instead of [Ranged].\"; the Effect is gone once the Blast is rolled. Thrown: the Earth Blast reads 4 / 8 / 12 sq. and its card has a \"Weapon Infusion (Thrown): Distance 4 / 8 / 12 sq. if shorter; on Tier 3, the target is Pushed 1.\" line with a Push button; that Effect ends when Ragde starts his next Action.",
-     "rev": 1
-    },
-    {
-     "id": "n894-fault-line",
-     "v": "v0.0.894",
-     "title": "Fault Line's Distance, and the slow table",
-     "do": "Have **Ragde (level 1)** use Fault Line (3 AP) on an **Ash Acolyte**, raise its Stone Slab, and read the chat card. Keep playing a few turns; if the table slows down, run `game.twod12.perfInfo()` in the console before refreshing and paste its line.",
-     "expect": "The card shows Distance 4 sq. beside the Line. No deprecation warning about WALL_SENSE_TYPES when the Stone Slab rises. If it slows, the perfInfo line names what keeps running.",
-     "rev": 1
-    },
-    {
-     "id": "n878-fault-line",
-     "v": "v0.0.881",
-     "title": "Fault Line: the Line within 4 squares, the Stone Slab",
-     "do": "In a started combat, have **Ragde (level 1)** use Fault Line's 3 AP against two **Orc Warriors** 5 to 7 squares away: click a square within 4 (once first a square 6 away, and Esc after the first click), aim the Line, then press the Stone Slab button on the card and the Overcast's. Then make an orc deal 5 damage to a slab; next, let 2 rounds pass.",
-     "expect": "A square past 4, or one without Line of Effect, is refused; Esc goes back to the first click. Aimed so that less than half of the Line is within 4, it is red with \"Too far: X of 6 squares within 4 sq.\". The Line holds the orcs, its first square the one clicked. Each button offers only the Line's empty squares; the slab blocks movement, its Defense is Ragde's Power DC. 5 damage breaks it; the slabs go with the Line after 2 rounds.",
-     "rev": 1
-    },
-    {
-     "id": "n862-elemental-blast",
-     "v": "v0.0.922",
-     "title": "Elemental Blast per Gate, locked to active Gate",
-     "do": "With **Ragde (level 1)** in combat and no Gate active, try **Elemental Blast (Earth)** and **Elemental Blast (Fire)**. Then activate Earth Gate with **Channel Elements** and use **Elemental Blast (Earth)** on a **Goblin Sneak** 2 squares away (and try Fire). Switch to Fire Gate and use **Elemental Blast (Fire)** on a goblin 6 squares away, then on a Bloodied goblin until a Tier 3.",
-     "expect": "Both blasts are blocked when no Gate is active, and each blast is blocked while the other Gate is active. Earth: Blunt damage, 3-square distance. Fire: [Ranged], Fire damage, 4 / 8 / 12, and Tier 3 on a Bloodied goblin offers the burning-square button (no Push).",
-     "rev": 1
-    },
-    {
-     "id": "n862-living-stone",
-     "v": "v0.0.880",
-     "title": "Living Stone's Interrupt",
-     "do": "With **Ragde (level 1)**'s Earth Gate on and his Reaction Point unspent, make an **Orc Warrior** Strike him for damage past his Guard; use Living Stone in the Reactions message. Then switch to the Fire Gate and let the orc Strike again.",
-     "expect": "The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands. With the Fire Gate on, no offer. If it isn't offered, paste the console line that starts `[twod12 Reactions] damage:` (it names what failed).",
-     "rev": 1
-    },
-    {
-     "id": "n862-stonebind",
-     "v": "v0.0.862",
-     "title": "Stonebind Grit's Hindered and Steadiness",
-     "do": "Drop **Stonebind Grit** on **Ragde (level 1)**. With the Earth Gate active, use it on an **Orc Warrior** until it fails the Save with a Tier 1, then on another with a Tier 2.",
-     "expect": "Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and Steadiness 1 lower for 1 round.",
-     "rev": 1
-    },
-    {
-     "id": "n885-stonebind",
-     "v": "v0.0.885",
-     "title": "Stonebind Grit's Steadiness −2 below 0",
-     "do": "Drop **Stonebind Grit** on **Ragde (level 1)**. When Ragde casts it (the Earth Gate active) on the **Ash Templar** (Steadiness 1) and it gets a Tier 1 on its Body Save, open its sheet, then Push it 1.",
-     "expect": "Hindered and Steadiness −2 both apply by themselves after the Save, 2 rounds each; the card reads \"Hindered and Steadiness −2 (2 rounds)\". Steadiness reads −1; the Push moves it 2 squares.",
+     "do": "**Ragde (level 1)**, Earth Gate active, uses Elemental Blast (Earth) on an **Ash Templar** that is already Bloodied: once with a Tier 2, once with a Tier 3.",
+     "expect": "Tier 3: Pushed 1. Tier 2: the card doesn't show the Bloodied line.",
      "rev": 2
     },
     {

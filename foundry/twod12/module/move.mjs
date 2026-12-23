@@ -161,6 +161,9 @@ const PLAN_FLAGS = ["ignoreTerrain", "passEnemies", "evadeMove", "freeMove", "mo
 const latestMoveState = c => moveQueue.get(c?.id ?? "")?.state ?? moveState(c, PLAN_FLAGS);
 const stepIsOneSquare = (f, t) => { try { return !!f && !!t && !!globalThis.canvas?.grid?.isSquare && oneSquareApart(canvas.grid.getOffset(f), canvas.grid.getOffset(t)); } catch (e) { return false; } };
 const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
+/** v0.0.942 (Lucas, n876: Crooked Step's Tier 3 "didnt go away after i moved first"): the Speed of an Advance about to start: an Effect that lasted
+ *  through the last Move Action ends as it starts, so it no longer counts (it did, in a dragged Advance and in the outline). */
+const newAdvanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true }) : 0);
 
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
  *  v0.0.832: in the creature's queue (queueMove), after the payments started before it. */
@@ -170,11 +173,11 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
-  const walk = advanceSpeed(c);
+  const walk = newAdvanceSpeed(c);
   // v0.0.182: an Evade goes on square by square (its area stays shown) until the creature uses another Action or ends the movement:
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
   // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove). v0.0.832: the sums are spendState's (movepay.mjs)
-  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
+  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk, whole: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
   const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
   if (paid.short) warn(`${c.name} has no Speed.`);
@@ -1232,7 +1235,8 @@ export function dragRangeSquares(c, combat = globalThis.game?.combat) {
   const walk = num(c.actor ? basicSpeed(c.actor, "advance") : 0);   // v0.0.781: a dragged move is an Advance (its Speed rules count)
   if (fr + ml > 0) return { squares: Math.round((fr + ml) * 100) / 100, par, kind: "walk", fresh: walk >= 1 && fr >= walk };   // v0.0.792: an untouched Advance
   if (combat.combatant?.id !== c.id) return { squares: 0, par: 0, kind: "walk" };
-  if (getAP(c) >= 1 && walk > 0) return { squares: walk, par, kind: "walk", fresh: walk >= 1 };
+  const next = newAdvanceSpeed(c);   // v0.0.942
+  if (getAP(c) >= 1 && next > 0) return { squares: next, par, kind: "walk", fresh: next >= 1 };
   return { squares: 0, par: 0, kind: "walk" };
 }
 
@@ -1530,7 +1534,7 @@ export function registerMovement() {
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
       const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
       // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
-      const paidNow = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }), after = paidNow.next;
+      const paidNow = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: newAdvanceSpeed(c), whole: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }), after = paidNow.next;
       // v0.0.876 (E9): a toll (Crooked Step) is asked through the Advance on the HUD (its bar), never by a drag that starts a Move Action
       const falling = !!c.getFlag(F, "tollFall"), due = !!paidNow.spent && !falling && !!tollFor(doc.actor, { traits: ["move"], basicKey: "advance" });
       if (tollRefusesDrag({ spent: paidNow.spent, useEvade: paidNow.useEvade, due, falling })) {

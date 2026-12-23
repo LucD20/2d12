@@ -238,6 +238,7 @@ function bindCompendiumLinks(el) {
   el.addEventListener("dragstart", ev => {
     const a = ev.target.closest("a.tc-clink[data-uuid]");
     if (!a || !ev.dataTransfer) return;
+    ev.stopPropagation();   // v0.0.942: Foundry's own content-link drag read a compendium entry as a document ("toDragData is not a function")
     ev.dataTransfer.setData("text/plain", JSON.stringify({ type: a.dataset.type || "Item", uuid: a.dataset.uuid }));
   });
 }

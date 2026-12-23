@@ -37,7 +37,7 @@ export function statBreakdowns(actor) {
   const spBase = Number(s.speed ?? 0) || 0;
   const spNow = Number(s.moveSpeed ?? s.speed ?? 0) || 0;
   const spRows = [{ label: "Base", val: spBase, kind: "base" }];
-  for (const p of speedModParts(actor, spBase, { minus: Number(s.exhausted) || 0 })) {
+  for (const p of speedModParts(actor, spBase, { minus: Number(s.exhaustedNow ?? s.exhausted) || 0 })) {
     if (p.set !== undefined) spRows.push({ label: p.name, val: p.set, set: p.set, kind: p.set >= spBase ? "up" : "dn" });
     else spRows.push({ label: p.name, val: p.delta, kind: p.delta >= 0 ? "up" : "dn" });
   }

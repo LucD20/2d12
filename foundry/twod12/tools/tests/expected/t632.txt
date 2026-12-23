@@ -1,0 +1,28 @@
+--- the Build tab's order
+ok   down onto the next row: after it
+ok   up onto a row: before it
+ok   down to the last
+ok   a row not listed yet goes before the target
+ok   the saved order first, the rest as they were
+ok   no saved order: unchanged
+ok   the outline draws its rows in that order
+ok   the sheet passes it
+--- the Spells tab
+ok   its labels and cells use the stylesheet's classes
+ok   no count on the tab, no second "DC"
+--- a sheet's theme
+ok   every character's default is Light: the sheet follows Foundry's Dark
+ok   the sheet's own Light is kept
+ok   no such setting: the older readers
+--- the Mode card
+ok   the press is watched from the start
+--- the Witch
+ok   no seal on the Witch herself
+ok   Borrowed Pace's Tier 1 gives no Condition by itself
+--- Speed
+ok   before its first Move: 1 less Speed for it
+ok   once that Move is under way: the next Advance has its full Speed
+ok   the first Move's 4 squares are free, the second Advance's 5 cost 1 AP
+ok   a whole Advance in progress still moves 1 square
+ok   an NPC's Exhausted is in the Speed breakdown
+all ok

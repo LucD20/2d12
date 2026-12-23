@@ -160,16 +160,16 @@
       <div class="tab" data-tab="spells">
         <div class="ps-stack">
           <div class="sp-sum">
-            <span class="sp-sc"><span class="sp-sl">Surge</span><b class="sp-sv">{{surge}}</b></span>
-            <span class="sp-sc"><span class="sp-sl">Power</span><b class="sp-sv">{{powerMod}}</b></span>
-            <span class="sp-sc"><span class="sp-sl">Power DC</span><b class="sp-sv">{{powerDc}}</b></span>
+            <span><span class="k">Surge</span> <b>{{surge}}</b></span>
+            <span><span class="k">Power</span> <b>{{powerMod}}</b></span>
+            <span><span class="k">Power DC</span> <b>{{powerDc}}</b></span>
           </div>
           <div class="sp-rcols">
             <div class="sp-rcol">
               <div class="ps2-band"><b>Paths</b></div>
               <div class="sp-rgrid">
                 {{#each paths}}
-                <div class="sp-rcell{{#if open}} on{{/if}}"><span class="sp-rn">{{label}}</span><b class="sp-rv">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
+                <div class="sp-rcell {{#if open}}open{{else}}dim{{/if}}"><span class="nm">{{label}}</span><b class="val">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
                 {{/each}}
               </div>
             </div>
@@ -177,7 +177,7 @@
               <div class="ps2-band"><b>Schools</b></div>
               <div class="sp-rgrid">
                 {{#each schools}}
-                <div class="sp-rcell{{#if open}} on{{/if}}"><span class="sp-rn">{{label}}</span><b class="sp-rv">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
+                <div class="sp-rcell {{#if open}}open{{else}}dim{{/if}}"><span class="nm">{{label}}</span><b class="val">{{#if open}}{{rank}}{{else}}&mdash;{{/if}}</b></div>
                 {{/each}}
               </div>
             </div>

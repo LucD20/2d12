@@ -63,7 +63,7 @@ function readQuarryMarks() {
       const c = e.disabled ? null : e.flags?.[F]?.cause;
       if (!c?.originUuid || !(c.traits ?? []).map(String).includes("witch") || seen.has(c.originUuid)) continue;
       let w = null; try { w = fromUuidSync(c.originUuid); } catch (err) { w = null; }
-      if (!w || !(game.user.isGM || w.isOwner)) continue;
+      if (!w || w.uuid === doc.actor?.uuid || !(game.user.isGM || w.isOwner)) continue;   // v0.0.942 (Lucas, n898): never on the Witch herself (Lay a Hex is a [Witch] Action on her)
       seen.add(c.originUuid);
       const src = (w.isToken ? w.token?.texture?.src : w.getActiveTokens?.()[0]?.document?.texture?.src) || w.prototypeToken?.texture?.src || w.img || "";
       out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6 }]);
