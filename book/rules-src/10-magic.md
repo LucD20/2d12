@@ -25,7 +25,7 @@ There are eight Paths.
 | **Astral** | magic itself, the stars, the will, fate |
 | **Death** | death, decay, darkness, the dead |
 | **Nature** | life, growth, beasts, poison |
-| **Glamour** | illusion, dreams, emotion, luck |
+| **Veil** | illusion, dreams, emotion, luck |
 
 ### Schools
 

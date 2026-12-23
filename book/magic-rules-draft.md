@@ -31,7 +31,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 | Astral | magic itself, the stars, the will, fate | Force, Psychic | Dazed |
 | Death | death, decay, darkness, the dead | Unholy | Daunted (the record's "Frightened", renamed) |
 | Nature | life, growth, beasts, poison | Poison (new, not in Chapter 1), Pierce | Immobilized |
-| Glamour (to be renamed, **[his]**) | illusion, dreams, emotion, luck | false damage (section 9) | Pressed |
+| Veil (Glamour until 158) | illusion, dreams, emotion, luck | false damage (section 9) | Pressed |
 
 ### The six Schools
 
@@ -145,7 +145,7 @@ Each Path has a usual damage and a usual condition; any spell can use another. [
 
 ## 9. False damage and the conditions magic brings
 
-- **False damage** (Glamour) is Nonlethal Resolve damage with no subtype. All a caster has dealt is removed when that caster goes Down; the rest when the encounter ends. It is never made Lethal. A creature it brings Down is Unconscious, never dead. [95, 105; Lucas, 2026-11-19] **[write: 4]**
+- **False damage** (Veil) is Nonlethal Resolve damage with no subtype. All a caster has dealt is removed when that caster goes Down; the rest when the encounter ends. It is never made Lethal. A creature it brings Down is Unconscious, never dead. [95, 105; Lucas, 2026-11-19] **[write: 4]**
 - **[tbd]** Chapter 4 makes a PC Unconscious only at 50% Nonlethal damage or more and lets any [Nonlethal] Action switch to Lethal for a Bane, so false damage needs both exceptions written. Removing it can wake a creature, and nothing says what it does to a Minion's ticks.
 - **Poison** is a new subtype. [13] **[write: 1]**
 - **Charmed** by a creature: you can't target it with a harmful Action. **Control:** one Action of the caster's choice, never a turn. **Confusion:** its next Strike must target the creature nearest to it. Some spells are stronger against Minor enemies. [39] **[write: 8]**, with their first spells.
@@ -189,7 +189,7 @@ The five questions of 2026-12-22 are answered (decisions 144 to 151). Left:
 
 1. **How many spells each class starts with** (145): set with the class pages. Each new rank in a Path or a School gives one more (157, in the book).
 2. **Spells outside an encounter** (146): how many, and his idea for them, in their own session. Section 10 stands until then.
-3. **Two names:** the Path Glamour, and the spells outside an encounter. Candidates: the end of `magic-design.md`.
+3. **One name:** the spells outside an encounter. Candidates: the end of `magic-design.md`.
 4. **The Zenith's** open points (section 4), later on his word.
 
 Only 2 holds back a part of the chapter (section 10). The rest can be written with a `[!tbd]`.

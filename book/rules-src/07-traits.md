@@ -85,7 +85,7 @@ These Actions roll your **Signature Modifier**: the higher of your Arms Modifier
 
 ### Spell, Paths and Schools
 
-An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Glamour) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
+An Action with the **Spell** trait is a spell (see [[Spells]]). It has a **Path** (Fire, Air, Water, Earth, Astral, Death, Nature or Veil) and a **School** (Conjuration, Abjuration, Enchantment, Evocation, Alteration or Thaumaturgy), written with their ranks on the card's bar (**Fire 1 • Evocation 1**) rather than on the traits line; effects that refer to a Path or School trait still match a spell of that Path or School. The Fire Path is not the damage subtype: a Fire spell can deal another subtype, and a Fire Strike of a weapon isn't a spell. **Every [Spell] Action is [Magical], and has the [[Handle]] and [[Incanted]] traits** unless [[Subtle]] removes them, whether or not its card writes them. **Innate** spells can be used without their ranks (see [[Innate]]).
 
 ### Strike
 

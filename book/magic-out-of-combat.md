@@ -191,7 +191,7 @@ The skill list, its numbers and the Skill Talents stay for the Skills session (D
 | Astral | Magic itself, fate, distance, thought |
 | Death | The dead, decay, darkness |
 | Nature | Plants, beasts, living bodies, poison |
-| Glamour | Images, dreams, emotion, luck |
+| Veil (Glamour until 158) | Images, dreams, emotion, luck |
 
 | School | Outside a fight it... | Its edge |
 |---|---|---|

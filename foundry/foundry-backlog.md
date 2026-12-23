@@ -12,6 +12,7 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [ ] **The Fighter is the Weaponmaster:** the class, Weapon Training, Follow-Through, the Basic Attack's Bloodied line, Combat Hallmark at level 2, Through the Press (was Battering Charge (Fighter)).
 - [ ] **The Kineticist:** only the active Gate's spells can be cast. Heat Haze prints its Requirement in the book, not in Foundry; Living Stone is written differently (t260 lists both).
 - [ ] **Chapter 10 (2026-12-23), what Foundry lacks:** Mastery for a Path or a School and the ranks it gives; the Overcast cap (Escalation minus 1); Surge outside an encounter equal to Momentum; an NPC caster's Surge; [Woven] and [Sustained]; [Spell] bringing [Magical]; Single Gate's bonus rank only from rank 2. **Audit first what exists** (EFFECTS-PROTOCOL).
+- [ ] **The Path Glamour is Veil:** `glamour` in `module/config.mjs`, `module/util.mjs`, `styles/tokens.css` and `styles/primitives.css`.
 - [ ] **Levels above 1** (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the classes stop giving what comes above level 1 (Swing and a Miss, Combat Hallmark...). Keep the cards to bring back; follow the book's pages.
 - [ ] **The rest of the class audit (commit 9089af3):** compare the cards of `book/cards/stage0/` with Foundry's.
 

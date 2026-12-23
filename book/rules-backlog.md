@@ -11,7 +11,8 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [x] **(magic-design 144 to 151, Lucas, 2026-12-23)** His answers: a rare spell can have several Paths or Schools; [Sustained] paid during the turn or at the regain; Save spells follow Chapter 1; what counts for Mastery; an outside spell's Check always rolled.
 - [x] **(book, 2026-12-23: `20-kineticist.md`, Gates)** **The Kineticist's page:** "You have no Schools, so a spare rank in the Path pays for any stretch, Carry, Echo and Safe included." (149)
 - [x] **(book, 2026-12-23: Chapter 7; the cards still print it)** **[Spell] brings [Magical] by default** (Lucas asked; Claude: yes): Chapter 7's sentence, the cards and Chapter 14's three spells stop printing it, Foundry's `effectiveActionTraits` adds it (Unbound Mind reads it).
-- [ ] **His to decide:** how many spells a caster knows (145); the spells outside a fight, their own session (146); names for Glamour and for the outside spells.
+- [ ] **His to decide:** how many spells a caster knows (145); the spells outside a fight, their own session (146); a name for the outside spells.
+- [x] **(book, 2026-12-23; magic-design 158)** The Path Glamour is now **Veil**.
 - [x] **(book, 2026-12-23: `10-magic.md`)** **The chapter is written** from `magic-rules-draft.md`: how ranks rise, noticing a casting, Surge for NPCs, Overcast with its cap (Escalation minus 1), Overreach, held magic, summons, magic outside an encounter, the limits. Also Chapter 7 (Sustained, Woven), the glossary, Chapter 15 (Mastery for a Path or a School; Draining only in encounters).
 - [x] **(book, 2026-12-23)** **Design notes taken out of Chapter 10** (Lucas: "The design notes should still be saved somewhere, but not in the book itself"): saved in `magic-design.md`, section 8.
 - [x] **(book, 2026-12-23; magic-design 157)** Each new rank in a Path or a School teaches one more spell (`10-magic.md`, Ranks).

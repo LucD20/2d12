@@ -1,6 +1,6 @@
 # Magic: the design record
 
-> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 157, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
+> **Status (2026-12-22): CURRENT, the magic record (decisions 1 to 158, the authority for magic, but for what the book changed since: section 7). Its summary is `decided.md`; the source for writing the chapter is `magic-rules-draft.md`; magic outside a fight is designed in `magic-out-of-combat.md`.**
 
 **Started 2026-11-18** (the Magic brainstorm; MASTER-PLAN's D4, taken before D3 Skills). **Status: part of it is in the book as a trial (Chapter 10, 2026-12-01).** This file is the record of the magic design, the way `book/cards/paladin-redesign.md` is the Paladin's: Lucas's words, every decision in order, what the rules already fix, and what is open. **Read it before any work on magic, and update it with every decision.** The day-by-day log stays in `rules-backlog.md`; the research is in `book/research/` (`dominions-magic.md`, `dominions-paths.md`, `dominions-rules.md`, `ars-magica.md`, `magic-schools.md`, `caster-class-shape.md`).
 
@@ -191,6 +191,7 @@ And the system's purpose (CLAUDE.md, 2026-11-15): fun, engaging, tactical, **wit
 | 155 | **A spare rank in any one Path or School of a rare spell pays a stretch** ("Yes"): 144's assumption is confirmed. | Decided; in the book |
 | 156 | **A spell that prints three distances has [Ranged];** one without it would reach its maximum distance ("It can only reach its maximum distance, as normal. But I think all three distance spells will have ranged"). | Decided; for whoever writes spells |
 | 157 | **Every new rank, in a Path or a School, gives one more spell** (Lucas, 2026-12-23, asked "Should a School's rank also give you a new spell?": "Yes"). It keeps 27's rule for battle spells and 145's numbers (2 at Fire 1, 3 at Fire 2), and with a single point an encounter it makes a School worth raising. The number each class starts with is still his to set. | Decided; in the book |
+| 158 | **The Path Glamour is renamed Veil** (Lucas, 2026-12-23: "Veil"), so it doesn't clash with Dominions. The rows above, the draft cards and the research keep the old name. | Decided; in the book |
 **Superseded:** point 7 of "PROGRESSION AND MAGIC" (2026-10-29: "no new casting mechanic"; reopened by "something bold"). Still standing from that entry unless changed: spells are open to anyone through Talents; classes differ by repertoire; theme chains keyed on traits; "spells must not feel bad"; a caster's round 1 at least 90% of a weapon user's.
 
 ---
@@ -697,7 +698,7 @@ Rules decided in other passes, found by reading today's book and the backlogs ag
 
 **Rows above that a later one replaced without a note in the row:** 6 (91, 61); 7 (85); 10 (65); 14 (105); 20 and 43's free steps (67, 104); 23's rider as a rule (91); 26 (91, 134, 135); 30 (57); 32 (43); 43's area growth (61) and Breadth (135); 46 (108); 67 and 70's count of steps (104: Surge); 71's refill (105); 73's wording (90, 100); 80's "every spell" (89); 94's Wound limit (101); 102 and 105's "every Lingering has a subtype" (Lucas, 2026-11-19: `decided.md`, section 5, item 5); 111's Fork (135); 135's "two ladders" (137 adds Safe). Section 5g is older than most of these: read `magic-rules-draft.md` instead.
 
-**Names to choose (Lucas, 2026-12-23; nothing renamed):** another word for the Path **Glamour**, "so it doesnt clash directly with Dominions" (Claude's pick: Dream; then Mirage, Reverie); the name of the spells outside a fight (Claude's pick: Ritual; then Rite).
+**Names to choose (Lucas, 2026-12-23; Glamour became Veil: 158):** another word for the Path **Glamour**, "so it doesnt clash directly with Dominions" (Claude's pick: Dream; then Mirage, Reverie); the name of the spells outside a fight (Claude's pick: Ritual; then Rite).
 
 ## 8. For whoever writes spells: the design notes taken out of the book (Lucas, 2026-12-23)
 
@@ -713,8 +714,8 @@ His words: "there is a lot of notes that are more of designing notes than for pl
 - Not written yet: spells made for outside an encounter, and the small free magic of each Path (119, 146).
 
 **Paths and ranks.**
-- Each Path has a usual damage subtype; a spell can deal another when its card says so. Fire: Fire. Air: Electricity, Thunder. Water: Cold. Earth: Blunt, Slash, Pierce. Astral: Force, Psychic. Death: Unholy. Nature: Poison, Pierce. Glamour: false damage (23, 50, 95).
-- Poison and false damage are decided but not written: they come with their first spells. Glamour may get another name.
+- Each Path has a usual damage subtype; a spell can deal another when its card says so. Fire: Fire. Air: Electricity, Thunder. Water: Cold. Earth: Blunt, Slash, Pierce. Astral: Force, Psychic. Death: Unholy. Nature: Poison, Pierce. Veil: false damage (23, 50, 95).
+- Poison and false damage are decided but not written: they come with their first spells.
 - A spell with more than one Path or School is rare (144).
 - A Talent can open a Path or a School, or give a spell; it never raises a rank (17, 19).
 - Spells known: the class's starting number, planned at 2, and one more for each new rank in a Path or a School (145, 157).
