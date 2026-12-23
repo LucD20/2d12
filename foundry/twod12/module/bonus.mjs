@@ -227,6 +227,13 @@ export function actionEndHolds(en, facts, { rolled = false, use = false } = {}, 
   if (r && typeof r === "object" && rolled && holds(r.when ?? [])) return true;
   return false;
 }
+/** v0.0.943: the ids of the Effects that one use of an Action with these traits ends (at once, or once it is over): they count for that use alone. */
+export function endedByUse(actor, traits) {
+  const mine = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction);
+  if (!mine.length) return new Set();
+  const facts = rollFacts(actor, traits, {});
+  return new Set(mine.filter(e => actionEndHolds({ theyUseAction: effectEnds(e).theyUseAction }, facts, { use: true }, e)).map(e => e.id));
+}
 /** v0.0.736: the start of a creature's new Action: its armed Effects (an Ends with `after` whose Action was used) end; how many. */
 export async function endArmed(actor) {
   const ids = [...(actor?.effects ?? [])].filter(e => effectEnds(e).theyUseAction?.inProgress).map(e => e.id);

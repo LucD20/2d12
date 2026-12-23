@@ -54,6 +54,7 @@ export function applySpeedMods(actor, base, opts = {}) {
     if (r.stat !== "speed" || !forUse(r, e, opts.event)) continue;
     if (r.countsAs === "atMost" && opts.free) continue;   // v0.0.879 (E10): a creature's Speed before any cap (freeSpeed)
     if (opts.newAction && e && effectEnds(e)?.theyUseAction?.inProgress) continue;   // v0.0.942 (n876): it ends when the next Action starts (bonus.mjs endArmed)
+    if (e && opts.without?.has(e.id)) continue;   // v0.0.943: the Effects an earlier Advance of the same move ends (bonus.mjs endedByUse)
     const mode = r.countsAs === "setTo" || r.countsAs === "atMost" ? "override" : "add";
     if (isExhaustedFx(e)) hasExhSpeedRule = true;
     mods.push({ mode, kind: r.countsAs === "bonus" ? "bonus" : "inc", name: r.named || "", formula: capFormula(r), scope: scopeOf(r, e), mult: r.timesValue ? value : 1, min: r.minimum ?? "" });
@@ -138,5 +139,5 @@ export function basicSpeed(actor, key, opts = {}) {
 export function speedFor(actor, event = null, opts = {}) {
   const s = actor?.system ?? {}, standing = Number(s.moveSpeed ?? s.speed) || 0;
   if (!event || s.speed === undefined) return standing;
-  return applySpeedMods(actor, s.speed, { minus: Number(s.speedMinus) || 0, event, newAction: !!opts.newAction });
+  return applySpeedMods(actor, s.speed, { minus: Number(s.speedMinus) || 0, event, newAction: !!opts.newAction, without: opts.without ?? null });
 }

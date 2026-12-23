@@ -24,5 +24,11 @@ ok   before its first Move: 1 less Speed for it
 ok   once that Move is under way: the next Advance has its full Speed
 ok   the first Move's 4 squares are free, the second Advance's 5 cost 1 AP
 ok   a whole Advance in progress still moves 1 square
+ok   one drag of 9 as the first Move (v0.0.943): 4, then 5: 2 AP
+ok   of 14: 4, 5, 5: 3 AP; of 10: 3 AP and 4 left
+ok   after its first Move: 5 and 5
+ok   a Speed penalty that lasts counts for every Advance
+ok   no Effect: as before
+ok   the payment, the check before the drag and the banner read them
 ok   an NPC's Exhausted is in the Speed breakdown
 all ok

@@ -57,6 +57,16 @@ check("once that Move is under way: the next Advance has its full Speed", speeds
 const s1 = MP.spendState({ freeMove: 4 }, { cost: 4, walk: 5, whole: 4 }), s2 = MP.spendState({ moveLeft: 0 }, { cost: 5, walk: 5, whole: 4 });
 check("the first Move's 4 squares are free, the second Advance's 5 cost 1 AP", s1.spent === 0 && s2.spent === 1 && s2.next.moveLeft === 0, [s1, s2]);
 check("a whole Advance in progress still moves 1 square", MP.payMove({ need: 2, free: 1, walk: 2, whole: 1, oneSquare: true }).floor === true);
+const B = await mod("bonus"), withFx = (list, speed = 5) => ({ id: "A", uuid: "Actor.A", type: "npc", name: "Ash Acolyte", system: { speed, moveSpeed: speed, speedMinus: 0 }, items: [], itemTypes: {}, statuses: new Set(), effects: list, flags: {}, getFlag: () => undefined });
+const three = a => { const o = { newAction: true }; return { walk: SM.basicSpeed(a, "advance", o), whole: SM.basicSpeed(a, "advance"), later: SM.basicSpeed(a, "advance", { ...o, without: B.endedByUse(a, new Set(["move"])) }) }; };
+const lasting = { ...fx(false), id: "sl", name: "Slower" }; lasting.flags = { twod12: { rules: [{ ruleType: "stats", stat: "speed", amount: -1, countsAs: "bonus" }], ends: { duration: { until: "rounds", rounds: 2 } } } };
+const pay = (a, cost, st = {}) => { const r = MP.spendState(st, { cost, ...three(a) }); return `${r.spent} AP, ${r.next.moveLeft} left, ${r.bought} bought`; };
+check("one drag of 9 as the first Move (v0.0.943): 4, then 5: 2 AP", pay(withFx([fx(false)]), 9) === "2 AP, 0 left, 9 bought", pay(withFx([fx(false)]), 9));
+check("of 14: 4, 5, 5: 3 AP; of 10: 3 AP and 4 left", pay(withFx([fx(false)]), 14) === "3 AP, 0 left, 14 bought" && pay(withFx([fx(false)]), 10) === "3 AP, 4 left, 14 bought", [pay(withFx([fx(false)]), 14), pay(withFx([fx(false)]), 10)]);
+check("after its first Move: 5 and 5", pay(withFx([fx(true)]), 10) === "2 AP, 0 left, 10 bought");
+check("a Speed penalty that lasts counts for every Advance", pay(withFx([lasting]), 8) === "2 AP, 0 left, 8 bought", pay(withFx([lasting]), 8));
+check("no Effect: as before", pay(withFx([]), 10) === "2 AP, 0 left, 10 bought" && MP.payMove({ need: 10, walk: 5 }).spent === 2);
+check("the payment, the check before the drag and the banner read them", (src("module/move.mjs").match(/\.\.\.(speeds|advanceSpeeds\(c\)), oneSquare/g) ?? []).length === 2 && !/walk \* spent/.test(src("module/move.mjs")));
 const orc = { uuid: "Actor.o", type: "npc", system: { speed: 5, moveSpeed: 4, exhausted: 0, exhaustedNow: 1, armorDC: 12, wardDC: 11 }, items: [], itemTypes: {}, effects: [], statuses: new Set(), flags: {}, getFlag: () => undefined };
 const rows = SB.statBreakdowns(orc).speed.rows;
 check("an NPC's Exhausted is in the Speed breakdown", rows.some(r => r.label === "Exhausted" && r.val === -1), rows);

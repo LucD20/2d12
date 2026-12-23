@@ -212,10 +212,10 @@ Do: When **Tirza (level 1)** has Riled the **Ash Acolyte** with Hexing Stare, us
 Expect: The window asks "Which Action?" and lists Hexing Stare and Frays of Sleep with what each gave. Both of Frays of Sleep's effects show one more round, Riled doesn't, and the card names both. The second time only Hexing Stare's Riled can be extended, if it is still there; with nothing left, a warning says everything was already extended once. When she loses Line of Effect, a line for each says the extension ends.
 Rev: 2
 
-### n876-crooked-step · v0.0.942 · Crooked Step's curse asks a price on the first Move
-Do: **Tirza (level 1)** lands Crooked Step on an **Ash Acolyte** at Tier 3 during its turn (or put "Crooked Step (Stumble)" on it). It uses Advance by dragging and moves all its squares, then drags a second Advance. In another fight, at Tier 1: on its turn use Advance from its HUD and pick "Pay 1 AP", then Advance again.
-Expect: Tier 3: the first Advance is 1 square shorter. The outline and the ruler of the second one have its full Speed. The icon stays until that second Advance starts or the turn ends. Tier 1: the bottom bar asks on the first Advance only; the second one asks nothing.
-Rev: 1
+### n876-crooked-step · v0.0.943 · Crooked Step's curse asks a price on the first Move
+Do: **Tirza (level 1)** lands Crooked Step on an **Ash Acolyte** at Tier 3 during its turn (or put "Crooked Step (Stumble)" on it). It uses Advance by dragging and moves all its squares, then drags a second Advance. In another fight, the same curse, and one single drag of 9 squares as its first move (its Speed is 5). In a third fight, at Tier 1: on its turn use Advance from its HUD and pick "Pay 1 AP", then Advance again.
+Expect: Tier 3: the first Advance is 1 square shorter. The outline and the ruler of the second one have its full Speed. The 9 squares cost 2 AP (4 squares, then 5), not 3. The icon stays until that second Advance starts or the turn ends. Tier 1: the bottom bar asks on the first Advance only; the second one asks nothing.
+Rev: 2
 
 ### n879-borrowed-pace · v0.0.942 · Borrowed Pace: the Speed cap, the copied Prone, the +1 Speed
 Do: In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf** (Speed 7) until it rolls Tier 1. Then make Tirza Prone (Token HUD), then Hindered for 1 round. Next, make Tirza Bloodied; once more, cast it on an **Orc Warrior** (Speed 5).

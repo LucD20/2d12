@@ -23,7 +23,7 @@ import { tokenCells, fillCells, cellCenter, cellAt } from "./template.mjs";
 import * as MK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 import { TWOD12 } from "./config.mjs";
 import { getAP, setAP, combatantOf, apMax } from "./combat.mjs";
-import { expireOnUse, endArmed } from "./bonus.mjs";
+import { expireOnUse, endArmed, endedByUse } from "./bonus.mjs";
 import { evalExpr } from "./refs.mjs";
 import { speedFor, basicSpeed } from "./speedmods.mjs";   // v0.0.772 (P2, C5): the Speed for one use
 import { stepCorners, solidCorner, creatureIn, creaturesIn, straightCells } from "./corners.mjs";
@@ -164,6 +164,9 @@ const advanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance") : 0);   
 /** v0.0.942 (Lucas, n876: Crooked Step's Tier 3 "didnt go away after i moved first"): the Speed of an Advance about to start: an Effect that lasted
  *  through the last Move Action ends as it starts, so it no longer counts (it did, in a dragged Advance and in the outline). */
 const newAdvanceSpeed = c => num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true }) : 0);
+/** v0.0.943 (Lucas: "fix the crooked step tier 3 drag"): the Speeds that pay one move (movepay.mjs payMove): the Advance in progress (whole), the
+ *  next one (walk), and each one after it in the same drag (later: without the Effects that first one ends). */
+const advanceSpeeds = c => ({ walk: newAdvanceSpeed(c), whole: advanceSpeed(c), later: num(c?.actor ? basicSpeed(c.actor, "advance", { newAction: true, without: endedByUse(c.actor, new Set(["move"])) }) : 0) });
 
 /** Charge a move of `cost` squares: free movement first, then Walk allotments (1 AP each: a drag that pays AP is an Advance Action, v0.0.414).
  *  v0.0.832: in the creature's queue (queueMove), after the payments started before it. */
@@ -173,11 +176,11 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   // movement costs whole squares (Foundry's measure can carry a fraction: a flying creature's elevation, a token off the grid)
   cost = wholeCost(cost, !globalThis.canvas?.grid?.isGridless);
   const snap = undoCtx ? snapshotMoveUndo(c, undoCtx, cost) : null;
-  const walk = newAdvanceSpeed(c);
+  const speeds = advanceSpeeds(c), walk = speeds.walk;
   // v0.0.182: an Evade goes on square by square (its area stays shown) until the creature uses another Action or ends the movement:
   // it can't be split around other Actions (spendAP in combat.mjs clears what is left), but one Evade can take several drags.
   // v0.0.792 (book, Chapter 3): a whole Advance always moves 1 square (payMove). v0.0.832: the sums are spendState's (movepay.mjs)
-  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk, whole: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
+  const paid = spendState(moveState(c, PLAN_FLAGS), { cost, ...speeds, oneSquare: stepIsOneSquare(undoCtx?.from, undoCtx?.to), par });
   const { useEvade, useFree, spent, evadeEnded, crawlEnded } = paid, evade = paid.next.evadeMove, free = paid.next.freeMove, left = paid.next.moveLeft;
   let enclogId = "";
   if (paid.short) warn(`${c.name} has no Speed.`);
@@ -209,7 +212,7 @@ async function payMovement(c, cost, dest = null, { par = null, logMode = "", und
   if (spent) await setAP(c, Math.max(0, ap - spent), what, { quiet: !useEvade && walk > 0 });   // v0.0.197: the movement's own line says it
   // v0.0.196 (Lucas): while the movement banner is up it says what is left, so the drags post nothing; a drag that spends AP (moving the
   // token without using Advance first) is an Advance: it opens the banner, and its Speed left counts there.
-  if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(walk * spent, spent); else moveBanner(c, "walk", walk * spent, "Advance", { drag: true, ap: spent }); }
+  if (spent && !useEvade && walk > 0) { if (bannerOn(c) && moveBar && !moveBar.logged()) moveBar.add(paid.bought, spent); else moveBanner(c, "walk", paid.bought, "Advance", { drag: true, ap: spent }); }
   if (snap) refreshUndoButton();
   // v0.0.418 (Lucas, playtest 5, C6): no chat line for a drag of free movement ("Advance 2 sq. 4 sq left"): the movement bar and the strip say it
   if (spent && ap < spent) warn(`${c.name} did not have enough AP for that movement.`);
@@ -1534,7 +1537,7 @@ export function registerMovement() {
       // v0.0.613 (Trail): the piece's path goes on an open Trail; once its free squares are used up, the Trail is placed
       const trailOn = !!c.getFlag(F, "trail") && num(st1.freeMove) > 0;
       // the state once this piece is paid, for the piece that follows it (the same sums the payment makes: spendState)
-      const paidNow = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), walk: newAdvanceSpeed(c), whole: advanceSpeed(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }), after = paidNow.next;
+      const paidNow = spendState(st1, { cost: wholeCost(squares, !globalThis.canvas?.grid?.isGridless), ...advanceSpeeds(c), oneSquare: stepIsOneSquare(undoCtx.from, undoCtx.to), par }), after = paidNow.next;
       // v0.0.876 (E9): a toll (Crooked Step) is asked through the Advance on the HUD (its bar), never by a drag that starts a Move Action
       const falling = !!c.getFlag(F, "tollFall"), due = !!paidNow.spent && !falling && !!tollFor(doc.actor, { traits: ["move"], basicKey: "advance" });
       if (tollRefusesDrag({ spent: paidNow.spent, useEvade: paidNow.useEvade, due, falling })) {

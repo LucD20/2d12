@@ -62,7 +62,7 @@ check("a square it can't enter is left out", wall.length === 5, wall);
 
 console.log("--- 3. wiring");
 const mv = src("module/move.mjs");
-check("chargeMovement pays with payMove", (mv.includes("const paid = spendState(moveState(c, PLAN_FLAGS), { cost, walk,") && src("module/movepay.mjs").includes("const paid = payMove({ need, free: num(st.freeMove), left: num(st.moveLeft), walk, whole, oneSquare, evading: useEvade > 0 });")));
+check("chargeMovement pays with payMove", (mv.includes("const paid = spendState(moveState(c, PLAN_FLAGS), { cost, ...speeds,") && src("module/movepay.mjs").includes("const paid = payMove({ need, free: num(st.freeMove), left: num(st.moveLeft), walk, whole, later, oneSquare, evading: useEvade > 0 });")));
 check("the drag's area and the banner's show the 1-square step", mv.includes("{ minOne: !!info.fresh }") && mv.includes("{ minOne: kind === \"walk\" }"));
 check("the generator reads the skill from the roll line", src("tools/cardgen.mjs").includes("if (k) sys.skill = k;"));
 
