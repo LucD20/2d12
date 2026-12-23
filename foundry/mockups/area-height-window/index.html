@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Area height window (mockup)</title>
-<meta name="claude:search" content="An interactive mockup of a tabletop game window that shows which creatures an area hits, in three dimensions. A person picks the shape, size and height, drags the origin on a top-down map with walls, and reads a side view and a list. Dark brown and gold, with a light look and two layouts.">
+<meta name="claude:search" content="An interactive mockup of a tabletop game window that shows which creatures an area hits, in three dimensions. A person picks the shape, size and height, drags the origin on a top-down map with walls, and reads a full side view with the creatures at their heights, and a list. Dark brown and gold, with a light look and two kinds of side view.">
 <style>
 @font-face { font-family: "Source Sans 3"; src: url("../../twod12/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
 @font-face { font-family: "Source Serif 4"; src: url("../../twod12/fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-style: normal; }
@@ -42,7 +42,6 @@ kbd { font: 600 12px/16px var(--ui-font-body); color: #efe6d5; border: 1px solid
 
 /* the window */
 .win { width: 940px; background: var(--ui-panel); color: var(--ui-ink); border: 1px solid var(--ui-border); font: 400 13px/18px var(--ui-font-body); box-shadow: 0 6px 24px rgba(0, 0, 0, .5); }
-.win.lay-b { width: 760px; }
 .win-head { display: flex; align-items: center; height: 32px; padding: 0 4px 0 11px; background: var(--ui-band); border-bottom: 1px solid var(--ui-border); }
 .win-head b { flex: 1; font: 600 14px/20px var(--ui-font-body); }
 .win-head button { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; color: var(--ui-mute); cursor: default; display: grid; place-items: center; }
@@ -66,41 +65,31 @@ kbd { font: 600 12px/16px var(--ui-font-body); color: #efe6d5; border: 1px solid
 .seen span b { color: var(--ui-ink); font-weight: 600; }
 .empty { margin: 0; padding: 40px 0 46px; text-align: center; color: var(--ui-ink); max-width: none; font-size: 14px; }
 
-.cols { display: grid; grid-template-columns: 578px 1fr; gap: 0 12px; align-items: start; }
-.lay-b .cols { grid-template-columns: 1fr; gap: 10px 0; }
-.lay-b .rcol { display: grid; grid-template-columns: 300px 1fr; gap: 0 16px; align-items: start; }
-.mapbox { line-height: 0; user-select: none; touch-action: none; cursor: crosshair; border: 1px solid var(--ui-border); }
-.mapbox svg { display: block; }
-.mapbox svg text { font-family: var(--ui-font-body); }
-
-/* the side view (overlays.css .twod12-areaside) */
-.sv { padding-bottom: 6px; border-bottom: 1px solid var(--ui-hairline); margin-bottom: 7px; }
-.lay-b .sv { border-bottom: 0; margin: 0; padding: 0; }
-.sv-head { display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; }
-.sv-head b { font-weight: 700; }
-.sv-head span { color: var(--ui-mute); font-size: 12px; }
-.sv-box-h { height: 158px; display: grid; place-items: center; }
-.sv-pic { display: block; }
-.sv-lv { stroke: var(--ui-hairline); fill: none; }
-.sv-ax { fill: var(--ui-mute); font: 400 11px var(--ui-font-body); }
-.sv-area { fill: var(--ui-gold); fill-opacity: .35; stroke: var(--ui-gold); stroke-width: 1; }
-.sv-area.bad { fill: var(--ui-bane); stroke: var(--ui-bane); }
-.sv-gr { stroke: var(--ui-ink); stroke-width: 2; fill: none; }
-.sv-fly { stroke: var(--ui-mute); stroke-dasharray: 2 2; fill: none; }
-.sv-prop { fill: var(--ui-mute); fill-opacity: .35; }
-.sv-cr { fill: var(--ui-bg); stroke: var(--ui-mute); stroke-dasharray: 3 2; }
-.sv-cr.hit { stroke: var(--ui-gold); stroke-width: 2; stroke-dasharray: none; }
-.sv-cr.blocked { stroke: var(--ui-bane); }
-.sv-num { fill: var(--ui-ink); font: 700 11px var(--ui-font-body); }
-.sv-num.hit { fill: var(--ui-gold); }
-.sv-org { fill: var(--ui-ink); stroke: var(--ui-bg); }
-.sv-src { fill: none; stroke: var(--ui-ink); stroke-width: 2; }
+.win.ver-col { width: 830px; }
+.win.ver-dist { width: 1020px; }
+.cols { display: grid; grid-template-columns: 472px 1fr; gap: 0 14px; align-items: start; }
+.stack { display: grid; gap: 5px; }
+.pair { display: grid; grid-template-columns: 482px 1fr; gap: 0 12px; align-items: start; margin-bottom: 8px; }
+.cap { display: flex; gap: 8px; align-items: baseline; height: 20px; white-space: nowrap; }
+.cap.side { padding-left: 22px; }
+.cap span { color: var(--ui-mute); font-size: 12px; }
+.pic { line-height: 0; user-select: none; touch-action: none; cursor: crosshair; }
+.pic svg { display: block; }
+.pic svg text { font-family: var(--ui-font-body); }
+.pic [data-cr] { cursor: pointer; }
+.cut { display: flex; align-items: flex-start; gap: 10px; min-height: 40px; margin-bottom: 10px; color: var(--ui-mute); }
+.cut span { flex: 1; }
+.cut b { color: var(--ui-ink); font-weight: 700; }
 
 /* who is hit */
 .who-head { font-weight: 700; }
 .total { min-height: 36px; margin: 1px 0 4px; }
 .total.warn { color: var(--ui-bane); font-weight: 600; }
 .rows { height: 154px; }
+button.row { width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.row:hover .nm { text-decoration: underline; }
+.ver-dist .rows { height: 88px; column-count: 2; column-gap: 40px; column-fill: auto; }
+.ver-dist .total { min-height: 18px; }
 .row { display: flex; align-items: center; gap: 7px; height: 22px; white-space: nowrap; }
 .row > i { flex: none; width: 17px; height: 16px; border: 1px solid var(--ui-mute); font: 700 11px/14px var(--ui-font-body); text-align: center; font-style: normal; }
 .row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -240,9 +229,9 @@ function sideBoxes(list, st) {
 }
 
 /* ============ the scene ============ */
-const COLS = 16, ROWS = 11, ZTOP = 16, HMAX = 6;
+const COLS = 16, ROWS = 10, ZROWS = 10, ZTOP = 16, HMAX = 6;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const WALLS = [{ x1: 11, y1: 0, x2: 11, y2: 4 }, { x1: 11, y1: 6, x2: 11, y2: 11 }];   // a door's gap between rows 4 and 6
+const WALLS = [{ x1: 11, y1: 0, x2: 11, y2: 4 }, { x1: 11, y1: 6, x2: 11, y2: 10 }];   // a door's gap between rows 4 and 6
 const LEDGE = { x: 6, y: 1, w: 3, h: 2, z: 2 };
 const OGRE_AT = [{ x: 7, y: 8, say: "in the open" }, { x: 3, y: 2, say: "near the ledge" }, { x: 12, y: 7, say: "behind the wall" }];
 function makeScene() {
@@ -253,7 +242,7 @@ function makeScene() {
     { id: "arch", name: "Goblin Archer", abbr: "GA", side: "foe", x: 7, y: 2, z: 2, size: 1 },
     { id: "harpy", name: "Harpy", abbr: "HA", side: "foe", x: 8, y: 5, z: 3, size: 1, fly: true },
     { id: "ogre", name: "Ogre", abbr: "OG", side: "foe", x: 7, y: 8, z: 0, size: 2, loud: true },   // loud: heard by whoever can't see it
-    { id: "skel", name: "Skeleton", abbr: "SK", side: "foe", x: 13, y: 9, z: 0, size: 1 }
+    { id: "skel", name: "Skeleton", abbr: "SK", side: "foe", x: 14, y: 8, z: 0, size: 1 }
   ];
 }
 const squares = c => { const o = []; for (let a = 0; a < c.size; a++) for (let b = 0; b < c.size; b++) o.push({ x: c.x + b + 0.5, y: c.y + a + 0.5 }); return o; };
@@ -276,7 +265,8 @@ const CASES = {
   line: { label: "A Line", shape: "line", n: 6, cz: 0, pt: { x: 10.5, y: 5.5 }, side: "right" }
 };
 const VIEWERS = { kaela: "Kaela", mira: "Mira", gm: "GM, everyone", none: "No token" };
-const S = { scene: makeScene(), lay: "A", look: "dark", viewer: "kaela", ogre: 0, shape: "burst", n: 3, cz: 0, pt: { x: 7, y: 7 }, side: "left", caseKey: "ground" };
+const S = { scene: makeScene(), ver: "col", look: "dark", viewer: "kaela", ogre: 0, shape: "burst", n: 3, cz: 0, pt: { x: 7, y: 7 }, side: "left", caseKey: "ground", cutRow: null };
+const LAY = { col: { CELL: 28, AX: 22 }, dist: { CELL: 30, AX: 0 } }, SAX = 22, SPB = 16;   // the side view's axis and the strip under its ground
 
 /* ============ what the viewer sees, the area and whom it reaches ============ */
 function evalState() {
@@ -284,11 +274,11 @@ function evalState() {
   const eye = gm ? null : sc.find(c => c.id === S.viewer);
   const user = eye ?? sc.find(c => c.id === "kaela");   // the GM's Line starts at the selected token; here, Kaela
   const eyes = eye ? squares(eye) : [];
-  const seenSq = (j, i) => gm || !wallBlocks(eyes[0], { x: j + 0.5, y: i + 0.5 }) || eyes.slice(1).some(e => !wallBlocks(e, { x: j + 0.5, y: i + 0.5 }));
+  const seenSq = (j, i) => gm || eyes.some(e => !wallBlocks(e, { x: j + 0.5, y: i + 0.5 }));
   const vis = sc.filter(c => c === eye || squares(c).some(p => seenSq(p.x - 0.5, p.y - 0.5)));
   const heard = sc.filter(c => !vis.includes(c) && c.loud);
   const isLine = S.shape === "line", isEm = S.shape === "emanation", m = S.pt;
-  let st, ok = true, around = null, locked = "", froms, cut = false, hasTie = false, origin;
+  let st, ok = true, around = null, locked = "", froms, cut = false, origin;
   if (S.shape === "burst") {
     const cx = clamp(Math.round(m.x), 0, COLS), cy = clamp(Math.round(m.y), 0, ROWS);
     st = { shape: "burst", radius: S.n, cx, cy, cz: S.cz }; origin = { x: cx, y: cy }; froms = [origin];
@@ -303,7 +293,7 @@ function evalState() {
     const start = { x: user.x, y: user.y }, aim = { x: clamp(Math.floor(m.x), 0, COLS - 1), y: clamp(Math.floor(m.y), 0, ROWS - 1) };
     const full = lineSquares(start, aim, S.n, S.side).filter(c => c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS);
     const cells = cutLine(full, start, (p, c) => wallBlocks({ x: p.x + 0.5, y: p.y + 0.5 }, { x: c.x + 0.5, y: c.y + 0.5 }));
-    cut = cells.length < full.length; hasTie = full.some(c => c.tie);
+    cut = cells.length < full.length;
     st = { shape: "line", radius: S.n, cx: user.x, cy: user.y, cz: user.z, lineHeight: 1, cells, set: new Set(cells.map(c => `${c.x},${c.y}`)) };
     origin = { x: user.x + 0.5, y: user.y + 0.5 }; locked = user.name; froms = [origin];
   }
@@ -328,47 +318,201 @@ function evalState() {
   }
   const boxes = sideBoxes(list, st), numOf = {};
   for (const b of boxes) for (const id of b.ids) numOf[id] = b;
-  return { st, ok, around, locked, cut, hasTie, origin, ground, reach, empty, list, boxes, numOf, vis, heard, seenSq, gm, eye, user };
+  // the row of the map the side view cuts (by column): through the Point of Origin, or the row of the creature clicked
+  const mid = S.shape === "burst" ? clamp(st.cy - 1, 0, ROWS - 1) : st.cy;
+  const row = S.ver === "col" && S.cutRow !== null ? S.cutRow : mid;
+  return { st, ok, around, locked, cut, origin, ground, reach, empty, list, boxes, numOf, vis, heard, seenSq, gm, eye, user, row, mid };
 }
+const pub = (R, c) => (R.heard.includes(c) ? `u${S.scene.indexOf(c)}` : c.id);   // a heard creature's key says nothing of what it is
 
-/* ============ the side view (areaplace.mjs sideViewHtml, with Blocked) ============ */
+/* ============ the pieces both pictures share: tokens, rings, badges ============ */
 const WORD = { hit: "Hit", above: "Above", below: "Below", blocked: "Blocked" };
 const MARK = { hit: '<rect x="1" y="1" width="7" height="7" fill="currentColor"/>', above: '<path d="M4.5 1 8.5 8H.5Z" fill="currentColor"/>', below: '<path d="M.5 1h8L4.5 8Z" fill="currentColor"/>',
   blocked: '<path d="M1.5 1.5l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2" fill="none"/>' };
 const mark = s => `<svg width="9" height="9" aria-hidden="true">${MARK[s]}</svg>`;
-function sideHtml(R) {
-  const st = R.st, n = st.radius, em = st.shape === "emanation", o = em ? st.originSize : 1, boxes = R.boxes, ground = 0, bad = !R.ok;
-  const span = st.shape === "burst" ? [-(n + 1), n + 1] : em ? [-(n + 1), o + n + 1] : [-1, Math.max(1, st.cells.length) + 1];
-  const x0 = Math.min(span[0], ...boxes.map(b => Math.floor(b.x))), x1 = Math.max(span[1], ...boxes.map(b => Math.ceil(b.x + b.w)));
-  const lo = Math.min(ground, st.cz, ...boxes.map(b => b.z));
-  const top = Math.max(ground + 3, st.cz + (st.shape === "line" ? st.lineHeight : em ? o + n : n), ...boxes.map(b => b.z + b.w));
-  const U = Math.max(8, Math.min(14, Math.floor(140 / (top - lo)), Math.floor(264 / (x1 - x0))));
-  const AX = 20, PT = 8, W = AX + (x1 - x0) * U + 4, H = PT + (top - lo) * U + 7;
-  const X = x => +(AX + (x - x0) * U).toFixed(1), Y = z => +(PT + (top - z) * U).toFixed(1), step = Math.max(2, Math.ceil(14 / U));
+const RING = { hit: 'stroke="#e6c67c" stroke-width="3"', blocked: 'stroke="#f0a59d" stroke-width="2" stroke-dasharray="5 4"', above: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"', below: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"' };
+const INK = { hit: "#e6c67c", blocked: "#f0a59d", above: "#efe6d5", below: "#efe6d5" };
+function nameSvg(R, c, cx, cy, size, CELL, maxY = 0) {   // the name goes above when it would fall off the picture
+  const unknown = R.heard.includes(c), ny = cy + size * CELL / 2 + 11;
+  return `<text x="${cx}" y="${maxY && ny > maxY ? cy - size * CELL / 2 - 4 : ny}" text-anchor="middle" font-size="12" font-weight="600" fill="${unknown ? "#cdbb9d" : "#efe6d5"}" stroke="#16110e" stroke-width="3" paint-order="stroke" pointer-events="none">${unknown ? "Heard" : esc(c.name)}</text>`;
+}
+function tokSvg(R, c, cx, cy, size, CELL, o = {}) {
+  const unknown = R.heard.includes(c), b = R.numOf[c.id], r = size * CELL / 2 - 4;
+  let g = `<g data-cr="${pub(R, c)}"${b ? ` data-num="${b.num}" data-status="${b.status}"` : ""}><g${o.dim ? ' opacity=".5"' : ""}>`;
+  if (unknown) g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#171411" stroke="#cdbb9d" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="700" fill="#efe6d5">?</text>`;
+  else g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.side === "ally" ? "#2e5c6b" : "#7a2c29"}" stroke="${c === R.eye ? "#efe6d5" : "#120f0c"}" stroke-width="2"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f6eedc">${c.abbr}</text>`;
+  if (o.name !== false) g += nameSvg(R, c, cx, cy, size, CELL, o.maxY);
+  g += "</g>";
+  if (b) g += `<circle cx="${cx}" cy="${cy}" r="${size * CELL / 2 - 1}" fill="none" ${RING[b.status]}/>`;
+  return `${g}</g>`;
+}
+/* the number and status badges, each moved clear of the ones already placed */
+function badgesSvg(items, fixed, maxW) {
+  const placed = fixed.slice(), over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   let g = "";
-  for (let z = lo; z <= top; z++) {
-    g += `<path class="sv-lv" d="M${AX} ${Y(z)}H${W - 4}"/>`;
-    if ((z - ground) % step === 0) g += `<text class="sv-ax" x="${AX - 5}" y="${Y(z) + 4}" text-anchor="end">${z - ground}</text>`;
+  for (const it of items) {
+    const r = { x: clamp(it.x, 1, maxW - 30), y: Math.max(1, it.y), w: 29, h: 16 };
+    let dir = -17, n = 0;
+    while (placed.some(p => over(r, p)) && n++ < 8) { if (r.y + dir < 1) dir = 17; r.y += dir; }
+    placed.push(r);
+    g += `<g class="bdg" color="${INK[it.status]}" pointer-events="none"><rect x="${r.x}" y="${r.y}" width="29" height="16" fill="#171411" stroke="${INK[it.status]}"/><text x="${r.x + 8}" y="${r.y + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK[it.status]}">${it.num}</text><svg x="${r.x + 16}" y="${r.y + 3.5}" width="9" height="9">${MARK[it.status]}</svg></g>`;
   }
-  const cls = `sv-area${bad ? " bad" : ""}`;
-  if (st.shape === "burst") g += `<svg x="${AX}" y="${PT}" width="${W - 4 - AX}" height="${(top - lo) * U}"><circle class="${cls}" cx="${X(0) - AX}" cy="${Y(st.cz) - PT}" r="${n * U}"/></svg>`;
-  else if (em) {
-    for (let z = lo; z < top; z++) for (let x = -n; x < o + n; x++) {
-      const d = x < 0 ? -x : x >= o ? x - o + 1 : 0, dz = z < st.cz ? st.cz - z : z >= st.cz + o ? z - st.cz - o + 1 : 0;
-      if (withHeight(d, dz) <= n) g += `<rect class="${cls}" x="${X(x)}" y="${Y(z + 1)}" width="${U}" height="${U}"/>`;
+  return g;
+}
+function outline(cells, CELL, attrs) {
+  const set = new Set(cells.map(c => `${c.x},${c.y}`)), has = (x, y) => set.has(`${x},${y}`);
+  let d = "";
+  for (const c of cells) {
+    const x = c.x * CELL, y = c.y * CELL;
+    if (!has(c.x, c.y - 1)) d += `M${x} ${y}h${CELL}`;
+    if (!has(c.x, c.y + 1)) d += `M${x} ${y + CELL}h${CELL}`;
+    if (!has(c.x - 1, c.y)) d += `M${x} ${y}v${CELL}`;
+    if (!has(c.x + 1, c.y)) d += `M${x + CELL} ${y}v${CELL}`;
+  }
+  return d ? `<path d="${d}" fill="none" ${attrs}/>` : "";
+}
+const gridPath = (cols, rows, CELL) => { let d = ""; for (let j = 1; j < cols; j++) d += `M${j * CELL} 0v${rows * CELL}`; for (let i = 1; i < rows; i++) d += `M0 ${i * CELL}h${cols * CELL}`; return `<path d="${d}" stroke="rgba(239,230,213,.08)" fill="none"/>`; };
+const diamond = (x, y, ok) => `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${ok ? "#efe6d5" : "#f0776d"}" stroke="#16110e" transform="rotate(45 ${x} ${y})"/>`;
+const tint = ok => ({ col: ok ? "#a88540" : "#d9534a", edge: ok ? "#e6c67c" : "#f0776d", op: ok ? 0.45 : 0.3 });
+
+/* ============ the map, from above ============ */
+function mapSvg(R) {
+  const { CELL, AX } = LAY[S.ver], W = COLS * CELL, H = ROWS * CELL, l = LEDGE, st = R.st, T = tint(R.ok);
+  let g = `<rect width="${W}" height="${H}" fill="#2b2722"/>`;
+  g += `<rect x="${l.x * CELL}" y="${l.y * CELL}" width="${l.w * CELL}" height="${l.h * CELL}" fill="#3d362c"/><path d="M${l.x * CELL} ${(l.y + l.h) * CELL + 3}h${l.w * CELL + 3}v${-l.h * CELL}" fill="none" stroke="#120f0c" stroke-width="6"/>`;
+  if (R.seenSq(l.x, l.y)) g += `<text x="${l.x * CELL + 5}" y="${l.y * CELL + 14}" font-size="11" fill="#cdbb9d">Ledge, ${l.z} up</text>`;
+  g += gridPath(COLS, ROWS, CELL);
+  let area = "";
+  for (const c of R.ground) area += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${T.col}" fill-opacity="${T.op}"/>`;
+  if (R.reach.length !== R.ground.length) area += outline(R.reach, CELL, `stroke="${T.edge}" stroke-width="2" stroke-dasharray="7 5"`);
+  area += outline(R.ground, CELL, `stroke="${T.edge}" stroke-width="2"`);
+  if (R.ok) g += area;
+  let veil = "";   // every square with no line from the viewer, and nothing of it drawn above
+  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (!R.seenSq(j, i)) veil += `M${j * CELL} ${i * CELL}h${CELL}v${CELL}h${-CELL}z`;
+  if (veil) g += `<path d="${veil}" fill="#0b0908"/>`;
+  for (const w of WALLS) for (let y = w.y1; y < w.y2; y++) {   // a wall's stretch is drawn when the viewer sees a square beside it
+    if (!R.seenSq(w.x1 - 1, y) && !R.seenSq(w.x1, y)) continue;
+    g += `<line x1="${w.x1 * CELL}" y1="${y * CELL}" x2="${w.x1 * CELL}" y2="${(y + 1) * CELL}" stroke="#8a7b62" stroke-width="5" stroke-linecap="square"/>`;
+  }
+  if (!R.ok) g += area;
+  let out = "";
+  if (S.ver === "col") {   // the row the side view cuts
+    const y = (R.row + 0.5) * CELL;
+    g += `<path class="cutline" d="M0 ${y}H${W}" stroke="#efe6d5" stroke-opacity=".6"/>`;
+    out = `<path d="M${AX - 12} ${y - 5}l8 5-8 5z" fill="#efe6d5"/>`;
+  }
+  if (st.shape !== "line" && !R.around) g += diamond(R.origin.x * CELL, R.origin.y * CELL, R.ok);
+  const bd = [], fixed = [];
+  for (const c of [...R.vis, ...R.heard]) {
+    g += tokSvg(R, c, (c.x + c.size / 2) * CELL, (c.y + c.size / 2) * CELL, c.size, CELL, { maxY: H - 2 });
+    if (c.z > 0) {
+      const mid = (c.x + c.size / 2) * CELL, x = R.numOf[c.id] ? mid + 4 : mid - 11.5, y = Math.max(1, c.y * CELL - 14);
+      fixed.push({ x, y, w: 23, h: 16 });
+      g += `<g pointer-events="none"><rect x="${x}" y="${y}" width="23" height="16" fill="#171411" stroke="#6b5d45"/><text x="${x + 11.5}" y="${y + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#ece3cf">+${c.z}</text></g>`;
     }
-  } else if (st.cells.length) g += `<rect class="${cls}" x="${X(0)}" y="${Y(st.cz + st.lineHeight)}" width="${st.cells.length * U}" height="${st.lineHeight * U}"/>`;
-  g += `<path class="sv-gr" d="M${AX} ${Y(ground)}H${W - 4}"/>`;
-  for (const b of boxes) {
-    const x = X(b.x), y = Y(b.z + b.w), s = b.w * U, h = Y(ground) - y - s;
-    if (h > 0) g += b.fly ? `<path class="sv-fly" d="M${x + s / 2} ${y + s}V${Y(ground)}"/>` : `<rect class="sv-prop" x="${x}" y="${y + s}" width="${s}" height="${h}"/>`;
-    g += `<rect class="sv-cr ${b.status}" x="${x + 1}" y="${y + 1}" width="${s - 2}" height="${s - 2}"/><text class="sv-num ${b.status}" x="${x + s / 2}" y="${y + s / 2 + 4}" text-anchor="middle">${b.num}</text>`;
+    const b = R.numOf[c.id];
+    if (b) bd.push({ x: (c.x + c.size / 2) * CELL - (c.z > 0 ? 26 : 14.5), y: c.y * CELL - 14, num: b.num, status: b.status });
   }
-  if (st.shape === "burst") g += `<rect class="sv-org" x="${X(0) - 4}" y="${Y(st.cz) - 4}" width="8" height="8" transform="rotate(45 ${X(0)} ${Y(st.cz)})"/>`;
-  else if (em) g += `<rect class="sv-src" x="${X(0)}" y="${Y(st.cz + o)}" width="${o * U}" height="${o * U}"/>`;
-  const at = st.cz === ground ? "on the ground" : heightWord(st.cz);
-  const head = st.shape === "line" ? `Line ${at}` : R.around ? `Around ${esc(R.around.name)}, ${heightWord(st.cz)}` : `Origin ${at}`;
-  return `<div class="sv"><div class="sv-head"><b>Side view</b><span>${head}</span></div><div class="sv-box-h"><svg class="sv-pic" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg></div></div>`;
+  g += badgesSvg(bd, fixed, W);
+  return `<svg width="${W + AX}" height="${H}" viewBox="0 0 ${W + AX} ${H}" role="img" aria-label="The map from above">${out}<g transform="translate(${AX} 0)">${g}</g></svg>`;
+}
+
+/* ============ the side view: its frame, then one of two insides ============ */
+function sideFrame(R, CELL, PT, inner, over, labels) {
+  const W = 16 * CELL, H = ZROWS * CELL;
+  let ax = "";
+  for (let k = 0; k < ZROWS; k++) ax += `<text x="${SAX - 6}" y="${PT + (ZROWS - k) * CELL + 4}" text-anchor="end" font-size="11" fill="var(--ui-mute)">${k}</text>`;
+  const id = `clip-${S.ver}`;
+  return `<svg width="${SAX + W}" height="${PT + H + SPB}" viewBox="0 0 ${SAX + W} ${PT + H + SPB}" role="img" aria-label="The side view">${ax}${labels}<g transform="translate(${SAX} ${PT})">`
+    + `<rect width="${W}" height="${H + SPB}" fill="#2b2722"/><rect y="${H}" width="${W}" height="${SPB}" fill="#211d19"/>${gridPath(16, ZROWS, CELL)}<clipPath id="${id}"><rect width="${W}" height="${H}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`
+    + `<path d="M0 ${H}H${W}" stroke="#efe6d5" stroke-width="2"/>${over}</g></svg>`;
+}
+/* by column: the map's own columns, cut through one row */
+function sideCol(R) {
+  const CELL = LAY.col.CELL, st = R.st, row = R.row, T = tint(R.ok), H = ZROWS * CELL, W = COLS * CELL;
+  const Y = z => (ZROWS - z) * CELL;
+  let inner = "", over = "";
+  const l = LEDGE;
+  if (R.seenSq(l.x, l.y) || R.seenSq(l.x + l.w - 1, l.y + l.h - 1)) inner += `<rect x="${l.x * CELL}" y="${Y(l.z)}" width="${l.w * CELL}" height="${l.z * CELL}" fill="#4a4136" stroke="#120f0c"${row >= l.y && row < l.y + l.h ? "" : ' opacity=".5"'}/>`;
+  const cutCells = [], wide = [];
+  for (let k = 0; k < ZROWS + 6; k++) for (let j = 0; j < COLS; j++) {
+    if (cubeInArea(j, row, k, st)) cutCells.push({ x: j, y: ZROWS - 1 - k });
+    let any = false;
+    for (let i = 0; i < ROWS && !any; i++) any = cubeInArea(j, i, k, st);
+    if (any) wide.push({ x: j, y: ZROWS - 1 - k });
+  }
+  for (const c of cutCells) inner += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${T.col}" fill-opacity="${T.op}"/>`;
+  inner += outline(wide, CELL, `stroke="${T.edge}" stroke-width="1.5" stroke-dasharray="7 5"`);
+  if (st.shape === "burst") {   // the sphere's exact cut through the middle of this row
+    const dy = row + 0.5 - st.cy, r2 = st.radius * st.radius - dy * dy;
+    if (r2 > 0) inner += `<circle cx="${st.cx * CELL}" cy="${Y(st.cz)}" r="${(Math.sqrt(r2) * CELL).toFixed(1)}" fill="none" stroke="${T.edge}" stroke-width="1.5"/>`;
+  } else inner += outline(cutCells, CELL, `stroke="${T.edge}" stroke-width="2"`);
+  for (const w of WALLS) if (row >= w.y1 && row < w.y2 && (R.seenSq(w.x1 - 1, row) || R.seenSq(w.x1, row))) inner += `<line x1="${w.x1 * CELL}" y1="0" x2="${w.x1 * CELL}" y2="${H}" stroke="#8a7b62" stroke-width="5"/>`;
+  if (st.shape === "burst") over += diamond(st.cx * CELL, Y(st.cz), R.ok);
+  else if (st.shape === "emanation") over += `<rect x="${st.cx * CELL}" y="${Y(st.cz + st.originSize)}" width="${st.originSize * CELL}" height="${st.originSize * CELL}" fill="none" stroke="${R.ok ? "#efe6d5" : "#f0776d"}" stroke-width="2"/>`;
+  // the creatures: the ones on the cut row in front and plain, those out of the area dimmer, and a little aside when one would hide another
+  const cs = [...R.vis, ...R.heard].map(c => ({ c, far: row >= c.y && row < c.y + c.size ? 0 : Math.min(Math.abs(row - c.y), Math.abs(row - c.y - c.size + 1)) })).sort((a, b) => a.far + (R.numOf[a.c.id] ? 0 : 0.5) - b.far - (R.numOf[b.c.id] ? 0 : 0.5));   // whoever is in the area stands in front
+  const put = [];
+  for (const t of cs) {
+    t.off = 9 * put.filter(p => t.c.x < p.x + p.size && p.x < t.c.x + t.c.size && t.c.z < p.z + p.size && p.z < t.c.z + t.c.size).length;
+    put.push(t.c);
+  }
+  const bd = [];
+  let names = "";
+  for (const { c, far, off } of cs.reverse()) {
+    const x = c.x * CELL + off, y = Y(c.z + c.size), s = c.size * CELL;
+    if (c.fly && c.z > 0) over += `<path d="M${x + s / 2} ${y + s}V${H}" stroke="#cdbb9d" stroke-dasharray="3 3"${far ? ' opacity=".5"' : ""}/>`;
+    over += tokSvg(R, c, x + s / 2, y + s / 2, c.size, CELL, { dim: far > 0 && !R.numOf[c.id], name: false });
+    if (!off) names += `<g${far && !R.numOf[c.id] ? ' opacity=".6"' : ""}>${nameSvg(R, c, x + s / 2, y + s / 2, c.size, CELL)}</g>`;
+    const b = R.numOf[c.id];
+    if (b) bd.unshift({ x: x + s / 2 - 14.5, y: y - 14, num: b.num, status: b.status });
+  }
+  over += names + badgesSvg(bd, [], W);
+  return sideFrame(R, CELL, 0, inner, over, "");
+}
+/* by distance: columns are squares away from the Point of Origin (areaplace.mjs sideBoxes) */
+function sideDist(R) {
+  const CELL = LAY.dist.CELL, PT = 15, st = R.st, n = st.radius, em = st.shape === "emanation", o = em ? st.originSize : 1, T = tint(R.ok), H = ZROWS * CELL, W = 16 * CELL;
+  const x0 = st.shape === "burst" ? -8 : em ? -Math.floor((16 - o) / 2) : -1, x1 = x0 + 16;
+  const X = x => (x - x0) * CELL, Y = z => (ZROWS - z) * CELL;
+  let inner = "", over = "", labels = "";
+  const lab = (x, t) => { labels += `<text x="${SAX + x}" y="11" text-anchor="middle" font-size="11" fill="var(--ui-mute)">${t}</text>`; };
+  if (st.shape === "burst") for (let x = x0 + 1; x < x1; x++) lab(X(x), Math.abs(x));
+  else if (em) for (let x = x0; x < x1; x++) lab(X(x + 0.5), x < 0 ? -x : x >= o ? x - o + 1 : 0);
+  else for (let x = 0; x < x1; x++) lab(X(x + 0.5), x + 1);
+  const cells = [];
+  for (let k = 0; k < ZROWS + 6; k++) for (let x = x0; x < x1; x++) {
+    let inA;
+    if (st.shape === "burst") inA = Math.hypot(x + 0.5, k + 0.5 - st.cz) <= n + 0.01;
+    else if (em) { const d = x < 0 ? -x : x >= o ? x - o + 1 : 0, dz = k < st.cz ? st.cz - k : k >= st.cz + o ? k - st.cz - o + 1 : 0; inA = withHeight(d, dz) <= n; }
+    else inA = x >= 0 && x < st.cells.length && k === st.cz;
+    if (inA) cells.push({ x: x - x0, y: ZROWS - 1 - k });
+  }
+  for (const c of cells) inner += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${T.col}" fill-opacity="${T.op}"/>`;
+  if (st.shape === "burst") inner += `<circle cx="${X(0)}" cy="${Y(st.cz)}" r="${n * CELL}" fill="none" stroke="${T.edge}" stroke-width="1.5"/>`;
+  else inner += outline(cells, CELL, `stroke="${T.edge}" stroke-width="2"`);
+  const byId = id => S.scene.find(c => c.id === id), bd = [], used = R.boxes.map(b => ({ x: b.x, w: b.w, z: b.z }));
+  const draw = (c, bx, dim) => {
+    const x = X(bx), y = Y(c.z + c.size), s = c.size * CELL;
+    if (c.z > 0) over += c.fly ? `<path d="M${x + s / 2} ${y + s}V${H}" stroke="#cdbb9d" stroke-dasharray="3 3"${dim ? ' opacity=".5"' : ""}/>` : `<rect x="${x + 2}" y="${y + s}" width="${s - 4}" height="${H - y - s}" fill="#4a4136" stroke="#120f0c"${dim ? ' opacity=".5"' : ""}/>`;
+    over += tokSvg(R, c, x + s / 2, y + s / 2, c.size, CELL, { dim });
+    return { x: x + s / 2, y };
+  };
+  // the creatures out of the area, where they stand from the Point of Origin: dimmer, no number, and only where they hide nobody
+  if (st.shape !== "line") for (const c of [...R.vis, ...R.heard]) {
+    if (R.numOf[c.id] || c === R.around) continue;
+    const s = sideOf(c, st), bx = st.shape === "burst" ? (s.right ? s.d : -s.d - c.size) : s.d === 0 ? 0 : s.right ? o - 1 + s.d : -s.d - c.size + 1;
+    if (bx < x0 || bx + c.size > x1 || used.some(u => bx < u.x + u.w && u.x < bx + c.size && c.z < u.z + u.w && u.z < c.z + c.size)) continue;
+    used.push({ x: bx, w: c.size, z: c.z });
+    draw(c, bx, true);
+  }
+  if (R.around) draw(R.around, 0, false);
+  if (st.shape === "line") draw(R.user, -1, false);
+  for (const b of R.boxes) { const p = draw(byId(b.ids[0]), b.x, false); bd.push({ x: p.x - 14.5, y: p.y - 14, num: b.num, status: b.status }); }
+  if (st.shape === "burst") over += diamond(X(0), Y(st.cz), R.ok);
+  else if (em) over += `<rect x="${X(0)}" y="${Y(st.cz + o)}" width="${o * CELL}" height="${o * CELL}" fill="none" stroke="${R.ok ? "#efe6d5" : "#f0776d"}" stroke-width="2"/>`;
+  over += badgesSvg(bd, [], W);
+  return sideFrame(R, CELL, PT, inner, over, labels);
 }
 
 /* ============ who is hit ============ */
@@ -383,78 +527,11 @@ function totalText(R) {
   return `${hit.length ? `${hit.join(", ")} hit.` : "Nobody hit."}${rest.length ? ` ${rest.join(", ")}.` : ""}${R.cut ? " The Line stops at a wall." : ""}`;
 }
 function listHtml(R) {
-  const rows = R.boxes.map(b => `<div class="row ${b.status}"><i>${b.num}</i><span class="nm">${esc(b.names.map(n => (n === "?" ? "? (heard, not seen)" : n)).join(", "))}</span><span class="at">${heightWord(b.z)}</span>`
-    + `<span class="st">${mark(b.status)}${WORD[b.status]}</span></div>`).join("");
+  const col = S.ver === "col", tag = col ? "button" : "div";
+  const rows = R.boxes.map(b => `<${tag} class="row ${b.status}"${col ? ` type="button" data-cut="${pub(R, S.scene.find(c => c.id === b.ids[0]))}"` : ""} data-num="${b.num}" data-status="${b.status}"><i>${b.num}</i><span class="nm">${esc(b.names.map(n => (n === "?" ? "? (heard, not seen)" : n)).join(", "))}</span><span class="at">${heightWord(b.z)}</span>`
+    + `<span class="st">${mark(b.status)}${WORD[b.status]}</span></${tag}>`).join("");
   const note = R.boxes.some(b => b.status === "blocked") ? "Blocked: a wall stands between it and the Point of Origin." : "";
   return `<div class="list"><div class="who-head">Who is hit</div><div class="total${R.ok ? "" : " warn"}">${totalText(R)}</div><div class="rows">${rows}</div><div class="note">${note}</div></div>`;
-}
-
-/* ============ the map ============ */
-function outline(cells, CELL, attrs) {
-  const set = new Set(cells.map(c => `${c.x},${c.y}`)), has = (x, y) => set.has(`${x},${y}`);
-  let d = "";
-  for (const c of cells) {
-    const x = c.x * CELL, y = c.y * CELL;
-    if (!has(c.x, c.y - 1)) d += `M${x} ${y}h${CELL}`;
-    if (!has(c.x, c.y + 1)) d += `M${x} ${y + CELL}h${CELL}`;
-    if (!has(c.x - 1, c.y)) d += `M${x} ${y}v${CELL}`;
-    if (!has(c.x + 1, c.y)) d += `M${x + CELL} ${y}v${CELL}`;
-  }
-  return d ? `<path d="${d}" fill="none" ${attrs}/>` : "";
-}
-const RING = { hit: 'stroke="#e6c67c" stroke-width="3"', blocked: 'stroke="#f0a59d" stroke-width="2" stroke-dasharray="5 4"', above: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"', below: 'stroke="#cdbb9d" stroke-width="2" stroke-dasharray="5 4"' };
-const INK = { hit: "#e6c67c", blocked: "#f0a59d", above: "#efe6d5", below: "#efe6d5" };
-function mapSvg(R, CELL) {
-  const W = COLS * CELL, H = ROWS * CELL, l = LEDGE;
-  let g = `<rect width="${W}" height="${H}" fill="#2b2722"/>`;
-  g += `<rect x="${l.x * CELL}" y="${l.y * CELL}" width="${l.w * CELL}" height="${l.h * CELL}" fill="#3d362c"/><path d="M${l.x * CELL} ${(l.y + l.h) * CELL + 3}h${l.w * CELL + 3}v${-l.h * CELL}" fill="none" stroke="#120f0c" stroke-width="6"/>`;
-  if (R.seenSq(l.x, l.y)) g += `<text x="${l.x * CELL + 6}" y="${l.y * CELL + 15}" font-size="12" fill="#cdbb9d">Ledge, ${l.z} sq. up</text>`;
-  let grid = "";
-  for (let j = 1; j < COLS; j++) grid += `M${j * CELL} 0v${H}`;
-  for (let i = 1; i < ROWS; i++) grid += `M0 ${i * CELL}h${W}`;
-  g += `<path d="${grid}" stroke="rgba(239,230,213,.08)" fill="none"/>`;
-  const st = R.st, col = R.ok ? "#a88540" : "#d9534a", edge = R.ok ? "#e6c67c" : "#f0776d";
-  let area = "";
-  for (const c of R.ground) area += `<rect x="${c.x * CELL}" y="${c.y * CELL}" width="${CELL}" height="${CELL}" fill="${col}" fill-opacity="${R.ok ? 0.45 : 0.3}"/>`;
-  if (R.reach.length !== R.ground.length) area += outline(R.reach, CELL, `stroke="${edge}" stroke-width="2" stroke-dasharray="7 5"`);
-  area += outline(R.ground, CELL, `stroke="${edge}" stroke-width="2"`);
-  if (R.ok) g += area;
-  // the veil: every square with no line from the viewer, and nothing of it drawn above
-  let veil = "";
-  for (let i = 0; i < ROWS; i++) for (let j = 0; j < COLS; j++) if (!R.seenSq(j, i)) veil += `M${j * CELL} ${i * CELL}h${CELL}v${CELL}h${-CELL}z`;
-  if (veil) g += `<path d="${veil}" fill="#0b0908"/>`;
-  for (const w of WALLS) for (let y = w.y1; y < w.y2; y++) {   // a wall's stretch is drawn when the viewer sees a square beside it
-    if (!R.seenSq(w.x1 - 1, y) && !R.seenSq(w.x1, y)) continue;
-    g += `<line x1="${w.x1 * CELL}" y1="${y * CELL}" x2="${w.x1 * CELL}" y2="${(y + 1) * CELL}" stroke="#8a7b62" stroke-width="5" stroke-linecap="square"/>`;
-  }
-  if (!R.ok) g += area;
-  if (st.shape !== "line" && !R.around) {
-    const x = R.origin.x * CELL, y = R.origin.y * CELL;
-    g += `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" fill="${R.ok ? "#efe6d5" : "#f0776d"}" stroke="#16110e" transform="rotate(45 ${x} ${y})"/>`;
-  }
-  const badge = c => {
-    const b = R.numOf[c.id];
-    if (!b) return "";
-    const x = c.x * CELL - 15, y = c.y * CELL - 3;
-    return `<g color="${INK[b.status]}"><rect x="${x}" y="${y}" width="29" height="16" fill="#171411" stroke="${INK[b.status]}"/><text x="${x + 8}" y="${y + 12}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK[b.status]}">${b.num}</text><svg x="${x + 16}" y="${y + 3.5}" width="9" height="9">${MARK[b.status]}</svg></g>`;
-  };
-  const ring = c => { const b = R.numOf[c.id]; return b ? `<circle cx="${(c.x + c.size / 2) * CELL}" cy="${(c.y + c.size / 2) * CELL}" r="${c.size * CELL / 2 - 1}" fill="none" ${RING[b.status]}/>` : ""; };
-  for (const c of R.vis) {
-    const cx = (c.x + c.size / 2) * CELL, cy = (c.y + c.size / 2) * CELL, r = c.size * CELL / 2 - 4;
-    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.side === "ally" ? "#2e5c6b" : "#7a2c29"}" stroke="${c === R.eye ? "#efe6d5" : "#120f0c"}" stroke-width="2"/>`;
-    g += `<text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#f6eedc">${c.abbr}</text>`;
-    g += `<text x="${cx}" y="${(c.y + c.size) * CELL + 11}" text-anchor="middle" font-size="12" font-weight="600" fill="#efe6d5" stroke="#16110e" stroke-width="3" paint-order="stroke">${esc(c.name)}</text>`;
-    g += ring(c);
-    if (c.z > 0) g += `<rect x="${(c.x + c.size) * CELL - 20}" y="${c.y * CELL - 3}" width="23" height="16" fill="#171411" stroke="#6b5d45"/><text x="${(c.x + c.size) * CELL - 8.5}" y="${c.y * CELL + 9}" text-anchor="middle" font-size="11" font-weight="700" fill="#ece3cf">+${c.z}</text>`;
-    g += badge(c);
-  }
-  for (const c of R.heard) {
-    const cx = (c.x + c.size / 2) * CELL, cy = (c.y + c.size / 2) * CELL, r = c.size * CELL / 2 - 4;
-    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#171411" stroke="#cdbb9d" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="#efe6d5">?</text>`;
-    g += `<text x="${cx}" y="${(c.y + c.size) * CELL + 11}" text-anchor="middle" font-size="12" font-weight="600" fill="#cdbb9d" stroke="#0b0908" stroke-width="3" paint-order="stroke">Heard</text>`;
-    g += ring(c) + badge(c);
-  }
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The map around the viewer">${g}</svg>`;
 }
 
 /* ============ the window ============ */
@@ -470,24 +547,33 @@ function winHtml() {
     + `<span class="g"${isLine ? "" : " hidden"}><span class="lbl">Ties</span><span class="seg"><button type="button" class="b" data-act="side:left" aria-pressed="${S.side === "left"}"${isLine ? "" : " disabled"}>Left</button><button type="button" class="b" data-act="side:right" aria-pressed="${S.side === "right"}"${isLine ? "" : " disabled"}>Right</button></span></span></div>`;
   const by = R.gm ? "<b>Seen by the GM:</b> everyone." : `<b>Seen by ${esc(R.eye.name)}.</b> ${R.heard.length ? "A creature only heard is a \"?\"." : "The dark squares are out of sight."}`;
   const seen = `<div class="seen"><span>${by}${isLine ? ` The Line starts at ${esc(R.user.name)}.` : ""}</span><button type="button" class="b" data-act="snap">Snapshot</button></div>`;
-  const CELL = S.lay === "A" ? 36 : 46;
-  return `${head}<div class="win-body">${bar}${seen}<div class="cols"><div class="mapbox" id="mapbox">${mapSvg(R, CELL)}</div><div class="rcol">${sideHtml(R)}${listHtml(R)}</div></div></div>`;
+  const map = `<div class="pic" id="mapbox">${mapSvg(R)}</div>`;
+  if (S.ver === "col") {
+    const cut = `<div class="cut"><span><b>Side view</b>, under the map: the cut through row ${R.row + 1}${R.row === R.mid ? ", at the Point of Origin" : ""}.</span><button type="button" class="b" data-act="center"${R.row === R.mid ? " disabled" : ""}>Center</button></div>`;
+    return `${head}<div class="win-body">${bar}${seen}<div class="cols"><div class="stack">${map}<div class="pic" id="sidebox">${sideCol(R)}</div></div><div class="rcol">${cut}${listHtml(R)}</div></div></div>`;
+  }
+  return `${head}<div class="win-body">${bar}${seen}<div class="pair"><div><div class="cap"><b>From above</b></div>${map}</div><div><div class="cap side"><b>Side view</b><span>${isLine ? "squares along the Line" : "squares from the Point of Origin"}</span></div><div class="pic" id="sidebox">${sideDist(R)}</div></div></div>${listHtml(R)}</div>`;
 }
 
 /* ============ the page ============ */
 let win, sent;
 function render() {
-  win.className = `win lay-${S.lay.toLowerCase()} theme-${S.look}`;
+  win.className = `win ver-${S.ver} theme-${S.look}`;
   win.innerHTML = winHtml();
   const press = (sel, key, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[key] === val)));
-  press("#lay button", "lay", S.lay); press("#look button", "look", S.look); press("#viewer button", "viewer", S.viewer); press("#cases button", "case", S.caseKey ?? "");
+  press("#ver button", "ver", S.ver); press("#look button", "look", S.look); press("#viewer button", "viewer", S.viewer); press("#cases button", "case", S.caseKey ?? "");
   document.getElementById("ogresay").textContent = `The ogre is ${OGRE_AT[S.ogre].say}.`;
 }
 function setOgre(k) { S.ogre = k; const o = S.scene.find(c => c.id === "ogre"); o.x = OGRE_AT[k].x; o.y = OGRE_AT[k].y; }
+function cutTo(key) {   // the side view cuts through this creature's row
+  const R = evalState(), c = [...R.vis, ...R.heard].find(q => pub(R, q) === key);
+  if (c) S.cutRow = clamp(R.row, c.y, c.y + c.size - 1);
+}
 function act(a) {
   const lim = S.shape === "line" ? [2, 8] : [1, 6];
-  if (a.startsWith("shape:")) { S.shape = a.slice(6); S.n = clamp(S.n, ...(S.shape === "line" ? [2, 8] : [1, 6])); }
+  if (a.startsWith("shape:")) { S.shape = a.slice(6); S.n = clamp(S.n, ...(S.shape === "line" ? [2, 8] : [1, 6])); S.cutRow = null; }
   else if (a.startsWith("side:")) S.side = a.slice(5);
+  else if (a === "center") S.cutRow = null;
   else if (a === "n-") S.n = Math.max(lim[0], S.n - 1);
   else if (a === "n+") S.n = Math.min(lim[1], S.n + 1);
   else if (a === "z-" || a === "z+") {
@@ -509,31 +595,51 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("ctls").addEventListener("click", ev => {
     const b = ev.target.closest("button");
     if (!b) return;
-    if (b.dataset.lay) S.lay = b.dataset.lay;
+    if (b.dataset.ver) S.ver = b.dataset.ver;
     else if (b.dataset.look) S.look = b.dataset.look;
-    else if (b.dataset.viewer) S.viewer = b.dataset.viewer;
-    else if (b.id === "ogre") setOgre((S.ogre + 1) % OGRE_AT.length);
+    else if (b.dataset.viewer) { S.viewer = b.dataset.viewer; S.cutRow = null; }
+    else if (b.id === "ogre") { setOgre((S.ogre + 1) % OGRE_AT.length); S.cutRow = null; }
     else if (b.dataset.case) {
       const c = CASES[b.dataset.case];
-      Object.assign(S, { shape: c.shape, n: c.n, cz: c.cz, pt: { ...c.pt }, side: c.side ?? "left", viewer: "kaela", caseKey: b.dataset.case });
+      Object.assign(S, { shape: c.shape, n: c.n, cz: c.cz, pt: { ...c.pt }, side: c.side ?? "left", viewer: "kaela", caseKey: b.dataset.case, cutRow: null });
       setOgre(0);
     }
     sent.textContent = "";
     render();
   });
-  win.addEventListener("click", ev => { const b = ev.target.closest("button[data-act]"); if (b && !b.disabled) act(b.dataset.act); });
-  let drag = false;
+  win.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-act]"), r = ev.target.closest("button[data-cut]");
+    if (b && !b.disabled) act(b.dataset.act);
+    else if (r) { cutTo(r.dataset.cut); render(); }
+  });
+  let drag = "";
   const point = ev => {
-    const box = document.getElementById("mapbox");
-    if (!box) return;
-    const r = box.querySelector("svg").getBoundingClientRect();
-    S.pt = { x: (ev.clientX - r.left) / r.width * COLS, y: (ev.clientY - r.top) / r.height * ROWS };
+    const box = document.getElementById(drag === "map" ? "mapbox" : "sidebox");
+    if (!box || S.viewer === "none") return;
+    const r = box.querySelector("svg").getBoundingClientRect(), { CELL, AX } = LAY[S.ver];
+    if (drag === "map") {
+      S.pt = { x: (ev.clientX - r.left - AX) / CELL, y: (ev.clientY - r.top) / CELL };
+      const R = evalState(), j = Math.floor(S.pt.x), i = clamp(Math.floor(S.pt.y), 0, ROWS - 1);
+      S.cutRow = R.vis.some(c => j >= c.x && j < c.x + c.size && i >= c.y && i < c.y + c.size) ? i : null;   // on a creature: the cut goes through its row
+    } else {
+      const col = S.ver === "col", z = ZROWS - (ev.clientY - r.top - (col ? 0 : 15)) / CELL, x = (ev.clientX - r.left - SAX) / CELL;
+      if (S.shape === "line") return;
+      if (col) S.pt = { x: S.shape === "burst" ? clamp(Math.round(x), 0, COLS) : clamp(Math.floor(x), 0, COLS - 1) + 0.5, y: S.pt.y };
+      else if (evalState().locked) return;
+      S.cz = clamp(S.shape === "burst" ? Math.round(z) : Math.floor(z), 0, HMAX);
+    }
     S.caseKey = null;
     render();
   };
-  win.addEventListener("pointerdown", ev => { if (ev.button === 0 && ev.target.closest("#mapbox")) { drag = true; ev.preventDefault(); point(ev); } });
+  win.addEventListener("pointerdown", ev => {
+    if (ev.button !== 0) return;
+    const side = ev.target.closest("#sidebox"), tok = ev.target.closest("[data-cr]");
+    if (side && tok && S.ver === "col") { ev.preventDefault(); cutTo(tok.dataset.cr); return render(); }
+    drag = ev.target.closest("#mapbox") ? "map" : side ? "side" : "";
+    if (drag) { ev.preventDefault(); point(ev); }
+  });
   window.addEventListener("pointermove", ev => { if (drag) point(ev); });
-  window.addEventListener("pointerup", () => { drag = false; });
+  window.addEventListener("pointerup", () => { drag = ""; });
   window.addEventListener("keydown", ev => {
     if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
     const k = ev.key.toLowerCase();
@@ -545,11 +651,11 @@ window.addEventListener("DOMContentLoaded", () => {
 </head>
 <body>
 <h1>Area height window</h1>
-<p>A mockup, nothing here is in the system: the window reads the map by itself and lists whom the area hits, as seen by one creature. Click or drag on the map to move the Point of Origin; <kbd>Q</kbd> lowers it and <kbd>E</kbd> raises it.</p>
+<p>A mockup, nothing here is in the system: the window reads the map by itself and shows whom the area hits, from above and from the side, as seen by one creature. Click or drag in either picture to move the Point of Origin; <kbd>Q</kbd> lowers it and <kbd>E</kbd> raises it.</p>
 
 <div class="ctls" id="ctls">
   <div class="ctl">
-    <span class="grp">Layout <span class="seg" id="lay"><button type="button" data-lay="A">A, map left</button><button type="button" data-lay="B">B, map on top</button></span></span>
+    <span class="grp">Side view <span class="seg" id="ver"><button type="button" data-ver="col">By column</button><button type="button" data-ver="dist">By distance</button></span></span>
     <span class="grp">Look <span class="seg" id="look"><button type="button" data-look="dark">Dark</button><button type="button" data-look="light">Light</button></span></span>
     <span class="grp">Viewer <span class="seg" id="viewer"></span></span>
   </div>
