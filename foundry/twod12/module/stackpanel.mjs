@@ -1,6 +1,7 @@
 // Phase 2 UI Overhaul (Option A): the Reaction stack panel. v0.0.638 (Lucas, 2026-12-03, idea A): an order list, numbered from the first to resolve.
 // Anchored to the canvas right edge (beside Foundry's chat sidebar, above the bottom HUD).
 // Pure rendering helpers (stackPanelHtml, formatHeldDamage) have no DOM/Foundry dependency for unit tests (t336).
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 import * as O from "./rxoverlay.mjs";
 import { themePortals } from "./theme.mjs";
@@ -90,7 +91,7 @@ export function rowResult(r) {
   return parts.join(", ") || (r?.result === "done" ? "done" : "");
 }
 
-const faceHtml = r => `<span class="st-face${Number(r.disp) < 0 ? " foe" : Number(r.disp) > 0 ? " ally" : ""}" aria-hidden="true">${r.img ? `<img src="${esc(r.img)}" alt="">` : esc(r.ini ?? "")}</span>`;
+const faceHtml = r => `<span class="st-face${Number(r.disp) < 0 ? " foe" : Number(r.disp) > 0 ? " ally" : ""}" aria-hidden="true">${r.img ? picHtml(r.img, { framed: true }) : esc(r.ini ?? "")}</span>`;
 
 /** Pure (v0.0.638): one row, one line: [grip] [number] face, the Reaction and its creature, its cost, its state or its buttons. */
 function rowHtml(st, r, { num = 0, kid = false, isGM = false, userId = "", canDrag = false, next = false } = {}) {

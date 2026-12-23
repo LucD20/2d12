@@ -2,6 +2,7 @@
 // (Mark Quarry) marks a creature (actor flag twod12.quarry = { uuid, name } of its token). Settings "only against the creature it marked" read it
 // (automation.mjs). The mark ends when an encounter starts and when the marked creature dies or goes Down. What the marker is told then is
 // not code: the "Chat message" settings of its items (Marked Quarry: "At the start of an encounter", "When the creature it marked goes Down").
+import { tokenPic, splitPic, fadeMask } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { postMessages } from "./automation.mjs";
 import * as MK from "./mapmark.mjs";
 const F = "twod12";
@@ -48,7 +49,7 @@ function quarryMarks() {
 function readQuarryMarks() {
   const out = new Map();
   for (const a of markers().filter(x => game.user.isGM || x.isOwner)) {
-    const src = (a.isToken ? a.token?.texture?.src : a.getActiveTokens?.()[0]?.document?.texture?.src) || a.prototypeToken?.texture?.src || a.img || "";
+    const src = tokenPic(a.isToken ? a.token : a.getActiveTokens?.()[0]) || tokenPic(a.prototypeToken) || a.img || "";
     // v0.0.348 (Lucas: "multiple marks on the same target need to show all icons, like two Archers marking the same Quarry"): a list per token
     // pack TALENTS-PT: the other kinds too (a Bound Ally's gold ring); ui-token-bars-conditions: Heraldic Portrait Seals
     for (const q of [quarryOf(a), ...Object.values(a.getFlag?.(F, "marks") ?? {})]) {
@@ -65,7 +66,7 @@ function readQuarryMarks() {
       let w = null; try { w = fromUuidSync(c.originUuid); } catch (err) { w = null; }
       if (!w || w.uuid === doc.actor?.uuid || !(game.user.isGM || w.isOwner)) continue;   // v0.0.942 (Lucas, n898): never on the Witch herself (Lay a Hex is a [Witch] Action on her)
       seen.add(c.originUuid);
-      const src = (w.isToken ? w.token?.texture?.src : w.getActiveTokens?.()[0]?.document?.texture?.src) || w.prototypeToken?.texture?.src || w.img || "";
+      const src = tokenPic(w.isToken ? w.token : w.getActiveTokens?.()[0]) || tokenPic(w.prototypeToken) || w.img || "";
       out.set(doc.uuid, [...(out.get(doc.uuid) ?? []), { src, kind: "hex", color: 0x9a6ad6 }]);
     }
   }
@@ -171,21 +172,24 @@ function drawQuarryMark(token, marks = quarryMarks()) {
     mCircle(back, 0, 0, r * 0.96, isJudge || isBound ? 0x3a2f22 : 0x221a18, 0, 0, 1);
     box.addChild(back);
 
-    if (src) {
+    const ring = new PIXI.Graphics(), { src: pic, k: size } = splitPic(src), big = size > 1;   // v0.0.956: a big picture stands over its ring and fades
+    if (big) box.addChild(ring);
+    if (pic) {
       try {
-        const sp = PIXI.Sprite.from(src);
+        const sp = PIXI.Sprite.from(pic);
         sp.anchor.set(0.5);
-        sp.width = sp.height = r * 1.92;
-        const mask = new PIXI.Graphics();
-        mCircle(mask, 0, 0, r * 0.94, 0xffffff, 0, 0, 1);
+        sp.width = sp.height = r * 1.92 * size;
+        const mask = big ? fadeMask(r) : new PIXI.Graphics();
+        if (!big) mCircle(mask, 0, 0, r * 0.94, 0xffffff, 0, 0, 1);
         sp.mask = mask;
         box.addChild(mask, sp);
       } catch (e) { /* no image: fallback disc */ }
     }
 
+    if (!big) box.addChild(ring);
     const front = new PIXI.Graphics();
     if (isJudge) {
-      mCircle(front, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xf5dc93, 1);
+      mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xf5dc93, 1);
       // Bottom-right gilded cross diamond badge
       const bx = r * 0.74, by = r * 0.74, br = r * 0.42;
       mPoly(front, [bx, by - br, bx + br, by, bx, by + br, bx - br, by], 0x1c150c, Math.max(1.2, r * 0.09), 0xf5dc93, 1);
@@ -193,16 +197,16 @@ function drawQuarryMark(token, marks = quarryMarks()) {
       mLine(front, bx, by - cs, bx, by + cs, cw, 0xf5dc93);
       mLine(front, bx - cs * 0.85, by, bx + cs * 0.85, by, cw, 0xf5dc93);
     } else if (isBound) {
-      mCircle(front, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xd2a75a, 1);
+      mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xd2a75a, 1);
     } else if (isHex) {
-      mCircle(front, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xc39cf0, 1);
+      mCircle(ring, 0, 0, r * 0.98, null, Math.max(2, r * 0.15), 0xc39cf0, 1);
       // Bottom-right eye badge
       const bx = r * 0.74, by = r * 0.74, br = r * 0.42;
       mCircle(front, bx, by, br, 0x1c1226, Math.max(1.2, r * 0.09), 0xc39cf0, 1);
       mPoly(front, [bx - br * 0.7, by, bx, by - br * 0.42, bx + br * 0.7, by, bx, by + br * 0.42], 0xc39cf0, 0, 0, 1);
       mCircle(front, bx, by, br * 0.2, 0x1c1226, 0, 0, 1);
     } else {
-      mCircle(front, 0, 0, r * 0.96, null, Math.max(2, r * 0.14), 0xe86858, 1);
+      mCircle(ring, 0, 0, r * 0.96, null, Math.max(2, r * 0.14), 0xe86858, 1);
       // Bottom-right dark-iron arrowhead badge
       const bx = r * 0.74, by = r * 0.74, br = r * 0.42;
       mCircle(front, bx, by, br, 0x1d1210, Math.max(1.2, r * 0.09), 0xe86858, 1);
@@ -290,7 +294,7 @@ export function registerMarkHooks() {
   Hooks.on("hoverToken", (token, hovered) => { const id = hovered ? token?.id ?? null : (hoveredTok === token?.id ? null : hoveredTok); if (id === hoveredTok) return; hoveredTok = id; if (markNudges.size) drawMarkNudges(); });
   // D35: what the cached marks depend on (a marker's token image or ownership, an unlinked marker's token, a world actor)
   for (const h of ["createToken", "deleteToken", "createActor", "deleteActor"]) Hooks.on(h, forgetQuarryMarks);
-  Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });
+  Hooks.on("updateToken", (doc, ch) => { if (ch && ("texture" in ch || "ring" in ch || "actorLink" in ch || "actorId" in ch || "delta" in ch)) forgetQuarryMarks(); });
   Hooks.on("updateActor", (actor, ch) => { if (ch && ("ownership" in ch || "prototypeToken" in ch || "img" in ch)) forgetQuarryMarks(); });
   Hooks.on("updateActor", (actor, change) => { const f = change?.flags?.twod12; if (f && ("quarry" in f || "-=quarry" in f || "marks" in f || "-=marks" in f)) redrawQuarryMarks(); });
   // v0.0.898: a hex comes and goes with its Effect

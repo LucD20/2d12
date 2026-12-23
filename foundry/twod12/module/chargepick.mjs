@@ -7,6 +7,7 @@
 //   - pickStraightLine (an Advance of up to N squares toward a target)
 // The two pickers share their geometry (chargeAims, chargePath, sitframe.mjs chargeEndAt) and keep their own map tools and bars. They are
 // not merged into one function: that needs Foundry to try (foundry/foundry-backlog.md, THE MOVEMENT CODE'S AUDIT).
+import { tokenPic, ghostSprite } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import * as MK from "./mapmark.mjs";
 import { tokenCells, cellAt, outlineCells, emanationCells, fillCells } from "./template.mjs";
 import { esc } from "./roll.mjs";
@@ -175,7 +176,7 @@ export function openChargePicker(c, token) {
   // the chosen one in a gold frame; the token under the mouse on the map outlines its row (P6 A)
   let hoverId = "";
   const drawCands = () => {
-    pickEl.innerHTML = cands.map(x => creatureRowHtml({ id: x.t.id, label: x.t.name, img: x.t.document?.texture?.src || x.t.actor?.img || "", num: String(x.n), hideName: !tokenNameShown(x.t), why: x.ok ? "" : x.why, on: target?.id === x.t.id, off: !x.ok, cls: hoverId === x.t.id ? "hover" : "" })).join("");
+    pickEl.innerHTML = cands.map(x => creatureRowHtml({ id: x.t.id, label: x.t.name, img: tokenPic(x.t) || x.t.actor?.img || "", num: String(x.n), hideName: !tokenNameShown(x.t), why: x.ok ? "" : x.why, on: target?.id === x.t.id, off: !x.ok, cls: hoverId === x.t.id ? "hover" : "" })).join("");
   };
   pickEl.addEventListener("click", async ev => { const b = ev.target.closest(".lb-opt[data-id]"); if (!b || b.disabled) return; ev.preventDefault(); ev.stopPropagation(); const t = canvas.tokens?.get?.(b.dataset.id); if (t && t.id !== target?.id) await setTarget(t); });
   const hoverHook = Hooks.on("hoverToken", (tok, on) => { const id = on && cands.some(x => x.t.id === tok?.id) ? tok.id : ""; if (id === hoverId && on) return; if (!on && tok?.id !== hoverId) return; hoverId = id; pickEl.querySelectorAll(".lb-opt").forEach(b => b.classList.toggle("hover", !!id && b.dataset.id === id)); });
@@ -223,7 +224,7 @@ export function openChargePicker(c, token) {
       const x0 = ctr(illegal[0]), k = gs * 0.18; gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
     }
     // the faint portrait where it stops
-    try { const src = doc.texture?.src; if (src && cur.stop && !short) { const sp = PIXI.Sprite.from(src), t = r.tl(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+    try { if (cur.stop && !short) { const t = r.tl(cur.stop), sp = ghostSprite(doc, { x: t.x, y: t.y, w: W * gs, h: H * gs }); if (sp) marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
     if (cur.stop && !short) { const t = r.tl(cur.stop); gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4); }   // v0.0.466: where it stops, outlined in gold
     if (cur.stop) {
       const p = ctr(cur.stop), who = cur.inReach.some(t => t.id === target.id);
@@ -403,7 +404,7 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
       setTieFlip(bar.querySelector(".lb-tie"), !!cur?.ties, side);
       const pickEl = bar.querySelector(".lb-opts");
       if (pickEl) {
-        pickEl.innerHTML = tgt ? "" : cands.map((t, k) => creatureRowHtml({ id: t.id, label: t.name, img: t.document?.texture?.src || t.actor?.img || "", num: String(k + 1), hideName: !tokenNameShown(t), on: false, off: false })).join("");
+        pickEl.innerHTML = tgt ? "" : cands.map((t, k) => creatureRowHtml({ id: t.id, label: t.name, img: tokenPic(t) || t.actor?.img || "", num: String(k + 1), hideName: !tokenNameShown(t), on: false, off: false })).join("");
       }
       if (!tgt || !cur) {
         go.disabled = true; go.textContent = "Advance";
@@ -427,7 +428,7 @@ export async function pickStraightLine(actor, token, { max = 5, target = null, t
         gfx.lineStyle(4, MK.RED, 1).moveTo(x0.x - k, x0.y - k).lineTo(x0.x + k, x0.y + k).moveTo(x0.x + k, x0.y - k).lineTo(x0.x - k, x0.y + k);
       }
       if (cur.stop) {
-        try { const src = doc.texture?.src; if (src && cur.chosen > 0) { const sp = PIXI.Sprite.from(src), t = tl0(cur.stop); sp.alpha = 0.35; sp.width = W * gs; sp.height = H * gs; sp.position.set(t.x, t.y); marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+        try { if (cur.chosen > 0) { const t = tl0(cur.stop), sp = ghostSprite(doc, { x: t.x, y: t.y, w: W * gs, h: H * gs }); if (sp) marks.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
         const t = tl0(cur.stop);
         gfx.lineStyle(3, MK.GOLD, 1); gfx.drawRect(t.x + 2, t.y + 2, W * gs - 4, H * gs - 4);
         const p = ctr(cur.stop);

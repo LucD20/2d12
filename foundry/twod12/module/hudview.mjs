@@ -4,6 +4,7 @@
 //   kind over columns by Frequency, the side panel), or folded to one line. Several tokens: their cards.
 //   The marks (book/research/ui-marks-and-state.md): AP squares, the Reaction Point a diamond, Strikes slashes, a hairline between them, the same shapes
 //   on every turn (the carousel's out-of-turn diamonds of v0.0.201 are gone); a filled mark is one still there. AP above the maximum (an effect that grants AP) and a second Reaction Point add marks of the same kind.
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { placedHtml } from "./marks.mjs";   // v0.0.532: the Marks entry (the marks a creature placed; not the AP marks below)
 import { esc, wash, condGlyphHtml } from "./util.mjs";
 import { pingLink, cardLink, linkFirst } from "./sitnames.mjs";   // v0.0.592 (the Situational tab, R8): names that ping or open a card
@@ -59,7 +60,7 @@ export function partyCardHtml(c) {
     return `<div><b${k ? ` class="${k}"` : ""}>${esc(v)}</b><small>${esc(l)}</small></div>`;
   };
   return `<div class="hb-pc" data-hud="party" data-key="${esc(c.key)}" role="button" tabindex="0">`
-    + `<div class="top">${c.img ? `<img class="av" src="${esc(c.img)}" alt="">` : `<span class="av">${esc(c.ini ?? "")}</span>`}<div><div class="nm">${esc(c.name)}</div><div class="cl">${esc(c.sub ?? "")}</div></div></div>`
+    + `<div class="top">${c.img ? picHtml(c.img, { cls: "av" }) : `<span class="av">${esc(c.ini ?? "")}</span>`}<div><div class="nm">${esc(c.name)}</div><div class="cl">${esc(c.sub ?? "")}</div></div></div>`
     + `<div class="st">${stat(c.ad, "AD", "", c.adCls)}${stat(c.wd, "WD", "", c.wdCls)}${stat(c.speed, "Speed", c.speedTip, c.speedCls)}${stat(c.rally ?? "—", "Rally")}</div>`
     + `<div class="row">${c.marks ?? ""}${c.esc ?? ""}${tagHtml(c.tag) || (c.guard ? `<span class="hb-tag">Guard ${n0(c.guard)}</span>` : "<span></span>")}</div>`
     + `${barsHtml(c.bars)}<div class="cond">${esc(c.cond || "")}&nbsp;</div></div>`;
@@ -211,7 +212,7 @@ export function hidingHtml(h) {
 export function targetGlanceHtml(t) {
   if (!t) return "";
   const ini = String(t.name ?? "?").slice(0, 2).toUpperCase();
-  const por = t.img ? `<img class="tg-img" src="${esc(t.img)}" alt="">` : `<span class="tg-ini">${esc(ini)}</span>`;
+  const por = t.img ? picHtml(t.img, { cls: "tg-img", framed: true }) : `<span class="tg-ini">${esc(ini)}</span>`;
   const pills = (t.pills ?? []).length
     ? `<div class="tg-states">${t.pills.map(p => `<span class="tg-pill${p.cls ? ` ${esc(p.cls)}` : ""}">${esc(p.text)}</span>`).join("")}</div>`
     : "";
@@ -344,7 +345,7 @@ export function orderPaneHtml(o, all = false) {
   // up next first: those after the acting creature, then from the top of the order (who already acted this round, muted: I4 B)
   const at = rows.indexOf(big), rest = [...rows.slice(at + 1), ...rows.slice(0, at)], shown = all ? rest : rest.slice(0, ORDER_SHOWN), more = rest.length - shown.length;
   const marks = r => `<div class="tp-marks ${esc(r.marksKind ?? (r.acting ? "turn" : "react"))}">${r.marks ?? ""}</div>`;
-  const row = r => `<div class="it-row ${orderCls(r, o)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por"><img src="${esc(r.img ?? "")}" alt=""></span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
+  const row = r => `<div class="it-row ${orderCls(r, o)}" data-hud="orderpick" data-id="${esc(r.id)}">${orderSeal(r)}<span class="it-por">${picHtml(r.img)}</span><span class="it-name">${esc(r.name)}</span>${orderBadges(r)}${marks(r)}</div>`;
   let act = "";
   if (big.acting) {
     const m = big.move;
@@ -356,7 +357,7 @@ export function orderPaneHtml(o, all = false) {
     const next = o.canAct ? `<button type="button" class="tp-next" data-hud="ordertc" data-tc="next" aria-label="End this turn">Next <i class="fa-solid fa-forward-step"></i></button>` : "";
     act = `${move}<div class="tp-act-btns">${swap}${next}</div>`;
   }
-  const bigHtml = `<div class="it-big ${orderCls(big, o)}" data-hud="orderpick" data-id="${esc(big.id)}"><div class="it-por tp-por"><img src="${esc(big.img ?? "")}" alt="">${orderSeal(big)}${orderBadges(big)}</div><div class="it-name tp-name">${esc(big.name)}</div><div class="it-side tp-band">${big.acting ? "Acting" : big.frozen ? "Frozen" : started ? sideWord(big.side) : "First"}</div>${marks(big)}${act}</div>`;
+  const bigHtml = `<div class="it-big ${orderCls(big, o)}" data-hud="orderpick" data-id="${esc(big.id)}"><div class="it-por tp-por">${picHtml(big.img)}${orderSeal(big)}${orderBadges(big)}</div><div class="it-name tp-name">${esc(big.name)}</div><div class="it-side tp-band">${big.acting ? "Acting" : big.frozen ? "Frozen" : started ? sideWord(big.side) : "First"}</div>${marks(big)}${act}</div>`;
   const moreBtn = more > 0 ? `<button type="button" class="it-more" data-hud="ordermore">+${more} more</button>` : all && rest.length > ORDER_SHOWN ? '<button type="button" class="it-more" data-hud="ordermore">Fewer</button>' : "";
   return `<div class="h3-init${started ? "" : " prep"}${gm ? " gm" : ""}${all ? " all" : ""}">${head}<div class="it-c3">${bigHtml}<div class="it-next"><div class="it-list">${shown.map(row).join("")}</div>${moreBtn}</div></div></div>`;
 }
@@ -383,7 +384,7 @@ function idHtml(m) {
   const d = Object.fromEntries((m.defs ?? []).filter(x => x.key).map(x => [x.key, x]));
   const defCell = k => d[k] ? `<button type="button" class="h3-sc def${d[k].cls ? ` is-${esc(d[k].cls)}` : ""}" data-hud="statpop" data-stat="${esc(k)}" aria-expanded="false" aria-label="${esc(d[k].tip ?? d[k].word)}"><span class="k">${esc(d[k].word)}</span><b>${esc(d[k].value)}</b></button>` : "";
   const attrBtn = x => `<button type="button" class="h3-sc at" data-hud="attr" data-key="${esc(x.data?.key ?? "")}" aria-label="${esc(`${x.word}: click a Check, Shift-click a Save`)}"><span class="k">${esc(x.label ?? x.word)}</span><b>${esc(x.value)}</b></button>`;
-  const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
+  const por = `<div class="hb-por" data-hud="sheet" data-tab="actions" aria-label="Open Sheet">${m.img ? picHtml(m.img, { framed: true }) : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}${n0(m.guard) > 0 ? `<span class="h3-guard" aria-label="Guard ${n0(m.guard)}">${n0(m.guard)}</span>` : ""}<button type="button" class="hb-fold" data-hud="fold" aria-label="Fold the HUD">&#9662;</button></div>`;
   const surgeHtml = m.surge ? (() => {
     // v0.0.613 (playtest 24, I2, mockup pt24/hud B): the value alone at rest; the change shows only when it happens (hud.mjs paintSurge fills .fx)
     return `<button type="button" class="h3-surge" data-hud="surgepop" aria-expanded="false" aria-label="${esc(`Surge ${n0(m.surge.value)}: click to edit and view history`)}"><span class="k">Surge</span><span class="v"><b>${n0(m.surge.value)}</b></span><span class="fx" aria-hidden="true"></span></button>`;
@@ -427,7 +428,7 @@ export function tokenBarHtml(m) {
 }
 /** The bar as v0.0.390 drew it (the folded line still uses it). */
 function oldBarHtml(m) {
-  const por = `<div class="hb-por">${m.img ? `<img src="${esc(m.img)}" alt="">` : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}<button type="button" class="hb-fold" data-hud="fold" aria-label="${m.folded ? "Unfold the HUD" : "Fold the HUD"}">${m.folded ? "&#9652;" : "&#9662;"}</button></div>`;
+  const por = `<div class="hb-por">${m.img ? picHtml(m.img, { framed: true }) : `<span>${esc((m.name ?? "?").slice(0, 2).toUpperCase())}</span>`}<button type="button" class="hb-fold" data-hud="fold" aria-label="${m.folded ? "Unfold the HUD" : "Fold the HUD"}">${m.folded ? "&#9652;" : "&#9662;"}</button></div>`;
   const escIn = m.escMax ? `<span class="k">Esc.</span>${escHtml(m.escN, m.escMax)} <b>${n0(m.escN)}</b>` : "", esc6 = escIn ? `<span>${escIn}</span>` : "";
   if (m.folded) {
     return `<div class="hb-bar-wrap folded">${por}<div class="hb-fl"><b class="nm">${esc(m.name)}</b>${barHtml(m.bars?.[0] ?? { name: "Vigor", cls: "v", left: 0, max: 1 })}<span><span class="k">Guard</span><b>${n0(m.guard)}</b></span>${m.marks ? `<span><span class="k">AP</span>${m.marks}</span>` : ""}${esc6}${m.cond ? `<span class="m">${esc(m.cond)}</span>` : ""}</div>${sideHtml({ ...(m.side ?? {}), hands: null, conds: [], notes: "", rx: null })}</div>`;

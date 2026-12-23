@@ -3,6 +3,7 @@
 // it can end on shown on the map (choosePush for a Pushed or a Pulled, choosePath for a Slid or a Reposition), the move itself (moveThrough,
 // as moveops.mjs "forced": no payment, no movement Reaction), Collision and its damage. Then the GM's Alt-drag, which moves any token as
 // Forced Movement (forcedDrag, with its preview). The geometry is forcedgeo.mjs (pure); what blocks a forced move is move.mjs's (forcedWays).
+import { tokenPic, ghostSprite } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import * as MK from "./mapmark.mjs";
 import { esc } from "./roll.mjs";
 import { fillCells, tokenCells, cellCenter, outlineCells, tokensInEmanation, cellAt, emanationCells } from "./template.mjs";
@@ -178,7 +179,7 @@ function choosePush(origin, target, N, mode = "push") {
       // Ghost token preview + gold landing border (matching Charge) so Large creatures' exact landing footprint is obvious
       if (current.result.done > 0) {
         const landTl = canvas.grid.getTopLeftPoint({ i: tl.i + endSh.di, j: tl.j + endSh.dj });
-        try { const src = target.document?.texture?.src; if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(landTl.x, landTl.y); plates.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+        try { const sp = ghostSprite(target, { x: landTl.x, y: landTl.y, w: w * gs, h: h * gs }); if (sp) plates.addChildAt(sp, 0); } catch (e) { /* no picture */ }
         gfx.lineStyle(3, MK.GOLD, 1).drawRect(landTl.x + 2, landTl.y + 2, w * gs - 4, h * gs - 4);
       }
       // v0.0.468: the plate short (the HUD says the rest): "Pushed 2", or the Collision and its damage
@@ -345,7 +346,7 @@ function choosePath(origin, target, N, mode = "slid", { withinReach = false } = 
       const endSh = path[r.done] ?? path[0];
       const showGhost = sh => {
         const landTl = canvas.grid.getTopLeftPoint({ i: tl.i + sh.di, j: tl.j + sh.dj });
-        try { const src = target.document?.texture?.src; if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(landTl.x, landTl.y); nums.addChildAt(sp, 0); } } catch (e) { /* no picture */ }
+        try { const sp = ghostSprite(target, { x: landTl.x, y: landTl.y, w: w * gs, h: h * gs }); if (sp) nums.addChildAt(sp, 0); } catch (e) { /* no picture */ }
         gfx.lineStyle(3, MK.GOLD, 1).drawRect(landTl.x + 2, landTl.y + 2, w * gs - 4, h * gs - 4);
       };
       const fs = Math.max(12, Math.round(gs * 0.16));
@@ -606,7 +607,7 @@ async function orderForced(targets, { cfg, ctx, mode, origin, N }) {
   const idx = await askOrder({
     title: `${label}: the order`, name: actName || `${label} ${N}`, sub: actName ? forcedStat(mode, N).replace(/ squares?$/, "") : "", icon: "fa-list-ol",
     text: `${targets.length} creatures are moved one at a time: each is placed before the next.`,
-    rows: targets.map(t => { const d = distanceFor(cfg, ctx, t, N); return { name: t.name, img: t.document?.texture?.src || t.actor?.img || "", note: d === N ? "" : `${label} ${d}` }; }),
+    rows: targets.map(t => { const d = distanceFor(cfg, ctx, t, N); return { name: t.name, img: tokenPic(t) || t.actor?.img || "", note: d === N ? "" : `${label} ${d}` }; }),
     verb: "Don't move", confirm: "Begin", count: n => (n ? `${n} to move, top first` : "None is moved")
   });
   return inOrder(targets, idx);
@@ -666,7 +667,7 @@ async function pushPicker(cfg, ctx, mode, origin, N) {
     const oName = pingLink(origin.name, origin.document?.uuid ?? origin.id);
     const pick = await pickBar({ icon: "fa-hand", done: "Done: the rest stay", cancel: false,
       text: actName ? `<b>${cardLink(actName, actUuid)}</b> <span class="lb-tag">${forcedStat(mode, N).replace(/ squares?$/, "")}</span>${forcedDir(mode, oName)}` : `<b>${forcedStat(mode, N).replace(/ squares?$/, "")}</b>: ${forcedDir(mode, oName)}`,
-      options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: t.name, why: movedIds.has(t.id) ? "Moved" : d === N ? "" : `${label} ${d}`, token: t, img: t.document?.texture?.src || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
+      options: all.map((t, n) => { const d = distanceFor(cfg, ctx, t, N); return { id: String(n), label: t.name, why: movedIds.has(t.id) ? "Moved" : d === N ? "" : `${label} ${d}`, token: t, img: tokenPic(t) || t.actor?.img || "", off: movedIds.has(t.id) }; }) });   // v0.0.397: a square with its picture   // v0.0.248: its token on the map can be clicked too; v0.0.249: its own distance by Tier
     if (pick == null || pick === "done") break;
     const t = all[Number(pick)];
     if (!t || movedIds.has(t.id)) break;
@@ -764,8 +765,8 @@ export function drawDragPreview(preview) {
   dragGfx.addChild(g);
   if (r.done > 0) {
     try {
-      const src = orig.document?.texture?.src;
-      if (src) { const sp = PIXI.Sprite.from(src); sp.alpha = 0.35; sp.width = w * gs; sp.height = h * gs; sp.position.set(at.x, at.y); dragGfx.addChild(sp); }
+      const sp = ghostSprite(orig, { x: at.x, y: at.y, w: w * gs, h: h * gs });
+      if (sp) dragGfx.addChild(sp);
     } catch (e) { /* no picture */ }
   }
   const txt = `Forced: ${r.done} sq.${r.block ? ` · hits ${r.block.type === "wall" ? "a wall" : r.block.token?.name ?? "a creature"}: ${r.damage.self} Vigor${r.block.type === "creature" ? " each" : ""}` : ""}`;

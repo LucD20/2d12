@@ -3,6 +3,7 @@
 // The card is drawn for each viewer (the render hook in twod12.mjs calls render with that viewer's view): the GM sees everything; a player may have
 // the enemy Defenses or the target details hidden by the GM; Designer mode (a client setting) adds the odds, the Ruler line and the Mithril mark.
 // The message's stored content is the GM's view without Designer mode (the fallback when the hook can't run).
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc, wash, tierOfLabel } from "./util.mjs";
 import { TWOD12 } from "./config.mjs";   // v0.0.457: the damage types' colors
 import { mergeDiceLine } from "./dicemerge.mjs";
@@ -555,7 +556,7 @@ export function saveCardHtml(m, view = FULL_VIEW) {
       const i = cs.findIndex(c => (r.uuid && c.uuid === r.uuid) || (!r.uuid && c.name === r.name)), c = cs[i];
       if (!((r.state === "done" || r.state === "stop") && c?.result)) return cp.rowHtml(r, k);
       const crit = !!(r.crit ?? c.result.crit);
-      const face = `<span class="chn-av">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`;
+      const face = `<span class="chn-av">${r.img ? picHtml(r.img, { framed: true }) : ""}</span>`;
       const nameBtn = `<button type="button" class="cc-cnbtn cc-svbtn" data-cc-toggle="s${i}" aria-expanded="false">${tierPill(c.result.tier, crit)}${face}<span class="cc-cname">${esc(c.name)}</span><span class="cc-svtot">${c.result.total}</span></button>`;
       const mark = r.state === "stop" ? `<span class="chn-stopmark">${fai("fa-ban")} Stops</span>` : "";
       const di = d ? d.rows.findIndex(x => (x.uuid && x.uuid === c.uuid) || (!x.uuid && x.name === c.name)) : -1, a = di >= 0 && !view.hideTgt ? d.actsOf(di) : null;
@@ -689,7 +690,7 @@ const chainMargin = ch => { const stop = (ch.rows ?? []).find(r => r.state === "
 /** Pure: the Check chips that roll against the targets' DCs (dc:targets) are words on a card that has a chain: its Begin buttons roll them. */
 export const unchainChips = html => String(html ?? "").replace(/<div class="cc-chkrow">([\s\S]*?)<\/div>/g, (d, inner) => (checkChipsOf(inner).every(a => /dcTargets/.test(a)) ? "" : d)).replace(/<a\b[^>]*data-twod12-inline="Check"[^>]*>[\s\S]*?<\/a>/g, a => (/dcTargets/.test(a) ? a.replace(/<[^>]*>/g, "").trim() : a));
 function chainRowHtml(r, n, ch, view, canOrder, total) {
-  const face = `<span class="chn-av">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`, num = `<span class="chn-num">${n + 1}</span>`, name = `<span class="cc-cname">${esc(r.name)}</span>`;
+  const face = `<span class="chn-av">${r.img ? picHtml(r.img, { framed: true }) : ""}</span>`, num = `<span class="chn-num">${n + 1}</span>`, name = `<span class="cc-cname">${esc(r.name)}</span>`;
   const attrs = `data-i="${r.i}"`;
   if (ch.cur === -1) {
     const grip = canOrder ? `<span class="chn-grip" role="button" tabindex="0" aria-label="Drag ${esc(r.name)} to change the order">${fai("fa-grip-vertical")}</span>` : "";

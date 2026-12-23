@@ -13,6 +13,7 @@
 //   subs: [[key, name]] (the damage types a typed line can take)
 // }
 // state: { off: { effect: true }, x: { id: bool }, emp: { on, to, kind }, critKind, hand: [{ dice, pool, sub, name }], fold: { key: true } }
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc, wash } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";
 import { EMPOWERED_DIE } from "./roundrules.mjs";
@@ -175,7 +176,7 @@ const poolIcon = p => (p === "M" ? '<i class="dti dti-r rd-pr" aria-hidden="true
 const subB = s => (s ? ` <b class="rd-sub" style="${subStyle(s)}">${esc(s)}</b>` : "");
 const amtHtml = a => (a?.t ? `${a.pool ? poolIcon(a.pool) : ""} ${esc(a.t)}${subB(a.sub)}` : "");
 const chev = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
-const cImg = (img, cls = "rd-cimg") => (img ? `<img class="${cls}" src="${esc(img)}" alt="">` : "");
+const cImg = (img, cls = "rd-cimg") => (img ? picHtml(img, { cls }) : "");
 const pickHtml = p => `<span class="dw-pick"><span class="dw-pickl">${esc(p.label)}</span><span class="rd-vers" role="group" aria-label="${esc(p.label)}">${p.opts.map(o => `<button type="button" data-act="pick" data-k="${esc(p.k)}" data-v="${esc(o.v)}" aria-pressed="${!!o.on}">${o.pool ? `${poolIcon(o.pool)} ` : ""}${esc(o.label)}</button>`).join("")}</span></span>`;
 export function dwLineHtml(l) {
   const live = !!l.act, tag = live ? "button" : "div";

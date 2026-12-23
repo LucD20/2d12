@@ -79,7 +79,7 @@ export function groupPalette(app, html) {
   // v0.0.503 (Lucas on v0.0.502: "it should allow to click on the whole selection box it appears when you hover"; "Right-clicking isnt reducing"):
   // the whole row is the button, and the system handles it itself (Foundry's handler on the icon no longer reached the valued rule): a click
   // toggles the condition (a valued one already on: +1; Shift: its settings, Ctrl: remove), a right-click lowers a valued one by 1 (at 1 it goes)
-  // or does Foundry's right-click on the others (effects.mjs wrapConditions, through toggleStatusEffect)
+  // and takes the others off, v0.0.956 (effects.mjs wrapConditions, through toggleStatusEffect)
   const actor = (app?.document ?? app?.object)?.actor;
   const act = async (ev, right) => {
     const row = ev.target.closest?.("[data-status-row]");
@@ -88,7 +88,7 @@ export function groupPalette(app, html) {
     const id = row.dataset.statusRow, on = !!actor.statuses?.has?.(id);
     // v0.0.530 (hq-lingering): Lingering already on: another one (of another subtype, they run together), or end one, in the pick bar
     // v0.0.613 (playtest 24, I3, mockup C): no question any more: the click only adds another (each one is ended by the ✕ on its line in the
-    // HUD's Situational tab, the Lingering entry; a right-click still removes as Foundry does)
+    // HUD's Situational tab, the Lingering entry; a right-click takes them all off)
     if (id === "lingering" && on && !right) {
       try { await actor.toggleStatusEffect(id, { active: true, twod12Add: true }); } catch (e) { console.warn("twod12 | Lingering from the HUD", e); }
       try { globalThis.canvas?.hud?.token?.render?.(); } catch (e) { /* no HUD open */ }

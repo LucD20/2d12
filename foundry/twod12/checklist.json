@@ -383,6 +383,33 @@
      "rev": 1
     },
     {
+     "id": "n956-token-size",
+     "v": "v0.0.956",
+     "title": "Token pictures at the token's size",
+     "setup": "The same fight, Turn order \"In the HUD\". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2.",
+     "steps": [
+      {
+       "do": "Look at both in the Order tab and in the HUD (select one, target the other).",
+       "expect": "Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut."
+      },
+      {
+       "do": "Set Turn order back to the strip, then attack with Ragde.",
+       "expect": "The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable."
+      },
+      {
+       "do": "Have **Tirza (level 1)** use Lay a Hex on the ogre.",
+       "expect": "The mark's seal shows Tirza at their token's size, whole and centered in its ring."
+      },
+      {
+       "do": "Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.",
+       "expect": "Prone goes. Vulnerable drops to 1, and the next right-click removes it."
+      }
+     ],
+     "do": "The same fight, Turn order \"In the HUD\". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2. Look at both in the Order tab and in the HUD (select one, target the other). Set Turn order back to the strip, then attack with Ragde. Have **Tirza (level 1)** use Lay a Hex on the ogre. Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.",
+     "expect": "Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut. The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable. The mark's seal shows Tirza at their token's size, whole and centered in its ring. Prone goes. Vulnerable drops to 1, and the next right-click removes it.",
+     "rev": 1
+    },
+    {
      "id": "n941-order-tabs",
      "v": "v0.0.941",
      "title": "Which tab opens",

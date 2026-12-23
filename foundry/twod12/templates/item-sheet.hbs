@@ -8,7 +8,7 @@
 {{else}}
 <div class="twod12 sheet item{{#if styled}} sk{{/if}}">
   <header class="head">
-    <img src="{{item.img}}" data-edit="img" data-action="editImage" width="48" height="48" alt="">
+    <img src="{{headImg}}" data-edit="img" data-action="editImage" width="48" height="48" alt="">
     {{#if fxHeadLine}}<div class="fr-namecol"><input class="name" type="text" name="name" value="{{item.name}}" placeholder="Name"><p class="fr-headline">{{{fxHeadLine}}}</p></div>
     {{else}}<input class="name" type="text" name="name" value="{{item.name}}" placeholder="Name">{{/if}}
   </header>

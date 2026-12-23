@@ -4,6 +4,7 @@
 // static ring for routine Triggers while an Interrupt waits — promoting automatically once the Interrupt is answered), fanned haloed arcs for
 // used Reactions in the unified palette with stack-synced pins (#2, #3...), square-grid outlines for area Reactions, compact "Self · <Name>"
 // chips for self-targeted Reactions, and hover dimming (28% on non-hovered items) synced with the Reaction Stack panel (.st-row).
+import { ghostSprite } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { addOnTop, attentionRing, plate, numberPin, zoomScale, clearPlateSpots, claimPlateSpot, squarePerimeter, Z, INK, GOLD, GOLD_HI, PLATE_BG } from "./mapmark.mjs";
 import { UI_HEX } from "./config.mjs";
 import { stackNumbers, stackOrder } from "./stackorder.mjs";   // v0.0.638: the stack numbered 1, 2, 3 from the first to resolve
@@ -221,7 +222,7 @@ function drawOne(st, gs, fs) {
       placePlate(labels, pl, b.backAt.x + bw / 2, b.backAt.y - 4, { prefer: "up", alpha: baseAlpha });
     }
     if (b.start && b.face?.img) {
-      try { const sp = PIXI.Sprite.from(b.face.img); sp.alpha = 0.35 * baseAlpha; sp.width = (b.start.w ?? 1) * gs; sp.height = (b.start.h ?? 1) * gs; sp.position.set(b.start.x, b.start.y); layer.addChildAt(sp, 0); } catch (e) { /* no image */ }
+      try { const sp = ghostSprite(b.face.img, { x: b.start.x, y: b.start.y, w: (b.start.w ?? 1) * gs, h: (b.start.h ?? 1) * gs, alpha: 0.35 * baseAlpha }); if (sp) layer.addChildAt(sp, 0); } catch (e) { /* no image */ }
     }
     if (startC) {
       const p1 = pin("#1", Math.round(fs * 0.8), RED, baseAlpha);

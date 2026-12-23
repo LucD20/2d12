@@ -2,6 +2,7 @@
 // before they are resolved one at a time. It is [Chain]'s order list (chainrun.mjs, chatcards.mjs chainRowHtml: drag a row, the arrows, remove)
 // in a pick window (pickwindow.mjs): the same pure stack (orderstack.mjs moveRow, setOrder, dragOrder), the same row. Nothing is stored: the
 // answer is the order, and the caller resolves it. First user: Forced Movement against several creatures (forcedmove.mjs pushFlow).
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { moveRow, setOrder, dragOrder } from "./orderstack.mjs";
 import { esc } from "./util.mjs";
 
@@ -26,7 +27,7 @@ export function orderListHtml(st, { verb = "Remove" } = {}) {
   const rows = orderedRows(st), n = rows.length;
   const btn = (icon, label, act, cls, off) => `<button type="button" class="pw-ord-btn ${cls}" data-pwact="ord:${act}" aria-label="${esc(label)}"${off ? " disabled" : ""}>${fai(icon)}</button>`;
   const row = (r, k) => `<div class="pw-ord-it" data-i="${r.i}"><span class="pw-ord-grip" aria-label="Drag ${esc(r.name)} to change the order">${fai("fa-grip-vertical")}</span><span class="pw-ord-num">${k + 1}</span>`
-    + `<span class="pw-ord-av">${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span><span class="pw-ord-name">${esc(r.name)}</span>${r.note ? `<span class="pw-ord-note">${esc(r.note)}</span>` : ""}`
+    + `<span class="pw-ord-av">${r.img ? picHtml(r.img, { framed: true }) : ""}</span><span class="pw-ord-name">${esc(r.name)}</span>${r.note ? `<span class="pw-ord-note">${esc(r.note)}</span>` : ""}`
     + `<span class="pw-ord-ctl">${btn("fa-chevron-up", `Move ${r.name} earlier`, `up:${r.i}`, "mv", k === 0)}${btn("fa-chevron-down", `Move ${r.name} later`, `down:${r.i}`, "mv", k === n - 1)}${btn("fa-xmark", `${verb} ${r.name}`, `rm:${r.i}`, "rm", false)}</span></div>`;
   return `<div class="pw-ord">${rows.map(row).join("")}</div>`;
 }

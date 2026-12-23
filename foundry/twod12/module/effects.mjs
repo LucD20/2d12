@@ -996,7 +996,7 @@ export function panelCardHtml(e, actor, { dur = "", note = "" } = {}) {
   const text = hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description);
   const by = e.origin && e.origin !== actor?.uuid ? (fromUuidSync(e.origin)?.name ?? "") : "";
   return fxTipHtml({ name, dur: dur || "until removed", text: [text, note].filter(Boolean).join(" "), what: effectWhat(e), source: by ? `From ${by}` : "",
-    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Shift+right-click: remove" });
+    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
 /**
  * Pure (v0.0.621, Lucas picked mockup effect-dock-tip B; he asked for this hover text): the Effect dock's hover card, a small stat block.
@@ -1034,7 +1034,7 @@ function dockTipOf(e, actor) {
   const text = String(hoverOf(e.getFlag(F, "hover"), e.getFlag(F, "description") ?? e.description) ?? "").replace(/\s*Lasts [^.]*\.\s*$/, "").trim();
   return dockTipHtml({ name, left, text, off: shadowed(actor).get(e.id) ?? "", guard: gl > 0 ? (gm > gl ? `${gl} of ${gm} left` : `${gl} left`) : "",
     ends: ends || durEndsLine(d) || (parent ? "" : "Until removed"), from: by, act: actOf(e), withName: parent?.name ?? "",
-    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Shift+right-click: remove" });
+    controls: valued || counter ? "Click: +1 · Right-click: −1 · Shift+click: settings · Ctrl+click: remove" : "Click: open · Right-click: remove" });
 }
 let tipEl = null;
 function showDockTip(iconEl) {
@@ -1110,12 +1110,7 @@ export function setupPanel() {
     if (!el) return;
     ev.preventDefault();
     const actor = currentActor();
-    if (!actor?.isOwner) return ui.notifications.warn("You can't remove effects from this character.");
-    const fx = actor.effects.get(el.dataset.effectId);
-    if (isExhaustedFx(fx) && actor.type === "character") return void (await bumpExhausted(actor, -1));   // a condition with a value: right-click is -1
-    if (isValued(fx)) return void (await bumpValued(fx, -1));
-    if (!ev.shiftKey) { ui.notifications?.info?.("Shift+right-click to remove this effect."); return; }
-    await fx?.delete();
+    await lowerEffect(actor, actor?.effects.get(el.dataset.effectId));
   });
   panel.addEventListener("click", ev => {
     const el = ev.target.closest("[data-effect-id]");
@@ -1168,6 +1163,15 @@ export async function setValued(fx, v0) {
 export async function bumpValued(fx, delta) {
   const v = (Number(fx.getFlag(F, "value")) || 0) + delta;
   if (v <= 0) await fx.delete(); else await setValued(fx, v);
+}
+/** v0.0.956 (Lucas: "Right click should remove the condition if the value is at its minimum or if it doesnt have a value"): a right-click on an applied
+ *  effect, the same in the dock beside the chat, on the sheet and in the HUD: a value goes down by 1; at 1, or without a value, the effect goes. */
+export async function lowerEffect(actor, fx) {
+  if (!fx) return;
+  if (!actor?.isOwner) return void globalThis.ui?.notifications?.warn?.("You can't remove effects from this character.");
+  if (isExhaustedFx(fx) && actor.type === "character") return void (await bumpExhausted(actor, -1));
+  if (isValued(fx)) return void (await bumpValued(fx, -1));
+  await deleteEffects(actor, [fx.id]);
 }
 function valuedClick(fx, { shift, ctrl }) {
   if (ctrl) return fx.delete();
@@ -1227,6 +1231,7 @@ export function wrapConditions(proto, deps = {}) {
       return this.effects.find(x => x.statuses?.has?.(statusId)) ?? false;
     }
     const has = !!this.statuses?.has?.(statusId);
+    if (has && options?.overlay) return inner.call(this, statusId, { active: false });   // v0.0.956 (Lucas): a right-click takes a condition without a value off (Foundry's overlay did nothing)
     // the Scoundrel's Foundry pass (Lucas, 2026-12-05): a condition whose type is chosen (Staggered (X)) already on: a click adds another type (the
     // window again), a right-click takes them off
     if (has && !options?.overlay && options?.active !== false) { const it0 = await find(statusId); if (itemRules(it0?.system, "effect").some(r => r.ruleType === "limits" && r.chosenWhenApplied)) options = { ...options, twod12Add: true }; }

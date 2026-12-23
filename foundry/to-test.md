@@ -194,6 +194,17 @@ Expect: It shows Init N and Begin.
 Do: Click the row of a creature not yet rolled.
 Expect: Its initiative is rolled.
 
+### n956-token-size · v0.0.956 · Token pictures at the token's size
+Setup: The same fight, Turn order "In the HUD". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2.
+Do: Look at both in the Order tab and in the HUD (select one, target the other).
+Expect: Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut.
+Do: Set Turn order back to the strip, then attack with Ragde.
+Expect: The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable.
+Do: Have **Tirza (level 1)** use Lay a Hex on the ogre.
+Expect: The mark's seal shows Tirza at their token's size, whole and centered in its ring.
+Do: Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.
+Expect: Prone goes. Vulnerable drops to 1, and the next right-click removes it.
+
 ### n941-order-tabs · v0.0.941 · Which tab opens
 Setup: Turn order "In the HUD", during a fight. Select **Aveline** with no target and open the Order tab.
 Do: Target the **Orc Warrior**, then clear the target.

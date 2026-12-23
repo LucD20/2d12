@@ -3,13 +3,14 @@
 // what, its cost, when, on whom, what came of it), the ending. It sits under the triggering Action's or damage's own chat card: that message keeps
 // the moment's state in flags.twod12.rxr[<moment id>] and each client draws it after the content. A moment with no card (a movement) is one line of
 // its own (moment.mjs writes it as that message's content, its state in flags.twod12.rx).
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 import { stackOrder } from "./stackorder.mjs";
 const F = "twod12", SOCKET = "system.twod12";
 const fa = (n, cls = "") => `<i class="fa-solid fa-${n}${cls ? ` ${cls}` : ""}" aria-hidden="true"></i>`;
 const plainName = n => String(n ?? "").replace(/\s*\([^()]*\)\s*$/, "").trim() || String(n ?? "");   // "Aveline (Human Paladin)" is Aveline
 const nm = n => esc(plainName(n));
-const face = f => (f?.img ? `<img class="rxr-face" src="${esc(f.img)}" alt="">` : "");
+const face = f => (f?.img ? picHtml(f.img, { cls: "rxr-face" }) : "");
 
 /** When a Reaction answered, from its row: the moment, and whether it interrupts it ("interrupt") or follows it ("trigger"). */
 export const WHEN = {

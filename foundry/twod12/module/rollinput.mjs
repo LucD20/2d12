@@ -1,6 +1,7 @@
 // v0.0.292 (PACK ROLL-DIALOG): what the roll dialog shows, built from what useAction (actions.mjs) already computed: the Versions (traits, meta line,
 // Tier table), the Modifier chips (each source by name, its scope: shared, or one creature's), the creatures and their Defenses, the blocked states.
 // The dialog itself is rolldlg.mjs (pure) and rollwindow.mjs (the window).
+import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { apLessOf } from "./hooks.mjs";
 import { TWOD12, traitGroupOf, orderTraits, effectiveFrequency, FREQ_COLORS, distanceText, vsText, doomStatus, highlightText, weaponSubtypes } from "./config.mjs";
 import { modifierList } from "./effects.mjs";
@@ -113,7 +114,7 @@ export async function rollDialogInput(c) {
   // the creatures (several: each its own Defense; one: the target, or the DC of an Action with no target)
   let creatures;
   // v0.0.370 (Lucas): the target's token image beside its name
-  const img = (tk, a) => tk?.document?.texture?.src ?? tk?.texture?.src ?? a?.img ?? "";
+  const img = (tk, a) => tokenPic(tk) || (a?.img ?? "");
   const size = a => { const n = Number(a?.system?.size); return n > 3 ? (["", "Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"][n] ?? "") : ""; };
   if (c.multi && (c.perT?.length ?? 0) > 0) creatures = c.perT.map(p => ({ uuid: p.actorUuid, name: p.label ?? p.name, img: img(p.token, p.actor), size: size(p.actor), def: dcWord(p.dcInfo), dc: p.dcInfo.dc, dcParts: p.dcInfo.parts ?? [], dcFx: p.dcInfo.effects ?? [], owned: !!p.actor?.isOwner }));
   // v0.0.343 (Lucas, playtest 4: Double Shot's window showed one of its two targets): an Action that rolls nothing (no Modifier) aimed at several

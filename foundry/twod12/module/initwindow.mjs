@@ -5,6 +5,7 @@
 //   the Attribute called is the combat flag twod12.initCall ({ attr }), so a player's client reads them and its roll uses them.
 //   The players' window: opened on each player who owns a creature (the socket, "initOpen"), read-only: their creatures' cards with a Roll button.
 //   Rolls go through performCheck like any Check: the creature's effects (Boons, Banes, Favored, Doomed, Exhausted) are in it.
+import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { gmModel, playerModel, applyClick, squadMove, squadGroupsForRoll, squadJoin, squadCreate, squadRemove, squadDissolve, squadAutoMinions, squadUngroupSide, rollOf, whoOf, goesLast, isRolled, attrOf, sideOf, sideDisp } from "./initmodel.mjs";
 import { gmHtml, playerHtml } from "./initview.mjs";
 import { performCheck, combineRolls } from "./roll.mjs";
@@ -72,7 +73,7 @@ export function creatureOf(c, call) {
   const disp = c.token?.disposition ?? (a?.type === "character" ? 1 : -1);
   const pc = a?.type === "character" && !!c.hasPlayerOwner, npc = a?.type === "npc";
   const st = k => !!a?.statuses?.has?.(k);
-  const cr = { id: c.id, name: cleanName(c.name), base: cleanName(game.actors?.get(c.actorId)?.name ?? a?.name ?? c.name), img: c.img || a?.img, actorId: c.actorId,
+  const cr = { id: c.id, name: cleanName(c.name), base: cleanName(game.actors?.get(c.actorId)?.name ?? a?.name ?? c.name), img: tokenPic(c.token) || c.img || a?.img, actorId: c.actorId,
     pc, npc, role: npc ? String(a?.system?.role ?? "") : "", ally: npc && disp === 1, minion: npc && a?.system?.role === "minion" ? `${c.actorId}|${a.name}` : "" /* v0.0.440: its kind, for the squads */, owner: pc ? ownerName(a) : "", disp, hidden: !!(c.hidden || c.token?.hidden), mine: !game.user?.isGM && !!c.isOwner && !!a,
     mods: { ...(a?.system?.attributes ?? {}) }, rolled: c.initiative ?? null, rolledAttr: set.rolledAttr || "", rolledBy: set.by || "",
     dying: st("dying") ? "Dying" : st("shattered") ? "Shattered" : "", set };

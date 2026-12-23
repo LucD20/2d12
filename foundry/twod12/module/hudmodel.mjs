@@ -5,6 +5,7 @@
 //        into one button, then the last Actions into "+N more").
 //   PC:  the Quick row (the Versions the player pinned) over the categories, each opening a panel above the HUD.
 //   Several tokens: the list (a click selects that token alone). Nothing: the player's character, or the GM's empty bar at the same height.
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 
 export const HUD_CATS = [["actions", "Actions"], ["basic", "Basic Actions"], ["react", "Reactions"], ["esc", "Escalation"], ["hands", "Hands and Gear"], ["checks", "Checks and Saves"], ["skills", "Skills", "later"], ["fx", "Conditions and Effects"], ["utility", "Utility"]];
@@ -12,7 +13,7 @@ export const HUD_SAVES = [["body", "Body", "Bo"], ["mind", "Mind", "Mi"], ["appe
 const sign = n => (Number(n) > 0 ? `+${Number(n)}` : Number(n) < 0 ? `−${-Number(n)}` : "0");
 
 /** The id block: the portrait (its ring in the rank's color for an NPC), the name and a line under it. */
-export const hudIdHtml = m => `<div class="hud-id${m.rankKey ? ` rk-${esc(m.rankKey)}` : ""}">${m.img ? `<img src="${esc(m.img)}" alt="">` : ""}<div class="hud-who"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div></div>`;
+export const hudIdHtml = m => `<div class="hud-id${m.rankKey ? ` rk-${esc(m.rankKey)}` : ""}">${m.img ? picHtml(m.img) : ""}<div class="hud-who"><b>${esc(m.name)}</b><small>${esc(m.sub ?? "")}</small></div></div>`;
 
 /** One Action: a small diamond in its frequency's color, its name (click or right-click: the Action card), a cost stamp per Version (click: the roll dialog on it;
  *  v0.0.384, Lucas: no tooltip on a stamp that can be used; a struck one still says why). */
@@ -52,7 +53,7 @@ export function pcHudHtml(m) {
 }
 
 /** Several tokens selected: one button each (a click selects that token alone and opens its HUD). */
-export const listHudHtml = toks => `<div class="hud-mid list"><span class="hud-ll">${toks.length} tokens selected.<br>Click one for its HUD.</span>${toks.map(t => `<button type="button" class="tk${t.rankKey ? ` rk-${esc(t.rankKey)}` : ""}" data-hud="pick" data-token="${esc(t.id)}">${t.img ? `<img src="${esc(t.img)}" alt="">` : ""}<span><b>${esc(t.name)}</b><small>${esc(t.sub ?? "")}</small></span></button>`).join("")}</div>`;
+export const listHudHtml = toks => `<div class="hud-mid list"><span class="hud-ll">${toks.length} tokens selected.<br>Click one for its HUD.</span>${toks.map(t => `<button type="button" class="tk${t.rankKey ? ` rk-${esc(t.rankKey)}` : ""}" data-hud="pick" data-token="${esc(t.id)}">${t.img ? picHtml(t.img) : ""}<span><b>${esc(t.name)}</b><small>${esc(t.sub ?? "")}</small></span></button>`).join("")}</div>`;
 
 /** Nothing selected (the GM): the empty bar, at the HUD's height so nothing jumps. */
 export const emptyHudHtml = (text = "No token selected.") => `<div class="hud-mid empty"><span class="hud-none">${esc(text)}</span></div>`;

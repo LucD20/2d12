@@ -1,5 +1,6 @@
 // v0.0.247 (Lucas, after v0.0.246): a choice made on the map is a bar at the bottom, in the Line bar's look (the Charge and Setup bars), never a Foundry
 // window: an icon, a text, one button per option, and Done / Cancel. "Who gains the Guard?" and the Push picker use it; any map picker can.
+import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc, holdTokenClicks } from "./util.mjs";
 import * as MAPMARK from "./mapmark.mjs";   // v0.0.461 (the map notes' redesign)
 import { askHtml, splitLead, offMap } from "./sitframe.mjs";   // v0.0.529 (the sit-fixed mockup, rule A)
@@ -18,7 +19,7 @@ export function creatureRowHtml(x, n = 0) {
   // v0.0.597 (playtest 20, 5-tooltip.png: "Durgan" on a hover; the tooltip rule, t264): no hover name (v0.0.592 kept one where the name is shown);
   // its aria-label names it
   return `<button type="button" class="lb-opt lb-cr${x.why ? " two" : ""}${x.on ? " on" : ""}${x.cls ? ` ${esc(x.cls)}` : ""}" data-id="${esc(x.id)}" aria-label="${esc(name || `Creature ${num}`)}"${x.on ? ' aria-pressed="true"' : ""}${x.off ? " disabled" : ""}>`
-    + `<img src="${esc(x.img)}" alt=""><b class="n">${esc(num)}</b>${name || why ? `<span class="tx">${name ? `<span class="nm">${esc(name)}</span>` : ""}${why}</span>` : ""}</button>`;
+    + `${picHtml(x.img)}<b class="n">${esc(num)}</b>${name || why ? `<span class="tx">${name ? `<span class="nm">${esc(name)}</span>` : ""}${why}</span>` : ""}</button>`;
 }
 /** The list of creature rows (the frame's options band, its class): two columns; four when no name is shown (P22). Pure. */
 export function creatureList(rows) {
@@ -59,7 +60,7 @@ export function withPictures(o, shown = tok => true) {
   const vis = (o.options ?? []).filter(x => !x.mapOnly);
   if (!vis.length || o.pics === false || !vis.every(x => x.img || x.token || x.pic)) return o;
   return { ...o, options: (o.options ?? []).map(x => (x.mapOnly ? x : { ...x,
-    img: x.img || x.token?.document?.texture?.src || x.token?.texture?.src || x.pic || x.token?.actor?.img || "icons/svg/mystery-man.svg",
+    img: x.img || tokenPic(x.token) || x.pic || x.token?.actor?.img || "icons/svg/mystery-man.svg",
     hideName: x.hideName ?? (x.token ? !shown(x.token) : false) })) };
 }
 

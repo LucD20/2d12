@@ -8,6 +8,7 @@
 // The moments are settings of each Reaction (Moment, Within, You too, Used on): no code here names a card.
 // v0.0.275 (pack RX-2, Lucas's design): the message is a stack card (faces, "pick one" groups, slabs in their map colors), a map overlay shows
 // it while it is open (rxoverlay.mjs), and once resolved the same message is edited in place into one line that unfolds (a snapshot, the frozen stack).
+import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
 import { triggerFor, triggerOptions } from "./fxrules.mjs";   // v0.0.868 (E14): a trigger's option at a moment (its own or one of its `also`)
 import { reactionsOffWhy, reactionsOffVs, useBlockedWhy, quietBy } from "./condrules.mjs";   // v0.0.314 (pack AU): Staggered; v0.0.498: Feint Critical
@@ -128,7 +129,7 @@ export const ICON = {
   arrow: fa("fa-solid fa-crosshairs"), ban: fa("fa-solid fa-ban"), map: fa("fa-solid fa-map-location-dot"), hand: fa("fa-solid fa-hand"), back: fa("fa-solid fa-rotate-left"), spin: fa("fa-solid fa-spinner", "fa-spin")
 };
 /** Pure: a face (the token's image in a circle, the initials under it; the name on hover). size: "" (22 px), "s" (16 px), "m" (20 px). */
-export const faceHtml = (f, size = "") => `<span class="rx-av${size ? ` rx-av-${size}` : ""}" style="background:${FACE_BG[String(f?.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(f?.name ?? "")}"><b>${esc(f?.ini ?? initials(f?.name))}</b>${f?.img ? `<img src="${esc(f.img)}" alt="">` : ""}</span>`;
+export const faceHtml = (f, size = "") => `<span class="rx-av${size ? ` rx-av-${size}` : ""}" style="background:${FACE_BG[String(f?.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(f?.name ?? "")}"><b>${esc(f?.ini ?? initials(f?.name))}</b>${f?.img ? picHtml(f.img, { framed: true }) : ""}</span>`;
 const kindTag = k => `<span class="rx-tag">${k === "interrupt" ? "Interrupt" : "Trigger"}</span>`;
 const pill = (cls, html) => `<span class="rx-out ${cls}">${html}</span>`;
 const faceOfRow = r => ({ name: r.name, img: r.img, ini: r.ini, disp: r.disp });
@@ -280,7 +281,7 @@ const party = (actor, at = null) => (actor ? { actor, token: tokenOf(actor), at:
 export const faceOf = p => {
   if (!p?.actor && !p?.token) return null;
   const t = p.token, d = t?.document, name = cleanName(t?.name ?? p.actor?.name ?? "");
-  return { name, ini: initials(name), img: d?.texture?.src ?? p.actor?.img ?? "", disp: Number(d?.disposition ?? 0), uuid: d?.uuid ?? p.actor?.uuid ?? "", actorUuid: p.actor?.uuid ?? "" };
+  return { name, ini: initials(name), img: tokenPic(d) || (p.actor?.img ?? ""), disp: Number(d?.disposition ?? 0), uuid: d?.uuid ?? p.actor?.uuid ?? "", actorUuid: p.actor?.uuid ?? "" };
 };
 const isDown = actor => !!(actor?.system?.atZero || actor?.statuses?.has?.("unconscious") || actor?.statuses?.has?.("dead"));
 /** v0.0.775 (Lucas, 2026-12-14; book, Chapter 7, Last Gasp): pure: a Reaction with the Last Gasp trait answers its user's own fall: used while Down

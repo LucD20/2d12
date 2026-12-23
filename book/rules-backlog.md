@@ -5,6 +5,12 @@ Not found here? The finished sections (no open item, before 2026-12-06) were mov
 The book is built from `rules-src/` with `build_rules.py` (assets in `rules-assets/`). How the files are written is in `rules-src/README.md`; `rules-src/INDEX.md` (generated) is a map of every chapter; `python3 build_rules.py --where Term` lists every mention of a term. The full earlier version of this list was in `archive/old-notes/rules-backlog-history.md` (not in this bundle).
 
 
+## HINDERED X (Lucas, 2026-12-23: "we can likely make it so Hindered is Hindered X/(Half), where Half works as it is today"; nothing in the book changed)
+
+- [ ] **To confirm (Claude's proposal):** Hindered X lowers Speed by X, to a minimum of 1; Hindered without a number halves it, as today. With both, the lower Speed applies (Chapter 3: halving and a reduction don't stack). Of two Hindered X, the higher applies. Gained in the middle of a move, X comes off the squares left. No card changes: each one that says Hindered keeps Half.
+- **What exists:** Exhausted X lowers Speed by X but also gives Banes and lowers Resolve; Strained lowers it by 1. No condition does only that.
+- [x] **(book, 2026-12-23; Foundry v0.0.956)** Each "+N Surge" of a card's Overcast is set in under it (Lucas: "it is still an overcast").
+
 ## CONES: WHAT THE AREA HEIGHT WINDOW ASSUMES (Claude, 2026-12-23, Foundry v0.0.953; nothing in the book)
 
 Lucas: "cone isnt there" (the Area height window). The four shapes are his (`research/cones.md`). The window needed two answers the book doesn't have:

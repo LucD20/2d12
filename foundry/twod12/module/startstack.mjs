@@ -7,13 +7,14 @@
 // v0.0.347 (Lucas: "make Resolve automatically trigger the Actions like Reactions does"): Resolve uses each row's Action in turn, on its
 // creature's answerer's client (moment.mjs runHere's way), waiting for each; Done / Skip on the row now end a wait by hand.
 // The stack lives on the message's flags (twod12.startStack); the content is rebuilt from it on every change. Only the GM changes the order.
+import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 import { UI_HEX } from "./config.mjs";
 import { setOrder, beginOrder, nextRow, isOver, dragOrder } from "./orderstack.mjs";
 const F = "twod12";
 const FACE_BG = { "-1": UI_HEX.vig, "0": UI_HEX.border, "1": UI_HEX.ap, "-2": UI_HEX.rx };
 const ini = name => { const w = String(name ?? "").trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] ?? "?").slice(0, 2)).toUpperCase(); };
-const face = r => `<span class="rx-av rx-av-m" style="background:${FACE_BG[String(r.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(r.name)}"><b>${esc(ini(r.name))}</b>${r.img ? `<img src="${esc(r.img)}" alt="">` : ""}</span>`;   // as moment.mjs faceHtml
+const face = r => `<span class="rx-av rx-av-m" style="background:${FACE_BG[String(r.disp ?? 0)] ?? FACE_BG[0]}" aria-label="${esc(r.name)}"><b>${esc(ini(r.name))}</b>${r.img ? picHtml(r.img, { framed: true }) : ""}</span>`;   // as moment.mjs faceHtml
 const fa = c => `<i class="${c}" aria-hidden="true"></i>`;
 
 /* ---------------------------------------------------------------- pure */
@@ -74,7 +75,7 @@ export async function postStartStack(combat) {
       if (rows.some(r => r.actorUuid === a.uuid && item && r.itemId === item.id)) continue;
       const text = String(m.text ?? "").replace(/\{name\}/g, a.name).replace(/\{mark\}/g, "?");
       rows.push({ actorUuid: a.uuid, name: String(c.name ?? a.name).replace(/\s*\([^()]*\)\s*$/, "").trim() || a.name,
-        img: c.token?.texture?.src ?? c.img ?? a.img ?? "", disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
+        img: tokenPic(c.token) || (c.img ?? a.img ?? ""), disp: c.token?.disposition ?? (a.type === "character" ? 1 : -1),
         source: m.source ?? "", action: m.action ?? "", ap: m.action ? Number(m.ap) || 0 : "", asR: !!m.reaction, itemId: item?.id ?? "", text, desc: await richDesc(item) });
     }
   }

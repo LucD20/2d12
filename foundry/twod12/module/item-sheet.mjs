@@ -33,6 +33,7 @@ import { classModel, classHtml, pairClick, addGroup, removeGroup, renameGroup, s
 import { newSection } from "./classlevels.mjs";
 import { costWords } from "./cardmodel.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
+import { condPic } from "./util.mjs";
 import { slugOf } from "./facts.mjs";   // v0.0.771: the slug field's default
 import { plainText, sentence } from "./fxrules.mjs";   // v0.0.772 (P2, C10): the category's drawbacks in words
 const said = rules => rules.map(r => plainText(sentence(r, { host: "armor" }))).join(" ");
@@ -84,6 +85,12 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   };
   static PARTS = { main: { template: "systems/twod12/templates/item-sheet.hbs" } };
 
+  /** v0.0.956: the header shows a condition's painted picture; saving the sheet never writes that one over the item's own (the token's). */
+  _processFormData(event, form, formData) {
+    const data = super._processFormData(event, form, formData), shown = condPic(this.item.img);
+    if (data?.img && shown !== this.item.img && String(data.img).endsWith(shown)) delete data.img;
+    return data;
+  }
   async _prepareContext(options) {
     const ctx = await super._prepareContext(options);
     const it = this.item,
@@ -94,6 +101,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const isPassive = PASSIVE_HOSTS.includes(t);
     return Object.assign(ctx, {
       item: it,
+      headImg: condPic(it.img),   // v0.0.956 (Lucas): a condition's painted picture, as in the lists and the dock
       system: s,
       fields: s.schema.fields,
       traitPicker: traitPicker(),   // v0.0.179: the Traits drop-down grouped Roll, Requires, Kind, Damage, Keywords
