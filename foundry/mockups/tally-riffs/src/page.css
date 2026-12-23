@@ -43,3 +43,7 @@ button.primary { background: var(--gold); border-color: var(--gold); color: var(
   .vp .twod12-rollanim-layer .ra-shell { padding: 8px 14px; gap: 10px; }
 }
 .lab.wide { min-width: 0; }
+.line.small button { padding: 6px 9px; font-size: 12.5px; }
+.line.small { margin-top: -2px; }
+h3.old { margin: 22px 0 6px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+#stop { margin-left: auto; }

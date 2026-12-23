@@ -17,6 +17,8 @@ OUT = gen.OUT
 
 # The note each cue is built on (the one the tuning is checked against).
 ROOT = {
+    "h": dict(zip(CUES + ["crit2"], "D3 E3 F#3 A3 B3 D4 - - - D2 D2 D2 D2 D2".split())),
+    "e": dict(zip(CUES + ["crit2"], "C3 Db3 Eb3 F#3 G3 Bb3 - - - C2 C2 C2 C2 C2".split())),
     "a": dict(zip(CUES, "D2 F2 G2 A2 C3 D3 - - - D2 D2 D2 D2".split())),
     "b": dict(zip(CUES, "E4 G4 A4 B4 D5 E5 - - - E2 E2 E2 E2".split())),
     "c": dict(zip(CUES, "C3 Db3 Eb3 F#3 G3 Bb3 - - - C2 C2 C2 C2".split())),
@@ -60,7 +62,7 @@ def measure(path, key, cue):
     a, b = (0.01, min(0.12, len(x) / SR - 0.04)) if cue.startswith("step") or cue == "bane" else (0.08, min(0.6, len(x) / SR - 0.1))
     if cue == "damage":
         a, b = 0.03, 0.17
-    if cue == "crit":
+    if cue.startswith("crit"):
         a, b = len(x) / SR - 0.8, len(x) / SR - 0.2
     seg = mono[int(a * SR): int(b * SR)]
     spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
@@ -97,21 +99,22 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--png")
+    ap.add_argument("--sets", default="heabcd")
     ap.add_argument("--dir", help="measure another folder of sets (the guitar alone: gen.py --dry)")
     a = ap.parse_args()
     OUT = a.dir or OUT
     allm = {}
     cols = ["cue", "ch", "sec", "kb", "tp", "lufs", "t50", "end", "centroid", "above6k", "decay", "cents", "corr", "monodrop"]
-    for key in "abcd":
-        rows = [measure(os.path.join(OUT, key, c + ".ogg"), key, c) for c in CUES]
-        allm[key] = dict(rows=rows, kb=round(sum(r["kb"] for r in rows), 1), pile={c: pile_up(key, c) for c in ("tier3", "crit")})
+    for key in a.sets:
+        rows = [measure(os.path.join(OUT, key, c + ".ogg"), key, c) for c in CUES + ["crit2"] if os.path.exists(os.path.join(OUT, key, c + ".ogg"))]
+        allm[key] = dict(rows=rows, kb=round(sum(r["kb"] for r in rows), 1), pile={c: pile_up(key, c) for c in ("tier3", "crit")}, pile2=pile_up(key, "crit2") if key in "he" else None)
         print(f"\nSet {key.upper()}  ({allm[key]['kb']} KB)   steps into tier3: {allm[key]['pile']['tier3']} dBTP, into crit: {allm[key]['pile']['crit']} dBTP")
         print(" ".join(f"{c:>8}" for c in cols))
         for r in rows:
             print(" ".join(f"{'' if r.get(c) is None else r[c]:>8}" for c in cols))
         if a.png:
             os.makedirs(a.png, exist_ok=True)
-            ins = sum((["-i", os.path.join(OUT, key, c + ".ogg")] for c in ("step1", "step6", "bane", "explode", "tier1", "tier2", "tier3", "crit", "damage")), [])
+            ins = sum((["-i", os.path.join(OUT, key, c + ".ogg")] for c in ("step1", "step6", "bane", "explode", "tier1", "tier2", "tier3", "crit", "crit2" if key in "he" else "damage")), [])
             subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex",
                             "".join(f"[{i}:a]aformat=channel_layouts=stereo,apad=pad_dur=0.15[p{i}];" for i in range(9)) + "".join(f"[p{i}]" for i in range(9)) +
                             "concat=n=9:v=0:a=1,showspectrumpic=s=1500x520:mode=combined:scale=log:fscale=log:legend=1:stop=12000:drange=80",

@@ -1,14 +1,21 @@
 /* The page: sets, sound and buttons. AUDIO (the mp3 of every cue, base64) and MAP come from build.mjs. */
 const SETS = {
-  a: { name: "A: Drop D chug", about: "Low D, high gain. Palm-muted chugs on the numbers, a D power chord on the result." },
-  b: { name: "B: Hero lead", about: "E minor. Picked lead notes on the numbers; the result adds two lead guitars in harmony over the chord." },
-  c: { name: "C: Dark ops", about: "Tuned down to C, slow and dark. Single notes, the flat second and the tritone, one low drum." },
-  d: { name: "D: Garage", about: "G major, light crunch. Open chords strummed string by string." },
+  h: { name: "Heroes", about: "For the players' rolls. Low D chugs and power chords under a lead. Its four notes, A D E F#, start on Tier 2, are whole on Tier 3 and carry the Critical." },
+  e: { name: "Enemies", about: "For the NPCs' rolls. Tuned down to C, slow, one low drum. On Tier 3 and the Critical a thin lead answers with G C Db and ends on the tritone." },
+  a: { old: true, name: "A: Drop D chug", about: "Low D, high gain. Palm-muted chugs on the numbers, a D power chord on the result." },
+  b: { old: true, name: "B: Hero lead", about: "E minor. Picked lead notes on the numbers; the result adds two lead guitars in harmony over the chord." },
+  c: { old: true, name: "C: Dark ops", about: "Tuned down to C, slow and dark. Single notes, the flat second and the tritone, one low drum." },
+  d: { old: true, name: "D: Garage", about: "G major, light crunch. Open chords strummed string by string." },
   today: { name: "Today: Steel & Leather", about: "What the system plays now: ticks, a drum and a steel strike. Only a Critical has a result sound." }
 };
 const GUITAR_CUES = [["steps", "Steps 1 to 6"], ["bane", "Bane"], ["explode", "Exploding 12"], ["tier1", "Tier 1"], ["tier2", "Tier 2"], ["tier3", "Tier 3"], ["crit", "Critical"], ["damage", "Damage total"]];
 const TODAY_CUES = [["detach", "Die"], ["merge", "Sum"], ["boon", "Boon"], ["bane", "Bane"], ["explode", "Exploding 12"], ["crit", "Critical"], ["dmgTick", "Damage die"], ["dmgTotal", "Damage total"]];
-const STATE = { set: "a", mode: "guitar", roll: "t3", vol: 0.5, token: 0 };
+const TWO_CRITS = ["h", "e"], critTurn = {};
+/** Heroes and Enemies have two Criticals; they take turns. */
+const critOf = set => (TWO_CRITS.includes(set) && (critTurn[set] = !critTurn[set]) === false ? "crit2" : "crit");
+const FIGHT = [["h", "t2", "A hero attacks"], ["h", "dmg", "The hero's damage"], ["e", "t3", "An enemy attacks"], ["e", "dmg", "The enemy's damage"],
+  ["h", "t1", "A hero attacks"], ["e", "crit", "An enemy attacks"], ["h", "crit", "A hero attacks"]];
+const STATE = { set: "h", mode: "guitar", roll: "t3", vol: 0.5, token: 0 };
 const $ = s => document.querySelector(s);
 
 /* ---- sound: one AudioContext, made on the first click; a new play fades the one before it ---- */
@@ -62,13 +69,13 @@ const SOUND = (() => {
 })();
 
 /** What a tally cue sounds like in a set. Guitar sets: every number is the next step up (1 to 6); the result is the Tier's cue. */
-function cuePlayer(set) {
+function cuePlayer(set, crit = "crit") {
   let step = 0;
   const ticks = set === "today" || STATE.mode === "ticks";
   return (cue, opts = {}) => {
     if (cue === "result") {
       if (set === "today") { if (opts.crit) SOUND.today("crit"); }
-      else SOUND.buffer(set, opts.crit ? "crit" : `tier${opts.tier}`);
+      else SOUND.buffer(set, opts.crit ? crit : `tier${opts.tier}`);
     } else if (cue === "dmgTotal" && set !== "today") SOUND.buffer(set, "damage");
     else if (ticks) SOUND.today(cue, opts);
     else if (cue === "bane" || cue === "explode") SOUND.buffer(set, cue);
@@ -80,7 +87,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function roll(set, key) {
   await SOUND.ready;
   SOUND.fresh();
-  await TALLY.play($("#vp"), key, cuePlayer(set));
+  // A Critical's bar stays until its riff has ended (in Foundry it leaves after 1250 ms).
+  const crit = key === "crit" && set !== "today" ? critOf(set) : "crit";
+  const hold = key === "crit" && set !== "today" ? Math.max(1250, SOUND.buffers[`${set}/${crit}`].duration * 1000 - 150) : 1250;
+  await TALLY.play($("#vp"), key, cuePlayer(set, crit), hold);
+}
+async function playFight() {
+  stop(); const mine = STATE.token;
+  for (const [set, key, who] of FIGHT) {
+    $("#now").textContent = `${who} (${SETS[set].name})`;
+    await roll(set, key); if (STATE.token !== mine) return;
+    await sleep(Math.max(0, SOUND.left() - 200)); if (STATE.token !== mine) return;
+  }
+  $("#now").textContent = "";
 }
 function stop() { STATE.token++; SOUND.fresh(); TALLY.cancel($("#vp")); $("#now").textContent = ""; }
 async function playOne(key) { stop(); STATE.roll = key; mark("#rolls", key); await roll(STATE.set, key); }
@@ -103,7 +122,7 @@ async function single(set, cue) {
 /* ---- the page ---- */
 const mark = (sel, v) => document.querySelectorAll(`${sel} button`).forEach(b => b.classList.toggle("on", b.dataset.v === v));
 function button(text, v, fn) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; if (v != null) b.dataset.v = v; b.addEventListener("click", fn); return b; }
-function showSet() { mark("#set", STATE.set); $("#about").textContent = SETS[STATE.set].about; showMode(); }
+function showSet() { mark("#set", STATE.set); mark("#set-old", STATE.set); $("#about").textContent = SETS[STATE.set].about; showMode(); }
 function showMode() {
   mark("#mode", STATE.mode);
   $("#mode-hint").textContent = STATE.set === "today" ? "Today's sounds have no guitar; this choice changes nothing here."
@@ -112,7 +131,7 @@ function showMode() {
 }
 function build() {
   $("#vp").style.backgroundImage = `url("${MAP}")`;
-  for (const [k, s] of Object.entries(SETS)) $("#set").appendChild(button(s.name, k, () => { STATE.set = k; showSet(); }));
+  for (const [k, s] of Object.entries(SETS)) $(s.old ? "#set-old" : "#set").appendChild(button(s.name, k, () => { STATE.set = k; showSet(); }));
   for (const [k, c] of Object.entries(TALLY.CASES)) $("#rolls").appendChild(button(c.label, k, () => playOne(k)));
   for (const b of document.querySelectorAll("#mode button")) b.addEventListener("click", () => { STATE.mode = b.dataset.v; showMode(); });
   for (const b of document.querySelectorAll("#theme button")) b.addEventListener("click", () => {
@@ -121,12 +140,15 @@ function build() {
   });
   $("#vol").addEventListener("input", e => { STATE.vol = e.target.value / 100; $("#vol-out").textContent = e.target.value; SOUND.volume(STATE.vol); });
   $("#all").addEventListener("click", playAll);
+  $("#fight").addEventListener("click", playFight);
   $("#stop").addEventListener("click", stop);
   for (const [k, s] of Object.entries(SETS)) {
     const box = document.createElement("div"); box.className = "cue-set"; box.dataset.set = k;
     const h = document.createElement("h3"); h.textContent = s.name; const p = document.createElement("p"); p.textContent = s.about;
     const line = document.createElement("div"); line.className = "line";
-    for (const [cue, label] of (k === "today" ? TODAY_CUES : GUITAR_CUES)) line.appendChild(button(label, cue, () => single(k, cue)));
+    const cues = k === "today" ? TODAY_CUES : TWO_CRITS.includes(k) ? GUITAR_CUES.flatMap(c => (c[0] === "crit" ? [["crit", "Critical 1"], ["crit2", "Critical 2"]] : [c])) : GUITAR_CUES;
+    for (const [cue, label] of cues) line.appendChild(button(label, cue, () => single(k, cue)));
+    if (k === "a") { const old = document.createElement("h3"); old.className = "old"; old.textContent = "Round 1, to compare"; $("#cues").appendChild(old); }
     box.append(h, p, line); $("#cues").appendChild(box);
   }
   showSet(); mark("#rolls", STATE.roll);

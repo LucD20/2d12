@@ -51,7 +51,7 @@ const TALLY = (() => {
     });
   }
 
-  async function playCheck(vp, anim, cue) {
+  async function playCheck(vp, anim, cue, hold = 1250) {
     const { layer, run } = setup(vp);
     const anchor = el("ra-anchor"); anchor.style.bottom = "26px";
     const boonFeed = el("ra-boon-feed"); anchor.appendChild(boonFeed);
@@ -107,7 +107,7 @@ const TALLY = (() => {
     total.textContent = anim.total; total.classList.add(anim.crit ? "tier-crit" : `tier-${anim.tier}`);
     dcPill.classList.toggle("beaten", anim.total >= anim.dc);
     cue("result", { tier: anim.tier, crit: !!anim.crit }); pulse(!!anim.crit);
-    await sleep(1250); if (run.cancelled) return;
+    await sleep(hold); if (run.cancelled) return;     // Foundry: 1250 ms. The page asks for longer on a Critical, so the bar stays until the riff ends.
     anchor.classList.add("fade-out");
     await sleep(260); if (run.cancelled) return;
     clear(vp);
@@ -155,6 +155,6 @@ const TALLY = (() => {
     await sleep(240); if (run.cancelled) return;
     clear(vp);
   }
-  const play = (vp, key, cue) => (CASES[key].dmg ? playDamage(vp, CASES[key].dmg, cue) : playCheck(vp, CASES[key].anim, cue));
+  const play = (vp, key, cue, hold) => (CASES[key].dmg ? playDamage(vp, CASES[key].dmg, cue) : playCheck(vp, CASES[key].anim, cue, hold));
   return { CASES, play, cancel };
 })();
