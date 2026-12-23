@@ -3,6 +3,7 @@
 // it). A Version's stamp opens the roll dialog on that Version ("Skip roll dialog", a per-player setting, rolls at once; Shift does the other);
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
+import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
 import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
@@ -175,7 +176,7 @@ async function partyCard(actor, token = null) {
   const cls = actor.itemTypes.class?.[0], sp = actor.itemTypes.folk?.[0];
   const speed = sb.speed.total, base = sb.speed.baseRef;
   return {
-    key: token?.id ? `t:${token.id}` : `a:${actor.id}`, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
+    key: token?.id ? `t:${token.id}` : `a:${actor.id}`, name: token?.name ?? actor.name, img: tokenPic(token) || tokenPic(actor.prototypeToken) || actor.img,
     sub: actor.type === "npc" ? rankLabel(actor) : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     ad: sb.ad.total, adCls: sb.ad.cls, wd: sb.wd.total, wdCls: sb.wd.cls, speed, speedCls: sb.speed.cls, speedTip: speed !== base ? `Speed ${speed} (base ${base}${s.exhausted ? `; Exhausted ${s.exhausted}` : ""})` : "",
     rally: actor.type === "npc" ? "—" : `${nn(s.rallyLeft)}/${nn(s.rallyMax)}`, guard: h.guard, tag: h.tag?.cls === "hurt" ? null : h.tag, bars: h.bars,   // v0.0.418 (Lucas, playtest 5, F2): Bloodied / Strained off the strip (Down stays)
@@ -501,7 +502,7 @@ async function barModel(actor, token = null) {
     targetGlance = {
       name: tt.name ?? ta.name,
       uuid: tt.document?.uuid ?? tt.id ?? "",
-      img: tt.document?.texture?.src || ta.prototypeToken?.texture?.src || ta.img,
+      img: tokenPic(tt) || tokenPic(ta.prototypeToken) || ta.img,
       sub: tSub,
       dist,
       band,
@@ -514,7 +515,7 @@ async function barModel(actor, token = null) {
   return {
     h3: true, basicGroups, conds, handsSummary, surge, meta,
     right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view, order: orderMode() === "tab" ? orderModel() : null, orderAll: !!st.orderAll },
-    npc, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
+    npc, name: token?.name ?? actor.name, img: tokenPic(token) || tokenPic(actor.prototypeToken) || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },
     marks: cb ? marksHtml(cb) : "", escN: e?.n ?? 0, escMax: e?.max ?? 0, defs, tabs, tab, cols, rxAlert: !!wait,
@@ -1143,6 +1144,9 @@ function onContext(ev) {
     if (all[key]?.[tabEl.dataset.tab]) { delete all[key][tabEl.dataset.tab]; game.settings.set(F, "hudOrder", all); ui.notifications?.info?.(`${tabEl.textContent.trim()}: the default order again.`); }
     return;
   }
+  // v0.0.956 (Lucas): right-click on a condition: its value -1, at 1 or without a value it goes
+  const cx = ev.target.closest('[data-hud="effect"][data-effect]');
+  if (cx) { ev.preventDefault(); const actor = current().actor, fx = actor?.effects.get(cx.dataset.effect); return void import("./effects.mjs").then(m => m.lowerEffect(actor, fx)); }
   // v0.0.390 (PACK HUD2): right-click on AP, Rally or Escalation adjusts it (-1; Shift: +1), for the owner and the GM
   const res = ev.target.closest('[data-hud="res"]');
   if (res) { ev.preventDefault(); return adjust(current().actor, res.dataset.res, ev.shiftKey ? 1 : -1); }
@@ -1311,7 +1315,7 @@ function onRxMessage(msg) {
  *  token (selected, or the HUD's actor's) or one of your targets. */
 export function rangeMoveRedraws(id, change, { selfIds = [], targetIds = [], actorMine = false } = {}) {
   if (!id || !change) return false;
-  if (!["x", "y", "elevation", "width", "height"].some(k => k in change)) return false;
+  if (!["x", "y", "elevation", "width", "height", "texture", "ring"].some(k => k in change)) return false;
   return actorMine || selfIds.includes(id) || targetIds.includes(id);
 }
 

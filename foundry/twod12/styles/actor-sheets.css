@@ -533,8 +533,7 @@
   border-width: 3px 1px 0;
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn i {
-  font-size: 16px;
-  line-height: 1;
+  display: block;
   width: var(--look-tab-icon);
   height: var(--look-tab-icon);
 }
@@ -557,7 +556,14 @@
   background: var(--ui-bg);
   border-color: var(--ui-gold) var(--ui-rule-gold) transparent;
 }
-.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabbtn.active i {
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tab-sym {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* v0.0.955: a symbol is two-tone, its ink the text's and one part bronze (statsyms.mjs); the selected tab's ink is the page's */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .sym-b {
+  fill: var(--ui-gold);
   color: var(--ui-gold);
 }
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps-tabs .tabname {
@@ -657,7 +663,17 @@
   border-radius: var(--ui-radius-sm);
   box-shadow: none;
   background-image: none;
+  min-width: 36px;
+  padding: 1px 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
 }
+/* v0.0.954 (Lucas's pick, the second mockup): a smaller name and stamp (the stamp sets the row's height), the distance in the quiet ink */
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-bar .ps-nm { font-size: 13.5px; font-weight: 600; }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv { color: var(--ui-mute); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-dv b { color: var(--ui-ink); }
+.twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-oa.off .ps2-bar > .ps2-dv { opacity: .75; }   /* a used row, dark: the quiet ink at 55% was too faint */
 .twod12-type .twod12-actor .twod12.sheet.pcs.ps2 .ps2-st:hover {
   background: var(--ui-btn-primary-hover);
 }

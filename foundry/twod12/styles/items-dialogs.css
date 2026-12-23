@@ -1340,6 +1340,12 @@
   display: block;
   margin-top: 2px;
 }
+/* v0.0.956 (Lucas: "it is still an overcast"): each "+N Surge" stands in under Overcast */
+.twod12-type .twod12.acard.d2.st .st-l .st-ov.more {
+  display: block;
+  margin-left: 14px;
+}
+.twod12-type .twod12.acard.d2.st .st-l .st-ov.more:first-child { margin-top: 2px; }
 .twod12-type .twod12.acard.d2.st .st-dot {
   font-style: normal;
   margin: 0 0.35em;

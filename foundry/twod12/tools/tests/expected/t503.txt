@@ -8,7 +8,7 @@ ok   a thing's flag with no thing fails, so its not holds (a spell has no weapon
 ok   a number that isn't there is unknown (no Escalation)
 ok   a Condition's value without the Condition is 0
 --- 2. the registry (section 3)
-ok   97 families, each with subjects, a class, points and words
+ok   98 families, each with subjects, a class, points and words
 ok   the eleven subjects, each one word (v0.0.772: applied)
 ok   no subject or number property holds a hyphen (2.3 rule 4)
 ok   each family's sample is a valid term
@@ -35,7 +35,7 @@ ok   classes: self/origin/cause now; action/source/roll/weapon/damage roll; targ
 ok   several misses: the first in the order now, roll, target, with its words
 ok   the words of a not
 --- 7. the stored when (v0.0.750: the compiler is gone; every rule holds its terms)
-ok   175 shipped rules hold valid terms only
+ok   176 shipped rules hold valid terms only
 ok   47 book/cards rules hold valid terms only
 ok   Prone's block: [Move] or Evade, except Crawl, Stand and Break Free (4.1)
 ok   Unbound Mind: roll:save and source:trait:magical; Cornered: action:name:shove and self:bloodied; Fireblood: action:paid 2 or more, not a release, its own (v0.0.771); Unburnt: user:is:self (in sentence order)

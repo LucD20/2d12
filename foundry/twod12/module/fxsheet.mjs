@@ -416,7 +416,7 @@ function whatHtml(rules, m, ctx, host) {
  * m: { host ("effect" | "feature" | "talent" | "action" | "weapon" | "armor" | "gear" | "folk"), name, rules, ends, ifAppliedAgain, sel (a rule id),
  *   names { ref: name }, items { ref: { name, type, valued, src, cost, freq, line } }, originName, bearerName, applied (null, or { spent: [ids] }),
  *   hover (the "Write it yourself" text), own (its field open), help (the ? on), auto { rank, note, ranks: [[key, label]] },
- *   adv { isCondition, hasValue, maxValue, appliedToUser, keepsAfterEncounter }, where ("onCreature" | "onMap"), zone, lightAnims, valuedHost }
+ *   adv { isCondition, hasValue, valueOptional, maxValue, appliedToUser, keepsAfterEncounter }, where ("onCreature" | "onMap"), zone, lightAnims, valuedHost }
  */
 export function fxTabHtml(m) {
   const host = m.host || "effect", rules = (m.rules ?? []).map(R.normRule), ends = R.normEnds(m.ends), again = R.normIfAppliedAgain(m.ifAppliedAgain);
@@ -444,6 +444,7 @@ export function fxTabHtml(m) {
     ${grid([["Rank", sel("@automation", a.rank ?? "", a.ranks ?? [["", "(not set)"]], "Automation rank")], ["Done by hand", `<textarea class="fr-ta" data-fr-in="@automationNote" placeholder="What Foundry leaves to the players" aria-label="Done by hand">${esc(a.note ?? "")}</textarea>`]])}</details>`;
   const d = m.adv ?? {};
   const advSec = `<details class="fr-adv"><summary>Advanced</summary>${grid([["Kind", tog("@isCondition", d.isCondition, "A condition")], d.isCondition ? null : ["", tog("@negative", d.negative, "A negative effect")], ["", tog("@hasValue", d.hasValue, "It has a value")],
+    d.hasValue ? ["", tog("@valueOptional", d.valueOptional, "Its value can be left out")] : null,   // v0.0.957: Hindered, or Hindered 2
     d.hasValue ? ["At most", `${step("@maxValue", d.maxValue ?? 0, 0, 20)} ${d.maxValue ? "" : ' <span class="fr-m">no cap</span>'}`] : null,   // v0.0.616: its value's cap
     ["Placed on", seg("@appliedToUser", String(!!d.appliedToUser), [["false", "the target"], ["true", "the creature that used the Action"]], "w")]])}</details>`;
   // v0.0.324 (Lucas): no "Origin: the creature that used the Action" switch: with an Action behind it, the origin is always its user; without one, it asks
@@ -452,7 +453,7 @@ export function fxTabHtml(m) {
 
 /* ------------------------------------------------------------------ the events */
 /** What the item's own fields a control may change ("@field"). */
-const ITEM_FIELDS = { where: "s", hover: "s", hoverText: "s", automation: "s", automationNote: "s", isCondition: "b", negative: "b", hasValue: "b", maxValue: "n", appliedToUser: "b", userIsOrigin: "b", keepsAfterEncounter: "b" };
+const ITEM_FIELDS = { where: "s", hover: "s", hoverText: "s", automation: "s", automationNote: "s", isCondition: "b", negative: "b", hasValue: "b", valueOptional: "b", maxValue: "n", appliedToUser: "b", userIsOrigin: "b", keepsAfterEncounter: "b" };
 /**
  * The update of one save: the rules (sparse), Ends, ifAppliedAgain, Zone, and the hover text built from them. Pure. v0.0.750 (final-spec 2.9):
  * Ends, ifAppliedAgain and the Zone are written whole (ForcedReplacement: replaceWhole), so a key taken out is gone.

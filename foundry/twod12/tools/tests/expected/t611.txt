@@ -1,4 +1,4 @@
-PC: actions, spells, effects, items, build, skills, mastery, upkeep, notes | no symbol: none | shared symbol: false | no page: none
-NPC: actions, effects, builder, loot, notes | no symbol: none | shared symbol: false | no page: none
+PC: favorites, actions, spells, items, build, skills, mastery, upkeep, effects, notes | no symbol: none | shared symbol: false | no page: none
+NPC: favorites, actions, builder, loot, effects, notes | no symbol: none | shared symbol: false | no page: none
 hover names: false | a name for screen readers: true
 a count is a box: true | Build's in the warning's colors: true | only the selected tab shows its name: true

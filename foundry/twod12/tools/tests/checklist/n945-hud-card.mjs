@@ -11,7 +11,7 @@ check("the HUD's right-click draws this card, with the ranks asked for (source t
 async function card(actor, name) {
   const html = await AC.buildActionCard(K.own(actor, name, "action"), { actor, ranks: true }), blocks = [...html.matchAll(/<div class="(st-flavor|st-ranks|st-traits|st-grid)"/g)].map(m => m[1]);
   const part = c => new RegExp(`<div class="${c}">(.*?)</div>`, "s").exec(html)?.[1] ?? "";
-  return { html, blocks, ranks: K.text(part("st-ranks")), traits: [...part("st-traits").matchAll(/<span>([^<]*)<\/span>/g)].map(m => m[1]), over: [...html.matchAll(/<span class="st-ov">(.*?)<\/span>(?=<span class="st-ov">|<\/span><\/div>)/gs)].map(m => K.text(m[1])) };
+  return { html, blocks, ranks: K.text(part("st-ranks")), traits: [...part("st-traits").matchAll(/<span>([^<]*)<\/span>/g)].map(m => m[1]), over: [...html.matchAll(/<span class="st-ov(?: more)?">(.*?)<\/span>(?=<span class="st-ov(?: more)?">|<\/span><\/div>)/gs)].map(m => K.text(m[1])) };
 }
 const under = c => c.blocks[0] === "st-flavor" && c.blocks[1] === "st-ranks" && c.blocks[2] === "st-traits";
 const kaela = K.actor("Kaela (level 1)"), tirza = K.actor("Tirza (level 1)");

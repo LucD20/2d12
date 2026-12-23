@@ -37,7 +37,7 @@ try {
   const { weaponGroupOf } = await import("../../../twod12/module/mastery.mjs"), auto = weaponGroupOf({ name: it.name, system: { ...it.system, weaponGroup: "" } });
   const ctx = { ...base(it), isWeapon: true, rawCard: await PV.buildWeaponCard(it), enriched: "<p>A straight, double-edged blade with a grip long enough for both hands.</p>", weaponTiers: ["t1", "t2", "t3"].map((k, i) => ({ key: k, label: `Tier ${i + 1}`, d: it.system.damage[k] })),
     weaponGroupChoices: { "": `From its name${auto && TWOD12.weaponGroups[auto] ? ` (${TWOD12.weaponGroups[auto]})` : ": none"}`, ...TWOD12.weaponGroups }, actionsList: await Promise.all((it.system.actions ?? []).map(async (u, index) => ({ uuid: u, index, name: (await fromUuid(u))?.name ?? "(missing item)" }))) };
-  const html = tpl(ctx);
+  const html = tpl({ headImg: ctx.item.img, ...ctx });
   surface("weapon", "Item sheet, a weapon (Longsword): Description, and Details", `<div class="mk-row">${itemWin("Longsword", tab(html, "description"), 480, 430)}${itemWin("Longsword", tab(html, "details"), 600, 720)}</div>`);
 } catch (e) { console.error(e); surface("weapon", "the weapon sheet did not draw", `<pre class="mk-err">${esc(e.stack)}</pre>`); }
 

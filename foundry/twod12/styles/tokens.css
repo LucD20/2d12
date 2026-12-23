@@ -356,7 +356,7 @@
   --look-port: 40px; --look-port-pad: 0;
   --look-sym: 14px; --look-sym-m: 0 3px 0 0; --look-sym-y: -2px;
   --look-band-l: 4px; --look-band-r: 4px; --look-gem: 7px; --look-band-gem: 7px; --look-band-gem-m: 0;
-  --look-tab-icon: auto;
+  --look-tab-icon: 20px;
   --look-tiles-pad: 6px 12px 8px; --look-tile-pad: 4px 3px;
   --look-pool: 7px; --look-pool-l: 0px; --look-pool-r: 0px; --look-pool-fill: 7px; --look-track: 18px; --look-track-m: -6px 0; --look-track-pad: 0;
   --look-win-band-l: 0px; --look-win-band-r: 0px; --look-win-head-pad: 0px; --look-win-head-m: 0 0 2px;

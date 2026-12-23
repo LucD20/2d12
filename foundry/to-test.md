@@ -110,7 +110,7 @@ Expect: Every sheet is light.
 Do: Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.
 Expect: That one keeps its own theme.
 
-### n926-look-classic · v0.0.926 · The Classic look
+### n926-look-classic · v0.0.955 · The Classic look, Modern's new symbols
 Setup: Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.
 Do: In 2d12 Settings (Look, cards and text) set Look to Classic.
 Expect: The look changes at once, no reload.
@@ -120,8 +120,13 @@ Do: Move and resize a sheet.
 Expect: The edge follows it.
 Do: Start a fight, select Aveline, use Smite on the Orc and apply the damage.
 Expect: The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim.
-Do: Set Look back to Modern.
-Expect: Everything is as before, with flat damage icons.
+Do: Set Look back to Modern, both sheets still open.
+Expect: Flat damage icons. Each tab and stat has a filled symbol with one bronze part, none missing or half drawn.
+Do: Close the Orc's sheet and click through Aveline's tabs.
+Expect: Her symbols stay whole. The tabs end Upkeep, Effects, Notes.
+Do: Give Aveline a condition and open the Orc's sheet again.
+Expect: Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.
+Rev: 2
 
 ### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
 Setup: 2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern.
@@ -188,6 +193,26 @@ Do: Before a fight (Prep), look at the Round line.
 Expect: It shows Init N and Begin.
 Do: Click the row of a creature not yet rolled.
 Expect: Its initiative is rolled.
+
+### n956-token-size · v0.0.956 · Token pictures at the token's size
+Setup: The same fight, Turn order "In the HUD". On the map, set **Ragde (level 1)**'s Dynamic Ring Subject Scale to 1.5, and turn the **Ogre Chieftain**'s ring off with Scale 2.
+Do: Look at both in the Order tab and in the HUD (select one, target the other).
+Expect: Each picture is as large in its frame as on the map. It passes the frame's edge a little and fades in a circle, with no square cut.
+Do: Set Turn order back to the strip, then attack with Ragde.
+Expect: The same in the strip, the roll window and the chat card. Names, AP and Initiative numbers stay readable.
+Do: Have **Tirza (level 1)** use Lay a Hex on the ogre.
+Expect: The mark's seal shows Tirza at their token's size, whole and centered in its ring.
+Do: Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.
+Expect: Prone goes. Vulnerable drops to 1, and the next right-click removes it.
+
+### n957-hindered-x · v0.0.957 · Hindered with a value
+Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.
+Do: Click Hindered in the Token HUD's conditions.
+Expect: The window says "with no value" and shows no number.
+Do: Choose "with the value".
+Expect: A number appears next to it, and the line at the bottom reads Hindered 1.
+Do: Set it to 2 and press Apply.
+Expect: The orc has Hindered 2 and its Speed is 3.
 
 ### n941-order-tabs · v0.0.941 · Which tab opens
 Setup: Turn order "In the HUD", during a fight. Select **Aveline** with no target and open the Order tab.
@@ -296,6 +321,14 @@ Do: Set Tirza's elevation to 3 squares, 2 squares in front of the Acolyte, and a
 Expect: She is "Above", on the list and in the side view.
 
 ## Watch: Aveline and Durgan
+
+### n954-action-rows · v0.0.954 · Smaller Action rows
+Do: Open the Actions tab of **Aveline (level 1)** and of the **Orc Warrior**, with Designer mode off.
+Expect: Smaller names and AP chips, lower rows. The distance is quieter than the name; the Defense (AD) is bright and bold. No diamond after a name.
+Do: With both sheets open, turn on Designer mode in the settings.
+Expect: The diamonds show after the names at once, without closing a sheet.
+Do: Click the AP chip of Smite on **Aveline (level 1)**.
+Expect: The roll window opens; the chip is still easy to hit.
 
 ### n948-half-line · v0.0.948 · No "turned away" line
 Do: Attack an ally of **Durgan (level 1)** and answer with his Shield of Faith.

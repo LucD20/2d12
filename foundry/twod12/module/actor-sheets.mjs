@@ -26,7 +26,7 @@ import { rollCheck, rollTable, esc, sgn } from "./roll.mjs";
 import { useAction, askRoll, adjLabelOf } from "./actions.mjs";
 import { handleDrop } from "./grants.mjs";
 import { hasLevels, classTabSections, classTalentSlots } from "./classwindow.mjs";
-import { resolveModifiers, isValued, bumpValued } from "./effects.mjs";
+import { resolveModifiers, isValued, bumpValued, lowerEffect } from "./effects.mjs";
 import { buildWeaponCard, sendItemToChat } from "./preview.mjs";
 import { openWeaponGenerator } from "./gen.mjs";
 import { openActionGenerator } from "./genaction.mjs";
@@ -721,8 +721,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this._restoreScroll();   // after the active tab is shown (v0.0.165)
     enableDragging(this, this.actor);
     this._basicContextMenu();
-    // The Exhausted condition has a value: right-click is -1.
-    this.element.querySelectorAll(".cond2[data-counter], .cchip[data-counter]").forEach(row => row.addEventListener("contextmenu", ev => { ev.preventDefault(); if (this.actor.isOwner) bumpExhausted(this.actor, -1); }));
+    // v0.0.956 (Lucas): right-click on a condition or an effect: its value -1; at 1 or without a value it goes (effects.mjs lowerEffect)
+    this.element.querySelectorAll(".ps-erow[data-effect-id]").forEach(row => row.addEventListener("contextmenu", ev => { ev.preventDefault(); lowerEffect(this.actor, this.actor.effects.get(row.dataset.effectId)); }));
     this._bindHealth();
     this._bindReorder();
     this._bindFeatureOrder();

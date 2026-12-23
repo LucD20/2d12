@@ -1,5 +1,6 @@
 // A strip of portraits across the top of the screen while there is a combat (also while it is being prepared):
 // turn order, the creature whose turn it is, and its Action Points as dots under the portrait.
+import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { getAP, setAP, apShownMax, apSlowedTaken, getRAP, setRAP, rapMaxOf, endTurnFor, swapCandidates, swapWith, thawedNow, rollPendingInitiative, squadKeyOf, turnSnapshot, resetTurn } from "./combat.mjs";
 import { stripMove, endMoveFor, evadeToAdvance, showRange, clearRange } from "./move.mjs";
 import { groupColor } from "./config.mjs";
@@ -56,7 +57,7 @@ function card(combat, c, st) {
   const pips = `<div class="tp-marks ${mk.kind}${mk.dense ? " dense" : ""}">${mk.html}</div>`;
   const strikes = "";   // v0.0.390: the Strikes are in the marks
   const htag = "";   // v0.0.453 (Lucas, playtest 6: "Remove the 'Bloodied' 'Dying' from the combat strip"): no state tag under the name
-  const img = esc(c.token?.texture?.src || c.img || "icons/svg/mystery-man.svg");
+  const img = tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg";
   const noInit = c.initiative === null || c.initiative === undefined;
   const d = dispOf(c), band = current ? "Acting" : frozen ? "Frozen" : (DISP_LABEL[d] ?? "");
   const swapOk = st.swapIds.has(c.id);
@@ -84,7 +85,7 @@ function card(combat, c, st) {
   ].join("");
   return `<div class="tp ${current ? "act" : ""} d${d < 0 ? "m" : ""}${Math.abs(d)} ${noInit ? "noinit" : ""} ${c.isDefeated ? "defeated" : ""} ${frozen ? "frozen" : ""} ${swapOk ? "swapok" : ""}${xCls ? ` ${xCls}` : ""}" data-combatant-id="${c.id}"${c.tokenId ? ` data-token-id="${esc(c.tokenId)}"` : ""} style="--tcc:${groupColor(c)}"${tip ? ` aria-label="${tip}"` : ""}>
     <div class="tp-band">${band}</div>
-    <div class="tp-por"><img src="${img}" alt="">${badges}</div>
+    <div class="tp-por">${picHtml(img)}${badges}</div>
     <div class="tp-name">${esc(c.name)}</div>
     ${pips}${strikes}${htag}${extra}</div>`;
 }
@@ -179,7 +180,7 @@ export function orderModel() {
     const noInit = c.initiative === null || c.initiative === undefined;
     const mk = marksOf(combat, c, current, current);
     const m = current ? stripMove(c) : null;
-    return { id: c.id, name: c.name, img: c.token?.texture?.src || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
+    return { id: c.id, name: c.name, img: tokenPic(c.token) || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
       acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
       defeated: !!c.isDefeated, swapok: s.baseSt.swapIds.has(c.id), targeted: !!(c.tokenId && s.baseSt.targetIds.has(c.tokenId)), rxw: !!(c.actor?.uuid && s.baseSt.rxActors.has(c.actor.uuid)),
       squadPos: s.squadPosAt(idx), marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };

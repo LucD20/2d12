@@ -13,6 +13,7 @@
 // }
 // state: { ap, toggled: { id: bool }, manual: { scope: { boon, bane, plus, minus, emp, enf, fav, doom } }, fold: { "g:roll" | "g:each" | "g:dmg" | "g:def": bool },
 //   more: { id: bool }, removed: [uuid], rollMode, forceTier }
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { EMPOWERED_DIE } from "./roundrules.mjs";   // v0.0.407
 import { esc, wash } from "./util.mjs";
 import { subStyle } from "./chatcards.mjs";   // v0.0.588 (playtest 19: "Ps damage is showing as gold"): each damage type in its own color, as on the chat card
@@ -422,7 +423,7 @@ export function tierStats(inp, st, v) {
 export const rdChevSvg = '<svg class="rd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5L8 6L4 9.5Z"/></svg>';
 const targetBtn = (inp, compact = false) => (inp.area || inp.self ? "" : `<button type="button" class="rd-tgtbtn${compact ? " icon" : ""}" data-act="targetmode" aria-label="Retarget selected tokens"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>${compact ? "" : " Target"}</button>`);
 // v0.0.370 (Lucas): the target's token image before its name (none for "No target" and "Your roll")
-export const cImg = c => (c.img ? `<img class="rd-cimg" src="${esc(c.img)}" alt="">` : "");
+export const cImg = c => (c.img ? picHtml(c.img, { cls: "rd-cimg" }) : "");
 function creaturesHtml(inp, st, v) {
   const live = liveCreatures(inp, st).filter(c => !inp.save || (c.uuid !== "none" && c.uuid !== "self"));
   if (areaOf(inp, v) && !inp.area.placed) return `<button type="button" class="rd-placebig" data-act="place"><span aria-hidden="true">◇</span> Place ${esc(inp.area.labels?.[v?.ap] ?? inp.area.label ?? "the area")}</button>`;

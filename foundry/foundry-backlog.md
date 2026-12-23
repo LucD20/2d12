@@ -2,9 +2,17 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.952**. Tests: `node tools/tests/run.mjs` (625 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.957**. Tests: `node tools/tests/run.mjs` (628 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
+
+## LUCAS'S FIVE NOTES (2026-12-23; v0.0.956, `pack-token-size`; not tried in Foundry)
+
+- [x] **(v0.0.956)** **"All things that use subject token aren't taking the size into account":** every picture of a token off the map goes through `module/tokenpic.mjs`; t642 fails when a module reads `texture.src` by itself. To look at: n956-token-size.
+- [x] **(v0.0.956)** **"Right click should remove the condition if the value is at its minimum or if it doesnt have a value":** `effects.mjs lowerEffect`, for every effect in the dock, the sheets and the HUD.
+- [x] **(v0.0.956)** The painted icon in a condition's sheet; each "+N Surge" set in under Overcast, in the book's cards too.
+- [x] **(v0.0.957)** **Hindered X, or Half** (Lucas: "Build Hindered X"): an Effect's value may be left out (`valueOptional`, read through `fxrules.mjs givenValue`), and a rule asks whether it has one (`cause:valued`). Hindered and Hindered 2 are kept side by side (`rulequery.mjs sameKey`). t643.
+- [ ] **Hindered gained in the middle of a move:** the squares left (halved, or X fewer) are counted by hand; Foundry can't change a drag in progress.
 
 ## LUCAS'S SECOND REPORT ON v0.0.943, AND THE HARDCODING CHECK (2026-12-23; v0.0.950, `pack-magic-fixes`; not tried in Foundry)
 
@@ -128,6 +136,11 @@ A new one goes in t637's `KNOWN`, red on purpose, until its fix takes its line o
 - [x] **(v0.0.916: option C; v0.0.917: without Foundry's box; v0.0.918: Create Button's cards too; v0.0.920: the button's look on every surface)** **Typed chat messages with buttons** (n829: "we should work on a mockup for chat cards [...] didnt think we could create stylized buttons"): the mockup `foundry/mockups/typed-chat-cards/`; "Build C and 1".
 - [x] **(v0.0.916: look 1)** **Two weapons, a bonus of one:** a Boon or Bane of one weapon sits under its column.
 - [ ] **The rest of the two-weapon window reads the main weapon only:** the damage group (a damage bonus of one weapon), a Cover rule that depends on the weapon, the sum box under the ledger, and with several targets each creature's own Boons and Banes. The roll itself reads the weapon rolled.
+
+## MODERN'S SHEET ICONS (Lucas, 2026-12-23: "I am not a fan of the current modern sheet icons, specially the tab cons, they arent very clear"; v0.0.955, `pack-modern-icons`)
+
+- [x] **(v0.0.955: Lucas, "B, and move the Effects tab to between upkeep and notes")** Set B, Two-tone, of `foundry/mockups/modern-icons/`: the 12 tabs and the 10 stat symbols; Effects just before Notes on the PC's and the NPC's sheet. Not tried in Foundry.
+- Not built: the tabs' names under the icons (shown on the same page; Lucas didn't take it up).
 
 ## THE SHEET'S TABS (Lucas, 2026-12-22; v0.0.914, `pack-sheet-tabs`; not tried in Foundry)
 

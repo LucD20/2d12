@@ -490,3 +490,32 @@ i.dti.dti.dti-r { background-image: var(--art-dmg-r); }
   border: 1px solid transparent;
   border-radius: var(--ui-radius-sm);
 }
+
+/* A token's picture (v0.0.956, tokenpic.mjs picHtml): drawn at the token's own scale, --tk. .tkp alone sits in a frame (its parent); .tkf holds an
+   empty frame (an <img> with its border) and the picture over it (.over). Above 1 (.big) it stands out of the frame and fades in a circle: whole up to
+   the frame's edge, gone at 1.28 of its radius (tokenpic.mjs PIC_OUT) or where the picture ends. The !important: the frame's border, ring and
+   background are written for every <img> inside it. */
+img.tkp {
+  transform: scale(var(--tk, 1)) !important;
+  transform-origin: 50% 50%;
+  border-color: transparent !important;
+  background: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  pointer-events: none;
+}
+img.tkp.big {
+  --tk-in: calc(100% / var(--tk, 1));
+  --tk-out: min(calc(128% / var(--tk, 1)), 100%);
+  border-radius: 0 !important;
+  -webkit-mask-image: radial-gradient(circle closest-side, black var(--tk-in), transparent var(--tk-out));
+  mask-image: radial-gradient(circle closest-side, black var(--tk-in), transparent var(--tk-out));
+}
+.tkf { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
+img.tkp.over { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; margin: 0 !important; object-fit: cover; }
+:is(.it-por, .tp-por) > .tkf { width: 100%; height: 100%; }
+:is(.rx-av, .st-face, .chn-av, .pw-ord-av, .tg-port, .hb-por):has(> img.tkp.big) { overflow: visible !important; }
+.lb-cr:has(img.tkp.big) { overflow: visible !important; }
+#twod12-carousel .tp-list:has(img.tkp.big) { padding-top: 10px; }
+.iw-sqpics > .tkf:not(:first-child) .iw-pic { margin-left: 0; }
+.iw-sqpics > .tkf:not(:first-child) { margin-left: -10px; }

@@ -4,6 +4,7 @@
 // green when clear, red when a block is in the way, with the cover. Click one of your corners to start the lines there (as Leaning does, without
 // the status). Nothing is applied: boons and banes are put on the roll by hand. Nothing is stored: the blocks last while the window is open.
 // Units are squares; a creature is as tall as it is wide (Movement, Elevation); the starting heights are the tokens' elevations.
+import { tokenPic, splitPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { COVER_LABELS, segmentHitsRect } from "./cover.mjs";
 import { hasCore } from "./rulequery.mjs";
 
@@ -89,7 +90,7 @@ export function heightHtml(st) {
     }
   }
   for (let c = 0; c < L.cols; c++) cells += `<text class="hc-axis" x="${X(c + 0.5)}" y="${Y(L.rMin) + 14}" text-anchor="middle">${c}</text>`;
-  const creature = (R, img, name, cls) => `<g class="hc-cre ${cls}"><rect x="${X(R.x)}" y="${Y(R.y + R.h)}" width="${R.w * CELL}" height="${R.h * CELL}"></rect>${img ? `<image href="${esc(img)}" x="${X(R.x) + 2}" y="${Y(R.y + R.h) + 2}" width="${R.w * CELL - 4}" height="${R.h * CELL - 4}" preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>` : ""}<title>${esc(name)}</title></g>`;
+  const creature = (R, pic, name, cls, { src: img, k } = splitPic(pic), w = R.w * CELL - 4, h = R.h * CELL - 4) => `<g class="hc-cre ${cls}"><rect x="${X(R.x)}" y="${Y(R.y + R.h)}" width="${R.w * CELL}" height="${R.h * CELL}"></rect>${img ? `<image href="${esc(img)}" x="${X(R.x) + 2 - (w * (k - 1)) / 2}" y="${Y(R.y + R.h) + 2 - (h * (k - 1)) / 2}" width="${w * k}" height="${h * k}" preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>` : ""}<title>${esc(name)}</title></g>`;
   const lines = cov.corners.map(p => `<line class="hc-line ${p.blocked ? "red" : "green"}" x1="${X(cov.origin.x)}" y1="${Y(cov.origin.y)}" x2="${X(p.x)}" y2="${Y(p.y)}"></line><circle class="hc-dot ${p.blocked ? "red" : "green"}" cx="${X(p.x)}" cy="${Y(p.y)}" r="4"></circle>`).join("");
   const corners = ["center", ...CORNER_KEYS].map(k => { const p = originOf(L.A, k), on = (st.origin || "center") === k;
     return `<circle class="hc-corner${on ? " on" : ""}" data-corner="${k}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${on ? 7 : 6}"><title>${k === "center" ? "From the center of your space" : `From your ${{ tl: "top", tr: "top", bl: "bottom", br: "bottom" }[k]} ${k.endsWith("l") ? "left" : "right"} corner`}${on ? " (now)" : ""}</title></circle>`; }).join("");
@@ -157,7 +158,7 @@ export class HeightCover extends ApplicationV2 {
     const id = `twod12-height-${attacker.id}-${target.id}`;
     const existing = foundry.applications?.instances?.get?.(id);
     if (existing?.rendered) { existing.bringToFront?.(); return existing; }
-    const st = { nameA: attacker.name, nameT: target.name, imgA: attacker.document.texture?.src ?? "", imgT: target.document.texture?.src ?? "",
+    const st = { nameA: attacker.name, nameT: target.name, imgA: tokenPic(attacker), imgT: tokenPic(target),
       wA: attacker.document.width, wT: target.document.width, hA: (Number(attacker.document.elevation) || 0) / unit, hT: (Number(target.document.elevation) || 0) / unit,
       dist: flatSquares(attacker, target, gs), blocks: {}, origin: "center", leaning: hasCore(target.actor, "cornerPeek"), flipped: false };
     const app = new HeightCover({ id, window: { title: `Cover height: ${attacker.name} \u2192 ${target.name}` } });

@@ -7,7 +7,7 @@ const isFists = w => w?.getFlag?.("twod12", "basic") === "fists" || (w?.system?.
 import { nbModel, nbFormHtml, nbAssessHtml, nbPreviewHtml } from "./npcbuildertab.mjs";   // v0.0.665: the NPC Builder remade   // v0.0.662 (the sheets pass, item 3): the Skills tab   // v0.0.655: the stat block's Assess and Common knowledge lines
 import { inventoryHtml, lootHtml } from "./inventory.mjs";   // v0.0.455 (group 4)
 import { buildOutline, buildTabHtml, byOrder } from "./outline.mjs";   // the Build tab's outline (the mockup foundry/mockups/build-choices)
-import { statSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
+import { statSym, tabSym } from "./statsyms.mjs";   // v0.0.454 (playtest 6, D3): the NPC sheet's stat symbols
 import { TWOD12, costsR, SIZE_NAMES, effectiveFrequency, distanceText, distanceNote, areaText, vsText, isTalentAction, autoChip, stageOf, tagChoices } from "./config.mjs";
 import { combatantOf, getAP, getRAP, rapMaxOf, slowedOf, apSlowedTaken, quickenedOf, baseAP } from "./combat.mjs";
 import { defenseBonus } from "./defense.mjs";
@@ -31,10 +31,9 @@ import { damageBlockModel, damageBlockHtml } from "./dmglines.mjs";
 import { damageLineName } from "./sheetmodel.mjs";
 import { effectPolarity, effectWhat, hasCore, shadowed } from "./rulequery.mjs";
 import { PATH_KEYS, SCHOOL_KEYS, actorMagicRanks, formatSpellRanks, parseSpellRanksFull, spellEligibility, classMagicPlan, isSpellAction } from "./magic.mjs";
+
+const designerOn = () => { try { return game.settings.get("twod12", "designerMode") === true; } catch (e) { return false; } };
 /** Pure (v0.0.597): a Minion's ticks as boxes, the ones left first: [{ on }], one a tick (at least 1, at most 12). */
-/** v0.0.914 (mockup sheet-tabs, A): a tab is its symbol; the selected one opens to symbol, name and count. */
-const TAB_ICONS = { actions: "fa-swords", spells: "fa-wand-sparkles", effects: "fa-hourglass-half", items: "fa-backpack", build: "fa-layer-group", skills: "fa-list-check",
-  mastery: "fa-award", upkeep: "fa-campfire", notes: "fa-feather", builder: "fa-wrench", loot: "fa-gem" };
 export const tickCells = (left, max) => { const m = Math.min(12, Math.max(1, Math.trunc(Number(max)) || 1)), l = Math.max(0, Math.min(m, Math.trunc(Number(left)) || 0)); return Array.from({ length: m }, (_, i) => ({ on: i < l })); };
 const FREQ_WORD = { atwill: "At-will", turn: "Turn", round: "Round", encounter: "Encounter", daily: "Daily" };   // v0.0.418 (E2)
 const F = "twod12";
@@ -338,7 +337,7 @@ export async function pcModel(sheet, ctx) {
       useTip: r.useTip || `Use ${i.name}`, open: r.open,   // v0.0.302: back out of the comment (lost in v0.0.291)
       // v0.0.302 (Lucas): a Reaction's row carries its Frequency line (Round, Encounter...), as the Basic Actions' buttons do
       basicAtk: !!(npc && it.basicAttack),
-      auto: autoChip(it.automation, it.automationNote),   // v0.0.303 (Lucas): the automation diamond beside the name
+      auto: designerOn() ? autoChip(it.automation, it.automationNote) : "",   // v0.0.303 (Lucas): the automation diamond beside the name; v0.0.954: only in Designer mode
       // v0.0.370 (Lucas): every row carries its Frequency line (and a dim tint of it), also inside "Once per round"
       freqLine: rowLines({ frequency: effectiveFrequency(it), strike: !!it.traits?.has?.("strike") || i.getFlag(F, "basic") === "opportunityAttack" }),
       // v0.0.441 (pack SHEETS-HUD): the bar (the stamps are the Use buttons; "Distance · Vs."; the Frequency's square and word)
@@ -568,9 +567,11 @@ export async function pcModel(sheet, ctx) {
     all: allSpellRows,
   };
 
-  const tabs = (npc ? [["actions", "Actions"], ["effects", "Effects", conditions.length + effects.length], ["builder", "Builder"], ["loot", "Loot"], ["notes", "GM notes"]]
-    : [["actions", "Actions"], ["spells", "Spells"], ["effects", "Effects", conditions.length + effects.length], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], ["notes", "Notes"]])
-    .map(([k, l, n]) => ({ k, l, n: n || 0, icon: TAB_ICONS[k], open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
+  // v0.0.914 (mockup sheet-tabs, A): a tab is its symbol; the selected one opens to symbol, name and count. v0.0.955 (Lucas): Effects stands before Notes
+  const fx = ["effects", "Effects", conditions.length + effects.length];
+  const tabs = [["favorites", "Favorites"], ...(npc ? [["actions", "Actions"], ["builder", "Builder"], ["loot", "Loot"], fx, ["notes", "GM notes"]]
+    : [["actions", "Actions"], ["spells", "Spells"], ["items", "Inventory"], ["build", "Build", bad.length], ["skills", "Skills"], ["mastery", "Mastery"], ["upkeep", "Upkeep"], fx, ["notes", "Notes"]])]
+    .map(([k, l, n]) => ({ k, l, n: n || 0, sym: tabSym(k), open: k === "build", aria: n ? (k === "build" ? `${l}, ${n} to check` : `${l}, ${n}`) : l }));
   return {
     npc, builder: npc ? { ...(await npcBuilderTab(a, ctx?.notesEnriched?.commonKnowledge ?? "")), pv: !!sheet?._nbPrev } : null, loot: npc ? lootRows(a) : null,
     // v0.0.530 (Lucas on v0.0.519, bst-cornered: "I didnt see the Cornered features anywhere in the sheet"): an NPC has no Build tab, so its

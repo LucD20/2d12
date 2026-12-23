@@ -246,6 +246,9 @@ export function traitGroup(k) {
 }
 
 /* ------------------------------------------------------------------ values */
+/** v0.0.957 (Hindered or Hindered X): the value an Effect is put on with. None when it has no value, or when its value can be left out
+ *  (`valueOptional`) and none was given; else at least 1. Pure. */
+export const givenValue = (s, v) => (!s?.hasValue || (s.valueOptional && !(Math.trunc(Number(v)) >= 1)) ? undefined : Math.max(1, Math.trunc(Number(v)) || 1));
 /** v0.0.616: a valued Effect's value under its own cap (`maxValue`, 0: no cap). Pure. */
 export const capValue = (v, max) => { const n = Math.trunc(Number(v)) || 0, c = Math.max(0, Math.trunc(Number(max)) || 0); return c > 0 ? Math.min(n, c) : n; };
 /**

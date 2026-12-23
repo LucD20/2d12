@@ -215,6 +215,8 @@ fam("weapon", "is", { values: "closed", closed: ["host"], points: ["R1", "R2", "
 fam("damage", "pool", { values: "pool", points: ["D", "C"], marks: "E R", words: W(v => `that deals ${slugLabel("pool", v)} damage`, v => `that deals no ${slugLabel("pool", v)} damage`) });
 fam("damage", "subtype", { values: "subtype", points: ["D", "C"], marks: "W E", words: W(v => `that deals ${slugLabel("subtype", v)} damage`, v => `that deals no ${slugLabel("subtype", v)} damage`) });
 fam("cause", "ap", { type: "number", marks: "S", words: W((op, n) => (op === "equals" ? `from the ${n} AP Version` : `from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`), (op, n) => (op === "equals" ? `not from the ${n} AP Version` : `unless from a Version of ${n} AP or ${op === "atLeast" ? "more" : "less"}`)) });
+// v0.0.957 (Lucas: "Build Hindered X"): the Effect was put on with a value (Hindered 2) or without one (Hindered), for one whose value can be left out
+fam("cause", "valued", { marks: "S", words: W(() => "while it has a value", () => "while it has no value") });
 fam("cause", "tier", { type: "number", marks: "E", words: W((op, n) => `from a Tier ${n}`, (op, n) => `not from a Tier ${n}`) });
 fam("cause", "trait", { values: "trait", marks: "E", words: W(v => `from a [${slugLabel("trait", v)}] Action`, v => `not from a [${slugLabel("trait", v)}] Action`) });
 fam("cause", "path", { values: "path", marks: "E", words: W(v => `from a ${slugLabel("path", v)} spell`, v => `not from a ${slugLabel("path", v)} spell`) });
@@ -242,7 +244,7 @@ const MENU = {
   "action:frequency": "has a Frequency…", "action:reaction": "is a Reaction", "action:with-release": "a release went into it", "action:moved-user": "it moved its user", "action:tier": "the Tier it got is…",
   "source:trait": "against an Action with a trait…", "source:path": "against a spell of a Path…", "source:school": "against a spell of a School…", "source:tier": "from a Tier…", "roll:save": "is a Save", "roll:check": "is a Check", "roll:attribute": "is made with an Attribute…", "roll:skill": "is a Check with a skill…", "roll:critical": "is a Critical",
   "weapon:property": "has a property…", "weapon:is": "is this weapon", "action:chosen": "is what its Feature chose", "action:via": "is used from an Action's card…", "damage:pool": "deals damage to a pool…", "damage:subtype": "deals damage of a subtype…",
-  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…",
+  "cause:ap": "its Version's AP was…", "cause:tier": "the Tier it got on them was…", "cause:trait": "had a trait…", "cause:path": "was of a Path…", "cause:school": "was of a School…", "cause:valued": "it was given with a value",
   "source:direct": "from the Action itself (not what it left)", "self:damaged": "they have damaged the target",
   "applied:condition": "it would give a Condition…", "applied:effect": "it would give an Effect…", "applied:rounds": "it would last N rounds"
 };
@@ -505,6 +507,7 @@ function testFact(s, facts) {
     case "cause:trait": return yes(has(v.traits, val));
     case "cause:path": return yes(has(v.paths, val));
     case "cause:school": return yes(has(v.schools, val));
+    case "cause:valued": return yes(v.valued);   // v0.0.957: given by hostFacts; a reader with no Effect at hand answers unknown
     case "source:direct": return yes(v.direct === undefined ? null : !!v.direct);
     case "applied:condition": return yes(!!v.condition?.(val));
     case "applied:effect": return yes(!!v.effect?.(val));

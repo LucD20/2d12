@@ -78,7 +78,7 @@ export function applySpeedMods(actor, base, opts = {}) {
     up += pos; if (neg) downs.push({ v: neg });
   }
   let reduced = up;
-  for (const d of downs) { reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Number(d.min), reduced); }
+  for (const d of downs) { const was = reduced; reduced += d.v; if (d.min !== "" && d.min !== undefined && d.min !== null) reduced = Math.max(Math.min(Number(d.min), was), reduced); }   // v0.0.957: a minimum never raises a Speed already under it
   if (Number(opts.minus) > 0 && !hasExhSpeedRule) reduced = Math.max(1, reduced - Number(opts.minus));
   speed = Math.max(0, reduced);
   const overrides = mods.filter(x => x.mode === "override");

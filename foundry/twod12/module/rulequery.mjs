@@ -30,7 +30,9 @@ export function sameKey(e) {
   const bleed = flagOf(e, "bleed")?.sub ?? effectRules(e).find(r => r.ruleType === "atMoment" && r.moment === "turnEnd" && r.does === "damage" && String(r.dice ?? "").trim())?.subtype ?? "";
   const slug = flagOf(e, "slug") || slugOf(shortName(name));
   if (!slug) return "";   // nameless (a stand-in): never the same as another
-  return `fx:${slug}|${flagOf(e, "aimUuid") ?? ""}|${flagOf(e, "chosenLabel") ?? ""}|${String(bleed).trim().toLowerCase()}`;
+  // v0.0.957: Hindered and Hindered 2 are told apart (one halves, one reduces: neither covers the other)
+  const plain = flagOf(e, "source")?.valueOptional && flagOf(e, "value") == null ? "|plain" : "";
+  return `fx:${slug}|${flagOf(e, "aimUuid") ?? ""}|${flagOf(e, "chosenLabel") ?? ""}|${String(bleed).trim().toLowerCase()}${plain}`;
 }
 /** How long an instance still lasts, to break a tie between two of one effect (the one that ends last applies): none, an encounter, a Save: the longest. Pure. */
 const endsAt = e => {
@@ -782,14 +784,14 @@ export function hostFacts(facts, e, rule = null) {
   if (!e) return facts;
   const aimUuid = flagOf(e, "aimUuid") || "";
   const originUuid = e.origin || "";
-  const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}`;
+  const cache = (facts._hosts ??= new Map()), key = `${e.id ?? e.uuid ?? ""}|${aimUuid}|${originUuid}|${flagOf(e, "value") != null}`;
   if (cache.has(key)) return cache.get(key);
   const self = facts.get("self"), w = facts.get("weapon"), act = e.hostChosenId ? facts.get("action") : null;
   const out = facts.with({
     ...(w && e.hostWeaponId ? { weapon: { ...w, hostId: e.hostWeaponId } } : {}),   // v0.0.856: weapon:is:host
     ...(act ? { action: { ...act, chosenId: e.hostChosenId } } : {}),   // v0.0.874: action:chosen:host
     origin: e.passive ? null : () => (originUuid ? (originUuid === self?.uuid ? self : (() => { const a = effectOriginActor({ origin: originUuid }); return a ? { ...creatureView(a), uuid: originUuid } : { uuid: originUuid }; })()) : null),
-    cause: e.passive ? null : () => causeOf(causeFlagOf(e)),
+    cause: e.passive ? null : () => ({ ...(causeOf(causeFlagOf(e)) ?? {}), valued: flagOf(e, "value") != null }),   // v0.0.957: cause:valued
     aim: aimUuid ? { uuid: aimUuid } : null
   }, { rel: { "self:sees:origin": () => (self?.actor ? seesOrigin(self.actor, e) : null),
     "self:outpaced:aim": () => { const a = aimUuid ? effectOriginActor({ origin: aimUuid }) : null; return self?.actor && a && outpacedFn ? outpacedFn(self.actor, a) : null; } } });   // v0.0.879 (E10)

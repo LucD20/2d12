@@ -176,7 +176,7 @@ export async function buildActionCard(item, { actor = null, use = true, short = 
   // v0.0.604: the lines after the Tiers (a spell's Overcast); v0.0.945 (Lucas: "it reads better"): each of its "+N Surge" on a line of its own
   for (const l of M.after ?? []) {
     const rows = l.rows ?? [];
-    special += stLine(l.label, rows.length > 1 ? (await Promise.all(rows.map(async t => `<span class="st-ov">${(await fmt({ ...l, text: t })).replace(/^(\+\s*\d+\s*Surge\s*:)/i, "<b>$1</b>")}</span>`))).join("") : await fmt(l));
+    special += stLine(l.label, rows.length > 1 ? (await Promise.all(rows.map(async t => `<span class="st-ov${/^\+\s*\d+\s*Surge\s*:/i.test(t) ? " more" : ""}">${(await fmt({ ...l, text: t })).replace(/^(\+\s*\d+\s*Surge\s*:)/i, "<b>$1</b>")}</span>`))).join("") : await fmt(l));
   }
   // v0.0.885 (Lucas, Ash Cult playtest: Channel Elements' Special "seems like it is part of the Fire Gate"): after several blocks, the card's own
   // lines sit under a rule of their own

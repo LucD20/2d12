@@ -1,0 +1,3 @@
+the stamp: true | the name: true | the distance: true
+no second size in system.css: true
+the row's diamond only in Designer mode: true | the setting redraws the sheets: true

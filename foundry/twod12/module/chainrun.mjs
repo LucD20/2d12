@@ -12,6 +12,7 @@
 // [Chain, Save] Action's links are its targets' Saves on its Save card (inline.mjs saveCard, rows never re-indexed: a link finds its row by its
 // token). Each link is that creature's Save window (inline.mjs saveRoll, with its would-Save Interrupts) on the saver's answerer's client; the
 // result goes on the Save card as any Save's (storeSaveResult), then on the link's row, and the stop is read over it (roll:critical, the saver's).
+import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { beginOrder, advance, moveRow, setOrder, dragOrder } from "./orderstack.mjs";
 import { chainSentence } from "./fxrules.mjs";
 import { TWOD12 } from "./config.mjs";
@@ -87,7 +88,7 @@ export function chainChipsIn(texts, attrs = { body: "Body", mind: "Mind", appeal
 
 /* ---------------------------------------------------------------- Foundry: the use */
 
-const tokenLink = t => ({ uuid: t.document?.uuid ?? "", actorUuid: t.actor?.uuid ?? "", name: t.name ?? t.actor?.name ?? "?", img: t.document?.texture?.src ?? t.actor?.img ?? "" });
+const tokenLink = t => ({ uuid: t.document?.uuid ?? "", actorUuid: t.actor?.uuid ?? "", name: t.name ?? t.actor?.name ?? "?", img: tokenPic(t) || (t.actor?.img ?? "") });
 /** The creatures a chain is made of: the user's targets now (else the selected tokens), never the user itself. */
 function linksNow(actorUuid, selfUuid = "") {
   const ok = t => t?.actor && t.actor.uuid !== actorUuid && (!selfUuid || t.document?.uuid !== selfUuid);
@@ -98,7 +99,7 @@ function linksNow(actorUuid, selfUuid = "") {
 function docLink(t) {
   let d = null; try { d = t?.uuid ? fromUuidSync(t.uuid) : null; } catch (e) { d = null; }
   const a = d?.documentName === "Actor" ? d : d?.actor ?? null;
-  return { uuid: t?.uuid ?? "", actorUuid: a?.uuid ?? "", name: t?.name ?? d?.name ?? a?.name ?? "?", img: d?.texture?.src ?? a?.img ?? "" };
+  return { uuid: t?.uuid ?? "", actorUuid: a?.uuid ?? "", name: t?.name ?? d?.name ?? a?.name ?? "?", img: tokenPic(d) || (a?.img ?? "") };
 }
 /** At a use (actions.mjs useAction): a [Chain] Action against 2 or more creatures gets its chain (null otherwise: the card is today's).
  *  targets (v0.0.784, a Save Action): the creatures its Save card lists, so that its rows and the links are the same creatures. */

@@ -1,9 +1,10 @@
 // v0.0.310 (Lucas's design, the "FAB · GM window" mockup): the Initiative windows' HTML, from initmodel.mjs. Pure (the tests load it).
 // The look is in system.css (block v0.0.310, classes iw-*). Every control is a button with data-act (initwindow.mjs reads the clicks).
+import { picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { ATTRS, ATTR_NAMES, ATTR_COLORS } from "./initmodel.mjs";
 import { esc } from "./util.mjs";
 
-const portrait = (img, small = false) => `<img class="iw-pic${small ? " sm" : ""}" src="${esc(img || "icons/svg/mystery-man.svg")}" alt="">`;
+const portrait = (img, small = false) => picHtml(img || "icons/svg/mystery-man.svg", { cls: `iw-pic${small ? " sm" : ""}` });
 const pressed = on => `aria-pressed="${on ? "true" : "false"}"`;
 
 /** Roll columns shared by solo rows, stacks, and Squad Cards. */

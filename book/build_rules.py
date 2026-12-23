@@ -161,8 +161,8 @@ def card(s, marks=None, anchor=True):
         lab = l['label']
         m = f'<sup class="mk">{lab_marks.pop(lab)}</sup>' if lab in lab_marks else ''
         tcls = ' cl-tier t1' if re.match(r'^Tiers? 1\b', lab) else ' cl-tier t2' if re.match(r'^Tiers? 2\b', lab) else ' cl-tier t3' if re.match(r'^Tiers? 3\b', lab) else ' cl-tier crit' if lab.lower() == 'critical' else ''
-        parts = [p.strip() for p in re.split(r'(?=\*\*\+\d+ Surge:)', l['text']) if p.strip()] if lab == 'Overcast' else []   # each stretch with its own price on a line of its own (Lucas, 2026-12-23)
-        txt_ = '<br>'.join(inline(p) for p in parts) if len(parts) > 1 else inline(l["text"])
+        parts = [p.strip() for p in re.split(r'(?=\*\*\+\d+ Surge:)', l['text']) if p.strip()] if lab == 'Overcast' else []   # each stretch with its own price on a line of its own, set in under Overcast (Lucas, 2026-12-23)
+        txt_ = ''.join(f'<span class="ovs">{inline(p)}</span>' if p.startswith('**+') else inline(p) for p in parts) if len(parts) > 1 else inline(l["text"])
         return f'<div class="cl{tcls}"><b>{e(lab)}{m}</b><span>{txt_}</span></div>'
     def block(b):
         tr = traits_html(b.get('traits', []))

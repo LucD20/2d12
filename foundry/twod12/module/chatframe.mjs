@@ -2,6 +2,7 @@
 // lose Foundry's own box; the speaker's token image and name, the time and the trash bin move into the card's top line. Foundry's header is
 // hidden, its time and delete control are moved (not copied), so they keep working: the chat log updates the time and handles the delete by
 // what is clicked inside the message. A one-line message stays bare (v0.0.358: no name, no time, no trash; the right-click menu deletes it).
+import { tokenPic, picHtml } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { esc } from "./util.mjs";
 
 /** The speaker's picture: its token on the scene, else its actor's token or portrait, else the author's avatar. */
@@ -10,12 +11,12 @@ export function speakerImg(msg, g = globalThis.game) {
     const sp = msg?.speaker ?? {};
     const tok = sp.scene && sp.token ? g?.scenes?.get(sp.scene)?.tokens?.get(sp.token) : null;
     const actor = sp.actor ? g?.actors?.get(sp.actor) : null;
-    return tok?.texture?.src || actor?.prototypeToken?.texture?.src || actor?.img || msg?.author?.avatar || "";
+    return tokenPic(tok) || tokenPic(actor?.prototypeToken) || actor?.img || msg?.author?.avatar || "";
   } catch (e) { return ""; }
 }
 
 /** Pure: the top line's HTML (the image and the name; the time and the trash are moved in after it). */
-export const topLineHtml = (name, img) => `<span class="tw-who">${img ? `<img src="${esc(img)}" alt="">` : ""}<b>${esc(name)}</b></span>`;
+export const topLineHtml = (name, img) => `<span class="tw-who">${img ? picHtml(img) : ""}<b>${esc(name)}</b></span>`;
 
 /** renderChatMessageHTML: frame one of the system's messages (its content is one .twod12.chat element). */
 export function frameMessage(msg, html) {

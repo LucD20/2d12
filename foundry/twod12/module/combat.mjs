@@ -1,3 +1,4 @@
+import { tokenPic } from "./tokenpic.mjs";   // v0.0.956: a token's picture at its size
 import { logEvent, makeLine, nextLog, stamp } from "./ticker.mjs";
 import { swapCardHtml, thawLineHtml, sysLine } from "./sysmsg.mjs";
 import { turnAP, regainAP } from "./roundrules.mjs";
@@ -303,7 +304,7 @@ export class TwoD12Combat extends Combat {
     const kinds = new Set(alive.map(c => c.name.replace(/\s*\d+$/, "")));
     // v0.0.592 (the Situational tab, step 4; G6 / P16 A): always in the HUD's middle panel (mid), the rows of pictures (R7)
     const pick = await pickBar({ hold: false, mid: true, icon: "fa-people-group", cls: "squadpick", text: `<b>${esc(kinds.size === 1 ? [...kinds][0] : "Minions")}</b> <span class="lb-tag">${alive.length} of the squad left</span><span class="lb-q">Which one goes now?</span>`,
-      options: alive.map(c => ({ id: c.id, label: c.name, token: c.token?.object ?? null, img: c.token?.texture?.src || c.img || c.actor?.img || "icons/svg/mystery-man.svg", num: /(\d+)\s*$/.exec(c.name)?.[1] ?? "" })) });
+      options: alive.map(c => ({ id: c.id, label: c.name, token: c.token?.object ?? null, img: tokenPic(c.token) || c.img || c.actor?.img || "icons/svg/mystery-man.svg", num: /(\d+)\s*$/.exec(c.name)?.[1] ?? "" })) });
     if (!pick || pick === run[0].id) return;
     const order = squadOrderAfter(this.turns, i, pick);
     await this.updateEmbeddedDocuments("Combatant", order.map((id, k) => ({ _id: id, [`flags.${F}.init.sqOrder`]: k })));

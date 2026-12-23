@@ -84,8 +84,8 @@ assert.ok(!lightSrc.includes("0xd8b02a") && !lightSrc.includes("0xc0392b"), "lig
 assert.ok(/export function toggle[\s\S]*?!canvas\?\.grid\?\.isSquare/.test(lightSrc), "lightoverlay.mjs guards non-square grids in toggle()");
 
 const fxSrc = read("module/effects.mjs");
-assert.ok(fxSrc.includes('if (!ev.shiftKey) { ui.notifications?.info?.("Shift+right-click to remove this effect."); return; }'), "Effects Tray guards non-valued delete behind Shift+right-click");
-assert.ok(fxSrc.includes("Click: open · Shift+right-click: remove"), "Effects Tray hover tip teaches Shift+right-click");
+assert.ok(!fxSrc.includes("Shift+right-click") && fxSrc.includes("await lowerEffect(actor, actor?.effects.get(el.dataset.effectId))"), "Effects Tray: a right-click removes (v0.0.956, Lucas)");
+assert.ok(fxSrc.includes("Click: open · Right-click: remove"), "Effects Tray hover tip teaches the right-click");
 
 // 5. Narrow-Window @container layouts & Legacy CSS migration
 const sheetCss = read("styles/actor-sheets.css");
