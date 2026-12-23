@@ -13,6 +13,7 @@ console.log("--- a Save's Tier gives its Effects and its text's");
 const run = async (caster, action, target, dc, gate = "") => {
   const c = K.actor(caster), t = K.actor(target);
   if (gate) await K.give(c, gate, { origin: c });   // v0.0.936: a Gate's spells ask for that Gate active (Gate Spells)
+  await K.learn(c, action);   // v0.0.937: Ragde knows two spells, not Stonebind Grit
   await A.fight(c, t); A.turnOf(c); A.target(t);
   const n = K.messages.length;
   await AX.useAction(c, K.own(c, action, "action"), {}); await A.settle();

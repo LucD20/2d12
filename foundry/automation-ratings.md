@@ -180,10 +180,11 @@ A Skill Talent changes what a Check can do outside a fight; the GM rules the out
 | Feed on Misery (Witch) | Silver | its 1d4!, once a round, runs against a target with a condition; a negative effect that isn't one, and Empowered or Quickened alone, by hand (v0.0.936) |
 | Mind Needle | Gold | its Overcast (not usable at rank 1); v0.0.863: the Strained line runs (E3) |
 | Crooked Step | Bronze | the movement curse (E9) |
-| Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10) |
+| Borrowed Pace | Bronze | the Speed cap, the copied Conditions, the +1 Speed (E10); v0.0.937: another [Woven] spell ends it |
 | Frays of Sleep | Gold | its Overcast (not usable at rank 1); v0.0.864: the 1d6 less Strike damage runs (E6) |
 | Reach Spell (Talent) | Bronze | the +3 Distance (E7) |
 | Channel Elements (Kineticist) | Gold | (the Single Gate choice) |
+| Single Gate (Kineticist) | Bronze | v0.0.937: the starting Surge. By hand: the Overcast rank, the second use |
 | Gate Spells (Kineticist) | Gold | v0.0.936: the spells of a Gate that isn't active are refused |
 | Elemental Blast (Kineticist) | Gold | v0.0.864: the Fire Gate's burning square is a button (E4) |
 | Living Stone (Kineticist) | Gold | v0.0.864: the Difficult Terrain on your square is a button (E4); standing on a creature by hand |

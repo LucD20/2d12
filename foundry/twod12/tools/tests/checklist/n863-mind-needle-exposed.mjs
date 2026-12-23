@@ -2,7 +2,9 @@
 import { rag, check, needsEyes, done } from "./_witch2.mjs";
 const K = await rag();
 const FA = await K.mod("facts"), RQ = await K.mod("rulequery");
-const t = K.actor("Tirza (level 1)"), r = K.actor("Ragde (level 1)"), gob = K.actor("Goblin Sneak");
+const t = K.actor("Tirza (level 1)");
+await K.learn(t, "Mind Needle");   // v0.0.937: not one of its spells or Talents any more
+const r = K.actor("Ragde (level 1)"), gob = K.actor("Goblin Sneak");
 const card = await K.card(t, "Mind Needle");
 check("the card's Strained line: on Tier 3, a button giving the target Mind Needle (Exposed), its Cover 1 level lower (EoT)", /Strained On Tier 3.*@Effect\[Compendium\.twod12\.effects\.Item\.DxuPLEdpnoqpl8Oz\|who:targets\|on:3\]\{reduced by 1 level\} \(EoT\)/.test(card), card.slice(card.indexOf("Strained"), card.indexOf("Strained") + 250));
 const ex = K.item("Mind Needle (Exposed)", "effects"), rule = ex.system.rules[0];

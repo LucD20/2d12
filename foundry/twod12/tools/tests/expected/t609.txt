@@ -1,7 +1,7 @@
 Aveline (level 1): body 1, mind 0, appeal 2, instinct 1 | Mastery: none | not legal: nothing | still open: nothing
 Durgan (level 1): body 2, mind 2, appeal -1, instinct 1 | Mastery: none | not legal: nothing | still open: nothing
 Durnik Hearthguard (level 1): body 2, mind 2, appeal -1, instinct 1 | Mastery: none | not legal: nothing | still open: nothing
-Kaela (level 1): body 0, mind 2, appeal 0, instinct 2 | Mastery: none | not legal: nothing | still open: Spells 3 of 4
+Kaela (level 1): body 0, mind 2, appeal 0, instinct 2 | Mastery: none | not legal: nothing | still open: nothing
 Ragde (level 1): body 2, mind 1, appeal 0, instinct 1 | Mastery: none | not legal: nothing | still open: nothing
 Sylwen (level 1): body -1, mind 1, appeal 2, instinct 2 | Mastery: Recurve Bow 10 | not legal: nothing | still open: nothing
 Thaugrim (level 1): body 2, mind 1, appeal -1, instinct 2 | Mastery: Mattock 10 | not legal: nothing | still open: nothing

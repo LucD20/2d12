@@ -4,13 +4,14 @@
 //   Mastery belongs to the character, by kind of weapon (the weapon's "Mastery group", or its name): a +1 Greatsword shares the Greatsword's,
 //   and the entry stays when the weapon goes. Characters only (NPCs' items are flavor and loot).
 // Stored as the actor flag twod12.mastery = { key: { name, value } }.
-import { TWOD12 } from "./config.mjs";
+import { TWOD12, parseSpellRanks } from "./config.mjs";
+import { MASTERY_STEPS, rankOfMastery } from "./roundrules.mjs";
 import { itemRules } from "./rulequery.mjs";   // v0.0.738: items store their rules sparse
 const F = "twod12";
 // v0.0.412 (pack F3 part 2; book, Chapter 15, Mastery, 2026-11-16): +1 with one weapon at the end of a won encounter that was normal or harder (the GM
 // says so: masteryAtEncounterEnd), not on a Tier 3; every weapon's unlocks at 10 (its Weapon Technique), 20, 30, 45, 60; a weapon's Mastery is never
 // lower than half the highest of its Weapon Group (computed, not stored: masteryValue).
-export const MASTERY_STEPS = [10, 20, 30, 45, 60];
+export { MASTERY_STEPS };   // v0.0.937: in roundrules.mjs, with the ranks they give
 export const TECHNIQUE_AT = 10;
 
 /** The kind of weapon a weapon's Mastery counts for: its Mastery group, or its name. */
@@ -46,6 +47,26 @@ export function groupFloor(entries, group) {
 }
 /** A kind's Mastery: what it has, or half the best of its group if that is more (the book: "the group follows"). */
 export const masteryValue = (actor, group) => Math.max(storedMastery(actor, group), groupFloor(masteryOf(actor), group));
+/**
+ * v0.0.937 (book, Chapter 10, Ranks; Chapter 15, Mastery): a Path's or a School's Mastery is kept as a weapon's is, under "Path: Fire" or
+ * "School: Evocation". magicKind("path-fire") -> { kind: "path", key: "fire", label: "Fire" }, null for a weapon.
+ */
+export const magicMasteryName = (kind, key) => (kind === "path" ? `Path: ${TWOD12.paths[key]}` : `School: ${TWOD12.schools[key]}`);
+export function magicKind(k) {
+  const m = /^(path|school)-(.+)$/.exec(String(k ?? "")), label = m ? TWOD12[m[1] === "path" ? "paths" : "schools"]?.[m[2]] : "";
+  return label ? { kind: m[1], key: m[2], label } : null;
+}
+/** The Paths and Schools a character has opened: [{ key, name }] (their Mastery's keys and names). */
+export const openedMagic = actor => [["path", "paths"], ["school", "schools"]].flatMap(([kind, set]) => Object.keys(TWOD12[set]).filter(k => Number(actor?.system?.magic?.[set]?.[k]) > 0)
+  .map(k => ({ key: masteryKey(magicMasteryName(kind, k)), name: magicMasteryName(kind, k) })));
+/** What a step unlocks for this Mastery, in words. */
+export const stepWords = (key, step) => { const g = magicKind(key); return g ? `${g.label} rank ${rankOfMastery(step)}` : STEP_TEXT[step]; };
+/** What was reached between two values, said in the chat (""; a new rank also gives a spell: Chapter 10, Getting Magic). */
+export function reachedText(key, before, after) {
+  const got = MASTERY_STEPS.filter(s => before < s && after >= s);
+  if (!got.length) return ".";
+  return `: ${got.map(s => `<b>${stepWords(key, s)}</b>${magicKind(key) ? "" : " unlocked"}`).join(", ")}!${magicKind(key) ? " Choose a new spell whose ranks you meet." : ""}`;
+}
 /** The next step a value is working toward ("" past the last). */
 export const nextStep = v => MASTERY_STEPS.find(s => s > v) ?? null;
 /** What a step unlocks (only the first is decided). */
@@ -98,12 +119,13 @@ export function masteryRows(actor) {
   // Weapons carried from before Mastery existed (or added another way) show at 0 too.
   const entries = { ...masteryOf(actor) };
   for (const w of actor?.itemTypes?.weapon ?? []) { const k = masteryKey(groupOf(w)); entries[k] ??= { name: groupOf(w), value: 0 }; }
+  for (const x of openedMagic(actor)) entries[x.key] ??= { name: x.name, value: 0 };   // v0.0.937
   return Object.entries(entries).map(([key, e]) => {
     const value = Math.max(Number(e.value) || 0, groupFloor(entries, e.name || key)), next = nextStep(value), prev = [...MASTERY_STEPS].reverse().find(s => s <= value) ?? 0;
     return {
-      key, name: e.name || key, value, owned: owned.get(key) ?? [], next, nextText: next ? STEP_TEXT[next] : "", collapsed: !!e.collapsed,
-      technique: value >= TECHNIQUE_AT, pct: next ? Math.round(((value - prev) / (next - prev)) * 100) : 100,
-      steps: MASTERY_STEPS.map(s => ({ s, on: value >= s, text: STEP_TEXT[s], grants: s === TECHNIQUE_AT ? ([...(techs.get(key) ?? [])].join(", ") || "its Weapon Technique") : "to be decided" }))
+      key, name: e.name || key, value, owned: owned.get(key) ?? [], next, nextText: next ? stepWords(key, next) : "", collapsed: !!e.collapsed,
+      technique: !magicKind(key) && value >= TECHNIQUE_AT, pct: next ? Math.round(((value - prev) / (next - prev)) * 100) : 100,
+      steps: MASTERY_STEPS.map(s => ({ s, on: value >= s, text: stepWords(key, s), grants: magicKind(key) ? stepWords(key, s) : s === TECHNIQUE_AT ? ([...(techs.get(key) ?? [])].join(", ") || "its Weapon Technique") : "to be decided" }))
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -113,11 +135,20 @@ export function masteryRows(actor) {
  * { combatId, list: [{ key, name }] }): at the end of the encounter, Mastery goes to one of those weapons. No Mastery on a Tier 3 any more.
  */
 export async function masteryAfterRoll(actor, weapon, isStrike) {
-  if (actor?.type !== "character" || !weapon || !isStrike || !actor.isOwner) return;
+  if (weapon && isStrike) await noteUsed(actor, [{ key: masteryKey(groupOf(weapon)), name: groupOf(weapon) }]);
+}
+/** v0.0.937 (book, Mastery): a spell cast: each opened Path and School it is a spell of is noted, as a weapon is. */
+export async function masteryAfterCast(actor, item) {
+  const r = parseSpellRanks(item?.system?.ranks ?? ""), open = openedMagic(actor);
+  const of = [...(r.paths ?? []).map(k => masteryKey(magicMasteryName("path", k))), ...(r.schools ?? []).map(k => masteryKey(magicMasteryName("school", k)))];
+  await noteUsed(actor, open.filter(x => of.includes(x.key)));
+}
+async function noteUsed(actor, used) {
+  if (actor?.type !== "character" || !used.length || !actor.isOwner) return;
   const c = game.combat;
   if (!c?.started || !c.combatants?.some?.(x => x.actor === actor || x.actor?.id === actor.id)) return;
-  const st = actor.getFlag(F, "masteryStrikes"), list = st?.combatId === c.id ? [...(st.list ?? [])] : [], key = masteryKey(groupOf(weapon));
-  if (!list.some(x => x.key === key)) await actor.setFlag(F, "masteryStrikes", { combatId: c.id, list: [...list, { key, name: groupOf(weapon) }] });
+  const st = actor.getFlag(F, "masteryStrikes"), list = st?.combatId === c.id ? [...(st.list ?? [])] : [], add = used.filter(u => !list.some(x => x.key === u.key));
+  if (add.length) await actor.setFlag(F, "masteryStrikes", { combatId: c.id, list: [...list, ...add] });
 }
 /** Pure: the weapons a character made Strikes with in this combat ([{ key, name }]). */
 export const strikesIn = (flag, combatId) => (flag?.combatId === combatId ? flag.list ?? [] : []);
@@ -131,7 +162,7 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
   const who = pcs.map(a => ({ a, list: strikesIn(a.getFlag(F, "masteryStrikes"), combat.id) })).filter(x => x.list.length);
   if (!who.length) return;
   const pickOne = picker ?? (await import("./pickwindow.mjs")).pickOne;
-  const diff = await pickOne({ title: "Mastery", name: "Mastery", sub: "the encounter was won", icon: "fa-medal", text: "Was the encounter normal or harder (as it was built)? Then each character gains 1 Mastery with one weapon it made a Strike with.",
+  const diff = await pickOne({ title: "Mastery", name: "Mastery", sub: "the encounter was won", icon: "fa-medal", text: "Was the encounter normal or harder (as it was built)? Then each character gains 1 Mastery with one thing it used: a weapon it made a Strike or Raise Shield with, or a Path or a School of a spell it cast.",
     options: [{ k: "yes", l: "Normal or harder", tip: "1 Mastery each" }, { k: "no", l: "Easier", tip: "No Mastery" }] });
   if (diff !== "yes") return;
   const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
@@ -139,8 +170,7 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
     if (!pick) return;
     const before = masteryValue(a, pick.name), after = before + 1;
     await setMastery(a, pick.key, after, pick.name);
-    const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(pick.name)} Mastery (${after})${reachedText(pick.key, before, after)}`) });
   };
   for (const { a, list } of who) {
     let pick = list[0];
@@ -150,7 +180,7 @@ export async function masteryAtEncounterEnd(combat, { picker = null } = {}) {   
         game.socket.emit("system.twod12", { type: "masteryPick", userId: owner.id, actorUuid: a.uuid, actorName: a.name, list });
         continue;
       }
-      const k = await pickOne({ title: "Mastery", name: a.name, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `${a.name} made Strikes with several weapons: which one gains 1 Mastery?`, options: list.map(x => ({ k: x.key, l: x.name })) });
+      const k = await pickOne({ title: "Mastery", name: a.name, sub: "1 Mastery with one thing used", icon: "fa-medal", text: `What gains 1 Mastery for ${a.name}?`, options: list.map(x => ({ k: x.key, l: x.name })) });
       pick = list.find(x => x.key === k) ?? null;
     }
     await award(a, pick);
@@ -173,7 +203,7 @@ export function registerMasteryHooks() {
     registerSocketHandler("masteryPick", async msg => {
       if (msg.userId !== game.user?.id) return;
       const { pickOne } = await import("./pickwindow.mjs");
-      const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one weapon", icon: "fa-medal", text: `Choose which weapon gains 1 Mastery for ${msg.actorName}:`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
+      const k = await pickOne({ title: "Mastery", name: msg.actorName, sub: "1 Mastery with one thing used", icon: "fa-medal", text: `What gains 1 Mastery for ${msg.actorName}?`, options: (msg.list ?? []).map(x => ({ k: x.key, l: x.name })) });
       const chosen = (msg.list ?? []).find(x => x.key === k);
       if (chosen) emitSocket("masteryChosen", { actorUuid: msg.actorUuid, pick: chosen }, { requireGm: true });
     });
@@ -183,8 +213,7 @@ export function registerMasteryHooks() {
       const { sysLine } = await import("./sysmsg.mjs"), { esc } = await import("./util.mjs");
       const before = masteryValue(a, msg.pick.name), after = before + 1;
       await setMastery(a, msg.pick.key, after, msg.pick.name);
-      const reached = MASTERY_STEPS.filter(s => before < s && after >= s).map(s => `<b>${STEP_TEXT[s]}</b> unlocked`).join(", ");
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(msg.pick.name)} Mastery (${after})${reached ? `: ${reached}!` : "."}`) });
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: a }), content: sysLine("fa-medal", `<b>${esc(a.name)}</b> gains 1 ${esc(msg.pick.name)} Mastery (${after})${reachedText(msg.pick.key, before, after)}`) });
     }, { gmOnly: true });
   });
 }

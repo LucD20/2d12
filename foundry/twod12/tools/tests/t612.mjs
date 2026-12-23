@@ -28,8 +28,8 @@ const fb = ka.items.find(i => i.name === "Fireblood"), gain = fb.system.rules.fi
 const tryWith = async (t, item = fb) => { const c = await X.tryContext(item, t, gain); return T.tryRule(gain, { subjects: c.subjects }); };
 const t0 = { rid: gain.id }, first = await tryWith(t0);
 check("it starts on an Action that fits, and applies", first.verdict.head === "Applies." && !!t0.use, { t0, v: first.verdict });
-const stride = await tryWith({ use: actionOf(ka, "Cinder Stride").uuid });
-check("Cinder Stride's Path is read", stride.verdict.answer === "holds" && stride.lines["w:0"].read === "Cinder Stride has Path Fire", stride.lines);
+const stride = await tryWith({ use: actionOf(ka, "Burning Ground").uuid });   // v0.0.937: she knows two spells now
+check("Burning Ground's Path is read", stride.verdict.answer === "holds" && stride.lines["w:0"].read === "Burning Ground has Path Fire", stride.lines);
 const bolt = await tryWith({ use: actionOf(ka, "Fire Bolt").uuid });
 check("Fire Bolt fails on its cost only", bolt.verdict.answer === "fails" && Object.values(bolt.lines).filter(l => l.answer !== "holds").length === 1, bolt.lines);
 const tBasic = await tryWith({ use: actionOf(ka, "Basic Attack").uuid });

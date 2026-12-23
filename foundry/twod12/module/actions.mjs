@@ -1,13 +1,14 @@
 import { triggerNotices } from "./triggers.mjs";
 import { actionSlugOf } from "./facts.mjs";   // v0.0.771 (P1, C8 + C9): the name rules know an Action by
-import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, techniqueState } from "./mastery.mjs";
+import { techniqueLock, TECHNIQUE_AT, masteryAfterRoll, masteryAfterCast, techniqueState } from "./mastery.mjs";
+import { stretchCount } from "./magic.mjs";
 import { setQuarry, markWords, markedWord, clearMarkNudge } from "./mark.mjs";
 import { ignoredBy, coverLoweredOn, markOnce, markSpent, coverIgnored, adjustCover, onceTargets, onceBlocked, againAllowed, stateMet } from "./automation.mjs";
 import { splitModes, splitView, SPLIT_LABEL, artModes, modeView, noAreaView, changedView, distanceNums, viaView } from "./split.mjs";
 import { ruledDice, isProfaneFor, isJudgedBy } from "./judge.mjs";   // v0.0.409 (pack F2): Smite's dice, Profane
 import { actionLineRules, lineState, spendDeCount, effectiveAp, rollChoicesFor, rollSourceFor, useOptionFor, apLessOf, actionChangesFor } from "./hooks.mjs";   // Pack 3: canonical rules queries
 import { sysLine } from "./sysmsg.mjs";
-import { canPayEscalation, raiseEscalation } from "./escalation.mjs";
+import { canPayEscalation, raiseEscalation, hasSurge } from "./escalation.mjs";
 import { weaponUse, weaponRanges } from "./weaponrange.mjs";
 import { rollTraits, saveDcOf, listedDefenses, signatureChoiceKey } from "./rollsource.mjs";
 import { perceptionOf, perceive, youGain } from "./senses.mjs";
@@ -785,7 +786,7 @@ export async function useAction(actor, item, opts = {}) {
     // v0.0.327 (PACK ZONE): the Version's own rounds win; else the Zone's Ends: Time
     const t = zn.zone.ends?.time; if (!areaSet.rounds && t?.on && t.mode !== "encounter") areaSet.rounds = t.rounds; } }
   const ovPre = opts.rdState?.overcast?.school ?? [];
-  if (areaSet && ovPre.includes("echo") && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + 1;
+  if (areaSet && Number(areaSet.rounds) > 0) areaSet.rounds = Number(areaSet.rounds) + stretchCount(ovPre, "echo");
   if (areaSet?.zone && ovPre.includes("safe")) areaSet.zone = { ...areaSet.zone, safeDamage: true };
   if (!deferArea && areaSet && canvas.ready && canvas.grid?.isSquare) {   // no square grid: no placing, rolled as before
     const { startTemplate } = await import("./template.mjs");
@@ -797,7 +798,7 @@ export async function useAction(actor, item, opts = {}) {
       const nums = String(weaponRanges(w, s.reach ?? 1).ranged || "").split("/").map(Number).filter(n => n > 0);
       within = (areaSet.withinRange === "normal" ? nums[0] : areaSet.withinRange === "far" ? nums[1] ?? nums.at(-1) : nums.at(-1)) || within;
     }
-    if (within > 0 && ovPre.includes("carry")) within += 2;
+    if (within > 0) within += 2 * stretchCount(ovPre, "carry");
     // v0.0.216 (Lucas): a damaging Action doesn't tick "Affect the creature it is around" by default (Ground Slam); the window still asks.
     const damaging = versions.some(v => ["t1", "t2", "t3"].some(t => (v[t] ?? []).length));
     // v0.0.744 (Burning Ground's 3 AP Difficult Terrain): the Version's AP goes on the placed Zone's context (no card yet); a choice still open: none
@@ -1061,11 +1062,11 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.875 (Lucas, 2026-12-19: "Build with the warning"): a Power or [Spell] Action (no weapon) with a Distance in squares: a target beyond its
   // longest is a warning (the dialog's and a notification), never a block
   if (!wUse && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction && (it.traits.has("power") || it.traits.has("spell"))) {
-    const dn0 = distanceNums(it.distance), carryAdd = ovPre.includes("carry") ? 2 : 0, dn = dn0 ? dn0.map(n => n + carryAdd) : null, sq = squaresBetween(selfToken, targetToken);
+    const dn0 = distanceNums(it.distance), carryAdd = 2 * stretchCount(ovPre, "carry"), dn = dn0 ? dn0.map(n => n + carryAdd) : null, sq = squaresBetween(selfToken, targetToken);
     if (dn && Number.isFinite(sq) && sq > Math.max(...dn)) { const w = `${targetToken.name} is out of range: ${sq} squares away, the Distance is ${dn.join(" / ")} sq.`; dlgWarns.push(w); if (opts.skipDialog) ui.notifications.warn(w); }
   }
   if (bandRange && selfToken && targetToken && targetToken !== selfToken && !multi && rollsAtOthers && !isAreaAction) {   // v0.0.894: a banded Distance with no weapon
-    const effBand = ovPre.includes("carry") ? bandRange.split("/").map(n => Number(n) + 2).join("/") : bandRange;
+    const effBand = bandRange.split("/").map(n => Number(n) + 2 * stretchCount(ovPre, "carry")).join("/");
     const band = rangeBand(squaresBetween(selfToken, targetToken), effBand);
     if (band?.banes && !band.out) extraMods.push({ id: "syn:range", name: band.label, boons: 0, banes: band.banes, match: true, predicate: `${item.name ?? "This Action"}: Distance ${effBand.split("/").join(" / ")} sq.` });
   }
@@ -1363,7 +1364,7 @@ export async function useAction(actor, item, opts = {}) {
   const ovData = data.overcast ?? null;
   const ovSurge = Math.max(0, Math.trunc(Number(ovData?.extraSurge)) || 0);
   const surgeCost = sc.cost + ovSurge, surgeWhy = [...sc.changes.map(x => `${x.n < 0 ? "\u2212" : "+"}${Math.abs(x.n)} ${x.name}`), ...(ovSurge > 0 ? [`+${ovSurge} Overcast`] : [])].join(", ");
-  if (surgeCost > 0 && (game.combat?.started || ovSurge > 0)) {
+  if (surgeCost > 0 && hasSurge(actor)) {   // v0.0.937: outside an encounter too (its Surge is the party's Momentum)
     const leftSurge = surgeSpend(actor.system?.surge, surgeCost);
     if (leftSurge === null) return ui.notifications.warn(`${actor.name} needs ${surgeCost} Surge${surgeWhy ? ` (${surgeWhy})` : ""} (has ${Number(actor.system?.surge) || 0}).`);
     const once = Object.keys(sc.stamps).length ? { "flags.twod12.afterOnce": { ...(actor.getFlag?.("twod12", "afterOnce") ?? {}), ...sc.stamps } } : {};
@@ -1692,8 +1693,9 @@ export async function useAction(actor, item, opts = {}) {
   // v0.0.784: a [Chain, Save] Action's links are the creatures its Save card lists (each saves in turn: chainrun.mjs saveHere)
   if (ccModel && dlgWarns.length) ccModel.warns = [...new Set(dlgWarns)];   // v0.0.880: the card's ⚠ (chatcards.mjs warnMark)
   if (ccModel && ovData && ((ovData.school?.length ?? 0) + (ovData.path?.length ?? 0) > 0)) {
-    const sLab = { carry: "Carry (+2 sq)", echo: "Echo (+1 round)", safe: "Safe (enemies only)" };
-    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...(ovData.school ?? []).map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${p.text}`)] };
+    const nC = Number(ovData.carry) || 0, nE = Number(ovData.echo) || 0, times = n => (n > 1 ? ` ×${n}` : "");
+    const sLab = { carry: `Carry${times(nC)} (+${2 * nC} sq)`, echo: `Echo${times(nE)} (+${nE} round${nE === 1 ? "" : "s"})`, safe: "Safe (enemies only)" };
+    ccModel.overcast = { cost: ovData.extraSurge ?? 0, labels: [...[...new Set(ovData.school ?? [])].map(k => sLab[k] ?? k), ...(ovData.path ?? []).map(p => `${p.label}: ${p.text}`)] };
   }
   if ((ccModel?.kind === "noroll" || ccModel?.kind === "save") && useTraits.has("chain")) { try { chainRun = (await import("./chainrun.mjs")).chainAtUse({ actor, item, version, selfToken, traits: useTraits, targets: ccModel.kind === "save" ? targets : null }); } catch (e) { console.warn("twod12 | chain", e); } }
   const html = ccModel ? CC.cardContent(chainRun ? { ...ccModel, chain: chainRun } : ccModel) : `<div class="twod12 chat action" style="${cardVars(color)}">
@@ -1857,7 +1859,7 @@ export async function useAction(actor, item, opts = {}) {
         if (zn.zone.shape !== "trail" && selfToken && canvas?.ready && canvas.grid?.isSquare) {
           try {
             const { startTemplate } = await import("./template.mjs");
-            const t = zn.zone.ends?.duration, rounds = (t?.until === "rounds" ? t.rounds : 0) + (ovData?.echo && t?.until === "rounds" ? 1 : 0);
+            const t = zn.zone.ends?.duration, rounds = (t?.until === "rounds" ? t.rounds : 0) + (t?.until === "rounds" ? Number(ovData?.echo) || 0 : 0);
             const zOut = ovData?.safe ? { ...zn.zone, safeDamage: true } : zn.zone;
             await startTemplate({ shape: zn.zone.shape || "emanation", distance: Math.max(1, Number(zn.zone.size) || 1), at: "self", quick: true, auto: true, places: true, rounds, zone: zOut, source: item.name }, { token: selfToken, ap: version.ap });
           } catch (e) { console.warn("twod12 | self Zone", e); }
@@ -1865,7 +1867,7 @@ export async function useAction(actor, item, opts = {}) {
       }
     }
     const auto = version.fx.all.filter(x => x.mode === "auto" && !zoneSkip.has(x.uuid)).map(x => x.uuid);
-    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(ovData?.echo ? { extraRounds: 1 } : {}), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
+    if (auto.length) await applyEffects(auto, isSelf ? [actor.uuid] : targets.map(t => t.uuid), { ...originInfo(actor.uuid), srcName: item.name, escalation: escCost > 0, ...(ovData?.echo ? { extraRounds: Number(ovData.echo) } : {}), ...(src.kind ? { mod: Number(src.mod) || 0 } : {}), cause: { actionName: item.name, ap: version.ap, traits: [...useTraits] } });   // v0.0.742: its context (no Tier)
     // v0.0.260 (Lucas, Double Shot): the granted uses an applied effect brings are buttons on the card, one per use (freeuse.mjs)
     if (auto.length && cmsg) await attachGrantCard(cmsg, actor, auto);
   }
@@ -1992,6 +1994,7 @@ export async function useAction(actor, item, opts = {}) {
       else if (cmsg) await postFollow(cmsg, "fa-crosshairs", `No target: ${await enrich(`@Mark[${it.markKind ?? ""}]{Apply effect}`, item)} (target the creature, then click).`);
     } catch (e) { console.warn("twod12 | marking with no target", e); }
   }
+  if (it.traits.has("spell")) { try { await masteryAfterCast(actor, item); } catch (e) { console.warn("twod12 | Mastery of a spell", e); } }   // v0.0.937
   // v0.0.412 (book, Mastery): the weapon a Strike was made with is noted for the encounter's end (no Mastery on a Tier 3 any more)
   if (!version.noTiers) { try { await masteryAfterRoll(actor, weapon, useTraits.has("strike")); } catch (e) { console.warn("twod12 | Mastery", e); } }
   // A version that rolls applies its automatic effects on use too, for the Tier each creature got: the tier's effects, the Effects row

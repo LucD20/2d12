@@ -1,6 +1,6 @@
 --- lists
-corpus: 224 hosts and shapes, 279 rules, 66 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44745 answers, 179 distinct
-shipped: 117 hosts with 165 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zones
+corpus: 225 hosts and shapes, 280 rules, 66 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44747 answers, 179 distinct
+shipped: 118 hosts with 166 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -15,7 +15,7 @@ shipped: 117 hosts with 165 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zon
 --   insideFor: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 ok   saveRowMods: 22 keys x 3 contexts answer as frozen
 ok   blockingEffect: 29 keys x 26 contexts answer as frozen
-ok   offersOf: 227 keys x 2 contexts answer as frozen
+ok   offersOf: 228 keys x 2 contexts answer as frozen
 --   hoverCardText: replaced by the words table (t506; 4.6 row 9)
 ok   modifierList: 69 keys x 260 contexts answer as frozen
 ok   modifierList:against: 69 keys x 260 contexts answer as frozen

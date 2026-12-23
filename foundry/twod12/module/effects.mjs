@@ -519,7 +519,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);
-  if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old) });
+  if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old), use: { action: causeFrom(origin).actionName, slug: slugOf(item.system?.slug || shortName(item.name)), round: origin?.round ?? null, turn: origin?.turn ?? null } });
 
   const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");

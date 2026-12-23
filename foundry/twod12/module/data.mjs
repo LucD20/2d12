@@ -425,7 +425,7 @@ export class ClassData extends foundry.abstract.TypeDataModel {
         quick: new ArrayField(str()),   // v0.0.664 (the creation window's Quick build): the chapter's "Quick build" pick(s) of a choice (uuids)
         // a "groups" section (classlevels.mjs; the Kineticist's Gates): the ways to open its groups, the groups (what each gives, what can be chosen
         // from it), what the chosen items are called and a line under the groups
-        modes: new ArrayField(new SchemaField({ id: str(), name: str(), groups: int(1, 1), text: str(), grants: new ArrayField(str()) })),
+        modes: new ArrayField(new SchemaField({ id: str(), name: str(), groups: int(1, 1), pick: int(0, 0), text: str(), grants: new ArrayField(str()) })),   // pick (v0.0.937): how many cards this way chooses, 0: the section's
         groups: new ArrayField(new SchemaField({ id: str(), name: str(), grants: new ArrayField(str()), items: new ArrayField(str()) })),
         pickTitle: str(), note: str()
       })) })),
@@ -489,6 +489,7 @@ export class ActionData extends foundry.abstract.TypeDataModel {
       this.areaDistance = c.size > 0 && (c.shape !== "line" || c.within > 0) ? (c.withinRange ? `Your weapon's ${c.withinRange} range` : (c.within > 0 ? `${c.within} sq.` : "")) : "";
     }
     if (String(this.area ?? "").trim() && this.traits instanceof Set && !this.traits.has("area")) this.traits.add("area");
+    if (this.traits instanceof Set && this.traits.has("spell")) this.traits.add("magical");   // v0.0.937 (book: [Spell] brings [Magical])
   }
 
   static defineSchema() {

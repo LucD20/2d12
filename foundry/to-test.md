@@ -28,13 +28,13 @@ Expect: There is no "Swap on a Rest" button. The player's window is read-only: i
 Rev: 1
 
 ### n905-spells-tab-overcast · v0.0.905 · PC Spells tab, Action tags, and Roll Dialog Overcast
-Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
+Do: Open **Kaela (level 1)** (Fire 1, Evocation 1) and **Ragde (level 1)** (Earth 1, Fire 1, no School). Check their Actions tab, Spells tab, and right-click a spell card. Outside a fight, raise Kaela's Fire & Evocation to 2 and Surge to 2, then open a spell Roll Dialog (including a no-roll spell like Burning Ground) and expand Overcast; toggle Carry and cast.
 Expect: Spells tab appears right after Actions and is read-only (no -/+ rank steppers). Actions rows and Action cards show Path & School ranks (Token HUD does not). In the Roll Dialog, Overcast sits as a collapsible ledger section; Carry boosts Distance live (+2 sq), updates the Roll button with Surge cost, deducts Surge on cast, and posts the Overcast line on the chat card.
 
 ### n905-magic-creation · v0.0.908 · Spells are chosen only in the Magic step
 Do: Create a character (New character) with **Sorcerer: Fire Bloodline**: look at Level 1, then in the Magic step take Evocation 1 and the spells; finish it and open its Build tab. Drop the **Witch** class on a new character with a folk. Then create one with **Kineticist**. Import **Tirza (level 1)** again and open her Spells tab.
-Expect: Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 3 spells are asked, with a line that only 3 of 4 are written; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 4 spells, and Mind Needle is always offered. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no "Missing rank" on Borrowed Pace.
-Rev: 2
+Expect: Level 1 has no Spells to choose. The Sorcerer's Fire 1 is locked and 2 spells are asked; Heartfire isn't in the list. The Witch takes 1 Path, 2 Schools and up to 3 spells; the Path Veil is in the list where Glamour was. The Build tab lists the spells under Spells, each once. The Kineticist has no Magic step. Tirza has Enchantment 1 and no "Missing rank" on Borrowed Pace.
+Rev: 3
 
 ### n922-class-rules · v0.0.922 · Class rules on the Class sheet
 Do: Open the **Kineticist** class item (View mode, then Edit mode) and import a new **Ragde (level 1)**.
@@ -42,13 +42,13 @@ Expect: In View mode, a **Class rules** section appears between By Stage and By 
 
 ### n904-build-tab · v0.0.922 · The Build tab as an outline
 Do: Import a new **Ragde (level 1)** and **Aveline (level 1)** and open their Build tabs: open and fold headings, click a row, drag a row above another, right-click one; then give Aveline level 2 with Change level.
-Expect: Ragde reads Folk (Push Through), Class (Channel Elements, Gate Spells), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line, Stonebind Grit), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has nothing to choose (no class gives anything above level 1 for now).
-Rev: 2
+Expect: Ragde reads Folk (Push Through), Class (Channel Elements, Gate Spells), Gates: Earth (Elemental Blast (Earth), Living Stone, Fault Line), Fire (Elemental Blast (Fire), Heat Haze, Heat Shimmer). Each row shows a picture, the name and the Frequency; a click opens its card under it. Folk and Class numbers sit in one row each. Folds stay after the sheet redraws. At level 2, Aveline's Level 1 starts folded; the level-up window has nothing to choose (no class gives anything above level 1 for now).
+Rev: 3
 
 ### n919-build-lines · v0.0.919 · Lines and smaller pictures on the Build tab
-Do: Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Stonebind Grit above it. Press Choices.
+Do: Open the Build tab of **Tobin (level 1)** and **Ragde (level 1)**, in dark and light. On Ragde, hover the rows, open Fault Line's card, and drag Living Stone below it. Press Choices.
 Expect: One thin line between two rows and under the numbers of Folk and Class, never two together and none against a heading. The pictures are smaller and in line with the name, the arrow and the Frequency. The lines stay right with a card open and after the drag. The window has the same rows.
-Rev: 1
+Rev: 2
 
 ### n936-classes · v0.0.936 · The Weaponmaster in creation; level 1 only
 Do: Create a character (New character) with **Weaponmaster**, pressing nothing but the choices; then one with **Sorcerer: Fire Bloodline**. Open the **Paladin** and **Archer** class items. Give **Aveline (level 1)** level 2.
@@ -56,7 +56,8 @@ Expect: The Weaponmaster gives Body +1 and Instinct +1, and asks for Weapon Trai
 
 ### n904-gates · v0.0.904 · The Kineticist's Gates, in creation and by drop
 Do: Create a character (New character), pick Human and **Kineticist**, and in Level 1 try Single Gate with Earth, then Dual Gate with both; finish it. Then drop the Kineticist class on another new character with a folk.
-Expect: Single Gate asks for 1 Gate and 2 Earth spells; Dual Gate for both Gates and 3 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate's Surge, Overcast and second use aren't automated yet.
+Expect: Single Gate asks for 1 Gate and 1 spell; Dual Gate for both Gates and 2 spells. A missing choice is named at the bottom and Create waits for it. The drop opens the same choices in one window (Folk, Class, Level 1); Cancel adds nothing, Save choices adds the class and every card once. Single Gate gives the Feature Single Gate (1 more starting Surge); its Overcast rank and second use aren't automated yet.
+Rev: 1
 
 ### n907-icons · v0.0.907 · The painted icons
 Do: Import **Kaela (level 1)**, **Tirza (level 1)**, **Tobin (level 1)** and **Aveline (level 1)**; look at their Build tabs. Then make Aveline Prone, Slowed 1 and Vulnerable 1, and look at her Effects tab, the effects dock and her token.
@@ -276,7 +277,7 @@ Do: When **Tirza (level 1)** lands Crooked Step on the **Ash Acolyte** (Tier 1),
 Expect: The bottom bar asks before it moves. "Move 1": it moves 1 square, then is Prone and the movement ends. "Pay 1 AP": 1 more AP goes and it moves its full Speed; a second Advance that turn asks nothing. The drag is refused with "use Advance from the HUD".
 
 ### n875-reach-spell · v0.0.881 · Reach Spell doubles the next Spell's Distance, then ends
-Do: Press Stage, or drop the Talent **Reach Spell** on Tirza. When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.
+Do: Press Stage, or drop **Mind Needle** and the Talent **Reach Spell** on Tirza. When **Tirza (level 1)** has an enemy 14 squares away, use Mind Needle at it; then use Reach Spell, look at Mind Needle's line on the HUD, and use Mind Needle again; then Mind Needle a third time in the same turn.
 Expect: The first Mind Needle warns "… is out of range: 14 squares away, the Distance is 8 sq." and still rolls. After Reach Spell the HUD line reads 16 sq.; the second Mind Needle's card reads Distance 16 sq., has the line "Reach Spell: its Distance is doubled.", and gives no warning; the Reach Spell Effect is gone as soon as that roll is made. The third warns again.
 Rev: 1
 
@@ -285,16 +286,36 @@ Do: In a started combat, have **Tirza (level 1)** cast Borrowed Pace on a **Wolf
 Expect: Tirza has Borrowed Pace (Pace) and 1 more Speed; the Wolf's Speed equals Tirza's new Speed. When Tirza becomes Prone the Wolf becomes Prone; her Hindered gives the Wolf Hindered for 1 round, and the Wolf's Speed follows hers. When Tirza becomes Bloodied, both Effects end. On the Orc (if it isn't faster than her), Tirza gets no +1. On Tier 2 there is no copy; on Tier 3, nothing.
 
 ### n863-mind-needle-exposed · v0.0.881 · Mind Needle's Strained line lowers the target's Cover
-Do: With **Tirza (level 1)** Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's "reduced by 1 level" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
+Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her Strained, get Tier 3 on a **Goblin Sneak** behind Medium Cover with Mind Needle and press the Strained line's "reduced by 1 level" button; then roll **Ragde (level 1)**'s Elemental Blast at it, and Tirza's Mind Needle again.
 Expect: The goblin gains Mind Needle (Exposed) until the end of the turn. Ragde's roll shows Low Cover (one level lower, naming Mind Needle (Exposed)); Tirza's own roll still sees Medium Cover.
 
 ### n863-feed-on-misery · v0.0.863 · Feed on Misery adds 1d4! once a round
-Do: With **Tirza (level 1)**, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
+Do: Press Stage, or drop **Mind Needle** on **Tirza (level 1)**. With her, hit a Riled **Goblin Sneak** with Mind Needle, then hit it again the same round; then hit a goblin with no condition.
 Expect: The first hit's damage adds Feed on Misery's 1d4! [R] Psychic; the second hit that round doesn't; the goblin with no condition gets none.
 
 ### n864-frays-less-damage · v0.0.881 · Frays of Sleep weakens every Strike, and Exhausted works on an NPC
 Do: With **Tirza (level 1)**, cast Frays of Sleep on an **Orc Warrior** until it gets Tier 1 on its Mind Save; hover its Exhausted; then have the orc attack Thaugrim twice (two Strikes in its turn), and once more on its next turn.
 Expect: The orc gains Frays of Sleep (2 rounds) and Exhausted 1 (2 rounds); Exhausted's hover says what it does, the orc's Speed is 1 lower and its rolls show 1 Bane. Every Strike's damage card, the second and third too, lists "Frays of Sleep (2 rounds): N less damage", never below 0. Exhausted leaves after its 2 rounds. On a Tier 2 Frays lasts 1 round.
+
+### n937-overcast-cap · v0.0.937 · The Overcast's limit, and Carry twice
+Do: Give **Kaela (level 1)** Fire 2 and Evocation 3 (Choices, as the GM) and 5 Surge. In combat with an **Orc Warrior**, open Fire Bolt's roll window and its Overcast at Escalation 1, 2 and 3. At Escalation 3 choose Carry, then the row "Carry again", and roll.
+Expect: At Escalation 1 every stretch is off ("At most 0 Surge on stretches now"); at 2 one can be bought; at 3 two. With Carry twice the Distance shows +4 squares, the roll spends 2 Surge and the card reads "Carry ×2 (+4 sq)". Outside a fight there is no limit but her Surge.
+
+### n937-surge-outside · v0.0.937 · Surge outside an encounter
+Do: With no combat, set the party's Momentum to 2, then 3. Cast Frays of Sleep with **Tirza (level 1)** on an **Orc Warrior**, then lower Momentum to 1. Start a combat with Tirza and end it as overcome.
+Expect: The HUD shows Tirza's Surge: 2, then 3; Frays of Sleep spends 1 and its roll window says that what a spell does for turns or rounds doesn't work outside an encounter; at Momentum 1 the Surge is 1. In the combat it starts at 2 (1, and 1 from Momentum); at the end it equals the party's new Momentum.
+
+### n937-npc-surge · v0.0.937 · An NPC that casts spells has Surge
+Do: Drop **Fire Bolt** (Actions compendium) on an **Ash Priest**, start a combat with it and **Kaela (level 1)**, select the Ash Priest and play two rounds.
+Expect: Its HUD shows Surge 1 in round 1 and 2 in round 2. An **Orc Warrior** shows none.
+
+### n937-magic-mastery · v0.0.937 · Mastery with a Path or a School
+Do: Open the Mastery tab of **Kaela (level 1)** and set Path: Fire to 9. In a combat with an **Orc Warrior**, cast Fire Bolt and use Basic Attack, then end it as overcome (a normal encounter) and choose Path: Fire.
+Expect: The tab lists Path: Fire and School: Evocation with the rank each step gives. The window offers the weapon, Path: Fire and School: Evocation. The chat says that Kaela gains 1 Path: Fire Mastery (10): "Fire rank 2! Choose a new spell whose ranks you meet." Her Spells tab reads Fire 2.
+
+### n937-woven · v0.0.937 · One [Woven] spell at a time
+Do: In a combat, cast Borrowed Pace with **Tirza (level 1)** on an **Orc Warrior** until Tier 1 or 2, then in a later turn on a **Wolf**.
+Expect: After the second cast lands, the orc's Borrowed Pace is gone and the wolf has it. Tirza's own Borrowed Pace (Pace), when the spell gives it, stays with the newest cast only.
 
 ### n936-gate-spells · v0.0.936 · Only the active Gate's spells
 Do: Import a new **Ragde (level 1)**. In combat with an **Orc Warrior** and no Gate active, try Fault Line and Heat Shimmer. Activate the Earth Gate with Channel Elements and use Fault Line, then try Heat Shimmer; switch to the Fire Gate and use Heat Shimmer.
@@ -341,16 +362,16 @@ Do: With **Ragde (level 1)**'s Earth Gate on and his Reaction Point unspent, mak
 Expect: The first Strike waits for the offer; Use gives Ragde 4 Guard before the damage lands. With the Fire Gate on, no offer. If it isn't offered, paste the console line that starts `[twod12 Reactions] damage:` (it names what failed).
 
 ### n862-stonebind · v0.0.862 · Stonebind Grit's Hindered and Steadiness
-Do: With **Ragde (level 1)**, use Stonebind Grit on an **Orc Warrior** until it fails the Save with a Tier 1, then on another with a Tier 2.
+Do: Drop **Stonebind Grit** on **Ragde (level 1)**. With the Earth Gate active, use it on an **Orc Warrior** until it fails the Save with a Tier 1, then on another with a Tier 2.
 Expect: Tier 1: Hindered (2 rounds) and Stonebind Grit (2 rounds) with value 2: the orc's Steadiness is 2 lower. Tier 2: Hindered (1 round) and Steadiness 1 lower for 1 round.
 
 ### n885-stonebind · v0.0.885 · Stonebind Grit's Steadiness −2 below 0
-Do: When **Ragde (level 1)** casts Stonebind Grit on the **Ash Templar** (Steadiness 1) and it gets a Tier 1 on its Body Save, open its sheet, then Push it 1.
+Do: Drop **Stonebind Grit** on **Ragde (level 1)**. When Ragde casts it (the Earth Gate active) on the **Ash Templar** (Steadiness 1) and it gets a Tier 1 on its Body Save, open its sheet, then Push it 1.
 Expect: Hindered and Steadiness −2 both apply by themselves after the Save, 2 rounds each; the card reads "Hindered and Steadiness −2 (2 rounds)". Steadiness reads −1; the Push moves it 2 squares.
 Rev: 2
 
 ### n864-squares · v0.0.864 · Difficult and burning squares under a creature
-Do: With **Ragde (level 1)**: cast Stonebind Grit on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.
+Do: Drop **Stonebind Grit** on **Ragde (level 1)**. With Ragde and the Earth Gate active: cast it on an **Orc Warrior** and press its Effect's button; use Living Stone when a Strike would hit him and press its button; with the Fire Gate, get a Critical with Elemental Blast and press the button on its Critical row. End the combat.
 Expect: The orc's square becomes Difficult Terrain (2 rounds); Ragde's own square becomes Difficult Terrain; one square of the orc (the nearest to Ragde) becomes [HT: Turn] 2 Fi for 1 round. No window asks first, and the targets stay. Ending the combat removes all three.
 
 ### n872-heat-haze-frequency · v0.0.872 · Heat Haze's toggle keeps the Encounter use
@@ -439,8 +460,9 @@ Expect: "Flanking" sits under the Dirk in hand, and "Doomed: You are Engaged" un
 Rev: 1
 
 ### n915-fireblood-try · v0.0.915 · Fireblood's Try it
-Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Cinder Stride, Fire Bolt and Basic Attack under "They use".
-Expect: It starts with a Fire spell of 2 AP picked and says "Applies." Cinder Stride applies too ("has Path Fire"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.
+Do: On **Kaela (level 1)**, open the Fireblood Feature, open its second rule and press Try it. Then pick Burning Ground, Fire Bolt and Basic Attack under "They use".
+Expect: It starts with a Fire spell of 2 AP picked and says "Applies." Burning Ground applies too ("has Path Fire"); Fire Bolt fails only on its cost; Basic Attack doesn't apply. No line says unknown.
+Rev: 1
 
 ### n915-save-window · v0.0.915 · A Save Action's roll window, shorter
 Do: As **Kaela (level 1)**, use Blood Bloom on an **Orc Warrior** and open "Your side", "Their Saves" and "The damage"; switch Nonlethal on. Then open her Basic Attack's window and look at Nonlethal.

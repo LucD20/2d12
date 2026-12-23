@@ -99,6 +99,24 @@ export const surgeStart = esc => Math.max(0, Math.trunc(Number(esc)) || 0);
 export const surgeAfterRound = (surge, { unconscious = false } = {}) => Math.max(0, Math.trunc(Number(surge)) || 0) + (unconscious ? 0 : 1);
 /** Pure: another raise of the Escalation (a Critical, the class's hook, the GM's valve): +1 Surge for each level it really rose (none at 6). */
 export const surgeOnRaise = (surge, from, to) => Math.max(0, Math.trunc(Number(surge)) || 0) + Math.max(0, (Math.trunc(Number(to)) || 0) - (Math.trunc(Number(from)) || 0));
+/** Pure (v0.0.937; book, Chapter 10, Surge): an NPC that casts spells starts an encounter with 1 Surge, and gains 1 a round as a PC does. */
+export const NPC_SURGE_START = 1;
+/**
+ * Pure (v0.0.937; book, Magic Outside an Encounter): a PC's Surge outside an encounter when the party's Momentum changes. gained: the party gained
+ * Momentum, or would have but has 4 already: what was spent comes back. Otherwise the Surge is never above the Momentum.
+ */
+export const surgeOutside = (surge, momentum, { gained = false } = {}) => { const m = momentumOf(momentum); return gained ? m : Math.min(m, Math.max(0, Math.trunc(Number(surge)) || 0)); };
+/**
+ * Pure (v0.0.937; book, Overcast, "The most you can spend"): the most Surge one casting can spend on stretches: the Escalation minus 1; an NPC uses the
+ * round's number; null (no limit) outside an encounter.
+ */
+export const stretchCap = ({ encounter = false, npc = false, escalation = 0, round = 0 } = {}) => (encounter ? Math.max(0, (Math.trunc(Number(npc ? round : escalation)) || 0) - 1) : null);
+
+/* ---- Mastery (Ch. 15) and the ranks it gives (Ch. 10, Ranks) ---- */
+export const MASTERY_STEPS = [10, 20, 30, 45, 60];
+/** Pure: the rank an opened Path or School has at this Mastery: 1, and 1 more at each step (10, 20, 30, 45, 60: rank 6). */
+export const rankOfMastery = v => 1 + MASTERY_STEPS.filter(s => (Number(v) || 0) >= s).length;
+
 /** Pure: Surge spent (a card's printed cost, an Overcast stretch): null when there isn't enough. */
 export const surgeSpend = (surge, cost) => { const n = Math.max(0, Math.trunc(Number(surge)) || 0), c = Math.max(0, Math.trunc(Number(cost)) || 0); return c > n ? null : n - c; };
 /** The level after a raise on the 1-to-6 ladder (a new round, a Critical, the class's hook, the GM's valve). */

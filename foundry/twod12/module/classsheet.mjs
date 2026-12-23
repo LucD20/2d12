@@ -4,7 +4,7 @@
 // levels by Stage beside the open level: its groups of cards, each row opening its card, then the rows every class shares, read-only). Edit: the plate,
 // the glance's numbers and the Stage table's Health steps, and (v0.0.660, phase 5) the open level's groups: a name, every one / choose (a count), rows, a drop line, "Add a group"; the reducers below.
 import { TWOD12 } from "./config.mjs";
-import { pairText, isGroups, sectionUuids } from "./classlevels.mjs";
+import { pairText, isGroups, sectionUuids, pickText } from "./classlevels.mjs";
 import { esc } from "./util.mjs";
 import { momentTrigText } from "./fxrules.mjs";
 import { plateHtml, ruledHtml, stepHtml, numHtml, rowHtml, tbdHtml, signed } from "./itemview.mjs";
@@ -204,7 +204,7 @@ function levelHtml(m) {
   // a section of groups to open: its modes, then each group with what it gives and what it offers (read-only, in Edit too)
   const cardRow = (u, i, list) => { const info = m.infos[u] ?? { uuid: u, name: "(missing item)", missing: true }, open = u === m.open;
     return rowHtml(info, { index: i, sel: open, list }).replace('data-action="pickRow"', `data-action="openCard" data-uuid="${esc(u)}"`) + (open ? `<li class="is-open">${m.card}</li>` : ""); };
-  const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${Number(s.pick)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
+  const opens = openGroupsAt(m.sys, n).map(s => `<p class="is-grp"><b>${esc(s.title)}</b> <span class="is-mu">${esc((s.modes ?? []).map(x => `${x.name} opens ${x.groups}`).join(", "))}${s.pick ? ` &middot; choose ${pickText(s)} ${esc((s.pickTitle || "cards").toLowerCase())}` : ""}</span></p>`
     + (s.groups ?? []).map(g => `<p class="is-grp sub"><b>${esc(g.name)}</b></p><ul class="is-list">${[...(g.grants ?? []), ...(g.items ?? [])].map((u, i) => cardRow(u, i, `level:${n}:${s.id}:${g.id}`)).join("")}</ul>`).join("")
     + (m.edit ? '<p class="is-mu">Groups are written in the content file.</p>' : "")).join("");
   if (m.edit) {

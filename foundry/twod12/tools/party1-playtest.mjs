@@ -320,7 +320,7 @@ export const PARTY1_CARDS = [
       { label: "Special", text: "While the target's Speed (before this spell limits it) is higher than yours, you have +1 Speed (Support)." },
       { label: "Overcast", text: "Carry. **+1 Surge:** Whenever the target uses a [Move] Action while held, you may Evade 1 (once per round)." }
     ],
-    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 it gains your Prone or Hindered with its duration; you have +1 Speed (Support) while it is faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. By hand: a second [Woven] spell ending it, ending it by choice, the Overcast's Evade." }
+    foundry: { img: "icons/svg/wing.svg", folder: "Spells", version: { fx: { t1: ["{{fx:Borrowed Pace (Bound)}}", "{{fx:Borrowed Pace (Pace)}}"], t2: ["{{fx:Borrowed Pace}}", "{{fx:Borrowed Pace (Pace)}}"] } }, automation: "silver", automationNote: "the Appeal Save; the target's Speed can't exceed yours, and on Tier 1 it gains your Prone or Hindered with its duration; you have +1 Speed (Support) while it is faster than you; 2 rounds, ending when you go Down or become Bloodied or Strained. casting another [Woven] spell ends it (v0.0.937). By hand: ending it by choice, the Overcast's Evade." }
   },
   {
     name: "Frays of Sleep",
@@ -401,6 +401,19 @@ export const PARTY1_CARDS = [
       { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:earth", { not: "self:effect:living-stone-earth-gate" }] },
       { ruleType: "limits", blocksActions: true, when: ["action:trait:spell", "action:path:fire", { not: "self:effect:fire-gate" }] }
     ], automation: "gold", automationNote: "an Earth spell is blocked unless your Earth Gate is active, a Fire spell unless your Fire Gate is." }
+  },
+  // v0.0.937 (book, Chapter 20, Gates): what Single Gate gives besides its Gate, granted by that way of opening it (kin1gates)
+  {
+    name: "Single Gate",
+    category: "Kineticist Feature",
+    level: 1,
+    structure: 2,
+    flavor: "One door, thrown so wide the frame groans.",
+    body: [
+      { label: "Passive", text: "You gain +1 starting Surge, count as 1 rank higher in your Gate's Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Encounter Action." }
+    ],
+    foundry: { img: "icons/svg/fire.svg", folder: "Kineticist (Playtest)", bookless: true, rules: [{ ruleType: "stats", stat: "surgeStart", amount: 1 }],
+      automation: "bronze", automationNote: "the starting Surge. By hand: the rank for Overcast (from rank 2) and the second use of the Gate's Encounter Action." }
   },
   {
     name: "Elemental Blast (Earth)",
@@ -638,7 +651,7 @@ export function registerParty1Classes({ add, sec, U }) {
         sections: [
           sec("wit1attr", "Attribute increases", "attr", { pairs: [["mind", ""], ["body", "instinct"]] }),
           sec("wit1core", "Features", "items", { mode: "granted", items: U(["Hexing Stare", "Lay a Hex", "Hold the Hex", "Feed on Misery"]) }),
-          sec("wit1spells", "Spells", "magic", { pick: 4, items: U(["Mind Needle"]), quick: U(["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
+          sec("wit1spells", "Spells", "magic", { pick: 3, quick: U(["Crooked Step", "Borrowed Pace", "Frays of Sleep"]) }),
           sec("wit1skill", "Skill Talent", "talent")
         ]
       },
@@ -647,7 +660,7 @@ export function registerParty1Classes({ add, sec, U }) {
   });
 
   add("classes", "class", "Kineticist", "icons/svg/fire.svg", {
-    description: "<p><strong>Complexity:</strong> ★★★★☆ (High)</p><p>The Kineticist fights in stances. At the start of an encounter you open one of your Gates with Channel Elements, which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.</p><h3>Gates</h3><p>A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose Dual Gate (open two Gates) or Single Gate (open one Gate; +1 starting Surge, count as 1 rank higher in that Path for Overcast, and 2 uses per encounter of that Gate's Encounter ability). Choose three spells from your open Gates.</p><h3>Channeling</h3><p>Channel Elements activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast, and spells of that Gate's Path.</p>",
+    description: "<p><strong>Complexity:</strong> ★★★★☆ (High)</p><p>The Kineticist fights in stances. At the start of an encounter you open one of your Gates with Channel Elements, which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.</p><h3>Gates</h3><p>A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose Dual Gate (open two Gates) or Single Gate (open one Gate; +1 starting Surge, count as 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses per encounter of that Gate's Encounter ability). Choose three spells from your open Gates.</p><h3>Channeling</h3><p>Channel Elements activates one of your open Gates until the end of the encounter. While a Gate is active, you can use its Gate Feature, its Elemental Blast, and spells of that Gate's Path.</p>",
     category: "Class",
     flavor: "You open inner Gates to pull earth, fire, air, or water straight into the fight.",
     choiceA: ["body", "instinct"], choiceB: ["mind", "appeal"],
@@ -660,12 +673,12 @@ export function registerParty1Classes({ add, sec, U }) {
           sec("kin1attr", "Attribute increases", "attr", { pairs: [["body", ""], ["mind", "appeal"]] }),
           sec("kin1core", "Features", "items", { mode: "granted", items: U(["Channel Elements", "Gate Spells"]) }),
           // The Gates as one section of groups (classlevels.mjs, kind "groups"; book, Kineticist): Dual Gate opens two, Single Gate one; an open
-          // Gate gives its Elemental Blast and Gate Feature and offers its spells; three spells are chosen from the open Gates (fewer when fewer are written)
-          sec("kin1gates", "Gates", "groups", { pick: 3, pickTitle: "Spells", note: "Air and Water are not written yet",
+          // Gate gives its Elemental Blast and Gate Feature and offers its spells: two are chosen with Dual Gate, one with Single Gate (v0.0.937: one for each rank)
+          sec("kin1gates", "Gates", "groups", { pick: 2, pickTitle: "Spells", note: "Air and Water are not written yet",
             modes: [{ id: "dual", name: "Dual Gate", groups: 2, text: "two Gates." },
-              { id: "single", name: "Single Gate", groups: 1, text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast, and 2 uses an encounter of its Encounter ability." }],
+              { id: "single", name: "Single Gate", groups: 1, pick: 1, grants: U(["Single Gate"]), text: "one Gate, and with it 1 more starting Surge, 1 rank higher in that Path for Overcast once its rank is 2 or higher, and 2 uses an encounter of its Encounter Action." }],
             groups: [{ id: "earth", name: "Earth", grants: U(["Elemental Blast (Earth)", "Living Stone"]), items: U(["Fault Line", "Stonebind Grit"]) }, { id: "fire", name: "Fire", grants: U(["Elemental Blast (Fire)", "Heat Haze"]), items: U(["Heat Shimmer"]) }],
-            quick: U(["Fault Line", "Stonebind Grit", "Heat Shimmer"]) }),
+            quick: U(["Fault Line", "Heat Shimmer"]) }),
           sec("kin1skill", "Skill Talent", "talent")
         ]
       },
@@ -698,24 +711,24 @@ export function registerParty1Pcs({ pc }) {
     weapon: "Mattock", weaponMastery: 10, weaponName: 'Mattock "Matilda"', armor: "Field Harness"
   });
 
-  // 3. Tirza (Human [Orc flavor] Witch, Mind Needle / Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
+  // 3. Tirza (Human [Orc flavor] Witch, Crooked Step / Borrowed Pace / Frays of Sleep, Buff Coat (v0.0.893), NO weapon)
   pc({
     name: "Tirza (level 1)", token: "Tirza",
     img: "systems/twod12/art/pcs/tirza.webp", ring: true, folk: "Human", folkFeature: "Quick Study",
     skills: { arcana: 2, insight: 1 }, knowledge: ["Curses and hexes", "Old folklore"],
     chosen: ["mind", "appeal"], cls: "Witch", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
-    picks: { 1: { wit1spells: ["Mind Needle", "Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
+    picks: { 1: { wit1spells: ["Crooked Step", "Borrowed Pace", "Frays of Sleep"] } },
     weapon: "", armor: "Buff Coat",
     magic: { paths: { astral: 1 }, schools: { thaumaturgy: 1, enchantment: 1 } }
   });
 
-  // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Stonebind Grit / Heat Shimmer, Gambeson (v0.0.893), NO weapon)
+  // 4. Ragde (Human Earth + Fire Kineticist, Fault Line / Heat Shimmer, Gambeson (v0.0.893), NO weapon)
   pc({
     name: "Ragde (level 1)", token: "Ragde",
     img: "systems/twod12/art/pcs/ragde.webp", ring: true, folk: "Human", folkFeature: "Push Through",
     skills: { athletics: 2, survival: 1 }, knowledge: ["Elemental planes", "Volcanic stone"],
     skillTalent: "Strong Back", chosen: ["body", "instinct"], cls: "Kineticist", attrs: ["body", "mind"], lead: "power", health: "vigor",
-    picks: { 1: { kin1gates: { mode: "dual", groups: ["earth", "fire"], items: ["Fault Line", "Stonebind Grit", "Heat Shimmer"] } } },
+    picks: { 1: { kin1gates: { mode: "dual", groups: ["earth", "fire"], items: ["Fault Line", "Heat Shimmer"] } } },
     weapon: "", armor: "Gambeson",
     magic: { paths: { earth: 1, fire: 1 }, schools: {} }
   });
@@ -858,21 +871,21 @@ export function registerParty1Effects({ add, fxSys, track = () => {} }) {
   // v0.0.879 (E10; Lucas, 2026-12-19: "Build both", the copy "Same as hers", the Special "Checked live", the Woven endings "Yes, that way"):
   // Borrowed Pace. On the target: its Speed can't exceed the caster's (Tier 1 also copies the caster's Prone or Hindered, with its duration); on the
   // caster: +1 Speed (Support) while the target is faster. 2 rounds, ending early when the caster goes Down or becomes Bloodied or Strained ([Woven])
-  const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] };
+  const WOVEN = { duration: { until: "rounds", rounds: 2 }, originBecomes: ["down", "bloodied", "strained"] }, HELD = { exclusiveGroup: "woven" };   // v0.0.937 (book, Held Magic): one [Woven] spell at a time
   const CAP = { ruleType: "stats", stat: "speed", amount: "@origin.speed", countsAs: "atMost" };
   const COPY = { ruleType: "atMoment", moment: "effectGain", does: "copiesApplied", when: ["target:is:origin", { or: ["applied:condition:prone", "applied:condition:hindered"] }] };
   add("effects", "effect", "Borrowed Pace (Bound)", "icons/svg/wing.svg", fxSys(
     "<p>Your Speed can't exceed the caster's, and when the caster becomes Prone or Hindered, you gain the same, for as long (2 rounds, while the caster holds the spell).</p>",
-    [CAP, COPY], { ends: WOVEN }), "Spells");
+    [CAP, COPY], { ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
   track();
   add("effects", "effect", "Borrowed Pace", "icons/svg/wing.svg", fxSys(
     "<p>Your Speed can't exceed the caster's (2 rounds, while the caster holds the spell).</p>",
-    [CAP], { ends: WOVEN }), "Spells");
+    [CAP], { ends: WOVEN, ifAppliedAgain: HELD }), "Spells");
   track();
   add("effects", "effect", "Borrowed Pace (Pace)", "icons/svg/wing.svg", fxSys(
     "<p>+1 Speed (Support) while the creature you hold with Borrowed Pace is faster than you (2 rounds, while you hold the spell).</p>",
     [{ ruleType: "stats", stat: "speed", amount: 1, countsAs: "bonus", named: "support", when: ["self:outpaced:aim"] }],
-    { ends: WOVEN, appliedToUser: true }), "Spells");
+    { ends: WOVEN, ifAppliedAgain: HELD, appliedToUser: true }), "Spells");
   track();
   // v0.0.864 (Lucas, 2026-12-19, "Build E4 and E6"; E6): Frays of Sleep's "the target's [Strike] Actions deal 1d6 less damage (min 0)", 2 rounds
   // on a Tier 1 (with its Exhausted 1), 1 round on a Tier 2

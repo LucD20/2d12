@@ -376,7 +376,7 @@
 .twod12-type .wh-death { --wh: var(--ui-path-death); }
 .twod12-type .wh-earth { --wh: var(--ui-path-earth); }
 .twod12-type .wh-fire { --wh: var(--ui-path-fire); }
-.twod12-type .wh-glamour { --wh: var(--ui-path-glamour); }
+.twod12-type .wh-veil { --wh: var(--ui-path-veil); }
 .twod12-type .wh-nature { --wh: var(--ui-path-nature); }
 .twod12-type .wh-water { --wh: var(--ui-path-water); }
 .twod12-type :is(.wh-encounter, .wh-body, .wh-vigor, .wh-cond) { --wb: var(--ui-wash-base-red); --wbc: var(--ui-wash-base-red-card); --ws: var(--ui-wash-soft-red); }
