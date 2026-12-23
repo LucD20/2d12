@@ -2,7 +2,7 @@
 
 **Lucas (2026-12-23):** "Lets mockup an alternative initiative view. I am thinking of doing it in the situational bar space, as a new tab. This way, it keeps the top part free for people who prefer this way."
 
-Mockups only: nothing under `foundry/twod12/` is changed; nothing is built. Made by Fable.
+Mockups only: nothing under `foundry/twod12/` is changed; nothing is built. Made by Fable. The comparison page (pick a design, a look and a theme): https://claude.ai/artifact/2SvrSpU8ddi6Zev7LsMURo (private to Lucas).
 
 ## How to open and rebuild
 
