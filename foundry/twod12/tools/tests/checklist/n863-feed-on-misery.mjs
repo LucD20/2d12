@@ -2,7 +2,9 @@
 import { rag, check, needsEyes, done } from "./_witch2.mjs";
 const K = await rag();
 const B = await K.mod("bonus");
-const t = K.actor("Tirza (level 1)"), mn = K.own(t, "Mind Needle", "action"), v = mn.system.versions[0];
+const t = K.actor("Tirza (level 1)");
+await K.learn(t, "Mind Needle");   // v0.0.937: not one of its spells or Talents any more
+const mn = K.own(t, "Mind Needle", "action"), v = mn.system.versions[0];
 const riled = K.actor("Goblin Sneak"), plain = K.actor("Goblin Sneak");
 await K.give(riled, "Riled", { value: 1, rounds: 1, origin: t });
 const traits = [...mn.system.traits];

@@ -10,6 +10,6 @@ const curse = { duration: { until: "rounds", rounds: 2 }, remaining: 2 };
 check("Hold the Hex may extend a curse whose cause carries [Witch] from her, and not one without it (extend.mjs extendable)", EX.extendable({ ...curse, cause: { originUuid: t.uuid, traits: ["spell", "witch"] } }, t.uuid, "witch") && !EX.extendable({ ...curse, cause: { originUuid: t.uuid, traits: ["spell"] } }, t.uuid, "witch"));
 const up = EX.extendUpdate(curse, 1, t.uuid, true);
 check("extended: the curse has 1 more round", up["flags.twod12.remaining"] === 3 && up["flags.twod12.extension"].rounds === 1, up);
-check("Hold the Hex's button extends [Witch] effects by 1 round, ending on lost Line of Effect", /@Extend\[witch\|rounds:1\|loe:yes\]/.test(K.version(t, "Hold the Hex").effects));
+check("Hold the Hex's button extends [Witch] effects by 1 round, ending on lost Line of Effect", /@Extend\[witch\|rounds:1\|loe:yes\|once:yes\]/.test(K.version(t, "Hold the Hex").effects));
 needsEyes("Crooked Step's card showing [Witch] and the line after Lay a Hex, the Effect leaving once the spell is rolled, and Hold the Hex's message when nothing can be extended.");
 done();

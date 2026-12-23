@@ -1,0 +1,32 @@
+ok   the Path is Veil, not Glamour
+ok   spells known: Sorcerer 2, Witch 3, Kineticist 2 at most
+ok   as many as the ranks
+ok   Dual Gate asks for 2 spells, Single Gate for 1, and gives its Gate's Single Gate Feature
+ok   Mastery 0, 9, 10, 20, 30, 45, 60: ranks 1, 1, 2, 3, 4, 5, 6
+ok   Kaela: Fire 1, Evocation 1
+ok   10 Mastery with Fire: Fire 2; a Path not opened stays closed
+ok   the Mastery tab lists her Path and School with the ranks
+ok   the words when a rank is reached
+ok   a spell cast notes its Path and its School, once
+  Evocation 3, Carry once: carry+ carry:2 echo safe path:0(Needs Fire 2)
+ok   Carry can be bought again with one more rank
+ok   twice: 2 Surge, +4 squares
+ok   Safe is bought once
+ok   the cap: Escalation minus 1; an NPC the round minus 1; none outside
+ok   the book's example (Fire 2, Evocation 2): both at Escalation 3, one at 2
+ok   the Kineticist: one spare Path rank buys one stretch, Echo or the spell's own
+ok   a spell of two Paths: a rank above in either will do
+ok   outside: a gain brings it back, a loss caps it
+ok   the party gains Momentum: Tirza, outside, has 3 Surge; Kaela, in the encounter, keeps hers
+ok   at 4 already, an encounter overcome still brings it back
+ok   a Rest: Momentum 0, Surge 0
+ok   an NPC with a [Spell] Action has Surge, another doesn't
+ok   the start: Kaela 2 (1 + Momentum 1), the Priest 1
+ok   round 2: 1 more each
+ok   the end: Kaela has the party's Momentum, the Priest none
+ok   Single Gate starts with 1 more
+ok   Borrowed Pace: its two Effects stand together (one spell)
+ok   cast again on another creature: the first ends
+ok   [Spell] brings [Magical], for the rules
+ok   Sustained is a trait
+VERDICT auto-pass (30 ok, 0 failed, 0 for Lucas's eyes)

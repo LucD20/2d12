@@ -264,6 +264,14 @@ const limitSquares = (cell, tok) => { const sq = squareOf(cell), p = canvas.grid
 
 /** v0.0.791: the token's current movement mode (Foundry's movement action) is one it is clumsy in. */
 const clumsyMove = doc => { try { return clumsyIn(doc?.movementAction ?? "walk", rulesOfType(doc?.actor, "limits").map(x => x.rule.movementMode).filter(Boolean)); } catch (e) { return false; } };
+/** Pure (v0.0.938; book, Chapter 3, Climbing): are a climbing creature's Actions Doomed? mode: its movement mode; rows: its movementMode limits. */
+export const climbDooms = (mode, rows = []) => mode === "climb" && !(rows ?? []).some(r => r?.mode === "climb" && r.is === "native");
+/** v0.0.938: this creature climbs now (its token's movement mode, as Solid Ground reads it) and isn't native to it. */
+export function climbDoom(actor) {
+  const td = actor?.token ?? actor?.getActiveTokens?.()[0]?.document ?? null;
+  if (td?.movementAction !== "climb") return false;
+  return climbDooms("climb", rulesOfType(actor, "limits").map(x => x.rule.movementMode).filter(Boolean));
+}
 /** v0.0.599: this system's measure of a piece of movement (top-left points): { distance, cost } in the grid's units, every step priced by hardStep. */
 export function ownLeg(doc, pts) {
   try {

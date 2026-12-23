@@ -382,11 +382,13 @@ const NORMALIZE = {
     part(x, "showsNote", n => ({ title: String(n.title ?? ""), text: String(n.text ?? "") }));
   },
   stats(x) {
-    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "sizeRank", "material", "coverGiven"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
+    x.stat = oneOf(x.stat, ["defense", "speed", "guard", "rally", "attributes", "frequencyUses", "resistance", "weakness", "immunity", "surgeStart", "overcastRank", "sizeRank", "material", "coverGiven"], "defense");   // v0.0.772 (P2, X2): surgeStart, the Surge an encounter starts with
     // v0.0.851 (Lucas, 2026-12-18, M3; book, Chapter 14, Natural Armor): "counts as wearing" a material, read by passives.mjs materialOf
     if (x.stat === "material") { x.material = oneOf(x.material, Object.keys(T().armorMaterials ?? {}), "cloth"); delete x.amount; } else delete x.material;
     // v0.0.869 (E15, Heat Haze; book, Chapter 3: a creature in the way gives Low cover): the cover this creature gives when it is in the way, read by rulequery.mjs coverGivenBy
     if (x.stat === "coverGiven") { x.coverLevel = oneOf(x.coverLevel, Object.keys(COVER_GIVEN), "medium"); delete x.amount; } else delete x.coverLevel;
+    // v0.0.939 (book, Chapter 20, Single Gate): overcastRank, the ranks a Path or a School counts higher for Overcast's stretches only, from a rank on (magic.mjs)
+    if (x.stat === "overcastRank" && x.fromRank !== undefined) x.fromRank = clamp(x.fromRank, 1, 10); else delete x.fromRank;
     if (x.amount !== undefined) x.amount = numOrFormula(x.amount);
     if (x.stat === "defense") x.defense = x.defense === "every" || (x.defense && x.defense !== "all" && x.defense in (T().defenseKinds ?? {})) ? x.defense : "every";
     if (x.stat === "defense" || x.stat === "speed") x.countsAs = oneOf(x.countsAs, x.stat === "speed" ? ["bonus", "increase", "setTo", "atMost"] : ["bonus", "increase", "setTo"], "bonus");   // v0.0.879 (E10, Borrowed Pace): a Speed's atMost (a cap: "can't exceed")
@@ -437,7 +439,9 @@ const NORMALIZE = {
     x.what = oneOf(x.what, ["actionLine", "apCost", "evadeSquares", "weaponProperty", "startingMastery", "actionText", "surgeCost", "rollChoice", "useOption", "distance", "traits", "toll", "chargeLine"], "startingMastery");
     // v0.0.873 (E12, Brutish Grip; Lucas, 2026-12-19, "Yes"): rollChoice, the Actions in its `when` may roll this Modifier instead (the roll dialog's
     // Roll buttons; the user chooses the Defense among those the Action lists: hooks.mjs rollChoicesFor, actions.mjs)
-    if (x.what === "rollChoice") { x.modifier = "signature"; flag(x, "always"); } else { delete x.modifier; delete x.always; }   // v0.0.874 (E13): always, no choice (its rolls and DCs)
+    // v0.0.939 (book, Chapter 19, the Weaponmaster's Basic Attack): or, with `defense`, its own Modifier against that Defense instead of its own one
+    if (x.what === "rollChoice" && ROLL_AGAINST.includes(x.defense)) { delete x.modifier; delete x.always; }
+    else if (x.what === "rollChoice") { x.modifier = "signature"; flag(x, "always"); delete x.defense; } else { delete x.modifier; delete x.always; delete x.defense; }   // v0.0.874 (E13): always, no choice (its rolls and DCs)
     // v0.0.874 (E13, Combat Hallmark's Daily): useOption, once a day (renewed on a Rest), before rolling one of `options`: "unfailing" (it gains the
     // trait) or "apLess" (1 AP less: a Version of 2 AP or more, or a Reaction); hooks.mjs useOptionsFor, actions.mjs asks
     // v0.0.875 (E7, Reach Spell and Weapon Infusion; Lucas, 2026-12-19: "Build with the warning"): distance, the Actions in its `when` have their
@@ -474,7 +478,12 @@ const NORMALIZE = {
     if (x.what === "apCost") x.toAp = clamp(x.toAp, 0, 4);
     if (x.what === "evadeSquares") x.squares = clamp(x.squares || 1, 1, 10);
     if (x.what === "weaponProperty") { x.weapons = x.weapons === "all" ? "all" : "fists"; x.gainsOrLoses = x.gainsOrLoses === "gains" ? "gains" : "loses"; x.property = x.property in (T().removableProps ?? {}) || x.property in (T().gainableProps ?? {}) || x.property in (T().weaponTraits ?? {}) ? x.property : "nonthreatening"; }
-    if (x.what === "startingMastery") { x.masteryProperty = x.masteryProperty in (T().weaponTraits ?? {}) ? x.masteryProperty : "projectile"; x.masteryValue = clamp(x.masteryValue ?? 3, 0, 15); }
+    if (x.what === "startingMastery") {
+      x.masteryProperty = x.masteryProperty === "any" || x.masteryProperty in (T().weaponTraits ?? {}) ? x.masteryProperty : "projectile"; x.masteryValue = clamp(x.masteryValue ?? 3, 0, 15);
+      // v0.0.939 (Master of One, Jack of Trades, the Scoundrel): "any" weapon or shield; a second property it must have too; how many are chosen
+      if (x.masteryProperty === "any" || !(x.masteryAlso in (T().weaponTraits ?? {})) || x.masteryAlso === x.masteryProperty) delete x.masteryAlso;
+      { const n = clamp(x.masteryCount ?? 1, 1, 5); if (n > 1) x.masteryCount = n; else delete x.masteryCount; }
+    } else { delete x.masteryAlso; delete x.masteryCount; }
   },
   limits(x) {
     for (const k of LIMIT_FLAGS) flag(x, k);
@@ -560,6 +569,8 @@ export function normEnds(e = {}) {
   if (x.theyRoll === true) o.theyRoll = true;
   else if (isObj(x.theyRoll)) { o.theyRoll = filt(x.theyRoll); if (!Object.keys(o.theyRoll).length) o.theyRoll = true; }
   for (const k of ["theyLeaveSquare", "originStopsThreatening", "theyGainHigherGuard", "originPlacesAgain"]) if (x[k]) o[k] = true;
+  // v0.0.939 (book, Chapter 10, Held Magic: [Sustained]): on each of its origin's turns after the one it began in, once, that many AP make it last 1 more round (sustain.mjs)
+  if (isObj(x.originSustains) || x.originSustains === true) o.originSustains = { ap: clamp(x.originSustains.ap ?? 1, 1, 4) };
   if (isObj(x.someoneEndsIt)) o.someoneEndsIt = { who: x.someoneEndsIt.who === "originOrCreatureInReach" ? "originOrCreatureInReach" : "origin", ap: clamp(x.someoneEndsIt.ap ?? 1, 0, 3) };
   return o;
 }
@@ -887,6 +898,8 @@ function rollsSaid(r, ctx, who) {
   return `${s}.`;
 }
 /** What a block names: "[Move] Actions or Evade", "Round Actions", "a Reaction". */
+/** The terms a block says: a Path or a School already says it is a spell. */
+const saidBlocks = pos => (pos.some(t => /^action:(path|school):/.test(String(t))) ? pos.filter(t => t !== "action:trait:spell") : pos);
 function blockWords(t) {
   return orJoin(listOf(t).map(x => {
     const k = famOf(x), v = valOf(x);
@@ -894,6 +907,7 @@ function blockWords(t) {
     if (k === "action:frequency") return `${slugLabel("frequency", v)} Actions`;
     if (k === "action:name") return `⟦a:${nameW(v)}⟧`;
     if (k === "action:reaction") return "a Reaction";
+    if (k === "action:path" || k === "action:school") return `${slugLabel(k.slice(7), v)} spells`;   // v0.0.936 (Gate Spells): "Earth spells"
     return factWords(x);
   }));
 }
@@ -911,7 +925,7 @@ function limitsSaid(r, ctx, who) {
   const reactions = r.blocksActions && b.pos.length === 1 && b.pos[0] === "action:reaction" && !b.ex.length;
   if (reactions) parts.push("They can't use Reactions");
   else if (r.cantReactToOrigin) parts.push(`They can't use Reactions triggered by ⟦a:${who}⟧`);
-  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${b.pos.map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
+  if (r.blocksActions && !reactions && b.pos.length) parts.push(`They can't use ${saidBlocks(b.pos).map(blockWords).join(" and ")}${b.ex.length ? `, except ${andJoin(b.ex.flatMap(t => listOf(t.not)).map(x => `⟦a:${nameW(valOf(x))}⟧`))}` : ""}`);
   if (r.cantWillinglyMove) parts.push("They can't willingly move");
   if (r.movement) parts.push(r.movement.is === "difficultTerrain" ? `Moving ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧ is Difficult Terrain for them` : `They can't willingly move ${r.movement.direction === "closerToOrigin" ? "closer to" : "away from"} ⟦a:${who}⟧`);
   if (r.movementMode) parts.push(movementModeW(r.movementMode));
@@ -961,17 +975,22 @@ const LINE_W = { bloodied: "Bloodied", strained: "Strained", bloodiedBefore: "Bl
 const lineName = r => {
   const f = whenGroups(whenOf(r)).filter, t = f.find(x => famOf(x) === "action:name");
   if (t) return nameW(valOf(t));
+  // v0.0.936 (Follow-Through): one of several named Actions, the first four said
+  const some = f.map(x => (Array.isArray(x?.or) && x.or.every(y => famOf(y) === "action:name") ? x.or : null)).find(Boolean);
+  if (some) return `${orJoin(some.slice(0, 4).map(y => nameW(valOf(y))))}${some.length > 4 ? ` (and ${some.length - 4} more)` : ""}`;
   const tr = f.filter(x => famOf(x) === "action:trait").map(x => `[${T().actionTraits?.[valOf(x)] ?? cap(valOf(x))}]`);
   return tr.length ? `${tr.join(" ")} Actions` : "every Action";
 };
 const plainLine = r => String(r.line ?? "").replace(/@[A-Za-z]+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/@[A-Za-z]+\[([^\]]*)\]/g, "$1").replace(/\.+$/, "").trim();
 /** An Action's card line (`changesAction` actionLine; v0.0.763: any Action) with its slot: "Their Basic Attack, on its Strained line: You can Slide the target 1." */
+/** v0.0.939 (Steady Draw): the traits a named Action's card line asks: "[Projectile, Ranged] ". */
+const lineTraits = r => { const l = whenOf(r).filter(t => famOf(t) === "action:trait").map(t => slugLabel("trait", valOf(t))); return l.length && whenOf(r).some(t => famOf(t) === "action:name") ? `[${l.join(", ")}] ` : ""; };
 function lineSaid(r, ctx, who) {
   const st = r.cardLine, nmz = wordNames(ctx, r, who), line = plainLine(r);
   const body = r.secondUseOf ? `a second use of ⟦a:${r.secondUseOf}⟧`
     : r.extraDice || r.spendAp ? [r.extraDice ? `+${r.extraDice} ${Number(r.extraDice) === 1 ? "die" : "dice"}` : "", r.spendAp ? `spend ${r.spendAp} AP for ${r.spendForDice || "more dice"}` : ""].filter(Boolean).join(", or ") : line || "…";
   const g = whenGroups(whenOf(r));
-  return `Their ⟦a:${lineName(r)}⟧${nowClauses([...g.vs, ...g.gate], nmz)}${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}.`;   // v0.0.877: the clauses next to the Action ("used from their Charge")
+  return `Their ${lineTraits(r)}⟦a:${lineName(r)}⟧${nowClauses([...g.vs, ...g.gate], nmz)}${st ? `, on its ${LINE_W[st] ?? cap(st)} line` : ""}: ${body}.`;   // v0.0.877: the clauses next to the Action ("used from their Charge")
 }
 const SOURCE_TAG_FAM = { "source:trait": "trait", "source:path": "path", "source:school": "school" };
 /** A Resistance with its own Actions (Unburnt): "Immune to Fire damage from their own [Fire, Spell] Actions." */
@@ -1025,7 +1044,7 @@ export function whyNotWords(rIn, miss, ctx = {}) {
 /** v0.0.749 (stage 4): a block's reason ("Immobilized: they can't use [Move] Actions or Evade"): the Effect's name and what the rule blocks. */
 export function blockWhy(rIn, name, { reaction = false } = {}) {
   const b = blockTerms(normRule(rIn));
-  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? b.pos.map(blockWords).join(" and ") : "it";
+  const what = reaction || (b.pos.length === 1 && b.pos[0] === "action:reaction") ? "a Reaction" : b.pos.length ? saidBlocks(b.pos).map(blockWords).join(" and ") : "it";
   return plainText(`${name}: they can't use ${what}`);
 }
 /** The plain text (the hover card, the list labels): the marks stripped. */
@@ -1092,8 +1111,11 @@ export function endsSummaries(eIn, ctx = {}) {
   if (e.theyLeaveSquare) out.theyLeaveSquare = "leaves square";
   if (e.originStopsThreatening) out.originStopsThreatening = `not threatened by ${ORIGIN(ctx)}`;
   if (e.theyGainHigherGuard) out.theyGainHigherGuard = "higher Guard";
+  if (e.originSustains) out.originSustains = `${e.originSustains.ap} AP a round`;
   return out;
 }
+/** v0.0.939: "On each of its turns, Nari can pay 1 AP to make it last 1 more round." */
+const sustainSaid = (e, who) => `On each of its turns, ${who} can pay ${e.originSustains.ap} AP to make it last 1 more round.`;
 /** "Lasts 1 round, or until an Appeal Save (DC 13) at the end of their turn ends it, or until Ogre Chieftain goes Down." Nothing: "Lasts until removed." */
 export function endsSentence(eIn, ctx = {}) {
   const e = normEnds(eIn), x = [], d = e.duration;
@@ -1108,8 +1130,9 @@ export function endsSentence(eIn, ctx = {}) {
   if (e.theyLeaveSquare) x.push("until they leave their square");
   if (e.originStopsThreatening) x.push(`until ${ORIGIN(ctx)} no longer threatens them`);
   if (e.theyGainHigherGuard) x.push("until they gain a higher Guard");
-  if (!x.length) return "Lasts until removed.";
-  return `Lasts ${x.join(", or ")}.`;
+  const held = e.originSustains ? ` ${sustainSaid(e, ORIGIN(ctx))}` : "";
+  if (!x.length) return `Lasts until removed.${held}`;
+  return `Lasts ${x.join(", or ")}.${held}`;
 }
 
 /* ------------------------------------------------------------------ a Zone's and an Aura's rows (final-spec 2.2, a row) */
@@ -1265,7 +1288,7 @@ export function zoneEndsSentence(eIn, ctx = {}) {
   if (e.originBecomes) x.push(`until ${o} ${orJoin(e.originBecomes.map(s => ORIGIN_STATE_W[s] ?? s))}`);
   if (e.someoneEndsIt) x.push(`until ${o}${e.someoneEndsIt.who === "originOrCreatureInReach" ? " (or a creature within Reach of it)" : ""} ends it with an Action (${e.someoneEndsIt.ap} AP)`);
   if (e.originPlacesAgain) x.push(`until ${o} places it again`);
-  return x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed.";
+  return `${x.length ? `Lasts ${x.join(", or ")}.` : "Lasts until removed."}${e.originSustains ? ` ${sustainSaid(e, o)}` : ""}`;
 }
 /** The squares of the preview (Set here): a (2·k+1)² grid around the center. Returns { n, cells: Set("x,y"), N }. */
 export function previewCells(shape, size, k = 5) {
@@ -1308,6 +1331,21 @@ function rcNames(r, mark = true) {
   return terms.map(n => (mark ? `⟦a:${n}⟧` : n)).join(" or ");
 }
 
+/** v0.0.939: the Paths and Schools an overcastRank rule names: " in Earth". */
+const overW = r => { const l = whenOf(r).filter(t => famOf(t) === "action:path" || famOf(t) === "action:school").map(t => cap(valOf(t))); return l.length ? ` in ⟦a:${orJoin(l)}⟧` : ""; };
+/** v0.0.939: the Defenses a rollChoice rule may name, and their words ("the Instinct DC"). */
+export const ROLL_AGAINST = ["armor", "ward", "body", "mind", "appeal", "instinct"];
+export const rollAgainstW = k => (k === "armor" ? "Armor Defense" : k === "ward" ? "Ward Defense" : `${T().attributes?.[k] ?? k} DC`);
+/** v0.0.939: the Actions a frequencyUses rule names (none: every one of that Frequency). */
+const freqNames = r => whenOf(r).flatMap(t => (t && typeof t === "object" && Array.isArray(t.or) ? t.or : [t])).filter(t => famOf(t) === "action:name").map(t => nameW(valOf(t)));
+/** v0.0.939: what a startingMastery rule lets them choose: "one weapon with the property Projectile", "2 weapons or shields", "one Light and Melee weapon or shield". */
+export function masteryPick(r, mark = true) {
+  const p = k => (mark ? `⟦a:${T().weaponTraits?.[k] ?? k}⟧` : T().weaponTraits?.[k] ?? k), n = Number(r.masteryCount) || 1;
+  if (r.masteryProperty === "any") return n > 1 ? `${n} weapons or shields` : "one weapon or shield";
+  if (r.masteryAlso) return `${n > 1 ? n : "one"} ${p(r.masteryProperty)} and ${p(r.masteryAlso)} ${n > 1 ? "weapons or shields" : "weapon or shield"}`;
+  return n > 1 ? `${n} weapons with the property ${p(r.masteryProperty)}` : `one weapon with the property ${p(r.masteryProperty)}`;
+}
+
 export const TYPES = {
   rolls: {
     heads: ["whoseRolls"],
@@ -1346,9 +1384,9 @@ export const TYPES = {
   stats: {
     heads: ["stat"],
     parts: { amount: p("S", "defense speedmods attrmods automation ccdamage hooks") },
-    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", alliesWithin: "automation", material: "passives", coverLevel: "rulequery" },
+    keys: { defense: "defense", countsAs: "defense speedmods", named: "defense speedmods", timesValue: "speedmods attrmods", minimum: "speedmods", subtype: "ccdamage rulequery", attributes: "attrmods", frequency: "usage", fromRank: "rulequery", alliesWithin: "automation", material: "passives", coverLevel: "rulequery" },
     // v0.0.772 (P2): surgeStart is read at an encounter's start (N); a Speed rule that names an Action (C12, "+2 Speed when action:name:charge") at its use (U1)
-    point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
+    point: r => (["resistance", "weakness", "immunity"].includes(r.stat) ? "D" : r.stat === "surgeStart" ? "N" : r.stat === "overcastRank" || (r.stat === "frequencyUses" && hasEventTerms(r)) ? "U1" : r.stat === "sizeRank" ? "R1" : r.stat === "defense" && hasEventTerms(r) ? "R1" : r.stat === "speed" && hasEventTerms(r) ? "U1" : "S"),
     sentence(r, ctx, { who, esc0, gc, g }) {
       const amount = r.amount ?? 0;
       if (r.stat === "attributes") {   // E2 (Chapter 8, Riled): "Mind and Appeal are 1 lower (times its value)"
@@ -1359,6 +1397,8 @@ export const TYPES = {
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}${gc}${esc0}.`;   // v0.0.851 (M3)
       if (r.stat === "coverGiven") return `Gives ${COVER_GIVEN[r.coverLevel] ?? r.coverLevel} (instead of Low cover) to the creatures behind them${gc}${esc0}.`;   // v0.0.869 (E15)
       if (r.stat === "guard") return typeof amount === "number" ? `Grants ⟦a:Guard ${amount}⟧${gc}${esc0}.` : `Grants ⟦a:Guard⟧ equal to ${formulaWords(amount)}${gc}${esc0}.`;
+      if (r.stat === "frequencyUses" && freqNames(r).length) return `Their ${orJoin(freqNames(r).map(n => `⟦a:${n}⟧`))} can be used ${r.frequency === "encounter" ? "a second time each encounter" : "twice per turn-cycle"}${whenOf(r).length > 1 ? gc : ""}${esc0}.`;   // v0.0.939
+      if (r.stat === "overcastRank") return `Counts as ${plural(Math.trunc(Number(amount)) || 0, "rank")} higher${overW(r)} for ⟦a:Overcast⟧${r.fromRank > 1 ? `, once its rank is ${r.fromRank} or higher` : ""}${gc}${esc0}.`;   // v0.0.939
       if (r.stat === "frequencyUses") return `${cap(T().freqMore?.[r.frequency] ?? "")}${gc}${esc0}.`;
       if (r.stat === "surgeStart") { const n = Number(amount); return typeof amount === "number" ? `Starting ⟦a:Surge⟧ in each encounter is ${Math.abs(n)} ${n < 0 ? "lower (minimum 0)" : "higher"}${gc}${esc0}.` : `Starting ⟦a:Surge⟧ in each encounter changes by ${formulaWords(String(amount))}${gc}${esc0}.`; }
       // v0.0.793 (P4; Foot Combat Harness): a Size Rank higher for the Requirements of the Actions made against them (actions.mjs requirementProblem's
@@ -1397,6 +1437,8 @@ export const TYPES = {
     },
     label(r, ctx) {
       if (r.stat === "guard") return `Guard ${formulaWords(String(r.amount ?? "")).replace(/the origin's /g, "")}`;
+      if (r.stat === "frequencyUses" && freqNames(r).length) return `${freqNames(r).join(", ")}: ${r.frequency === "encounter" ? "twice an encounter" : "twice a turn-cycle"}`;   // v0.0.939
+      if (r.stat === "overcastRank") return `Overcast rank +${Math.trunc(Number(r.amount)) || 0}`;
       if (r.stat === "frequencyUses") return r.frequency === "encounter" ? "Own Encounter Actions a second time" : "Own Round Actions twice per turn-cycle";
       if (r.stat === "rally") return "Rally Points heal more";
       if (r.stat === "material") return `Counts as wearing ${T().armorMaterials?.[r.material] ?? r.material}`;
@@ -1408,7 +1450,7 @@ export const TYPES = {
     polarity(r) {
       let buff = 0, debuff = 0;
       const n = Number(r.amount);
-      if (["rally", "frequencyUses", "guard", "resistance", "immunity", "coverGiven"].includes(r.stat)) buff++;
+      if (["rally", "frequencyUses", "overcastRank", "guard", "resistance", "immunity", "coverGiven"].includes(r.stat)) buff++;
       else if (r.stat === "weakness") debuff++;
       else if (r.stat === "attributes") { if ((n || 0) < 0) debuff++; else buff++; }
       else if (r.countsAs === "atMost" && r.stat === "speed") debuff++;   // v0.0.879 (E10): a cap
@@ -1513,14 +1555,15 @@ export const TYPES = {
   changesAction: {
     heads: ["what"],
     parts: {},
-    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
-    point: r => ({ actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1", chargeLine: "U1" }[r.what] ?? "S"),
+    keys: { amount: "hooks", oncePer: "hooks", cardLine: "hooks", line: "actions cardmodel", secondUseOf: "actions", extraDice: "actions", extraDiceTier: "actions", spendAp: "actions", spendForDice: "hooks", spendTiers: "actions", toAp: "hooks", squares: "hooks", weapons: "fists", gainsOrLoses: "fists", property: "fists", modifier: "hooks actions", always: "hooks", defense: "hooks actions", masteryAlso: "mastery", masteryCount: "mastery", options: "hooks actions", plus: "split", bandsPlus: "split", times: "split", setTo: "split", ifShorter: "split", gains: "hooks", loses: "hooks", ap: "hooks", orSquares: "move", orEffect: "move", minSquares: "hooks", throughDifficult: "hooks", masteryProperty: "mastery", masteryValue: "mastery", criticalText: "actions", effectsText: "actions" },
+    point: r => (r.what === "rollChoice" && r.defense ? "R1" : { actionLine: "R1", apCost: "U1", actionText: "U1", evadeSquares: "U1", surgeCost: "U1", rollChoice: "U1", useOption: "U1", distance: "U1", traits: "U1", toll: "U1", chargeLine: "U1" }[r.what] ?? "S"),
     sentence(r, ctx, { esc0, gc, g }) {
       const nameT = g.filter.find(t => famOf(t) === "action:name"), name = nameT ? nameW(valOf(nameT)) : "";
       let s = "";
       if (r.what === "weaponProperty") s = `${r.weapons === "fists" ? "Its Fists" : "Its weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "don't have"} the property ⟦a:${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}⟧`;
-      else if (r.what === "startingMastery") s = `Choose one weapon with the property ⟦a:${T().weaponTraits?.[r.masteryProperty] ?? r.masteryProperty}⟧: it starts at ${r.masteryValue} Mastery`;
+      else if (r.what === "startingMastery") s = `Choose ${masteryPick(r)}: ${r.masteryCount > 1 ? "each starts" : "it starts"} at ${r.masteryValue} Mastery`;
       else if (r.what === "evadeSquares") s = `Evade moves +${plural(r.squares, "square")}`;
+      else if (r.what === "rollChoice" && r.defense) s = `${rcNames(r) || "The Action"} can roll against ⟦a:${/DC$/.test(rollAgainstW(r.defense)) ? "the " : ""}${rollAgainstW(r.defense)}⟧ instead of its own Defense`;   // v0.0.939
       else if (r.what === "rollChoice") s = r.always ? `${rcNames(r) || "The Action"} uses the ⟦a:Signature Modifier⟧ for its rolls and DCs` : `${rcNames(r) || "The Action"} can roll the ⟦a:Signature Modifier⟧ instead, against a Defense the Action lists (the user chooses)`;
       else if (r.what === "distance") s = `${chSubj(r, g).subj} ${chSubj(r, g).one ? "has" : "have"}${r.setTo ? ` a Distance of ${r.setTo.replace(/\//g, " / ")} sq.${r.ifShorter ? (chSubj(r, g).one ? " if its own is shorter" : " if theirs is shorter") : ""}` : r.times ? ` ${TIMES_WORD[r.times] ?? `${r.times} times`} the Distance (with range bands, only the first band)` : ` ${r.plus ? `+${r.plus} sq. Distance` : ""}${r.plus && r.bandsPlus ? " (or " : ""}${r.bandsPlus ? `+${r.bandsPlus} sq. to each range band` : ""}${r.plus && r.bandsPlus ? ")" : ""}`}`;
       else if (r.what === "traits") s = `${chSubj(r, g).subj} ${[r.gains?.length ? `${chSubj(r, g).one ? "gains" : "gain"} ${r.gains.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : "", r.loses?.length ? `${chSubj(r, g).one ? "loses" : "lose"} ${r.loses.map(k => `[${T().actionTraits?.[k] ?? k}]`).join(" ")}` : ""].filter(Boolean).join(" and ") || "keeps its traits"}`;
@@ -1554,6 +1597,7 @@ export const TYPES = {
       if (r.what === "weaponProperty") return `${r.weapons === "fists" ? "Fists" : "Weapons"} ${r.gainsOrLoses === "gains" ? "gain" : "lose"} ${T().removableProps?.[r.property] ?? T().gainableProps?.[r.property] ?? T().weaponTraits?.[r.property] ?? r.property}`;
       if (r.what === "startingMastery") return `Starting Mastery ${r.masteryValue}`;
       if (r.what === "evadeSquares") return `Evade +${plural(r.squares, "square")}`;
+      if (r.what === "rollChoice" && r.defense) return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}may roll vs. ${rollAgainstW(r.defense)}`;
       if (r.what === "rollChoice") return `${rcNames(r, false) ? `${rcNames(r, false)}: ` : ""}${r.always ? "always " : ""}rolls Signature`;
       if (r.what === "chargeLine") return [r.minSquares ? `Min ${r.minSquares} sq.` : "", r.throughDifficult ? "Through DT" : ""].filter(Boolean).join(", ");
       if (r.what === "toll") return `+${r.ap} AP or ${r.orSquares} sq.${r.orEffect?.name ? `, ${r.orEffect.name}` : ""}`;
@@ -1807,7 +1851,8 @@ export const moveLimitBreaks = (dir, before, after) => (dir === "awayFromOrigin"
 /**
  * v0.0.778 (the new Stacking; book, Chapter 2: "Different effects add up", "Named bonuses add up to 2", "At most 4 on one value"): the total of a
  * value's bonuses and penalties, { name, n } each ("" = unnamed), after the same effect was skipped (rulequery.mjs sameOnce). Unnamed ones all add;
- * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way. Returns
+ * bonuses of one name add up to +2 at most, its penalties to -2 at most (each side apart); the whole is at most `cap` (4) either way, but the ones
+ * named Item, which add outside it (v0.0.938; book, "Item bonuses [...] don't count in the 4"). Returns
  * { total, cut: [{ name, n }] }: what a limit took ("limit of 2 (Support)", "at most 4"), so a breakdown's parts still add up to the total.
  */
 export function bonusTotal(list = [], cap = 4) {
@@ -1819,11 +1864,13 @@ export function bonusTotal(list = [], cap = 4) {
     raw += n;
     if (b.name) { const k = `${b.name}|${n > 0 ? "+" : "-"}`; sums.set(k, (sums.get(k) ?? 0) + n); }
   }
-  let total = raw;
+  let total = raw, items = 0;
   for (const [k, n] of sums) {
     const [name] = k.split("|"), over = n > 2 ? n - 2 : n < -2 ? n + 2 : 0;
     if (over) { total -= over; cut.push({ name: `limit of 2 (${BB_NAMES[name] ?? name})`, n: -over }); }
+    if (name === "item") items += n - over;
   }
-  if (Math.abs(total) > cap) { const c = total > 0 ? cap - total : -cap - total; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
+  const rest = total - items;
+  if (Math.abs(rest) > cap) { const c = rest > 0 ? cap - rest : -cap - rest; total += c; cut.push({ name: `at most ${cap}`, n: c }); }
   return { total, cut };
 }

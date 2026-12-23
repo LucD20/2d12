@@ -3,13 +3,13 @@ parse & format: Fire 1 · Evocation 1 | Fire 2 · Evocation 1
 elig met: true | unmet: false Fire 2 (have 1) | innate: true
 parseOvercast: school=carry,echo,safe | path=1:path:0,2:path:1
 overcast locked at rank 1: carry:false:Needs Evocation 2 | echo:false:Needs Evocation 2 | safe:false:Needs Evocation 2 | path:0:false:Needs Fire 2 | path:1:false:Needs Fire 2
-overcast unlocked at rank 2: extraSurge=2 carry=true echo=false safe=false p1Locked=Needs Fire 3
+overcast unlocked at rank 2: extraSurge=2 carry=1 echo=0 safe=false p1Locked=Needs Fire 3
 applyCarryDistance: 10 / 14 / 18 sq. | 7 sq.
 plans: sorc=1/1/fixed:fire | kine=2/0/pathOnly:true | pal=null
 sorcerer filter: Fire Gate -> Firebolt,Fire Gate | picked: sp:firebolt
 kineticist path-only: evocation=0 | eligible=Fire Gate | no Schools heading: true
 --- rolldlg.mjs Overcast
-overcast ledger: true | Carry distance live: true | Surge on Roll btn: true | result: {"school":["carry"],"path":[],"extraSurge":1,"carry":true,"echo":false,"safe":false}
+overcast ledger: true | Carry distance live: true | Surge on Roll btn: true | result: {"school":["carry"],"path":[],"extraSurge":1,"carry":1,"echo":0,"safe":false}
 noRoll spell shows Overcast: true
 unmet rank warns without blocking: true | warn: Missing rank: Fire 2 (have 1)
 --- UI wiring
@@ -29,10 +29,10 @@ the Witch's ranks: Fire 1 · Alteration 1 · Evocation 1 | spells, applied twice
 the Gates' Paths: {"earth":1,"fire":1}
 --- v0.0.908: spells only in the Magic step
 spells to learn: Borrowed Pace, Burning Ground, Cinder Stride, Crooked Step, Fault Line, Fire Bolt, Frays of Sleep, Heat Shimmer, Mind Needle, Stonebind Grit
-Sorcerer: Fire Bloodline: Level 1 asks for Attribute increases, Hallmark Action | knows 4 | Schools 1 | its own Innate: none
-  Quick build: Fire 1 · Evocation 1 | 3 / 3 | short: true | done: true | Fire Bolt, Burning Ground, Cinder Stride
+Sorcerer: Fire Bloodline: Level 1 asks for Attribute increases, Hallmark Action | knows 2 | Schools 1 | its own Innate: none
+  Quick build: Fire 1 · Evocation 1 | 2 / 2 | short: false | done: true | Fire Bolt, Burning Ground
   by hand: Fire 1 · Alteration 1 | 1 / 1 | short: true | done: true | Heat Shimmer
-Witch: Level 1 asks for Attribute increases | knows 4 | Schools 2 | its own Innate: Mind Needle
-  Quick build: Astral 1 · Enchantment 1 · Thaumaturgy 1 | 4 / 4 | short: false | done: true | Mind Needle, Crooked Step, Borrowed Pace, Frays of Sleep
-  by hand: Fire 1 · Abjuration 1 · Evocation 1 | 4 / 4 | short: false | done: true | Burning Ground, Cinder Stride, Fire Bolt, Mind Needle
+Witch: Level 1 asks for Attribute increases | knows 3 | Schools 2 | its own Innate: none
+  Quick build: Astral 1 · Enchantment 1 · Thaumaturgy 1 | 3 / 3 | short: false | done: true | Crooked Step, Borrowed Pace, Frays of Sleep
+  by hand: Fire 1 · Abjuration 1 · Evocation 1 | 3 / 3 | short: false | done: true | Burning Ground, Cinder Stride, Fire Bolt
 the Build tab: Spells: S0, S1 (0 open) | Spells: Not chosen (1 open) | the record: {"ws":["sp:firebolt"]}

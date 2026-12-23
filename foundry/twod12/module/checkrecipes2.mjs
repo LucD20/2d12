@@ -149,14 +149,15 @@ export function moreRecipes2(h) {
   return {
     "cinder-mantle": {
       mode: "auto",
-      summary: "Kaela with Cinder Mantle (from her Cinder Stride): Guard 2 + her Power Modifier and Fire Resistance of the same",
+      summary: "Kaela with Cinder Mantle (from Cinder Stride): Guard 2 + her Power Modifier and Fire Resistance of the same",
       async run(ctx, a) {
         const { actor: kae } = await ctx.spawn(KAE, { placeToken: false });
         const cm = await packEffect(ctx, /^cinder mantle$/i);
         a.check("Cinder Mantle is in the Effects compendium", Boolean(cm));
         if (!cm) return;
+        if (!actionOf(kae, /^cinder stride$/i)) await ctx.dropItem(kae, [`${F}.actions`], /^cinder stride$/i);   // v0.0.937: she knows two spells
         const stride = actionOf(kae, /^cinder stride$/i);
-        a.check("Kaela's Cinder Stride gives Cinder Mantle", Boolean(stride) && (JSON.stringify(stride.system ?? {}).includes(cm.id) || /cinder mantle/i.test(JSON.stringify(stride.system ?? {}))), stride ? "" : "no Cinder Stride");
+        a.check("Cinder Stride gives Cinder Mantle", Boolean(stride) && (JSON.stringify(stride.system ?? {}).includes(cm.id) || /cinder mantle/i.test(JSON.stringify(stride.system ?? {}))), stride ? "" : "no Cinder Stride");
         const want = 2 + powOf(kae);
         await put(kae, cm);
         const inst = instancesOf(kae, cm)[0];

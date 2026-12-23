@@ -11,7 +11,10 @@ const byUuid = new Map([...C.docs, ...C.deprecatedDocs.filter(d => C.REMOVED_B5.
 const info = u => { const d = byUuid.get(u); return d ? { uuid: u, name: d.name, type: d.type, frequency: d.system.frequency ?? "", escalation: d.system.escalation ?? 0, category: d.system.category ?? "" } : null; };
 const U = n => [...byUuid].find(([, d]) => d.name === n && PACK[d.type])?.[0];
 const N = u => info(u)?.name ?? u;
-const pal = C.docs.find(d => d.type === "class" && d.name === "Paladin").system, arc = C.docs.find(d => d.type === "class" && d.name === "Archer").system;
+// v0.0.936: the levels above 1 are switched off: levels 2 to 4 are the fixture's (class-levels-fixture.json)
+const OLD = JSON.parse((await import("node:fs")).readFileSync(new URL("./class-levels-fixture.json", import.meta.url), "utf8"));
+const withLevels = (n, k) => { const s = C.docs.find(d => d.type === "class" && d.name === n).system; return { ...s, levels: [s.levels[0], ...OLD[k].levels], repertoire: OLD[k].repertoire }; };
+const pal = withLevels("Paladin", "paladin"), arc = withLevels("Archer", "archer");
 const talents = C.docs.filter(d => d.type === "talent" || (d.type === "action" && /^talent/i.test(d.system.category ?? ""))).map(d => C.uuidOf(PACK[d.type], d.name));
 const show = (m, label) => console.log(`${label}: ${m.made} of ${m.total} made, complete ${m.complete} |`, m.sections.map(x => `${x.s.title} [${x.pill}]${x.kind === "choice" ? ` ${x.list.map(N).join("/") || "-"}` : ""}`).join(" | "));
 

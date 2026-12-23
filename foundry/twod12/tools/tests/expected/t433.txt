@@ -1,27 +1,14 @@
-classes: Archer, Fighter, Kineticist, Paladin, Scoundrel, Sorcerer: Fire Bloodline, Witch
+classes: Archer, Kineticist, Paladin, Scoundrel, Sorcerer: Fire Bloodline, Weaponmaster, Witch
 --- Archer
-glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen Armor Training Light Escalation hook An enemy you damaged goes Down
+glance: Attributes Body or Instinct +1, Mind or Appeal +1 Health high 24, low 12 Rally 5 Speed Modifier +1 Modifiers +2 and +1 chosen Armor Training Light
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
   Health, low: 12 | not written | not written | not written
   Rally Points: 6 | 7 | 8 | 9
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
-  Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
-rail: S0 written: 1 2 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
-level 1: Features every one Passive Shifting Aim CARD AP Darting Blade round Passive Steady Draw AP Harrying Shot atwill Hallmark Action choose one AP Quick Shots round AP Strafe round Hallmark Reaction choose one AP Slip Away turn AP Snap Shot round
-open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
---- Fighter
-glance: Attributes Body or Instinct +1, Body or Instinct +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 Arms, +1 Power Armor Training Heavy
-by Stage:
-  Modifiers: +2 Arms, +1 Power | +1 to Arms or Power | — | +1 to Arms and Power
-  Health, high: 28 | not written | not written | not written
-  Health, low: 14 | not written | not written | not written
-  Rally Points: 7 | 8 | 9 | 10
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
 rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
-level 1: Features every one Passive Combat Hallmark CARD Passive Fundamentals Fundamentals Upgrades choose two Passive Battering Charge (Fighter) Passive Brutish Grip
+level 1: Features every one Passive Shifting Aim CARD AP Darting Blade round Passive Steady Draw AP Harrying Shot atwill Hallmark Action choose one AP Quick Shots round AP Strafe round Hallmark Reaction choose one AP Slip Away turn AP Snap Shot round
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Kineticist
 glance: Attributes Body +1, Mind or Appeal +1 Health high 30, low 15 Rally 7 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium
@@ -30,46 +17,53 @@ by Stage:
   Health, high: 30 | not written | not written | not written
   Health, low: 15 | not written | not written | not written
   Rally Points: 8 | 9 | 10 | 11
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
 rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
-level 1: Features every one AP Channel Elements atwill CARD Gates Dual Gate opens 2, Single Gate opens 1 &middot; choose 3 spells Earth AP Elemental Blast (Earth) atwill AP Living Stone encounter Passive Fault Line AP Stonebind Grit round Fire AP Elemental Blast (Fire) atwill Passive Heat Haze Passive Heat Shimmer
+level 1: Features every one AP Channel Elements atwill CARD Passive Gate Spells Gates Dual Gate opens 2, Single Gate opens 1 &middot; choose 2 or 1 spells Earth AP Elemental Blast (Earth) atwill AP Living Stone encounter Passive Fault Line AP Stonebind Grit round Fire AP Elemental Blast (Fire) atwill Passive Heat Haze Passive Heat Shimmer
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Paladin
-glance: Attributes Body or Appeal +1, Mind or Instinct +1 Health high 30, low 15 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Heavy Escalation hook An ally becomes Bloodied or goes Down
+glance: Attributes Body or Appeal +1, Mind or Instinct +1 Health high 30, low 15 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Heavy
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 30 | not written | not written | not written
   Health, low: 15 | not written | not written | not written
   Rally Points: 7 | 8 | 9 | 10
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
-rail: S0 written: 1 2 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
+rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
 level 1: Features every one AP Judge atwill CARD AP Smite encounter Passive Sworn Blade AP Drawing Light atwill Hallmark Action choose one AP Binding Light round AP Lay On Hands round Hallmark Reaction choose one AP Shield of Faith turn AP Rebuke turn
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Scoundrel
-glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium Escalation hook An enemy misses you with a Strike
+glance: Attributes Appeal or Instinct +1, Body or Mind +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Medium
 by Stage:
   Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 28 | not written | not written | not written
   Health, low: 14 | not written | not written | not written
   Rally Points: 7 | 8 | 9 | 10
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
-rail: S0 written: 1 2 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
+rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
 level 1: Features every one Passive Dirty Fighting CARD Passive Gang Up Passive Low Blow AP Needling Word atwill Hallmark Action choose one AP Get Under Its Skin round AP Cheap Distraction round Hallmark Reaction choose one AP Take the Opening round AP Heckle round
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Sorcerer: Fire Bloodline
-glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 and +1 chosen Armor Training Light
+glance: Attributes Appeal or Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Armor Training Light
 by Stage:
-  Modifiers: +2 and +1 | +1 to Arms or Power | — | +1 to Arms and Power
+  Modifiers: +2 Power, +1 Arms | +1 to Arms or Power | — | +1 to Arms and Power
   Health, high: 24 | not written | not written | not written
   Health, low: 12 | not written | not written | not written
   Rally Points: 6 | 7 | 8 | 9
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
 rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
-level 1: Features every one Passive Fireblood CARD AP Stoke turn Passive Unburnt Hallmark Action choose one AP Heartfire round AP Blood Bloom round Spells choose four, in the Magic step
+level 1: Features every one Passive Fireblood CARD AP Stoke turn Passive Unburnt Hallmark Action choose one AP Heartfire round AP Blood Bloom round Spells choose two, in the Magic step
+open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
+--- Weaponmaster
+glance: Attributes Body +1, Instinct +1 Health high 28, low 14 Rally 6 Speed Modifier 0 Modifiers +2 Arms, +1 Power Armor Training Heavy
+by Stage:
+  Modifiers: +2 Arms, +1 Power | +1 to Arms or Power | — | +1 to Arms and Power
+  Health, high: 28 | not written | not written | not written
+  Health, low: 14 | not written | not written | not written
+  Rally Points: 7 | 8 | 9 | 10
+  Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
+rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
+level 1: Features every one Passive Follow-Through CARD Passive Weaponmaster's Basic Attack Weapon Training choose one Passive Master of One Passive Jack of Trades Fundamentals choose two Passive Through the Press Passive Brutish Grip Passive Press the Advantage Passive Second Wind
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- Witch
 glance: Attributes Mind +1, Body or Instinct +1 Health high 24, low 12 Rally 5 Speed Modifier 0 Modifiers +2 Power, +1 Arms Armor Training Light
@@ -78,17 +72,16 @@ by Stage:
   Health, high: 24 | not written | not written | not written
   Health, low: 12 | not written | not written | not written
   Rally Points: 6 | 7 | 8 | 9
-  Class upgrades: — | choose 2 at level 4 | choose 2 at level 8 | choose 2 at level 12
   Stage increases: — | +1 to two Attributes | — | +1 to two Attributes
 rail: S0 written: 1 2° 3° / S1 not written: 4° 5° 6° 7° / S2 not written: 8° 9° 10° 11° / S3 not written: 12° 13° 14° 15°
-level 1: Features every one AP Hexing Stare round CARD Passive Lay a Hex AP Hold the Hex round Passive Feed on Misery Spells choose four, in the Magic step AP Mind Needle atwill
+level 1: Features every one AP Hexing Stare round CARD Passive Lay a Hex AP Hold the Hex round Passive Feed on Misery Spells choose three, in the Magic step
 open card under its row: true | read mode has no form field: true | no hover text: true | no hex: true
 --- shared rows
   level 1: Skill Talent (one); Skills (3 skill points and two Knowledge subjects)
   level 2: Talent (one)
   level 3: Skill Talent (one); Skill point (one); Art (one, from a skill's list or the folk's list)
-  level 4: Talent (one); Apex (the class's Escalation ability); Class upgrades (choose two from the class's list)
-  level 8: Talent (one); Class upgrades (choose two from the class's list)
+  level 4: Talent (one)
+  level 8: Talent (one)
   level 15: Skill Talent (one); Skill point (one); Art (one, from a skill's list or the folk's list)
 --- Edit (the Paladin)
 pairs as buttons: 8 | steppers: true true true true | the high one is: true | Armor Training: true | Health steps: true | Add a group (v0.0.660, the Levels window retired): true | Done: true

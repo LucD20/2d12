@@ -19,29 +19,18 @@ let appliedSeq = 0;
 
 export const durationText = d => (d?.until === "endOfTurn" ? "EoT" : d?.until === "fading" ? "Fading" : (d?.until === "rounds" ? `${d.rounds} round${d.rounds === 1 ? "" : "s"}` : ""));
 
-/**
- * v0.0.601 (book, Chapter 2, Fading, a trial): a condition with a value applied again. Pure. now: the new one { type, value, rounds }; olds: the
- * same condition on the creature [{ type, value, remaining, keeps }] (keeps: the same source, sameSourceKeeps). When the new one or one it has is
- * Fading, the higher value stays with its own duration (a tie: the new one, its duration fresh): { skip: true } leaves the creature's one, else the
- * new one replaces it as it is. Otherwise (v0.0.779, the new Stacking) each keeps its own: skip when one it has covers the new one (covers).
- * Returns { skip, value, rounds }.
- */
-export function stackValued(now, olds = []) {
-  const same = (olds ?? []).filter(o => o.keeps !== false);
-  let value = Math.max(1, Math.trunc(Number(now?.value)) || 1), rounds = Math.max(1, Number(now?.rounds) || 1);
-  if (now?.type === "fading" || same.some(o => o.type === "fading")) {
-    const best = Math.max(0, ...same.map(o => Number(o.value) || 0));
-    return best > value ? { skip: true, value: best, rounds: 0 } : { skip: false, value, rounds: now?.type === "fading" ? value : rounds };
-  }
-  // v0.0.779 (the new Stacking): otherwise each keeps its own duration: an instance that covers the new one leaves nothing to make (createEffect)
-  // v0.0.781: a tie (the same value, ending no sooner either way) is no cover: the new one replaces it, its duration fresh (re-Hexing renews it)
-  const n = { value, until: now?.type, rounds };
-  return { skip: same.some(o => { const i = { value: o.value, until: o.type, rounds: o.remaining }; return covers(i, n) && !covers(n, i); }), value, rounds };
-}
 /** v0.0.779 (the new Stacking, C10): how long an instance lasts, to compare two: the end of a turn, its rounds, else (an encounter, a Save, none) the longest. */
 const endRank = x => (x?.until === "endOfTurn" ? 0.5 : x?.until === "rounds" || x?.until === "fading" ? Math.max(1, Number(x.rounds) || 1) : Infinity);
-/** Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply. */
-export const covers = (a, b) => (Number(a?.value) || 1) >= (Number(b?.value) || 1) && endRank(a) >= endRank(b);
+/**
+ * Pure (v0.0.779, C10): does instance a cover b ({ value, until, rounds })? Its value is at least b's and it ends no sooner: b would never apply.
+ * v0.0.938 (book, Chapter 2, Fading: "each keeps its own countdown and only the higher value applies at any moment"): a Fading one lasts as many
+ * rounds as its value and loses 1 a round, so it covers a steady one only if it is still as high in that one's last round.
+ */
+export function covers(a, b) {
+  const val = x => Number(x?.value) || 1, fades = x => x?.until === "fading", rank = x => (fades(x) ? val(x) : endRank(x));
+  if (rank(a) < rank(b)) return false;
+  return (fades(a) && !fades(b) ? val(a) - (Math.ceil(rank(b)) - 1) : val(a)) >= val(b);
+}
 
 /** Pure (v0.0.621): the name of what gave an Effect, from a card's title ("Smite: Critical" -> "Smite"; "Burning Ground [HT: Turn]" -> "Burning Ground"). */
 export const srcNameOf = n => String(n ?? "").replace(/:\s*Critical$/i, "").replace(/\s*\[HT:[^\]]*\]\s*$/, "").trim();
@@ -497,12 +486,8 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   let value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
-  if (s.hasValue && (d.until === "fading" || olds.some(e => keeps(e) && e.getFlag(F, "duration")?.until === "fading"))) {
-    // Fading (a trial): the higher value stays with its own duration, as before
-    const st = stackValued({ type: d.until, value, rounds: d.rounds }, olds.map(e => ({ type: e.getFlag(F, "duration")?.until ?? "", value: e.getFlag(F, "value"), remaining: e.getFlag(F, "remaining"), keeps: keeps(e) })));
-    if (st.skip) return;
-    value = capValue(st.value, s.maxValue); if (d.until === "rounds" || d.until === "fading") d.rounds = st.rounds;
-  } else if (newBleed) {
+  if (d.until === "fading") d.rounds = value;   // it lasts as many rounds as its value
+  if (newBleed) {
     if (olds.length) {
       const avg = b => diceAvg(String(b?.dmg ?? "").replace(/!/g, ""));
       const now = Math.max(...olds.map(e => avg(bleedOf(e)) ?? -1)), next = avg(newBleed);
@@ -519,7 +504,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   }
   { const e2 = { ...ends }; delete e2.duration; if (d.until) e2.duration = d.until === "rounds" ? { until: "rounds", rounds: d.rounds } : { until: d.until }; ends = normEnds(e2); }
   if (old.length) await deleteEffects(actor, old);
-  if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old) });
+  if (again.exclusiveGroup && origin?.actorUuid) await enforceExclusivity(actor, origin.actorUuid, again, { excludeIds: new Set(old), use: { action: causeFrom(origin).actionName, slug: slugOf(item.system?.slug || shortName(item.name)), round: origin?.round ?? null, turn: origin?.turn ?? null } });
 
   const sid0 = shortName(item.name).trim().toLowerCase(), sid = Object.keys(COND_NAME).find(k => COND_NAME[k] === sid0) ?? sid0;
   const baseId = sid.replace(/\s*\(.*\)\s*$/, "");
@@ -562,7 +547,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       }
     }
   }
-  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
+  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, ...(s.negative ? { negative: true } : {}), appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
@@ -905,15 +890,19 @@ export function registerEffectHooks() {
     const done = [], endedIds = new Set();
     // v0.0.343 (Lucas, playtest 4: Frightened (1 round) and Vulnerable (EoT) didn't end): each effect is done on its own (one error no longer stops
     // the others), and the creature is matched by its combatant, token or uuid, not by object identity (durationStep, tested in t233)
-    const steps = pendingSteps(combat, ended, prior);
+    const all = pendingSteps(combat, ended, prior);
+    // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells whose AP this turn didn't pay wait for the AP it regains (sustain.mjs)
+    let due = [];
+    try { due = (await import("./sustain.mjs")).dueAtTurnEnd(combat, ended, prior); } catch (e) { console.warn("twod12 | Sustained", e); }
+    const waits = new Set(due.flatMap(g => g.docs)), steps = all.filter(x => !waits.has(x.doc));
     for (const x of steps) if (x.step === "end" && x.doc?.id) endedIds.add(x.doc.id);
-    for (const x of steps) {
+    const apply = async x => {
       // v0.0.616 (Lucas, checklist v0.0.615: "the duration of Vulnerable 1 on Goblin Sneak … does not exist"): an effect ended earlier in this loop
       // (with its parent: Grabbed's Immobilized and Vulnerable 1) or meanwhile is skipped, not updated
-      if (gone(x.doc)) continue;
+      if (gone(x.doc)) return;
       // v0.0.814 (the smite-light recipe: "ActiveEffect … does not exist" on Afterglow's Vulnerable 1): a linked condition whose parent this loop just
       // ends is deleted with it (the deleteActiveEffect hook), maybe not yet gone here: it is left to that hook, whichever comes first
-      if (endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) { done.push({ ...x, step: "end" }); continue; }
+      if (endedIds.has(x.doc.getFlag?.(F, "linkedTo"))) { done.push({ ...x, step: "end" }); return; }
       try {
         if (x.step === "end") await x.doc.delete();
         // v0.0.361 (PACK PERF, D31): one write with both flags (it was two, each firing every effect hook and a sheet redraw)
@@ -921,10 +910,12 @@ export function registerEffectHooks() {
         else await x.doc.update({ [`flags.${F}.remaining`]: x.rem, [`flags.${F}.lastTick`]: prior.round });
         done.push(x);
       } catch (err) { console.warn(`twod12 | the duration of ${x.doc?.name} on ${x.on}`, err); }
-    }
+    };
+    for (const x of steps) await apply(x);
     // v0.0.362 (Lucas: the Turn Breakdown): one line "End of X's Turn" in the chat, unfolding into that turn's breakdown with what ticked and ended
     // v0.0.595 (playtest 19): after the regain of the AP (combat.mjs endOfTurn), which keeps the turn's log for this line (it wiped it before)
     try { if (ended) { await (await import("./combat.mjs")).turnEndSettled(combat); const { postTurnEnd } = await import("./turndock.mjs"); await postTurnEnd(combat, ended, done.map(x => ({ name: x.name, on: x.on, step: x.step, rem: x.rem, ...(x.fading ? { fading: true } : {}) })), prior); } } catch (err) { console.warn("twod12 | End of turn", err); }
+    if (due.length) try { await (await import("./combat.mjs")).turnEndSettled(combat); await (await import("./sustain.mjs")).askSustain(ended, due, all.filter(x => waits.has(x.doc)), prior, apply); } catch (err) { console.warn("twod12 | Sustained", err); }   // v0.0.939
   });
 }
 
@@ -1274,7 +1265,7 @@ export async function shadowedEffects() {
     const hit = indexes.map(([p, idx]) => [p, idx.find(same)]).find(([p, entry]) => entry);
     if (!hit) continue;
     const c = await hit[0].getDocument(hit[1]._id);
-    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
+    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "negative", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
   }
   console.table(out.map(o => ({ name: o.name, uuid: o.uuid, differs: o.differs.join(", ") || "(same)" })));
   const old = out.filter(o => o.differs.length);

@@ -4,6 +4,7 @@
 // right-click opens the Action card (a PC's menu also pins the Version to the Quick row). The hotbar becomes a row inside it (a setting), and the
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
+import { hasSurge, inEncounter } from "./escalation.mjs";
 import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
 import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
@@ -281,7 +282,8 @@ async function barModel(actor, token = null) {
     ...HUD_SAVES.map(([key, label, short]) => ({ word: label, label: short, value: sg(s.attributes?.[key] ?? 0), tip: `${label}: click a Check, Shift-click a Save`, hud: "attr", data: { key } }))
   ];
   // v0.0.606 (playtest 23): Surge moves to .h3-top (clickable editor + change log); Fireblood / class resources move to Situational; core stats row adds Speed, Reach, Size, Steadiness
-  const surge = !npc && game.combat?.started ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
+  // v0.0.937: an NPC that casts spells too; a caster's outside an encounter (the party's Momentum)
+  const inEnc = inEncounter(actor), surge = hasSurge(actor) && ((!npc && game.combat?.started) || inEnc || (!npc && [...(actor.itemTypes?.action ?? [])].some(i => i.system?.traits?.has?.("spell")))) ? { value: nn(s.surge ?? 0), log: actor.getFlag?.(F, "surgeLog") ?? [] } : null;
   // v0.0.612 (Lucas): the Situational row for Fireblood is gone; the stacks show as the valued Effect on the token (its pill)
   const SIZE_SHORT = { 1: "T", 2: "S", 3: "M", 4: "L", 5: "H", 6: "G", 7: "C" };
   const SIZE_NAME = { 1: "Tiny", 2: "Small", 3: "Medium", 4: "Large", 5: "Huge", 6: "Gargantuan", 7: "Colossal" };
@@ -390,6 +392,10 @@ async function barModel(actor, token = null) {
       }
     }
   } catch (e) { /* no loadout */ }
+  // v0.0.939 (book, Chapter 10, Held Magic): the [Sustained] spells it holds, on its own turn
+  try {
+    if (cb?.c) { const { sustainRows } = await import("./sustain.mjs"); for (const r of sustainRows(actor, game.combat, cb.c, cb.ap)) extras.push({ lead: r.name, tag: "Sustained", text: `${r.left} round${r.left === 1 ? "" : "s"} left`, btns: [{ label: `Hold \u00b7 ${r.ap} AP`, hud: "sustain", data: { name: r.name, what: "hold" }, off: !!r.off, why: r.off }, { label: "End it", q: true, hud: "sustain", data: { name: r.name, what: "end" } }] }); }
+  } catch (e) { console.warn("twod12 | Sustained in the HUD", e); }
   // v0.0.512 (playtest 7): a Charge that reached a creature: its Basic Attack (1A) from the Charge's card, in the Situational tab
   let chargeSit = null, hiding = null;
   // v0.0.517 (Lucas: the Hiding entry, layout A, "default to all others"): to whom this creature hides, set or fixed by hand
@@ -1073,6 +1079,7 @@ async function onClick(ev) {
     else await H.setHideByHand(actor, String(b.dataset.ids ?? "").split(",").filter(Boolean), b.dataset.state);
     return renderHud();
   }
+  if (kind === "sustain") { const { sustainClick } = await import("./sustain.mjs"); await sustainClick(actor, b.dataset.name ?? "", b.dataset.what ?? ""); return renderHud(); }   // v0.0.939
   if (kind === "chargecancel") { try { const C = await import("./combat.mjs"), cb = C.combatantOf(actor); await cb?.unsetFlag?.(F, "chargeUse"); } catch (e) { /* gone */ } return renderHud(); }   // v0.0.514: the Charge's Basic Attack given up
   if (kind === "chargeuse") { const msg = game.messages.get(b.dataset.msg); if (msg) { const { chargeUseFromCard } = await import("./freeuse.mjs"); await chargeUseFromCard(actor, msg); } return renderHud(); }   // v0.0.512
   if (kind === "grant") { const { useGrantOf } = await import("./freeuse.mjs"); return useGrantOf(actor, b.dataset.effect, Number(b.dataset.index) || 0, b.dataset.target || ""); }

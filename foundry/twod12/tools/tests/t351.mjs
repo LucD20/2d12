@@ -34,8 +34,11 @@ console.log("When the turn ended: now 1:", ended.includes("now 1"));
 const sc = await import(ROOTURL + "module/sheet-common.mjs");
 console.log("the sheet's and the HUD's chip:", sc.durationText({ name: "Vulnerable 2", getFlag: (s, k) => ({ duration: { until: "fading", rounds: 2 }, remaining: 2 })[k] }));
 
-console.log("--- 2. The same condition again: the higher value stays, with its own duration");
-const show = (label, now, olds) => console.log(`${label}:`, JSON.stringify(FX.stackValued(now, olds)));
+console.log("--- 2. The same condition again: each keeps its own countdown; one that would never apply is not made (v0.0.938: a Fading one too)");
+// v0.0.938: the choice createEffect makes when a condition with a value comes again (effects.mjs covers): skip when one it has covers the new one
+const again = (now, olds) => { const n = { value: now.value, until: now.type, rounds: now.rounds ?? now.value }, inst = o => ({ value: o.value, until: o.type, rounds: o.remaining ?? o.value }), same = olds.filter(o => o.keeps !== false);
+  return { made: !same.some(o => FX.covers(inst(o), n) && !FX.covers(n, inst(o))), stay: same.filter(o => !FX.covers(n, inst(o))).length }; };
+const show = (label, now, olds) => console.log(`${label}:`, JSON.stringify(again(now, olds)));
 show("Vulnerable 2 (Fading) on a Vulnerable 1 (1 round)", { type: "fading", value: 2, rounds: 2 }, [{ type: "rounds", value: 1, remaining: 1 }]);
 show("Vulnerable 1 (1 round) on a Vulnerable 2 (Fading): kept", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2 }]);
 show("Vulnerable 1 (1 round) on a Fading at 1: the new one, its duration fresh", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 1, remaining: 1 }]);
@@ -43,7 +46,7 @@ show("Vulnerable 2 (Fading) again on a Fading at 1", { type: "fading", value: 2,
 show("without Fading (v0.0.779, own durations): Vulnerable 2 for 3 rounds covers a new 1 for 1 round, nothing to make", { type: "rounds", value: 1, rounds: 1 }, [{ type: "rounds", value: 2, remaining: 3 }]);
 show("from another source (Daunted's kind): not the same one", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2, keeps: false }]);
 const ef = src("module/effects.mjs");
-console.log("createEffect uses it:", ef.includes("const st = stackValued({ type: d.until, value, rounds: d.rounds }"), "| leaves the creature's one:", ef.includes("if (st.skip) return;"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
+console.log("createEffect uses it:", ef.includes("if (same.some(e => covers(instOf(e), now)"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
 
 console.log("--- 3. The card text and the button");
 const gen = await import(ROOTURL + "module/gen.mjs");

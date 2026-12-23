@@ -83,7 +83,7 @@ add("effects", "effect", "Hide (Tier 3)", "icons/svg/mystery-man.svg", fxSys(
   [
     { ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { banes: 1 }, when: [{ or: ["action:name:seek", "action:name:point-out"] }, "target:is:origin"] }
   ],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
+  { negative: true, ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "1 Bane on your Seek and Point Out against the creature that hid (1 round)." }
 ), "Hiding");
 // v0.0.683 (the Scoundrel's Foundry pass, version 3; Lucas approved): Feint's Tier 2 / 3 Boon as an Effect item, Needling Word's shape (was built in
 // code, effects.mjs applyFeintEffect): self-applied, valued (1 Boon on a Tier 2, value 2 on a Tier 3), "vs. the target" from the Action's target.
@@ -99,7 +99,7 @@ add("effects", "effect", "Feint (Boon)", "icons/svg/daze.svg", fxSys(
 add("effects", "effect", "Feinted (Critical)", "icons/svg/daze.svg", fxSys(
   "<p>Until the end of its turn, you can't use a Reaction for which the creature that feinted you is the triggering creature.</p>",
   [{ ruleType: "limits", cantReactToOrigin: true }],
-  { ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
+  { negative: true, ends: { duration: { until: "endOfTurn" } }, hoverText: "No Reactions against the creature that feinted it, until the end of that creature's turn." }
 ), "Basic Action Effects");
 // OT (book 2026-10-30): Rimebrand is a turn buff with no roll.
 add("effects", "effect", "Rimebrand", "icons/svg/frozen.svg", fxSys(
@@ -208,7 +208,7 @@ add("effects", "effect", "Afterglow", "icons/svg/light.svg", fxSys(
     { ruleType: "senses", light: { bright: 2, dim: 2, color: "#ffd27a", alpha: 0.2, animation: { type: "sunburst", speed: 2, intensity: 3 } } },
     { ruleType: "grants", effect: { uuid: uuidOf("conditions", "Vulnerable"), name: "Vulnerable" }, effectValue: { how: "raiseTo", amount: 1 } }
   ],
-  { ends: { duration: { until: "rounds", rounds: 1 } } }
+  { negative: true, ends: { duration: { until: "rounds", rounds: 1 } } }
 ), "Paladin");
 // v0.0.678 (the Scoundrel's Foundry pass, version 2; book/cards/stage0/scoundrel.json): Needling Word's Tier 2 / 3 Boon on your next [Weapon] Action
 // against the target this turn. Self-applied, valued (the Strained line's chip gives it value 2; the higher value is kept), "vs. the target" (E10: the
@@ -226,7 +226,7 @@ add("effects", "effect", "Needling Word (Boon)", "icons/svg/sound.svg", fxSys(
 add("effects", "effect", "Heckle (Doomed)", "icons/svg/sound.svg", fxSys(
   "<p>The Action you were about to use is Doomed against the creature the heckler chose.</p>",
   [{ ruleType: "rolls", whoseRolls: "theirs", boonsAndBanes: { doomed: true }, when: ["target:is:aim"] }],
-  { ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["action:targets:aim"] } }, hoverText: "Your held Action's roll is Doomed against that target (it ends once that roll is made, or at the end of the turn)." }
+  { negative: true, ends: { duration: { until: "endOfTurn" }, theyRoll: { when: ["action:targets:aim"] } }, hoverText: "Your held Action's roll is Doomed against that target (it ends once that roll is made, or at the end of the turn)." }
 ), "Scoundrel");
 add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fxSys(
   "<p>Your next [Strike] Action deals an extra [R] 0/2d8/2d8 Ho (Tier 2 and 3).</p>",
@@ -238,8 +238,8 @@ add("effects", "effect", "Lay On Hands (Holy Strike)", "icons/svg/regen.svg", fx
 // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Raise Shield (replaces inline hardcoded ActiveEffect).
 add("effects", "effect", "Raised Shield", "icons/svg/shield.svg", fxSys(
   "<p>Armor Defense increases by this effect's value (your shield's Shield X) for 1 round. Ends early if you stop wielding the shield.</p>",
-  [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", timesValue: true }],
-  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
+  [{ ruleType: "stats", stat: "defense", defense: "armor", amount: 1, countsAs: "bonus", named: "item", timesValue: true }],   // v0.0.938 (book: +1 AD (Item))
+  { ends: { duration: { until: "rounds", rounds: 1 } }, hoverText: "Armor Defense +value (Item) for 1 round (ends early if you stop wielding the shield).", hasValue: true, appliedToUser: true }
 ), "General");
 // v0.0.724 (Shields pass audit, EFFECTS-PROTOCOL): canonical Effect item for Buckler's Boss Punch (1 Boon on T1/T2, 2 Boons on T3).
 add("effects", "effect", "Boss Punch (Boon)", "icons/svg/shield.svg", fxSys(
@@ -357,18 +357,18 @@ add("effects", "effect", "Ashfall", "icons/svg/fog.svg", {
 add("effects", "effect", "Ash Catches", "icons/svg/fire.svg", fxSys(
   "<p>Lingering [V] 1d4 Fi (Bo/In): the ash of Anoint in Ash caught fire. At the end of each of your turns, you take 1d4 Fire Vigor damage; Shake Off ends it.</p>",
   [{ ruleType: "atMoment", moment: "turnEnd", when: ["user:is:self"], does: "damage", dice: "1d4", pool: "B", subtype: "Fi" }],
-  { ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
+  { negative: true, ends: { save: { attribute: "betterOfBodyInstinct", dc: 13, rolled: "withShakeOff", onTier2: "halvedAndEnds" } }, ifAppliedAgain: { stacking: "onePerSubtype" } }
 ), "Bestiary");
 add("effects", "effect", "Anointed in Ash", "icons/svg/fire.svg", fxSys(
   "<p>Weakness (Fire) 3 (EoT). The first time you take Fire damage while you have this Weakness, the ash catches: you also gain Lingering [V] 1d4 Fi (Bo/In).</p>",
   [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 3 },
    { ruleType: "atMoment", moment: "damage", when: ["target:is:self", "damage:subtype:fire"], does: "givesEffect", effect: { uuid: uuidOf("effects", "Ash Catches"), name: "Ash Catches" } }],
-  { ends: { duration: { until: "endOfTurn" } } }
+  { negative: true, ends: { duration: { until: "endOfTurn" } } }
 ), "Bestiary");
 add("effects", "effect", "Anointed in Ash (Tier 2)", "icons/svg/fire.svg", fxSys(
   "<p>Weakness (Fire) 2 (EoT).</p>",
   [{ ruleType: "stats", stat: "weakness", subtype: "Fi", amount: 2 }],
-  { ends: { duration: { until: "endOfTurn" } } }
+  { negative: true, ends: { duration: { until: "endOfTurn" } } }
 ), "Bestiary");
 // the Bestiary's rebuild (2026-11-25): Crack the Ground's broken floor (the Ogre Chieftain's Encounter Action)
 add("effects", "effect", "Crack the Ground", "icons/svg/ice-aura.svg", { description: "<p>The cracked floor (Crack the Ground): Difficult Terrain for every creature until the encounter ends.</p>", where: "onMap", zone: { area: "fromAction", shape: "emanation", size: 2, inside: [{ row: "difficultTerrain", affects: "everyone", alsoOrigin: true }] }, ends: { duration: { until: "endOfEncounter" } } }, "Bestiary");
@@ -492,7 +492,7 @@ sp("Elf", { body: -1, mind: 1, appeal: 1, instinct: 1 }, false, 1, 4, 6, 0, fals
 const U = names => names.map(n => uuidOf(/^(Dirty Fighting|Gang Up|Low Blow|Swing and a Miss|Fireblood|Unburnt|Sworn Blade|Steady Draw|Kindled Wrath|Armor of Faith|Roving Judgment|Weight of Judgment|Tireless Vigil|Hallowed Stance|Shifting Aim|Thrill of the Kill|Lean and Loose|Blade and Bow|Clear Lines|Opening Shot|One More Arrow|Fleet)$/.test(n) ? "features" : "actions", n));
 const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "choice", pick: o.pick ?? 1, items: o.items ?? [], pairs: (o.pairs ?? []).map(([a, b]) => ({ a, b })), freq: o.freq ?? "any", category: o.category ?? "", quick: o.quick ?? [],
   // a "groups" section (classlevels.mjs): the ways to open its groups, the groups, what its chosen items are called, a line under the groups
-  modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
+  modes: (o.modes ?? []).map(m => ({ id: m.id, name: m.name, groups: m.groups ?? 1, pick: m.pick ?? 0, text: m.text ?? "", grants: m.grants ?? [] })), groups: (o.groups ?? []).map(g => ({ id: g.id, name: g.name, grants: g.grants ?? [], ...(g.byMode ? { byMode: g.byMode } : {}), items: g.items ?? [] })), pickTitle: o.pickTitle ?? "", note: o.note ?? "" });   // v0.0.664: quick, the chapter's Quick build
 // OT (book 2026-10-30): the Repertoire and Escalation lists with their options.
 // Pack R-classes (book 2026-11-04): the Paladin rebuilt for pack R: a Hallmark Reaction (Shield of Faith or Bulwark of Faith), an Encounter Pick, one Escalation Passive per
 // level (1, 2, 3) and an Apex (an Encounter Action that needs Escalation 3) at level 1, a Talent every level; Font of Mercy is an Escalation 1 Passive, Divine Surge too,
@@ -502,7 +502,6 @@ const sec = (id, title, kind, o = {}) => ({ id, title, kind, mode: o.mode ?? "ch
 // Skill Talent; level 2: the Escalation hook (Kindled Wrath), an Encounter Pick, the Escalation 4 ability, a Talent; level 3: a second Art, the
 // Escalation 6 ability, a Skill Talent; level 4 (not written yet): a Stage Talent. The Talent slots stay empty (Talents set aside). The rung of an
 // Escalation ability is its section's title ("Escalation 2 Ability": escblock.mjs passiveThreshold). Modifiers fixed: Weapon +1, Power +2.
-const PAL_ENC = ["Bulwark of Faith", "Consecrated Ground", "Word of Radiance"];
 add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   description: "<p>You stand in front so the others can stand back. A holy warrior who judges a foe before their god, shields the allies near them, and, when the fight has built long enough, brings all of it down in one blow.</p>", category: "Class", flavor: "Your god's strength flows through your weapon and your hands.",
   // Pack R (v0.0.243; book, Chapter 4 and the class stat block): high 20 / low 10; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 30 / low 15; v0.0.408: the Stage steps 0 until the book writes them; Rally 6 (+ 1 / 2 / 3 / 4 by Stage).
@@ -510,22 +509,21 @@ add("classes", "class", "Paladin", "icons/svg/angel.svg", {
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way).
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "heavy", defensePoints: 3, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation abilities (Passives and Reckoning) left the class; level 3 keeps only its Skill Talent.
-  repertoire: U(PAL_ENC), escPassives: [], escActives: [],
+  repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("pal1attr", "Attribute increases", "attr", { pairs: [["body", "appeal"], ["mind", "instinct"]] }), sec("pal1core", "Features", "items", { mode: "granted", items: U(["Judge", "Smite", "Sworn Blade", "Drawing Light"]) }),
       sec("pal1hall", "Hallmark Action", "items", { items: U(["Binding Light", "Lay On Hands"]), quick: U(["Binding Light"]) }), sec("pal1react", "Hallmark Reaction", "items", { items: U(["Shield of Faith", "Rebuke"]), quick: U(["Shield of Faith"]) }),
       sec("pal1skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Kindled Wrath"]) }), sec("pal2enc", "Encounter Pick", "items", { items: U(PAL_ENC), quick: U(["Bulwark of Faith"]) }),
-      sec("pal2tal", "Talent", "talent")] },
-    { sections: [sec("pal3skill", "Skill Talent", "talent")] },
-    { sections: [sec("pal4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 // v0.0.411 (pack F3; book, the Archer by Level, 2026-11-16): the redesigned Archer of Stage 0, the Paladin's shape: level 1 Shifting Aim and Darting
 // Blade, a Hallmark Action (Quick Shots or Strafe), a Hallmark Reaction (Slip Away or Snap Shot), an Art (Footwork, Trick Shots, Spotter), the
 // Escalation 2 ability, a Skill Talent; level 2 Thrill of the Kill, an Encounter Pick (Volley, Hit and Run, Covering Fire), the Escalation 4 ability,
 // a Talent; level 3 a second Art, the Escalation 6 ability, a Skill Talent. Light Armor Training (was Medium); no quarry.
-const ARC_ENC = ["Volley", "Covering Fire"];   // v0.0.535 (Lucas, 2026-11-27): Hit and Run removed ("too complex and none of the pregens use it")
+
 add("classes", "class", "Archer", "icons/svg/target.svg", {
   description: "<p>An Archer fights from a distance and never stands still: many small hits, a knife for the foe who gets close, and gone again.</p>", category: "Class", flavor: "You were made for the shot no one else would take.",
   // Pack R (v0.0.243): high 16 / low 8; v0.0.527 (Lucas, 2026-11-26: "Health +½"): high 24 / low 12; v0.0.408: the Stage steps 0 until the book writes them; Rally 5 (+ 1 / 2 / 3 / 4 by Stage).
@@ -533,15 +531,14 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
   // core rework batch 3 (H1, book, Chapter 5): every class chooses its Modifier order (+2 / +1 either way). v0.0.411: Light Armor Training.
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", defensePoints: 1, speedMod: 1, features: [],
   // batch 5 (Lucas, 2026-11-25): the Arts and the Escalation Passives left the class; level 3 keeps only its Skill Talent.
-  repertoire: U(ARC_ENC), escPassives: [], escActives: [],
+  repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("arc1attr", "Attribute increases", "attr", { pairs: [["body", "instinct"], ["mind", "appeal"]] }), sec("arc1core", "Features", "items", { mode: "granted", items: U(["Shifting Aim", "Darting Blade", "Steady Draw", "Harrying Shot"]) }),
       sec("arc1hall", "Hallmark Action", "items", { items: U(["Quick Shots", "Strafe"]), quick: U(["Quick Shots"]) }), sec("arc1react", "Hallmark Reaction", "items", { items: U(["Slip Away", "Snap Shot"]), quick: U(["Snap Shot"]) }),
       sec("arc1skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Thrill of the Kill"]) }), sec("arc2enc", "Encounter Pick", "items", { items: U(ARC_ENC), quick: U(["Volley"]) }),
-      sec("arc2tal", "Talent", "talent")] },
-    { sections: [sec("arc3skill", "Skill Talent", "talent")] },
-    { sections: [sec("arc4tal", "Stage Talent", "talent")] }   // level 4 (the Apex, Stage 1) is not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -550,7 +547,7 @@ add("classes", "class", "Archer", "icons/svg/target.svg", {
 // a Miss (the Escalation hook, Bronze) and a Talent (its Encounter Pick is not written yet). Starting Mastery 5 with a Light weapon: Dirty Fighting's
 // modact mastery rule (the Archer's Shifting Aim precedent), so pc() takes start: "Dirty Fighting".
 add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
-  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written, with level 2's Escalation hook.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
+  description: "<p>You don't fight fair, and you don't fight quiet. A frontline rogue with a quick blade and a quicker mouth: you stand in the foe's face, mock it until it swings wild, and cut it wherever it isn't looking. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "Every edge your friends give you becomes another wound.",
   choiceA: ["appeal", "instinct"], choiceB: ["body", "mind"], healthHigh: 28, healthLow: 14, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 6,
   modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "medium", defensePoints: 2, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
@@ -558,8 +555,9 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
     { sections: [sec("sco1attr", "Attribute increases", "attr", { pairs: [["appeal", "instinct"], ["body", "mind"]] }), sec("sco1core", "Features", "items", { mode: "granted", items: U(["Dirty Fighting", "Gang Up", "Low Blow", "Needling Word"]) }),
       sec("sco1hall", "Hallmark Action", "items", { items: U(["Get Under Its Skin", "Cheap Distraction"]), quick: U(["Get Under Its Skin"]) }), sec("sco1react", "Hallmark Reaction", "items", { items: U(["Take the Opening", "Heckle"]), quick: U(["Heckle"]) }),
       sec("sco1skill", "Skill Talent", "talent")] },
-    { sections: [sec("sco2hook", "Escalation Hook", "items", { mode: "granted", items: U(["Swing and a Miss"]) }), sec("sco2tal", "Talent", "talent")] },
-    { sections: [] }, { sections: [] }   // levels 3 and 4 are not written yet
+    // v0.0.936 (Lucas, 2026-12-23: "technically removed till we iron level 1 out"): the levels above 1 give nothing; their cards stay in the compendium
+    // (what each gave: book/rules-src/set-aside/class-levels-above-1.md)
+    { sections: [] }, { sections: [] }, { sections: [] }
   ]
 });
 
@@ -570,11 +568,11 @@ add("classes", "class", "Scoundrel", "icons/svg/daze.svg", {
 add("classes", "class", "Sorcerer: Fire Bloodline", "icons/svg/fire.svg", {
   description: "<p>You didn't learn magic: you were born with it. A dragon's fire runs in your veins; every flame you cast leaves its heat in you, and you choose when to let it all out. Your own fire can't burn you. (A playtest trial: only level 1 is written.)</p>", category: "Class", flavor: "The heat in your blood is yours to spend.",
   choiceA: ["appeal", "mind"], choiceB: ["body", "instinct"], healthHigh: 24, healthLow: 12, stepHigh1: 0, stepLow1: 0, stepHigh2: 0, stepLow2: 0, stepHigh3: 0, stepLow3: 0, bodyMult: 0, mindMult: 0, rallyMod: 5,
-  modHigh: 2, modLow: 1, modOrder: "either", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
+  modHigh: 2, modLow: 1, modOrder: "power", armorTraining: "light", defensePoints: 1, speedMod: 0, features: [],
   repertoire: [], escPassives: [], escActives: [],
   levels: [
     { sections: [sec("sor1attr", "Attribute increases", "attr", { pairs: [["appeal", "mind"], ["body", "instinct"]] }), sec("sor1core", "Features", "items", { mode: "granted", items: U(["Fireblood", "Stoke", "Unburnt"]) }),
-      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "magic", { pick: 4, quick: U(["Fire Bolt", "Burning Ground"]) }),
+      sec("sor1hall", "Hallmark Action", "items", { items: U(["Heartfire", "Blood Bloom"]), quick: U(["Heartfire"]) }), sec("sor1spells", "Spells", "magic", { pick: 2, quick: U(["Fire Bolt", "Burning Ground"]) }),
       sec("sor1skill", "Skill Talent", "talent")] },
     { sections: [] }, { sections: [] }, { sections: [] }   // levels 2 to 4 are not written yet
   ]
@@ -1097,7 +1095,7 @@ pc({ name: "Sylwen (level 1)", token: "Sylwen", skillTalent: "Hidden Ways", img:
   picks: { 1: { arc1hall: "Quick Shots", arc1react: "Slip Away" } }, extras: [["weapon", "Dirk"]], weapon: "Recurve Bow", weaponMastery: 10, armor: "Buff Coat" });
 // Kaela, a Human Sorcerer of the Fire Bloodline: Blood Bloom, Fire Bolt, Burning Ground, Cinder Stride; a Dirk, Gambeson.
 pc({ name: "Kaela (level 1)", token: "Kaela", skillTalent: "Look at Me", img: ART("kaela.webp"), folk: "Human", folkFeature: "Never the Same Way Twice", skills: { arcana: 2, intimidation: 1 }, knowledge: ["Fire spirits", "City streets"], chosen: ["mind", "instinct"], cls: "Sorcerer: Fire Bloodline", attrs: ["mind", "instinct"], lead: "power", health: "resolve", defense: ["wd"],
-  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground", "Cinder Stride"] } }, weapon: "Dirk", armor: "Buff Coat",
+  picks: { 1: { sor1hall: "Blood Bloom", sor1spells: ["Fire Bolt", "Burning Ground"] } }, weapon: "Dirk", armor: "Buff Coat",
   magic: { paths: { fire: 1 }, schools: { evocation: 1 } } });
 // Tobin, a Human Scoundrel: Get Under Its Skin and Heckle, Appeal and Body, Arms first; a Dirk (Light: Dirty Fighting, Starting Mastery 5; Mastery 10 since v0.0.910, Lucas: "Make Tobin have mastery 10") and Brigandine.
 pc({ name: "Tobin (level 1)", token: "Tobin", skillTalent: "Look at Me", img: ART("tobin.png"), folk: "Human", folkFeature: "Quick Study", skills: { intimidation: 2, stealth: 1 }, knowledge: ["Taverns and gambling dens", "City streets"], chosen: ["appeal", "instinct"], cls: "Scoundrel", attrs: ["appeal", "body"], lead: "weapon", health: "vigor", start: "Dirty Fighting",

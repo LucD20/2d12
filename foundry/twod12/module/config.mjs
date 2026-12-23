@@ -36,13 +36,13 @@ const actionTraits = sortObj({
   unfailing: "Unfailing",   // v0.0.453 (playtest 6; the book, Chapter 7): a Tier 1 doesn't spend its Frequency
   weapon: "Weapon",
   // the book, 2026-12-01 (magic's playtest trial, Chapter 10; the Sorcerer); 2026-12-15: Path and School live on the bar (TWOD12.paths / TWOD12.schools), not in actionTraits
-  innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", witch: "Witch", woven: "Woven"
+  innate: "Innate", kineticist: "Kineticist", scoundrel: "Scoundrel", sorcerer: "Sorcerer", spell: "Spell", sustained: "Sustained", witch: "Witch", woven: "Woven"
 });
 const weaponTraits = sortObj({ barehanded: "Barehanded", concealable: "Concealable", firearm: "Firearm", light: "Light", long: "Long", melee: "Melee", strung: "Strung", nonthreatening: "Non-threatening", projectile: "Projectile", puncture: "Puncture", ranged: "Ranged", relocate: "Relocate", reload: "Reload", shield: "Shield", shove: "Shove", thrown: "Thrown", tool: "Tool", trip: "Trip", twohanded: "Two-handed", unassuming: "Unassuming", vicious: "Vicious" });
 
 export const TWOD12 = {
   attributes: { body: "Body", mind: "Mind", appeal: "Appeal", instinct: "Instinct" },
-  paths: sortObj({ air: "Air", astral: "Astral", death: "Death", earth: "Earth", fire: "Fire", glamour: "Glamour", nature: "Nature", water: "Water" }),
+  paths: sortObj({ air: "Air", astral: "Astral", death: "Death", earth: "Earth", fire: "Fire", nature: "Nature", veil: "Veil", water: "Water" }),
   schools: sortObj({ abjuration: "Abjuration", alteration: "Alteration", conjuration: "Conjuration", enchantment: "Enchantment", evocation: "Evocation", thaumaturgy: "Thaumaturgy" }),
   // v0.0.655 (the sheets pass, Assess; book, Chapter 11, The Skills); v0.0.713 (D3): sorted alphabetically
   skills: {
@@ -174,8 +174,9 @@ export const TWOD12 = {
     sorcerer: "A class trait: a Sorcerer Action, one the Sorcerer class gives. No rules of its own: other rules, Features and Talents refer to it.",   // the book, 2026-12-01 (a playtest trial)
     witch: "A class trait: a Witch Action, one the Witch class gives, or a spell Lay a Hex gave it to. No rules of its own: other rules, Features and Talents refer to it.",
     kineticist: "A class trait: a Kineticist Action, one the Kineticist class gives. No rules of its own: other rules, Features and Talents refer to it.",
-    woven: "Held magic: lasts until its duration ends or you go Down, Bloodied, or Strained.",
-    spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Handle and Incanted by default unless Subtle removes them.",
+    woven: "Held magic: you hold one [Woven] spell at a time (casting another ends the first). It ends when you become Bloodied or Strained, go Down, or the encounter ends; you can end it on your turn for 0 AP.",
+    sustained: "Held magic: it lasts 1 round. Once on each of your later turns, 1 AP makes it last 1 more round. It ends when you become Bloodied or Strained, go Down, or the encounter ends.",
+    spell: "A spell (Chapter 10): a Power Action with a Path and a School on its bar. Has Magical, and Handle and Incanted unless Subtle removes them.",
     innate: "A spell you can use without its ranks; it still counts as a spell of its Path and School.",
     lastgasp: "A Reaction that answers your own fall (You go Down): it happens by itself as you go Down, even if you die or fall Unconscious, unless you can't use it then (Staggered (Reactions), its Frequency spent); it needn't perceive the creature that took you Down. Assess reveals it.",
     unsighted: "Needs no sight: while you are Blinded, its Rolls aren't Doomed by Blinded (still Doomed against a creature Hidden to you). Saves need no trait.",
@@ -271,7 +272,7 @@ export const TWOD12 = {
     { key: "requires", label: "Requires", traits: ["firearm", "handle", "incanted", "melee", "projectile", "ranged", "weapon"] },   // v0.0.541: Weapon only needs a weapon
     { key: "kind", label: "Kind", traits: ["area", "chain", "move", "strike"] },
     { key: "damage", label: "Damage", traits: ["nonlethal"] },
-    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
+    { key: "keywords", label: "Keywords", traits: ["archer", "divine", "fear", "focus", "innate", "kineticist", "magical", "paladin", "scoundrel", "sorcerer", "spell", "sustained", "subtle", "subtleh", "subtlei", "unfailing", "unsighted", "witch", "woven", "lastgasp"] }   // v0.0.522: archer, paladin (the class traits)
   ],
   // The Bestiary (book: bestiary.html; v0.0.163, refit by E3 in v0.0.181, re-fitted to pack R by R-bestiary in v0.0.240: book/ruler/bestiary-r.json): an NPC is a role plus a rating for each number.
   //   attr: the Medium Attribute; hb: the Health Base; defense: the Medium Defense; cv: the Combat Value at the party's Stage, one Stage below, two Stages below
@@ -497,10 +498,11 @@ export function parseSpellRanks(ranks) {
   return { paths, schools };
 }
 
-/** Expand implied [Spell] traits for rule matching: every [Spell] has Handle and Incanted unless Subtle / Subtle (H) / Subtle (I) removes them. */
+/** Expand implied [Spell] traits for rule matching: every [Spell] has Magical, and Handle and Incanted unless Subtle / Subtle (H) / Subtle (I) removes them. */
 export function effectiveActionTraits(traits) {
   const s = new Set([...(traits ?? [])].map(k => String(k).toLowerCase()));
   if (s.has("spell")) {
+    s.add("magical");   // v0.0.937 (book, Chapter 7: [Spell] brings [Magical])
     if (!s.has("subtle") && !s.has("subtleh") && !s.has("subtle-h")) s.add("handle");
     if (!s.has("subtle") && !s.has("subtlei") && !s.has("subtle-i")) s.add("incanted");
   }
@@ -824,6 +826,7 @@ export const checkAttr = (d, attrs = null, pref = "") => {
 
 /** The Defense of an Action as text: "Body", or "Body or Instinct" when it is the attribute that was rolled. */
 export function vsText(d, { src = null, fists = false, rolls = null } = {}) {
+  if (src?.against) return src.against === "armor" ? "AD" : src.against === "ward" ? "WD" : TWOD12.attributes[src.against] ?? "";   // v0.0.939: the other Defense its user chose
   if (d?.traits?.has?.("save") && d?.vs && d.vs !== "roll") return `${TWOD12.attributes[d.vs] ?? d.vs} Save`;   // a Save Action: "Instinct Save"
   if (d?.vs === "action") return "Action DC";   // the core rework B11: Break Free's Check
   if (d?.vs === "assess") return "Assess DC";   // v0.0.655: the creature's Assess DC (13, 16 rare)

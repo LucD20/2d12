@@ -1,6 +1,6 @@
 --- lists
-corpus: 218 hosts and shapes, 271 rules, 65 endings, 14 row sets, 0 Reactions | 26 roll contexts | 43621 answers, 170 distinct
-shipped: 111 hosts with 157 rules; 73 ending parts on 54 hosts; 13 rows on 9 Zones
+corpus: 228 hosts and shapes, 288 rules, 66 endings, 14 row sets, 0 Reactions | 26 roll contexts | 44789 answers, 179 distinct
+shipped: 121 hosts with 174 rules; 75 ending parts on 55 hosts; 13 rows on 9 Zones
 --- parity with v0.0.744's readers (frozen)
 --   gateWhyNot: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   gateClause: replaced by the words table (t506; 4.6 row 9)
@@ -14,21 +14,23 @@ shipped: 111 hosts with 157 rules; 73 ending parts on 54 hosts; 13 rows on 9 Zon
 --   actionEndMatches: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 --   insideFor: the old matcher is gone; its frozen answers are asked again in the new shapes (t504)
 ok   saveRowMods: 22 keys x 3 contexts answer as frozen
-ok   blockingEffect: 28 keys x 26 contexts answer as frozen
-ok   offersOf: 220 keys x 2 contexts answer as frozen
+ok   blockingEffect: 29 keys x 26 contexts answer as frozen
+ok   offersOf: 231 keys x 2 contexts answer as frozen
 --   hoverCardText: replaced by the words table (t506; 4.6 row 9)
-ok   modifierList: 68 keys x 260 contexts answer as frozen
-ok   modifierList:against: 68 keys x 260 contexts answer as frozen
+ok   modifierList: 69 keys x 260 contexts answer as frozen
+ok   modifierList:against: 69 keys x 260 contexts answer as frozen
 ok   ignoredBy: 11 keys x 182 contexts answer as frozen
-ok   collectBonuses: 11 keys x 234 contexts answer as frozen
-ok   collectBonuses:against: 11 keys x 234 contexts answer as frozen
-ok   bonusesNotNow: 11 keys x 26 contexts answer as frozen
-ok   basicLineRules: 30 keys x 6 contexts answer as frozen
-ok   effectiveAp: 30 keys x 12 contexts answer as frozen
+ok   collectBonuses: 12 keys x 234 contexts answer as frozen
+ok   collectBonuses:against: 12 keys x 234 contexts answer as frozen
+ok   bonusesNotNow: 12 keys x 26 contexts answer as frozen
+ok   basicLineRules: 37 keys x 6 contexts answer as frozen
+ok   effectiveAp: 37 keys x 12 contexts answer as frozen
 --   reactionFields: the moment fields are gone (v0.0.771, stage 7b); the Reactions' triggers are measured by t518 (t518-frozen.json)
 --- the named exceptions met (final-spec 4.6)
+  basicLineRules: v0.0.936 (the book's class pages): the card is Through the Press now
   blockingEffect: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   bonusesNotNow: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
+  effectiveAp: v0.0.936 (the book's class pages): the card is Through the Press now
   ignoredBy: 2.2: Gang Up's flanking is its own part (flanksWithAnyAlly; it was under the ignores part): it ignores nothing, as before
   modifierList: 2.2: a rule with no term holds on every roll (the old one asked for the `__roll` marker, which the corpus's contexts lacked)
   modifierList: 2.6: a Save or a Check has no Action, so "whose targets include its origin" is unknown there (in play they have no targets)
@@ -43,5 +45,6 @@ ok   effectiveAp: 30 keys x 12 contexts answer as frozen
   modifierList:against: 4.6 row 9 (decision 8c, v0.0.749; v0.0.750: the chip's predicate too): the n/a reasons, the predicates and the sentences are the `when`'s words (t506)
   modifierList:against: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
   offersOf: 4.7: Armor of Faith and Blade and Bow are by hand (automationNote: no rules); an empty block was nothing, so it is no rule
+  offersOf: v0.0.936 (the book's class pages): the card is Through the Press now
   saveRowMods: 4.6 row 7 (decision 5b): the Save's row reads the saver's "rolls against them" rules turned around (Vulnerable from its rule, no longer its status): the same numbers, the entry is the rule's
 all ok

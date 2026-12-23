@@ -3,7 +3,8 @@
 // and the Strikes of its turn (three Strikes is the limit). The sheets show used actions faded.
 import { techniqueLock, techniqueState, TECHNIQUE_AT } from "./mastery.mjs";
 import { effectiveFrequency } from "./config.mjs";
-import { rulesOfType } from "./rulequery.mjs";
+import { rulesOfType, ruleHolds, hasTerms, useFacts } from "./rulequery.mjs";
+import { actionSlugOf } from "./facts.mjs";
 const F = "twod12";
 
 /** Does a grant spec ("Basic Attack", "category:Weapon Technique", "trait:strike") name this Action? */
@@ -68,9 +69,15 @@ export const atWillKeyOf = item => (hasTrait(item, "strike") ? "__strike" : item
  * v0.0.320 (pack AU part 2; book, Bestiary, Elite Escalation): the extra uses this creature's settings give right now ("More uses of a Frequency":
  * "round" = its own Round Actions twice a round, "encounter" = its own Encounter Actions a second time). Its own = not a Basic Action (isSpecial: the old name).
  */
-export function freqMoreOf(actor) {
+// v0.0.939 (book, Chapter 20, Single Gate): a rule whose `when` names an Action is for that one only (item: the Action asked about; none: not counted)
+export function freqMoreOf(actor, item = null) {
   const out = new Set();
-  for (const { rule: r } of rulesOfType(actor, "stats")) if (r.stat === "frequencyUses" && r.frequency) out.add(r.frequency);
+  let f = null;
+  for (const { rule: r, effect: e } of rulesOfType(actor, "stats")) {
+    if (r.stat !== "frequencyUses" || !r.frequency) continue;
+    if (hasTerms(r, ["roll", "target"]) && !(item && ruleHolds(r, f ??= useFacts(actor, item.system?.traits ?? [], { basicKey: item.getFlag?.(F, "basic") ?? item.flags?.[F]?.basic ?? "", name: actionSlugOf(item), ranks: item.system?.ranks ?? "" }), e, ["roll", "target"]))) continue;
+    out.add(r.frequency);
+  }
   return out;
 }
 const isSpecial = item => !(item?.getFlag?.(F, "basic") ?? item?.flags?.[F]?.basic);
@@ -95,7 +102,7 @@ export function isFaded(actor, item) {
   if (activeGrants(actor, item).length) return { faded: false, why: "" };   // a granted use is free: the Action is available
   const f = effectiveFrequency(item.system);
   if (s.turnUsed.includes(item.id)) return { faded: true, why: "Used this turn" };   // a Turn Action, or v0.0.803 an Unfailing one after its Tier 1
-  const twice = (f === "round" || f === "encounter") && usesAllowed(f, freqMoreOf(actor), isSpecial(item), !!item?.system?.reaction) > 1;   // v0.0.320: the Elite ladder
+  const twice = (f === "round" || f === "encounter") && usesAllowed(f, freqMoreOf(actor, item), isSpecial(item), !!item?.system?.reaction) > 1;   // v0.0.320: the Elite ladder
   if (f === "round" && (s.roundUsed.includes(item.id) || roundBlocked(actor, s.combat, s.roundAt[item.id])) && (!twice || roundBlocked(actor, s.combat, s.roundPrev[item.id]))) return { faded: true, why: twice ? "Used twice: available again at the start of your next turn" : "Used: available again at the start of your next turn" };
   if (f === "encounter" && s.encounter.includes(item.id) && (!twice || s.encounter2.includes(item.id))) return { faded: true, why: twice ? "Used twice this encounter" : "Used this encounter" };
   // v0.0.224 (Lucas): the 3 Strikes are not greyed like a used Frequency: the row gets its own marker (strikeCap).

@@ -1,7 +1,9 @@
 // foundry/to-test.md, n875-reach-spell (v0.0.881, Rev 1): "Reach Spell doubles the next Spell's Distance, then ends". (Do / Expect: see foundry/to-test.md.)
 import { rag, check, needsEyes, done } from "./_witch2.mjs";
 const K = await rag();
-const t = K.actor("Tirza (level 1)"), fx = K.fxOf(K.version(t, "Reach Spell"))[0], rr = fx.system.rules;
+const t = K.actor("Tirza (level 1)");
+await K.learn(t, "Mind Needle"); await K.learn(t, "Reach Spell");   // v0.0.937: not one of its spells or Talents any more
+const fx = K.fxOf(K.version(t, "Reach Spell"))[0], rr = fx.system.rules;
 check("Mind Needle's Distance is 8", K.own(t, "Mind Needle", "action").system.distance === "8");
 check("Reach Spell: the next [Spell] Action's Distance times 2, with the line \"Reach Spell: its Distance is doubled.\"", rr.some(r => r.what === "distance" && r.times === 2 && r.when.includes("action:trait:spell")) && rr.some(r => r.line === "Reach Spell: its Distance is doubled."), rr);
 check("it ends when that spell is used", fx.system.ends.theyUseAction?.when?.includes("action:trait:spell") && !fx.system.ends.theyUseAction.lastsThroughIt);

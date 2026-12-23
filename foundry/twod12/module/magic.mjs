@@ -2,6 +2,7 @@
 // Parses spell rank strings ("Fire 1 • Evocation 1"), Overcast prose lines ("Carry, Echo, Safe. **+1 Surge:** ..."),
 // computes rank eligibility & stretch slots, shifts Carry distances/range bands, and defines class magic allowances.
 import { TWOD12 } from "./config.mjs";
+import { rankOfMastery } from "./roundrules.mjs";
 import { wash } from "./util.mjs";
 import { olRow, olHead } from "./outline.mjs";
 
@@ -14,12 +15,17 @@ export const SCHOOL_STRETCHES = {
   safe:  { key: "safe",  name: "Safe",  surge: 1, desc: "Deals damage only to enemies." }
 };
 
-/** Pure: returns normalized { paths, schools } rank maps (0..6) for an actor or raw magic object. */
+/** Pure (v0.0.937; book, Overcast): how many times a stretch is chosen: Carry and Echo can be bought more than once ("carry", "carry:2"...). */
+export const stretchCount = (list, key) => (list ?? []).filter(x => x === key || String(x).startsWith(`${key}:`)).length;
+const REPEATS = new Set(["carry", "echo"]);
+
+/** Pure: returns normalized { paths, schools } rank maps (0..6) for an actor or raw magic object. v0.0.937 (book, Ranks): an opened Path's or School's rank also rises with its Mastery. */
 export function actorMagicRanks(actorOrMagic) {
   const m = actorOrMagic?.system?.magic ?? actorOrMagic?.magic ?? actorOrMagic ?? {};
-  const paths = {}, schools = {};
-  for (const k of PATH_KEYS) paths[k] = Math.max(0, Math.min(6, Math.trunc(Number(m.paths?.[k]) || 0)));
-  for (const k of SCHOOL_KEYS) schools[k] = Math.max(0, Math.min(6, Math.trunc(Number(m.schools?.[k]) || 0)));
+  const paths = {}, schools = {}, mastery = actorOrMagic?.flags?.twod12?.mastery ?? actorOrMagic?.getFlag?.("twod12", "mastery") ?? {};
+  const rank = (n, key) => { const r = Math.max(0, Math.min(6, Math.trunc(Number(n) || 0))); return r ? Math.max(r, rankOfMastery(mastery[key]?.value)) : 0; };
+  for (const k of PATH_KEYS) paths[k] = rank(m.paths?.[k], `path-${k}`);
+  for (const k of SCHOOL_KEYS) schools[k] = rank(m.schools?.[k], `school-${k}`);
   return { paths, schools };
 }
 
@@ -75,43 +81,42 @@ export function overcastOfAction(actionOrSys) {
 }
 
 /** Pure: checks whether an actor's ranks meet a spell's required ranks and computes available Overcast stretch slots. */
-export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false } = {}) {
-  const ar = actorMagicRanks(actorRanks);
+export function spellEligibility(actorRanks, spellRanks, { innate = false, pathOnly = false, stretchRanks = null } = {}) {   // stretchRanks (v0.0.939): the ranks as they count for the stretches (rulequery.mjs overcastRanks)
+  const ar = actorMagicRanks(actorRanks), over = stretchRanks ?? ar;
   const sr = typeof spellRanks === "string" ? parseSpellRanksFull(spellRanks) : (spellRanks ?? { paths: [], schools: [] });
   const missing = [];
-  let pathSlots = Infinity, schoolSlots = Infinity;
+  // v0.0.937 (book, Overcast): each stretch needs a rank of its own above the spell's; when it writes several Paths or Schools, any of them will do
+  let pathSlots = 0, schoolSlots = 0;
 
   for (const p of sr.paths ?? []) {
     const have = ar.paths[p.key] ?? 0;
     if (have < p.rank) missing.push(`${p.label} ${p.rank} (have ${have})`);
-    pathSlots = Math.min(pathSlots, Math.max(0, have - p.rank));
+    pathSlots += Math.max(0, (Number(over.paths?.[p.key]) || 0) - p.rank);
   }
   if (!pathOnly) {
     for (const s of sr.schools ?? []) {
       const have = ar.schools[s.key] ?? 0;
       if (have < s.rank) missing.push(`${s.label} ${s.rank} (have ${have})`);
-      schoolSlots = Math.min(schoolSlots, Math.max(0, have - s.rank));
+      schoolSlots += Math.max(0, (Number(over.schools?.[s.key]) || 0) - s.rank);
     }
   }
-  if (!sr.paths?.length) pathSlots = 0;
-  if (!sr.schools?.length || pathOnly) schoolSlots = 0;
 
   return {
     ok: Boolean(innate) || missing.length === 0,
     missing,
-    pathSlots: Number.isFinite(pathSlots) ? pathSlots : 0,
-    schoolSlots: Number.isFinite(schoolSlots) ? schoolSlots : 0,
+    pathSlots, schoolSlots,
+    pathOnly: !!pathOnly,   // v0.0.937 (the Kineticist, no Schools): Carry, Echo and Safe need a Path's rank too, from the same ones
     actorRanks: ar,
     spellRanks: sr
   };
 }
 
-/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks, and available Surge. */
-export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0 } = {}) {
-  const pSet = new Set(pickedPath), sSet = new Set(pickedSchool);
+/** Pure: evaluates every Overcast stretch on a spell given chosen stretches, actor ranks, available Surge and the most it can spend (cap: roundrules.mjs stretchCap; null: no limit). */
+export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = [], surgeHave = 0, baseSurge = 0, cap = null } = {}) {
+  const pSet = new Set(pickedPath), base = k => String(k).split(":")[0];
   const schoolList = (overcast?.school ?? []).filter(k => SCHOOL_STRETCHES[k]);
   const pathList = overcast?.path ?? [];
-  const schoolChosen = schoolList.filter(k => sSet.has(k));
+  const schoolIds = schoolList.flatMap(k => [...new Set(pickedSchool)].filter(x => base(x) === k)), schoolChosen = schoolIds.map(base);
   const pathChosen = pathList.filter(p => pSet.has(p.id));
   const extraSurge = schoolChosen.reduce((n, k) => n + SCHOOL_STRETCHES[k].surge, 0)
     + pathChosen.reduce((n, p) => n + p.surge, 0);
@@ -121,33 +126,23 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
   const firstSchool = elig.spellRanks?.schools?.[0];
   const firstPath = elig.spellRanks?.paths?.[0];
 
-  const schoolRows = schoolList.map(k => {
-    const info = SCHOOL_STRETCHES[k];
-    const on = sSet.has(k);
-    let why = "";
-    if (!on) {
-      if (schoolChosen.length >= elig.schoolSlots) {
-        const need = (firstSchool?.rank ?? 1) + schoolChosen.length + 1;
-        why = firstSchool ? `Needs ${firstSchool.label} ${need}` : "Needs higher School rank";
-      } else if (surgeLeft < info.surge) {
-        why = `Needs ${info.surge} Surge`;
-      }
-    }
-    return { id: k, kind: "school", name: info.name, surge: info.surge, desc: info.desc, on, disabled: !on && Boolean(why), why,
-      rankLabel: firstSchool ? `${firstSchool.label} ${firstSchool.rank + 1}` : "" };
+  // a Path-only caster pays every stretch with the same spare Path ranks
+  const usedPath = pathChosen.length + (elig.pathOnly ? schoolChosen.length : 0);
+  const schoolBy = elig.pathOnly ? { first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" } : { first: firstSchool, used: schoolChosen.length, slots: elig.schoolSlots, word: "School" };
+  const whyNot = (by, surge) => (by.used >= by.slots ? (by.first ? `Needs ${by.first.label} ${by.first.rank + by.used + 1}` : `Needs higher ${by.word} rank`)
+    : cap !== null && extraSurge + surge > cap ? `At most ${cap} Surge on stretches now` : surgeLeft < surge ? `Needs ${surge} Surge` : "");
+  const schoolRows = schoolList.flatMap(k => {
+    const info = SCHOOL_STRETCHES[k], mine = schoolIds.filter(x => base(x) === k), rankLabel = schoolBy.first ? `${schoolBy.first.label} ${schoolBy.first.rank + 1}` : "";
+    const row = (id, on, why, again) => ({ id, kind: "school", name: `${info.name}${again ? " again" : ""}`, surge: info.surge, desc: info.desc, on, disabled: !on && Boolean(why), why: on ? "" : why, rankLabel });
+    const rows = mine.map((id, i) => row(id, true, "", i > 0)), why = whyNot(schoolBy, info.surge);
+    if (!mine.length) rows.push(row(k, false, why, false));
+    else if (REPEATS.has(k) && !why) { let n = 2; while (mine.includes(`${k}:${n}`)) n++; rows.push(row(mine.includes(k) ? `${k}:${n}` : k, false, "", true)); }   // Carry or Echo once more, only when it can be bought
+    return rows;
   });
 
   const pathRows = pathList.map(p => {
     const on = pSet.has(p.id);
-    let why = "";
-    if (!on) {
-      if (pathChosen.length >= elig.pathSlots) {
-        const need = (firstPath?.rank ?? 1) + pathChosen.length + 1;
-        why = firstPath ? `Needs ${firstPath.label} ${need}` : "Needs higher Path rank";
-      } else if (surgeLeft < p.surge) {
-        why = `Needs ${p.surge} Surge`;
-      }
-    }
+    const why = on ? "" : whyNot({ first: firstPath, used: usedPath, slots: elig.pathSlots, word: "Path" }, p.surge);
     return { id: p.id, kind: "path", name: firstPath?.label ?? "Path", surge: p.surge, desc: p.text, on, disabled: !on && Boolean(why), why,
       rankLabel: firstPath ? `${firstPath.label} ${firstPath.rank + 1}` : "" };
   });
@@ -159,31 +154,31 @@ export function overcastState(overcast, elig, { pickedSchool = [], pickedPath = 
     extraSurge,
     totalSurge,
     surgeLeft,
-    carry: sSet.has("carry"),
-    echo: sSet.has("echo"),
-    safe: sSet.has("safe")
+    carry: stretchCount(schoolChosen, "carry"),   // how many times (0: not chosen)
+    echo: stretchCount(schoolChosen, "echo"),
+    safe: schoolChosen.includes("safe")
   };
 }
 
-/** Pure: shifts a Distance string ("6 sq." -> "8 sq.", "6 / 12 / 18 sq." -> "8 / 14 / 20 sq.") by +2 sq. when Carry is on. */
+/** Pure: shifts a Distance string ("6 sq." -> "8 sq.", "6 / 12 / 18 sq." -> "8 / 14 / 20 sq.") by +2 sq. for each Carry (v0.0.937: a number of times; true: once). */
 export function applyCarryDistance(distanceStr, carryOn = true) {
-  const s = String(distanceStr ?? "").trim();
+  const s = String(distanceStr ?? "").trim(), add = 2 * (Number(carryOn) || 0);
   if (!carryOn || !s) return s;
   const bands = s.match(/^(\d+)\s*\/\s*(\d+)\s*\/\s*(\d+)(.*)$/);
-  if (bands) return `${Number(bands[1]) + 2} / ${Number(bands[2]) + 2} / ${Number(bands[3]) + 2}${bands[4]}`;
+  if (bands) return `${Number(bands[1]) + add} / ${Number(bands[2]) + add} / ${Number(bands[3]) + add}${bands[4]}`;
   const single = s.match(/^(\d+)(\s*sq\.?.*)$/i);
-  if (single) return `${Number(single[1]) + 2}${single[2]}`;
+  if (single) return `${Number(single[1]) + add}${single[2]}`;
   return s;
 }
 
-/** Pure: returns the magic rank & spell allowance for a class name/object (null for non-casters). */
+/** Pure: returns the magic rank & spell allowance for a class name/object (null for non-casters). spellBudget (v0.0.937; book, Getting Magic): one spell for each rank, Paths and Schools together. */
 export function classMagicPlan(clsOrName) {
   const name = String(typeof clsOrName === "string" ? clsOrName : (clsOrName?.name ?? "")).toLowerCase();
   if (/sorcerer/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 1, spellBudget: 4, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
+    return { pathBudget: 1, schoolBudget: 1, spellBudget: 2, pathOnly: false, fixedPaths: ["fire"], fixedSchools: [], defaultPaths: ["fire"], defaultSchools: ["evocation"] };
   }
   if (/witch/.test(name)) {
-    return { pathBudget: 1, schoolBudget: 2, spellBudget: 4, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy", "enchantment"] };   // two Schools (the book, The Witch)
+    return { pathBudget: 1, schoolBudget: 2, spellBudget: 3, pathOnly: false, fixedPaths: [], fixedSchools: [], defaultPaths: ["astral"], defaultSchools: ["thaumaturgy", "enchantment"] };   // two Schools (the book, The Witch)
   }
   if (/kineticist/.test(name)) {
     return { pathBudget: 2, schoolBudget: 0, spellBudget: 2, pathOnly: true, fixedPaths: [], fixedSchools: [], defaultPaths: ["earth", "fire"], defaultSchools: [] };

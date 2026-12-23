@@ -1,0 +1,219 @@
+{
+ "_about": "v0.0.936: the Paladin's and the Archer's levels 2 to 4 as they were until the levels above 1 were switched off (Lucas, 2026-12-23); the fixtures of the tests of the class window's and the class sheet's machinery (t149, t434).",
+ "paladin": {
+  "levels": [
+   {
+    "sections": [
+     {
+      "id": "pal2hook",
+      "title": "Escalation Hook",
+      "kind": "items",
+      "mode": "granted",
+      "pick": 1,
+      "items": [
+       "Compendium.twod12.features.Item.CKC1niVUFkwcdH55"
+      ],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     },
+     {
+      "id": "pal2enc",
+      "title": "Encounter Pick",
+      "kind": "items",
+      "mode": "choice",
+      "pick": 1,
+      "items": [
+       "Compendium.twod12.actions.Item.MMkLZXEvCcE57E65",
+       "Compendium.twod12.actions.Item.abNzxXeUXLSJfeOU",
+       "Compendium.twod12.actions.Item.O3WbgXIlGGaSzEEc"
+      ],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [
+       "Compendium.twod12.actions.Item.MMkLZXEvCcE57E65"
+      ],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     },
+     {
+      "id": "pal2tal",
+      "title": "Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "sections": [
+     {
+      "id": "pal3skill",
+      "title": "Skill Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "sections": [
+     {
+      "id": "pal4tal",
+      "title": "Stage Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "repertoire": [
+   "Compendium.twod12.actions.Item.MMkLZXEvCcE57E65",
+   "Compendium.twod12.actions.Item.abNzxXeUXLSJfeOU",
+   "Compendium.twod12.actions.Item.O3WbgXIlGGaSzEEc"
+  ]
+ },
+ "archer": {
+  "levels": [
+   {
+    "sections": [
+     {
+      "id": "arc2hook",
+      "title": "Escalation Hook",
+      "kind": "items",
+      "mode": "granted",
+      "pick": 1,
+      "items": [
+       "Compendium.twod12.features.Item.t4zPwspZVR2BEKKy"
+      ],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     },
+     {
+      "id": "arc2enc",
+      "title": "Encounter Pick",
+      "kind": "items",
+      "mode": "choice",
+      "pick": 1,
+      "items": [
+       "Compendium.twod12.actions.Item.Q25WL8Ymm17tE6zT",
+       "Compendium.twod12.actions.Item.69LDIEbrxZZTvYZA"
+      ],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [
+       "Compendium.twod12.actions.Item.Q25WL8Ymm17tE6zT"
+      ],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     },
+     {
+      "id": "arc2tal",
+      "title": "Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "sections": [
+     {
+      "id": "arc3skill",
+      "title": "Skill Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   },
+   {
+    "sections": [
+     {
+      "id": "arc4tal",
+      "title": "Stage Talent",
+      "kind": "talent",
+      "mode": "choice",
+      "pick": 1,
+      "items": [],
+      "pairs": [],
+      "freq": "any",
+      "category": "",
+      "quick": [],
+      "modes": [],
+      "groups": [],
+      "pickTitle": "",
+      "note": ""
+     }
+    ]
+   }
+  ],
+  "repertoire": [
+   "Compendium.twod12.actions.Item.Q25WL8Ymm17tE6zT",
+   "Compendium.twod12.actions.Item.69LDIEbrxZZTvYZA"
+  ]
+ }
+}

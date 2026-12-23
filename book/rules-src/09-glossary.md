@@ -252,7 +252,7 @@
 | [[Subtle\|**Subtle**]] | A Keyword trait: the Action doesn't end Hide. On a spell, it also hides the casting and removes Handle and Incanted. |
 | [[Outcome Tiers\|**Success**]] | A Tier 2 or 3 result. |
 | [[Named Boons and Banes\|**Support**]] | A named Boon an effect gives several allies at once. Up to 2. |
-| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever your Escalation rises; outside one it is equal to Momentum. |
+| [[Surge\|**Surge**]] | What spells spend: in an encounter you start with your Escalation, gain 1 each round after the first and 1 whenever your Escalation rises. You have none outside an encounter. |
 | [[Swapping Places\|**Swap squares**]] | Two creatures each enter the square the other left; a Reposition for each. |
 | [[Tags\|**Tag**]] | A word on a creature (not an Action) that other rules refer to, such as Profane. A creature, ally or enemy named by a Tag is one with that Tag: "a Goblin ally" is an ally with the Goblin Tag (see [[Tags in a card]]). |
 | [[Talents\|**Talent**]] | A feature any character can take, apart from their class, in the Talent slots of the level list. Only the playtest PCs' Talents (the [[Playtest Talents]] document) and the first [[Skill Talents]] are written. |

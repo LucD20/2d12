@@ -7,7 +7,7 @@ import { effectOff, escalationOf, seesOrigin, isSpent, onSolidGround, mapGate } 
 import { deleteEffects } from "./util.mjs";
 import { resolve, valuesOf } from "./formula.mjs";
 import { hasNamed } from "./refs.mjs";   // v0.0.614: only the effects still there
-import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
+import { FactSet, slugOf, toSlug, toKey, testWhen, causeOf, termClass, parseFact } from "./facts.mjs";   // v0.0.746 (the Effect redesign, stage 2): the fact builders below
 import { TWOD12, parseSpellRanks, effectiveActionTraits } from "./config.mjs";
 
 const F = "twod12";
@@ -392,11 +392,42 @@ export function effectPolarity(effect) {
 }
 
 /**
+ * v0.0.939 (Lucas, 2026-12-23, "Build the extensions"; book, Chapter 2, Negative Effects): is this applied Effect negative for its bearer? A Condition is,
+ * but Empowered and Quickened; an Effect is when it is marked so (its `negative`: "read what the effect says"); a one-off with no source (an
+ * @Boon button's Banes) by which way its rules lean.
+ */
+const GOOD_CONDITIONS = new Set(["empowered", "quickened"]);
+export function isNegative(e) {
+  const src = flagOf(e, "source");
+  if (src?.isCondition) return !GOOD_CONDITIONS.has(slugOf(shortName(e.name).replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+\d+\s*$/, "")));
+  return src ? !!src.negative : effectPolarity(e) === "debuff";
+}
+/** v0.0.939 (book, Chapter 20, Single Gate): a caster's ranks as they count for the stretches of this spell: `ranks` { paths, schools } with the `stats`
+ *  overcastRank rules its use answers (a rule that names a Path or a School raises only that one) added from their `fromRank` on; never for the
+ *  spell's own requirements. Returns { paths, schools }. */
+export function overcastRanks(actor, item, ranks) {
+  const out = { paths: { ...(ranks?.paths ?? {}) }, schools: { ...(ranks?.schools ?? {}) } };
+  const f = useFacts(actor, item?.system?.traits ?? [], { name: item?.name ?? "", ranks: item?.system?.ranks ?? "" });
+  for (const { rule: r, effect: e } of rulesOfType(actor, "stats", { event: f })) {
+    if (r.stat !== "overcastRank" || !ruleHolds(r, f, e, ["roll", "target"])) continue;
+    const n = Math.trunc(Number(r.amount)) || 0, from = Number(r.fromRank) || 1;
+    const named = fam => (r.when ?? []).flatMap(t => (typeof t === "string" ? [t] : Array.isArray(t?.or) ? t.or.filter(x => typeof x === "string") : [])).map(t => parseFact(t)).filter(t => t?.family?.key === fam).map(t => toKey(fam.slice(7), t.value) || t.value);
+    const P = named("action:path"), S = named("action:school");
+    for (const [set, only, other] of [[out.paths, P, S], [out.schools, S, P]]) {
+      if (!only.length && other.length) continue;
+      for (const k of Object.keys(set)) if ((!only.length || only.includes(k)) && (Number(ranks[set === out.paths ? "paths" : "schools"]?.[k]) || 0) >= from) set[k] = (Number(set[k]) || 0) + n;
+    }
+  }
+  return out;
+}
+/**
  * Enforce `ifAppliedAgain.exclusiveGroup` + `exclusiveGroupMax` per origin before creating a new effect.
  * Deletes oldest matching active effects across `actors` (defaults to combat/scene actors + targetActor) when at/over the max.
+ * use (v0.0.937, [Woven]): { action, slug, round, turn } of what is being put on: the other Effects the same use of that Action gave are one spell, never
+ * ended (Borrowed Pace gives one to its target and one to its caster).
  * Returns the list of deleted `{ actor, id }` entries.
  */
-export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set() } = {}) {
+export async function enforceExclusivity(targetActor, originUuid, againIn, { actors = null, excludeIds = new Set(), use = null } = {}) {
   const lc = normIfAppliedAgain(againIn);
   if (!lc.exclusiveGroup || !originUuid) return [];
   const max = lc.exclusiveGroupMax || 1;
@@ -412,6 +443,7 @@ export async function enforceExclusivity(targetActor, originUuid, againIn, { act
       if (e.disabled || excludeIds.has(e.id)) continue;
       if (String(e.origin ?? "") !== String(originUuid)) continue;
       if (effectIfAppliedAgain(e).exclusiveGroup !== lc.exclusiveGroup) continue;
+      if (use?.action && flagOf(e, "cause")?.actionName === use.action && flagOf(e, "slug") !== use.slug && (flagOf(e, "appliedRound") ?? null) === (use.round ?? null) && (flagOf(e, "appliedTurn") ?? null) === (use.turn ?? null)) continue;
       matches.push({ actor: a, effect: e, seq: Number(flagOf(e, "appliedSeq")) || 0 });
     }
   }
@@ -505,6 +537,7 @@ export function creatureView(actor, { bearer = null, turn = null } = {}) {
     get strained() { return !!actor.system?.strained; },
     // v0.0.863 (E2): "any" is any applied Effect whose source is a Condition (Chapter 8), not Bloodied or Strained
     condition: slug => { if (slug === "any") return (actor.effects ?? []).some(e => !e?.disabled && !!flagOf(e, "source")?.isCondition); const m = condMap(); return m.get(toKey("condition", slug) || slug) ?? m.get(slug) ?? 0; },
+    get negativeEffect() { return [...(actor.effects ?? [])].some(e => !e?.disabled && isNegative(e)); },   // v0.0.939: X:negative-effect
     get guard() { return Math.max(0, Number(actor.system?.guard) || 0); },   // v0.0.863 (E1): X:guard
     effect: slug => fxSet().has(slug),
     get escalation() { return escalationOf(actor); },

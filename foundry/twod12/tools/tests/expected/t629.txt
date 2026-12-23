@@ -1,0 +1,40 @@
+--- 1. rollChoice with a Defense
+ok   a Defense leaves the Modifier out; an unknown one is the Signature choice
+ok   no creature, or one that isn't Bloodied: no choice
+ok   a Bloodied one: the Instinct DC; with one that isn't: no
+ok   chosen: the same Modifier, against the Instinct DC
+ok   its DC is 11 + the Orc's Instinct
+ok   the choice is dropped once the target isn't Bloodied
+ok   it is no Signature choice
+ok   the dialog's Roll buttons and the window's click
+ok   the bar: Roll, and Roll vs. Instinct DC
+--- 2. startingMastery
+ok   any: no second property; the count stays; 1 is left out
+ok   what the sheet asks
+ok   the picker is asked once for each weapon, never one twice, and Unarmed is left out
+ok   one of two chosen: still asked
+ok   both: said
+--- 3. negative-effect
+ok   nothing on it: no
+ok   Empowered and Quickened: no
+ok   Crooked Step's curse (marked): yes
+ok   Vulnerable 2: yes
+ok   every shipped Effect whose rules hurt its bearer is marked
+--- 4. a card line and the weapon
+ok   Steady Draw: a bow yes, a Dirk (thrown) no, no weapon no, the card with no weapon known yes
+--- 5. [Sustained]
+ok   the end keeps 1 AP, and its words
+ok   held: by the Action's [Sustained] trait or by the Effect's Ends; another spell's isn't
+ok   another caster's isn't
+ok   the turn it was cast in: not yet; the next: yes; once paid: not twice
+ok   at the end of the caster's next turn it is asked, and its count waits
+ok   with no AP nothing is asked: the count goes on as it would
+ok   paid during the turn: the count takes the round paid for, and nothing is asked
+ok   the cast's own turn asks nothing
+ok   the durations hook: the held ones wait for the regain
+ok   its caster becomes Bloodied: it ends
+--- 6. Single Gate
+ok   rank 1: nothing; rank 2: counts as 3; Earth isn't raised
+ok   one stretch more, and never a spell above the rank
+ok   Heat Haze twice an encounter, no other Encounter Action
+VERDICT auto-pass (33 ok, 0 failed, 0 for Lucas's eyes)

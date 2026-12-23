@@ -6,6 +6,7 @@
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const r = K.actor("Ragde (level 1)");
+await K.learn(r, "Stonebind Grit");   // v0.0.937: not one of its spells or Talents any more
 const sg = K.version(r, "Stonebind Grit").effects, ls = K.version(r, "Living Stone").effects, cr = K.version(r, "Elemental Blast (Fire)").critical;
 check("Stonebind Grit: the target's square, Difficult Terrain, 2 rounds, placed at once (quick, no window)", /@Template\[emanation\|distance:0\|at:target\|one:yes\|difficult:yes\|rounds:2\|quick:yes\]/.test(sg), sg);
 check("Living Stone: his own square, Difficult Terrain, until the encounter ends, at once", /@Template\[emanation\|distance:0\|at:self\|one:yes\|difficult:yes\|expire:eoe\|quick:yes\]/.test(ls), ls);

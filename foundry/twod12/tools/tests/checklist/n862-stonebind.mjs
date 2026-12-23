@@ -5,7 +5,9 @@
 import { rag, check, needsEyes, done } from "./_rag.mjs";
 const K = await rag();
 const D = await K.mod("defense");
-const r = K.actor("Ragde (level 1)"), v = K.version(r, "Stonebind Grit");
+const r = K.actor("Ragde (level 1)");
+await K.learn(r, "Stonebind Grit");   // v0.0.937: not one of its spells or Talents any more
+const v = K.version(r, "Stonebind Grit");
 const fxIn = x => K.byUuid(x.match(/@Effect\[([^|\]]+)/)?.[1]);
 check("Tier 1: Hindered for 2 rounds; Tier 2: Hindered for 1 round (its buttons)", /@Condition\[hindered\|rounds:2\]/.test(v.x1) && /@Condition\[hindered\|rounds:1\]/.test(v.x2), { x1: v.x1, x2: v.x2 });
 for (const [tier, x, value, rounds] of [[1, v.x1, 2, 2], [2, v.x2, 1, 1]]) {

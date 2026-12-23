@@ -416,6 +416,11 @@ export async function kit({ registerHooks = false } = {}) {
     place(actor, col = 0, row = 0, opts = {}) { const t = new MiniToken(actor, { col, row, ...opts }); scene.tokens.set(t.id, t); world.byUuid.set(t.uuid, t); return t; },
     combat(...actors) { const c = new MiniCombat(); for (const a of actors) { if (!a.token) K.place(a, scene.tokens.size * 3, 0); c.add(a); } c.started = true; c.round = 1; c.turn = 0; game.combat = c; game.combats.push(c); game.combats.active = c; game.combats.viewed = c; return c; },
     endCombat() { game.combat = null; game.combats.active = null; },
+    /** v0.0.937: an actor learns a compendium Action or Feature it doesn't have (a spell its class can choose); returns its copy. */
+    async learn(actor, name, type = "action") {
+      if (!K.own(actor, name, type)) await actor.createEmbeddedDocuments("Item", [JSON.parse(JSON.stringify(K.rawItem(name)))]);
+      return K.own(actor, name, type);
+    },
     async give(actor, name, { value, origin = null, rounds, until, over = null, extra = {} } = {}) {
       const item = K.item(name, "conditions") ?? K.item(name, "effects") ?? K.item(name);
       if (!item) throw new Error(`No Effect or Condition named "${name}" in the compendiums.`);

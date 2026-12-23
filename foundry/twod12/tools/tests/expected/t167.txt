@@ -1,7 +1,7 @@
 --- the compendium
 Sharpshooter  [{"masteryProperty":"projectile","masteryValue":3}]
 Bow Mastery   [{"masteryProperty":"projectile","masteryValue":3}]
-Lana (Sharpshooter): [{"itemId":"sh","from":"Sharpshooter","trait":"projectile","traitName":"Projectile","value":3,"chosen":""}]
+Lana (Sharpshooter): [{"itemId":"sh","from":"Sharpshooter","trait":"projectile","traitName":"Projectile","value":3,"chosen":"","what":"Projectile weapon","also":"","count":1,"list":[]}]
 an NPC with it: none (Mastery is for characters): 0 | a character without one: 0
 --- choosing the weapon
 the window: Choose your Projectile weapon: you start with 3 Mastery with it. [Longbow, Crossbow]

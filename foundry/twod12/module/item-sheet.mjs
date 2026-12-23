@@ -239,7 +239,7 @@ export class TwoD12ItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       host, name: it.name, rules, ends: s.ends ?? {}, ifAppliedAgain: s.ifAppliedAgain ?? {}, sel: this._fr.sel, own: this._fr.own, line: this._fr.line ?? "", add: this._fr.add || false, pick: this._fr.pick ?? null, newType: !!this._fr.newType, draft: this._fr.draft ?? null, searchRes: this._fr.searchRes ?? null, code: this._fr.code ?? "", try: this._fr.try ?? null, tryOpts: tryC?.opts ?? null, trySubjects: tryC?.subjects ?? null, codeText: this._fr.codeText ?? null, known: this._fr.known ?? null, names: { ...this._fr.names, ...(extra.names ?? {}) }, items,
       originName: extra.originName ?? "", applied: extra.applied ?? null, hover: host === "effect" ? (s.hoverText ?? "") : (s.hover ?? ""), help, lightAnims: anims, valuedHost: !!s.hasValue,
       auto: { rank: s.automation ?? "", note: s.automationNote ?? "", ranks: Object.entries(TWOD12.automationRanks ?? {}) },
-      adv: { isCondition: !!s.isCondition, hasValue: !!s.hasValue, maxValue: Number(s.maxValue) || 0, appliedToUser: !!s.appliedToUser, keepsAfterEncounter: !!s.keepsAfterEncounter }
+      adv: { isCondition: !!s.isCondition, negative: !!s.negative, hasValue: !!s.hasValue, maxValue: Number(s.maxValue) || 0, appliedToUser: !!s.appliedToUser, keepsAfterEncounter: !!s.keepsAfterEncounter }
     });
   }
 

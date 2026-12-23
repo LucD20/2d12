@@ -16,10 +16,13 @@ ok   until the end of a turn or the encounter: not
 ok   extended: 2 rounds left, the extension kept apart
 ok   extended again: the extensions add up and keep the Line of Effect ending
 ok   Line of Effect lost before the first count: back to its own 1 round
+ok   once: extended counts, and still does when the extension was lost; a new one doesn't
 ok   lost once only the extra round is left: it ends
 ok   a player's click: the GM writes it
 ok   checked after moves, walls and turns
 ok   no card name in the module
+ok   v0.0.936: grouped by the Action that gave them; one with no Action alone
+ok   the whole group is extended
 --- 3. Hold the Hex
 ok   its Effect is the button
 ok   gold

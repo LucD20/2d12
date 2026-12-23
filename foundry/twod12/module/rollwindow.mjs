@@ -100,12 +100,15 @@ export class RollWindow extends (ApplicationV2 ?? class {}) {
     else if (a === "place") return this._finish({ restart: true, place: true, state: this.st });
     // v0.0.400 (Lucas: "Target button doesn't work to retarget"; its handler sat in the right-click listener): the creatures targeted now (none: no target)
     else if (a === "targetmode") return this._finish({ restart: true, state: this.st });
-    else if (a === "roll") return this._roll(b.dataset.weapon, b.dataset.attr);
+    else if (a === "roll") return this._roll(b.dataset.weapon, b.dataset.attr, b.dataset.against);
     else return;
     this.render();
   }
 
-  _roll(weaponId = "", attrKey = "") {
+  _roll(weaponId = "", attrKey = "", against = "") {
+    // v0.0.939: a Roll against another Defense (or back to its own): the Action runs again with it (and that weapon), these choices kept, and rolls at once
+    if (!this.done && against && this.inp.against && (against === "own" ? "" : against) !== this.inp.against.current && !RD.blockedReason(this.inp, this.st))
+      return this._finish({ restart: true, rollAfter: true, attrKey: against === "own" ? "" : against, ...(weaponId ? { weaponId } : {}), state: this.st });
     // v0.0.520 (B2-046): the other Attribute's Roll: the Action runs again with that Attribute and these choices, and rolls at once
     if (!this.done && attrKey && this.inp.attrs && attrKey !== this.inp.attrs.current && !RD.blockedReason(this.inp, this.st)) return this._finish({ restart: true, rollAfter: true, attrKey, state: this.st });
     // v0.0.444 (group 2): the other weapon's Roll: the Action runs again with that weapon and these choices, and rolls at once

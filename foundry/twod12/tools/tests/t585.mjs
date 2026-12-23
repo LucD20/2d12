@@ -44,16 +44,22 @@ const fl2 = { ...fl, remaining: 2, extension: u1["flags.twod12.extension"] };
 const u2 = EX.extendUpdate(fl2, 1, W, false);
 check("extended again: the extensions add up and keep the Line of Effect ending", u2["flags.twod12.remaining"] === 3 && u2["flags.twod12.extension"].rounds === 2 && u2["flags.twod12.extension"].loe === true, u2);
 const d1 = EX.dropExtension(fl2);
-check("Line of Effect lost before the first count: back to its own 1 round", !d1.end && d1.update["flags.twod12.remaining"] === 1 && d1.update["flags.twod12.extension"] === null, d1);
+check("Line of Effect lost before the first count: back to its own 1 round", !d1.end && d1.update["flags.twod12.remaining"] === 1 && d1.update["flags.twod12.extension"].rounds === 0, d1);
+check("once: extended counts, and still does when the extension was lost; a new one doesn't", EX.wasExtended(fl2) && EX.wasExtended({ extension: d1.update["flags.twod12.extension"] }) && !EX.wasExtended(fl));
 check("lost once only the extra round is left: it ends", EX.dropExtension({ ...fl2, remaining: 1 }).end === true);
 const ex = src("module/extend.mjs");
 check("a player's click: the GM writes it", /registerSocketHandler\("extendEffect", doExtend, \{ gmOnly: true \}\)/.test(ex) && /emitSocket\("extendEffect"/.test(ex));
 check("checked after moves, walls and turns", /Hooks\.on\("moveToken"/.test(ex) && /"createWall", "updateWall", "deleteWall"/.test(ex) && /Hooks\.on\("updateCombat"/.test(ex));
 check("no card name in the module", !/Hold the Hex/.test(ex.replace(/^\/\/.*$/gm, "")));
 
+const E = (name, actionName) => ({ name, flags: { twod12: { cause: { actionName } } } });
+const g = EX.byAction([E("Hindered", "Stonebind Grit"), E("Riled 1", "Hexing Stare"), E("Steadiness", "Stonebind Grit"), E("X", ""), E("Y", "")]);
+check("v0.0.936: grouped by the Action that gave them; one with no Action alone", JSON.stringify(g.map(x => [x.name, x.list.map(e => e.name)])) === JSON.stringify([["Stonebind Grit", ["Hindered", "Steadiness"]], ["Hexing Stare", ["Riled 1"]], ["X", ["X"]], ["Y", ["Y"]]]), g);
+check("the whole group is extended", /for \(const fx of group\.list\)/.test(ex));
+
 console.log("--- 3. Hold the Hex");
 const hh = JSON.parse(fs.readFileSync(new URL("packs/_source/actions/hold-the-hex.action.json", ROOTURL), "utf8"));
-check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\]\{Extend\} that condition or effect by 1 round\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
+check("its Effect is the button", /^@Extend\[witch\|rounds:1\|loe:yes\|once:yes\]\{Extend\} everything that \[Witch\] Action applied to the target by 1 round\. Each application can be extended only once\. If you lose Line of Effect/.test(hh.system.versions[0].effects), hh.system.versions[0].effects);
 check("gold", hh.system.automation === "gold");
 
 console.log(fails ? `${fails} failed` : "all ok");

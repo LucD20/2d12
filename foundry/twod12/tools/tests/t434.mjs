@@ -9,7 +9,10 @@ const C = await import(ROOTURL + "module/classsheet.mjs");
 const L = await import(ROOTURL + "module/classlevels.mjs");
 const fs = await import("node:fs");
 const src = f => fs.readFileSync(new URL(f, ROOTURL), "utf8");
-const pal = JSON.parse(src("packs/_source/classes/paladin.class.json")), lv0 = pal.system.levels;
+// v0.0.936: the levels above 1 are switched off: levels 2 to 4 are the fixture's
+const pal = JSON.parse(src("packs/_source/classes/paladin.class.json"));
+pal.system.levels = [pal.system.levels[0], ...JSON.parse(src("tools/tests/class-levels-fixture.json")).paladin.levels];
+const lv0 = pal.system.levels;
 const ids = lv => lv.map(l => l.sections.map(s => `${s.id}:${s.kind}:${s.pick}`).join(",")).join(" | ");
 const show = (lv, n) => (lv[n - 1]?.sections ?? []).map(s => `${s.title} [${s.kind}${s.kind === "items" ? ` ${s.mode}` : ""} ${s.pick}] ${(s.items ?? []).length}`).join("; ");
 const g2 = lv0[1].sections.filter(s => s.kind === "items"), [hook, pick] = g2;

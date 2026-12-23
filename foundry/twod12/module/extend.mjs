@@ -1,9 +1,11 @@
 // v0.0.867 (E8 of foundry/party1-auto-plan.md; Lucas, 2026-12-19: "Build it directly"): an Effect's time extended by a button,
-// @Extend[witch|rounds:1|loe:yes]{...} (Hold the Hex: "Extend that condition or effect by 1 round. If you lose Line of Effect to the target, the
+// @Extend[witch|rounds:1|loe:yes|once:yes]{...} (Hold the Hex: "Extend that condition or effect by 1 round. If you lose Line of Effect to the target, the
 // extension ends (its original duration still runs as normal)"). The button's creature extends an Effect on its target that one of its own Actions
 // with the trait gave (the applied Effect's cause), one that lasts a number of rounds. The extension is part of the Effect's time (its remaining
 // rounds, as durationStep counts them) and is kept apart in flags.twod12.extension = { rounds, originUuid, loe }: when the extender loses Line of
 // Effect to the bearer, those rounds come off again (the Effect ends if nothing is left). The active GM writes it and watches it.
+// v0.0.940 (Lucas, 2026-12-23: "once per hex"): once:yes leaves out what was extended before; the flag stays, with 0 rounds, when the extension is
+// lost. The same Effect applied again is a new one, without the flag.
 import { esc } from "./roll.mjs";
 import { sysLine } from "./sysmsg.mjs";
 import { registerSocketHandler, emitSocket } from "./socket.mjs";
@@ -13,6 +15,17 @@ const F = "twod12";
 export function extendable(flags, originUuid, trait = "") {
   const c = flags?.cause ?? {};
   return !!originUuid && c.originUuid === originUuid && (!trait || (c.traits ?? []).map(String).includes(trait)) && flags?.duration?.until === "rounds";
+}
+/** Pure: was it extended before (an extension since lost counts)? */
+export const wasExtended = flags => !!flags?.extension;
+/** Pure: applied Effects grouped by the Action that gave them (their cause's), in order: [{ name, list }]; one with no Action named is alone. */
+export function byAction(fxs) {
+  const out = [];
+  for (const e of fxs) {
+    const act = String(e.flags?.[F]?.cause?.actionName ?? ""), g = act ? out.find(x => x.act === act) : null;
+    if (g) g.list.push(e); else out.push({ act, name: act || e.name, list: [e] });
+  }
+  return out;
 }
 /** Pure: the rounds an applied Effect has left (flags.twod12). */
 const left = fl => Number(fl?.remaining ?? fl?.duration?.rounds) || 0;
@@ -24,7 +37,7 @@ export function extendUpdate(fl, n, originUuid, loe = false) {
 /** Pure: the extension lost: its rounds come off what is left. { end: true } when nothing is left, else the write. */
 export function dropExtension(fl) {
   const rem = left(fl) - (Number(fl?.extension?.rounds) || 0);
-  return rem <= 0 ? { end: true } : { end: false, update: { [`flags.${F}.remaining`]: rem, [`flags.${F}.extension`]: null } };
+  return rem <= 0 ? { end: true } : { end: false, update: { [`flags.${F}.remaining`]: rem, [`flags.${F}.extension`]: { rounds: 0, originUuid: "", loe: false } } };
 }
 
 const tokenOf = actor => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
@@ -47,23 +60,30 @@ export async function handleExtend(cfg, ctx = {}) {
   const tok = [...(game.user?.targets ?? [])].find(t => t.actor && !mine.has(t.id)) ?? (cardTok && !mine.has(cardTok.id) ? cardTok : null);
   if (!tok?.actor) return ui.notifications.warn("Target the creature first.");
   const trait = String(cfg.trait ?? ""), n = Math.max(1, Number(cfg.rounds) || 1);
-  const fxs = [...tok.actor.effects].filter(e => !e.disabled && extendable(e.flags?.[F], user.uuid, trait));
+  const all = [...tok.actor.effects].filter(e => !e.disabled && extendable(e.flags?.[F], user.uuid, trait));
+  const fxs = cfg.once ? all.filter(e => !wasExtended(e.flags?.[F])) : all;
   const what = trait ? `your [${trait[0].toUpperCase()}${trait.slice(1)}] Actions` : "your Actions";
+  if (!fxs.length && all.length) return ui.notifications.warn(`Everything ${what} gave ${tok.name} was already extended once.`);
   if (!fxs.length) return ui.notifications.warn(`${tok.name} has no condition or effect from ${what} that lasts a number of rounds.`);
   if (cfg.loe && (await noLoE(user, tok.actor))) return ui.notifications.warn(`No Line of Effect to ${tok.name}.`);
-  let fx = fxs[0];
-  if (fxs.length > 1) {
+  // v0.0.936 (the book: "Extend everything that [Witch] Action applied to the target"): one Action's conditions and effects together; asked when several gave some
+  const groups = byAction(fxs);
+  let group = groups[0];
+  if (groups.length > 1) {
     const { pickOne } = await import("./pickwindow.mjs");
-    const k = await pickOne({ title: `Extend: ${tok.name}`, name: "Which one?", sub: tok.name, icon: "fa-hourglass-half", text: `Extend it by ${n} round${n === 1 ? "" : "s"}.`,
-      options: fxs.map(e => ({ k: e.id, l: e.name, sub: `${left(e.flags?.[F])} round${left(e.flags?.[F]) === 1 ? "" : "s"} left` })), cancel: "Cancel" });
-    fx = fxs.find(e => e.id === k);
-    if (!fx) return;
+    const k = await pickOne({ title: `Extend: ${tok.name}`, name: "Which Action?", sub: tok.name, icon: "fa-hourglass-half", text: `Extend everything it gave by ${n} round${n === 1 ? "" : "s"}.`,
+      options: groups.map((g, i) => ({ k: String(i), l: g.name, sub: g.list.map(e => `${e.name} (${left(e.flags?.[F])} round${left(e.flags?.[F]) === 1 ? "" : "s"} left)`).join(", ") })), cancel: "Cancel" });
+    group = groups[Number(k)];
+    if (k === null || k === undefined || k === "" || !group) return;
   }
-  const data = { effectUuid: fx.uuid, rounds: n, originUuid: user.uuid, loe: !!cfg.loe };
-  if (fx.isOwner) await doExtend(data); else if (!emitSocket("extendEffect", data, { requireGm: true })) return;
+  for (const fx of group.list) {
+    const data = { effectUuid: fx.uuid, rounds: n, originUuid: user.uuid, loe: !!cfg.loe };
+    if (fx.isOwner) await doExtend(data); else if (!emitSocket("extendEffect", data, { requireGm: true })) return;
+  }
+  const names = group.list.map(e => e.name);
   // the Judge card's pattern (actions.mjs appliedOnCard): what it did is a word beside its target on the card
-  if (ctx.message) await (await import("./actions.mjs")).appliedOnCard(ctx.message, tok.name, `${fx.name} +${n} round${n === 1 ? "" : "s"}`,
-    `<b>${esc(fx.name)}</b> on <b>${esc(tok.name)}</b> lasts ${n} more round${n === 1 ? "" : "s"}.`);
+  if (ctx.message) await (await import("./actions.mjs")).appliedOnCard(ctx.message, tok.name, `${names.join(", ")} +${n} round${n === 1 ? "" : "s"}`,
+    `<b>${esc(names.join(", "))}</b> on <b>${esc(tok.name)}</b> last${names.length === 1 ? "s" : ""} ${n} more round${n === 1 ? "" : "s"}.`);
 }
 async function doExtend({ effectUuid, rounds, originUuid, loe }) {
   const fx = await fromUuid(effectUuid);
