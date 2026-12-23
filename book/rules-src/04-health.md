@@ -103,7 +103,7 @@ While **Down** or **Unconscious**, you can't use Steel Yourself. Other Actions c
 
 Nonlethal damage is removed like any other damage, and completing a [[Sleep]] removes all of it.
 
-Only a Rest restores Rally Points. Sleep does not. A new encounter does not.
+Only a [[Rest]] or a [[Rough Rest|rough Rest]] restores Rally Points: a Rest all of them, a rough Rest up to half your maximum. A Sleep alone does not, and a new encounter does not.
 
 **NPCs** have no Rally Points.
 
@@ -131,7 +131,7 @@ Damage that **ignores a number of Guard** ("ignores 3 Guard") counts your Guard 
 
 ## Recovery
 
-There are two ways to recover, from shorter to longer: a Sleep and a Rest.
+There are three ways to recover: a [[Sleep]], a [[Rest]] in a safe place and, far from one, a [[Rough Rest|rough Rest]].
 
 ### Sleep
 

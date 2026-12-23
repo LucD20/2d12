@@ -114,7 +114,7 @@
      "body": [
       {
        "label": "Effect",
-       "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and its Tier 3 pushes the target 1 square."
+       "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1."
       }
      ]
     }

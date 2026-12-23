@@ -4,7 +4,7 @@
 A **Talent** is a choice any character can make, apart from their class. How you take Talents, their categories and the slots of the level list are in [[Talents|Chapter 5]].
 
 > [!note]
-> **A playtest document.** Only the Talents of the playtest PCs are written, all Combat Talents of level 1: Party 1's (its record: `playtest-drafts/party-1.md`) and those of the first playtest PCs (`cards/talents-playtest.md`). Every number is provisional until the playtest.
+> **A playtest document.** Only the Talents of the playtest PCs are written, all Combat Talents of level 1. Every number is provisional until the playtest.
 
 ## Combat Talents
 

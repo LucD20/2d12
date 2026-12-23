@@ -16,7 +16,7 @@
 <div class="sbr"><span class="lbl">Defense points</span><span>3</span></div>
 </div>
 
-The Paladin is a frontline defender who marks a priority target and shields nearby allies. You hold ground in the thick of the fight and build toward a heavy burst when the moment opens.
+You hold ground in the thick of the fight and build toward a heavy burst when the moment opens.
 
 ## The Paladin by Level
 

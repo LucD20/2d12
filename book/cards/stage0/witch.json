@@ -85,6 +85,7 @@
    "name": "Feed on Misery",
    "category": "Witch Feature",
    "level": 1,
+   "cost": "Passive",
    "flavor": "Every bruise and tremor makes the next curse bite deeper.",
    "traits": [
     "witch"
@@ -92,7 +93,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once per round, when your [Spell] deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
+     "text": "Once a round, when your [Spell] Action deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
     }
    ]
   },

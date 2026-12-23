@@ -8,7 +8,7 @@ You choose your folk when you build your character (see [[Building a Character]]
 - **Its numbers,** the same for every member of that folk: its Attribute changes, a bonus to your **Vigor** and to your **Resolve** (see [[Health Pool]]), a **Speed** (your class's Speed Modifier adds to it), a **[[Reach]]**, a **[[Steadiness]]** and a **[[Size]]**.
 - **One folk feature,** chosen from that folk's three. Every folk feature works in a fight. You can't change it later.
 
-No folk is stronger than another. Each adds +2 to your Attributes in all and +5 to your Health, and trades one thing for another: a Dwarf is slow but hard to move, an Elf fast but frail.
+Each folk adds +2 to your Attributes in all and +5 to your Health, and trades one thing for another: a Dwarf is slow but hard to move, an Elf fast but frail.
 
 **Reading a folk feature.** A feature is written like an Action card (see [[Reading an Action]]): its Frequency and cost, its Flavor, then its labeled lines. A folk Reaction that targets you answers its moment whatever causes it: a creature you can't perceive, a hazard, a Lingering.
 
@@ -27,9 +27,9 @@ You choose the two Attributes and the Health split when you build your character
 
 **Choose one feature.**
 
-- **Quick Study** (Encounter, 0 AP): you Assess a creature for no AP; on a Tier 2 or 3, your next roll against it uses its lowest Defense.
-- **Push Through** (Encounter, 0R): a short Daunted, Dazed 1, Exhausted 1 or Slowed 1 never lands on you.
-- **Never the Same Way Twice** (Encounter, 0 AP): your next Action triggers no enemy's Reaction.
+- **Quick Study** (Encounter, 0 AP): you Assess a creature for no AP; on a Tier 2 or 3, your next Action this turn that rolls against it uses its lowest Defense.
+- **Push Through** (Encounter, 0R): a short Daunted, Dazed 1, Exhausted 1 or Slowed 1 doesn't land on you.
+- **Never the Same Way Twice** (Encounter, 0 AP): your next Action this turn triggers no enemy's Reaction.
 
 @@CARD:Quick Study@@
 
@@ -79,7 +79,7 @@ You choose the two Attributes and the Health split when you build your character
 
 **Choose one feature.**
 
-- **Light Step** (Encounter, 0 AP): for a turn, your Advances trigger no enemy's Reactions and ignore Difficult Terrain.
+- **Light Step** (Encounter, 0 AP): until the end of your turn, your Advances trigger no enemy's Reactions and ignore Difficult Terrain.
 - **Sharp Eyes** (Encounter, 1 AP): you Seek, and your allies perceive what you find.
 - **Unbound Mind** (Encounter, 0R): one Save against magic is Favored.
 
@@ -92,4 +92,4 @@ You choose the two Attributes and the Health split when you build your character
 ## Folk Arts
 
 > [!tbd]
-> **The folk Art lists are not written yet.** Each folk will have three or four Arts of its own, which you can pick at an Art level (3, 7, 11 and 15) in place of a skill's Art (see [[Skill Points]]). [[Sight Senses|Dim-light Sight]] is on the Dwarf's list and the Elf's: until then, no folk sees better in the dark than another. The lists wait for the first skill Art list.
+> **The folk Art lists are not written yet.** Each folk will have three or four Arts of its own, which you can pick at an Art level (3, 7, 11 and 15) in place of a skill's Art (see [[Skill Points]]). [[Sight Senses|Dim-light Sight]] is on the Dwarf's list and the Elf's: until then, no folk sees better in the dark than another.

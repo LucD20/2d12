@@ -8,7 +8,7 @@ Fights are played on a map divided into **squares**, on a table or in a virtual 
 
 You move around the grid using Actions. Some allow you to move up to your Speed (like Advance); others have special rules, like the Evade Action, which lets you move without triggering Reactions.
 
-When calculating distances and movement, each square counts as 1, but every second diagonal counts as 2 squares (1, 2, 1, 2...). Areas and ranges are measured the same way. Exception: Forced Movement and Reposition count each diagonal square as 1 (see [[Forced Movement]] and [[Reposition]]). If you are calculating your movement on your turn, the count continues through your whole turn, across every Action that moves you. If you move when it isn't your turn, you calculate it from the start: you don't keep track of the movement from your previous turn.
+When calculating distances and movement, each square counts as 1, but every second diagonal counts as 2 squares (1, 2, 1, 2...). Areas and ranges are measured the same way. Exceptions: Forced Movement and Reposition count each diagonal square as 1 (see [[Forced Movement]] and [[Reposition]]), and a [[Burst]] is measured in a straight line from its corner. If you are calculating your movement on your turn, the count continues through your whole turn, across every Action that moves you. If you move when it isn't your turn, you calculate it from the start: you don't keep track of the movement from your previous turn.
 
 - **Counting squares:** count the squares from one creature to the other, not the one they stand on. A creature next to you, even diagonally, is 1 square away.
 - **Elevation:** count the squares up or down as you count the squares on the map, then add them together like a diagonal: the larger count, plus half the smaller one (rounded down). A creature 4 squares away and 4 squares up is 6 squares away. How tall a creature is: see [[Size]].
@@ -55,7 +55,7 @@ An Action that lets you move gives a distance, written "Advance 5" or "Evade 2".
 
 ### Advance
 
-Advance is the normal movement, and the Action every creature uses to move. **You only move with an Action that moves you**: Advance, Evade, or another Action that says so (someone else moving you, with Forced Movement or Reposition, is not you moving). An Advance can trigger reactions.
+Advance is the normal movement, and the Action every creature uses to move. **You only move with an Action that moves you**: Advance, Evade, or another Action that says so (someone else moving you, with Forced Movement or Reposition, is not you moving). An Advance can trigger Reactions.
 
 **An Advance is one piece.** You move once, up to the distance, and stop: the movement you don't use is lost. You can't move part of an Advance, use another Action, then move the rest later. For instance, with Speed 5 you can't Advance 2, make a Basic Attack and then Advance the other 3: that is two Advance Actions.
 
@@ -65,11 +65,11 @@ A Reaction that triggers on your movement can fire only once for an Advance, at 
 
 ### Evade
 
-Evade is a type of movement that doesn't trigger reactions. You can't Evade into or pass through Difficult Terrain, except an ally's space, which an Evade ignores (see [[Movement|Creatures in your way]]). What an Evade costs is decided by the Action that lets you Evade, such as the [[Evade|Evade Action]]. The Evade Action doesn't have the Move trait.
+Evade is a type of movement that doesn't trigger Reactions. You can't Evade into or pass through Difficult Terrain, except an ally's space, which an Evade ignores (see [[Movement|Creatures in your way]]). What an Evade costs is decided by the Action that lets you Evade, such as the [[Evade|Evade Action]]. The Evade Action doesn't have the Move trait.
 
 An Evade is one piece too, and nothing fits inside it: if an Action lets you Evade 3 and you Evade 1 square, the other 2 squares are lost.
 
-When an Action allows you to Evade, you can use the movement as an Advance instead. By itself this brings no benefit, but it lets a creature move willingly through reactions, or through Difficult Terrain, where an Evade can't go. A creature that can't use Move Actions (Immobilized) or is Prone can't use the movement as an Advance either.
+When an Action allows you to Evade, you can use the movement as an Advance instead. By itself this brings no benefit, but it lets a creature move willingly through Reactions, or through Difficult Terrain, where an Evade can't go. A creature that can't use Move Actions (Immobilized) or is Prone can't use the movement as an Advance either.
 
 ### Movement Modes
 
@@ -302,7 +302,7 @@ The effect declares its pattern(s) after a colon, such as **[HT: Entering]** or 
 
 An [HT] effect with no declared pattern uses Entering and Turn by default.
 
-**Once per turn-cycle, counted from the hit.** Once an [HT] area affects a creature, it can't affect that creature again until the same turn of the next round (one turn-cycle's length, counted from that moment, whoever's turn it was), whatever its patterns. An area that appears on a creature just before its turn therefore doesn't affect it again when it walks back in during that turn; a creature that stays in the area is still affected once each turn: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once. **However many of its squares a creature enters, crosses or stands in, the area affects it once:** an [HT] area is one Hazardous Terrain, not one per square. Two different [HT] areas each affect a creature once.
+**Once per turn-cycle, counted from the hit.** Once an [HT] area affects a creature, it can't affect that creature again until the same turn of the next round (one turn-cycle's length, counted from that moment, whoever's turn it was), whatever its patterns. An area that appears on a creature just before its turn therefore doesn't affect it again when it walks back in during that turn; a creature that stays in the area is still affected once each turn-cycle: a creature that Advances into an area with Entering and Movement, or enters it and ends its turn there, is affected once. **However many of its squares a creature enters, crosses or stands in, the area affects it once:** an [HT] area is one Hazardous Terrain, not one per square. Two different [HT] areas each affect a creature once.
 
 **Several creatures at once.** When an [HT] area affects several creatures at the same moment (when it appears, or a Forced Movement drags them in together), roll its damage once and apply it to each, as for an Action's [[Several Targets|Tier]].
 
@@ -311,7 +311,7 @@ An [HT] effect with no declared pattern uses Entering and Turn by default.
 **Size.** An [HT] area affects a creature once regardless of its Size.
 
 > [!example]
-> A 2 Emanation of fire (Distance 10 sq.) has [HT: Entering, Turn]. A creature that walks into it takes [V] 1d8 Fi damage on entering; a creature already inside takes the same damage when it ends its turn there. A creature that enters, leaves and re-enters with a different Movement in the same turn-cycle is affected at most once. If the area appears on a creature during another creature's turn, that creature takes the damage then, and again only from that same turn of the next round on: walking out and back in during its own turn in between does nothing.
+> A 2 Emanation of fire (Distance 10 sq.) has [HT: Entering, Turn]. A creature that walks into it takes [V] 1d8 Fi damage on entering; a creature already inside takes the same damage when it ends its turn there. A creature that enters, leaves and re-enters with a different movement in the same turn-cycle is affected at most once. If the area appears on a creature during another creature's turn, that creature takes the damage then, and again only from that same turn of the next round on: walking out and back in during its own turn in between does nothing.
 
 ### Deadly Hazards
 
@@ -321,7 +321,7 @@ A creature that enters a Deadly Hazard voluntarily (by its own movement, or by c
 
 ## Obscuring Terrain
 
-**Obscuring Terrain** is any terrain that blurs or blocks Sight — smoke, mist, foliage, shimmering heat. An effect or terrain that creates it is written **[OT]** with a [[Senses|perception]] level (**Obscured** or **Hidden**) and, optionally, which directions it affects: **[OT: Obscured]** or **[OT: Hidden, In]**.
+**Obscuring Terrain** is any terrain that blurs or blocks Sight (smoke, mist, foliage, shimmering heat). An effect or terrain that creates it is written **[OT]** with a [[Senses|perception]] level (**Obscured** or **Hidden**) and, optionally, which directions it affects: **[OT: Obscured]** or **[OT: Hidden, In]**.
 
 When no directions are listed, an [OT] area affects **In, Out and Through** by default:
 
@@ -340,7 +340,7 @@ When no directions are listed, an [OT] area affects **In, Out and Through** by d
 
 **Reach** is how far your body reaches: how far you can interact with things in the world. By default, every Folk has a Reach of 1: you can reach 1 square from your position.
 
-When an Action shows "Reach" as its distance (touching an ally, grabbing an object, tripping a creature), it means your Reach. Weapons don't change your Reach: they have a [[Weapon Range|Range]] of their own (see Weapon Range, where a Reach above 1 adds to the Range of your melee weapons).
+When an Action shows "Reach" as its distance (touching an ally, grabbing an object, tripping a creature), it means your Reach. Weapons don't change your Reach: they have a [[Weapon Range|Range]] of their own (a Reach above 1 adds to the Range of your melee weapons).
 
 You can't target a creature or an object beyond the distance of an Action (its Reach or its range).
 
@@ -398,7 +398,7 @@ Blue tokens are allies and red-brown tokens are enemies. A badge is the Boon tha
 
 @@DIAGRAM:flanking2@@
 
-**Example 6: Two lines of fighters.** Two lines of fighters face each other, all of them against D, the second fighter on the left. No one stands on D's far side, so no one flanks it: a line holds against a line.
+**Example 6: Two lines of fighters.** Two lines of fighters face each other. D is the second fighter on the left. No one stands on D's far side, so no one flanks it.
 
 @@DIAGRAM:flanking3@@
 
@@ -413,7 +413,7 @@ A creature larger than one square (Large, 2 × 2 squares or bigger) that is targ
 A line that only touches the end of a wall isn't blocked.
 
 > [!tbd]
-> Targeting walls and objects (and the Breach trait, to hit a creature behind a wall you break) is not written yet.
+> Targeting walls and objects, and hitting a creature behind a wall you break, are not written yet.
 
 ## Cover
 
@@ -439,7 +439,7 @@ A line that only touches the end of a wall isn't blocked.
 
 Some Actions have an **Area**, written on its own line, for example **Area: 1 Emanation**. These Actions have the [[Area]] trait. An [Area] Action can also have a **Distance**, on the next line: how far from the creature using the Action its area can be placed, for example **Distance: 10 sq.** You need Line of Effect to the Point of Origin to place the area. With no Distance, an Emanation is around the creature that uses the Action.
 
-Every area spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square; for other areas, the point the Action says they start from (for example, the tip of a cone). Unless an area specifies a height (such as a Line, which is 1 square high), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
+Every area except a [[Trail]] spreads from a **Point of Origin**: for an Emanation, its target (a creature's space or a square); for a Line, your square, or the square you choose when it has a Distance (see [[Line]]); for a [[Burst]], its corner; for other areas, the point the Action says they start from (for example, the tip of a cone). Unless an area specifies a height (such as a Line, which is 1 square high), an Emanation, Burst, or Aura extends in all directions in 3D like a circle/sphere around its Point of Origin. The Point of Origin is a place, not the creature that uses the Action, which is still called the origin.
 
 **A dead creature isn't a target of an area,** and an area's effects don't affect it.
 
@@ -453,7 +453,7 @@ An Emanation, written with a value like **1 Emanation**, extends a number of squ
 
 If the Emanation is around the origin and stays on the map for a while (for example, it becomes Hazardous Terrain for 1 round), the origin's choice holds for as long as it lasts: the area affects the origin only if it chose to be affected.
 
-An Emanation around a creature extends that many squares from every square the creature occupies, so it follows the creature's Size. A 1 Emanation around a Medium (3) creature covers 3 × 3 squares (its square and the 8 around it); around a Huge (5) creature, which occupies 3 × 3, it covers 5 × 5. A **Distance** of 10 sq. means the Emanation is placed up to 10 squares from the creature using the Action; with no Distance, it is around that creature.
+An Emanation around a creature extends that many squares from every square the creature occupies, so it follows the creature's Size. A 1 Emanation around a Medium (3) creature covers 3 × 3 squares (its square and the 8 around it); around a Huge (5) creature, which occupies 3 × 3, it covers 5 × 5.
 
 @@DIAGRAM:emanation@@
 
@@ -471,7 +471,7 @@ A **Burst**, written with a value like **2 Burst**, is centered on a **corner**,
 
 A **Line**, written with a value like **Line 10**, is a straight row of squares.
 
-- **No Distance:** the Line starts from you. Its Point of Origin is the center of your square, as for an Aura, and its value is how far it reaches. The first square of the Line is the one next to you.
+- **No Distance:** the Line starts from you. Its Point of Origin is the center of your square, and its value is how far it reaches. The first square of the Line is the one next to you.
 - **With a Distance:** choose any square within that Distance that you have [[Line of Effect]] to as the Line's Point of Origin, and aim it in any direction from there. The Point of Origin is the first square of the Line, and **at least half of the Line's squares (rounded up) must be within the Action's Distance**: you can't place a Line at the edge of your Distance and point it away to extend your reach.
 
 **Aim** it at any square. Draw a segment from the center of the Point of Origin through the center of that square, and take one square per step along the segment's longer direction: at each step, the square whose center is nearest to the segment. The Line goes on past the square you aimed at until the next square would be farther from the Point of Origin than its value (counted like any distance: every second diagonal counts 2; for a Line with a Distance, the Point of Origin itself is the first square, so a Line 4 has 4 squares straight). Only those squares are the Line, never every square the segment touches. A Line 10 from you is 10 squares straight, 8 squares at a slope like 2 to 1 or 5 to 2, and 7 squares on a diagonal.
@@ -528,7 +528,7 @@ When you target something that is in Dim light, the target is Obscured (see [[Se
 
 ### Darkness
 
-When you target something that is in Darkness, you can't see it: it is Hidden if you perceive it some other way, and Unsensed if you don't (see [[Senses]]). Squares in darkness are Difficult Terrain for you.
+When you target something that is in Darkness, you can't see it: your other senses decide how you perceive it (usually Hidden, by Hearing), and it is Unsensed if none of them perceives it (see [[Senses]]). Squares in darkness are Difficult Terrain for you.
 
 ## Senses
 
@@ -572,7 +572,7 @@ The [[Hide]] Action makes you **Hidden** or **Unsensed** to some creatures **fro
 
 **Hide ends** against a creature when any of these happens:
 
-1. **It gains Sight of you without High Cover:** Hide ends against it. If you were Unsensed to it and you still have High Cover against it, you are Hidden to it instead.
+1. **It gains Sight of you:** if you have no High Cover against it, Hide ends against it. If you were Unsensed to it and you have High Cover against it, you are Hidden to it instead.
 2. **It finds you:** its [[Seek]], or an ally's [[Point Out]], improves how it perceives you.
 3. **You use an Action that isn't [Subtle]:** once that Action is resolved, Hide ends against every creature, and each perceives you with its own senses again. Attacking from Darkness leaves you Hidden by Hearing to the creature you attacked, not Clear: its senses still decide how it perceives you.
 
@@ -597,13 +597,13 @@ Other senses work in any light, but only within their range and conditions, and 
 > [!example]
 > A Goblin with Dark Sight stands in Darkness, and Krysta, who has only Sight and Hearing, stands in Bright torchlight. Krysta can only hear the Goblin, so it is Hidden to her: her Actions against it are Doomed, and its Actions against her are Favored. The Goblin sees Krysta Clearly.
 >
-> A Snake with Lesser Heatsight attacks Krysta in the same Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Bane (Field) still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
+> A Snake with Lesser Heatsight attacks Krysta, and both are in Darkness. Krysta is warm, so the Snake perceives her as Obscured (1 Bane on its Actions), while she only hears the Snake (Hidden: Doomed against it). The Snake is Favored against her, and its 1 Bane (Field) still counts: it rolls 3d12, keeps the two highest and subtracts 1 (see [[Favored and Doomed Rolls]]). In Dim light, the Snake's heatsight would give it nothing more than its Sight.
 >
 > A Cave Worm with Tremorsense loses Krysta when she climbs a rope: she is no longer on its ground. If she is also quiet (she Hides) and it is dark, she is Unsensed: the Worm can't target her. Had she stayed on the floor and used Hide, she would be Unsensed to it too, since a sense never ends Hide: the Worm would have to Seek her.
 >
 > Krysta and a Goblin, neither with Dark Sight, fight in Darkness. Each only hears the other, so each is Hidden to the other: both are Doomed against each other, and neither is Favored.
 
-The GM decides how each creature perceives each other when it isn't obvious.
+The GM decides how creatures perceive each other when it isn't obvious.
 
 ### Rules Every Sense Follows
 

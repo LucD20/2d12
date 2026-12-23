@@ -43,7 +43,7 @@ A **skill Check** is a [[Checks|Check]] that names a skill: an "Athletics Check"
 > [!example]
 > Dave tries to scare a smuggler into talking. He slams his fist on the table: an Intimidation Check with Body. The smuggler has seen worse in every port, so the GM raises the DC from 13 to 16. Had Dave calmly listed what he knows about the smuggler's family, the GM would have called it Intimidation with Appeal at DC 13.
 
-**In a fight,** a Check that names an Attribute ("Body Check") uses only that Attribute. A skill is added only when a card or a rule names it ("Medicine Check"), or when the GM calls for a skill Check for a task no card covers: climbing, forcing a door, recalling what a creature is. An Action's own roll, a Save and a Defense use only what they name, and [[Initiative]] adds no skill. In a fight, the card or the rule says what each Tier does, and a Critical follows [[Critical|Chapter 1]]; the rest of this chapter is for outside a fight.
+**In a fight,** a Check that names an Attribute ("Body Check") uses only that Attribute. A skill is added only when a card or a rule names it ("Medicine Check"), or when the GM calls for a skill Check for a task no card covers, such as forcing a door. An Action's own roll, a Save and a Defense use only what they name, and [[Initiative]] adds no skill. In a fight, the card or the rule says what each Tier does, and a Critical follows [[Critical|Chapter 1]]; the rest of this chapter is for outside a fight.
 
 ### Skill Points
 
@@ -107,7 +107,7 @@ A **Skill Talent** (see [[Leveling Up]]) changes what skill Checks can do outsid
 > [!example]
 > Drak fails to persuade a guard, and the guard turns on him. Zack steps in to draw the anger onto himself. Zack doesn't have Look at Me, so the guard is now angry at both of them, and the GM makes Zack's Intimidation Check Doomed, or gives it a few Banes. With Look at Me, he would make the same Check with no such penalty (the GM can still add Boons and Banes as the scene calls for).
 
-**How a Skill Talent is written:** it says what it does, then gives examples. It doesn't say "outside a fight" or "the GM sets the DC" on each card.
+**Reading a Skill Talent:** it says what it does, then gives examples. Each one is for outside a fight, and the GM sets the DC of any Check it asks for.
 
 ### Hidden Ways
 

@@ -1,7 +1,7 @@
 <!-- part: Part III: Reference -->
 # Chapter 6: Basic Actions
 
-Every creature can use these Actions, except that an NPC has no Basic Attack card (its own Basic attacks take its place) and no Steel Yourself (it has no Rally Points): see [[Basic attacks]].
+Every creature can use these Actions, except that an NPC has no Basic Attack card (its own Basic attacks take its place) and no Steel Yourself (it has no Rally Points): see [[An NPC's Basic attacks|Basic attacks]].
 
 @@CARD:Advance@@
 
@@ -64,7 +64,7 @@ Every creature can use these Actions, except that an NPC has no Basic Attack car
 @@CARD:Tend@@
 
 > [!tbd]
-> **Tend is a playtest version** (2026-11-21): it rolls Mind or Appeal against DC 13. It will become a **Medicine Check** (Mind or Body, plus your Medicine points; see [[Skill Checks]]) when the sheets show skills. Its job is the ally who can't Steel Yourself: one who is Down.
+> **Tend is a playtest version.** It will become a **Medicine Check** (see [[Skill Checks]]).
 
 @@CARD:Trip@@
 

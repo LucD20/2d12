@@ -4,7 +4,7 @@
 
 <p class="complexity">Complexity: <span class="stars">★★★★☆</span> (High)</p>
 
-<p class="intro">A Witch wears enemies down with hexes and curses. You work from behind the front line, keeping one eye on a marked foe so your curses linger while your allies close in.</p>
+<p class="intro">A Witch wears enemies down with hexes and curses. You work from behind the front line, keeping one eye on a hexed foe so your curses linger while your allies close in.</p>
 
 <div class="statblock">
 <div class="sbt">The Witch at a glance</div>
@@ -17,7 +17,7 @@
 <div class="sbr"><span class="lbl">Magic</span><span>one Path and two Schools at rank 1</span></div>
 </div>
 
-The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. [[Feed on Misery]] adds extra damage to your spells whenever a target already suffers from a condition. Like other full casters, you have no Hallmark Reaction and no Power Basic attack; your spells fill those roles.
+The Witch is a debuff caster who layers conditions on key enemies and keeps them running. You open with [[Hexing Stare]] or turn a regular spell into a hex with [[Lay a Hex]], then use [[Hold the Hex]] to extend active hexes while you keep Line of Effect. Once a round, [[Feed on Misery]] adds damage to a spell against a target that already suffers from a condition. As a caster class, you have no Hallmark Reaction and no Power Basic attack (see [[Hallmarks]]); your spells fill those roles.
 
 ## The Witch by Level
 
@@ -33,7 +33,7 @@ You start at rank 1 in one Path and two Schools, so you know **three spells** (s
 
 ### Hexes
 
-Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait. Once a hex lands, [[Hold the Hex]] extends it while you keep Line of Effect, and [[Feed on Misery]] adds damage to your spells against targets that already have a condition.
+Your [Witch] Actions are your hexes. [[Hexing Stare]] is always a hex and has the [[Innate]] trait, so you can cast it regardless of your ranks. Your other spells are not hexes unless [[Lay a Hex]] gives them the [Witch] trait.
 
 @@CARD:Hexing Stare@@
 

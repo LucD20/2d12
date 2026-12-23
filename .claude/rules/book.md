@@ -19,3 +19,4 @@ Claude Code loads this file when a file above is read; any other AI reads it by 
 - Trait groups: Roll, Requires, Kind, Damage, Keywords (`GROUPS` in build_rules.py). Weapon properties have no color. Text colors come from `CLASS_TOKEN` and the CSS variables.
 - Dist for areas: an Emanation is the 1-2-1 shape (a 2 Emanation = 21 squares); a Burst is on a corner. Light uses the same shapes and only matters where the TARGET is.
 - **The Core Rules stay general (Lucas, 2026-12-23):** no rule or example in a Core chapter names a class or a class's card, and nothing the game doesn't use now is described there; it goes to `rules-src/set-aside/`.
+- **Numbers on a card:** target counts are written in words (One enemy); distances, areas and other mechanical values use numerals. **A Skill Talent's card** doesn't repeat "outside a fight" or "the GM sets the DC": the chapter says it once. (Both moved here from the book, 2026-12-23.)

@@ -1,7 +1,7 @@
 <!-- part: Part III: Reference -->
 # Chapter 8: Conditions
 
-Some conditions are not on any card yet. Unless a card says otherwise, the same condition doesn't stack: if a creature gains a condition it already has, each keeps its own duration, and only the highest value applies (for a condition with a value, such as Vulnerable 3); when one ends, the other is still there (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to it; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
+Unless a card says otherwise, the same condition doesn't stack: if a creature gains a condition it already has, each keeps its own duration, and only the highest value applies (for a condition with a value, such as Vulnerable 3); when one ends, the other is still there (see [[Stacking]]). **A condition with a source**, such as Daunted of a creature, Provoked by one or Grabbed by one, comes from one source at a time: if you gain it from a different source, the new one replaces the old one, with its own duration. **It ends when its source goes Down or is Unconscious** (an object that is a source: when it is destroyed). The effect that gives a condition says how long it lasts (EoT or a number of rounds: see [[Rounds and Durations]]); a condition written with no duration lasts until the encounter ends (EoE), unless its entry says how it ends. **Ignoring a condition.** A creature that ignores a condition keeps it, but the condition does nothing to it; its duration still runs, and it works again when the creature stops ignoring it. The conditions that come from damage (Bloodied, Strained, Desperate, Dying, Shattered and Unconscious) are in [[Health States]].
 
 ### Blinded
 
@@ -21,7 +21,7 @@ Dazed always has a value, such as **Dazed 1**. When you become Dazed, you lose t
 The first time you deal damage on each of your turns, add **1d6!** to it (see [[Exploding Dice]]). The die deals one of the damages the Action deals, your choice before you roll it: its pool and its subtype. If the Action damages several creatures, you choose which one takes it. For a [[Save Actions|Save Action]], you choose it before the creatures roll their Saves; if that creature then takes no damage, the die is lost. Empowered has no value: you are Empowered or you aren't, and being Empowered twice changes nothing.
 
 > [!tbd]
-> The die grows at later Stages (with those Stages' numbers).
+> How the die grows at later Stages is not written yet.
 
 ### Exhausted
 
@@ -32,6 +32,8 @@ Exhausted always has a value, such as **Exhausted 2**. While you are Exhausted:
 - Your Resolve is reduced by 4 times the value.
 
 A lower Resolve lowers your Health Pool, but not your Rally Points: they use your Health Pool as if you weren't Exhausted. The [[Health Pool|floor]] of a third doesn't apply to it.
+
+Completing a [[Sleep]] lowers the value by 2.
 
 If your Resolve reaches 0, you must make a **Mind Save DC 13**. Resolve cannot go below 0.
 
@@ -76,7 +78,7 @@ You are Imperiled until you are no longer in a Deadly Hazard. Leaving one usuall
 
 ### Lingering
 
-**Lingering X (Attributes)** is damage that keeps coming: at the end of each of your turns, you take X damage, a number or dice rolled each time. It is Vigor damage when the Attributes are **Bo/In** and Resolve damage when they are **Mi/Ap**, unless the Lingering writes its pool before the value: **Lingering [V] 1 (Ap)** is Vigor damage with an Appeal Save. A Lingering can have a subtype, written after the value: **Lingering [R] 1d6 Ho (Mi/Ap)**: a wound that bleeds, a fire that clings, holy light that keeps burning.
+**Lingering X (Attributes)** is damage that keeps coming: at the end of each of your turns, you take X damage, a number or dice rolled each time. It is Vigor damage when the Attributes are **Bo/In** and Resolve damage when they are **Mi/Ap**, unless the Lingering writes its pool before the value: **Lingering [V] 1 (Ap)** is Vigor damage with an Appeal Save. A Lingering can have a subtype, written after the value: **Lingering [R] 1d6 Ho (Mi/Ap)**.
 
 The [[Shake Off]] Action can end it; its Save is against DC 13, or the DC the Lingering writes (**Lingering 1d6 (Bo/In; DC 15)**). Healing doesn't end a Lingering; the end of the encounter does (see [[End of Encounter]]).
 
@@ -105,7 +107,7 @@ Quickened always has a value, such as **Quickened 2**. **When your turn starts**
 
 ### Riled
 
-Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set (see [[The Four Attributes]]): your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Body and Instinct, is [[Winded]].
+Riled always has a value, such as **Riled 1**. Your Mind and Appeal are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Mind DC and Appeal DC, your Attribute Actions with them and your rolls on the Shattered Table. Its twin, for Body and Instinct, is [[Winded]].
 
 ### Slowed
 
@@ -123,4 +125,4 @@ Vulnerable always has a value, such as **Vulnerable 3**. Actions against you gai
 
 ### Winded
 
-Winded always has a value, such as **Winded 1**. Your Body and Instinct are lower by that value, for everything they set (see [[The Four Attributes]]): your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying and Shattered Tables. Its twin, for Mind and Appeal, is [[Riled]].
+Winded always has a value, such as **Winded 1**. Your Body and Instinct are lower by that value, for everything they set (see [[Arms, Power and Signature Modifiers|Chapter 5]]): your Checks and Saves with them, your Body DC and Instinct DC, your Attribute Actions with them and your rolls on the Dying Table. Its twin, for Mind and Appeal, is [[Riled]].

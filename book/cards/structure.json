@@ -76,11 +76,11 @@
    },
    {
     "label": "Tier 1",
-    "text": "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+    "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
    },
    {
     "label": "Tier 2",
-    "text": "Weakness (Fire) 2 (EoT)."
+    "text": "Weakness Fire 2 (EoT)."
    },
    {
     "label": "Tier 3",
@@ -806,16 +806,16 @@
   "area": null,
   "target": null,
   "traits": [],
-  "cost": "",
+  "cost": "Passive",
   "body": [
    {
     "label": "Passive",
-    "text": "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
+    "text": "You can use Shove and Trip without a free hand (using your Melee weapon's melee Range if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
    }
   ],
   "blocks": [],
   "after": [],
-  "passive": false
+  "passive": true
  },
  "Bulwark of Faith": {
   "name": "Bulwark of Faith",
@@ -1121,7 +1121,7 @@
      },
      {
       "label": "Tier 3",
-      "text": "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round)."
+      "text": "[V] 2[W] + [Mod]; Staggered (Reactions) (1 round); Dazed 1."
      }
     ]
    },
@@ -1137,7 +1137,7 @@
      "tiers": [
       "[V] 1d4! + [Mod]; Vulnerable 1 (1 round).",
       "[V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round); Vulnerable 1 (1 round).",
-      "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round); Vulnerable 1 (1 round)."
+      "[V] 2[W] + [Mod]; Staggered (Reactions) (1 round); Dazed 1; Vulnerable 1 (1 round)."
      ]
     }
    }
@@ -2055,7 +2055,7 @@
   "body": [
    {
     "label": "Passive",
-    "text": "Once per round, after you roll a [Weapon] Action with a [[Light (property)|Light]] weapon and before you roll its damage, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
+    "text": "Once a round, after you roll a [Weapon] Action with a [[Light (property)|Light]] weapon and before you roll its damage, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
    }
   ],
   "blocks": [],
@@ -2641,16 +2641,16 @@
   "traits": [
    "witch"
   ],
-  "cost": "",
+  "cost": "Passive",
   "body": [
    {
     "label": "Passive",
-    "text": "Once per round, when your [Spell] deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
+    "text": "Once a round, when your [Spell] Action deals damage to a creature that already has a condition or ongoing negative effect, it deals **1d4!** more damage to one such target (same pool and subtype as the spell)."
    }
   ],
   "blocks": [],
   "after": [],
-  "passive": false
+  "passive": true
  },
  "Feed the Pyre": {
   "name": "Feed the Pyre",
@@ -4693,7 +4693,7 @@
    },
    {
     "label": "Special",
-    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] would damage you. **Effect:** Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
+    "text": "While your **Earth Gate** is active, you can use this Action: **Living Stone (Interrupt)** · Encounter · 1R · [Kineticist, Magical] · Target: You · **Interrupt:** A [Strike] Action would damage you. **Effect:** Gain **4 Guard**, and your square becomes Difficult Terrain (EoE)."
    }
   ],
   "blocks": [],
@@ -6147,7 +6147,7 @@
    },
    {
     "label": "Ricochet",
-    "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to it). It takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies its own; none of the riders. No roll is made against it, and it isn't hit on a Tier: another card's Tier effects (Opening Shot, One More Arrow) don't apply to it."
+    "text": "The arrow can bounce to a second creature within 2 squares of the target that the target has Line of Effect to (you don't need Line of Effect to it). It takes half of the damage dealt to the target, before the target's Resistance, Weakness, Immunity and Guard (Chapter 1, Halving and splitting damage), then applies its own; none of the riders. No roll is made against it, and it isn't hit on a Tier: another card's Tier effects don't apply to it."
    },
    {
     "label": "Attack",
@@ -7740,7 +7740,7 @@
    },
    {
     "label": "Effect",
-    "text": "Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range (Chapter 15). This ends when you leave your square."
+    "text": "Until the end of your turn (EoT), your [Ranged, Strike] Actions gain 1 Boon and take no Bane for the far range (Chapter 3, Weapon Range). This ends when you leave your square."
    }
   ],
   "blocks": [],
@@ -7862,16 +7862,16 @@
   "area": null,
   "target": null,
   "traits": [],
-  "cost": "",
+  "cost": "Passive",
   "body": [
    {
     "label": "Passive",
-    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+    "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
    }
   ],
   "blocks": [],
   "after": [],
-  "passive": false
+  "passive": true
  },
  "Thwart Cut": {
   "name": "Thwart Cut",
@@ -8329,7 +8329,7 @@
     "body": [
      {
       "label": "Effect",
-      "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and its Tier 3 pushes the target 1 square."
+      "text": "Your next [Power, Strike] Action this turn has a Distance of 4 / 8 / 12 sq. if its own is shorter, and on a Tier 3 the target is Pushed 1."
      }
     ]
    }

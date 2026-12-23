@@ -42,8 +42,8 @@ The score is about the share of the party's Health the fight takes, on average d
 | An Elite and a Standard | 44 | Normal |
 | 3 Standards and a Grunt | 48 | Hard |
 | 3 Standards and 2 Grunts | 61 | Deadly |
-| 4 Standards | 63 | Deadly |
 | An Elite, 2 Grunts and 3 Minions | 62 | Deadly |
+| 4 Standards | 63 | Deadly |
 | 2 Elites | 75 | Deadly, the most |
 
 - **Why it isn't the CV added up:** every enemy more hits the party *and* keeps the others alive longer, so a fight's cost grows with the square of its enemies. One more Standard turns a normal fight into a Deadly one; a Grunt more makes it Hard.
@@ -53,17 +53,17 @@ The score is about the share of the party's Health the fight takes, on average d
 - **What the score doesn't see:** the dice (the same fight can take a third of the party's Health one night and all of it the next), Reactions, terrain, focus fire, and enemy Actions that hit several PCs at once. Treat it as the average fight, and the bands as wide.
 
 > [!tbd]
-> Not rebuilt yet: the caps (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.
+> Not written yet: the caps on an encounter (Minions a PC, a Boss); what an NPC of an earlier Stage counts for.
 
 > [!tbd]
-> How many fights a day between Rests holds: the old guide is two easy, two normal and one hard fight; to confirm at the table.
+> How many fights a day between Rests holds is not settled yet. A starting point: two easy, two normal and one hard fight.
 
 ### The normal fight
 
 **A normal fight scores about 38: three Standards against four PCs, a fight the party wins.** It is not an even match.
 
 - **It lasts 3 to 4 rounds.**
-- **It is built for a fresh party at Momentum 0:** full Health, Rally Points in hand. **Momentum doesn't change the budget:** it is the party's reward.
+- **It is built for a fresh party at Momentum 0:** full Health, Rally Points in hand. **Momentum doesn't change the score a fight is built for:** it is the party's reward.
 - **The enemies spread their attacks** as far as their Actions make them. Every enemy striking the same PC is the GM's choice, and it makes the fight harder than its CV says.
 
 ## The ranks
@@ -133,7 +133,7 @@ Grunts are for mixing in with other enemies: a fight of Grunts alone runs longer
 ### The Boss
 
 > [!tbd]
-> The Boss (a rank for a fight against a single creature, or one with one or two others) is not rebuilt yet: its turns, its Health and the rule that keeps a class from shutting it down come after the playtest of the four ranks above.
+> The Boss (a rank for a fight against a single creature, or one with one or two others) is not written yet.
 
 ## An NPC's numbers
 
@@ -181,11 +181,11 @@ A **role** names a creature's job in a fight: what its Actions do. It is a label
 | **Controller** | Sets conditions that land | Modifiers High, damage Low |
 | **Leader** | Helps its allies | All Moderate; its Actions carry its worth |
 
-- **Write the job into its Actions:** a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area. A role without its job is only a name.
+- **Write the job into its Actions:** a Soldier's Reaction punishes a moving enemy; an Artillery's Round Action is ranged or an Area.
 - **Mix roles in a fight:** enemies of one role make a flat fight.
 
 > [!tbd]
-> Not rebuilt yet: the numbers of Stages 1, 2 and 3 (their Attributes' range and usual total included); how a creature of a higher level is priced (it has more Actions and Features, as a PC does, so what "Pricing what a creature adds" counts as extra changes with its level).
+> Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' range and usual total included); how a creature of a higher level is priced.
 
 ### Speed, Size and Steadiness
 
@@ -236,7 +236,7 @@ Every NPC Action that attacks makes **three separate choices**:
 - **Its weapon is an item** from the [[Gear]] document, held as a PC holds one: it takes its hands and has its properties. **An Action linked to a weapon needs that weapon, in hand:** the weapon gives it its nature, not its numbers (its damage and Distance are the card's, and it has no Mastery or Weapon Technique). An Action linked to no weapon, such as a bite or a [Power] Action, needs nothing.
 - **Threatening.** An NPC threatens every enemy within the Distance of its melee Basic attack while it could use it (see [[Flanking]]); one with no melee Basic attack threatens no one.
 
-### Basic attacks
+### An NPC's Basic attacks
 
 **Every NPC has two Basic attacks by default:** normally a melee one and a ranged one, or one against each Defense. Each is 1 AP and At-will, and **they share one At-will count**, as a PC's At-will [Strike] Actions do (see [[Strike]]): the second one of a turn is Doomed, whichever it is.
 
@@ -291,9 +291,6 @@ One that loses its weapon (disarmed, the weapon broken) can't use the Actions li
 
 **These numbers are a margin, not a target.** A creature is never built to them exactly: they tell the GM whether something it adds is small (a rider that rarely lands) or worth a price (a second Reaction, a Lingering on every hit). Most riders on a Tier 3 move a creature's CV by less than the rounding.
 
-> [!tbd]
-> The old points engine, the price of a Frequency and the best-turn check are out.
-
 ### Tags in a card
 
 A creature's **Tags** are on its stat block's "Tag:" line (see [[Tags]]). **A creature, an ally or an enemy named by a Tag is one with that Tag:** "a Goblin ally" is an ally with the Goblin Tag; "an Undead enemy" is an enemy with the Undead Tag.
@@ -322,7 +319,7 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 > [!example]
 > A wolf is all body and little will: **Vigor 12, Resolve 7**. Its Defenses stay 14 and 14. Instinct +2, Body +1, Appeal 0, Mind −1; Medium, Reach 1, Steadiness 0.
 
-**5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
+**5. Write its Actions.** Two Basic attacks at its rank's numbers, with its damage rating applied (see [[An NPC's Basic attacks|Basic attacks]]); a 2 AP Round Action at its rank's reference; and, if you want them, **one Reaction and one Feature, which are free**. Write its role's job into them, and give it an answer to the back line.
 
 > [!example]
 > Its bite is its melee Basic attack, the Grunt's numbers; on a Tier 3 it drags the target down (Prone is worth about 4, and lands about one time in five: under a point, so it costs nothing). For its second Basic attack I want something against Ward Defense: a howl, a [Power] Action, so I write it as dice alone, 2d6 on a Tier 3 (an average of 7, the Grunt's 1 + 1d12 is 7½). A howl should frighten, so its Tier 3 leaves the target Daunted of the wolf until the end of its next turn: chasing a wolf that bites and backs off gets harder. Daunted costs the target about a Bane on each roll; at one time in five, that is under a point too. Its Round Action is the Skirmisher's job, a pounce that crosses the field: the Grunt's 11½ / 18. Its Feature, free, gets it out again. It gets no Reaction: I leave the free slot empty.
@@ -348,7 +345,7 @@ The steps below take a creature from an idea to its stat block. Each step is fol
 
 ## The playtest creatures (Stage 0, level 1)
 
-The four creatures of the next playtest, one for each rank. **Their numbers are playtest values.** The Flavor line of each card is in italics.
+Four creatures, one for each rank. **Their numbers are playtest values.** The Flavor line of each card is in italics.
 
 ### Goblin Sneak
 
@@ -395,7 +392,7 @@ The four creatures of the next playtest, one for each rank. **Their numbers are 
 
 ## The second playtest set (Stage 0, level 1)
 
-The creatures of the next playtests: the Ash Cult, a sect that burns its dead and its enemies on the same pyre, and its hounds. The hounds are the [[Building a creature, step by step|Wolf]] built above. **Their numbers are playtest values.** The Flavor line of each card is in italics.
+The Ash Cult, a sect that burns its dead and its enemies on the same pyre, and its hounds. The hounds are the [[Building a creature, step by step|Wolf]] built above. **Their numbers are playtest values.** The Flavor line of each card is in italics.
 
 ### Ash Acolyte
 
@@ -405,7 +402,7 @@ The creatures of the next playtests: the Ash Cult, a sect that burns its dead an
 
 - **Sickle Cut** (Basic attack; At-will, 1 AP; [Arms, Weapon, Melee, Strike]; Reach (1); one creature; Arms vs. Armor Defense). *A field tool, kept sharp for other work.* Tier 2: [V] 1d10 Sl. Tier 3: [V] 1 + 1d12 Sl. Critical: [V] 1d10! Sl.
 - **Ember Toss** (Basic attack; At-will, 1 AP; [Arms, Ranged, Strike]; 6 sq.; one creature; Arms vs. Armor Defense). *It flings a fistful of coals from the pouch at its belt.* Tier 2: [R] 1d10 Fi. Tier 3: [R] 1 + 1d12 Fi. Critical: [R] 1d10! Fi.
-- **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Handle, Magical, Spell]; 6 sq.; one creature; Instinct Save against its Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness (Fire) 2 (EoT). Tier 3: no effect.
+- **Anoint in Ash** (Spell; Round, 1 AP; Fire 1 • Alteration 1; [Power, Save, Ranged, Handle, Magical, Spell]; 6 sq.; one creature; Instinct Save against its Power DC, 13). *It flicks grave ash from its fingers, and where the ash lands your skin dries like kindling.* Tier 1: Weakness Fire 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In). Tier 2: Weakness Fire 2 (EoT). Tier 3: no effect.
 - **Ashfall** (Spell; Round, 2 AP; Fire 1 • Conjuration 1; [Power, Area, Incanted, Magical, Spell]; 6 sq.; Area: 1 Burst). *It opens its hands, and the ash of every pyre it has tended falls at once.* Effect: for 2 rounds, the Area is [OT: Obscured] for every creature that has no Fire Resistance or Fire Immunity. Overcast: Carry, Echo.
 - **Kindling** (Reaction; Encounter, 0R; [Last Gasp]). *They walk into the fire smiling, and the fire stays where they fell.* Trigger: the acolyte goes Down. The square it occupied becomes Hazardous Terrain for 2 rounds [HT: Entering]: [V] 2 Fi.
 

@@ -5,10 +5,10 @@
 
 1. **Attributes.** All four Attributes (Body, Mind, Appeal, Instinct) start at **0**.
 2. **Folk.** Apply your folk's Attribute changes (each folk is in the [[Folk]] document). It also gives you a **Vigor** and a **Resolve** bonus, a **Speed**, your **Reach** (1), your **Steadiness** and your **Size** (every folk so far is Medium (3)). **Choose one of its three folk features.**
-3. **Class.** Apply your class' Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, a **Arms Modifier**, a **Power Modifier** and **Defense points**. Your Speed is your folk's Speed plus your class' Speed Modifier.
+3. **Class.** Apply your class's Attribute increases. It also gives you a **high** and a **low Health value** (and the steps they grow by at each Stage), a **Rally** value, a **Speed Modifier**, an **Arms Modifier**, a **Power Modifier** and **Defense points**. Your Speed is your folk's Speed plus your class's Speed Modifier.
 4. **Choices.** When a folk or class says "or", pick one. A class's choices between two Attributes must be different from each other (see [[Distinct Choices]]). Choose which of your class's two Modifier values is your Arms Modifier and which your Power Modifier (see [[Arms, Power and Signature Modifiers]]). Place your Defense points in Armor Defense, Ward Defense or Health (see [[Defense Points]]). Choose which hand is your main hand (see [[Hands]]).
 5. **[[Health Pool]].** Assign your class's high Health value to Vigor or to Resolve and the low one to the other, then add your folk's bonuses and your Defense points in Health (neither can be under a third of the total, rounded up). Your Health Pool is the two added together.
-6. **[[Rally Points]]** = your class' Rally value + 1 (it grows with your [[Stages|Stage]]).
+6. **[[Rally Points]]** = your class's Rally value + 1 (it grows with your [[Stages|Stage]]).
 7. **Level 1.** Take what your class's level list gives at level 1 (see [[Leveling Up]]). Weapons and armor are in the [[Gear]] document.
 8. **Skills.** Spend your skill points and write your two Knowledge subjects (see [[Skill Points]]).
 
@@ -38,7 +38,7 @@ Each class is written in its own document.
 
 Some classes give you one or both of these at level 1:
 
-- A **Hallmark Action**: a choice of two Actions that are the class's fantasy; you take one, and the other is not yours.
+- A **Hallmark Action**: a choice of two Actions; you take one, and the other is not yours.
 - A **Hallmark Reaction**: a choice of two Reactions, the same way.
 
 **A caster class** gives no Hallmark Reaction: its Reactions are spells. It also gives no Power Basic attack (see [[Basic Attack]]).
@@ -47,10 +47,10 @@ Some classes give you one or both of these at level 1:
 
 Each class has a **level list**: what you gain at each level (Features, Actions and choices). When you reach a new level, you take what its entry gives you. **Levels give options; Stages change the numbers** (below).
 
-At level 1, whatever your class, you also gain a Skill Talent, your skill points, two Knowledge subjects and your folk feature.
+At level 1, every class's list gives you one Skill Talent. Besides what the list gives, you have your skill points, two Knowledge subjects and your folk feature.
 
 > [!tbd]
-> Only level 1 is in the book for now. Levels 2 and above come back when level 1 is finished.
+> Only level 1 is in the book for now.
 
 ### Talents
 
@@ -61,7 +61,7 @@ A **Talent** is a feature any character can take, apart from their class. The le
 Every Talent has a **category**, written on its card (**Combat Talent**, **Skill Talent**). A card that names a category means the Talents of that category you have: "one of your Combat Talents".
 
 > [!tbd]
-> The Talents are set aside for now, apart from the playtest PCs' Talents (the [[Playtest Talents]] document) until level 1 of the classes is finished. **Every other Talent slot stays empty** until they are written again. The first Skill Talents are in [[Skill Talents]].
+> Only two groups of Talents are written: the playtest PCs' Talents (the [[Playtest Talents]] document) and the first Skill Talents ([[Skill Talents]]). **Every other Talent slot stays empty.**
 
 ### Stages
 
@@ -121,4 +121,4 @@ They grow with your [[Stages|Stage]]: you gain 1 Defense point at **Stage 1** (l
 > Lana has 3 Defense points. She puts all three in Armor Defense: AD 14, WD 12. Two in Armor Defense and one in Health would give her AD 13, WD 12 and 4 more Vigor or Resolve. At level 4 she gains a point and puts it in Ward Defense: AD 14, WD 13.
 
 > [!tbd]
-> The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeholder: it is set when the classes' Stage Health steps are written. The 4 at Stage 0 holds.
+> The Health a point gives at Stages 1, 2 and 3 (5, 6 and 8) is a placeholder. The 4 at Stage 0 is not.

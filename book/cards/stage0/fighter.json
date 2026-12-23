@@ -17,7 +17,7 @@
   },
   {
    "name": "Combat Hallmark",
-   "category": "Fighter Feature",
+   "category": "Weaponmaster Feature",
    "level": 1,
    "flavor": "You drill one move until your hands find it without thought.",
    "body": [
@@ -33,7 +33,7 @@
   },
   {
    "name": "Fundamentals",
-   "category": "Fighter Feature",
+   "category": "Weaponmaster Feature",
    "level": 1,
    "flavor": "Every soldier learns the basics; you never stopped sharpening them.",
    "body": [
@@ -47,29 +47,31 @@
    "name": "Through the Press",
    "category": "Weaponmaster Feature",
    "level": 1,
+   "cost": "Passive",
    "flavor": "You lower your shoulder and plow straight through the press.",
    "body": [
     {
      "label": "Passive",
-     "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter a healthy enemy's space or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
+     "text": "Your Charge requires only **2 squares** (instead of 3) and can pass through Difficult Terrain (including allies' and Bloodied enemies' spaces; you still can't enter the space of an enemy that isn't Bloodied, or end in another creature's space). On Tier 2 or 3 of its Basic Attack, the target is **Pushed 1** (and **Prone** on Tier 3 if it is Bloodied)."
     }
    ]
   },
   {
    "name": "Brutish Grip",
-   "category": "Fighter Feature",
+   "category": "Weaponmaster Feature",
    "level": 1,
+   "cost": "Passive",
    "flavor": "You don't need a free hand when the haft of your weapon hits just as hard.",
    "body": [
     {
      "label": "Passive",
-     "text": "You can use Shove and Trip without a free hand (using your Melee weapon's Reach if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
+     "text": "You can use Shove and Trip without a free hand (using your Melee weapon's melee Range if greater), and you may roll your **Signature Modifier** instead of Body or Instinct, against the Defense of your choice among those the Action lists."
     }
    ]
   },
   {
    "name": "Press the Advantage",
-   "category": "Fighter Feature",
+   "category": "Weaponmaster Feature",
    "level": 1,
    "flavor": "Every step it gives up, you take.",
    "cost": "Passive",
@@ -82,7 +84,7 @@
   },
   {
    "name": "Second Wind",
-   "category": "Fighter Feature",
+   "category": "Weaponmaster Feature",
    "level": 1,
    "flavor": "You've been hit before. You know how to breathe through it.",
    "cost": "Passive",

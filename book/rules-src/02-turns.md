@@ -17,7 +17,7 @@ Initiative is a **zipper**. The creatures are split into however many different 
 > [!example]
 > Victor rolls 14, Paul 13, Wes 10, Goblin Warrior 12 and Goblin Scoundrel 10. The PCs' highest result is 14 and the enemies' is 12, so the order is: Victor, Goblin Warrior, Paul, Goblin Scoundrel, Wes.
 >
-> In a three-way fight, Mark rolls 13 and Nick 9, the enemies Goblin Warrior 12 and Goblin Scoundrel 8, and a third group Kobold Mage 13 and Kobold Shaman 5. Mark and the Kobold Mage tie at 13 and the PC goes first (see Ties, below): the order is Mark, Kobold Mage, Goblin Warrior, Nick, Kobold Shaman, Goblin Scoundrel.
+> In a three-way fight, Mark rolls 13 and Nick 9, the enemies Goblin Warrior 12 and Goblin Scoundrel 8, and a third group Kobold Mage 13 and Kobold Shaman 5. Mark and the Kobold Mage tie at 13 with the same Attribute Modifier, so the PC goes first (see Ties, below): the order is Mark, Kobold Mage, Goblin Warrior, Nick, Kobold Shaman, Goblin Scoundrel.
 
 **Ties** are broken by the higher Attribute Modifier used for the Initiative roll. If they are still tied, the Friendly creature (a PC or an ally of the PCs) goes first.
 
@@ -32,7 +32,7 @@ Some abilities happen **at the start of an encounter**. After Initiative is roll
 
 ### Swapping Initiative
 
-On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round. The ally takes the turn now, at your place in the order, and gains its AP as normal.
+On your turn, if you haven't taken any Actions yet and aren't Down, you can spend **1 AP** to swap places in the turn order with an ally who hasn't had a turn this round. The ally takes the turn now, at your place in the order, with the AP it has, and regains AP at the end of it as usual.
 
 You then act at the ally's old place: your turn is paused until then. The AP you have left are **frozen**: they pay for nothing, not even a Reaction. Your EoT effects wait too. When your new place comes, you finish your turn with those AP; at its end, your EoT effects end and you regain AP as usual. You can't swap again that round.
 
@@ -41,41 +41,41 @@ You then act at the ally's old place: your turn is paused until then. The AP you
 
 ## Turns and Rounds
 
-A **turn** is the time one creature acts, from the start of their turn to the end of it. A **[[Rounds|round]]** is one full cycle of turns. Limits that say "per turn" count each turn separately, including other creatures' turns: you can make up to 3 Strikes in your turn, and up to 3 more (as reactions) in another creature's turn.
+A **turn** is the time one creature acts, from the start of their turn to the end of it. A **[[Rounds|round]]** is one full cycle of turns. Limits that say "per turn" count each turn separately, including other creatures' turns: you can make up to 3 Strikes in your turn, and up to 3 more (as [[Reactions]]) in another creature's turn.
 
 A **turn-cycle** is the period from the start of a creature's turn to the start of that creature's next turn. In the order "Victor, Goblin Warrior, Paul, Goblin Scoundrel, Wes", Wes's turn-cycle runs from the start of Wes's turn to the start of Wes's next turn.
 
 ## Action Points
 
-You spend **Action Points (AP)** to do things on your turn, and to pay for [[Reactions]] on any turn. Most creatures have **4 AP**: they start an encounter with 4 and regain 4 at the end of each turn. Some have fewer or more: a [[Minions|Minion]] or a [[Grunts|Grunt]] has 3 (see [[The ranks]]), and effects can change it.
+You spend **Action Points (AP)** to do things on your turn, and to pay for [[Reactions]] on any turn. Most creatures have **4 AP**: they start an encounter with 4 and regain 4 at the end of each of their turns. Some have fewer or more: a [[Minions|Minion]] or a [[Grunts|Grunt]] has 3 (see [[The ranks]]), and effects can change it.
 
 At the **end of your turn**, after everything else that happens then, you **regain AP**: you lose any AP you didn't use and gain your AP again (4 for most creatures). Those AP are your next turn's. A Reaction is paid with the AP you have at that moment. On your own turn, that is your turn's AP. On another creature's turn, it is the AP you regained for your next turn, so each AP you spend reacting is one fewer on your next turn.
 
 ### Unspent AP
 
-AP you haven't spent when your turn ends are lost: you regain your AP (4 for most creatures), never that many more. Nothing else comes of them.
+AP you haven't spent when your turn ends are lost: they don't add to the AP you regain.
 
 > [!example]
 > Drak ends his turn with 1 AP left: he loses it and regains 4. During the goblins' turns he uses a Reaction (1R) on an ally, so his next turn starts with 3 AP. At its end he regains 4 again.
 
 ### A Turn With 0 AP
 
-If you have 0 AP when your turn starts (after any [[Quickened]] AP gained at the start of the turn), the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you are tapped out and can't take any Action in it — not even a 0 AP Action.
+If you have 0 AP when your turn starts (after any [[Quickened]] AP gained at the start of the turn), the turn still starts and ends as usual (what happens at its start and at its end still happens, and you regain your AP at its end), but you can't take any Action in it, not even a 0 AP Action.
 
 ### Losing and Gaining Action Points
 
 When something gives or takes Action Points, it says whether it happens **now** or **when you regain AP**.
 
-- **Now.** "The target loses 1 AP" means they lose 1 AP they have right now; if they have none, it has no effect. A card that wants the loss to carry over to the next turn writes [[Dazed]]. "The target gains 1 AP" means they gain 1 AP right now. Unless otherwise stated, you can't have more than 4 AP. Between your turns, the AP you have are the ones you regained at the end of your last turn: a loss then comes out of your next turn.
+- **Now.** "The target loses 1 AP" means they lose 1 AP they have right now; if they have none, it has no effect. A loss that can also take AP from your next turn is [[Dazed]]. "The target gains 1 AP" means they gain 1 AP right now. Unless otherwise stated, you can't have more than 4 AP. Between your turns, the AP you have are the ones you regained at the end of your last turn: a loss then comes out of your next turn.
 - **When you regain AP.** A change to the AP you regain at the end of your turn is the [[Slowed]] condition: Slowed 1 means you regain 1 AP less. [[Quickened]] gives you AP at the start of your turn instead: Quickened 1 means you gain 1 AP more when that turn starts.
 
 ## Reactions
 
 A **Reaction** is an Action you use in response to something another creature does. Its card has an **Interrupt** or a **Trigger** line that says what it responds to, and which of the two it is decides when it happens. Its cost is written with an R, such as **1R**: it uses that many Action Points, but only as a response. A **0R** Reaction uses no AP; its Frequency still limits it.
 
-- **Paying:** A Reaction is paid with your **AP**: on your own turn with that turn's AP, on another creature's turn with the AP you regained at the end of your last turn (see [[Action Points]]). There is no other point to pay with, and no rule limits how many Reactions you use: each card's Frequency and its Interrupt or Trigger limit it.
+- **Paying:** A Reaction is paid with your **AP**: on your own turn with that turn's AP, on another creature's turn with the AP you regained at the end of your last turn (see [[Action Points]]). No rule limits how many Reactions you use: each card's Frequency and its Interrupt or Trigger limit it.
 - **Only in an encounter:** Reactions are used during an encounter, and only by the creatures taking part in it. Outside an encounter, and for a creature that isn't part of it, no Reaction triggers.
-- **No Reaction by default:** No creature has a Reaction of its own: every Reaction comes from a class, an item or a creature's entry. Moving away from an enemy doesn't let it attack you, unless it has a Reaction that says so.
+- **No Reaction by default:** No creature has a Reaction of its own: every Reaction comes from a class, a folk, a Talent, a spell, an item or a creature's entry. Moving away from an enemy doesn't let it attack you, unless it has a Reaction that says so.
 - **Interrupt:** An Interrupt happens **before** the moment it names: "Interrupt: The target would enter a square adjacent to you" happens before the creature enters that square (see [[Entering a Square]]). An Interrupt can say that part of its effect happens after the triggering Action ("after the damage, they are Slid 1"): that part waits for it. An Interrupt on a creature that **would damage** someone happens once the triggering Action's roll is made and its damage is known, before that damage is dealt: the Reaction can't change that roll.
 - **Trigger:** A Trigger happens **after** the moment it names, which can be in the middle of an Action: "Trigger: The target moves away from you" happens after the first square that takes it farther, while it is still moving; "Trigger: A creature deals damage to you" happens after you take that damage.
 - **Interrupts before Triggers:** When an Interrupt and a Trigger respond to the same Action, every Interrupt resolves before any Trigger.
@@ -125,22 +125,22 @@ Every Reaction has a Target line, and its Interrupt or Trigger is written about 
 
 **To use a Reaction** you need [[Line of Effect]] to its target, as for every Action. You must also **perceive** the target and the triggering creature (see [[Senses]]): Hidden is enough; Unsensed is not. A [[Last Gasp]] Reaction is the exception: its user needn't perceive the creature that took it Down. Another creature the Interrupt or Trigger names needs neither: for "A Goblin ally goes Down" you perceive the creature that put it Down, not the fallen goblin.
 
-A Reaction can also do something to the triggering creature when it isn't the target: for example, its target is an ally, and it Taunts the attacker. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
+A Reaction can also do something to the triggering creature when it isn't the target: for example, its target is an ally, and it makes the attacker [[Provoked]]. That needs Line of Effect to the triggering creature too, like anything a card does to a creature (see [[Targets of Effects]]); without it, that part doesn't happen and the rest does.
 
 A feature that says "when..." waits for a moment: you must perceive the creatures it names. What it then does to a creature needs Line of Effect like anything else.
 
 > [!example]
-> Zack has a Reaction that halves damage and Taunts the attacker: "Target: One ally. Interrupt: An enemy would damage the target with a [Strike] Action." An orc, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses the Reaction, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
+> Zack has a Reaction that halves the damage and makes the attacker Provoked: "Target: One ally. Interrupt: An enemy would damage the target with a [Strike] Action." An orc, around a corner from him, shoots Nari, who stands 3 squares from Zack in the open. Zack has Line of Effect to Nari and hears the orc: he uses the Reaction, and Nari takes half of the damage. He has no Line of Effect to the orc, so the orc isn't Provoked. Had Nari been the one behind the wall, Zack couldn't have used it at all.
 
 > [!example]
 > Zack has another Reaction: "Trigger: An enemy within 3 squares of you moves. Target: The triggering creature." A goblin 2 squares from him, on the other side of a wall, runs off. Zack hears it, but the Reaction targets the goblin and he has no Line of Effect to it: he can't use it.
 
 > [!example]
-> Zack has a Feature: "when an ally becomes Bloodied or goes Down, your Escalation increases by 1". Nari becomes Bloodied behind a wall, 6 squares from Zack. Zack hears him (within 10 squares), and the Feature does nothing to Nari, so it needs no Line of Effect: his Escalation increases. At 12 squares behind that wall, out of sight and hearing, it wouldn't.
+> Zack has a Feature: "when an ally becomes Bloodied or goes Down, you gain 1 Boon on your next roll". Nari becomes Bloodied behind a wall, 6 squares from Zack. Zack hears him (within 10 squares), and the Feature does nothing to Nari, so it needs no Line of Effect: Zack gains the Boon. At 12 squares behind that wall, out of sight and hearing, he wouldn't.
 
 ### Disrupting Actions
 
-When an Action is **disrupted**, what is left of it doesn't happen, and the resources and AP spent on it are wasted. Some Actions can disrupt another Action, usually with a Critical.
+When an Action is **disrupted**, what is left of it doesn't happen, and the resources and AP spent on it are wasted. Some Actions can disrupt another Action.
 
 A Reaction disrupts an Action only when its card says so. When an Interrupt does, the Action never starts and nothing of it happens. When a Trigger does, the Action stops where it is (see below).
 
@@ -365,7 +365,7 @@ An effect that lasts a number of rounds counts down by 1 at the end of the initi
 ### Fading
 
 > [!tbd]
-> A trial rule (Lucas, 2026-12-01), for the next playtests.
+> A trial rule.
 
 A condition with a value can last **Fading**: it counts down like an effect that lasts as many rounds as its value (see [[Rounds]]), and **its value goes down by 1 at each count.** At 0, the condition ends. Vulnerable 2 (Fading) gives 2 Boons for a round, then 1 for a round.
 
@@ -385,7 +385,7 @@ When an effect lasts until the encounter ends, it is marked **EoE**.
 
 ### Toggle
 
-An effect marked **Toggle** lasts until you switch it off. Using its Action again switches it off instead. Switching it off costs nothing, and you can do it at any time, even outside your turn. It also ends when the encounter ends, and when what it needs stops ("while your Fire Gate is active").
+An effect marked **Toggle** lasts until you switch it off. Using its Action again switches it off instead. Switching it off costs nothing, and you can do it at any time, even outside your turn. It also ends when the encounter ends, and when what it needs stops (a Toggle whose card says "while" something is true ends when it no longer is).
 
 ### When a Creature Dies
 
@@ -414,7 +414,7 @@ An Action whose card says **Escalation N** can be used only while your Escalatio
 
 **Momentum** is the edge your party builds over an expedition: a number from **0 to 4** that the whole party shares. Each of you starts an encounter at Escalation 1 + Momentum, so at 5 at most.
 
-- **Gaining:** +1 after each encounter the party overcomes. Until scenes outside a fight have rules, the GM says which of them count (a negotiation, a sneak past a guard post).
+- **Gaining:** +1 after each encounter the party overcomes. The GM says which scenes outside a fight count (a negotiation, a sneak past a guard post).
 - **Losing:** -1 each time a PC goes Down, and -1 at each [[Sleep]]. If the party retreats from an encounter, it loses all of it.
 - **A [[Rest]]** clears it: you leave a Rest with Momentum 0.
 - It is never under 0 or above 4.

@@ -6,7 +6,7 @@
 Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon Technique**, which you unlock with [[Mastery]]. A Weapon Technique can only be used with the weapon it belongs to, while you wield it: its [Weapon] Actions use that weapon, never another one.
 
 > [!example]
-> A Paladin with a Arms Modifier of +1 deals [V] 6 + 1d4! + 1 Sl on a Tier 2 with a Longsword Basic Attack: 8 to 10, and more when the die explodes.
+> A character with an Arms Modifier of +1 deals [V] 6 + 1d4! + 1 Sl on a Tier 2 with a Longsword Basic Attack: 8 to 10, and more when the die explodes.
 
 ### Weapon Damage [W]
 
@@ -19,13 +19,13 @@ Each weapon belongs to a [[Weapon Groups|Weapon Group]] and has its own **Weapon
 ### Reading the Weapon Tables
 
 - **Group:** its [[Weapon Groups|Weapon Group]].
-- **Subtype:** the damage subtype of its Strikes. Where more than one is listed (such as **Slash / Pierce**), the first is the default and you may choose any of them when you Strike.
+- **Subtype:** the damage subtype of its Strikes (more than one listed: see [[Weapon Damage]]).
 - **Range:** in squares. Melee weapons have a [[Weapon Range|Range]] too: 1 for most of them. For a ranged weapon, the first number is the normal range, the second the far range (1 Bane) and the third the maximum range (2 Banes).
 - **Damage:** Tier 1 / Tier 2 / Tier 3, all [V]. Tier 1 is 0 for every weapon. A [[Thrown]] weapon's damage is for the weapon in hand.
 - **Rung:** Basic, Advanced or Exotic (see [[Mastery]]). Only Basic weapons are written so far.
 
 > [!tbd]
-> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Nadziak, the Mattock, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then (its old one left the book, Lucas 2026-11-25). Those ten are the model.
+> **Every weapon in these tables except the Arming Sword, the Longsword, the Kukri, the Dirk, the Nadziak, the Mattock, the Buckler, the Round Shield, the Hunting Bow and the Recurve Bow is a placeholder**, made to playtest and to fill the tables: its numbers and its properties are rewritten when its Weapon Group is, and it has no Weapon Technique until then. Those ten are the model.
 
 ### Melee
 
@@ -121,7 +121,7 @@ You have two hands: your **main hand** and your **off hand**. You choose which i
 > [!example]
 > Steven holds an Arming Sword in each hand. A Basic Attack with the one in his main hand has no Bane for his hands; one with the Arming Sword in his off hand takes 2 Banes.
 
- A weapon with the **Two-handed** property must be held with both hands: [Strike, Weapon] Actions with it held in one hand **take 3 Banes, and the off-hand Banes too if that hand is your off hand**. A weapon or your Fists in the other hand don't take them.
+A weapon with the **Two-handed** property must be held with both hands: [Strike, Weapon] Actions with it held in one hand **take 3 Banes, and the off-hand Banes too if that hand is your off hand**. A weapon or your Fists in the other hand don't take them.
 
 Actions with the [[Handle]] trait need a free hand; [[Release]] and [[Regrip]] change what your hands hold.
 
@@ -148,7 +148,7 @@ A **Firearm** (placeholder rule) shoots with powder, such as a pistol or a muske
 
 #### Light (property)
 
-A **Light** weapon (placeholder rule) is a small melee weapon you hold in one hand. In your off hand, a Light weapon takes **1 Bane** instead of 2 (see [[Hands]]). Some Actions need a Light weapon, such as the Archer's Darting Blade.
+A **Light** weapon (placeholder rule) is a small melee weapon you hold in one hand. In your off hand, a Light weapon takes **1 Bane** instead of 2 (see [[Hands]]). Some Actions need a Light weapon.
 
 #### Long
 
@@ -182,7 +182,7 @@ A weapon with the **Non-threatening** property doesn't threaten: you can't flank
 
 A weapon with the Reload property (placeholder rule) doesn't need to be reloaded every time you use it: you can reload quickly between shots. But you can make a more powerful shot that does require a reload.
 
-Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1[D]**: your weapon's die on that Tier, rolled once more (see [[Weapon Damage]]; a Tier whose weapon damage has no die adds nothing). It has nothing to do with [[Empowered]]. After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
+Before you roll a Weapon Strike with the weapon, you can choose to make a **Reload Shot**: the Strike is **[[Favored and Doomed Rolls|Favored]]**, and its damage adds **1[D]** (see [[Weapon Damage]]). After the shot, you must Reload before you can use that weapon again. See the Reload Action in [[Chapter 6: Basic Actions]].
 
 #### Shield (property)
 
@@ -190,15 +190,15 @@ A weapon with the **Shield** property has a value, such as **Shield 1**. While y
 
 #### Shove (property)
 
-You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+You can use the [[Shove]] Basic Action while wielding a weapon with the **Shove** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach).
 
 #### Trip (property)
 
-You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+You can use the [[Trip]] Basic Action while wielding a weapon with the **Trip** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach).
 
 #### Relocate (property)
 
-You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's Reach if it is greater than yours).
+You can use the [[Relocate]] Basic Action while wielding a weapon with the **Relocate** property without needing a free hand (using the weapon's melee Range if it is greater than your Reach).
 
 #### Puncture
 
@@ -209,7 +209,7 @@ A weapon with the **Puncture** property has a value and an [[Armor Materials|arm
 
 #### Vicious
 
-On a [[Critical]], a [Strike, Weapon] Action with a **Vicious** weapon adds **1[D]** to its damage: the weapon's die on that Tier, rolled once more (see [[Weapon Damage]]).
+On a [[Critical]], a [Strike, Weapon] Action with a **Vicious** weapon adds **1[D]** to its damage (see [[Weapon Damage]]).
 
 ### Weapon Groups
 
@@ -240,7 +240,7 @@ Mastery belongs to you, not to the weapon you hold: it is for a kind of weapon (
 **Basic, Advanced and Exotic weapons.** Every weapon is on one of three rungs. Anyone can use a **Basic** weapon. [Strike] Actions with an **Advanced** weapon are [[Favored and Doomed Rolls|Doomed]] while your Mastery with it is below 10, and with an **Exotic** weapon while it is below 20: you reach them by using the simpler weapons of the group. An Advanced weapon's Technique is unlocked at 10 like any other, an Exotic weapon's at 20.
 
 > [!tbd]
-> Only the two Basic swords, the two Basic knives, the two Basic shields and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, and how classes or Talents grant Mastery beyond a class's starting Mastery.
+> Only the two Basic swords, the two Basic knives, the two Basic shields, the two Basic picks and the two Basic bows are written this way so far, each with its Weapon Technique. Not written yet: each weapon's unlocks at 20, 30, 45 and 60, the Advanced and Exotic weapons, a rule to help a table that fights less than about five times a level, and how classes or Talents grant Mastery beyond a class's starting Mastery.
 
 ### Fists
 
@@ -252,7 +252,7 @@ Every creature counts as having **Fists**. They are a weapon like any other, wit
 
 ## Armor
 
-Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense Points]]). **Any character can wear any armor**: there is no Armor Training. Each armor is **Light**, **Medium** or **Heavy**: its category sets its drawbacks, and the armor gives you **one passive**, written on its entry. A passive works by itself: you never spend AP on it or choose to use it. You can wear only one armor at a time.
+Your **Armor Defense** is 11 + the Defense points you put in it (see [[Defense Points]]). **Any character can wear any armor.** Each armor is **Light**, **Medium** or **Heavy**: its category sets its drawbacks, and the armor gives you **one passive**, written on its entry. A passive works by itself: you never spend AP on it or choose to use it. You can wear only one armor at a time.
 
 **Wearing no armor.** While you wear no armor, your Armor Defense is lowered by 2. You wear no armor when you wear no Light, Medium or Heavy armor: clothes and robes are no armor.
 

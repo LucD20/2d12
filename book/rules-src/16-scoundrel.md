@@ -16,7 +16,7 @@
 <div class="sbr"><span class="lbl">Defense points</span><span>2</span></div>
 </div>
 
-The Scoundrel is a frontline skirmisher built around stacking Boons and cashing them in for damage. You work alongside allies to flank and set up openings, trade Boons into heavier Light-weapon strikes, and use taunts or dirty tricks to throw enemies off balance.
+The Scoundrel is a frontline skirmisher built around stacking Boons: the more you have on a Light-weapon strike, the more damage it can deal. You work alongside allies to flank and set up openings, and use taunts or dirty tricks to throw enemies off balance.
 
 ## The Scoundrel by Level
 
@@ -32,7 +32,7 @@ Start with **Mastery 5** in one Light Melee weapon or shield of your choice (see
 
 ### Scoundrel Features
 
-[[Dirty Fighting]] lets you trade Boons on a Light-weapon strike for extra damage, and [[Gang Up]] makes flanking easier alongside allies.
+[[Dirty Fighting]] adds damage to a Light-weapon strike for each Boon on its roll, and [[Gang Up]] makes flanking easier alongside allies.
 
 @@CARD:Dirty Fighting@@
 

@@ -11,7 +11,7 @@
    "body": [
     {
      "label": "Passive",
-     "text": "Once per round, after you roll a [Weapon] Action with a [[Light (property)|Light]] weapon and before you roll its damage, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
+     "text": "Once a round, after you roll a [Weapon] Action with a [[Light (property)|Light]] weapon and before you roll its damage, you can make it deal [R] 1d4! Ps more for each Boon that counts on its roll (against each target, its own Boons). With no Boon that counts, you can't use it."
     }
    ],
    "foundry": {
@@ -271,7 +271,7 @@
       },
       {
        "label": "Tier 3",
-       "text": "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round)."
+       "text": "[V] 2[W] + [Mod]; Staggered (Reactions) (1 round); Dazed 1."
       }
      ]
     },
@@ -287,7 +287,7 @@
       "tiers": [
        "[V] 1d4! + [Mod]; Vulnerable 1 (1 round).",
        "[V] 1[W] + 1[D] + [Mod]; Staggered (Reactions) (1 round); Vulnerable 1 (1 round).",
-       "[V] 2[W] + [Mod]; Staggered (Reactions) and Dazed 1 (1 round); Vulnerable 1 (1 round)."
+       "[V] 2[W] + [Mod]; Staggered (Reactions) (1 round); Dazed 1; Vulnerable 1 (1 round)."
       ]
      }
     }

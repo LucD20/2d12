@@ -17,7 +17,7 @@
 <div class="sbr"><span class="lbl">Magic</span><span>your Gates</span></div>
 </div>
 
-The Kineticist fights in stances. At the start of an encounter you open one of your Gates with [[Channel Elements]], which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.
+The Kineticist fights in stances. At the start of an encounter you activate one of your open Gates with [[Channel Elements]], which turns on its Gate Feature, its Elemental Blast, and the spells of that element. Dual Gate Kineticists switch Gates mid-fight to change posture, while Single Gate Kineticists commit to one element for extra Surge, stronger Overcast, and a second use of their Gate's Encounter ability.
 
 ## The Kineticist by Level
 
@@ -32,13 +32,13 @@ The Kineticist fights in stances. At the start of an encounter you open one of y
 A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elemental Path (Earth, Fire, Air, or Water) and lets you cast spells of that Path without meeting their School requirements. Choose one:
 
 - **Dual Gate:** Open two Gates.
-- **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Level 1 Encounter Feature.
+- **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Encounter Action.
 
 You have no Schools, so each stretch, Carry, Echo and Safe included, needs a rank of its own above the spell's in the spell's Path (see [[Overcast]]).
 
-You know **two spells** with Dual Gate and **one** with Single Gate (see [[Getting Magic]]): choose them from your open Gates' cards in [[The First Spells]]. Each Gate's cards are listed under [[The Gates]] at the end of this page:
+You know **two spells** with Dual Gate and **one** with Single Gate (see [[Getting Magic]]): choose them from your open Gates' cards in [[The First Spells]]. Each Gate's Elemental Blast and Gate Feature are under [[The Gates]] at the end of this page:
 
-- **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Defense on solid ground, and Difficult Terrain.
+- **[[Earth Gate]]:** close-range Vigor strikes, pushing foes, extra Armor Defense and Steadiness on solid ground, and Difficult Terrain.
 - **[[Fire Gate]]:** ranged Resolve strikes, burning ground, and heat-haze Cover.
 
 ### Channeling

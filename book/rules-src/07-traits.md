@@ -45,7 +45,7 @@ To use an Action with the Incanted trait, you must be able to speak.
 
 ### Last Gasp
 
-A Reaction with this trait answers its user's own fall ("You go Down"). It happens by itself as you go Down, even if you die or fall Unconscious: no one chooses to use it, and it is the one Action a Down creature can use. It is still a Reaction: it doesn't happen if you can't use it then ([[Staggered]] (Reactions), a Staggered that names its trait or its Frequency, a Frequency already spent, or a cost you can't pay). You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
+A Reaction with this trait answers its user's own fall ("You go Down"). It happens by itself as you go Down, even if you die or fall Unconscious: no one chooses to use it, and it is the one Action a dead or Unconscious creature can use. It is still a Reaction: it doesn't happen if you can't use it then ([[Staggered]] (Reactions), a Staggered that names its trait or its Frequency, a Frequency already spent, or a cost you can't pay). You don't need to perceive the creature that took you Down (see [[A Reaction's Target]]). An [[Assess]] of a creature reveals its Last Gasp.
 
 ### Melee
 
@@ -57,7 +57,7 @@ A **Move** is an Action with the Move trait.
 
 To use an Action with the Move trait, you must have a Speed of at least 1.
 
-You can't end your movement in another creature's space, and you can't enter an unwilling creature's space at all; a willing creature's space is Difficult Terrain (see [[Movement]]).
+You can't end your movement in another creature's space, and you can't enter an unwilling creature's space, unless it is [[Bloodied]] or a rule says otherwise; a willing creature's space is Difficult Terrain (see [[Movement]]).
 
 ### Nonlethal
 
@@ -81,7 +81,7 @@ A [Save] Action: its targets roll a Save instead of you rolling against their De
 
 ### Signature
 
-These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]). Signature is used for a class's own Actions.
+These Actions roll your **Signature Modifier**: the higher of your Arms Modifier and your Power Modifier, even when they also have the Arms or Power trait. They keep their other traits: a [Signature, Weapon] Action still needs a weapon and gets every effect on [Weapon] Actions (see [[Rolls]]).
 
 ### Spell, Paths and Schools
 
@@ -93,7 +93,7 @@ A Strike is an Action with the Strike trait: an attack aimed at a creature. You 
 
 ### Subtle
 
-A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Hide]], [[Sneak]], [[Seek]] and [[Lean]] are Subtle. [[Interact]] can be: see its card.
+A Subtle Action doesn't draw attention: using it doesn't end [[Hiding|Hide]], while any Action without this trait ends Hide against every creature once it is resolved. [[Assess]], [[Hide]], [[Lean]], [[Seek]] and [[Sneak]] are Subtle. [[Interact]] can be: see its card.
 
 On a **[Spell]** Action, **Subtle** removes both **[Handle]** and **[Incanted]** (and hides the casting). **Subtle (I)** removes only **[Incanted]**, and **Subtle (H)** removes only **[Handle]**.
 

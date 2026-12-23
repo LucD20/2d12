@@ -3,11 +3,11 @@
 
 Roll **2d12** and add the relevant **Modifier**. Compare the total to the **DC** to find the outcome tier.
 
-Many other effects can add extra dice to the roll.
+[[Boons and Banes]] change the total, and a [[Favored and Doomed Rolls|Favored or Doomed]] roll uses a third die.
 
 There are four **Attributes**: **Body**, **Mind**, **Appeal** and **Instinct**. They start at 0, and your Folk and Class change them when you [[Building a Character|build your character]].
 
-Your **Attribute Modifier** for an Attribute equals its value: with Body 2, your Body Modifier is +2. Weapon, Power and Signature rolls use their own Modifiers instead (see Chapter 5).
+Your **Attribute Modifier** for an Attribute equals its value: with Body 2, your Body Modifier is +2. Arms, Power and Signature rolls use their own Modifiers instead (see Chapter 5).
 
 ## Outcome Tiers
 
@@ -42,7 +42,7 @@ A result is a **Critical** when you roll **Doubles on a result that is already T
 
 On a Critical you get the Tier 3 result, and:
 
-- **An Action with a Critical row** (written under Tier 3 and above the Effects, such as [[Trip]], [[Shove]] and the [[Basic Attack]]) gets that row. A Critical row that writes damage with no subtype (the Basic Attack's 1d10!) deals it as one of the damage types the Action deals, its pool and subtype, chosen before you roll it: an Action that deals only [V] Piercing adds [V] 1d10! Pi; one that deals [V] Piercing and [R] Holy adds either, your choice.
+- **An Action with a Critical row** (written under Tier 3 and above the Effects, such as [[Trip]], [[Shove]] and the [[Basic Attack]]) gets that row. A Critical row that writes damage with no subtype (the Basic Attack's 1d10!) deals it as one of the damage types the Action deals, its pool and subtype, chosen before you roll it: an Action that deals only [V] Pierce adds [V] 1d10! Pi; one that deals [V] Pierce and [R] Holy adds either, your choice.
 - **Any other Action:** a Critical is simply a Tier 3.
 - **A skill Check outside a fight:** see [[What a Skill Check's Tiers Mean]].
 
@@ -63,7 +63,7 @@ Boons with the same name add up to 2, and so do Banes with the same name: any mo
 | **Field** | Where you and the target are, and how well you see it | [[Cover]], [[Flanking]], [[Prone]], [[Senses\|Obscured]], a [[Long]] weapon against an adjacent creature, shooting into a melee |
 | **Pressure** | An effect that hinders you | A zone that hinders your Strikes, a blow that leaves you reeling |
 | **Support** | An effect that helps you | A war cry, a blessing |
-| **Item** | What an item gives you | None yet: kept for the items to come |
+| **Item** | What an item gives you | None yet |
 
 Apply the limit to each side first, then cancel: 3 Banes (Field) and 1 Boon (Field) are 2 Banes and 1 Boon, so 1 Bane.
 
@@ -101,7 +101,7 @@ A **Roll** is anything you roll. There are six kinds, and every roll is exactly 
 | **Save** | A roll to resist something: an "Appeal Save" (see [[Saves]]). |
 | **Arms roll** | An Action with the Arms trait, and not the Signature or Save trait. It rolls your [[Arms, Power and Signature Modifiers\|Arms Modifier]]. |
 | **Power roll** | An Action with the Power trait, and not the Signature or Save trait. It rolls your Power Modifier. |
-| **Signature roll** | An Action with the Signature trait. It rolls your Signature Modifier. |
+| **Signature roll** | An Action with the Signature trait, and not the Save trait. It rolls your Signature Modifier. |
 | **Attribute Action** | Any other Action that rolls: it rolls the Attribute Modifier named by its Body, Mind, Appeal or Instinct trait. A roll a card makes with an Attribute inside an Action (Break Free, Tumble, Aid) is one too, unless the card names a skill ("Medicine Check"). |
 
 **A Check, a Save or a DC.** A **Check** is something you try: you choose to act, and roll to see how it goes. A **Save** is something that happens to you: an effect, a hazard or another creature's Action reaches you, and you roll to resist it. When another creature acts against you with a roll of its own (a Shove), you don't roll: it rolls against your [[Attribute DCs|Attribute DC]]. What each Attribute's Saves resist: [[The Four Attributes]].
@@ -136,7 +136,7 @@ When a rule asks you to beat what an Action did to you (to [[Break Free]] of it,
 
 ### Attribute DCs
 
-Every DC is **11 + the number that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body, and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. When you roll an Attribute against a creature, you roll against its DC of the same Attribute, unless the card names another DC: [[Shove]] rolls Body against the target's Body DC. When a card lets you roll one of two Attributes, use the DC of the one you rolled (see [[Defenses]]).
+Every Attribute DC is **11 + the Attribute that sets it**, and is named by it. A creature's **Body DC** is 11 + its Body, and so are its **Mind DC**, **Appeal DC** and **Instinct DC**. When you roll an Attribute against a creature, you roll against its DC of the same Attribute, unless the card names another DC: [[Shove]] rolls Body against the target's Body DC. When a card lets you roll one of two Attributes, use the DC of the one you rolled (see [[Defenses]]).
 
 ## Saves
 
@@ -265,6 +265,7 @@ Actions are written as cards. Every card has the same structure, from top to bot
 | **Bloodied**, **Strained**, **Bloodied/Strained** | What happens only against a target that is Bloodied, Strained, or either (see [[Effect Timing]]). |
 | **Critical** | An extra result on a [[Critical]], under Tier 3. |
 | **Special** | A rule about the card itself: a limit, an exception, an extra cost. |
+| **Overcast**, **Overreach** | On a spell: what you can add to it when you cast it (see [[Overcast]] and [[Overreach]]). |
 | **Passive** | What a card with no cost does. It works on its own. |
 
 The lines are written in the order they happen.
@@ -277,7 +278,7 @@ The lines are written in the order they happen.
 - **A costlier Version** that rolls the same Tiers as a cheaper one writes only what it adds: "**3 AP:** As the 2 AP Version, with 1 more die on every Tier" is the 2 AP Version's Tiers with the die added, plus its own lines.
 - **The Frequency** counts every use of the card, whichever Version or Mode.
 
-Target counts are spelled out in words; distances, areas and other mechanical values use numerals. A distance in squares is written with "sq." (**Distance: 5 sq.**).
+A distance in squares is written with "sq." (**Distance: 5 sq.**).
 
 The numbers on the two cards below are the numbers of the list. The first card needs no Escalation and has no Area, so neither is printed; the second has two Versions, and **10** marks the heading of one.
 
@@ -297,7 +298,7 @@ The numbers on the two cards below are the numbers of the list. The first card n
 | [[Weapon Range\|**Distance: Weapon**]] | The Range of the weapon you use for the Action. **Distance: Reach** is your Reach. |
 | [[End of Turn\|**EoT**]] | Until the end of the turn of the affected creature. |
 | [[Evade\|**Evade 2**]], [[Advance\|**Advance 2**]], [[Pushed\|**Pushed 2**]], [[Pulled\|**Pulled 2**]], [[Slid\|**Slid 2**]], [[Reposition\|**Reposition 2**]] | Movement of up to that many squares. |
-| [[Rounds\|**for 2 rounds**, **(1 round)**]] | How long an effect lasts; after a condition or an effect, it lasts 1 round. |
+| [[Rounds\|**for 2 rounds**, **(1 round)**]] | How long an effect lasts. After a condition or an effect it can be written in parentheses: "Provoked 1 by you (1 round)". |
 | **sq.** | Squares: **Distance: 5 sq.** |
 | [[0 AP Actions\|**0 AP**]] | An Action that costs no AP. You can use it only on your turn. |
 | [[Linked Actions\|**Seek (1A)**, **(1A/2A)**]] | A Linked Action with more than one Version, and the Version you use (or a choice of two). |
@@ -306,7 +307,7 @@ The numbers on the two cards below are the numbers of the list. The first card n
 
 ### Rules Language
 
-A single creature is referred to as "they": "the creature is Hindered until they use a Move Action."
+A single creature can be called "they": in "the creature is Hindered until they use a Move Action", "they" is that creature.
 
 **Allies and enemies.** Your **allies** are the creatures on your side; you are never your own ally. Your **enemies** are the creatures that are neither you nor your allies.
 

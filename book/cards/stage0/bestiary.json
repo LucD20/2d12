@@ -1157,11 +1157,11 @@
     },
     {
      "label": "Tier 1",
-     "text": "Weakness (Fire) 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
+     "text": "Weakness Fire 3 (EoT); the first time the target takes Fire damage while it has this Weakness, the ash catches and it also gains Lingering [V] 1d4 Fi (Bo/In)."
     },
     {
      "label": "Tier 2",
-     "text": "Weakness (Fire) 2 (EoT)."
+     "text": "Weakness Fire 2 (EoT)."
     },
     {
      "label": "Tier 3",
