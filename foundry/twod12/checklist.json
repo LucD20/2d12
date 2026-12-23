@@ -307,6 +307,14 @@
    "name": "4. Party 1 vs Ash Cult",
    "items": [
     {
+     "id": "n937-dock-place",
+     "v": "v0.0.937",
+     "title": "The turn strip above the chat's input, on every tab",
+     "do": "Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn. With the sidebar on the Chat tab, look at the turn strip (\"Ragde's Turn\"). Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again. Then pop the chat out (its popout button) and close the popout.",
+     "expect": "On every tab and with the sidebar collapsed, the strip sits right above the chat's input, as wide as it, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD. A new chat card still shows above the strip, not under it. With the chat popped out, the strip floats at the right above the HUD, and comes back above the input when the popout closes. If it is anywhere else: `await game.twod12.dockInfo()` in the console (F12) and send its line with a screenshot.",
+     "rev": 1
+    },
+    {
      "id": "n898-hex",
      "v": "v0.0.942",
      "title": "Lay a Hex at 1 AP, the hex seal, the HT tooltip",
@@ -679,6 +687,38 @@
   {
    "name": "5. Classic Party vs Orc / Goblin / Wisp / Ogre",
    "items": [
+    {
+     "id": "n941-order-tab",
+     "v": "v0.0.941",
+     "title": "The Order tab in the HUD",
+     "do": "As the GM, set the client setting \"Turn order\" to \"In the HUD\" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.",
+     "expect": "The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows (up next first, those who already acted this round last and faded) with seal, portrait, name and squares, a green or red rule at the left; then \"+1 more\", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.",
+     "rev": 1
+    },
+    {
+     "id": "n941-order-rows",
+     "v": "v0.0.941",
+     "title": "A row acts like a plate",
+     "do": "In the same fight (Turn order \"In the HUD\"), click the **Orc Warrior**'s row; Shift-click the **Ogre Chieftain**'s row; double-click **Durgan**'s row; hover a row as the GM. Before the fight (Prep), with a creature not yet rolled, click its row.",
+     "expect": "The click selects the orc's token and pans to it; Shift-click targets the ogre (its row gets the crosshair badge); the double click opens Durgan's sheet; hovering lights the token on the map and shows the GM's AP +/- at the right of the row, over the macro bar (they change the row's squares); moving on to the next row is not blocked. Clicking an unrolled creature rolls its initiative; Prep shows Init N and Begin in the Round line.",
+     "rev": 1
+    },
+    {
+     "id": "n941-order-tabs",
+     "v": "v0.0.941",
+     "title": "Which tab opens",
+     "do": "With Turn order \"In the HUD\", select **Aveline** with no target during a fight: open the Order tab, then target the **Orc Warrior**, then clear the target. Open Order again, select **Durgan**, then have the orc attack him so a Reaction waits, and answer it. Deselect every token. Last, turn \"Show the Action HUD\" off.",
+     "expect": "Order stays open while it is the tab you chose; the target makes Target available but does not take the tab; selecting Durgan keeps Order open; a waiting Reaction pulls Situational, and Order comes back once it is answered. With no token selected the party cards show with the Order pane at their right. With the HUD off, the strip at the top comes back.",
+     "rev": 1
+    },
+    {
+     "id": "n941-order-classic",
+     "v": "v0.0.941",
+     "title": "The Order tab in Classic",
+     "do": "Look at **Aveline**'s HUD with Turn order \"In the HUD\" in the Classic look, dark and light, during a fight with **Orc Warriors**.",
+     "expect": "Same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose, as the strip's); the row's left rule is green for allies and red for foes; the seals, Swap and Next are the bronze buttons. Setting Turn order back to \"At the top of the screen\" draws the strip again at once.",
+     "rev": 1
+    },
     {
      "id": "n880-warn-mark",
      "v": "v0.0.915",

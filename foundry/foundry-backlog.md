@@ -2,19 +2,23 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.942**. Tests: `node tools/tests/run.mjs` (615 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.942**. Tests: `node tools/tests/run.mjs` (617 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
-## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942, `claude/nifty-tesla-ajmugj`; not tried in Foundry)
+## LUCAS'S REPORT ON v0.0.923 (2026-12-23; v0.0.942; not tried in Foundry)
 
 - [x] **(v0.0.942)** n905 (Spells tab), n919 (Build drag: saved but never read, and a drop on the next row put it back), n911 (header gap), n846 (a type's default theme), n898 (seal on Tirza), n866 (first click), n876 (Tier 3 on a dragged second Advance), n879 (Hindered by itself), n864 (Exhausted in the breakdown). n907 was fixed in v0.0.927. t632.
 - [x] **(v0.0.942: the test and its Stage)** n863-mind-needle: the goblin is Strained, not Tirza.
 - [x] **(Lucas, 2026-12-23: "my mistake. keep as is")** n885: a Bloodied line written after the Tiers also counts when the same Action makes the target Bloodied (Chapter 2, Effect Timing). Nothing changes.
 - [x] **(Lucas, 2026-12-23: "leave as is")** n863-feed-on-misery: a line under Extras in the damage window, not ticked at first; with no window it is not added.
-- [ ] **Release v0.0.942 after the Order tab (Lucas, 2026-12-23: "wait for order tab"):** once `pack-init-tab` is finished, merge it with `claude/nifty-tesla-ajmugj`, take the next free version, and release from a `pack-*` branch or main. The code merges cleanly; the notes, version lines and checklist clash.
+- [x] **(v0.0.942)** Released from `main` together with the Order tab and the turn strip (`pack-init-tab`), as Lucas asked (2026-12-23).
 - [ ] **Crooked Step's Tier 3, one drag of 2 AP or more as the first Move:** each Advance in that drag loses 1 square, not only the first (`movepay.mjs` payMove takes one Speed).
 - [ ] **Console errors in that report, cause not found:** `CombatTracker._onRender` "Cannot use 'in' operator to search for 'turn' in undefined"; a server update of an id that no longer exists (n885). The `toDragData` one came from dragging a checklist link and is fixed (v0.0.942).
+
+## THE ORDER AS A HUD TAB (Lucas, 2026-12-23: "an alternative initiative view [...] in the situational bar space, as a new tab"; `pack-init-tab`)
+
+- [x] **(v0.0.941: built, design C) The turn order as a third tab of the HUD's right pane ("Order"), the top strip gone for the players who choose it (a client setting `turnOrder`: strip | tab).** Three designs drawn (`foundry/mockups/init-tab/README.md`; both looks, dark and light). **Lucas, 2026-12-23: design C (acting plus up next) with the picks I2 to I8.** Built: `hudview.mjs orderPaneHtml` / `sideView`, `hud.mjs` (the tab, the hover, the party strip's pane), `carousel.mjs` (`stripState`, `orderModel`, the shared handlers), the setting, `hud.css` 3b, `look-classic.css` 26 (t630). Untested in Foundry (n941-*).
 
 ## THE CLASS PAGES' SYNC (the book merged into main 2026-12-23 from `pack-kineticist-doc`; Foundry follows in its own pack)
 

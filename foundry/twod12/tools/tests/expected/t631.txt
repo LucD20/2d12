@@ -1,0 +1,8 @@
+--- the input's block from one of its parts
+floating, from the editor: form | from the form: form
+in the sidebar: form.chat-form
+stops under the notes: form | under a tall wrapper: form | a part alone: lone
+--- the placement
+found by any part of the input: true | the editor first: true | not the popout's: true | only in the lower part of the screen: true
+the collapsed sidebar no longer forces the float: true | floats when no input is on screen: true
+the areas watched for their size: true | the input's parts watched for their moves: true | a late try after the tab's animation: true | dockInfo names the way: true

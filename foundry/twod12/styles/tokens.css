@@ -360,7 +360,7 @@
   --look-tiles-pad: 6px 12px 8px; --look-tile-pad: 4px 3px;
   --look-pool: 7px; --look-pool-l: 0px; --look-pool-r: 0px; --look-pool-fill: 7px; --look-track: 18px; --look-track-m: -6px 0; --look-track-pad: 0;
   --look-win-band-l: 0px; --look-win-band-r: 0px; --look-win-head-pad: 0px; --look-win-head-m: 0 0 2px;
-  --look-mark-a: 8px; --look-mark: 7px; --look-mark-d: 6px; --look-mark-t: 7px; --look-mark-gap: 5px; --look-mark-side: 2px; --look-mark-turn: 45deg; --look-mark-m: 0;
+  --look-mark-a: 8px; --look-mark: 7px; --look-mark-row: 7px; --look-mark-d: 6px; --look-mark-t: 7px; --look-mark-gap: 5px; --look-mark-side: 2px; --look-mark-turn: 45deg; --look-mark-m: 0;
   --look-pip: 10px; --look-pip-gap: 7px; --look-pip-side: 2px; --look-pip-turn: 45deg;
   --look-rally: 9px; --look-rally-gap: 3px; --look-rally-y: 1px;
   --look-hud-name-m: 0; --look-hud-name-pad: 0; --look-hud-port: 36px; --look-hud-port-pad: 0;

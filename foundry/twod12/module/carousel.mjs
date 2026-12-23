@@ -34,20 +34,26 @@ const waitingRxActors = () => {
   }
   return out;
 };
-function card(combat, c, st) {
-  const current = combat.started && combat.combatant?.id === c.id;
+/** The AP marks of a creature's plate or row (v0.0.941: the HUD's Order tab draws the same, its rows without the Strikes). { html, kind, dense }. */
+function marksOf(combat, c, current, strikes = combat.started) {
   const ap = getAP(c), rap = combat.started ? getRAP(c) : 0;
   const frozen = !!c.getFlag(F, "frozen");
   // v0.0.201 (Lucas): three kinds of pips, by shape as well as color: its turn (discs), out of turn (diamonds: AP for Reactions), frozen (dashed rings).
   // v0.0.243 (pack R): the Reaction Point is the last pip (a diamond with an R); out of its turn the kept AP are Guard (the tooltip says how much).
-  const pipKind = frozen ? "frozen" : (current ? "turn" : "react");
+  const kind = frozen ? "frozen" : (current ? "turn" : "react");
   // v0.0.390 (PACK HUD2, Lucas: "All your picks"): the HUD's marks, the same shapes on every turn (book/research/ui-marks-and-state.md): AP squares,
   // the Reaction Point a diamond, the Strikes left as slashes, a hairline between them; frozen keeps its dashed look (CSS) and its tooltip
   const slowed = apSlowedTaken(c);   // v0.0.762: what Slowed took at the last regain (a card's Slowed is gone by then)
   const rapMax = rapMaxOf(c);   // v0.0.535: 0 but with Tireless Vigil (no Reaction Point)
   const dense = Math.max(ap, apShownMax(c) + slowed) >= 6 || rapMax > 1;
-  const marks = marksHtml({ ap, max: Math.max(apShownMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: combat.started });
-  const pips = `<div class="tp-marks ${pipKind}${dense ? " dense" : ""}">${marks}</div>`;
+  const html = marksHtml({ ap, max: Math.max(apShownMax(c), 1), slowed, rap, rapMax, strikes: combat.started ? strikesUsed(c.actor) : 0, showStrikes: !!strikes });
+  return { html, kind, dense };
+}
+function card(combat, c, st) {
+  const current = combat.started && combat.combatant?.id === c.id;
+  const frozen = !!c.getFlag(F, "frozen");
+  const mk = marksOf(combat, c, current);
+  const pips = `<div class="tp-marks ${mk.kind}${mk.dense ? " dense" : ""}">${mk.html}</div>`;
   const strikes = "";   // v0.0.390: the Strikes are in the marks
   const htag = "";   // v0.0.453 (Lucas, playtest 6: "Remove the 'Bloodied' 'Dying' from the combat strip"): no state tag under the name
   const img = esc(c.token?.texture?.src || c.img || "icons/svg/mystery-man.svg");
@@ -98,7 +104,7 @@ let lastActId = null;
 let busy = false;
 
 /** v0.0.201: the GM sets a creature's movement left this turn (an Evade under way stays an Evade). */
-async function setMoveLeft(c) {
+export async function setMoveLeft(c) {
   const m = stripMove(c);
   // v0.0.415 (pack CL): the pick window (was a DialogV2)
   const res = await (await import("./pickwindow.mjs")).pickInput({ title: `${c.name}: movement left`, name: "Movement left", sub: c.name, icon: "fa-shoe-prints", confirm: "Set", compact: true,
@@ -122,21 +128,13 @@ function updateScrollChevrons(el) {
   next.disabled = lst.scrollLeft >= lst.scrollWidth - lst.clientWidth - 2;
 }
 
-export function renderCarousel() {
-  const combat = game.combat;
-  let el = document.getElementById(ID);
-  let show = true;
-  try { show = game.settings.get("twod12", "carousel"); } catch (e) { /* not registered yet */ }
-  if (!combat || !show) {
-    clearStripHover();
-    el?.remove();
-    swapping = null;
-    lastActId = null;
-    const f = document.getElementById("twod12-apfloat");
-    if (f) f.style.display = "none";
-    return;
-  }
-  if (!el) { el = document.createElement("div"); el.id = ID; document.body.append(el); }
+/** v0.0.941 (the order as a HUD tab; Lucas, 2026-12-23): where this player reads the turn order: "strip" (across the top, as always) or "tab" (the
+ *  HUD's Order tab; the strip is not drawn). With the HUD hidden there is no tab, so the strip shows. */
+export const orderMode = () => { try { return game.settings.get(F, "turnOrder") === "tab" && game.settings.get(F, "hudShow") !== false ? "tab" : "strip"; } catch (e) { return "strip"; } };
+
+/** The state the strip and the Order tab share: the creatures this player sees in turn order, who can swap, the targets, the waiting Reactions,
+ *  the squads, the bookend's numbers. */
+function stripState(combat) {
   const gm = game.user.isGM, started = combat.started;
   const cur = started ? combat.combatant : null;
   const mine = !!cur?.isOwner;
@@ -164,9 +162,52 @@ export function renderCarousel() {
     return prev && next ? "sq-mid" : prev ? "sq-end" : "sq-start";
   };
   const baseSt = { swapWhy, swapping: !!swapping, swapIds: new Set(swapping ? cands.map(x => x.id) : []), canAct: mine || gm, gm, curIdx, targetIds, rxActors };
-  const btn = (k, icon, label, tip, off = false, extraCls = "") => `<button type="button" class="tc-btn${extraCls ? ` ${extraCls}` : ""}" data-tc="${k}"${off ? ` disabled data-tooltip="${tip}"` : ` aria-label="${tip}"`}><i class="fa-solid ${icon}"></i>${label ? ` ${label}` : ""}</button>`;
   const unrolled = list.filter(c => c.initiative === null || c.initiative === undefined).length;
   const hasSnap = started && !!turnSnapshot(combat);
+  return { gm, started, cur, mine, list, baseSt, squadPosAt, unrolled, hasSnap };
+}
+
+/** v0.0.941: what the HUD's Order tab draws (hudview.mjs orderPaneHtml): the rows in turn order with the strip's marks and badges, the acting one,
+ *  the Round and the GM's buttons. null without a combat. */
+export function orderModel() {
+  const combat = game.combat;
+  if (!combat) return null;
+  const s = stripState(combat);
+  const rows = s.list.map((c, idx) => {
+    const current = s.started && s.cur?.id === c.id;
+    const frozen = !!c.getFlag(F, "frozen");
+    const noInit = c.initiative === null || c.initiative === undefined;
+    const mk = marksOf(combat, c, current, current);
+    const m = current ? stripMove(c) : null;
+    return { id: c.id, name: c.name, img: c.token?.texture?.src || c.img || "icons/svg/mystery-man.svg", init: noInit ? null : Math.round(c.initiative), side: dispOf(c),
+      acting: current, frozen, acted: s.started && !current && s.baseSt.curIdx >= 0 && idx < s.baseSt.curIdx && !c.isDefeated && !frozen, hidden: !!c.hidden && s.gm,
+      defeated: !!c.isDefeated, swapok: s.baseSt.swapIds.has(c.id), targeted: !!(c.tokenId && s.baseSt.targetIds.has(c.tokenId)), rxw: !!(c.actor?.uuid && s.baseSt.rxActors.has(c.actor.uuid)),
+      squadPos: s.squadPosAt(idx), marks: mk.html, marksKind: `${mk.kind}${mk.dense ? " dense" : ""}`, move: m ? { n: m.n, evade: !!m.evade } : null };
+  });
+  return { started: s.started, round: combat.round, gm: s.gm, canAct: s.mine || s.gm, swapping: !!swapping, swapWhy: s.baseSt.swapWhy, unrolled: s.unrolled, hasSnap: s.hasSnap, rows };
+}
+
+/** v0.0.941: the HUD redraws its Order tab when the strip would redraw. */
+function redrawOrder() { if (orderMode() === "tab") import("./hud.mjs").then(m => m.renderHud?.()).catch(() => null); }
+
+export function renderCarousel() {
+  const combat = game.combat;
+  let el = document.getElementById(ID);
+  let show = true;
+  try { show = game.settings.get("twod12", "carousel"); } catch (e) { /* not registered yet */ }
+  if (!combat || !show || orderMode() === "tab") {
+    clearStripHover();
+    el?.remove();
+    if (!combat) swapping = null;
+    lastActId = null;
+    const f = document.getElementById("twod12-apfloat");
+    if (f) f.style.display = "none";
+    redrawOrder();
+    return;
+  }
+  if (!el) { el = document.createElement("div"); el.id = ID; document.body.append(el); }
+  const { gm, started, cur, list, baseSt, squadPosAt, unrolled, hasSnap } = stripState(combat);
+  const btn = (k, icon, label, tip, off = false, extraCls = "") => `<button type="button" class="tc-btn${extraCls ? ` ${extraCls}` : ""}" data-tc="${k}"${off ? ` disabled data-tooltip="${tip}"` : ` aria-label="${tip}"`}><i class="fa-solid ${icon}"></i>${label ? ` ${label}` : ""}</button>`;
   // v0.0.718 (E1 Option A): top .tc-head bar removed to reclaim canvas height; Round + GM controls live in a slim left bookend card.
   const bookend = started
     ? `<div class="tp-bookend"><div class="tp-bk-rnd"><small>Round</small><b>${combat.round}</b></div>${gm ? `<div class="tp-bk-btns">${btn("prev", "fa-backward-step", "", "Previous turn")}${btn("reset", "fa-rotate-left", "", hasSnap ? "Reset this turn to how it started" : "No turn snapshot available", !hasSnap)}${btn("end", "fa-power-off", "End", "End the encounter", false, "wide")}</div>` : ""}</div>`
@@ -176,66 +217,12 @@ export function renderCarousel() {
   el.innerHTML = `<div class="tp-wrap"><button type="button" class="tc-nav prev" aria-label="Scroll left" hidden><i class="fa-solid fa-chevron-left"></i></button><div class="tc-list tp-list">${bookend}${list.map((c, idx) => card(combat, c, { ...baseSt, idx, squadPos: squadPosAt(idx) })).join("")}</div><button type="button" class="tc-nav next" aria-label="Scroll right" hidden><i class="fa-solid fa-chevron-right"></i></button></div>`;
   el.onmouseleave = () => { clearStripHover(); if (gm) hideApButtons(); };
   el.querySelectorAll(".tp").forEach(div => {
-    div.addEventListener("click", async ev => {
-      if (ev.target.closest("[data-tc]")) return;
-      const c = combat.combatants.get(div.dataset.combatantId);
-      // v0.0.199: choosing who to swap with: an ally with the swap badge swaps; anything else cancels.
-      if (swapping) {
-        const a = cur; swapping = null;
-        if (c && a && div.classList.contains("swapok")) { if (busy) return; busy = true; try { return await swapWith(combat, a, c.id); } finally { busy = false; } }
-        return renderCarousel();
-      }
-      // v0.0.190 (Lucas): a creature with no initiative yet (a new encounter, or added later) rolls it when its portrait is clicked.
-      if (c && (c.initiative === null || c.initiative === undefined) && (c.isOwner || game.user.isGM)) { combat.rollInitiative([c.id]); return; }
-      const tok = c?.token?.object;
-      if (ev.shiftKey && tok) { tok.setTarget(!tok.isTargeted, { releaseOthers: false }); return; }
-      if (tok?.isOwner) tok.control({ releaseOthers: true });
-      if (tok) canvas.animatePan({ x: tok.center.x, y: tok.center.y });
-    });
-    div.addEventListener("dblclick", ev => {
-      if (ev.target.closest("[data-tc]")) return;
-      const c = combat.combatants.get(div.dataset.combatantId);
-      if (c?.actor && (c.isOwner || gm)) c.actor.sheet?.render(true);
-    });
-    div.addEventListener("mouseenter", () => {
-      const c = combat.combatants.get(div.dataset.combatantId);
-      const tok = c?.token?.object;
-      if (stripHovered && stripHovered !== tok) clearStripHover();
-      if (tok && !tok._hover && (gm || tok.visible)) {
-        tok._onHoverIn?.({ currentTarget: tok }, { hoverOutOthers: true });
-        stripHovered = tok;
-      }
-      if (gm && started && c && !c.isDefeated) showApButtons(div, combat);
-    });
-    div.addEventListener("mouseleave", () => {
-      const c = combat.combatants.get(div.dataset.combatantId);
-      const tok = c?.token?.object;
-      if (tok && (tok._hover || tok === stripHovered)) {
-        tok._onHoverOut?.({ currentTarget: tok });
-        if (tok === stripHovered) stripHovered = null;
-      }
-      if (gm) hideApButtons();
-    });
+    div.addEventListener("click", ev => { if (!ev.target.closest("[data-tc]")) plateClick(combat, div.dataset.combatantId, { swapok: div.classList.contains("swapok"), shiftKey: ev.shiftKey }); });
+    div.addEventListener("dblclick", ev => { if (!ev.target.closest("[data-tc]")) plateOpen(combat, div.dataset.combatantId); });
+    div.addEventListener("mouseenter", () => plateEnter(div, combat));
+    div.addEventListener("mouseleave", () => plateLeave(div, combat));
   });
-  el.querySelectorAll("[data-tc]").forEach(b => b.addEventListener("click", async ev => {
-    ev.stopPropagation();
-    const k = b.dataset.tc, c = b.dataset.id ? combat.combatants.get(b.dataset.id) : null;
-    if (k === "swap" && cur) { swapping = swapping ? null : cur.id; return renderCarousel(); }
-    if (k === "applus" && c) return setAP(c, getAP(c) + 1, "edited");
-    if (k === "apminus" && c) return setAP(c, Math.max(0, getAP(c) - 1), "edited");
-    if (busy) return;
-    busy = true;
-    try {
-      if (k === "endmove" && cur) return await endMoveFor(cur.id);
-      if (k === "evadeadv" && cur) return await evadeToAdvance(cur.id);
-      if (k === "next") return await endTurnFor(combat);
-      if (k === "prev") return await combat.previousTurn();
-      if (k === "reset") return await resetTurn(combat);
-      if (k === "init") return rollPendingInitiative(combat);   // v0.0.273: only the ones still to roll, not left out
-      if (k === "begin") return await combat.startCombat();
-      if (k === "end") return await combat.endCombat();   // Foundry asks for confirmation itself
-    } finally { busy = false; }
-  }));
+  el.querySelectorAll("[data-tc]").forEach(b => b.addEventListener("click", ev => { ev.stopPropagation(); tcClick(combat, b.dataset.tc, b.dataset.id); }));
   placeCarousel();
   // v0.0.202: the mouse wheel scrolls the plates sideways when they don't all fit.
   const lst = el.querySelector(".tp-list");
@@ -261,6 +248,77 @@ export function renderCarousel() {
   }
   // v0.0.201 (Lucas): the GM can set the movement left by hand (right-click the MOVE row).
   if (gm && cur) el.querySelector(".tp-move")?.addEventListener("contextmenu", async ev => { ev.preventDefault(); ev.stopPropagation(); await setMoveLeft(cur); });
+}
+
+/** A click on a creature's plate or row (v0.0.941: the Order tab's rows too): while choosing a swap, the badged ally swaps and anything else cancels;
+ *  a creature with no initiative rolls it (v0.0.190); Shift targets; else its token is selected and the map pans to it. */
+export async function plateClick(combat, id, { swapok = false, shiftKey = false } = {}) {
+  const c = combat.combatants.get(id), cur = combat.started ? combat.combatant : null;
+  // v0.0.199: choosing who to swap with: an ally with the swap badge swaps; anything else cancels.
+  if (swapping) {
+    const a = cur; swapping = null;
+    if (c && a && swapok) { if (busy) return; busy = true; try { return await swapWith(combat, a, c.id); } finally { busy = false; } }
+    renderCarousel(); redrawOrder(); return;
+  }
+  // v0.0.190 (Lucas): a creature with no initiative yet (a new encounter, or added later) rolls it when its portrait is clicked.
+  if (c && (c.initiative === null || c.initiative === undefined) && (c.isOwner || game.user.isGM)) { combat.rollInitiative([c.id]); return; }
+  const tok = c?.token?.object;
+  if (shiftKey && tok) { tok.setTarget(!tok.isTargeted, { releaseOthers: false }); return; }
+  if (tok?.isOwner) tok.control({ releaseOthers: true });
+  if (tok) canvas.animatePan({ x: tok.center.x, y: tok.center.y });
+}
+/** A double click: the creature's sheet. */
+export function plateOpen(combat, id) {
+  const c = combat.combatants.get(id);
+  if (c?.actor && (c.isOwner || game.user.isGM)) c.actor.sheet?.render(true);
+}
+/** The mouse over a plate or row: its token lights up on the map; the GM gets the AP buttons under it. */
+export function plateEnter(div, combat = game.combat) {
+  if (!combat) return;
+  const gm = game.user.isGM, c = combat.combatants.get(div.dataset.combatantId);
+  const tok = c?.token?.object;
+  if (stripHovered && stripHovered !== tok) clearStripHover();
+  if (tok && !tok._hover && (gm || tok.visible)) {
+    tok._onHoverIn?.({ currentTarget: tok }, { hoverOutOthers: true });
+    stripHovered = tok;
+  }
+  if (gm && combat.started && c && !c.isDefeated) showApButtons(div, combat);
+}
+export function plateLeave(div, combat = game.combat) {
+  const c = combat?.combatants.get(div.dataset.combatantId);
+  const tok = c?.token?.object;
+  if (tok && (tok._hover || tok === stripHovered)) {
+    tok._onHoverOut?.({ currentTarget: tok });
+    if (tok === stripHovered) stripHovered = null;
+  }
+  if (game.user.isGM) hideApButtons();
+}
+/** The strip's buttons (data-tc), on the strip or in the Order tab: Swap, the AP +/-, End move, Next, the GM's Previous / Reset / End, Prep's Init / Begin. */
+export async function tcClick(combat, k, id = "") {
+  const cur = combat.started ? combat.combatant : null, c = id ? combat.combatants.get(id) : null;
+  if (k === "swap" && cur) { swapping = swapping ? null : cur.id; renderCarousel(); redrawOrder(); return; }
+  if (k === "applus" && c) return setAP(c, getAP(c) + 1, "edited");
+  if (k === "apminus" && c) return setAP(c, Math.max(0, getAP(c) - 1), "edited");
+  if (busy) return;
+  busy = true;
+  try {
+    if (k === "endmove" && cur) return await endMoveFor(cur.id);
+    if (k === "evadeadv" && cur) return await evadeToAdvance(cur.id);
+    if (k === "next") return await endTurnFor(combat);
+    if (k === "prev") return await combat.previousTurn();
+    if (k === "reset") return await resetTurn(combat);
+    if (k === "init") return rollPendingInitiative(combat);   // v0.0.273: only the ones still to roll, not left out
+    if (k === "begin") return await combat.startCombat();
+    if (k === "end") return await combat.endCombat();   // Foundry asks for confirmation itself
+  } finally { busy = false; }
+}
+/** v0.0.941: the Order tab's clicks (hud.mjs): kind "row" (a creature; ev.detail 2 opens its sheet), "tc" (a button). */
+export function orderClick(kind, id, { swapok = false, shiftKey = false, dbl = false } = {}) {
+  const combat = game.combat;
+  if (!combat) return;
+  if (kind === "tc") return tcClick(combat, id);
+  if (dbl) return plateOpen(combat, id);
+  return plateClick(combat, id, { swapok, shiftKey });
 }
 
 /** +/- Action Points & Reaction AP for the GM: a small floating bar under the portrait, outside of the strip so the strip does not change size. */
@@ -298,9 +356,15 @@ function showApButtons(div, combat) {
   if (sep && c) sep.hidden = !showR;
   f.style.display = "flex";
   const fw = f.offsetWidth || 100;
-  const x = Math.max(8, Math.min(window.innerWidth - fw - 8, r.left + r.width / 2 - fw / 2));
-  f.style.left = `${x}px`;
-  f.style.top = `${r.bottom + 6}px`;
+  const at = floatPlace(r, fw, f.offsetHeight || 24, window.innerWidth, window.innerHeight, div.classList.contains("it-c") ? (div.classList.contains("it-big") ? "left" : "right") : "under");
+  f.style.left = `${at.x}px`;
+  f.style.top = `${at.y}px`;
+}
+/** Where the AP buttons go: under a plate; beside a row of the Order tab (v0.0.941: under it they covered the next row, or left the screen). Pure. */
+export function floatPlace(r, w, h, W, H, side = "under") {
+  const x = side === "right" ? r.right + 2 : side === "left" ? r.left - w - 2 : r.left + r.width / 2 - w / 2;
+  const y = side === "under" ? r.bottom + 6 : Math.max(8, Math.min(H - h - 8, r.top + r.height / 2 - h / 2));
+  return { x: Math.max(8, Math.min(W - w - 8, x)), y };
 }
 function hideApButtons() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { const f = document.getElementById("twod12-apfloat"); if (f) f.style.display = "none"; }, 200); }
 

@@ -1,0 +1,49 @@
+/* Classic's paint for the mockup's new elements (paint only: colors, borders, backgrounds, shadows; the layout is init-tab.css's).
+   In the system these rules would live in look-classic.css. */
+html.look-classic .twod12-hud .it-head { border-bottom-color: var(--cl-brz); }
+html.look-classic .twod12-hud .it-round { color: var(--cl-lab); }
+html.look-classic .twod12-hud .it-round b { color: var(--cl-lab); }
+html.look-classic .twod12-hud .h3-init .tc-btn { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init .tc-btn.pri { background: var(--cl-lit), var(--cl-btn); border-color: transparent; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tc-btn:hover { filter: brightness(1.15); }
+html.look-classic .twod12-hud .h3-init .tc-btn[data-tc="end"]:hover { border-color: var(--ui-bane); color: var(--cl-plate-ink); }
+html.look-classic .twod12-hud .h3-init .tp-seal { background: var(--cl-lit), var(--cl-btn); color: var(--cl-btn-ink); border-radius: 1px; box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init .tp-seal.none { background: var(--cl-plate); border-color: var(--cl-brz-hi); color: var(--cl-lab); box-shadow: none; }
+html.look-classic .twod12-hud .h3-init .it-por::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 50%; box-shadow: var(--clr-enamel); }
+html.look-classic .twod12-hud .h3-init .it-row .it-por { position: relative; }
+html.look-classic .twod12-hud .h3-init .act .it-por img { border-color: var(--cl-brz-hi); box-shadow: 0 0 8px rgba(232,181,58,.55); }
+html.look-classic .twod12-hud .h3-init .noinit .it-por img { border-color: var(--cl-brz-hi); }
+html.look-classic .twod12-hud .h3-init .noinit .it-por::before { box-shadow: none; }
+/* the side's word: a row and C's acting block have no plate under them, so they keep Modern's theme-aware tokens; the plates below take the strip's */
+html.look-classic .twod12-hud .h3-init .it-big .tp-band { color: var(--cl-lab); }
+html.look-classic .twod12-hud .h3-init .tp-rxw { background: var(--cl-lit), var(--cl-rx); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tp-tgt { background: var(--cl-lit), var(--clr-danger); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-btn-ink); }
+html.look-classic .twod12-hud .h3-init .tp-hid { background: var(--cl-plate-hide); border-color: var(--cl-edge); border-radius: 1px; color: var(--cl-name-2); }
+html.look-classic .twod12-hud .it-plate .tp-move, html.look-classic .twod12-hud .it-plate .tp-move :is(span, b) { color: var(--clr-ok-ink); }
+html.look-classic .twod12-hud .h3-init .tp-swap { background: var(--cl-lit), var(--cl-plate); border-color: var(--cl-e-hi) var(--cl-e-lo) var(--cl-e-lo) var(--cl-e-hi); border-radius: 1px; color: var(--cl-plate-ink); box-shadow: var(--clr-up); }
+html.look-classic .twod12-hud .h3-init .tp-next { background: var(--cl-lit), var(--cl-btn); border-color: transparent; border-radius: 1px; color: var(--cl-btn-ink); box-shadow: var(--cl-raised); }
+html.look-classic .twod12-hud .h3-init :is(.tp-swap, .tp-next):hover { filter: brightness(1.15); }
+/* A: the rows */
+html.look-classic .twod12-hud .it-row { border-bottom-color: color-mix(in srgb, var(--cl-brz) 45%, transparent); }
+html.look-classic .twod12-hud .it-row.act { background: var(--clr-nameplate); border-left-color: var(--cl-brz-hi); box-shadow: var(--clr-side-sh); }
+html.look-classic .twod12-hud .it-row.act .it-name { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic .twod12-hud .it-row.act .tp-band { color: var(--cl-name); }
+html.look-classic .twod12-hud .it-row.act .tp-move, html.look-classic .twod12-hud .it-row.act .tp-move :is(span, b) { color: var(--clr-ok-ink); }
+/* B: the plates, as the strip's in look-classic.css */
+html.look-classic .twod12-hud .it-plate :is(.tp-band, .tp-name) { background: var(--clr-nameplate); box-shadow: var(--clr-side-sh); }
+html.look-classic .twod12-hud .it-plate.d1 .tp-band { color: var(--clr-ally); }
+html.look-classic .twod12-hud .it-plate.dm1 .tp-band { color: var(--clr-foe); }
+html.look-classic .twod12-hud .it-plate.act .tp-band { color: var(--cl-name); }
+html.look-classic .twod12-hud .it-plate .tp-name { color: var(--cl-ink); }
+html.look-classic .twod12-hud .it-plate.act .tp-band { border-top-color: var(--cl-brz-hi); }
+html.look-classic .twod12-hud .it-plate.act .tp-name { color: var(--cl-name); text-shadow: 0 1px 0 var(--cl-edge); }
+html.look-classic .twod12-hud .it-plate .tp-marks { background: var(--cl-lit), var(--cl-plate); box-shadow: inset 1px 0 0 var(--cl-e-hi), inset -1px -1px 0 var(--cl-e-lo); }
+html.look-classic .twod12-hud .it-plate .tp-move { background: var(--cl-edge); border-top-color: var(--cl-edge); }
+html.look-classic .twod12-hud .it-plate .tp-act-btns { background: var(--cl-edge); border-top-color: var(--cl-edge); }
+html.look-classic .twod12-hud .it-plate .tp-act-btns > :is(.tp-swap, .tp-next) { box-shadow: none; }
+html.look-classic .twod12-hud .it-plate:is(.sq-start, .sq-mid, .sq-end) { border-color: var(--clr-bracket); }
+/* C */
+html.look-classic .twod12-hud .it-big { border-right-color: var(--cl-brz); }
+html.look-classic .twod12-hud .it-big.act .tp-name { color: var(--cl-lab); }
+/* the party strip's pane */
+html.look-classic .twod12-hud .it-sside { border-color: var(--cl-brz); }

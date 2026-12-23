@@ -1,0 +1,139 @@
+/* The order as a tab of the HUD's right pane: the mockup's own rules (tokens of styles/tokens.css only; a size Classic needs is a --look-* token).
+   The tab's bar and pane follow hud.css section 3 (.h3-rt, .h3-pane); the strip's pieces keep their class (tp-seal, tp-band, tp-marks, tp-move,
+   tp-swap, tp-next, tc-btn) so the system can share chrome.css's rules with them later. In the system these rules would live in hud.css. */
+
+/* ---- the tab and its pane (rightHtml's pattern) ---- */
+.twod12-hud .h3-side.has-init .h3-rt-init { display: inline-flex; }
+.twod12-hud .h3-side[data-rtab="init"] .h3-p-init { display: flex; }
+.twod12-hud .h3-init { flex: 1; min-height: 0; display: flex; flex-direction: column; font-family: var(--ui-font-body); color: var(--ui-ink); }
+.twod12-hud .it-i { display: inline-flex; width: 11px; height: 11px; flex: none; }
+.twod12-hud .it-i svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- the header line under the tab bar: Round (or Prep) at the left, the GM's buttons at the right ---- */
+.twod12-hud .it-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 21px; padding-bottom: 2px; margin-bottom: 2px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-hud .it-round { font: 700 11px/18px var(--ui-font-body); color: var(--ui-mute); white-space: nowrap; }
+.twod12-hud .it-round b { font: 700 14px/18px var(--ui-font-display); color: var(--ui-gold); margin-left: 1px; }
+.twod12-hud .it-gm { display: inline-flex; gap: 3px; }
+.twod12-hud .h3-init .tc-btn { height: 18px; min-height: 0; padding: 0 6px; margin: 0; border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); border-radius: var(--ui-radius-sm); font: 600 10.5px/16px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; box-shadow: none; }
+.twod12-hud .h3-init .tc-btn.pri { background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); border-color: var(--ui-rule-gold); }
+.twod12-hud .h3-init .tc-btn:not(.pri):hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-hud .h3-init .tc-btn.pri:hover { background: var(--ui-btn-primary-hover); }
+.twod12-hud .h3-init .tc-btn[data-tc="end"]:hover { border-color: var(--ui-bane); color: var(--ui-bane); }
+
+/* ---- the strip's pieces, in the pane ---- */
+.twod12-hud .h3-init .tp-seal { flex: none; min-width: 20px; height: 15px; padding: 0 3px; border: 0; border-radius: var(--ui-radius-sm); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); font: 700 10.5px/15px var(--ui-font-body); text-align: center; }
+.twod12-hud .h3-init .tp-seal.none { background: var(--ui-panel); border: 1px dashed var(--ui-rule-gold); color: var(--ui-faint); line-height: 13px; }
+.twod12-hud .h3-init .it-por img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; background: var(--ui-bg); border: 1.5px solid var(--ui-bg); box-sizing: border-box; }
+.twod12-hud .h3-init .d1 .it-por img { border-color: var(--ui-ok-ink); }
+.twod12-hud .h3-init .dm1 .it-por img { border-color: var(--ui-vig); }
+.twod12-hud .h3-init .act .it-por img { border-color: var(--ui-rule-gold); box-shadow: 0 0 0 1px var(--ui-bg), 0 0 8px color-mix(in srgb, var(--ui-rule-gold) 55%, transparent); }
+.twod12-hud .h3-init .noinit .it-por img { border-style: dashed; border-color: var(--ui-rule-gold); }
+/* the side as a word in the band's color (a row has no room for a bar); the plates of B keep the bar (below) */
+.twod12-hud .h3-init :is(.it-row, .it-big) .tp-band { flex: none; height: auto; padding: 0; margin: 0; border: 0; background: none; font: 700 10px/14px var(--ui-font-body); color: var(--ui-mute); }
+.twod12-hud .h3-init .d1 .tp-band { color: var(--ui-ok-ink); }
+.twod12-hud .h3-init .dm1 .tp-band { color: var(--ui-vig-ink); }
+.twod12-hud .h3-init .act .tp-band { color: var(--ui-gold); }
+.twod12-hud .h3-init .tp-marks { flex: none; display: inline-flex; align-items: center; }
+/* the badges the strip puts on the portrait's corners sit in the row, after the name */
+.twod12-hud .h3-init :is(.tp-hid, .tp-rxw, .tp-tgt) { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 14px; min-width: 14px; padding: 0 2px; border: 1px solid var(--ui-bg); border-radius: var(--ui-radius-sm); font: 800 9px/1 var(--ui-font-body); }
+.twod12-hud .h3-init .tp-hid { background: var(--ui-band); color: var(--ui-mute); }
+.twod12-hud .h3-init .tp-rxw { background: var(--ui-btn-rx-bg); color: var(--ui-btn-ink-light); }
+.twod12-hud .h3-init .tp-tgt { background: var(--ui-btn-danger-bg); color: var(--ui-btn-ink-light); }
+.twod12-hud .h3-init :is(.tp-hid, .tp-tgt) .it-i { width: 10px; height: 10px; }
+/* the acting creature's Move, Swap and Next (the strip's: Next filled, Swap outlined) */
+.twod12-hud .h3-init .tp-move { margin: 0; padding: 0; border: 0; background: none; font: 600 11px/18px var(--ui-font-body); color: var(--ui-ok-ink); white-space: nowrap; cursor: pointer; }
+.twod12-hud .h3-init .tp-move b { font-size: 12px; }
+.twod12-hud .h3-init .tp-act-btns { display: inline-flex; gap: 3px; }
+.twod12-hud .h3-init :is(.tp-swap, .tp-next) { height: 20px; min-height: 0; margin: 0; padding: 0 7px; border-radius: var(--ui-radius-sm); font: 600 11px/18px var(--ui-font-body); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; box-shadow: none; }
+.twod12-hud .h3-init .tp-swap { border: 1px solid var(--ui-btn-secondary-border); background: var(--ui-btn-secondary-bg); color: var(--ui-ink); }
+.twod12-hud .h3-init .tp-swap:hover { border-color: var(--ui-rule-gold); background: var(--ui-btn-secondary-hover); }
+.twod12-hud .h3-init .tp-next { border: 1px solid var(--ui-rule-gold); background: var(--ui-btn-primary-bg); color: var(--ui-btn-primary-ink); }
+.twod12-hud .h3-init .tp-next:hover { background: var(--ui-btn-primary-hover); }
+/* states, as the strip's */
+.twod12-hud .h3-init .acted { opacity: 0.72; }
+.twod12-hud .h3-init .gmhid { opacity: 0.72; }
+.twod12-hud .h3-init .defeated { opacity: 0.45; filter: grayscale(1); }
+
+/* ---- A. The list ---- */
+.twod12-hud .it-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; padding-right: 2px; }
+.twod12-hud .it-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 22px; padding: 1px 3px; border-bottom: 1px solid var(--ui-hairline); }
+.twod12-hud .it-row:last-child { border-bottom: 0; }
+/* a squad's members read as one block: no line between them */
+.twod12-hud .it-row:is(.sq-start, .sq-mid) { border-bottom-color: transparent; }
+.twod12-hud .it-row .it-por { flex: none; width: 18px; height: 18px; }
+.twod12-hud .it-row .it-name { flex: 1 1 0; min-width: 0; font: 600 12px/18px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .it-row .tp-marks { margin-left: 2px; }
+/* the acting row: a gold rule at its left, the gold wash, the name in gold; its second line carries Move, Swap and Next */
+.twod12-hud .it-row.act { border-left: 2px solid var(--ui-rule-gold); padding-left: 4px; background: color-mix(in srgb, var(--ui-rule-gold) 9%, transparent); }
+.twod12-hud .it-row.act .it-name { color: var(--ui-gold); font-weight: 700; }
+.twod12-hud .it-act2 { flex: 0 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 1px 0 2px 25px; }
+
+/* ---- B. The plates, small: the acting plate at the left, full height; the others wrapped beside it ---- */
+.twod12-hud .it-plates { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.twod12-hud .it-plates .it-wrap { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--ui-border) transparent; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; padding: 4px 2px 0 0; }
+.twod12-hud .it-plate { width: 55px; flex: none; display: flex; flex-direction: column; align-items: stretch; text-align: center; cursor: pointer; }
+.twod12-hud .it-plate > * { flex: none; }
+/* a small plate has no room for the band's word: its colored line stays (the ring of the portrait says the side too); the acting plate keeps the word */
+.twod12-hud .it-plate:not(.act) .tp-band { font-size: 0; line-height: 0; height: 0; padding: 0; margin-top: -1px; }
+.twod12-hud .it-plate .tp-por { order: 1; position: relative; z-index: 2; width: 24px; height: 24px; margin: 0 auto; }
+.twod12-hud .it-plate .tp-por img { border-width: 1.5px; }
+.twod12-hud .it-plate .tp-por .tp-seal { position: absolute; right: -9px; bottom: -2px; min-width: 16px; height: 13px; padding: 0 2px; font: 700 9.5px/13px var(--ui-font-body); }
+.twod12-hud .it-plate .tp-por .tp-seal.none { line-height: 11px; }
+.twod12-hud .it-plate .tp-por :is(.tp-hid, .tp-rxw, .tp-tgt) { position: absolute; z-index: 3; height: 13px; min-width: 13px; font-size: 8.5px; }
+.twod12-hud .it-plate .tp-por .tp-hid { left: -8px; top: -3px; }
+.twod12-hud .it-plate .tp-por .tp-rxw { right: -9px; top: -4px; }
+.twod12-hud .it-plate .tp-por .tp-tgt { left: -8px; bottom: -2px; }
+.twod12-hud .it-plate .tp-band { order: 2; height: auto; padding: 6px 2px 0; margin: -6px 0 0; background: color-mix(in srgb, var(--ui-panel) 86%, transparent); font: 700 9px/10px var(--ui-font-body); color: var(--ui-mute); border-top: 2px solid var(--ui-border); }
+.twod12-hud .it-plate.d1 .tp-band { color: var(--ui-ok-ink); border-top-color: var(--ui-fq-atwill); }
+.twod12-hud .it-plate.dm1 .tp-band { color: var(--ui-vig-ink); border-top-color: var(--ui-vig); }
+.twod12-hud .it-plate.act .tp-band { color: var(--ui-gold); border-top-color: var(--ui-rule-gold); }
+.twod12-hud .it-plate .tp-name { order: 3; margin: 0; padding: 0 2px; background: color-mix(in srgb, var(--ui-panel) 86%, transparent); font: 700 9.5px/12px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .it-plate .tp-marks { order: 4; display: flex; justify-content: center; padding: 0 1px 1px; background: color-mix(in srgb, var(--ui-panel) 86%, transparent); }
+.twod12-hud .it-plate.act { width: 84px; }
+.twod12-hud .it-plate.act .tp-por { width: 32px; height: 32px; }
+.twod12-hud .it-plate.act .tp-por img { border-width: 2px; }
+.twod12-hud .it-plate.act .tp-band { padding-top: 8px; margin-top: -8px; }
+.twod12-hud .it-plate.act .tp-name { font-size: 11px; line-height: 13px; color: var(--ui-gold); }
+.twod12-hud .it-plate .tp-move { order: 5; padding: 0 3px; background: color-mix(in srgb, var(--ui-panel) 88%, transparent); border-top: 1px solid var(--ui-hairline); font-size: 10.5px; line-height: 14px; }
+.twod12-hud .it-plate .tp-act-btns { order: 6; display: flex; gap: 0; border-top: 1px solid var(--ui-hairline); background: color-mix(in srgb, var(--ui-panel) 88%, transparent); }
+.twod12-hud .it-plate .tp-act-btns > :is(.tp-swap, .tp-next) { flex: 1 1 0; min-width: 0; height: 19px; padding: 0 3px; border: 0; border-radius: 0; font-size: 10.5px; justify-content: center; }
+.twod12-hud .it-plate .tp-act-btns > .tp-next { border-left: 1px solid var(--ui-hairline); }
+.twod12-hud .it-plate:is(.sq-start, .sq-mid, .sq-end) { border-bottom: 2px solid var(--ui-rule-gold); }
+.twod12-hud .it-plate.sq-start { border-left: 2px solid var(--ui-rule-gold); }
+.twod12-hud .it-plate.sq-end { border-right: 2px solid var(--ui-rule-gold); }
+
+/* ---- C. Acting plus up next ---- */
+.twod12-hud .it-c3 { flex: 1; min-height: 0; display: flex; gap: 0; }
+.twod12-hud .it-big { flex: none; width: 92px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1px 6px 0 0; margin-right: 6px; border-right: 1px solid var(--ui-hairline); }
+.twod12-hud .it-big > * { flex: none; }
+.twod12-hud .it-big .tp-por { position: relative; width: 32px; height: 32px; }
+.twod12-hud .it-big .tp-por img { border-width: 2px; }
+.twod12-hud .it-big .tp-por .tp-seal { position: absolute; right: -10px; bottom: -2px; }
+.twod12-hud .it-big .tp-por :is(.tp-hid, .tp-rxw, .tp-tgt) { position: absolute; z-index: 3; }
+.twod12-hud .it-big .tp-por .tp-hid { left: -8px; top: -3px; }
+.twod12-hud .it-big .tp-por .tp-rxw { right: -9px; top: -4px; }
+.twod12-hud .it-big .tp-por .tp-tgt { left: -8px; bottom: -2px; }
+.twod12-hud .it-big .tp-name { width: 100%; margin: 2px 0 0; padding: 0; background: none; font: 700 12px/15px var(--ui-font-body); color: var(--ui-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.twod12-hud .it-big.act .tp-name { color: var(--ui-gold); }
+.twod12-hud .it-big .tp-band { line-height: 11px; }
+.twod12-hud .it-big .tp-marks { margin: 1px 0; }
+.twod12-hud .it-big .tp-move { line-height: 15px; }
+.twod12-hud .it-big .tp-act-btns { width: 100%; margin-top: auto; }
+.twod12-hud .it-big .tp-act-btns > :is(.tp-swap, .tp-next) { flex: 1 1 0; min-width: 0; padding: 0 3px; justify-content: center; }
+.twod12-hud .it-big .tp-swap .it-i { display: none; }
+.twod12-hud .it-next { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.twod12-hud .it-next .it-list { overflow: hidden; padding-right: 0; }
+.twod12-hud .it-next .it-row { min-height: 21px; }
+.twod12-hud .it-next .it-row .it-name { font-size: 11.5px; }
+.twod12-hud .it-next .it-row:last-child { border-bottom: 1px solid var(--ui-hairline); }
+.twod12-hud .it-more { flex: none; height: 18px; margin: 0; padding: 0 3px; border: 0; background: none; color: var(--ui-mute); font: 600 10.5px/18px var(--ui-font-body); text-align: left; cursor: pointer; box-shadow: none; }
+.twod12-hud .it-more:hover { color: var(--ui-ink); }
+
+/* ---- the party strip's state: the same pane at the right of the party cards ---- */
+.twod12-hud .it-sside { flex: none; width: 298px; height: 100%; margin-left: auto; border: 1px solid var(--ui-border); border-top: 2px solid var(--ui-rule-gold); border-radius: var(--ui-radius-md); background: color-mix(in srgb, var(--ui-panel) 82%, transparent); backdrop-filter: blur(8px); }
+
+/* C's rows (2026-12-23, after Lucas's note: 4 AP, no Reaction Point): the side as the row's left rule in the band's color, the word dropped, so a name fits beside four squares */
+.twod12-hud .it-c3 .it-row .it-side { display: none; }
+.twod12-hud .it-c3 .it-row { border-left: 2px solid var(--ui-border); padding-left: 4px; }
+.twod12-hud .it-c3 .it-row.d1 { border-left-color: var(--ui-fq-atwill); }
+.twod12-hud .it-c3 .it-row.dm1 { border-left-color: var(--ui-vig); }

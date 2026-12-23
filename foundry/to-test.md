@@ -180,6 +180,10 @@ Rev: 3
 
 ## 4. Party 1 vs Ash Cult
 
+### n937-dock-place · v0.0.937 · The turn strip above the chat's input, on every tab
+Do: Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn. With the sidebar on the Chat tab, look at the turn strip ("Ragde's Turn"). Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again. Then pop the chat out (its popout button) and close the popout.
+Expect: On every tab and with the sidebar collapsed, the strip sits right above the chat's input, as wide as it, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD. A new chat card still shows above the strip, not under it. With the chat popped out, the strip floats at the right above the HUD, and comes back above the input when the popout closes. If it is anywhere else: `await game.twod12.dockInfo()` in the console (F12) and send its line with a screenshot.
+
 ### n898-hex · v0.0.942 · Lay a Hex at 1 AP, the hex seal, the HT tooltip
 Do: In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an **Ash Acolyte** until it fails its Save; read Crooked Step's Tier 3. Then have an **Ash Acolyte** go Down (Kindling) and hover its burning square.
 Expect: Lay a Hex costs 1 AP. Tirza's own token shows no seal. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads "Its next [Move] Action costs 1 extra square to start (EoT)." The tooltip over the burning square says "Hazardous Terrain [HT: Entering]".
@@ -384,6 +388,22 @@ Do: In combat, have an **Ash Templar** hit **Thaugrim (level 1)** with Searing C
 Expect: Searing Cut's damage is Fire. Brand of Dread's Tier 3 also makes Thaugrim Daunted of the templar (EoT). Tirza's Strike opens the Reactions message with Shield the Faithful; used, the Templar takes the rounded-up half and the Acolyte the rest. Pyre Burst's Tier 1 is [V] 13 + 2d12 Fi; its 1 Emanation then becomes a fire Zone (2 rounds) that hits nobody on the spot; Thaugrim takes [V] 2 Fi at his turn's end inside, the Ashbound 0 (Resistance Fire 2).
 
 ## 5. Classic Party vs Orc / Goblin / Wisp / Ogre
+
+### n941-order-tab · v0.0.941 · The Order tab in the HUD
+Do: As the GM, set the client setting "Turn order" to "In the HUD" (Action HUD and Combat Strip). Start a fight with **Aveline**, **Durgan**, an **Orc Warrior**, an **Ogre Chieftain** and two **Goblin Sneaks**; select Aveline.
+Expect: The strip at the top of the screen is gone. The HUD's right pane has a third tab, Order, with the count (6). It shows a Round line with Previous, Reset and End; Aveline large at the left with her seal, name, Acting, her four AP squares, her Move and the Swap icon and Next; the next four as rows (up next first, those who already acted this round last and faded) with seal, portrait, name and squares, a green or red rule at the left; then "+1 more", which unfolds the rest and folds it again. Next ends her turn and the pane follows. Nothing is cut; Next reads whole.
+
+### n941-order-rows · v0.0.941 · A row acts like a plate
+Do: In the same fight (Turn order "In the HUD"), click the **Orc Warrior**'s row; Shift-click the **Ogre Chieftain**'s row; double-click **Durgan**'s row; hover a row as the GM. Before the fight (Prep), with a creature not yet rolled, click its row.
+Expect: The click selects the orc's token and pans to it; Shift-click targets the ogre (its row gets the crosshair badge); the double click opens Durgan's sheet; hovering lights the token on the map and shows the GM's AP +/- at the right of the row, over the macro bar (they change the row's squares); moving on to the next row is not blocked. Clicking an unrolled creature rolls its initiative; Prep shows Init N and Begin in the Round line.
+
+### n941-order-tabs · v0.0.941 · Which tab opens
+Do: With Turn order "In the HUD", select **Aveline** with no target during a fight: open the Order tab, then target the **Orc Warrior**, then clear the target. Open Order again, select **Durgan**, then have the orc attack him so a Reaction waits, and answer it. Deselect every token. Last, turn "Show the Action HUD" off.
+Expect: Order stays open while it is the tab you chose; the target makes Target available but does not take the tab; selecting Durgan keeps Order open; a waiting Reaction pulls Situational, and Order comes back once it is answered. With no token selected the party cards show with the Order pane at their right. With the HUD off, the strip at the top comes back.
+
+### n941-order-classic · v0.0.941 · The Order tab in Classic
+Do: Look at **Aveline**'s HUD with Turn order "In the HUD" in the Classic look, dark and light, during a fight with **Orc Warriors**.
+Expect: Same layout as Modern. The portraits in the Order tab wear the bronze enamel ring and no green or red border (on purpose, as the strip's); the row's left rule is green for allies and red for foes; the seals, Swap and Next are the bronze buttons. Setting Turn order back to "At the top of the screen" draws the strip again at once.
 
 ### n880-warn-mark · v0.0.915 · A card used against its Requirement shows a red ⚠
 Do: When **Aveline (level 1)** uses Raven's Beak (the Mattock) against an **Orc Warrior** that isn't Prone; look in dark and in light.

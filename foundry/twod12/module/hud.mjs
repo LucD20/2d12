@@ -5,7 +5,12 @@
 // pick bar (pickbar.mjs) asks its question in the HUD's middle while a choice waits. Client settings: Show the HUD, Skip roll dialog, Hotbar in the HUD.
 import { emptyHudHtml, hudPanelHtml, HUD_SAVES } from "./hudmodel.mjs";
 import { hasSurge, inEncounter } from "./escalation.mjs";
-import { partyStripHtml, tokenBarHtml, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
+import { partyStripHtml, tokenBarHtml, rightHtml, sideView, marksHtml, escHtml, condPopHtml, surgePopHtml, condPolarity, HUD_TABS_PC, HUD_TABS_NPC, FREQ_ORDER, FREQ_LABEL, rxLead, poolsOf } from "./hudview.mjs";
+// v0.0.941: the Order tab reads carousel.mjs (whose combat.mjs needs Foundry's Combat at load): loaded once Foundry is there, so the tests' stubs can import this file
+let CAR = null;
+const orderMode = () => (CAR ? CAR.orderMode() : "strip");
+const orderModel = () => CAR?.orderModel() ?? null;
+if (typeof globalThis.Combat !== "undefined") import("./carousel.mjs").then(m => { CAR = m; }).catch(e => console.warn("twod12 | HUD: the Order tab", e));
 import { grantHidden } from "./usage.mjs";   // v0.0.726
 import { actionGroup, groupRows } from "./sheetmodel.mjs";   // v0.0.642 (action-groups A)
 import { cardLink, installNameLinks } from "./sitnames.mjs";   // v0.0.592 (R8)
@@ -22,7 +27,7 @@ const setting = (k, d) => { try { return game.settings.get(F, k); } catch (e) { 
 
 export function registerHudSettings() {
   const redraw = () => renderHud();
-  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: redraw });
+  game.settings.register(F, "hudShow", { name: "Show the Action HUD", hint: "The bar at the bottom with the selected token's Actions.", scope: "client", config: true, type: Boolean, default: true, onChange: () => { redraw(); CAR?.renderCarousel(); } });   // v0.0.941: the strip comes back while the HUD is hidden
   game.settings.register(F, "hudSkipDialog", { name: "Roll without the roll and damage windows", hint: "For a Version clicked in the HUD and a card's Damage. Shift-click does the opposite.", scope: "client", config: true, type: Boolean, default: false });
   game.settings.register(F, "hudHotbar", { name: "Macro hotbar inside the HUD", hint: "At the right end of the Action HUD. Reloads the page.", scope: "client", config: true, type: Boolean, default: true, requiresReload: true, onChange: redraw });
   // v0.0.390 (PACK HUD2): the party strip, the fold, and the Reaction alert (Lucas: "it can pass unnoticed"), each its own setting
@@ -491,7 +496,7 @@ async function barModel(actor, token = null) {
   const handsSummary = hands ? `${hands.text}${hands.note ? ` ${hands.note}` : ""}` : "";
   return {
     h3: true, basicGroups, conds, handsSummary, surge, meta,
-    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view },
+    right: { rx: wait, rxs: myRxs, otherRx, grants, cancels, prone, extras, charge: chargeSit, hiding, placed: placedMarks, carried: carriedMarks, tiles, target: targetGlance, targetCount: targets.length, view: st.view, order: orderMode() === "tab" ? orderModel() : null, orderAll: !!st.orderAll },
     npc, name: token?.name ?? actor.name, img: token?.document?.texture?.src || actor.prototypeToken?.texture?.src || actor.img,
     sub: npc ? `${rankLabel(actor)}${s.cv ? ` · CV ${s.cv}` : ""}` : [sp?.name, cls?.name, s.level ?? 1].filter(Boolean).join(" "),
     bars: h.bars, guard: h.guard, tag: h.tag, rally: npc ? null : { left: nn(s.rallyLeft), max: nn(s.rallyMax) },
@@ -734,27 +739,29 @@ async function drawHud() {
     st.actorUuid = "";
     const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar")];
     const mid = root.querySelector(".hud-ask");
-    if (!cur.list && !setting("hudParty", true)) {
+    const order = orderMode() === "tab" ? orderModel() : null, party = setting("hudParty", true);   // v0.0.941: the Order pane, with or without the party cards
+    if (!cur.list && !party && !order) {
       shape();
       setMain(main, emptyHudHtml(game.user.isGM ? "No token selected." : "No character: select your token."));
       for (const w of waiting) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
       hudAsking();
       return;
     }
-    const pairs = cur.list ? cur.list.filter(t => t.actor).map(t => [t.actor, t]) : partyActors().map(a => [a, (globalThis.canvas?.tokens?.placeables ?? []).find(t => t.actor?.id === a.id) ?? null]);
+    const pairs = cur.list ? cur.list.filter(t => t.actor).map(t => [t.actor, t]) : !party ? [] : partyActors().map(a => [a, (globalThis.canvas?.tokens?.placeables ?? []).find(t => t.actor?.id === a.id) ?? null]);
     const cards = await Promise.all(pairs.map(([a, t]) => partyCard(a, t)));
     // v0.0.407 (Stage 0 in Foundry; Lucas: "Momentum still doesn't show in the strip"): the party's number, 0 to 4, always at the strip's left
     let momentum = "";
     try { const { momentumNow } = await import("./escalation.mjs"); momentum = !cur.list ? String(momentumNow()) : ""; } catch (e) { momentum = ""; }
     const waitingNow = [...new Set([...waiting, ...main.querySelectorAll(".hb-ask > .twod12-linebar")])];
     shape("is-strip");
-    setMain(main, partyStripHtml({ cards, momentum }));
+    // v0.0.941 (the Order tab, I8 A): with no token selected the Order pane sits at the right of the party cards
+    if (setMain(main, partyStripHtml({ cards, momentum, side: order ? rightHtml({ order, orderAll: !!st.orderAll, view: "init", strip: true }) : "" }))) bindOrder(main);
     for (const w of waitingNow) { mid?.append(w); w.classList.add("in-hud", "in-side"); }
     hudAsking();
     st.cards = new Map(pairs.map(([a, t], k) => [cards[k].key, { actor: a, token: t }]));
     return;
   }
-  if (cur.actor.uuid !== st.actorUuid) { st.open = ""; st.tab = "act"; st.tabChosen = false; st.sitWas = false; st.sitKey = ""; st.view = "main"; st.actorUuid = cur.actor.uuid; }
+  if (cur.actor.uuid !== st.actorUuid) { st.open = ""; st.tab = "act"; st.tabChosen = false; st.sitWas = false; st.sitKey = ""; st.view = st.rview === "init" ? "init" : "main"; st.actorUuid = cur.actor.uuid; }
   const m = await barModel(cur.actor, cur.token);
   // v0.0.441: every question waiting (a Setup's movement and a pick bar can both be up); v0.0.474 (Lucas, checklist v0.0.473: "the situational tab
   // is empty"): one waiting in the HUD's middle (asked with no creature selected) comes along too, into this creature's Situational tab
@@ -762,7 +769,7 @@ async function drawHud() {
   const fromMiddle = [...(root.querySelectorAll(".hud-ask > .twod12-linebar:not(.ask-mid)") ?? [])];
   const waiting = [...main.querySelectorAll(".hb-ask > .twod12-linebar"), ...fromMiddle];
   shape("is-bar", ...(m.npc ? ["is-npc"] : []), ...(m.folded ? ["is-folded"] : []));
-  setMain(main, tokenBarHtml(m));
+  if (setMain(main, tokenBarHtml(m))) bindOrder(main);
   surgeSeen = surgeStep(surgeSeen, cur.actor.uuid, m.surge ? m.surge.value : null);
   paintSurge(main);
   if (st.escActor === cur.actor.uuid && m.escN > (st.escLast ?? 0)) {
@@ -1034,7 +1041,11 @@ async function onClick(ev) {
   // v0.0.390 (PACK HUD2)
   if (kind === "party") { const c = st.cards?.get(b.dataset.key); if (!c) return; if (ev.detail >= 2) return c.actor.sheet?.render(true); if (c.token) return c.token.control({ releaseOthers: true }); if (!game.user.isGM && c.actor.isOwner) return c.actor.sheet?.render(true); return; }
   if (kind === "fold") { await game.settings.set(F, "hudFolded", !setting("hudFolded", false)); return; }
-  if (kind === "rtab") { st.view = b.dataset.rtab === "sit" ? "sit" : "tgt"; st.rview = st.view; return syncSide(); }
+  if (kind === "rtab") { st.view = ["sit", "tgt", "init"].includes(b.dataset.rtab) ? b.dataset.rtab : "tgt"; st.rview = st.view; return syncSide(); }
+  // v0.0.941: the Order tab: a creature's row (a double click opens its sheet), a button of the strip's, "+N more"
+  if (kind === "orderpick") return CAR?.orderClick("row", b.dataset.id, { swapok: b.classList.contains("swapok"), shiftKey: ev.shiftKey, dbl: ev.detail >= 2 });
+  if (kind === "ordertc") return CAR?.orderClick("tc", b.dataset.tc);
+  if (kind === "ordermore") { st.orderAll = !st.orderAll; return renderHudNow(); }
   if (kind === "nexttarget") { st.targetIdx = (st.targetIdx || 0) + 1; return renderHudNow(); }
   if (kind === "cleartarget") { st.targetIdx = 0; try { game.user?.updateTokenTargets?.([]); } catch (e) { /* no targets */ } return renderHudNow(); }
   if (kind === "tab") { st.tab = b.dataset.tab; st.tabChosen = true; return renderHudNow(); }
@@ -1105,6 +1116,8 @@ async function onClick(ev) {
 }
 function onContext(ev) {
   if (game.user.isGM && ev.target.closest?.("[data-hud-mom]")) { momentumClick(ev, -1); return; }
+  // v0.0.941: the Order tab's Move line: the GM sets the movement left by hand (v0.0.201), as on the strip
+  if (game.user.isGM && ev.target.closest?.(".h3-p-init .tp-move") && game.combat?.started && game.combat.combatant) { ev.preventDefault(); ev.stopPropagation(); CAR?.setMoveLeft(game.combat.combatant); return; }
   // v0.0.588: right-click on a tab: its Actions back in the default order (this user only)
   const tabEl = ev.target.closest?.('[data-hud="tab"]');
   if (tabEl && ["act", "basic"].includes(tabEl.dataset.tab)) {
@@ -1193,6 +1206,14 @@ function syncNext(slot) {
 /** v0.0.616 (hud-range): what identifies a waiting question for the Situational tab's pull: its own key (a movement's bar keeps one while its
  *  squares count down), else its text. Pure on an element. */
 export const askKeyOf = el => el?.dataset?.askKey || el?.querySelector?.("[data-ask-key]")?.dataset?.askKey || String(el?.textContent ?? "").trim().slice(0, 60);
+/** v0.0.941: the Order tab's rows light their token on the map and give the GM the AP buttons, as the strip's plates do (carousel.mjs). */
+function bindOrder(main) {
+  for (const el of main.querySelectorAll(".h3-p-init [data-hud=\"orderpick\"]")) {
+    el.dataset.combatantId = el.dataset.id;
+    el.addEventListener("mouseenter", () => CAR?.plateEnter(el));
+    el.addEventListener("mouseleave", () => CAR?.plateLeave(el));
+  }
+}
 function syncSide() {
   const side = root?.querySelector(".hud-main .h3-side");
   if (!side) return;
@@ -1214,11 +1235,13 @@ function syncSide() {
   if (cnt) cnt.textContent = total ? String(total) : "";
   // v0.0.539 (rx-slipaway): optional grantWait uses (Slip Away's Interact) stay quiet; immediate attack grants (Double Shot, Rolling Shot, etc.) switch to Situational
   const pull = urg || availEls.some(el => !el.classList.contains("hb-gr") || !el.classList.contains("wait"));
-  if ((pull && !st.sitWas) || (urg && urgKey !== st.sitKey)) st.view = "sit";
-  if (!has && st.view === "sit") st.view = st.rview;
+  // v0.0.941: with the Order tab chosen last, only what is urgent pulls Situational, and Order comes back once it is answered
+  const toOrder = st.rview === "init" && side.classList.contains("has-init");
+  if ((pull && !st.sitWas && !toOrder) || (urg && urgKey !== st.sitKey)) st.view = "sit";
+  if (st.view === "sit" && (!has || (toOrder && !urg))) st.view = st.rview;
   st.sitWas = pull;
   st.sitKey = urgKey;
-  const v = has && (st.view === "sit" || !hasTgt) ? "sit" : hasTgt ? "tgt" : "empty";
+  const v = sideView({ hasSit: has, hasTgt, hasInit: side.classList.contains("has-init"), view: st.view });   // v0.0.941: the Order tab too
   side.dataset.rtab = v;
   side.querySelectorAll(".h3-rt").forEach(b => b.setAttribute("aria-selected", String(b.dataset.rtab === v)));
 }
@@ -1284,8 +1307,9 @@ export function registerHud() {
   const mine = a => a && (a.uuid === st.actorUuid || (globalThis.canvas?.tokens?.controlled ?? []).some(t => t.actor === a));
   // v0.0.534: a mark placed or removed on another creature's flags redraws the HUD (the selected creature's "Marked by")
   Hooks.on("updateActor", (a, ch) => { const f = ch?.flags?.twod12; if (mine(a) || (st.actorUuid && f && Object.keys(f).some(x => /quarry|marks/.test(x)))) renderHud(); });
-  Hooks.on("updateCombatant", (c, ch) => { if (mine(c?.actor) && JSON.stringify(ch?.flags?.twod12 ?? {}).includes("chargeUse")) renderHud(); });
-  Hooks.on("targetToken", user => { if (user === game.user && st.actorUuid) renderHud(); });
+  Hooks.on("updateCombatant", (c, ch) => { if ((mine(c?.actor) && JSON.stringify(ch?.flags?.twod12 ?? {}).includes("chargeUse")) || orderMode() === "tab") renderHud(); });   // v0.0.941: the Order tab's marks and seals
+  Hooks.on("targetToken", user => { if (user === game.user && (st.actorUuid || orderMode() === "tab")) renderHud(); });
+  for (const h of ["createCombatant", "deleteCombatant"]) Hooks.on(h, () => { if (orderMode() === "tab") renderHud(); });
   // v0.0.613 (checklist hud-range: "doesn't update when the token moves"): the target card's squares between are counted again when the HUD's
   // own token or one of your targets moves (its square, height or size); it listened only to targeting
   Hooks.on("updateToken", (doc, ch) => {
