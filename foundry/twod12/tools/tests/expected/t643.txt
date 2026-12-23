@@ -1,0 +1,36 @@
+--- 1. the Speed
+ok   none: its own Speed (5)
+ok   Hindered: 5 is 2
+ok   Hindered 1: 5 is 4
+ok   Hindered 2: 5 is 3; with Strained (-1): 2
+ok   the minimum is 1, and it never raises a Speed of 0
+ok   the breakdown names it and its number
+--- 2. both at once
+ok   both stay, side by side
+ok   the lower applies: Speed 6 is 3 (halved), Speed 3 is 1
+ok   neither is drawn off in the dock
+ok   Hindered and Hindered 4: Speed 6 is 2
+--- 3. the same kind twice
+ok   Hindered 1 (2 rounds), Hindered 3 (EoT): both kept, the higher applies
+ok   a higher one that lasts longer replaces the lower
+ok   Hindered twice halves once
+--- 4. what gives it and takes it off
+ok   a right-click on Hindered 2: Hindered 1
+ok   and again: gone, never Hindered
+ok   Hindered 2 (Fading) counts its value down
+ok   Hindered with no value can't fade: 1 round
+ok   a card's words: the button has the value
+ok   a Reaction to being Hindered sees both
+--- 5. the condition window
+ok   no value until it is chosen
+ok   chosen: its value
+ok   its sentence: the number shows only with the value
+ok   Vulnerable is as it was
+--- 6. the rules, their words, the editor
+    Every Speed becomes floor(speed÷2), while it has no value.
+    Decrease every Speed by 1 (times its value, minimum 1), while it has a value.
+ok   no issue
+ok   cause:valued: read now, words both ways
+ok   Advanced has the switch, only with a value
+ok   givenValue
+VERDICT auto-pass (27 ok, 0 failed, 0 for Lucas's eyes)

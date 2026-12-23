@@ -82,6 +82,6 @@ console.log("an applied Effect edited to Fading (value 3): its duration and roun
 try { u = appliedUpdate(fxOf({ duration: { until: "rounds", rounds: 2 }, remaining: 2 }), sysOf(false), {}, "Shaken", "x.svg"); } catch (e) { u = { error: String(e.message ?? e) }; }
 console.log("without a value: 1 round:", JSON.stringify(u?.duration ?? u));
 const fx = src("module/effects.mjs");
-console.log("createEffect: a picked Fading without a value is 1 round (v0.0.601):", fx.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
+console.log("createEffect: a picked Fading without a value is 1 round (v0.0.601):", fx.includes('if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });'));
 console.log("its countdown: the value the rounds left, -1 at each count:", FX_check());
 function FX_check() { return /export const leftAfterTick = fl => \(fl\?\.duration\?\.until === "fading"/.test(fx) && /if \(fl\?\.duration\?\.until === "fading"\) \{ u\[`flags\.\$\{F\}\.value`\] = rem;/.test(fx); }

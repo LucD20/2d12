@@ -51,7 +51,10 @@ const AIM = ["ranged", "projectile", "strike", "weapon"].map(k => `action:trait:
 const CI = id => `systems/twod12/icons/conditions/token/${id}.svg`;   // v0.0.626: the token set
 // v0.0.407 (Stage 0 in Foundry; book, Chapter 8): Empowered has no value; Enfeebled is gone
 cond("Empowered", CI("empowered"), "<p>The first time you deal damage on each of your turns, add 1d6! damage of the Action's pool and type (it explodes).</p>", [{ ruleType: "rolls", whoseRolls: "theirs", empowered: { amount: 1 } }]);
-cond("Hindered", CI("hindered"), "<p>Your Speed is halved, rounded down.</p>", [{ ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo" }], { hoverText: "Your Speed is halved, rounded down." });   // v0.0.635: not "floor(speed÷2)"
+cond("Hindered", CI("hindered"), "<p>With no value, your Speed is halved, rounded down. With a value, such as Hindered 2, your Speed is reduced by the value instead, to a minimum of 1. With both, the lower Speed applies.</p>", [
+  { ruleType: "stats", stat: "speed", amount: "floor(speed/2)", countsAs: "setTo", when: [{ not: "cause:valued" }] },
+  { ruleType: "stats", stat: "speed", amount: -1, countsAs: "increase", timesValue: true, minimum: 1, when: ["cause:valued"] }
+], { hasValue: true, valueOptional: true, hoverText: "Speed halved, rounded down. With a value: Speed lowered by it instead (minimum 1)." });   // v0.0.635: not "floor(speed÷2)"
 cond("Immobilized", CI("immobilized"), "<p>You can't use Move Actions or Evade. Unless otherwise specified, you can remove Immobilized by spending 1 AP [Move] and meeting the Action DC of the Action that Immobilized you (11 + the Modifier it used) with a Body or Instinct Check: the one Move Action you can use while Immobilized (the Break Free Basic Action).</p>", [
   { ruleType: "stats", stat: "speed", amount: 0, countsAs: "setTo" },
   { ruleType: "limits", blocksActions: true, when: [{ or: ["action:trait:move", "action:name:evade"] }, { not: "action:name:break-free" }] },

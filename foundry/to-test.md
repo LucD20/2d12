@@ -205,6 +205,15 @@ Expect: The mark's seal shows Tirza at their token's size, whole and centered in
 Do: Give Ragde Prone and Vulnerable 2, then right-click each icon in the effects dock.
 Expect: Prone goes. Vulnerable drops to 1, and the next right-click removes it.
 
+### n957-hindered-x · v0.0.957 · Hindered with a value
+Setup: The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.
+Do: Click Hindered in the Token HUD's conditions.
+Expect: The window says "with no value" and shows no number.
+Do: Choose "with the value".
+Expect: A number appears next to it, and the line at the bottom reads Hindered 1.
+Do: Set it to 2 and press Apply.
+Expect: The orc has Hindered 2 and its Speed is 3.
+
 ### n941-order-tabs · v0.0.941 · Which tab opens
 Setup: Turn order "In the HUD", during a fight. Select **Aveline** with no target and open the Order tab.
 Do: Target the **Orc Warrior**, then clear the target.

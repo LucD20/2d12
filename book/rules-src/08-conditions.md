@@ -53,7 +53,15 @@ Your Sight perceives no creature better than Obscured: a creature that would be 
 
 ### Hindered
 
-Your Speed is halved, rounded down. If you become Hindered while you are moving, the movement you have left is halved too, rounded down.
+**Hindered** can have a value or none:
+
+- **Hindered**, with no value: your Speed is halved, rounded down. If you become Hindered while you are moving, the movement you have left is halved too, rounded down.
+- **Hindered X**, such as **Hindered 2**: your Speed is reduced by X, to a minimum of 1. If you become Hindered X while you are moving, you lose X squares of the movement you have left.
+
+You can have both at once: work out your Speed with each, and the lower applies (see [[Speed|Changes to your Speed]]).
+
+> [!example]
+> Drak has Speed 6. Hindered makes his Speed 3, and Hindered 2 makes it 4. With both, his Speed is 3.
 
 ### Immobilized
 

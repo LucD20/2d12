@@ -68,6 +68,8 @@ Every rule, row and ending may hold `when`: a list of terms, all must hold. A te
 
 - **v0.0.939:** the fact `X:negative-effect` (a Condition but Empowered and Quickened, or an Effect with `negative` on: set it on every new Effect that is bad for its bearer; t629 checks the shipped ones). `rollChoice` takes `defense` instead of `modifier` (`hooks.mjs rollAgainstFor`, its `when` tested on each target). `stats` has `overcastRank` (`amount`, `fromRank`, `when` action:path / action:school), and `frequencyUses` reads its `when` (`action:name`). An `actionLine`'s `when` sees the traits of the weapon used.
 
+- **v0.0.957 (Hindered, or Hindered 2):** `hasValue` with `valueOptional` on an Effect: its value may be left out. The fact `cause:valued` (now) says whether it has one, so each rule holds for its own kind. Read the value given with `fxrules.mjs givenValue`, never `hasValue` by itself. The two kinds are separate instances (`rulequery.mjs sameKey`).
+
 ### 3. Ends (`ends` in `fxrules.mjs normEnds`)
 - `duration` (`until` endOfTurn / rounds / fading / endOfEncounter, `rounds`)
 - `save` (`attribute`, `dc` (a number or `origin`), `rolled` endOfTurn / **withShakeOff** (surfaces Shake Off in the HUD's Situational tab), `onTier2` nothing / ends / halvedAndEnds)

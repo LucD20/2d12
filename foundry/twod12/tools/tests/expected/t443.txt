@@ -1,12 +1,12 @@
 --- the conditions pack
 Sickened gone: true | Taunted gone: true | Provoked, Riled, Winded, Staggered: true, true, true, true
-Provoked   {"valued":true,"chosen":false,"own":"until removed","dur":"own","rounds":1}
-Riled      {"valued":true,"chosen":false,"own":"until removed","dur":"own","rounds":1}
-Winded     {"valued":true,"chosen":false,"own":"until removed","dur":"own","rounds":1}
-Staggered  {"valued":false,"chosen":true,"own":"until removed","dur":"own","rounds":1}
-Prone      {"valued":false,"chosen":false,"own":"until it Stands","dur":"own","rounds":1}
-Vulnerable {"valued":true,"chosen":false,"own":"until removed","dur":"own","rounds":1}
-Daunted    {"valued":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
+Provoked   {"valued":true,"optional":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
+Riled      {"valued":true,"optional":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
+Winded     {"valued":true,"optional":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
+Staggered  {"valued":false,"optional":false,"chosen":true,"own":"until removed","dur":"own","rounds":1}
+Prone      {"valued":false,"optional":false,"chosen":false,"own":"until it Stands","dur":"own","rounds":1}
+Vulnerable {"valued":true,"optional":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
+Daunted    {"valued":false,"optional":false,"chosen":false,"own":"until removed","dur":"own","rounds":1}
 --- Staggered's type, chosen when applied (chosenBlock)
 its sentence: (no sentence fn)
 "reactions"  -> label "Reactions" | blocksActions true when ["action:reaction"] | chosen false

@@ -10,7 +10,7 @@ import { combatantOf } from "./combat.mjs";
 import { onceKey, onceBlocked, ignoredBy } from "./automation.mjs";
 import { bbCount, bbKey, bbAmount, BB_NAMES } from "./calc.mjs";
 import { bleedOf, bleedText, needsOrigin, hasBleed, sameLingeringKind, attrsToSaveAttr } from "./condrules.mjs";   // v0.0.314 (pack AU)
-import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
+import { diceAvg, normRule, normEnds, normIfAppliedAgain, evalFormula, refValues, capValue, givenValue, chosenBlock, endsSentence, sentence, plainText, whyNotWords, whenText } from "./fxrules.mjs";
 import { toSlug, slugOf, termClass } from "./facts.mjs";   // v0.0.426: Lingering keeps the higher average
 import { damageGuardEffects, higherGuardEndedIds } from "./guard.mjs";
 const SOCKET = "system.twod12";
@@ -413,9 +413,9 @@ export function gainView(item, over = null, extra = {}) {
   const d = over?.duration ?? ends.duration ?? null;
   const inside = !!(extra.zoneFrom || extra.auraFrom);
   const rounds = inside || d?.until === "endOfEncounter" || (!d && ends.save) ? 99 : d?.until === "rounds" || d?.until === "fading" ? Math.max(1, Number(d.rounds) || 1) : 1;
-  const slug = slugOf(item?.system?.slug || shortName(item?.name ?? "")), value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : true;
+  const slug = slugOf(item?.system?.slug || shortName(item?.name ?? "")), given = givenValue(s, over?.value), value = given ?? true;
   const cond = s.isCondition ? toSlug("condition", slug) : "";
-  return { name: s.hasValue ? `${item.name} ${value}` : item?.name ?? "", condition: c => (cond && c === cond ? value : false), effect: e => e === slug, rounds };
+  return { name: given !== undefined ? `${item.name} ${given}` : item?.name ?? "", condition: c => (cond && c === cond ? value : false), effect: e => e === slug, rounds };
 }
 /** v0.0.772: the Interrupts of effectGain on these Effects (Push Through), before any is put on; the indices of those that aren't put on. */
 async function askGain(actor, list, origin) {
@@ -465,6 +465,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   const aimUuid = over?.aim && namesAim(rules, ends) ? String(over.aim) : "";
 
   let olds = actor.effects.filter(e => e.getFlag(F, "effectUuid") === item.uuid);
+  if (s.valueOptional) olds = olds.filter(e => (e.getFlag(F, "value") != null) === (givenValue(s, over?.value) !== undefined));   // v0.0.957: Hindered and Hindered 2 are kept side by side
   if (chosen.label) olds = olds.filter(e => (e.getFlag(F, "chosenLabel") ?? "Reactions") === chosen.label);
   // v0.0.686 (the audit, A1: Feint on A then on B took A's Boon away): an aimed Effect is the same one again only against the same creature
   if (aimUuid) olds = olds.filter(e => (e.getFlag(F, "aimUuid") ?? "") === aimUuid);
@@ -481,12 +482,12 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
   // v0.0.750 (stage 5): the applied duration { until, rounds } (final-spec 2.2), the same words as ends.duration
   const d = over?.duration ? { until: over.duration.until, rounds: over.duration.rounds ?? 1 }
     : (ends.duration ? { until: ends.duration.until, rounds: ends.duration.rounds ?? 1 } : { until: "", rounds: 1 });
-  if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
+  let value = givenValue(s, over?.value);
+  if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });   // v0.0.601: Fading needs a value to fade; without one, 1 round
   if (Number(origin?.extraRounds) > 0 && d.until === "rounds") d.rounds = (Number(d.rounds) || 1) + Math.trunc(Number(origin.extraRounds));
   const keeps = e => again.stacking !== "replace" && sameSourceKeeps(s, e, origin?.actorUuid);
   const instOf = e => ({ value: Number(e.getFlag(F, "value")) || 1, until: e.getFlag(F, "duration")?.until ?? "", rounds: Number(e.getFlag(F, "remaining")) || 1 });
 
-  let value = s.hasValue ? Math.max(1, Math.trunc(Number(over?.value)) || 1) : undefined;
   if (value !== undefined) value = capValue(value, s.maxValue);   // v0.0.616: its cap
   let old = olds.map(e => e.id);
   if (d.until === "fading") d.rounds = value;   // it lasts as many rounds as its value
@@ -550,7 +551,7 @@ export async function createEffect(actor, item, origin, over = null, extra = {})
       }
     }
   }
-  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, isCondition: !!s.isCondition, ...(s.negative ? { negative: true } : {}), appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
+  const sourceCopy = { rules, ends, ifAppliedAgain: again, description: s.description ?? "", hoverText: s.hoverText ?? "", autoHover: s.autoHover ?? "", hasValue: !!s.hasValue, ...(s.valueOptional ? { valueOptional: true } : {}), isCondition: !!s.isCondition, ...(s.negative ? { negative: true } : {}), appliedToUser: !!s.appliedToUser, where: s.where || "onCreature", zone: s.zone ?? {}, automation: s.automation ?? "", automationNote: s.automationNote ?? "" };
   const made = (await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: value !== undefined ? `${item.name} ${value}` : (over?.bleed ? bleedText(newBleed) : withOriginName(chosen.label ? `${item.name} (${chosen.label})` : item.name, s, origin?.actorUuid, actor)), img: effectImg, origin: origin?.actorUuid ?? null, showIcon: 2, statuses,
     flags: { [F]: {
@@ -716,7 +717,7 @@ export async function createRiders(actor, item, parent, origin, duration, rulesI
     const value = grantValue(r, actor);
     // v0.0.779 (the new Stacking, C12): "increase your Slowed value by 1" raises the instance that applies; any other is made through createEffect
     // (each keeps its own duration, tied to its parent)
-    const have = appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled));
+    const have = appliesOf(actor.effects.filter(x => x.getFlag(F, "effectUuid") === cond.uuid && !x.disabled && (!cond.system?.valueOptional || isValued(x))));
     if (have && value !== undefined && r.effectValue?.how === "raiseBy" && sameSourceKeeps(cond.system, have, origin?.actorUuid)) {
       await setValued(have, (Number(have.getFlag(F, "value")) || 0) + value);
       continue;
@@ -1249,7 +1250,7 @@ export function wrapConditions(proto, deps = {}) {
     const ask = deps.ask ?? (async (it, a) => (await import("./conditions.mjs")).askApply(it, a));
     const asked = await ask(item, this);   // the Scoundrel's Foundry pass: every condition asks (the condition window; Lingering's own)
     if (!asked) return false;
-    const over = { ...(item.system?.hasValue ? { value: 1 } : {}), ...(asked.over ?? {}) };
+    const over = { ...(item.system?.hasValue && !item.system.valueOptional ? { value: 1 } : {}), ...(asked.over ?? {}) };
     await apply([item.uuid], [this.uuid], originInfo(asked.origin ?? this.uuid), Object.keys(over).length ? over : null);   // a condition with a value starts at 1
     return this.effects.find(x => x.statuses?.has?.(statusId)) ?? false;
   };
@@ -1271,7 +1272,7 @@ export async function shadowedEffects() {
     const hit = indexes.map(([p, idx]) => [p, idx.find(same)]).find(([p, entry]) => entry);
     if (!hit) continue;
     const c = await hit[0].getDocument(hit[1]._id);
-    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "maxValue", "isCondition", "negative", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
+    out.push({ name: w.name, uuid: w.uuid, differs: ["description", "rules", "ends", "ifAppliedAgain", "appliedToUser", "hasValue", "valueOptional", "maxValue", "isCondition", "negative", "where", "zone", "keepsAfterEncounter"].filter(k => norm(w.system[k]) !== norm(c.system[k])) });
   }
   console.table(out.map(o => ({ name: o.name, uuid: o.uuid, differs: o.differs.join(", ") || "(same)" })));
   const old = out.filter(o => o.differs.length);

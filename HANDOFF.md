@@ -6,7 +6,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Now (2026-12-23)
 
-- **Foundry v0.0.956** (`pack-token-size`, holds 955): Party 1 (862-879); 887-904 Ash Cult, armor, Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 book; 937 dock; 939; 941 Order tab; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n950); 952 Overcast, Echo; 953 Cone; 954 Action rows (n954); 955 tab icons (n926); 956 token size (n956); 947-949 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
+- **Foundry v0.0.957** (`pack-hindered-x`, holds 956): Party 1 (862-879); 887-904 Ash Cult, armor, Build; 908 Magic step; 924 icons; 926-934 looks; 936-938 book; 937 dock; 939; 941 Order tab; 943 fixes; 944 HUD; 945-946 spells, Gates, theme (untested: n941-n950); 952 Overcast, Echo; 953 Cone; 954 Action rows (n954); 955 tab icons (n926); 956 token size; 957 Hindered X; 947-949 checklist. Open: `foundry/foundry-backlog.md`, THE CLASS PAGES' SYNC. Old worlds: 904, 922, 936, 937, 939, 945.
 - **The token trim** (2026-12-09, `token-trim-plan.md`): CLAUDE.md a short core plus `.claude/rules/*.md`; the doc-budget test keeps sizes.
 - **Next:** icons for the Basic Actions, Weapon Techniques and NPCs; Fights 1 and 3 of the kit; the Settings window; n850-n857; the movement checks (n829-n842; n896's ruler), n843, n848, then step 10's rest (`foundry/move-audit.md`); core theme.
 - **The book:** Chapters 1 to 9 (Core Rules), 10 Magic (a trial), 11 Folk, 12 Paladin, 13 Archer, the Sorcerer, Scoundrel, Party 1's Weaponmaster, Kineticist, Witch, Talents, 14 Bestiary, 15 Gear. Only Stage 0 (levels 1 to 3) is written. Twelve HTML documents. The build: 0 unresolved refs.
@@ -14,7 +14,7 @@ Read `CLAUDE.md` first, then this file, then `MASTER-PLAN.md` (the order of what
 
 ## Waiting on Lucas
 
-- His checklist's 3 runs; rules on a stretch; Hindered X (backlogs).
+- His checklist's 3 runs; rules on a stretch (backlog).
 - The shared Encounter and Daily uses (Zenith): his open answers (`book/rules-backlog.md`, "SHARED ENCOUNTER AND DAILY USES").
 - Magic: `magic-rules-draft.md`, 12.
 - Much later: disarming a weapon (`book/bestiary-design.md`). Not yet: Bloodied / Strained cards, NPC Dominant Damage at Down (`book/rules-backlog.md`).

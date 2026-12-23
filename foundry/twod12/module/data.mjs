@@ -686,6 +686,7 @@ export class EffectData extends foundry.abstract.TypeDataModel {
       isCondition: bool(),
       negative: bool(),   // v0.0.939 (book, Chapter 2, Negative Effects): an Effect that isn't a Condition and is negative (rulequery.mjs isNegative: X:negative-effect)
       hasValue: bool(),   // a condition with a value (Vulnerable 2): the value is kept on the effect on the creature
+      valueOptional: bool(),   // v0.0.957 (Hindered or Hindered X): its value can be left out; its rules ask with cause:valued
       maxValue: int(0, 0),   // v0.0.616 (Lucas, 2026-12-03: "Value on details tab needs a limit"): the most its value can be (0: no cap; Fireblood 3)
       appliedToUser: bool(),
       userIsOrigin: bool(),   // an Effect that always needs its origin (condrules.mjs needsOrigin)

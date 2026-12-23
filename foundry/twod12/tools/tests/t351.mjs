@@ -46,7 +46,7 @@ show("Vulnerable 2 (Fading) again on a Fading at 1", { type: "fading", value: 2,
 show("without Fading (v0.0.779, own durations): Vulnerable 2 for 3 rounds covers a new 1 for 1 round, nothing to make", { type: "rounds", value: 1, rounds: 1 }, [{ type: "rounds", value: 2, remaining: 3 }]);
 show("from another source (Daunted's kind): not the same one", { type: "rounds", value: 1, rounds: 1 }, [{ type: "fading", value: 2, remaining: 2, keeps: false }]);
 const ef = src("module/effects.mjs");
-console.log("createEffect uses it:", ef.includes("if (same.some(e => covers(instOf(e), now)"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && !s.hasValue) Object.assign(d, { until: "rounds", rounds: 1 });'));
+console.log("createEffect uses it:", ef.includes("if (same.some(e => covers(instOf(e), now)"), "| Fading without a value is 1 round:", ef.includes('if (d.until === "fading" && value === undefined) Object.assign(d, { until: "rounds", rounds: 1 });'));
 
 console.log("--- 3. The card text and the button");
 const gen = await import(ROOTURL + "module/gen.mjs");

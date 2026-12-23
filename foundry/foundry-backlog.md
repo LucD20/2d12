@@ -2,7 +2,7 @@
 
 Not found here? The finished sections (no open item, before 2026-12-06) were moved word for word to `archive/backlogs/foundry-backlog-to-2026-12-09.md` on 2026-12-09: grep in `archive/backlogs/`.
 
-Current version: **v0.0.956**. Tests: `node tools/tests/run.mjs` (627 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
+Current version: **v0.0.957**. Tests: `node tools/tests/run.mjs` (628 tests; test numbers have gaps, check before creating one). What each version did is in `docs/reference.md` (Changelog).
 Everything finished up to v0.0.207 (the done items, the per-version "to check" notes, the Foundry-follows-the-book plan) is in `archive/old-notes/foundry-backlog-to-v0.0.207.md`.
 
 
@@ -11,7 +11,8 @@ Everything finished up to v0.0.207 (the done items, the per-version "to check" n
 - [x] **(v0.0.956)** **"All things that use subject token aren't taking the size into account":** every picture of a token off the map goes through `module/tokenpic.mjs`; t642 fails when a module reads `texture.src` by itself. To look at: n956-token-size.
 - [x] **(v0.0.956)** **"Right click should remove the condition if the value is at its minimum or if it doesnt have a value":** `effects.mjs lowerEffect`, for every effect in the dock, the sheets and the HUD.
 - [x] **(v0.0.956)** The painted icon in a condition's sheet; each "+N Surge" set in under Overcast, in the book's cards too.
-- [ ] **Hindered X, or Half (needs Lucas's go; the Effects gate, step 3):** he asked for "Hindered X/(Half)". Today a condition with a value always has one, so it can't be "a number or Half". The smallest extension: an Effect's value may be left out, and a rule may hold only with or only without a value. The rules to confirm are in `book/rules-backlog.md`, HINDERED X.
+- [x] **(v0.0.957)** **Hindered X, or Half** (Lucas: "Build Hindered X"): an Effect's value may be left out (`valueOptional`, read through `fxrules.mjs givenValue`), and a rule asks whether it has one (`cause:valued`). Hindered and Hindered 2 are kept side by side (`rulequery.mjs sameKey`). t643.
+- [ ] **Hindered gained in the middle of a move:** the squares left (halved, or X fewer) are counted by hand; Foundry can't change a drag in progress.
 
 ## LUCAS'S SECOND REPORT ON v0.0.943, AND THE HARDCODING CHECK (2026-12-23; v0.0.950, `pack-magic-fixes`; not tried in Foundry)
 

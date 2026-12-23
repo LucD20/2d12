@@ -322,7 +322,7 @@ export async function applyAfterActionMoments(actor, item, ap = 0, { released = 
     const { createEffect, originInfo, setValued } = await import("./effects.mjs");
     const have = [...(actor.effects ?? [])].find(x => !x.disabled && flagOf(x, "effectUuid") === fx.uuid) ?? null;
     let value, changed = false;
-    if (fx.system?.hasValue) {
+    if (fx.system?.hasValue && !(fx.system.valueOptional && !r.effectValue)) {
       const cur = have ? Math.max(0, Math.trunc(Number(flagOf(have, "value"))) || 0) : 0;
       value = capValue(grantedValue(r, cur), fx.system?.maxValue);   // v0.0.616: the Effect's own cap too
       if (have && value !== cur) { await setValued(have, value); changed = true; }

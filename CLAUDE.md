@@ -31,7 +31,7 @@ Read first, in this order: **HANDOFF.md** (state), **MASTER-PLAN.md** (the order
 ## Commands
 
 - Book: `cd book && python3 build_rules.py` (goal: `unresolved refs: 0`; it also runs checks: names, pronouns, headings). Needs Python `markdown`. Edit only `book/rules-src/*.md`, never the built HTML.
-- Tests: `cd foundry/twod12 && node tools/tests/run.mjs` (Node 18+; 627 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
+- Tests: `cd foundry/twod12 && node tools/tests/run.mjs` (Node 18+; 628 tests, all must pass; `--update tNN` only for a change I meant). Test numbers have gaps: check before creating one.
 - Lint: `npx eslint@8 --no-eslintrc -c tools/eslint.json --ext .mjs module`.
 - Compendiums (first thing in a fresh clone): in `foundry/`, `npm install @foundryvtt/foundryvtt-cli`, then `node twod12/tools/build-packs.mjs`. **Never commit or ship node_modules or package files.**
 - **A Foundry version:** bump `version` in `system.json`; add the changelog entry at the top of the Changelog in `docs/reference.md` (one paragraph, at most 800 characters, Lucas 2026-12-09: find the line `## Changelog` with `grep -n`, never read the file from its top); run the tests; place its checks as the head of `foundry/to-test.md` says (**what code can answer: a headless test and `foundry/tested-by-code.md`, never Lucas's list**; else a run, at most 3 of 12 tests; else Watch), then `node tools/build-checklist.mjs` (t268, t637). The final report names the tests in his runs; when Lucas pastes a report, delete the passed tests from the list.

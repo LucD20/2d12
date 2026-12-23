@@ -213,13 +213,14 @@ export function condChoices(sys = {}) {
   // no timed end of its own: its own end is offered first and is the default (Prone "until it Stands", Grabbed or Daunted "until removed")
   const own = ends.duration ? "" : (verb ? `until it ${verb}` : "until removed");
   const dur = ends.duration ? ({ endOfTurn: "eot", endOfEncounter: "encounter" }[ends.duration.until] ?? ends.duration.until) : "own";
-  return { valued: !!sys.hasValue, chosen, own, dur, rounds: Math.max(1, Number(ends.duration?.rounds) || 1) };
+  return { valued: !!sys.hasValue, optional: !!(sys.hasValue && sys.valueOptional), chosen, own, dur, rounds: Math.max(1, Number(ends.duration?.rounds) || 1) };
 }
 /** Pure: the book's shorthand for the footer ("Vulnerable 1 (EoT)", "Staggered (Round) (2 rounds)", "Prone"). */
+const hasV = (st, ch) => ch.valued && !(ch.optional && !st.valued);   // v0.0.957: a value that can be left out is off until it is chosen
 export function condShort(name, st, ch) {
   const typ = ch.chosen ? ` (${(chosenOptions().find(([k]) => k === st.x)?.[1]) ?? "Reactions"})` : "";
   const dur = st.dur === "eot" ? " (EoT)" : st.dur === "encounter" ? " (EoE)" : st.dur === "fading" ? " (Fading)" : st.dur === "rounds" ? ` (${st.rounds} round${st.rounds === 1 ? "" : "s"})` : "";
-  return `${name}${typ}${ch.valued ? ` ${st.value}` : ""}${dur}`.replace(`${name}${typ} ${st.value}`, `${name} ${st.value}${typ}`);
+  return `${name}${typ}${hasV(st, ch) ? ` ${st.value}` : ""}${dur}`.replace(`${name}${typ} ${st.value}`, `${name} ${st.value}${typ}`);
 }
 /** Pure: the window's model (pickwindow.mjs), one sentence with its blanks: "Brakka is Vulnerable [1] [until EoT]." */
 export function condModel(item, st, who = "", originNext = "") {
@@ -228,7 +229,8 @@ export function condModel(item, st, who = "", originNext = "") {
   const durs = [...(ch.own ? [["own", ch.own]] : []), ["eot", DUR_WORDS.eot], ["encounter", DUR_WORDS.encounter], ...(ch.valued ? [["fading", "Fading"]] : []), ["rounds", "for"]];
   const durSel = `<select data-field="dur" aria-label="Duration">${durs.map(([k, l]) => opt(k, l, st.dur)).join("")}</select>`;
   const rounds = ` <span class="cw-rounds"${st.dur === "rounds" ? "" : " hidden"}><input type="number" data-field="rounds" min="1" max="20" value="${esc(st.rounds)}" aria-label="Rounds"> <span class="cw-rw">round${st.rounds === 1 ? "" : "s"}</span></span>`;
-  const val = ch.valued ? ` <input type="number" data-field="value" min="1" max="20" value="${esc(st.value)}" aria-label="Value">` : "";
+  const num = `<input type="number" data-field="value" min="1" max="20" value="${esc(st.value)}" aria-label="Value">`;
+  const val = !ch.valued ? "" : ch.optional ? ` <select data-field="valued" aria-label="With a value">${opt("no", "with no value", st.valued ? "yes" : "no")}${opt("yes", "with the value", st.valued ? "yes" : "no")}</select> <span class="cw-rounds cw-val"${st.valued ? "" : " hidden"}>${num}</span>` : ` ${num}`;
   const typ = ch.chosen ? ` (<select data-field="x" aria-label="What it names">${chosenOptions().map(([k, l]) => opt(k, l, st.x)).join("")}</select>)` : "";
   const by = originNext ? ` by <span class="cw-next">${esc(originNext)}</span>` : "";
   const html = `<p class="bw-sent">${esc(who || "It")} is <b>${esc(name)}</b>${val}${typ}${by} <span class="nw">${durSel}${rounds}</span>.</p>`;
@@ -246,10 +248,12 @@ async function condWindow(item, actor) {
     input: (field, value) => {
       if (field === "value") st.value = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
       if (field === "rounds") st.rounds = Math.max(1, Math.min(20, Math.trunc(Number(value)) || 1));
+      if (field === "valued") st.valued = value === "yes";
       if (field === "dur") st.dur = value; if (field === "x") st.x = value;
     },
     live: (field, value, el) => {
-      const msg = el?.querySelector?.(".cw-msg"), rs = el?.querySelector?.(".cw-rounds"), rw = el?.querySelector?.(".cw-rw");
+      const msg = el?.querySelector?.(".cw-msg"), rs = el?.querySelector?.(".cw-rounds:not(.cw-val)"), vs = el?.querySelector?.(".cw-val"), rw = el?.querySelector?.(".cw-rw");
+      if (vs) vs.hidden = !st.valued;
       if (rs) rs.hidden = st.dur !== "rounds";
       if (rw) rw.textContent = `round${st.rounds === 1 ? "" : "s"}`;
       if (msg) msg.textContent = condShort(item.name, st, ch);
@@ -261,7 +265,7 @@ async function condWindow(item, actor) {
 /** Pure: the window's answer as createEffect's overrides. "own": no duration (its own end, Prone's Stand). */
 export function overOf(st, ch) {
   const over = {};
-  if (ch.valued) over.value = st.value;
+  if (hasV(st, ch)) over.value = st.value;
   if (ch.chosen) over.x = st.x;
   if (st.dur === "eot") over.duration = { until: "endOfTurn", rounds: 1 };
   else if (st.dur === "encounter") over.duration = { until: "endOfEncounter", rounds: 1 };

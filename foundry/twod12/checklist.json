@@ -410,6 +410,29 @@
      "rev": 1
     },
     {
+     "id": "n957-hindered-x",
+     "v": "v0.0.957",
+     "title": "Hindered with a value",
+     "setup": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open.",
+     "steps": [
+      {
+       "do": "Click Hindered in the Token HUD's conditions.",
+       "expect": "The window says \"with no value\" and shows no number."
+      },
+      {
+       "do": "Choose \"with the value\".",
+       "expect": "A number appears next to it, and the line at the bottom reads Hindered 1."
+      },
+      {
+       "do": "Set it to 2 and press Apply.",
+       "expect": "The orc has Hindered 2 and its Speed is 3."
+      }
+     ],
+     "do": "The same fight, the **Orc Warrior** (Speed 5) selected, its Token HUD open. Click Hindered in the Token HUD's conditions. Choose \"with the value\". Set it to 2 and press Apply.",
+     "expect": "The window says \"with no value\" and shows no number. A number appears next to it, and the line at the bottom reads Hindered 1. The orc has Hindered 2 and its Speed is 3.",
+     "rev": 1
+    },
+    {
      "id": "n941-order-tabs",
      "v": "v0.0.941",
      "title": "Which tab opens",

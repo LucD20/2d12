@@ -6,13 +6,13 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 |---|---|---|---|---|---|
 | 01-roll.md | Chapter 1: The Roll | core | Part I: Core Rules | 28.8 | 329 |
 | 02-turns.md | Chapter 2: Turns and Actions | core | Part I: Core Rules | 45.0 | 435 |
-| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.6 | 620 |
+| 03-movement.md | Chapter 3: Movement and the Environment | core | Part I: Core Rules | 61.7 | 620 |
 | 04-health.md | Chapter 4: Health | core | Part I: Core Rules | 15.1 | 248 |
 | 05-characters.md | Chapter 5: Characters | core | Part II: Characters | 9.5 | 125 |
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 0.9 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.3 | 131 |
-| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 129 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.1 | 290 |
+| 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 11.3 | 137 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.2 | 290 |
 | 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 9.6 | 167 |
 | 11-folk.md | Folk | folk |  | 4.0 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
@@ -262,18 +262,18 @@ Open (to be decided) boxes: 128: "The list of Tags (Profane, Beast, Undead...) a
 - 46:   ### Grabbed
 - 50:   ### Half-Blinded
 - 54:   ### Hindered
-- 58:   ### Immobilized
-- 70:   ### Imperiled
-- 79:   ### Lingering
-- 87:   ### Pressed
-- 91:   ### Provoked
-- 95:   ### Prone
-- 104:   ### Quickened
-- 108:   ### Riled
-- 112:   ### Slowed
-- 118:   ### Staggered
-- 122:   ### Vulnerable
-- 126:   ### Winded
+- 66:   ### Immobilized
+- 78:   ### Imperiled
+- 87:   ### Lingering
+- 95:   ### Pressed
+- 99:   ### Provoked
+- 103:   ### Prone
+- 112:   ### Quickened
+- 116:   ### Riled
+- 120:   ### Slowed
+- 126:   ### Staggered
+- 130:   ### Vulnerable
+- 134:   ### Winded
 
 Open (to be decided) boxes: 23: "How the die grows at later Stages is not written yet."
 

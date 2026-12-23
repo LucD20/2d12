@@ -38,7 +38,7 @@ export function appliedUpdate(fx, system, source, name, img) {
   else update.name = name;
   const durOf = du => (du ? { until: du.until, rounds: du.rounds ?? 1 } : { until: "", rounds: 1 });
   const rawD = durOf(ends.duration);
-  const d = rawD.until === "fading" && !system.hasValue ? { until: "rounds", rounds: 1 } : rawD, od = old.duration ?? {};
+  const d = rawD.until === "fading" && (!system.hasValue || (system.valueOptional && !isValued(fx))) ? { until: "rounds", rounds: 1 } : rawD, od = old.duration ?? {};
   const sd = old.source?.ends?.duration ? durOf(old.source.ends.duration) : null;
   const keepFading = od.until === "fading" && (!sd || (d.until === sd.until && d.rounds === sd.rounds));
   if (!keepFading && (d.until !== od.until || (d.until === "rounds" && d.rounds !== od.rounds))) {
