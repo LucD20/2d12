@@ -142,7 +142,9 @@ Lucas, marking four cubes that stood above their neighbors: "I am pretty sure th
 
 Ground squares of a Cone 5 from level to 4 up: 19, 18, 8, 3, 0 in front; 17, 16, 8, 5, 0 on a corner. The book can print the number in each square (`raw/2026-12-23-cone-heights.png`), so nobody counts at the table.
 
-**Aimed diagonally up or down**, the corner figure standing on its side works in the four straight directions (`raw/2026-12-23-cone-aimed-up.png`). It stays within its value for Cone 1 to 10 except two squares of Cone 8, which are cut. The 3D page shows level, up and down.
+**Aimed diagonally up or down**, the corner figure standing on its side works in the four straight directions (`raw/2026-12-23-cone-aimed-up.png`). It stays within its value for Cone 1 to 10 except two squares of Cone 8, which are cut. Set aside for something simpler.
+
+**Over their heads, or under their feet** (`raw/2026-12-23-cone-ground.png`, `raw/2026-12-23-cone-flying.png`): the same squares on the map; your own height is skipped, and the Cone affects what is 1 square higher (or lower) than you, up to the square's number, a 0 counting as 1. Checked for Cone 1 to 10 and creatures 1 to 3 squares wide: never past its value, never at your own height. The 3D page shows level, over and under.
 
 Web searches found no game with a written rule for this. The 1, 2, 1, 2 count has a name in digital geometry, octagonal distance (Rosenfeld and Pfaltz, 1968) [lead: search summaries].
 

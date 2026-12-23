@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Cone in 3D</title>
-<meta name="claude:search" content="A turnable 3D model of a tabletop game's cone area, built from cubes on a square grid. Pick straight or corner, aim level, diagonally up or diagonally down, change size and height, and see whether a flyer is hit and how many ground squares are covered. Also a cone template viewer or area of effect tester.">
+<meta name="claude:search" content="A turnable 3D model of a tabletop game's cone area, built from cubes on a square grid. Pick straight or corner, place it level, over heads or under feet, change size and height, and see which creatures are hit and how many ground squares are covered. Also a cone template viewer or area of effect tester.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
@@ -40,8 +40,8 @@ input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;fon
 <section id="scene" aria-label="3D view of the Cone"><p id="msg">Loading the 3D view</p><span class="tag" id="ta">A</span><span class="tag" id="tb" hidden>B</span><div id="cam"></div></section>
 <aside>
 <h1>Cone in 3D</h1>
-<p class="soft">Drag to turn, scroll or pinch to zoom. You are blue, the flyer is yellow. One cube is one square; the dark ones are on the ground.</p>
-<div id="out" aria-live="polite"><div><span id="ol">Flyer</span><b id="hit"></b><span class="soft" id="hits"></span></div><div><span>Ground covered</span><b id="gr"></b><span class="soft" id="grs"></span></div></div>
+<p class="soft">Drag to turn, scroll or pinch to zoom. You are blue; creatures are yellow if hit, white if missed. One cube is one square; the dark ones are on the ground.</p>
+<div id="out" aria-live="polite"><div><span id="ol">Target</span><b id="hit"></b><span class="soft" id="hits"></span></div><div><span>Ground covered</span><b id="gr"></b><span class="soft" id="grs"></span></div></div>
 <h2>Try</h2><div class="g" id="preset"></div>
 <h2>Show side by side</h2><div class="g" id="cmp"></div>
 <h2>Direction</h2><div class="g" id="dir"></div>
@@ -50,13 +50,13 @@ input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;fon
 <h2>You</h2><div class="g" id="size"></div>
 <div id="from" class="g" style="margin-top:6px"></div>
 <label for="h">Your height<input id="h" type="range" min="0" max="8"><output></output></label>
-<h2>The flyer</h2>
+<h2>The target</h2><div class="g" id="fz"></div>
 <label for="fa">Squares ahead<input id="fa" type="range" min="-3" max="7"><output></output></label>
 <label for="fs">To the right<input id="fs" type="range" min="-5" max="6"><output></output></label>
 <label for="fh">Height<input id="fh" type="range" min="0" max="8"><output></output></label>
 <h2>Show</h2><div class="g three" id="look"></div>
 <h2 id="bh">Ground squares covered, by your height</h2><div id="bars"></div>
-<p class="soft">Level: it reaches up and down 1 less than its row's distance from you. Aimed: the corner Cone standing on its side. Neither ever reaches past its value. Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
+<p class="soft">Level: it reaches up and down 1 less than its row's distance from you, never past its value. Over their heads and under their feet: the same squares on the map, but your own height is skipped, for 1 Bane. Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall and wide; its own height is both squares.</p>
 </aside></main>
 <script id="geo">
 /* The rule. x = right, y = ahead, z = up, counted from the square of you the Cone starts from. */
@@ -65,32 +65,31 @@ const sq=(a,b)=>Math.max(a,b)+Math.floor(Math.min(a,b)/2),D=(x,y,z)=>sq(sq(Math.
 const row=(a,b)=>Math.ceil((a+b)/2)+Math.floor(Math.floor((a+b)/2)/2);
 /* Level: on the map, straight or corner; it reaches up and down 1 less than its row's distance, never past n. */
 const level=(x,y,z,n,dir)=>D(x,y,z)<=n&&(dir==="corner"?x>0&&y>0&&Math.abs(z)<row(x,y):y>Math.abs(x)&&y>Math.abs(z));
-/* Aimed: the corner Cone standing on its side, ahead and up (v 1) or ahead and down (v -1). */
-const aimed=(x,y,z,n,v)=>level(z*v,y,x,n,"corner")&&D(x,y,z)<=n;
-const VS={level:0,up:1,down:-1};
+/* Over their heads (v 1) or under their feet (v -1): the same squares, your own height skipped, 1 to the square's number (a 0 counts as 1). */
+const part=(x,y,z,n,dir,v)=>z*v>0&&level(x,y,z*v===1?0:z,n,dir);
+const VS={level:0,over:1,under:-1};
 /* The square of you it starts from. Your space: x 0 to size-1, y 0 to size-1, from h up. */
-function start(s,rule){
-  const t=s.size-1,v=rule==="U"?VS[s.aim]:0;
-  return{x:s.dir==="corner"&&!v?t:Math.min(s.from,t),y:t,z:s.h+(v>0?t:0)};
-}
+const start=s=>({x:s.dir==="corner"?s.size-1:Math.min(s.from,s.size-1),y:s.size-1,z:s.h});
 function cells(s,rule){
-  const a=start(s,rule),n=s.n,v=rule==="U"?VS[s.aim]:0,T=v?0:s.size-1,r=[]; /* level: counted from any height of your space */
-  for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n+T;z++)
-    if(a.z+z>=0&&(v?aimed(x,y,z,n,v):level(x,y,z>T?z-T:Math.min(z,0),n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
+  const a=start(s),n=s.n,v=rule==="U"?VS[s.aim]:0,T=s.size-1,r=[]; /* counted from your highest or lowest square */
+  for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n+T;z++){
+    const q=z>T?z-T:Math.min(z,0);
+    if(a.z+z>=0&&(v?part(x,y,q,n,s.dir,v):level(x,y,q,n,s.dir)))r.push([a.x+x,a.y+y,a.z+z])}
   return r;
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i);
-const S={dir:"front",aim:"up",n:5,size:1,from:0,h:0,fa:3,fs:0,fh:3,look:"solid",cmp:false,az:.72,el:.42,zoom:1};
-const NM={S:"Level",U:""},SH={S:"Level",U:"Aimed"},RU=()=>S.aim==="level"?["S"]:S.cmp?["U","S"]:["U"];
+const S={dir:"front",aim:"over",n:5,size:1,from:0,h:0,fa:3,fs:0,fh:0,fz:2,more:[[-1,2,0,1]],look:"solid",cmp:false,az:.72,el:.42,zoom:1};
+const NM={S:"Level",U:""},SH={S:"Level",U:"This"},RU=()=>S.aim==="level"?["S"]:S.cmp?["U","S"]:["U"];
 const G={
  dir:[["front","Straight"],["corner","Corner"]],
- aim:[["level","Level"],["up","Diagonally up"],["down","Diagonally down"]],
+ aim:[["level","Level"],["over","Over their heads"],["under","Under their feet"]],fz:[[1,"Medium"],[2,"Large"]],
  n:[[3,"Cone 3"],[5,"Cone 5"]],size:[[1,"Medium"],[2,"Large (2 × 2)"]],from:[[0,"From its left square"],[1,"From its right square"]],
  look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[[false,"This Cone"],[true,"Next to the level one"]]};
-const P=[["Aimed up, from the ground",{dir:"front",aim:"up",h:0,fa:3,fs:0,fh:3}],["Aimed down, 3 up",{dir:"front",aim:"down",h:3,fa:3,fs:0,fh:0}],["Level, on the ground",{aim:"level",dir:"front",h:0,fa:4,fs:0,fh:3}],["Corner, on the ground",{aim:"level",dir:"corner",h:0,fa:2,fs:2,fh:1}],["Large, aimed down",{aim:"down",dir:"front",size:2,h:3,fa:3,fs:0,fh:0}],["Level, 3 up",{aim:"level",dir:"front",h:3,fa:4,fs:0,fh:0}]];
+const Q=(dir,h)=>dir==="front"?(h?{fa:3,fs:0,more:[[-1,2,h,1],[0,3,h+2,1]]}:{fa:3,fs:0,more:[[-1,2,0,1]]}):(h?{fa:2,fs:2,more:[[1,3,h,1],[2,2,h+2,1]]}:{fa:2,fs:2,more:[[1,3,0,1]]});
+const P=[["Straight, level","front","level",0],["Straight, over","front","over",0],["Corner, level","corner","level",0],["Corner, over","corner","over",0],["Straight, level, flying","front","level",3],["Straight, over, flying","front","over",3],["Straight, under, flying","front","under",3],["Corner, level, flying","corner","level",3],["Corner, over, flying","corner","over",3],["Corner, under, flying","corner","under",3]].map(([t,dir,aim,h])=>[t,{dir,aim,h,fh:0,fz:2,...Q(dir,h)}]);
 const V=[["3D",.72,.42],["Top",0,Math.PI/2],["Side",Math.PI/2,0],["Behind",0,0]];
 for(const k in G)$(k).innerHTML=G[k].map(([v,t],i)=>`<button id="${k}-${i}" type="button">${t}</button>`).join(""),G[k].forEach(([v],i)=>$(k+"-"+i).onclick=()=>{S[k]=v;draw()});
 $("preset").innerHTML=P.map(([t],i)=>`<button id="p-${i}" type="button">${t}</button>`).join("");
@@ -131,19 +130,21 @@ function build(rule,hit){
     grp.add(line(e,col("--edge"),{transparent:true,opacity:glass?.12:.3}));grp.add(line(outline(show),col("--edge")))}
   const s=S.size,Yo=col("--you"),F=col("--fly");
   const you=put(new T.SphereGeometry(s*.46,32,20),new T.MeshLambertMaterial({color:Yo}),0,0,S.h);you.position.set(s/2,S.h+s/2,-s/2);grp.add(you);
-  const f=flyer(),fm=()=>new T.SphereGeometry(.4,24,16);
-  grp.add(put(fm(),new T.MeshLambertMaterial({color:F}),...f));
+  const W=who().map(w=>[w,inside(C,w)]),ball=(w,m)=>{const o=new T.Mesh(new T.SphereGeometry(w[3]*.42,28,18),m);o.position.set(w[0]+w[3]/2,w[2]+w[3]/2,-w[1]-w[3]/2);return o};
+  for(const[w,h]of W)grp.add(ball(w,new T.MeshLambertMaterial({color:h?F:0xffffff})));
   /* Seen through the cubes, so you never lose either. */
   const gy=you.clone();gy.material=new T.MeshBasicMaterial({color:Yo,transparent:true,opacity:.4,depthTest:false});gy.renderOrder=5;grp.add(gy);
-  const gf=put(fm(),new T.MeshBasicMaterial({color:F,transparent:true,opacity:hit?.85:.5,depthTest:false}),...f);gf.renderOrder=6;grp.add(gf);
+  for(const[w,h]of W){const g=ball(w,new T.MeshBasicMaterial({color:h?F:0xffffff,transparent:true,opacity:h?.85:.6,depthTest:false}));g.renderOrder=6;grp.add(g)}
   const pole=(x,y,z,c)=>{const l=line([x,0,-y,x,z,-y],c,{depthTest:false,transparent:true});l.renderOrder=4;return l};
-  if(S.h)grp.add(pole(s/2,s/2,S.h,Yo));if(f[2])grp.add(pole(f[0]+.5,f[1]+.5,f[2],F));
-  if(hit){const[x,y,z]=f,e=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1,1,1)),new T.LineBasicMaterial({color:F,depthTest:false,transparent:true}));e.position.set(x+.5,z+.5,-y-.5);e.renderOrder=7;grp.add(e)}
+  if(S.h)grp.add(pole(s/2,s/2,S.h,Yo));for(const[w]of W)if(w[2])grp.add(pole(w[0]+w[3]/2,w[1]+w[3]/2,w[2],F));
   return grp;
 }
 /* Ahead counts from your front square, right from the square it starts from. */
-const flyer=()=>[start(S,RU()[0]).x+S.fs,S.size-1+S.fa,S.fh];
-const isIn=rule=>{const f=flyer()+"";return cells(S,rule).some(c=>c+""===f)};
+const flyer=()=>[start(S).x+S.fs,S.size-1+S.fa,S.fh];
+const who=()=>[[...flyer(),S.fz],...S.more.map(([a,b,h,z])=>[start(S).x+a,S.size-1+b,h,z])];
+const inside=(C,[x,y,z,s])=>C.some(c=>c[0]>=x&&c[0]<x+s&&c[1]>=y&&c[1]<y+s&&c[2]>=z&&c[2]<z+s);
+const isIn=rule=>inside(cells(S,rule),who()[0]);
+window.hits=()=>who().map(w=>inside(cells(S,RU()[0]),w)).join();
 const ground=(s,rule)=>cells(s,rule).filter(c=>!c[2]).length;
 let grps=[];
 function render(){
@@ -151,16 +152,16 @@ function render(){
   gl.setSize(w,h,false);gl.setScissorTest(true);
   const two=RU().length>1,side=two&&w>h*1.05,vw=side?w/2:w,vh=two&&!side?h/2:h;
   $("tb").style.left=side?w/2+"px":"0";$("tb").style.top=two&&!side?h/2+8+"px":"12px";
-  const tall=Math.max(S.h+S.size,S.fh+1,...RU().flatMap(q=>cells(S,q).map(c=>c[2]+1))),r=Math.max(6.9,4.6+tall*.55)/S.zoom,a=vw/vh,k=a>1?1:1/a,c=new T.Vector3(1,Math.max(2.6,tall/2-.4),-1.4),e=Math.min(S.el,1.5706);
+  const tall=Math.max(S.h+S.size,S.fh+1,...who().map(w=>w[2]+w[3]),...RU().flatMap(q=>cells(S,q).map(c=>c[2]+1))),r=Math.max(6.9,4.6+tall*.55)/S.zoom,a=vw/vh,k=a>1?1:1/a,c=new T.Vector3(1,Math.max(2.6,tall/2-.4),-1.4),e=Math.min(S.el,1.5706);
   cam.left=-r*k*a;cam.right=r*k*a;cam.top=r*k;cam.bottom=-r*k;cam.updateProjectionMatrix();
   cam.position.set(c.x+60*Math.cos(e)*Math.sin(S.az),c.y+60*Math.sin(e),c.z+60*Math.cos(e)*Math.cos(S.az));cam.up.set(e>1.57?-Math.sin(S.az):0,e>1.57?0:1,e>1.57?-Math.cos(S.az):0);cam.lookAt(c);
   grps.forEach((g,i)=>{grps.forEach((o,j)=>o.visible=i===j);const x=side?i*vw:0,y=two&&!side?(1-i)*vh:0;gl.setViewport(x,y,vw,vh);gl.setScissor(x,y,vw,vh);gl.render(scene,cam)});
 }
 function draw(){
-  const[p,q]=RU(),nm=r=>r==="U"?"Aimed "+(S.aim==="up"?"up":"down"):"Level",up=S.aim!=="level",ia=isIn(p),ib=q&&isIn(q),f=flyer(),s=S.size,own=f[0]>=0&&f[0]<s&&f[1]>=0&&f[1]<s&&f[2]>=S.h&&f[2]<S.h+s;
+  const[p,q]=RU(),nm=r=>r==="U"?G.aim.find(a=>a[0]===S.aim)[1]:"Level",up=S.aim!=="level",ia=isIn(p),ib=q&&isIn(q),f=flyer(),s=S.size,own=f[0]>=0&&f[0]<s&&f[1]>=0&&f[1]<s&&f[2]>=S.h&&f[2]<S.h+s;
   for(const k in G)G[k].forEach(([v],i)=>$(k+"-"+i).setAttribute("aria-pressed",S[k]===v));
-  $("dir-1").disabled=up;$("cmp-1").disabled=!up;
-  $("from").hidden=s===1||(S.dir==="corner"&&!up);$("from").style.display=$("from").hidden?"none":"";
+  $("cmp-1").disabled=!up;
+  $("from").hidden=s===1||(S.dir==="corner");$("from").style.display=$("from").hidden?"none":"";
   R.forEach(k=>{$(k).value=S[k];$(k).nextElementSibling.textContent=S[k]});
   const w=b=>own?"In your space":b?"Hit":"Missed";
   $("hit").textContent=w(ia);$("hits").textContent=q?SH[q]+": "+w(ib).toLowerCase():`${S.fa} ahead, ${S.fs} right, ${S.fh} up`;
