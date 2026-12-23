@@ -115,6 +115,20 @@ Three ways for 2d12, by the squares on the ground a Cone 5 covers (in front / on
 3. **Larger creatures:** in front, from any one square of a side; on a corner, from the corner square. The value alone sets the size.
 4. **Height: B.** One rule with the Emanation, eight directions, no gain from flying. If Lucas wants straight up or down, it should be its own smaller shape, not C.
 
+## 10b. A with aiming, tried in 3D (2026-12-23)
+
+Lucas leans to A. The page `archive/mockups/cone-3d.html` turns each shape and counts it. Its level Cone matches Foundry's `inCone` on all 8,788 squares checked. For every aim, Medium and Large, exactly one of its squares is next to you.
+
+Ground squares by your height above the ground, from level with it to 5 up (Cone 5 / Cone 3):
+
+| Aim | In front | On a corner |
+|---|---|---|
+| Level | 19, 18, 8, 3, 0, 0 / 7, 6, 0, 0, 0, 0 | 17, 16, 7, 2, 0, 0 / 6, 5, 0, 0, 0, 0 |
+| Slanted down | 0, 19, 14, 18, 15, 3 / 0, 7, 6, 3, 0, 0 | 0, 17, 11, 11, 6, 1 / 0, 6, 3, 1, 0, 0 |
+| Straight down | 0, 1, 9, 25, 37, 9 / 0, 1, 9, 9, 0, 0 | the same shape |
+
+**Slanted never covers more ground than the level Cone does; straight down does.** So A with level and slanted aim, and no straight up or down, gives a flying creature a full breath and no bonus for height. What is exactly above or below you is missed, as with B. A slanted Cone starts one square up or down, so it misses everything at your own height.
+
 ## 11. Sources of the second pass
 
 - [read] https://2e.aonprd.com/Rules.aspx?ID=2386 , https://2e.aonprd.com/Rules.aspx?ID=2384 ; https://steelcompendium.io/v2/Browse/rule/combat/area-of-effect/ , https://steelcompendium.io/v2/Browse/rule/combat/cube/ , https://steelcompendium.io/v2/Browse/ancestry/dragon-knight/ , https://steelcompendium.io/v2/Browse/monster/dragon/gloom-dragon/ ; https://lancer-rpg-operation-quiet-glass.vercel.app/mechanics/mech-combat/range-and-patterns/ ; D&D 4e Core, "Close Attack" and "Areas of Effect"; DC20 0.10.5, "Areas of Effect".

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cone in 3D</title>
+<meta name="claude:search" content="A turnable 3D model of a tabletop game's cone area, built from cubes on a square grid. Pick straight or corner, aim it level, slanted or straight up and down, change size and height, and see whether a flyer is hit and how many ground squares are covered. Also a cone template viewer or area of effect tester.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a1d);--ink:light-dark(#1d1b1f,#f1eeea);--soft:light-dark(#5b565e,#b5afb3);--line:light-dark(#c9c4c8,#48444b);--field:light-dark(#b9c3c4,#2b3335);--grid:light-dark(#7d8a8b,#56666a);--mat:light-dark(#dde2e0,#3a4547);--cone:light-dark(#c2402f,#e0604c);--cone2:light-dark(#8d2318,#a93a29);--edge:light-dark(#4e0f08,#2a0a06);--you:light-dark(#1f5673,#5aa3c9);--fly:#f0b51f;--on:light-dark(#1d1b1f,#f1eeea);--onink:light-dark(#fff,#1b1a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Alegreya Sans","Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+#scene{position:relative;background:var(--field);overflow:hidden}
+#scene canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene canvas:active{cursor:grabbing}
+.tag{position:absolute;top:12px;font-weight:800;font-size:19px;pointer-events:none;padding-inline:16px}
+#cam{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
+aside{overflow-y:auto;padding:18px 20px 32px}
+h1{font-size:32px;line-height:1.05;margin:0 0 10px;font-weight:800}
+h2{font-size:17px;margin:18px 0 6px;font-weight:700}
+p{margin:6px 0}.soft{color:var(--soft);font-size:15.5px}
+button{font:500 16px/1.1 inherit;font-family:inherit;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.g{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.g.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#out{display:grid;grid-template-columns:1fr 1fr;border-block:2px solid var(--ink);margin:14px 0}
+#out div{padding:8px 0}#out div+div{border-left:1px solid var(--line);padding-left:14px}
+#out b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+label{display:grid;grid-template-columns:118px 1fr 28px;gap:10px;align-items:center;min-height:44px}
+input{width:100%;accent-color:var(--you);height:30px}output{text-align:right;font-weight:700}
+.row{display:grid;grid-template-columns:62px 1fr;gap:8px;width:100%;border:0;min-height:44px;padding:4px 6px;text-align:left;align-items:center;background:none}
+.row[aria-pressed=true]{background:var(--mat);color:var(--ink)}
+.bar{position:relative;display:block;height:19px;margin:2px 0}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--cone)}.bar.b i{background:var(--soft)}
+.bar em{position:absolute;top:0;font:700 15px/19px "Alegreya Sans",sans-serif;padding-left:6px;white-space:nowrap}
+#msg{position:absolute;inset:40% 20px auto;text-align:center;font-size:18px}
+@media(max-width:820px){html,body{height:auto}main{display:block;height:auto}#scene{position:sticky;top:0;height:46vh;min-height:300px;z-index:2}aside{overflow:visible;padding-inline:16px}#cam button{padding-inline:9px}}
+</style></head><body><main>
+<section id="scene" aria-label="3D view of the Cone"><p id="msg">Loading the 3D view</p><span class="tag" id="ta">A</span><span class="tag" id="tb" hidden>B</span><div id="cam"></div></section>
+<aside>
+<h1>Cone in 3D</h1>
+<p class="soft">Drag to turn, scroll or pinch to zoom. You are blue, the flyer is yellow. One cube is one square; the dark ones are on the ground.</p>
+<div id="out" aria-live="polite"><div><span id="ol">Flyer</span><b id="hit"></b><span class="soft" id="hits"></span></div><div><span>Ground covered</span><b id="gr"></b><span class="soft" id="grs"></span></div></div>
+<h2>Try</h2><div class="g" id="preset"></div>
+<h2>Compare</h2><div class="g" id="cmp"></div>
+<h2>Direction</h2><div class="g" id="dir"></div>
+<h2>Aim (A only)</h2><div class="g" id="aim"></div>
+<h2>Cone</h2><div class="g" id="n"></div>
+<h2>You</h2><div class="g" id="size"></div>
+<div id="from" class="g" style="margin-top:6px"></div>
+<label for="h">Your height<input id="h" type="range" min="0" max="8"><output></output></label>
+<h2>The flyer</h2>
+<label for="fa">Squares ahead<input id="fa" type="range" min="-3" max="7"><output></output></label>
+<label for="fs">To the right<input id="fs" type="range" min="-5" max="6"><output></output></label>
+<label for="fh">Height<input id="fh" type="range" min="0" max="8"><output></output></label>
+<h2>Show</h2><div class="g three" id="look"></div>
+<h2 id="bh">Ground squares covered, by your height</h2><div id="bars"></div>
+<p class="soft">Press a row to go to that height. Walls and cover are left out. A Large creature is 2 squares tall: level and down start at its lowest square, up at its highest.</p>
+</aside></main>
+<script id="geo">
+/* The rule. x = right, y = ahead, z = up, counted from the square of you the Cone starts from. */
+const sq=(a,b)=>Math.max(a,b)+Math.floor(Math.min(a,b)/2),D=(x,y,z)=>sq(sq(Math.abs(x),Math.abs(y)),Math.abs(z));
+const AIM={level:0,su:1,sd:-1,up:1,down:-1};
+function inA(x,y,z,n,dir,aim){
+  if(D(x,y,z)>n)return false;
+  const X=Math.abs(x),Y=Math.abs(y),Z=Math.abs(z),v=AIM[aim];
+  if(aim==="up"||aim==="down")return z*v>Math.max(X,Y);
+  if(aim==="level")return dir==="corner"?x>0&&y>0&&Math.max(x,y)>Z:y>X&&y>Z;
+  return dir==="corner"?x>0&&y>0&&z*v>0:y>0&&z*v>0&&Math.max(y,Z)>X;
+}
+const inB=(x,y,z,n,dir)=>D(x,y,z)<=n&&(dir==="corner"?x>0&&y>0:y>Math.abs(x));
+/* The square of you it starts from. Your space: x 0 to size-1, y 0 to size-1, from h up. */
+function start(s,rule){
+  const flat=rule==="B"||s.aim==="level",vert=rule==="A"&&(s.aim==="up"||s.aim==="down"),t=s.size-1;
+  return{x:s.dir==="corner"&&!vert?t:Math.min(s.from,t),y:t,z:s.h+(!flat&&AIM[s.aim]>0?t:0)};
+}
+function cells(s,rule){
+  const a=start(s,rule),n=s.n,r=[];
+  for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)for(let z=-n;z<=n;z++)
+    if(a.z+z>=0&&(rule==="A"?inA(x,y,z,n,s.dir,s.aim):inB(x,y,z,n,s.dir)))r.push([a.x+x,a.y+y,a.z+z]);
+  return r;
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const S={dir:"front",aim:"sd",n:5,size:1,from:0,h:3,fa:3,fs:0,fh:1,look:"solid",cmp:false,az:.72,el:.42,zoom:1};
+const G={
+ dir:[["front","Straight"],["corner","Corner"]],
+ aim:[["level","Level"],["su","Slanted up"],["sd","Slanted down"],["up","Straight up"],["down","Straight down"]],
+ n:[[3,"Cone 3"],[5,"Cone 5"]],size:[[1,"Medium"],[2,"Large (2 × 2)"]],from:[[0,"From its left square"],[1,"From its right square"]],
+ look:[["solid","Solid"],["glass","See-through"],["ground","Ground only"]],cmp:[[false,"A alone"],[true,"A and B"]]};
+const P=[["Flyer close and high",{dir:"front",aim:"level",h:0,fa:2,fs:0,fh:3}],["Same, slanted up",{dir:"front",aim:"su",h:0,fa:2,fs:0,fh:3}],["Breathing down, slanted",{dir:"front",aim:"sd",h:3,fa:3,fs:0,fh:1}],["Breathing straight down",{dir:"front",aim:"down",h:4,fa:0,fs:1,fh:1}],["Corner on the ground",{dir:"corner",aim:"level",h:0,fa:2,fs:2,fh:1}],["Large, breathing down",{dir:"corner",aim:"sd",size:2,h:3,fa:2,fs:2,fh:1}]];
+const V=[["3D",.72,.42],["Top",0,Math.PI/2],["Side",Math.PI/2,0],["Behind",0,0]];
+for(const k in G)$(k).innerHTML=G[k].map(([v,t],i)=>`<button id="${k}-${i}" type="button">${t}</button>`).join(""),G[k].forEach(([v],i)=>$(k+"-"+i).onclick=()=>{S[k]=v;draw()});
+$("preset").innerHTML=P.map(([t],i)=>`<button id="p-${i}" type="button">${t}</button>`).join("");
+P.forEach(([,o],i)=>$("p-"+i).onclick=()=>{Object.assign(S,{size:1,from:0},o);draw()});
+$("cam").innerHTML=V.map(([t],i)=>`<button id="v-${i}" type="button">${t}</button>`).join("")+'<button id="zi" type="button" aria-label="Zoom in">+</button><button id="zo" type="button" aria-label="Zoom out">−</button>';
+V.forEach(([,a,e],i)=>$("v-"+i).onclick=()=>{S.az=a;S.el=e;S.zoom=1;draw()});
+const zoom=f=>{S.zoom=Math.max(.5,Math.min(4,S.zoom*f));draw()};
+$("zi").onclick=()=>zoom(1.25);$("zo").onclick=()=>zoom(.8);
+const R=["h","fa","fs","fh"];R.forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;draw()});
+
+let gl=null,scene,cam,T=window.THREE;
+const box=$("scene"),probe=document.createElement("i");probe.hidden=true;document.body.append(probe);
+const col=v=>{probe.style.color=`var(${v})`;return new T.Color(getComputedStyle(probe).color)};
+const put=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);o.position.set(x+.5,z+.5,-y-.5);return o};
+function line(pts,c,o={}){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pts,3));return new T.LineSegments(g,new T.LineBasicMaterial({color:c,...o}))}
+/* The outline of the whole shape: only the edges where its surface turns. */
+function outline(C){
+  const has=new Set(C.map(String)),q=(x,y,z)=>has.has([x,y,z]+""),out=[],seen=new Set();
+  for(const[x,y,z]of C)for(let ax=0;ax<3;ax++)for(const p of[0,1])for(const r of[0,1]){
+    const u=(ax+1)%3,w=(ax+2)%3,e=[x,y,z];e[u]+=p;e[w]+=r;const k=ax+":"+e;if(seen.has(k))continue;seen.add(k);
+    const f=(i,j)=>{const c=e.slice();c[u]-=i;c[w]-=j;return q(...c)},a=f(0,0),b=f(1,0),c=f(0,1),d=f(1,1),m=a+b+c+d;
+    if(m===4||m===0||(m===2&&(a===b||a===c)))continue;
+    const t=e.slice();t[ax]++;out.push(e[0],e[2],-e[1],t[0],t[2],-t[1]);
+  }return out;
+}
+function build(rule,hit){
+  const C=cells(S,rule),grp=new T.Group(),X=[-6,8],Y=[-6,8];
+  const mat=new T.Mesh(new T.PlaneGeometry(X[1]-X[0],Y[1]-Y[0]),new T.MeshBasicMaterial({color:col("--mat")}));
+  mat.rotation.x=-Math.PI/2;mat.position.set((X[0]+X[1])/2,-.02,-(Y[0]+Y[1])/2);grp.add(mat);
+  const L=[];for(let x=X[0];x<=X[1];x++)L.push(x,0,-Y[0],x,0,-Y[1]);for(let y=Y[0];y<=Y[1];y++)L.push(X[0],0,-y,X[1],0,-y);
+  grp.add(line(L,col("--grid")));
+  const show=S.look==="ground"?C.filter(c=>!c[2]):C,glass=S.look==="glass",g=new T.BoxGeometry(1,S.look==="ground"?.08:1,1);
+  for(const lo of[true,false]){const cs=show.filter(c=>!c[2]===lo);if(!cs.length)continue;
+    const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({color:col(lo?"--cone2":"--cone"),transparent:glass,opacity:glass?.2:1,depthWrite:!glass,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),cs.length),M=new T.Matrix4();
+    cs.forEach(([x,y,z],i)=>m.setMatrixAt(i,M.makeTranslation(x+.5,S.look==="ground"?.04:z+.5,-y-.5)));grp.add(m)}
+  if(S.look==="ground"){const o=[];show.forEach(([x,y])=>o.push(x,.09,-y,x+1,.09,-y,x,.09,-y,x,.09,-y-1,x+1,.09,-y,x+1,.09,-y-1,x,.09,-y-1,x+1,.09,-y-1));grp.add(line(o,col("--edge")))}
+  else{const e=[];show.forEach(([x,y,z])=>{for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])e.push(x+a,z+b,-y,x+a,z+b,-y-1,x,z+a,-y-b,x+1,z+a,-y-b,x+a,z,-y-b,x+a,z+1,-y-b)});
+    grp.add(line(e,col("--edge"),{transparent:true,opacity:glass?.12:.3}));grp.add(line(outline(show),col("--edge")))}
+  const s=S.size,Yo=col("--you"),F=col("--fly");
+  const you=put(new T.SphereGeometry(s*.46,32,20),new T.MeshLambertMaterial({color:Yo}),0,0,S.h);you.position.set(s/2,S.h+s/2,-s/2);grp.add(you);
+  const f=flyer(),fm=()=>new T.SphereGeometry(.4,24,16);
+  grp.add(put(fm(),new T.MeshLambertMaterial({color:F}),...f));
+  /* Seen through the cubes, so you never lose either. */
+  const gy=you.clone();gy.material=new T.MeshBasicMaterial({color:Yo,transparent:true,opacity:.4,depthTest:false});gy.renderOrder=5;grp.add(gy);
+  const gf=put(fm(),new T.MeshBasicMaterial({color:F,transparent:true,opacity:hit?.85:.5,depthTest:false}),...f);gf.renderOrder=6;grp.add(gf);
+  const pole=(x,y,z,c)=>{const l=line([x,0,-y,x,z,-y],c,{depthTest:false,transparent:true});l.renderOrder=4;return l};
+  if(S.h)grp.add(pole(s/2,s/2,S.h,Yo));if(f[2])grp.add(pole(f[0]+.5,f[1]+.5,f[2],F));
+  if(hit){const[x,y,z]=f,e=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1,1,1)),new T.LineBasicMaterial({color:F,depthTest:false,transparent:true}));e.position.set(x+.5,z+.5,-y-.5);e.renderOrder=7;grp.add(e)}
+  return grp;
+}
+/* Ahead counts from your front square, right from the square it starts from. */
+const flyer=()=>[start(S,"A").x+S.fs,S.size-1+S.fa,S.fh];
+const isIn=rule=>{const f=flyer()+"";return cells(S,rule).some(c=>c+""===f)};
+const ground=(s,rule)=>cells(s,rule).filter(c=>!c[2]).length;
+let grps=[];
+function render(){
+  if(!gl)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+  gl.setSize(w,h,false);gl.setScissorTest(true);
+  const two=S.cmp,side=two&&w>h*1.05,vw=side?w/2:w,vh=two&&!side?h/2:h;
+  $("tb").style.left=side?w/2+"px":"0";$("tb").style.top=two&&!side?h/2+8+"px":"12px";
+  const r=6.9/S.zoom,a=vw/vh,k=a>1?1:1/a,c=new T.Vector3(1,2.6,-1.4),e=Math.min(S.el,1.5706);
+  cam.left=-r*k*a;cam.right=r*k*a;cam.top=r*k;cam.bottom=-r*k;cam.updateProjectionMatrix();
+  cam.position.set(c.x+60*Math.cos(e)*Math.sin(S.az),c.y+60*Math.sin(e),c.z+60*Math.cos(e)*Math.cos(S.az));cam.up.set(e>1.57?-Math.sin(S.az):0,e>1.57?0:1,e>1.57?-Math.cos(S.az):0);cam.lookAt(c);
+  grps.forEach((g,i)=>{grps.forEach((o,j)=>o.visible=i===j);const x=side?i*vw:0,y=two&&!side?(1-i)*vh:0;gl.setViewport(x,y,vw,vh);gl.setScissor(x,y,vw,vh);gl.render(scene,cam)});
+}
+function draw(){
+  const vert=S.aim==="up"||S.aim==="down",ia=isIn("A"),ib=isIn("B"),f=flyer(),s=S.size,own=f[0]>=0&&f[0]<s&&f[1]>=0&&f[1]<s&&f[2]>=S.h&&f[2]<S.h+s;
+  for(const k in G)G[k].forEach(([v],i)=>$(k+"-"+i).setAttribute("aria-pressed",S[k]===v));
+  G.dir.forEach((_,i)=>$("dir-"+i).disabled=vert&&!S.cmp);
+  $("from").hidden=s===1||(S.dir==="corner"&&!vert);$("from").style.display=$("from").hidden?"none":"";
+  R.forEach(k=>{$(k).value=S[k];$(k).nextElementSibling.textContent=S[k]});
+  const w=b=>own?"In your space":b?"Hit":"Missed";
+  $("hit").textContent=w(ia);$("hits").textContent=S.cmp?"B: "+w(ib).toLowerCase():`${S.fa} ahead, ${S.fs} right, ${S.fh} up`;
+  const flat={...S,aim:"level",h:0,size:1},norm=ground(flat,"A"),g=ground(S,"A");
+  $("gr").textContent=g;$("grs").textContent=S.cmp?"B: "+ground(S,"B"):`${norm} when you stand on it, aimed level`;
+  const rows=[];let top=1;for(let h=0;h<=8;h++){const t={...S,h},a=ground(t,"A"),b=S.cmp?ground(t,"B"):0;top=Math.max(top,a,b);rows.push([h,a,b])}
+  const bar=(v,c,l)=>`<span class="bar ${c}"><i style="width:${v/top*82}%"></i><em style="left:${v/top*82}%">${l}${v}</em></span>`;
+  $("bars").innerHTML=rows.map(([h,a,b])=>`<button class="row" type="button" data-h="${h}" aria-pressed="${h===S.h}"><span>${h?h+" up":"Ground"}</span><span>${bar(a,"","")}${S.cmp?bar(b,"b","B: "):""}</span></button>`).join("");
+  $("ta").textContent=S.cmp?"A: "+G.aim.find(x=>x[0]===S.aim)[1].toLowerCase():"A";$("tb").hidden=!S.cmp;$("tb").textContent="B: like an Emanation";
+  if(gl){grps.forEach(g=>{scene.remove(g);g.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})});grps=(S.cmp?["A","B"]:["A"]).map(r=>build(r,r==="A"?ia:ib));grps.forEach(g=>scene.add(g));render()}
+}
+$("bars").onclick=e=>{const b=e.target.closest("[data-h]");if(b){S.h=+b.dataset.h;draw();$("bars").querySelector(`[data-h="${S.h}"]`).focus({preventScroll:true})}};
+try{
+  gl=new T.WebGLRenderer({antialias:true,alpha:true});gl.setPixelRatio(Math.min(devicePixelRatio,2));box.prepend(gl.domElement);
+  scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,.1,200);scene.add(new T.AmbientLight(0xffffff,.62));
+  const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(5,9,7);scene.add(sun);
+  const c=gl.domElement,pt=new Map();let gap=0;
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);gap=0};
+  c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;
+    if(pt.size===1){S.az-=(e.clientX-p[0])*.008;S.el=Math.max(-.5,Math.min(Math.PI/2,S.el+(e.clientY-p[1])*.008))}
+    pt.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)S.zoom=Math.max(.5,Math.min(4,S.zoom*d/gap));gap=d}render()};
+  c.onpointerup=c.onpointercancel=e=>{pt.delete(e.pointerId);gap=0};
+  c.addEventListener("wheel",e=>{e.preventDefault();S.zoom=Math.max(.5,Math.min(4,S.zoom*Math.exp(-e.deltaY*.0012)));render()},{passive:false});
+  $("msg").remove();
+}catch(e){gl=null;$("msg").textContent="This browser can't draw the 3D view. The numbers still work."}
+const go=d=>{for(const k in S)if(d&&k in d)S[k]=d[k];draw()};
+new ResizeObserver(render).observe(box);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",draw);
+window.claude?.hot?.snapshot(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(go);else go(window.claude?.hot?.data);
+}</script></body></html>
