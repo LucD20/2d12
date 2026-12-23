@@ -11,8 +11,6 @@ import { ICONS, BODY, STATS, TABS, HANDS, svgOf } from "./look/classic-icons.mjs
 import { CODES, svg as solid } from "./look/modern-symbols.mjs";
 
 const size = (s, w, h = w) => (/^<svg[^>]* width=/.test(s) ? s : s.replace(/^<svg /, `<svg width="${w}" height="${h}" `));
-/** The sheet's tabs (statsyms.mjs TAB_SYM) and their picture. */
-export const TAB_ART = { favorites: "star", actions: "swords", spells: "wand", effects: "hourglass", items: "pack", build: "layers", skills: "list", mastery: "medal", upkeep: "fire", notes: "quill", builder: "wrench", loot: "gem" };
 export const ATTR_ART = ["body", "mind", "appeal", "instinct", "weapon", "power", "signature"];
 const GEM = { frozen: ["#a9d4e6", "#eefaff", "#6a9fb8", "#1c3c4c"], ap: ["#3f6fd0", "#a9c8ff", "#1f3f96", "#0a163d"], gold: ["#d9a62c", "#ffe9a0", "#8a5d0c", "#2c1a02"] };
 
@@ -24,7 +22,7 @@ export function lookFiles() {
   for (const k of ATTR_ART) out[`icons/classic/attr/${k}.svg`] = size(svgOf(k, ICONS), 96);
   out["icons/classic/attr/fist.svg"] = size(svgOf("a", BODY), 96);
   for (const k of Object.keys(HANDS)) out[`icons/classic/hand/${k}.svg`] = size(svgOf(k, HANDS), 96);
-  for (const [k, a] of Object.entries(TAB_ART)) out[`icons/classic/tab/${k}.svg`] = size(svgOf(a, TABS), 96);
+  for (const k of Object.keys(TABS)) out[`icons/classic/tab/${k}.svg`] = size(svgOf(k, TABS), 96);
   const part = {
     frame: K.frameImage("slim", 21).svg,
     "rim-hud": K.rimImage("bronze", 9, { S: 60, t: 3.2, flat: true }).svg,

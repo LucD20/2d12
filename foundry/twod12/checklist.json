@@ -188,7 +188,7 @@
     },
     {
      "id": "n926-look-classic",
-     "v": "v0.0.955",
+     "v": "v0.0.960",
      "title": "The Classic look, Modern's new symbols",
      "setup": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.",
      "steps": [
@@ -198,7 +198,7 @@
       },
       {
        "do": "Open each tab of both sheets.",
-       "expect": "A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute."
+       "expect": "A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell)."
       },
       {
        "do": "Move and resize a sheet.",
@@ -222,8 +222,8 @@
       }
      ],
      "do": "Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light. In 2d12 Settings (Look, cards and text) set Look to Classic. Open each tab of both sheets. Move and resize a sheet. Start a fight, select Aveline, use Smite on the Orc and apply the damage. Set Look back to Modern, both sheets still open. Close the Orc's sheet and click through Aveline's tabs. Give Aveline a condition and open the Orc's sheet again.",
-     "expect": "The look changes at once, no reload. A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute. The edge follows it. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim. Flat damage icons. Each tab and stat has a filled symbol with one bronze part, none missing or half drawn. Her symbols stay whole. The tabs end Upkeep, Effects, Notes. Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.",
-     "rev": 2
+     "expect": "The look changes at once, no reload. A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell). The edge follows it. The HUD has the same buttons in the same places, with nothing cut; a spent AP is an empty socket; the chat card has a bronze rim. Flat damage icons. Each tab and stat has a filled symbol with one bronze part, none missing or half drawn. Her symbols stay whole. The tabs end Upkeep, Effects, Notes. Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.",
+     "rev": 3
     },
     {
      "id": "n927-classic-rest",

@@ -110,12 +110,12 @@ Expect: Every sheet is light.
 Do: Give one item sheet its own theme (the sheet's menu, Configure Sheet) and switch the scheme.
 Expect: That one keeps its own theme.
 
-### n926-look-classic · v0.0.955 · The Classic look, Modern's new symbols
+### n926-look-classic · v0.0.960 · The Classic look, Modern's new symbols
 Setup: Open **Aveline (level 1)**'s sheet, an **Orc Warrior**'s sheet and the HUD. Do every step in Dark, then in Light.
 Do: In 2d12 Settings (Look, cards and text) set Look to Classic.
 Expect: The look changes at once, no reload.
 Do: Open each tab of both sheets.
-Expect: A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute.
+Expect: A bronze edge all around (outside the window, not cut), a leather title bar and name plate, painted icons on every tab, stat and Attribute; each tab shows the same thing as in Modern (Spells a book, Notes a quill in an inkwell).
 Do: Move and resize a sheet.
 Expect: The edge follows it.
 Do: Start a fight, select Aveline, use Smite on the Orc and apply the damage.
@@ -126,7 +126,7 @@ Do: Close the Orc's sheet and click through Aveline's tabs.
 Expect: Her symbols stay whole. The tabs end Upkeep, Effects, Notes.
 Do: Give Aveline a condition and open the Orc's sheet again.
 Expect: Her Effects tab shows its count at the symbol's corner. The Orc's tabs end Loot, Effects, GM notes.
-Rev: 2
+Rev: 3
 
 ### n927-classic-rest · v0.0.927 · Classic on every window, one AP mark, the Token HUD's icons
 Setup: 2d12 Settings, Look on Classic. Do every step in Dark, then in Light, then once with Look on Modern.

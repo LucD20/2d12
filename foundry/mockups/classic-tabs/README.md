@@ -1,6 +1,6 @@
 # Classic tab pictures (2026-12-23, mockup only)
 
-Lucas: "The classic tab buttons need new mockups, since the modern changed". Modern's tab symbols were redrawn in v0.0.955 (`twod12/module/statsyms.mjs` TAB_SYM); Classic still has the older pictures (`twod12/icons/classic/tab/`). Nothing here is in the system.
+Lucas: "The classic tab buttons need new mockups, since the modern changed". Modern's tab symbols were redrawn in v0.0.955 (`twod12/module/statsyms.mjs` TAB_SYM); Classic still has the older pictures (`twod12/icons/classic/tab/`). **Lucas picked A (2026-12-23); built in v0.0.960.** The other sets, the button P and the 26 px picture are not built.
 
 - `compare.png`: today's Classic, Modern, and sets A, B, C: the 12 pictures at 48 px and at the tab's size, dark and light, numbered A1 to C12.
 - `index.html`: the same, then each set on Aveline's sheet and as the Orc Warrior's tab bar (selected, under the pointer, unselected), then two options: the button's paint (P) and a 26 px picture.

@@ -280,6 +280,7 @@ One that loses its weapon (disarmed, the weapon broken) can't use the Actions li
 |---|---:|
 | Vulnerable 1 (EoT) | 3 |
 | Hindered (EoT) | 1½ |
+| Hindered X (each point) (EoT) | ½ |
 | Grabbed | 6 |
 | Prone | 4 |
 | Immobilized | 2½ |

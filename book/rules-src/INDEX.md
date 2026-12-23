@@ -17,7 +17,7 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 11-folk.md | Folk | folk |  | 4.0 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 1.7 | 62 |
 | 13-archer.md | Archer | archer |  | 2.3 | 68 |
-| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.7 | 451 |
+| 14-bestiary.md | Bestiary: Building NPCs | bestiary |  | 43.8 | 452 |
 | 15-gear.md | Gear | gear |  | 24.1 | 372 |
 | 16-scoundrel.md | Scoundrel | scoundrel |  | 2.2 | 66 |
 | 17-sorcerer.md | Sorcerer: Fire Bloodline | sorcerer |  | 2.1 | 56 |
@@ -370,18 +370,18 @@ Action cards: Shifting Aim (37, Archer Feature 1); Darting Blade (39, Archer Fea
 - 252:   ### Its other Actions
 - 260:   ### NPC Reactions
 - 264:   ### Pricing what a creature adds
-- 294:   ### Tags in a card
-- 298: ## Building a creature, step by step
-- 346: ## The playtest creatures (Stage 0, level 1)
-- 350:   ### Goblin Sneak
-- 359:   ### Grave Wisp
-- 371:   ### Orc Warrior
-- 381:   ### Ogre Chieftain
-- 393: ## The second playtest set (Stage 0, level 1)
-- 397:   ### Ash Acolyte
-- 411:   ### Ash Priest
-- 427:   ### Pyre Guard
-- 440:   ### Ash Templar
+- 295:   ### Tags in a card
+- 299: ## Building a creature, step by step
+- 347: ## The playtest creatures (Stage 0, level 1)
+- 351:   ### Goblin Sneak
+- 360:   ### Grave Wisp
+- 372:   ### Orc Warrior
+- 382:   ### Ogre Chieftain
+- 394: ## The second playtest set (Stage 0, level 1)
+- 398:   ### Ash Acolyte
+- 412:   ### Ash Priest
+- 428:   ### Pyre Guard
+- 441:   ### Ash Templar
 
 Open (to be decided) boxes: 55: "Not written yet: the caps on an encounter (Minions a PC, a Boss); what"; 58: "How many fights a day between Rests holds is not settled yet. A starti"; 135: "The Boss (a rank for a fight against a single creature, or one with on"; 187: "Not written yet: the numbers of Stages 1, 2 and 3 (their Attributes' r"; 247: "Disarming and breaking weapons are not written yet."
 
