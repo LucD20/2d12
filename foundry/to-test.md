@@ -221,6 +221,10 @@ Rev: 3
 
 ## 4. Party 1 vs Ash Cult
 
+### n936-dock-place · v0.0.936 · The turn strip above the chat's input, on every tab
+Do: Start a fight with **Ragde (level 1)** against an **Ash Templar**, on his turn. With the sidebar on the Chat tab, look at the turn strip ("Ragde's Turn"). Switch the sidebar to the Actors tab, then collapse the sidebar, then open it on Chat again. Then pop the chat out (its popout button) and close the popout.
+Expect: On every tab and with the sidebar collapsed, the strip sits right above the chat's input, as wide as it, wherever Foundry draws the input (in the sidebar, or floating beside the sidebar's tabs), never in mid-air above the HUD. A new chat card still shows above the strip, not under it. With the chat popped out, the strip floats at the right above the HUD, and comes back above the input when the popout closes. If it is anywhere else: `await game.twod12.dockInfo()` in the console (F12) and send its line with a screenshot.
+
 ### n898-hex · v0.0.898 · Lay a Hex at 1 AP, the hex seal, the HT tooltip
 Do: In a combat, have **Tirza (level 1)** use Lay a Hex, then Crooked Step on an **Ash Acolyte** until it fails its Save; read Crooked Step's Tier 3. Then have an **Ash Acolyte** go Down (Kindling) and hover its burning square.
 Expect: Lay a Hex costs 1 AP. While Crooked Step's curse lasts, the Acolyte's token shows a violet seal with Tirza's picture, like Judge's mark; it goes when the curse ends. Tier 3 reads "Its next [Move] Action costs 1 extra square to start (EoT)." The tooltip over the burning square says "Hazardous Terrain [HT: Entering]".
