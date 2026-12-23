@@ -34,7 +34,7 @@ A Kineticist opens Gates to the elements. Each Gate gives you rank 1 in its elem
 - **Dual Gate:** Open two Gates.
 - **Single Gate:** Open one Gate. You gain +1 starting Surge, count as 1 rank higher in that Path for Overcast once its rank is 2 or higher, and gain 2 uses per encounter of that Gate's Level 1 Encounter Feature.
 
-You have no Schools, so a rank above the spell's in its Path pays for any stretch, Carry, Echo and Safe included (see [[Overcast]]).
+You have no Schools, so each stretch, Carry, Echo and Safe included, needs a rank of its own above the spell's in the spell's Path (see [[Overcast]]).
 
 Choose **three spells** from your open Gates (see [[The First Spells|Spells]]). Each Gate's cards are listed under [[The Gates]] at the end of this page:
 

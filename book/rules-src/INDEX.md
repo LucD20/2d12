@@ -12,8 +12,8 @@ Run from the folder that holds `rules-src/`: `python3 build_rules.py` rebuilds t
 | 06-basic-actions.md | Chapter 6: Basic Actions | core | Part III: Reference | 1.1 | 72 |
 | 07-traits.md | Chapter 7: Traits | core | Part III: Reference | 8.6 | 131 |
 | 08-conditions.md | Chapter 8: Conditions | core | Part III: Reference | 10.9 | 127 |
-| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.4 | 294 |
-| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 11.3 | 188 |
+| 09-glossary.md | Chapter 9: Glossary | core | Part III: Reference | 46.5 | 294 |
+| 10-magic.md | Chapter 10: Magic | core | Part IV: Magic | 11.2 | 188 |
 | 11-folk.md | Folk | folk |  | 4.1 | 96 |
 | 12-paladin.md | Paladin | paladin |  | 2.3 | 92 |
 | 13-archer.md | Archer | archer |  | 2.7 | 96 |

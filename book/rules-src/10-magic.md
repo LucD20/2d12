@@ -80,7 +80,7 @@ A spell follows the rules for [Ranged] Actions (Doomed while [[Engaged]], the Pr
 
 ## Surge
 
-**Surge** is what your magic feeds on as a fight rises. Every PC has it, but only spells spend it for now.
+Every PC has **Surge**, but only spells spend it for now.
 
 - **Start:** you start every encounter with Surge equal to your Escalation (see [[Escalation]]). Medium and Heavy armor lower it (see [[Armor Categories and Drawbacks]]).
 - **Gaining:** at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical, your class's hook or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.
@@ -110,7 +110,7 @@ With ranks above the ones a spell writes, you can cast a stronger version of it.
 
 ## Overreach
 
-A few spells have an **Overreach** line: something more, at a price you pay with your own body. You can use it once in a casting, and you choose to before any roll. The line writes the whole price, usually exploding Nonlethal Resolve damage.
+A few spells have an **Overreach** line: something more, for a price. You can use it once in a casting, and you choose to before any roll. The line writes the whole price, usually exploding Nonlethal Resolve damage.
 
 You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores [[Guard]], and nothing reduces it.
 
@@ -119,7 +119,7 @@ You pay after the casting and every Reaction to it are resolved, even if the spe
 
 ## Held Magic
 
-Some spells stay only while you hold them.
+[Woven] and [Sustained] spells stay only while you **hold** them.
 
 - **Woven.** You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.
 - **Sustained.** A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay **1 AP**, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see [[Action Points]]): the spell ends only if you still haven't paid then. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.

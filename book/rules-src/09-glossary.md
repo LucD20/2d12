@@ -113,7 +113,7 @@
 | [[Rally Points\|**Heal**]] | To remove damage. The creature chooses which damage. |
 | [[Health Pool\|**Health Pool**]] | The sum of your two thresholds, Vigor and Resolve: all damage reduces it, and you are Down when your total damage equals or goes above it. |
 | [[Senses\|**Hearing**]] | A sense every creature has: you perceive creatures that make noise within 10 squares as Hidden, around corners and through walls, unless a thick wall is between you. |
-| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, go Down or choose, and with the encounter. |
+| [[Held Magic\|**Held magic**]] | The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go Down, when you choose, and when the encounter ends. |
 | [[Senses\|**Hidden**]] | Your Actions against the creature are Doomed; its Actions against you are Favored when it perceives you better than you perceive it (two creatures Hidden to each other are both Doomed). |
 | [[Hide\|**Hide**]] | A Basic Action (Turn, 1 AP, [Subtle]): Instinct against each creature that can't see you (you become Unsensed to it) or against which you have High Cover (Hidden), from Hide. |
 | [[Hiding\|**Hidden or Unsensed from Hide**]] | What Hide gives against one creature; it ends when that creature gains Sight of you without High Cover, finds you (Seek, Point Out), or after you use an Action that isn't [Subtle]. |
@@ -219,8 +219,8 @@
 | [[Shattered\|**Shattered**]] | Down with Resolve as your Dominant Damage: Slowed 1, or your Slowed value + 1 (at most 3); the first time in an encounter, roll on the Shattered Table, then give up or keep fighting. |
 | [[Shield (property)\|**Shield**]] | A weapon property with a value (Shield 1): while you wield it, you can use the Raise Shield Basic Action to add that value to your Armor Defense for 1 round. |
 | [[Shove (property)\|**Shove (property)**]] | A weapon property: you can use the Shove Basic Action while wielding this weapon without needing a free hand. |
-| [[Summons\|**Summon**]] | A Minion one of your spells brings: one at a time, [Sustained], with its own turn right after yours. |
-| [[Held Magic\|**Sustained**]] | A trait: the spell lasts 1 round, and 1 more each time you pay 1 AP on your turn or when you regain AP at its end. |
+| [[Summons\|**Summon**]] | A Minion one of your [Sustained] spells brings: one at a time, with its own turn right after yours. |
+| [[Held Magic\|**Sustained**]] | A trait: the spell lasts 1 round. Once on each of your turns after the one you cast it in, you can pay 1 AP (during the turn, or when you regain AP at its end) to make it last 1 more round. |
 | [[Trip (property)\|**Trip (property)**]] | A weapon property: you can use the Trip Basic Action while wielding this weapon without needing a free hand. |
 | [[Arms, Power and Signature Modifiers\|**Signature Modifier**]] | The higher of your Arms Modifier and Power Modifier. [Signature] Actions roll it. |
 | [[Rolls\|**Signature roll**]] | An Action with the Signature trait. |

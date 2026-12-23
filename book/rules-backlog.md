@@ -14,6 +14,7 @@ The book is built from `rules-src/` with `build_rules.py` (assets in `rules-asse
 - [ ] **His to decide:** how many spells a caster knows (145); the spells outside a fight, their own session (146); names for Glamour and for the outside spells.
 - [x] **(book, 2026-12-23: `10-magic.md`)** **The chapter is written** from `magic-rules-draft.md`: how ranks rise, noticing a casting, Surge for NPCs, Overcast with its cap (Escalation minus 1), Overreach, held magic, summons, magic outside an encounter, the limits. Also Chapter 7 (Sustained, Woven), the glossary, Chapter 15 (Mastery for a Path or a School; Draining only in encounters).
 - [ ] **Left as open boxes in the chapter:** spells known, the Zenith, the summon's first turn and its place when Initiative is swapped, the spells for outside an encounter (their session), Wounds, Poison and false damage.
+- [ ] **Asked by the wording audit (2026-12-23), for Lucas:** when a [Sustained] spell cast as a Reaction is first paid; whether you can end a held spell at any time for free; what a creature learns when it notices a casting with an area or no target; whether a spare rank in any one Path or School of a rare spell pays a stretch (144, Claude's assumption); the reach of a spell that prints three numbers without [Ranged] (no card does).
 - [ ] **Owed by other chapters:** the table of `magic-rules-draft.md`, section 13 (Kineticist, 7 and 15 are done).
 
 ## KEEPING LOW-RANK SPELLS USEFUL, AND COSTING BENDS (Lucas, 2026-12-22; discussion, nothing in the book)

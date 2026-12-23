@@ -2787,7 +2787,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#held-magic"><strong>Held magic</strong></a></td>
-<td>The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, go <span class="kw-neg">Down</span> or choose, and with the encounter.</td>
+<td>The [Woven] and [Sustained] spells you keep going. They end when you become Bloodied or Strained, when you go <span class="kw-neg">Down</span>, when you choose, and when the encounter ends.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#senses"><strong>Hidden</strong></a></td>
@@ -3211,11 +3211,11 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 </tr>
 <tr>
 <td><a class="xref" href="#summons"><strong>Summon</strong></a></td>
-<td>A Minion one of your spells brings: one at a time, [Sustained], with its own turn right after yours.</td>
+<td>A Minion one of your [Sustained] spells brings: one at a time, with its own turn right after yours.</td>
 </tr>
 <tr>
 <td><a class="xref" href="#held-magic"><strong>Sustained</strong></a></td>
-<td>A trait: the spell lasts 1 round, and 1 more each time you pay <span class="kw-ap">1 AP</span> on your turn or when you regain AP at its end.</td>
+<td>A trait: the spell lasts 1 round. Once on each of your turns after the one you cast it in, you can pay <span class="kw-ap">1 AP</span> (during the turn, or when you regain AP at its end) to make it last 1 more round.</td>
 </tr>
 <tr>
 <td><a class="xref" href="gear.html#trip-property"><strong>Trip (property)</strong></a></td>
@@ -3634,7 +3634,7 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p>A spell follows the rules for [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] Actions (<span class="kw-neg">Doomed</span> while <a class="xref" href="#engaged">Engaged</a>, the Prone target's <span class="kw-bane">Bane</span>) only when its card has the <span class="trhl" style="--tc:var(--g-requires)">Ranged</span> trait. A spell without Ranged or Melee is cast freely while you are Engaged. Neither needs a weapon.</p>
 <p><strong>Range bands.</strong> A spell meant to reach far prints its Distance in three numbers, as a ranged weapon does: <strong>Distance: 6 / 12 / 18 sq.</strong> is a normal range of 6, a far range of 12 (<span class="kw-bane">1 Bane</span>) and a maximum range of 18 (<span class="kw-bane">2 Banes</span>) (see <a class="xref" href="#weapon-range">Weapon Range</a>). A spell that prints one number has only a normal range. The bands matter only on a [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] spell; on a [<span class="trhl" style="--tc:var(--g-requires)">Ranged</span>] Save spell, those <span class="kw-bane">Banes</span> become <span class="kw-boon">Boons</span> on the target's Save (<span class="kw-boon">1 Boon</span> at far range, <span class="kw-boon">2 Boons</span> at maximum range).</p>
 <h2 id="surge">Surge</h2>
-<p><strong>Surge</strong> is what your magic feeds on as a fight rises. Every PC has it, but only spells spend it for now.</p>
+<p>Every PC has <strong>Surge</strong>, but only spells spend it for now.</p>
 <ul>
 <li><strong>Start:</strong> you start every encounter with Surge equal to your Escalation (see <a class="xref" href="#escalation">Escalation</a>). Medium and Heavy armor lower it (see <a class="xref" href="gear.html#armor-categories-and-drawbacks">Armor Categories and Drawbacks</a>).</li>
 <li><strong>Gaining:</strong> at the start of every round after the first, if you aren't Unconscious, you gain 1 Surge. You also gain 1 whenever a Critical, your class's hook or any other effect raises your Escalation; a raise that does nothing because your Escalation is already 6 gives none.</li>
@@ -3655,11 +3655,11 @@ section.chapter>details>summary h1::before{background:none!important;height:auto
 <p><strong>The most you can spend.</strong> In one casting, you can spend Surge on stretches up to your <strong>Escalation minus 1</strong>. The cost printed beside the spell's AP doesn't count. An NPC uses the number of the round in place of its Escalation.</p>
 <div class="callout example"><div class="ctitle">Example</div><p>Lana has Fire 2 and Evocation 2 and casts <a class="xref" href="#card-fire-bolt">Fire Bolt</a> (Fire 1 • Evocation 1). She has one rank to spare in each: one for Carry, and one for the bolt's own stretch, a second target. Each costs 1 Surge. At Escalation 3 she can spend 2 on stretches, so she buys both. At Escalation 2 she would have to choose.</p></div>
 <h2 id="overreach">Overreach</h2>
-<p>A few spells have an <strong>Overreach</strong> line: something more, at a price you pay with your own body. You can use it once in a casting, and you choose to before any roll. The line writes the whole price, usually exploding Nonlethal Resolve damage.</p>
+<p>A few spells have an <strong>Overreach</strong> line: something more, for a price. You can use it once in a casting, and you choose to before any roll. The line writes the whole price, usually exploding Nonlethal Resolve damage.</p>
 <p>You pay after the casting and every Reaction to it are resolved, even if the spell did nothing. This damage ignores <a class="xref" href="#guard"><span class="kw-guard">Guard</span></a>, and nothing reduces it.</p>
 <div class="callout tbd"><div class="ctitle">To be decided</div><p>No spell with an Overreach line is written yet.</p></div>
 <h2 id="held-magic">Held Magic</h2>
-<p>Some spells stay only while you hold them.</p>
+<p>[Woven] and [Sustained] spells stay only while you <strong>hold</strong> them.</p>
 <ul>
 <li><strong>Woven.</strong> You can hold one [Woven] spell at a time: casting another ends the first. It lasts as long as its card says, or until the encounter ends if it doesn't say.</li>
 <li><strong>Sustained.</strong> A [Sustained] spell lasts 1 round. On each of your turns after the one you cast it in, you can pay <strong><span class="kw-ap">1 AP</span></strong>, once, to make it last 1 more round. You can pay at any point of the turn, or with the AP you regain at its end (see <a class="xref" href="#action-points">Action Points</a>): the spell ends only if you still haven't paid then. Paying is not an Action. You can hold as many [Sustained] spells as you can pay for.</li>
